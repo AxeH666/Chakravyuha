@@ -198,6 +198,9 @@ def deliver(registry, context, public_key):
                     event = {"kind": "credential_use", "resource": "session", "subject": row["subject"],
                              "outcome": row["outcome"], "status": row["status"], "latency_us": 0, "timing_status": "not_measured",
                              "action": row["action"], "sequence": number, "correlation_id": row["correlation_id"]}
+                    # Optional authorization metadata exists only in PR 05's
+                    # schema. PR 04 fixtures remain supported without migration.
+                    event.update(row.get("context") or {})
                     status, receipt = collector_request(context, "GET", "/receipts/" + row["correlation_id"])
                     if status == 404:
                         status, receipt = collector_request(context, "POST", "/events", event)

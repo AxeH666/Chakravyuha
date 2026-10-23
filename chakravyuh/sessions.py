@@ -12,6 +12,7 @@ from contextlib import contextmanager
 
 import psycopg
 from psycopg.rows import dict_row
+from psycopg_pool import ConnectionPool
 
 TOKEN = re.compile(r"[a-f0-9]{64}\Z")
 IDENTITIES = {"user-a", "user-b", "service-a", "service-b", "synthetic-admin"}
@@ -28,12 +29,20 @@ def fingerprint(token):
 
 
 class Registry:
-    def __init__(self, connection: dict, instance: str):
+    def __init__(self, connection: dict, instance: str, *, pool_size=0):
         self.connection, self.instance = connection, instance
+        self.pool = ConnectionPool(kwargs=self._connection_options(), min_size=2, max_size=pool_size,
+                                   timeout=.5, max_waiting=16, max_lifetime=120, max_idle=30,
+                                   reconnect_timeout=5, open=True) if pool_size else None
+
+    def _connection_options(self):
+        return dict(self.connection, connect_timeout=2, row_factory=dict_row,
+                    options="-c statement_timeout=1000 -c lock_timeout=500")
 
     def connect(self):
-        return psycopg.connect(**self.connection, connect_timeout=2, row_factory=dict_row,
-                               options="-c statement_timeout=1000 -c lock_timeout=500")
+        # Reuse transports only. Each lease remains a new committed/rolled-back
+        # transaction, with live row reads and the same principal/family locks.
+        return self.pool.connection() if self.pool else psycopg.connect(**self._connection_options())
 
     @staticmethod
     def audit(connection, principal, outcome, status, action):

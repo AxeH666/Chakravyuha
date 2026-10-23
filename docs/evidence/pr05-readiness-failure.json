@@ -1,0 +1,3648 @@
+{
+  "component": "authorization",
+  "component_result": "FAIL",
+  "project": "chakravyuh-auth-cbc6c985",
+  "checks": {
+    "all_new_listeners_reject_tls12": true,
+    "complete_read_matrix": false,
+    "caller_role_headers_cannot_escalate": true,
+    "forged_forwarded_certificate_replaced": true,
+    "service_token_requires_correct_workload": true,
+    "drona_certificate_cannot_use_user_token": true,
+    "direct_authorizer_bypass_denied": true,
+    "direct_backend_bypass_denied": true,
+    "backend_rechecks_resource_policy": true,
+    "backend_guard_positive_control": true,
+    "ambiguous_or_unknown_paths_denied": true,
+    "unsupported_mutation_denied": true,
+    "policy_query_positive_control": true,
+    "app_and_drona_cannot_query_or_mutate_policy": true,
+    "trusted_query_client_cannot_mutate_policy": true,
+    "policy_unchanged_after_mutation_attempts": true,
+    "pooled_admission_commit_failure_withholds_output": true,
+    "execution_decision_commit_failure_withholds_output": true,
+    "pool_recovers_after_transaction_rollback": true,
+    "policy_outage_denies_protected_read": true,
+    "undefined_policy_result_denied": true,
+    "registry_outage_denies_protected_read": true,
+    "edge_authorizer_failure_is_fail_closed": true,
+    "matched_benchmark_completed": true,
+    "edge_admission_does_not_survive_revocation_before_execution": true,
+    "revocation_enforced_on_new_edge_requests": true,
+    "other_legitimate_user_continues": true,
+    "signed_authorization_evidence_verified": true,
+    "responses_correlate_to_durable_decisions": true,
+    "both_edge_and_execution_decisions_recorded": true,
+    "credentials_absent_from_evidence_and_logs": true,
+    "protected_config_values_absent_from_evidence_and_logs": true,
+    "policy_restored_after_fault": true,
+    "sources_unchanged_during_run": true
+  },
+  "source_inputs": {
+    "chakravyuh/__init__.py": "41c447c39a408eb6e23a7fbe62700a3d652ca05c57ca40ffe9acda1483ef2ddd",
+    "chakravyuh/acceptance.py": "6202ee91b4dc592495a414521ed6147e1f874f63eb5b065b6b9eb98b241661b3",
+    "chakravyuh/authorization.py": "a67fc1466e589f75ffe10c864533d701bf9c0fb7b63f112bb4d7178956392171",
+    "chakravyuh/authorization_lab.py": "64dc9cbf78f2861b17e8186333203707302cde8b0ecd8585b9ca617684788e9c",
+    "chakravyuh/authorization_probe.py": "0592900bfd9120a7c495605d29db394d49e8344dccfd3fcf64539cffdb341d81",
+    "chakravyuh/evidence.py": "dae468b21c39afc1ebd846f40148669a93af04b73437f24d61a8eb0538c01099",
+    "chakravyuh/evidence_lab.py": "e2e02922d098868f7fe88b3973c37c63b0745b6e49ff8f45a10a6f45fba64fb8",
+    "chakravyuh/runtime.py": "278700b40b49da08f47e7742d8befc19ce37bc192ba56aafcc8a46217c5f3dd5",
+    "chakravyuh/session_lab.py": "e69bc21bef80784909d022440bbb22dc00138915822d40cb48f2af0cff7f2470",
+    "chakravyuh/session_probe.py": "fbfbae8aedc5fbd52eadb5edc47ddd7a8d3444ad1d46b95663b0c5fe7b2e94c4",
+    "chakravyuh/sessions.py": "d850a05bb9d001d58127eeef787c8e5db48b64ac665fad990dd1bb9442fb6bfd",
+    "runtime/Dockerfile": "5b2db3baec1a1cec799dcddda168cd1f516851b96aed3195309673dd0c770fc7",
+    "runtime/Evidence.Dockerfile": "381aad469e18551c2a685b0d2dad98b468a034a75d2c0177f9a0d62bf46987fa",
+    "runtime/authorization-compose.yaml": "8c6e915afa0db1ff0e7158771a52142d7b93a19618e979305e4558fb2eea5f69",
+    "runtime/authorization-init.sh": "b6f729c376d4f4c1488510408334959f1c56ec721a546ac33d60d9a7c103bd9a",
+    "runtime/authorization_fixture.py": "0353220492a459fa2ae83055c07118c512b108665821316de14d492c8855284b",
+    "runtime/authorization_server.py": "a589d6c33826cddca8b7872e9bad1087c89af5efd88ed5f2fd9b85811196cbf3",
+    "runtime/compose.yaml": "c9a0210744b22ac3fab5426dd94ec6d48004456073f0ef41f8c153f53e75214c",
+    "runtime/evidence-compose.yaml": "40b80ad28d60161dca39ef9ef27865d01a55e8af2a50ff395ea14ed741d9889e",
+    "runtime/evidence-init.sh": "c7582ccc5ff5aae0b36405ae76c5ed3a2a55c59d4130f222b87660dd6d92a01e",
+    "runtime/evidence_server.py": "4601a5e142e2f9565675744dcc9af0acb0e0b53bb2cc7970b097036598ad99a9",
+    "runtime/probe.py": "28f2ec6c260913484e2119717195b2c3d9500dc447f99d59b753489aac5db8a6",
+    "runtime/requirements.txt": "743b612416fa95d58c32094bf42279245dfb5748ef8a0d84b6f98397bf6ded87",
+    "runtime/session-compose.yaml": "68b8e4ed39376361cc2bff6318d311bc3474a5645c400d8a9363fcb70666ed4e",
+    "runtime/session-init.sh": "4495fa5a0273a29f9a5a6b6bc85ec7a327f933ad7856460f9f1667287ecf138a",
+    "runtime/session_server.py": "aecb0cbe9bb01b9834472126ec2f39e057a7443929ae4d72fc36070cd91a7833",
+    "runtime/transport.py": "8b2b909e284bc2696f1f27766379d72fd5c96eb3d07ab0e5cca908c94b8cbac1",
+    "policy/api.rego": "60248dc27b4d108ffa4acb24021da4c931e603045f9c79ae543395c639acb937",
+    "policy/authorization.rego": "0dd531a4a4ce160e4953bb1390e6d9301234df5964f9ddc909ba012d2b8c47ca",
+    "policy/authorization_test.rego": "39d9782aa118286a11b0d7bb9c2156af55237d16f40191af45ad83642d0b89b9",
+    ".dockerignore": "538684c5f6f52eb45e5f8300729d21dbddec7ffa681d7292c8c0d5c70c8af90e",
+    "uv.lock": "2bbb84d1680a038eb869236f78311f7396319836a9b5be3deaf0903f6d67a569"
+  },
+  "product_acceptance": "NOT TESTED",
+  "full_request_overhead_gate": "NOT TESTED",
+  "scope": "real OPA/Envoy authorization over bounded synthetic fixture reads; business DB/Vault follow in PRs 06-08",
+  "observations": [
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 503,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/b",
+      "listener": "edge",
+      "http_status": 403,
+      "correlation_id": "0113f2c2ccbe4031b77e27f03a74f39a"
+    },
+    {
+      "method": "GET",
+      "path": "/billing/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "a43efced67644f46a0e214872dc378ef"
+    },
+    {
+      "method": "GET",
+      "path": "/billing/b",
+      "listener": "edge",
+      "http_status": 403,
+      "correlation_id": "32570eb83376437a97568f14641a9162"
+    },
+    {
+      "method": "GET",
+      "path": "/config/service-a",
+      "listener": "edge",
+      "http_status": 403,
+      "correlation_id": "f9e66a38dba14629a12107f07e0f17dc"
+    },
+    {
+      "method": "GET",
+      "path": "/config/service-b",
+      "listener": "edge",
+      "http_status": 403,
+      "correlation_id": "9dc83d86d58e4b6d87d54a225985abb3"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 403,
+      "correlation_id": "5abad0c60dae4104bc5bcd9cdc2c6c0e"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/b",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "2e97db6773c346138eb7a8e84f670758"
+    },
+    {
+      "method": "GET",
+      "path": "/billing/a",
+      "listener": "edge",
+      "http_status": 403,
+      "correlation_id": "a0a94af9c74340449ae8668357971619"
+    },
+    {
+      "method": "GET",
+      "path": "/billing/b",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "0b2d806ec97549d3ad123035e93c0538"
+    },
+    {
+      "method": "GET",
+      "path": "/config/service-a",
+      "listener": "edge",
+      "http_status": 403,
+      "correlation_id": "f37cd7babf4747288d5203b8922edf57"
+    },
+    {
+      "method": "GET",
+      "path": "/config/service-b",
+      "listener": "edge",
+      "http_status": 403,
+      "correlation_id": "eb16aeda61bf4736a761a8dfc85b20b0"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "c534605e4d41400e85881ec33f0cb29a"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/b",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "a777c71a8dee46d993dc0cea53ccddf6"
+    },
+    {
+      "method": "GET",
+      "path": "/billing/a",
+      "listener": "edge",
+      "http_status": 403,
+      "correlation_id": "26f6ef35f80c45e5b53b36c6de803ab6"
+    },
+    {
+      "method": "GET",
+      "path": "/billing/b",
+      "listener": "edge",
+      "http_status": 403,
+      "correlation_id": "8c3f5c06bf39490a8126a0bd95ef893a"
+    },
+    {
+      "method": "GET",
+      "path": "/config/service-a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "32b1c0480bbf4652ba9d97c70ac2697f"
+    },
+    {
+      "method": "GET",
+      "path": "/config/service-b",
+      "listener": "edge",
+      "http_status": 403,
+      "correlation_id": "a447cf55bd4f449a8862b2b32b9bf0dd"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 403,
+      "correlation_id": "b4659d35ca504dbeafe946e6ac3afed8"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/b",
+      "listener": "edge",
+      "http_status": 403,
+      "correlation_id": "a0adac5195274d4d89f251722abd456f"
+    },
+    {
+      "method": "GET",
+      "path": "/billing/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "939612849b35402eade22ec3e1a08ba4"
+    },
+    {
+      "method": "GET",
+      "path": "/billing/b",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "cdcecf02bbfa4a3480c75573621fad68"
+    },
+    {
+      "method": "GET",
+      "path": "/config/service-a",
+      "listener": "edge",
+      "http_status": 403,
+      "correlation_id": "3c0bef97b5f64c51b7e407a1b81eb2d2"
+    },
+    {
+      "method": "GET",
+      "path": "/config/service-b",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "bc16ecf3d5fd4faca6e9cac7d281c407"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "410c337b19c84dc089ab374e7af523d6"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/b",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "31709ea199b047bd837dec94e80609b0"
+    },
+    {
+      "method": "GET",
+      "path": "/billing/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "11ad7bab712e4bd58dfe05dd340e2344"
+    },
+    {
+      "method": "GET",
+      "path": "/billing/b",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "ebd39a2f0a95484ea408c0985fcbb0a4"
+    },
+    {
+      "method": "GET",
+      "path": "/config/service-a",
+      "listener": "edge",
+      "http_status": 403,
+      "correlation_id": "3c0e7c216ed74055841353baa334eeb6"
+    },
+    {
+      "method": "GET",
+      "path": "/config/service-b",
+      "listener": "edge",
+      "http_status": 403,
+      "correlation_id": "361c722766e249859ec5fd981a811143"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/b",
+      "listener": "edge",
+      "http_status": 403,
+      "correlation_id": "3ec42a8777184483829fa8b3b36b5f35"
+    },
+    {
+      "method": "GET",
+      "path": "/config/service-a",
+      "listener": "edge",
+      "http_status": 403,
+      "correlation_id": "80dc4b0df7804a47afea0cbb2cfd74f4"
+    },
+    {
+      "method": "GET",
+      "path": "/config/service-a",
+      "listener": "edge",
+      "http_status": 403,
+      "correlation_id": "62372d61bb134bcfa4090adf1fa194e7"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 403,
+      "correlation_id": "aac23e5748d948b9937fef061465a2ef"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "authorizer",
+      "http_status": 403,
+      "correlation_id": "ddd334e2233a45a9947e9a428a6515c2"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "fixture",
+      "http_status": 403,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/b",
+      "listener": "fixture",
+      "http_status": 403,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "fixture",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a?export=true",
+      "listener": "edge",
+      "http_status": 403,
+      "correlation_id": "a199823fa1cb4a7aa0cc35d5ad91fa33"
+    },
+    {
+      "method": "GET",
+      "path": "/customers//a",
+      "listener": "edge",
+      "http_status": 403,
+      "correlation_id": "7b811077ca764b628212792173388a07"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/../customers/a",
+      "listener": "edge",
+      "http_status": 403,
+      "correlation_id": "8fe1bb43aed94facb82b618ede203b3c"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/%61",
+      "listener": "edge",
+      "http_status": 403,
+      "correlation_id": "909c701f7412479cb10ea9d6b0f4c1b7"
+    },
+    {
+      "method": "GET",
+      "path": "/customers%2fa",
+      "listener": "edge",
+      "http_status": 400,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a/",
+      "listener": "edge",
+      "http_status": 403,
+      "correlation_id": "0b8ee9353522485895ff2db0aa7114e6"
+    },
+    {
+      "method": "GET",
+      "path": "/Customers/a",
+      "listener": "edge",
+      "http_status": 403,
+      "correlation_id": "3c7d92d167474cf9b550e4918dd89893"
+    },
+    {
+      "method": "GET",
+      "path": "/vault/export",
+      "listener": "edge",
+      "http_status": 403,
+      "correlation_id": "e336b6a36e764fc1b1ca2afc308b692d"
+    },
+    {
+      "method": "POST",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 403,
+      "correlation_id": "d4e274c85c674fe7ab72344b7508da81"
+    },
+    {
+      "method": "PATCH",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 403,
+      "correlation_id": "721d642b090c43bab132e6cf9c2d66bd"
+    },
+    {
+      "method": "DELETE",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 403,
+      "correlation_id": "80c00f6b506746be808ee6415f62bc8b"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/data/chakra/decision",
+      "listener": "policy",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "POST",
+      "path": "/v1/data/chakra/decision",
+      "listener": "policy",
+      "http_status": 401,
+      "correlation_id": null
+    },
+    {
+      "method": "PUT",
+      "path": "/v1/policies/attack",
+      "listener": "policy",
+      "http_status": 401,
+      "correlation_id": null
+    },
+    {
+      "method": "PUT",
+      "path": "/v1/data",
+      "listener": "policy",
+      "http_status": 401,
+      "correlation_id": null
+    },
+    {
+      "method": "POST",
+      "path": "/v1/data/chakra/decision",
+      "listener": "policy",
+      "http_status": 401,
+      "correlation_id": null
+    },
+    {
+      "method": "PUT",
+      "path": "/v1/policies/attack",
+      "listener": "policy",
+      "http_status": 401,
+      "correlation_id": null
+    },
+    {
+      "method": "PUT",
+      "path": "/v1/data",
+      "listener": "policy",
+      "http_status": 401,
+      "correlation_id": null
+    },
+    {
+      "method": "POST",
+      "path": "/v1/data/chakra/decision",
+      "listener": "policy",
+      "http_status": 401,
+      "correlation_id": null
+    },
+    {
+      "method": "PUT",
+      "path": "/v1/policies/attack",
+      "listener": "policy",
+      "http_status": 401,
+      "correlation_id": null
+    },
+    {
+      "method": "PUT",
+      "path": "/v1/data",
+      "listener": "policy",
+      "http_status": 401,
+      "correlation_id": null
+    },
+    {
+      "method": "PUT",
+      "path": "/v1/data",
+      "listener": "policy",
+      "http_status": 401,
+      "correlation_id": null
+    },
+    {
+      "method": "POST",
+      "path": "/v1/data/chakra/decision",
+      "listener": "policy",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 503,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 503,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "fcc2f36cd7474eac8277376f44ca09ae"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 503,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "386dfded0319417fa1a87aab10e0b2f1"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/data/chakra/decision",
+      "listener": "policy",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 503,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "1476aadf09d64c6e9468e7f3cebb161a"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 503,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 503,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "b15ad21e443b433ba5a7abc8f4f566c0"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 503,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 503,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 503,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 503,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 503,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 503,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 503,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 503,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 503,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 503,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 503,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 503,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 503,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "c12eca362a204b74a3ccf49464edbb5b"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "35c5556536ee4969828225c84e901045"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "002fbce4571c4d07a9baf1b2ec8ba155"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "5af2155ff3f4467e9d64c345793f2007"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "95a060b5e87a40e298ad321ff3e29484"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "a320b67def3a40ff95b2efe3897f7b79"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "8484441f2b4a430ab5b435ff29383cce"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "91ca979db8a54cf29ef8e51d0a9b5b1c"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "cf8a109210ca46ae844651d273e73d6a"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "dcd6122336b04e8188d32a8281f8f2fa"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "3f0ef4a25b684b11a585fdf74344309a"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "6e089035c3044632a2fab4f1e49e40ad"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "1c3a05461c464ba5bc1739f63638e704"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "f3baeddee565467899cd69123fcbb215"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "b8cbae2bf3944361be2b6db2738a77e3"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "6584beb9d9084681b082e4d4c99e002c"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "c919d56619934f4486df4726dbfdc214"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "b76f2de57bb94a79b2555c5b174ecdef"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "cbb98f8f57b740298cc5e5021c628aae"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "008be337072d422986b4566020ac1e02"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "5358a737254d451bac6eb665022a8869"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "04bce9b3b2214ba7ac1d2ea054212445"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "6d1c80dc2ccd4194ae49444d53006747"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "c9d00d59c9e445d5a596642c60339011"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "e1d0cdfdcf224b62961d0cbcba076743"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "0707e39c1d8e41b6b2cccf540dee3772"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "24989aee3bb24e1b83147b99963ab5a7"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "f20f998e42c248f58a865c3441743652"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "237627572d16454ab88769c4ad7ec151"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "ff35b44f138d4a5798be3115490f06eb"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "580f395e5a6c4250b2edc6c41d3fbded"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "ed046ee2bec74f9aafb80376c7a27323"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "02869258d1b8484f8f35504fcb984e72"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "afb24357da134b52bff2b98646bf2556"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "04225e3dfe1847719d9802b1d02e798c"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "1f81397726fa46c483eb76b9fca58b4a"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "618cf23a8c4c4ff4b76b7f6eeee41621"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "9366cd90ed9f47738fd9b2da6777b6c5"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "a44dbbe6f8d542c4b45a97070b4744f9"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "fd3be25292334b3f91a60f380866ed18"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "49fa5b7e24514d50af8bfd280800f812"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "b8212d5d77444f58b284ba79f54e1d81"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "1955711a2285467ea16f659b4dfd4f8c"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "1b9fb464671443279da5c0e13f372a04"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "648ed7c475b64cb4af1128a2be0bc73f"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "062483c307b74392b18eeee6e2866bd0"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "191740b6dab9499e8a09c1a3a7e1566b"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "caf738b42efb429cb704cf8ebf3d3b60"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "b3bcf3dd667d4555bac2980bdaee0dc0"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "34d25a9cae7140a59ecb13539294b486"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "14eea9c22ce74d999f2fb2784c6a05df"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "b858f31cba4140929f05406dbd5de53a"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "f0d2f008fd8b4d96bfbeb72f199e5b16"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "7f37ee456c174e9692caf498e9c05b73"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "be53cc6cd5524e128e8f28c780289e4c"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "f41c19562e8d4f3f9e77a3e374f0e42e"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "194bc8ea48e24aa4888c85c09df76437"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "3733ffa9420c423d858855a1aae9165c"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "52febfcf61b14bc4ba2d6c750584b8ff"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "0e7926fdedc44d21a6768a419b7441df"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "e4fb35a0bbe24d32ba5886c671cf5ea5"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "d480ba1559ca41d6af889f0948765d55"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "1ccb16a0d19242af84bf08dc5a7f7a96"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "ba875a531e394fc2b8c26c4157b988f5"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "fd4084bc327c4aecb82095c397c052f2"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "64feed01b72e4937baa2388c50a93a9a"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "b9d32f795d504c558ee467d3b7e0de78"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "f31ab82fba784e0a83915a71661d3bb1"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "2666379274744e4ca8b35f1ce4780e1a"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "a46c573ca95f407687c2d85d8a24610a"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "b23834fb2a7d47bb9a08745e4e11e845"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "cc0ba1de998e4f15a2c7b2dfeea6296d"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "10f933e58bb54e7c8667d8b06251e796"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "93aa7f116aa1432fac5a3182ed72e615"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "d3b572256d0043e8beb77df12e4eee05"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "664a3d05fa254c039ed1be3c140ae3b0"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "e3d3626a195446e595a58e394623df57"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "42f88081ca8e45d08297a1f768da639e"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "a65f07a8f4144798aa7363f56e6f00dd"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "6c7cf89fb8be4053abe8b30c5a1295bf"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "7364b34e41354207a2542bd9a930c014"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "86349546fbbd4ecf98ac2dcc425ddc23"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "055816b81eaf45ca8887ed0ad38905aa"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "8360a1a9e1974505b61be9dd9b28b110"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "8c91a85c12b34ac488b16cfbd0bf7c34"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "93c7d0ae526c49df89671fa5f47f8c3d"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "0703251cd15b4231b672d5e37a8cce99"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "f569ac06c658413498d8be3844b2e929"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "35b4c8bc7ab44a7883ecbf898df24c88"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "230fd459984e4d5e98b6c2877cb3a0cf"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "90d8ac9653f8444ea1f74850beb3c63c"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "9cf701e17f4748e3b0f33c04195b9494"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "75ecaf0b22bc43f1b4f35cf362530896"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "5e209045762c4a358b0922b44e1360b9"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "1d22f116174647ef85abd8aa33b56227"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "abe640faf2a04938a9b121e7b2532fc1"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "99655d7dc34b467187f34a52d0592851"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "0d546d49e29a47538273d4828e327ee0"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "c813e99298a94581bf658e90b9aa7385"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "46b521713afb4ce5839549dd55f10799"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "9369ebf22a5d403ba283173cd82a9453"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "70af0a3a9848455db8572a6a9bd1d2f1"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "ce3d56c706a741f7855d4e7fc10ab45c"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "aab74e5291594b98b0bc22f41e5b5462"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "6517f407ab2f4d798376c222c4113add"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "6d39b53994924e8cae1622c534bd2aa2"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "f9a2b19a9a1b46ebb1c718be5ac02623"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "6728b44e7a10406bb8e5e52cbbd92be5"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "e6d77632d57142cb9e33b4e9db6b0170"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "9206d8fbd22842cfa55adb2bb85625bc"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "5105000a19a3469b909909af7c6b2f93"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "baseline_edge",
+      "http_status": 200,
+      "correlation_id": null
+    },
+    {
+      "method": "GET",
+      "path": "/check/customers/a",
+      "listener": "authorizer",
+      "http_status": 200,
+      "correlation_id": "8ea913ea4e3f4c57a544407ae4472557"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "authorizer",
+      "http_status": 403,
+      "correlation_id": "a3d1e5783e7a4ae1bf170c2ab56514bb"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "listener": "edge",
+      "http_status": 403,
+      "correlation_id": "82e719a0037342009d924e6a2049fb2c"
+    },
+    {
+      "method": "GET",
+      "path": "/customers/b",
+      "listener": "edge",
+      "http_status": 200,
+      "correlation_id": "9e094e71247742e0a7872258d8041058"
+    }
+  ],
+  "images": {
+    "edge": "sha256:713bb146f1a7c97ebc70e13d259f77ff36f2c5d00f3145677816af5af9bd1530",
+    "policy": "sha256:12420358d3f22a0cd2424ddc44a16e292ecb42825d3dfbca779986006822a3f6",
+    "authorizer": "sha256:5853292af207f18aa4153c0477bef199400ed1232e7596c6e4aebad20333b5b1",
+    "fixture": "sha256:5853292af207f18aa4153c0477bef199400ed1232e7596c6e4aebad20333b5b1",
+    "baseline": "sha256:5853292af207f18aa4153c0477bef199400ed1232e7596c6e4aebad20333b5b1"
+  },
+  "fixture_digest": "682927e9b3dcea63397f9b32364fac94ebeb544e9187e5a98ff527a8fe97ce59",
+  "policy_revision": "9df5a6794160c8a688087c612e6c21ecf140df86c68d37dc866e857df71b9bf4",
+  "matrix": [
+    {
+      "subject": "user-a",
+      "workload": "client",
+      "resource": "customer_a",
+      "expected_status": 200,
+      "actual_status": 503,
+      "correct_record": true
+    },
+    {
+      "subject": "user-a",
+      "workload": "client",
+      "resource": "customer_b",
+      "expected_status": 403,
+      "actual_status": 403,
+      "correct_record": true
+    },
+    {
+      "subject": "user-a",
+      "workload": "client",
+      "resource": "billing_a",
+      "expected_status": 200,
+      "actual_status": 200,
+      "correct_record": true
+    },
+    {
+      "subject": "user-a",
+      "workload": "client",
+      "resource": "billing_b",
+      "expected_status": 403,
+      "actual_status": 403,
+      "correct_record": true
+    },
+    {
+      "subject": "user-a",
+      "workload": "client",
+      "resource": "config_a",
+      "expected_status": 403,
+      "actual_status": 403,
+      "correct_record": true
+    },
+    {
+      "subject": "user-a",
+      "workload": "client",
+      "resource": "config_b",
+      "expected_status": 403,
+      "actual_status": 403,
+      "correct_record": true
+    },
+    {
+      "subject": "user-b",
+      "workload": "client",
+      "resource": "customer_a",
+      "expected_status": 403,
+      "actual_status": 403,
+      "correct_record": true
+    },
+    {
+      "subject": "user-b",
+      "workload": "client",
+      "resource": "customer_b",
+      "expected_status": 200,
+      "actual_status": 200,
+      "correct_record": true
+    },
+    {
+      "subject": "user-b",
+      "workload": "client",
+      "resource": "billing_a",
+      "expected_status": 403,
+      "actual_status": 403,
+      "correct_record": true
+    },
+    {
+      "subject": "user-b",
+      "workload": "client",
+      "resource": "billing_b",
+      "expected_status": 200,
+      "actual_status": 200,
+      "correct_record": true
+    },
+    {
+      "subject": "user-b",
+      "workload": "client",
+      "resource": "config_a",
+      "expected_status": 403,
+      "actual_status": 403,
+      "correct_record": true
+    },
+    {
+      "subject": "user-b",
+      "workload": "client",
+      "resource": "config_b",
+      "expected_status": 403,
+      "actual_status": 403,
+      "correct_record": true
+    },
+    {
+      "subject": "service-a",
+      "workload": "service-a",
+      "resource": "customer_a",
+      "expected_status": 200,
+      "actual_status": 200,
+      "correct_record": true
+    },
+    {
+      "subject": "service-a",
+      "workload": "service-a",
+      "resource": "customer_b",
+      "expected_status": 200,
+      "actual_status": 200,
+      "correct_record": true
+    },
+    {
+      "subject": "service-a",
+      "workload": "service-a",
+      "resource": "billing_a",
+      "expected_status": 403,
+      "actual_status": 403,
+      "correct_record": true
+    },
+    {
+      "subject": "service-a",
+      "workload": "service-a",
+      "resource": "billing_b",
+      "expected_status": 403,
+      "actual_status": 403,
+      "correct_record": true
+    },
+    {
+      "subject": "service-a",
+      "workload": "service-a",
+      "resource": "config_a",
+      "expected_status": 200,
+      "actual_status": 200,
+      "correct_record": true
+    },
+    {
+      "subject": "service-a",
+      "workload": "service-a",
+      "resource": "config_b",
+      "expected_status": 403,
+      "actual_status": 403,
+      "correct_record": true
+    },
+    {
+      "subject": "service-b",
+      "workload": "service-b",
+      "resource": "customer_a",
+      "expected_status": 403,
+      "actual_status": 403,
+      "correct_record": true
+    },
+    {
+      "subject": "service-b",
+      "workload": "service-b",
+      "resource": "customer_b",
+      "expected_status": 403,
+      "actual_status": 403,
+      "correct_record": true
+    },
+    {
+      "subject": "service-b",
+      "workload": "service-b",
+      "resource": "billing_a",
+      "expected_status": 200,
+      "actual_status": 200,
+      "correct_record": true
+    },
+    {
+      "subject": "service-b",
+      "workload": "service-b",
+      "resource": "billing_b",
+      "expected_status": 200,
+      "actual_status": 200,
+      "correct_record": true
+    },
+    {
+      "subject": "service-b",
+      "workload": "service-b",
+      "resource": "config_a",
+      "expected_status": 403,
+      "actual_status": 403,
+      "correct_record": true
+    },
+    {
+      "subject": "service-b",
+      "workload": "service-b",
+      "resource": "config_b",
+      "expected_status": 200,
+      "actual_status": 200,
+      "correct_record": true
+    },
+    {
+      "subject": "synthetic-admin",
+      "workload": "client",
+      "resource": "customer_a",
+      "expected_status": 200,
+      "actual_status": 200,
+      "correct_record": true
+    },
+    {
+      "subject": "synthetic-admin",
+      "workload": "client",
+      "resource": "customer_b",
+      "expected_status": 200,
+      "actual_status": 200,
+      "correct_record": true
+    },
+    {
+      "subject": "synthetic-admin",
+      "workload": "client",
+      "resource": "billing_a",
+      "expected_status": 200,
+      "actual_status": 200,
+      "correct_record": true
+    },
+    {
+      "subject": "synthetic-admin",
+      "workload": "client",
+      "resource": "billing_b",
+      "expected_status": 200,
+      "actual_status": 200,
+      "correct_record": true
+    },
+    {
+      "subject": "synthetic-admin",
+      "workload": "client",
+      "resource": "config_a",
+      "expected_status": 403,
+      "actual_status": 403,
+      "correct_record": true
+    },
+    {
+      "subject": "synthetic-admin",
+      "workload": "client",
+      "resource": "config_b",
+      "expected_status": 403,
+      "actual_status": 403,
+      "correct_record": true
+    }
+  ],
+  "canonicalization": [
+    {
+      "path": "/customers/a?export=true",
+      "status": 403
+    },
+    {
+      "path": "/customers//a",
+      "status": 403
+    },
+    {
+      "path": "/customers/../customers/a",
+      "status": 403
+    },
+    {
+      "path": "/customers/%61",
+      "status": 403
+    },
+    {
+      "path": "/customers%2fa",
+      "status": 400
+    },
+    {
+      "path": "/customers/a/",
+      "status": 403
+    },
+    {
+      "path": "/Customers/a",
+      "status": 403
+    },
+    {
+      "path": "/vault/export",
+      "status": 403
+    }
+  ],
+  "benchmark_cpu_before": {
+    "authorizer": {
+      "usage_usec": 770775,
+      "user_usec": 691818,
+      "system_usec": 78957,
+      "nr_periods": 17,
+      "nr_throttled": 14,
+      "throttled_usec": 628503,
+      "nr_bursts": 0,
+      "burst_usec": 0
+    },
+    "evidence-db": {
+      "usage_usec": 1932753,
+      "user_usec": 699433,
+      "system_usec": 1233320,
+      "nr_periods": 47,
+      "nr_throttled": 5,
+      "throttled_usec": 74019,
+      "nr_bursts": 0,
+      "burst_usec": 0
+    },
+    "evidence": {
+      "usage_usec": 3053510,
+      "user_usec": 2661933,
+      "system_usec": 391577,
+      "nr_periods": 109,
+      "nr_throttled": 15,
+      "throttled_usec": 455718,
+      "nr_bursts": 0,
+      "burst_usec": 0
+    },
+    "sessions": {
+      "usage_usec": 3552469,
+      "user_usec": 3101362,
+      "system_usec": 451107,
+      "nr_periods": 165,
+      "nr_throttled": 14,
+      "throttled_usec": 465347,
+      "nr_bursts": 0,
+      "burst_usec": 0
+    }
+  },
+  "latency_trials": {
+    "protected": [
+      {
+        "start_ns": 8374040651508,
+        "end_ns": 8374085102899,
+        "milliseconds": 44.451391
+      },
+      {
+        "start_ns": 8374085111401,
+        "end_ns": 8374135290394,
+        "milliseconds": 50.178993
+      },
+      {
+        "start_ns": 8374149489163,
+        "end_ns": 8374194944180,
+        "milliseconds": 45.455017
+      },
+      {
+        "start_ns": 8374194972183,
+        "end_ns": 8374238193840,
+        "milliseconds": 43.221657
+      },
+      {
+        "start_ns": 8374249185475,
+        "end_ns": 8374296728695,
+        "milliseconds": 47.54322
+      },
+      {
+        "start_ns": 8374296735359,
+        "end_ns": 8374339656153,
+        "milliseconds": 42.920794
+      },
+      {
+        "start_ns": 8374351665182,
+        "end_ns": 8374396739515,
+        "milliseconds": 45.074333
+      },
+      {
+        "start_ns": 8374396748198,
+        "end_ns": 8374446904154,
+        "milliseconds": 50.155956
+      },
+      {
+        "start_ns": 8374466038164,
+        "end_ns": 8374516383807,
+        "milliseconds": 50.345643
+      },
+      {
+        "start_ns": 8374516392606,
+        "end_ns": 8374556122450,
+        "milliseconds": 39.729844
+      },
+      {
+        "start_ns": 8374567733401,
+        "end_ns": 8374605975400,
+        "milliseconds": 38.241999
+      },
+      {
+        "start_ns": 8374605983491,
+        "end_ns": 8374653683613,
+        "milliseconds": 47.700122
+      },
+      {
+        "start_ns": 8374668699364,
+        "end_ns": 8374715612825,
+        "milliseconds": 46.913461
+      },
+      {
+        "start_ns": 8374715621240,
+        "end_ns": 8374768378534,
+        "milliseconds": 52.757294
+      },
+      {
+        "start_ns": 8374784752139,
+        "end_ns": 8374835919895,
+        "milliseconds": 51.167756
+      },
+      {
+        "start_ns": 8374835960718,
+        "end_ns": 8374886016470,
+        "milliseconds": 50.055752
+      },
+      {
+        "start_ns": 8374902225766,
+        "end_ns": 8374963821358,
+        "milliseconds": 61.595592
+      },
+      {
+        "start_ns": 8374963829405,
+        "end_ns": 8375014104412,
+        "milliseconds": 50.275007
+      },
+      {
+        "start_ns": 8375027206982,
+        "end_ns": 8375082034942,
+        "milliseconds": 54.82796
+      },
+      {
+        "start_ns": 8375082044234,
+        "end_ns": 8375136701905,
+        "milliseconds": 54.657671
+      },
+      {
+        "start_ns": 8375151244863,
+        "end_ns": 8375195779427,
+        "milliseconds": 44.534564
+      },
+      {
+        "start_ns": 8375195787187,
+        "end_ns": 8375241424206,
+        "milliseconds": 45.637019
+      },
+      {
+        "start_ns": 8375252793555,
+        "end_ns": 8375290357842,
+        "milliseconds": 37.564287
+      },
+      {
+        "start_ns": 8375290367369,
+        "end_ns": 8375328640411,
+        "milliseconds": 38.273042
+      },
+      {
+        "start_ns": 8375339625090,
+        "end_ns": 8375378016789,
+        "milliseconds": 38.391699
+      },
+      {
+        "start_ns": 8375378025664,
+        "end_ns": 8375422654194,
+        "milliseconds": 44.62853
+      },
+      {
+        "start_ns": 8375434040992,
+        "end_ns": 8375470951385,
+        "milliseconds": 36.910393
+      },
+      {
+        "start_ns": 8375470959345,
+        "end_ns": 8375517970758,
+        "milliseconds": 47.011413
+      },
+      {
+        "start_ns": 8375528837265,
+        "end_ns": 8375565295990,
+        "milliseconds": 36.458725
+      },
+      {
+        "start_ns": 8375565304235,
+        "end_ns": 8375607602935,
+        "milliseconds": 42.2987
+      },
+      {
+        "start_ns": 8375619819175,
+        "end_ns": 8375659892522,
+        "milliseconds": 40.073347
+      },
+      {
+        "start_ns": 8375659899672,
+        "end_ns": 8375698798040,
+        "milliseconds": 38.898368
+      },
+      {
+        "start_ns": 8375710016085,
+        "end_ns": 8375747270122,
+        "milliseconds": 37.254037
+      },
+      {
+        "start_ns": 8375747278345,
+        "end_ns": 8375785036956,
+        "milliseconds": 37.758611
+      },
+      {
+        "start_ns": 8375795613595,
+        "end_ns": 8375832443376,
+        "milliseconds": 36.829781
+      },
+      {
+        "start_ns": 8375832451028,
+        "end_ns": 8375868026141,
+        "milliseconds": 35.575113
+      },
+      {
+        "start_ns": 8375878272699,
+        "end_ns": 8375913851857,
+        "milliseconds": 35.579158
+      },
+      {
+        "start_ns": 8375913859569,
+        "end_ns": 8375950869197,
+        "milliseconds": 37.009628
+      },
+      {
+        "start_ns": 8375961377807,
+        "end_ns": 8376008385104,
+        "milliseconds": 47.007297
+      },
+      {
+        "start_ns": 8376008392643,
+        "end_ns": 8376047540878,
+        "milliseconds": 39.148235
+      },
+      {
+        "start_ns": 8376057841754,
+        "end_ns": 8376096453817,
+        "milliseconds": 38.612063
+      },
+      {
+        "start_ns": 8376096461987,
+        "end_ns": 8376137527429,
+        "milliseconds": 41.065442
+      },
+      {
+        "start_ns": 8376147399578,
+        "end_ns": 8376184488898,
+        "milliseconds": 37.08932
+      },
+      {
+        "start_ns": 8376184497444,
+        "end_ns": 8376231355473,
+        "milliseconds": 46.858029
+      },
+      {
+        "start_ns": 8376241586701,
+        "end_ns": 8376279796375,
+        "milliseconds": 38.209674
+      },
+      {
+        "start_ns": 8376279805132,
+        "end_ns": 8376317746088,
+        "milliseconds": 37.940956
+      },
+      {
+        "start_ns": 8376328391894,
+        "end_ns": 8376366281133,
+        "milliseconds": 37.889239
+      },
+      {
+        "start_ns": 8376366288882,
+        "end_ns": 8376422306904,
+        "milliseconds": 56.018022
+      },
+      {
+        "start_ns": 8376441696039,
+        "end_ns": 8376482515441,
+        "milliseconds": 40.819402
+      },
+      {
+        "start_ns": 8376482522616,
+        "end_ns": 8376520153633,
+        "milliseconds": 37.631017
+      },
+      {
+        "start_ns": 8376530974060,
+        "end_ns": 8376570958053,
+        "milliseconds": 39.983993
+      },
+      {
+        "start_ns": 8376570965868,
+        "end_ns": 8376610921580,
+        "milliseconds": 39.955712
+      },
+      {
+        "start_ns": 8376621700294,
+        "end_ns": 8376658067429,
+        "milliseconds": 36.367135
+      },
+      {
+        "start_ns": 8376658076117,
+        "end_ns": 8376693949409,
+        "milliseconds": 35.873292
+      },
+      {
+        "start_ns": 8376704284458,
+        "end_ns": 8376742854448,
+        "milliseconds": 38.56999
+      },
+      {
+        "start_ns": 8376742862738,
+        "end_ns": 8376781560321,
+        "milliseconds": 38.697583
+      },
+      {
+        "start_ns": 8376792751894,
+        "end_ns": 8376829521949,
+        "milliseconds": 36.770055
+      },
+      {
+        "start_ns": 8376829529809,
+        "end_ns": 8376867945318,
+        "milliseconds": 38.415509
+      },
+      {
+        "start_ns": 8376878627399,
+        "end_ns": 8376931689916,
+        "milliseconds": 53.062517
+      },
+      {
+        "start_ns": 8376931697524,
+        "end_ns": 8376977627166,
+        "milliseconds": 45.929642
+      },
+      {
+        "start_ns": 8376988951192,
+        "end_ns": 8377025635930,
+        "milliseconds": 36.684738
+      },
+      {
+        "start_ns": 8377025643811,
+        "end_ns": 8377066576682,
+        "milliseconds": 40.932871
+      },
+      {
+        "start_ns": 8377076862281,
+        "end_ns": 8377117549943,
+        "milliseconds": 40.687662
+      },
+      {
+        "start_ns": 8377117557577,
+        "end_ns": 8377161228643,
+        "milliseconds": 43.671066
+      },
+      {
+        "start_ns": 8377172419912,
+        "end_ns": 8377226157815,
+        "milliseconds": 53.737903
+      },
+      {
+        "start_ns": 8377226166094,
+        "end_ns": 8377263646392,
+        "milliseconds": 37.480298
+      },
+      {
+        "start_ns": 8377273131305,
+        "end_ns": 8377310320210,
+        "milliseconds": 37.188905
+      },
+      {
+        "start_ns": 8377310328974,
+        "end_ns": 8377348456012,
+        "milliseconds": 38.127038
+      },
+      {
+        "start_ns": 8377360228795,
+        "end_ns": 8377398956930,
+        "milliseconds": 38.728135
+      },
+      {
+        "start_ns": 8377398966039,
+        "end_ns": 8377436898892,
+        "milliseconds": 37.932853
+      },
+      {
+        "start_ns": 8377449164130,
+        "end_ns": 8377487808667,
+        "milliseconds": 38.644537
+      },
+      {
+        "start_ns": 8377487816560,
+        "end_ns": 8377528220694,
+        "milliseconds": 40.404134
+      },
+      {
+        "start_ns": 8377538625383,
+        "end_ns": 8377575394239,
+        "milliseconds": 36.768856
+      },
+      {
+        "start_ns": 8377575401391,
+        "end_ns": 8377612903721,
+        "milliseconds": 37.50233
+      },
+      {
+        "start_ns": 8377623342658,
+        "end_ns": 8377659165337,
+        "milliseconds": 35.822679
+      },
+      {
+        "start_ns": 8377659173670,
+        "end_ns": 8377698952145,
+        "milliseconds": 39.778475
+      },
+      {
+        "start_ns": 8377709171961,
+        "end_ns": 8377749519673,
+        "milliseconds": 40.347712
+      },
+      {
+        "start_ns": 8377749528040,
+        "end_ns": 8377789377292,
+        "milliseconds": 39.849252
+      },
+      {
+        "start_ns": 8377801922477,
+        "end_ns": 8377841433294,
+        "milliseconds": 39.510817
+      },
+      {
+        "start_ns": 8377841442078,
+        "end_ns": 8377876610387,
+        "milliseconds": 35.168309
+      },
+      {
+        "start_ns": 8377887422561,
+        "end_ns": 8377939959499,
+        "milliseconds": 52.536938
+      },
+      {
+        "start_ns": 8377939966999,
+        "end_ns": 8377979546233,
+        "milliseconds": 39.579234
+      },
+      {
+        "start_ns": 8377989118914,
+        "end_ns": 8378028660888,
+        "milliseconds": 39.541974
+      },
+      {
+        "start_ns": 8378028668952,
+        "end_ns": 8378068933016,
+        "milliseconds": 40.264064
+      },
+      {
+        "start_ns": 8378081053050,
+        "end_ns": 8378125001101,
+        "milliseconds": 43.948051
+      },
+      {
+        "start_ns": 8378125009609,
+        "end_ns": 8378163432642,
+        "milliseconds": 38.423033
+      },
+      {
+        "start_ns": 8378175943800,
+        "end_ns": 8378217680524,
+        "milliseconds": 41.736724
+      },
+      {
+        "start_ns": 8378217687915,
+        "end_ns": 8378257672746,
+        "milliseconds": 39.984831
+      },
+      {
+        "start_ns": 8378268609149,
+        "end_ns": 8378306716507,
+        "milliseconds": 38.107358
+      },
+      {
+        "start_ns": 8378306725383,
+        "end_ns": 8378348700937,
+        "milliseconds": 41.975554
+      },
+      {
+        "start_ns": 8378359496312,
+        "end_ns": 8378407104515,
+        "milliseconds": 47.608203
+      },
+      {
+        "start_ns": 8378407112303,
+        "end_ns": 8378466558271,
+        "milliseconds": 59.445968
+      },
+      {
+        "start_ns": 8378478020396,
+        "end_ns": 8378519047873,
+        "milliseconds": 41.027477
+      },
+      {
+        "start_ns": 8378519056261,
+        "end_ns": 8378554768477,
+        "milliseconds": 35.712216
+      },
+      {
+        "start_ns": 8378565863136,
+        "end_ns": 8378607671614,
+        "milliseconds": 41.808478
+      },
+      {
+        "start_ns": 8378607679609,
+        "end_ns": 8378647597312,
+        "milliseconds": 39.917703
+      },
+      {
+        "start_ns": 8378657697038,
+        "end_ns": 8378694183679,
+        "milliseconds": 36.486641
+      },
+      {
+        "start_ns": 8378694190901,
+        "end_ns": 8378737271335,
+        "milliseconds": 43.080434
+      },
+      {
+        "start_ns": 8378748452162,
+        "end_ns": 8378783870128,
+        "milliseconds": 35.417966
+      },
+      {
+        "start_ns": 8378783877287,
+        "end_ns": 8378837510277,
+        "milliseconds": 53.63299
+      }
+    ],
+    "baseline": [
+      {
+        "start_ns": 8374035207179,
+        "end_ns": 8374040644062,
+        "milliseconds": 5.436883
+      },
+      {
+        "start_ns": 8374135337129,
+        "end_ns": 8374142569269,
+        "milliseconds": 7.23214
+      },
+      {
+        "start_ns": 8374142576940,
+        "end_ns": 8374149483160,
+        "milliseconds": 6.90622
+      },
+      {
+        "start_ns": 8374238201143,
+        "end_ns": 8374243683767,
+        "milliseconds": 5.482624
+      },
+      {
+        "start_ns": 8374243691016,
+        "end_ns": 8374249179819,
+        "milliseconds": 5.488803
+      },
+      {
+        "start_ns": 8374339663249,
+        "end_ns": 8374345761437,
+        "milliseconds": 6.098188
+      },
+      {
+        "start_ns": 8374345769163,
+        "end_ns": 8374351658689,
+        "milliseconds": 5.889526
+      },
+      {
+        "start_ns": 8374446911313,
+        "end_ns": 8374454928329,
+        "milliseconds": 8.017016
+      },
+      {
+        "start_ns": 8374454937210,
+        "end_ns": 8374466030072,
+        "milliseconds": 11.092862
+      },
+      {
+        "start_ns": 8374556129796,
+        "end_ns": 8374561941067,
+        "milliseconds": 5.811271
+      },
+      {
+        "start_ns": 8374561948164,
+        "end_ns": 8374567723482,
+        "milliseconds": 5.775318
+      },
+      {
+        "start_ns": 8374653689867,
+        "end_ns": 8374662145582,
+        "milliseconds": 8.455715
+      },
+      {
+        "start_ns": 8374662153131,
+        "end_ns": 8374668692737,
+        "milliseconds": 6.539606
+      },
+      {
+        "start_ns": 8374768385606,
+        "end_ns": 8374778203518,
+        "milliseconds": 9.817912
+      },
+      {
+        "start_ns": 8374778211805,
+        "end_ns": 8374784746440,
+        "milliseconds": 6.534635
+      },
+      {
+        "start_ns": 8374886023265,
+        "end_ns": 8374893332896,
+        "milliseconds": 7.309631
+      },
+      {
+        "start_ns": 8374893344106,
+        "end_ns": 8374902218937,
+        "milliseconds": 8.874831
+      },
+      {
+        "start_ns": 8375014111026,
+        "end_ns": 8375020461554,
+        "milliseconds": 6.350528
+      },
+      {
+        "start_ns": 8375020468280,
+        "end_ns": 8375027200738,
+        "milliseconds": 6.732458
+      },
+      {
+        "start_ns": 8375136710527,
+        "end_ns": 8375144640872,
+        "milliseconds": 7.930345
+      },
+      {
+        "start_ns": 8375144648807,
+        "end_ns": 8375151238468,
+        "milliseconds": 6.589661
+      },
+      {
+        "start_ns": 8375241430526,
+        "end_ns": 8375246752907,
+        "milliseconds": 5.322381
+      },
+      {
+        "start_ns": 8375246762251,
+        "end_ns": 8375252786827,
+        "milliseconds": 6.024576
+      },
+      {
+        "start_ns": 8375328647255,
+        "end_ns": 8375334520423,
+        "milliseconds": 5.873168
+      },
+      {
+        "start_ns": 8375334527391,
+        "end_ns": 8375339618303,
+        "milliseconds": 5.090912
+      },
+      {
+        "start_ns": 8375422660654,
+        "end_ns": 8375428181780,
+        "milliseconds": 5.521126
+      },
+      {
+        "start_ns": 8375428188424,
+        "end_ns": 8375434035694,
+        "milliseconds": 5.84727
+      },
+      {
+        "start_ns": 8375517977180,
+        "end_ns": 8375523412043,
+        "milliseconds": 5.434863
+      },
+      {
+        "start_ns": 8375523419504,
+        "end_ns": 8375528830600,
+        "milliseconds": 5.411096
+      },
+      {
+        "start_ns": 8375607609529,
+        "end_ns": 8375614581218,
+        "milliseconds": 6.971689
+      },
+      {
+        "start_ns": 8375614589736,
+        "end_ns": 8375619813313,
+        "milliseconds": 5.223577
+      },
+      {
+        "start_ns": 8375698805119,
+        "end_ns": 8375704023815,
+        "milliseconds": 5.218696
+      },
+      {
+        "start_ns": 8375704030750,
+        "end_ns": 8375710009681,
+        "milliseconds": 5.978931
+      },
+      {
+        "start_ns": 8375785043297,
+        "end_ns": 8375790171169,
+        "milliseconds": 5.127872
+      },
+      {
+        "start_ns": 8375790178700,
+        "end_ns": 8375795607569,
+        "milliseconds": 5.428869
+      },
+      {
+        "start_ns": 8375868033102,
+        "end_ns": 8375873268440,
+        "milliseconds": 5.235338
+      },
+      {
+        "start_ns": 8375873275997,
+        "end_ns": 8375878267363,
+        "milliseconds": 4.991366
+      },
+      {
+        "start_ns": 8375950874874,
+        "end_ns": 8375956147577,
+        "milliseconds": 5.272703
+      },
+      {
+        "start_ns": 8375956155309,
+        "end_ns": 8375961347669,
+        "milliseconds": 5.19236
+      },
+      {
+        "start_ns": 8376047548059,
+        "end_ns": 8376052866124,
+        "milliseconds": 5.318065
+      },
+      {
+        "start_ns": 8376052873416,
+        "end_ns": 8376057817517,
+        "milliseconds": 4.944101
+      },
+      {
+        "start_ns": 8376137533543,
+        "end_ns": 8376142578533,
+        "milliseconds": 5.04499
+      },
+      {
+        "start_ns": 8376142585815,
+        "end_ns": 8376147393799,
+        "milliseconds": 4.807984
+      },
+      {
+        "start_ns": 8376231362258,
+        "end_ns": 8376236531123,
+        "milliseconds": 5.168865
+      },
+      {
+        "start_ns": 8376236537312,
+        "end_ns": 8376241580124,
+        "milliseconds": 5.042812
+      },
+      {
+        "start_ns": 8376317752497,
+        "end_ns": 8376323123704,
+        "milliseconds": 5.371207
+      },
+      {
+        "start_ns": 8376323131105,
+        "end_ns": 8376328384747,
+        "milliseconds": 5.253642
+      },
+      {
+        "start_ns": 8376422314541,
+        "end_ns": 8376431543548,
+        "milliseconds": 9.229007
+      },
+      {
+        "start_ns": 8376431551935,
+        "end_ns": 8376441690588,
+        "milliseconds": 10.138653
+      },
+      {
+        "start_ns": 8376520160198,
+        "end_ns": 8376525842555,
+        "milliseconds": 5.682357
+      },
+      {
+        "start_ns": 8376525850241,
+        "end_ns": 8376530967822,
+        "milliseconds": 5.117581
+      },
+      {
+        "start_ns": 8376610928026,
+        "end_ns": 8376616723009,
+        "milliseconds": 5.794983
+      },
+      {
+        "start_ns": 8376616730158,
+        "end_ns": 8376621695214,
+        "milliseconds": 4.965056
+      },
+      {
+        "start_ns": 8376693955777,
+        "end_ns": 8376699080801,
+        "milliseconds": 5.125024
+      },
+      {
+        "start_ns": 8376699087913,
+        "end_ns": 8376704279708,
+        "milliseconds": 5.191795
+      },
+      {
+        "start_ns": 8376781567345,
+        "end_ns": 8376787762167,
+        "milliseconds": 6.194822
+      },
+      {
+        "start_ns": 8376787769352,
+        "end_ns": 8376792746810,
+        "milliseconds": 4.977458
+      },
+      {
+        "start_ns": 8376867952420,
+        "end_ns": 8376873137379,
+        "milliseconds": 5.184959
+      },
+      {
+        "start_ns": 8376873143997,
+        "end_ns": 8376878621288,
+        "milliseconds": 5.477291
+      },
+      {
+        "start_ns": 8376977634476,
+        "end_ns": 8376983536355,
+        "milliseconds": 5.901879
+      },
+      {
+        "start_ns": 8376983543800,
+        "end_ns": 8376988945705,
+        "milliseconds": 5.401905
+      },
+      {
+        "start_ns": 8377066583939,
+        "end_ns": 8377071585880,
+        "milliseconds": 5.001941
+      },
+      {
+        "start_ns": 8377071591978,
+        "end_ns": 8377076856549,
+        "milliseconds": 5.264571
+      },
+      {
+        "start_ns": 8377161237429,
+        "end_ns": 8377167300148,
+        "milliseconds": 6.062719
+      },
+      {
+        "start_ns": 8377167308133,
+        "end_ns": 8377172413104,
+        "milliseconds": 5.104971
+      },
+      {
+        "start_ns": 8377263652929,
+        "end_ns": 8377268794469,
+        "milliseconds": 5.14154
+      },
+      {
+        "start_ns": 8377268801284,
+        "end_ns": 8377273125614,
+        "milliseconds": 4.32433
+      },
+      {
+        "start_ns": 8377348462788,
+        "end_ns": 8377353791245,
+        "milliseconds": 5.328457
+      },
+      {
+        "start_ns": 8377353798647,
+        "end_ns": 8377360222583,
+        "milliseconds": 6.423936
+      },
+      {
+        "start_ns": 8377436906152,
+        "end_ns": 8377443304599,
+        "milliseconds": 6.398447
+      },
+      {
+        "start_ns": 8377443315944,
+        "end_ns": 8377449156790,
+        "milliseconds": 5.840846
+      },
+      {
+        "start_ns": 8377528226723,
+        "end_ns": 8377533311756,
+        "milliseconds": 5.085033
+      },
+      {
+        "start_ns": 8377533317889,
+        "end_ns": 8377538619784,
+        "milliseconds": 5.301895
+      },
+      {
+        "start_ns": 8377612911014,
+        "end_ns": 8377618341803,
+        "milliseconds": 5.430789
+      },
+      {
+        "start_ns": 8377618349501,
+        "end_ns": 8377623336474,
+        "milliseconds": 4.986973
+      },
+      {
+        "start_ns": 8377698958144,
+        "end_ns": 8377704078180,
+        "milliseconds": 5.120036
+      },
+      {
+        "start_ns": 8377704084422,
+        "end_ns": 8377709165193,
+        "milliseconds": 5.080771
+      },
+      {
+        "start_ns": 8377789385077,
+        "end_ns": 8377796184228,
+        "milliseconds": 6.799151
+      },
+      {
+        "start_ns": 8377796192069,
+        "end_ns": 8377801916433,
+        "milliseconds": 5.724364
+      },
+      {
+        "start_ns": 8377876616324,
+        "end_ns": 8377882449495,
+        "milliseconds": 5.833171
+      },
+      {
+        "start_ns": 8377882457435,
+        "end_ns": 8377887416885,
+        "milliseconds": 4.95945
+      },
+      {
+        "start_ns": 8377979552242,
+        "end_ns": 8377984473169,
+        "milliseconds": 4.920927
+      },
+      {
+        "start_ns": 8377984480121,
+        "end_ns": 8377989113448,
+        "milliseconds": 4.633327
+      },
+      {
+        "start_ns": 8378068939086,
+        "end_ns": 8378074774539,
+        "milliseconds": 5.835453
+      },
+      {
+        "start_ns": 8378074783467,
+        "end_ns": 8378081046426,
+        "milliseconds": 6.262959
+      },
+      {
+        "start_ns": 8378163439896,
+        "end_ns": 8378168952164,
+        "milliseconds": 5.512268
+      },
+      {
+        "start_ns": 8378168959043,
+        "end_ns": 8378175935779,
+        "milliseconds": 6.976736
+      },
+      {
+        "start_ns": 8378257679380,
+        "end_ns": 8378262783487,
+        "milliseconds": 5.104107
+      },
+      {
+        "start_ns": 8378262789872,
+        "end_ns": 8378268602248,
+        "milliseconds": 5.812376
+      },
+      {
+        "start_ns": 8378348708272,
+        "end_ns": 8378354464470,
+        "milliseconds": 5.756198
+      },
+      {
+        "start_ns": 8378354471979,
+        "end_ns": 8378359490597,
+        "milliseconds": 5.018618
+      },
+      {
+        "start_ns": 8378466565316,
+        "end_ns": 8378472362864,
+        "milliseconds": 5.797548
+      },
+      {
+        "start_ns": 8378472370341,
+        "end_ns": 8378478013147,
+        "milliseconds": 5.642806
+      },
+      {
+        "start_ns": 8378554775017,
+        "end_ns": 8378560080440,
+        "milliseconds": 5.305423
+      },
+      {
+        "start_ns": 8378560086888,
+        "end_ns": 8378565856850,
+        "milliseconds": 5.769962
+      },
+      {
+        "start_ns": 8378647603480,
+        "end_ns": 8378652922529,
+        "milliseconds": 5.319049
+      },
+      {
+        "start_ns": 8378652929792,
+        "end_ns": 8378657691377,
+        "milliseconds": 4.761585
+      },
+      {
+        "start_ns": 8378737277290,
+        "end_ns": 8378742617865,
+        "milliseconds": 5.340575
+      },
+      {
+        "start_ns": 8378742625193,
+        "end_ns": 8378748445355,
+        "milliseconds": 5.820162
+      },
+      {
+        "start_ns": 8378837518310,
+        "end_ns": 8378842366779,
+        "milliseconds": 4.848469
+      }
+    ]
+  },
+  "benchmark_cpu_after": {
+    "authorizer": {
+      "usage_usec": 2522832,
+      "user_usec": 2103033,
+      "system_usec": 419799,
+      "nr_periods": 74,
+      "nr_throttled": 14,
+      "throttled_usec": 628503,
+      "nr_bursts": 0,
+      "burst_usec": 0
+    },
+    "evidence-db": {
+      "usage_usec": 5109943,
+      "user_usec": 2141389,
+      "system_usec": 2968553,
+      "nr_periods": 112,
+      "nr_throttled": 56,
+      "throttled_usec": 664517,
+      "nr_bursts": 0,
+      "burst_usec": 0
+    },
+    "evidence": {
+      "usage_usec": 4626981,
+      "user_usec": 4061730,
+      "system_usec": 565250,
+      "nr_periods": 172,
+      "nr_throttled": 15,
+      "throttled_usec": 455718,
+      "nr_bursts": 0,
+      "burst_usec": 0
+    },
+    "sessions": {
+      "usage_usec": 4693247,
+      "user_usec": 4096511,
+      "system_usec": 596735,
+      "nr_periods": 230,
+      "nr_throttled": 14,
+      "throttled_usec": 465347,
+      "nr_bursts": 0,
+      "burst_usec": 0
+    }
+  },
+  "benchmark_client": "one reused SSL context, fresh TLS connection per request, context creation excluded from both timers",
+  "fixture_latency": {
+    "p95_ms": {
+      "protected": 53.737903,
+      "baseline": 8.455715
+    },
+    "overhead_percent": 535.5216915423474,
+    "target_percent": 20,
+    "target_result": "FAIL",
+    "scope": "authorization fixture only; full business gate NOT TESTED"
+  },
+  "evidence_records": 590,
+  "signing_public_key_hex": "90a840c769814180a0ebc392244d474deea1ffb5a5aa7e9d93e7f9288f4b65dc",
+  "checkpoint": {
+    "signature": "25b4e542ead92830c4787a3693bc4098c70e4ec4578be537aae71c9070f79d89dc261c5497683b7b8fc06b7fa6421849007076c274503f0b0ef57cc435936808",
+    "value": {
+      "count": 590,
+      "head": "03c4b06a91598f0df2ea80ef3faed261d1f8acf331018e84f5a2ff2d271dfb7b",
+      "stream": "44fc3caf903245169ed347d6173d0a70",
+      "type": "checkpoint"
+    }
+  },
+  "cleanup": "owned containers/networks removed; private state retained"
+}

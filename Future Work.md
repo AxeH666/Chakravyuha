@@ -21,6 +21,7 @@ evidence when a deferred item becomes testable. Keep this register current.
 | FW-06 — BLOCKED | Run actual-provider DRONA evaluation and live narrative demonstration | Provider-neutral/offline parsing tests cannot establish live-model outcomes or ≥200 adversarial-prompt results | PR 19, PRs 22–23/26; G18/G19; H/R, BO-DRONA-COMPROMISED | Owner-selected provider/model, securely supplied credentials, approved redacted-data handling and explicit request/token/spend budget before paid calls; see PA-01 in `pending_answers.md` |
 | FW-07 — NOT TESTED | Complete full acceptance and CEO reproduction after local and deferred checks | Complete v1.0 acceptance requires every mandatory gate, scenario, platform check and evidence prerequisite | PRs 22–26; D11; all 20 gates; all A–T/BO scenarios | All implementation components and meaningful local tests, resolution of relevant FW items, independent reviews and reproducible signed evidence pack |
 | FW-08 — NOT TESTED | Integrate end-to-end credential lineage and reconcile operations after unexpected service exit | Registry fences and closed HTTP streams do not prove Vault-token, business-DB, queued-work or runtime handles are revoked; a crash without a durable close acknowledgement must remain pending | PRs 04, 07–08, 18, 22–23; G02/G03, BO-ROTATED-CREDENTIAL, BO-REENTRY; restart adverse cases | Implement dependent handle adapters and independent runtime exit observation; repeat 100-trial revocation/termination cohorts, active-operation races and restart recovery without inferring exit from a new process |
+| FW-09 — NOT TESTED | Meet and independently validate the unchanged full business-request latency gate; investigate the observed fixture overhead failure | The first real authorization fixture measured p95 232.934 ms protected vs 30.163 ms baseline (672.252% overhead), exceeding 20%; fixture results do not establish the future business gate | PRs 05–06, 08, 23; G16 | Remove transport setup/reconnection overhead without caching authorization or weakening controls; retain all failed runs, freeze genuine matched business workflows, repeat raw p95 measurements and obtain independent review |
 
 PR 02 now records real TLS 1.3/mTLS, non-root/capability/seccomp/cgroup and
 network-none namespace observations in `docs/evidence/pr02-runtime.json`. These
@@ -45,3 +46,9 @@ append-only DB privileges, redaction, integrity/rollback checks and bounded
 full-storage/outage behavior. This advances local implementation without resolving
 FW-02: no separately controlled destination, off-system restoration or independent
 credential/custody tests have occurred. Receipts explicitly say `local_only`.
+
+PR 05 final local authorization cohort: p95 56.017 ms protected versus 7.119 ms
+baseline (686.835% overhead), still FAIL against the fixture 20% target. See
+`docs/evidence/pr05-authorization.json` and `docs/authorization.md` for retained
+initial failures, pooling investigation, timer correction and CPU counters. FW-09
+remains open; no full-business G16 PASS is inferred or threshold relaxed.

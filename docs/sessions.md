@@ -20,7 +20,8 @@ The first exercises the real database contract; the second exercises actual TLS
 requests, cookies/CSRF, stream EOF, fresh access probes and signed evidence delivery.
 Both create unique owned Docker projects and retain private state under `.local/`.
 They are component development commands, not the full PoC or CEO demonstration.
-Independent PR 04 review is required before merge.
+PR 04 passed separate AI review and merged; its review and scoped evidence are
+linked in the implementation ledger.
 
 To retain a local synthetic registry between requests:
 

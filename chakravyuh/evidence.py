@@ -16,9 +16,10 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey,
 
 ZERO = "0" * 64
 DOMAIN = b"CHAKRAVYUH-EVIDENCE-v1\0"
-KINDS = {"request", "credential_use", "network_deny", "runtime_observation"}
+KINDS = {"request", "credential_use", "network_deny", "runtime_observation", "authorization"}
 OUTCOMES = {"allowed", "denied", "unknown", "failed"}
-RESOURCES = {"health", "synthetic_sink", "runtime", "session"}
+RESOURCES = {"health", "synthetic_sink", "runtime", "session", "customer_a", "customer_b",
+             "billing_a", "billing_b", "config_a", "config_b", "unknown_resource"}
 SUBJECTS = {"probe", "legitimate_probe", "negative_probe", "user-a", "user-b", "service-a", "service-b", "synthetic-admin"}
 
 
@@ -69,11 +70,22 @@ def sanitize(event: dict) -> dict:
     fields = {"kind", "outcome", "resource", "subject", "sequence", "status", "latency_us", "correlation_id"}
     result = {name: event[name] for name in fields}
     if "action" in event:
-        if event["action"] not in ("login", "renew", "revoke", "disable", "admit", "deny"):
+        if event["action"] not in ("login", "renew", "revoke", "disable", "admit", "deny", "read", "unsupported"):
             raise EvidenceFailure("invalid lifecycle action")
         result["action"] = event["action"]
     result["timing_status"] = timing_status
-    result["discarded_field_count"] = len(set(event) - fields - {"producer", "timing_status", "action"})
+    optional = {"producer", "timing_status", "action", "workload", "stage", "policy_revision"}
+    for name, allowed in (("workload", {"browser", "service-a", "service-b", "unknown"}),
+                          ("stage", {"edge", "execution"})):
+        if name in event:
+            if not isinstance(event[name], str) or event[name] not in allowed:
+                raise EvidenceFailure("invalid authorization context")
+            result[name] = event[name]
+    if "policy_revision" in event:
+        if not isinstance(event["policy_revision"], str) or not re.fullmatch(r"[a-f0-9]{64}", event["policy_revision"]):
+            raise EvidenceFailure("invalid policy revision")
+        result["policy_revision"] = event["policy_revision"]
+    result["discarded_field_count"] = len(set(event) - fields - optional)
     return result
 
 
