@@ -1,0 +1,19 @@
+# Documentation map
+
+| Document | Role / maintenance rule |
+|---|---|
+| `AGENTS.md` and the two v1.0 specification files | Binding source documents; do not silently edit or weaken |
+| `IMPLEMENTATION_PLAN.md` | Component sequence, current implementation/review/test ledger and architecture; update with each PR |
+| `Future Work.md` | All deferred requirements/external validation, with reason, affected gate, prerequisites and explicit status; retain resolved history |
+| `pending_answers.md` | Owner inputs needed; keep secrets out, record answers/date, avoid repeated requests |
+| `README.md` | Commands that actually work now; add startup/demo instructions only when implemented |
+| `docs/evidence-format.md` | Actual producer/validator contract and limitations; update with schema changes |
+| `docs/reviews/` | Self-review and independent-review provenance; identify tested commit and scope accurately |
+| `contracts/acceptance-v1.json` | Machine-readable locked inventory/thresholds; reviewed changes only, never test results |
+
+Documentation checks in each PR: commands correspond to implemented tools;
+statuses match actual tests and review outcomes; links resolve; no secrets or
+invented measurements; pending/deferred items remain visible; locked source
+digests remain unchanged. Independent review comments can be recorded on GitHub
+without falsely claiming a separate GitHub identity when a separate agent used
+the same repository account.

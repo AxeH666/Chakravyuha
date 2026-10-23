@@ -50,3 +50,9 @@ constitute acceptance evidence by itself.
 Exit statuses: 0 = inventory/valid envelope only; 1 = failed or unknown
 observations; 2 = invalid/incomplete inputs. `product_acceptance` is always
 `NOT TESTED` in this foundation. There is no product PASS command.
+
+JSON documents are limited to 4 MiB and 64 levels of nesting. Integers must fit signed 64-bit range;
+timings/seeds/byte counts are nonnegative. Floats must be finite, including
+exponent-form JSON numbers nested inside details. Split larger runs into bounded
+cohorts; do not drop failed observations. Invalid paths, malformed/deep JSON and
+oversized numbers produce sanitized INVALID results rather than tracebacks.

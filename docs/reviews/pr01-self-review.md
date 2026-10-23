@@ -28,3 +28,14 @@ Limitations: envelope hashes are not authenticity or runtime proof; caller-owned
 cohorts need future signed pre-execution custody; actual control-specific
 verifiers and full scorecard calculation are later components. Independent
 review must occur after push and cover the actual PR head before merge.
+
+Independent review of initial pushed head `981dcc940d11318f985bfac5a13e75eca59529cd`
+requested changes: exponent overflow bypassed finite-number parsing, and oversized
+clock/integer or NUL-path inputs escaped the sanitized error response. Fixed
+finite float parsing, bounded integers/clocks, invalid path checks and expected
+parser exceptions. Added end-to-end regressions; an initial deep-JSON regression
+failed because this interpreter accepted that depth, so an explicit 64-level
+bound now enforces a reproducible limit. The revised suite has 29 tests.
+Owner-requested `Future Work.md` and `pending_answers.md` track deferred validation
+and questions; a documentation map records maintenance responsibilities. These
+changes require re-review of the new pushed head before merge.

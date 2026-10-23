@@ -18,11 +18,13 @@ Docker Desktop 4.46.0 / Engine 28.4.0 / Compose 2.39.2-desktop.1 now responds th
 
 | Component | Implementation/review state | Evidence / remaining work |
 |---|---|---|
-| PR 01 — contract/harness | Implemented locally; self-review complete; independent review pending | 28 stdlib unit tests; `python3 -m chakravyuh.acceptance inventory` validates locked-source/contract digests and lists all requirements NOT TESTED. No product security measurements yet. |
+| PR 01 — contract/harness | PR #1 open; independent review found parser defects, fixes awaiting re-review | 29 stdlib unit tests after fixes; `python3 -m chakravyuh.acceptance inventory` validates locked-source/contract digests and lists all requirements NOT TESTED. No product security measurements yet. |
 | PRs 02–26 | Not started | Entire remaining sequence below is mandatory |
-| External prerequisites | Pending owner input | Standard Linux validation host; independent protected evidence/backup destination; provider credentials and explicit paid-call budget |
+| External prerequisites | Owner explicitly deferred unavailable infrastructure | See `Future Work.md`: no native Linux host/VM or independently controlled storage currently available. Continue genuine local work; provider credentials/budget remain blocked. |
 
 Live DRONA tests remain NOT TESTED until usage is approved. The provider-neutral integration and offline tests may be reviewed/merged, and dependent work may proceed where it needs only that tested interface, per the owner's explicit instruction. This does not waive any release gate. Likewise, developing a protected-copy protocol locally does not prove off-system storage independence; record the external validation separately and keep full acceptance blocked.
+
+The owner subsequently directed continuous maintenance of `Future Work.md` and `pending_answers.md`. The former records remaining work, reason, affected PR/gate, prerequisites and BLOCKED/DEFERRED/NOT TESTED status. The latter records concrete inputs for the owner to answer after waking; do not repeatedly interrupt or ask about unavailable infrastructure. Missing environments do not block unrelated local work, but no failed mandatory check is silently waived. `docs/README.md` maps documentation responsibilities.
 
 ## 1. Authority, inspection, and decisions already made
 
@@ -547,6 +549,6 @@ Permitted final claim after full PASS: **“The controlled PoC demonstrates that
 
 The architecture and sequential implementation are approved, with the corrections in the execution record. Use existing Desktop, repository `AxeH666/Chakravyuha`, base `main`, independent review agents and automatic reviewed merge/cleanup. Ordinary dependencies and controlled local runs are authorized. Include the supported-endpoint PQC demonstration; do not omit it. Use local operator-held secret files with restrictive permissions for development; no autonomous action against non-disposable workloads is enabled without explicit approval.
 
-Still needed for complete validation: a standard Linux host/VM and independently controlled evidence/backup destination; confirmation of recovery-material custody for that environment; an external provider/model, credentials, approved data terms and explicit budget before any paid calls. These inputs do not prevent beginning the authorized local implementation. Maintain their tests as NOT TESTED until real evidence exists.
+Still needed for complete validation: a standard Linux host/VM and independently controlled evidence/backup destination; confirmation of recovery-material custody for that environment; an external provider/model, credentials, approved data terms and explicit budget before any paid calls. The owner explicitly deferred unavailable infrastructure and requested autonomous continuation of independent local work. Track these items in `Future Work.md` and concrete owner inputs in `pending_answers.md`, without repeated requests; keep their tests NOT TESTED until real evidence exists.
 
 Routine implementation details—fixture names, bounded quota tuning and UI styling—are decided within the approved contract. Changing a locked gate, omitting a named test/control, accepting an uncontrolled path, or substituting simulated security state requires explicit versioned scope review. Continue implementation; do not stop at this plan revision.

@@ -23,5 +23,7 @@ produce product PASS. The complete acceptance evaluator arrives with real
 control-specific verifiers; no externally supplied success flag is trusted.
 
 See [evidence format](docs/evidence-format.md) for producer requirements.
+See [documentation map](docs/README.md), [deferred work](Future%20Work.md) and
+[pending owner answers](pending_answers.md) for ongoing tracking.
 Local product startup and CEO demonstration commands will be documented when
 their real components exist. They are not available in this foundation PR.

@@ -57,11 +57,37 @@ def _reject_constant(_: str) -> None:
     raise EvidenceError("invalid JSON numeric constant")
 
 
+def _finite_float(value: str) -> float:
+    parsed = float(value)
+    require(math.isfinite(parsed), "JSON finite number")
+    return parsed
+
+
+def _bounded_int(value: str) -> int:
+    require(len(value) <= 20, "JSON integer range")
+    parsed = int(value)
+    require(-(2**63) <= parsed < 2**63, "JSON integer range")
+    return parsed
+
+
 def read_json(path: Path) -> Any:
     try:
-        return json.loads(path.read_text(), object_pairs_hook=_unique_pairs,
-                          parse_constant=_reject_constant)
-    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+        require(path.stat().st_size <= 4 * 1024 * 1024, "JSON document size")
+        parsed = json.loads(path.read_text(), object_pairs_hook=_unique_pairs,
+                            parse_constant=_reject_constant, parse_float=_finite_float,
+                            parse_int=_bounded_int)
+        pending = [(parsed, 0)]
+        while pending:
+            value, depth = pending.pop()
+            require(depth <= 64, "JSON nesting depth")
+            if isinstance(value, dict):
+                pending.extend((child, depth + 1) for child in value.values())
+            elif isinstance(value, list):
+                pending.extend((child, depth + 1) for child in value)
+        return parsed
+    except EvidenceError:
+        raise
+    except (OSError, UnicodeError, ValueError, RecursionError) as exc:
         raise EvidenceError("unreadable or invalid JSON document") from exc
 
 
@@ -79,7 +105,7 @@ def identifier(value: Any, field: str) -> str:
 
 
 def integer(value: Any, field: str, minimum: int = 0) -> int:
-    require(type(value) is int and value >= minimum, field)
+    require(type(value) is int and minimum <= value < 2**63, field)
     return value
 
 
@@ -159,7 +185,8 @@ def _artifact_index(entries: Any, directory: Path) -> set[str]:
         key = identifier(item.get("id"), "artifact ID")
         require(key not in ids, "duplicate artifact ID")
         relative = item.get("path")
-        require(isinstance(relative, str) and bool(relative), "artifact path")
+        require(isinstance(relative, str) and bool(relative) and "\x00" not in relative,
+                "artifact path")
         path = Path(relative)
         require(not path.is_absolute() and ".." not in path.parts, "artifact path")
         candidate = root / path

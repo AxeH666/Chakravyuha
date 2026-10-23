@@ -244,6 +244,9 @@ class EnvelopeTests(unittest.TestCase):
         self.protected["clock"]["end"] = 0
         with self.assertRaises(EvidenceError):
             self.validate()
+        self.protected["clock"]["end"] = 10**500
+        with self.assertRaises(EvidenceError):
+            self.validate()
 
     def test_local_exit_cannot_be_inferred_from_a_request(self):
         fields = self.protected["fields"]
@@ -284,7 +287,7 @@ class EnvelopeTests(unittest.TestCase):
 
     def test_path_traversal_and_symlink_rejected(self):
         artifact = self.bundle["artifacts"][0]
-        for path in ("../outside.json", "/etc/passwd"):
+        for path in ("../outside.json", "/etc/passwd", "invalid\x00name"):
             artifact["path"] = path
             with self.assertRaises(EvidenceError):
                 self.validate()
@@ -320,10 +323,36 @@ class EnvelopeTests(unittest.TestCase):
 
     def test_invalid_json_duplicate_keys_and_nan_are_rejected(self):
         file = self.directory / "invalid.json"
-        for value in ('{"a":1,"a":2}', '{"a":NaN}', '{"a":Infinity}', 'not JSON'):
+        for value in ('{"a":1,"a":2}', '{"a":NaN}', '{"a":Infinity}', 'not JSON',
+                      '{"a":1e999}', '{"nested":{"a":-1e999}}', '{"a":' + '9'*5000 + '}',
+                      '[' * 2000 + '0' + ']' * 2000):
             file.write_text(value)
             with self.assertRaises(EvidenceError):
                 read_json(file)
+
+    def test_cli_malformed_inputs_are_sanitized_invalid(self):
+        cohort = self.directory / "cohort.json"
+        cohort.write_text(json.dumps(self.cohort))
+        self.bundle["cohort_sha256"] = digest(cohort)
+        bundle = self.directory / "bundle.json"
+        original = copy.deepcopy(self.bundle)
+        for mode in ("exponent", "clock", "nul", "deep_json"):
+            with self.subTest(mode=mode):
+                self.bundle = copy.deepcopy(original)
+                if mode == "clock":
+                    self.protected["clock"]["end"] = 10**500
+                if mode == "nul":
+                    self.bundle["artifacts"][0]["path"] = "private-value\x00.json"
+                raw = json.dumps(self.bundle)
+                if mode == "exponent":
+                    raw = raw.replace('"fixture": true', '"fixture": 1e999')
+                if mode == "deep_json":
+                    raw = '[' * 2000 + '0' + ']' * 2000
+                bundle.write_text(raw)
+                with contextlib.redirect_stdout(io.StringIO()) as output:
+                    self.assertEqual(main(["validate-envelope", str(bundle), "--cohort", str(cohort)]), 2)
+                self.assertEqual(json.loads(output.getvalue())["envelope_status"], "INVALID")
+                self.assertNotIn("private-value", output.getvalue())
 
 
 if __name__ == "__main__":
