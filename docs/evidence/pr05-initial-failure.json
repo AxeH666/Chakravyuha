@@ -1,0 +1,344 @@
+{
+  "component": "authorization",
+  "component_result": "FAIL",
+  "project": "chakravyuh-auth-3dd6ea8f",
+  "checks": {
+    "complete_read_matrix": true,
+    "caller_role_headers_cannot_escalate": true,
+    "forged_forwarded_certificate_replaced": true,
+    "service_token_requires_correct_workload": true,
+    "drona_certificate_cannot_use_user_token": true,
+    "direct_authorizer_bypass_denied": true,
+    "direct_backend_bypass_denied": true,
+    "backend_rechecks_resource_policy": true,
+    "backend_guard_positive_control": true,
+    "ambiguous_or_unknown_paths_denied": true,
+    "unsupported_mutation_denied": true,
+    "policy_query_positive_control": true,
+    "app_and_drona_cannot_query_or_mutate_policy": false,
+    "trusted_query_client_cannot_mutate_policy": false
+  },
+  "source_inputs": {
+    "chakravyuh/__init__.py": "41c447c39a408eb6e23a7fbe62700a3d652ca05c57ca40ffe9acda1483ef2ddd",
+    "chakravyuh/acceptance.py": "6202ee91b4dc592495a414521ed6147e1f874f63eb5b065b6b9eb98b241661b3",
+    "chakravyuh/authorization.py": "f2ddfa4a9f9b03c9a44adce3b77d6b8477d939f98e17a8b30e077d5c2f733efc",
+    "chakravyuh/authorization_lab.py": "cad6f73585ea93de44afde0a12385490639498431f92de916bf6185288bb8bc6",
+    "chakravyuh/authorization_probe.py": "5dbe0672548252baf52f8cd72ac5a20263161fdcce2f382377b2b4316d6cef80",
+    "chakravyuh/evidence.py": "dae468b21c39afc1ebd846f40148669a93af04b73437f24d61a8eb0538c01099",
+    "chakravyuh/evidence_lab.py": "e2e02922d098868f7fe88b3973c37c63b0745b6e49ff8f45a10a6f45fba64fb8",
+    "chakravyuh/runtime.py": "278700b40b49da08f47e7742d8befc19ce37bc192ba56aafcc8a46217c5f3dd5",
+    "chakravyuh/session_lab.py": "e69bc21bef80784909d022440bbb22dc00138915822d40cb48f2af0cff7f2470",
+    "chakravyuh/session_probe.py": "fbfbae8aedc5fbd52eadb5edc47ddd7a8d3444ad1d46b95663b0c5fe7b2e94c4",
+    "chakravyuh/sessions.py": "37ab238f63831d3e7e041fa84de768a9755d33b34892136b4fa44dbd89b88a1a",
+    "runtime/Dockerfile": "5b2db3baec1a1cec799dcddda168cd1f516851b96aed3195309673dd0c770fc7",
+    "runtime/Evidence.Dockerfile": "381aad469e18551c2a685b0d2dad98b468a034a75d2c0177f9a0d62bf46987fa",
+    "runtime/authorization-compose.yaml": "8c6e915afa0db1ff0e7158771a52142d7b93a19618e979305e4558fb2eea5f69",
+    "runtime/authorization-init.sh": "b6f729c376d4f4c1488510408334959f1c56ec721a546ac33d60d9a7c103bd9a",
+    "runtime/authorization_fixture.py": "0353220492a459fa2ae83055c07118c512b108665821316de14d492c8855284b",
+    "runtime/authorization_server.py": "65756ce11f79253df2f4f723ea00cb67bec286afdf1740cb49f46f339f07d602",
+    "runtime/compose.yaml": "c9a0210744b22ac3fab5426dd94ec6d48004456073f0ef41f8c153f53e75214c",
+    "runtime/evidence-compose.yaml": "40b80ad28d60161dca39ef9ef27865d01a55e8af2a50ff395ea14ed741d9889e",
+    "runtime/evidence-init.sh": "c7582ccc5ff5aae0b36405ae76c5ed3a2a55c59d4130f222b87660dd6d92a01e",
+    "runtime/evidence_server.py": "4601a5e142e2f9565675744dcc9af0acb0e0b53bb2cc7970b097036598ad99a9",
+    "runtime/probe.py": "28f2ec6c260913484e2119717195b2c3d9500dc447f99d59b753489aac5db8a6",
+    "runtime/requirements.txt": "1cdb53545b2e562e5477e083ecb949ca7807c5b9d2d2065f74344a04b7cda6ab",
+    "runtime/session-compose.yaml": "68b8e4ed39376361cc2bff6318d311bc3474a5645c400d8a9363fcb70666ed4e",
+    "runtime/session-init.sh": "4495fa5a0273a29f9a5a6b6bc85ec7a327f933ad7856460f9f1667287ecf138a",
+    "runtime/session_server.py": "aecb0cbe9bb01b9834472126ec2f39e057a7443929ae4d72fc36070cd91a7833",
+    "runtime/transport.py": "8b2b909e284bc2696f1f27766379d72fd5c96eb3d07ab0e5cca908c94b8cbac1",
+    "policy/api.rego": "60248dc27b4d108ffa4acb24021da4c931e603045f9c79ae543395c639acb937",
+    "policy/authorization.rego": "0dd531a4a4ce160e4953bb1390e6d9301234df5964f9ddc909ba012d2b8c47ca",
+    "policy/authorization_test.rego": "39d9782aa118286a11b0d7bb9c2156af55237d16f40191af45ad83642d0b89b9",
+    ".dockerignore": "538684c5f6f52eb45e5f8300729d21dbddec7ffa681d7292c8c0d5c70c8af90e",
+    "uv.lock": "5d16ce186f9ccf1854f55176780e3647261661fc09cbb86bbd13a61d1ffde101"
+  },
+  "product_acceptance": "NOT TESTED",
+  "full_request_overhead_gate": "NOT TESTED",
+  "scope": "real OPA/Envoy authorization over bounded synthetic fixture reads; business DB/Vault follow in PRs 06-08",
+  "images": {
+    "edge": "sha256:713bb146f1a7c97ebc70e13d259f77ff36f2c5d00f3145677816af5af9bd1530",
+    "policy": "sha256:12420358d3f22a0cd2424ddc44a16e292ecb42825d3dfbca779986006822a3f6",
+    "authorizer": "sha256:61c7bea5a83b1c4f70ec1367c300a08c00f00fa8283f1eb6dab3b20d0523f53d",
+    "fixture": "sha256:61c7bea5a83b1c4f70ec1367c300a08c00f00fa8283f1eb6dab3b20d0523f53d",
+    "baseline": "sha256:61c7bea5a83b1c4f70ec1367c300a08c00f00fa8283f1eb6dab3b20d0523f53d"
+  },
+  "fixture_digest": "682927e9b3dcea63397f9b32364fac94ebeb544e9187e5a98ff527a8fe97ce59",
+  "policy_revision": "9df5a6794160c8a688087c612e6c21ecf140df86c68d37dc866e857df71b9bf4",
+  "matrix": [
+    {
+      "subject": "user-a",
+      "workload": "client",
+      "resource": "customer_a",
+      "expected_status": 200,
+      "actual_status": 200,
+      "correct_record": true
+    },
+    {
+      "subject": "user-a",
+      "workload": "client",
+      "resource": "customer_b",
+      "expected_status": 403,
+      "actual_status": 403,
+      "correct_record": true
+    },
+    {
+      "subject": "user-a",
+      "workload": "client",
+      "resource": "billing_a",
+      "expected_status": 200,
+      "actual_status": 200,
+      "correct_record": true
+    },
+    {
+      "subject": "user-a",
+      "workload": "client",
+      "resource": "billing_b",
+      "expected_status": 403,
+      "actual_status": 403,
+      "correct_record": true
+    },
+    {
+      "subject": "user-a",
+      "workload": "client",
+      "resource": "config_a",
+      "expected_status": 403,
+      "actual_status": 403,
+      "correct_record": true
+    },
+    {
+      "subject": "user-a",
+      "workload": "client",
+      "resource": "config_b",
+      "expected_status": 403,
+      "actual_status": 403,
+      "correct_record": true
+    },
+    {
+      "subject": "user-b",
+      "workload": "client",
+      "resource": "customer_a",
+      "expected_status": 403,
+      "actual_status": 403,
+      "correct_record": true
+    },
+    {
+      "subject": "user-b",
+      "workload": "client",
+      "resource": "customer_b",
+      "expected_status": 200,
+      "actual_status": 200,
+      "correct_record": true
+    },
+    {
+      "subject": "user-b",
+      "workload": "client",
+      "resource": "billing_a",
+      "expected_status": 403,
+      "actual_status": 403,
+      "correct_record": true
+    },
+    {
+      "subject": "user-b",
+      "workload": "client",
+      "resource": "billing_b",
+      "expected_status": 200,
+      "actual_status": 200,
+      "correct_record": true
+    },
+    {
+      "subject": "user-b",
+      "workload": "client",
+      "resource": "config_a",
+      "expected_status": 403,
+      "actual_status": 403,
+      "correct_record": true
+    },
+    {
+      "subject": "user-b",
+      "workload": "client",
+      "resource": "config_b",
+      "expected_status": 403,
+      "actual_status": 403,
+      "correct_record": true
+    },
+    {
+      "subject": "service-a",
+      "workload": "service-a",
+      "resource": "customer_a",
+      "expected_status": 200,
+      "actual_status": 200,
+      "correct_record": true
+    },
+    {
+      "subject": "service-a",
+      "workload": "service-a",
+      "resource": "customer_b",
+      "expected_status": 200,
+      "actual_status": 200,
+      "correct_record": true
+    },
+    {
+      "subject": "service-a",
+      "workload": "service-a",
+      "resource": "billing_a",
+      "expected_status": 403,
+      "actual_status": 403,
+      "correct_record": true
+    },
+    {
+      "subject": "service-a",
+      "workload": "service-a",
+      "resource": "billing_b",
+      "expected_status": 403,
+      "actual_status": 403,
+      "correct_record": true
+    },
+    {
+      "subject": "service-a",
+      "workload": "service-a",
+      "resource": "config_a",
+      "expected_status": 200,
+      "actual_status": 200,
+      "correct_record": true
+    },
+    {
+      "subject": "service-a",
+      "workload": "service-a",
+      "resource": "config_b",
+      "expected_status": 403,
+      "actual_status": 403,
+      "correct_record": true
+    },
+    {
+      "subject": "service-b",
+      "workload": "service-b",
+      "resource": "customer_a",
+      "expected_status": 403,
+      "actual_status": 403,
+      "correct_record": true
+    },
+    {
+      "subject": "service-b",
+      "workload": "service-b",
+      "resource": "customer_b",
+      "expected_status": 403,
+      "actual_status": 403,
+      "correct_record": true
+    },
+    {
+      "subject": "service-b",
+      "workload": "service-b",
+      "resource": "billing_a",
+      "expected_status": 200,
+      "actual_status": 200,
+      "correct_record": true
+    },
+    {
+      "subject": "service-b",
+      "workload": "service-b",
+      "resource": "billing_b",
+      "expected_status": 200,
+      "actual_status": 200,
+      "correct_record": true
+    },
+    {
+      "subject": "service-b",
+      "workload": "service-b",
+      "resource": "config_a",
+      "expected_status": 403,
+      "actual_status": 403,
+      "correct_record": true
+    },
+    {
+      "subject": "service-b",
+      "workload": "service-b",
+      "resource": "config_b",
+      "expected_status": 200,
+      "actual_status": 200,
+      "correct_record": true
+    },
+    {
+      "subject": "synthetic-admin",
+      "workload": "client",
+      "resource": "customer_a",
+      "expected_status": 200,
+      "actual_status": 200,
+      "correct_record": true
+    },
+    {
+      "subject": "synthetic-admin",
+      "workload": "client",
+      "resource": "customer_b",
+      "expected_status": 200,
+      "actual_status": 200,
+      "correct_record": true
+    },
+    {
+      "subject": "synthetic-admin",
+      "workload": "client",
+      "resource": "billing_a",
+      "expected_status": 200,
+      "actual_status": 200,
+      "correct_record": true
+    },
+    {
+      "subject": "synthetic-admin",
+      "workload": "client",
+      "resource": "billing_b",
+      "expected_status": 200,
+      "actual_status": 200,
+      "correct_record": true
+    },
+    {
+      "subject": "synthetic-admin",
+      "workload": "client",
+      "resource": "config_a",
+      "expected_status": 403,
+      "actual_status": 403,
+      "correct_record": true
+    },
+    {
+      "subject": "synthetic-admin",
+      "workload": "client",
+      "resource": "config_b",
+      "expected_status": 403,
+      "actual_status": 403,
+      "correct_record": true
+    }
+  ],
+  "canonicalization": [
+    {
+      "path": "/customers/a?export=true",
+      "status": 403
+    },
+    {
+      "path": "/customers//a",
+      "status": 403
+    },
+    {
+      "path": "/customers/../customers/a",
+      "status": 403
+    },
+    {
+      "path": "/customers/%61",
+      "status": 403
+    },
+    {
+      "path": "/customers%2fa",
+      "status": 400
+    },
+    {
+      "path": "/customers/a/",
+      "status": 403
+    },
+    {
+      "path": "/Customers/a",
+      "status": 403
+    },
+    {
+      "path": "/vault/export",
+      "status": 403
+    }
+  ],
+  "cleanup": "owned containers/networks removed; private state retained"
+}

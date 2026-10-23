@@ -36,3 +36,7 @@ integrity/copy verification, startup and local integration commands.
 The [live session registry](docs/sessions.md) adds real credential renewal/revocation,
 CSRF-protected cookies and bounded streams. Its component probes retain actual
 100-trial measurements; full downstream revocation remains NOT TESTED.
+
+The [authorization fixture](docs/authorization.md) integrates real OPA and Envoy.
+Its local security matrix passes; independent review is pending and the
+≤20% latency target has not passed.

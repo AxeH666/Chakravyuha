@@ -6,4 +6,6 @@
 !runtime/transport.py
 !runtime/evidence_server.py
 !runtime/session_server.py
+!runtime/authorization_server.py
+!runtime/authorization_fixture.py
 !runtime/Evidence.Dockerfile

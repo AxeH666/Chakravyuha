@@ -1,0 +1,266 @@
+{
+  "services": {
+    "authorizer": {
+      "user": "${CHAKRA_UID}:${CHAKRA_GID}",
+      "read_only": true,
+      "cap_drop": [
+        "ALL"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "restart": "no",
+      "pids_limit": 32,
+      "mem_limit": "128m",
+      "cpus": 0.5,
+      "tmpfs": [
+        "/tmp:rw,noexec,nosuid,nodev,size=8m,mode=1777"
+      ],
+      "networks": [
+        "evidence_ingress"
+      ],
+      "labels": {
+        "io.chakravyuh.owner": "local-poc",
+        "io.chakravyuh.instance": "${CHAKRA_INSTANCE}"
+      },
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "2m",
+          "max-file": "2"
+        }
+      },
+      "image": "chakravyuh-evidence:pr03",
+      "command": [
+        "python",
+        "-m",
+        "runtime.authorization_server"
+      ],
+      "init": true,
+      "volumes": [
+        "${CHAKRA_STATE_DIR}/pki/ca.crt:/run/keys/ca.crt:ro",
+        "${CHAKRA_STATE_DIR}/pki/authorizer.crt:/run/keys/authorizer.crt:ro",
+        "${CHAKRA_STATE_DIR}/pki/authorizer.key:/run/keys/authorizer.key:ro",
+        "${CHAKRA_STATE_DIR}/authorization.json:/run/keys/authorization.json:ro",
+        "${CHAKRA_STATE_DIR}/pgsocket:/run/pg:ro",
+        "${CHAKRA_STATE_DIR}/session.password:/run/keys/session.password:ro"
+      ],
+      "ports": [
+        "127.0.0.1:${CHAKRA_AUTHORIZER_PORT}:8443"
+      ]
+    },
+    "fixture": {
+      "user": "${CHAKRA_UID}:${CHAKRA_GID}",
+      "read_only": true,
+      "cap_drop": [
+        "ALL"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "restart": "no",
+      "pids_limit": 32,
+      "mem_limit": "128m",
+      "cpus": 0.5,
+      "tmpfs": [
+        "/tmp:rw,noexec,nosuid,nodev,size=8m,mode=1777"
+      ],
+      "networks": [
+        "evidence_ingress"
+      ],
+      "labels": {
+        "io.chakravyuh.owner": "local-poc",
+        "io.chakravyuh.instance": "${CHAKRA_INSTANCE}"
+      },
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "2m",
+          "max-file": "2"
+        }
+      },
+      "image": "chakravyuh-evidence:pr03",
+      "command": [
+        "python",
+        "-m",
+        "runtime.authorization_fixture"
+      ],
+      "init": true,
+      "volumes": [
+        "${CHAKRA_STATE_DIR}/pki/ca.crt:/run/keys/ca.crt:ro",
+        "${CHAKRA_STATE_DIR}/pki/fixture.crt:/run/keys/fixture.crt:ro",
+        "${CHAKRA_STATE_DIR}/pki/fixture.key:/run/keys/fixture.key:ro",
+        "${CHAKRA_STATE_DIR}/authorization.json:/run/keys/authorization.json:ro",
+        "${CHAKRA_STATE_DIR}/records.json:/run/keys/records.json:ro"
+      ],
+      "ports": [
+        "127.0.0.1:${CHAKRA_FIXTURE_PORT}:8443"
+      ]
+    },
+    "baseline": {
+      "user": "${CHAKRA_UID}:${CHAKRA_GID}",
+      "read_only": true,
+      "cap_drop": [
+        "ALL"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "restart": "no",
+      "pids_limit": 32,
+      "mem_limit": "128m",
+      "cpus": 0.5,
+      "tmpfs": [
+        "/tmp:rw,noexec,nosuid,nodev,size=8m,mode=1777"
+      ],
+      "networks": [
+        "evidence_ingress"
+      ],
+      "labels": {
+        "io.chakravyuh.owner": "local-poc",
+        "io.chakravyuh.instance": "${CHAKRA_INSTANCE}"
+      },
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "2m",
+          "max-file": "2"
+        }
+      },
+      "image": "chakravyuh-evidence:pr03",
+      "command": [
+        "python",
+        "-m",
+        "runtime.authorization_fixture"
+      ],
+      "init": true,
+      "volumes": [
+        "${CHAKRA_STATE_DIR}/pki/ca.crt:/run/keys/ca.crt:ro",
+        "${CHAKRA_STATE_DIR}/pki/baseline.crt:/run/keys/baseline.crt:ro",
+        "${CHAKRA_STATE_DIR}/pki/baseline.key:/run/keys/baseline.key:ro",
+        "${CHAKRA_STATE_DIR}/baseline.json:/run/keys/authorization.json:ro",
+        "${CHAKRA_STATE_DIR}/records.json:/run/keys/records.json:ro"
+      ],
+      "ports": [
+        "127.0.0.1:${CHAKRA_BASELINE_PORT}:8443"
+      ]
+    },
+    "policy": {
+      "user": "${CHAKRA_UID}:${CHAKRA_GID}",
+      "read_only": true,
+      "cap_drop": [
+        "ALL"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "restart": "no",
+      "pids_limit": 32,
+      "mem_limit": "128m",
+      "cpus": 0.5,
+      "tmpfs": [
+        "/tmp:rw,noexec,nosuid,nodev,size=8m,mode=1777"
+      ],
+      "networks": [
+        "evidence_ingress"
+      ],
+      "labels": {
+        "io.chakravyuh.owner": "local-poc",
+        "io.chakravyuh.instance": "${CHAKRA_INSTANCE}"
+      },
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "2m",
+          "max-file": "2"
+        }
+      },
+      "image": "openpolicyagent/opa:1.21.4@sha256:12420358d3f22a0cd2424ddc44a16e292ecb42825d3dfbca779986006822a3f6",
+      "command": [
+        "run",
+        "--server",
+        "--addr=https://0.0.0.0:8443",
+        "--tls-cert-file=/run/keys/policy.crt",
+        "--tls-private-key-file=/run/keys/policy.key",
+        "--tls-ca-cert-file=/run/keys/ca.crt",
+        "--min-tls-version=1.3",
+        "--authentication=tls",
+        "--authorization=basic",
+        "--log-level=error",
+        "--skip-version-check",
+        "/policy/authorization.rego",
+        "/policy/api.rego",
+        "/run/keys/data.json"
+      ],
+      "volumes": [
+        "${CHAKRA_STATE_DIR}/pki/ca.crt:/run/keys/ca.crt:ro",
+        "${CHAKRA_STATE_DIR}/pki/policy.crt:/run/keys/policy.crt:ro",
+        "${CHAKRA_STATE_DIR}/pki/policy.key:/run/keys/policy.key:ro",
+        "${CHAKRA_STATE_DIR}/policy:/policy:ro",
+        "${CHAKRA_STATE_DIR}/policy-data.json:/run/keys/data.json:ro"
+      ],
+      "ports": [
+        "127.0.0.1:${CHAKRA_POLICY_PORT}:8443"
+      ]
+    },
+    "edge": {
+      "user": "${CHAKRA_UID}:${CHAKRA_GID}",
+      "read_only": true,
+      "cap_drop": [
+        "ALL"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "restart": "no",
+      "pids_limit": 32,
+      "mem_limit": "128m",
+      "cpus": 0.5,
+      "tmpfs": [
+        "/tmp:rw,noexec,nosuid,nodev,size=8m,mode=1777"
+      ],
+      "networks": [
+        "evidence_ingress"
+      ],
+      "labels": {
+        "io.chakravyuh.owner": "local-poc",
+        "io.chakravyuh.instance": "${CHAKRA_INSTANCE}"
+      },
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "2m",
+          "max-file": "2"
+        }
+      },
+      "image": "envoyproxy/envoy:v1.40.1@sha256:713bb146f1a7c97ebc70e13d259f77ff36f2c5d00f3145677816af5af9bd1530",
+      "entrypoint": [
+        "/usr/local/bin/envoy"
+      ],
+      "command": [
+        "--config-path",
+        "/run/keys/envoy.json",
+        "--concurrency",
+        "2",
+        "--disable-hot-restart",
+        "--log-level",
+        "error"
+      ],
+      "volumes": [
+        "${CHAKRA_STATE_DIR}/pki/ca.crt:/run/keys/ca.crt:ro",
+        "${CHAKRA_STATE_DIR}/pki/edge.crt:/run/keys/edge.crt:ro",
+        "${CHAKRA_STATE_DIR}/pki/edge.key:/run/keys/edge.key:ro",
+        "${CHAKRA_STATE_DIR}/envoy.json:/run/keys/envoy.json:ro"
+      ],
+      "ports": [
+        "127.0.0.1:${CHAKRA_EDGE_PORT}:8443",
+        "127.0.0.1:${CHAKRA_BASELINE_EDGE_PORT}:8444"
+      ]
+    },
+    "evidence-db": {
+      "volumes": [
+        "./authorization-init.sh:/docker-entrypoint-initdb.d/30-authorization.sh:ro"
+      ]
+    }
+  }
+}
