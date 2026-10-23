@@ -6,6 +6,7 @@ import http.client
 import json
 import math
 import ssl
+import stat
 import sys
 import time
 import uuid
@@ -275,6 +276,42 @@ print(json.dumps({'files':count,'digests':sorted(found)}))'''
                 readback = call("GET", path, subject, variant)
                 workflow.append(result[0] == 200 and readback[1].get("record") == variant_body(value, PATHS[path], variant) and snapshot(variant) != before)
             checks["matched_" + name + "_workflow_persists"] = all(workflow) and snapshot(normalized=True) == snapshot("baseline", normalized=True)
+        # Persist real mutations and an authorized deletion across repeat up and
+        # actual down/up. Empty/missing business rows are not unhealthy schemas.
+        credentials.update({subject: login(subject) for subject in GRANTS})
+        deleted = [call("DELETE", "/customers/a", "synthetic-admin", variant)[0] == 200
+                   for variant in ("protected", "baseline")]
+        persisted = {variant: snapshot(variant) for variant in ("protected", "baseline")}
+        unsafe = [(state, 0o750), (state / "protected-a.password", 0o640)]
+        for name in ("pgsocket", "protected-pgsocket", "baseline-pgsocket"):
+            unsafe.extend(((state / name, 0o3777), (state / name / ".s.PGSQL.5432", 0o770)))
+        refused = []
+        for path, mode in unsafe:
+            original = stat.S_IMODE(path.stat().st_mode)
+            try:
+                path.chmod(mode)
+                try:
+                    lab.start(manifest)
+                    refused.append(False)
+                except runtime.RuntimeFailure as exc:
+                    refused.append(str(exc) in {"private business state required", "private PostgreSQL socket required"})
+            finally:
+                path.chmod(original)
+        checks["unsafe_private_state_and_socket_permissions_refused"] = len(refused) == 8 and all(refused)
+        lab.start(manifest)
+        checks["repeat_up_preserves_mutations_and_deletions"] = all(deleted) and all(snapshot(v) == h for v, h in persisted.items())
+        drain()
+        lab.stop(manifest)
+        lab.start(manifest)
+        checks["down_up_preserves_exact_mutations_and_deletions"] = all(snapshot(v) == h for v, h in persisted.items())
+        checks["persisted_deletions_remain_absent_after_restart"] = all(call("GET", "/customers/a", variant=v)[0] == 404 for v in persisted)
+        checks["scope_denial_and_legitimate_work_survive_restart"] = (call("GET", "/customers/b")[0] == 403
+            and call("GET", "/customers/b", "user-b")[1].get("record") == records["customer_b"]
+            and all(call("GET", "/billing/a", "service-b", v)[1].get("record") == variant_body(
+                dict(records["billing_a"], status="paid"), "billing_a", v) for v in persisted))
+        report["lifecycle"] = {"persisted_hashes": persisted, "unsafe_permission_cases": len(refused),
+            "socket_modes": {name: oct(stat.S_IMODE((state / name / ".s.PGSQL.5432").stat().st_mode))
+                for name in ("pgsocket", "protected-pgsocket", "baseline-pgsocket")}}
         reset(); reset("baseline")
 
         # Deferred COMMIT failure must roll back mutation and its completion receipt.

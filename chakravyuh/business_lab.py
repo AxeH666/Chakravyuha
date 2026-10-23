@@ -8,6 +8,7 @@ import json
 import os
 import secrets
 import socket
+import stat
 import string
 import time
 from pathlib import Path
@@ -118,14 +119,34 @@ def start(manifest):
     runtime.preflight()
     runtime.ensure_project_owned(manifest)
     # Validate every bind source before Desktop can create an absent file as a directory.
+    state = Path(manifest["state_dir"])
+    if (state.is_symlink() or not state.is_dir() or state.stat().st_mode & 0o077
+            or state.stat().st_uid != manifest["uid"]):
+        raise runtime.RuntimeFailure("private business state required")
+    socket_dirs = {state / name for name in ("pgsocket", "protected-pgsocket", "baseline-pgsocket")}
     config = json.loads(compose(manifest, "config", "--format", "json"))
     for service in config["services"].values():
         for mount in service.get("volumes", []):
             path = Path(mount["source"])
             if not path.exists() or path.is_symlink():
                 raise runtime.RuntimeFailure("missing business mount")
-            if str(path).startswith(manifest["state_dir"] + "/") and path.stat().st_mode & 0o077:
-                raise runtime.RuntimeFailure("private business state required")
+            if path.is_relative_to(state):
+                # PostgreSQL manages these exact directories as 03775. The
+                # private enclosing state and each actual 0700 socket remain
+                # the access boundary; never relax secret/config permissions.
+                forbidden = 0o002 if path in socket_dirs and path.is_dir() else 0o077
+                if path.stat().st_mode & forbidden or path.stat().st_uid != manifest["uid"]:
+                    raise runtime.RuntimeFailure("private business state required")
+                for parent in path.parents:
+                    if parent == state or not parent.is_relative_to(state):
+                        break
+                    if parent.is_symlink() or parent.stat().st_mode & 0o077:
+                        raise runtime.RuntimeFailure("private business parent required")
+    for directory in socket_dirs:
+        sock = directory / ".s.PGSQL.5432"
+        if sock.is_symlink() or (sock.exists() and (not stat.S_ISSOCK(sock.stat().st_mode)
+                or stat.S_IMODE(sock.stat().st_mode) != 0o700 or sock.stat().st_uid != manifest["uid"])):
+            raise runtime.RuntimeFailure("private PostgreSQL socket required")
     compose(manifest, "up", "-d", "--build")
     session_lab.wait_ready(manifest)
     deadline = time.monotonic() + 35
@@ -137,10 +158,18 @@ def start(manifest):
                 runtime.ensure_owned(manifest, cid)
                 ready &= runtime.run("docker", "exec", cid, "cat", "/proc/1/comm") == "postgres"
                 with psycopg.connect(**db_config(manifest, variant)) as db:
-                    ready &= db.execute("SELECT count(*) FROM business.records").fetchone()[0] == 6
+                    # Business rows are mutable, including legitimate deletion.
+                    # Readiness checks the persisted schema, never seed contents.
+                    db.execute("SELECT resource,payload FROM business.records LIMIT 0")
+                    db.execute("SELECT operation,resource,action,status FROM business.receipts LIMIT 0")
+            ready &= all((directory / ".s.PGSQL.5432").is_socket()
+                and stat.S_IMODE((directory / ".s.PGSQL.5432").stat().st_mode) == 0o700
+                for directory in socket_dirs)
             ready &= call(manifest, "GET", "/customers/a", token="f" * 64)[0] == 403
             tokens = json.loads((Path(manifest["state_dir"]) / "baseline-credentials.json").read_text())
-            ready &= call(manifest, "GET", "/customers/a", listener="baseline_edge", token=tokens["user-a"])[0] == 200
+            baseline_status, baseline_value, _ = call(manifest, "GET", "/customers/a", listener="baseline_edge", token=tokens["user-a"])
+            ready &= (baseline_status in (200, 404) and baseline_value.get("resource") == "customer_a"
+                      and baseline_value.get("result") == ("found" if baseline_status == 200 else "absent"))
             ready &= all(call(manifest, "GET", "/customers/a" if name.endswith("a") else "/billing/a", listener=name)[0] == 403 for name in APPS[:2])
             if ready:
                 return

@@ -63,6 +63,15 @@ admission/decision, while business DB receipts and owner-observed before/after
 hashes establish actual effect. Neither an admission event nor a UI label proves
 that a write committed.
 
+The executor currently trusts the application's matching response to close its
+registered operation. Application DB roles can also insert scoped receipt rows.
+A compromised service can therefore forge either claim; looking up that same row
+with a read-only identity would still be insufficient. These tests establish the
+normal transaction protocol and conservative handling of missing responses, not
+independent completion after service compromise. FW-08 requires trusted effect/
+runtime observation and hostile forged-completion tests before full revocation
+or containment acceptance.
+
 ## Matched baseline
 
 `contracts/business-baseline-v1.json` freezes the initial workload and control
@@ -180,3 +189,34 @@ requests returned the expected record. The fixed mix measured protected p95
 This does not pass full G16; decryption and exports still need integration, and
 FW-09 remains open. Recorder/session/authorization regressions also passed after
 the indexing/pooling changes; see the separate `pr06-*-regression.json` reports.
+
+## Persistent lifecycle correction
+
+Separate review of head `6f480c2c12d2e8012adc10d893242c23616809f7` found two
+lifecycle defects: its blanket permission check rejected PostgreSQL's managed
+socket directories on repeat startup, and readiness required all six seeded rows
+plus baseline customer A. The correction allows only the three exact managed
+socket directories, still rejects world writes, requires private owner state/
+parents and actual 0700 sockets, and leaves secret-file permissions strict.
+Readiness queries the persisted schema and accepts a genuine authenticated
+absent/404 response. It never restores deleted records as a startup workaround.
+The revised probe exercises unsafe-permission refusals and repeat-up/down-up with
+real mutations and deletions retained in both variants.
+
+The independent full cohort on that original head also verified 39 functional
+checks and 12,000 measured requests, but did not cover those lifecycle failures.
+Its mixed p95 was 60.285/9.080 ms (563.924% overhead, FAIL). See
+`docs/evidence/pr06-independent-full-before-lifecycle.json`; this retained result
+is attributed to the original head, not the subsequent lifecycle correction.
+
+Corrected-source validation passed 52 unit tests and all 44 real business checks,
+including eight unsafe-permission refusals, repeat-up, down/up, exact retained
+mutation/deletion hashes, continued scope denial and legitimate workflow success.
+All 1,200 measured requests returned expected records; 3,023 signed events and
+706 committed operations verified. Actual sockets remained 0700. See
+`docs/evidence/pr06-lifecycle.json`. This 100-request/workload functional cohort
+measured p95 73.750/8.620 ms (755.563% overhead, FAIL); it is not a replacement
+for the original full cohorts. Request handlers, SQL grants, policy and pools were
+unchanged by the lifecycle fix, so the reviewer agreed focused functional/restart
+validation is appropriate rather than repeating unaffected full performance and
+fault cohorts. Separate review of the corrected pushed head is still required.

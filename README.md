@@ -43,5 +43,5 @@ Its local security matrix passed independent review and PR05 is merged. The
 
 The [synthetic company testbed](docs/business-testbed.md) adds actual customer,
 billing and configuration reads/updates/deletes, scoped PostgreSQL roles and a
-separately authenticated baseline. PR06 review is pending; at-rest encryption
+separately authenticated baseline. PR06 lifecycle fixes await separate re-review; at-rest encryption
 awaits PR08. Full-product acceptance remains incomplete.

@@ -143,3 +143,38 @@ acceptance is claimed. PR06's component exit establishes the real company/baseli
 and early measurements; independent review must explicitly assess that scope and
 the unresolved latency finding before merge. FW-08/09/10/11 and external validation
 remain open. Separate review has not yet been claimed.
+
+Separate review of pushed head `6f480c2c12d2e8012adc10d893242c23616809f7`
+requested changes for two actual lifecycle blockers: managed PostgreSQL socket
+directory permissions broke repeat startup, and seed-count/customer-A readiness
+checks broke startup after valid deletion. The fix is confined to startup/readiness
+and its real probe. Private owner state/parents and secret files stay strict; only
+three named socket directories permit PostgreSQL's 03775 arrangement, with no
+world writes and each existing socket required to be owner-held 0700. Schema health
+and authenticated 200/404 replace immutable-seed assumptions. No data is reseeded
+to manufacture readiness. Negative probes cover unsafe parent, password, all three
+socket directories and all three actual sockets; positive probes preserve hashes,
+mutations, deletions and authorization across repeat-up and actual down/up.
+
+The reviewer independently repeated the complete pre-fix cohort: 39 checks,
+12,000 measured requests, 24,651 signed events, 6,102 committed operations,
+52 unit/four OPA tests, 36 session and 28 recorder checks. Mixed p95 was
+60.285/9.080 ms (563.924% overhead, FAIL). Reports
+`pr06-independent-full-before-lifecycle.json`, `pr06-independent-session.json`
+and `pr06-independent-recorder.json` retain that commit's evidence; they do not
+prove the later lifecycle fix. The response/receipt forgery limitation is now
+explicit in FW-08 and the business documentation: application-written completion
+is not independent hostile-service verification. Fresh lifecycle validation and
+separate re-review are required before merge.
+
+Corrected-source validation passed 52 unit tests and all 44 real business checks,
+including eight unsafe-permission refusals, repeat-up, down/up, exact retained
+mutation/deletion hashes, continued scope denial and legitimate workflow success.
+All 1,200 measured requests returned expected records; 3,023 signed events and
+706 committed operations verified. Actual sockets remained 0700. See
+`docs/evidence/pr06-lifecycle.json`. This 100-request/workload functional cohort
+measured p95 73.750/8.620 ms (755.563% overhead, FAIL); it is not a replacement
+for the original full cohorts. Request handlers, SQL grants, policy and pools were
+unchanged by the lifecycle fix, so the reviewer agreed focused functional/restart
+validation is appropriate rather than repeating unaffected full performance and
+fault cohorts. Separate review of the corrected pushed head is still required.
