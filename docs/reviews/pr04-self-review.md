@@ -21,13 +21,26 @@ records now identify the action and return correlation IDs that the verifier
 matches to signed actual response status. Unmeasured audit latency is explicitly
 labeled, not presented as a measured zero. The initial HTTP failure is retained.
 
-Validation: 47 unit regressions, 16 DB-core checks, 32 TLS/HTTP checks and 28
+Validation: 47 unit regressions, 16 DB-core checks, 36 TLS/HTTP checks and 28
 evidence-recorder integration regressions passed;
 100 active stream closures and fresh denials; independent legitimate work;
 renew/disable/restart and storage-outage cases; signed outbox delivery with actual
 remote commit/local acknowledgement loss; and the existing evidence-recorder
 integration regression. Final counts/results are in the committed PR 04 reports.
 Self-review is not independent approval; exact-head separate review remains required.
+
+Independent review rejected `61c50cfc5ebf7a7ef340677bd9f2ae233d6f7810`:
+`guard` yielded before its audit transaction committed, allowing a real HTTP 200
+despite a deferred database commit failure and no durable admission row. The fix
+holds the same fencing locks but commits admission evidence in a separate
+transaction before yielding. An admission is explicitly not a completed effect.
+The HTTP regression installs a real deferred constraint trigger in the owned
+fixture database; both `/whoami` and `/stream` must withhold protected output,
+and normal admission must recover after the trigger is removed. Revised validation passed: 47 unit regressions, 16 DB-core checks and 36 HTTP
+checks, including the four new fault/recovery assertions. The 100-stream cohort
+measured p95 282.080 ms and maximum 304.381 ms. The prior 28-check recorder
+regression remains applicable: this correction changes only guard ordering and its
+probe. Exact-head independent re-review is required before merge.
 
 Limits: registered operations lacking a durable closure receipt stay pending after
 a crash. A new process does not prove the old process exited. Later runtime-backed

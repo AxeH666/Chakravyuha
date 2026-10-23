@@ -67,6 +67,38 @@ def integration():
                                for name in ("sessions", "evidence", "evidence-db")}
         bootstrap = json.loads((state / "bootstrap-credentials.json").read_text())
         sensitive_values.extend(bootstrap.values())
+        # A deferred constraint fails at COMMIT, after INSERT has succeeded.
+        # Neither the single response nor the first stream frame may escape.
+        fault_credential, _ = login("service-b")
+        with psycopg.connect(**evidence_lab.db_config(manifest, "postgres"), autocommit=True) as admin:
+            admin.execute("""CREATE FUNCTION sessions.reject_admission_commit() RETURNS trigger
+                LANGUAGE plpgsql AS $$ BEGIN
+                IF NEW.subject='service-b' AND NEW.action='admit' THEN
+                    RAISE EXCEPTION 'synthetic admission commit failure';
+                END IF; RETURN NEW; END $$""")
+            admin.execute("""CREATE CONSTRAINT TRIGGER reject_admission_commit
+                AFTER INSERT ON sessions.audit DEFERRABLE INITIALLY DEFERRED
+                FOR EACH ROW EXECUTE FUNCTION sessions.reject_admission_commit()""")
+            try:
+                status, failed_body, _ = call("GET", "/whoami", token=fault_credential["token"])
+                checks["audit_commit_failure_blocks_single_response"] = status == 503 and failed_body == {"registry": "unknown"}
+                failed_stream = session_lab.http_connection(manifest)
+                try:
+                    failed_stream.request("GET", "/stream", headers={"Authorization": "Bearer " + fault_credential["token"]})
+                    try:
+                        failed_response = failed_stream.getresponse()
+                        checks["audit_commit_failure_blocks_stream_output"] = False
+                        failed_response.read()
+                    except http.client.RemoteDisconnected:
+                        checks["audit_commit_failure_blocks_stream_output"] = True
+                finally:
+                    failed_stream.close()
+                checks["failed_admission_commit_has_no_durable_row"] = admin.execute(
+                    "SELECT count(*) FROM sessions.audit WHERE subject='service-b' AND action='admit'").fetchone()[0] == 0
+            finally:
+                admin.execute("DROP TRIGGER reject_admission_commit ON sessions.audit")
+                admin.execute("DROP FUNCTION sessions.reject_admission_commit()")
+        checks["admission_recovers_after_commit_fault_removed"] = call("GET", "/whoami", token=fault_credential["token"])[0] == 200
         first, headers = login("user-a")
         checks["secure_cookie_attributes"] = all(flag in headers.get("Set-Cookie", "") for flag in ("Secure", "HttpOnly", "SameSite=Strict", "Path=/"))
         status, who, _ = call("GET", "/whoami", token=first["token"], headers={"X-Role": "admin", "X-User": "user-b"})

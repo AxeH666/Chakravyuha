@@ -95,7 +95,13 @@ class Registry:
         # Keep shared fences through the bounded sensitive effect/output chunk.
         with self.connect() as connection:
             identity = self._locked(connection, token, csrf=csrf)
-            identity["evidence_correlation_id"] = self.audit(connection, identity["principal"], "allowed", 200, "admit")
+            # The fencing transaction must remain open during the effect, so its
+            # eventual commit cannot establish evidence durability beforehand.
+            # Commit admission in a separate transaction before allowing output.
+            # This records permission to attempt the effect, not its completion.
+            with self.connect() as audit_connection:
+                correlation = self.audit(audit_connection, identity["principal"], "allowed", 200, "admit")
+            identity["evidence_correlation_id"] = correlation
             yield identity
 
     def renew(self, token, csrf=None):

@@ -56,7 +56,13 @@ Cookies have Secure, HttpOnly, SameSite=Strict and Path=/ attributes with the
 use the same live registry checks. Raw bootstrap/session/CSRF credentials never
 enter the evidence outbox; hashes are not used as bearer tokens.
 
-Each security event enters a durable outbox in the registry transaction. A separate
+Credential mutations commit their audit event in the same registry transaction.
+Guarded responses instead commit an admission event in a separate transaction
+while retaining the principal/family locks, before transmitting any protected
+bytes. A failed audit commit blocks the response or closes the stream without a
+new frame. `admit` records permission to attempt an effect with status 200; it does
+not assert that the client received the response or that an effect completed.
+The client probe independently records actual responses and stream frames. A separate
 worker sends a minimal event over mTLS to the recorder and verifies its signature.
 Delivery sequence numbers are separate from internal PostgreSQL sequence numbers,
 which may have rollback gaps. A producer may retrieve only its own signed receipt
@@ -75,9 +81,9 @@ This component adds a narrow closed event vocabulary and source-bound receipt lo
 to PR 03. Authenticated event statements are not independent proof of their effect;
 the probe compares them with actual HTTP, socket and database observations.
 
-Recorded local validation: 47 regression tests, 16 DB-core checks, 32 HTTP checks
+Recorded local validation: 47 regression tests, 16 DB-core checks, 36 HTTP checks
 and 28 evidence-recorder regression checks passed. The 100-stream HTTP cohort
-observed p95 286.980 ms and maximum 343.829 ms for revoke plus fresh denial; this
+observed p95 282.080 ms and maximum 304.381 ms for revoke plus fresh denial; this
 is a registry measurement, not the complete locked end-to-end gate. Raw trials,
 request correlations, source digests and retained failure are in `docs/evidence/`.
 Fixture TLS certificates expire after two days; fresh disposable projects generate
