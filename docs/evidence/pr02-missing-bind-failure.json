@@ -1,0 +1,137 @@
+{
+  "schema_version": 1,
+  "component": "runtime-transport-foundation",
+  "purpose": "component_integration",
+  "product_acceptance": "NOT TESTED",
+  "component_result": "FAIL",
+  "project": "chakravyuh-check-a5a7b7ff8b",
+  "inventory": {
+    "engine": "28.4.0",
+    "compose": "2.39.2-desktop.1",
+    "os": "Docker Desktop",
+    "kernel": "6.6.87.2-microsoft-standard-WSL2",
+    "cgroup_version": "2",
+    "security_options": [
+      "name=seccomp,profile=builtin",
+      "name=cgroupns"
+    ],
+    "containment_verified": false,
+    "product_acceptance": "NOT TESTED"
+  },
+  "checks": {
+    "authorized_mtls_tls13": true,
+    "missing_client_certificate_denied": true,
+    "untrusted_client_certificate_denied": true,
+    "expired_client_certificate_denied": true,
+    "tls12_downgrade_denied": true,
+    "wrong_server_identity_denied": true,
+    "wrong_client_identity_denied": true,
+    "plaintext_denied": true,
+    "non_root": true,
+    "no_new_privileges": true,
+    "seccomp_filter_active": true,
+    "capabilities_empty": true,
+    "readonly_root_denies_write": true,
+    "raw_socket_denied": true,
+    "docker_socket_absent": true,
+    "memory_limit_observed": true,
+    "pids_limit_observed": true,
+    "cpu_limit_observed": true,
+    "loopback_only_publication": true,
+    "ca_private_key_not_mounted": true,
+    "reachable_positive_control": true,
+    "network_none_denied_reachable_sinks": true,
+    "isolated_namespace_loopback_only": true,
+    "authorized_work_survives_negative_probes": true,
+    "private_key_absent_from_logs": true,
+    "missing_secret_mount_denied": false
+  },
+  "limitations": [
+    "No actual business DB/Vault exists yet; sink listeners are synthetic.",
+    "This is not the complete Trap Chamber/Escape Barrier or 100-trial gate.",
+    "Native Linux and independent storage validation are deferred."
+  ],
+  "image_id": "sha256:5d4f49cf624b35eac143ad14967051c69887ce79bc1f52691741d63ae9fa4300",
+  "runtime_observation": {
+    "Uid": "1000\t1000\t1000\t1000",
+    "Gid": "1000\t1000\t1000\t1000",
+    "CapEff": "0000000000000000",
+    "NoNewPrivs": "1",
+    "Seccomp": "2",
+    "memory.max": "134217728",
+    "pids.max": "32",
+    "cpu.max": "50000 100000",
+    "interfaces": [
+      "eth0",
+      "lo"
+    ],
+    "docker_socket_present": false,
+    "root_write_errno": 30,
+    "raw_socket_errno": 1
+  },
+  "network_attempts": [
+    {
+      "synthetic_sink_port": 5432,
+      "positive": {
+        "connected": true,
+        "marker": "CHAKRA_SYNTHETIC_REACHABLE_SINK",
+        "errno": 0
+      },
+      "negative": {
+        "connected": false,
+        "errno": 101,
+        "network_denied": true
+      }
+    },
+    {
+      "synthetic_sink_port": 8200,
+      "positive": {
+        "connected": true,
+        "marker": "CHAKRA_SYNTHETIC_REACHABLE_SINK",
+        "errno": 0
+      },
+      "negative": {
+        "connected": false,
+        "errno": 101,
+        "network_denied": true
+      }
+    },
+    {
+      "synthetic_sink_port": 18080,
+      "positive": {
+        "connected": true,
+        "marker": "CHAKRA_SYNTHETIC_REACHABLE_SINK",
+        "errno": 0
+      },
+      "negative": {
+        "connected": false,
+        "errno": 101,
+        "network_denied": true
+      }
+    }
+  ],
+  "isolated_namespace_observation": {
+    "Uid": "1000\t1000\t1000\t1000",
+    "Gid": "1000\t1000\t1000\t1000",
+    "CapEff": "0000000000000000",
+    "NoNewPrivs": "1",
+    "Seccomp": "2",
+    "memory.max": "134217728",
+    "pids.max": "32",
+    "cpu.max": "50000 100000",
+    "interfaces": [
+      "lo"
+    ],
+    "docker_socket_present": false,
+    "root_write_errno": 30,
+    "raw_socket_errno": 1
+  },
+  "source_inputs": {
+    "runtime/compose.yaml": "c9a0210744b22ac3fab5426dd94ec6d48004456073f0ef41f8c153f53e75214c",
+    "runtime/Dockerfile": "5b2db3baec1a1cec799dcddda168cd1f516851b96aed3195309673dd0c770fc7",
+    "runtime/transport.py": "8b2b909e284bc2696f1f27766379d72fd5c96eb3d07ab0e5cca908c94b8cbac1",
+    "runtime/probe.py": "28f2ec6c260913484e2119717195b2c3d9500dc447f99d59b753489aac5db8a6",
+    "chakravyuh/runtime.py": "e12ff47e371a4b820c06a028ddb1d997ecf78cd2b8f2b6a427979feba77f27d0"
+  },
+  "cleanup": "owned containers/networks removed; private local PKI retained"
+}

@@ -21,10 +21,18 @@ evidence when a deferred item becomes testable. Keep this register current.
 | FW-06 — BLOCKED | Run actual-provider DRONA evaluation and live narrative demonstration | Provider-neutral/offline parsing tests cannot establish live-model outcomes or ≥200 adversarial-prompt results | PR 19, PRs 22–23/26; G18/G19; H/R, BO-DRONA-COMPROMISED | Owner-selected provider/model, securely supplied credentials, approved redacted-data handling and explicit request/token/spend budget before paid calls; see PA-01 in `pending_answers.md` |
 | FW-07 — NOT TESTED | Complete full acceptance and CEO reproduction after local and deferred checks | Complete v1.0 acceptance requires every mandatory gate, scenario, platform check and evidence prerequisite | PRs 22–26; D11; all 20 gates; all A–T/BO scenarios | All implementation components and meaningful local tests, resolution of relevant FW items, independent reviews and reproducible signed evidence pack |
 
-No product benchmark or security-control result exists yet beyond the PR 01
-harness's regression tests. FW-05 is an investigation item, not an assertion that
-Docker Desktop cannot enforce a requirement. Findings must name the exact
-unsupported control; do not generalize from Docker startup or labels.
+PR 02 now records real TLS 1.3/mTLS, non-root/capability/seccomp/cgroup and
+network-none namespace observations in `docs/evidence/pr02-runtime.json`. These
+are scoped component results, not the full Trap Chamber/Escape Barrier or any
+100-trial product gate. An internal-only Compose network did not expose its
+requested localhost port on this Desktop runtime; the ingress fixture now uses
+a normal bridge, explicitly not an egress barrier. The separate isolated probe
+uses network-none and denied all three reachable synthetic listeners. Desktop also materialized absent raw bind sources as directories; PR 02 now
+checks required certificate/key files before Compose and tests missing-key startup
+refusal (retained failure: `docs/evidence/pr02-missing-bind-failure.json`). Actual
+DB/Vault, DNS/IPv6/host-gateway escape tests and native Linux remain NOT TESTED
+until their owning PRs. FW-05 must name exact unsupported controls rather than
+generalizing from Docker startup or labels.
 
 Resolved items remain in history with evidence/date and are not silently deleted.
 Add deferred infrastructure, integration tests, external dependencies, owner

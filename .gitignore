@@ -21,3 +21,6 @@ build/
 .opencode/
 *.log
 .DS_Store
+
+# Local runtime keys, transient evidence and containers' state
+.local/
