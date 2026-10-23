@@ -10,6 +10,7 @@ from pathlib import Path
 import psycopg
 
 from chakravyuh.authorization import Policy, forwarded_workload, peer, request, resource, tls_context
+from chakravyuh.business import ACTIONS, read_body
 from chakravyuh.evidence import canonical
 from chakravyuh.sessions import Denied, Registry
 from runtime.transport import TLSServer
@@ -32,7 +33,9 @@ class Handler(BaseHTTPRequestHandler):
     def record(self, subject, workload, target, stage, action, status):
         registry = self.server.registry
         with registry.connect() as connection:
-            correlation = registry.audit(connection, subject, "allowed" if status == 200 else "unknown" if status == 503 else "denied", status, action)
+            # An authorized lookup after a legitimate deletion can return 404;
+            # missing business data is not an authorization violation.
+            correlation = registry.audit(connection, subject, "allowed" if status in (200, 404) else "unknown" if status == 503 else "denied", status, action)
             context = {"kind": "authorization", "resource": target, "stage": stage,
                        "workload": workload, "policy_revision": self.server.policy.revision}
             connection.execute("UPDATE sessions.audit SET context=%s::jsonb WHERE correlation_id=%s", (json.dumps(context), correlation))
@@ -42,14 +45,16 @@ class Handler(BaseHTTPRequestHandler):
         stage = "edge" if self.path.startswith("/check/") else "execution"
         path = self.path[6:] if stage == "edge" else self.path
         subject, workload, target = "negative_probe", "unknown", "unknown_resource"
-        action = "read" if self.command == "GET" else "unsupported"
+        business = self.server.backends is not None
+        action = ACTIONS.get(self.command, "unsupported") if business else "read" if self.command == "GET" else "unsupported"
         try:
             if peer(self.connection) != "chakra-edge":
                 raise Denied("invalid caller")
-            if self.headers.get("Transfer-Encoding") or self.headers.get("Content-Length", "0") != "0":
+            if not business and (self.headers.get("Transfer-Encoding") or self.headers.get("Content-Length", "0") != "0"):
                 raise Denied("body not permitted")
             workload = forwarded_workload(self.headers)
             target = resource(path)
+            body = read_body(self, target) if business and stage == "execution" else None
             values = self.headers.get_all("Authorization", [])
             if len(values) != 1 or not re.fullmatch(r"Bearer [a-f0-9]{64}", values[0]):
                 raise Denied("invalid credential")
@@ -63,12 +68,25 @@ class Handler(BaseHTTPRequestHandler):
                     return self.respond(200, {"admission": "allowed", "evidence_correlation_id": correlation}, correlation)
                 # This second live guard spans the bounded real backend read and
                 # response. The earlier ext_authz result is never a cached grant.
-                status, value, _ = request(self.server.outbound, "fixture", "GET", path, headers={
+                operation = self.server.registry.begin_operation(values[0][7:]) if business else None
+                outgoing = {
                     "X-Chakra-Subject": subject, "X-Chakra-Workload": workload,
-                    "X-Chakra-Admission": correlation})
-                if status != 200 or value.get("policy_revision") != self.server.policy.revision:
+                    "X-Chakra-Admission": correlation}
+                if operation:
+                    outgoing["X-Chakra-Operation"] = operation
+                if body is not None:
+                    outgoing["Content-Type"] = "application/json"
+                status, value, _ = request(self.server.outbound, self.server.backends[target] if business else "fixture",
+                    self.command if business else "GET", path, headers=outgoing,
+                    body=json.dumps(body) if body is not None else None)
+                if (status not in (200, 404) or value.get("policy_revision") != self.server.policy.revision
+                        or (business and value.get("operation_id") != operation)):
                     raise ValueError("backend did not verify authorization")
-                return self.respond(200, dict(value, evidence_correlation_id=correlation), correlation)
+                if operation:
+                    self.server.registry.finish_operation(operation)
+                if status != 200:
+                    correlation = self.record(subject, workload, target, stage, action, status)
+                return self.respond(status, dict(value, evidence_correlation_id=correlation), correlation)
         except Denied:
             status = 403
         except (OSError, ValueError, KeyError, psycopg.Error, http.client.HTTPException):
@@ -101,6 +119,7 @@ if __name__ == "__main__":
     server.context = tls_context("/run/keys", "authorizer", server=True)
     server.outbound = tls_context("/run/keys", "authorizer")
     server.policy = Policy(server.outbound, config["policy_revision"])
+    server.backends = config.get("business_backends")
     server.registry = Registry({"host": "/run/pg", "dbname": "chakra", "user": "session_service",
         "password": Path("/run/keys/session.password").read_text().strip()}, config["instance"], pool_size=8)
     atexit.register(server.registry.pool.close)

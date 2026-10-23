@@ -89,3 +89,8 @@ is a registry measurement, not the complete locked end-to-end gate. Raw trials,
 request correlations, source digests and retained failure are in `docs/evidence/`.
 Fixture TLS certificates expire after two days; fresh disposable projects generate
 new material. Full production certificate lifecycle is not claimed.
+
+The PR06 [business deployment](business-testbed.md) also registers protected
+operations. Unconfirmed business execution keeps revocation pending; confirmed
+responses close registration. This does not resolve all downstream handles or
+crash reconciliation in FW-08.

@@ -1,6 +1,7 @@
 """Bounded mTLS evidence ingress; no mutation or raw-text logging API."""
 
 import json
+import atexit
 import ssl
 from http.server import BaseHTTPRequestHandler
 from pathlib import Path
@@ -104,7 +105,8 @@ if __name__ == "__main__":
     config = json.loads(Path("/run/keys/evidence.json").read_text())
     recorder = Recorder({"host": "/run/pg", "dbname": "chakra", "user": "evidence_writer",
                          "password": Path("/run/keys/writer.password").read_text().strip()},
-                        Ed25519PrivateKey.from_private_bytes(Path("/run/keys/signing.key").read_bytes()), config["stream"])
+                        Ed25519PrivateKey.from_private_bytes(Path("/run/keys/signing.key").read_bytes()), config["stream"], pool_size=3)
+    atexit.register(recorder.pool.close)
     context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     context.minimum_version = context.maximum_version = ssl.TLSVersion.TLSv1_3
     context.verify_mode = ssl.CERT_REQUIRED

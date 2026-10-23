@@ -1,6 +1,6 @@
 # Deterministic authorization boundary
 
-PR 05 is implemented and self-reviewed; separate review is pending. Local
+PR 05 was independently reviewed and merged in [PR #5](https://github.com/AxeH666/Chakravyuha/pull/5). Local
 functional checks pass, while the fixture latency target fails. No complete
 product acceptance is claimed.
 The fixture uses real Envoy 1.40.1, OPA 1.21.4, PostgreSQL-backed live sessions,
@@ -131,3 +131,8 @@ baseline, or 686.835% overhead: **FAIL against the 20% fixture target**. Raw tri
 negative/positive responses, source/image identifiers, signed checkpoint and prior
 failures are in `docs/evidence/pr05-*`. The full business-request G16 gate remains
 NOT TESTED and cannot be claimed passed from these fixture results.
+
+PR06 adds a separate [business deployment](business-testbed.md) using this same
+trusted executor with exact mutation grants and registered business operations.
+The original authorization fixture remains read-only; business mutation grants
+require operator-mounted `business_enabled` policy data.

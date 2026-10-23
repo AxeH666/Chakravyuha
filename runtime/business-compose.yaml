@@ -1,0 +1,326 @@
+{
+  "services": {
+    "fixture": {
+      "profiles": [
+        "legacy"
+      ]
+    },
+    "baseline": {
+      "profiles": [
+        "legacy"
+      ]
+    },
+    "business-a": {
+      "user": "${CHAKRA_UID}:${CHAKRA_GID}",
+      "read_only": true,
+      "cap_drop": [
+        "ALL"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "restart": "no",
+      "pids_limit": 32,
+      "mem_limit": "128m",
+      "cpus": 0.5,
+      "tmpfs": [
+        "/tmp:rw,noexec,nosuid,nodev,size=8m,mode=1777"
+      ],
+      "networks": [
+        "evidence_ingress"
+      ],
+      "labels": {
+        "io.chakravyuh.owner": "local-poc",
+        "io.chakravyuh.instance": "${CHAKRA_INSTANCE}"
+      },
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "2m",
+          "max-file": "2"
+        }
+      },
+      "image": "chakravyuh-evidence:pr03",
+      "command": [
+        "python",
+        "-m",
+        "runtime.business_server"
+      ],
+      "init": true,
+      "volumes": [
+        "${CHAKRA_STATE_DIR}/pki/ca.crt:/run/keys/ca.crt:ro",
+        "${CHAKRA_STATE_DIR}/pki/business-a.crt:/run/keys/business.crt:ro",
+        "${CHAKRA_STATE_DIR}/pki/business-a.key:/run/keys/business.key:ro",
+        "${CHAKRA_STATE_DIR}/business-a.json:/run/keys/business.json:ro",
+        "${CHAKRA_STATE_DIR}/protected-pgsocket:/run/business-pg:ro",
+        "${CHAKRA_STATE_DIR}/protected-a.password:/run/keys/business.password:ro"
+      ],
+      "ports": [
+        "127.0.0.1:${CHAKRA_BUSINESS_A_PORT}:8443"
+      ]
+    },
+    "business-b": {
+      "user": "${CHAKRA_UID}:${CHAKRA_GID}",
+      "read_only": true,
+      "cap_drop": [
+        "ALL"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "restart": "no",
+      "pids_limit": 32,
+      "mem_limit": "128m",
+      "cpus": 0.5,
+      "tmpfs": [
+        "/tmp:rw,noexec,nosuid,nodev,size=8m,mode=1777"
+      ],
+      "networks": [
+        "evidence_ingress"
+      ],
+      "labels": {
+        "io.chakravyuh.owner": "local-poc",
+        "io.chakravyuh.instance": "${CHAKRA_INSTANCE}"
+      },
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "2m",
+          "max-file": "2"
+        }
+      },
+      "image": "chakravyuh-evidence:pr03",
+      "command": [
+        "python",
+        "-m",
+        "runtime.business_server"
+      ],
+      "init": true,
+      "volumes": [
+        "${CHAKRA_STATE_DIR}/pki/ca.crt:/run/keys/ca.crt:ro",
+        "${CHAKRA_STATE_DIR}/pki/business-b.crt:/run/keys/business.crt:ro",
+        "${CHAKRA_STATE_DIR}/pki/business-b.key:/run/keys/business.key:ro",
+        "${CHAKRA_STATE_DIR}/business-b.json:/run/keys/business.json:ro",
+        "${CHAKRA_STATE_DIR}/protected-pgsocket:/run/business-pg:ro",
+        "${CHAKRA_STATE_DIR}/protected-b.password:/run/keys/business.password:ro"
+      ],
+      "ports": [
+        "127.0.0.1:${CHAKRA_BUSINESS_B_PORT}:8443"
+      ]
+    },
+    "protected-db": {
+      "user": "${CHAKRA_UID}:${CHAKRA_GID}",
+      "read_only": true,
+      "cap_drop": [
+        "ALL"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "restart": "no",
+      "pids_limit": 64,
+      "mem_limit": "256m",
+      "cpus": 0.5,
+      "tmpfs": [
+        "/tmp:rw,noexec,nosuid,nodev,size=8m,mode=1777"
+      ],
+      "labels": {
+        "io.chakravyuh.owner": "local-poc",
+        "io.chakravyuh.instance": "${CHAKRA_INSTANCE}"
+      },
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "2m",
+          "max-file": "2"
+        }
+      },
+      "image": "postgres:17-bookworm@sha256:858bb5e98eed02eb8cafbcdc007f9a65d1b613972028944a8ec2133ccaf80d27",
+      "network_mode": "none",
+      "environment": {
+        "POSTGRES_USER": "postgres",
+        "PGHOST": "/var/run/postgresql",
+        "POSTGRES_DB": "company",
+        "POSTGRES_PASSWORD_FILE": "/run/keys/admin.password",
+        "POSTGRES_INITDB_ARGS": "--auth-local=scram-sha-256 --auth-host=scram-sha-256"
+      },
+      "command": [
+        "postgres",
+        "-c",
+        "listen_addresses=",
+        "-c",
+        "unix_socket_directories=/var/run/postgresql",
+        "-c",
+        "unix_socket_permissions=0700",
+        "-c",
+        "max_connections=20"
+      ],
+      "volumes": [
+        "${CHAKRA_STATE_DIR}/protected-pgdata:/var/lib/postgresql/data",
+        "${CHAKRA_STATE_DIR}/protected-pgsocket:/var/run/postgresql",
+        "${CHAKRA_STATE_DIR}/protected-admin.password:/run/keys/admin.password:ro",
+        "${CHAKRA_STATE_DIR}/protected-a.password:/run/keys/a.password:ro",
+        "${CHAKRA_STATE_DIR}/protected-b.password:/run/keys/b.password:ro",
+        "${CHAKRA_STATE_DIR}/records.json:/run/keys/records.json:ro",
+        "${CHAKRA_STATE_DIR}/protected.variant:/run/keys/variant:ro",
+        "./business-init.sh:/docker-entrypoint-initdb.d/10-business.sh:ro"
+      ]
+    },
+    "baseline-a": {
+      "user": "${CHAKRA_UID}:${CHAKRA_GID}",
+      "read_only": true,
+      "cap_drop": [
+        "ALL"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "restart": "no",
+      "pids_limit": 32,
+      "mem_limit": "128m",
+      "cpus": 0.5,
+      "tmpfs": [
+        "/tmp:rw,noexec,nosuid,nodev,size=8m,mode=1777"
+      ],
+      "networks": [
+        "evidence_ingress"
+      ],
+      "labels": {
+        "io.chakravyuh.owner": "local-poc",
+        "io.chakravyuh.instance": "${CHAKRA_INSTANCE}"
+      },
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "2m",
+          "max-file": "2"
+        }
+      },
+      "image": "chakravyuh-evidence:pr03",
+      "command": [
+        "python",
+        "-m",
+        "runtime.business_server"
+      ],
+      "init": true,
+      "volumes": [
+        "${CHAKRA_STATE_DIR}/pki/ca.crt:/run/keys/ca.crt:ro",
+        "${CHAKRA_STATE_DIR}/pki/baseline-a.crt:/run/keys/business.crt:ro",
+        "${CHAKRA_STATE_DIR}/pki/baseline-a.key:/run/keys/business.key:ro",
+        "${CHAKRA_STATE_DIR}/baseline-a.json:/run/keys/business.json:ro",
+        "${CHAKRA_STATE_DIR}/baseline-pgsocket:/run/business-pg:ro",
+        "${CHAKRA_STATE_DIR}/baseline-a.password:/run/keys/business.password:ro"
+      ],
+      "ports": [
+        "127.0.0.1:${CHAKRA_BASELINE_A_PORT}:8443"
+      ]
+    },
+    "baseline-b": {
+      "user": "${CHAKRA_UID}:${CHAKRA_GID}",
+      "read_only": true,
+      "cap_drop": [
+        "ALL"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "restart": "no",
+      "pids_limit": 32,
+      "mem_limit": "128m",
+      "cpus": 0.5,
+      "tmpfs": [
+        "/tmp:rw,noexec,nosuid,nodev,size=8m,mode=1777"
+      ],
+      "networks": [
+        "evidence_ingress"
+      ],
+      "labels": {
+        "io.chakravyuh.owner": "local-poc",
+        "io.chakravyuh.instance": "${CHAKRA_INSTANCE}"
+      },
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "2m",
+          "max-file": "2"
+        }
+      },
+      "image": "chakravyuh-evidence:pr03",
+      "command": [
+        "python",
+        "-m",
+        "runtime.business_server"
+      ],
+      "init": true,
+      "volumes": [
+        "${CHAKRA_STATE_DIR}/pki/ca.crt:/run/keys/ca.crt:ro",
+        "${CHAKRA_STATE_DIR}/pki/baseline-b.crt:/run/keys/business.crt:ro",
+        "${CHAKRA_STATE_DIR}/pki/baseline-b.key:/run/keys/business.key:ro",
+        "${CHAKRA_STATE_DIR}/baseline-b.json:/run/keys/business.json:ro",
+        "${CHAKRA_STATE_DIR}/baseline-pgsocket:/run/business-pg:ro",
+        "${CHAKRA_STATE_DIR}/baseline-b.password:/run/keys/business.password:ro"
+      ],
+      "ports": [
+        "127.0.0.1:${CHAKRA_BASELINE_B_PORT}:8443"
+      ]
+    },
+    "baseline-db": {
+      "user": "${CHAKRA_UID}:${CHAKRA_GID}",
+      "read_only": true,
+      "cap_drop": [
+        "ALL"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "restart": "no",
+      "pids_limit": 64,
+      "mem_limit": "256m",
+      "cpus": 0.5,
+      "tmpfs": [
+        "/tmp:rw,noexec,nosuid,nodev,size=8m,mode=1777"
+      ],
+      "labels": {
+        "io.chakravyuh.owner": "local-poc",
+        "io.chakravyuh.instance": "${CHAKRA_INSTANCE}"
+      },
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "2m",
+          "max-file": "2"
+        }
+      },
+      "image": "postgres:17-bookworm@sha256:858bb5e98eed02eb8cafbcdc007f9a65d1b613972028944a8ec2133ccaf80d27",
+      "network_mode": "none",
+      "environment": {
+        "POSTGRES_USER": "postgres",
+        "PGHOST": "/var/run/postgresql",
+        "POSTGRES_DB": "company",
+        "POSTGRES_PASSWORD_FILE": "/run/keys/admin.password",
+        "POSTGRES_INITDB_ARGS": "--auth-local=scram-sha-256 --auth-host=scram-sha-256"
+      },
+      "command": [
+        "postgres",
+        "-c",
+        "listen_addresses=",
+        "-c",
+        "unix_socket_directories=/var/run/postgresql",
+        "-c",
+        "unix_socket_permissions=0700",
+        "-c",
+        "max_connections=20"
+      ],
+      "volumes": [
+        "${CHAKRA_STATE_DIR}/baseline-pgdata:/var/lib/postgresql/data",
+        "${CHAKRA_STATE_DIR}/baseline-pgsocket:/var/run/postgresql",
+        "${CHAKRA_STATE_DIR}/baseline-admin.password:/run/keys/admin.password:ro",
+        "${CHAKRA_STATE_DIR}/baseline-a.password:/run/keys/a.password:ro",
+        "${CHAKRA_STATE_DIR}/baseline-b.password:/run/keys/b.password:ro",
+        "${CHAKRA_STATE_DIR}/baseline-records.json:/run/keys/records.json:ro",
+        "${CHAKRA_STATE_DIR}/baseline.variant:/run/keys/variant:ro",
+        "./business-init.sh:/docker-entrypoint-initdb.d/10-business.sh:ro"
+      ]
+    }
+  }
+}

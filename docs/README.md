@@ -10,6 +10,8 @@
 | `docs/evidence-recorder.md` | Implemented recorder, signatures, copy protocol, startup and explicit custody limits |
 | `docs/sessions.md` | Registry API, actual stream revocation, cookie/CSRF and durable evidence delivery; keep downstream limits visible |
 | `docs/authorization.md` | OPA/Envoy policy boundary, finite grants, real fixture/baseline and unresolved performance measurements |
+| `docs/business-testbed.md` | Actual business services, DB scope, matched baseline, mutation uncertainty and reproduction |
+| `contracts/business-baseline-v1.json` | Frozen initial business workloads and explicit control differences; changes must be versioned and explained |
 | `docs/runtime.md` | Actual Docker/TLS commands and runtime observations |
 | `docs/evidence-format.md` | Actual producer/validator contract and limitations; update with schema changes |
 | `docs/reviews/` | Self-review and independent-review provenance; identify tested commit and scope accurately |

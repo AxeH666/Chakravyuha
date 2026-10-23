@@ -4,6 +4,6 @@ WORKDIR /opt/chakra
 COPY runtime/requirements.txt ./requirements.txt
 RUN pip install --no-cache-dir --require-hashes -r requirements.txt
 COPY chakravyuh ./chakravyuh
-COPY runtime/transport.py runtime/evidence_server.py runtime/session_server.py runtime/authorization_server.py runtime/authorization_fixture.py ./runtime/
+COPY runtime/transport.py runtime/evidence_server.py runtime/session_server.py runtime/authorization_server.py runtime/authorization_fixture.py runtime/business_server.py ./runtime/
 USER 1000:1000
 CMD ["python", "-m", "runtime.evidence_server"]

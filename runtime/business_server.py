@@ -1,0 +1,107 @@
+"""Two independently credentialed synthetic business services; same baseline code."""
+
+import atexit
+import http.client
+import json
+import re
+from http.server import BaseHTTPRequestHandler
+from pathlib import Path
+
+import psycopg
+from psycopg_pool import ConnectionPool
+
+from chakravyuh.authorization import Policy, forwarded_workload, peer, resource, tls_context
+from chakravyuh.business import ACTIONS, SCOPES, baseline_allowed, read_body
+from chakravyuh.evidence import canonical
+from chakravyuh.sessions import Denied, IDENTITIES, fingerprint
+from runtime.transport import TLSServer
+
+
+class Handler(BaseHTTPRequestHandler):
+    timeout = 2
+
+    def handle_call(self):
+        status, value = 403, {"error": "business access denied"}
+        try:
+            target, action = resource(self.path), ACTIONS.get(self.command, "unsupported")
+            if target not in SCOPES[self.server.scope]:
+                raise Denied("wrong service")
+            body = read_body(self, target)
+            if self.server.baseline:
+                if peer(self.connection) != "chakra-edge":
+                    raise Denied("invalid peer")
+                tokens = self.headers.get_all("Authorization", [])
+                if len(tokens) != 1 or not tokens[0].startswith("Bearer "):
+                    raise Denied("ordinary authentication required")
+                subject = self.server.identities.get(fingerprint(tokens[0][7:]))
+                if not subject or not baseline_allowed(subject, forwarded_workload(self.headers), target, action):
+                    raise Denied("ordinary role denied")
+                operation = None
+            else:
+                if peer(self.connection) != "chakra-authorizer":
+                    raise Denied("direct business access denied")
+                fields = [self.headers.get_all(name, []) for name in
+                          ("X-Chakra-Subject", "X-Chakra-Workload", "X-Chakra-Admission", "X-Chakra-Operation")]
+                if any(len(field) != 1 for field in fields):
+                    raise Denied("invalid execution context")
+                subject, workload, admission, operation = [field[0] for field in fields]
+                if subject not in IDENTITIES or any(not re.fullmatch(r"[a-f0-9]{32}", v) for v in (admission, operation)):
+                    raise Denied("invalid identity")
+                if not self.server.policy.decide(subject, workload, target, action):
+                    raise Denied("independent policy denied")
+            with self.server.pool.connection() as db:
+                if action == "read":
+                    row = db.execute("SELECT payload FROM business.records WHERE resource=%s", (target,)).fetchone()
+                elif action == "update":
+                    row = db.execute("UPDATE business.records SET payload=%s::jsonb WHERE resource=%s RETURNING payload",
+                                     (json.dumps(body), target)).fetchone()
+                elif action == "delete":
+                    row = db.execute("DELETE FROM business.records WHERE resource=%s RETURNING payload", (target,)).fetchone()
+                else:
+                    raise Denied("unsupported operation")
+                status = 200 if row else 404
+                value = {"resource": target, "result": "absent" if not row else "deleted" if action == "delete" else "found",
+                         "policy_revision": self.server.revision, "operation_id": operation}
+                if row and action != "delete":
+                    value["record"] = row[0]
+                if operation:
+                    # Commit receipt and mutation together. Admission does not
+                    # assert completion; a lost response remains UNKNOWN upstream.
+                    db.execute("INSERT INTO business.receipts (operation,resource,action,status) VALUES (%s,%s,%s,%s)",
+                               (operation, target, action, status))
+            # No response before COMMIT succeeds, including deferred triggers.
+        except Denied:
+            status, value = 403, {"error": "business access denied"}
+        except (OSError, ValueError, KeyError, psycopg.Error, http.client.HTTPException):
+            status, value = 503, {"error": "business outcome unknown"}
+        payload = canonical(value)
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(payload)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(payload)
+
+    do_GET = handle_call
+    do_PUT = handle_call
+    do_DELETE = handle_call
+    do_POST = handle_call
+    do_PATCH = handle_call
+
+    def log_message(self, *_):
+        pass
+
+
+if __name__ == "__main__":
+    config = json.loads(Path("/run/keys/business.json").read_text())
+    server = TLSServer(("0.0.0.0", 8443), Handler)
+    server.scope, server.baseline = config["scope"], config["variant"] == "baseline"
+    server.revision, server.identities = config["policy_revision"], config.get("identities", {})
+    server.context = tls_context("/run/keys", "business", server=True)
+    server.policy = Policy(tls_context("/run/keys", "business"), server.revision)
+    server.pool = ConnectionPool(kwargs={"host": "/run/business-pg", "dbname": "company", "user": config["db_role"],
+        "password": Path("/run/keys/business.password").read_text().strip(), "connect_timeout": 2,
+        "options": "-c statement_timeout=500 -c lock_timeout=200 -c idle_in_transaction_session_timeout=1000"},
+        min_size=1, max_size=4, timeout=.5, max_waiting=16, open=True)
+    atexit.register(server.pool.close)
+    server.serve_forever()

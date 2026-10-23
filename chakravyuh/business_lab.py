@@ -1,0 +1,171 @@
+"""Owned company deployment with distinct protected/baseline databases and keys."""
+
+import argparse
+import copy
+import hashlib
+import http.client
+import json
+import os
+import secrets
+import socket
+import string
+import time
+from pathlib import Path
+
+import psycopg
+
+from chakravyuh import authorization_lab, evidence_lab, runtime, session_lab
+from chakravyuh.business import SCOPES
+from chakravyuh.sessions import IDENTITIES, fingerprint
+
+COMPOSE = runtime.ROOT / "runtime/business-compose.yaml"
+APPS = ("business-a", "business-b", "baseline-a", "baseline-b")
+
+
+def private_records():
+    # Actual fixture values exist only in owner state/DB, never image/source.
+    # Business fields match; the caller gives each variant distinct private notes.
+    records = {}
+    for scope in ("a", "b"):
+        word = lambda: ''.join(secrets.choice(string.ascii_lowercase) for _ in range(16))
+        records["customer_" + scope] = {"customer_id": scope, "name": "Synthetic " + word(), "contact": word() + "@example.invalid"}
+        records["billing_" + scope] = {"invoice": "SYN-" + scope.upper(), "amount_minor": 1000 + secrets.randbelow(99000), "status": "open"}
+        records["config_" + scope] = {"setting": "setting-" + secrets.token_hex(16)}
+    return {target: dict(value, private_note="private-" + secrets.token_hex(24)) for target, value in records.items()}
+
+
+def compose(manifest, *args):
+    environment = runtime.environment(manifest)
+    environment["CHAKRA_SESSION_PORT"] = str(manifest["session_port"])
+    environment.update({f"CHAKRA_{name.upper().replace('-', '_')}_PORT": str(port) for name, port in manifest["ports"].items()})
+    return runtime.run("docker", "compose", "-f", str(evidence_lab.COMPOSE), "-f", str(session_lab.COMPOSE),
+        "-f", str(authorization_lab.COMPOSE), "-f", str(COMPOSE), "-p", manifest["project"], *args,
+        env=environment, timeout=180)
+
+
+def bootstrap(project):
+    manifest = authorization_lab.bootstrap(project)
+    state, sockets = Path(manifest["state_dir"]), [socket.socket() for _ in APPS]
+    old = os.umask(0o077)
+    try:
+        for name, sock in zip(APPS, sockets):
+            sock.bind(("127.0.0.1", 0))
+            manifest["ports"][name] = sock.getsockname()[1]
+        manifest["component"] = "company-testbed"
+        (state / "manifest.json").write_text(json.dumps(manifest))
+        config = json.loads((state / "authorization.json").read_text())
+        config["policy_revision"] = hashlib.sha256(json.dumps({"rules_sha256": config["policy_revision"],
+            "business_enabled": True}, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+        config["business_backends"] = {target: "business-" + scope for scope, targets in SCOPES.items() for target in targets}
+        (state / "authorization.json").write_text(json.dumps(config))
+        (state / "policy-data.json").write_text(json.dumps({"policy_revision": config["policy_revision"], "business_enabled": True}))
+        records = private_records()
+        (state / "records.json").write_text(json.dumps(records, sort_keys=True))
+        (state / "baseline-records.json").write_text(json.dumps({target: dict(value, private_note="private-" + secrets.token_hex(24))
+            for target, value in records.items()}, sort_keys=True))
+        tokens = {name: secrets.token_hex(32) for name in sorted(IDENTITIES)}
+        (state / "baseline-credentials.json").write_text(json.dumps(tokens))
+        identities = {fingerprint(token): name for name, token in tokens.items()}
+        for variant in ("protected", "baseline"):
+            for directory in (f"{variant}-pgdata", f"{variant}-pgsocket"):
+                (state / directory).mkdir(mode=0o700)
+            for role in ("admin", "a", "b"):
+                (state / f"{variant}-{role}.password").write_text(secrets.token_hex(32))
+            (state / f"{variant}.variant").write_text(variant)
+        pki = state / "pki"
+        for name in APPS:
+            runtime.run("openssl", "req", "-new", "-newkey", "ed25519", "-nodes", "-subj", f"/CN={name}",
+                "-keyout", str(pki / f"{name}.key"), "-out", str(pki / f"{name}.csr"))
+            usage = "serverAuth,clientAuth" if name.startswith("business") else "serverAuth"
+            (pki / f"{name}.ext").write_text(f"basicConstraints=critical,CA:FALSE\nkeyUsage=critical,digitalSignature\nextendedKeyUsage={usage}\nsubjectAltName=DNS:{name},DNS:localhost,IP:127.0.0.1\n")
+            runtime.run("openssl", "x509", "-req", "-in", str(pki / f"{name}.csr"), "-CA", str(pki / "ca.crt"),
+                "-CAkey", str(pki / "ca.key"), "-CAcreateserial", "-days", "2", "-extfile", str(pki / f"{name}.ext"), "-out", str(pki / f"{name}.crt"))
+            variant = "protected" if name.startswith("business") else "baseline"
+            (state / f"{name}.json").write_text(json.dumps({"scope": name[-1], "variant": variant,
+                "policy_revision": config["policy_revision"], "db_role": "app_" + name[-1],
+                "identities": identities if variant == "baseline" else {}}))
+        envoy = authorization_lab.envoy_config()
+        template = envoy["static_resources"]["clusters"].pop()
+        for name in ("baseline-a", "baseline-b"):
+            cluster = copy.deepcopy(template)
+            cluster["name"] = cluster["load_assignment"]["cluster_name"] = name
+            cluster["load_assignment"]["endpoints"][0]["lb_endpoints"][0]["endpoint"]["address"]["socket_address"]["address"] = name
+            tls = cluster["transport_socket"]["typed_config"]
+            tls["sni"] = name
+            tls["common_tls_context"]["validation_context"]["match_typed_subject_alt_names"][0]["matcher"]["exact"] = name
+            envoy["static_resources"]["clusters"].append(cluster)
+        manager = envoy["static_resources"]["listeners"][1]["filter_chains"][0]["filters"][0]["typed_config"]
+        manager["route_config"]["virtual_hosts"][0]["routes"] = [
+            {"match": {"prefix": "/customers/"}, "route": {"cluster": "baseline-a", "timeout": "2s"}},
+            {"match": {"path": "/config/service-a"}, "route": {"cluster": "baseline-a", "timeout": "2s"}},
+            {"match": {"prefix": "/"}, "route": {"cluster": "baseline-b", "timeout": "2s"}}]
+        (state / "envoy.json").write_text(json.dumps(envoy))
+    finally:
+        os.umask(old)
+        for sock in sockets:
+            sock.close()
+    return manifest
+
+
+def db_config(manifest, variant="protected", role="postgres"):
+    state = Path(manifest["state_dir"])
+    suffix = "admin" if role == "postgres" else role[-1]
+    return {"host": str(state / f"{variant}-pgsocket"), "dbname": "company", "user": role,
+            "password": (state / f"{variant}-{suffix}.password").read_text(), "connect_timeout": 2}
+
+
+def start(manifest):
+    runtime.preflight()
+    runtime.ensure_project_owned(manifest)
+    # Validate every bind source before Desktop can create an absent file as a directory.
+    config = json.loads(compose(manifest, "config", "--format", "json"))
+    for service in config["services"].values():
+        for mount in service.get("volumes", []):
+            path = Path(mount["source"])
+            if not path.exists() or path.is_symlink():
+                raise runtime.RuntimeFailure("missing business mount")
+            if str(path).startswith(manifest["state_dir"] + "/") and path.stat().st_mode & 0o077:
+                raise runtime.RuntimeFailure("private business state required")
+    compose(manifest, "up", "-d", "--build")
+    session_lab.wait_ready(manifest)
+    deadline = time.monotonic() + 35
+    while time.monotonic() < deadline:
+        try:
+            ready = True
+            for variant in ("protected", "baseline"):
+                cid = compose(manifest, "ps", "-q", f"{variant}-db")
+                runtime.ensure_owned(manifest, cid)
+                ready &= runtime.run("docker", "exec", cid, "cat", "/proc/1/comm") == "postgres"
+                with psycopg.connect(**db_config(manifest, variant)) as db:
+                    ready &= db.execute("SELECT count(*) FROM business.records").fetchone()[0] == 6
+            ready &= call(manifest, "GET", "/customers/a", token="f" * 64)[0] == 403
+            tokens = json.loads((Path(manifest["state_dir"]) / "baseline-credentials.json").read_text())
+            ready &= call(manifest, "GET", "/customers/a", listener="baseline_edge", token=tokens["user-a"])[0] == 200
+            ready &= all(call(manifest, "GET", "/customers/a" if name.endswith("a") else "/billing/a", listener=name)[0] == 403 for name in APPS[:2])
+            if ready:
+                return
+        except (OSError, psycopg.Error, ValueError, http.client.HTTPException, runtime.RuntimeFailure):
+            pass
+        time.sleep(.1)
+    raise runtime.RuntimeFailure("company deployment did not become ready")
+
+
+call = authorization_lab.call
+
+
+def stop(manifest):
+    runtime.ensure_project_owned(manifest)
+    compose(manifest, "down", "--timeout", "3")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("command", choices=("bootstrap", "up", "down"))
+    parser.add_argument("--project", default="chakravyuh-company")
+    args = parser.parse_args()
+    manifest = bootstrap(args.project) if args.command == "bootstrap" else runtime.load_manifest(args.project)
+    if args.command == "up":
+        start(manifest)
+    elif args.command == "down":
+        stop(manifest)
+    print(json.dumps({"project": manifest["project"], "ports": manifest["ports"], "product_acceptance": "NOT TESTED"}))

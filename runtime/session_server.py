@@ -1,6 +1,7 @@
 """Authenticated session API with real bounded, revocable response streams."""
 
 import http.client
+import atexit
 import json
 import socket
 import ssl
@@ -189,11 +190,13 @@ def collector_request(context, method, path, body=None):
 
 def deliver(registry, context, public_key):
     while True:
+        pending = False
         try:
             with registry.connect() as connection:
                 connection.execute("SELECT pg_advisory_xact_lock(72104001)")
                 row = connection.execute("SELECT * FROM sessions.audit WHERE receipt IS NULL ORDER BY sequence LIMIT 1").fetchone()
                 if row:
+                    pending = True
                     number = connection.execute("SELECT next_sequence FROM sessions.delivery WHERE singleton=true FOR UPDATE").fetchone()["next_sequence"]
                     event = {"kind": "credential_use", "resource": "session", "subject": row["subject"],
                              "outcome": row["outcome"], "status": row["status"], "latency_us": 0, "timing_status": "not_measured",
@@ -222,13 +225,18 @@ def deliver(registry, context, public_key):
         except (OSError, ValueError, KeyError, psycopg.Error, http.client.HTTPException):
             # Outbox stays pending; health exposes its real outstanding count.
             time.sleep(.1)
-        time.sleep(.01)
+        if not pending:
+            time.sleep(.01)
 
 
 if __name__ == "__main__":
     config = json.loads(Path("/run/keys/session.json").read_text())
     registry = Registry({"host": "/run/pg", "dbname": "chakra", "user": "session_service",
                          "password": Path("/run/keys/session.password").read_text().strip()}, config["instance"])
+    # Dedicated single-worker pool: HTTP guards retain their existing connection
+    # lifecycle and do not compete with delivery for a nested transaction lease.
+    delivery_registry = Registry(registry.connection, registry.instance, pool_size=2)
+    atexit.register(delivery_registry.pool.close)
     outbound = ssl.create_default_context(cafile="/run/keys/ca.crt")
     outbound.minimum_version = outbound.maximum_version = ssl.TLSVersion.TLSv1_3
     outbound.load_cert_chain("/run/keys/recorder.crt", "/run/keys/recorder.key")
@@ -240,5 +248,5 @@ if __name__ == "__main__":
     context.load_verify_locations("/run/keys/ca.crt")
     server = Server(("0.0.0.0", 8443), Handler)
     server.context, server.registry, server.origin = context, registry, config["origin"]
-    threading.Thread(target=deliver, args=(registry, outbound, public_key), daemon=True).start()
+    threading.Thread(target=deliver, args=(delivery_registry, outbound, public_key), daemon=True).start()
     server.serve_forever()

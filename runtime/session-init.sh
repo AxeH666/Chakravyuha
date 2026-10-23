@@ -31,6 +31,7 @@ CREATE TABLE sessions.audit (
   created_at timestamptz NOT NULL DEFAULT clock_timestamp(), receipt jsonb
 );
 CREATE TABLE sessions.delivery (singleton boolean PRIMARY KEY DEFAULT true CHECK(singleton), next_sequence bigint NOT NULL);
+CREATE INDEX session_audit_pending ON sessions.audit (sequence) WHERE receipt IS NULL;
 INSERT INTO sessions.delivery VALUES (true,1);
 INSERT INTO sessions.principals (id,bootstrap_digest,role)
 SELECT key,value->>'digest',value->>'role' FROM jsonb_each(:'fixture'::jsonb);

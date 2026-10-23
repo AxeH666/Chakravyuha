@@ -22,3 +22,12 @@ test_management_api_denied if {
     not data.system.authz.allow with input as {"identity": "CN=drona", "method": "POST", "path": ["v1", "data", "chakra", "decision"], "params": {}}
     data.system.authz.allow with input as {"identity": "CN=chakra-authorizer", "method": "POST", "path": ["v1", "data", "chakra", "decision"], "params": {}}
 }
+
+test_business_mutation_scope if {
+    data.chakra.allow with input as {"subject": "user-a", "workload": "browser", "resource": "customer_a", "action": "update"} with data.business_enabled as true
+    not data.chakra.allow with input as {"subject": "user-a", "workload": "browser", "resource": "customer_b", "action": "update"} with data.business_enabled as true
+    not data.chakra.allow with input as {"subject": "user-a", "workload": "browser", "resource": "customer_a", "action": "delete"} with data.business_enabled as true
+    data.chakra.allow with input as {"subject": "synthetic-admin", "workload": "browser", "resource": "billing_b", "action": "delete"} with data.business_enabled as true
+    not data.chakra.allow with input as {"subject": "synthetic-admin", "workload": "browser", "resource": "config_a", "action": "delete"} with data.business_enabled as true
+    not data.chakra.allow with input as {"subject": "user-a", "workload": "browser", "resource": "customer_a", "action": "update"} with data.business_enabled as false
+}
