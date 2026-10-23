@@ -1,0 +1,9 @@
+{
+  "signature": "b877186990e3617fce2bae928fae2bc97bc4bc906a5cd07054b9dc2a05be63189a071291cb3fbc46a1922ffd55d8b9b62dab749b4b4b000d68ad7bb688687305",
+  "value": {
+    "count": 4,
+    "head": "c9fb5492afe46af3736e36ded903615046b1e04470b28d963900aaf7070ca282",
+    "stream": "36770566b3ce467985e42216afd8e112",
+    "type": "checkpoint"
+  }
+}

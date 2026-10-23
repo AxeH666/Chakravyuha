@@ -4,11 +4,13 @@ Implementation of the locked local synthetic security PoC is in progress.
 **No product acceptance gate has passed yet.** Read `AGENTS.md`, the two locked
 v1.0 specifications, and `IMPLEMENTATION_PLAN.md` for scope and progress.
 
-The first component is an acceptance inventory and evidence-envelope validator.
-Python 3.12+ is sufficient; this component has no third-party dependencies.
+The acceptance inventory/envelope validator remains dependency-free. The runtime
+and evidence recorder are implemented components; the full product is in progress.
+Use Python 3.12+ and the frozen development environment for the complete tests.
 
 ```sh
-python3 -m unittest discover -s tests -v
+uv sync --frozen
+uv run --frozen python -m unittest discover -s tests -v
 python3 -m chakravyuh.acceptance inventory
 python3 -m chakravyuh.acceptance validate-envelope /path/to/bundle.json --cohort /path/to/cohort.json
 ```
@@ -27,3 +29,6 @@ See [documentation map](docs/README.md), [deferred work](Future%20Work.md) and
 [pending owner answers](pending_answers.md) for ongoing tracking.
 A real container/TLS foundation is available; see [runtime commands and evidence](docs/runtime.md).
 Full product startup and CEO demonstration commands remain pending their components.
+
+The [Silent Watchman recorder](docs/evidence-recorder.md) documents actual ingestion,
+integrity/copy verification, startup and local integration commands.

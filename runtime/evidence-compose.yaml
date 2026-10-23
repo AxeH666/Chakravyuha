@@ -1,0 +1,70 @@
+services:
+  evidence-db:
+    image: postgres:17-bookworm@sha256:858bb5e98eed02eb8cafbcdc007f9a65d1b613972028944a8ec2133ccaf80d27
+    user: "${CHAKRA_UID}:${CHAKRA_GID}"
+    network_mode: none
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: "no"
+    pids_limit: 64
+    mem_limit: 256m
+    cpus: 0.5
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=16m,mode=1777
+      - /run/evidence-quota:rw,noexec,nosuid,nodev,size=2m,mode=0700,uid=${CHAKRA_UID},gid=${CHAKRA_GID}
+    environment:
+      POSTGRES_USER: postgres
+      PGHOST: /var/run/postgresql
+      POSTGRES_DB: chakra
+      POSTGRES_PASSWORD_FILE: /run/keys/admin.password
+      POSTGRES_INITDB_ARGS: --auth-local=scram-sha-256 --auth-host=scram-sha-256
+    command: [postgres, -c, listen_addresses=, -c, unix_socket_directories=/var/run/postgresql, -c, unix_socket_permissions=0700, -c, max_connections=20]
+    volumes:
+      - ${CHAKRA_STATE_DIR}/pgdata:/var/lib/postgresql/data
+      - ${CHAKRA_STATE_DIR}/pgsocket:/var/run/postgresql
+      - ${CHAKRA_STATE_DIR}/admin.password:/run/keys/admin.password:ro
+      - ${CHAKRA_STATE_DIR}/writer.password:/run/keys/writer.password:ro
+      - ./evidence-init.sh:/docker-entrypoint-initdb.d/10-evidence.sh:ro
+    labels:
+      io.chakravyuh.owner: local-poc
+      io.chakravyuh.instance: ${CHAKRA_INSTANCE}
+    logging:
+      driver: json-file
+      options: {max-size: 2m, max-file: "2"}
+  evidence:
+    image: chakravyuh-evidence:pr03
+    build:
+      context: ..
+      dockerfile: runtime/Evidence.Dockerfile
+    user: "${CHAKRA_UID}:${CHAKRA_GID}"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    init: true
+    restart: "no"
+    pids_limit: 32
+    mem_limit: 128m
+    cpus: 0.5
+    tmpfs: ["/tmp:rw,noexec,nosuid,nodev,size=8m,mode=1777"]
+    ports: ["127.0.0.1:${CHAKRA_PORT}:8443"]
+    networks: [evidence_ingress]
+    volumes:
+      - ${CHAKRA_STATE_DIR}/pgsocket:/run/pg:ro
+      - ${CHAKRA_STATE_DIR}/pki/server.crt:/run/keys/server.crt:ro
+      - ${CHAKRA_STATE_DIR}/pki/server.key:/run/keys/server.key:ro
+      - ${CHAKRA_STATE_DIR}/pki/ca.crt:/run/keys/ca.crt:ro
+      - ${CHAKRA_STATE_DIR}/writer.password:/run/keys/writer.password:ro
+      - ${CHAKRA_STATE_DIR}/signing.key:/run/keys/signing.key:ro
+      - ${CHAKRA_STATE_DIR}/evidence.json:/run/keys/evidence.json:ro
+    labels:
+      io.chakravyuh.owner: local-poc
+      io.chakravyuh.instance: ${CHAKRA_INSTANCE}
+    logging:
+      driver: json-file
+      options: {max-size: 2m, max-file: "2"}
+networks:
+  evidence_ingress:
+    labels:
+      io.chakravyuh.owner: local-poc
+      io.chakravyuh.instance: ${CHAKRA_INSTANCE}

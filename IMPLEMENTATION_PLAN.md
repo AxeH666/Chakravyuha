@@ -1,6 +1,6 @@
 # CHAKRAVYUH complete local PoC — implementation plan
 
-Planning date: **24 October 2026 (Asia/Kolkata)**. Status: **implementation authorized with owner corrections; PR 01 merged; PR 02 under validation; all product acceptance results NOT TESTED**.
+Planning date: **24 October 2026 (Asia/Kolkata)**. Status: **implementation authorized with owner corrections; PRs 01–02 merged; PR 03 in progress; all product acceptance results NOT TESTED**.
 
 This plan covers the complete locked v1.0 PoC. The owner's subsequent execution instruction authorizes development, ordinary local dependencies, controlled synthetic test infrastructure, sequential independently reviewed PRs, merge and cleanup. Public deployment, paid API calls without an approved budget, unsafe system-wide firewall changes and a second Docker Engine remain unauthorized. Locked requirements are unchanged.
 
@@ -19,8 +19,9 @@ Docker Desktop 4.46.0 / Engine 28.4.0 / Compose 2.39.2-desktop.1 now responds th
 | Component | Implementation/review state | Evidence / remaining work |
 |---|---|---|
 | PR 01 — contract/harness | [PR #1](https://github.com/AxeH666/Chakravyuha/pull/1) merged as `de5e602a7959ba9611aeee9f20d0a5f1d23f9e2a`; independently approved head `13058c85d9417f3ce2bda216b333dfc92b795f5e`; branches cleaned | 29 unit tests passed; parser review findings resolved and re-reviewed. [Independent review](https://github.com/AxeH666/Chakravyuha/pull/1#issuecomment-6373107990). Inventory reports all product requirements NOT TESTED. |
-| PR 02 — runtime/transport | Local implementation and self-review; independent review pending | Actual Desktop TLS, privilege, cgroup and reachable-sink network probes; see `docs/runtime.md` and `docs/evidence/pr02-runtime.json`. Synthetic listeners are not the future DB/Vault. Native Linux deferred. |
-| PRs 03–26 | Not started | Entire remaining sequence below is mandatory |
+| PR 02 — runtime/transport | [PR #2](https://github.com/AxeH666/Chakravyuha/pull/2) merged as `d15ba97bad20ed76dc6306fa8d78bddb164bcdfd`; approved head `17a7c3a60b359006c4ef28f4e4d51dc1ad5a0c87`; branches cleaned | 37 unit tests and 26 actual Desktop integration checks passed. Stderr log-scan review finding fixed and [independently re-reviewed](https://github.com/AxeH666/Chakravyuha/pull/2#issuecomment-6373282092). See `docs/evidence/pr02-runtime.json`; product gates remain NOT TESTED. |
+| PR 03 — evidence recorder | Implemented/self-reviewed; independent review pending | 46 unit tests and 28 real integration checks pass, including bounded ENOSPC, SQL privilege denial, concurrent replay and restart. See `docs/evidence/pr03-recorder.json` and `docs/evidence-recorder.md`. Off-system independence remains deferred (FW-02). |
+| PRs 04–26 | Not started | Entire remaining sequence below is mandatory |
 | External prerequisites | Owner explicitly deferred unavailable infrastructure | See `Future Work.md`: no native Linux host/VM or independently controlled storage currently available. Continue genuine local work; provider credentials/budget remain blocked. |
 
 Live DRONA tests remain NOT TESTED until usage is approved. The provider-neutral integration and offline tests may be reviewed/merged, and dependent work may proceed where it needs only that tested interface, per the owner's explicit instruction. This does not waive any release gate. Likewise, developing a protected-copy protocol locally does not prove off-system storage independence; record the external validation separately and keep full acceptance blocked.
