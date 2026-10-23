@@ -17,11 +17,11 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey,
 
 ZERO = "0" * 64
 DOMAIN = b"CHAKRAVYUH-EVIDENCE-v1\0"
-KINDS = {"request", "credential_use", "network_deny", "runtime_observation", "authorization"}
+KINDS = {"request", "credential_use", "network_deny", "runtime_observation", "authorization", "vault_operation"}
 OUTCOMES = {"allowed", "denied", "unknown", "failed"}
 RESOURCES = {"health", "synthetic_sink", "runtime", "session", "customer_a", "customer_b",
-             "billing_a", "billing_b", "config_a", "config_b", "unknown_resource"}
-SUBJECTS = {"probe", "legitimate_probe", "negative_probe", "user-a", "user-b", "service-a", "service-b", "synthetic-admin"}
+             "billing_a", "billing_b", "config_a", "config_b", "unknown_resource", "vault"}
+SUBJECTS = {"probe", "legitimate_probe", "negative_probe", "user-a", "user-b", "service-a", "service-b", "synthetic-admin", "drona", "decoy"}
 
 
 class EvidenceFailure(ValueError):
@@ -71,7 +71,7 @@ def sanitize(event: dict) -> dict:
     fields = {"kind", "outcome", "resource", "subject", "sequence", "status", "latency_us", "correlation_id"}
     result = {name: event[name] for name in fields}
     if "action" in event:
-        if event["action"] not in ("login", "renew", "revoke", "disable", "admit", "deny", "read", "update", "delete", "unsupported"):
+        if event["action"] not in ("login", "renew", "revoke", "disable", "admit", "deny", "read", "update", "delete", "encrypt", "decrypt", "key_rotate", "unsupported"):
             raise EvidenceFailure("invalid lifecycle action")
         result["action"] = event["action"]
     result["timing_status"] = timing_status

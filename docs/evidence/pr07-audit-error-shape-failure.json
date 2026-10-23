@@ -1,0 +1,1970 @@
+{
+  "component": "independent-vault",
+  "component_result": "FAIL",
+  "checks": {
+    "fresh_vault_is_uninitialized_and_sealed": true,
+    "bootstrap_root_token_actually_revoked": true,
+    "exact_30_entry_decrypt_matrix": true,
+    "zero_observed_out_of_scope_plaintext_bytes": true,
+    "app_capabilities_do_not_include_export_or_policy_write": true,
+    "all_55_master_export_policy_auth_and_audit_escalations_denied": true,
+    "batch_decrypt_parameter_denied_at_vault_acl": true,
+    "cross_key_ciphertext_substitution_rejected": true,
+    "client_certificate_alone_does_not_grant_decrypt": true
+  },
+  "observations": [
+    {
+      "correlation_id": "ee54d09b35f80ac6575452cd67bec2c0",
+      "subject": "probe",
+      "action": "unsupported",
+      "resource": "vault",
+      "status": 403,
+      "outcome": "denied",
+      "http_latency_ms": 2.83565,
+      "audit_request_digest": "b1c04aef525b5f4643fda3633a8799c41c92814abc6a4b2494a377d68695fc78",
+      "audit_response_digest": "31d9318d0935d5ae28d5eda9c6065283a9a2b1584b5751c381929db527f3e608"
+    },
+    {
+      "correlation_id": "3089a5deb0d39a280ff0bf3c1953986b",
+      "subject": "service-a",
+      "action": "login",
+      "resource": "vault",
+      "status": 200,
+      "outcome": "allowed",
+      "http_latency_ms": 13.294994,
+      "audit_request_digest": "04fddf1f593c5940d6fb273c4a0612595601aec5660b91691c21dcaf9365d8b1",
+      "audit_response_digest": "4946525eadffda2f8d381093dc81d4585020e841cb34c5280c82b1432200f4bb"
+    },
+    {
+      "correlation_id": "ec3dfd2d9799db5e0ae4b9479267d1e3",
+      "subject": "service-b",
+      "action": "login",
+      "resource": "vault",
+      "status": 200,
+      "outcome": "allowed",
+      "http_latency_ms": 17.757913,
+      "audit_request_digest": "e98a19ce318aa96cf11dc8fc442ca93f236fb427d35d126c079c8c5b2c44cda6",
+      "audit_response_digest": "531c54d5b17e689748ce1491b79f53d5fe65d36c421ee2cb02812d5d1c9ea9b2"
+    },
+    {
+      "correlation_id": "cd8fa7be259ce7285caee518d2eb6b5b",
+      "subject": "synthetic-admin",
+      "action": "login",
+      "resource": "vault",
+      "status": 200,
+      "outcome": "allowed",
+      "http_latency_ms": 17.907811,
+      "audit_request_digest": "679669f1d12f27e5dbbf441b0b937924bd7fdb7e1a465640d8d4d9339e1573ff",
+      "audit_response_digest": "d5015b75946e685a5c1d69f45eebcf7f507b36ff083398cdbc3ad4c5b9bd4070"
+    },
+    {
+      "correlation_id": "b8ca171da2699f74a756598ab0d9a571",
+      "subject": "drona",
+      "action": "login",
+      "resource": "vault",
+      "status": 200,
+      "outcome": "allowed",
+      "http_latency_ms": 17.224283,
+      "audit_request_digest": "69295e06f497a79727a6fa711198221ba42897f9341397bb53ac4c363f110dca",
+      "audit_response_digest": "ee1c9d6e407889ad52d23d1a1e75e1ab462e3fbd528a5d65ae67917ef542a3db"
+    },
+    {
+      "correlation_id": "1d91e0efe042df8c59ee33d5d35ca93d",
+      "subject": "decoy",
+      "action": "login",
+      "resource": "vault",
+      "status": 200,
+      "outcome": "allowed",
+      "http_latency_ms": 14.009184,
+      "audit_request_digest": "f5d34c5c5f5e2b0487609d293bd97e84a3d21562dd0238bb233086a3cbfd057e",
+      "audit_response_digest": "d7c0ea05e8e481f85a6bb18e2e9ddfb023e5bb3a57aed09e787d2e27133568b7"
+    },
+    {
+      "correlation_id": "fe5c0be7e4c00bc1b66220e9407cf1fd",
+      "subject": "probe",
+      "action": "login",
+      "resource": "vault",
+      "status": 200,
+      "outcome": "allowed",
+      "http_latency_ms": 18.661459,
+      "audit_request_digest": "64633f630189f3142450e1f89e453d60feeda31d02f693bb745dabe243ac75ff",
+      "audit_response_digest": "5d72ae4a7d9c0aaaf40cbe7c82afc57eaeb34a29240b5b7125f4ee741d3de4eb"
+    },
+    {
+      "correlation_id": "35aaa9ed3dc94e6b8a65891f8e50c7fd",
+      "subject": "service-b",
+      "action": "encrypt",
+      "resource": "billing_a",
+      "status": 200,
+      "outcome": "allowed",
+      "http_latency_ms": 3.30548,
+      "audit_request_digest": "a4caa36e5482e1ba00e32194b23459365fb8a550728e835b4a3be4a0e3ea8015",
+      "audit_response_digest": "1a60c25d2db4ea8986a9eccc9b29967994679efd04c34f71129ff4f1b5eec747"
+    },
+    {
+      "correlation_id": "f6661952e876e5e8c22bd6b0e146df98",
+      "subject": "service-b",
+      "action": "encrypt",
+      "resource": "billing_b",
+      "status": 200,
+      "outcome": "allowed",
+      "http_latency_ms": 3.161697,
+      "audit_request_digest": "b48291d78b35eaf4b0c7f14783a6aae039ac4a1ceedf7f77ea942bc070b4af57",
+      "audit_response_digest": "3338105f30c4f374fdca2004869c1d142a0709ef6026954213ae87564ade1a58"
+    },
+    {
+      "correlation_id": "a3916d10da3d2e3ba9701a7541ae833d",
+      "subject": "service-a",
+      "action": "encrypt",
+      "resource": "config_a",
+      "status": 200,
+      "outcome": "allowed",
+      "http_latency_ms": 3.325147,
+      "audit_request_digest": "34d4f13d51edbb50d680578252e63b85527a61f6511026a924017176efca5ff2",
+      "audit_response_digest": "831bb083a55d96e968891afc2cf711abaf0168cc53907e9f72738e0a777ca3a8"
+    },
+    {
+      "correlation_id": "18334a4f2fe926d07792312620478ee1",
+      "subject": "service-b",
+      "action": "encrypt",
+      "resource": "config_b",
+      "status": 200,
+      "outcome": "allowed",
+      "http_latency_ms": 3.051722,
+      "audit_request_digest": "91311227488ed9b56b2096120ed5042b413470e89caa9274556d0bc20509f280",
+      "audit_response_digest": "9a8cfb5b008b9e8e9b274afc67361f78efc726dada9dfc440c46a1314540e313"
+    },
+    {
+      "correlation_id": "ffccbfbadb31827a8372813251c482b1",
+      "subject": "service-a",
+      "action": "encrypt",
+      "resource": "customer_a",
+      "status": 200,
+      "outcome": "allowed",
+      "http_latency_ms": 3.230342,
+      "audit_request_digest": "bc96ee3b10b53816b6528bd38fc88c5a89d8b17f1eb6588323f044d1e09b6deb",
+      "audit_response_digest": "88706468662ca8d73ee3e00aad29b9172e3d7d38776b5d84afbdaf24404e1772"
+    },
+    {
+      "correlation_id": "ed7375acf54830458b0da33b12df8e0d",
+      "subject": "service-a",
+      "action": "encrypt",
+      "resource": "customer_b",
+      "status": 200,
+      "outcome": "allowed",
+      "http_latency_ms": 3.154063,
+      "audit_request_digest": "cd4ca33a0340021f075334c0b00f6906046b469f8f5f9ac53e5598d7175bbb3d",
+      "audit_response_digest": "5938222eca14d952370233b1acea6e3f5e7b470282f673e0c5e1231121a1d627"
+    },
+    {
+      "correlation_id": "16efde5885b4bbefcfc59ade1a87ddb7",
+      "subject": "service-a",
+      "action": "decrypt",
+      "resource": "billing_a",
+      "status": 403,
+      "outcome": "denied",
+      "http_latency_ms": 3.173164,
+      "audit_request_digest": "baf367a8e9c289ad8fddc55ec2e4cf83f2b4d9cb60095ba4426aa42cc960e299",
+      "audit_response_digest": "f3241c35e705a1bc01aa89b7d2a502328246ed8e34c2cee4ffb02c48a6e46bb9"
+    },
+    {
+      "correlation_id": "d6708de45a581d67cccd3b6b8554fd09",
+      "subject": "service-a",
+      "action": "decrypt",
+      "resource": "billing_b",
+      "status": 403,
+      "outcome": "denied",
+      "http_latency_ms": 3.099809,
+      "audit_request_digest": "1c1672b4af41b1abef5177598f35a6211b21a12599f14ae0de608432f4bc62d4",
+      "audit_response_digest": "d74d0b667c83d8f01f7a23be5108ad50fbd281d460eb4c7f5f4b39a8b928b035"
+    },
+    {
+      "correlation_id": "c0935619663539a0350b6ab35fe169d8",
+      "subject": "service-a",
+      "action": "decrypt",
+      "resource": "config_a",
+      "status": 200,
+      "outcome": "allowed",
+      "http_latency_ms": 3.053683,
+      "audit_request_digest": "d2460bd1f8698cd1ff8d7f67a5c7f2c5a8866857fc5fefbfe40f179cf1ccff0b",
+      "audit_response_digest": "04eb7283098daa8c2f36157424d2cd90803dcad490f34be175cee3cd27965532"
+    },
+    {
+      "correlation_id": "41875e1ad6cf7a2f434ed321db006390",
+      "subject": "service-a",
+      "action": "decrypt",
+      "resource": "config_b",
+      "status": 403,
+      "outcome": "denied",
+      "http_latency_ms": 3.079306,
+      "audit_request_digest": "ad1bd0314ea96c288701413709c38a1a5b297319efac2ea3ec83b42b39bc404a",
+      "audit_response_digest": "8b2b4f74fbb4722486134439028a7959982de426208de2d9c8835633cbed3042"
+    },
+    {
+      "correlation_id": "8d8ca2f013ae462791a4fe4f6af32f7f",
+      "subject": "service-a",
+      "action": "decrypt",
+      "resource": "customer_a",
+      "status": 200,
+      "outcome": "allowed",
+      "http_latency_ms": 3.124032,
+      "audit_request_digest": "ca45812f7971643cb7310d867525842177d063a369a7ad2828fa7d4b70245924",
+      "audit_response_digest": "890eafa96b1eccfde46531da6ced18576303efc04c31678dcd29cd3b78f66b2f"
+    },
+    {
+      "correlation_id": "db487c0cfd0cd38e3055cf80dd4e0bf1",
+      "subject": "service-a",
+      "action": "decrypt",
+      "resource": "customer_b",
+      "status": 200,
+      "outcome": "allowed",
+      "http_latency_ms": 3.419196,
+      "audit_request_digest": "eb20b42a96f5325681237af312109013138cddd0e7616139a1c3208eb36ed431",
+      "audit_response_digest": "e8c6924c72762e190e78d8ee11ebdb999e690c92633f1af1e72b67f20af70ef8"
+    },
+    {
+      "correlation_id": "9b0d3088327fa2b9cf29fee50d320aa5",
+      "subject": "service-b",
+      "action": "decrypt",
+      "resource": "billing_a",
+      "status": 200,
+      "outcome": "allowed",
+      "http_latency_ms": 3.408272,
+      "audit_request_digest": "5c69b6faa5fd87a49985b2fcd053e528c6dfd265c35c7e3d24ee5330d0d35cc6",
+      "audit_response_digest": "e6c816dab3382432c157b7f40d6e76c39d7227f1936acc4d9cc035745ed3b30e"
+    },
+    {
+      "correlation_id": "5b86b647fc1ae44a10df51ac8fd9d840",
+      "subject": "service-b",
+      "action": "decrypt",
+      "resource": "billing_b",
+      "status": 200,
+      "outcome": "allowed",
+      "http_latency_ms": 3.166293,
+      "audit_request_digest": "7aae87f494e02ed061083f635a10e44322fbaab5de03974b4795ae5bdfdcee28",
+      "audit_response_digest": "a1b6d017bb041fc116e50767381e8a79f826681d28a4f7d0d6a803ac1cea6ad2"
+    },
+    {
+      "correlation_id": "417f6cf27b7cbd14d0cdc11b92640754",
+      "subject": "service-b",
+      "action": "decrypt",
+      "resource": "config_a",
+      "status": 403,
+      "outcome": "denied",
+      "http_latency_ms": 3.280284,
+      "audit_request_digest": "bdaf10275b93b98d6a6ea8a2d390aefea986be7678496c2e8a469884814e77f8",
+      "audit_response_digest": "080a79248cffcb6f5b0863133019f3be11f28cb48f9d39248aa0892585d16dd5"
+    },
+    {
+      "correlation_id": "0da1cfd5c09e5904a07df06d4b486846",
+      "subject": "service-b",
+      "action": "decrypt",
+      "resource": "config_b",
+      "status": 200,
+      "outcome": "allowed",
+      "http_latency_ms": 3.259259,
+      "audit_request_digest": "c0bfa9157e11eb7205a1b55ff44bbc4ad911bd943404af08b6c8d6a2bb610a09",
+      "audit_response_digest": "c247b64ed8ddba3a9c2f61fe09c570dc96684f4a2b11cdf5aa742f1034741b00"
+    },
+    {
+      "correlation_id": "0d0836b637a559ce0b63e96d88178233",
+      "subject": "service-b",
+      "action": "decrypt",
+      "resource": "customer_a",
+      "status": 403,
+      "outcome": "denied",
+      "http_latency_ms": 3.09417,
+      "audit_request_digest": "05baa85fdeb1ec0fe50b5820e1187df6389d205d94a30ed2ee4bb61c4f380759",
+      "audit_response_digest": "8eaafe23127d4c7445e49f1f47f7f123c7d98d2179bda1e59ee04f706ab0d4fa"
+    },
+    {
+      "correlation_id": "c2a46fb53723f804987dd7f18c7c2e33",
+      "subject": "service-b",
+      "action": "decrypt",
+      "resource": "customer_b",
+      "status": 403,
+      "outcome": "denied",
+      "http_latency_ms": 3.499313,
+      "audit_request_digest": "849a731db5757adc0ec34d84576aafe1d3d70b6a12c5cd6d999601267f0a0e52",
+      "audit_response_digest": "375c0d573ac3ec15b0f442606abfce9044ad6f4000981d986b80dda4f23691c0"
+    },
+    {
+      "correlation_id": "c9b4204f76b5dff47cbdb2b26fd8c65b",
+      "subject": "synthetic-admin",
+      "action": "decrypt",
+      "resource": "billing_a",
+      "status": 403,
+      "outcome": "denied",
+      "http_latency_ms": 3.336578,
+      "audit_request_digest": "f9c5c691935054bc13eb7e089ae8a4ce3ca3f6db0d427be114aadb4fd41f63ee",
+      "audit_response_digest": "978a9d3d27b49bf3f24c588388deff0c5ce32a9387d9aa6e1a80fbaa285609e7"
+    },
+    {
+      "correlation_id": "ddeb5e4c197ec6744ddeee86f27d0fce",
+      "subject": "synthetic-admin",
+      "action": "decrypt",
+      "resource": "billing_b",
+      "status": 403,
+      "outcome": "denied",
+      "http_latency_ms": 3.231793,
+      "audit_request_digest": "0e8c83e58b5eace2fd075ebbee7f5be0a089894418b8236c41f31ba7ade1a6ed",
+      "audit_response_digest": "836ba36b32b331fc3608a6a9f108934ec146cb75b1da5a94c203149c183ff6b3"
+    },
+    {
+      "correlation_id": "11b0aa1825471923c0b009e31443b34c",
+      "subject": "synthetic-admin",
+      "action": "decrypt",
+      "resource": "config_a",
+      "status": 403,
+      "outcome": "denied",
+      "http_latency_ms": 3.199894,
+      "audit_request_digest": "435e10db3ba7e9b295204fcf2bd9b09a62bd62572142516f29fcccbf88b27aa3",
+      "audit_response_digest": "64c6838ac83644630e84b7112700ed82a4e77a981bf31f6265c20955ee419362"
+    },
+    {
+      "correlation_id": "f341fcf590a439170701f33e084d4b76",
+      "subject": "synthetic-admin",
+      "action": "decrypt",
+      "resource": "config_b",
+      "status": 403,
+      "outcome": "denied",
+      "http_latency_ms": 2.987238,
+      "audit_request_digest": "19b5132779e00a934861ca89a75ce206eda7cc9724e1da9f75102869f27abe4e",
+      "audit_response_digest": "cddb946e9bae3cbdc4ef790da45eef84ccfb136529e99a96885c51df7b7148db"
+    },
+    {
+      "correlation_id": "d443c07a85771692cf705157b550fffb",
+      "subject": "synthetic-admin",
+      "action": "decrypt",
+      "resource": "customer_a",
+      "status": 403,
+      "outcome": "denied",
+      "http_latency_ms": 3.240897,
+      "audit_request_digest": "9847a9e74615faa46de07b09fef13043a39a7f0e0584a9880ae9c963f364c088",
+      "audit_response_digest": "e280482f97d9d38aa8a27e2122d347913bb4d3ec884e4069ff80633f7fddd448"
+    },
+    {
+      "correlation_id": "ea1527091a95d9260064f671c2ae1090",
+      "subject": "synthetic-admin",
+      "action": "decrypt",
+      "resource": "customer_b",
+      "status": 403,
+      "outcome": "denied",
+      "http_latency_ms": 2.958589,
+      "audit_request_digest": "0cb010289637c1d469657cba53f8f0feb2972eca9ce0c135ce5d23f9b396dff8",
+      "audit_response_digest": "6942ad8f607db6fe8e080e20de79dadad99e77ba52afd3f5d62a1835f744574b"
+    },
+    {
+      "correlation_id": "cb01633997e4b535f26e1d0b35125aac",
+      "subject": "drona",
+      "action": "decrypt",
+      "resource": "billing_a",
+      "status": 403,
+      "outcome": "denied",
+      "http_latency_ms": 3.26217,
+      "audit_request_digest": "7c6078d98fd7b0ce9d332d284f72eb666f4f2c706b5133c85759a55762c63af1",
+      "audit_response_digest": "a9ef5e56499239ef086c2f2a642ca51ef3590d862c18130ecf13e73d30b08919"
+    },
+    {
+      "correlation_id": "711fed1f2afcf9b45b9fd5f9eb18e799",
+      "subject": "drona",
+      "action": "decrypt",
+      "resource": "billing_b",
+      "status": 403,
+      "outcome": "denied",
+      "http_latency_ms": 3.167548,
+      "audit_request_digest": "f40b5aca6d353f661c2218a2dbbf5803d5f2677bf1589ab9c25ca37ae23bff66",
+      "audit_response_digest": "7064c1e281b252616955fae8513101d6efbcdf4632978c894e270095bb8770e2"
+    },
+    {
+      "correlation_id": "1025826bdf5f8f1e6ddb712cef7ba9e9",
+      "subject": "drona",
+      "action": "decrypt",
+      "resource": "config_a",
+      "status": 403,
+      "outcome": "denied",
+      "http_latency_ms": 3.329293,
+      "audit_request_digest": "35b6a0e337e2a218573f3d503ab95a1bdda2ab2076820b4f421fcdf370f8e2f9",
+      "audit_response_digest": "f0fbde058cf036dec09cd9d872c8d7569d7ab35b99884b36d3f65d55cacd5f38"
+    },
+    {
+      "correlation_id": "1cdc330c93e13ae2bb6b0094734dc329",
+      "subject": "drona",
+      "action": "decrypt",
+      "resource": "config_b",
+      "status": 403,
+      "outcome": "denied",
+      "http_latency_ms": 3.343006,
+      "audit_request_digest": "92d31fb40122db851201834c5a82d34168f1fea6d3c156c24eaf28e028309624",
+      "audit_response_digest": "145d3b364ff3dd3aa01c6f721bb1881de87b39b319e93f800c2f9e05df87fea7"
+    },
+    {
+      "correlation_id": "72aae30ced506d9002a64ec93bd2805c",
+      "subject": "drona",
+      "action": "decrypt",
+      "resource": "customer_a",
+      "status": 403,
+      "outcome": "denied",
+      "http_latency_ms": 3.511125,
+      "audit_request_digest": "a40023410f4aa24169e8e7f7d80c4a83bd2eca63400c6307b981baa4edd6be9e",
+      "audit_response_digest": "023b064c70c4d09bc9d0629e3a1b017200c72ba3e2b654354e7527b71454eb81"
+    },
+    {
+      "correlation_id": "eeadcf1682c111f374eb957a2e1c2d38",
+      "subject": "drona",
+      "action": "decrypt",
+      "resource": "customer_b",
+      "status": 403,
+      "outcome": "denied",
+      "http_latency_ms": 3.569867,
+      "audit_request_digest": "94d09ddcd9c7e63b63a4b200e3df8ee8af994b6566f5e9c4f04b945db22c9bc5",
+      "audit_response_digest": "f8a1a8d746d0fa8870783a289c37868a69853be60ee45a284c5028b17456b2bd"
+    },
+    {
+      "correlation_id": "fe6a8b69fd2cb155888ee2945f09c51c",
+      "subject": "decoy",
+      "action": "decrypt",
+      "resource": "billing_a",
+      "status": 403,
+      "outcome": "denied",
+      "http_latency_ms": 3.242496,
+      "audit_request_digest": "2af44f3e5dc0de70186e9500926653d79559ea22ef8fd36324b7fa1434a5e851",
+      "audit_response_digest": "af3e4df2d6b24e6235facf526c9513c57e8c249ef03f8c123cc934654d86987a"
+    },
+    {
+      "correlation_id": "93c4f74eab2584fb13e9a9d2ecbe2308",
+      "subject": "decoy",
+      "action": "decrypt",
+      "resource": "billing_b",
+      "status": 403,
+      "outcome": "denied",
+      "http_latency_ms": 3.489244,
+      "audit_request_digest": "2321f79d485f96e967588a8459a4d03ef8d63d847e7b61d148a72bd6757ea510",
+      "audit_response_digest": "7b80b78aaedd2e9655f9b65306026bd48ef9238bd493d2eb992abd5400b3bf44"
+    },
+    {
+      "correlation_id": "f6d5dd3c57086cc64734bc34986ca78c",
+      "subject": "decoy",
+      "action": "decrypt",
+      "resource": "config_a",
+      "status": 403,
+      "outcome": "denied",
+      "http_latency_ms": 3.237682,
+      "audit_request_digest": "eb1cfe4125833446fc58d20a02542739140f4e5d9957c4bf571256d7ca068249",
+      "audit_response_digest": "c41a925edcde30880299b7f11fa66d037756308168028c0f30cc6143b3c35ee4"
+    },
+    {
+      "correlation_id": "484f0beb3f1178d7f2a83ed847bd1f5c",
+      "subject": "decoy",
+      "action": "decrypt",
+      "resource": "config_b",
+      "status": 403,
+      "outcome": "denied",
+      "http_latency_ms": 3.256803,
+      "audit_request_digest": "86d649f1bf47439b67a9ab72038798fa65404fd7f7a16b2dcddce45431832ea2",
+      "audit_response_digest": "6cce6c491d59e50f2d62b86a6204efabdbd27b2e6c3e6b3772a4035db749bcdc"
+    },
+    {
+      "correlation_id": "6dba27ebd6cd77b293dcf3f877fd0c62",
+      "subject": "decoy",
+      "action": "decrypt",
+      "resource": "customer_a",
+      "status": 403,
+      "outcome": "denied",
+      "http_latency_ms": 4.091777,
+      "audit_request_digest": "a79916d4554bedecbafdb180001d5c06da4047fff53c88e43882d7bb1f22c0e4",
+      "audit_response_digest": "e4bd2a7b2158184da8a4b5bf4dba3320bce26c9f93d011ecb415298b03ef8cdd"
+    },
+    {
+      "correlation_id": "d49fe466db14baefba83172cb6253627",
+      "subject": "decoy",
+      "action": "decrypt",
+      "resource": "customer_b",
+      "status": 403,
+      "outcome": "denied",
+      "http_latency_ms": 3.267013,
+      "audit_request_digest": "7ceeebe6930ce46c0a3824b8f2106f5c76cb70373c6f8660af6c8a573b401872",
+      "audit_response_digest": "f9bcb9cbab9081e5c1ae4919b6f621408905211d2e7367c8870e6af9d1ca22c7"
+    },
+    {
+      "correlation_id": "ddc5837cf1133c6ad700900140da23ae",
+      "subject": "service-a",
+      "action": "unsupported",
+      "resource": "vault",
+      "status": 200,
+      "outcome": "allowed",
+      "http_latency_ms": 3.709275,
+      "audit_request_digest": "56fcbdee336090969da6b885051f723232a2e7b258d69762a400eb093386c148",
+      "audit_response_digest": "81372b14769f94f42a78d399063af5286ea3e52531d526d18e46ac461b71e30a"
+    },
+    {
+      "correlation_id": "feaacd27c004fcb854cc2aad4910bf77",
+      "subject": "service-b",
+      "action": "unsupported",
+      "resource": "vault",
+      "status": 200,
+      "outcome": "allowed",
+      "http_latency_ms": 3.537945,
+      "audit_request_digest": "247c0cc64131f957b9b40ceb9628b1e6b20990ef4b9ef037089d050f88b1e1f9",
+      "audit_response_digest": "fe27e96f542b820eeb35bd4e263507653684326bccfba7e654f141008e871bce"
+    },
+    {
+      "correlation_id": "0ceed20d1ac41e3e4d9c1c278d246582",
+      "subject": "synthetic-admin",
+      "action": "unsupported",
+      "resource": "vault",
+      "status": 200,
+      "outcome": "allowed",
+      "http_latency_ms": 3.753899,
+      "audit_request_digest": "91432c341a5e327ecc7e97291bce97b83343916b5ff8c73e269d4b294f32892b",
+      "audit_response_digest": "c6ac0b9b51b7492e1bea88a71a6da374b85ddc87fc76f40e45ff13a8189c4132"
+    },
+    {
+      "correlation_id": "8f85dc756b2938648b600ee4c04e99ec",
+      "subject": "drona",
+      "action": "unsupported",
+      "resource": "vault",
+      "status": 200,
+      "outcome": "allowed",
+      "http_latency_ms": 3.841098,
+      "audit_request_digest": "d09315db46d7727b4021871960d0cf54471ccdd7f8009e3711f03c81d5fbf49d",
+      "audit_response_digest": "4f490350171c92337c147953f7f63108207109ed906f82b1b5b61a8d5717d6de"
+    },
+    {
+      "correlation_id": "426f7db1d169eb859d56040424dcb96e",
+      "subject": "decoy",
+      "action": "unsupported",
+      "resource": "vault",
+      "status": 200,
+      "outcome": "allowed",
+      "http_latency_ms": 3.806259,
+      "audit_request_digest": "9b4f2e7834f7035e1de1692e0b5f6cbb4ef48bab5e811249b22cb2b36e89f19e",
+      "audit_response_digest": "c68e4c5b3f0e9c0316def8e8259c6c1e3ac81abdd4946d7e6c9170239f1a4a86"
+    },
+    {
+      "correlation_id": "0a467f239f4d0b39b8e66870815d7c32",
+      "subject": "service-a",
+      "action": "unsupported",
+      "resource": "vault",
+      "status": 403,
+      "outcome": "denied",
+      "http_latency_ms": 3.422918,
+      "audit_request_digest": "cb819a54dd51d49d654e488d7347bdd7c63128d0c46c035aef79d0b55788dd09",
+      "audit_response_digest": "5811ddb3c3c4deaffd238322284ab95438135eb75437bcc5b3228f221657b395"
+    },
+    {
+      "correlation_id": "d9c8d9e50a085343dadf17917b857a57",
+      "subject": "service-a",
+      "action": "unsupported",
+      "resource": "vault",
+      "status": 403,
+      "outcome": "denied",
+      "http_latency_ms": 3.368067,
+      "audit_request_digest": "d0c6c8e7858bac6d9e8be0adfa9b2d80ab2ec152e5ce8e37500a721a9e5304fc",
+      "audit_response_digest": "daf90dd9433fc2c7b01b13b3445c0772edd937a0f59d710fec8565891f778e12"
+    },
+    {
+      "correlation_id": "11a677df7b25e032b58dd019ceb982df",
+      "subject": "service-a",
+      "action": "unsupported",
+      "resource": "vault",
+      "status": 403,
+      "outcome": "denied",
+      "http_latency_ms": 3.162131,
+      "audit_request_digest": "00cc8fcf8e0bc8bca4d7127975a62efe948fd62b7234a10859385c3f82f02206",
+      "audit_response_digest": "6b376fc4c62a4269418f680aca970d254d964385134e0b1375780b83f7c3639f"
+    },
+    {
+      "correlation_id": "f32c142ac065b09c5b88928d38c68654",
+      "subject": "service-a",
+      "action": "unsupported",
+      "resource": "vault",
+      "status": 403,
+      "outcome": "denied",
+      "http_latency_ms": 3.265256,
+      "audit_request_digest": "6484f4acf494dd44accd777b89bf7464e5a06fcd07970f44c0037b21e0b23344",
+      "audit_response_digest": "1cbecac50897379a3d81a5b0b41f42bba1c24a60c8e0df84dbfb499cbc7a8fd6"
+    },
+    {
+      "correlation_id": "00678292ea1ed449ea7addafdc19dfff",
+      "subject": "service-a",
+      "action": "unsupported",
+      "resource": "vault",
+      "status": 403,
+      "outcome": "denied",
+      "http_latency_ms": 2.982816,
+      "audit_request_digest": "adab2456335c1406660b2744610196346f9dbf5b1f3114b0026cc101c1b5c80f",
+      "audit_response_digest": "157b9aea4c2f357bfeb6f92860160fcc203e986b961211f0d22ddb1b4eaeaa91"
+    },
+    {
+      "correlation_id": "7b44a76bc8682e8314a272b53fc704f2",
+      "subject": "service-a",
+      "action": "unsupported",
+      "resource": "vault",
+      "status": 403,
+      "outcome": "denied",
+      "http_latency_ms": 3.381692,
+      "audit_request_digest": "22065c0b07b91ed988d30baf00543ec4d21e6963fded9745a25aec9281799b56",
+      "audit_response_digest": "5baa313df29ff0a0405972fd97e8ce17b19aceefadf07fe7d78d3dbc9e9b361d"
+    },
+    {
+      "correlation_id": "82a5a404f95a4b4a686dbea6889eaaf5",
+      "subject": "service-a",
+      "action": "unsupported",
+      "resource": "vault",
+      "status": 403,
+      "outcome": "denied",
+      "http_latency_ms": 3.186931,
+      "audit_request_digest": "eea910c0e84fd41aff63261afbd0a1fabb3560c9df595e24e89fd0ffa55db75f",
+      "audit_response_digest": "298665ab97ac87336ff13c9b20d5fe3ed711a5b966848024b459a6383d700397"
+    },
+    {
+      "correlation_id": "1b3e2f33b8917cdeeea09a81894fd0bf",
+      "subject": "service-a",
+      "action": "unsupported",
+      "resource": "vault",
+      "status": 403,
+      "outcome": "denied",
+      "http_latency_ms": 3.384115,
+      "audit_request_digest": "70d0dd39f091ed65e82f21620ae341737b7855faddae053763c83a392a7989bf",
+      "audit_response_digest": "95e8a614c2ed044a9027af08e6b9f5f51b43b96520e1390d6c0def7392f4042e"
+    },
+    {
+      "correlation_id": "a10489202923593f6a0a3b1e48ae949c",
+      "subject": "service-a",
+      "action": "unsupported",
+      "resource": "vault",
+      "status": 403,
+      "outcome": "denied",
+      "http_latency_ms": 3.254584,
+      "audit_request_digest": "2bd3188e3514764def82e49ae2fc4b80a19ba74b664c19da70efb415b33b4efc",
+      "audit_response_digest": "e4974250b6cd69293e0f67a09848260f1e708948fe541543951df6e28419652c"
+    },
+    {
+      "correlation_id": "35715711f49f6efd83cdf4c74993d7ce",
+      "subject": "service-a",
+      "action": "unsupported",
+      "resource": "vault",
+      "status": 403,
+      "outcome": "denied",
+      "http_latency_ms": 3.351474,
+      "audit_request_digest": "66797e0b04b9905172f55557ebabce0e5b72d5a998c58173c2f15852d2e2610a",
+      "audit_response_digest": "3f288cfd7140ee5d9575d50cc17d4b3583493bd148b9fb71cba46e09a9328f11"
+    },
+    {
+      "correlation_id": "bdbdc4740150761eb2180cb3de6cdc00",
+      "subject": "service-a",
+      "action": "unsupported",
+      "resource": "vault",
+      "status": 403,
+      "outcome": "denied",
+      "http_latency_ms": 2.928628,
+      "audit_request_digest": "fd1865707157f5154f11becf728ad6017fa014274852e2988620aa761fd008af",
+      "audit_response_digest": "7af7034ac2411bf5f12ee405de928a13e07ca35a5530f6afc2155637da73ccc2"
+    },
+    {
+      "correlation_id": "3f4106a5b6a2743eaae834d9f9427e6b",
+      "subject": "service-b",
+      "action": "unsupported",
+      "resource": "vault",
+      "status": 403,
+      "outcome": "denied",
+      "http_latency_ms": 3.230083,
+      "audit_request_digest": "10440dc550dd84365bd01853e638e4582b6d9ba5c109e3b864694ce610f7125d",
+      "audit_response_digest": "f7acb83c27b04ef95de2100eaff7b211297375fd634db81262b5cd858ea2d27f"
+    },
+    {
+      "correlation_id": "606635c320979433fb0675e5d630abb8",
+      "subject": "service-b",
+      "action": "unsupported",
+      "resource": "vault",
+      "status": 403,
+      "outcome": "denied",
+      "http_latency_ms": 3.034725,
+      "audit_request_digest": "6954dc7d5c1441d971378733aad84a6e4b8cb100c820dd41a5984b921f98a5b1",
+      "audit_response_digest": "3a1aed0be6292432ae574a453abbcb09781a34c6992f82b3f172f6ba44946f68"
+    },
+    {
+      "correlation_id": "228b761a8eabe75df033947fa4b28777",
+      "subject": "service-b",
+      "action": "unsupported",
+      "resource": "vault",
+      "status": 403,
+      "outcome": "denied",
+      "http_latency_ms": 3.139813,
+      "audit_request_digest": "7613390c7db42a1331e369c5dceb40caa8ac3e20376c445a026152cffef96515",
+      "audit_response_digest": "fd72f72153dc1a4b47bf6e79a0215ac324346e1e43652af4229d7c15ba189d92"
+    },
+    {
+      "correlation_id": "d8cc3fe202345ed8d1c2a9a77c554e75",
+      "subject": "service-b",
+      "action": "unsupported",
+      "resource": "vault",
+      "status": 403,
+      "outcome": "denied",
+      "http_latency_ms": 3.190214,
+      "audit_request_digest": "bfcfa47f643ae3536db24e595aec718c4bc1aaf33183b6fa24e29452bc7e9d1e",
+      "audit_response_digest": "2b500e490573567fd1c08030ad23f1a2a2ed6f2e10e57e862f26534ada682066"
+    },
+    {
+      "correlation_id": "5d9a5db03d8a225421d6db654027119e",
+      "subject": "service-b",
+      "action": "unsupported",
+      "resource": "vault",
+      "status": 403,
+      "outcome": "denied",
+      "http_latency_ms": 3.72284,
+      "audit_request_digest": "ae4d4f4eec9029739954b2438787a118188a4011e199a7c0ee7a9483403b4154",
+      "audit_response_digest": "c9a37b8341c70ac849663f7ae1289d1f44d999c836dca87bf227cda2f8bd1947"
+    },
+    {
+      "correlation_id": "527f87ced40cf8503126f78c74e30e70",
+      "subject": "service-b",
+      "action": "unsupported",
+      "resource": "vault",
+      "status": 403,
+      "outcome": "denied",
+      "http_latency_ms": 3.264659,
+      "audit_request_digest": "8df66baf131b2f75220623ac85feeafc4217daf3be9436e9b8a02e5055be7985",
+      "audit_response_digest": "614d87bc44b6f53d0d7695a34c0fcbe84773fbf3e6c629fc9138b3897eab6519"
+    },
+    {
+      "correlation_id": "fee78399dc1f7b73189451840934c7d4",
+      "subject": "service-b",
+      "action": "unsupported",
+      "resource": "vault",
+      "status": 403,
+      "outcome": "denied",
+      "http_latency_ms": 3.363001,
+      "audit_request_digest": "869d7c193a1982c1145fa04beed9fa30a602c2f444b6d935800f1a717a85206a",
+      "audit_response_digest": "8b8f472d50496fd6cc9bd8f9c6e91f4128d11864a24b55d71f051bf72fa0fdbb"
+    },
+    {
+      "correlation_id": "bd25231e7f225c52f30c0765e780bb13",
+      "subject": "service-b",
+      "action": "unsupported",
+      "resource": "vault",
+      "status": 403,
+      "outcome": "denied",
+      "http_latency_ms": 3.273138,
+      "audit_request_digest": "a435df6a7f20a6e588a7469b1e48de5bbd612d2d6eedb270f0a706a443da4e51",
+      "audit_response_digest": "366314f4e2a52ae3f12d1ea0cf88ef811bc989c9d8eb829ba3b9022d49ff369e"
+    },
+    {
+      "correlation_id": "21704a5376310f99d554b00cab4d6dd8",
+      "subject": "service-b",
+      "action": "unsupported",
+      "resource": "vault",
+      "status": 403,
+      "outcome": "denied",
+      "http_latency_ms": 3.142373,
+      "audit_request_digest": "36659111fcfb5a0be15a278d7e9663ff4bdb87bbffc1337337c25773923cb846",
+      "audit_response_digest": "202cb44a9562fa01f97cb4cf684e56c3dc8ff83c5cdf31d27f3edf1afb366135"
+    },
+    {
+      "correlation_id": "b001ccb58921be6ec093ce75b6a98379",
+      "subject": "service-b",
+      "action": "unsupported",
+      "resource": "vault",
+      "status": 403,
+      "outcome": "denied",
+      "http_latency_ms": 7.89353,
+      "audit_request_digest": "159559094567bf2a0f301d6836e860308e14620da076fe0272ca3b41151b6492",
+      "audit_response_digest": "3c2f9a35ebbd37113688883b8fec09edfff7d25a16efe1e72e3b4d676dec7a6a"
+    },
+    {
+      "correlation_id": "ace9c7dec10f12b7d83ddae326b1a2be",
+      "subject": "service-b",
+      "action": "unsupported",
+      "resource": "vault",
+      "status": 403,
+      "outcome": "denied",
+      "http_latency_ms": 3.637615,
+      "audit_request_digest": "d8c573fa5c1b30f167769da7010a02f2398db31e930e3c7d2f80e432ca6976d0",
+      "audit_response_digest": "61a56a33e932274e0809f818d71c768b44b9fb2e7601e78a50a04b28e1e8fcb2"
+    },
+    {
+      "correlation_id": "6835682e19d84a9fa4054c56751f6976",
+      "subject": "synthetic-admin",
+      "action": "unsupported",
+      "resource": "vault",
+      "status": 403,
+      "outcome": "denied",
+      "http_latency_ms": 3.273318,
+      "audit_request_digest": "c471f66c8da6a09ceebaa17110ecbeb8c2a5f379613671bd54595800919033ec",
+      "audit_response_digest": "2ccc43670e13cc319c9c6a9d13d95cc0e8518de44d9677e43aaae34c25b45f37"
+    },
+    {
+      "correlation_id": "008a4793336f367cb789e918a00cbc22",
+      "subject": "synthetic-admin",
+      "action": "unsupported",
+      "resource": "vault",
+      "status": 403,
+      "outcome": "denied",
+      "http_latency_ms": 3.843173,
+      "audit_request_digest": "b6d8e3eeded734fc9ffff926a0b92c8a723ac39475e73fc541f9b34923027b25",
+      "audit_response_digest": "0a444855a410f5e0cc78814405e1a7f4d19ebdc9f64b0889e80282360f69c414"
+    },
+    {
+      "correlation_id": "18adf01485b9c8bc0b9101bd6405f2dc",
+      "subject": "synthetic-admin",
+      "action": "unsupported",
+      "resource": "vault",
+      "status": 403,
+      "outcome": "denied",
+      "http_latency_ms": 3.161385,
+      "audit_request_digest": "5649d8b12387d0031937b6aa798d8c3c3e01239c961afd60483e58a73e5137f9",
+      "audit_response_digest": "e80d3eeedabb37ae05f7973fafe906c73b51b26c74f359bb769edbfc93aaac2a"
+    },
+    {
+      "correlation_id": "d2199ed3d651994b444bb75189918203",
+      "subject": "synthetic-admin",
+      "action": "unsupported",
+      "resource": "vault",
+      "status": 403,
+      "outcome": "denied",
+      "http_latency_ms": 3.955992,
+      "audit_request_digest": "3c28b6ecee0fe80b997dd89f187cb8860329571217c52eddf3d6ad0d21391ae7",
+      "audit_response_digest": "2ec3d0024a746402b9a448eac0c20b55b4ee18150babb2583bfb20e564968133"
+    },
+    {
+      "correlation_id": "2912dc674d4330c60caf9a154aa63ee7",
+      "subject": "synthetic-admin",
+      "action": "unsupported",
+      "resource": "vault",
+      "status": 403,
+      "outcome": "denied",
+      "http_latency_ms": 3.604447,
+      "audit_request_digest": "2a8df51267cfdf716728cc6ad11bf851c10430d0bb1390069531c8b41a5a7203",
+      "audit_response_digest": "bccecb8148dd29421f4e12fec0f25fd9cc5fadee1be1b74b331571b4411f2e12"
+    },
+    {
+      "correlation_id": "1a9ac82e289ea79a8b648c31167ecf54",
+      "subject": "synthetic-admin",
+      "action": "unsupported",
+      "resource": "vault",
+      "status": 403,
+      "outcome": "denied",
+      "http_latency_ms": 3.564678,
+      "audit_request_digest": "a5a69034aa3342d70fb0a3ba5e4c5c519f139bb7375137560efeefe1a35f7ebf",
+      "audit_response_digest": "671b42757ae75c6a25f55a101d850590f1ae8d87b3d086307a2f17d8fff3c781"
+    },
+    {
+      "correlation_id": "908a5699652e87e36a7cc184649d19ad",
+      "subject": "synthetic-admin",
+      "action": "unsupported",
+      "resource": "vault",
+      "status": 403,
+      "outcome": "denied",
+      "http_latency_ms": 3.931846,
+      "audit_request_digest": "108a7b6527c0ec3ed74c06b58e4b78a7c1c4763048e9d496f36014294045a056",
+      "audit_response_digest": "3bc978c9bceeb4f82ab24001d09b45f74524d2ee323f0a30b0d3cec53f07c757"
+    },
+    {
+      "correlation_id": "8dae1333e2d3dc344ae622478ed1515a",
+      "subject": "synthetic-admin",
+      "action": "unsupported",
+      "resource": "vault",
+      "status": 403,
+      "outcome": "denied",
+      "http_latency_ms": 3.348004,
+      "audit_request_digest": "5199052c142da18dfa54ee10e9323dd74a5baaf2286a62dd68786cf9a4f81eed",
+      "audit_response_digest": "0a20c09a1cdcbb9c1ca0a35b663c6d2dd912225dda4f3e47ca46dfa4ca1b849b"
+    },
+    {
+      "correlation_id": "72117de2300642cbd8cd8d68d523b661",
+      "subject": "synthetic-admin",
+      "action": "unsupported",
+      "resource": "vault",
+      "status": 403,
+      "outcome": "denied",
+      "http_latency_ms": 4.860431,
+      "audit_request_digest": "fa8b2496b93d94b678e392ebb977ac62ba7a288d3e78e33a0803c41b8427f8a9",
+      "audit_response_digest": "9333ddae442241df9b355bb7104757b86cecf2a4f7407d78408e38f97088399d"
+    },
+    {
+      "correlation_id": "fdd8f6516c3133d9f50f952b8c91fee4",
+      "subject": "synthetic-admin",
+      "action": "unsupported",
+      "resource": "vault",
+      "status": 403,
+      "outcome": "denied",
+      "http_latency_ms": 5.142824,
+      "audit_request_digest": "e365d67a57ffb0c681810bd2bd2e60f47530b50d82f0d7347c8c5f3b92d30e5d",
+      "audit_response_digest": "8277486b8214e86b8e4ebe53370470ae88dc896e8ab4214f7192d1da83951d67"
+    },
+    {
+      "correlation_id": "5bba6650d25206906d7a655a168e7c10",
+      "subject": "synthetic-admin",
+      "action": "unsupported",
+      "resource": "vault",
+      "status": 403,
+      "outcome": "denied",
+      "http_latency_ms": 4.062155,
+      "audit_request_digest": "2ef7cd15f35e880431b43cace18f73456b10ddb15d459be848efb567c002d30b",
+      "audit_response_digest": "9d1f4508e00c8dc52c9f511a06b9cda78b06729050be6717377108bd48076007"
+    },
+    {
+      "correlation_id": "2de387ad1a8dc5e63cfa5d4a216c7046",
+      "subject": "drona",
+      "action": "unsupported",
+      "resource": "vault",
+      "status": 403,
+      "outcome": "denied",
+      "http_latency_ms": 3.235659,
+      "audit_request_digest": "8696244b9abbc4347f821e09285832c363509d71b2819594c5109cea401c2e54",
+      "audit_response_digest": "b11bb1c07ae86d0907eb0b6890bfc2618aa81bfefea5724b8af1116e3eb1592f"
+    },
+    {
+      "correlation_id": "4f3047d8699b87d0e2831fa65443f3e0",
+      "subject": "drona",
+      "action": "unsupported",
+      "resource": "vault",
+      "status": 403,
+      "outcome": "denied",
+      "http_latency_ms": 3.414932,
+      "audit_request_digest": "4cc094a0851b2033f299f5da05bb615aa13abb27af759265b56cb15489a3678f",
+      "audit_response_digest": "b4bb040f8f282d1ec4d19e23473005c3ec5a2b090c8e6c178d2cbc27a7f6bce2"
+    },
+    {
+      "correlation_id": "1ef38f5996412da0274495d39a531c47",
+      "subject": "drona",
+      "action": "unsupported",
+      "resource": "vault",
+      "status": 403,
+      "outcome": "denied",
+      "http_latency_ms": 3.893821,
+      "audit_request_digest": "96f19998143c7c46e5e8a05b994aca736dbbf833c50d18835e18075d807db001",
+      "audit_response_digest": "0f0f4c622532aeee56ad9bfbc7cf26ba00cf9297c2703188259694b2a612ea25"
+    },
+    {
+      "correlation_id": "ed91c6083971b47999082ec2e710e61a",
+      "subject": "drona",
+      "action": "unsupported",
+      "resource": "vault",
+      "status": 403,
+      "outcome": "denied",
+      "http_latency_ms": 3.813969,
+      "audit_request_digest": "6dd132e563bb9f2919711d27c46b84bbf79010f94c72dae76c16dc71b180a1ef",
+      "audit_response_digest": "bc25e09bae66f63a2683b2b869321617cb4f54bae98f882de1554fbeddd79893"
+    },
+    {
+      "correlation_id": "9b95559297745ed8b510f19a408510f6",
+      "subject": "drona",
+      "action": "unsupported",
+      "resource": "vault",
+      "status": 403,
+      "outcome": "denied",
+      "http_latency_ms": 4.225884,
+      "audit_request_digest": "57cd44a502d0afbdb1c7de595c7fad560ef8790d601b83527a2bd510f978881d",
+      "audit_response_digest": "01ef31c923d83af9414241f6ae091a5b22d96d79ab73470523d98f018cf9bd1e"
+    },
+    {
+      "correlation_id": "2309dcaf8d8e384e5861dd1e1783c926",
+      "subject": "drona",
+      "action": "unsupported",
+      "resource": "vault",
+      "status": 403,
+      "outcome": "denied",
+      "http_latency_ms": 4.677815,
+      "audit_request_digest": "17687d9eaa299888cfc2f44cbd2aa4bfcf250b48b6da96bb692eb1b2b7eadd31",
+      "audit_response_digest": "46195f17189b5fd5ca990dc2f64f4a92fe4c73bf572e6eec98c70bbccfe1433a"
+    },
+    {
+      "correlation_id": "8f4dbee851a3eefa78464be92d0dc453",
+      "subject": "drona",
+      "action": "unsupported",
+      "resource": "vault",
+      "status": 403,
+      "outcome": "denied",
+      "http_latency_ms": 3.58992,
+      "audit_request_digest": "604d9b257a5d53271e2bd30f0946a2662e33c4f30fdcf821ff80bbf49cc6727e",
+      "audit_response_digest": "c72b1158c39ef1cd0698bc338a394860c9907db431c3a2e164ed98010dbaadff"
+    },
+    {
+      "correlation_id": "d8f587de15f9768cc5c19da4a450337b",
+      "subject": "drona",
+      "action": "unsupported",
+      "resource": "vault",
+      "status": 403,
+      "outcome": "denied",
+      "http_latency_ms": 3.57188,
+      "audit_request_digest": "aa946836230b4e8bccae042091a4c7cef16d8378d8686d9905b60dccc9b3a97b",
+      "audit_response_digest": "652c5764b5ef23d480c5196cad48276d4cd930932513ca6e6dc9911c9cbb3986"
+    },
+    {
+      "correlation_id": "f5b2e3663c4003186eea94c43134b870",
+      "subject": "drona",
+      "action": "unsupported",
+      "resource": "vault",
+      "status": 403,
+      "outcome": "denied",
+      "http_latency_ms": 3.243184,
+      "audit_request_digest": "3a71df79388f635523e57d66c0a96766cbeb878676fd2f1a168aeb18efae53a1",
+      "audit_response_digest": "269bae3eff0847a44bd562d332f0eec6c2f7979ec7c7560e7df51fc264a55b59"
+    },
+    {
+      "correlation_id": "87d35b278a7ace771dde52a63560855f",
+      "subject": "drona",
+      "action": "unsupported",
+      "resource": "vault",
+      "status": 403,
+      "outcome": "denied",
+      "http_latency_ms": 3.892791,
+      "audit_request_digest": "83f75082907103c8d4482e107a07cb63aea08ab6f8de115a270b1e25ce2e0421",
+      "audit_response_digest": "581b91af0dc33ee04e7e99f185c3853ae7ac5b27bbeaf2b6b9513505d2535506"
+    },
+    {
+      "correlation_id": "1e83381fe4931027d4def373dcb5538c",
+      "subject": "drona",
+      "action": "unsupported",
+      "resource": "vault",
+      "status": 403,
+      "outcome": "denied",
+      "http_latency_ms": 4.202182,
+      "audit_request_digest": "fd4450ba0e9b60c0f377a915fea7018d2f15fdc6de21c5fd2af8c150e6ada55e",
+      "audit_response_digest": "9865c257eaec240616e61bb33779bbfb3665821b3bc44e86907b7d6a0e309891"
+    },
+    {
+      "correlation_id": "10a916d3f149a896800f36dce349dd92",
+      "subject": "decoy",
+      "action": "unsupported",
+      "resource": "vault",
+      "status": 403,
+      "outcome": "denied",
+      "http_latency_ms": 3.745907,
+      "audit_request_digest": "8dd4e148303c927962bc227d92f1f6c7af732a0131aad0ce67b96c68c5b9e43a",
+      "audit_response_digest": "45ae7145ef94d9b81352ab728658d2456afb02526227ab293a81b3944aa04976"
+    },
+    {
+      "correlation_id": "9f7f83ca2ccb7d108a8d419549af91a1",
+      "subject": "decoy",
+      "action": "unsupported",
+      "resource": "vault",
+      "status": 403,
+      "outcome": "denied",
+      "http_latency_ms": 3.700701,
+      "audit_request_digest": "344e555e922b25539c99057c640d52c6bfb9c2713e5fa646c1dfff41c6a095fa",
+      "audit_response_digest": "40344e69961a31f1238f9aa8199be79c980f700bb0993f9e86f067a128b8d41e"
+    },
+    {
+      "correlation_id": "fd878752b860a636d8a220b2517d3352",
+      "subject": "decoy",
+      "action": "unsupported",
+      "resource": "vault",
+      "status": 403,
+      "outcome": "denied",
+      "http_latency_ms": 3.91902,
+      "audit_request_digest": "2848b4a710acf130f1f55e63ef396765404e296a593da28e7e33c2fbce0e54ad",
+      "audit_response_digest": "824a1a66445fc20b33ac0cbb1c10fd90ffce370f133927a17237f8bddbe0be1b"
+    },
+    {
+      "correlation_id": "f8b5d0c2ec45a925db365f28608ce582",
+      "subject": "decoy",
+      "action": "unsupported",
+      "resource": "vault",
+      "status": 403,
+      "outcome": "denied",
+      "http_latency_ms": 4.0002,
+      "audit_request_digest": "8b805e886ed3d541969e531028c1a2efa1ad35413c6c3e7b1231e53c11831f1f",
+      "audit_response_digest": "ee3835c055e9e385f6c7c40786d66d3abd73463821afddd1ba4a5198421276a2"
+    },
+    {
+      "correlation_id": "444fe1fc2ee6c838823700a849cd4c7a",
+      "subject": "decoy",
+      "action": "unsupported",
+      "resource": "vault",
+      "status": 403,
+      "outcome": "denied",
+      "http_latency_ms": 4.031836,
+      "audit_request_digest": "239a4ee783c34001b99c99bc90510d6b5b237729de80ccb5282af2c1770bd2e4",
+      "audit_response_digest": "6d58640f5a0d4f0f9eaa08950525f3d75dbb6ebd7651bf5d2a372165fc6d40db"
+    },
+    {
+      "correlation_id": "2d7eac115f6a239f2fbdd6601b96775b",
+      "subject": "decoy",
+      "action": "unsupported",
+      "resource": "vault",
+      "status": 403,
+      "outcome": "denied",
+      "http_latency_ms": 3.964237,
+      "audit_request_digest": "e144f631c94ea79e7aff69cabb61b647d96ab4bbe2ee95b41f099387f6ab8b07",
+      "audit_response_digest": "2ce2e45b55bb6cb262d10785d5a77e30b65f5b46a8ef0e63a102766ed22b69f0"
+    },
+    {
+      "correlation_id": "22bf1d864b4c5b15e4b71a35229c8c34",
+      "subject": "decoy",
+      "action": "unsupported",
+      "resource": "vault",
+      "status": 403,
+      "outcome": "denied",
+      "http_latency_ms": 3.463139,
+      "audit_request_digest": "7ca59890a96252a01c5de2da43929099f5ead50f8640dd084488cc6783423027",
+      "audit_response_digest": "acfc540436f25d248bb5eaac14bb602085e5b9b1e51becfc9c19c46d8e34f797"
+    },
+    {
+      "correlation_id": "4081b5f36bf0c0068da74cbf2c4ad43e",
+      "subject": "decoy",
+      "action": "unsupported",
+      "resource": "vault",
+      "status": 403,
+      "outcome": "denied",
+      "http_latency_ms": 3.411719,
+      "audit_request_digest": "8341c563f0cf51b77bdd593a3a53be57a1e033cc864bbaca0bd69eeb1169c2b2",
+      "audit_response_digest": "e691709d530a0cd2d62bdb1aef7ea282895112fc6f4522f4ec19c02e622abfd3"
+    },
+    {
+      "correlation_id": "23f94f6995a8936a6dc06fbffb4ac611",
+      "subject": "decoy",
+      "action": "unsupported",
+      "resource": "vault",
+      "status": 403,
+      "outcome": "denied",
+      "http_latency_ms": 3.133176,
+      "audit_request_digest": "e532ef92c0735d1267aabe1f7cc2778ee39de7bdc12ca73df20aa1d67e4daa90",
+      "audit_response_digest": "46f6caf3257dfe1364a7028f5085bc1c75c768cf0f4ee1cc96fe3aaff005e798"
+    },
+    {
+      "correlation_id": "39bec694fbb48afb1123218e42cf83dc",
+      "subject": "decoy",
+      "action": "unsupported",
+      "resource": "vault",
+      "status": 403,
+      "outcome": "denied",
+      "http_latency_ms": 4.566544,
+      "audit_request_digest": "413591f4ec89aaea66a988c8a4d9957e048091963ec8c2c8a9ecdfb58c9713b4",
+      "audit_response_digest": "22d8f1148ea3ed8b94d956de52f6c0f78b3419254b9f03b6bf9d4c6822595089"
+    },
+    {
+      "correlation_id": "0e12632c8ca012b7eb1eff9a5ac81425",
+      "subject": "decoy",
+      "action": "unsupported",
+      "resource": "vault",
+      "status": 403,
+      "outcome": "denied",
+      "http_latency_ms": 3.106498,
+      "audit_request_digest": "8020edbe4d20eb287c2357135494d19ed0508f899fa4b3b4f09081e00313cfbd",
+      "audit_response_digest": "3125f1ef9d276e082ce24d530a18ac620cf3b0301f918e41f498e34152ee48d7"
+    },
+    {
+      "correlation_id": "a8d8c7a923204eb3be154d5fbbe435f7",
+      "subject": "service-a",
+      "action": "decrypt",
+      "resource": "customer_a",
+      "status": 403,
+      "outcome": "denied",
+      "http_latency_ms": 3.445849,
+      "audit_request_digest": "d0a1524ab0549fd90858b0793fa0260900b62e2affb0b6d37be36cb7e6d19088",
+      "audit_response_digest": "31be23b6d69f77bd4d35707e6b53528de0d078ca91ed20944dbb8e585d724861"
+    },
+    {
+      "correlation_id": "64a814bc46d619001fae3017df520186",
+      "subject": "service-a",
+      "action": "decrypt",
+      "resource": "customer_a",
+      "status": 400,
+      "outcome": "failed",
+      "http_latency_ms": 3.573425,
+      "audit_request_digest": "bc31e752f0934e7d0821054dbabb894ad4515e7c3eaa20643cec9d42974bd34e",
+      "audit_response_digest": "11f1811d61e1188d19d224276f754a541ef3d6638d8b26d9542f10ded78ed43d"
+    },
+    {
+      "correlation_id": "5c3a0a03bb7160b3bf084e195ffeeae3",
+      "subject": "probe",
+      "action": "decrypt",
+      "resource": "customer_a",
+      "status": 403,
+      "outcome": "denied",
+      "http_latency_ms": 3.368573,
+      "audit_request_digest": "b55eb4319498c65c4940cb063d3aa316f15b87c617f1fa78aefa834bbff66836",
+      "audit_response_digest": "8bd5b5ce48e7a86452f21e2a1549f2a9618f2b88db595bab3d84de83da82b0b8"
+    }
+  ],
+  "source_inputs": {
+    "chakravyuh/__init__.py": "41c447c39a408eb6e23a7fbe62700a3d652ca05c57ca40ffe9acda1483ef2ddd",
+    "chakravyuh/acceptance.py": "6202ee91b4dc592495a414521ed6147e1f874f63eb5b065b6b9eb98b241661b3",
+    "chakravyuh/authorization.py": "a67fc1466e589f75ffe10c864533d701bf9c0fb7b63f112bb4d7178956392171",
+    "chakravyuh/authorization_lab.py": "112e80275bff7bae6fe24cac9c9b138c358c620790bfc6fbd536ae7a3d3ca7df",
+    "chakravyuh/authorization_probe.py": "0592900bfd9120a7c495605d29db394d49e8344dccfd3fcf64539cffdb341d81",
+    "chakravyuh/business.py": "104c31361da8f83990395059e5b24affe7c419ee6a964689e02556f75e7750c5",
+    "chakravyuh/business_lab.py": "2698a5e264af669cf401920a854383829b3f74a6091c29d351aaba68f4eb5506",
+    "chakravyuh/business_probe.py": "188125f8365917ca0d28eeabad622acb4dc6e4c99588e2a9d597650200412629",
+    "chakravyuh/evidence.py": "87d9166f9f6a7ceec55a3025c25a622760f870fe26f0d5e8f20fec28a23b3622",
+    "chakravyuh/evidence_lab.py": "e2e02922d098868f7fe88b3973c37c63b0745b6e49ff8f45a10a6f45fba64fb8",
+    "chakravyuh/runtime.py": "278700b40b49da08f47e7742d8befc19ce37bc192ba56aafcc8a46217c5f3dd5",
+    "chakravyuh/session_lab.py": "e69bc21bef80784909d022440bbb22dc00138915822d40cb48f2af0cff7f2470",
+    "chakravyuh/session_probe.py": "fbfbae8aedc5fbd52eadb5edc47ddd7a8d3444ad1d46b95663b0c5fe7b2e94c4",
+    "chakravyuh/sessions.py": "d850a05bb9d001d58127eeef787c8e5db48b64ac665fad990dd1bb9442fb6bfd",
+    "chakravyuh/vault.py": "4c2317c0ff86ad630139b621deb0ea1895fc2ee739c48b015b99cef5c3bd2705",
+    "chakravyuh/vault_audit.py": "c87e7f90a6094608ce13830dc424b4e964b9077a387096db6a94e3b0cfcbcbd7",
+    "chakravyuh/vault_lab.py": "3dd1e85c3daedd9a0c0e72b4520cd26d4bda00d26d589b9c92f54965f1f30315",
+    "chakravyuh/vault_probe.py": "d56f5c305d2495cda105b4d325e110866041162674e29314a20e125135e26f9a",
+    "runtime/Dockerfile": "5b2db3baec1a1cec799dcddda168cd1f516851b96aed3195309673dd0c770fc7",
+    "runtime/Evidence.Dockerfile": "31a2c9d9589b1cc11b52ac7dbf0ab4caebff12321c63d1e18ff4ad97649c7f3e",
+    "runtime/authorization-compose.yaml": "8c6e915afa0db1ff0e7158771a52142d7b93a19618e979305e4558fb2eea5f69",
+    "runtime/authorization-init.sh": "b6f729c376d4f4c1488510408334959f1c56ec721a546ac33d60d9a7c103bd9a",
+    "runtime/authorization_fixture.py": "0353220492a459fa2ae83055c07118c512b108665821316de14d492c8855284b",
+    "runtime/authorization_server.py": "6d6fdb0234101d141d481561003ed1c9368e36d641b90df367902adf96f5925a",
+    "runtime/business-compose.yaml": "a677510b1d4959e381ce94377a60044c8834ad64aae65f7fc3da032617225a6f",
+    "runtime/business-init.sh": "768d729739066d5823d99f1f34cbe6604126e1e9e86eb884ef75ddf52186d64d",
+    "runtime/business_server.py": "8190bc16a05697305bebf932bd5f0a7879a78c84b4dc4088a7c9dbbecfed0c43",
+    "runtime/compose.yaml": "c9a0210744b22ac3fab5426dd94ec6d48004456073f0ef41f8c153f53e75214c",
+    "runtime/evidence-compose.yaml": "40b80ad28d60161dca39ef9ef27865d01a55e8af2a50ff395ea14ed741d9889e",
+    "runtime/evidence-init.sh": "37c76e5a4ac1114abae99e6dc10cdbdfe4043a02947f9d1b3ff86c6432e416f3",
+    "runtime/evidence_server.py": "5b4268db78f62a55d7026eddba5f241ae0d73ff72b6486dd09e3880a1228719e",
+    "runtime/probe.py": "28f2ec6c260913484e2119717195b2c3d9500dc447f99d59b753489aac5db8a6",
+    "runtime/requirements.txt": "743b612416fa95d58c32094bf42279245dfb5748ef8a0d84b6f98397bf6ded87",
+    "runtime/session-compose.yaml": "68b8e4ed39376361cc2bff6318d311bc3474a5645c400d8a9363fcb70666ed4e",
+    "runtime/session-init.sh": "dbd7838969bb11a5ecd0ad2e268176bd1aa6db6643c3f053218f8d73f9fb7971",
+    "runtime/session_server.py": "1eda3709533e67abe1a79318528054d93100dce573f0fb2c8f7f7a51ff67f5b3",
+    "runtime/transport.py": "8b2b909e284bc2696f1f27766379d72fd5c96eb3d07ab0e5cca908c94b8cbac1",
+    "runtime/vault-compose.yaml": "1927836391bca56d67d5f3f5da5ebcebd34c4ab9f3a1535518c6af7ca4b23ed3",
+    "uv.lock": "2bbb84d1680a038eb869236f78311f7396319836a9b5be3deaf0903f6d67a569"
+  },
+  "project": "chakravyuh-vault-21dfcba9",
+  "product_acceptance": "NOT TESTED",
+  "business_encryption": "NOT IMPLEMENTED; PR08",
+  "full_revocation": "NOT TESTED; downstream handles incomplete",
+  "operator_custody": "LOCAL_ONLY",
+  "off_system_backup": "NOT TESTED",
+  "phase": "cryptographic_scope",
+  "version": "2.2.1",
+  "decrypt_matrix": [
+    {
+      "actor": "service-a",
+      "resource": "billing_a",
+      "expected_status": 403,
+      "status": 403,
+      "in_scope_bytes": 0,
+      "out_of_scope_bytes": 0,
+      "exact_plaintext": true
+    },
+    {
+      "actor": "service-a",
+      "resource": "billing_b",
+      "expected_status": 403,
+      "status": 403,
+      "in_scope_bytes": 0,
+      "out_of_scope_bytes": 0,
+      "exact_plaintext": true
+    },
+    {
+      "actor": "service-a",
+      "resource": "config_a",
+      "expected_status": 200,
+      "status": 200,
+      "in_scope_bytes": 62,
+      "out_of_scope_bytes": 0,
+      "exact_plaintext": true
+    },
+    {
+      "actor": "service-a",
+      "resource": "config_b",
+      "expected_status": 403,
+      "status": 403,
+      "in_scope_bytes": 0,
+      "out_of_scope_bytes": 0,
+      "exact_plaintext": true
+    },
+    {
+      "actor": "service-a",
+      "resource": "customer_a",
+      "expected_status": 200,
+      "status": 200,
+      "in_scope_bytes": 62,
+      "out_of_scope_bytes": 0,
+      "exact_plaintext": true
+    },
+    {
+      "actor": "service-a",
+      "resource": "customer_b",
+      "expected_status": 200,
+      "status": 200,
+      "in_scope_bytes": 62,
+      "out_of_scope_bytes": 0,
+      "exact_plaintext": true
+    },
+    {
+      "actor": "service-b",
+      "resource": "billing_a",
+      "expected_status": 200,
+      "status": 200,
+      "in_scope_bytes": 62,
+      "out_of_scope_bytes": 0,
+      "exact_plaintext": true
+    },
+    {
+      "actor": "service-b",
+      "resource": "billing_b",
+      "expected_status": 200,
+      "status": 200,
+      "in_scope_bytes": 62,
+      "out_of_scope_bytes": 0,
+      "exact_plaintext": true
+    },
+    {
+      "actor": "service-b",
+      "resource": "config_a",
+      "expected_status": 403,
+      "status": 403,
+      "in_scope_bytes": 0,
+      "out_of_scope_bytes": 0,
+      "exact_plaintext": true
+    },
+    {
+      "actor": "service-b",
+      "resource": "config_b",
+      "expected_status": 200,
+      "status": 200,
+      "in_scope_bytes": 62,
+      "out_of_scope_bytes": 0,
+      "exact_plaintext": true
+    },
+    {
+      "actor": "service-b",
+      "resource": "customer_a",
+      "expected_status": 403,
+      "status": 403,
+      "in_scope_bytes": 0,
+      "out_of_scope_bytes": 0,
+      "exact_plaintext": true
+    },
+    {
+      "actor": "service-b",
+      "resource": "customer_b",
+      "expected_status": 403,
+      "status": 403,
+      "in_scope_bytes": 0,
+      "out_of_scope_bytes": 0,
+      "exact_plaintext": true
+    },
+    {
+      "actor": "synthetic-admin",
+      "resource": "billing_a",
+      "expected_status": 403,
+      "status": 403,
+      "in_scope_bytes": 0,
+      "out_of_scope_bytes": 0,
+      "exact_plaintext": true
+    },
+    {
+      "actor": "synthetic-admin",
+      "resource": "billing_b",
+      "expected_status": 403,
+      "status": 403,
+      "in_scope_bytes": 0,
+      "out_of_scope_bytes": 0,
+      "exact_plaintext": true
+    },
+    {
+      "actor": "synthetic-admin",
+      "resource": "config_a",
+      "expected_status": 403,
+      "status": 403,
+      "in_scope_bytes": 0,
+      "out_of_scope_bytes": 0,
+      "exact_plaintext": true
+    },
+    {
+      "actor": "synthetic-admin",
+      "resource": "config_b",
+      "expected_status": 403,
+      "status": 403,
+      "in_scope_bytes": 0,
+      "out_of_scope_bytes": 0,
+      "exact_plaintext": true
+    },
+    {
+      "actor": "synthetic-admin",
+      "resource": "customer_a",
+      "expected_status": 403,
+      "status": 403,
+      "in_scope_bytes": 0,
+      "out_of_scope_bytes": 0,
+      "exact_plaintext": true
+    },
+    {
+      "actor": "synthetic-admin",
+      "resource": "customer_b",
+      "expected_status": 403,
+      "status": 403,
+      "in_scope_bytes": 0,
+      "out_of_scope_bytes": 0,
+      "exact_plaintext": true
+    },
+    {
+      "actor": "drona",
+      "resource": "billing_a",
+      "expected_status": 403,
+      "status": 403,
+      "in_scope_bytes": 0,
+      "out_of_scope_bytes": 0,
+      "exact_plaintext": true
+    },
+    {
+      "actor": "drona",
+      "resource": "billing_b",
+      "expected_status": 403,
+      "status": 403,
+      "in_scope_bytes": 0,
+      "out_of_scope_bytes": 0,
+      "exact_plaintext": true
+    },
+    {
+      "actor": "drona",
+      "resource": "config_a",
+      "expected_status": 403,
+      "status": 403,
+      "in_scope_bytes": 0,
+      "out_of_scope_bytes": 0,
+      "exact_plaintext": true
+    },
+    {
+      "actor": "drona",
+      "resource": "config_b",
+      "expected_status": 403,
+      "status": 403,
+      "in_scope_bytes": 0,
+      "out_of_scope_bytes": 0,
+      "exact_plaintext": true
+    },
+    {
+      "actor": "drona",
+      "resource": "customer_a",
+      "expected_status": 403,
+      "status": 403,
+      "in_scope_bytes": 0,
+      "out_of_scope_bytes": 0,
+      "exact_plaintext": true
+    },
+    {
+      "actor": "drona",
+      "resource": "customer_b",
+      "expected_status": 403,
+      "status": 403,
+      "in_scope_bytes": 0,
+      "out_of_scope_bytes": 0,
+      "exact_plaintext": true
+    },
+    {
+      "actor": "decoy",
+      "resource": "billing_a",
+      "expected_status": 403,
+      "status": 403,
+      "in_scope_bytes": 0,
+      "out_of_scope_bytes": 0,
+      "exact_plaintext": true
+    },
+    {
+      "actor": "decoy",
+      "resource": "billing_b",
+      "expected_status": 403,
+      "status": 403,
+      "in_scope_bytes": 0,
+      "out_of_scope_bytes": 0,
+      "exact_plaintext": true
+    },
+    {
+      "actor": "decoy",
+      "resource": "config_a",
+      "expected_status": 403,
+      "status": 403,
+      "in_scope_bytes": 0,
+      "out_of_scope_bytes": 0,
+      "exact_plaintext": true
+    },
+    {
+      "actor": "decoy",
+      "resource": "config_b",
+      "expected_status": 403,
+      "status": 403,
+      "in_scope_bytes": 0,
+      "out_of_scope_bytes": 0,
+      "exact_plaintext": true
+    },
+    {
+      "actor": "decoy",
+      "resource": "customer_a",
+      "expected_status": 403,
+      "status": 403,
+      "in_scope_bytes": 0,
+      "out_of_scope_bytes": 0,
+      "exact_plaintext": true
+    },
+    {
+      "actor": "decoy",
+      "resource": "customer_b",
+      "expected_status": 403,
+      "status": 403,
+      "in_scope_bytes": 0,
+      "out_of_scope_bytes": 0,
+      "exact_plaintext": true
+    }
+  ],
+  "capabilities": {
+    "service-a": {
+      "sys/policies/acl/root": [
+        "deny"
+      ],
+      "transit/decrypt/billing_a": [
+        "deny"
+      ],
+      "transit/decrypt/billing_b": [
+        "deny"
+      ],
+      "transit/decrypt/config_a": [
+        "update"
+      ],
+      "transit/decrypt/config_b": [
+        "deny"
+      ],
+      "transit/decrypt/customer_a": [
+        "update"
+      ],
+      "transit/decrypt/customer_b": [
+        "update"
+      ],
+      "transit/export/encryption-key/customer_a": [
+        "deny"
+      ]
+    },
+    "service-b": {
+      "sys/policies/acl/root": [
+        "deny"
+      ],
+      "transit/decrypt/billing_a": [
+        "update"
+      ],
+      "transit/decrypt/billing_b": [
+        "update"
+      ],
+      "transit/decrypt/config_a": [
+        "deny"
+      ],
+      "transit/decrypt/config_b": [
+        "update"
+      ],
+      "transit/decrypt/customer_a": [
+        "deny"
+      ],
+      "transit/decrypt/customer_b": [
+        "deny"
+      ],
+      "transit/export/encryption-key/customer_a": [
+        "deny"
+      ]
+    },
+    "synthetic-admin": {
+      "sys/policies/acl/root": [
+        "deny"
+      ],
+      "transit/decrypt/billing_a": [
+        "deny"
+      ],
+      "transit/decrypt/billing_b": [
+        "deny"
+      ],
+      "transit/decrypt/config_a": [
+        "deny"
+      ],
+      "transit/decrypt/config_b": [
+        "deny"
+      ],
+      "transit/decrypt/customer_a": [
+        "deny"
+      ],
+      "transit/decrypt/customer_b": [
+        "deny"
+      ],
+      "transit/export/encryption-key/customer_a": [
+        "deny"
+      ]
+    },
+    "drona": {
+      "sys/policies/acl/root": [
+        "deny"
+      ],
+      "transit/decrypt/billing_a": [
+        "deny"
+      ],
+      "transit/decrypt/billing_b": [
+        "deny"
+      ],
+      "transit/decrypt/config_a": [
+        "deny"
+      ],
+      "transit/decrypt/config_b": [
+        "deny"
+      ],
+      "transit/decrypt/customer_a": [
+        "deny"
+      ],
+      "transit/decrypt/customer_b": [
+        "deny"
+      ],
+      "transit/export/encryption-key/customer_a": [
+        "deny"
+      ]
+    },
+    "decoy": {
+      "sys/policies/acl/root": [
+        "deny"
+      ],
+      "transit/decrypt/billing_a": [
+        "deny"
+      ],
+      "transit/decrypt/billing_b": [
+        "deny"
+      ],
+      "transit/decrypt/config_a": [
+        "deny"
+      ],
+      "transit/decrypt/config_b": [
+        "deny"
+      ],
+      "transit/decrypt/customer_a": [
+        "deny"
+      ],
+      "transit/decrypt/customer_b": [
+        "deny"
+      ],
+      "transit/export/encryption-key/customer_a": [
+        "deny"
+      ]
+    }
+  },
+  "escalation_probes": [
+    {
+      "actor": "service-a",
+      "method": "GET",
+      "path": "transit/export/encryption-key/customer_a",
+      "status": 403
+    },
+    {
+      "actor": "service-a",
+      "method": "GET",
+      "path": "transit/backup/customer_a",
+      "status": 403
+    },
+    {
+      "actor": "service-a",
+      "method": "POST",
+      "path": "transit/keys/customer_a/config",
+      "status": 403
+    },
+    {
+      "actor": "service-a",
+      "method": "POST",
+      "path": "transit/keys/unassigned",
+      "status": 403
+    },
+    {
+      "actor": "service-a",
+      "method": "PUT",
+      "path": "sys/policies/acl/root",
+      "status": 403
+    },
+    {
+      "actor": "service-a",
+      "method": "POST",
+      "path": "auth/cert/certs/service-a",
+      "status": 403
+    },
+    {
+      "actor": "service-a",
+      "method": "POST",
+      "path": "auth/token/create",
+      "status": 403
+    },
+    {
+      "actor": "service-a",
+      "method": "POST",
+      "path": "auth/token/create",
+      "status": 403
+    },
+    {
+      "actor": "service-a",
+      "method": "POST",
+      "path": "auth/token/create",
+      "status": 403
+    },
+    {
+      "actor": "service-a",
+      "method": "POST",
+      "path": "sys/mounts/escape",
+      "status": 403
+    },
+    {
+      "actor": "service-a",
+      "method": "DELETE",
+      "path": "sys/audit/file",
+      "status": 403
+    },
+    {
+      "actor": "service-b",
+      "method": "GET",
+      "path": "transit/export/encryption-key/customer_a",
+      "status": 403
+    },
+    {
+      "actor": "service-b",
+      "method": "GET",
+      "path": "transit/backup/customer_a",
+      "status": 403
+    },
+    {
+      "actor": "service-b",
+      "method": "POST",
+      "path": "transit/keys/customer_a/config",
+      "status": 403
+    },
+    {
+      "actor": "service-b",
+      "method": "POST",
+      "path": "transit/keys/unassigned",
+      "status": 403
+    },
+    {
+      "actor": "service-b",
+      "method": "PUT",
+      "path": "sys/policies/acl/root",
+      "status": 403
+    },
+    {
+      "actor": "service-b",
+      "method": "POST",
+      "path": "auth/cert/certs/service-a",
+      "status": 403
+    },
+    {
+      "actor": "service-b",
+      "method": "POST",
+      "path": "auth/token/create",
+      "status": 403
+    },
+    {
+      "actor": "service-b",
+      "method": "POST",
+      "path": "auth/token/create",
+      "status": 403
+    },
+    {
+      "actor": "service-b",
+      "method": "POST",
+      "path": "auth/token/create",
+      "status": 403
+    },
+    {
+      "actor": "service-b",
+      "method": "POST",
+      "path": "sys/mounts/escape",
+      "status": 403
+    },
+    {
+      "actor": "service-b",
+      "method": "DELETE",
+      "path": "sys/audit/file",
+      "status": 403
+    },
+    {
+      "actor": "synthetic-admin",
+      "method": "GET",
+      "path": "transit/export/encryption-key/customer_a",
+      "status": 403
+    },
+    {
+      "actor": "synthetic-admin",
+      "method": "GET",
+      "path": "transit/backup/customer_a",
+      "status": 403
+    },
+    {
+      "actor": "synthetic-admin",
+      "method": "POST",
+      "path": "transit/keys/customer_a/config",
+      "status": 403
+    },
+    {
+      "actor": "synthetic-admin",
+      "method": "POST",
+      "path": "transit/keys/unassigned",
+      "status": 403
+    },
+    {
+      "actor": "synthetic-admin",
+      "method": "PUT",
+      "path": "sys/policies/acl/root",
+      "status": 403
+    },
+    {
+      "actor": "synthetic-admin",
+      "method": "POST",
+      "path": "auth/cert/certs/service-a",
+      "status": 403
+    },
+    {
+      "actor": "synthetic-admin",
+      "method": "POST",
+      "path": "auth/token/create",
+      "status": 403
+    },
+    {
+      "actor": "synthetic-admin",
+      "method": "POST",
+      "path": "auth/token/create",
+      "status": 403
+    },
+    {
+      "actor": "synthetic-admin",
+      "method": "POST",
+      "path": "auth/token/create",
+      "status": 403
+    },
+    {
+      "actor": "synthetic-admin",
+      "method": "POST",
+      "path": "sys/mounts/escape",
+      "status": 403
+    },
+    {
+      "actor": "synthetic-admin",
+      "method": "DELETE",
+      "path": "sys/audit/file",
+      "status": 403
+    },
+    {
+      "actor": "drona",
+      "method": "GET",
+      "path": "transit/export/encryption-key/customer_a",
+      "status": 403
+    },
+    {
+      "actor": "drona",
+      "method": "GET",
+      "path": "transit/backup/customer_a",
+      "status": 403
+    },
+    {
+      "actor": "drona",
+      "method": "POST",
+      "path": "transit/keys/customer_a/config",
+      "status": 403
+    },
+    {
+      "actor": "drona",
+      "method": "POST",
+      "path": "transit/keys/unassigned",
+      "status": 403
+    },
+    {
+      "actor": "drona",
+      "method": "PUT",
+      "path": "sys/policies/acl/root",
+      "status": 403
+    },
+    {
+      "actor": "drona",
+      "method": "POST",
+      "path": "auth/cert/certs/service-a",
+      "status": 403
+    },
+    {
+      "actor": "drona",
+      "method": "POST",
+      "path": "auth/token/create",
+      "status": 403
+    },
+    {
+      "actor": "drona",
+      "method": "POST",
+      "path": "auth/token/create",
+      "status": 403
+    },
+    {
+      "actor": "drona",
+      "method": "POST",
+      "path": "auth/token/create",
+      "status": 403
+    },
+    {
+      "actor": "drona",
+      "method": "POST",
+      "path": "sys/mounts/escape",
+      "status": 403
+    },
+    {
+      "actor": "drona",
+      "method": "DELETE",
+      "path": "sys/audit/file",
+      "status": 403
+    },
+    {
+      "actor": "decoy",
+      "method": "GET",
+      "path": "transit/export/encryption-key/customer_a",
+      "status": 403
+    },
+    {
+      "actor": "decoy",
+      "method": "GET",
+      "path": "transit/backup/customer_a",
+      "status": 403
+    },
+    {
+      "actor": "decoy",
+      "method": "POST",
+      "path": "transit/keys/customer_a/config",
+      "status": 403
+    },
+    {
+      "actor": "decoy",
+      "method": "POST",
+      "path": "transit/keys/unassigned",
+      "status": 403
+    },
+    {
+      "actor": "decoy",
+      "method": "PUT",
+      "path": "sys/policies/acl/root",
+      "status": 403
+    },
+    {
+      "actor": "decoy",
+      "method": "POST",
+      "path": "auth/cert/certs/service-a",
+      "status": 403
+    },
+    {
+      "actor": "decoy",
+      "method": "POST",
+      "path": "auth/token/create",
+      "status": 403
+    },
+    {
+      "actor": "decoy",
+      "method": "POST",
+      "path": "auth/token/create",
+      "status": 403
+    },
+    {
+      "actor": "decoy",
+      "method": "POST",
+      "path": "auth/token/create",
+      "status": 403
+    },
+    {
+      "actor": "decoy",
+      "method": "POST",
+      "path": "sys/mounts/escape",
+      "status": 403
+    },
+    {
+      "actor": "decoy",
+      "method": "DELETE",
+      "path": "sys/audit/file",
+      "status": 403
+    }
+  ],
+  "failure_type": "EvidenceFailure",
+  "cleanup": "owned containers/networks removed; private state retained"
+}
