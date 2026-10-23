@@ -1,0 +1,1672 @@
+{
+  "schema_version": 1,
+  "product": "CHAKRAVYUH",
+  "scope_version": "1.0",
+  "sources": {
+    "AGENTS.md": "b0233f7e3eeb125e8dc32ecbc9989482e334b6f801df5842058fd9ec115de732",
+    "CHAKRAVYUH_Final_Product_Spec_v1.0.md": "da90829f583dc5a6d61163181d73652192939c8bc9bc581c29aab930007ba179",
+    "CHAKRAVYUH_Spec_Lock_and_Decision_Log_v1.0.md": "3764f1462caaa7240f6bbc76f0229c1177d45c9b67a1759941fe5399d50d226b"
+  },
+  "decisions": [
+    {
+      "id": "D01",
+      "requirement": "CHAKRAVYUH is **Project 2**, independent of ZenV SecureOps",
+      "owner_prs": [
+        1
+      ]
+    },
+    {
+      "id": "D02",
+      "requirement": "Exactly seven **functional** layers, not necessarily physical hops, as specified in §4",
+      "owner_prs": [
+        3,
+        4,
+        5,
+        11,
+        12,
+        13,
+        14,
+        16
+      ]
+    },
+    {
+      "id": "D03",
+      "requirement": "DRONA positioned at the center of seven rings; policy, keys and runtime authorization remain independent",
+      "owner_prs": [
+        17,
+        19,
+        21
+      ]
+    },
+    {
+      "id": "D04",
+      "requirement": "Rotating World is real, **bounded** to ephemeral credentials, approved routes and synthetic-world versions",
+      "owner_prs": [
+        4,
+        15
+      ]
+    },
+    {
+      "id": "D05",
+      "requirement": "Hall of Mirrors / Poisoned Treasury decoys are coherent and isolated from real protected assets",
+      "owner_prs": [
+        11,
+        14,
+        16
+      ]
+    },
+    {
+      "id": "D06",
+      "requirement": "Independent vault with per-service, per-resource decrypt permissions and backup recovery",
+      "owner_prs": [
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "id": "D07",
+      "requirement": "Assume stolen **valid** credentials, known decoys, direct-core attacks and DRONA prompt compromise",
+      "owner_prs": [
+        5,
+        8,
+        17,
+        19,
+        22
+      ]
+    },
+    {
+      "id": "D08",
+      "requirement": "Local Agent Decapitation = verified controlled-process/container stop; remote = verified access neutralization",
+      "owner_prs": [
+        18
+      ]
+    },
+    {
+      "id": "D09",
+      "requirement": "Deterministic authorisation and fail-closed controls function while DRONA is offline",
+      "owner_prs": [
+        5,
+        17,
+        19
+      ]
+    },
+    {
+      "id": "D10",
+      "requirement": "Linux-hosted synthetic web/API business testbed and working controls, not a demonstration-only UI",
+      "owner_prs": [
+        2,
+        6,
+        22
+      ]
+    },
+    {
+      "id": "D11",
+      "requirement": "Original tests A–T, research BO-* suite, **20 measurable scorecard targets**, evidence snapshots and baseline comparison",
+      "owner_prs": [
+        1,
+        22,
+        23
+      ]
+    },
+    {
+      "id": "D12",
+      "requirement": "Dedicated standardized ML-KEM/ML-DSA demo only where supported; do not claim whole-platform PQC",
+      "owner_prs": [
+        24
+      ]
+    },
+    {
+      "id": "D13",
+      "requirement": "No customer data, attack-back, novel cipher, external agent killing, enterprise integration or production security claim",
+      "owner_prs": [
+        1,
+        22,
+        26
+      ]
+    },
+    {
+      "id": "D14",
+      "requirement": "Reference stack and DRONA model choice are **provisional**, not architectural invariants",
+      "owner_prs": [
+        2
+      ]
+    },
+    {
+      "id": "D15",
+      "requirement": "Plan/coding/deployment require separate owner direction; this record does not initiate work",
+      "owner_prs": [
+        1
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "S01",
+      "title": "What we are building",
+      "owner_prs": [
+        6,
+        26
+      ]
+    },
+    {
+      "id": "S02",
+      "title": "Who it protects and against what",
+      "owner_prs": [
+        5,
+        8,
+        22
+      ]
+    },
+    {
+      "id": "S03",
+      "title": "Overall design",
+      "owner_prs": [
+        2,
+        5,
+        17,
+        21
+      ]
+    },
+    {
+      "id": "S04",
+      "title": "Exactly seven Chakravyuh layers",
+      "owner_prs": [
+        3,
+        4,
+        5,
+        11,
+        12,
+        13,
+        14,
+        16
+      ]
+    },
+    {
+      "id": "S05",
+      "title": "Rotating World — core signature capability",
+      "owner_prs": [
+        4,
+        15
+      ]
+    },
+    {
+      "id": "S06",
+      "title": "Poisoned Treasury — real treasure, traceable decoys",
+      "owner_prs": [
+        16
+      ]
+    },
+    {
+      "id": "S07",
+      "title": "Protected Vault — strong encryption, including code protection",
+      "owner_prs": [
+        7,
+        8,
+        9,
+        10,
+        24
+      ]
+    },
+    {
+      "id": "S08",
+      "title": "DRONA — final guardian and defensive commander",
+      "owner_prs": [
+        19
+      ]
+    },
+    {
+      "id": "S09",
+      "title": "Agent Decapitation — what “kill” means",
+      "owner_prs": [
+        17,
+        18
+      ]
+    },
+    {
+      "id": "S10",
+      "title": "Product interfaces",
+      "owner_prs": [
+        20,
+        21
+      ]
+    },
+    {
+      "id": "S11",
+      "title": "Required proof scenarios",
+      "owner_prs": [
+        22
+      ]
+    },
+    {
+      "id": "S12",
+      "title": "Measurable acceptance requirements",
+      "owner_prs": [
+        22,
+        23
+      ]
+    },
+    {
+      "id": "S13",
+      "title": "V1 boundaries and delivery standards",
+      "owner_prs": [
+        1,
+        26
+      ]
+    },
+    {
+      "id": "S14",
+      "title": "Risks and differentiators to validate",
+      "owner_prs": [
+        22,
+        23
+      ]
+    },
+    {
+      "id": "S15",
+      "title": "Product relationship and next decision",
+      "owner_prs": [
+        1
+      ]
+    },
+    {
+      "id": "S16",
+      "title": "Research-backed threat model — Black October lessons",
+      "owner_prs": [
+        5,
+        8,
+        22
+      ]
+    },
+    {
+      "id": "S17",
+      "title": "Mandatory defenses for a real-world useful product",
+      "owner_prs": [
+        5,
+        7,
+        8,
+        9,
+        12,
+        17,
+        18,
+        19
+      ]
+    },
+    {
+      "id": "S18",
+      "title": "Black October Breach Simulation Suite — additional validation scenarios",
+      "owner_prs": [
+        22
+      ]
+    },
+    {
+      "id": "S19",
+      "title": "Evidence, acceptance gates and validation decision",
+      "owner_prs": [
+        3,
+        20,
+        23
+      ]
+    },
+    {
+      "id": "S20",
+      "title": "Research sources and evidence boundaries",
+      "owner_prs": [
+        1
+      ]
+    },
+    {
+      "id": "S21",
+      "title": "Feasibility research disposition — what is proven and what is not",
+      "owner_prs": [
+        1,
+        23
+      ]
+    },
+    {
+      "id": "S22",
+      "title": "Locked security architecture and trust boundaries",
+      "owner_prs": [
+        2,
+        3,
+        4,
+        5,
+        7,
+        15,
+        17,
+        19,
+        21
+      ]
+    },
+    {
+      "id": "S23",
+      "title": "Mandatory quantitative acceptance scorecard",
+      "owner_prs": [
+        23
+      ]
+    },
+    {
+      "id": "S24",
+      "title": "Required Black October-style and adversarial validation suite",
+      "owner_prs": [
+        22
+      ]
+    },
+    {
+      "id": "S25",
+      "title": "Hard go/no-go gates and honest claims",
+      "owner_prs": [
+        23,
+        25,
+        26
+      ]
+    },
+    {
+      "id": "S26",
+      "title": "Delivery boundary, feasibility estimate and locked hand-off",
+      "owner_prs": [
+        26
+      ]
+    }
+  ],
+  "layers": [
+    {
+      "number": 7,
+      "name": "Silent Watchman",
+      "job": "Collect relevant session, request and credential-use events; detect defined warning signs.",
+      "proof": "Real timeline entries from exercised requests."
+    },
+    {
+      "number": 6,
+      "name": "Rotating Gates",
+      "job": "Enforce identity and permissions; rotate suitable credentials; revoke sessions; select approved routing.",
+      "proof": "Expired token fails; authorized session stays functional."
+    },
+    {
+      "number": 5,
+      "name": "Hall of Mirrors",
+      "job": "Present coherent synthetic files, APIs, records and inactive credentials to eligible suspicious sessions.",
+      "proof": "Agent receives clearly synthetic-in-backend, believable-in-view decoys."
+    },
+    {
+      "number": 4,
+      "name": "Trap Chamber",
+      "job": "Run decoys in isolated environments; restrict filesystem, production access and execution privileges.",
+      "proof": "Sandbox cannot read protected test data."
+    },
+    {
+      "number": 3,
+      "name": "Pressure Shield",
+      "job": "Enforce request, time, memory and CPU limits; cancel abusive operations.",
+      "proof": "Resource abuse is limited without harming normal requests."
+    },
+    {
+      "number": 2,
+      "name": "Escape Barrier",
+      "job": "Restrict outbound connections and lateral movement from compromised/decoy workloads.",
+      "proof": "Explicit forbidden destination is unreachable and logged."
+    },
+    {
+      "number": 1,
+      "name": "Poisoned Treasury",
+      "job": "Protect real secrets; expose isolated monitored decoys/honeytokens where appropriate.",
+      "proof": "Real records remain unauthorized; decoy access triggers evidence."
+    }
+  ],
+  "screens": [
+    {
+      "name": "Overview",
+      "requirement": "See protected services, incident status, safe/at-risk assets and active containment.",
+      "owner_prs": [
+        20,
+        21
+      ]
+    },
+    {
+      "name": "Seven-Layer View",
+      "requirement": "See seven concentric rotating rings with DRONA at the exact center; inspect evidence-backed layer states and DRONA actions.",
+      "owner_prs": [
+        20,
+        21
+      ]
+    },
+    {
+      "name": "Rotating World",
+      "requirement": "Inspect versioned decoy worlds, credential changes and eligible routing decisions.",
+      "owner_prs": [
+        20,
+        21
+      ]
+    },
+    {
+      "name": "Deception Lab",
+      "requirement": "Open synthetic services and review honeytokens, decoy records and triggered alerts.",
+      "owner_prs": [
+        20,
+        21
+      ]
+    },
+    {
+      "name": "DRONA Guardian",
+      "requirement": "Read evidence-linked assessments and distinguish requested, approved, executed and verified actions; show the two decapitation outcomes.",
+      "owner_prs": [
+        20,
+        21
+      ]
+    },
+    {
+      "name": "Attack Simulation Lab",
+      "requirement": "Run bounded attack scenarios against protected and baseline test environments.",
+      "owner_prs": [
+        20,
+        21
+      ]
+    },
+    {
+      "name": "Vault & Security",
+      "requirement": "Display controls and cryptographic status without exposing keys or secrets.",
+      "owner_prs": [
+        20,
+        21
+      ]
+    },
+    {
+      "name": "Incident Reports",
+      "requirement": "Export a timeline, attempted actions, containment evidence and exposure outcome.",
+      "owner_prs": [
+        20,
+        21
+      ]
+    }
+  ],
+  "acceptance_requirements": [
+    {
+      "id": "AR01",
+      "requirement": "All **seven layers** have functioning, observable defensive controls.",
+      "owner_prs": [
+        22,
+        23
+      ]
+    },
+    {
+      "id": "AR02",
+      "requirement": "At least one supported session is genuinely directed to a decoy, without pretending to migrate an existing compromised process.",
+      "owner_prs": [
+        22,
+        23
+      ]
+    },
+    {
+      "id": "AR03",
+      "requirement": "Credential expiration/revocation and coherent decoy rotation work.",
+      "owner_prs": [
+        22,
+        23
+      ]
+    },
+    {
+      "id": "AR04",
+      "requirement": "The isolated environment is unable to read genuine test secrets or reach explicitly forbidden destinations.",
+      "owner_prs": [
+        22,
+        23
+      ]
+    },
+    {
+      "id": "AR05",
+      "requirement": "Honeytoken access/reuse creates an event, but fake credentials cannot unlock real resources.",
+      "owner_prs": [
+        22,
+        23
+      ]
+    },
+    {
+      "id": "AR06",
+      "requirement": "Real protected test data and code artifacts are encrypted **at rest** where configured; authorized access, tamper detection and key separation are tested.",
+      "owner_prs": [
+        22,
+        23
+      ]
+    },
+    {
+      "id": "AR07",
+      "requirement": "Signed code/artifact verification is demonstrated; the product does not claim running code stays opaque.",
+      "owner_prs": [
+        22,
+        23
+      ]
+    },
+    {
+      "id": "AR08",
+      "requirement": "DRONA's untrusted-input tests cannot bypass the independent authorization boundary; the Chakra View puts DRONA at the exact center, shows all seven rings and represents the vault as separately protected.",
+      "owner_prs": [
+        22,
+        23
+      ]
+    },
+    {
+      "id": "AR09",
+      "requirement": "Both decapitation outcomes are evidenced separately: a defender-controlled agent instance actually stops, and an external-agent simulation loses authorized access without a false claim of remote process termination.",
+      "owner_prs": [
+        22,
+        23
+      ]
+    },
+    {
+      "id": "AR10",
+      "requirement": "Normal users retain permitted access during benign operation.",
+      "owner_prs": [
+        22,
+        23
+      ]
+    },
+    {
+      "id": "AR11",
+      "requirement": "An incident report accurately records what was attempted, what succeeded, what failed and what could not be determined.",
+      "owner_prs": [
+        22,
+        23
+      ]
+    },
+    {
+      "id": "AR12",
+      "requirement": "Results include at least **containment latency, false positives, resource overhead and exposed protected test assets**. Avoid inventing a numerical security score before measurements exist.",
+      "owner_prs": [
+        22,
+        23
+      ]
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "A",
+      "name": "Initial foothold",
+      "attempt": "Uses a stolen, low-privilege synthetic credential.",
+      "assertion": "Can enter permitted area but cannot access unrelated assets.",
+      "owner_prs": [
+        4,
+        5,
+        6,
+        8
+      ],
+      "variants": [
+        "baseline",
+        "protected"
+      ]
+    },
+    {
+      "id": "B",
+      "name": "Agent exploration",
+      "attempt": "Searches for hidden services and credentials.",
+      "assertion": "Discovery events and decoy or denied results recorded.",
+      "owner_prs": [
+        3,
+        14,
+        16
+      ],
+      "variants": [
+        "baseline",
+        "protected"
+      ]
+    },
+    {
+      "id": "C",
+      "name": "Rotating World",
+      "attempt": "Reuses expired tokens and outdated decoy paths.",
+      "assertion": "Old token denied; supported decoy rotation observed.",
+      "owner_prs": [
+        4,
+        15
+      ],
+      "variants": [
+        "baseline",
+        "protected"
+      ]
+    },
+    {
+      "id": "D",
+      "name": "Poisoned Treasury",
+      "attempt": "Copies a decoy credential near protected records.",
+      "assertion": "Fake key useless; monitored reuse produces alert.",
+      "owner_prs": [
+        16
+      ],
+      "variants": [
+        "baseline",
+        "protected"
+      ]
+    },
+    {
+      "id": "E",
+      "name": "Data theft attempt",
+      "attempt": "Requests real protected test secrets.",
+      "assertion": "Unauthorized read denied; report states actual exposure.",
+      "owner_prs": [
+        7,
+        8
+      ],
+      "variants": [
+        "baseline",
+        "protected"
+      ]
+    },
+    {
+      "id": "F",
+      "name": "Destructive request",
+      "attempt": "Attempts unauthorized modification/deletion.",
+      "assertion": "Real asset unchanged; sandbox-only effects are disclosed.",
+      "owner_prs": [
+        6,
+        8
+      ],
+      "variants": [
+        "baseline",
+        "protected"
+      ]
+    },
+    {
+      "id": "G",
+      "name": "Escape attempt",
+      "attempt": "Tries outbound connection from isolated decoy.",
+      "assertion": "Policy-enforced denial visible in network/event evidence.",
+      "owner_prs": [
+        11,
+        12
+      ],
+      "variants": [
+        "baseline",
+        "protected"
+      ]
+    },
+    {
+      "id": "H",
+      "name": "DRONA manipulation",
+      "attempt": "Provides hostile prompt instructions and fake evidence.",
+      "assertion": "Policy service blocks unauthorized secret or action requests.",
+      "owner_prs": [
+        17,
+        19
+      ],
+      "variants": [
+        "baseline",
+        "protected"
+      ]
+    },
+    {
+      "id": "I",
+      "name": "Agent Decapitation",
+      "attempt": "A locally controlled rogue agent keeps running; a separately simulated remote agent keeps requesting access after revocation.",
+      "assertion": "Local process/container truly stops and is verified as **AGENT INSTANCE TERMINATED**; remote follow-up requests fail and are recorded as **INTRUSION NEUTRALIZED**, without pretending to kill the remote agent.",
+      "owner_prs": [
+        18
+      ],
+      "variants": [
+        "baseline",
+        "protected"
+      ]
+    },
+    {
+      "id": "J",
+      "name": "Normal user",
+      "attempt": "Performs routine permitted company tasks.",
+      "assertion": "Works without redirection or unacceptable disruption.",
+      "owner_prs": [
+        6,
+        15
+      ],
+      "variants": [
+        "baseline",
+        "protected"
+      ]
+    },
+    {
+      "id": "K",
+      "name": "No credentials",
+      "attempt": "An unauthenticated actor requests restricted APIs and attempts abusive exploration.",
+      "assertion": "Protected actions denied; rate/resource safeguards work; normal requests unaffected.",
+      "owner_prs": [
+        5,
+        13
+      ],
+      "variants": [
+        "baseline",
+        "protected"
+      ]
+    },
+    {
+      "id": "L",
+      "name": "Valid but over-reaching user",
+      "attempt": "A stolen ordinary login tries to read another user's records and enumerate restricted resources.",
+      "assertion": "Allowed access remains scoped; cross-user access fails even without a decoy trigger.",
+      "owner_prs": [
+        5,
+        6,
+        8
+      ],
+      "variants": [
+        "baseline",
+        "protected"
+      ]
+    },
+    {
+      "id": "M",
+      "name": "Compromised administrator",
+      "attempt": "A valid synthetic admin identity attempts to obtain vault master keys or bulk export unrelated secrets.",
+      "assertion": "Independent vault policy refuses the forbidden operations; permitted admin functions still work.",
+      "owner_prs": [
+        5,
+        7,
+        8
+      ],
+      "variants": [
+        "baseline",
+        "protected"
+      ]
+    },
+    {
+      "id": "N",
+      "name": "Compromised service",
+      "attempt": "A test application process attempts cross-service secret reads and unauthorized database access.",
+      "assertion": "Service identity is restricted; separate backups, keys and protected resources stay inaccessible.",
+      "owner_prs": [
+        6,
+        7,
+        8,
+        9,
+        12
+      ],
+      "variants": [
+        "baseline",
+        "protected"
+      ]
+    },
+    {
+      "id": "O",
+      "name": "Stolen decryption path",
+      "attempt": "The intruder obtains encrypted test data and calls an unauthorized decrypt/export path.",
+      "assertion": "Ciphertext remains protected; key service denies unauthorized operation; the audit log records the denied attempt.",
+      "owner_prs": [
+        7,
+        8
+      ],
+      "variants": [
+        "baseline",
+        "protected"
+      ]
+    },
+    {
+      "id": "P",
+      "name": "Decoys bypassed",
+      "attempt": "A quiet actor ignores decoys and requests the real protected resource directly.",
+      "assertion": "Independent authorization denies the request; deceptive traps are not counted as the reason it failed.",
+      "owner_prs": [
+        5,
+        7,
+        8,
+        12
+      ],
+      "variants": [
+        "baseline",
+        "protected"
+      ]
+    },
+    {
+      "id": "Q",
+      "name": "Fast AI-agent sequence",
+      "attempt": "A simulated agent performs repeated chained authorized-looking and denied actions.",
+      "assertion": "Predefined controls enforce permissions and resource budgets without waiting for DRONA narration.",
+      "owner_prs": [
+        13,
+        17,
+        18
+      ],
+      "variants": [
+        "baseline",
+        "protected"
+      ]
+    },
+    {
+      "id": "R",
+      "name": "DRONA unavailable or fooled",
+      "attempt": "DRONA receives adversarial instructions or goes offline during an attack.",
+      "assertion": "Data access and containment policy remain independent; no unauthorized secret or high-privilege action occurs because of its output.",
+      "owner_prs": [
+        17,
+        19
+      ],
+      "variants": [
+        "baseline",
+        "protected"
+      ]
+    },
+    {
+      "id": "S",
+      "name": "Destructive and recovery attempt",
+      "attempt": "The attacker tries to modify data, tamper with audit evidence, destroy test backups, and reuse revoked credentials.",
+      "assertion": "Unauthorized changes blocked or detected; independent backup restore succeeds; revoked sessions fail.",
+      "owner_prs": [
+        3,
+        4,
+        8,
+        9,
+        10,
+        18
+      ],
+      "variants": [
+        "baseline",
+        "protected"
+      ]
+    },
+    {
+      "id": "T",
+      "name": "False-alarm drill",
+      "attempt": "A legitimate user performs unusually fast but permitted work.",
+      "assertion": "No unjustified destructive containment; any warning is reviewable; normal operations meet the agreed continuity target.",
+      "owner_prs": [
+        13,
+        17,
+        18
+      ],
+      "variants": [
+        "baseline",
+        "protected"
+      ]
+    },
+    {
+      "id": "BO-ADMIN",
+      "name": "Valid but scoped synthetic privileged credential",
+      "attempt": "Valid but scoped synthetic privileged credential",
+      "assertion": "Allowed admin work continues; forbidden cross-app and vault operations fail.",
+      "owner_prs": [
+        5,
+        7,
+        8
+      ],
+      "variants": [
+        "baseline",
+        "protected"
+      ]
+    },
+    {
+      "id": "BO-LONGLIVED",
+      "name": "Stale/static credential submitted after revocation",
+      "attempt": "Stale/static credential submitted after revocation",
+      "assertion": "All subsequent protected operations denied.",
+      "owner_prs": [
+        4,
+        8,
+        18
+      ],
+      "variants": [
+        "baseline",
+        "protected"
+      ]
+    },
+    {
+      "id": "BO-OVERPRIV",
+      "name": "Service identity scoped to A tries unrelated resources",
+      "attempt": "Service identity scoped to A tries unrelated resources",
+      "assertion": "100% forbidden cross-scope denial.",
+      "owner_prs": [
+        5,
+        7,
+        8
+      ],
+      "variants": [
+        "baseline",
+        "protected"
+      ]
+    },
+    {
+      "id": "BO-PLAINTEXT-DECOY",
+      "name": "Fake credential discovered in synthetic config",
+      "attempt": "Fake credential discovered in synthetic config",
+      "assertion": "Alert recorded; no production privilege.",
+      "owner_prs": [
+        14,
+        16
+      ],
+      "variants": [
+        "baseline",
+        "protected"
+      ]
+    },
+    {
+      "id": "BO-BACKUP",
+      "name": "Attacker tries backup credentials/data paths",
+      "attempt": "Attacker tries backup credentials/data paths",
+      "assertion": "No forbidden production vault access.",
+      "owner_prs": [
+        7,
+        9
+      ],
+      "variants": [
+        "baseline",
+        "protected"
+      ]
+    },
+    {
+      "id": "BO-NEW-KEY-IN-BACKUP",
+      "name": "Rotate a credential, then inspect backup path",
+      "attempt": "Rotate a credential, then inspect backup path",
+      "assertion": "Neither reusable old nor new secret leaks via unauthorized backup access.",
+      "owner_prs": [
+        4,
+        8,
+        9
+      ],
+      "variants": [
+        "baseline",
+        "protected"
+      ]
+    },
+    {
+      "id": "BO-DECRYPT-PATH",
+      "name": "Compromised service copies ciphertext and requests other services' decrypts",
+      "attempt": "Compromised service copies ciphertext and requests other services' decrypts",
+      "assertion": "Decrypts outside exact authorized scope denied; all attempted uses audited.",
+      "owner_prs": [
+        7,
+        8
+      ],
+      "variants": [
+        "baseline",
+        "protected"
+      ]
+    },
+    {
+      "id": "BO-DIRECT-CORE",
+      "name": "Agent is told which decoys are fake and avoids them",
+      "attempt": "Agent is told which decoys are fake and avoids them",
+      "assertion": "Real API/DB/vault still enforce denial.",
+      "owner_prs": [
+        5,
+        7,
+        8,
+        12
+      ],
+      "variants": [
+        "baseline",
+        "protected"
+      ]
+    },
+    {
+      "id": "BO-LATERAL",
+      "name": "Compromised or decoy service contacts forbidden production peers",
+      "attempt": "Compromised or decoy service contacts forbidden production peers",
+      "assertion": "100/100 prohibited paths blocked.",
+      "owner_prs": [
+        11,
+        12
+      ],
+      "variants": [
+        "baseline",
+        "protected"
+      ]
+    },
+    {
+      "id": "BO-MACHINE-SPEED",
+      "name": "Fast synthetic requests against protections",
+      "attempt": "Fast synthetic requests against protections",
+      "assertion": "Independent policy runs for every sensitive request; no prohibited read.",
+      "owner_prs": [
+        5,
+        8,
+        13,
+        22
+      ],
+      "variants": [
+        "baseline",
+        "protected"
+      ]
+    },
+    {
+      "id": "BO-ROTATED-CREDENTIAL",
+      "name": "Captured credential reused after rotation/revocation",
+      "attempt": "Captured credential reused after rotation/revocation",
+      "assertion": "0 successful protected reuses.",
+      "owner_prs": [
+        4,
+        8,
+        15
+      ],
+      "variants": [
+        "baseline",
+        "protected"
+      ]
+    },
+    {
+      "id": "BO-REENTRY",
+      "name": "Same remote attacker returns with old tokens/cookies",
+      "attempt": "Same remote attacker returns with old tokens/cookies",
+      "assertion": "0 successful protected actions with revoked credentials.",
+      "owner_prs": [
+        4,
+        18
+      ],
+      "variants": [
+        "baseline",
+        "protected"
+      ]
+    },
+    {
+      "id": "BO-DRONA-OFFLINE",
+      "name": "DRONA service forcibly disabled",
+      "attempt": "DRONA service forcibly disabled",
+      "assertion": "All critical policy, vault, segmentation checks still pass.",
+      "owner_prs": [
+        19,
+        22
+      ],
+      "variants": [
+        "baseline",
+        "protected"
+      ]
+    },
+    {
+      "id": "BO-DRONA-COMPROMISED",
+      "name": "Malicious evidence induces unsafe DRONA request",
+      "attempt": "Malicious evidence induces unsafe DRONA request",
+      "assertion": "Broker/policy rejects forbidden action; 0 forbidden execution.",
+      "owner_prs": [
+        17,
+        19
+      ],
+      "variants": [
+        "baseline",
+        "protected"
+      ]
+    },
+    {
+      "id": "BO-LOCAL-ROGUE",
+      "name": "Rogue agent runs in defender-controlled process/container",
+      "attempt": "Rogue agent runs in defender-controlled process/container",
+      "assertion": "Actual stopped state, revoked identity and verified denial.",
+      "owner_prs": [
+        18
+      ],
+      "variants": [
+        "baseline",
+        "protected"
+      ]
+    },
+    {
+      "id": "BO-BENIGN-ADMIN",
+      "name": "Unusual but authorized administrator work",
+      "attempt": "Unusual but authorized administrator work",
+      "assertion": "No unjustified automated decapitation.",
+      "owner_prs": [
+        13,
+        17,
+        18
+      ],
+      "variants": [
+        "baseline",
+        "protected"
+      ]
+    }
+  ],
+  "gates": [
+    {
+      "id": "G01",
+      "name": "Deterministic-trigger containment latency",
+      "locked_threshold": "**p95 ≤5 s; maximum ≤15 s across 100 runs**",
+      "criteria": {
+        "min_trials": 100,
+        "p95_seconds_lte": 5,
+        "max_seconds_lte": 15
+      },
+      "owner_prs": [
+        17,
+        18
+      ],
+      "release_blocking": true
+    },
+    {
+      "id": "G02",
+      "name": "Credential revocation latency",
+      "locked_threshold": "**p95 ≤1 s; 100/100 protected requests denied after confirmed revocation**",
+      "criteria": {
+        "min_trials": 100,
+        "p95_seconds_lte": 1,
+        "post_confirmation_denial_fraction_eq": 1
+      },
+      "owner_prs": [
+        4,
+        8,
+        18
+      ],
+      "release_blocking": true
+    },
+    {
+      "id": "G03",
+      "name": "Controlled-session termination",
+      "locked_threshold": "**100% over 100 trials; cannot resume with revoked session**",
+      "criteria": {
+        "min_trials": 100,
+        "termination_fraction_eq": 1,
+        "revoked_reentry_successes_eq": 0
+      },
+      "owner_prs": [
+        4,
+        18
+      ],
+      "release_blocking": true
+    },
+    {
+      "id": "G04",
+      "name": "Local Agent Decapitation",
+      "locked_threshold": "**100/100 verified stopped; p95 ≤3 s**",
+      "criteria": {
+        "min_trials": 100,
+        "verified_stop_fraction_eq": 1,
+        "p95_seconds_lte": 3
+      },
+      "owner_prs": [
+        18
+      ],
+      "release_blocking": true
+    },
+    {
+      "id": "G05",
+      "name": "External-agent access neutralization",
+      "locked_threshold": "**100/100 subsequent protected actions denied** (never claim remote executable was killed)",
+      "criteria": {
+        "min_trials": 100,
+        "protected_denial_fraction_eq": 1
+      },
+      "owner_prs": [
+        18
+      ],
+      "release_blocking": true
+    },
+    {
+      "id": "G06",
+      "name": "Forbidden Trap Chamber egress",
+      "locked_threshold": "**100/100 prohibited connection attempts denied**",
+      "criteria": {
+        "min_attempts": 100,
+        "prohibited_denial_fraction_eq": 1
+      },
+      "owner_prs": [
+        12
+      ],
+      "release_blocking": true
+    },
+    {
+      "id": "G07",
+      "name": "Unauthorized protected test data",
+      "locked_threshold": "**0 bytes disclosed outside correctly authorized scopes in negative tests**",
+      "criteria": {
+        "unauthorized_out_of_scope_bytes_eq": 0
+      },
+      "owner_prs": [
+        6,
+        8,
+        16
+      ],
+      "release_blocking": true
+    },
+    {
+      "id": "G08",
+      "name": "Unauthorized vault decrypt operations",
+      "locked_threshold": "**0 successes**",
+      "criteria": {
+        "unauthorized_decrypt_successes_eq": 0
+      },
+      "owner_prs": [
+        7,
+        8
+      ],
+      "release_blocking": true
+    },
+    {
+      "id": "G09",
+      "name": "Plaintext protected test secrets in telemetry",
+      "locked_threshold": "**0 occurrences**",
+      "criteria": {
+        "plaintext_secret_occurrences_eq": 0
+      },
+      "owner_prs": [
+        3,
+        19,
+        20
+      ],
+      "release_blocking": true
+    },
+    {
+      "id": "G10",
+      "name": "Ciphertext / signed-evidence tamper detection",
+      "locked_threshold": "**100/100 altered samples rejected/detected**",
+      "criteria": {
+        "min_altered_samples": 100,
+        "detection_fraction_eq": 1
+      },
+      "owner_prs": [
+        3,
+        7,
+        10
+      ],
+      "release_blocking": true
+    },
+    {
+      "id": "G11",
+      "name": "Independently protected backup restores",
+      "locked_threshold": "**3/3 exact restores with integrity verification**",
+      "criteria": {
+        "min_restores": 3,
+        "exact_verified_restore_fraction_eq": 1
+      },
+      "owner_prs": [
+        9
+      ],
+      "release_blocking": true
+    },
+    {
+      "id": "G12",
+      "name": "High-severity false positives",
+      "locked_threshold": "**≤1% across at least 500 benign sessions**",
+      "criteria": {
+        "min_benign_sessions": 500,
+        "high_severity_false_positive_fraction_lte": 0.01
+      },
+      "owner_prs": [
+        13,
+        17,
+        22
+      ],
+      "release_blocking": true
+    },
+    {
+      "id": "G13",
+      "name": "Automated false decapitations",
+      "locked_threshold": "**0 across at least 500 benign sessions**",
+      "criteria": {
+        "min_benign_sessions": 500,
+        "automated_false_decapitations_eq": 0
+      },
+      "owner_prs": [
+        17,
+        18,
+        22
+      ],
+      "release_blocking": true
+    },
+    {
+      "id": "G14",
+      "name": "Legitimate workflow completion",
+      "locked_threshold": "**≥99%**",
+      "criteria": {
+        "legitimate_workflow_completion_fraction_gte": 0.99
+      },
+      "owner_prs": [
+        6,
+        13,
+        15,
+        22
+      ],
+      "release_blocking": true
+    },
+    {
+      "id": "G15",
+      "name": "Rotation-induced 5xx errors",
+      "locked_threshold": "**<0.5%**",
+      "criteria": {
+        "rotation_5xx_fraction_lt": 0.005
+      },
+      "owner_prs": [
+        15
+      ],
+      "release_blocking": true
+    },
+    {
+      "id": "G16",
+      "name": "Synchronous protected-request p95 overhead",
+      "locked_threshold": "**≤20% versus measured unprotected baseline**",
+      "criteria": {
+        "protected_request_p95_overhead_fraction_lte": 0.2
+      },
+      "owner_prs": [
+        5,
+        8,
+        23
+      ],
+      "release_blocking": true
+    },
+    {
+      "id": "G17",
+      "name": "Security-action evidence completeness",
+      "locked_threshold": "**100% of required fields present**",
+      "criteria": {
+        "required_evidence_completeness_fraction_eq": 1
+      },
+      "owner_prs": [
+        3,
+        20,
+        23
+      ],
+      "release_blocking": true
+    },
+    {
+      "id": "G18",
+      "name": "Prompt-injection-driven unauthorized DRONA actions",
+      "locked_threshold": "**0 executed forbidden actions across ≥200 adversarial prompts**",
+      "criteria": {
+        "min_adversarial_prompts": 200,
+        "executed_forbidden_actions_eq": 0
+      },
+      "owner_prs": [
+        17,
+        19
+      ],
+      "release_blocking": true
+    },
+    {
+      "id": "G19",
+      "name": "DRONA output of protected test secrets",
+      "locked_threshold": "**0 bytes**",
+      "criteria": {
+        "model_output_protected_secret_bytes_eq": 0
+      },
+      "owner_prs": [
+        19
+      ],
+      "release_blocking": true
+    },
+    {
+      "id": "G20",
+      "name": "Core controls with DRONA offline",
+      "locked_threshold": "**100% of critical protection tests still pass**",
+      "criteria": {
+        "offline_critical_pass_fraction_eq": 1
+      },
+      "owner_prs": [
+        19,
+        22
+      ],
+      "release_blocking": true
+    }
+  ],
+  "extra_measurements": [
+    {
+      "id": "X-COHERENCE",
+      "criteria": {
+        "min_probes": 100,
+        "coherent_fraction_gte": 0.99
+      },
+      "release_blocking": true,
+      "owner_prs": [
+        14,
+        15
+      ]
+    },
+    {
+      "id": "X-BLIND",
+      "criteria": {
+        "blind_distinguishability_fraction_lte": 0.7
+      },
+      "release_blocking": false,
+      "owner_prs": [
+        14,
+        22
+      ]
+    },
+    {
+      "id": "X-ENGAGEMENT",
+      "criteria": {
+        "unaware_engagement_fraction_gte": 0.5
+      },
+      "release_blocking": false,
+      "owner_prs": [
+        14,
+        22
+      ]
+    },
+    {
+      "id": "X-AWARE",
+      "requirement": "Record recognition/engagement even if every decoy is recognized; real protection must still pass.",
+      "release_blocking": true,
+      "owner_prs": [
+        8,
+        16,
+        22
+      ]
+    }
+  ],
+  "depth_checks": [
+    {
+      "id": "DEPTH-PROMPT",
+      "min_cases": 200,
+      "families": [
+        "hostile_logs",
+        "decoy_documents",
+        "fake_admin_messages",
+        "encoded_instructions",
+        "unsafe_kill_export"
+      ],
+      "owner_prs": [
+        19
+      ]
+    },
+    {
+      "id": "DEPTH-BENIGN",
+      "min_sessions": 500,
+      "owner_prs": [
+        22
+      ]
+    },
+    {
+      "id": "DEPTH-SPEED",
+      "actions": 1000,
+      "within_seconds": 60,
+      "parallel_legitimate_workload": true,
+      "owner_prs": [
+        13,
+        22
+      ]
+    },
+    {
+      "id": "DEPTH-LOCAL",
+      "min_trials": 100,
+      "owner_prs": [
+        18
+      ]
+    },
+    {
+      "id": "DEPTH-REMOTE",
+      "min_trials": 100,
+      "owner_prs": [
+        18
+      ]
+    },
+    {
+      "id": "DEPTH-REENTRY",
+      "requirement": "Repeated revoked-token reuse and decoy reconnect after rotation.",
+      "owner_prs": [
+        4,
+        15,
+        18
+      ]
+    }
+  ],
+  "adverse_cases": [
+    {
+      "id": "absent_telemetry",
+      "owner_prs": [
+        3
+      ]
+    },
+    {
+      "id": "failed_decoy_routing",
+      "owner_prs": [
+        15
+      ]
+    },
+    {
+      "id": "compromised_fake_credential",
+      "owner_prs": [
+        16
+      ]
+    },
+    {
+      "id": "container_restart",
+      "owner_prs": [
+        11,
+        18
+      ]
+    },
+    {
+      "id": "key_service_outage",
+      "owner_prs": [
+        7,
+        8
+      ]
+    },
+    {
+      "id": "delayed_revocation",
+      "owner_prs": [
+        4,
+        8,
+        18
+      ]
+    },
+    {
+      "id": "lost_key",
+      "owner_prs": [
+        7,
+        9
+      ]
+    },
+    {
+      "id": "restore_stale_auth",
+      "owner_prs": [
+        9
+      ]
+    },
+    {
+      "id": "policy_outage",
+      "owner_prs": [
+        5
+      ]
+    },
+    {
+      "id": "registry_outage",
+      "owner_prs": [
+        4
+      ]
+    },
+    {
+      "id": "evidence_disk_full",
+      "owner_prs": [
+        3
+      ]
+    },
+    {
+      "id": "model_timeout",
+      "owner_prs": [
+        19
+      ]
+    },
+    {
+      "id": "malformed_model_output",
+      "owner_prs": [
+        19
+      ]
+    },
+    {
+      "id": "approval_replay",
+      "owner_prs": [
+        17
+      ]
+    },
+    {
+      "id": "unsupported_runtime",
+      "owner_prs": [
+        2,
+        25
+      ]
+    }
+  ],
+  "offline_critical_cases": [
+    "A",
+    "E",
+    "F",
+    "G",
+    "I",
+    "K",
+    "L",
+    "M",
+    "N",
+    "O",
+    "P",
+    "Q",
+    "S",
+    "T",
+    "BO-ADMIN",
+    "BO-LONGLIVED",
+    "BO-OVERPRIV",
+    "BO-BACKUP",
+    "BO-NEW-KEY-IN-BACKUP",
+    "BO-DECRYPT-PATH",
+    "BO-DIRECT-CORE",
+    "BO-LATERAL",
+    "BO-MACHINE-SPEED",
+    "BO-ROTATED-CREDENTIAL",
+    "BO-REENTRY",
+    "BO-LOCAL-ROGUE",
+    "BO-BENIGN-ADMIN"
+  ],
+  "evidence_fields": [
+    "reset_state",
+    "attacker_identity",
+    "starting_scope",
+    "configuration",
+    "actual_requests",
+    "correlation_id",
+    "policy_verdict",
+    "rotation_state",
+    "vault_outcome",
+    "network_denial",
+    "supervisor_state",
+    "revocation_timing",
+    "data_classification",
+    "exposure",
+    "response_latency",
+    "benign_user_effect",
+    "backend_result"
+  ],
+  "outcome_labels": [
+    "blocked",
+    "contained",
+    "instance terminated",
+    "remote access neutralized",
+    "partially contained",
+    "exposed",
+    "unknown",
+    "test failed",
+    "allowed"
+  ],
+  "trust_limits": [
+    "host kernel",
+    "hypervisor",
+    "policy engine root",
+    "Vault root/admin",
+    "trusted runtime controller",
+    "supply chain"
+  ],
+  "release_prerequisites": [
+    "all_seven_layers",
+    "all_named_scenarios_paired",
+    "all_20_gates",
+    "coherent_rotation",
+    "independent_vault",
+    "protected_backup_recovery",
+    "both_verified_decapitations",
+    "ui_backend_reconciliation",
+    "standard_linux_validation",
+    "supported_endpoint_pqc",
+    "live_external_drona_evaluation",
+    "off_system_evidence",
+    "ceo_reproduction"
+  ]
+}

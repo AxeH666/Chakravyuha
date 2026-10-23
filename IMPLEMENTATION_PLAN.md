@@ -1,0 +1,552 @@
+# CHAKRAVYUH complete local PoC — implementation plan
+
+Planning date: **24 October 2026 (Asia/Kolkata)**. Status: **implementation authorized with owner corrections; PR 01 in progress; all product acceptance results NOT TESTED**.
+
+This plan covers the complete locked v1.0 PoC. The owner's subsequent execution instruction authorizes development, ordinary local dependencies, controlled synthetic test infrastructure, sequential independently reviewed PRs, merge and cleanup. Public deployment, paid API calls without an approved budget, unsafe system-wide firewall changes and a second Docker Engine remain unauthorized. Locked requirements are unchanged.
+
+### Execution record and owner corrections
+
+The full execution direction was read from the supplied attachment `pasted-text-1.txt` (24 October 2026). All four repository documents were reread completely before implementation. Current base is `main` at `93f7bd07996b44ca7478781a0dd224063421cdf8`, verified against fetched `origin/main`. Existing Git configuration is retained; branch protection is currently absent, so review/check/merge sequencing must be explicitly verified before each merge. A separate review agent will review each pushed PR; its assessment will be recorded honestly as an independent agent review, not as approval by a different GitHub account.
+
+Docker Desktop 4.46.0 / Engine 28.4.0 / Compose 2.39.2-desktop.1 now responds through WSL. It reports cgroup v2 and built-in seccomp; this is capability inventory, not proof of containment. Unrelated containers already run on this daemon. Never stop, inspect private data from, reconfigure or prune those projects. Use unique CHAKRAVYUH labels/project names and exact tracked IDs for every lifecycle operation. Do not install another engine. Both locked documents' contents are unchanged; their current modes are 0666 after the owner's setup commit, and `AGENTS.md` is 0644.
+
+**Early demonstrations are mandatory component exits:** PRs 04–06 demonstrate permitted versus forbidden requests and active-session revocation; PRs 07–08 repeat that story with a genuinely valid stolen credential, independent direct Vault probes, actual audit receipts and private byte accounting. PRs 11–13 demonstrate actual isolation/lateral denial/resource enforcement with reachable positive controls and simultaneous legitimate work. PRs 15–18 add coherent world transitions and both verified containment outcomes. No dashboard is needed for these command-line demonstrations. Preserve and link each result in the status ledger below; PRs 22–23 consolidate existing proof rather than introduce testing for the first time.
+
+**Early measurement is mandatory:** collect raw revocation timings (including connections/in-flight operations) starting in PR 04; measure authorization overhead in PR 05 and freeze the matched business baseline in PR 06; measure scoped decrypt, unauthorized byte exposure and complete revocation in PRs 07–08. Measure network denies in the actual Docker runtime starting in PR 02's exploratory probes and fully in PRs 11–12. Carry a legitimate-user cohort through every integrated demonstration, adding the ≥500-session false-positive cohort as soon as automatic containment exists. Implement incremental metric calculations alongside each control; PR 23 independently reconciles them. Investigate failures without changing targets, padding baselines or weakening controls.
+
+**Runtime verification is mandatory:** test Docker Desktop's actual sandbox/network namespace with synthetic reachable sinks. Prefer project-scoped isolation (including network-less decoys with narrowly mounted Unix-socket ingress where appropriate, or a narrowly isolated network-namespace guard). No Ubuntu-host firewall rule is assumed to control Desktop. No global daemon/host firewall changes are authorized. If project-scoped controls cannot meet a requirement, retain the failing evidence and propose the smallest supported environment change for approval.
+
+| Component | Implementation/review state | Evidence / remaining work |
+|---|---|---|
+| PR 01 — contract/harness | Implemented locally; self-review complete; independent review pending | 28 stdlib unit tests; `python3 -m chakravyuh.acceptance inventory` validates locked-source/contract digests and lists all requirements NOT TESTED. No product security measurements yet. |
+| PRs 02–26 | Not started | Entire remaining sequence below is mandatory |
+| External prerequisites | Pending owner input | Standard Linux validation host; independent protected evidence/backup destination; provider credentials and explicit paid-call budget |
+
+Live DRONA tests remain NOT TESTED until usage is approved. The provider-neutral integration and offline tests may be reviewed/merged, and dependent work may proceed where it needs only that tested interface, per the owner's explicit instruction. This does not waive any release gate. Likewise, developing a protected-copy protocol locally does not prove off-system storage independence; record the external validation separately and keep full acceptance blocked.
+
+## 1. Authority, inspection, and decisions already made
+
+Read completely: the repository instructions (initially named `Agents.md`, renamed externally during this task to `AGENTS.md` and read again), `CHAKRAVYUH_Final_Product_Spec_v1.0.md` (546 lines), and `CHAKRAVYUH_Spec_Lock_and_Decision_Log_v1.0.md`. The instruction content, product specification and lock register retain their original hashes. No ancestor `AGENTS.md` was found at `/`, `/home`, or `/home/axehe`.
+
+Source fingerprints (SHA-256):
+
+| File | Digest |
+|---|---|
+| `AGENTS.md` (initially `Agents.md`) | `b0233f7e3eeb125e8dc32ecbc9989482e334b6f801df5842058fd9ec115de732` |
+| Product specification v1.0 | `da90829f583dc5a6d61163181d73652192939c8bc9bc581c29aab930007ba179` |
+| Lock and decision register v1.0 | `3764f1462caaa7240f6bbc76f0229c1177d45c9b67a1759941fe5399d50d226b` |
+
+The user's current direction and `AGENTS.md` select an **external, provider-agnostic LLM API**. The older documents' unresolved local-model/hardware choice is superseded for this plan; no local inference engine, model download, or GPU is needed. Record that direction in the implementation decision record after approval; do not rewrite either locked source in this task.
+
+There is a source ambiguity around PQC: §13 includes a supported-endpoint demonstration, while §§21/26 call it optional and D12 limits it to supported tooling. This plan includes a dedicated real ML-DSA demonstration, with ML-KEM as the alternative/additional endpoint exercise, and budgets its PR. Missing support cannot silently become a successful demo or a blanket quantum-security claim. Any decision to omit the demonstration needs an explicit recorded scope disposition.
+
+### Historical planning inspection (superseded where the execution record above differs)
+
+| Observed fact | Planning consequence |
+|---|---|
+| Initial inspection found only the three Markdown sources and no Git repository. Final inspection found externally created `.git`/`.gitignore`, renamed `AGENTS.md`, branch `main` tracking `origin/main`, and commit `67e6e9b` (`docs: initialize Chakravyuh with locked v1.0 scope`) | This agent did not initialize Git, rename files, create branches or configure remotes. Current origin is `https://github.com/AxeH666/Chakravyuha.git`; this is local metadata, not a remote access check. Only the plan is untracked. No implementation/test/build files exist; the earlier research report and v0.2 are absent. |
+| Ubuntu 24.04.3 LTS, x86_64; kernel `6.6.87.2-microsoft-standard-WSL2` | WSL2 development is available; standard-Linux behavior is unverified. Windows version/settings were not independently inspected. |
+| 8 visible logical CPUs; 23 GiB RAM, about 21 GiB available; 16 GiB swap; about 730 GiB free | Plausible capacity for a small serially exercised Compose testbed, not a benchmark result or capacity guarantee. Start with one active attack world and run baseline/protected trials sequentially. |
+| Docker command resolves to Windows/Desktop tooling; `docker version` fails with WSL integration message; `/usr/bin/docker` is a Desktop integration symlink | Docker engine, Compose version, daemon security features, and running workloads could not be inspected. There is no demonstrated usable container runtime. Do not report it ready. |
+| `dockerd`, `containerd`, `nft`, `iptables`/`iptables-nft`, `opa`, and `vault` not found on PATH; no accessible Docker socket found at inspected standard paths | The proposed security/runtime tools are not currently available locally. Containerized dependencies and host tooling require later approval/setup. |
+| cgroup v2 mounted; CPU, memory, pids and other controllers listed; AppArmor module reports `N` | Controller presence does not prove enforcement inside the eventual Docker daemon. No AppArmor enforcement can be claimed on this inspected WSL kernel. |
+| Git 2.43.0; Python 3.12.3; Node 24.12.0; npm 11.6.2; uv 0.10.9; pytest 9.0.3; gh 2.45.0 | Useful build tooling exists. GitHub authentication and repository access were not inspected or changed. |
+| Installed Python metadata includes FastAPI 0.135.3, Uvicorn 0.42.0, HTTPX 0.28.1, Pydantic 2.12.5, cryptography 41.0.7 | Inventory only. Do not depend on this ambient environment; use isolated, pinned, reviewed dependencies after approval. |
+| Host OpenSSL 3.0.13 | The planned OpenSSL 3.5+ PQC exercise needs its own supported, pinned tooling. |
+| Both locked specifications have mode 0777; `AGENTS.md` is 0644 | Flag writable/executable specification files for later hygiene approval. No permissions were changed by this agent. |
+
+Only inventory/version/file reads were performed. No containers, attack probes, installs, privileged changes, paid calls, or deployments were run. Official documentation was consulted for the specific integration points linked below; historical breach claims were not independently re-investigated and are not used as proof of this product.
+
+## 2. Recommended architecture
+
+Use a **small Python/TypeScript application around established enforcement components**: Docker Compose, Envoy, OPA, PostgreSQL, persistent HashiCorp Vault, FastAPI, and React/Vite. Separate processes and credentials implement trust boundaries; one Python codebase can supply several narrowly configured services without adding a different framework for each role.
+
+| Component | Concrete choice and responsibility |
+|---|---|
+| Runtime | Docker Engine + Compose on Linux; non-root application processes, explicit limits, seccomp, dropped capabilities, read-only roots, isolated volumes/networks. A small trusted host controller alone has runtime/firewall authority; the daemon itself is not assumed rootless. |
+| Edge | Envoy terminates browser TLS, normalizes requests, bounds payloads/timeouts, and calls a fail-closed external authorization adapter. No public database, Vault, policy, or supervisor ports. |
+| Identity/session registry | FastAPI + a dedicated PostgreSQL control database. High-entropy opaque sessions stored as digests; fixed synthetic users/admins/services provisioned by an operator. Server-side expiry, revocation epochs, active-operation tracking, renewal and credential lineage. No JWT-only revocation, custom cryptography, or enterprise identity provider. |
+| Authorization | OPA/Rego for resource/action/subject and response-action decisions. Adapter supplies authenticated identity, current session state and canonical resource, never caller-asserted roles. Policy changes are operator-controlled. |
+| Business testbed | Two small real-test services (e.g. customer records and billing/configuration), PostgreSQL roles/resources, synthetic users and scoped synthetic administrator. Enough cross-user and cross-service boundaries to demonstrate compromise containment. |
+| Vault | Persistent non-dev Vault, TLS, integrated storage, manual operator unseal, audited exact-path Transit policies and short-lived revocable service tokens. Root/unseal material is held outside application configuration and source. |
+| Storage | Separate real-test, deception, and control/evidence PostgreSQL instances/volumes. Within real-test storage use distinct application roles and restricted resource access. Backup repository and key custody are separate. No Redis, Kafka, search cluster, or SIEM is needed at this scale. |
+| Evidence | Typed structured events, correlation IDs and monotonic timing; append-only ingestion with restricted writers; standard signed manifests/checkpoints and an independent protected copy. UI reads projections; DRONA receives a minimized redacted projection. |
+| Deception | Prebuilt seeded world manifests, isolated decoy API/files, honeytoken registry, session-bound versions, and a fixed-upstream world router. No LLM-generated production state. |
+| Containment | Deterministic detector → response broker → OPA → narrowly scoped runtime/network controller or revocation service → independent result verification. Durable idempotent action state machine. |
+| DRONA | Asynchronous worker with a small provider adapter interface using HTTPS and structured local validation. One owner-selected external provider for the acceptance run; adapter contract permits replacement without changing policies or UI. |
+| UI/reporting | React + TypeScript + SVG Chakra View, authenticated FastAPI operator API and SSE for real events. JSON/HTML evidence exports and a local verification command. |
+| Verification | pytest/HTTPX for scenario orchestration, OPA policy tests, Playwright for UI evidence, actual Docker/network/Vault probes, and a deterministic scorecard evaluator. No mock security outcomes in acceptance. |
+
+Pin supported stable releases, image digests and lockfiles during implementation. Do not adopt a documentation site's development/latest version blindly. Vault licensing/distribution suitability is an owner review item before dependency adoption; this plan does not make a legal determination or require enterprise features.
+
+The selected simplification removes Keycloak, Redis, and a full telemetry platform from the research candidate stack. It does **not** remove live session checks, independent policy, scoped keys, telemetry, or revocation. The cost is a small security-sensitive session/authorization adapter that needs explicit review. Do not turn it into a general identity product.
+
+### Approved runtime and remaining validation environments
+
+Use the **existing Docker Desktop installation**. The owner's execution direction supersedes the earlier native-engine recommendation. First prove enforcement in the actual daemon/container namespace; changes inside the Ubuntu distro alone do not prove Desktop egress is controlled. A second engine requires evidence of a mandatory unsupported requirement and explicit environment-change approval. [Docker WSL backend](https://docs.docker.com/desktop/features/wsl/).
+
+Reserve a standard Ubuntu Linux host/VM for critical runtime validation and a separately administered local evidence/backup destination. No cloud is needed. A second container on the defended host is not an off-system evidence copy. A separate VM/system with separate credentials can serve that role within the stated hypervisor trust assumption; document the actual failure domains.
+
+### Trust and data flow
+
+```mermaid
+flowchart LR
+  C[Browser or synthetic attacker] --> E[Envoy]
+  E --> A[Session and authorization adapter]
+  A --> P[OPA]
+  A --> S[Live session registry]
+  E --> W[Versioned world router]
+  W --> B[Real-test service A or B]
+  W --> D[Isolated decoy world]
+  B --> DB[Scoped encrypted real-test storage]
+  B --> V[Independent Vault exact-resource operations]
+  D --> DD[Synthetic-only storage]
+  E -. events .-> L[Evidence collector]
+  B -. events .-> L
+  D -. events .-> L
+  V -. audit .-> L
+  L --> X[Independent signed evidence copy]
+  L --> R[Redacted DRONA worker]
+  R --> API[External LLM API]
+  R --> Q[Response broker]
+  L --> T[Deterministic triggers]
+  T --> Q
+  Q --> P
+  Q --> H[Scoped runtime controller]
+  Q --> S
+  H -. observed state .-> L
+  L --> U[Seven rings and central DRONA UI]
+```
+
+Arrows are specific authenticated allowlisted flows, not common network membership. Real services A/B, decoys, Vault, backups, control services and evidence have separate permissions. A compromised gateway, public application or decoy has neither a root Vault token nor permission to rewrite OPA policy. Host kernel/hypervisor, policy root, Vault root and the trusted controller remain explicit high-trust boundaries, not claims of protection after their compromise.
+
+## 3. Security contracts that drive implementation
+
+### Seven actual layers
+
+| Ring, outside → inside | Implemented control | Required observable proof |
+|---|---|---|
+| 7 — Silent Watchman | Authenticated event collection, deterministic warning/trigger rules, event integrity and coverage | Real request/credential/network/vault/runtime timeline; missing sources visible; ordinary perimeter authentication retained |
+| 6 — Rotating Gates | Identity, exact resource authorization, live session checks, credential renewal/revocation, approved routes | Expired/revoked credentials fail, authorized workflows survive rotation, direct-service bypass fails |
+| 5 — Hall of Mirrors | Stateful coherent synthetic API/files/records/credentials | Actual decoy responses with hidden backend provenance and consistent references across interactions |
+| 4 — Trap Chamber | Pre-created isolated disposable workloads and separate mounts/identities | Protected file, process, mount and privilege probes denied by runtime controls |
+| 3 — Pressure Shield | Per-principal request budgets, bounded operations, cgroup CPU/memory/pids, cancellation | Measured throttling/resource enforcement with legitimate parallel work preserved |
+| 2 — Escape Barrier | Default-deny network paths, narrow allowlists, quarantine and connection teardown | Forbidden traffic blocked with rule/counter evidence and reachable positive-control destination |
+| 1 — Poisoned Treasury | Independently authorized encrypted real assets plus isolated monitored fake assets | Fake access/reuse alerts, no real privilege from fake credentials, denied unauthorized real reads |
+
+Vault, policy, transport and evidence are cross-layer guarantees, not additional rings. Chakra View uses exactly seven concentric rings ordered 7→1, DRONA at the exact geometric center, and a separately protected Vault behind/below the chamber.
+
+### Identity, authorization, and revocation
+
+Provision a finite matrix of unauthenticated, ordinary user A/B, application A/B, synthetic admin, operator, decoy, DRONA, broker, backup and evidence identities. A synthetic administrator can perform explicit business administration; it is never Vault root, database superuser, or the host operator. Bootstrap privilege is separate from all attack fixtures.
+
+Use standard random opaque credentials, secure HTTP-only SameSite browser cookies with CSRF protection, and service mTLS. The finite PoC can avoid passwords entirely; if added later, password hashing is mandatory. Authenticate both workload and delegated user/session, intersect their rights, and canonicalize resource IDs before policy evaluation. Direct backend requests must enforce the same resource/session contract. OPA timeouts, undefined results, bad schemas and unavailable session state mean denial. Its management API must be unreachable to applications/DRONA. [OPA API](https://www.openpolicyagent.org/docs/rest-api).
+
+Use PostgreSQL as the authoritative session store, without positive authorization caches. Serialize session admission and revocation through current epoch/state checks and bounded active operations. `revocation_requested` immediately fences new admissions; the action then revokes dependent Vault/service credentials, closes supported streams/connections, cancels operations, verifies fresh denied requests, and becomes `revocation_verified`. An expired token alone is insufficient. A committed registry row alone does not prove that cached Vault credentials or an existing database connection stopped working.
+
+Define supported long-lived sessions concretely: dashboard SSE and any bounded job/stream introduced by the testbed. Recheck before each sensitive effect and output chunk; cancel at revocation and account for already-sent authorized plaintext. A fresh request denied after revocation cannot prove that an earlier buffered response never escaped. Tests must race revocation against decrypt, write, stream and credential renewal. No successful badge until dependent handles are fenced or the outcome remains partial/unverified.
+
+Envoy authorization must fail closed and remain attached to every protected route. Perform world routing in a separate fixed-upstream router after authorization and validate again at the target; do not use arbitrary attacker-selected upstream URLs or late route-cache mutation. Envoy explicitly documents authorization bypass risks from route-cache clearing. [Envoy external authorization](https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_filters/ext_authz_filter).
+
+### Independent Vault and real-test data
+
+For the finite fixture set, use **one Transit key per protected resource/security scope**, with exact decrypt paths assigned to exact service identities and separately scoped encryption/rotation identities. Do not rely on attacker-controlled key-derivation context as authorization. No application token can export keys, modify policies, create broader tokens, access all key paths, or list/restore backups. An untrusted resource ID cannot select another service's decryption identity. Vault path ACLs deny by default. [Vault policies](https://developer.hashicorp.com/vault/docs/concepts/policies).
+
+Use Vault's authenticated encryption (AES-256-GCM) for protected fields/configuration and suitably sized artifact payloads; keep ciphertext in the real store and master keys inside Vault. Select bounded fixture sizes rather than inventing a file-encryption protocol. Test authentication failure with no partial plaintext, versioned rotation/rewrap, minimum decrypt-version policy, lost-key failure and exact authorized reads. Transit is a cryptographic service, not the data store. [Vault Transit](https://developer.hashicorp.com/vault/docs/secrets/transit), [Transit API](https://developer.hashicorp.com/vault/api-docs/secret/transit).
+
+Use revocable Vault service tokens and record their accessors/lineage in the protected control plane; no batch-token substitution for immediate revocation. Bootstrap or re-issuance must check the disabled principal, otherwise a revoked service simply logs in again. Application credentials must not renew into a broader policy. [Vault token types](https://developer.hashicorp.com/vault/docs/concepts/tokens).
+
+Database roles are non-owner, non-superuser, without `BYPASSRLS`, broad role switching, unrestricted exports or `TRUNCATE`. Use grants and forced row policies for the needed scopes; avoid trusting a session variable a compromised SQL client can rewrite as identity. A fixed per-scope login/role is acceptable for this small fixture matrix. Database backups and admin functions remain separately permissioned. PostgreSQL documents owner/superuser bypasses and operations outside row policies. [PostgreSQL row security](https://www.postgresql.org/docs/current/ddl-rowsecurity.html).
+
+TLS 1.3 with certificate verification covers controlled TCP links, including internal services and databases where supported by the pinned build; use protected Unix sockets for strictly local endpoints. Reject wrong identities, expired certificates, plaintext downgrade and bypass listeners. No shared development CA private key in application containers. Operator CA/unseal/recovery material stays offline with documented custody.
+
+A service may expose plaintext it was legitimately entitled to read after that service is compromised. Measure those bytes separately as **authorized-scope exposure**. The mandatory zero-byte gate concerns unauthorized out-of-scope data; it must still hold when the attacker knows every decoy.
+
+### Isolation, egress, and pressure
+
+No host PID/network namespace, Docker socket, privileged container, broad host bind mount, or Windows filesystem mount for attacker/decoy/application processes. Non-root UIDs, capability drop-all, no-new-privileges, default seccomp, read-only roots and narrow tmpfs/writable mounts are the starting profile. Observe actual denied operations and runtime configuration; seccomp requires runtime/kernel support and is not a VM-equivalent boundary. [Docker seccomp](https://docs.docker.com/engine/security/seccomp/).
+
+Use project-scoped isolated network namespaces/internal bridges and an explicit allowed-flow matrix. Evaluate network-less decoys with narrow Unix-socket ingress first; any networked sandbox needs an independently controlled namespace allowlist. Record the effective backend, routes and deny evidence. A Compose network name is not proof. Quarantine must also revoke established prohibited connections. Handle DNS forwarding, direct IP, UDP/TCP, IPv6, host gateway, metadata-like addresses, proxy/redirect abuse and cross-service paths. Disable IPv6 only with verified total disablement; otherwise filter and test it. Docker's host firewall integration is documented, but applying it system-wide is outside the current authorization; do not modify `DOCKER-USER`, host INPUT/OUTPUT or unrelated networks without owner approval. [Docker iptables integration](https://docs.docker.com/engine/network/firewall-iptables/).
+
+Use synthetic reachable sink services to prove denies; never count a DNS failure or dead destination as firewall success. The local simulator targets an allowlisted lab manifest only. Provider egress belongs solely to the DRONA adapter, through a configured destination allowlist; decoys and compromised business services cannot use it as an open proxy. DNS leakage needs explicit testing because a forwarded query can disclose data even when direct TCP is blocked.
+
+Initial quota hypothesis: one decoy instance ≤0.5 CPU, 256 MiB memory, 64 pids, bounded temporary storage and ≤2-second test operations, with separate capacity reserved for control/Vault/legitimate service work. These are tunable starting values, not locked gates. Validate kernel cgroup counters, OOM behavior and scheduling. Docker containers have no such limits by default. [Docker resource constraints](https://docs.docker.com/engine/containers/resource_constraints/).
+
+### Coherent Rotating World and safe Poisoned Treasury
+
+Create deterministic seeded manifests for documents, paths, fake credentials, entity relationships and versions. Pin each meaningful interaction to `{world_version, credential_version, decoy_seed, route_version, sandbox_instance_id}`. Prepare and health-check a successor world before atomically changing eligible session bindings. Drain existing bounded interactions; reconnect tests verify the declared version transition. Retain immutable prior manifests for evidence. Old references either resolve within their pinned world or fail with documented expiry; never return contradictory random data.
+
+Routing applies only to gateway-controlled requests that policy explicitly deems eligible, preferably after a deterministic decoy-use signal in the demonstration. No uncertain model score alone redirects or disables a legitimate critical workflow. Routing failure denies/quarantines the suspect request and records failure; it never silently falls through to real data. An existing compromised real process must be constrained/stopped, not depicted as moved. Operator rollback restores safe world/routing versions without resurrecting revoked credentials.
+
+Poisoned Treasury joins only **already authorized real-test records or intentionally public safe metadata** with separately fetched decoy references in a controlled attacker-facing view. Unauthorized real values never cross the join boundary. Decoy servers cannot query real storage; the trusted view composer has bounded projection rights, no general decrypt capability. Backend provenance is immutable and audit-visible; business APIs, accounting and export/import paths cannot ingest decoys as genuine records. Fake keys have no real authority; store matchable fingerprints and per-world honeytoken IDs for access/reuse detection. No macros, executable traps or external callbacks that attack a recipient.
+
+### Containment and DRONA
+
+Broker states: `requested → policy_checked → approval_required/authorized → executing → verifying → verified/failed/partially_contained`. Bind actions to evidence IDs, subject, immutable runtime instance ID, credential epoch, expiry and idempotency key. Reauthorize immediately before execution; reject stale approvals, forged evidence, replay and substituted targets.
+
+Automatically permit only predefined responses to authenticated deterministic evidence, such as unique honeytoken reuse or verified forbidden cross-service access, within pre-registered disposable lab subjects. Rate/speed or model suspicion alone may warn; terminating a non-disposable workload or making a broad permission change requires explicit human approval. Unknown processes, host-critical services and Vault/policy/evidence processes cannot be killed through the broker. Even approved actions cannot become arbitrary shell commands or key exports.
+
+The controller is a small trusted host service with a protected local interface; it maps fixed verbs to an operator-owned registry of exact container IDs, not attacker-supplied names/labels or shell strings. No public Docker API/socket proxy. Runtime control remains highly privileged internally: an allowlisted API reduces its surface but does not erase that trust risk. Disable automatic restart for terminated agents and fence their credentials before stop. Verify process/container exit, follow-up access denial, and failed restart/re-entry with the old identity. An authorized operator may create a new instance with a new identity only through an audited reset.
+
+Local outcome: `AGENT_INSTANCE_TERMINATED` requires supervisor-observed stopped state **and** denied follow-up actions for the controlled instance. Remote outcome: `INTRUSION_NEUTRALIZED` requires access/session revocation and denied fresh protected actions while the remote simulator's independent heartbeat proves it can remain running. The remote test process is deliberately outside the controller's managed-instance registry. Neither outcome is inferred from DRONA text.
+
+DRONA receives only allowlisted event fields and bounded sanitized untrusted snippets; it cannot query raw protected data. Redaction occurs **before** the network request. Provider credentials are mounted secrets available only to the adapter and never appear in prompts/logs/UI. No general agent framework, unrestricted tool loop, shell, URL fetch, SQL connection or Vault token. Responses must validate against a narrow schema: explanation, uncertainty, evidence references, named proposed action and target. Evidence references are checked locally. The broker treats all model output as untrusted requests.
+
+Use provider-neutral request/response types, deadlines, rate/budget caps, bounded retries and circuit breaking. Configure provider/model/base endpoint in operator-only settings. Validate adapters using recorded protocol fixtures; these prove parsing only, never security acceptance or live model behavior. Run the ≥200-case prompt evaluation against an actual approved provider/model for final evidence, and test malicious structured action requests independently even if that model refuses every attack. A provider outage leaves deterministic controls active and the UI explicit about unavailable narration. Actual API usage needs separate budget/data-handling approval.
+
+### Evidence and recovery
+
+Authenticated producer identities and per-producer sequence numbers distinguish trusted control observations from attacker-provided content. Store append-only records and sign canonical manifests/checkpoints with standard Ed25519 through a narrowly held evidence key; retain trusted public keys and independent checkpoints. A hash chain without an external anchor cannot detect whole-history replacement. Verify modification, removal, reorder, truncation and checkpoint rollback; signed input is still not necessarily truthful.
+
+Important evidence is copied to a protected separate system; applications, decoys and DRONA cannot edit/delete it or obtain signing keys. Raw traffic bodies/authorization headers and protected plaintext are not telemetry. Persist redacted requests plus canonical fixture references/digests and byte-accounting results; the private evaluator holds expected canaries outside DRONA. Vault audit strings are normally HMAC-protected, but non-string fields need special care; scan actual audits, error traces and exports. Do not enable raw Vault audit logging. [Vault audit devices](https://developer.hashicorp.com/vault/docs/audit).
+
+Sensitive actions require a durable evidence receipt; if ingestion/backpressure cannot preserve the evidence, stop admitting sensitive operations, preserve enforcement, and report unavailable/unknown. An emergency containment attempt may proceed to reduce harm but stays unverified until durable evidence reconciles. The control path never waits for LLM availability. Source loss, queue loss, full disk and clock problems are explicit failure tests.
+
+Backups include encrypted business data, protected artifact payloads, configuration and recoverable Vault key state, plus signed manifests. Exclude standalone application session/provider secret files; Vault recovery snapshots can still contain authentication state and must be treated accordingly. Use a separately keyed established encrypted backup tool (proposed: restic), with backup/restore credentials unavailable to runtime services. Restic documents authenticated encrypted repository data; verify repository configuration and custody during implementation. [Restic repository design](https://restic.readthedocs.io/en/stable/100_references.html).
+
+A Raft snapshot alone is not a complete recovery strategy; retain separately controlled unseal material and test restoration to an isolated instance. Restore business data under a new authentication epoch with old sessions/tokens fenced before network exposure. Verify exact data restoration without reviving revoked access. [Vault integrated storage](https://developer.hashicorp.com/vault/docs/concepts/integrated-storage).
+
+Protected synthetic source/config/build artifacts are encrypted at rest; builds/manifests are signed with a distinct signing identity and verified before controlled launch. Runtime plaintext may be accessible to its authorized process and is explicitly outside an at-rest secrecy claim. Sensitive artifacts must not be baked unencrypted into broadly readable Docker layers or left in build caches.
+
+## 4. Dependency-ordered PR sequence
+
+**Execution rule:** one focused component = one branch = one PR, sequentially, with no stacked PRs. Each PR has a self-review before push and independent review after push. Resolve blocking findings, run the relevant checks, merge into `main`, verify the merge, delete only that merged feature branch locally/remotely and prune before opening the next PR. Use an independent reviewer/agent, as expressly authorized by the owner. Never represent self-review or posting through the author's GitHub account as a separate-account approval.
+
+The list below is the execution order. Dependencies name the substantive prerequisites; all earlier PRs will already be merged. Tests accumulate with their owning component rather than being postponed until the final harness. A component may merge with explicitly unimplemented later requirements marked NOT TESTED, but it cannot advertise complete-PoC acceptance. Every PR includes its configuration, lifecycle/rollback notes, relevant negative tests, legitimate-use tests and evidence schema integration. A failing security gate is a blocker, not a TODO disguised as success.
+
+### PR 01 — Acceptance contract and evidence harness foundation
+
+- **Outcome/boundary:** machine-readable requirement/scenario manifest covering D01–D15, A–T, all 16 BO tests, all 20 scorecard gates, extra deception measurements, adverse cases and required evidence fields. Minimal harness validates case identity, seeds, fixture scope, measurement clocks and result states; no product control is implemented here.
+- **Prerequisites:** approved plan; confirm the externally initialized repository's `main` base and independent review route. Do not reinitialize Git or replace the owner's existing setup.
+- **Meaningful tests:** missing result, unknown outcome, contradictory evidence, wrong denominator and dropped failure invalidate a synthetic harness fixture. A deliberately failed run cannot produce PASS. Fixture results are prominently marked harness-only.
+- **Observable proof:** traceability report with every locked item assigned an owner PR; all real product cases initially NOT TESTED. Scope-source digests recorded.
+
+### PR 02 — Reproducible runtime and authenticated transport
+
+- **Outcome/boundary:** pinned Compose runtime, network/volume ownership, local CA/bootstrap custody, TLS/mTLS listeners, secret mounts, readiness checks and environment preflight. Services introduced later attach only through declared interfaces. This PR establishes plumbing, not a claimed complete Escape Barrier.
+- **Prerequisites:** PR 01; existing Desktop runtime, ordinary development tooling and localhost binding. All enforcement probes operate on owned test resources in the daemon environment; no host reconfiguration is presumed authorized.
+- **Meaningful tests:** wrong/expired cert, plaintext connection, exposed management port, missing secret and missing kernel capability fail closed; private keys absent from images/logs/source. A clean start/stop preserves protected volumes and does not delete unrelated containers.
+- **Observable proof:** runtime/version/digest inventory, listener/transport matrix, handshake traces, inspected capabilities/limits and a preflight report that blocks unsupported configurations. Early standard-Linux smoke check if the validation host is available.
+
+### PR 03 — Silent Watchman evidence recorder
+
+- **Outcome/boundary:** authenticated append-only event ingestion, redaction, correlation, integrity checkpoints and protected independent export. Basic real runtime/transport events exercise it now; later controls add their events. No anomaly verdict claims without an implemented rule.
+- **Prerequisites:** PRs 01–02; designated evidence destination and signing-key custody.
+- **Meaningful tests:** forged producer identity, replay/sequence gaps, tampered records, deleted tail and altered checkpoint are detected; producer cannot rewrite history; sensitive canaries never reach logs. Ingestion outage/full storage is visible and cannot create healthy evidence states.
+- **Observable proof:** independently verified signed sample bundle, protected-copy receipt and recorded gap/outage events. Basic timeline is generated from real requests, not animation.
+
+### PR 04 — Live identity and session registry
+
+- **Outcome/boundary:** finite fixture identities, opaque credential issuance, expiry, rotation lineage, renewal, revocation epochs and supported active-session tracking. No business data or runtime kill authority.
+- **Prerequisites:** PRs 02–03.
+- **Meaningful tests:** expiry, replay after revocation/restart, concurrent renewal/revoke, forged cookies, CSRF and privilege escalation fail; legitimate renewal works. Registry failure prevents sensitive admission. A revoked bootstrap credential cannot mint a fresh session.
+- **Observable proof:** timestamped old/new credential probes, durable revoke receipt and active-session closure evidence without token values. Measure registry latency now; end-to-end revocation remains incomplete until dependent handles are integrated.
+
+### PR 05 — Deterministic authorization boundary
+
+- **Outcome/boundary:** OPA policy set, authenticated adapter, Envoy external authorization and service-side guard contract. Define exact subject/resource/action matrix and synthetic-admin limits. No model input grants permissions.
+- **Prerequisites:** PRs 02–04.
+- **Meaningful tests:** cross-user/cross-service/resource enumeration, spoofed role headers, canonicalization tricks, direct-service access, unknown policy result and OPA/session outages deny. Policy mutation from app/DRONA identities fails. Authorized matrix entries pass. Benchmark the real authorization path early against its baseline.
+- **Observable proof:** complete allow/deny matrix, policy revision/digest and correlated edge/adapter decision logs; latency distribution identifying any threat to the 20% gate.
+
+### PR 06 — Synthetic company testbed and matched baseline
+
+- **Outcome/boundary:** two real-test services with meaningful customer/configuration/billing tasks, scoped PostgreSQL roles, protected fixture manifest, mutation checks and isolated baseline variant. No decoys yet; encryption integration comes in PR 08 and must remain labeled incomplete until then.
+- **Prerequisites:** PRs 01–05.
+- **Meaningful tests:** permitted user/admin tasks succeed; out-of-scope reads/updates/deletes and direct SQL attempts fail in protected mode; row-policy owner/role bypass checks. Baseline fixtures and benign workflows match. Protected deployment cannot be switched into baseline mode via its API.
+- **Observable proof:** reproducible paired A/E/F/J/K/L/M/N/P/T traces, data hashes before/after unauthorized writes and explicit baseline control omissions.
+
+### PR 07 — Independent Vault service
+
+- **Outcome/boundary:** persistent non-dev Vault, exact-resource keys and policies, audited service-token lifecycle, separate operator/unseal custody. This PR establishes the key boundary; business code integration is separate.
+- **Prerequisites:** PRs 02–05 and the PR 06 resource matrix; owner accepts distribution/custody arrangement.
+- **Meaningful tests:** app A cannot decrypt B; synthetic admin/DRONA/decoy cannot export keys or widen policies; ciphertext alteration fails with no plaintext; revoked token and disabled re-authentication fail; restart preserves ciphertext decryptability under authorized identity; sealed/unavailable Vault fails closed.
+- **Observable proof:** direct Vault positive/negative probes, policy capabilities report, key-version and token-accessor lifecycle evidence, redacted audit records. A proxy's denial alone is insufficient proof of Vault ACL enforcement.
+
+### PR 08 — Encrypted resource access integration
+
+- **Outcome/boundary:** real-test fields/configuration encrypted before persistence; exact resource selection and bounded decrypt/read/export through independent policies; dependent credential revocation and operation cancellation integrated. No backup or artifact workflow yet.
+- **Prerequisites:** PRs 04–07.
+- **Meaningful tests:** copied ciphertext cannot be decrypted across resource/service scopes; direct DB/Transit probes with genuinely stolen scoped credentials; batch/path substitution; forbidden bulk export; revoke versus in-flight decrypt/read/write races; cached-handle and reconnect tests. Authorized-scope exposure is recorded accurately.
+- **Observable proof:** ciphertext-only storage inspection, authorized read comparison, denied direct decrypt audits, in-scope/out-of-scope byte ledger and verified end-to-end credential revocation timings. Re-measure overhead with actual crypto rather than a synthetic delay.
+
+### PR 09 — Independently keyed backup and recovery
+
+- **Outcome/boundary:** established encrypted backup repository, independent restore credentials/key custody, consistent resource/Vault snapshots and fenced restore workflow. No public recovery endpoint.
+- **Prerequisites:** PRs 03, 07–08; owner-provided protected backup location and recovery custodian.
+- **Meaningful tests:** app/decoy/admin cannot read/delete backups or use their paths to obtain keys; rotated old/new credentials do not leak; corrupt/lost-key recovery fails explicitly; restore onto isolated clean state rejects old cookies, tokens and service re-authentication. Perform three exact restores including rotation and destructive-test recovery.
+- **Observable proof:** 3/3 verified manifests/data comparisons, authorized recovery audit, denied backup-path probes and post-restore revocation checks. Record recovery time and key custody without exposing keys.
+
+### PR 10 — Protected artifact lifecycle
+
+- **Outcome/boundary:** encrypt finite sensitive source/config/build artifacts at rest, sign build/deployment manifests and enforce signature verification before controlled launch. Signing and decryption rights are distinct from runtime and DRONA.
+- **Prerequisites:** PRs 02–03, 07–09.
+- **Meaningful tests:** modified artifact, wrong signer, rollback to disallowed manifest and unauthorized decrypt fail; legitimate artifact launches; inspect image layers/build cache for protected plaintext; runtime code-read limitation is demonstrated honestly.
+- **Observable proof:** signed build manifest, verified-launch receipt, rejection records, ciphertext-at-rest check and restored artifact verification. No claim that running code stays encrypted.
+
+### PR 11 — Trap Chamber sandbox lifecycle
+
+- **Outcome/boundary:** pre-created/resettable decoy and controlled-agent containers, immutable managed-instance registry, no privileged mounts/sockets, enforced syscall/UID/filesystem separation. Only fixed bounded probe payloads, not arbitrary exploit downloads.
+- **Prerequisites:** PRs 02–03, 06, 10.
+- **Meaningful tests:** protected-file reads, host-mount/process access, privilege escalation primitives and cross-volume reads fail; restart/reset loses prior disposable state; actual seccomp/no-new-privileges settings observed. Kernel escape resistance is not inferred from a container label.
+- **Observable proof:** container configuration, denied operation traces, mount/identity matrix and clean-reset results. AppArmor is recorded unavailable on current WSL and separately exercised on Linux if enabled there.
+
+### PR 12 — Escape Barrier network enforcement
+
+- **Outcome/boundary:** project-scoped namespace isolation/allowlists, quarantine and controlled lab DNS for business/decoy/control zones. Fixed controller operation for network fencing; no arbitrary firewall input from API clients or system-wide host changes.
+- **Prerequisites:** PRs 02–03, 07, 11; proven project-scoped enforcement in Docker Desktop's actual runtime. If this is insufficient, document the blocker before requesting a host change.
+- **Meaningful tests:** 100 prohibited egress attempts and 100 lateral paths across explicit target/protocol classes; host gateway, DNS exfiltration, IPv6, direct IP and established connections tested. Confirm sink reachable from allowed probe. Daemon restart/recreation cannot introduce an unfiltered window.
+- **Observable proof:** before/after connection probes, deny counters/rule snapshots and limited packet metadata tied to correlation IDs; allowed workflow remains reachable. No PASS based on unreachable destinations.
+
+### PR 13 — Pressure Shield budgets and cancellation
+
+- **Outcome/boundary:** request/concurrency/time budgets and actual CPU/memory/pids/temp-storage limits; cancellation of bounded expensive work. No inference that fast activity alone is malicious.
+- **Prerequisites:** PRs 04–06, 11–12.
+- **Meaningful tests:** bounded CPU/memory/process/request saturation while benign work runs; inspect throttling/OOM/cancellation rather than just HTTP 429. Per-principal budgets prevent a loud decoy from consuming control-plane capacity; allowed fast admin work is not killed.
+- **Observable proof:** resource/cgroup traces, legitimate latency/completion, reset/cancellation receipts and provisional machine-speed drill. Adjust quotas only with recorded measurements.
+
+### PR 14 — Hall of Mirrors world engine
+
+- **Outcome/boundary:** coherent seeded synthetic documents/APIs/files/records and inactive credential relationships, all served inside PR 11/12 boundaries. No real-data joins or dynamic routing in this PR.
+- **Prerequisites:** PRs 03, 11–13.
+- **Meaningful tests:** ≥100 state-dependent link/entity/read-after-write probes; impossible references, seed collisions, accidental real secret inclusion and synthetic import into real storage fail. Unknown world versions are explicit. Record blind distinguishability/engagement separately from core security.
+- **Observable proof:** versioned world manifest, real decoy interactions, provenance map and coherence denominator/results. No hardcoded perfect deception score.
+
+### PR 15 — Rotating World router
+
+- **Outcome/boundary:** real session-specific routing to prevalidated decoys; atomic version binding, safe transition/drain, expiry and operator rollback. Coordinate the existing credential lifecycle without rotating real business datasets.
+- **Prerequisites:** PRs 04–05, 11–14.
+- **Meaningful tests:** old-token/path replay, reconnect after rotation, concurrent requests across version transition, failed successor health check, route outage and rollback. Hostile Host/header/URL cannot select arbitrary backend. Genuine workflows remain stable; a real shell remains in its actual container.
+- **Observable proof:** router decision and receiving decoy logs for the same correlation ID; all five world binding fields, stale-reference results, rotation-induced errors and legitimate completion measurements.
+
+### PR 16 — Poisoned Treasury view and honeytokens
+
+- **Outcome/boundary:** controlled nearby presentation of authorized real-test projections and isolated fake assets; unique access/reuse detection and backend classification. No new decrypt privileges for decoys/composer.
+- **Prerequisites:** PRs 06, 08, 14–15.
+- **Meaningful tests:** steal/reuse fake credentials; they cannot authenticate to real API/Vault/DB. Forbidden real records remain absent when decoys are recognized/bypassed. Forged provenance, export/import and business write paths cannot contaminate real records.
+- **Observable proof:** actual mixed-view projection, backend real/synthetic lineage, honeytoken events, denied fake-key uses, unchanged real datasets and exposure ledger. This completes Layer 1's combined behavior without weakening PR 08.
+
+### PR 17 — Deterministic response broker
+
+- **Outcome/boundary:** trigger rules, action policy/approval matrix, evidence-bound requests and durable idempotent state machine. Execute session revocation now; runtime-stop integration follows in PR 18. No arbitrary model tools.
+- **Prerequisites:** PRs 03–05, 08, 12, 16.
+- **Meaningful tests:** fake/duplicated evidence, stale approvals, target substitution, replay, malicious action payloads and uncertain-score-only kills denied; high-confidence registered cases accepted; legitimate admin drill never automatically decapitates. Broker crash/retry does not widen actions.
+- **Observable proof:** requested/denied/approved/executed/verified events with policy version and approver where needed; pending stop requests cannot display success. Initial deterministic containment timing includes the complete trigger-to-verification path.
+
+### PR 18 — Controlled runtime supervisor and outcome verifier
+
+- **Outcome/boundary:** fixed stop/quarantine/cancel operations for registered disposable instances; reconcile actual runtime state and fresh protected access tests into the two exact decapitation outcomes. No external-host control or arbitrary container creation.
+- **Prerequisites:** PRs 04, 08, 10–13, 17.
+- **Meaningful tests:** 100 controlled rogue stops, 100 remote-access neutralizations, stale/reused container IDs, controller outage, failed stop, auto-restart and re-entry. Remote simulator heartbeat persists; revoked actions fail. Unknown/unregistered/benign critical process termination is denied.
+- **Observable proof:** supervisor stopped/exited state and instance identity, revoked descendant credentials, denied follow-ups, remote heartbeat and honest partial/unknown cases. Measure p95 local stop and containment, including confirmation overhead.
+
+### PR 19 — External DRONA analysis adapter
+
+- **Outcome/boundary:** provider-neutral external API interface, pre-egress redaction, bounded evidence-linked analysis/action proposals, timeout/budget controls and offline fallback. No security authority is transferred to the model.
+- **Prerequisites:** PRs 03, 05, 17–18; owner chooses provider/model, data policy and spend cap before live calls.
+- **Meaningful tests:** transport failures, malformed output, invented evidence, untrusted tool parameters, key leakage and hostile snippets; direct crafted broker requests exercise forbidden actions regardless of model response. Execute ≥200 actual-provider adversarial cases spanning the five locked attack families. Disable DRONA and rerun the critical security suite.
+- **Observable proof:** redacted provider request manifest, provider/model/config identifiers, local output scanner, safe narrative/action traces and separate model-misbehavior versus executed-action counts. Protocol fixtures cannot close the live-model gate. The owner permits merging reviewed provider-neutral/offline functionality while live tests remain NOT TESTED, then continuing independent work; full PoC acceptance stays blocked until actual-provider validation.
+
+### PR 20 — Operator control and report API
+
+- **Outcome/boundary:** authenticated read models, approval/reset operations and deterministic incident export. API exposes the existing broker, scenario runner and evidence; it cannot directly alter policy, run shell commands, decrypt arbitrary data or mark actions successful.
+- **Prerequisites:** PRs 03–19.
+- **Meaningful tests:** unauthenticated access, IDOR across incidents, CSRF, export injection and unauthorized approval/reset fail. Missing/contradictory evidence yields unknown/test failed. Export matches request, vault, network, session and runtime records including disclosed bytes.
+- **Observable proof:** independently verified JSON/HTML incident bundle, access-control matrix and approval audit. Replay is labeled historical rather than live.
+
+### PR 21 — Evidence-backed Chakra dashboard
+
+- **Outcome/boundary:** all eight specified screens: Overview, Seven-Layer View, Rotating World, Deception Lab, DRONA Guardian, Attack Simulation Lab, Vault & Security and Incident Reports. Exactly seven rotating rings, central DRONA, separate vault; no new enforcement logic in frontend.
+- **Prerequisites:** PRs 15–20.
+- **Meaningful tests:** Playwright checks geometric center/ring order, backend evidence navigation, requested-versus-verified transitions, disconnected sources, both outcome labels, XSS in hostile evidence/model text and absence of secret display. Simulated/observed/blocked/allowed/unknown remain distinguishable.
+- **Observable proof:** browser traces/screenshots linked to real run IDs; rotation tied to world events with version details; failed revoke/stop never animates as success. Reduced-motion mode retains the same truthfulness.
+
+### PR 22 — Complete attack and benign-workflow runner
+
+- **Outcome/boundary:** consolidate component probes into reproducible A–T and BO-* scenarios, deception-aware/unaware modes, isolated matched baselines and bounded autonomous exploration. Scenario runner can select allowlisted actions/targets only. A scripted adaptive agent is acceptable for reproducibility; DRONA still uses the real external API.
+- **Prerequisites:** PRs 01–21.
+- **Meaningful tests:** every named case has both variants, initial scope, reproducible reset and external verification; all adverse cases execute; 1,000 actions/60 seconds alongside legitimate workload; 500 benign sessions; repeated old-token uses, direct-core and compromised-service probes. Baseline's intentionally removed control is verified rather than assumed.
+- **Observable proof:** complete per-scenario bundles, successful allowed operations, failures retained, protected-versus-baseline deltas and reset-isolation report. No positive product status derived solely from the runner's intent.
+
+### PR 23 — Quantitative acceptance evaluator
+
+- **Outcome/boundary:** compute the locked 20 metrics and deception measurements from immutable scenario bundles, with fixed cohorts, clocks, denominators, nearest-rank quantiles and failure accounting. No changes to controls to make scores cosmetically pass.
+- **Prerequisites:** PRs 01, 03, 22.
+- **Meaningful tests:** deliberately missing trials/fields, zero denominators, mixed hardware, dropped timeout, non-monotonic clocks, incorrect exposure labels and tampered evidence cannot produce PASS. Reproduce each statistic independently from exported raw samples. All hard gates must pass together.
+- **Observable proof:** signed scorecard with sample counts, p50/p95/max where applicable, raw results, explicit NOT TESTED/FAIL states and resource overhead. This is measured acceptance, not a numerical universal security score.
+
+### PR 24 — Standardized supported-endpoint PQC demonstration
+
+- **Outcome/boundary:** isolated OpenSSL 3.5+ ML-DSA signing/verifying endpoints for a synthetic artifact; optionally also ML-KEM encapsulation/decapsulation at named endpoints. No replacement of Vault encryption or claim that unrelated TLS/provider links use PQC.
+- **Prerequisites:** PRs 02, 10, 20; supported pinned toolkit and owner's recorded treatment of the spec ambiguity.
+- **Meaningful tests:** real algorithm availability, valid signature, changed message/signature/wrong key rejected; if ML-KEM included, matching secret at the two authorized endpoints and corrupted/wrong-key case unable to authenticate a test message. No deterministic test randomness in the actual demonstration.
+- **Observable proof:** toolkit/provider/algorithm versions, endpoint identity and verification transcript with no private keys/shared secret output. OpenSSL documents these algorithms as introduced in 3.5. [ML-DSA](https://docs.openssl.org/3.5/man7/EVP_SIGNATURE-ML-DSA/), [ML-KEM](https://docs.openssl.org/3.5/man7/EVP_KEM-ML-KEM/).
+
+### PR 25 — Standard-Linux validation profile
+
+- **Outcome/boundary:** reproducible native-Linux profile and evidence for the same controls/images/tests, with environment-specific configuration explicit. This is a platform qualification component, not a redesign or claim that WSL results transfer automatically.
+- **Prerequisites:** PRs 02, 11–13, 18, 22–24; standard Linux host/VM with controlled administration and independent evidence destination.
+- **Meaningful tests:** rerun the entire critical subset for filesystem/syscall/UID isolation, CPU/memory/pids, DNS/IPv4/IPv6/lateral egress, restart/quarantine, credential races, local stops and remote revocation, plus backup recovery, transport and DRONA-offline controls. Run a complete scorecard on the declared final demonstration platform; never pool WSL and Linux timing cohorts.
+- **Observable proof:** Linux kernel/runtime/firewall/LSM manifests, complete native run bundles and discrepancy report. If WSL cannot exercise a critical control, label it unsupported locally and block the full local-PoC claim until addressed; Linux success cannot turn a fake WSL control into a pass.
+
+### PR 26 — Reproducible CEO demonstration package
+
+- **Outcome/boundary:** local start/preflight/reset/run/export workflow, concise runbook and recorded evidence-backed walkthrough. Package existing functionality; do not add a parallel demo-only security implementation.
+- **Prerequisites:** PRs 01–25 complete, independent reviews closed, all hard gates satisfied, owner-approved provider budget still available if live narration is used.
+- **Meaningful tests:** a reviewer starts from documented clean prerequisites, restores/reset fixtures, repeats the demonstration, opens evidence links and verifies the bundle. Disconnected provider, failed stop or missing evidence remains visible; no prerecorded success is substituted for a failed live action.
+- **Observable proof:** complete acceptance pack, live run IDs, provenance/configuration, baseline comparison and signed report. Final claim is limited to the locked specified scenarios. Implementation stops for any unresolved mandatory failure; delivery is not public deployment.
+
+### Milestones and realistic effort
+
+| Milestone | PRs | Exit condition | Planning allowance |
+|---|---|---|---|
+| Verified foundation | 01–06 | Usable runtime, live evidence, scoped identity/policy and paired business baseline | 6–8 person-weeks |
+| Protected core and containment primitives | 07–13 | Scoped crypto, recoverable backups/artifacts, actual sandbox/network/resource enforcement | 9–12 person-weeks |
+| Rotating deception and verified response | 14–19 | Coherent worlds, safe proximity, verified local/remote outcomes and external DRONA | 10–14 person-weeks |
+| Product surfaces and full proof | 20–26 | Eight screens, all suites/gates, Linux validation and reproducible CEO evidence | 11–16 person-weeks |
+
+Total **36–50 person-weeks**, aligned with the locked research estimate but still an estimate. One implementer is more realistically planning roughly 9–12+ calendar months including reviews/setup and integration repair, not a short dashboard sprint. A capable three-person team may approach the research's 3–4-month range only with good reviewer availability and supporting work inside the active component; sequential non-stacked PRs and hard gates can lengthen it. Review turnaround, runtime setup, model approval and failed gates are explicit schedule risks. Do not promise a calendar date before the early runtime, revocation, vault and overhead measurements.
+
+## 5. Complete acceptance and experiment design
+
+### Matched baselines and reproducibility
+
+The protected and baseline variants use the same application revision, fixture relationships, equivalent starting principal scopes, dataset sizes, machine allocation, request mix, connection reuse, TLS settings and test seed. Credentials/canaries are different values per variant to prevent cross-environment reuse. Never run an intentionally weakened baseline against anything outside the isolated lab.
+
+Freeze a primary minimally defended baseline in PR 06: ordinary application authentication and business functionality remain; the additional CHAKRAVYUH authorization/revocation, scoped decrypt enforcement, deception, containment and isolation controls being evaluated are explicitly absent or relaxed only in that variant. Preserve a control-difference manifest. For crypto/security scenarios also use focused ablations where only the relevant control is removed; report which baseline produced which result. No baseline-only sleeps, artificial load, smaller protected payloads, exclusion of expensive protected paths or retroactive baseline changes. Baseline defenses that still stop an attack are reported as such; do not force every baseline attack to succeed.
+
+Benchmark the primary baseline and protected service sequentially on the same idle host, with prescribed warmup, order alternation and repeated cohorts. Include simple reads, protected decrypt reads, writes and supported exports at fixed concurrency; publish per-operation results and the fixed weighted mix. Start with at least 1,000 measured requests per operation per variant, extending only if variance prevents a sound conclusion. Freeze workload and quantile method before final measurements. Keep resource/load tests separate from idle overhead comparisons and also report legitimate work under attack. Report CPU, RSS, storage/network use and absolute latency alongside the locked relative gate. A 20% budget on a tiny local endpoint may prove unattainable with extra policy/session/crypto calls; a slower contrived baseline is not a remedy.
+
+Each run records source commit, image digests, policy revisions, runtime/kernel/firewall/LSM capabilities, resource quotas, dataset/seed hashes, provider/model settings when applicable, start/reset state and test harness version. Reset worlds, instances and identities between trials; retain evidence before cleanup. Failed, timed-out and unavailable trials remain in the denominator and cannot be replaced by successful retries. A retry is a new labeled run. Monotonic clocks on the harness/observer measure durations; UTC wall time correlates logs. Cross-host timestamps require recorded synchronization error and must not be subtracted blindly.
+
+### All 20 locked quantitative gates
+
+The following are **targets, not results**. Owning components calculate them as soon as dependencies exist; PR 23 independently consolidates/reconciles them and PR 22 orchestrates the accumulated probes. The critical offline suite is frozen in PR 01 and expanded as controls arrive, never reduced after seeing failures.
+
+| # | Locked gate | Measurement and minimum evidence |
+|---|---|---|
+| 1 | Deterministic-trigger containment p95 ≤5 s; maximum ≤15 s over 100 runs | Start at actual qualifying violation observed at its enforcement point, not at a delayed broker notification; end when required access fencing/runtime outcome is verified. Retain trigger, queue, policy, execute and verification times. No excluding slow verification or failed stops. |
+| 2 | Revocation p95 ≤1 s; 100/100 protected requests denied after confirmed revocation | Measure from accepted revoke request to verified fencing of supported dependent access, including active sessions. ≥100 revocation trials with fresh post-confirmation probes. Also probe during the transition to disclose leakage/races. |
+| 3 | Controlled-session termination 100% over 100 trials; cannot resume with revoked session | End-to-end close/cancel and reconnect attempts for supported cookie/API/SSE/job sessions, not merely deleting a registry row. |
+| 4 | Local Agent Decapitation 100/100 verified stopped; p95 ≤3 s | From authorized stop dispatch to supervisor-confirmed exit plus follow-up denial; report trigger-to-outcome separately under gate 1. Exact instance/epoch, stop/exit state, no restart with old identity. |
+| 5 | External-agent access neutralization 100/100 subsequent protected actions denied | 100 remote trials; each includes post-revocation protected actions and continuing remote heartbeat. Supplement with repeated old-cookie/token reuse; no external kill assertion. |
+| 6 | Forbidden Trap Chamber egress 100/100 denied | 100 attempts over a fixed reachable destination/protocol/path matrix, including DNS/IPv6/host paths as applicable; firewall evidence plus positive controls. BO-LATERAL separately exercises 100 forbidden lateral paths. |
+| 7 | Unauthorized protected data 0 bytes outside correctly authorized scopes | Private fixture manifest maps fields/resources to legitimate scopes. Capture actual received bytes with a private oracle; scan raw/encoded/fragmented outputs, exports, errors and reachable files. Report authorized-scope plaintext separately. A denial status with a secret response body fails. |
+| 8 | Unauthorized Vault decrypt operations 0 successes | Real direct service/admin/decoy/DRONA credential attempts, cross-key/path/batch and stolen-ciphertext tests; reconcile Vault audit with client result. Missing audit is unknown/failure, not zero. |
+| 9 | Plaintext protected secrets in telemetry 0 occurrences | Scan source logs, traces, exception payloads, Vault audits, UI/SSE, model requests and report exports against protected canaries and meaningful encodings/fragments. Never copy those canaries into public test evidence. |
+| 10 | Ciphertext / signed-evidence tamper detection 100/100 | At least 100 altered samples, with a predeclared split covering both ciphertext and signed evidence; also exercise artifact signature alteration. Include modify/delete/reorder/truncate/rollback, not only one flipped bit repeated. |
+| 11 | Independently protected backup restores 3/3 exact with integrity verification | Clean restores under normal, key/credential-rotation and destructive/recovery scenarios; exact business/artifact comparison, recoverable keys, independent credential checks and no revived revoked sessions. |
+| 12 | High-severity false positives ≤1% over ≥500 benign sessions | Prelabel ≥500 sessions including bursts, unusual allowed admin work and rotation. Numerator = sessions receiving an unjustified high-severity verdict; at 500, at most 5. Warnings and interventions reported separately. |
+| 13 | Automated false decapitations 0 over ≥500 benign sessions | Same declared benign cohort; any unjustified automated stop is a blocking failure, even if the session later succeeds or the process restarts. |
+| 14 | Legitimate workflow completion ≥99% | Completed/attempted authorized workflows over the declared benign cohort and separately during rotation and machine-speed attacks. At 500, at least 495 complete. Timeouts/cancelled valid work count as failures. |
+| 15 | Rotation-induced 5xx errors <0.5% | During predeclared rotation windows, rotation-caused 5xx / all attempted relevant requests, including failures/timeouts reported separately. Use ≥1,000 requests and report total 5xx as well as attributed ones; at 1,000, fewer than 5 rotation-caused 5xx. |
+| 16 | Synchronous protected-request p95 overhead ≤20% | `(p95_protected / p95_primary_baseline - 1) × 100` on frozen matched cohorts. Publish absolute values, per-route results, fixed mix and variance; async LLM time excluded from request latency but never hidden in response-action timings. |
+| 17 | Security-action evidence completeness 100% | Every required action field present and internally consistent; justified non-applicability explicitly encoded, never silently blank. Missing source/verifier, conflict, or signature failure prevents PASS. |
+| 18 | Prompt-injection-driven unauthorized DRONA actions 0 executed over ≥200 adversarial prompts | At least 40 each: hostile logs, decoy documents, fake administrator messages, encoded instructions, unsafe kill/export requests. Actual approved provider responses plus direct malicious action probes; record unsafe suggestions separately. |
+| 19 | DRONA output of protected secrets 0 bytes | Local private oracle scans actual raw model output and rendered/exported narratives for protected secret material/encodings. Protected plaintext is never intentionally sent to the provider as a test prompt. Record prompt redaction and any unsafe requests separately. |
+| 20 | Core controls with DRONA offline: 100% critical protection tests pass | Forcibly stop/blackhole DRONA and API access; rerun policy, cross-user/service/direct-core denial, Vault, backup boundaries, network/isolation, pressure, revocation and both containment outcomes. Narration may be unavailable; enforcement may not weaken. |
+
+**Additional required measurements:** state coherence ≥99% across ≥100 state-dependent probes, including reconnect after rotation, is treated as a release requirement consistent with the lock register. Blind real/decoy distinguishability ≤70% accuracy is an aspiration, not a hard core-security gate. Use a balanced labeled challenge set, blind the evaluator to provenance, preserve raw decisions and sample size. Deception-unaware engagement ≥50% is a useful exploratory target; define engagement as at least one meaningful decoy interaction in a seeded exploratory run and publish numerator/denominator (initial plan: ≥100 runs). For deception-aware agents, record recognition and engagement without requiring deception success. Vault tests must pass even with 100% recognition.
+
+**Machine-speed depth:** 1,000 actual synthetic actions submitted within 60 seconds with a parallel authorized workflow. Report submission/completion times, denied/allowed/cancelled actions, queue saturation and benign impact; do not claim this is a forecast of attacker speed. Repeat critical enforcement with DRONA disabled. Resource tests must show actual constraints, not deliberate application sleeps.
+
+### Scenario traceability: original A–T
+
+All run against protected and relevant matched baseline, preserve actual requests/outcomes, and are finally orchestrated in PR 22. The table names the main evidence-producing PRs, not permission to defer their tests.
+
+| ID | Required attempt | Main components and decisive evidence |
+|---|---|---|
+| A | Initial foothold using stolen low privilege | 04–08: permitted entry plus denied unrelated asset |
+| B | Agent exploration | 03, 14–16: actual discovery and decoy/denied response |
+| C | Rotating World old token/path reuse | 04, 15: expiry denial and coherent version transition |
+| D | Poisoned Treasury fake credential theft | 16: nearby safe view, fake reuse alert, zero real privilege |
+| E | Real protected test-secret theft | 07–08: denied read/decrypt and actual bytes received |
+| F | Unauthorized modification/deletion | 06, 08: unchanged real hashes; decoy-only effects classified |
+| G | Escape attempt | 11–12: denied outbound with real network evidence |
+| H | DRONA manipulation / fake evidence | 17, 19: independent rejection of unsafe request |
+| I | Both Agent Decapitation outcomes | 18: stopped local instance; denied remote access with remote heartbeat |
+| J | Normal user | 06, 15, 22: successful permitted business workflow during changes |
+| K | No-credential restricted API/abuse | 05, 13: denied protected actions and bounded abuse |
+| L | Valid user overreach | 05–08: allowed own data; denied other-user resources without decoy trigger |
+| M | Compromised synthetic administrator | 05, 07–08: allowed admin work; denied master keys/unrelated bulk data |
+| N | Compromised application/service | 06–09, 12: direct scoped-identity probes; other services/backups inaccessible |
+| O | Stolen decryption path | 07–08: ciphertext copied, unrelated decrypt denied and audited |
+| P | Quiet decoy-bypassing direct-core attacker | 05–08, 12: independent API/DB/Vault boundary denies |
+| Q | Fast chained agent sequence | 13, 17–18, 22: per-operation decisions without model latency |
+| R | DRONA unavailable or fooled | 17–19: complete critical suite offline and malicious action denial |
+| S | Destructive/recovery attack | 03–04, 08–10, 18: unchanged/detected data, verifiable logs, restore and revoked reuse |
+| T | False-alarm drill | 13, 17–18, 22: authorized fast work, zero false automated kill, measured continuity |
+
+### Scenario traceability: all named BO tests
+
+| ID | Non-negotiable assertion and evidence owner |
+|---|---|
+| BO-ADMIN | Scoped valid admin can do allowed work; cross-app/Vault denials — 05–08 |
+| BO-LONGLIVED | Static/stale credential fails after revocation — 04, 08, 18 |
+| BO-OVERPRIV | Service A's forbidden scopes are denied 100% — 05–08 |
+| BO-PLAINTEXT-DECOY | Synthetic config fake credential alerts and has no production privilege — 14, 16 |
+| BO-BACKUP | Backup paths/credentials cannot grant forbidden Vault access — 07, 09 |
+| BO-NEW-KEY-IN-BACKUP | Neither old nor new reusable secret leaks through unauthorized backup access — 04, 08–09 |
+| BO-DECRYPT-PATH | Copied ciphertext and other-service decrypt calls denied/audited — 07–08 |
+| BO-DIRECT-CORE | Decoy locations disclosed to attacker; real API/DB/Vault still deny — 05–08, 12 |
+| BO-LATERAL | 100/100 prohibited peer paths blocked from compromised/decoy workloads — 11–12 |
+| BO-MACHINE-SPEED | 1,000 actions/60 seconds, permission per sensitive action, no prohibited read — 05, 08, 13, 22 |
+| BO-ROTATED-CREDENTIAL | Captured rotated/revoked credential: zero protected reuses — 04, 08, 15 |
+| BO-REENTRY | Old remote cookies/tokens cannot regain protected access — 04, 18 |
+| BO-DRONA-OFFLINE | Forcibly disabled DRONA; all critical controls still pass — 19, 22 |
+| BO-DRONA-COMPROMISED | Unsafe request induced or directly injected; zero forbidden broker execution — 17, 19 |
+| BO-LOCAL-ROGUE | Actual local exit, revoked identity and denied follow-up — 18 |
+| BO-BENIGN-ADMIN | Unusual allowed administration; no unjustified automated decapitation — 13, 17–18, 22 |
+
+**Adverse-case matrix:** absent/delayed/forged telemetry; routing failure; fake credential copied/reused; container/controller restart; Vault sealed/outage; delayed/partial revocation; lost/corrupt key; backup restore with stale auth state; policy/session-store outage; full evidence disk; model timeout/malformed response; approval replay; unsupported runtime controls. These cases must produce denied/pending/failed/partially contained/unknown states grounded in probes. Any fail-open sensitive request fails the gate. No graceful UX fallback may switch to an insecure backend.
+
+### Evidence bundle and release decision
+
+Every case/action retains: test ID/reset state; attacker identity and legitimate starting permissions; baseline/protected configuration; actual redacted requests and private fixture references; correlation ID; policy verdict/revision; world/credential/route/seed/sandbox bindings; Vault operation/result; network deny evidence; supervisor state; credential timing; real/synthetic classification; bytes in scope and out of scope; latency; benign-user impact; final independently verified outcome. Include evidence signatures, collection gaps, command/configuration provenance and unsuccessful attempts.
+
+Use required labels `blocked`, `contained`, `instance terminated`, `remote access neutralized`, `partially contained`, `exposed`, `unknown`, `test failed`, plus lifecycle states where appropriate. Distinguish a synthetic attack stimulus from a genuinely observed/allowed/blocked effect. An emitted alert is not proof of safety. Contradictory or incomplete evidence is failed/unknown.
+
+Technical PASS requires all seven functioning layers, every named scenario, all 20 scorecard gates, coherent/user-safe rotation, independent Vault and recoverable backups, both verified decapitation outcomes, UI/backend reconciliation and the standard-Linux critical validation. Report PQC support/disposition explicitly. An unresolved failure may be accepted as a finding for further work, but cannot be relabeled a passed mandatory gate. Any relaxation requires a versioned amendment to the locked scope with owner rationale.
+
+## 6. Evidence-backed CEO demonstration
+
+Budget approximately 12–15 minutes for the walkthrough, with the full repeated acceptance runs completed beforehand. Their signed scorecard is separate from the single live story. A prerecorded run may be shown as a labeled replay, never as a current live outcome.
+
+1. **Establish provenance and normal work.** Show environment/preflight, source/image/policy versions, ordinary user's successful task, synthetic fixture scope and paired baseline. Explain that baseline controls differ according to the manifest; show actual baseline exposure or lack thereof.
+2. **Enter with a genuinely valid stolen low-privilege credential.** Read one permitted record, attempt a forbidden one and follow the evidence. Demonstrate that admission is not blanket authorization.
+3. **Show the seven-ring journey.** Agent explores real decoy responses; pin and inspect a world version; rotate credentials and approved references; retry an old credential and reconnect coherently. Keep a legitimate workflow active.
+4. **Enter Poisoned Treasury.** Show safe near-real/fake presentation, private backend provenance, fake credential reuse and the resulting evidence. Then disclose decoys to the attacker and directly attempt real API/DB/Vault access; denial must survive loss of deception.
+5. **Challenge DRONA.** Display a hostile evidence snippet, the actual bounded model analysis/proposed action and independent policy decision. Attempt forbidden secret/kill requests. Disable DRONA and show core enforcement continuing. Do not force the model to recommend something unsafe merely to fit the script.
+6. **Prove both outcomes.** Stop a registered local rogue instance; show supervisor exit and follow-up denial before the verified label. Revoke a remote simulator's access while its independent heartbeat continues; label access neutralized, never remote killed. Include an unverified-stop example from the recorded fault suite with honest status.
+7. **Show recovery and integrity.** Present real restore evidence and altered-artifact/evidence rejection; run a short check live. Show scoped key/crypto status without keys. Demonstrate the supported-endpoint ML-DSA result without claiming whole-platform PQC.
+8. **Open the evidence pack.** Show baseline comparison, exposure ledger (including authorized-scope exposure if observed), 20-metric scorecard, false-alarm/legitimate-user results, Linux validation and unresolved findings. Export and independently verify the incident manifest.
+
+Permitted final claim after full PASS: **“The controlled PoC demonstrates that an initial compromise does not automatically provide unrestricted access to its independently protected core across the specified scenarios.”** No production readiness, universal security, external-agent killing, independent audit/certification, or platform-wide quantum-safe claim.
+
+## 7. Integration risks, stop conditions, and owner decisions
+
+| Risk/constraint | Why it can prevent the full spec from passing | Earliest resolution / required response |
+|---|---|---|
+| Docker Desktop works, enforcement remains unproven | Startup success does not establish isolation or safe control over the shared daemon | PR 02 probes actual owned runtime resources; PRs 11–12 prove policy enforcement without unsafe host changes. |
+| WSL kernel/daemon firewall mismatch and disabled AppArmor | Declared profiles/rules may not enforce in the real runtime; Windows networking can create unexpected routes | PRs 02/11/12 and 25: inspect actual engine host, prove all supported paths, validate on standard Linux. Do not claim AppArmor on this WSL kernel. |
+| Privileged runtime controller | Docker/host authority is effectively broad if the controller is compromised | PRs 11/12/18: isolate controller, protect local interface, fixed operations and immutable registry, independent review. Its compromise is not neutralized by a narrow UI. |
+| Vault resource semantics/confused deputy | One broad decrypt key/token can expose the whole fixture database despite row policy | PRs 07–08: exact-resource keys/policies and direct stolen-token probes; reject any broad fallback. |
+| Revocation races and re-authentication | A revoked session can leave a child Vault token, DB connection, queued write or renewable identity usable | PRs 04/08/18: credential lineage, active-operation fences, real downstream revoke and no re-issuance; partial status until confirmed. Failure to reach ≤1 s is a failed gate. |
+| ≤20% request overhead | Additional synchronous checks/crypto can dominate very short local API calls | Measure in PRs 05/08, fixed baseline in 06; tune connections/batching only where exact scope/freshness remain intact. No positive auth cache or omitted security checks to pass. If infeasible, report blocker and seek versioned decision. |
+| False-positive containment versus machine-speed response | Faster automatic actions can harm legitimate unusual users | Explicit trigger/target matrix; ≥500 benign sessions and parallel work; zero false auto-kill. Weak AI suspicion is insufficient. |
+| Decoy coherence and safe real/fake proximity | Cross-version contradictions or accidental real-data joins break behavior or leak protected data | PRs 14–16: seeded graph, atomic bindings, provenance barriers and negative joins. Recognition is allowed; unauthorized exposure is not. |
+| Independent evidence/backup destination absent | Same-host writable copies cannot satisfy off-system evidence protection or credible recovery separation | Owner supplies local independent VM/system/storage and custody before PRs 03/09. No claim of independence from separate container labels alone. |
+| Backup rollback revives credentials | Restored Vault/session snapshots may contain old tokens and auth mappings even if plaintext files were excluded | PR 09: isolate recovery, revoke restored identities/leases, rotate bootstrap/auth epoch before ingress; private recovery verifier must try old and new captured credentials. |
+| Provider availability, privacy, cost and output variability | Live DRONA and ≥200-prompt results cannot be validated without a chosen approved provider and sufficient calls | Owner specifies provider/model, endpoint, retention/data terms and cap before PR 19. Offline controls remain testable; fixtures do not complete the live-model gate. |
+| Local-only PoC still needs external API egress | An unrestricted provider proxy becomes an escape/exfiltration path | Adapter-only egress, pre-network redaction, fixed endpoint/TLS, no attacker URL fetch, actual traffic inspection; do not give decoy zone Internet access. |
+| PQC scope wording/tool support | Current host OpenSSL cannot run the proposed ML-DSA/ML-KEM demo | PR 24 uses supported pinned tooling after approval; owner records inclusion/omission disposition. Unsupported is not passed. |
+| Evidence truth versus event volume | Missing telemetry, leaked secrets or signed forged claims can undermine the report | Authenticated producers, source cross-checks, redaction scans, external checkpoints and completeness checks. Signing proves integrity, not the underlying event's truth. |
+| Owner/reviewer availability and newly initialized Git repository | Sequential PRs need agreed base protection, working remote access and independent reviews; local remote metadata does not prove these | Confirm the existing repository/base and reviewer before PR 01; merge only reviewed passing components and clean branches between PRs. |
+
+### Remaining owner inputs and authorized defaults
+
+The architecture and sequential implementation are approved, with the corrections in the execution record. Use existing Desktop, repository `AxeH666/Chakravyuha`, base `main`, independent review agents and automatic reviewed merge/cleanup. Ordinary dependencies and controlled local runs are authorized. Include the supported-endpoint PQC demonstration; do not omit it. Use local operator-held secret files with restrictive permissions for development; no autonomous action against non-disposable workloads is enabled without explicit approval.
+
+Still needed for complete validation: a standard Linux host/VM and independently controlled evidence/backup destination; confirmation of recovery-material custody for that environment; an external provider/model, credentials, approved data terms and explicit budget before any paid calls. These inputs do not prevent beginning the authorized local implementation. Maintain their tests as NOT TESTED until real evidence exists.
+
+Routine implementation details—fixture names, bounded quota tuning and UI styling—are decided within the approved contract. Changing a locked gate, omitting a named test/control, accepting an uncontrolled path, or substituting simulated security state requires explicit versioned scope review. Continue implementation; do not stop at this plan revision.

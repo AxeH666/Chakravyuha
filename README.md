@@ -1,0 +1,27 @@
+# CHAKRAVYUH
+
+Implementation of the locked local synthetic security PoC is in progress.
+**No product acceptance gate has passed yet.** Read `AGENTS.md`, the two locked
+v1.0 specifications, and `IMPLEMENTATION_PLAN.md` for scope and progress.
+
+The first component is an acceptance inventory and evidence-envelope validator.
+Python 3.12+ is sufficient; this component has no third-party dependencies.
+
+```sh
+python3 -m unittest discover -s tests -v
+python3 -m chakravyuh.acceptance inventory
+python3 -m chakravyuh.acceptance validate-envelope /path/to/bundle.json --cohort /path/to/cohort.json
+```
+
+Inventory lists the complete locked requirements as NOT TESTED. Envelope
+validation checks paired baseline/protected trial membership, artifact hashes,
+required fields, clocks and contradictory outcomes. `ENVELOPE_VALID` means only
+that these structural checks passed. It is **never** a runtime security verdict.
+Unknown or failed observations produce a nonzero exit status; missing/invalid
+data is rejected. Unit-test fixtures are labeled `harness_fixture` and cannot
+produce product PASS. The complete acceptance evaluator arrives with real
+control-specific verifiers; no externally supplied success flag is trusted.
+
+See [evidence format](docs/evidence-format.md) for producer requirements.
+Local product startup and CEO demonstration commands will be documented when
+their real components exist. They are not available in this foundation PR.
