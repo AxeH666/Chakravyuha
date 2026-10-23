@@ -95,7 +95,7 @@ def digest(path: Path) -> str:
     try:
         with path.open("rb") as stream:
             return hashlib.file_digest(stream, "sha256").hexdigest()
-    except OSError as exc:
+    except (OSError, ValueError, UnicodeError) as exc:
         raise EvidenceError("unreadable evidence artifact") from exc
 
 
@@ -178,6 +178,17 @@ def traceability(contract: dict) -> dict:
 
 
 def _artifact_index(entries: Any, directory: Path) -> set[str]:
+    try:
+        return _checked_artifact_index(entries, directory)
+    except EvidenceError:
+        raise
+    except (OSError, ValueError, UnicodeError, RuntimeError) as exc:
+        # OS error messages can include supplied path/secret contents. Normalize
+        # the entire filesystem boundary, not just open/read failures.
+        raise EvidenceError("invalid or unreadable artifact path") from exc
+
+
+def _checked_artifact_index(entries: Any, directory: Path) -> set[str]:
     ids: set[str] = set()
     root = directory.resolve()
     for item in nonempty_list(entries, "artifacts"):

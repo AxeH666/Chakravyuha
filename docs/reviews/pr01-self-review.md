@@ -39,3 +39,10 @@ bound now enforces a reproducible limit. The revised suite has 29 tests.
 Owner-requested `Future Work.md` and `pending_answers.md` track deferred validation
 and questions; a documentation map records maintenance responsibilities. These
 changes require re-review of the new pushed head before merge.
+
+Re-review of `261868be1c16ef7fe5cfffeac7370cddaa55e46e` found residual filesystem
+errors for overlong and surrogate-containing artifact paths. The complete
+artifact-path boundary now normalizes expected filesystem/Unicode failures,
+with CLI regressions checking sanitized stdout and empty stderr. Original
+findings were confirmed fixed by the independent reviewer; approval remains
+pending on this follow-up head.

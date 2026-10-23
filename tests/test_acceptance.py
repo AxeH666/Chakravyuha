@@ -336,23 +336,28 @@ class EnvelopeTests(unittest.TestCase):
         self.bundle["cohort_sha256"] = digest(cohort)
         bundle = self.directory / "bundle.json"
         original = copy.deepcopy(self.bundle)
-        for mode in ("exponent", "clock", "nul", "deep_json"):
+        for mode in ("exponent", "clock", "nul", "deep_json", "long_path", "surrogate"):
             with self.subTest(mode=mode):
                 self.bundle = copy.deepcopy(original)
                 if mode == "clock":
                     self.protected["clock"]["end"] = 10**500
                 if mode == "nul":
                     self.bundle["artifacts"][0]["path"] = "private-value\x00.json"
+                if mode == "long_path":
+                    self.bundle["artifacts"][0]["path"] = "private-value" * 500
+                if mode == "surrogate":
+                    self.bundle["artifacts"][0]["path"] = "private-value\ud800"
                 raw = json.dumps(self.bundle)
                 if mode == "exponent":
                     raw = raw.replace('"fixture": true', '"fixture": 1e999')
                 if mode == "deep_json":
                     raw = '[' * 2000 + '0' + ']' * 2000
                 bundle.write_text(raw)
-                with contextlib.redirect_stdout(io.StringIO()) as output:
+                with contextlib.redirect_stdout(io.StringIO()) as output, contextlib.redirect_stderr(io.StringIO()) as errors:
                     self.assertEqual(main(["validate-envelope", str(bundle), "--cohort", str(cohort)]), 2)
                 self.assertEqual(json.loads(output.getvalue())["envelope_status"], "INVALID")
                 self.assertNotIn("private-value", output.getvalue())
+                self.assertEqual(errors.getvalue(), "")
 
 
 if __name__ == "__main__":
