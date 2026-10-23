@@ -1,0 +1,6 @@
+{
+  "socket_directory_symlink_refused": true,
+  "regular_file_socket_refused": true,
+  "empty_tables_restart_without_reseeding": true,
+  "empty_baseline_returns_real_404": true
+}

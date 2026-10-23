@@ -1,0 +1,1 @@
+{"project": "chakravyuh-vault-dev-8900cc83", "initialization_result": "UNKNOWN_AFTER_CLIENT_TIMEOUT", "observed_health": {"initialized": false, "sealed": true, "version": "2.2.1"}, "custody_exists": false, "cleanup": "owned containers removed"}

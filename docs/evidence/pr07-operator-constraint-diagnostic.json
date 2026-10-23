@@ -1,0 +1,56 @@
+{
+  "project": "chakravyuh-vault-policy-f638f948",
+  "policy": "{\"path\": {\"auth/token/lookup-self\": {\"capabilities\": [\"read\"]}, \"auth/token/revoke-accessor\": {\"capabilities\": [\"update\"]}, \"auth/token/lookup-accessor\": {\"capabilities\": [\"update\"]}, \"sys/seal\": {\"capabilities\": [\"update\", \"sudo\"]}, \"sys/capabilities-self\": {\"capabilities\": [\"update\"]}, \"sys/audit-hash/file\": {\"capabilities\": [\"update\"]}, \"auth/cert/certs/service-a\": {\"capabilities\": [\"read\", \"delete\"]}, \"auth/cert/certs/service-b\": {\"capabilities\": [\"read\", \"delete\"]}, \"auth/cert/certs/synthetic-admin\": {\"capabilities\": [\"read\", \"delete\"]}, \"auth/cert/certs/drona\": {\"capabilities\": [\"read\", \"delete\"]}, \"auth/cert/certs/decoy\": {\"capabilities\": [\"read\", \"delete\"]}, \"identity/entity/id/10bc0021-5a9e-04da-374d-946ba2fccee9\": {\"capabilities\": [\"update\"], \"required_parameters\": [\"disabled\"], \"allowed_parameters\": {\"disabled\": [true]}}, \"identity/entity/id/076b409d-1451-3404-de48-3f1eebf94b4a\": {\"capabilities\": [\"update\"], \"required_parameters\": [\"disabled\"], \"allowed_parameters\": {\"disabled\": [true]}}, \"identity/entity/id/8c7e523e-a42f-d342-5e66-acc21bd70bbe\": {\"capabilities\": [\"update\"], \"required_parameters\": [\"disabled\"], \"allowed_parameters\": {\"disabled\": [true]}}, \"identity/entity/id/44bbbbeb-1049-09c4-c002-e31977dd20a4\": {\"capabilities\": [\"update\"], \"required_parameters\": [\"disabled\"], \"allowed_parameters\": {\"disabled\": [true]}}, \"identity/entity/id/9fde3daf-99f6-49c8-7c40-d637a20cf01f\": {\"capabilities\": [\"update\"], \"required_parameters\": [\"disabled\"], \"allowed_parameters\": {\"disabled\": [true]}}, \"transit/keys/billing_a\": {\"capabilities\": [\"read\"]}, \"transit/keys/billing_a/rotate\": {\"capabilities\": [\"update\"]}, \"transit/keys/billing_b\": {\"capabilities\": [\"read\"]}, \"transit/keys/billing_b/rotate\": {\"capabilities\": [\"update\"]}, \"transit/keys/config_a\": {\"capabilities\": [\"read\"]}, \"transit/keys/config_a/rotate\": {\"capabilities\": [\"update\"]}, \"transit/keys/config_b\": {\"capabilities\": [\"read\"]}, \"transit/keys/config_b/rotate\": {\"capabilities\": [\"update\"]}, \"transit/keys/customer_a\": {\"capabilities\": [\"read\"]}, \"transit/keys/customer_a/rotate\": {\"capabilities\": [\"update\"]}, \"transit/keys/customer_b\": {\"capabilities\": [\"read\"]}, \"transit/keys/customer_b/rotate\": {\"capabilities\": [\"update\"]}}}",
+  "probes": [
+    {
+      "body": {
+        "disabled": true
+      },
+      "status": 200,
+      "errors": []
+    },
+    {
+      "body": {
+        "disabled": false
+      },
+      "status": 200,
+      "errors": []
+    },
+    {
+      "body": {
+        "disabled": true,
+        "policies": [
+          "root"
+        ]
+      },
+      "status": 403,
+      "errors": [
+        "1 error occurred:\n\t* permission denied\n\n"
+      ]
+    },
+    {
+      "body": {},
+      "status": 403,
+      "errors": [
+        "1 error occurred:\n\t* permission denied\n\n"
+      ]
+    },
+    {
+      "body": {
+        "disabled": "false"
+      },
+      "status": 200,
+      "errors": []
+    },
+    {
+      "body": {
+        "disabled": false,
+        "name": "attempt"
+      },
+      "status": 403,
+      "errors": [
+        "1 error occurred:\n\t* permission denied\n\n"
+      ]
+    }
+  ]
+}

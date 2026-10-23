@@ -22,7 +22,7 @@ evidence when a deferred item becomes testable. Keep this register current.
 | FW-07 — NOT TESTED | Complete full acceptance and CEO reproduction after local and deferred checks | Complete v1.0 acceptance requires every mandatory gate, scenario, platform check and evidence prerequisite | PRs 22–26; D11; all 20 gates; all A–T/BO scenarios | All implementation components and meaningful local tests, resolution of relevant FW items, independent reviews and reproducible signed evidence pack |
 | FW-08 — NOT TESTED | Integrate end-to-end credential lineage, independently verify effects/completion and reconcile unexpected service exit | Registry fences and closed HTTP streams do not prove Vault-token, business-DB, queued-work or runtime handles are revoked; application responses and currently application-writable receipt rows can be forged; a crash without independently verified completion must remain pending | PRs 04, 06–08, 18, 22–23; G02/G03, BO-ROTATED-CREDENTIAL, BO-REENTRY; restart adverse cases | Implement dependent handle adapters and trusted transaction/effect/runtime observation; test a hostile service forging completion and receipt insertion (a read-only lookup alone is insufficient); repeat 100-trial revocation/termination cohorts, active-operation races and restart recovery without inferring exit from a new process |
 | FW-09 — NOT TESTED | Meet and independently validate the unchanged full business-request latency gate; investigate the observed fixture overhead failure | The first real authorization fixture measured p95 232.934 ms protected vs 30.163 ms baseline (672.252% overhead), exceeding 20%; fixture results do not establish the future business gate | PRs 05–06, 08, 23; G16 | Remove transport setup/reconnection overhead without caching authorization or weakening controls; retain all failed runs, freeze genuine matched business workflows, repeat raw p95 measurements and obtain independent review |
-| FW-10 — NOT TESTED | Integrate continuous direct-DB violation evidence with deterministic response policy | PR06's independent SQL probes establish real denials, but an attacker bypassing application code must also be visible to the live evidence/response pipeline; admission events alone cannot prove DB effects | PRs 06, 17, 22–23; G17; N, BO-OVERPRIV/BO-LATERAL, S | Authenticated minimal DB/runtime event ingestion, redaction and correlation tests, distinction between policy denial and legitimate missing-record 404, and measured coverage during actual compromised-service probes |
+| FW-10 — NOT TESTED | Integrate continuous direct-DB and Vault evidence with deterministic response policy | PR06's SQL probes and PR07's serialized Vault audit verification establish observed component outcomes, but attackers bypassing applications must also be visible to the live evidence/response pipeline; admission events alone cannot prove effects | PRs 06, 17, 22–23; G17; N, BO-OVERPRIV/BO-LATERAL, S | Authenticated minimal DB/runtime event ingestion, redaction and correlation tests, distinction between policy denial and legitimate missing-record 404, and measured coverage during actual compromised-service probes |
 | FW-11 — NOT TESTED | Validate and constrain direct database resource abuse by a compromised application | Row policies constrain data visibility, not all availability effects: table-lock privileges, connection exhaustion and attacker-controlled SQL sessions need separate enforcement | PRs 06, 13, 17, 22–23; G14/G20; N/Q/T, BO-OVERPRIV/BO-MACHINE-SPEED | Actual bounded lock/connection/query-abuse probes with simultaneous legitimate service work; externally enforced budgets or narrower DB privileges/isolation; do not treat client-selected statement timeouts as an adversarial resource boundary |
 
 PR 02 now records real TLS 1.3/mTLS, non-root/capability/seccomp/cgroup and
@@ -85,4 +85,21 @@ The corrected probe passes 44 functional checks, including eight unsafe-permissi
 refusals and real persistence across down/up. See `docs/evidence/pr06-lifecycle.json`.
 Its smaller 100-request/workload cohort measured 73.750/8.620 ms, 755.563% overhead
 (FAIL); it does not replace either retained full 1,000-request/workload cohort.
-Independent re-review remains required before PR06 merge.
+Independent re-review approved exact head `963cfd3`; PR06 is merged. This resolves
+its lifecycle blockers, not the remaining acceptance requirements.
+
+PR07 uses local owner-held unseal shares and a container cgroup swap limit. This
+does not resolve independent recovery custody (FW-03/04) or host/VM memory paging
+validation (FW-05, PR25). Its serialized Vault audit verifier is not a live
+concurrent ingestion service: complete source ingestion/broker correlation and
+G17 coverage remain FW-10/PR17/PR22–23, including Vault audit-exempt endpoints and
+explicitly unavailable-audit observations. No full gate passes on those partial
+component observations.
+
+PR07 local Vault validation: 41 real checks passed, including 100 token revocations
+and an untracked token denied after exact role/entity removal. This does not close
+FW-08: concurrent login/revocation, all application/DB/queued-operation handles,
+trusted completion checks, crash reconciliation and fresh controlled re-enrollment
+still need integration. The operator has no entity-update authority; the failed
+boolean-constraint experiment is retained, not relabeled as passing. FW-02–05
+and FW-10 remain open despite successful local signed-audit and persistence tests.

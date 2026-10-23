@@ -220,3 +220,13 @@ for the original full cohorts. Request handlers, SQL grants, policy and pools we
 unchanged by the lifecycle fix, so the reviewer agreed focused functional/restart
 validation is appropriate rather than repeating unaffected full performance and
 fault cohorts. Separate review of the corrected pushed head is still required.
+
+Final independent re-review approved exact head
+`963cfd36890dbe08ea8f6a033338d4c67b9432c6`; PR06 merged as
+`3b34de63a80b846dca1b4f181ecd538a4ac4bbf7` and branches were cleaned.
+[Approval and limits](https://github.com/AxeH666/Chakravyuha/pull/6#issuecomment-6375786556).
+The reviewer repeated all 44 checks and additionally verified symlink/non-socket
+refusal and restart with zero rows in both databases without reseeding. Reports:
+`docs/evidence/pr06-independent-lifecycle.json` and
+`docs/evidence/pr06-independent-extra-lifecycle.json`. Its exploratory latency
+remains FAIL (59.998/8.966 ms, 569.209%); no full-product gate was waived.

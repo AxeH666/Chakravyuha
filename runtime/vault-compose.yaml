@@ -1,0 +1,36 @@
+services:
+  vault:
+    image: hashicorp/vault:2.2.1@sha256:962a92876e168d68eaaa24b0b8b49bbce1cb63024060a67bba95cd158a366fc2
+    entrypoint: [vault]
+    command: [server, -config=/run/keys/vault.hcl]
+    user: "${CHAKRA_UID}:${CHAKRA_GID}"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: "no"
+    pids_limit: 64
+    mem_limit: 512m
+    memswap_limit: 512m
+    cpus: 1.0
+    environment: {GOMAXPROCS: "2"}
+    tmpfs: ["/tmp:rw,noexec,nosuid,nodev,size=8m,mode=1777"]
+    ports: ["127.0.0.1:${CHAKRA_VAULT_PORT}:8200"]
+    networks: [vault_ingress]
+    volumes:
+      - ${CHAKRA_STATE_DIR}/vault-data:/vault/file
+      - ${CHAKRA_STATE_DIR}/vault-audit:/vault/logs
+      - ${CHAKRA_STATE_DIR}/vault.hcl:/run/keys/vault.hcl:ro
+      - ${CHAKRA_STATE_DIR}/pki/ca.crt:/run/keys/ca.crt:ro
+      - ${CHAKRA_STATE_DIR}/pki/vault.crt:/run/keys/vault.crt:ro
+      - ${CHAKRA_STATE_DIR}/pki/vault.key:/run/keys/vault.key:ro
+    labels:
+      io.chakravyuh.owner: local-poc
+      io.chakravyuh.instance: ${CHAKRA_INSTANCE}
+    logging:
+      driver: json-file
+      options: {max-size: 2m, max-file: "2"}
+networks:
+  vault_ingress:
+    labels:
+      io.chakravyuh.owner: local-poc
+      io.chakravyuh.instance: ${CHAKRA_INSTANCE}
