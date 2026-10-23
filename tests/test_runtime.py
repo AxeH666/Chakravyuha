@@ -11,6 +11,14 @@ from chakravyuh import runtime
 
 
 class RuntimeSafetyTests(unittest.TestCase):
+    def test_log_scan_includes_both_container_output_streams(self):
+        import subprocess
+        with patch.object(runtime.subprocess, "run", return_value=subprocess.CompletedProcess(
+                ["docker"], 0, "normal event\n", "synthetic-secret-canary\n")):
+            captured = runtime.run("docker", "logs", "fixture", include_stderr=True)
+            self.assertIn("normal event", captured)
+            self.assertIn("synthetic-secret-canary", captured)
+
     def test_missing_runtime_capability_blocks_preflight(self):
         for info in ({"OSType": "windows", "CgroupVersion": "2"},
                      {"OSType": "linux", "CgroupVersion": "1"},

@@ -26,7 +26,8 @@ class RuntimeFailure(RuntimeError):
     pass
 
 
-def run(*args: str, env: dict | None = None, timeout: int = 60) -> str:
+def run(*args: str, env: dict | None = None, timeout: int = 60,
+        include_stderr: bool = False) -> str:
     try:
         process = subprocess.run(args, cwd=ROOT, env=env, capture_output=True, text=True,
                                  timeout=timeout, check=False)
@@ -35,7 +36,7 @@ def run(*args: str, env: dict | None = None, timeout: int = 60) -> str:
     if process.returncode:
         # Captured stderr may include private file paths/values. Do not emit it.
         raise RuntimeFailure(f"{args[0]} command failed (exit {process.returncode})")
-    return process.stdout.strip()
+    return (process.stdout + (process.stderr if include_stderr else "")).strip()
 
 
 def preflight() -> dict:
@@ -286,7 +287,7 @@ def verify() -> dict:
         report["isolated_namespace_observation"] = isolated
         checks["isolated_namespace_loopback_only"] = isolated["interfaces"] == ["lo"]
         checks["authorized_work_survives_negative_probes"] = request(manifest) == (200, "TLSv1.3")
-        logs = run("docker", "logs", container_id)
+        logs = run("docker", "logs", container_id, include_stderr=True)
         private_key = (Path(manifest["state_dir"]) / "pki/server.key").read_text()
         checks["private_key_absent_from_logs"] = all(
             line not in logs for line in private_key.splitlines() if line)

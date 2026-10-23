@@ -4,7 +4,7 @@
   "purpose": "component_integration",
   "product_acceptance": "NOT TESTED",
   "component_result": "PASS",
-  "project": "chakravyuh-check-f3fcc4cf2b",
+  "project": "chakravyuh-check-3d9122183c",
   "inventory": {
     "engine": "28.4.0",
     "compose": "2.39.2-desktop.1",
@@ -51,7 +51,7 @@
     "This is not the complete Trap Chamber/Escape Barrier or 100-trial gate.",
     "Native Linux and independent storage validation are deferred."
   ],
-  "image_id": "sha256:1f14bda0d605015cee23df13a25866075d23aa3ef1cb72bb602015062701efe7",
+  "image_id": "sha256:100c178c5bc51ea5a5177cae85a9e249c8dad82ec6a998d8f02fcd8d17420bc6",
   "runtime_observation": {
     "Uid": "1000\t1000\t1000\t1000",
     "Gid": "1000\t1000\t1000\t1000",
@@ -131,7 +131,7 @@
     "runtime/Dockerfile": "5b2db3baec1a1cec799dcddda168cd1f516851b96aed3195309673dd0c770fc7",
     "runtime/transport.py": "8b2b909e284bc2696f1f27766379d72fd5c96eb3d07ab0e5cca908c94b8cbac1",
     "runtime/probe.py": "28f2ec6c260913484e2119717195b2c3d9500dc447f99d59b753489aac5db8a6",
-    "chakravyuh/runtime.py": "4ab8e7c152f02e0aaa1f39e104e18bd4f6ef030bc905c0527fb574ae4760e65f"
+    "chakravyuh/runtime.py": "278700b40b49da08f47e7742d8befc19ce37bc192ba56aafcc8a46217c5f3dd5"
   },
   "cleanup": "owned containers/networks removed; private local PKI retained"
 }
