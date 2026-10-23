@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "component": "runtime-transport-foundation",
+  "purpose": "component_integration",
+  "product_acceptance": "NOT TESTED",
+  "project": "chakravyuh-check-fcc35aa626",
+  "inventory": {
+    "engine": "28.4.0",
+    "compose": "2.39.2-desktop.1",
+    "os": "Docker Desktop",
+    "kernel": "6.6.87.2-microsoft-standard-WSL2",
+    "cgroup_version": "2",
+    "security_options": [
+      "name=seccomp,profile=builtin",
+      "name=cgroupns"
+    ],
+    "containment_verified": false,
+    "product_acceptance": "NOT TESTED"
+  },
+  "checks": {},
+  "limitations": [
+    "No actual business DB/Vault exists yet; sink listeners are synthetic.",
+    "This is not the complete Trap Chamber/Escape Barrier or 100-trial gate.",
+    "Native Linux and independent storage validation are deferred."
+  ],
+  "cleanup": "owned containers/networks removed; private local PKI retained",
+  "component_result": "FAIL",
+  "failure_reason": "Transport readiness failed: internal-only network had no actual published binding on this Desktop runtime.",
+  "annotation": "Failure outcome annotated from original command and owned container inspection; original report had no component_result field."
+}

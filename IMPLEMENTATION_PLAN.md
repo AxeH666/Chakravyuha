@@ -1,12 +1,12 @@
 # CHAKRAVYUH complete local PoC — implementation plan
 
-Planning date: **24 October 2026 (Asia/Kolkata)**. Status: **implementation authorized with owner corrections; PR 01 in progress; all product acceptance results NOT TESTED**.
+Planning date: **24 October 2026 (Asia/Kolkata)**. Status: **implementation authorized with owner corrections; PR 01 merged; PR 02 under validation; all product acceptance results NOT TESTED**.
 
 This plan covers the complete locked v1.0 PoC. The owner's subsequent execution instruction authorizes development, ordinary local dependencies, controlled synthetic test infrastructure, sequential independently reviewed PRs, merge and cleanup. Public deployment, paid API calls without an approved budget, unsafe system-wide firewall changes and a second Docker Engine remain unauthorized. Locked requirements are unchanged.
 
 ### Execution record and owner corrections
 
-The full execution direction was read from the supplied attachment `pasted-text-1.txt` (24 October 2026). All four repository documents were reread completely before implementation. Current base is `main` at `93f7bd07996b44ca7478781a0dd224063421cdf8`, verified against fetched `origin/main`. Existing Git configuration is retained; branch protection is currently absent, so review/check/merge sequencing must be explicitly verified before each merge. A separate review agent will review each pushed PR; its assessment will be recorded honestly as an independent agent review, not as approval by a different GitHub account.
+The full execution direction was read from the supplied attachment `pasted-text-1.txt` (24 October 2026). All four repository documents were reread completely before implementation. Initial base was `main` at `93f7bd07996b44ca7478781a0dd224063421cdf8`; current merged component commits are recorded below. Existing Git configuration is retained; branch protection is currently absent, so review/check/merge sequencing must be explicitly verified before each merge. A separate review agent will review each pushed PR; its assessment will be recorded honestly as an independent agent review, not as approval by a different GitHub account.
 
 Docker Desktop 4.46.0 / Engine 28.4.0 / Compose 2.39.2-desktop.1 now responds through WSL. It reports cgroup v2 and built-in seccomp; this is capability inventory, not proof of containment. Unrelated containers already run on this daemon. Never stop, inspect private data from, reconfigure or prune those projects. Use unique CHAKRAVYUH labels/project names and exact tracked IDs for every lifecycle operation. Do not install another engine. Both locked documents' contents are unchanged; their current modes are 0666 after the owner's setup commit, and `AGENTS.md` is 0644.
 
@@ -18,8 +18,9 @@ Docker Desktop 4.46.0 / Engine 28.4.0 / Compose 2.39.2-desktop.1 now responds th
 
 | Component | Implementation/review state | Evidence / remaining work |
 |---|---|---|
-| PR 01 — contract/harness | PR #1 open; independent review found parser defects, fixes awaiting re-review | 29 stdlib unit tests after fixes; `python3 -m chakravyuh.acceptance inventory` validates locked-source/contract digests and lists all requirements NOT TESTED. No product security measurements yet. |
-| PRs 02–26 | Not started | Entire remaining sequence below is mandatory |
+| PR 01 — contract/harness | [PR #1](https://github.com/AxeH666/Chakravyuha/pull/1) merged as `de5e602a7959ba9611aeee9f20d0a5f1d23f9e2a`; independently approved head `13058c85d9417f3ce2bda216b333dfc92b795f5e`; branches cleaned | 29 unit tests passed; parser review findings resolved and re-reviewed. [Independent review](https://github.com/AxeH666/Chakravyuha/pull/1#issuecomment-6373107990). Inventory reports all product requirements NOT TESTED. |
+| PR 02 — runtime/transport | Local implementation and self-review; independent review pending | Actual Desktop TLS, privilege, cgroup and reachable-sink network probes; see `docs/runtime.md` and `docs/evidence/pr02-runtime.json`. Synthetic listeners are not the future DB/Vault. Native Linux deferred. |
+| PRs 03–26 | Not started | Entire remaining sequence below is mandatory |
 | External prerequisites | Owner explicitly deferred unavailable infrastructure | See `Future Work.md`: no native Linux host/VM or independently controlled storage currently available. Continue genuine local work; provider credentials/budget remain blocked. |
 
 Live DRONA tests remain NOT TESTED until usage is approved. The provider-neutral integration and offline tests may be reviewed/merged, and dependent work may proceed where it needs only that tested interface, per the owner's explicit instruction. This does not waive any release gate. Likewise, developing a protected-copy protocol locally does not prove off-system storage independence; record the external validation separately and keep full acceptance blocked.

@@ -1,0 +1,51 @@
+services:
+  transport:
+    image: chakravyuh-runtime:pr02
+    build:
+      context: .
+    user: "${CHAKRA_UID:?set local non-root uid}:${CHAKRA_GID:?set local gid}"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    init: true
+    restart: "no"
+    pids_limit: 32
+    mem_limit: 128m
+    memswap_limit: 128m
+    cpus: 0.5
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=8m,mode=1777
+    ports:
+      - "127.0.0.1:${CHAKRA_PORT:-18443}:8443"
+    volumes:
+      - type: bind
+        source: ${CHAKRA_STATE_DIR:?bootstrap state first}/pki/server.crt
+        target: /run/keys/server.crt
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: ${CHAKRA_STATE_DIR}/pki/server.key
+        target: /run/keys/server.key
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: ${CHAKRA_STATE_DIR}/pki/ca.crt
+        target: /run/keys/ca.crt
+        read_only: true
+        bind: {create_host_path: false}
+    networks: [transport]
+    labels:
+      io.chakravyuh.owner: local-poc
+      io.chakravyuh.instance: ${CHAKRA_INSTANCE:?set owned instance}
+      io.chakravyuh.component: transport-foundation
+    logging:
+      driver: json-file
+      options: {max-size: 2m, max-file: "2"}
+networks:
+  transport:
+    # Edge listener requires a published localhost port. Protected zones are
+    # separate; this ingress network is not a claimed egress barrier.
+    internal: false
+    labels:
+      io.chakravyuh.owner: local-poc
+      io.chakravyuh.instance: ${CHAKRA_INSTANCE}
