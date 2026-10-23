@@ -7,6 +7,8 @@
 | `Future Work.md` | All deferred requirements/external validation, with reason, affected gate, prerequisites and explicit status; retain resolved history |
 | `pending_answers.md` | Owner inputs needed; keep secrets out, record answers/date, avoid repeated requests |
 | `README.md` | Commands that actually work now; add startup/demo instructions only when implemented |
+| `docs/evidence-recorder.md` | Implemented recorder, signatures, copy protocol, startup and explicit custody limits |
+| `docs/runtime.md` | Actual Docker/TLS commands and runtime observations |
 | `docs/evidence-format.md` | Actual producer/validator contract and limitations; update with schema changes |
 | `docs/reviews/` | Self-review and independent-review provenance; identify tested commit and scope accurately |
 | `contracts/acceptance-v1.json` | Machine-readable locked inventory/thresholds; reviewed changes only, never test results |

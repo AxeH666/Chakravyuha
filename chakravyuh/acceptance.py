@@ -70,9 +70,9 @@ def _bounded_int(value: str) -> int:
     return parsed
 
 
-def read_json(path: Path) -> Any:
+def read_json(path: Path, *, max_bytes: int = 4 * 1024 * 1024) -> Any:
     try:
-        require(path.stat().st_size <= 4 * 1024 * 1024, "JSON document size")
+        require(path.stat().st_size <= max_bytes, "JSON document size")
         parsed = json.loads(path.read_text(), object_pairs_hook=_unique_pairs,
                             parse_constant=_reject_constant, parse_float=_finite_float,
                             parse_int=_bounded_int)

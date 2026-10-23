@@ -38,3 +38,9 @@ Resolved items remain in history with evidence/date and are not silently deleted
 Add deferred infrastructure, integration tests, external dependencies, owner
 decisions or acceptance requirements as discovered. Full PoC acceptance remains
 incomplete while any required validation is absent or failed.
+
+PR 03 implements and locally tests the signed copy/receipt protocol, actual
+append-only DB privileges, redaction, integrity/rollback checks and bounded
+full-storage/outage behavior. This advances local implementation without resolving
+FW-02: no separately controlled destination, off-system restoration or independent
+credential/custody tests have occurred. Receipts explicitly say `local_only`.

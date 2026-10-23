@@ -1,0 +1,34 @@
+{
+  "component": "evidence-recorder",
+  "component_result": "FAIL",
+  "checks": {
+    "actual_request_recorded": false,
+    "authenticated_wrong_producer_denied": true,
+    "producer_identity_spoof_denied": true,
+    "producer_cannot_export_history": true,
+    "producer_cannot_delete_history": true,
+    "replay_rejected": false,
+    "sequence_gap_rejected": false,
+    "denied_request_recorded": false
+  },
+  "product_acceptance": "NOT TESTED",
+  "off_system_protection": "NOT TESTED",
+  "project": "chakravyuh-evidence-98fea3f3",
+  "inventory": {
+    "engine": "28.4.0",
+    "compose": "2.39.2-desktop.1",
+    "os": "Docker Desktop",
+    "kernel": "6.6.87.2-microsoft-standard-WSL2",
+    "cgroup_version": "2",
+    "security_options": [
+      "name=seccomp,profile=builtin",
+      "name=cgroupns"
+    ],
+    "containment_verified": false,
+    "product_acceptance": "NOT TESTED"
+  },
+  "signing_public_key_hex": "186cb17237e72f5e23f880d759ea4bd7fb9754afff2d59bbbc9cdc84e04a21b4",
+  "receipt_public_key_hex": "6817e3d621e75bd439080e7a125e146943315dc595d6ffb41da2e62d84db7274",
+  "cleanup": "owned containers/networks removed; private state retained",
+  "failure_annotation": "Temporary initialization server answered readiness, then stopped before append; CLI also exposed KeyError from missing checkpoint, now guarded."
+}

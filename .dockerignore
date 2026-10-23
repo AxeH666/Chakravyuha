@@ -1,0 +1,8 @@
+*
+!chakravyuh
+!chakravyuh/*.py
+!runtime
+!runtime/requirements.txt
+!runtime/transport.py
+!runtime/evidence_server.py
+!runtime/Evidence.Dockerfile
