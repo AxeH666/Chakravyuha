@@ -38,5 +38,10 @@ CSRF-protected cookies and bounded streams. Its component probes retain actual
 100-trial measurements; full downstream revocation remains NOT TESTED.
 
 The [authorization fixture](docs/authorization.md) integrates real OPA and Envoy.
-Its local security matrix passes; independent review is pending and the
+Its local security matrix passed independent review and PR05 is merged. The
 ≤20% latency target has not passed.
+
+The [synthetic company testbed](docs/business-testbed.md) adds actual customer,
+billing and configuration reads/updates/deletes, scoped PostgreSQL roles and a
+separately authenticated baseline. PR06 lifecycle fixes await separate re-review; at-rest encryption
+awaits PR08. Full-product acceptance remains incomplete.

@@ -1,0 +1,84 @@
+{
+  "version": "company-baseline-v1",
+  "data": "six synthetic customer/billing/configuration records; identical business fields and payload lengths, distinct random private notes per variant; separate DBs/credentials; actual private values absent from application images",
+  "shared": [
+    "business source revision",
+    "business validation",
+    "PostgreSQL version",
+    "TLS 1.3 mutual authentication",
+    "per-container CPU/RAM limits",
+    "fresh HTTP/TLS connections",
+    "ordinary authentication and business roles"
+  ],
+  "baseline_omissions": [
+    "per-user object ownership",
+    "live session expiry/renewal/revocation",
+    "external OPA decisions",
+    "durable control-plane admission audit",
+    "cross-service DB row restrictions"
+  ],
+  "not_implemented_in_either_yet": [
+    "encryption/Vault integration",
+    "deception",
+    "containment",
+    "network egress isolation",
+    "protected exports"
+  ],
+  "workloads": [
+    {
+      "name": "customer_read",
+      "method": "GET",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "weight": 1
+    },
+    {
+      "name": "billing_read",
+      "method": "GET",
+      "path": "/billing/a",
+      "subject": "user-a",
+      "weight": 1
+    },
+    {
+      "name": "config_read",
+      "method": "GET",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "weight": 1
+    },
+    {
+      "name": "customer_update",
+      "method": "PUT",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "weight": 1
+    },
+    {
+      "name": "billing_update",
+      "method": "PUT",
+      "path": "/billing/a",
+      "subject": "service-b",
+      "weight": 1
+    },
+    {
+      "name": "config_update",
+      "method": "PUT",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "weight": 1
+    }
+  ],
+  "benchmark": {
+    "minimum_measured_requests_per_workload_per_variant": 1000,
+    "warmup_per_workload_per_variant": 10,
+    "concurrency": 1,
+    "block_size": 100,
+    "order": "alternate variant order per block; sequential requests on same host",
+    "quantile": "nearest rank ceil(0.95*n), no discarded measured requests",
+    "timed_region": "HTTPS request through complete bounded response, with SSL context initialized before timer",
+    "token_renewal": "between blocks outside timers; every measured request performs the normal authentication path",
+    "target_max_overhead_percent": 20,
+    "complete_G16": "NOT TESTED until encrypted reads and protected exports exist and frozen final workload is versioned",
+    "audit_drain": "Wait for zero pending control audit events before each variant block, outside both timers; retain drain durations."
+  }
+}

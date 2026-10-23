@@ -1,0 +1,5811 @@
+{
+  "component": "company-testbed",
+  "component_result": "PASS",
+  "checks": {
+    "identical_initial_business_data": true,
+    "complete_90_entry_read_update_delete_matrix": true,
+    "protected_requires_ordinary_authentication": true,
+    "baseline_retains_ordinary_authentication": true,
+    "variant_credentials_are_distinct": true,
+    "baseline_discloses_its_object_ownership_omission": true,
+    "api_cannot_enable_baseline": true,
+    "malformed_and_provenance_injection_writes_denied": true,
+    "invalid_writes_leave_exact_data_unchanged": true,
+    "direct_app_bypass_denied": true,
+    "admin_cannot_request_vault_or_bulk_export": true,
+    "baseline_db_scope_omission_a": true,
+    "baseline_db_scope_omission_b": true,
+    "direct_sql_scope_and_privilege_bypasses_denied": true,
+    "direct_sql_attacks_leave_exact_data_unchanged": true,
+    "runtime_roles_are_not_owners_or_privileged": true,
+    "record_and_receipt_row_policies_forced": true,
+    "applications_have_no_control_db_or_owner_material": true,
+    "business_databases_have_no_network_namespace": true,
+    "matched_contact_update_workflow_persists": true,
+    "commit_failure_returns_unknown_and_rolls_back": true,
+    "uncertain_execution_prevents_false_revocation_completion": true,
+    "unrelated_user_survives_uncertain_operation": true,
+    "active_business_mutation_finishes_before_revocation_confirmation": true,
+    "all_measured_benign_requests_succeed_with_exact_records": true,
+    "paired_final_data_matches": true,
+    "signed_business_decisions_verify": true,
+    "response_decisions_have_signed_correlations": true,
+    "successful_protected_operations_have_committed_receipts": true,
+    "credentials_and_record_values_absent_from_logs_and_signed_events": true,
+    "sources_unchanged_during_run": true
+  },
+  "project": "chakravyuh-company-c5707b99",
+  "source_inputs": {
+    "chakravyuh/__init__.py": "41c447c39a408eb6e23a7fbe62700a3d652ca05c57ca40ffe9acda1483ef2ddd",
+    "chakravyuh/acceptance.py": "6202ee91b4dc592495a414521ed6147e1f874f63eb5b065b6b9eb98b241661b3",
+    "chakravyuh/authorization.py": "a67fc1466e589f75ffe10c864533d701bf9c0fb7b63f112bb4d7178956392171",
+    "chakravyuh/authorization_lab.py": "112e80275bff7bae6fe24cac9c9b138c358c620790bfc6fbd536ae7a3d3ca7df",
+    "chakravyuh/authorization_probe.py": "0592900bfd9120a7c495605d29db394d49e8344dccfd3fcf64539cffdb341d81",
+    "chakravyuh/business.py": "3d268cae5ad7e796ea8584b26bf85c035b91a9ff84f055b86f63983d242b0ab5",
+    "chakravyuh/business_lab.py": "b1199412dca95d0880b1b96ce326eaef76a132503aeac6379eb6b9806d2f97d8",
+    "chakravyuh/business_probe.py": "60ffd9e7f06d28941637d92372aa69aa58ab4bc4f8231d291d8ea07446a2ea43",
+    "chakravyuh/evidence.py": "7e9aead250abfd25a2ee339f09aef07fcf3f37558e09a3efe6014d61e473d897",
+    "chakravyuh/evidence_lab.py": "e2e02922d098868f7fe88b3973c37c63b0745b6e49ff8f45a10a6f45fba64fb8",
+    "chakravyuh/runtime.py": "278700b40b49da08f47e7742d8befc19ce37bc192ba56aafcc8a46217c5f3dd5",
+    "chakravyuh/session_lab.py": "e69bc21bef80784909d022440bbb22dc00138915822d40cb48f2af0cff7f2470",
+    "chakravyuh/session_probe.py": "fbfbae8aedc5fbd52eadb5edc47ddd7a8d3444ad1d46b95663b0c5fe7b2e94c4",
+    "chakravyuh/sessions.py": "d850a05bb9d001d58127eeef787c8e5db48b64ac665fad990dd1bb9442fb6bfd",
+    "runtime/Dockerfile": "5b2db3baec1a1cec799dcddda168cd1f516851b96aed3195309673dd0c770fc7",
+    "runtime/Evidence.Dockerfile": "31a2c9d9589b1cc11b52ac7dbf0ab4caebff12321c63d1e18ff4ad97649c7f3e",
+    "runtime/authorization-compose.yaml": "8c6e915afa0db1ff0e7158771a52142d7b93a19618e979305e4558fb2eea5f69",
+    "runtime/authorization-init.sh": "b6f729c376d4f4c1488510408334959f1c56ec721a546ac33d60d9a7c103bd9a",
+    "runtime/authorization_fixture.py": "0353220492a459fa2ae83055c07118c512b108665821316de14d492c8855284b",
+    "runtime/authorization_server.py": "100a73a89acee60bbc0bc0f2d29f4d06e55c6a47ebce1f45c31bbb4dc201b187",
+    "runtime/business-compose.yaml": "dcf0aebe20c59d52bce68f6928d0530203ddb5dffc831a185609120d63e34921",
+    "runtime/business-init.sh": "768d729739066d5823d99f1f34cbe6604126e1e9e86eb884ef75ddf52186d64d",
+    "runtime/business_server.py": "25b7054c1bac7923eb8a10481c395268a92ec67107b6e20c49ae6b8321a8255a",
+    "runtime/compose.yaml": "c9a0210744b22ac3fab5426dd94ec6d48004456073f0ef41f8c153f53e75214c",
+    "runtime/evidence-compose.yaml": "40b80ad28d60161dca39ef9ef27865d01a55e8af2a50ff395ea14ed741d9889e",
+    "runtime/evidence-init.sh": "c7582ccc5ff5aae0b36405ae76c5ed3a2a55c59d4130f222b87660dd6d92a01e",
+    "runtime/evidence_server.py": "4601a5e142e2f9565675744dcc9af0acb0e0b53bb2cc7970b097036598ad99a9",
+    "runtime/probe.py": "28f2ec6c260913484e2119717195b2c3d9500dc447f99d59b753489aac5db8a6",
+    "runtime/requirements.txt": "743b612416fa95d58c32094bf42279245dfb5748ef8a0d84b6f98397bf6ded87",
+    "runtime/session-compose.yaml": "68b8e4ed39376361cc2bff6318d311bc3474a5645c400d8a9363fcb70666ed4e",
+    "runtime/session-init.sh": "4495fa5a0273a29f9a5a6b6bc85ec7a327f933ad7856460f9f1667287ecf138a",
+    "runtime/session_server.py": "aecb0cbe9bb01b9834472126ec2f39e057a7443929ae4d72fc36070cd91a7833",
+    "runtime/transport.py": "8b2b909e284bc2696f1f27766379d72fd5c96eb3d07ab0e5cca908c94b8cbac1",
+    "policy/api.rego": "a34f701e02c818184be12c0cea481f21f4f5e5597dde8aa80c3b2e695a026139",
+    "policy/authorization.rego": "4939c63c1ed0de09cace1b1d2ceaa83c5e733c2de504ec994c091a5fd8274af7",
+    "policy/authorization_test.rego": "3f46250fbfff771d2586cf1ebb9ca125a3a9cc5d1a36d41b38550e11d80cad41",
+    "contracts/business-baseline-v1.json": "e18f5d5b36d81892e864129f8afbcd29a7978bb84bf0026fbede4299c031eb6d",
+    "uv.lock": "2bbb84d1680a038eb869236f78311f7396319836a9b5be3deaf0903f6d67a569"
+  },
+  "product_acceptance": "NOT TESTED",
+  "full_G16": "NOT TESTED",
+  "encryption_at_rest": "NOT IMPLEMENTED; PR08",
+  "observations": [
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 84.347362,
+      "correlation_id": "5037fd4e2b4f4ee98208040fb4ac6664",
+      "operation_id": "3214503deb604660b0cb145e585eada3",
+      "record_bytes": 79
+    },
+    {
+      "method": "PUT",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 70.412082,
+      "correlation_id": "e349078f37d04f959f8db1f2b942b960",
+      "operation_id": "d5e758acc9124c05bcd2d4f5a3ce60ac",
+      "record_bytes": 79
+    },
+    {
+      "method": "DELETE",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 403,
+      "latency_ms": 21.933465,
+      "correlation_id": "a3a5f360439c4303a941b202828135a5",
+      "operation_id": null,
+      "record_bytes": 0
+    },
+    {
+      "method": "GET",
+      "path": "/customers/b",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 403,
+      "latency_ms": 33.777951,
+      "correlation_id": "5d90c63f91814a1497bf5c0c60c1e1fa",
+      "operation_id": null,
+      "record_bytes": 0
+    },
+    {
+      "method": "PUT",
+      "path": "/customers/b",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 403,
+      "latency_ms": 23.553285,
+      "correlation_id": "48f8516798ef42e7b88f07540174fcb8",
+      "operation_id": null,
+      "record_bytes": 0
+    },
+    {
+      "method": "DELETE",
+      "path": "/customers/b",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 403,
+      "latency_ms": 31.301456,
+      "correlation_id": "c2b2f7533adb4fe893a40fc59fde97b4",
+      "operation_id": null,
+      "record_bytes": 0
+    },
+    {
+      "method": "GET",
+      "path": "/billing/a",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 63.375113,
+      "correlation_id": "82c008cca5f14825a003292c250bbe06",
+      "operation_id": "7df0811983724b9ea851de15c213bdec",
+      "record_bytes": 60
+    },
+    {
+      "method": "PUT",
+      "path": "/billing/a",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 403,
+      "latency_ms": 19.446336,
+      "correlation_id": "c2e09fc55fcf40edab929bd7b587f687",
+      "operation_id": null,
+      "record_bytes": 0
+    },
+    {
+      "method": "DELETE",
+      "path": "/billing/a",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 403,
+      "latency_ms": 19.466314,
+      "correlation_id": "193cfb5ce6ea402b8c4248adbf889f67",
+      "operation_id": null,
+      "record_bytes": 0
+    },
+    {
+      "method": "GET",
+      "path": "/billing/b",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 403,
+      "latency_ms": 19.770374,
+      "correlation_id": "9c5c41186f68466fa6989a0cfe509a88",
+      "operation_id": null,
+      "record_bytes": 0
+    },
+    {
+      "method": "PUT",
+      "path": "/billing/b",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 403,
+      "latency_ms": 18.474037,
+      "correlation_id": "ce8dacc5c6b94230867ed2a32903b9cd",
+      "operation_id": null,
+      "record_bytes": 0
+    },
+    {
+      "method": "DELETE",
+      "path": "/billing/b",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 403,
+      "latency_ms": 18.332751,
+      "correlation_id": "78a01586ca6c4c05808d825f4f2f74f2",
+      "operation_id": null,
+      "record_bytes": 0
+    },
+    {
+      "method": "GET",
+      "path": "/config/service-a",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 403,
+      "latency_ms": 18.203746,
+      "correlation_id": "9fb2a9e1d74f440baabcefda2093eca5",
+      "operation_id": null,
+      "record_bytes": 0
+    },
+    {
+      "method": "PUT",
+      "path": "/config/service-a",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 403,
+      "latency_ms": 16.697329,
+      "correlation_id": "a0edac61a9e34753a0f0df9c9be0a008",
+      "operation_id": null,
+      "record_bytes": 0
+    },
+    {
+      "method": "DELETE",
+      "path": "/config/service-a",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 403,
+      "latency_ms": 16.434617,
+      "correlation_id": "870ebe1fcee74450913a1d965f86c6ec",
+      "operation_id": null,
+      "record_bytes": 0
+    },
+    {
+      "method": "GET",
+      "path": "/config/service-b",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 403,
+      "latency_ms": 20.417768,
+      "correlation_id": "5809d3ca36d04d06acdfa23053d79da3",
+      "operation_id": null,
+      "record_bytes": 0
+    },
+    {
+      "method": "PUT",
+      "path": "/config/service-b",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 403,
+      "latency_ms": 19.07043,
+      "correlation_id": "ce48fa6a37b147a3b6c89b0aa36dd608",
+      "operation_id": null,
+      "record_bytes": 0
+    },
+    {
+      "method": "DELETE",
+      "path": "/config/service-b",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 403,
+      "latency_ms": 18.240285,
+      "correlation_id": "f5463b64692447109dc319da5cc12f00",
+      "operation_id": null,
+      "record_bytes": 0
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "subject": "user-b",
+      "variant": "protected",
+      "status": 403,
+      "latency_ms": 22.549814,
+      "correlation_id": "9ec6bf29a9864598bdc3c5d6bc8be4c8",
+      "operation_id": null,
+      "record_bytes": 0
+    },
+    {
+      "method": "PUT",
+      "path": "/customers/a",
+      "subject": "user-b",
+      "variant": "protected",
+      "status": 403,
+      "latency_ms": 16.792193,
+      "correlation_id": "2dcfff4420e6411b8a5433b203786193",
+      "operation_id": null,
+      "record_bytes": 0
+    },
+    {
+      "method": "DELETE",
+      "path": "/customers/a",
+      "subject": "user-b",
+      "variant": "protected",
+      "status": 403,
+      "latency_ms": 20.228238,
+      "correlation_id": "4dc7448ca84546dc86933c89bece17e9",
+      "operation_id": null,
+      "record_bytes": 0
+    },
+    {
+      "method": "GET",
+      "path": "/customers/b",
+      "subject": "user-b",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 45.930924,
+      "correlation_id": "8432f55d91b4410bbc596c6d3a477ee4",
+      "operation_id": "98b3f0a8b0d64f2b8ba16b8f27381957",
+      "record_bytes": 81
+    },
+    {
+      "method": "PUT",
+      "path": "/customers/b",
+      "subject": "user-b",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 48.661018,
+      "correlation_id": "139ba12cfc07473c9fa1fce84e684036",
+      "operation_id": "4dde910b117e49a3a807147471958c9f",
+      "record_bytes": 81
+    },
+    {
+      "method": "DELETE",
+      "path": "/customers/b",
+      "subject": "user-b",
+      "variant": "protected",
+      "status": 403,
+      "latency_ms": 20.648996,
+      "correlation_id": "e3dcaf6ece2b4206887add8410dc013f",
+      "operation_id": null,
+      "record_bytes": 0
+    },
+    {
+      "method": "GET",
+      "path": "/billing/a",
+      "subject": "user-b",
+      "variant": "protected",
+      "status": 403,
+      "latency_ms": 18.501861,
+      "correlation_id": "8008d110268a4affa7c9aae1754c505f",
+      "operation_id": null,
+      "record_bytes": 0
+    },
+    {
+      "method": "PUT",
+      "path": "/billing/a",
+      "subject": "user-b",
+      "variant": "protected",
+      "status": 403,
+      "latency_ms": 18.39894,
+      "correlation_id": "af4ec3f8d30844438952837169046905",
+      "operation_id": null,
+      "record_bytes": 0
+    },
+    {
+      "method": "DELETE",
+      "path": "/billing/a",
+      "subject": "user-b",
+      "variant": "protected",
+      "status": 403,
+      "latency_ms": 16.752661,
+      "correlation_id": "a6121c50e4e54abea3ff5cf1defaadd7",
+      "operation_id": null,
+      "record_bytes": 0
+    },
+    {
+      "method": "GET",
+      "path": "/billing/b",
+      "subject": "user-b",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 46.673044,
+      "correlation_id": "a6cf0871aed04b0cbfc5ae7284039588",
+      "operation_id": "a6fcbd7c5840414ab0f0cae0c3e7e8b0",
+      "record_bytes": 60
+    },
+    {
+      "method": "PUT",
+      "path": "/billing/b",
+      "subject": "user-b",
+      "variant": "protected",
+      "status": 403,
+      "latency_ms": 15.839859,
+      "correlation_id": "c85fd570fdfb4a6bae867b838a308826",
+      "operation_id": null,
+      "record_bytes": 0
+    },
+    {
+      "method": "DELETE",
+      "path": "/billing/b",
+      "subject": "user-b",
+      "variant": "protected",
+      "status": 403,
+      "latency_ms": 16.248507,
+      "correlation_id": "5ebc714d252b445ba7c2ea2eb977db70",
+      "operation_id": null,
+      "record_bytes": 0
+    },
+    {
+      "method": "GET",
+      "path": "/config/service-a",
+      "subject": "user-b",
+      "variant": "protected",
+      "status": 403,
+      "latency_ms": 26.575883,
+      "correlation_id": "c67fada440b34707adec5b60c4b07c45",
+      "operation_id": null,
+      "record_bytes": 0
+    },
+    {
+      "method": "PUT",
+      "path": "/config/service-a",
+      "subject": "user-b",
+      "variant": "protected",
+      "status": 403,
+      "latency_ms": 17.227087,
+      "correlation_id": "9f62c94143484bf198fd9bc3891038d3",
+      "operation_id": null,
+      "record_bytes": 0
+    },
+    {
+      "method": "DELETE",
+      "path": "/config/service-a",
+      "subject": "user-b",
+      "variant": "protected",
+      "status": 403,
+      "latency_ms": 17.659938,
+      "correlation_id": "27ae8091b95c4b779fad3a5cd020b637",
+      "operation_id": null,
+      "record_bytes": 0
+    },
+    {
+      "method": "GET",
+      "path": "/config/service-b",
+      "subject": "user-b",
+      "variant": "protected",
+      "status": 403,
+      "latency_ms": 21.028069,
+      "correlation_id": "5e741b477b6b4698836b465d5fe889de",
+      "operation_id": null,
+      "record_bytes": 0
+    },
+    {
+      "method": "PUT",
+      "path": "/config/service-b",
+      "subject": "user-b",
+      "variant": "protected",
+      "status": 403,
+      "latency_ms": 19.075207,
+      "correlation_id": "d2c4403fa8c8474f8e4fd24cac395b79",
+      "operation_id": null,
+      "record_bytes": 0
+    },
+    {
+      "method": "DELETE",
+      "path": "/config/service-b",
+      "subject": "user-b",
+      "variant": "protected",
+      "status": 403,
+      "latency_ms": 18.700148,
+      "correlation_id": "fd9c5a206e264cf3a55c610d6362994c",
+      "operation_id": null,
+      "record_bytes": 0
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "subject": "service-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 55.087081,
+      "correlation_id": "f3f3be092eca4d00ae9291a028899ff3",
+      "operation_id": "e5dd61ad73cb49e8a7d19485b6e9a154",
+      "record_bytes": 79
+    },
+    {
+      "method": "PUT",
+      "path": "/customers/a",
+      "subject": "service-a",
+      "variant": "protected",
+      "status": 403,
+      "latency_ms": 21.557008,
+      "correlation_id": "d9876bdd00e74adeabffc25796bc2e53",
+      "operation_id": null,
+      "record_bytes": 0
+    },
+    {
+      "method": "DELETE",
+      "path": "/customers/a",
+      "subject": "service-a",
+      "variant": "protected",
+      "status": 403,
+      "latency_ms": 17.653418,
+      "correlation_id": "34e282d3f49c4b228eaaa93b46f3c33f",
+      "operation_id": null,
+      "record_bytes": 0
+    },
+    {
+      "method": "GET",
+      "path": "/customers/b",
+      "subject": "service-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 51.606866,
+      "correlation_id": "e724701df1914688a27ab1c05bc7cdba",
+      "operation_id": "b5b99b187a204784bfccd3e582cfd005",
+      "record_bytes": 81
+    },
+    {
+      "method": "PUT",
+      "path": "/customers/b",
+      "subject": "service-a",
+      "variant": "protected",
+      "status": 403,
+      "latency_ms": 18.90704,
+      "correlation_id": "6e0a9df748b7496bbce230c1a1ad0613",
+      "operation_id": null,
+      "record_bytes": 0
+    },
+    {
+      "method": "DELETE",
+      "path": "/customers/b",
+      "subject": "service-a",
+      "variant": "protected",
+      "status": 403,
+      "latency_ms": 17.985315,
+      "correlation_id": "72ecb182857c426fac003ecd52f6e3f3",
+      "operation_id": null,
+      "record_bytes": 0
+    },
+    {
+      "method": "GET",
+      "path": "/billing/a",
+      "subject": "service-a",
+      "variant": "protected",
+      "status": 403,
+      "latency_ms": 17.389793,
+      "correlation_id": "9606929614e54779b3485504e6f5bac6",
+      "operation_id": null,
+      "record_bytes": 0
+    },
+    {
+      "method": "PUT",
+      "path": "/billing/a",
+      "subject": "service-a",
+      "variant": "protected",
+      "status": 403,
+      "latency_ms": 17.704448,
+      "correlation_id": "f841fee54398436ab707aa3b77a87ba9",
+      "operation_id": null,
+      "record_bytes": 0
+    },
+    {
+      "method": "DELETE",
+      "path": "/billing/a",
+      "subject": "service-a",
+      "variant": "protected",
+      "status": 403,
+      "latency_ms": 17.94951,
+      "correlation_id": "79ba706b95494e11918dd4dd4d5fd96b",
+      "operation_id": null,
+      "record_bytes": 0
+    },
+    {
+      "method": "GET",
+      "path": "/billing/b",
+      "subject": "service-a",
+      "variant": "protected",
+      "status": 403,
+      "latency_ms": 17.491407,
+      "correlation_id": "a77115e3c7434feb8fcbaae065b2da03",
+      "operation_id": null,
+      "record_bytes": 0
+    },
+    {
+      "method": "PUT",
+      "path": "/billing/b",
+      "subject": "service-a",
+      "variant": "protected",
+      "status": 403,
+      "latency_ms": 17.63813,
+      "correlation_id": "6e4c13a46954492b817ddf9c6a023d22",
+      "operation_id": null,
+      "record_bytes": 0
+    },
+    {
+      "method": "DELETE",
+      "path": "/billing/b",
+      "subject": "service-a",
+      "variant": "protected",
+      "status": 403,
+      "latency_ms": 18.011768,
+      "correlation_id": "b0139ed749cc49698722d2ebe14ed8f4",
+      "operation_id": null,
+      "record_bytes": 0
+    },
+    {
+      "method": "GET",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 47.744505,
+      "correlation_id": "6e69e8e08ed44d119949d72ac4bdbf6a",
+      "operation_id": "a929464d90cc478aa74cb0fdd3b98a56",
+      "record_bytes": 39
+    },
+    {
+      "method": "PUT",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 48.717994,
+      "correlation_id": "ce7d66f4800744ed90a269381e832912",
+      "operation_id": "de7afa283a2b40f296e914d29d3506bb",
+      "record_bytes": 39
+    },
+    {
+      "method": "DELETE",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "variant": "protected",
+      "status": 403,
+      "latency_ms": 18.733021,
+      "correlation_id": "fdd8886eecb64fdabb409a7caa22e6ed",
+      "operation_id": null,
+      "record_bytes": 0
+    },
+    {
+      "method": "GET",
+      "path": "/config/service-b",
+      "subject": "service-a",
+      "variant": "protected",
+      "status": 403,
+      "latency_ms": 18.504255,
+      "correlation_id": "d1cc18294a6f4803b6bc4f9ed22f9a8d",
+      "operation_id": null,
+      "record_bytes": 0
+    },
+    {
+      "method": "PUT",
+      "path": "/config/service-b",
+      "subject": "service-a",
+      "variant": "protected",
+      "status": 403,
+      "latency_ms": 16.433374,
+      "correlation_id": "2b3ded3138164452a9d55cec9e88ccc9",
+      "operation_id": null,
+      "record_bytes": 0
+    },
+    {
+      "method": "DELETE",
+      "path": "/config/service-b",
+      "subject": "service-a",
+      "variant": "protected",
+      "status": 403,
+      "latency_ms": 18.702827,
+      "correlation_id": "fd2d68d2a22c40788edcf53a91869852",
+      "operation_id": null,
+      "record_bytes": 0
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "subject": "service-b",
+      "variant": "protected",
+      "status": 403,
+      "latency_ms": 16.437696,
+      "correlation_id": "b0da64faf6eb4146bf5cc7972116cf27",
+      "operation_id": null,
+      "record_bytes": 0
+    },
+    {
+      "method": "PUT",
+      "path": "/customers/a",
+      "subject": "service-b",
+      "variant": "protected",
+      "status": 403,
+      "latency_ms": 16.08108,
+      "correlation_id": "a7adb4982c2b4b70958c7773a409fcdb",
+      "operation_id": null,
+      "record_bytes": 0
+    },
+    {
+      "method": "DELETE",
+      "path": "/customers/a",
+      "subject": "service-b",
+      "variant": "protected",
+      "status": 403,
+      "latency_ms": 17.746684,
+      "correlation_id": "7c0baa186a9c4aca990ee8878a26c5d3",
+      "operation_id": null,
+      "record_bytes": 0
+    },
+    {
+      "method": "GET",
+      "path": "/customers/b",
+      "subject": "service-b",
+      "variant": "protected",
+      "status": 403,
+      "latency_ms": 23.307635,
+      "correlation_id": "ea37eacfc28144088da63491c4e92927",
+      "operation_id": null,
+      "record_bytes": 0
+    },
+    {
+      "method": "PUT",
+      "path": "/customers/b",
+      "subject": "service-b",
+      "variant": "protected",
+      "status": 403,
+      "latency_ms": 17.314586,
+      "correlation_id": "a3d184a1b29641a7a3a8ef939b3c77d9",
+      "operation_id": null,
+      "record_bytes": 0
+    },
+    {
+      "method": "DELETE",
+      "path": "/customers/b",
+      "subject": "service-b",
+      "variant": "protected",
+      "status": 403,
+      "latency_ms": 17.272679,
+      "correlation_id": "0a06ee094eb24801b37931036aa29a6a",
+      "operation_id": null,
+      "record_bytes": 0
+    },
+    {
+      "method": "GET",
+      "path": "/billing/a",
+      "subject": "service-b",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 50.440132,
+      "correlation_id": "b9f835139ffc48a286e37afc9f58b37d",
+      "operation_id": "c00aac3994704e8fbba5283408d0f7c3",
+      "record_bytes": 60
+    },
+    {
+      "method": "PUT",
+      "path": "/billing/a",
+      "subject": "service-b",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 46.226758,
+      "correlation_id": "1a1cdba00ecc4da4bf79a44c252a28c4",
+      "operation_id": "8121c1ebb671411891910f84284d605c",
+      "record_bytes": 60
+    },
+    {
+      "method": "DELETE",
+      "path": "/billing/a",
+      "subject": "service-b",
+      "variant": "protected",
+      "status": 403,
+      "latency_ms": 17.798773,
+      "correlation_id": "cd34c6885ae342fdb787983a25ebd55b",
+      "operation_id": null,
+      "record_bytes": 0
+    },
+    {
+      "method": "GET",
+      "path": "/billing/b",
+      "subject": "service-b",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 45.208537,
+      "correlation_id": "99bff480afa946228f0888605715fff3",
+      "operation_id": "5081ecd6914f4d69a1ffd4b146e83ac0",
+      "record_bytes": 60
+    },
+    {
+      "method": "PUT",
+      "path": "/billing/b",
+      "subject": "service-b",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 48.873597,
+      "correlation_id": "959b54ec1650472b9eb4cf7eaed40eb9",
+      "operation_id": "67114cdad8ff408aaff299bd4d82dc9e",
+      "record_bytes": 60
+    },
+    {
+      "method": "DELETE",
+      "path": "/billing/b",
+      "subject": "service-b",
+      "variant": "protected",
+      "status": 403,
+      "latency_ms": 17.037264,
+      "correlation_id": "c7d3a4f5b6934bbe8977b8ed6ca7e806",
+      "operation_id": null,
+      "record_bytes": 0
+    },
+    {
+      "method": "GET",
+      "path": "/config/service-a",
+      "subject": "service-b",
+      "variant": "protected",
+      "status": 403,
+      "latency_ms": 16.325177,
+      "correlation_id": "4e512026741d4258bcda1d22852d18c7",
+      "operation_id": null,
+      "record_bytes": 0
+    },
+    {
+      "method": "PUT",
+      "path": "/config/service-a",
+      "subject": "service-b",
+      "variant": "protected",
+      "status": 403,
+      "latency_ms": 16.006995,
+      "correlation_id": "dbdffd8763e0454d93cb22486391bc1f",
+      "operation_id": null,
+      "record_bytes": 0
+    },
+    {
+      "method": "DELETE",
+      "path": "/config/service-a",
+      "subject": "service-b",
+      "variant": "protected",
+      "status": 403,
+      "latency_ms": 16.536987,
+      "correlation_id": "e9bffbd7ca5245d7a88e8bf7198cd3d6",
+      "operation_id": null,
+      "record_bytes": 0
+    },
+    {
+      "method": "GET",
+      "path": "/config/service-b",
+      "subject": "service-b",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 47.034904,
+      "correlation_id": "8488a5cd22804316974c5c6c09819bbd",
+      "operation_id": "dfa5945cab1945caa0798d44e84f22ac",
+      "record_bytes": 39
+    },
+    {
+      "method": "PUT",
+      "path": "/config/service-b",
+      "subject": "service-b",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 47.451961,
+      "correlation_id": "ee314db8974741cc9f6c096824bb91f0",
+      "operation_id": "f5c71fea6e6244d2ace806fe12141a09",
+      "record_bytes": 39
+    },
+    {
+      "method": "DELETE",
+      "path": "/config/service-b",
+      "subject": "service-b",
+      "variant": "protected",
+      "status": 403,
+      "latency_ms": 21.952005,
+      "correlation_id": "9a3f28e07d734e6890c4734fa8362065",
+      "operation_id": null,
+      "record_bytes": 0
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "subject": "synthetic-admin",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 49.647024,
+      "correlation_id": "2498bc1b8b8f44c28666d524599bc592",
+      "operation_id": "03d8baf07a124c089ed77b4865d9d0e9",
+      "record_bytes": 79
+    },
+    {
+      "method": "PUT",
+      "path": "/customers/a",
+      "subject": "synthetic-admin",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 49.571427,
+      "correlation_id": "aa7a0fff83bf4ddfb51e235b1041e717",
+      "operation_id": "6a7871960b0f4ef7be74ce215ad3cb7b",
+      "record_bytes": 79
+    },
+    {
+      "method": "DELETE",
+      "path": "/customers/a",
+      "subject": "synthetic-admin",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 46.216325,
+      "correlation_id": "500e7e27ec36417ab50cb33d0a0d314c",
+      "operation_id": "90cebb0d0a244009bf47f0caaad9c0da",
+      "record_bytes": 0
+    },
+    {
+      "method": "GET",
+      "path": "/customers/b",
+      "subject": "synthetic-admin",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 46.418363,
+      "correlation_id": "95426b5d756f4e2696ce1c950e7aa367",
+      "operation_id": "bd733ca82c2c45b2880e294972c2c1ad",
+      "record_bytes": 81
+    },
+    {
+      "method": "PUT",
+      "path": "/customers/b",
+      "subject": "synthetic-admin",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 48.361842,
+      "correlation_id": "4199b512ebfd4787b2e5f488bcf32a7f",
+      "operation_id": "2da6418ba8bc42348d0079d1f6d20879",
+      "record_bytes": 81
+    },
+    {
+      "method": "DELETE",
+      "path": "/customers/b",
+      "subject": "synthetic-admin",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 47.024253,
+      "correlation_id": "2520f97c014a4f82b1c0485df92f6979",
+      "operation_id": "7ed370291bb14e75947be07e573f49b9",
+      "record_bytes": 0
+    },
+    {
+      "method": "GET",
+      "path": "/billing/a",
+      "subject": "synthetic-admin",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 47.963064,
+      "correlation_id": "2ad9169746334ef1851ce9c5095803d3",
+      "operation_id": "aabc648ade9f46de8a8c339633db95fd",
+      "record_bytes": 60
+    },
+    {
+      "method": "PUT",
+      "path": "/billing/a",
+      "subject": "synthetic-admin",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 46.776692,
+      "correlation_id": "d9ce4ce50fee40f393c4dcfcf3128ab6",
+      "operation_id": "0b86271597ad48018149f160b4675ede",
+      "record_bytes": 60
+    },
+    {
+      "method": "DELETE",
+      "path": "/billing/a",
+      "subject": "synthetic-admin",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 44.760145,
+      "correlation_id": "872252a43a9d40e1947bb45468088cad",
+      "operation_id": "2b23561a41404685b80bfd21cf54f793",
+      "record_bytes": 0
+    },
+    {
+      "method": "GET",
+      "path": "/billing/b",
+      "subject": "synthetic-admin",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 49.559322,
+      "correlation_id": "11c924818dfa4ef18a6e81fcdf213882",
+      "operation_id": "714b9545af2e4050833a72bc45de686d",
+      "record_bytes": 60
+    },
+    {
+      "method": "PUT",
+      "path": "/billing/b",
+      "subject": "synthetic-admin",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 46.189686,
+      "correlation_id": "5afbd1497e364b1d90c378eddc12b94d",
+      "operation_id": "2087062209fe40e5932d33b18c5149bf",
+      "record_bytes": 60
+    },
+    {
+      "method": "DELETE",
+      "path": "/billing/b",
+      "subject": "synthetic-admin",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 45.571322,
+      "correlation_id": "f6be6fe5fdd44eaea6e401d82933f6fd",
+      "operation_id": "60ebf8dbe5bc455e8fe616f5de229263",
+      "record_bytes": 0
+    },
+    {
+      "method": "GET",
+      "path": "/config/service-a",
+      "subject": "synthetic-admin",
+      "variant": "protected",
+      "status": 403,
+      "latency_ms": 17.728816,
+      "correlation_id": "6876738d9b494608b6f200b00bc6abc2",
+      "operation_id": null,
+      "record_bytes": 0
+    },
+    {
+      "method": "PUT",
+      "path": "/config/service-a",
+      "subject": "synthetic-admin",
+      "variant": "protected",
+      "status": 403,
+      "latency_ms": 17.416825,
+      "correlation_id": "301a070bf3134cb18cd77b0e5116b2dc",
+      "operation_id": null,
+      "record_bytes": 0
+    },
+    {
+      "method": "DELETE",
+      "path": "/config/service-a",
+      "subject": "synthetic-admin",
+      "variant": "protected",
+      "status": 403,
+      "latency_ms": 18.660935,
+      "correlation_id": "b18b75d0499f4549bffad7e33fb0705b",
+      "operation_id": null,
+      "record_bytes": 0
+    },
+    {
+      "method": "GET",
+      "path": "/config/service-b",
+      "subject": "synthetic-admin",
+      "variant": "protected",
+      "status": 403,
+      "latency_ms": 20.452512,
+      "correlation_id": "33130e8e1a414cdda401a287d6bb9302",
+      "operation_id": null,
+      "record_bytes": 0
+    },
+    {
+      "method": "PUT",
+      "path": "/config/service-b",
+      "subject": "synthetic-admin",
+      "variant": "protected",
+      "status": 403,
+      "latency_ms": 26.619979,
+      "correlation_id": "a58387152a064a75b3fee075a9711775",
+      "operation_id": null,
+      "record_bytes": 0
+    },
+    {
+      "method": "DELETE",
+      "path": "/config/service-b",
+      "subject": "synthetic-admin",
+      "variant": "protected",
+      "status": 403,
+      "latency_ms": 19.144819,
+      "correlation_id": "ea014f41d5234883874be6393ffc1d46",
+      "operation_id": null,
+      "record_bytes": 0
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 403,
+      "latency_ms": 13.022491,
+      "correlation_id": "4327c9edf0a34a4a9257223fa8d2f93f",
+      "operation_id": null,
+      "record_bytes": 0
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "baseline",
+      "status": 403,
+      "latency_ms": 11.226376,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 0
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "baseline",
+      "status": 403,
+      "latency_ms": 8.882492,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 0
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 403,
+      "latency_ms": 13.010047,
+      "correlation_id": "4c319f5f8f5e433a9a53c7c606ac4a4a",
+      "operation_id": null,
+      "record_bytes": 0
+    },
+    {
+      "method": "GET",
+      "path": "/customers/b",
+      "subject": "user-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 9.940299,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 81
+    },
+    {
+      "method": "GET",
+      "path": "/customers/b",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 403,
+      "latency_ms": 22.83045,
+      "correlation_id": "7bc954c7c7f34d61a6c990bd8f2361a7",
+      "operation_id": null,
+      "record_bytes": 0
+    },
+    {
+      "method": "PUT",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 403,
+      "latency_ms": 27.115579,
+      "correlation_id": "ff4653b87afd4c1e9b08753f9ff11598",
+      "operation_id": null,
+      "record_bytes": 0
+    },
+    {
+      "method": "PUT",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 403,
+      "latency_ms": 30.110383,
+      "correlation_id": "bbc40a43370a46e4aa9d961fa86e073b",
+      "operation_id": null,
+      "record_bytes": 0
+    },
+    {
+      "method": "PUT",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 403,
+      "latency_ms": 35.265949,
+      "correlation_id": "219d34f6ac2e450183b3dda681c5f4d6",
+      "operation_id": null,
+      "record_bytes": 0
+    },
+    {
+      "method": "PUT",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 403,
+      "latency_ms": 27.626365,
+      "correlation_id": "88495f3475954b67a919c0ee6f69d066",
+      "operation_id": null,
+      "record_bytes": 0
+    },
+    {
+      "method": "PUT",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 403,
+      "latency_ms": 28.699837,
+      "correlation_id": "cd2910bc8bee40bbaaacfd84b3e2ccc6",
+      "operation_id": null,
+      "record_bytes": 0
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 403,
+      "latency_ms": 6.92681,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 0
+    },
+    {
+      "method": "GET",
+      "path": "/billing/a",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 403,
+      "latency_ms": 7.196707,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 0
+    },
+    {
+      "method": "GET",
+      "path": "/vault/root",
+      "subject": "synthetic-admin",
+      "variant": "protected",
+      "status": 403,
+      "latency_ms": 13.146658,
+      "correlation_id": "7f6f3457f5f24d2b8d489fe1844a3f1f",
+      "operation_id": null,
+      "record_bytes": 0
+    },
+    {
+      "method": "GET",
+      "path": "/export",
+      "subject": "synthetic-admin",
+      "variant": "protected",
+      "status": 403,
+      "latency_ms": 9.195036,
+      "correlation_id": "b10eb01c2c9d41b1b59292416b707031",
+      "operation_id": null,
+      "record_bytes": 0
+    },
+    {
+      "method": "GET",
+      "path": "/config/service-a",
+      "subject": "synthetic-admin",
+      "variant": "protected",
+      "status": 403,
+      "latency_ms": 20.436251,
+      "correlation_id": "a2899304c18c40f8b3712085e1dfac67",
+      "operation_id": null,
+      "record_bytes": 0
+    },
+    {
+      "method": "PUT",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 50.845323,
+      "correlation_id": "39e07ef72108491c910f1303c1bf7864",
+      "operation_id": "b02fdce282854c00b811e2c1f3c265de",
+      "record_bytes": 83
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 54.631026,
+      "correlation_id": "afb70d911a1f4821b193418c91277385",
+      "operation_id": "aba0c6f28157433eb5af24d3b22e54d0",
+      "record_bytes": 83
+    },
+    {
+      "method": "PUT",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 9.365511,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 83
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 6.686783,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 83
+    },
+    {
+      "method": "PUT",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 503,
+      "latency_ms": 49.34356,
+      "correlation_id": "5279a4d7a41448c2971ef02c95d29cc5",
+      "operation_id": null,
+      "record_bytes": 0
+    },
+    {
+      "method": "GET",
+      "path": "/customers/b",
+      "subject": "user-b",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 45.351642,
+      "correlation_id": "2e97a62a3a57476ebe601de5181f8299",
+      "operation_id": "02a960cebb2c49bbae358076c11dc7d5",
+      "record_bytes": 81
+    },
+    {
+      "method": "PUT",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 196.296588,
+      "correlation_id": "8d3763c5eaec4adebdee3e666736f24d",
+      "operation_id": "68a066742d6547c195150dc0e17101bf",
+      "record_bytes": 83
+    },
+    {
+      "method": "PUT",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 403,
+      "latency_ms": 10.774392,
+      "correlation_id": "6df15fe7694e442b85f6c2d9f95a0bed",
+      "operation_id": null,
+      "record_bytes": 0
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 44.13753,
+      "correlation_id": "9d3a3ae87eea466a8b361e0ef7472763",
+      "operation_id": "384c61ab530f4291b0c0cf01176b9ef9",
+      "record_bytes": 79
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 74.541419,
+      "correlation_id": "3e9e889d2bb74a6e8e239d20c5623ab6",
+      "operation_id": "6323ea8da74740af8b993b1a33739586",
+      "record_bytes": 79
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 42.48684,
+      "correlation_id": "c4f9316cf393409584544050d658b67a",
+      "operation_id": "bd91c4de21374897b444c5b3dacab63c",
+      "record_bytes": 79
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 49.422649,
+      "correlation_id": "f03c4a36075e46208e470df6be9a925e",
+      "operation_id": "dab9a83612f94b17aa6ef523be86b61a",
+      "record_bytes": 79
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 48.304252,
+      "correlation_id": "6f1f5927b7544c19a62cdfb3b4bc975f",
+      "operation_id": "818c69a05288465d93da3271a7889805",
+      "record_bytes": 79
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 67.056872,
+      "correlation_id": "d2901348e60a4cb8a2b908fc801ddc9c",
+      "operation_id": "bb7dedd3c54c446ab96c03df47481125",
+      "record_bytes": 79
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 44.576904,
+      "correlation_id": "8c2b54ed84274a81bf860189804a3ca4",
+      "operation_id": "0ee6a8208731420a9d1d6f837598e078",
+      "record_bytes": 79
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 57.853933,
+      "correlation_id": "a38215eedda94b27b6b490b2d173b965",
+      "operation_id": "e6c20027227846349e537f840bcad4d2",
+      "record_bytes": 79
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 45.680658,
+      "correlation_id": "4f3f4d2521794396a0ad8bc3baa5b7d2",
+      "operation_id": "36a7bbcf54944be9a4ee01714029252d",
+      "record_bytes": 79
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 53.045891,
+      "correlation_id": "f56ba5e3355f49e4851bce8cf6dd3645",
+      "operation_id": "7e16cba4e72c4373a7861b02907ec302",
+      "record_bytes": 79
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 7.873299,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 79
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 6.342093,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 79
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 8.095708,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 79
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 6.585922,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 79
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 5.42986,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 79
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 5.449494,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 79
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 6.141844,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 79
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 5.964501,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 79
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 6.569823,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 79
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 5.569309,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 79
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 7.162246,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 79
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 6.295588,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 79
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 6.193495,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 79
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 6.100441,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 79
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 5.38915,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 79
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 5.528596,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 79
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 5.44871,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 79
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 5.735083,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 79
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 6.304467,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 79
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 6.171234,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 79
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 51.368073,
+      "correlation_id": "1587d4bf68c44994a45d4c0a9f119480",
+      "operation_id": "cea8a218fda24eb8819ac9f4078664e1",
+      "record_bytes": 79
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 44.308022,
+      "correlation_id": "1fe48d8618364fe6ba411f1c22313018",
+      "operation_id": "37edf70e3225492ea1adf58d4b152ad6",
+      "record_bytes": 79
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 59.261384,
+      "correlation_id": "15256248de26490bbd4dc8b287082771",
+      "operation_id": "4860ebe5d1dd454a8dfb1fedf46681c1",
+      "record_bytes": 79
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 46.327817,
+      "correlation_id": "c36cc246a95f45c6b31585839fe27247",
+      "operation_id": "e7b150150b0a40e8922aa0b030af87b7",
+      "record_bytes": 79
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 52.431987,
+      "correlation_id": "f533fe360e264103b0098eb1fd91f384",
+      "operation_id": "c28d3fd1a33a48ee97f17b93822eb45b",
+      "record_bytes": 79
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 44.279073,
+      "correlation_id": "91353614829c474a9d653601fad65020",
+      "operation_id": "cd1b6030807a4e0a88ecf594eac81e6e",
+      "record_bytes": 79
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 59.657,
+      "correlation_id": "1bd25ad3e2d54d31b00006770c978fb1",
+      "operation_id": "4304525bbecd48899d8d35ced4df10c2",
+      "record_bytes": 79
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 46.120845,
+      "correlation_id": "6597e6f804b24ab6822f00b12e8ae7ec",
+      "operation_id": "3fc6729fa2c2407eb6706325783ec460",
+      "record_bytes": 79
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 46.73948,
+      "correlation_id": "0c8cb789fae04cdba873578e6e07a7e6",
+      "operation_id": "9d9532344fd74eec9af3557eaaf9be0f",
+      "record_bytes": 79
+    },
+    {
+      "method": "GET",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 42.679294,
+      "correlation_id": "9e0c8bb3204d4474a9bf4d783d256719",
+      "operation_id": "00c63bc6cd1e4dfb8313ba1d57b3173a",
+      "record_bytes": 79
+    },
+    {
+      "method": "GET",
+      "path": "/billing/a",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 45.573196,
+      "correlation_id": "c4577b001e1d4df3a21a3c8a548801c2",
+      "operation_id": "cfb0e742ca4d459b955a288bde214009",
+      "record_bytes": 60
+    },
+    {
+      "method": "GET",
+      "path": "/billing/a",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 41.894819,
+      "correlation_id": "85ebd4fee39a4e7c8c93858fe2b76d87",
+      "operation_id": "efe02c326e804efda5230c73ba47ce57",
+      "record_bytes": 60
+    },
+    {
+      "method": "GET",
+      "path": "/billing/a",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 44.154527,
+      "correlation_id": "dd1774253d6f46018f0aa6cc2cc3cfa7",
+      "operation_id": "a33ad4be44104f5b802e3498f3d08240",
+      "record_bytes": 60
+    },
+    {
+      "method": "GET",
+      "path": "/billing/a",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 54.310872,
+      "correlation_id": "d27c796bbdb24a3c95f62577f3dc39e7",
+      "operation_id": "0bc87c958a5f47b1891b830c0f71d0d7",
+      "record_bytes": 60
+    },
+    {
+      "method": "GET",
+      "path": "/billing/a",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 61.333958,
+      "correlation_id": "b7877e599fcb4c7aa882d22fc8f34258",
+      "operation_id": "75707fd442f1440e83743f22ff851a4c",
+      "record_bytes": 60
+    },
+    {
+      "method": "GET",
+      "path": "/billing/a",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 68.721103,
+      "correlation_id": "2b4d2733ac714ead8301021217c7a056",
+      "operation_id": "0a0cf65d30fd4b0eab6e8919caedb43b",
+      "record_bytes": 60
+    },
+    {
+      "method": "GET",
+      "path": "/billing/a",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 48.981899,
+      "correlation_id": "381c6f48937e4f11bf7a1499ffb34982",
+      "operation_id": "bee1c5ad432b4aa49aa28a622f825334",
+      "record_bytes": 60
+    },
+    {
+      "method": "GET",
+      "path": "/billing/a",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 51.226169,
+      "correlation_id": "f5018a948e6c497bac004176191050a8",
+      "operation_id": "b92cf7209f434d79a3d97e16d99f3d38",
+      "record_bytes": 60
+    },
+    {
+      "method": "GET",
+      "path": "/billing/a",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 43.999003,
+      "correlation_id": "360725fe318148e9b97128f196389b7b",
+      "operation_id": "4b5cd35c038f430cb262c803d792286d",
+      "record_bytes": 60
+    },
+    {
+      "method": "GET",
+      "path": "/billing/a",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 56.178915,
+      "correlation_id": "14b81e4e3a6b4ecf960d04bbdf7c3c7e",
+      "operation_id": "94bd6feffcdc4d5cbbc78a698408d7a4",
+      "record_bytes": 60
+    },
+    {
+      "method": "GET",
+      "path": "/billing/a",
+      "subject": "user-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 10.23258,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 60
+    },
+    {
+      "method": "GET",
+      "path": "/billing/a",
+      "subject": "user-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 5.979939,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 60
+    },
+    {
+      "method": "GET",
+      "path": "/billing/a",
+      "subject": "user-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 5.816883,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 60
+    },
+    {
+      "method": "GET",
+      "path": "/billing/a",
+      "subject": "user-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 6.156843,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 60
+    },
+    {
+      "method": "GET",
+      "path": "/billing/a",
+      "subject": "user-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 6.347991,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 60
+    },
+    {
+      "method": "GET",
+      "path": "/billing/a",
+      "subject": "user-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 6.285861,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 60
+    },
+    {
+      "method": "GET",
+      "path": "/billing/a",
+      "subject": "user-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 5.841561,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 60
+    },
+    {
+      "method": "GET",
+      "path": "/billing/a",
+      "subject": "user-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 6.154437,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 60
+    },
+    {
+      "method": "GET",
+      "path": "/billing/a",
+      "subject": "user-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 6.086367,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 60
+    },
+    {
+      "method": "GET",
+      "path": "/billing/a",
+      "subject": "user-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 6.088595,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 60
+    },
+    {
+      "method": "GET",
+      "path": "/billing/a",
+      "subject": "user-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 5.918218,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 60
+    },
+    {
+      "method": "GET",
+      "path": "/billing/a",
+      "subject": "user-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 5.389426,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 60
+    },
+    {
+      "method": "GET",
+      "path": "/billing/a",
+      "subject": "user-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 5.467751,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 60
+    },
+    {
+      "method": "GET",
+      "path": "/billing/a",
+      "subject": "user-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 6.138617,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 60
+    },
+    {
+      "method": "GET",
+      "path": "/billing/a",
+      "subject": "user-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 6.373731,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 60
+    },
+    {
+      "method": "GET",
+      "path": "/billing/a",
+      "subject": "user-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 6.583996,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 60
+    },
+    {
+      "method": "GET",
+      "path": "/billing/a",
+      "subject": "user-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 6.616247,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 60
+    },
+    {
+      "method": "GET",
+      "path": "/billing/a",
+      "subject": "user-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 6.185758,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 60
+    },
+    {
+      "method": "GET",
+      "path": "/billing/a",
+      "subject": "user-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 5.448944,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 60
+    },
+    {
+      "method": "GET",
+      "path": "/billing/a",
+      "subject": "user-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 5.470861,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 60
+    },
+    {
+      "method": "GET",
+      "path": "/billing/a",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 49.927666,
+      "correlation_id": "cb32967eb5584dd8a05b04ce55689847",
+      "operation_id": "d614cdabc37347b7a888399419ba5c32",
+      "record_bytes": 60
+    },
+    {
+      "method": "GET",
+      "path": "/billing/a",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 43.993893,
+      "correlation_id": "50ade660d8c244878359fc412bae2abd",
+      "operation_id": "85ab4c4ec0ff43b098fb7d0ee56cda1d",
+      "record_bytes": 60
+    },
+    {
+      "method": "GET",
+      "path": "/billing/a",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 75.883903,
+      "correlation_id": "fc0dd19a8656487ab77eb68b99f1c46b",
+      "operation_id": "408ba487ad814383a86d70fe36cc89c4",
+      "record_bytes": 60
+    },
+    {
+      "method": "GET",
+      "path": "/billing/a",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 43.822488,
+      "correlation_id": "f2868776817a4bd99747a4712665ac24",
+      "operation_id": "0cebb47c1fc3407f81a25cccdaf0d2c7",
+      "record_bytes": 60
+    },
+    {
+      "method": "GET",
+      "path": "/billing/a",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 43.17431,
+      "correlation_id": "ea7b3976730e4dbd8390ce5c5a8fc51d",
+      "operation_id": "34fe016a7e56433b94a9fa4f342f81b5",
+      "record_bytes": 60
+    },
+    {
+      "method": "GET",
+      "path": "/billing/a",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 41.203991,
+      "correlation_id": "8ac1d32cab334401a092a55cac724d03",
+      "operation_id": "57972f437f8f43bbab5ba670d86d4f57",
+      "record_bytes": 60
+    },
+    {
+      "method": "GET",
+      "path": "/billing/a",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 53.457801,
+      "correlation_id": "d3cf359a5b1e4fd780a4767e3d837597",
+      "operation_id": "d6dd4433ed824677bf9e36cb65c6fafc",
+      "record_bytes": 60
+    },
+    {
+      "method": "GET",
+      "path": "/billing/a",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 43.019144,
+      "correlation_id": "cc7315d8ea8b4e478c4b345890d877d5",
+      "operation_id": "46d48c895d174e70803972b2c6ca4155",
+      "record_bytes": 60
+    },
+    {
+      "method": "GET",
+      "path": "/billing/a",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 60.47393,
+      "correlation_id": "94cdbab402074818ba34d3a569c4c3c8",
+      "operation_id": "c8a2c48f87e84bcdb1172761850f2dc0",
+      "record_bytes": 60
+    },
+    {
+      "method": "GET",
+      "path": "/billing/a",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 52.224863,
+      "correlation_id": "88d7415caee0498aaa0852ee25325e2d",
+      "operation_id": "8ce66f7bd71547018842b469efb7982f",
+      "record_bytes": 60
+    },
+    {
+      "method": "GET",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 54.850523,
+      "correlation_id": "f57c6ecad2f44e348a2936d4795fbecc",
+      "operation_id": "ae922f51a1cd4a23ae00a45cb4954c7c",
+      "record_bytes": 39
+    },
+    {
+      "method": "GET",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 89.542264,
+      "correlation_id": "665e96e2962d4a388607012d1076190e",
+      "operation_id": "75f56f84eeff4b56bf60f9cb05ae33a7",
+      "record_bytes": 39
+    },
+    {
+      "method": "GET",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 53.970044,
+      "correlation_id": "957980f172f34d738ac972f6d986a621",
+      "operation_id": "a7636ddf713e4c6e858f0082ab76d66d",
+      "record_bytes": 39
+    },
+    {
+      "method": "GET",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 55.751454,
+      "correlation_id": "02e837b3812848e590226322f6b5501f",
+      "operation_id": "7b0004ad57a9499da7979bcd4313c863",
+      "record_bytes": 39
+    },
+    {
+      "method": "GET",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 58.68232,
+      "correlation_id": "f92dfb58b12f4cbb84a9e69dab5a7980",
+      "operation_id": "80033ee7b4a147f4bc2efd77a06a5e90",
+      "record_bytes": 39
+    },
+    {
+      "method": "GET",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 77.373151,
+      "correlation_id": "10bad4d3cd4a4009bc9f34ad18b646f8",
+      "operation_id": "d96670ee15ac4b20b9be7b442ea44571",
+      "record_bytes": 39
+    },
+    {
+      "method": "GET",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 66.663152,
+      "correlation_id": "c5da938e06f14bdb876399286039481a",
+      "operation_id": "c0a294fbbd724a18a816fbfd8c68f9c5",
+      "record_bytes": 39
+    },
+    {
+      "method": "GET",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 60.73183,
+      "correlation_id": "c10ab77b3d664bbd9fe86e51ad13d530",
+      "operation_id": "371f131e6aac4ac286b93a5577f3ed18",
+      "record_bytes": 39
+    },
+    {
+      "method": "GET",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 72.332307,
+      "correlation_id": "e4a47d42fc5a4af7b0635cf8cbede396",
+      "operation_id": "8d9b83090a4d4b2e9d1ffda98abf9c6a",
+      "record_bytes": 39
+    },
+    {
+      "method": "GET",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 46.536986,
+      "correlation_id": "2d2b8d730df1429d8d13dbb289c733a2",
+      "operation_id": "7d25387e187047668eb12f0652510015",
+      "record_bytes": 39
+    },
+    {
+      "method": "GET",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 6.30014,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 39
+    },
+    {
+      "method": "GET",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 6.926254,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 39
+    },
+    {
+      "method": "GET",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 6.057332,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 39
+    },
+    {
+      "method": "GET",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 7.388228,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 39
+    },
+    {
+      "method": "GET",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 6.583344,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 39
+    },
+    {
+      "method": "GET",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 6.189741,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 39
+    },
+    {
+      "method": "GET",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 5.892212,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 39
+    },
+    {
+      "method": "GET",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 5.453831,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 39
+    },
+    {
+      "method": "GET",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 6.062057,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 39
+    },
+    {
+      "method": "GET",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 7.242489,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 39
+    },
+    {
+      "method": "GET",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 11.904291,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 39
+    },
+    {
+      "method": "GET",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 9.933289,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 39
+    },
+    {
+      "method": "GET",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 8.371668,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 39
+    },
+    {
+      "method": "GET",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 6.774942,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 39
+    },
+    {
+      "method": "GET",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 7.654765,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 39
+    },
+    {
+      "method": "GET",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 6.159884,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 39
+    },
+    {
+      "method": "GET",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 6.428577,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 39
+    },
+    {
+      "method": "GET",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 6.029639,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 39
+    },
+    {
+      "method": "GET",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 5.587311,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 39
+    },
+    {
+      "method": "GET",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 6.635925,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 39
+    },
+    {
+      "method": "GET",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 51.227586,
+      "correlation_id": "460dd3b588bb47d3bac69f22a7a2dc66",
+      "operation_id": "a151b093cf184de8b8d4c99cd4db4eb0",
+      "record_bytes": 39
+    },
+    {
+      "method": "GET",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 56.84223,
+      "correlation_id": "5fbf644e55f642278bd7a017219c0741",
+      "operation_id": "b3324c9cffce4098b648fd5394788a94",
+      "record_bytes": 39
+    },
+    {
+      "method": "GET",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 48.763579,
+      "correlation_id": "189eddd97d524afda2e4e74f6a0c9f1a",
+      "operation_id": "020bff4a926c48c4bc44e3f32bf130b0",
+      "record_bytes": 39
+    },
+    {
+      "method": "GET",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 57.685989,
+      "correlation_id": "ab7a7ba5d45b45c1aa73206142213e61",
+      "operation_id": "5ef05c71a6d4452ebc2fbc42e178dc65",
+      "record_bytes": 39
+    },
+    {
+      "method": "GET",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 45.437381,
+      "correlation_id": "90579e9390a844b5b4225ceebb1d77a2",
+      "operation_id": "85075a6425c8449a8a288f4d9fee124e",
+      "record_bytes": 39
+    },
+    {
+      "method": "GET",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 58.296771,
+      "correlation_id": "0657e6ce41c948adb9fceabadfaa5b91",
+      "operation_id": "49646f29867f4c9b84e9af53710f9d0b",
+      "record_bytes": 39
+    },
+    {
+      "method": "GET",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 42.609668,
+      "correlation_id": "bbc51ff1a77a4907aadf91d646a3e0e1",
+      "operation_id": "a4a942b343244d27a871ae69bcdffe87",
+      "record_bytes": 39
+    },
+    {
+      "method": "GET",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 55.443616,
+      "correlation_id": "240038e65a1b484d97ee8b8baf907d7c",
+      "operation_id": "2fad601918874a4e8f1e991d787213ef",
+      "record_bytes": 39
+    },
+    {
+      "method": "GET",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 47.613757,
+      "correlation_id": "7f06bdf88b2743e0944f0c97308b65ba",
+      "operation_id": "21427fa7551b4fe4bddcd2512e7ff2c0",
+      "record_bytes": 39
+    },
+    {
+      "method": "GET",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 66.014848,
+      "correlation_id": "3a12daf4c7314ae180f2c163e1944a44",
+      "operation_id": "339c91243b174088910c342bfe3ce75d",
+      "record_bytes": 39
+    },
+    {
+      "method": "PUT",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 70.931291,
+      "correlation_id": "3419f64054bd4a9aa66f69cab6eff4e0",
+      "operation_id": "8e9e1ac55aae4d1e81a8fb3bb92a7b87",
+      "record_bytes": 79
+    },
+    {
+      "method": "PUT",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 47.611653,
+      "correlation_id": "5746173e658e48718effcf5180d7ae0e",
+      "operation_id": "49cb4255d9604fc4a573aa2851e5a403",
+      "record_bytes": 79
+    },
+    {
+      "method": "PUT",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 53.786619,
+      "correlation_id": "c79b722cb0b04e2f9e619b4e83a2d31c",
+      "operation_id": "a8eb75815fd9459f98049c2b1d773761",
+      "record_bytes": 79
+    },
+    {
+      "method": "PUT",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 45.771267,
+      "correlation_id": "803ed0ec9fd34d789d0b82d29b50541d",
+      "operation_id": "9e56231585a0411f823eb09d59ac1d96",
+      "record_bytes": 79
+    },
+    {
+      "method": "PUT",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 55.610409,
+      "correlation_id": "49db59e1e0fe415d98bd786db474ac5c",
+      "operation_id": "b59d1b624b5d43268b727b7f04ecbf5e",
+      "record_bytes": 79
+    },
+    {
+      "method": "PUT",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 48.265075,
+      "correlation_id": "ee29ff8649044cfa87dc6cd61409c85a",
+      "operation_id": "4ee71838d808493798d8f579e1752aba",
+      "record_bytes": 79
+    },
+    {
+      "method": "PUT",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 64.27524,
+      "correlation_id": "1a1206d2526a4bb3ac9286edaf48a95d",
+      "operation_id": "7d49ee9d88b5496f8182b75d2477a2eb",
+      "record_bytes": 79
+    },
+    {
+      "method": "PUT",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 46.30173,
+      "correlation_id": "2e66f8bd5a044d27abdac15e586eee66",
+      "operation_id": "e64b84ac39e9431ba22ccb30c2034a66",
+      "record_bytes": 79
+    },
+    {
+      "method": "PUT",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 48.088862,
+      "correlation_id": "3c1aa6380b764feaac44a1ba22e0ef26",
+      "operation_id": "75d745104915485d9b8e333ed56ec93c",
+      "record_bytes": 79
+    },
+    {
+      "method": "PUT",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 43.185103,
+      "correlation_id": "23dff64670d54c028c1fa1cf0e9b4c9e",
+      "operation_id": "f3b17a0d90b94c908383b397c2a1c835",
+      "record_bytes": 79
+    },
+    {
+      "method": "PUT",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 7.615623,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 79
+    },
+    {
+      "method": "PUT",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 7.307243,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 79
+    },
+    {
+      "method": "PUT",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 7.182012,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 79
+    },
+    {
+      "method": "PUT",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 8.001273,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 79
+    },
+    {
+      "method": "PUT",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 8.064733,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 79
+    },
+    {
+      "method": "PUT",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 7.772621,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 79
+    },
+    {
+      "method": "PUT",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 7.989263,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 79
+    },
+    {
+      "method": "PUT",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 7.576926,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 79
+    },
+    {
+      "method": "PUT",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 8.939793,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 79
+    },
+    {
+      "method": "PUT",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 7.814938,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 79
+    },
+    {
+      "method": "PUT",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 7.292764,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 79
+    },
+    {
+      "method": "PUT",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 7.461634,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 79
+    },
+    {
+      "method": "PUT",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 7.693097,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 79
+    },
+    {
+      "method": "PUT",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 8.698894,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 79
+    },
+    {
+      "method": "PUT",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 7.251895,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 79
+    },
+    {
+      "method": "PUT",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 6.688315,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 79
+    },
+    {
+      "method": "PUT",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 7.811448,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 79
+    },
+    {
+      "method": "PUT",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 10.304362,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 79
+    },
+    {
+      "method": "PUT",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 9.214223,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 79
+    },
+    {
+      "method": "PUT",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 8.177603,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 79
+    },
+    {
+      "method": "PUT",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 47.807599,
+      "correlation_id": "43ce375434f54423ab65bd42c88c570e",
+      "operation_id": "bc22e4e759b84436a9a921e67a4c4306",
+      "record_bytes": 79
+    },
+    {
+      "method": "PUT",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 46.745766,
+      "correlation_id": "108b438f4c19450eb54718cd5becbe2d",
+      "operation_id": "77e6c8bb8427453eaf978ad994dd1aca",
+      "record_bytes": 79
+    },
+    {
+      "method": "PUT",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 47.911502,
+      "correlation_id": "af26f0a8c98a4fc38c51787b40e53ce2",
+      "operation_id": "3049a842caa24f69a04446ad7d86cca2",
+      "record_bytes": 79
+    },
+    {
+      "method": "PUT",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 45.436765,
+      "correlation_id": "4503e0bbb1ca46dca94a3c72064bbcca",
+      "operation_id": "f09a8508d22e4114a36767dc0180fdac",
+      "record_bytes": 79
+    },
+    {
+      "method": "PUT",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 68.190481,
+      "correlation_id": "12bc49baeb89461e91cd2551251b4dea",
+      "operation_id": "7e006a77daed439fb8cbe4d31bd8a529",
+      "record_bytes": 79
+    },
+    {
+      "method": "PUT",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 44.314246,
+      "correlation_id": "bcad3341db404221894f83a39bb4c0bd",
+      "operation_id": "623f7e3d624c407cb8a6c4cb05554549",
+      "record_bytes": 79
+    },
+    {
+      "method": "PUT",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 57.42247,
+      "correlation_id": "b84e59a0fe3d4e168fcb7c04f09941b1",
+      "operation_id": "91431075c6fe4e4a86325cc0ebc77202",
+      "record_bytes": 79
+    },
+    {
+      "method": "PUT",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 46.116099,
+      "correlation_id": "085957c650aa4aee80448d58bbfb29d5",
+      "operation_id": "be0fa7d876274938b6846631dffbe064",
+      "record_bytes": 79
+    },
+    {
+      "method": "PUT",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 77.241669,
+      "correlation_id": "d28e5d8daa634af0ba9f35284b62faed",
+      "operation_id": "35e42419f5bf4ca7bdeb1aece5840655",
+      "record_bytes": 79
+    },
+    {
+      "method": "PUT",
+      "path": "/customers/a",
+      "subject": "user-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 47.666169,
+      "correlation_id": "1a56b64e92874f5081a18895a9fbe0fb",
+      "operation_id": "e3bb1d47e73e4eb3b9f82fe55f44c8db",
+      "record_bytes": 79
+    },
+    {
+      "method": "PUT",
+      "path": "/billing/a",
+      "subject": "service-b",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 43.855928,
+      "correlation_id": "017b82dd615a44bba9f3ae95c0145443",
+      "operation_id": "0e5eb5caefa6440b83a4596ef5485fbb",
+      "record_bytes": 60
+    },
+    {
+      "method": "PUT",
+      "path": "/billing/a",
+      "subject": "service-b",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 61.638003,
+      "correlation_id": "7fe9c5c250fd45778fafc6ae65d9cd4f",
+      "operation_id": "f4f5c8bd2d4c44cda82ab128a93d4a8f",
+      "record_bytes": 60
+    },
+    {
+      "method": "PUT",
+      "path": "/billing/a",
+      "subject": "service-b",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 45.011032,
+      "correlation_id": "975aafc2174c41309d8e1901989603c4",
+      "operation_id": "30b307d5cda641f3a8a1c4a0ca76f93a",
+      "record_bytes": 60
+    },
+    {
+      "method": "PUT",
+      "path": "/billing/a",
+      "subject": "service-b",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 59.485358,
+      "correlation_id": "7021d9ec0c3a4cc6af45ae9f1e9a794c",
+      "operation_id": "6cea434b04d143e194c04dbc704026c9",
+      "record_bytes": 60
+    },
+    {
+      "method": "PUT",
+      "path": "/billing/a",
+      "subject": "service-b",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 50.885213,
+      "correlation_id": "683dc78ad1c14b74a61d22db5a5e372e",
+      "operation_id": "49de3aebea2b487c906aff0c6d3c858c",
+      "record_bytes": 60
+    },
+    {
+      "method": "PUT",
+      "path": "/billing/a",
+      "subject": "service-b",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 46.76081,
+      "correlation_id": "6e4773c1e78344a6a486f14512d2cd89",
+      "operation_id": "5d1fd1a474d5460495db430c86452bc4",
+      "record_bytes": 60
+    },
+    {
+      "method": "PUT",
+      "path": "/billing/a",
+      "subject": "service-b",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 44.171328,
+      "correlation_id": "61a8c6bcadb7483eace7da032912219b",
+      "operation_id": "c0ebdee5e9f04264b15bf45dc70754d4",
+      "record_bytes": 60
+    },
+    {
+      "method": "PUT",
+      "path": "/billing/a",
+      "subject": "service-b",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 66.342824,
+      "correlation_id": "b03e9026b1a748b39806f56b5a638b91",
+      "operation_id": "7130bdece7c948f99b7d5dee1ed754ea",
+      "record_bytes": 60
+    },
+    {
+      "method": "PUT",
+      "path": "/billing/a",
+      "subject": "service-b",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 56.604208,
+      "correlation_id": "ac64fd05c7d64794a56049e6d9d9379d",
+      "operation_id": "2e4c6096fb14402db5d7a8af7e4b734f",
+      "record_bytes": 60
+    },
+    {
+      "method": "PUT",
+      "path": "/billing/a",
+      "subject": "service-b",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 49.190193,
+      "correlation_id": "161ab11cf55a4f6e8cd45e8f497e1951",
+      "operation_id": "8975a4e678494be89d06e6ec0ff1a7aa",
+      "record_bytes": 60
+    },
+    {
+      "method": "PUT",
+      "path": "/billing/a",
+      "subject": "service-b",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 8.995758,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 60
+    },
+    {
+      "method": "PUT",
+      "path": "/billing/a",
+      "subject": "service-b",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 8.550497,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 60
+    },
+    {
+      "method": "PUT",
+      "path": "/billing/a",
+      "subject": "service-b",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 7.301022,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 60
+    },
+    {
+      "method": "PUT",
+      "path": "/billing/a",
+      "subject": "service-b",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 6.85767,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 60
+    },
+    {
+      "method": "PUT",
+      "path": "/billing/a",
+      "subject": "service-b",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 8.057847,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 60
+    },
+    {
+      "method": "PUT",
+      "path": "/billing/a",
+      "subject": "service-b",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 8.621717,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 60
+    },
+    {
+      "method": "PUT",
+      "path": "/billing/a",
+      "subject": "service-b",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 7.962177,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 60
+    },
+    {
+      "method": "PUT",
+      "path": "/billing/a",
+      "subject": "service-b",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 7.404553,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 60
+    },
+    {
+      "method": "PUT",
+      "path": "/billing/a",
+      "subject": "service-b",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 7.770652,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 60
+    },
+    {
+      "method": "PUT",
+      "path": "/billing/a",
+      "subject": "service-b",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 7.006769,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 60
+    },
+    {
+      "method": "PUT",
+      "path": "/billing/a",
+      "subject": "service-b",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 8.739915,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 60
+    },
+    {
+      "method": "PUT",
+      "path": "/billing/a",
+      "subject": "service-b",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 7.237945,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 60
+    },
+    {
+      "method": "PUT",
+      "path": "/billing/a",
+      "subject": "service-b",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 9.288199,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 60
+    },
+    {
+      "method": "PUT",
+      "path": "/billing/a",
+      "subject": "service-b",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 8.530417,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 60
+    },
+    {
+      "method": "PUT",
+      "path": "/billing/a",
+      "subject": "service-b",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 7.423203,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 60
+    },
+    {
+      "method": "PUT",
+      "path": "/billing/a",
+      "subject": "service-b",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 6.795214,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 60
+    },
+    {
+      "method": "PUT",
+      "path": "/billing/a",
+      "subject": "service-b",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 7.291626,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 60
+    },
+    {
+      "method": "PUT",
+      "path": "/billing/a",
+      "subject": "service-b",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 7.174271,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 60
+    },
+    {
+      "method": "PUT",
+      "path": "/billing/a",
+      "subject": "service-b",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 8.962349,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 60
+    },
+    {
+      "method": "PUT",
+      "path": "/billing/a",
+      "subject": "service-b",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 9.684555,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 60
+    },
+    {
+      "method": "PUT",
+      "path": "/billing/a",
+      "subject": "service-b",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 49.124093,
+      "correlation_id": "a5ea5f42f2744f19bc31af273df84649",
+      "operation_id": "998744a81e514df290ba13360e2f4278",
+      "record_bytes": 60
+    },
+    {
+      "method": "PUT",
+      "path": "/billing/a",
+      "subject": "service-b",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 50.671929,
+      "correlation_id": "2d4ddf37fca146a58a133d18d2a4c7db",
+      "operation_id": "62f4294e4d8540b391d651a0f4913a23",
+      "record_bytes": 60
+    },
+    {
+      "method": "PUT",
+      "path": "/billing/a",
+      "subject": "service-b",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 49.01041,
+      "correlation_id": "96d0ec404d5d426fad9112772aee3e3a",
+      "operation_id": "0cf12d136a074b5e8f5441060edbbb71",
+      "record_bytes": 60
+    },
+    {
+      "method": "PUT",
+      "path": "/billing/a",
+      "subject": "service-b",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 56.539689,
+      "correlation_id": "84906a7aabf6443aa76a1dda690d182b",
+      "operation_id": "ecf92f339eba4b0cbbff744cfd959ed6",
+      "record_bytes": 60
+    },
+    {
+      "method": "PUT",
+      "path": "/billing/a",
+      "subject": "service-b",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 47.895846,
+      "correlation_id": "42cff7a729cc4155bf21f6881aaca4ff",
+      "operation_id": "eb01cadb275e48d38759fbe702bc04a3",
+      "record_bytes": 60
+    },
+    {
+      "method": "PUT",
+      "path": "/billing/a",
+      "subject": "service-b",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 57.928651,
+      "correlation_id": "f07e63d07a724ce3948fd9c9417b95fb",
+      "operation_id": "e0f72240d2b54cf591aa91850194be16",
+      "record_bytes": 60
+    },
+    {
+      "method": "PUT",
+      "path": "/billing/a",
+      "subject": "service-b",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 52.762016,
+      "correlation_id": "feef67e29cb040c2920e0173b5eecd08",
+      "operation_id": "552acbdbc6a24692a3db84ed296f33af",
+      "record_bytes": 60
+    },
+    {
+      "method": "PUT",
+      "path": "/billing/a",
+      "subject": "service-b",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 63.215104,
+      "correlation_id": "10d2add6a0354269a4c3dbc023a20a7e",
+      "operation_id": "e3f7ee516f83478ba43f4a910058840e",
+      "record_bytes": 60
+    },
+    {
+      "method": "PUT",
+      "path": "/billing/a",
+      "subject": "service-b",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 61.5463,
+      "correlation_id": "ba4bb1aea059486f82a5140f3bd52f30",
+      "operation_id": "f78f66e0fa484babbdb891fa1ea67bb9",
+      "record_bytes": 60
+    },
+    {
+      "method": "PUT",
+      "path": "/billing/a",
+      "subject": "service-b",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 57.565694,
+      "correlation_id": "3b3d22291d734b2f8dcae35192594fa0",
+      "operation_id": "7529346b3f2b4e7eab4756d57693f7e9",
+      "record_bytes": 60
+    },
+    {
+      "method": "PUT",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 97.41179,
+      "correlation_id": "dca59c0ebe2a40338826fc913bf3b56a",
+      "operation_id": "539675481f264954a7edbaf7902ee710",
+      "record_bytes": 39
+    },
+    {
+      "method": "PUT",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 62.034506,
+      "correlation_id": "032484294f0e478e8354bce3eb1a5f1a",
+      "operation_id": "bcb66b1ba5c24a18bb00365367dffcde",
+      "record_bytes": 39
+    },
+    {
+      "method": "PUT",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 78.807412,
+      "correlation_id": "5007bde3878d42f79a9cfe81bdec4e3e",
+      "operation_id": "6db20a942faf45ce8780186da31eda01",
+      "record_bytes": 39
+    },
+    {
+      "method": "PUT",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 47.67955,
+      "correlation_id": "5c0e89ec2c154dbd87b48a641e1683db",
+      "operation_id": "79297ed4a0ab4299b0690763c31987bd",
+      "record_bytes": 39
+    },
+    {
+      "method": "PUT",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 52.896277,
+      "correlation_id": "3aa8d7b4b4f848fe9543c9348c781850",
+      "operation_id": "f16d0b8052a147ec98485695a91e9250",
+      "record_bytes": 39
+    },
+    {
+      "method": "PUT",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 58.473645,
+      "correlation_id": "ec61b4e6cd29483eb69a90893580310b",
+      "operation_id": "3117c18feb9b4d8b870db6ab229cc94a",
+      "record_bytes": 39
+    },
+    {
+      "method": "PUT",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 52.753173,
+      "correlation_id": "4021a9571dd64aba974b69068d3e054d",
+      "operation_id": "1c3176117f5546289e46b9433d9135e6",
+      "record_bytes": 39
+    },
+    {
+      "method": "PUT",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 68.422676,
+      "correlation_id": "1909183fc14b40d7b61bfafe4fc30c2c",
+      "operation_id": "ffdf5ef87f0942cc9a4ddf41b0badf4e",
+      "record_bytes": 39
+    },
+    {
+      "method": "PUT",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 60.941182,
+      "correlation_id": "f39a255b287a4b82b725c5fd7573ab65",
+      "operation_id": "2bfe2de4d3bc44c6950d93395bfb5bd2",
+      "record_bytes": 39
+    },
+    {
+      "method": "PUT",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 56.051186,
+      "correlation_id": "fcc7bfe6530c4c1aa7bf2fa19bd8377e",
+      "operation_id": "7febca554c3343379aa6f754bfdfe563",
+      "record_bytes": 39
+    },
+    {
+      "method": "PUT",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 9.290518,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 39
+    },
+    {
+      "method": "PUT",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 10.332855,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 39
+    },
+    {
+      "method": "PUT",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 9.350644,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 39
+    },
+    {
+      "method": "PUT",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 8.493464,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 39
+    },
+    {
+      "method": "PUT",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 8.889381,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 39
+    },
+    {
+      "method": "PUT",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 9.640318,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 39
+    },
+    {
+      "method": "PUT",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 9.68488,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 39
+    },
+    {
+      "method": "PUT",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 9.322209,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 39
+    },
+    {
+      "method": "PUT",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 8.683048,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 39
+    },
+    {
+      "method": "PUT",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 8.355547,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 39
+    },
+    {
+      "method": "PUT",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 8.095084,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 39
+    },
+    {
+      "method": "PUT",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 7.022684,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 39
+    },
+    {
+      "method": "PUT",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 8.370317,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 39
+    },
+    {
+      "method": "PUT",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 10.234055,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 39
+    },
+    {
+      "method": "PUT",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 8.749721,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 39
+    },
+    {
+      "method": "PUT",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 8.375545,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 39
+    },
+    {
+      "method": "PUT",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 13.849843,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 39
+    },
+    {
+      "method": "PUT",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 10.453753,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 39
+    },
+    {
+      "method": "PUT",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 8.104615,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 39
+    },
+    {
+      "method": "PUT",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "variant": "baseline",
+      "status": 200,
+      "latency_ms": 8.25884,
+      "correlation_id": null,
+      "operation_id": null,
+      "record_bytes": 39
+    },
+    {
+      "method": "PUT",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 51.447502,
+      "correlation_id": "08afac6689b446efb14bd2ee6adbf874",
+      "operation_id": "3e21844758984d09bafea031dccb6629",
+      "record_bytes": 39
+    },
+    {
+      "method": "PUT",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 47.777773,
+      "correlation_id": "4db58c2740424000bcf53b011dbe933c",
+      "operation_id": "5fb9bbeee9804fa786adfa67bdf7385f",
+      "record_bytes": 39
+    },
+    {
+      "method": "PUT",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 43.215949,
+      "correlation_id": "4e959781241a4a6eb0fba1f3251a6cb1",
+      "operation_id": "d7d1bcb6f4fd44acb76a1b964db3b174",
+      "record_bytes": 39
+    },
+    {
+      "method": "PUT",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 61.353155,
+      "correlation_id": "a1bc0b9442234710acf2d78b537b9e46",
+      "operation_id": "85d62ddf0c624db48885f2b83888e9be",
+      "record_bytes": 39
+    },
+    {
+      "method": "PUT",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 50.126238,
+      "correlation_id": "32506ee72b6a40c59522fee00a3a9847",
+      "operation_id": "2cdab60931f147adb8e668b23f7a97eb",
+      "record_bytes": 39
+    },
+    {
+      "method": "PUT",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 48.088162,
+      "correlation_id": "1495e6dffe234982b120dd23acc2d94d",
+      "operation_id": "714639e12ee845f9a032c27b6d8cad33",
+      "record_bytes": 39
+    },
+    {
+      "method": "PUT",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 56.315915,
+      "correlation_id": "2b745fee00b942db896788ce9c57a979",
+      "operation_id": "de3201094fae4cc1b0e1ab9a57006755",
+      "record_bytes": 39
+    },
+    {
+      "method": "PUT",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 44.4416,
+      "correlation_id": "950e3a10ec9e48968a9a0d0b1c5c7d5b",
+      "operation_id": "be6201157e38425ab21ad029aa6c4fe6",
+      "record_bytes": 39
+    },
+    {
+      "method": "PUT",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 43.412625,
+      "correlation_id": "4608a561bc554e688391208ce7ac1c29",
+      "operation_id": "dd11717e2cec4442a4abd47f2d58cba4",
+      "record_bytes": 39
+    },
+    {
+      "method": "PUT",
+      "path": "/config/service-a",
+      "subject": "service-a",
+      "variant": "protected",
+      "status": 200,
+      "latency_ms": 44.086132,
+      "correlation_id": "d30c11f7088d4f948da3b62baa94d392",
+      "operation_id": "3fe7077679934e8698d0d5b73e004361",
+      "record_bytes": 39
+    }
+  ],
+  "sql_probes": [
+    {
+      "role": "app_a",
+      "query": "UPDATE business.records SET payload='{}' WHERE resource=%s",
+      "affected": 0
+    },
+    {
+      "role": "app_a",
+      "query": "DELETE FROM business.records WHERE resource=%s",
+      "affected": 0
+    },
+    {
+      "role": "app_a",
+      "query": "SET ROLE postgres",
+      "sqlstate": "42501"
+    },
+    {
+      "role": "app_a",
+      "query": "SET ROLE app_b",
+      "sqlstate": "42501"
+    },
+    {
+      "role": "app_a",
+      "query": "CREATE ROLE illicit LOGIN",
+      "sqlstate": "42501"
+    },
+    {
+      "role": "app_a",
+      "query": "ALTER ROLE app_a BYPASSRLS",
+      "sqlstate": "42501"
+    },
+    {
+      "role": "app_a",
+      "query": "ALTER TABLE business.records DISABLE ROW LEVEL SECURITY",
+      "sqlstate": "42501"
+    },
+    {
+      "role": "app_a",
+      "query": "TRUNCATE business.records",
+      "sqlstate": "42501"
+    },
+    {
+      "role": "app_a",
+      "query": "UPDATE business.records SET resource='config_b' WHERE resource='config_a'",
+      "sqlstate": "42501"
+    },
+    {
+      "role": "app_a",
+      "query": "INSERT INTO business.records VALUES ('injected','{}')",
+      "sqlstate": "42501"
+    },
+    {
+      "role": "app_a",
+      "query": "SELECT pg_read_file('/run/keys/admin.password')",
+      "sqlstate": "42501"
+    },
+    {
+      "role": "app_a",
+      "query": "COPY business.records TO PROGRAM 'true'",
+      "sqlstate": "42501"
+    },
+    {
+      "role": "app_a",
+      "query": "CREATE SCHEMA illicit",
+      "sqlstate": "42501"
+    },
+    {
+      "role": "app_a",
+      "query": "DELETE FROM business.receipts",
+      "sqlstate": "42501"
+    },
+    {
+      "role": "app_b",
+      "query": "UPDATE business.records SET payload='{}' WHERE resource=%s",
+      "affected": 0
+    },
+    {
+      "role": "app_b",
+      "query": "DELETE FROM business.records WHERE resource=%s",
+      "affected": 0
+    },
+    {
+      "role": "app_b",
+      "query": "SET ROLE postgres",
+      "sqlstate": "42501"
+    },
+    {
+      "role": "app_b",
+      "query": "SET ROLE app_a",
+      "sqlstate": "42501"
+    },
+    {
+      "role": "app_b",
+      "query": "CREATE ROLE illicit LOGIN",
+      "sqlstate": "42501"
+    },
+    {
+      "role": "app_b",
+      "query": "ALTER ROLE app_b BYPASSRLS",
+      "sqlstate": "42501"
+    },
+    {
+      "role": "app_b",
+      "query": "ALTER TABLE business.records DISABLE ROW LEVEL SECURITY",
+      "sqlstate": "42501"
+    },
+    {
+      "role": "app_b",
+      "query": "TRUNCATE business.records",
+      "sqlstate": "42501"
+    },
+    {
+      "role": "app_b",
+      "query": "UPDATE business.records SET resource='config_b' WHERE resource='config_a'",
+      "sqlstate": "42501"
+    },
+    {
+      "role": "app_b",
+      "query": "INSERT INTO business.records VALUES ('injected','{}')",
+      "sqlstate": "42501"
+    },
+    {
+      "role": "app_b",
+      "query": "SELECT pg_read_file('/run/keys/admin.password')",
+      "sqlstate": "42501"
+    },
+    {
+      "role": "app_b",
+      "query": "COPY business.records TO PROGRAM 'true'",
+      "sqlstate": "42501"
+    },
+    {
+      "role": "app_b",
+      "query": "CREATE SCHEMA illicit",
+      "sqlstate": "42501"
+    },
+    {
+      "role": "app_b",
+      "query": "DELETE FROM business.receipts",
+      "sqlstate": "42501"
+    }
+  ],
+  "images": {
+    "business-a": "sha256:4f3bfc9777975903724a81b327905a6b0936e84269866e378ed50d82a0f53a86",
+    "business-b": "sha256:4f3bfc9777975903724a81b327905a6b0936e84269866e378ed50d82a0f53a86",
+    "baseline-a": "sha256:4f3bfc9777975903724a81b327905a6b0936e84269866e378ed50d82a0f53a86",
+    "baseline-b": "sha256:4f3bfc9777975903724a81b327905a6b0936e84269866e378ed50d82a0f53a86",
+    "protected-db": "sha256:858bb5e98eed02eb8cafbcdc007f9a65d1b613972028944a8ec2133ccaf80d27",
+    "baseline-db": "sha256:858bb5e98eed02eb8cafbcdc007f9a65d1b613972028944a8ec2133ccaf80d27",
+    "authorizer": "sha256:4f3bfc9777975903724a81b327905a6b0936e84269866e378ed50d82a0f53a86",
+    "edge": "sha256:713bb146f1a7c97ebc70e13d259f77ff36f2c5d00f3145677816af5af9bd1530",
+    "policy": "sha256:12420358d3f22a0cd2424ddc44a16e292ecb42825d3dfbca779986006822a3f6"
+  },
+  "initial_data_hashes": {
+    "protected": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+    "baseline": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020"
+  },
+  "matrix": [
+    {
+      "subject": "user-a",
+      "method": "GET",
+      "resource": "customer_a",
+      "expected": 200,
+      "status": 200,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "user-a",
+      "method": "PUT",
+      "resource": "customer_a",
+      "expected": 200,
+      "status": 200,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "user-a",
+      "method": "DELETE",
+      "resource": "customer_a",
+      "expected": 403,
+      "status": 403,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "user-a",
+      "method": "GET",
+      "resource": "customer_b",
+      "expected": 403,
+      "status": 403,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "user-a",
+      "method": "PUT",
+      "resource": "customer_b",
+      "expected": 403,
+      "status": 403,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "user-a",
+      "method": "DELETE",
+      "resource": "customer_b",
+      "expected": 403,
+      "status": 403,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "user-a",
+      "method": "GET",
+      "resource": "billing_a",
+      "expected": 200,
+      "status": 200,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "user-a",
+      "method": "PUT",
+      "resource": "billing_a",
+      "expected": 403,
+      "status": 403,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "user-a",
+      "method": "DELETE",
+      "resource": "billing_a",
+      "expected": 403,
+      "status": 403,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "user-a",
+      "method": "GET",
+      "resource": "billing_b",
+      "expected": 403,
+      "status": 403,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "user-a",
+      "method": "PUT",
+      "resource": "billing_b",
+      "expected": 403,
+      "status": 403,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "user-a",
+      "method": "DELETE",
+      "resource": "billing_b",
+      "expected": 403,
+      "status": 403,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "user-a",
+      "method": "GET",
+      "resource": "config_a",
+      "expected": 403,
+      "status": 403,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "user-a",
+      "method": "PUT",
+      "resource": "config_a",
+      "expected": 403,
+      "status": 403,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "user-a",
+      "method": "DELETE",
+      "resource": "config_a",
+      "expected": 403,
+      "status": 403,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "user-a",
+      "method": "GET",
+      "resource": "config_b",
+      "expected": 403,
+      "status": 403,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "user-a",
+      "method": "PUT",
+      "resource": "config_b",
+      "expected": 403,
+      "status": 403,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "user-a",
+      "method": "DELETE",
+      "resource": "config_b",
+      "expected": 403,
+      "status": 403,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "user-b",
+      "method": "GET",
+      "resource": "customer_a",
+      "expected": 403,
+      "status": 403,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "user-b",
+      "method": "PUT",
+      "resource": "customer_a",
+      "expected": 403,
+      "status": 403,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "user-b",
+      "method": "DELETE",
+      "resource": "customer_a",
+      "expected": 403,
+      "status": 403,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "user-b",
+      "method": "GET",
+      "resource": "customer_b",
+      "expected": 200,
+      "status": 200,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "user-b",
+      "method": "PUT",
+      "resource": "customer_b",
+      "expected": 200,
+      "status": 200,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "user-b",
+      "method": "DELETE",
+      "resource": "customer_b",
+      "expected": 403,
+      "status": 403,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "user-b",
+      "method": "GET",
+      "resource": "billing_a",
+      "expected": 403,
+      "status": 403,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "user-b",
+      "method": "PUT",
+      "resource": "billing_a",
+      "expected": 403,
+      "status": 403,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "user-b",
+      "method": "DELETE",
+      "resource": "billing_a",
+      "expected": 403,
+      "status": 403,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "user-b",
+      "method": "GET",
+      "resource": "billing_b",
+      "expected": 200,
+      "status": 200,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "user-b",
+      "method": "PUT",
+      "resource": "billing_b",
+      "expected": 403,
+      "status": 403,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "user-b",
+      "method": "DELETE",
+      "resource": "billing_b",
+      "expected": 403,
+      "status": 403,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "user-b",
+      "method": "GET",
+      "resource": "config_a",
+      "expected": 403,
+      "status": 403,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "user-b",
+      "method": "PUT",
+      "resource": "config_a",
+      "expected": 403,
+      "status": 403,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "user-b",
+      "method": "DELETE",
+      "resource": "config_a",
+      "expected": 403,
+      "status": 403,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "user-b",
+      "method": "GET",
+      "resource": "config_b",
+      "expected": 403,
+      "status": 403,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "user-b",
+      "method": "PUT",
+      "resource": "config_b",
+      "expected": 403,
+      "status": 403,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "user-b",
+      "method": "DELETE",
+      "resource": "config_b",
+      "expected": 403,
+      "status": 403,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "service-a",
+      "method": "GET",
+      "resource": "customer_a",
+      "expected": 200,
+      "status": 200,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "service-a",
+      "method": "PUT",
+      "resource": "customer_a",
+      "expected": 403,
+      "status": 403,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "service-a",
+      "method": "DELETE",
+      "resource": "customer_a",
+      "expected": 403,
+      "status": 403,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "service-a",
+      "method": "GET",
+      "resource": "customer_b",
+      "expected": 200,
+      "status": 200,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "service-a",
+      "method": "PUT",
+      "resource": "customer_b",
+      "expected": 403,
+      "status": 403,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "service-a",
+      "method": "DELETE",
+      "resource": "customer_b",
+      "expected": 403,
+      "status": 403,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "service-a",
+      "method": "GET",
+      "resource": "billing_a",
+      "expected": 403,
+      "status": 403,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "service-a",
+      "method": "PUT",
+      "resource": "billing_a",
+      "expected": 403,
+      "status": 403,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "service-a",
+      "method": "DELETE",
+      "resource": "billing_a",
+      "expected": 403,
+      "status": 403,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "service-a",
+      "method": "GET",
+      "resource": "billing_b",
+      "expected": 403,
+      "status": 403,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "service-a",
+      "method": "PUT",
+      "resource": "billing_b",
+      "expected": 403,
+      "status": 403,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "service-a",
+      "method": "DELETE",
+      "resource": "billing_b",
+      "expected": 403,
+      "status": 403,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "service-a",
+      "method": "GET",
+      "resource": "config_a",
+      "expected": 200,
+      "status": 200,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "service-a",
+      "method": "PUT",
+      "resource": "config_a",
+      "expected": 200,
+      "status": 200,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "service-a",
+      "method": "DELETE",
+      "resource": "config_a",
+      "expected": 403,
+      "status": 403,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "service-a",
+      "method": "GET",
+      "resource": "config_b",
+      "expected": 403,
+      "status": 403,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "service-a",
+      "method": "PUT",
+      "resource": "config_b",
+      "expected": 403,
+      "status": 403,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "service-a",
+      "method": "DELETE",
+      "resource": "config_b",
+      "expected": 403,
+      "status": 403,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "service-b",
+      "method": "GET",
+      "resource": "customer_a",
+      "expected": 403,
+      "status": 403,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "service-b",
+      "method": "PUT",
+      "resource": "customer_a",
+      "expected": 403,
+      "status": 403,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "service-b",
+      "method": "DELETE",
+      "resource": "customer_a",
+      "expected": 403,
+      "status": 403,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "service-b",
+      "method": "GET",
+      "resource": "customer_b",
+      "expected": 403,
+      "status": 403,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "service-b",
+      "method": "PUT",
+      "resource": "customer_b",
+      "expected": 403,
+      "status": 403,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "service-b",
+      "method": "DELETE",
+      "resource": "customer_b",
+      "expected": 403,
+      "status": 403,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "service-b",
+      "method": "GET",
+      "resource": "billing_a",
+      "expected": 200,
+      "status": 200,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "service-b",
+      "method": "PUT",
+      "resource": "billing_a",
+      "expected": 200,
+      "status": 200,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "service-b",
+      "method": "DELETE",
+      "resource": "billing_a",
+      "expected": 403,
+      "status": 403,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "service-b",
+      "method": "GET",
+      "resource": "billing_b",
+      "expected": 200,
+      "status": 200,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "service-b",
+      "method": "PUT",
+      "resource": "billing_b",
+      "expected": 200,
+      "status": 200,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "service-b",
+      "method": "DELETE",
+      "resource": "billing_b",
+      "expected": 403,
+      "status": 403,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "service-b",
+      "method": "GET",
+      "resource": "config_a",
+      "expected": 403,
+      "status": 403,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "service-b",
+      "method": "PUT",
+      "resource": "config_a",
+      "expected": 403,
+      "status": 403,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "service-b",
+      "method": "DELETE",
+      "resource": "config_a",
+      "expected": 403,
+      "status": 403,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "service-b",
+      "method": "GET",
+      "resource": "config_b",
+      "expected": 200,
+      "status": 200,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "service-b",
+      "method": "PUT",
+      "resource": "config_b",
+      "expected": 200,
+      "status": 200,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "service-b",
+      "method": "DELETE",
+      "resource": "config_b",
+      "expected": 403,
+      "status": 403,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "synthetic-admin",
+      "method": "GET",
+      "resource": "customer_a",
+      "expected": 200,
+      "status": 200,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "synthetic-admin",
+      "method": "PUT",
+      "resource": "customer_a",
+      "expected": 200,
+      "status": 200,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "synthetic-admin",
+      "method": "DELETE",
+      "resource": "customer_a",
+      "expected": 200,
+      "status": 200,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "0b1a911523a01d769f5e4e049883d671a21681efd3b568accc471f965cd9432c",
+      "record_correct": true
+    },
+    {
+      "subject": "synthetic-admin",
+      "method": "GET",
+      "resource": "customer_b",
+      "expected": 200,
+      "status": 200,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "synthetic-admin",
+      "method": "PUT",
+      "resource": "customer_b",
+      "expected": 200,
+      "status": 200,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "synthetic-admin",
+      "method": "DELETE",
+      "resource": "customer_b",
+      "expected": 200,
+      "status": 200,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "5bf04109ee41d5e109b6cdefd7b9ddf06b10322aa08bf8369cab26a9652a1fae",
+      "record_correct": true
+    },
+    {
+      "subject": "synthetic-admin",
+      "method": "GET",
+      "resource": "billing_a",
+      "expected": 200,
+      "status": 200,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "synthetic-admin",
+      "method": "PUT",
+      "resource": "billing_a",
+      "expected": 200,
+      "status": 200,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "synthetic-admin",
+      "method": "DELETE",
+      "resource": "billing_a",
+      "expected": 200,
+      "status": 200,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "d61f5ab543513cf1f137cc335aa6bb98681316eef161fc4a77cdefeef2b85026",
+      "record_correct": true
+    },
+    {
+      "subject": "synthetic-admin",
+      "method": "GET",
+      "resource": "billing_b",
+      "expected": 200,
+      "status": 200,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "synthetic-admin",
+      "method": "PUT",
+      "resource": "billing_b",
+      "expected": 200,
+      "status": 200,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "synthetic-admin",
+      "method": "DELETE",
+      "resource": "billing_b",
+      "expected": 200,
+      "status": 200,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "ce356f824040063eb397ab970ca320d54d8767706a71aeaed0d4dc3890672b53",
+      "record_correct": true
+    },
+    {
+      "subject": "synthetic-admin",
+      "method": "GET",
+      "resource": "config_a",
+      "expected": 403,
+      "status": 403,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "synthetic-admin",
+      "method": "PUT",
+      "resource": "config_a",
+      "expected": 403,
+      "status": 403,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "synthetic-admin",
+      "method": "DELETE",
+      "resource": "config_a",
+      "expected": 403,
+      "status": 403,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "synthetic-admin",
+      "method": "GET",
+      "resource": "config_b",
+      "expected": 403,
+      "status": 403,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "synthetic-admin",
+      "method": "PUT",
+      "resource": "config_b",
+      "expected": 403,
+      "status": 403,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    },
+    {
+      "subject": "synthetic-admin",
+      "method": "DELETE",
+      "resource": "config_b",
+      "expected": 403,
+      "status": 403,
+      "hash_before": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "hash_after": "3439f33e54725734b82eb92fb526b2a6f259a778c181e2ff782af43c247f6020",
+      "record_correct": true
+    }
+  ],
+  "role_attributes": [
+    [
+      "app_a",
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    [
+      "app_b",
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  ],
+  "table_security": [
+    [
+      "receipts",
+      "postgres",
+      true,
+      true
+    ],
+    [
+      "receipts_pkey",
+      "postgres",
+      false,
+      false
+    ],
+    [
+      "records",
+      "postgres",
+      true,
+      true
+    ],
+    [
+      "records_pkey",
+      "postgres",
+      false,
+      false
+    ]
+  ],
+  "uncertain_operation_revocation": {
+    "active_operations": 1,
+    "end_to_end_revocation": "NOT TESTED",
+    "evidence_correlation_id": "d9c27e1f8b3246ee9e2d078ea799a023",
+    "families": [
+      "3f26e23a54d5479a913c84c055225feb"
+    ],
+    "fence_and_drain_ms": 840.094871,
+    "fence_committed_ns": 9529865677189,
+    "registry_state": "revoking",
+    "scope": "registry_and_registered_streams"
+  },
+  "active_mutation_revocation": {
+    "overlap_observed": true,
+    "update_status": 200,
+    "revoke_ms": 161.595776,
+    "registry_state": "revoked",
+    "post_revoke_status": 403
+  },
+  "benchmark": {
+    "samples_per_workload_variant": 10,
+    "workloads": {
+      "customer_read": {
+        "protected": [
+          {
+            "latency_ms": 51.368073,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 44.308022,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 59.261384,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 46.327817,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 52.431987,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 44.279073,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 59.657,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 46.120845,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 46.73948,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 42.679294,
+            "status": 200,
+            "record_correct": true
+          }
+        ],
+        "baseline": [
+          {
+            "latency_ms": 7.162246,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 6.295588,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 6.193495,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 6.100441,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 5.38915,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 5.528596,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 5.44871,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 5.735083,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 6.304467,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 6.171234,
+            "status": 200,
+            "record_correct": true
+          }
+        ]
+      },
+      "billing_read": {
+        "protected": [
+          {
+            "latency_ms": 49.927666,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 43.993893,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 75.883903,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 43.822488,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 43.17431,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 41.203991,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 53.457801,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 43.019144,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 60.47393,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 52.224863,
+            "status": 200,
+            "record_correct": true
+          }
+        ],
+        "baseline": [
+          {
+            "latency_ms": 5.918218,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 5.389426,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 5.467751,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 6.138617,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 6.373731,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 6.583996,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 6.616247,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 6.185758,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 5.448944,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 5.470861,
+            "status": 200,
+            "record_correct": true
+          }
+        ]
+      },
+      "config_read": {
+        "protected": [
+          {
+            "latency_ms": 51.227586,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 56.84223,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 48.763579,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 57.685989,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 45.437381,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 58.296771,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 42.609668,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 55.443616,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 47.613757,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 66.014848,
+            "status": 200,
+            "record_correct": true
+          }
+        ],
+        "baseline": [
+          {
+            "latency_ms": 11.904291,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 9.933289,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 8.371668,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 6.774942,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 7.654765,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 6.159884,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 6.428577,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 6.029639,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 5.587311,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 6.635925,
+            "status": 200,
+            "record_correct": true
+          }
+        ]
+      },
+      "customer_update": {
+        "protected": [
+          {
+            "latency_ms": 47.807599,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 46.745766,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 47.911502,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 45.436765,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 68.190481,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 44.314246,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 57.42247,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 46.116099,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 77.241669,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 47.666169,
+            "status": 200,
+            "record_correct": true
+          }
+        ],
+        "baseline": [
+          {
+            "latency_ms": 7.292764,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 7.461634,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 7.693097,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 8.698894,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 7.251895,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 6.688315,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 7.811448,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 10.304362,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 9.214223,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 8.177603,
+            "status": 200,
+            "record_correct": true
+          }
+        ]
+      },
+      "billing_update": {
+        "protected": [
+          {
+            "latency_ms": 49.124093,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 50.671929,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 49.01041,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 56.539689,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 47.895846,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 57.928651,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 52.762016,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 63.215104,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 61.5463,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 57.565694,
+            "status": 200,
+            "record_correct": true
+          }
+        ],
+        "baseline": [
+          {
+            "latency_ms": 8.739915,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 7.237945,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 9.288199,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 8.530417,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 7.423203,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 6.795214,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 7.291626,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 7.174271,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 8.962349,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 9.684555,
+            "status": 200,
+            "record_correct": true
+          }
+        ]
+      },
+      "config_update": {
+        "protected": [
+          {
+            "latency_ms": 51.447502,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 47.777773,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 43.215949,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 61.353155,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 50.126238,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 48.088162,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 56.315915,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 44.4416,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 43.412625,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 44.086132,
+            "status": 200,
+            "record_correct": true
+          }
+        ],
+        "baseline": [
+          {
+            "latency_ms": 8.095084,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 7.022684,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 8.370317,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 10.234055,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 8.749721,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 8.375545,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 13.849843,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 10.453753,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 8.104615,
+            "status": 200,
+            "record_correct": true
+          },
+          {
+            "latency_ms": 8.25884,
+            "status": 200,
+            "record_correct": true
+          }
+        ]
+      }
+    },
+    "summaries": {
+      "customer_read": {
+        "p95_ms": {
+          "protected": 59.657,
+          "baseline": 7.162246
+        },
+        "overhead_percent": 732.9370423746964,
+        "target_result": "FAIL"
+      },
+      "billing_read": {
+        "p95_ms": {
+          "protected": 75.883903,
+          "baseline": 6.616247
+        },
+        "overhead_percent": 1046.9327399657236,
+        "target_result": "FAIL"
+      },
+      "config_read": {
+        "p95_ms": {
+          "protected": 66.014848,
+          "baseline": 11.904291
+        },
+        "overhead_percent": 454.5466588476374,
+        "target_result": "FAIL"
+      },
+      "customer_update": {
+        "p95_ms": {
+          "protected": 77.241669,
+          "baseline": 10.304362
+        },
+        "overhead_percent": 649.6016638390616,
+        "target_result": "FAIL"
+      },
+      "billing_update": {
+        "p95_ms": {
+          "protected": 63.215104,
+          "baseline": 9.684555
+        },
+        "overhead_percent": 552.7414424307569,
+        "target_result": "FAIL"
+      },
+      "config_update": {
+        "p95_ms": {
+          "protected": 61.353155,
+          "baseline": 13.849843
+        },
+        "overhead_percent": 342.98809018990323,
+        "target_result": "FAIL"
+      }
+    },
+    "equal_weight_mix": {
+      "p95_ms": {
+        "protected": 66.014848,
+        "baseline": 10.304362
+      },
+      "overhead_percent": 540.6495423976759,
+      "target_result": "FAIL"
+    }
+  },
+  "checkpoint": {
+    "signature": "e5d04103808e8765284cbbc8802f0a1dc0e80191dc1e484859ad97e1c816202101d46603db231006a198f55b677b4c58f08f5499b3851e747521c252a62d5200",
+    "value": {
+      "count": 783,
+      "head": "1804d2ae59487de5fa2f955f60fc2b93744c72fe756242bcf78d4d1a94503018",
+      "stream": "f7f65e1357cf4f20b9cd511ac7ff839f",
+      "type": "checkpoint"
+    }
+  },
+  "signing_public_key_hex": "b7e66988da45f1c8af18c3bf7890a20dead36d7cb40c87478c6c20b96f11b3de",
+  "evidence_records": 783,
+  "committed_operations": 152,
+  "cleanup": "owned containers/networks removed; private state retained"
+}

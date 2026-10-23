@@ -112,3 +112,19 @@ Recorded component results and public verification material are under
 and temporary-server readiness race. Product acceptance, complete source coverage,
 full G10 ciphertext/evidence cohorts, and off-system protection remain NOT TESTED.
 The 100 modified-signature regression cases are a component result only.
+
+PR06's larger business cohort exposed slow receipt recovery at scale. An exact
+source/correlation expression index now supports the existing source-bound lookup;
+append-only role privileges and cryptographic verification are unchanged. A
+partial pending-outbox index and removal of the busy-loop idle delay improve
+session delivery without dropping events or acknowledging an unverified receipt.
+The retained failed run and final validation are documented in
+[business testbed](business-testbed.md). Existing private schemas are not silently
+migrated; create fresh fixtures for the revised schema.
+
+The recorder server now uses a bounded three-connection PostgreSQL pool, and the
+session delivery worker has a separate two-connection pool. These reuse
+connections only: each event/receipt query retains its transaction, source-bound
+lookup, advisory locks and cryptographic verification. Session HTTP guards do not
+share the delivery pool. CLI/direct Recorder users retain the default unpooled
+lifecycle. Pool outages/timeouts remain unknown/pending, never successful evidence.

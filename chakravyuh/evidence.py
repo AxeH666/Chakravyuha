@@ -11,6 +11,7 @@ import time
 from pathlib import Path
 
 import psycopg
+from psycopg_pool import ConnectionPool
 from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey, Ed25519PublicKey
 
@@ -70,7 +71,7 @@ def sanitize(event: dict) -> dict:
     fields = {"kind", "outcome", "resource", "subject", "sequence", "status", "latency_us", "correlation_id"}
     result = {name: event[name] for name in fields}
     if "action" in event:
-        if event["action"] not in ("login", "renew", "revoke", "disable", "admit", "deny", "read", "unsupported"):
+        if event["action"] not in ("login", "renew", "revoke", "disable", "admit", "deny", "read", "update", "delete", "unsupported"):
             raise EvidenceFailure("invalid lifecycle action")
         result["action"] = event["action"]
     result["timing_status"] = timing_status
@@ -90,14 +91,19 @@ def sanitize(event: dict) -> dict:
 
 
 class Recorder:
-    def __init__(self, connection: dict, key: Ed25519PrivateKey, stream: str):
+    def __init__(self, connection: dict, key: Ed25519PrivateKey, stream: str, *, pool_size=0):
         if not re.fullmatch(r"[a-f0-9]{32}", stream):
             raise EvidenceFailure("invalid stream")
         self.connection, self.key, self.stream = connection, key, stream
+        self.options = dict(connection, connect_timeout=3, options="-c statement_timeout=3000 -c lock_timeout=2000")
+        self.pool = ConnectionPool(kwargs=self.options, min_size=1, max_size=pool_size, timeout=.5, max_waiting=16,
+            check=ConnectionPool.check_connection,
+            max_lifetime=120, max_idle=30, reconnect_timeout=5, open=True) if pool_size else None
 
     def connect(self):
-        return psycopg.connect(**self.connection, connect_timeout=3,
-                               options="-c statement_timeout=3000 -c lock_timeout=2000")
+        # Every lease still commits/rolls back its own transaction. No receipt,
+        # sequence, policy or producer identity is cached in this transport pool.
+        return self.pool.connection() if self.pool else psycopg.connect(**self.options)
 
     def checkpoint(self, count: int, head: str) -> dict:
         return signed({"type": "checkpoint", "stream": self.stream, "count": count, "head": head}, self.key)

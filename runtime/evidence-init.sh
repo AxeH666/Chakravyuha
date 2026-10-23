@@ -13,6 +13,11 @@ CREATE TABLE evidence.records (
     digest text NOT NULL CHECK (length(digest) = 64),
     signature text NOT NULL CHECK (length(signature) = 128)
 );
+-- Source-bound lost-ack recovery must not scan the entire signed history for
+-- each new correlation. This changes lookup cost, not append-only privileges.
+CREATE INDEX evidence_receipt_lookup ON evidence.records
+  (((body::jsonb)->>'producer'), ((body::jsonb)->>'correlation_id'), ordinal DESC)
+  WHERE (body::jsonb)->>'kind' <> 'sequence_rejected';
 GRANT USAGE ON SCHEMA evidence TO evidence_writer;
 GRANT SELECT, INSERT ON evidence.records TO evidence_writer;
 SQL

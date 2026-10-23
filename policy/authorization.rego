@@ -22,3 +22,23 @@ allow if {
 }
 
 decision := {"allow": allow, "revision": data.policy_revision}
+
+# Mutation grants are enabled only by the operator's business deployment data.
+updates := {"user-a": {"customer_a"}, "user-b": {"customer_b"},
+            "service-a": {"config_a"}, "service-b": {"billing_a", "billing_b", "config_b"},
+            "synthetic-admin": {"customer_a", "customer_b", "billing_a", "billing_b"}}
+
+allow if {
+    data.business_enabled == true
+    input.action == "update"
+    input.workload == workloads[input.subject]
+    input.resource in updates[input.subject]
+}
+
+allow if {
+    data.business_enabled == true
+    input.action == "delete"
+    input.subject == "synthetic-admin"
+    input.workload == "browser"
+    input.resource in grants["synthetic-admin"]
+}
