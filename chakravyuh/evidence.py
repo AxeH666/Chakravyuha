@@ -18,8 +18,8 @@ ZERO = "0" * 64
 DOMAIN = b"CHAKRAVYUH-EVIDENCE-v1\0"
 KINDS = {"request", "credential_use", "network_deny", "runtime_observation"}
 OUTCOMES = {"allowed", "denied", "unknown", "failed"}
-RESOURCES = {"health", "synthetic_sink", "runtime"}
-SUBJECTS = {"probe", "legitimate_probe", "negative_probe"}
+RESOURCES = {"health", "synthetic_sink", "runtime", "session"}
+SUBJECTS = {"probe", "legitimate_probe", "negative_probe", "user-a", "user-b", "service-a", "service-b", "synthetic-admin"}
 
 
 class EvidenceFailure(ValueError):
@@ -63,9 +63,17 @@ def sanitize(event: dict) -> dict:
             raise EvidenceFailure("invalid event number")
     if not isinstance(event.get("correlation_id"), str) or not re.fullmatch(r"[a-f0-9]{32}", event["correlation_id"]):
         raise EvidenceFailure("invalid correlation id")
+    timing_status = event.get("timing_status", "measured")
+    if timing_status not in ("measured", "not_measured") or (timing_status == "not_measured" and event["latency_us"] != 0):
+        raise EvidenceFailure("invalid timing status")
     fields = {"kind", "outcome", "resource", "subject", "sequence", "status", "latency_us", "correlation_id"}
     result = {name: event[name] for name in fields}
-    result["discarded_field_count"] = len(set(event) - fields - {"producer"})
+    if "action" in event:
+        if event["action"] not in ("login", "renew", "revoke", "disable", "admit", "deny"):
+            raise EvidenceFailure("invalid lifecycle action")
+        result["action"] = event["action"]
+    result["timing_status"] = timing_status
+    result["discarded_field_count"] = len(set(event) - fields - {"producer", "timing_status", "action"})
     return result
 
 
@@ -112,6 +120,20 @@ class Recorder:
     def count(self) -> int:
         with self.connect() as connection:
             return connection.execute("SELECT count(*) FROM evidence.records").fetchone()[0]
+
+    def receipt(self, producer: str, correlation: str) -> dict | None:
+        if not re.fullmatch(r"[a-f0-9]{32}", correlation):
+            raise EvidenceFailure("invalid receipt reference")
+        with self.connect() as connection:
+            row = connection.execute("SELECT ordinal,body,digest,signature FROM evidence.records "
+                "WHERE (body::jsonb)->>'producer'=%s AND (body::jsonb)->>'correlation_id'=%s "
+                "AND (body::jsonb)->>'kind'<>'sequence_rejected' ORDER BY ordinal DESC LIMIT 1",
+                (producer, correlation)).fetchone()
+        if not row:
+            return None
+        ordinal, body, hashed, signature = row
+        return {"record": {"value": json.loads(body), "signature": signature},
+                "checkpoint": self.checkpoint(ordinal, hashed)}
 
     def export(self):
         """Stream a consistent snapshot without materializing history in the collector."""

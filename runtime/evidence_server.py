@@ -56,6 +56,14 @@ class Handler(BaseHTTPRequestHandler):
             self.respond(503, {"evidence": "unknown", "error": "storage unavailable"})
 
     def do_GET(self):
+        if self.path.startswith("/receipts/") and self.identity() in self.server.producers:
+            try:
+                receipt = self.server.recorder.receipt(self.server.producers[self.identity()], self.path.removeprefix("/receipts/"))
+                return self.respond(200 if receipt else 404, receipt or {"error": "receipt unavailable"})
+            except EvidenceFailure:
+                return self.respond(400, {"error": "invalid receipt reference"})
+            except psycopg.Error:
+                return self.respond(503, {"evidence": "unknown"})
         if self.identity() != "evidence-operator" or self.path not in ("/bundle", "/health"):
             return self.respond(403, {"error": "forbidden"})
         try:

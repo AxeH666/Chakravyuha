@@ -5,4 +5,5 @@
 !runtime/requirements.txt
 !runtime/transport.py
 !runtime/evidence_server.py
+!runtime/session_server.py
 !runtime/Evidence.Dockerfile

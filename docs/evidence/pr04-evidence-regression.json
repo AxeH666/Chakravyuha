@@ -1,0 +1,168 @@
+{
+  "component": "evidence-recorder",
+  "component_result": "PASS",
+  "checks": {
+    "actual_request_recorded": true,
+    "authenticated_wrong_producer_denied": true,
+    "producer_identity_spoof_denied": true,
+    "producer_cannot_export_history": true,
+    "producer_cannot_delete_history": true,
+    "replay_rejected": true,
+    "sequence_gap_rejected": true,
+    "denied_request_recorded": true,
+    "signed_chain_verified": true,
+    "sequence_loss_visible": true,
+    "secret_canaries_redacted": true,
+    "database_role_cannot_rewrite_history": true,
+    "record_tamper_detected": true,
+    "deleted_tail_detected": true,
+    "checkpoint_tamper_detected": true,
+    "local_copy_receipt_verified": true,
+    "copy_overwrite_refused": true,
+    "database_has_no_tcp_network": true,
+    "database_socket_owner_only": true,
+    "bounded_storage_really_full": true,
+    "full_storage_write_visible_unknown": true,
+    "full_storage_never_reports_ingestion_healthy": true,
+    "secrets_absent_from_container_logs": true,
+    "storage_outage_visible_fail_closed": true,
+    "restart_retains_verified_history": true,
+    "concurrent_duplicate_commits_once": true,
+    "concurrent_chain_remains_verifiable": true,
+    "all_required_component_checks_ran": true
+  },
+  "product_acceptance": "NOT TESTED",
+  "off_system_protection": "NOT TESTED",
+  "project": "chakravyuh-evidence-f7b550f8",
+  "inventory": {
+    "engine": "28.4.0",
+    "compose": "2.39.2-desktop.1",
+    "os": "Docker Desktop",
+    "kernel": "6.6.87.2-microsoft-standard-WSL2",
+    "cgroup_version": "2",
+    "security_options": [
+      "name=seccomp,profile=builtin",
+      "name=cgroupns"
+    ],
+    "containment_verified": false,
+    "product_acceptance": "NOT TESTED"
+  },
+  "signing_public_key_hex": "fd8ad133f71ec1e985fb7e0de9d5d3e02d6ee61f2dd042a12376c1dbd819cc64",
+  "receipt_public_key_hex": "9308ee5cafd2734595a5033464083a5ceda6f832ed41840e80eb806ebb2c54d9",
+  "observed_timeline": {
+    "schema_version": 1,
+    "entries": [
+      {
+        "signature": "e184007d2673fba49959789655ec1c11b45aecfcb38210d3bcbc6c1dc0aa18461129cac98b0bb4914980f05eaabc5a4666fab5d6deb4e2e2c143d5a68180bf0d",
+        "value": {
+          "correlation_id": "e8a0c39d12b64feb95201644c22411a0",
+          "discarded_field_count": 2,
+          "kind": "request",
+          "latency_us": 15444,
+          "monotonic_ns": 6896953027652,
+          "ordinal": 1,
+          "outcome": "allowed",
+          "previous": "0000000000000000000000000000000000000000000000000000000000000000",
+          "producer": "transport",
+          "received_ns": 1792786398704689274,
+          "resource": "health",
+          "sequence": 1,
+          "status": 200,
+          "stream": "1a01104e377a4924a22ad384ee7ffa62",
+          "subject": "legitimate_probe",
+          "timing_status": "measured"
+        }
+      },
+      {
+        "signature": "66e6730d7989179f0a8813f69c9f76e2e301c157558112042053febbfb7aafff89a77557cb44922fb8f9b55d5c47365bf944bf61ab7946ff7391c52bd6a42005",
+        "value": {
+          "correlation_id": "e8a0c39d12b64feb95201644c22411a0",
+          "expected": 2,
+          "kind": "sequence_rejected",
+          "monotonic_ns": 6897015134123,
+          "ordinal": 2,
+          "outcome": "unknown",
+          "previous": "6b6a6c948fcccbe115f11f239928fa4b7cd9574ff8d3976ef0ae0b0cbcf66dbe",
+          "producer": "transport",
+          "received": 1,
+          "received_ns": 1792786398766796003,
+          "stream": "1a01104e377a4924a22ad384ee7ffa62"
+        }
+      },
+      {
+        "signature": "6b89e126309a6a5797ef616923816a981ab72d2dcac0a93d552e6fffab0a865f788df409ab521ef7c44fabec7de25e78b5b2489e3b36f8c72b5662d47597110f",
+        "value": {
+          "correlation_id": "e8a0c39d12b64feb95201644c22411a0",
+          "expected": 2,
+          "kind": "sequence_rejected",
+          "monotonic_ns": 6897038236810,
+          "ordinal": 3,
+          "outcome": "unknown",
+          "previous": "35fb7938d2898e402aade76702b24deaa45ab57f27ffcbeee0e5582460e42b16",
+          "producer": "transport",
+          "received": 3,
+          "received_ns": 1792786398789898607,
+          "stream": "1a01104e377a4924a22ad384ee7ffa62"
+        }
+      },
+      {
+        "signature": "060058feea25efd013b73a657449bd9aa6126b8ffa0521e02bd96d972abab262c6d818900a271b8dcef6dbedc83ccee7f88a172f111dbc4ecf9a3182698a5304",
+        "value": {
+          "correlation_id": "d45a4ea6d620432096892f2dcf6392a9",
+          "discarded_field_count": 2,
+          "kind": "request",
+          "latency_us": 6106,
+          "monotonic_ns": 6897062994928,
+          "ordinal": 4,
+          "outcome": "denied",
+          "previous": "adfc238e417ba53c1f81783d096c12809db0d9c9b6d39cfef281aa32f421bb39",
+          "producer": "transport",
+          "received_ns": 1792786398814656846,
+          "resource": "health",
+          "sequence": 2,
+          "status": 403,
+          "stream": "1a01104e377a4924a22ad384ee7ffa62",
+          "subject": "negative_probe",
+          "timing_status": "measured"
+        }
+      }
+    ],
+    "checkpoint": {
+      "signature": "386119467da6a3d81eb78741151db87049c269eade8ac500cd08c38ce94cb0d69842b869647337346a7144b932607882891e9b2079682facc0ba79540d8d2506",
+      "value": {
+        "count": 4,
+        "head": "1cb0559a2ddb265c5ff189c38270ccb727e67b8702bec9eea83c910826d20908",
+        "stream": "1a01104e377a4924a22ad384ee7ffa62",
+        "type": "checkpoint"
+      }
+    }
+  },
+  "copy_receipt": {
+    "value": {
+      "type": "copy_receipt",
+      "bundle_sha256": "8eaa57f8b465a3668468c64404977485cc2ce176949736a7fe7363a272277617",
+      "checkpoint_sha256": "dd896280ebf0fe1c4698c9d4637595847c7efe06807c0a8181441a6d5959e536",
+      "storage_scope": "local_only"
+    },
+    "signature": "26dc56f755ed6dd2e6eb4ba42b971bb9e58ee0e2daa0f72f01d820a5dae4727993f629355371ed48ea28418e9569f9e837ddda026ace60baccba2dff1c4b5008"
+  },
+  "image_ids": {
+    "collector": "sha256:11af3a35363355d7a3c48ca01a8ec35f541e257b6991fdd33176d78e81fbd64f",
+    "database": "sha256:858bb5e98eed02eb8cafbcdc007f9a65d1b613972028944a8ec2133ccaf80d27"
+  },
+  "full_storage_probe": {
+    "last_http_status": 503,
+    "next_producer_sequence": 11,
+    "limit_bytes": 2097152
+  },
+  "source_inputs": {
+    "chakravyuh/evidence_lab.py": "e2e02922d098868f7fe88b3973c37c63b0745b6e49ff8f45a10a6f45fba64fb8",
+    "chakravyuh/evidence.py": "770d5617233dfa72b1cff9f5a6b32179f90710d2757a4a3da31d4730a6e72e1e",
+    "runtime/evidence-compose.yaml": "40b80ad28d60161dca39ef9ef27865d01a55e8af2a50ff395ea14ed741d9889e",
+    "runtime/evidence_server.py": "4601a5e142e2f9565675744dcc9af0acb0e0b53bb2cc7970b097036598ad99a9",
+    "runtime/evidence-init.sh": "c7582ccc5ff5aae0b36405ae76c5ed3a2a55c59d4130f222b87660dd6d92a01e",
+    "runtime/Evidence.Dockerfile": "03bdf730628bffd1d237e4be0f62fc23118bdff21c1050c915cb8f33fedfac7c",
+    "runtime/requirements.txt": "1cdb53545b2e562e5477e083ecb949ca7807c5b9d2d2065f74344a04b7cda6ab"
+  },
+  "cleanup": "owned containers/networks removed; private state retained"
+}

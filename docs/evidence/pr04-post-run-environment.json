@@ -1,0 +1,13 @@
+{
+  "engine": "28.4.0",
+  "compose": "2.39.2-desktop.1",
+  "os": "Docker Desktop",
+  "kernel": "6.6.87.2-microsoft-standard-WSL2",
+  "cgroup_version": "2",
+  "security_options": [
+    "name=seccomp,profile=builtin",
+    "name=cgroupns"
+  ],
+  "containment_verified": false,
+  "product_acceptance": "NOT TESTED"
+}

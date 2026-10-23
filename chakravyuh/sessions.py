@@ -1,0 +1,169 @@
+"""Live opaque sessions with database fencing and registered active operations."""
+
+from __future__ import annotations
+
+import hashlib
+import hmac
+import re
+import secrets
+import time
+import uuid
+from contextlib import contextmanager
+
+import psycopg
+from psycopg.rows import dict_row
+
+TOKEN = re.compile(r"[a-f0-9]{64}\Z")
+IDENTITIES = {"user-a", "user-b", "service-a", "service-b", "synthetic-admin"}
+
+
+class Denied(ValueError):
+    pass
+
+
+def fingerprint(token):
+    if not isinstance(token, str) or not TOKEN.fullmatch(token):
+        raise Denied("invalid credential")
+    return hashlib.sha256(token.encode("ascii")).hexdigest()
+
+
+class Registry:
+    def __init__(self, connection: dict, instance: str):
+        self.connection, self.instance = connection, instance
+
+    def connect(self):
+        return psycopg.connect(**self.connection, connect_timeout=2, row_factory=dict_row,
+                               options="-c statement_timeout=1000 -c lock_timeout=500")
+
+    @staticmethod
+    def audit(connection, principal, outcome, status, action):
+        # This durable outbox contains no credential, cookie, CSRF token or body.
+        correlation = uuid.uuid4().hex
+        connection.execute("INSERT INTO sessions.audit (subject, outcome, status, action, correlation_id) VALUES (%s,%s,%s,%s,%s)",
+                           (principal if principal in IDENTITIES else "negative_probe", outcome, status, action, correlation))
+        return correlation
+
+    @staticmethod
+    def _new_credential(connection, family, epoch, ttl, parent=None):
+        token, csrf, session_id = secrets.token_hex(32), secrets.token_hex(32), uuid.uuid4().hex
+        connection.execute("INSERT INTO sessions.credentials (digest, csrf_digest, id, family, epoch, expires_at, parent) "
+                           "VALUES (%s,%s,%s,%s,%s,clock_timestamp() + %s * interval '1 second',%s)",
+                           (fingerprint(token), fingerprint(csrf), session_id, family, epoch, ttl, parent))
+        return {"token": token, "csrf": csrf, "session_id": session_id, "family": family,
+                "epoch": epoch, "expires_in_seconds": ttl}
+
+    def login(self, bootstrap_token, ttl=300):
+        if type(ttl) is not int or not 1 <= ttl <= 300:
+            raise Denied("invalid lifetime")
+        hashed = fingerprint(bootstrap_token)
+        with self.connect() as connection:
+            principal = connection.execute("SELECT * FROM sessions.principals WHERE bootstrap_digest=%s FOR SHARE", (hashed,)).fetchone()
+            if not principal or not principal["enabled"]:
+                raise Denied("credential denied")
+            family = uuid.uuid4().hex
+            connection.execute("INSERT INTO sessions.families (id, principal, principal_epoch, epoch, state, expires_at) "
+                               "VALUES (%s,%s,%s,1,'active',clock_timestamp()+interval '1 hour')",
+                               (family, principal["id"], principal["epoch"]))
+            credential = self._new_credential(connection, family, 1, ttl)
+            correlation = self.audit(connection, principal["id"], "allowed", 201, "login")
+        return dict(credential, principal=principal["id"], role=principal["role"], evidence_correlation_id=correlation)
+
+    def _locked(self, connection, token, *, exclusive=False, csrf=None):
+        hashed = fingerprint(token)
+        identity = connection.execute("SELECT c.family,f.principal FROM sessions.credentials c "
+                                      "JOIN sessions.families f ON f.id=c.family WHERE c.digest=%s", (hashed,)).fetchone()
+        if not identity:
+            raise Denied("credential denied")
+        # All operations use principal -> family lock order, including disable.
+        principal = connection.execute("SELECT * FROM sessions.principals WHERE id=%s FOR SHARE", (identity["principal"],)).fetchone()
+        lock = "FOR UPDATE" if exclusive else "FOR SHARE"
+        family = connection.execute("SELECT *,expires_at>clock_timestamp() AS unexpired FROM sessions.families WHERE id=%s " + lock,
+                                    (identity["family"],)).fetchone()
+        credential = connection.execute("SELECT *,expires_at>clock_timestamp() AS unexpired FROM sessions.credentials WHERE digest=%s", (hashed,)).fetchone()
+        family_unexpired = connection.execute("SELECT %s > clock_timestamp() AS valid", (family["expires_at"],)).fetchone()["valid"]
+        if (not principal["enabled"] or principal["epoch"] != family["principal_epoch"]
+                or family["state"] != "active" or not family_unexpired or not credential["unexpired"]
+                or credential["revoked"] or credential["epoch"] != family["epoch"]):
+            raise Denied("credential denied")
+        if csrf is not None and not hmac.compare_digest(fingerprint(csrf), credential["csrf_digest"]):
+            raise Denied("CSRF denied")
+        return {"principal": principal["id"], "role": principal["role"], "session_id": credential["id"],
+                "family": family["id"], "epoch": family["epoch"]}
+
+    @contextmanager
+    def guard(self, token, csrf=None):
+        # Keep shared fences through the bounded sensitive effect/output chunk.
+        with self.connect() as connection:
+            identity = self._locked(connection, token, csrf=csrf)
+            identity["evidence_correlation_id"] = self.audit(connection, identity["principal"], "allowed", 200, "admit")
+            yield identity
+
+    def renew(self, token, csrf=None):
+        with self.connect() as connection:
+            identity = self._locked(connection, token, exclusive=True, csrf=csrf)
+            epoch = identity["epoch"] + 1
+            connection.execute("UPDATE sessions.families SET epoch=%s WHERE id=%s", (epoch, identity["family"]))
+            connection.execute("UPDATE sessions.credentials SET revoked=true WHERE family=%s", (identity["family"],))
+            replacement = self._new_credential(connection, identity["family"], epoch, 300, fingerprint(token))
+            correlation = self.audit(connection, identity["principal"], "allowed", 200, "renew")
+        return dict(replacement, principal=identity["principal"], role=identity["role"], evidence_correlation_id=correlation)
+
+    def begin_operation(self, token):
+        with self.connect() as connection:
+            identity = self._locked(connection, token)
+            operation = uuid.uuid4().hex
+            connection.execute("INSERT INTO sessions.operations (id,family,epoch,instance) VALUES (%s,%s,%s,%s)",
+                               (operation, identity["family"], identity["epoch"], self.instance))
+        return operation
+
+    def finish_operation(self, operation):
+        with self.connect() as connection:
+            connection.execute("UPDATE sessions.operations SET closed_at=clock_timestamp() WHERE id=%s AND instance=%s",
+                               (operation, self.instance))
+
+    def revoke(self, *, family=None, principal=None):
+        if (family is None) == (principal is None):
+            raise Denied("one revocation target required")
+        if principal is not None and principal not in IDENTITIES:
+            raise Denied("invalid principal")
+        if family is not None and (not isinstance(family, str) or not re.fullmatch(r"[a-f0-9]{32}", family)):
+            raise Denied("invalid family")
+        started = time.monotonic_ns()
+        with self.connect() as connection:
+            if family:
+                row = connection.execute("SELECT principal FROM sessions.families WHERE id=%s", (family,)).fetchone()
+                if not row:
+                    raise Denied("unknown family")
+                subject = row["principal"]
+                connection.execute("SELECT id FROM sessions.principals WHERE id=%s FOR SHARE", (subject,))
+                families = [family]
+            else:
+                subject = principal
+                connection.execute("UPDATE sessions.principals SET enabled=false,epoch=epoch+1 WHERE id=%s", (principal,))
+                families = [row["id"] for row in connection.execute(
+                    "SELECT id FROM sessions.families WHERE principal=%s ORDER BY id", (principal,))]
+            for target in families:
+                connection.execute("UPDATE sessions.families SET state='revoking',epoch=epoch+1 WHERE id=%s", (target,))
+            correlation = self.audit(connection, subject, "allowed", 200, "disable" if principal else "revoke")
+        # The fence is committed now. Registered streams must actually close.
+        fence_committed_ns = time.monotonic_ns()
+        deadline = time.monotonic() + .8
+        pending = 0
+        while True:
+            with self.connect() as connection:
+                pending = connection.execute("SELECT count(*) AS n FROM sessions.operations WHERE family=ANY(%s) AND closed_at IS NULL", (families,)).fetchone()["n"]
+                if pending == 0:
+                    connection.execute("UPDATE sessions.families SET state='revoked' WHERE id=ANY(%s)", (families,))
+                    break
+            if time.monotonic() >= deadline:
+                break
+            time.sleep(.01)
+        return {"registry_state": "revoking" if pending else "revoked", "active_operations": pending,
+                "families": families, "fence_and_drain_ms": (time.monotonic_ns() - started) / 1e6,
+                "fence_committed_ns": fence_committed_ns,
+                "evidence_correlation_id": correlation,
+                "scope": "registry_and_registered_streams", "end_to_end_revocation": "NOT TESTED"}
+
+    def denied_event(self, status=401):
+        with self.connect() as connection:
+            return self.audit(connection, "negative_probe", "denied", status, "deny")

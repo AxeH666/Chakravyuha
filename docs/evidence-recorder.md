@@ -36,7 +36,9 @@ only and is not a production collector.
 ## Boundaries and protocol
 
 The operator certificate may read `/bundle` and `/health`. The registered producer
-certificate may POST `/events` only. Its certificate determines the producer; a
+certificate may POST `/events` and retrieve only its own signed receipt through
+`/receipts/{correlation_id}`. Receipt lookup supports lost-acknowledgement recovery
+and does not grant history/export access. Its certificate determines the producer; a
 contradictory producer assertion is rejected. Clients cannot update or delete
 records through the API. The database writer can SELECT/INSERT only and cannot
 UPDATE, DELETE, TRUNCATE, DROP or create arbitrary tables. It holds neither the DB
@@ -52,6 +54,8 @@ operator/Docker administrator and DB root remain trusted boundaries.
 
 Events require a positive producer sequence, 32-character hexadecimal correlation
 ID, bounded status/latency numbers and allowlisted kind/outcome/resource/subject.
+Reviewed lifecycle action/timing-status fields support the session registry.
+`not_measured` explicitly distinguishes an unavailable latency from a measurement.
 Raw headers, paths, bodies, prompts and extra fields are dropped **before** signing,
 database insertion or export. This finite vocabulary intentionally requires a
 reviewed schema extension when another control is integrated. Correlation IDs and

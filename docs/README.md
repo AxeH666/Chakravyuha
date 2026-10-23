@@ -8,6 +8,7 @@
 | `pending_answers.md` | Owner inputs needed; keep secrets out, record answers/date, avoid repeated requests |
 | `README.md` | Commands that actually work now; add startup/demo instructions only when implemented |
 | `docs/evidence-recorder.md` | Implemented recorder, signatures, copy protocol, startup and explicit custody limits |
+| `docs/sessions.md` | Registry API, actual stream revocation, cookie/CSRF and durable evidence delivery; keep downstream limits visible |
 | `docs/runtime.md` | Actual Docker/TLS commands and runtime observations |
 | `docs/evidence-format.md` | Actual producer/validator contract and limitations; update with schema changes |
 | `docs/reviews/` | Self-review and independent-review provenance; identify tested commit and scope accurately |
