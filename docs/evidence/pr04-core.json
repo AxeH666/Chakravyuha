@@ -1,0 +1,541 @@
+{
+  "component": "session-registry-core",
+  "component_result": "PASS",
+  "checks": {
+    "valid_identity_admitted": true,
+    "forged_credential_denied": true,
+    "old_rotated_credential_denied": true,
+    "legitimate_renewal_admitted": true,
+    "wrong_csrf_digest_denied": true,
+    "expired_credential_denied": true,
+    "revocation_waited_for_guarded_effect": true,
+    "one_hundred_revoked_tokens_denied": true,
+    "registry_only_revocation_p95_within_target": true,
+    "renew_revoke_race_cannot_resurrect": true,
+    "disabled_bootstrap_cannot_reissue": true,
+    "raw_credentials_not_stored": true,
+    "issued_credentials_stored_as_digests": true,
+    "durable_audit_outbox_exists": true,
+    "disabled_identity_denied_after_restart": true,
+    "registry_outage_fails_closed": true
+  },
+  "product_acceptance": "NOT TESTED",
+  "end_to_end_revocation": "NOT TESTED",
+  "project": "chakravyuh-session-c015c7ef",
+  "limitations": [
+    "HTTP/cookie/CSRF and actual remote stream closure not implemented by this core check.",
+    "No Vault, business DB or runtime dependent handles exist yet."
+  ],
+  "guarded_effect_order": {
+    "effect_completed_ns": 7318556692475,
+    "revocation_returned_ns": 7318572057154
+  },
+  "registry_trials": [
+    {
+      "revoke_and_fresh_probe_ms": 74.361088,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 89.767354,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 26.513741,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 105.853315,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 84.589079,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 86.81978,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 85.380909,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 80.762322,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 83.005109,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 102.64878,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 104.750876,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 25.327953,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 26.03477,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 80.01521,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 96.72192,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 89.480018,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 27.190795,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 89.774007,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 32.561028,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 26.686276,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 165.183447,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 86.79228,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 83.761195,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 91.916363,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 83.451424,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 98.216122,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 101.598131,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 87.60249,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 35.216653,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 41.980768,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 104.056088,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 102.576841,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 111.941034,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 96.99198,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 100.883563,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 90.73484,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 86.707579,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 93.835296,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 166.071259,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 97.326137,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 86.362028,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 87.610907,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 100.903711,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 89.171381,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 90.091559,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 103.146439,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 97.65725,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 97.237776,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 103.670207,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 107.610628,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 95.988683,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 91.033598,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 92.653569,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 96.905101,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 102.844103,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 94.464244,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 92.551896,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 29.493013,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 29.932004,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 106.221424,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 93.513433,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 87.965427,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 86.932337,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 99.532833,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 30.572068,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 97.599947,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 98.448874,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 91.832911,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 92.099562,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 101.286719,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 27.508221,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 95.708184,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 87.291579,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 87.367167,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 88.891966,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 84.361471,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 100.685486,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 167.066615,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 27.575183,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 93.654906,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 90.663164,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 84.965333,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 83.910322,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 87.394424,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 86.665832,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 97.859429,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 84.714502,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 88.632549,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 84.104885,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 91.558456,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 87.792368,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 83.836921,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 33.667482,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 31.054444,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 37.195116,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 77.852955,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 29.681991,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 90.215977,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 27.687625,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    },
+    {
+      "revoke_and_fresh_probe_ms": 82.454925,
+      "fresh_probe_denied": true,
+      "registry_state": "revoked"
+    }
+  ],
+  "registry_latency_ms": {
+    "p95": 106.221424,
+    "maximum": 167.066615,
+    "n": 100
+  },
+  "cleanup": "owned containers/networks removed; private state retained"
+}

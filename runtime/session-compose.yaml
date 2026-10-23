@@ -1,0 +1,40 @@
+services:
+  evidence-db:
+    volumes:
+      - ${CHAKRA_STATE_DIR}/session.password:/run/keys/session.password:ro
+      - ${CHAKRA_STATE_DIR}/session-fixtures.json:/run/keys/session-fixtures.json:ro
+      - ./session-init.sh:/docker-entrypoint-initdb.d/20-sessions.sh:ro
+  sessions:
+    image: chakravyuh-evidence:pr03
+    build:
+      context: ..
+      dockerfile: runtime/Evidence.Dockerfile
+    command: [python, -m, runtime.session_server]
+    user: "${CHAKRA_UID}:${CHAKRA_GID}"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    init: true
+    restart: "no"
+    pids_limit: 32
+    mem_limit: 128m
+    cpus: 0.5
+    tmpfs: ["/tmp:rw,noexec,nosuid,nodev,size=8m,mode=1777"]
+    ports: ["127.0.0.1:${CHAKRA_SESSION_PORT}:8443"]
+    networks: [evidence_ingress]
+    volumes:
+      - ${CHAKRA_STATE_DIR}/pgsocket:/run/pg:ro
+      - ${CHAKRA_STATE_DIR}/session.password:/run/keys/session.password:ro
+      - ${CHAKRA_STATE_DIR}/session.json:/run/keys/session.json:ro
+      - ${CHAKRA_STATE_DIR}/signing.pub:/run/keys/signing.pub:ro
+      - ${CHAKRA_STATE_DIR}/pki/ca.crt:/run/keys/ca.crt:ro
+      - ${CHAKRA_STATE_DIR}/pki/session-server.crt:/run/keys/session-server.crt:ro
+      - ${CHAKRA_STATE_DIR}/pki/session-server.key:/run/keys/session-server.key:ro
+      - ${CHAKRA_STATE_DIR}/pki/recorder.crt:/run/keys/recorder.crt:ro
+      - ${CHAKRA_STATE_DIR}/pki/recorder.key:/run/keys/recorder.key:ro
+    labels:
+      io.chakravyuh.owner: local-poc
+      io.chakravyuh.instance: ${CHAKRA_INSTANCE}
+    logging:
+      driver: json-file
+      options: {max-size: 2m, max-file: "2"}

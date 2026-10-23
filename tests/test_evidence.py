@@ -47,6 +47,14 @@ class EvidenceTests(unittest.TestCase):
                 with self.subTest(field=field, value=value), self.assertRaises(EvidenceFailure):
                     sanitize(dict(self.event, **{field: value}))
 
+    def test_unmeasured_timing_and_lifecycle_labels_cannot_carry_secret_text(self):
+        cleaned = sanitize(dict(self.event, action="revoke", timing_status="not_measured", latency_us=0))
+        self.assertEqual(cleaned["timing_status"], "not_measured")
+        for change in ({"action": "secret-canary"}, {"timing_status": "secret-canary"},
+                       {"timing_status": "not_measured", "latency_us": 123}):
+            with self.assertRaises(EvidenceFailure):
+                sanitize(dict(self.event, **change))
+
     def test_one_hundred_modified_signed_records_rejected(self):
         rejected = 0
         for index in range(100):

@@ -1,0 +1,883 @@
+{
+  "component": "session-registry-http",
+  "component_result": "FAIL",
+  "checks": {
+    "secure_cookie_attributes": true,
+    "caller_headers_cannot_change_identity": true,
+    "forged_cookie_denied": true,
+    "wrong_workload_certificate_denied": true,
+    "cookie_mutation_requires_csrf": true,
+    "cross_origin_mutation_denied": true,
+    "wrong_csrf_denied": true,
+    "denied_mutation_did_not_rotate": true,
+    "legitimate_cookie_renewal": true,
+    "renewed_old_token_denied": true,
+    "renewal_cannot_increase_role": true,
+    "ordinary_client_cannot_revoke_others": true,
+    "login_cannot_select_privilege": true,
+    "expired_session_denied_over_http": true,
+    "registered_stream_closed_before_registry_receipt": true,
+    "stream_effects_preceded_committed_fence": true,
+    "stream_token_followup_denied": true,
+    "parallel_legitimate_work_survives": true,
+    "one_hundred_http_revocations_denied": true,
+    "registry_http_p95_within_one_second": true,
+    "collector_outage_visible_as_pending": true,
+    "session_audit_chain_verified": true,
+    "other_producer_cannot_read_receipt": true,
+    "lost_ack_recovered_without_duplicate_append": true,
+    "disabled_bootstrap_cannot_login_again": true
+  },
+  "product_acceptance": "NOT TESTED",
+  "end_to_end_revocation": "NOT TESTED",
+  "project": "chakravyuh-session-http-38474a83",
+  "limitations": [
+    "Only registry admission and registered bounded HTTP streams exist in this component.",
+    "Vault, business DB connections, broker/runtime handles and native Linux remain untested."
+  ],
+  "stream_observation": {
+    "request_start_ns": 6319672827643,
+    "acknowledged_ns": 6319809444239,
+    "eof_observed_ns": 6319809609914,
+    "receipt": {
+      "active_operations": 0,
+      "end_to_end_revocation": "NOT TESTED",
+      "families": [
+        "f0bf08f274a64bb890ddf8958a4025e4"
+      ],
+      "fence_and_drain_ms": 125.91952,
+      "fence_committed_ns": 6319698475371,
+      "registry_state": "revoked",
+      "scope": "registry_and_registered_streams"
+    },
+    "frames": [
+      {
+        "emitted_ns": 6319645897858,
+        "epoch": 1,
+        "family": "f0bf08f274a64bb890ddf8958a4025e4",
+        "operation": "232e3777d8094ecc9add1de91723904a",
+        "principal": "user-a",
+        "role": "user",
+        "session_id": "9b6c93dc31ab412498cb541a668218a6",
+        "tick": 0
+      }
+    ],
+    "legitimate_statuses": [
+      200,
+      200,
+      200,
+      200,
+      200
+    ],
+    "request_to_eof_ms": 136.782271
+  },
+  "registry_http_trials": [
+    {
+      "start_ns": 6320013741634,
+      "verified_ns": 6320122646905,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 108.905271
+    },
+    {
+      "start_ns": 6320137246432,
+      "verified_ns": 6320223653904,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 86.407472
+    },
+    {
+      "start_ns": 6320240484964,
+      "verified_ns": 6320327419765,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 86.934801
+    },
+    {
+      "start_ns": 6320392572407,
+      "verified_ns": 6320530300411,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 137.728004
+    },
+    {
+      "start_ns": 6320600568797,
+      "verified_ns": 6320691286998,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 90.718201
+    },
+    {
+      "start_ns": 6320712220918,
+      "verified_ns": 6320813971853,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 101.750935
+    },
+    {
+      "start_ns": 6320829473907,
+      "verified_ns": 6320928144606,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 98.670699
+    },
+    {
+      "start_ns": 6320994826416,
+      "verified_ns": 6321097734334,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 102.907918
+    },
+    {
+      "start_ns": 6321114271106,
+      "verified_ns": 6321209387517,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 95.116411
+    },
+    {
+      "start_ns": 6321226499670,
+      "verified_ns": 6321325418345,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 98.918675
+    },
+    {
+      "start_ns": 6321343182608,
+      "verified_ns": 6321435305282,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 92.122674
+    },
+    {
+      "start_ns": 6321501083425,
+      "verified_ns": 6321612058878,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 110.975453
+    },
+    {
+      "start_ns": 6321627895738,
+      "verified_ns": 6321789824890,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 161.929152
+    },
+    {
+      "start_ns": 6321806475023,
+      "verified_ns": 6321900793700,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 94.318677
+    },
+    {
+      "start_ns": 6321916215056,
+      "verified_ns": 6322032641692,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 116.426636
+    },
+    {
+      "start_ns": 6322090611749,
+      "verified_ns": 6322135647473,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 45.035724
+    },
+    {
+      "start_ns": 6322199320907,
+      "verified_ns": 6322289910270,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 90.589363
+    },
+    {
+      "start_ns": 6322307194767,
+      "verified_ns": 6322410918593,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 103.723826
+    },
+    {
+      "start_ns": 6322432144464,
+      "verified_ns": 6322591052105,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 158.907641
+    },
+    {
+      "start_ns": 6322607983971,
+      "verified_ns": 6322704229780,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 96.245809
+    },
+    {
+      "start_ns": 6322721115066,
+      "verified_ns": 6322815586574,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 94.471508
+    },
+    {
+      "start_ns": 6322831002527,
+      "verified_ns": 6322921695432,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 90.692905
+    },
+    {
+      "start_ns": 6322937914983,
+      "verified_ns": 6323023681979,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 85.766996
+    },
+    {
+      "start_ns": 6323094997627,
+      "verified_ns": 6323208265090,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 113.267463
+    },
+    {
+      "start_ns": 6323233650548,
+      "verified_ns": 6323390501211,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 156.850663
+    },
+    {
+      "start_ns": 6323409597060,
+      "verified_ns": 6323501987548,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 92.390488
+    },
+    {
+      "start_ns": 6323519140025,
+      "verified_ns": 6323611770937,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 92.630912
+    },
+    {
+      "start_ns": 6323629430018,
+      "verified_ns": 6323744791532,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 115.361514
+    },
+    {
+      "start_ns": 6323797001512,
+      "verified_ns": 6323896334790,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 99.333278
+    },
+    {
+      "start_ns": 6323917845316,
+      "verified_ns": 6324089187817,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 171.342501
+    },
+    {
+      "start_ns": 6324105538647,
+      "verified_ns": 6324202056387,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 96.51774
+    },
+    {
+      "start_ns": 6324220942613,
+      "verified_ns": 6324317361423,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 96.41881
+    },
+    {
+      "start_ns": 6324336104468,
+      "verified_ns": 6324487400731,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 151.296263
+    },
+    {
+      "start_ns": 6324526636918,
+      "verified_ns": 6324616476895,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 89.839977
+    },
+    {
+      "start_ns": 6324632787934,
+      "verified_ns": 6324731339169,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 98.551235
+    },
+    {
+      "start_ns": 6324794569940,
+      "verified_ns": 6324903137479,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 108.567539
+    },
+    {
+      "start_ns": 6324919389908,
+      "verified_ns": 6325020397569,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 101.007661
+    },
+    {
+      "start_ns": 6325092332586,
+      "verified_ns": 6325205364948,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 113.032362
+    },
+    {
+      "start_ns": 6325222889241,
+      "verified_ns": 6325324900083,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 102.010842
+    },
+    {
+      "start_ns": 6325388851466,
+      "verified_ns": 6325491221956,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 102.37049
+    },
+    {
+      "start_ns": 6325512876837,
+      "verified_ns": 6325604059336,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 91.182499
+    },
+    {
+      "start_ns": 6325620902595,
+      "verified_ns": 6325722255617,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 101.353022
+    },
+    {
+      "start_ns": 6325791485080,
+      "verified_ns": 6325899928543,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 108.443463
+    },
+    {
+      "start_ns": 6325915779905,
+      "verified_ns": 6326018793382,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 103.013477
+    },
+    {
+      "start_ns": 6326035171946,
+      "verified_ns": 6326131252262,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 96.080316
+    },
+    {
+      "start_ns": 6326190948335,
+      "verified_ns": 6326290052393,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 99.104058
+    },
+    {
+      "start_ns": 6326306031074,
+      "verified_ns": 6326393840413,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 87.809339
+    },
+    {
+      "start_ns": 6326411033106,
+      "verified_ns": 6326512524242,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 101.491136
+    },
+    {
+      "start_ns": 6326534213012,
+      "verified_ns": 6326629387774,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 95.174762
+    },
+    {
+      "start_ns": 6326694882678,
+      "verified_ns": 6326812268858,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 117.38618
+    },
+    {
+      "start_ns": 6326830300289,
+      "verified_ns": 6326926510394,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 96.210105
+    },
+    {
+      "start_ns": 6326994357282,
+      "verified_ns": 6327105022558,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 110.665276
+    },
+    {
+      "start_ns": 6327121492717,
+      "verified_ns": 6327217189991,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 95.697274
+    },
+    {
+      "start_ns": 6327233193018,
+      "verified_ns": 6327335869157,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 102.676139
+    },
+    {
+      "start_ns": 6327399515018,
+      "verified_ns": 6327494529978,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 95.01496
+    },
+    {
+      "start_ns": 6327512170810,
+      "verified_ns": 6327608389805,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 96.218995
+    },
+    {
+      "start_ns": 6327623659004,
+      "verified_ns": 6327722771539,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 99.112535
+    },
+    {
+      "start_ns": 6327803251747,
+      "verified_ns": 6327909076791,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 105.825044
+    },
+    {
+      "start_ns": 6327924951393,
+      "verified_ns": 6328015881988,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 90.930595
+    },
+    {
+      "start_ns": 6328031040700,
+      "verified_ns": 6328129816050,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 98.77535
+    },
+    {
+      "start_ns": 6328191734931,
+      "verified_ns": 6328298961414,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 107.226483
+    },
+    {
+      "start_ns": 6328324948781,
+      "verified_ns": 6328430988281,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 106.0395
+    },
+    {
+      "start_ns": 6328497543557,
+      "verified_ns": 6328607310427,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 109.76687
+    },
+    {
+      "start_ns": 6328625105553,
+      "verified_ns": 6328788384232,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 163.278679
+    },
+    {
+      "start_ns": 6328816189411,
+      "verified_ns": 6328918841964,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 102.652553
+    },
+    {
+      "start_ns": 6328935988334,
+      "verified_ns": 6329101623455,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 165.635121
+    },
+    {
+      "start_ns": 6329126474300,
+      "verified_ns": 6329240093235,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 113.618935
+    },
+    {
+      "start_ns": 6329302070593,
+      "verified_ns": 6329408822684,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 106.752091
+    },
+    {
+      "start_ns": 6329425426520,
+      "verified_ns": 6329530144150,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 104.71763
+    },
+    {
+      "start_ns": 6329599427116,
+      "verified_ns": 6329696370994,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 96.943878
+    },
+    {
+      "start_ns": 6329715463079,
+      "verified_ns": 6329823723816,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 108.260737
+    },
+    {
+      "start_ns": 6329840709500,
+      "verified_ns": 6329992267791,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 151.558291
+    },
+    {
+      "start_ns": 6330011085796,
+      "verified_ns": 6330100273719,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 89.187923
+    },
+    {
+      "start_ns": 6330116040912,
+      "verified_ns": 6330228792996,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 112.752084
+    },
+    {
+      "start_ns": 6330244853679,
+      "verified_ns": 6330331131570,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 86.277891
+    },
+    {
+      "start_ns": 6330396638394,
+      "verified_ns": 6330505552880,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 108.914486
+    },
+    {
+      "start_ns": 6330521940112,
+      "verified_ns": 6330624139786,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 102.199674
+    },
+    {
+      "start_ns": 6330692283830,
+      "verified_ns": 6330792093737,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 99.809907
+    },
+    {
+      "start_ns": 6330810369613,
+      "verified_ns": 6330900240572,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 89.870959
+    },
+    {
+      "start_ns": 6330916380433,
+      "verified_ns": 6331021683176,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 105.302743
+    },
+    {
+      "start_ns": 6331038200179,
+      "verified_ns": 6331131745864,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 93.545685
+    },
+    {
+      "start_ns": 6331203791162,
+      "verified_ns": 6331296436395,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 92.645233
+    },
+    {
+      "start_ns": 6331314433735,
+      "verified_ns": 6331412879386,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 98.445651
+    },
+    {
+      "start_ns": 6331429925493,
+      "verified_ns": 6331521267148,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 91.341655
+    },
+    {
+      "start_ns": 6331536925927,
+      "verified_ns": 6331688486332,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 151.560405
+    },
+    {
+      "start_ns": 6331711576984,
+      "verified_ns": 6331799930493,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 88.353509
+    },
+    {
+      "start_ns": 6331817951114,
+      "verified_ns": 6331911589399,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 93.638285
+    },
+    {
+      "start_ns": 6331928079940,
+      "verified_ns": 6332024034298,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 95.954358
+    },
+    {
+      "start_ns": 6332090034546,
+      "verified_ns": 6332139755854,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 49.721308
+    },
+    {
+      "start_ns": 6332199179530,
+      "verified_ns": 6332293351785,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 94.172255
+    },
+    {
+      "start_ns": 6332309861815,
+      "verified_ns": 6332407304450,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 97.442635
+    },
+    {
+      "start_ns": 6332423101227,
+      "verified_ns": 6332531112884,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 108.011657
+    },
+    {
+      "start_ns": 6332590413632,
+      "verified_ns": 6332694917728,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 104.504096
+    },
+    {
+      "start_ns": 6332718517792,
+      "verified_ns": 6332821123384,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 102.605592
+    },
+    {
+      "start_ns": 6332893585365,
+      "verified_ns": 6332939648281,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 46.062916
+    },
+    {
+      "start_ns": 6332997631673,
+      "verified_ns": 6333090761531,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 93.129858
+    },
+    {
+      "start_ns": 6333111043783,
+      "verified_ns": 6333206722369,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 95.678586
+    },
+    {
+      "start_ns": 6333221495722,
+      "verified_ns": 6333330875844,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 109.380122
+    },
+    {
+      "start_ns": 6333398777872,
+      "verified_ns": 6333489542634,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 90.764762
+    },
+    {
+      "start_ns": 6333507787084,
+      "verified_ns": 6333604581260,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "revocation_and_fresh_probe_ms": 96.794176
+    }
+  ],
+  "registry_http_latency_ms": {
+    "p95": 156.850663,
+    "maximum": 171.342501,
+    "n": 100
+  },
+  "cleanup": "owned containers/networks removed; private state retained",
+  "failure_annotation": "Restart harness rebuilt changed sources, replaced the sender container and then used its old ID. Readiness now performs no builds; source digests are frozen and checked during HTTP runs."
+}

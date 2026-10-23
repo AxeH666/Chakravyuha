@@ -32,3 +32,7 @@ Full product startup and CEO demonstration commands remain pending their compone
 
 The [Silent Watchman recorder](docs/evidence-recorder.md) documents actual ingestion,
 integrity/copy verification, startup and local integration commands.
+
+The [live session registry](docs/sessions.md) adds real credential renewal/revocation,
+CSRF-protected cookies and bounded streams. Its component probes retain actual
+100-trial measurements; full downstream revocation remains NOT TESTED.
