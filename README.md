@@ -54,7 +54,13 @@ local functional cohort, shared-component regressions and separate independent r
 PR08 is merged. The measured latency target remains failed;
 full-product acceptance and deferred infrastructure validation are incomplete.
 
-The [backup/recovery component](docs/backup-recovery.md) is in development in PR09.
-Independent review found two audit/resume defects in the initial candidate.
-Both fixes now pass 67 unit and 69 full native checks; exact-head independent
-re-review and independent storage validation remain incomplete.
+The [backup/recovery component](docs/backup-recovery.md) passed independent
+re-review and merged in PR09. Both initial audit/resume defects are fixed;
+67 unit, 69 native and 16 extra adversarial checks passed independently.
+Independent storage/custody and full G11 remain untested. PR10 protected artifact
+lifecycle is in progress.
+
+The [protected artifact lifecycle](docs/protected-artifacts.md) has passed an
+84-test unit suite and 81 native artifact checks, including real rotation,
+verified execution and recovery. The 69-check legacy backup regression also passed. PR10 is ready for
+separate review; no full product acceptance is claimed.

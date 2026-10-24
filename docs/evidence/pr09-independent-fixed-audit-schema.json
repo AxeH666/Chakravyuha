@@ -1,0 +1,24 @@
+{
+  "reviewed_sha": "0334ddee498f07cd87bae388cf3113a0073fad10",
+  "cases": {
+    "boolean_sequence": true,
+    "float_sequence": true,
+    "unknown_action": true,
+    "array_action": true,
+    "integer_instance": true,
+    "short_instance": true,
+    "null_correlation": true,
+    "uppercase_correlation": true,
+    "integer_snapshot": true,
+    "short_snapshot": true,
+    "array_destination": true,
+    "invalid_destination": true,
+    "wrong_storage_scope": true,
+    "wrong_previous": true,
+    "wrong_schema": true,
+    "unsigned_tail_field": true
+  },
+  "valid_control": true,
+  "private_fixture_removed": true,
+  "passed": true
+}

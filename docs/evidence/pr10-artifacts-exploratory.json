@@ -1,0 +1,1050 @@
+{
+  "component": "protected-artifact-lifecycle",
+  "component_result": "PASS",
+  "product_acceptance": "NOT TESTED",
+  "native_linux": "NOT TESTED",
+  "independent_storage": "NOT TESTED",
+  "project": "chakravyuh-artifact-e210345b",
+  "checks": {
+    "scoped_login_buildera": true,
+    "native_encrypt_positive_asource": true,
+    "native_encrypt_positive_aconfiguration": true,
+    "native_encrypt_positive_abuild": true,
+    "scope_purpose_escalation_denials_buildera": true,
+    "revoked_artifact_token_denied_buildera": true,
+    "scoped_login_deployera": true,
+    "native_decrypt_positive_asource": true,
+    "native_decrypt_positive_aconfiguration": true,
+    "native_decrypt_positive_abuild": true,
+    "scope_purpose_escalation_denials_deployera": true,
+    "revoked_artifact_token_denied_deployera": true,
+    "scoped_login_builderb": true,
+    "native_encrypt_positive_bsource": true,
+    "native_encrypt_positive_bconfiguration": true,
+    "native_encrypt_positive_bbuild": true,
+    "scope_purpose_escalation_denials_builderb": true,
+    "revoked_artifact_token_denied_builderb": true,
+    "scoped_login_deployerb": true,
+    "native_decrypt_positive_bsource": true,
+    "native_decrypt_positive_bconfiguration": true,
+    "native_decrypt_positive_bbuild": true,
+    "scope_purpose_escalation_denials_deployerb": true,
+    "revoked_artifact_token_denied_deployerb": true,
+    "unapproved_actor_denied_service-a": true,
+    "unapproved_actor_denied_service-b": true,
+    "unapproved_actor_denied_synthetic-admin": true,
+    "unapproved_actor_denied_drona": true,
+    "unapproved_actor_denied_decoy": true,
+    "unapproved_actor_denied_vault-backup": true,
+    "unapproved_actor_denied_crypto-issuer-a": true,
+    "resource_issuer_cleanup_verified": true,
+    "exact_runtime_result_5cdbf3133d794ec3bbcf2eb7cb0130da_a": true,
+    "runtime_can_read_own_code_5cdbf3133d794ec3bbcf2eb7cb0130da_a": true,
+    "runtime_controls_5cdbf3133d794ec3bbcf2eb7cb0130da_a": true,
+    "exact_runtime_result_5cdbf3133d794ec3bbcf2eb7cb0130da_b": true,
+    "runtime_can_read_own_code_5cdbf3133d794ec3bbcf2eb7cb0130da_b": true,
+    "runtime_controls_5cdbf3133d794ec3bbcf2eb7cb0130da_b": true,
+    "modified_ciphertext_denied_before_create": true,
+    "unsigned_metadata_denied_before_create": true,
+    "foreign_signer_denied_before_create": true,
+    "runtime_output_limit_bounded_and_cleaned": true,
+    "runtime_deadline_bounded_and_cleaned": true,
+    "protected_artifact_plaintext_absent_in_state": true,
+    "pinned_image_layer_plaintext_scan": true,
+    "valid_signed_old_release_denied_before_create": true,
+    "old_backup_cannot_lower_external_version_policy": true,
+    "old_artifact_token_denied_after_recovery": true,
+    "restored_catalog_matches_exact_ciphertext": true,
+    "exact_runtime_result_6bcfcafee37c47e7a8e843e6636d704a_a": true,
+    "runtime_can_read_own_code_6bcfcafee37c47e7a8e843e6636d704a_a": true,
+    "runtime_controls_6bcfcafee37c47e7a8e843e6636d704a_a": true,
+    "restored_native_decrypt_asource": true,
+    "restored_native_decrypt_aconfiguration": true,
+    "restored_native_decrypt_abuild": true,
+    "exact_runtime_result_6bcfcafee37c47e7a8e843e6636d704a_b": true,
+    "runtime_can_read_own_code_6bcfcafee37c47e7a8e843e6636d704a_b": true,
+    "runtime_controls_6bcfcafee37c47e7a8e843e6636d704a_b": true,
+    "restored_native_decrypt_bsource": true,
+    "restored_native_decrypt_bconfiguration": true,
+    "restored_native_decrypt_bbuild": true,
+    "restored_six_native_artifact_keys": true,
+    "all_source_inputs_unchanged": true,
+    "public_report_has_no_private_artifact_markers": true
+  },
+  "phase": "complete",
+  "source_inputs": {
+    "chakravyuh/__init__.py": "41c447c39a408eb6e23a7fbe62700a3d652ca05c57ca40ffe9acda1483ef2ddd",
+    "chakravyuh/acceptance.py": "6202ee91b4dc592495a414521ed6147e1f874f63eb5b065b6b9eb98b241661b3",
+    "chakravyuh/artifact_lab.py": "8fcfc530f4c2f89be0afd77e63c2835d8657b4909c80eecc9f6133cb94d45be8",
+    "chakravyuh/artifact_probe.py": "9f221a66c26b27b4db666857270a4fe95ac04a544f8431d59e17d0970a92017c",
+    "chakravyuh/artifact_store.py": "a8c25e8f99e30c0e3f0a4d57f926eeba778b824fe6d14001aa3efa9fac6bd7ee",
+    "chakravyuh/artifact_vault.py": "50f83ba83853c66aeab3d01546895ec96991e9b46fc45969446a5ba9c417c558",
+    "chakravyuh/authorization.py": "a67fc1466e589f75ffe10c864533d701bf9c0fb7b63f112bb4d7178956392171",
+    "chakravyuh/authorization_lab.py": "112e80275bff7bae6fe24cac9c9b138c358c620790bfc6fbd536ae7a3d3ca7df",
+    "chakravyuh/authorization_probe.py": "0592900bfd9120a7c495605d29db394d49e8344dccfd3fcf64539cffdb341d81",
+    "chakravyuh/backup_lab.py": "9605c8cf1f3324a76fbe6b23b54d2df6a25d5657a5a3ba90e9457de1693bd6f2",
+    "chakravyuh/backup_probe.py": "d3025f896b3e1ed286b17ac00a668b4b139f680b983743e6076a7f8e13e6384f",
+    "chakravyuh/backup_store.py": "628fea48c96d9503241532343fa791ebdfe754788f697c771e63b263953c3bbc",
+    "chakravyuh/backup_vault.py": "ea101dc58d12186fe5a2b5497538f228f30f55bc42211a4890051092fb61ccd9",
+    "chakravyuh/business.py": "9e8c60aa8f5e86c6d7db382b29bc3ca5dd6d89c0acab63d0ac16d88eb8538dd6",
+    "chakravyuh/business_lab.py": "7c061539f7991fb0409129012402177c0fae3d59794e690ff82b99210c61ad7a",
+    "chakravyuh/business_probe.py": "188125f8365917ca0d28eeabad622acb4dc6e4c99588e2a9d597650200412629",
+    "chakravyuh/evidence.py": "87d9166f9f6a7ceec55a3025c25a622760f870fe26f0d5e8f20fec28a23b3622",
+    "chakravyuh/evidence_lab.py": "e2e02922d098868f7fe88b3973c37c63b0745b6e49ff8f45a10a6f45fba64fb8",
+    "chakravyuh/resource_access.py": "9abb2abadecee746ef67d69aaeb125d3894bde2f40c82fa5764da7e584c14135",
+    "chakravyuh/resource_benchmark.py": "863cf83cb5c99ca7900b2c9fb612062050603b2673a5a2d9380afa9dc40b2d5e",
+    "chakravyuh/resource_fault_probe.py": "31c25ffbf07943a2e9a3eda4101a6a0df194159008ba1283dcfaaf24d435132d",
+    "chakravyuh/resource_lab.py": "a9b92cdb4dd879eec3cc595c4eadd1d8b07367de6d3c9c1328f8c1ea5eed245b",
+    "chakravyuh/resource_probe.py": "a514dc7776b1bee5bc821a3aa2c041b3ec05cfa45de7bbfd370e0877ea0a9412",
+    "chakravyuh/resource_validation.py": "d3670f6f5dc8c99b512e72b77a1caf0b6edcd8cdfc8713e095d0107e6e774ef1",
+    "chakravyuh/resource_vault.py": "0d09ab298232062e4104b3e4311b79ebd1c0bc8813e5564bff374ab6ceffdb02",
+    "chakravyuh/runtime.py": "278700b40b49da08f47e7742d8befc19ce37bc192ba56aafcc8a46217c5f3dd5",
+    "chakravyuh/session_lab.py": "e69bc21bef80784909d022440bbb22dc00138915822d40cb48f2af0cff7f2470",
+    "chakravyuh/session_probe.py": "fbfbae8aedc5fbd52eadb5edc47ddd7a8d3444ad1d46b95663b0c5fe7b2e94c4",
+    "chakravyuh/sessions.py": "d850a05bb9d001d58127eeef787c8e5db48b64ac665fad990dd1bb9442fb6bfd",
+    "chakravyuh/vault.py": "fc5f98484a475d54353c1c69d8078537caee12d29985126a8bfd47608e301dde",
+    "chakravyuh/vault_audit.py": "1bcac3cd08a0ac403d655b23e27fd97ce8ce53f4f75dab0c006d7d1e80b74d85",
+    "chakravyuh/vault_lab.py": "4b5d09a9f5fa431bd4fb64f1c51067fe8e2cad9a02c7a399dd302bce44509a93",
+    "chakravyuh/vault_probe.py": "5a024eae5578e89f8abf69bd1b452ca7fa000f614ecb19776b036f87f1aea60a",
+    "runtime/Dockerfile": "5b2db3baec1a1cec799dcddda168cd1f516851b96aed3195309673dd0c770fc7",
+    "runtime/Evidence.Dockerfile": "31a2c9d9589b1cc11b52ac7dbf0ab4caebff12321c63d1e18ff4ad97649c7f3e",
+    "runtime/artifact_loader.py": "f62ee586c3f2cb19a38854fd244df8dd3dce6c26d7871f6bf50b033100afdc54",
+    "runtime/authorization-compose.yaml": "8c6e915afa0db1ff0e7158771a52142d7b93a19618e979305e4558fb2eea5f69",
+    "runtime/authorization-init.sh": "b6f729c376d4f4c1488510408334959f1c56ec721a546ac33d60d9a7c103bd9a",
+    "runtime/authorization_fixture.py": "0353220492a459fa2ae83055c07118c512b108665821316de14d492c8855284b",
+    "runtime/authorization_server.py": "24b3a265e5a68ba63a662bf287649dfc55c7715ed3794e8aa9a7ea3665ccd189",
+    "runtime/business-compose.yaml": "a677510b1d4959e381ce94377a60044c8834ad64aae65f7fc3da032617225a6f",
+    "runtime/business-init.sh": "5c75ba63c27b18576b1c983e0690679d1a2ecc42b5a1e299bbf387547703ef98",
+    "runtime/business_server.py": "c9ed3315e916519f5deb731b2298e7ecdced641e7d39873f40927c24ba103e2f",
+    "runtime/compose.yaml": "c9a0210744b22ac3fab5426dd94ec6d48004456073f0ef41f8c153f53e75214c",
+    "runtime/evidence-compose.yaml": "40b80ad28d60161dca39ef9ef27865d01a55e8af2a50ff395ea14ed741d9889e",
+    "runtime/evidence-init.sh": "37c76e5a4ac1114abae99e6dc10cdbdfe4043a02947f9d1b3ff86c6432e416f3",
+    "runtime/evidence_server.py": "5b4268db78f62a55d7026eddba5f241ae0d73ff72b6486dd09e3880a1228719e",
+    "runtime/probe.py": "28f2ec6c260913484e2119717195b2c3d9500dc447f99d59b753489aac5db8a6",
+    "runtime/requirements.txt": "743b612416fa95d58c32094bf42279245dfb5748ef8a0d84b6f98397bf6ded87",
+    "runtime/resource-compose.yaml": "d49ed2c00d5e03e832f47e3e384487fbe09e2303eae48f3fa681a420e3787733",
+    "runtime/resource-init.sql": "f9b4f44bf90c49b32474e1af8ff29a1637289c2ad6a6498c54689b92cc087d7c",
+    "runtime/session-compose.yaml": "68b8e4ed39376361cc2bff6318d311bc3474a5645c400d8a9363fcb70666ed4e",
+    "runtime/session-init.sh": "dfa1da1293aa4ab8d25101a371864bebf35e0151e293cdd9c1624651c9170023",
+    "runtime/session_server.py": "1eda3709533e67abe1a79318528054d93100dce573f0fb2c8f7f7a51ff67f5b3",
+    "runtime/transport.py": "8b2b909e284bc2696f1f27766379d72fd5c96eb3d07ab0e5cca908c94b8cbac1",
+    "runtime/vault-compose.yaml": "1927836391bca56d67d5f3f5da5ebcebd34c4ab9f3a1535518c6af7ca4b23ed3",
+    "policy/api.rego": "a34f701e02c818184be12c0cea481f21f4f5e5597dde8aa80c3b2e695a026139",
+    "policy/authorization.rego": "4939c63c1ed0de09cace1b1d2ceaa83c5e733c2de504ec994c091a5fd8274af7",
+    "policy/authorization_test.rego": "3f46250fbfff771d2586cf1ebb9ca125a3a9cc5d1a36d41b38550e11d80cad41",
+    "tests/fixtures/resource_rogue.py": "8a51a4cccc97611de261934000fd6100fc12fa47bfeda63594249fc57fbb68ad",
+    "contracts/business-baseline-v1.json": "396a30eafe4883296103b42216dba87f0fa1a12fdfdc3f2cec02650ef9a979cc",
+    "uv.lock": "2bbb84d1680a038eb869236f78311f7396319836a9b5be3deaf0903f6d67a569"
+  },
+  "launches": [
+    {
+      "receipt": {
+        "value": {
+          "schema": "verified-artifact-launch-v1",
+          "correlation": "0b1d980146d54d0fa44c27d15b0ea4a5",
+          "scope": "a",
+          "version": 1,
+          "artifact_digest": "b53760bef2531a4e49ebc235a72d4c12c1078f45db4c53b64045a76381fe5b32",
+          "container_id": "0d5b687f3def9f9e90f7c977fb78b8b99f544bdbabb8e19ec97752947ecfca00",
+          "image_id": "sha256:6a0e06f5ba0b373d051aabd3fffb9b873f27f9a2a3a14bcbe37dee6f0e3bbc70",
+          "exit_code": 0,
+          "output_sha256": "49420c5cc9b0f3d79526b04c2a452e766a9a246dc11bd8609181270dc90a530e",
+          "inspection_sha256": "e4591dd567e2b846a569779e7397c439263a46c75604f4efc3dc9bf2b375707b",
+          "independent_storage": "NOT TESTED"
+        },
+        "signature": "4de07c50cad6201952b8e23e7ba46d83af98e6f90fb634c7287985686f56383fc0ffc7f71ceb0b31d07d1a2c5c12c3cbdd7a245060126fe6e1b5196c58704f0d"
+      },
+      "audit": {
+        "value": {
+          "schema": "backup-audit-v1",
+          "sequence": 2,
+          "action": "artifact_launch_completed",
+          "correlation": "0b1d980146d54d0fa44c27d15b0ea4a5",
+          "instance": "5cdbf3133d794ec3bbcf2eb7cb0130da",
+          "snapshot": null,
+          "destination": null,
+          "previous": "15ffe3e74c79bafcae80eab139b0ee9b0c286b3d6a0acde94f33deb2b768567d",
+          "storage_scope": "local_only"
+        },
+        "signature": "5f7607ff316aa7f846991027116117b551b9d0b4e7e90ea99bc3eb582858ac7a61eb4f11e736f41e59233dc99ac2fd8b7a966f50c6e4c9d17f6e2b061d6dbd0e"
+      },
+      "result": {
+        "result": {
+          "total": 6,
+          "tag_sha256": "e348f6194adb06c58520a015a0cbadac88285bed271d10948d76a2c1a1be8360"
+        },
+        "source_sha256": "554f9693dde8c6201d46f002d476572f4afce1d8907d88f68589431449ed8322",
+        "runtime_can_read_own_code": true,
+        "core_dump_limit": [
+          0,
+          0
+        ],
+        "swap_max": "0"
+      },
+      "runtime": {
+        "container_id": "0d5b687f3def9f9e90f7c977fb78b8b99f544bdbabb8e19ec97752947ecfca00",
+        "image_id": "sha256:6a0e06f5ba0b373d051aabd3fffb9b873f27f9a2a3a14bcbe37dee6f0e3bbc70",
+        "network": "none",
+        "read_only": true,
+        "cap_drop": [
+          "ALL"
+        ],
+        "security_opt": [
+          "no-new-privileges:true"
+        ],
+        "memory": 67108864,
+        "memory_swap": 67108864,
+        "pids_limit": 16,
+        "log_driver": "none",
+        "user": "1000:1000",
+        "mounts": [
+          {
+            "Type": "bind",
+            "Source": "/home/axehe/chakravyuha/runtime/artifact_loader.py",
+            "Destination": "/loader.py",
+            "Mode": "",
+            "RW": false,
+            "Propagation": "rprivate"
+          }
+        ],
+        "environment": [
+          "PATH=/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+          "LANG=C.UTF-8",
+          "GPG_KEY=7169605F62C751356D054A26A821E680E5FA6305",
+          "PYTHON_VERSION=3.12.15",
+          "PYTHON_SHA256=c2c4321961fab0fb999d66e0cecf521c2ab3994c7992873ea99e306c1094fd5a"
+        ],
+        "exit_code": 0
+      }
+    },
+    {
+      "receipt": {
+        "value": {
+          "schema": "verified-artifact-launch-v1",
+          "correlation": "7f162e092c3145019f732f32cb2f909b",
+          "scope": "b",
+          "version": 1,
+          "artifact_digest": "94b6a3a031b9035334049908b888a44fe916600edbdc0385b9a588e15ff3ee0c",
+          "container_id": "0d20595dcf7a1d58e847351d7853ccfd8fc9184b9394b1a3333ee7177500ac81",
+          "image_id": "sha256:6a0e06f5ba0b373d051aabd3fffb9b873f27f9a2a3a14bcbe37dee6f0e3bbc70",
+          "exit_code": 0,
+          "output_sha256": "1814b6731e9050fe792bc03ee48264e49fbdd19c21e1d27d25d3963ae6488655",
+          "inspection_sha256": "9982c1bfc49c1faa25ce4901f78d62aa85b73064f38f08628cff22956513ac7d",
+          "independent_storage": "NOT TESTED"
+        },
+        "signature": "433a9dd09f8c191b1619302a665730f23c96d1d02db9b43ae02ef6dc2c2273f4981fc2ec80c4941ad01ccfdb4dc5bfc2411cc0c9ded903f4ecb5e4911c5a0a02"
+      },
+      "audit": {
+        "value": {
+          "schema": "backup-audit-v1",
+          "sequence": 4,
+          "action": "artifact_launch_completed",
+          "correlation": "7f162e092c3145019f732f32cb2f909b",
+          "instance": "5cdbf3133d794ec3bbcf2eb7cb0130da",
+          "snapshot": null,
+          "destination": null,
+          "previous": "cdfe9f822f51a731c47fec4d462a802c5e022da976ad9e88ebba4fe75c8cd0b5",
+          "storage_scope": "local_only"
+        },
+        "signature": "f1dcaf310b85766830eb5c860d695c4f4bf520932337250dd33c56fbe398300d98c0097ed93827f35cdde03affc009cfe39de021e171c89476f8ede5afd7c90e"
+      },
+      "result": {
+        "result": {
+          "total": 6,
+          "tag_sha256": "4a41d79d509c5fc497be07a066334d82d2a70c623c7668e6c9d67a034ae65404"
+        },
+        "source_sha256": "d4999d6ed2400d58ab7de849278d9836f88e43659aba8f8b425c8a933e586095",
+        "runtime_can_read_own_code": true,
+        "core_dump_limit": [
+          0,
+          0
+        ],
+        "swap_max": "0"
+      },
+      "runtime": {
+        "container_id": "0d20595dcf7a1d58e847351d7853ccfd8fc9184b9394b1a3333ee7177500ac81",
+        "image_id": "sha256:6a0e06f5ba0b373d051aabd3fffb9b873f27f9a2a3a14bcbe37dee6f0e3bbc70",
+        "network": "none",
+        "read_only": true,
+        "cap_drop": [
+          "ALL"
+        ],
+        "security_opt": [
+          "no-new-privileges:true"
+        ],
+        "memory": 67108864,
+        "memory_swap": 67108864,
+        "pids_limit": 16,
+        "log_driver": "none",
+        "user": "1000:1000",
+        "mounts": [
+          {
+            "Type": "bind",
+            "Source": "/home/axehe/chakravyuha/runtime/artifact_loader.py",
+            "Destination": "/loader.py",
+            "Mode": "",
+            "RW": false,
+            "Propagation": "rprivate"
+          }
+        ],
+        "environment": [
+          "PATH=/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+          "LANG=C.UTF-8",
+          "GPG_KEY=7169605F62C751356D054A26A821E680E5FA6305",
+          "PYTHON_VERSION=3.12.15",
+          "PYTHON_SHA256=c2c4321961fab0fb999d66e0cecf521c2ab3994c7992873ea99e306c1094fd5a"
+        ],
+        "exit_code": 0
+      }
+    },
+    {
+      "receipt": {
+        "value": {
+          "schema": "verified-artifact-launch-v1",
+          "correlation": "15d142fa7b2041eb9a8a19b8bb929831",
+          "scope": "a",
+          "version": 2,
+          "artifact_digest": "758324959832e659944534b7e4196929008eaaacb6103fb30897d8e4487d014f",
+          "container_id": "a31d98626a1fd285f85a73f460fcefd9cea0f809c49af89c01747bfecb53d485",
+          "image_id": "sha256:6a0e06f5ba0b373d051aabd3fffb9b873f27f9a2a3a14bcbe37dee6f0e3bbc70",
+          "exit_code": 0,
+          "output_sha256": "ecc810dc49343ffeddec199c8ee914b7d6f1558a8e1702a4d8030d2456a0ee56",
+          "inspection_sha256": "22ccf7da4efbd88fe01e6f0c2f47692ad6decc0fedd61487ea33b0433eabdf8e",
+          "independent_storage": "NOT TESTED"
+        },
+        "signature": "93b8117bef297b86ffcf4a07c592411edd02bfca64a05bf8bcd364afa91ac0d2a80ef26d4b5a881791b3590be0c971275ef3df3aa936efbfc2025c1333c10a07"
+      },
+      "audit": {
+        "value": {
+          "schema": "backup-audit-v1",
+          "sequence": 2,
+          "action": "artifact_launch_completed",
+          "correlation": "15d142fa7b2041eb9a8a19b8bb929831",
+          "instance": "6bcfcafee37c47e7a8e843e6636d704a",
+          "snapshot": null,
+          "destination": null,
+          "previous": "bf1e8ac068f6bdb2bc817bfa85bd912eb0700d2d3df50e6bce26c91d84224c43",
+          "storage_scope": "local_only"
+        },
+        "signature": "5fdb7e6d1dd96c0c6fee220af558cb403468f2af5b8fcd74d730ea85a2e5607b745a2f6f9ffc4ca4028545377ecf986e68be9504a743a45f38c0a0c7609cd404"
+      },
+      "result": {
+        "result": {
+          "total": 7,
+          "tag_sha256": "5cb941814b09cc40dadc349b42481ab74298090d6f0878a9e92a5a93326269ac"
+        },
+        "source_sha256": "65a29d2bc785bdf3ceaca75823ba39897aff152241aa9faaddb6bb7abcfed24b",
+        "runtime_can_read_own_code": true,
+        "core_dump_limit": [
+          0,
+          0
+        ],
+        "swap_max": "0"
+      },
+      "runtime": {
+        "container_id": "a31d98626a1fd285f85a73f460fcefd9cea0f809c49af89c01747bfecb53d485",
+        "image_id": "sha256:6a0e06f5ba0b373d051aabd3fffb9b873f27f9a2a3a14bcbe37dee6f0e3bbc70",
+        "network": "none",
+        "read_only": true,
+        "cap_drop": [
+          "ALL"
+        ],
+        "security_opt": [
+          "no-new-privileges:true"
+        ],
+        "memory": 67108864,
+        "memory_swap": 67108864,
+        "pids_limit": 16,
+        "log_driver": "none",
+        "user": "1000:1000",
+        "mounts": [
+          {
+            "Type": "bind",
+            "Source": "/home/axehe/chakravyuha/runtime/artifact_loader.py",
+            "Destination": "/loader.py",
+            "Mode": "",
+            "RW": false,
+            "Propagation": "rprivate"
+          }
+        ],
+        "environment": [
+          "PATH=/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+          "LANG=C.UTF-8",
+          "GPG_KEY=7169605F62C751356D054A26A821E680E5FA6305",
+          "PYTHON_VERSION=3.12.15",
+          "PYTHON_SHA256=c2c4321961fab0fb999d66e0cecf521c2ab3994c7992873ea99e306c1094fd5a"
+        ],
+        "exit_code": 0
+      }
+    },
+    {
+      "receipt": {
+        "value": {
+          "schema": "verified-artifact-launch-v1",
+          "correlation": "c6c33d4c155c414e83a662e862db133e",
+          "scope": "b",
+          "version": 4,
+          "artifact_digest": "0c60d1179e5b017be074641ce092b332efbf008abbb1e98a7cf4ac71934bf105",
+          "container_id": "e7c70430cb9c9eb94904af35787306c96398a2b9028560d375633669fb669ec9",
+          "image_id": "sha256:6a0e06f5ba0b373d051aabd3fffb9b873f27f9a2a3a14bcbe37dee6f0e3bbc70",
+          "exit_code": 0,
+          "output_sha256": "b523f01ee164ec36e7e9d1a616638b654de5d6bd5589f8d102a773204e676e2d",
+          "inspection_sha256": "47ffd7ee754bf696a2c6aa130ecc27b18f6713efe576aacae504da1efdcc01fb",
+          "independent_storage": "NOT TESTED"
+        },
+        "signature": "52e6029046b2a8021f75a2ca20d63d5667f5e278b7cf2714fc835379379293d67cc9afe35c448b0f40fadd40e0e357903bcdb707ac9d0eeec2cfed1413bdc301"
+      },
+      "audit": {
+        "value": {
+          "schema": "backup-audit-v1",
+          "sequence": 4,
+          "action": "artifact_launch_completed",
+          "correlation": "c6c33d4c155c414e83a662e862db133e",
+          "instance": "6bcfcafee37c47e7a8e843e6636d704a",
+          "snapshot": null,
+          "destination": null,
+          "previous": "ea74fcb1d2ea7ac1156ed7e881ef3c6bad9fd4d33d3561afecaae8a7e4bda5d5",
+          "storage_scope": "local_only"
+        },
+        "signature": "ce658ee468f1ed4a9d5623deed27231862ab10cf424ab81ea1f4656fbdde777256168c073542bacddf7ce33cb9569fc374ac879795e606c4177ffdff33299c02"
+      },
+      "result": {
+        "result": {
+          "total": 9,
+          "tag_sha256": "9fe7f9d3c9b14331a59df240d0eaa972ff54551fc60f78a83f08e125600dad67"
+        },
+        "source_sha256": "67791377719180336bb48e783e6623532b37a86ff85b5cd0d321d160c349580c",
+        "runtime_can_read_own_code": true,
+        "core_dump_limit": [
+          0,
+          0
+        ],
+        "swap_max": "0"
+      },
+      "runtime": {
+        "container_id": "e7c70430cb9c9eb94904af35787306c96398a2b9028560d375633669fb669ec9",
+        "image_id": "sha256:6a0e06f5ba0b373d051aabd3fffb9b873f27f9a2a3a14bcbe37dee6f0e3bbc70",
+        "network": "none",
+        "read_only": true,
+        "cap_drop": [
+          "ALL"
+        ],
+        "security_opt": [
+          "no-new-privileges:true"
+        ],
+        "memory": 67108864,
+        "memory_swap": 67108864,
+        "pids_limit": 16,
+        "log_driver": "none",
+        "user": "1000:1000",
+        "mounts": [
+          {
+            "Type": "bind",
+            "Source": "/home/axehe/chakravyuha/runtime/artifact_loader.py",
+            "Destination": "/loader.py",
+            "Mode": "",
+            "RW": false,
+            "Propagation": "rprivate"
+          }
+        ],
+        "environment": [
+          "PATH=/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+          "LANG=C.UTF-8",
+          "GPG_KEY=7169605F62C751356D054A26A821E680E5FA6305",
+          "PYTHON_VERSION=3.12.15",
+          "PYTHON_SHA256=c2c4321961fab0fb999d66e0cecf521c2ab3994c7992873ea99e306c1094fd5a"
+        ],
+        "exit_code": 0
+      }
+    }
+  ],
+  "denials": [
+    {
+      "case": "modified_ciphertext_denied_before_create",
+      "rejected": true,
+      "created_events": 0
+    },
+    {
+      "case": "unsigned_metadata_denied_before_create",
+      "rejected": true,
+      "created_events": 0
+    },
+    {
+      "case": "foreign_signer_denied_before_create",
+      "rejected": true,
+      "created_events": 0
+    },
+    {
+      "case": "valid_signed_old_release_denied_before_create",
+      "rejected": true,
+      "created_events": 0
+    }
+  ],
+  "native_acl_observations": [
+    {
+      "identity": "builder-a",
+      "attempts": [
+        {
+          "path": "transit/decrypt/artifact-b-build",
+          "status": 403
+        },
+        {
+          "path": "transit/encrypt/artifact-b-build",
+          "status": 403
+        },
+        {
+          "path": "transit/decrypt/artifact-a-build",
+          "status": 403
+        },
+        {
+          "path": "transit/decrypt/customer_a",
+          "status": 403
+        },
+        {
+          "path": "auth/token/create",
+          "status": 403
+        },
+        {
+          "path": "transit/keys/artifact-a-build/rotate",
+          "status": 403
+        },
+        {
+          "path": "transit/export/encryption-key/artifact-a-build",
+          "status": 403
+        }
+      ]
+    },
+    {
+      "identity": "deployer-a",
+      "attempts": [
+        {
+          "path": "transit/decrypt/artifact-b-build",
+          "status": 403
+        },
+        {
+          "path": "transit/encrypt/artifact-b-build",
+          "status": 403
+        },
+        {
+          "path": "transit/encrypt/artifact-a-build",
+          "status": 403
+        },
+        {
+          "path": "transit/decrypt/customer_a",
+          "status": 403
+        },
+        {
+          "path": "auth/token/create",
+          "status": 403
+        },
+        {
+          "path": "transit/keys/artifact-a-build/rotate",
+          "status": 403
+        },
+        {
+          "path": "transit/export/encryption-key/artifact-a-build",
+          "status": 403
+        }
+      ]
+    },
+    {
+      "identity": "builder-b",
+      "attempts": [
+        {
+          "path": "transit/decrypt/artifact-a-build",
+          "status": 403
+        },
+        {
+          "path": "transit/encrypt/artifact-a-build",
+          "status": 403
+        },
+        {
+          "path": "transit/decrypt/artifact-b-build",
+          "status": 403
+        },
+        {
+          "path": "transit/decrypt/customer_a",
+          "status": 403
+        },
+        {
+          "path": "auth/token/create",
+          "status": 403
+        },
+        {
+          "path": "transit/keys/artifact-b-build/rotate",
+          "status": 403
+        },
+        {
+          "path": "transit/export/encryption-key/artifact-b-build",
+          "status": 403
+        }
+      ]
+    },
+    {
+      "identity": "deployer-b",
+      "attempts": [
+        {
+          "path": "transit/decrypt/artifact-a-build",
+          "status": 403
+        },
+        {
+          "path": "transit/encrypt/artifact-a-build",
+          "status": 403
+        },
+        {
+          "path": "transit/encrypt/artifact-b-build",
+          "status": 403
+        },
+        {
+          "path": "transit/decrypt/customer_a",
+          "status": 403
+        },
+        {
+          "path": "auth/token/create",
+          "status": 403
+        },
+        {
+          "path": "transit/keys/artifact-b-build/rotate",
+          "status": 403
+        },
+        {
+          "path": "transit/export/encryption-key/artifact-b-build",
+          "status": 403
+        }
+      ]
+    },
+    {
+      "identity": "service-a",
+      "decrypt_status": 403,
+      "impersonation_status": 400
+    },
+    {
+      "identity": "service-b",
+      "decrypt_status": 403,
+      "impersonation_status": 400
+    },
+    {
+      "identity": "synthetic-admin",
+      "decrypt_status": 403,
+      "impersonation_status": 400
+    },
+    {
+      "identity": "drona",
+      "decrypt_status": 403,
+      "impersonation_status": 400
+    },
+    {
+      "identity": "decoy",
+      "decrypt_status": 403,
+      "impersonation_status": 400
+    },
+    {
+      "identity": "vault-backup",
+      "decrypt_status": 403,
+      "impersonation_status": 400
+    },
+    {
+      "identity": "crypto-issuer-a",
+      "decrypt_status": 403,
+      "impersonation_status": 400
+    }
+  ],
+  "runtime_faults": [
+    {
+      "fault": "output_limit",
+      "intended_limit_reached": true,
+      "elapsed_s": 1.252949374000309,
+      "remaining_artifact_containers": 0,
+      "audit_action": "artifact_launch_rejected"
+    },
+    {
+      "fault": "deadline",
+      "intended_limit_reached": true,
+      "elapsed_s": 20.726048644999537,
+      "remaining_artifact_containers": 0,
+      "audit_action": "artifact_launch_rejected"
+    }
+  ],
+  "at_rest_scan": {
+    "files": 176,
+    "bytes": 34470908,
+    "private_marker_count": 6,
+    "matches": 0,
+    "catalog_sha256": "f2ff0d538a60c0f72562a36c08cadc796be4f199159e2a37be5b1d7e1d674035",
+    "host_memory_and_vm_paging": "NOT TESTED"
+  },
+  "image_layer_scan": {
+    "image": "python:3.12-slim-bookworm@sha256:6a0e06f5ba0b373d051aabd3fffb9b873f27f9a2a3a14bcbe37dee6f0e3bbc70",
+    "bytes_scanned": 128449452,
+    "members": 10,
+    "private_marker_count": 6,
+    "matches": 0
+  },
+  "build_cache": {
+    "before_sha256": "c9cc7dc1f7a759aa01fa55fa6e70b45ac6891d11bc54cfc579a9b6437016bc39",
+    "after_sha256": "a50b897702940b7e87e2c92db2573d57c6d172e89edf8ca31f32800018b17c11",
+    "docker_build_invoked": false,
+    "protected_build_context_created": false,
+    "metadata_identical": false
+  },
+  "recovery": {
+    "additional_tokens_revoked": 0,
+    "application_started": false,
+    "artifact_key_versions": {
+      "artifact-a-build": 1,
+      "artifact-a-configuration": 1,
+      "artifact-a-source": 1,
+      "artifact-b-build": 1,
+      "artifact-b-configuration": 1,
+      "artifact-b-source": 1
+    },
+    "backup_id": "13b072217bfe4bbfa3790a52842366e0",
+    "elapsed_ms": 30008.572731,
+    "independent_storage": "NOT TESTED",
+    "key_versions": {
+      "billing_a": 1,
+      "billing_b": 1,
+      "config_a": 1,
+      "config_b": 1,
+      "customer_a": 1,
+      "customer_b": 1
+    },
+    "new_instance": "6bcfcafee37c47e7a8e843e6636d704a",
+    "pre_reset_token_count": 1,
+    "product_acceptance": "NOT TESTED",
+    "remaining_before_fresh_auth": 1,
+    "root_revoked": true,
+    "signed_audit": {
+      "signature": "ad4c7a6d63a4ae0696942a26ed24bd3f33b0a8580a3210d964743821b95365748b57113f7678243e1a6d36ab5399f9f3c7537e3e5ed2129fdbe98dde5c23ca09",
+      "value": {
+        "action": "restore_auth_fenced",
+        "correlation": "13b072217bfe4bbfa3790a52842366e0",
+        "destination": "6bcfcafee37c47e7a8e843e6636d704a",
+        "instance": "5cdbf3133d794ec3bbcf2eb7cb0130da",
+        "previous": "da109b56d85d2401749c717d8d57895183cad69faac6b409808148917b6fd2c7",
+        "schema": "backup-audit-v1",
+        "sequence": 17,
+        "snapshot": "79ebc7ad667429e85fb570371da071ab98781fcbc64916175f297c84664c3cef",
+        "storage_scope": "local_only"
+      }
+    },
+    "snapshot": "79ebc7ad667429e85fb570371da071ab98781fcbc64916175f297c84664c3cef",
+    "source_instance": "5cdbf3133d794ec3bbcf2eb7cb0130da"
+  },
+  "audit": {
+    "chakravyuh-artifact-e210345b": {
+      "entries": [
+        {
+          "signature": "d2c287455a3332431c41ae2ce3be3046b35901ac88be7f58e17b263957d028ab9da5af61990a8b3291751c70f978bfba389573d4cd6bd53ac2f106e9df368706",
+          "value": {
+            "action": "artifact_launch_authorized",
+            "correlation": "0b1d980146d54d0fa44c27d15b0ea4a5",
+            "destination": null,
+            "instance": "5cdbf3133d794ec3bbcf2eb7cb0130da",
+            "previous": "0000000000000000000000000000000000000000000000000000000000000000",
+            "schema": "backup-audit-v1",
+            "sequence": 1,
+            "snapshot": null,
+            "storage_scope": "local_only"
+          }
+        },
+        {
+          "signature": "5f7607ff316aa7f846991027116117b551b9d0b4e7e90ea99bc3eb582858ac7a61eb4f11e736f41e59233dc99ac2fd8b7a966f50c6e4c9d17f6e2b061d6dbd0e",
+          "value": {
+            "action": "artifact_launch_completed",
+            "correlation": "0b1d980146d54d0fa44c27d15b0ea4a5",
+            "destination": null,
+            "instance": "5cdbf3133d794ec3bbcf2eb7cb0130da",
+            "previous": "15ffe3e74c79bafcae80eab139b0ee9b0c286b3d6a0acde94f33deb2b768567d",
+            "schema": "backup-audit-v1",
+            "sequence": 2,
+            "snapshot": null,
+            "storage_scope": "local_only"
+          }
+        },
+        {
+          "signature": "c61ddc65382e4d67e267b24d833cafa19be4884ce92be172d4f5e53177b3e155a93bd73550c66e1c3deb40386c22faf8958f9bf2a98a5caccbdddedd41a50806",
+          "value": {
+            "action": "artifact_launch_authorized",
+            "correlation": "7f162e092c3145019f732f32cb2f909b",
+            "destination": null,
+            "instance": "5cdbf3133d794ec3bbcf2eb7cb0130da",
+            "previous": "8a23bd0445c968029e475ba64f20ed666769d65e4d04176809a7c663ab24a59e",
+            "schema": "backup-audit-v1",
+            "sequence": 3,
+            "snapshot": null,
+            "storage_scope": "local_only"
+          }
+        },
+        {
+          "signature": "f1dcaf310b85766830eb5c860d695c4f4bf520932337250dd33c56fbe398300d98c0097ed93827f35cdde03affc009cfe39de021e171c89476f8ede5afd7c90e",
+          "value": {
+            "action": "artifact_launch_completed",
+            "correlation": "7f162e092c3145019f732f32cb2f909b",
+            "destination": null,
+            "instance": "5cdbf3133d794ec3bbcf2eb7cb0130da",
+            "previous": "cdfe9f822f51a731c47fec4d462a802c5e022da976ad9e88ebba4fe75c8cd0b5",
+            "schema": "backup-audit-v1",
+            "sequence": 4,
+            "snapshot": null,
+            "storage_scope": "local_only"
+          }
+        },
+        {
+          "signature": "9bbf5ddb52036376b996261ef313a2ae41e09c8f9b7a46ec2738ca902744c5dc35a4173a3127d54ec0f585c655cc154ffd3dfe9495420c92304136d0be5bf701",
+          "value": {
+            "action": "artifact_launch_rejected",
+            "correlation": "448aa324d5dc4faf91b84d7868590b59",
+            "destination": null,
+            "instance": "5cdbf3133d794ec3bbcf2eb7cb0130da",
+            "previous": "84a3cbef00d1723edd1cd86a495139a58af2eea170171cf361ea31fc0de90509",
+            "schema": "backup-audit-v1",
+            "sequence": 5,
+            "snapshot": null,
+            "storage_scope": "local_only"
+          }
+        },
+        {
+          "signature": "de2fdd8f5193312aff790848be30e98378dd87a33db4add0bb395c8f7e7d96a11c9bce43a80f9be4a1b259d932c4b2ff69a0b1c1e1137fa9ff47ebaa51c22903",
+          "value": {
+            "action": "artifact_launch_rejected",
+            "correlation": "1ffcd730356f4bea93970ea2f90a0374",
+            "destination": null,
+            "instance": "5cdbf3133d794ec3bbcf2eb7cb0130da",
+            "previous": "fe0b5debacbde2475c4a0a9f539b996504bc163c67f22e0522821bd6fb048f9a",
+            "schema": "backup-audit-v1",
+            "sequence": 6,
+            "snapshot": null,
+            "storage_scope": "local_only"
+          }
+        },
+        {
+          "signature": "72fbabaa4307085e16c17c7fb6153d751914a95c18c20886b90e057226e6adb8ef7ee0fa55d520f1127b4815386341e306633239805a4d8e9d9be090a2de120b",
+          "value": {
+            "action": "artifact_launch_rejected",
+            "correlation": "f68e8b7572494024b865a7ea005b6024",
+            "destination": null,
+            "instance": "5cdbf3133d794ec3bbcf2eb7cb0130da",
+            "previous": "7745fc8af9f55d7c061f81b4244c574eab52a824e38c70516358876dc74fff6e",
+            "schema": "backup-audit-v1",
+            "sequence": 7,
+            "snapshot": null,
+            "storage_scope": "local_only"
+          }
+        },
+        {
+          "signature": "f2600fcc69a502f1e964a24ca389b3e95ad588945f56533b132677ac7b846e0af0f8cce12bf65e146e6d94b268c90c0a486cd8f358e764be76c63ac51660ca0e",
+          "value": {
+            "action": "artifact_launch_authorized",
+            "correlation": "8957314a2435491d873819d2da644438",
+            "destination": null,
+            "instance": "5cdbf3133d794ec3bbcf2eb7cb0130da",
+            "previous": "da4139d0999ad1c9ddaf67770efce0dbe35d1d5d476db22405405279c058226c",
+            "schema": "backup-audit-v1",
+            "sequence": 8,
+            "snapshot": null,
+            "storage_scope": "local_only"
+          }
+        },
+        {
+          "signature": "2e269ebe3bb3cd334ad7499e197cd8ba375b12ed782eb011a903ed9d584ba2109cfdcf92d860d734e4044f5766b9c871ccc55c73e72a4d7e20166c4e9a69760b",
+          "value": {
+            "action": "artifact_launch_rejected",
+            "correlation": "8957314a2435491d873819d2da644438",
+            "destination": null,
+            "instance": "5cdbf3133d794ec3bbcf2eb7cb0130da",
+            "previous": "c6ba1b92490c5dde8399f0e392e6445be036b951e8c5b1eab63fbc606fb86ce3",
+            "schema": "backup-audit-v1",
+            "sequence": 9,
+            "snapshot": null,
+            "storage_scope": "local_only"
+          }
+        },
+        {
+          "signature": "1751e885ef21bee0426818ed1a8bf8ba423d58b9880c065c18160d312c0809f6d6f8e3763e770e0bb68c80426b8be438f5b7052f34b8a02c447c48a696d2770a",
+          "value": {
+            "action": "artifact_launch_authorized",
+            "correlation": "bc25524e78c543b1ac35a8ea274cb974",
+            "destination": null,
+            "instance": "5cdbf3133d794ec3bbcf2eb7cb0130da",
+            "previous": "5588932f8b21544712fbb35393300754561c66daa26360b47039abb2187fee2c",
+            "schema": "backup-audit-v1",
+            "sequence": 10,
+            "snapshot": null,
+            "storage_scope": "local_only"
+          }
+        },
+        {
+          "signature": "ca47c2d58b380abb2e3f5d1c1f976f6109b2d848c2eb8380e4c643aca1cf06f5c68edf5fe89b504b8bb45345be82681adf961681f97077dc9c61ec98e2c99d05",
+          "value": {
+            "action": "artifact_launch_rejected",
+            "correlation": "bc25524e78c543b1ac35a8ea274cb974",
+            "destination": null,
+            "instance": "5cdbf3133d794ec3bbcf2eb7cb0130da",
+            "previous": "3ecfedb276b9fd8d5cda85d8df6a6ada3c972a98735ae2afdc38f5c85417e79e",
+            "schema": "backup-audit-v1",
+            "sequence": 11,
+            "snapshot": null,
+            "storage_scope": "local_only"
+          }
+        },
+        {
+          "signature": "17911f89551e287e3808a595bc7eb76dcb056cfc623c717ec9d60fd714eaae46865306d55d16854c322c65852a7c5c6fd19cb3d4f93f6e72051ae541fc17cb07",
+          "value": {
+            "action": "backup_created",
+            "correlation": "d16d117b27d94e7dafc4a8529b8e1d78",
+            "destination": null,
+            "instance": "5cdbf3133d794ec3bbcf2eb7cb0130da",
+            "previous": "5bd7080c2bb8be805d052a52faec7b1fdcd1b3976084b8df62ceca44eaaf1dab",
+            "schema": "backup-audit-v1",
+            "sequence": 12,
+            "snapshot": "caf879047c9502593e17f69329e6105a19e12cd6d9bd7aebe5571bd434b35c81",
+            "storage_scope": "local_only"
+          }
+        },
+        {
+          "signature": "9fe0fbb7a8cb9f7dcf7f9f69347bfc853c25ad775fe139e9d8d995cb8bf3d603e7d7ad22d165fcb3d72cde4d57d913fa27795dd52c1c58a7f1538e0dc1a32f0c",
+          "value": {
+            "action": "source_resume_authorized",
+            "correlation": "b0ca369a5bcf402ea6e2a0bdf5bc3788",
+            "destination": null,
+            "instance": "5cdbf3133d794ec3bbcf2eb7cb0130da",
+            "previous": "6cae43d0429257fd996ebe6bfe119619c536b37e7805e4c0aa71536cb5c1fcd8",
+            "schema": "backup-audit-v1",
+            "sequence": 13,
+            "snapshot": null,
+            "storage_scope": "local_only"
+          }
+        },
+        {
+          "signature": "2f24ff113fa588c67c6fe8e721dd944800bd019ec0f18fdd5dbbeac4b0646110d906a293ff67c7992ec0d3949cb69146b2e406fbc8dec5ef72a173425b6f8d08",
+          "value": {
+            "action": "source_resumed",
+            "correlation": "b0ca369a5bcf402ea6e2a0bdf5bc3788",
+            "destination": null,
+            "instance": "5cdbf3133d794ec3bbcf2eb7cb0130da",
+            "previous": "7150b02c022058e73cce87a0baafefb2afe93f786fb71efb6a88e9c9ed814d49",
+            "schema": "backup-audit-v1",
+            "sequence": 14,
+            "snapshot": null,
+            "storage_scope": "local_only"
+          }
+        },
+        {
+          "signature": "0e6e7b8381a67d5c03f51b55e245272b217d3bcff5bd1534362979665163419566f66853afe8082a4c4b34a006ea2278e7f384ee61f3d5ec9663e498a2471801",
+          "value": {
+            "action": "artifact_launch_rejected",
+            "correlation": "d85208c65caa4069804a622d099c9827",
+            "destination": null,
+            "instance": "5cdbf3133d794ec3bbcf2eb7cb0130da",
+            "previous": "44dfe86dc646fbb18fde398e418c87361acf124e15c1cf6f9bab93d95a8bb7ce",
+            "schema": "backup-audit-v1",
+            "sequence": 15,
+            "snapshot": null,
+            "storage_scope": "local_only"
+          }
+        },
+        {
+          "signature": "577ca043ed1bfb5164799c12748c6b9bea5bf27172bd76fd07398df4b04a307a014a107b466f4276061df5e6447592f49678c818ef401398c89f4f3c24a17f07",
+          "value": {
+            "action": "backup_created",
+            "correlation": "13b072217bfe4bbfa3790a52842366e0",
+            "destination": null,
+            "instance": "5cdbf3133d794ec3bbcf2eb7cb0130da",
+            "previous": "b89dec24fcbb980eeede5b9735303ef940dad6d4649996b838aa094bd8087848",
+            "schema": "backup-audit-v1",
+            "sequence": 16,
+            "snapshot": "79ebc7ad667429e85fb570371da071ab98781fcbc64916175f297c84664c3cef",
+            "storage_scope": "local_only"
+          }
+        },
+        {
+          "signature": "ad4c7a6d63a4ae0696942a26ed24bd3f33b0a8580a3210d964743821b95365748b57113f7678243e1a6d36ab5399f9f3c7537e3e5ed2129fdbe98dde5c23ca09",
+          "value": {
+            "action": "restore_auth_fenced",
+            "correlation": "13b072217bfe4bbfa3790a52842366e0",
+            "destination": "6bcfcafee37c47e7a8e843e6636d704a",
+            "instance": "5cdbf3133d794ec3bbcf2eb7cb0130da",
+            "previous": "da109b56d85d2401749c717d8d57895183cad69faac6b409808148917b6fd2c7",
+            "schema": "backup-audit-v1",
+            "sequence": 17,
+            "snapshot": "79ebc7ad667429e85fb570371da071ab98781fcbc64916175f297c84664c3cef",
+            "storage_scope": "local_only"
+          }
+        }
+      ],
+      "public_key_hex": "441ee56761e72b4054cdef41ca515577f64a77820a04fc95c0e4ec31c255955c"
+    },
+    "chakravyuh-artifact-e210345b-restored": {
+      "entries": [
+        {
+          "signature": "eb1cb713cd94ccc20a2f3e287380cb5d7527ee0da963924dd647a314e1cf076a13d9100defb69a413d3229cfa24fa67a50b25a7ce0caeb57894c61a96bdef20c",
+          "value": {
+            "action": "artifact_launch_authorized",
+            "correlation": "15d142fa7b2041eb9a8a19b8bb929831",
+            "destination": null,
+            "instance": "6bcfcafee37c47e7a8e843e6636d704a",
+            "previous": "0000000000000000000000000000000000000000000000000000000000000000",
+            "schema": "backup-audit-v1",
+            "sequence": 1,
+            "snapshot": null,
+            "storage_scope": "local_only"
+          }
+        },
+        {
+          "signature": "5fdb7e6d1dd96c0c6fee220af558cb403468f2af5b8fcd74d730ea85a2e5607b745a2f6f9ffc4ca4028545377ecf986e68be9504a743a45f38c0a0c7609cd404",
+          "value": {
+            "action": "artifact_launch_completed",
+            "correlation": "15d142fa7b2041eb9a8a19b8bb929831",
+            "destination": null,
+            "instance": "6bcfcafee37c47e7a8e843e6636d704a",
+            "previous": "bf1e8ac068f6bdb2bc817bfa85bd912eb0700d2d3df50e6bce26c91d84224c43",
+            "schema": "backup-audit-v1",
+            "sequence": 2,
+            "snapshot": null,
+            "storage_scope": "local_only"
+          }
+        },
+        {
+          "signature": "3ab72b77ab417d6095f2604af3d5d63d0de39954fe2fa003a3b92b432b3fcdfb982fd2b81a742148d5851ca330e310c14c50caaab732fb9330944c1365e6a207",
+          "value": {
+            "action": "artifact_launch_authorized",
+            "correlation": "c6c33d4c155c414e83a662e862db133e",
+            "destination": null,
+            "instance": "6bcfcafee37c47e7a8e843e6636d704a",
+            "previous": "c479da10002239c1fba520e4082a108aafb93b39777fef0370c7f8946f6e5c3b",
+            "schema": "backup-audit-v1",
+            "sequence": 3,
+            "snapshot": null,
+            "storage_scope": "local_only"
+          }
+        },
+        {
+          "signature": "ce658ee468f1ed4a9d5623deed27231862ab10cf424ab81ea1f4656fbdde777256168c073542bacddf7ce33cb9569fc374ac879795e606c4177ffdff33299c02",
+          "value": {
+            "action": "artifact_launch_completed",
+            "correlation": "c6c33d4c155c414e83a662e862db133e",
+            "destination": null,
+            "instance": "6bcfcafee37c47e7a8e843e6636d704a",
+            "previous": "ea74fcb1d2ea7ac1156ed7e881ef3c6bad9fd4d33d3561afecaae8a7e4bda5d5",
+            "schema": "backup-audit-v1",
+            "sequence": 4,
+            "snapshot": null,
+            "storage_scope": "local_only"
+          }
+        }
+      ],
+      "public_key_hex": "c7420c2919a8d1dcc72727e4b977d51e2a0a576fafaef957e1cfd603c9e8234d"
+    }
+  },
+  "cleanup": [
+    {
+      "project": "chakravyuh-artifact-e210345b-restored",
+      "removed": true
+    },
+    {
+      "project": "chakravyuh-artifact-e210345b",
+      "removed": true
+    }
+  ]
+}

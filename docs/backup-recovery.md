@@ -1,12 +1,11 @@
 # Encrypted backup and isolated recovery
 
-PR09 is in development. Independent review of the initial candidate requested
-changes for failed-resume cleanup and unsigned audit-envelope fields. Both fixes
-are implemented and self-reviewed; 67 unit tests, six focused native resume checks
-and the expanded 69-check full suite pass. Separate exact-head re-review is pending.
-The initial native suite passed 63 checks and three exact restores. No full G11,
-independent-storage, native-Linux or product acceptance is claimed. PR08 is merged
-with its latency failure still unresolved.
+PR09 is independently reviewed and merged. Both original blockers—failed-resume
+cleanup and unsigned audit-envelope fields—were fixed and independently retested.
+The reviewer passed 67 unit, 69 native and 16 additional adversarial schema cases,
+including three exact restores. See the approval record below. No full G11,
+independent-storage, native-Linux or product acceptance is claimed. The measured
+latency target remains failed. PR10 artifact integration is in progress.
 
 The owner CLI uses Restic 0.19.1 pinned by image digest, in a non-root container
 with no network, dropped capabilities, a read-only root filesystem and bounded
@@ -151,7 +150,7 @@ the findings. The focused fix regression `pr09-resume-fix-regression.json` passe
 real storage faults reached the pre-start authorization and post-start completion
 audits respectively, both left zero owned containers and retained maintenance,
 neither recorded completion, and both recovered after storage repair. The expanded 69-check suite also passed on unchanged fix source; separate
-exact-head re-review remains pending.
+exact-head re-review subsequently approved the fixes (record below).
 
 The shared encrypted-resource regression passed all 76 checks with 10 measured
 requests per workload/variant and five in-flight revocation trials (maximum
@@ -220,3 +219,23 @@ fault regression passed. Independent exact-head re-review remains required.
 The resource/hostile regression reports are from the initial `d8bacd9` candidate;
 their shared resource implementation has not changed in these backup-only fixes.
 They are retained as that cohort's evidence, not relabeled as newly executed tests.
+
+## Independent approval and merge
+
+PR09 merged as `829ee3b36654d72732ce0ce9388d921a8cc4ab44` after separate
+AI approval of exact head `0334ddee498f07cd87bae388cf3113a0073fad10`.
+[Review](https://github.com/AxeH666/Chakravyuha/pull/9#issuecomment-6378314270).
+Independent 67 unit, 69 native and 16 additional adversarial schema checks passed.
+Three exact restores took 33.84/30.61/29.07 s; 71 signed control records verified.
+All six deployments were removed; feature branches were deleted and references
+pruned. Reports are `docs/evidence/pr09-independent-fixed-*.json`.
+Earlier run measurements above remain historical evidence. Both original
+blockers are closed. Full G11, independent storage/custody and native Linux remain
+NOT TESTED; G16 remains failed. PR10 artifact integration is in progress.
+
+PR10 introduces an explicit artifact-aware v2 payload. The v1 format retains its
+historical `PR10-not-implemented` configuration literal for compatibility with
+existing signed backups; this is a legacy format marker, not the current overall
+implementation status. Use the artifact bootstrap path for artifact-aware backup.
+The default legacy fixture remains available for its regression suite and cannot
+claim full artifact recovery or complete PoC acceptance.

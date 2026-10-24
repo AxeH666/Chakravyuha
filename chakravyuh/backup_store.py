@@ -17,10 +17,12 @@ from chakravyuh.evidence import canonical
 IMAGE = 'restic/restic:0.19.1@sha256:136600b6ff6843d61d355f7f71f460a166429f35de6fd11b568fece3c9a4d510'
 DOMAIN = b'CHAKRAVYUH-BACKUP-v1\0'
 AUDIT_DOMAIN = b'CHAKRAVYUH-BACKUP-AUDIT-v1\0'
-AUDIT_ACTIONS = {'backup_created', 'restore_auth_fenced', 'source_resume_authorized', 'source_resumed'}
+AUDIT_ACTIONS = {'backup_created', 'restore_auth_fenced', 'source_resume_authorized', 'source_resumed',
+                 'artifact_launch_authorized', 'artifact_launch_completed', 'artifact_launch_rejected'}
 AUDIT_FIELDS = {'schema', 'sequence', 'action', 'correlation', 'instance', 'snapshot',
                 'destination', 'previous', 'storage_scope'}
 FILES = {'records.json', 'vault.snap', 'configuration.json'}
+ARTIFACT_FILES = FILES | {'artifacts.json'}
 MAX_FILE = 32 * 1024 * 1024
 
 
@@ -131,17 +133,18 @@ def run(manifest, *args, source=None, destination=None, repo=None, password=None
             cidfile.unlink()
 
 
-def seal_payload(directory, metadata, key):
+def seal_payload(directory, metadata, key, *, artifacts=False):
     directory = private(directory, directory=True)
-    if {p.name for p in directory.iterdir()} != FILES:
+    expected = ARTIFACT_FILES if artifacts else FILES
+    if {p.name for p in directory.iterdir()} != expected:
         raise runtime.RuntimeFailure('unexpected backup payload files')
     files = {}
-    for name in sorted(FILES):
+    for name in sorted(expected):
         path = private(directory / name)
         if not 0 < path.stat().st_size <= MAX_FILE:
             raise runtime.RuntimeFailure('backup payload exceeds bound')
         files[name] = {'size': path.stat().st_size, 'sha256': hashlib.sha256(path.read_bytes()).hexdigest()}
-    value = dict(metadata, schema='chakravyuh-backup-v1', files=files)
+    value = dict(metadata, schema='chakravyuh-backup-v2' if artifacts else 'chakravyuh-backup-v1', files=files)
     envelope = {'value': value, 'signature': key.sign(DOMAIN + canonical(value)).hex()}
     write(directory / 'manifest.json', envelope)
     return envelope
@@ -149,7 +152,8 @@ def seal_payload(directory, metadata, key):
 
 def verify_payload(directory, public_key):
     directory = private(directory, directory=True)
-    if {p.name for p in directory.iterdir()} != FILES | {'manifest.json'}:
+    names = {p.name for p in directory.iterdir()}
+    if names not in (FILES | {'manifest.json'}, ARTIFACT_FILES | {'manifest.json'}):
         raise runtime.RuntimeFailure('unexpected restored files')
     path = private(directory / 'manifest.json')
     if path.stat().st_size > 32768:
@@ -161,9 +165,10 @@ def verify_payload(directory, public_key):
         value = envelope['value']
         Ed25519PublicKey.from_public_bytes(public_key).verify(
             bytes.fromhex(envelope['signature']), DOMAIN + canonical(value))
-        if value['schema'] != 'chakravyuh-backup-v1' or set(value['files']) != FILES:
+        expected = {'chakravyuh-backup-v1': FILES, 'chakravyuh-backup-v2': ARTIFACT_FILES}.get(value['schema'])
+        if expected is None or set(value['files']) != expected or names != expected | {'manifest.json'}:
             raise ValueError
-        for name in FILES:
+        for name in expected:
             path = private(directory / name)
             entry = value['files'][name]
             if (set(entry) != {'size', 'sha256'} or type(entry['size']) is not int

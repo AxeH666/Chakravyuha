@@ -1,0 +1,664 @@
+{
+  "component": "protected-artifact-lifecycle",
+  "component_result": "FAIL",
+  "product_acceptance": "NOT TESTED",
+  "native_linux": "NOT TESTED",
+  "independent_storage": "NOT TESTED",
+  "project": "chakravyuh-artifact-58f171b5",
+  "checks": {
+    "scoped_login_buildera": true,
+    "native_encrypt_positive_asource": true,
+    "native_encrypt_positive_aconfiguration": true,
+    "native_encrypt_positive_abuild": true,
+    "scope_purpose_escalation_denials_buildera": true,
+    "revoked_artifact_token_denied_buildera": true,
+    "scoped_login_deployera": true,
+    "native_decrypt_positive_asource": true,
+    "native_decrypt_positive_aconfiguration": true,
+    "native_decrypt_positive_abuild": true,
+    "scope_purpose_escalation_denials_deployera": true,
+    "revoked_artifact_token_denied_deployera": true,
+    "scoped_login_builderb": true,
+    "native_encrypt_positive_bsource": true,
+    "native_encrypt_positive_bconfiguration": true,
+    "native_encrypt_positive_bbuild": true,
+    "scope_purpose_escalation_denials_builderb": true,
+    "revoked_artifact_token_denied_builderb": true,
+    "scoped_login_deployerb": true,
+    "native_decrypt_positive_bsource": true,
+    "native_decrypt_positive_bconfiguration": true,
+    "native_decrypt_positive_bbuild": true,
+    "scope_purpose_escalation_denials_deployerb": true,
+    "revoked_artifact_token_denied_deployerb": true,
+    "unapproved_actor_denied_service-a": true,
+    "unapproved_actor_denied_service-b": true,
+    "unapproved_actor_denied_synthetic-admin": true,
+    "unapproved_actor_denied_drona": true,
+    "unapproved_actor_denied_decoy": true,
+    "unapproved_actor_denied_vault-backup": true,
+    "unapproved_actor_denied_crypto-issuer-a": true,
+    "resource_issuer_cleanup_verified": true,
+    "exact_runtime_result_1fe734b03bcc45419471fae469f3e376_a": true,
+    "runtime_can_read_own_code_1fe734b03bcc45419471fae469f3e376_a": true,
+    "runtime_controls_1fe734b03bcc45419471fae469f3e376_a": true,
+    "exact_runtime_result_1fe734b03bcc45419471fae469f3e376_b": true,
+    "runtime_can_read_own_code_1fe734b03bcc45419471fae469f3e376_b": true,
+    "runtime_controls_1fe734b03bcc45419471fae469f3e376_b": true,
+    "modified_ciphertext_denied_before_create": true,
+    "unsigned_metadata_denied_before_create": true,
+    "foreign_signer_denied_before_create": true,
+    "authenticated_corrupt_release_native_gcm_denial": true,
+    "owner_authorized_corrupt_release_denied_before_create": true,
+    "audit_storage_failure_denied_before_create": true,
+    "audit_failure_records_no_false_completion": true,
+    "runtime_output_limit_bounded_and_cleaned": true,
+    "runtime_deadline_bounded_and_cleaned": true,
+    "protected_artifact_plaintext_absent_in_state": true,
+    "pinned_image_layer_plaintext_scan": true,
+    "actual_business-a_artifact_paths_denied": true,
+    "actual_business-b_artifact_paths_denied": true,
+    "validly_signed_legacy_backup_rejected_for_artifact_custody": true,
+    "six_artifact_keys_rotated_natively": true,
+    "new_and_previous_key_ciphertexts_coexist": true,
+    "valid_signed_old_release_denied_before_create": true,
+    "old_backup_cannot_lower_external_version_policy": true,
+    "artifact_token_valid_before_snapshot": true,
+    "old_artifact_token_denied_after_recovery": true,
+    "snapshot_token_still_live_on_source_at_recovery_denial": true,
+    "old_artifact_certificate_cannot_reauthenticate": false
+  },
+  "phase": "restore-current",
+  "source_inputs": {
+    "chakravyuh/__init__.py": "41c447c39a408eb6e23a7fbe62700a3d652ca05c57ca40ffe9acda1483ef2ddd",
+    "chakravyuh/acceptance.py": "6202ee91b4dc592495a414521ed6147e1f874f63eb5b065b6b9eb98b241661b3",
+    "chakravyuh/artifact_lab.py": "80ac172c7c3ce87d5dc530d1b474d2e390b7e06267ffa2be86d4416fd18ce779",
+    "chakravyuh/artifact_probe.py": "0a2cee674df9e1c30a92d3c42beb0ae404958ca6a1a8f2d2c4404bcebf6379e9",
+    "chakravyuh/artifact_store.py": "a8c25e8f99e30c0e3f0a4d57f926eeba778b824fe6d14001aa3efa9fac6bd7ee",
+    "chakravyuh/artifact_vault.py": "c6b7ce395878713a4e2deec2cb0404681cbe0e6886c2697d1d411265f80bc8cd",
+    "chakravyuh/authorization.py": "a67fc1466e589f75ffe10c864533d701bf9c0fb7b63f112bb4d7178956392171",
+    "chakravyuh/authorization_lab.py": "112e80275bff7bae6fe24cac9c9b138c358c620790bfc6fbd536ae7a3d3ca7df",
+    "chakravyuh/authorization_probe.py": "0592900bfd9120a7c495605d29db394d49e8344dccfd3fcf64539cffdb341d81",
+    "chakravyuh/backup_lab.py": "b690fa380d9d0247f92b972ccd4ece5584fa3292ce48e00d6dbedd506811626a",
+    "chakravyuh/backup_probe.py": "d3025f896b3e1ed286b17ac00a668b4b139f680b983743e6076a7f8e13e6384f",
+    "chakravyuh/backup_store.py": "628fea48c96d9503241532343fa791ebdfe754788f697c771e63b263953c3bbc",
+    "chakravyuh/backup_vault.py": "ea101dc58d12186fe5a2b5497538f228f30f55bc42211a4890051092fb61ccd9",
+    "chakravyuh/business.py": "9e8c60aa8f5e86c6d7db382b29bc3ca5dd6d89c0acab63d0ac16d88eb8538dd6",
+    "chakravyuh/business_lab.py": "7c061539f7991fb0409129012402177c0fae3d59794e690ff82b99210c61ad7a",
+    "chakravyuh/business_probe.py": "188125f8365917ca0d28eeabad622acb4dc6e4c99588e2a9d597650200412629",
+    "chakravyuh/evidence.py": "87d9166f9f6a7ceec55a3025c25a622760f870fe26f0d5e8f20fec28a23b3622",
+    "chakravyuh/evidence_lab.py": "e2e02922d098868f7fe88b3973c37c63b0745b6e49ff8f45a10a6f45fba64fb8",
+    "chakravyuh/resource_access.py": "9abb2abadecee746ef67d69aaeb125d3894bde2f40c82fa5764da7e584c14135",
+    "chakravyuh/resource_benchmark.py": "863cf83cb5c99ca7900b2c9fb612062050603b2673a5a2d9380afa9dc40b2d5e",
+    "chakravyuh/resource_fault_probe.py": "31c25ffbf07943a2e9a3eda4101a6a0df194159008ba1283dcfaaf24d435132d",
+    "chakravyuh/resource_lab.py": "a9b92cdb4dd879eec3cc595c4eadd1d8b07367de6d3c9c1328f8c1ea5eed245b",
+    "chakravyuh/resource_probe.py": "a514dc7776b1bee5bc821a3aa2c041b3ec05cfa45de7bbfd370e0877ea0a9412",
+    "chakravyuh/resource_validation.py": "d3670f6f5dc8c99b512e72b77a1caf0b6edcd8cdfc8713e095d0107e6e774ef1",
+    "chakravyuh/resource_vault.py": "0d09ab298232062e4104b3e4311b79ebd1c0bc8813e5564bff374ab6ceffdb02",
+    "chakravyuh/runtime.py": "278700b40b49da08f47e7742d8befc19ce37bc192ba56aafcc8a46217c5f3dd5",
+    "chakravyuh/session_lab.py": "e69bc21bef80784909d022440bbb22dc00138915822d40cb48f2af0cff7f2470",
+    "chakravyuh/session_probe.py": "fbfbae8aedc5fbd52eadb5edc47ddd7a8d3444ad1d46b95663b0c5fe7b2e94c4",
+    "chakravyuh/sessions.py": "d850a05bb9d001d58127eeef787c8e5db48b64ac665fad990dd1bb9442fb6bfd",
+    "chakravyuh/vault.py": "fc5f98484a475d54353c1c69d8078537caee12d29985126a8bfd47608e301dde",
+    "chakravyuh/vault_audit.py": "1bcac3cd08a0ac403d655b23e27fd97ce8ce53f4f75dab0c006d7d1e80b74d85",
+    "chakravyuh/vault_lab.py": "4b5d09a9f5fa431bd4fb64f1c51067fe8e2cad9a02c7a399dd302bce44509a93",
+    "chakravyuh/vault_probe.py": "5a024eae5578e89f8abf69bd1b452ca7fa000f614ecb19776b036f87f1aea60a",
+    "runtime/Dockerfile": "5b2db3baec1a1cec799dcddda168cd1f516851b96aed3195309673dd0c770fc7",
+    "runtime/Evidence.Dockerfile": "31a2c9d9589b1cc11b52ac7dbf0ab4caebff12321c63d1e18ff4ad97649c7f3e",
+    "runtime/artifact_loader.py": "f62ee586c3f2cb19a38854fd244df8dd3dce6c26d7871f6bf50b033100afdc54",
+    "runtime/authorization-compose.yaml": "8c6e915afa0db1ff0e7158771a52142d7b93a19618e979305e4558fb2eea5f69",
+    "runtime/authorization-init.sh": "b6f729c376d4f4c1488510408334959f1c56ec721a546ac33d60d9a7c103bd9a",
+    "runtime/authorization_fixture.py": "0353220492a459fa2ae83055c07118c512b108665821316de14d492c8855284b",
+    "runtime/authorization_server.py": "24b3a265e5a68ba63a662bf287649dfc55c7715ed3794e8aa9a7ea3665ccd189",
+    "runtime/business-compose.yaml": "a677510b1d4959e381ce94377a60044c8834ad64aae65f7fc3da032617225a6f",
+    "runtime/business-init.sh": "5c75ba63c27b18576b1c983e0690679d1a2ecc42b5a1e299bbf387547703ef98",
+    "runtime/business_server.py": "c9ed3315e916519f5deb731b2298e7ecdced641e7d39873f40927c24ba103e2f",
+    "runtime/compose.yaml": "c9a0210744b22ac3fab5426dd94ec6d48004456073f0ef41f8c153f53e75214c",
+    "runtime/evidence-compose.yaml": "40b80ad28d60161dca39ef9ef27865d01a55e8af2a50ff395ea14ed741d9889e",
+    "runtime/evidence-init.sh": "37c76e5a4ac1114abae99e6dc10cdbdfe4043a02947f9d1b3ff86c6432e416f3",
+    "runtime/evidence_server.py": "5b4268db78f62a55d7026eddba5f241ae0d73ff72b6486dd09e3880a1228719e",
+    "runtime/probe.py": "28f2ec6c260913484e2119717195b2c3d9500dc447f99d59b753489aac5db8a6",
+    "runtime/requirements.txt": "743b612416fa95d58c32094bf42279245dfb5748ef8a0d84b6f98397bf6ded87",
+    "runtime/resource-compose.yaml": "d49ed2c00d5e03e832f47e3e384487fbe09e2303eae48f3fa681a420e3787733",
+    "runtime/resource-init.sql": "f9b4f44bf90c49b32474e1af8ff29a1637289c2ad6a6498c54689b92cc087d7c",
+    "runtime/session-compose.yaml": "68b8e4ed39376361cc2bff6318d311bc3474a5645c400d8a9363fcb70666ed4e",
+    "runtime/session-init.sh": "dfa1da1293aa4ab8d25101a371864bebf35e0151e293cdd9c1624651c9170023",
+    "runtime/session_server.py": "1eda3709533e67abe1a79318528054d93100dce573f0fb2c8f7f7a51ff67f5b3",
+    "runtime/transport.py": "8b2b909e284bc2696f1f27766379d72fd5c96eb3d07ab0e5cca908c94b8cbac1",
+    "runtime/vault-compose.yaml": "1927836391bca56d67d5f3f5da5ebcebd34c4ab9f3a1535518c6af7ca4b23ed3",
+    "policy/api.rego": "a34f701e02c818184be12c0cea481f21f4f5e5597dde8aa80c3b2e695a026139",
+    "policy/authorization.rego": "4939c63c1ed0de09cace1b1d2ceaa83c5e733c2de504ec994c091a5fd8274af7",
+    "policy/authorization_test.rego": "3f46250fbfff771d2586cf1ebb9ca125a3a9cc5d1a36d41b38550e11d80cad41",
+    "tests/fixtures/resource_rogue.py": "8a51a4cccc97611de261934000fd6100fc12fa47bfeda63594249fc57fbb68ad",
+    "contracts/business-baseline-v1.json": "396a30eafe4883296103b42216dba87f0fa1a12fdfdc3f2cec02650ef9a979cc",
+    "uv.lock": "2bbb84d1680a038eb869236f78311f7396319836a9b5be3deaf0903f6d67a569"
+  },
+  "launches": [
+    {
+      "receipt": {
+        "value": {
+          "schema": "verified-artifact-launch-v1",
+          "correlation": "a367c482b0634807b2c2334e884d9e30",
+          "scope": "a",
+          "version": 1,
+          "artifact_digest": "a356bcdd20727b5cb1bf35ca46cb2bd0a2d1c38ad8b43674fec6f2f404dc1fca",
+          "container_id": "2ede82b49e1b09459e90b3b6f98a1f1c299db0f462db2da79e888b7af5d2f4f2",
+          "image_id": "sha256:6a0e06f5ba0b373d051aabd3fffb9b873f27f9a2a3a14bcbe37dee6f0e3bbc70",
+          "exit_code": 0,
+          "output_sha256": "7a993e17ce3b1a86a999fbbcee2dedd2bd83551dc4416916f8b82a67cbdc419e",
+          "inspection_sha256": "196f532223bd8ab3f1bad028eaa111c8752757dba551caccd833eb1b8f29d23a",
+          "independent_storage": "NOT TESTED"
+        },
+        "signature": "8d76588fcf1ab07a0abf7c70faddcb0cd5f07b1b43ed7ac17011fbadf7e10666dd3e2754baebd9bbe6c7126a90ac10afd413e24681a21ba70bc3709e5c6f7809"
+      },
+      "audit": {
+        "value": {
+          "schema": "backup-audit-v1",
+          "sequence": 2,
+          "action": "artifact_launch_completed",
+          "correlation": "a367c482b0634807b2c2334e884d9e30",
+          "instance": "1fe734b03bcc45419471fae469f3e376",
+          "snapshot": null,
+          "destination": null,
+          "previous": "820d2c72a583e7a61a0b3eeb9d7b2470762652cd9403658c2a0092078d1cdeb4",
+          "storage_scope": "local_only"
+        },
+        "signature": "0e121757e6e6134237c4594b95825146f4970667db24b5532710dc3f55f18661cdf843e9bcd3b7fb5050703e7c17ea74af06de897deda8587dba0a05561e2604"
+      },
+      "result": {
+        "result": {
+          "total": 6,
+          "tag_sha256": "e014ad9065c250f6094231671f7368e656f5aa1f3a8dc7be9b018a0d2a9bc840"
+        },
+        "source_sha256": "d2068ad86bf55615ded4c573fe6355b8adc434e24ccd49fedec9850110fb308c",
+        "runtime_can_read_own_code": true,
+        "core_dump_limit": [
+          0,
+          0
+        ],
+        "swap_max": "0"
+      },
+      "runtime": {
+        "container_id": "2ede82b49e1b09459e90b3b6f98a1f1c299db0f462db2da79e888b7af5d2f4f2",
+        "image_id": "sha256:6a0e06f5ba0b373d051aabd3fffb9b873f27f9a2a3a14bcbe37dee6f0e3bbc70",
+        "network": "none",
+        "read_only": true,
+        "cap_drop": [
+          "ALL"
+        ],
+        "security_opt": [
+          "no-new-privileges:true"
+        ],
+        "memory": 67108864,
+        "memory_swap": 67108864,
+        "pids_limit": 16,
+        "log_driver": "none",
+        "user": "1000:1000",
+        "mounts": [
+          {
+            "Type": "bind",
+            "Source": "/home/axehe/chakravyuha/runtime/artifact_loader.py",
+            "Destination": "/loader.py",
+            "Mode": "",
+            "RW": false,
+            "Propagation": "rprivate"
+          }
+        ],
+        "environment": [
+          "PATH=/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+          "LANG=C.UTF-8",
+          "GPG_KEY=7169605F62C751356D054A26A821E680E5FA6305",
+          "PYTHON_VERSION=3.12.15",
+          "PYTHON_SHA256=c2c4321961fab0fb999d66e0cecf521c2ab3994c7992873ea99e306c1094fd5a"
+        ],
+        "exit_code": 0
+      }
+    },
+    {
+      "receipt": {
+        "value": {
+          "schema": "verified-artifact-launch-v1",
+          "correlation": "0836551af9d0444ebb52abdd266f5f34",
+          "scope": "b",
+          "version": 1,
+          "artifact_digest": "8fce5458d885c2b917b95e8999075dab2291cdeb98a1dd4c22f23569b4621d58",
+          "container_id": "e538f14d7cee8dfb00c54e47a50955c0c0b1bf804adebcc4994ad94204657f85",
+          "image_id": "sha256:6a0e06f5ba0b373d051aabd3fffb9b873f27f9a2a3a14bcbe37dee6f0e3bbc70",
+          "exit_code": 0,
+          "output_sha256": "b7b077d3b1ca3a88b9d0c1d2f35b4313db4bc17e8cee1e0a34285435db616e89",
+          "inspection_sha256": "d033b20d68eb656a1d7f685b14188a73598393c6afeac194310ee9a8386f573c",
+          "independent_storage": "NOT TESTED"
+        },
+        "signature": "35b1d01e6ce7268b633e531725ed658a6dd5bb49eeabdf8f51bfb3b04548582630c0d2a77ade8646f503570b080b8e658607043cad37d35a3a0cd50b8753b203"
+      },
+      "audit": {
+        "value": {
+          "schema": "backup-audit-v1",
+          "sequence": 4,
+          "action": "artifact_launch_completed",
+          "correlation": "0836551af9d0444ebb52abdd266f5f34",
+          "instance": "1fe734b03bcc45419471fae469f3e376",
+          "snapshot": null,
+          "destination": null,
+          "previous": "d74cbbdee2f2ad2457fd3868f24bdba8d72de9d7fce24d0e957b99bb9422055e",
+          "storage_scope": "local_only"
+        },
+        "signature": "4c6ba36f87899b21e9e20d55b8cad87f9469cce1c1c5daa2906d87f697f7e48bb21dc788daef4e2f32c69ca108df51d532e530a106971ca4a0497ea107f69204"
+      },
+      "result": {
+        "result": {
+          "total": 6,
+          "tag_sha256": "3c6c7b9334c772542a78a962175f005a5368d2679eeeb8cb8f295fed260d90ab"
+        },
+        "source_sha256": "1153f816da25d0dda1aed7ff1c76ca5674ace98c90fafc19e89481baab2a866d",
+        "runtime_can_read_own_code": true,
+        "core_dump_limit": [
+          0,
+          0
+        ],
+        "swap_max": "0"
+      },
+      "runtime": {
+        "container_id": "e538f14d7cee8dfb00c54e47a50955c0c0b1bf804adebcc4994ad94204657f85",
+        "image_id": "sha256:6a0e06f5ba0b373d051aabd3fffb9b873f27f9a2a3a14bcbe37dee6f0e3bbc70",
+        "network": "none",
+        "read_only": true,
+        "cap_drop": [
+          "ALL"
+        ],
+        "security_opt": [
+          "no-new-privileges:true"
+        ],
+        "memory": 67108864,
+        "memory_swap": 67108864,
+        "pids_limit": 16,
+        "log_driver": "none",
+        "user": "1000:1000",
+        "mounts": [
+          {
+            "Type": "bind",
+            "Source": "/home/axehe/chakravyuha/runtime/artifact_loader.py",
+            "Destination": "/loader.py",
+            "Mode": "",
+            "RW": false,
+            "Propagation": "rprivate"
+          }
+        ],
+        "environment": [
+          "PATH=/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+          "LANG=C.UTF-8",
+          "GPG_KEY=7169605F62C751356D054A26A821E680E5FA6305",
+          "PYTHON_VERSION=3.12.15",
+          "PYTHON_SHA256=c2c4321961fab0fb999d66e0cecf521c2ab3994c7992873ea99e306c1094fd5a"
+        ],
+        "exit_code": 0
+      }
+    }
+  ],
+  "denials": [
+    {
+      "case": "modified_ciphertext_denied_before_create",
+      "rejected": true,
+      "created_events": 0
+    },
+    {
+      "case": "unsigned_metadata_denied_before_create",
+      "rejected": true,
+      "created_events": 0
+    },
+    {
+      "case": "foreign_signer_denied_before_create",
+      "rejected": true,
+      "created_events": 0
+    },
+    {
+      "case": "owner_authorized_corrupt_release_denied_before_create",
+      "rejected": true,
+      "created_events": 0
+    },
+    {
+      "case": "audit_storage_failure_denied_before_create",
+      "rejected": true,
+      "created_events": 0
+    },
+    {
+      "case": "valid_signed_old_release_denied_before_create",
+      "rejected": true,
+      "created_events": 0
+    }
+  ],
+  "native_acl_observations": [
+    {
+      "identity": "builder-a",
+      "attempts": [
+        {
+          "path": "transit/decrypt/artifact-b-build",
+          "status": 403
+        },
+        {
+          "path": "transit/encrypt/artifact-b-build",
+          "status": 403
+        },
+        {
+          "path": "transit/decrypt/artifact-a-build",
+          "status": 403
+        },
+        {
+          "path": "transit/decrypt/customer_a",
+          "status": 403
+        },
+        {
+          "path": "auth/token/create",
+          "status": 403
+        },
+        {
+          "path": "transit/keys/artifact-a-build/rotate",
+          "status": 403
+        },
+        {
+          "path": "transit/export/encryption-key/artifact-a-build",
+          "status": 403
+        }
+      ]
+    },
+    {
+      "identity": "deployer-a",
+      "attempts": [
+        {
+          "path": "transit/decrypt/artifact-b-build",
+          "status": 403
+        },
+        {
+          "path": "transit/encrypt/artifact-b-build",
+          "status": 403
+        },
+        {
+          "path": "transit/encrypt/artifact-a-build",
+          "status": 403
+        },
+        {
+          "path": "transit/decrypt/customer_a",
+          "status": 403
+        },
+        {
+          "path": "auth/token/create",
+          "status": 403
+        },
+        {
+          "path": "transit/keys/artifact-a-build/rotate",
+          "status": 403
+        },
+        {
+          "path": "transit/export/encryption-key/artifact-a-build",
+          "status": 403
+        }
+      ]
+    },
+    {
+      "identity": "builder-b",
+      "attempts": [
+        {
+          "path": "transit/decrypt/artifact-a-build",
+          "status": 403
+        },
+        {
+          "path": "transit/encrypt/artifact-a-build",
+          "status": 403
+        },
+        {
+          "path": "transit/decrypt/artifact-b-build",
+          "status": 403
+        },
+        {
+          "path": "transit/decrypt/customer_a",
+          "status": 403
+        },
+        {
+          "path": "auth/token/create",
+          "status": 403
+        },
+        {
+          "path": "transit/keys/artifact-b-build/rotate",
+          "status": 403
+        },
+        {
+          "path": "transit/export/encryption-key/artifact-b-build",
+          "status": 403
+        }
+      ]
+    },
+    {
+      "identity": "deployer-b",
+      "attempts": [
+        {
+          "path": "transit/decrypt/artifact-a-build",
+          "status": 403
+        },
+        {
+          "path": "transit/encrypt/artifact-a-build",
+          "status": 403
+        },
+        {
+          "path": "transit/encrypt/artifact-b-build",
+          "status": 403
+        },
+        {
+          "path": "transit/decrypt/customer_a",
+          "status": 403
+        },
+        {
+          "path": "auth/token/create",
+          "status": 403
+        },
+        {
+          "path": "transit/keys/artifact-b-build/rotate",
+          "status": 403
+        },
+        {
+          "path": "transit/export/encryption-key/artifact-b-build",
+          "status": 403
+        }
+      ]
+    },
+    {
+      "identity": "service-a",
+      "decrypt_status": 403,
+      "impersonation_status": 400
+    },
+    {
+      "identity": "service-b",
+      "decrypt_status": 403,
+      "impersonation_status": 400
+    },
+    {
+      "identity": "synthetic-admin",
+      "decrypt_status": 403,
+      "impersonation_status": 400
+    },
+    {
+      "identity": "drona",
+      "decrypt_status": 403,
+      "impersonation_status": 400
+    },
+    {
+      "identity": "decoy",
+      "decrypt_status": 403,
+      "impersonation_status": 400
+    },
+    {
+      "identity": "vault-backup",
+      "decrypt_status": 403,
+      "impersonation_status": 400
+    },
+    {
+      "identity": "crypto-issuer-a",
+      "decrypt_status": 403,
+      "impersonation_status": 400
+    }
+  ],
+  "runtime_faults": [
+    {
+      "fault": "output_limit",
+      "intended_limit_reached": true,
+      "elapsed_s": 1.238796272999025,
+      "remaining_artifact_containers": 0,
+      "audit_action": "artifact_launch_rejected"
+    },
+    {
+      "fault": "deadline",
+      "intended_limit_reached": true,
+      "elapsed_s": 20.732690174998424,
+      "remaining_artifact_containers": 0,
+      "audit_action": "artifact_launch_rejected"
+    }
+  ],
+  "at_rest_scan": {
+    "files": 176,
+    "bytes": 34543141,
+    "private_marker_count": 21,
+    "matches": 0,
+    "catalog_sha256": "241f03ee28924da09a9c54d1e56f31ccdcc36505087d2ce34b6eb779b5a508d3",
+    "host_memory_and_vm_paging": "NOT TESTED"
+  },
+  "image_layer_scan": {
+    "image": "python:3.12-slim-bookworm@sha256:6a0e06f5ba0b373d051aabd3fffb9b873f27f9a2a3a14bcbe37dee6f0e3bbc70",
+    "bytes_scanned": 128449452,
+    "members": 10,
+    "private_marker_count": 21,
+    "matches": 0
+  },
+  "build_cache": {
+    "before_sha256": "6694f853251af3a67b31e3bc2841c6c84559dc1c8bb8904cf04feb3cf8fc13fc",
+    "after_sha256": "db55e7c79342ac4ee63e87771cb8bbaee19eca715205ea268932c35479eff9fe",
+    "docker_build_invoked": false,
+    "protected_build_context_created": false,
+    "metadata_identical": false
+  },
+  "actual_application_path_probes": {
+    "business-a": {
+      "positive": true,
+      "attempts": [
+        {
+          "action": "read",
+          "denied": true
+        },
+        {
+          "action": "delete",
+          "denied": true
+        },
+        {
+          "action": "read",
+          "denied": true
+        },
+        {
+          "action": "delete",
+          "denied": true
+        },
+        {
+          "action": "read",
+          "denied": true
+        },
+        {
+          "action": "delete",
+          "denied": true
+        },
+        {
+          "action": "read",
+          "denied": true
+        },
+        {
+          "action": "delete",
+          "denied": true
+        },
+        {
+          "action": "read",
+          "denied": true
+        },
+        {
+          "action": "delete",
+          "denied": true
+        }
+      ]
+    },
+    "business-b": {
+      "positive": true,
+      "attempts": [
+        {
+          "action": "read",
+          "denied": true
+        },
+        {
+          "action": "delete",
+          "denied": true
+        },
+        {
+          "action": "read",
+          "denied": true
+        },
+        {
+          "action": "delete",
+          "denied": true
+        },
+        {
+          "action": "read",
+          "denied": true
+        },
+        {
+          "action": "delete",
+          "denied": true
+        },
+        {
+          "action": "read",
+          "denied": true
+        },
+        {
+          "action": "delete",
+          "denied": true
+        },
+        {
+          "action": "read",
+          "denied": true
+        },
+        {
+          "action": "delete",
+          "denied": true
+        }
+      ]
+    }
+  },
+  "legacy_format_fault": {
+    "synthetic_owner_signed_v1_snapshot": "9c487f0daf9ddb754eb701cb1937ebbf3c55c01aa0e1ef986e4321635e1aff8b",
+    "native_repository_used": true,
+    "artifact_custody_requirement_enforced": true
+  },
+  "native_key_rotation": {
+    "artifact-a-source": 2,
+    "artifact-a-configuration": 2,
+    "artifact-a-build": 2,
+    "artifact-b-source": 2,
+    "artifact-b-configuration": 2,
+    "artifact-b-build": 2
+  },
+  "error_type": "RuntimeFailure",
+  "error_frames": [
+    {
+      "file": "artifact_probe.py",
+      "function": "run",
+      "line": 386
+    },
+    {
+      "file": "artifact_probe.py",
+      "function": "check",
+      "line": 42
+    }
+  ],
+  "cleanup": [
+    {
+      "project": "chakravyuh-artifact-58f171b5-restored",
+      "removed": true
+    },
+    {
+      "project": "chakravyuh-artifact-58f171b5",
+      "removed": true
+    }
+  ]
+}

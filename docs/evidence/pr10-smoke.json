@@ -1,0 +1,136 @@
+{
+  "project": "chakravyuh-artifact-adc9909f",
+  "component_result": "PASS",
+  "phase": "complete",
+  "a": {
+    "receipt": {
+      "value": {
+        "schema": "verified-artifact-launch-v1",
+        "correlation": "0552e4ac0425411f8729af67dcd18a47",
+        "scope": "a",
+        "version": 1,
+        "artifact_digest": "196041def4725fca893913815593fc8ee06df0e32209bcdc6e9df63ba0a2f33a",
+        "container_id": "e239429b9fd02ec37f7d05a14c7c83bbfb4ebb9d36f0d68a124e905e9869d812",
+        "image_id": "sha256:6a0e06f5ba0b373d051aabd3fffb9b873f27f9a2a3a14bcbe37dee6f0e3bbc70",
+        "exit_code": 0,
+        "output_sha256": "cb29ccb8296dcb9dd05d2d3f23685d1b3e532a33bd2d7fde994cf698fb9f64a3",
+        "inspection_sha256": "186ead6672f36a77a8760d2203cb69b04a5746cd1b3df59ae83ad7cd5313333f",
+        "independent_storage": "NOT TESTED"
+      },
+      "signature": "6528f01fb4b92d1006e54020b21a580e8f32e129b8abe7e2201537870dcdf6b6988534d21abd5a16c6d87ba0c66227e54b83d82b49474e6b9a84f5715a1a4608"
+    },
+    "result": {
+      "result": {
+        "sum": 6,
+        "tag_hash": "7bd62062ef0dfb4cce26ccfae333e967f1a07bd7fb4d91911da388663ad82f1e"
+      },
+      "source_sha256": "10cf32b97c5c5954281ca382dbf229df382fe4eaf0bd7f71b6f07a912d69d724",
+      "runtime_can_read_own_code": true,
+      "core_dump_limit": [
+        0,
+        0
+      ],
+      "swap_max": "0"
+    },
+    "runtime": {
+      "container_id": "e239429b9fd02ec37f7d05a14c7c83bbfb4ebb9d36f0d68a124e905e9869d812",
+      "image_id": "sha256:6a0e06f5ba0b373d051aabd3fffb9b873f27f9a2a3a14bcbe37dee6f0e3bbc70",
+      "network": "none",
+      "read_only": true,
+      "cap_drop": [
+        "ALL"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "memory": 67108864,
+      "memory_swap": 67108864,
+      "pids_limit": 16,
+      "user": "1000:1000",
+      "mounts": [
+        {
+          "Type": "bind",
+          "Source": "/home/axehe/chakravyuha/runtime/artifact_loader.py",
+          "Destination": "/loader.py",
+          "Mode": "",
+          "RW": false,
+          "Propagation": "rprivate"
+        }
+      ],
+      "environment": [
+        "PATH=/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+        "LANG=C.UTF-8",
+        "GPG_KEY=7169605F62C751356D054A26A821E680E5FA6305",
+        "PYTHON_VERSION=3.12.15",
+        "PYTHON_SHA256=c2c4321961fab0fb999d66e0cecf521c2ab3994c7992873ea99e306c1094fd5a"
+      ],
+      "exit_code": 0
+    }
+  },
+  "b": {
+    "receipt": {
+      "value": {
+        "schema": "verified-artifact-launch-v1",
+        "correlation": "7e2882a21dfe44dd94483066ccb4c15a",
+        "scope": "b",
+        "version": 1,
+        "artifact_digest": "dcccf329610450b4a35d2bd2d5aa60956d09fc00c8368310a7f9f7f74a34e28a",
+        "container_id": "2faecc18da974fccbf166b8c1a870688ebf488277e73be3bee9317d224438120",
+        "image_id": "sha256:6a0e06f5ba0b373d051aabd3fffb9b873f27f9a2a3a14bcbe37dee6f0e3bbc70",
+        "exit_code": 0,
+        "output_sha256": "58f8cbe9d82b5fada1c296aea843306b2b53f412b38cb86b20e81f89e6852748",
+        "inspection_sha256": "b972385ccb9931b25212160294301132205caf726f491f0058b2795d75b3ec35",
+        "independent_storage": "NOT TESTED"
+      },
+      "signature": "dda18c203bc72eb3dd1b3a570b43db11adc539c329f4de5bc3febc4dc59add53d8d70876ad490ac0e5ab5b341459049c1eef13e5e9e18d6fc7aeb439c77e0605"
+    },
+    "result": {
+      "result": {
+        "sum": 6,
+        "tag_hash": "9d2fe78803b63a09f169741c7d4e35315bef8e8037d18928208dd37a5605b85a"
+      },
+      "source_sha256": "129938b187b2dfe4d11364643324dddbb24f3608191c53e71b07c1e17930f559",
+      "runtime_can_read_own_code": true,
+      "core_dump_limit": [
+        0,
+        0
+      ],
+      "swap_max": "0"
+    },
+    "runtime": {
+      "container_id": "2faecc18da974fccbf166b8c1a870688ebf488277e73be3bee9317d224438120",
+      "image_id": "sha256:6a0e06f5ba0b373d051aabd3fffb9b873f27f9a2a3a14bcbe37dee6f0e3bbc70",
+      "network": "none",
+      "read_only": true,
+      "cap_drop": [
+        "ALL"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "memory": 67108864,
+      "memory_swap": 67108864,
+      "pids_limit": 16,
+      "user": "1000:1000",
+      "mounts": [
+        {
+          "Type": "bind",
+          "Source": "/home/axehe/chakravyuha/runtime/artifact_loader.py",
+          "Destination": "/loader.py",
+          "Mode": "",
+          "RW": false,
+          "Propagation": "rprivate"
+        }
+      ],
+      "environment": [
+        "PATH=/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+        "LANG=C.UTF-8",
+        "GPG_KEY=7169605F62C751356D054A26A821E680E5FA6305",
+        "PYTHON_VERSION=3.12.15",
+        "PYTHON_SHA256=c2c4321961fab0fb999d66e0cecf521c2ab3994c7992873ea99e306c1094fd5a"
+      ],
+      "exit_code": 0
+    }
+  },
+  "cleanup": true
+}
