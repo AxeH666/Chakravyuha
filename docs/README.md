@@ -12,6 +12,7 @@
 | `docs/authorization.md` | OPA/Envoy policy boundary, finite grants, real fixture/baseline and unresolved performance measurements |
 | `docs/encrypted-resources.md` | Encrypted company deployment, native effect fencing, scoped grants, fault tests and honest validation limits |
 | `docs/backup-recovery.md` | Encrypted repositories, isolated native recovery, old-credential fencing and independent-custody limitations |
+| `docs/protected-artifacts.md` | Finite encrypted artifacts, signature/version checks, runtime exposure and backup integration; current test/review status |
 | `docs/vault.md` | Persistent Vault, exact-resource ACLs, operator custody, audited lifecycle and actual verification limits |
 | `docs/business-testbed.md` | Actual business services, DB scope, matched baseline, mutation uncertainty and reproduction |
 | `contracts/business-baseline-v1.json` | Frozen initial business workloads and explicit control differences; changes must be versioned and explained |

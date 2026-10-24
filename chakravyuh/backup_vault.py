@@ -162,6 +162,10 @@ def _restore(manifest, snapshot_bytes, shares):
         cert_role(manifest, root, 'vault-operator')
         resource_vault.configure(manifest, root)
         configure(manifest, root)
+        artifact_versions = {}
+        if manifest.get('artifacts_enabled'):
+            from chakravyuh import artifact_vault
+            artifact_versions = artifact_vault.configure(manifest, root, restored=True)
         versions = {}
         for key in KEYS:
             data = root.require('GET', 'transit/keys/' + key)['data']
@@ -194,4 +198,5 @@ def _restore(manifest, snapshot_bytes, shares):
     if Client(manifest).call('POST', 'sys/generate-root/attempt', {})[0] != 403:
         raise runtime.RuntimeFailure('recovery-only root ceremony still exposed')
     return {'pre_reset_token_count': len(accessors), 'additional_tokens_revoked': revoked,
-            'remaining_before_fresh_auth': 1, 'root_revoked': True, 'key_versions': versions}
+            'remaining_before_fresh_auth': 1, 'root_revoked': True, 'key_versions': versions,
+            'artifact_key_versions': artifact_versions}

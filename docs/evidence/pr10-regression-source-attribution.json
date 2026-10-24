@@ -1,0 +1,9 @@
+{
+  "regression_report": "pr10-backup-regression.json",
+  "component_result": "PASS",
+  "changed_inputs_since_regression": [
+    "chakravyuh/artifact_probe.py"
+  ],
+  "unchanged_product_enforcement_sources": true,
+  "explanation": "Only artifact evidence observer changed after full regression; final artifact suite exercises that observer. No shared backup or product enforcement source changed."
+}

@@ -22,6 +22,7 @@ from chakravyuh.vault import KEYS
 QUIESCE = ('edge', 'authorizer', 'business-a', 'business-b')
 CONFIGURATION = {'schema': 'encrypted-company-v1', 'resources': list(KEYS),
     'authentication_restore': 'fresh-epoch-only', 'artifact_recovery': 'PR10-not-implemented'}
+ARTIFACT_CONFIGURATION = dict(CONFIGURATION, schema='encrypted-company-v2', artifact_recovery='signed-finite-v1')
 
 
 def require_ciphertext_rows(rows):
@@ -117,7 +118,7 @@ def choose_desktop_ports(manifest):
     raise runtime.RuntimeFailure('actual host port publication unavailable')
 
 
-def bootstrap(project):
+def bootstrap(project, *, artifacts=False, artifact_custody=None):
     manifest = resource_lab.bootstrap(project)
     previous = os.umask(0o077)
     try:
@@ -127,6 +128,12 @@ def bootstrap(project):
         manifest.update(component='encrypted-backup-recovery', backup_enabled=True)
         (state / 'manifest.json').write_bytes(canonical(manifest))
         store.initialize(manifest)
+        if artifacts:
+            from chakravyuh import artifact_store, artifact_vault
+            artifact_store.initialize(manifest, source=artifact_custody)
+            artifact_vault.certificates(manifest)
+            manifest['artifacts_enabled'] = True
+            store.replace_private(state / 'manifest.json', canonical(manifest))
         choose_desktop_ports(manifest)
     finally:
         os.umask(previous)
@@ -156,7 +163,12 @@ def configure_reader(manifest):
 
 
 def prepare(manifest):
-    resource_lab.prepare(manifest, configure_extra=backup_vault.configure)
+    def configure(fixture, root):
+        backup_vault.configure(fixture, root)
+        if fixture.get('artifacts_enabled'):
+            from chakravyuh import artifact_vault
+            artifact_vault.configure(fixture, root)
+    resource_lab.prepare(manifest, configure_extra=configure)
     _, custody = store.roots(manifest['project'])
     shares = json.loads((Path(manifest['state_dir']) / 'operator-custody.json').read_text())['keys_base64']
     store.write(custody / 'unseal-shares.json', {'keys_base64': shares})
@@ -241,13 +253,19 @@ def capture(manifest):
                 rows = dict(reader.execute('SELECT resource,payload FROM business.records ORDER BY resource').fetchall())
             require_ciphertext_rows(rows)
             store.write(directory / 'records.json', rows)
-            store.write(directory / 'configuration.json', CONFIGURATION)
+            enabled = manifest.get('artifacts_enabled', False)
+            store.write(directory / 'configuration.json', ARTIFACT_CONFIGURATION if enabled else CONFIGURATION)
+            if enabled:
+                from chakravyuh import artifact_store
+                raw = store.private(state / 'artifacts.json').read_bytes()
+                artifact_store.verify_catalog(raw, manifest)
+                store.write(directory / 'artifacts.json', raw)
             store.write(directory / 'vault.snap', backup_vault.snapshot(manifest))
         _, custody = store.roots(manifest['project'])
         key = Ed25519PrivateKey.from_private_bytes(store.private(custody / 'signing.key').read_bytes())
         envelope = store.seal_payload(directory, {'backup_id': backup_id, 'source_instance': manifest['instance'],
             'source_project': manifest['project'], 'record_count': len(rows), 'created_at_unix_ns': time.time_ns(),
-            'independent_storage': 'NOT TESTED'}, key)
+            'independent_storage': 'NOT TESTED'}, key, artifacts=enabled)
         snapshot = store.backup(manifest, directory)
         audit = store.audit(manifest, 'backup_created', backup_id, snapshot=snapshot)
         receipt = {'backup_id': backup_id, 'snapshot': snapshot, 'manifest_sha256': hashlib.sha256(canonical(envelope)).hexdigest(),
@@ -270,8 +288,17 @@ def recover(source, snapshot, project):
         meta = store.verify_payload(payload, store.private(custody / 'signing.pub').read_bytes())
         if meta['source_instance'] != source['instance'] or meta['source_project'] != source['project']:
             raise runtime.RuntimeFailure('backup source binding mismatch')
-        if json.loads((payload / 'configuration.json').read_text()) != CONFIGURATION:
+        configuration = json.loads((payload / 'configuration.json').read_text())
+        enabled = configuration == ARTIFACT_CONFIGURATION and meta['schema'] == 'chakravyuh-backup-v2'
+        if not enabled and (configuration != CONFIGURATION or meta['schema'] != 'chakravyuh-backup-v1'):
             raise runtime.RuntimeFailure('unsupported backup configuration')
+        if not enabled and (custody / 'artifacts').exists():
+            raise runtime.RuntimeFailure('artifact custody requires artifact-aware backup')
+        artifact_custody = None
+        if enabled:
+            from chakravyuh import artifact_store
+            artifact_store.verify_catalog((payload / 'artifacts.json').read_bytes(), source)
+            artifact_custody = artifact_store.custody(source)
         rows = json.loads((payload / 'records.json').read_text())
         require_ciphertext_rows(rows)
         if len(rows) != meta['record_count']:
@@ -279,13 +306,19 @@ def recover(source, snapshot, project):
         shares = json.loads(store.private(custody / 'unseal-shares.json').read_text())['keys_base64']
         if not isinstance(shares, list) or len(shares) != 3 or any(not isinstance(v, str) for v in shares):
             raise runtime.RuntimeFailure('invalid unseal custody')
-        restored = bootstrap(project)
+        restored = bootstrap(project, artifacts=enabled, artifact_custody=artifact_custody)
         try:
             state = Path(restored['state_dir'])
             # Source authentication files, session rows and old operation grants
             # are deliberately absent from the payload. All are fresh here.
             result = backup_vault.restore(restored, (payload / 'vault.snap').read_bytes(), shares)
             store.replace_private(state / 'records.json', canonical(rows))
+            if enabled:
+                from chakravyuh import artifact_lab
+                store.write(state / 'artifacts.json', (payload / 'artifacts.json').read_bytes())
+                catalog = artifact_store.verify_catalog((state / 'artifacts.json').read_bytes(), restored)
+                for envelope in catalog['releases'].values():
+                    artifact_lab.verified_build(restored, envelope)
             _, new_custody = store.roots(project)
             store.write(new_custody / 'unseal-shares.json', {'keys_base64': shares})
             audit = store.audit(source, 'restore_auth_fenced', meta['backup_id'], snapshot=snapshot,
