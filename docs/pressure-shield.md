@@ -1,8 +1,22 @@
 # Pressure Shield
 
-PR13 author self-review passes127 unit/local-TLS/build and91 integrated native checks.
-Shared-component regressions and the corrected timing observer pass. Independent
-review remains pending. No full product PASS is claimed.
+PR13 is undergoing independent re-review after the blocking stream-capacity finding.
+Its correction passes44 local native stream tests and36 session regression checks;
+current127 unit tests pass. The final full pressure/recovery rerun is complete and PASS:
+88/88 native checks at current source,1,000 actions in23.879s with40/40 exact
+legitimate parallel reads and real correlated429 refusals,2,523 signed records and215
+native receipts,86 source hashes,customer_a source200/restored403,both deployments
+cleaned (project chakravyuh-pressure-79f3c338,17:49:56Z-17:56:24Z,EXIT=0;
+/tmp/chakravyuh-pr13-final-rerun.json). An earlier unobserved run that failed only on
+one legitimate503 in an earlier run (project chakravyuh-pressure-6495b16e) is a
+CONFIRMED low-frequency, load-dependent availability ceiling on the trusted independent-fence
+path (authorization_server.py:106, "backend result disagrees with independent effect proof"),
+with native protected-DB lock-timeout and capability-denied events in the same window and the
+response failing closed (0 out-of-scope bytes); the exact causal chain is UNRESOLVED and the
+failed run is NOT marked passing. CONFIRMED observations are kept separate from HYPOTHESES in
+LIMITATIONS.md. This is not a merely cosmetic flake and not a proven single-cause anomaly. Earlier127 unit/local-TLS/build and91 integrated native checks are retained
+below. Shared-component regressions and the corrected timing observer pass. Independent
+review remains pending. No full product PASS is claimed; G16 full remains NOT TESTED.
 The full local fixture is `chakravyuh.pressure_lab`. Older per-component fixtures
 remain useful regression/baseline environments and do not include Layer 3.
 

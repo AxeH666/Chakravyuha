@@ -1,0 +1,13 @@
+{
+  "change": "Owner-authorized repository instructions fingerprint update only",
+  "AGENTS.md": {
+    "previous": "b0233f7e3eeb125e8dc32ecbc9989482e334b6f801df5842058fd9ec115de732",
+    "current": "d80e031aa35052d2fd32829a8123ddeedf94ccde899cd103516ebd4422eb0ce2"
+  },
+  "contract_sha256": {
+    "previous": "ef8e1c417830d5d9520b0e5815bcaa97cf5a7fed22a3f4a1f89a2deeeaf16572",
+    "current": "da16f1205583ab5edf36895ebd062c0f6502f380edf2d25a42331f1b1895d0f5"
+  },
+  "all_other_contract_fields_unchanged": true,
+  "locked_product_scope_unchanged": true
+}

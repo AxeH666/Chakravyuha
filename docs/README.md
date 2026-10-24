@@ -4,6 +4,7 @@
 |---|---|
 | `AGENTS.md` and the two v1.0 specification files | Binding source documents; do not silently edit or weaken |
 | `IMPLEMENTATION_PLAN.md` | Component sequence, current implementation/review/test ledger and architecture; update with each PR |
+| `LIMITATIONS.md` | Confirmed observed deviations/limitations that are **not yet resolved**; separate from deferred `Future Work` and never a passed gate |
 | `Future Work.md` | All deferred requirements/external validation, with reason, affected gate, prerequisites and explicit status; retain resolved history |
 | `pending_answers.md` | Owner inputs needed; keep secrets out, record answers/date, avoid repeated requests |
 | `README.md` | Commands that actually work now; add startup/demo instructions only when implemented |

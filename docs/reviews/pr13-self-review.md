@@ -160,3 +160,40 @@ Current-head unit/shared integration checks and independent re-review remain
 pending; R1 is not yet marked independently closed. No merge or push of this fix.
 The owner also supplied an app cybersecurity restriction notice; PA-02/FW-15
 records the separate platform follow-up. No bypass or access application attempted.
+
+Resumed PR13 closure checks: all36 session regression checks pass, including100
+real active-stream closures. The44 stream-capacity and36 session source maps
+match Git revision3490d14 exactly; their actual retained bundles verify221 and
+additional observed session records against real keys/checkpoints. No enforcement
+code changed after those tests. Only the owner-authorized AGENTS.md expansion
+required an acceptance metadata update: its source hash and the enclosing contract
+pin changed; every other contract field, both locked specification digests and all
+20 target thresholds remain identical. The original29 digest-related unit errors
+are retained; after the pin update all127 unit tests pass, including source/contract
+tamper rejection. Native full Pressure Shield/recovery is running at the final
+source. An unrelated pre-existing .gitignore addition for .openforge is preserved
+and will not be staged, committed, inspected or used to bypass platform controls.
+
+Final observed full pressure/recovery rerun (completed at the checkpoint): PASS,
+88/88 native checks at current source,1,000 actions in23.879s with40/40 exact
+legitimate parallel reads and real correlated429 refusals,2,523 signed records and215
+native receipts,86 source hashes,customer_a source200/restored403 for one still-valid
+old token,both deployments cleaned (project chakravyuh-pressure-79f3c338,
+17:49:56Z-17:56:24Z,EXIT=0; evidence /tmp/chakravyuh-pr13-final-rerun.json). The
+earlier run (project chakravyuh-pressure-6495b16e; /tmp/chakravyuh-pr13-r1-final-pressure.json,
+component_result FAIL) failed only machine_speed_legitimate_parallel_work_exact: one of41
+legitimate reads returned503 on the trusted independent-fence path
+(authorization_server.py:106, "backend result disagrees with independent effect proof"),
+with native protected-DB lock-timeout and capability-denied events in the same window and
+the response failing closed (0 out-of-scope bytes). This is a CONFIRMED low-frequency,
+load-dependent availability ceiling, NOT a merely cosmetic flake and NOT a proven single-cause
+anomaly; the exact causal chain is UNRESOLVED. CONFIRMED observations are kept separate from
+HYPOTHESES in LIMITATIONS.md (a tracked root document); the failed run is retained and NOT
+marked passing. We do NOT claim the OOMKilled:true business-a state flag caused this503
+(no evidence ties them together). 127 unit tests pass at this source. R1 is corrected in code
+and verified by the native stream/session regressions plus this observed full run, but R1 stays
+open until a genuinely separate qualified reviewer signs off the exact pushed head. G16 full
+overhead remains NOT TESTED (deferred PR22/23); product acceptance, native Linux and
+independent custody are not claimed. On owner instruction the closure work is now committed
+and pushed for independent review; merge is performed only if that review of the exact pushed
+head is clean. No PR14 in this pass.

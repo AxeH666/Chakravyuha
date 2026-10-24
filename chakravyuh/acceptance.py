@@ -17,7 +17,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTRACT_PATH = ROOT / "contracts" / "acceptance-v1.json"
-CONTRACT_DIGEST = "ef8e1c417830d5d9520b0e5815bcaa97cf5a7fed22a3f4a1f89a2deeeaf16572"
+CONTRACT_DIGEST = "da16f1205583ab5edf36895ebd062c0f6502f380edf2d25a42331f1b1895d0f5"
 SHA256 = re.compile(r"[0-9a-f]{64}\Z")
 IDENTIFIER = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}\Z")
 BO_IDS = {
@@ -28,7 +28,7 @@ BO_IDS = {
 }
 SCENARIO_IDS = set("ABCDEFGHIJKLMNOPQRST") | BO_IDS
 SOURCE_DIGESTS = {
-    "AGENTS.md": "b0233f7e3eeb125e8dc32ecbc9989482e334b6f801df5842058fd9ec115de732",
+    "AGENTS.md": "d80e031aa35052d2fd32829a8123ddeedf94ccde899cd103516ebd4422eb0ce2",
     "CHAKRAVYUH_Final_Product_Spec_v1.0.md":
         "da90829f583dc5a6d61163181d73652192939c8bc9bc581c29aab930007ba179",
     "CHAKRAVYUH_Spec_Lock_and_Decision_Log_v1.0.md":
