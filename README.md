@@ -55,6 +55,6 @@ PR08 is merged. The measured latency target remains failed;
 full-product acceptance and deferred infrastructure validation are incomplete.
 
 The [backup/recovery component](docs/backup-recovery.md) is in development in PR09.
-All 63 native component checks passed, including three exact restores and failed-
-recovery startup refusal. Separate review and independent storage validation
-remain incomplete.
+Independent review found two audit/resume defects in the initial candidate.
+Both fixes now pass 67 unit and 69 full native checks; exact-head independent
+re-review and independent storage validation remain incomplete.

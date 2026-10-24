@@ -30,6 +30,10 @@ test_textual_assertions_are_exactly_present_in_locked_documents (test_acceptance
 test_ambiguous_certificate_context_is_rejected (test_authorization.AuthorizationInputTests.test_ambiguous_certificate_context_is_rejected) ... ok
 test_path_aliases_cannot_select_a_resource (test_authorization.AuthorizationInputTests.test_path_aliases_cannot_select_a_resource) ... ok
 test_workload_comes_from_sanitized_certificate_subject (test_authorization.AuthorizationInputTests.test_workload_comes_from_sanitized_certificate_subject) ... ok
+test_modified_signed_action_is_rejected (test_backup_store.BackupAuditTests.test_modified_signed_action_is_rejected) ... ok
+test_real_signed_authorization_is_not_completion (test_backup_store.BackupAuditTests.test_real_signed_authorization_is_not_completion) ... ok
+test_unknown_schema_field_is_rejected_even_with_valid_signature (test_backup_store.BackupAuditTests.test_unknown_schema_field_is_rejected_even_with_valid_signature) ... ok
+test_unsigned_final_envelope_field_is_rejected (test_backup_store.BackupAuditTests.test_unsigned_final_envelope_field_is_rejected) ... ok
 test_exclusive_write_does_not_overwrite (test_backup_store.BackupIntegrityTests.test_exclusive_write_does_not_overwrite) ... ok
 test_extra_files_are_not_restored_or_trusted (test_backup_store.BackupIntegrityTests.test_extra_files_are_not_restored_or_trusted) ... ok
 test_manifest_rebinding_is_detected (test_backup_store.BackupIntegrityTests.test_manifest_rebinding_is_detected) ... ok
@@ -63,6 +67,6 @@ test_nested_logical_error_is_failure_without_forwarding_error_text (test_vault_a
 test_raw_sensitive_fields_never_enter_projection (test_vault_audit.VaultAuditProjectionTest.test_raw_sensitive_fields_never_enter_projection) ... ok
 
 ----------------------------------------------------------------------
-Ran 63 tests in 0.421s
+Ran 67 tests in 0.382s
 
 OK

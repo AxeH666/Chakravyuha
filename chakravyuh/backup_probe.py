@@ -6,6 +6,7 @@ import json
 import secrets
 import shutil
 import ssl
+import threading
 import time
 import traceback
 import uuid
@@ -344,6 +345,87 @@ print(json.dumps(out))'''
         except runtime.RuntimeFailure: denied = True
         self.check('failed_recovery_refuses_later_application_start', denied)
 
+    def resume_audit_failures(self):
+        m = self.manifest; state = Path(m['state_dir'])
+        _, custody = store.roots(m['project'])
+        audit = custody / 'audit.jsonl'
+        saved = custody / 'audit-before-resume-fault.jsonl'
+        for stage in ('before_start', 'after_authorization'):
+            with lab.owner_lock(m):
+                lab.freeze(m)
+            before = len(store.verify_audit(audit, (custody / 'signing.pub').read_bytes()))
+            injected = threading.Event()
+            errors = []
+
+            def inject():
+                try:
+                    if stage == 'after_authorization':
+                        deadline = time.monotonic() + 30
+                        while True:
+                            try:
+                                rows = [json.loads(line) for line in audit.read_bytes().splitlines()]
+                            except json.JSONDecodeError:
+                                rows = []  # A concurrent append is not a completed authorization yet.
+                            if len(rows) > before and rows[-1]['value']['action'] == 'source_resume_authorized':
+                                break
+                            if time.monotonic() >= deadline:
+                                raise runtime.RuntimeFailure('resume authorization observation timed out')
+                            time.sleep(.005)
+                    audit.rename(saved)
+                    audit.mkdir(mode=0o700)
+                    injected.set()
+                except Exception as exc:
+                    errors.append(type(exc).__name__)
+
+            worker = None
+            if stage == 'before_start':
+                inject()
+            else:
+                worker = threading.Thread(target=inject)
+                worker.start()
+            denied = False
+            failed_action = None
+            try:
+                lab.resume(m)
+            except runtime.RuntimeFailure as exc:
+                denied = True
+                frame = exc.__traceback__
+                while frame is not None:
+                    if (Path(frame.tb_frame.f_code.co_filename).name == 'backup_store.py'
+                            and frame.tb_frame.f_code.co_name == 'audit'):
+                        action = frame.tb_frame.f_locals.get('action')
+                        if action in ('source_resume_authorized', 'source_resumed'):
+                            failed_action = action
+                    frame = frame.tb_next
+            finally:
+                if worker is not None:
+                    worker.join(35)
+                if injected.is_set():
+                    audit.rmdir(); saved.rename(audit)
+            remaining = runtime.run('docker', 'ps', '-aq', '--filter',
+                'label=com.docker.compose.project=' + m['project']).split()
+            self.report.setdefault('resume_audit_faults', []).append({'stage': stage,
+                'fault_injected': injected.is_set(), 'injector_errors': errors,
+                'resume_failed': denied, 'remaining_container_count': len(remaining),
+                'failed_audit_action': failed_action,
+                'maintenance_marker_present': (state / 'backup-maintenance.json').exists()})
+            self.check('resume_audit_failure_stops_owned_deployment_' + stage,
+                denied and injected.is_set() and not errors and not remaining
+                and failed_action == ('source_resume_authorized' if stage == 'before_start' else 'source_resumed')
+                and (state / 'backup-maintenance.json').exists())
+            chain = store.verify_audit(audit, (custody / 'signing.pub').read_bytes())
+            new_actions = [row['value']['action'] for row in chain[before:]]
+            self.check('failed_resume_has_no_completed_audit_' + stage,
+                new_actions == ([] if stage == 'before_start' else ['source_resume_authorized']))
+            vault_lab.start(m, vault_only=True); vault_lab.unseal(m)
+            lab.resume(m)
+            chain = store.verify_audit(audit, (custody / 'signing.pub').read_bytes())
+            tail = [row['value'] for row in chain[-2:]]
+            self.check('repaired_resume_has_linked_authorization_and_completion_' + stage,
+                [row['action'] for row in tail] == ['source_resume_authorized', 'source_resumed']
+                and tail[0]['correlation'] == tail[1]['correlation']
+                and not (state / 'backup-maintenance.json').exists())
+
     def fault_lifecycle(self):
         m = self.manifest; state = Path(m['state_dir'])
         registry = session_lab.registry(m)
@@ -449,6 +531,7 @@ print(json.dumps(out))'''
             del expected['customer_b']
             third = self.recovery_trial(3, expected, [credentials['user-a']['token']], destructive=True)
             self.integrity_failures(third)
+            self.resume_audit_failures()
             self.fault_lifecycle()
             self.evidence()
             self.check('source_inputs_unchanged_during_full_probe', self.report['source_inputs'] == inputs())

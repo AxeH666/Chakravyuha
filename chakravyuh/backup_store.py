@@ -17,6 +17,9 @@ from chakravyuh.evidence import canonical
 IMAGE = 'restic/restic:0.19.1@sha256:136600b6ff6843d61d355f7f71f460a166429f35de6fd11b568fece3c9a4d510'
 DOMAIN = b'CHAKRAVYUH-BACKUP-v1\0'
 AUDIT_DOMAIN = b'CHAKRAVYUH-BACKUP-AUDIT-v1\0'
+AUDIT_ACTIONS = {'backup_created', 'restore_auth_fenced', 'source_resume_authorized', 'source_resumed'}
+AUDIT_FIELDS = {'schema', 'sequence', 'action', 'correlation', 'instance', 'snapshot',
+                'destination', 'previous', 'storage_scope'}
 FILES = {'records.json', 'vault.snap', 'configuration.json'}
 MAX_FILE = 32 * 1024 * 1024
 
@@ -187,7 +190,7 @@ def audit(manifest, action, correlation, *, snapshot=None, destination=None):
     This is local custody, not off-system evidence protection. Its closed
     projection never admits secret text or an arbitrary exception payload.
     """
-    if action not in {'backup_created', 'restore_auth_fenced', 'source_resumed'}:
+    if action not in AUDIT_ACTIONS:
         raise runtime.RuntimeFailure('invalid backup audit action')
     if not re.fullmatch(r'[a-f0-9]{32}', correlation):
         raise runtime.RuntimeFailure('invalid backup audit correlation')
@@ -222,7 +225,20 @@ def verify_audit(path, public_key):
     try:
         for line in path.read_bytes().splitlines():
             envelope = json.loads(line)
+            if not isinstance(envelope, dict) or set(envelope) != {'value', 'signature'}:
+                raise ValueError
             value = envelope['value']
+            if (not isinstance(value, dict) or set(value) != AUDIT_FIELDS
+                    or value['schema'] != 'backup-audit-v1' or value['action'] not in AUDIT_ACTIONS
+                    or type(value['sequence']) is not int or value['storage_scope'] != 'local_only'):
+                raise ValueError
+            for field, size in (('correlation', 32), ('instance', 32), ('previous', 64),
+                                ('snapshot', 64), ('destination', 32)):
+                item = value[field]
+                if field in ('snapshot', 'destination') and item is None:
+                    continue
+                if not isinstance(item, str) or not re.fullmatch('[a-f0-9]{' + str(size) + '}', item):
+                    raise ValueError
             Ed25519PublicKey.from_public_bytes(public_key).verify(
                 bytes.fromhex(envelope['signature']), AUDIT_DOMAIN + canonical(value))
             if value['sequence'] != len(entries) + 1 or value['previous'] != previous:

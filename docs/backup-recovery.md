@@ -1,7 +1,10 @@
 # Encrypted backup and isolated recovery
 
-PR09 is in development. The complete native suite passed 63 checks and three exact
-restores on frozen source; shared regressions passed and independent review is pending. No full G11,
+PR09 is in development. Independent review of the initial candidate requested
+changes for failed-resume cleanup and unsigned audit-envelope fields. Both fixes
+are implemented and self-reviewed; 67 unit tests, six focused native resume checks
+and the expanded 69-check full suite pass. Separate exact-head re-review is pending.
+The initial native suite passed 63 checks and three exact restores. No full G11,
 independent-storage, native-Linux or product acceptance is claimed. PR08 is merged
 with its latency failure still unresolved.
 
@@ -37,6 +40,12 @@ remains until explicit resume. Capture is a deliberate maintenance operation wit
 real downtime, not a zero-downtime backup claim. A failed snapshot leaves that
 state visible rather than silently restarting uncertain work. Source evidence and
 session stores are not rolled back during recovery.
+Resume now durably records `source_resume_authorized` before application startup,
+and records `source_resumed` with the same correlation only after startup succeeds.
+Any subsequent failure stops the owned deployment and preserves maintenance state;
+a failed Docker cleanup remains an explicit error, not proof of a stop. After such
+cleanup, explicitly start/unseal Vault before retrying resume. Exact audit-envelope
+and value schemas reject unsigned extra metadata as well as invalid signatures.
 
 Recovery creates a new project, CA, DB credentials, session registry and bootstrap
 credentials. Only Vault starts initially. A native forced Raft restore loads key
@@ -114,7 +123,7 @@ oracles. Tests use real synthetic destructive changes in their own new projects:
 
 ## Retained observations and limits
 
-`docs/evidence/pr09-backup.json` records the completed 63-check native suite on
+`docs/evidence/pr09-initial-backup.json` records the initial 63-check native suite on
 unchanged candidate source: exact ciphertext and authorized plaintext recovery of
 6/6/5 records, with the deleted record still absent. Capture took 7.68–7.72 seconds;
 recovery took 29.59/30.59/33.05 seconds before explicit application startup.
@@ -127,7 +136,22 @@ the separate local backup audit, detected corruption, and removed all six owned
 deployments. Independent review is still required. This is local component
 evidence, not full G11, artifact recovery, independent storage or native Linux PASS.
 `pr09-desktop-port-observations.json` retains actual temporary host bindings for
-these six deployments; it makes no network-containment claim.
+the latest fixed candidate’s six deployments; it makes no network-containment claim.
+
+Independent review at `d8bacd9` reproduced a failed resume leaving four applications
+live and accepting a fresh authorized request while the maintenance marker remained.
+It also reproduced acceptance of an unsigned extra field in the final audit envelope.
+These are blocking defects, not infrastructure deferrals. Initial reviewer reports
+are retained as `pr09-independent-initial-backup.json`,
+`pr09-independent-resume-audit-failure.json`, `pr09-independent-audit-envelope.json`
+and `pr09-independent-vault-audit-scan.json`. The last report found no raw token
+patterns or sensitive fields across 32 root-generation audit events. The original
+63-check suite did not cover these two additional cases; its PASS did not override
+the findings. The focused fix regression `pr09-resume-fix-regression.json` passed six checks:
+real storage faults reached the pre-start authorization and post-start completion
+audits respectively, both left zero owned containers and retained maintenance,
+neither recorded completion, and both recovered after storage repair. The expanded 69-check suite also passed on unchanged fix source; separate
+exact-head re-review remains pending.
 
 The shared encrypted-resource regression passed all 76 checks with 10 measured
 requests per workload/variant and five in-flight revocation trials (maximum
@@ -180,3 +204,19 @@ Official references: [Restic repository/security design](https://restic.readthed
 [Vault native snapshot API](https://developer.hashicorp.com/vault/api-docs/system/storage/raft),
 [root-generation ceremony](https://developer.hashicorp.com/vault/api-docs/system/generate-root),
 [recovery-only endpoint configuration](https://developer.hashicorp.com/vault/docs/configuration).
+
+## Fix validation
+
+The current `docs/evidence/pr09-backup.json` records all 69 native checks passing,
+including both real resume audit-storage faults. Three exact restores recovered
+6/6/5 records; capture took 7.50–7.86 seconds and recovery took
+32.44/32.06/29.16 seconds. Both failed resumes left zero owned containers and
+maintenance state, and reached the intended authorization/completion audit rather
+than an unrelated startup error. Repaired resumes produced linked signed events.
+The suite verified 72 control records, matched all 57 source-input hashes and
+removed all six deployments. Unit tests (67) and the separate six-check focused
+fault regression passed. Independent exact-head re-review remains required.
+
+The resource/hostile regression reports are from the initial `d8bacd9` candidate;
+their shared resource implementation has not changed in these backup-only fixes.
+They are retained as that cohort's evidence, not relabeled as newly executed tests.

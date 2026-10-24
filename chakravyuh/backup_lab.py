@@ -204,11 +204,23 @@ def resume(manifest):
             present = runtime.run('docker', 'ps', '-aq', '--no-trunc', '--filter', 'id=' + cid).split()
             if present:
                 runtime.ensure_owned(manifest, cid)
-        # This resumes existing identities, never restores session state.
-        resource_lab.start(manifest)
-        configure_reader(manifest)
-        store.audit(manifest, 'source_resumed', uuid.uuid4().hex)
-        path.unlink()
+        # Authorization is durable before exposure; completion is recorded only
+        # after actual startup. A failed resume must never leave live apps hidden
+        # behind a maintenance marker. Cleanup failure remains an explicit error.
+        correlation = uuid.uuid4().hex
+        try:
+            store.audit(manifest, 'source_resume_authorized', correlation)
+            # This resumes existing identities, never restores session state.
+            resource_lab.start(manifest)
+            configure_reader(manifest)
+            store.audit(manifest, 'source_resumed', correlation)
+            path.unlink()
+            store.sync_directory(path.parent)
+        except Exception:
+            business_lab.stop(manifest)
+            if not path.exists():
+                store.write(path, marker)
+            raise
 
 
 def capture(manifest):

@@ -182,3 +182,14 @@ does not close FW-02–05 or G11: independent destination/custody, artifact reco
 actual decoy-container tests and native Linux remain untested. All 76 resource and 23 hostile regression checks passed; the smaller latency
 cohort still FAILED (127.829/10.935 ms p95; 1068.952% overhead). Separate PR review
 is pending.
+
+PR09 independent review of `d8bacd9` requested changes for two local defects:
+failed resume left applications live behind maintenance state, and the audit
+verifier accepted unsigned extra envelope fields. These are current PR blockers,
+not deferred infrastructure. Fixes now require durable pre-start resume authority,
+verified cleanup on failure and exact audit schema validation. Unit tests (67), six focused native resume-fault checks and all 69 expanded
+backup checks passed, including three exact restores (32.44/32.06/29.16 s). Both
+failed resumes left zero owned containers and retained maintenance; signed audit
+shape checks reject unsigned metadata. Separate exact-head re-review remains
+required before merge. Do not
+merge PR09 or move these defects into an infrastructure deferral.

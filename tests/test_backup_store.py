@@ -9,6 +9,7 @@ from pathlib import Path
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from chakravyuh import backup_store as store, runtime
+from chakravyuh.evidence import canonical
 
 
 class BackupIntegrityTests(unittest.TestCase):
@@ -76,6 +77,48 @@ class BackupIntegrityTests(unittest.TestCase):
         with self.assertRaises(FileExistsError):
             store.write(path, b'replacement')
         self.assertEqual(path.read_bytes(), original)
+
+
+class BackupAuditTests(unittest.TestCase):
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory(dir=runtime.ROOT / '.local', prefix='backup-audit-unit-')
+        self.path = Path(self.temporary.name) / 'audit.jsonl'
+        self.key = Ed25519PrivateKey.generate()
+        self.value = {'schema': 'backup-audit-v1', 'sequence': 1, 'action': 'source_resume_authorized',
+            'correlation': 'a' * 32, 'instance': 'b' * 32, 'snapshot': None, 'destination': None,
+            'previous': '0' * 64, 'storage_scope': 'local_only'}
+
+    def tearDown(self):
+        self.temporary.cleanup()
+
+    def envelope(self):
+        return {'value': self.value,
+                'signature': self.key.sign(store.AUDIT_DOMAIN + canonical(self.value)).hex()}
+
+    def verify(self, envelope):
+        store.write(self.path, canonical(envelope) + b'\n')
+        return store.verify_audit(self.path, self.key.public_key().public_bytes_raw())
+
+    def test_real_signed_authorization_is_not_completion(self):
+        entries = self.verify(self.envelope())
+        self.assertEqual(entries[0]['value']['action'], 'source_resume_authorized')
+
+    def test_unsigned_final_envelope_field_is_rejected(self):
+        envelope = self.envelope()
+        envelope['claimed_outcome'] = 'not-signed'
+        with self.assertRaises(runtime.RuntimeFailure):
+            self.verify(envelope)
+
+    def test_modified_signed_action_is_rejected(self):
+        envelope = self.envelope()
+        envelope['value']['action'] = 'source_resumed'
+        with self.assertRaises(runtime.RuntimeFailure):
+            self.verify(envelope)
+
+    def test_unknown_schema_field_is_rejected_even_with_valid_signature(self):
+        self.value['unrecognized_claim'] = 'unsupported'
+        with self.assertRaises(runtime.RuntimeFailure):
+            self.verify(self.envelope())
 
 
 if __name__ == '__main__':

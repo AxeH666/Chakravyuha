@@ -1,9 +1,10 @@
 # PR09 self-review
 
-Implementer self-review is complete for the local component, subject to final
-staged-tree secret/hygiene verification before push. This is not independent
-approval. A separate reviewer must inspect the exact pushed SHA and rerun native
-checks before any merge. Full G11 and independent storage remain NOT TESTED.
+Implementer self-review of both independent findings and their fixes is complete.
+67 unit tests, six focused native fault checks and the expanded 69-check suite pass.
+Final staged secret/hygiene checks precede push, followed by separate exact-head
+re-review; the initial request-changes verdict is not approval. Full G11 and
+independent storage remain NOT TESTED.
 
 The component uses pinned Restic and native Vault Raft recovery; it does not
 implement cryptography or encode a security result in a UI. Backup mounts and
@@ -58,7 +59,7 @@ the same operations. Docker Desktop host-port publication is checked by a tempor
 owned container after an observed WSL/Desktop availability disagreement; the
 failed run is retained and no permanent reservation or containment claim is made.
 
-Current evidence: 63 unit tests and the complete 63-check native backup suite
+Initial candidate evidence at `d8bacd9`: 63 unit tests and the complete 63-check native backup suite
 passed. Three exact plaintext/ciphertext restores recovered 6/6/5 records after
 normal capture, key rotation, and destructive source loss. Recovery took
 29.59/30.59/33.05 seconds. The suite rejected pre-expiry native tokens, old session,
@@ -85,3 +86,27 @@ PR10; continuous evidence/response integration is PR17. Native Linux remains PR2
 The regenerated unprotected baseline is not a matched recovery benchmark. PR22/23
 must construct the paired scenario. Prior G16 latency failure remains unresolved;
 this PR adds no passing performance or full-product acceptance claim.
+
+## Independent findings and fix validation
+
+Separate review at `d8bacd9` passed 63 unit and 63 native checks but independently
+reproduced two additional defects. Failed resume left all four application
+containers live behind maintenance state after its audit write failed; an actual
+fresh authorized request was admitted. The final audit envelope also accepted an
+unsigned additional field under a genuine signature. These findings block merge.
+The review record is https://github.com/AxeH666/Chakravyuha/pull/9#issuecomment-6378123565.
+
+The fix durably records resume authorization before startup and records completion
+only after observed startup, sharing one correlation. Failure stops the exact
+owned deployment and retains maintenance; cleanup uncertainty stays an error.
+Audit verification now requires exact envelope/value schemas and bounded typed
+identifiers. Four new real-signature unit checks pass (67 total). Six focused native pre-start/post-authorization storage-fault checks passed. Each
+failure reached the intended audit action, left zero owned containers and retained
+maintenance without a completion event. Repaired resumes produced correlated
+authorization/completion records. The expanded full suite passed all 69 checks, including the same two real faults,
+three exact 6/6/5-record restores and 72 verified control records. All 57 source
+hashes match; all six deployments were removed. Recovery took
+32.44/32.06/29.16 seconds. Shared resource code is unchanged, so the initial
+76-resource/23-hostile reports remain historical regression evidence rather than
+being relabeled as new runs. No source edits occurred during the successful run.
+No new independent approval is claimed yet.
