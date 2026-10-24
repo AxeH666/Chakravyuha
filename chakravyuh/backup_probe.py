@@ -50,11 +50,13 @@ class Probe:
         return values
 
     def call(self, manifest, subject, target, credentials, method='GET', body=None):
-        status, value, elapsed = business_lab.call(manifest, method,
+        started = time.monotonic_ns()
+        status, value, _ = business_lab.call(manifest, method,
             next(path for path, resource in PATHS.items() if resource == target),
             identity=subject if subject.startswith('service-') else 'client', token=credentials[subject]['token'],
             headers={'Content-Type': 'application/json'} if body is not None else None,
             body=json.dumps(body) if body is not None else None)
+        elapsed = (time.monotonic_ns() - started) / 1e6
         self.report['observations'].append({'instance': manifest['instance'], 'subject': subject,
             'resource': target, 'method': method, 'status': status, 'latency_ms': elapsed,
             'response_sha256': hashlib.sha256(canonical(value)).hexdigest(),

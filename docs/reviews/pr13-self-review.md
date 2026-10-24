@@ -1,10 +1,10 @@
-# PR13 author self-review — in progress
+# PR13 author self-review — PASS; independent review pending
 
 Base: approved PR12 merge `f513eaab087cf77def1693ae0cdb7bae439ad942`.
 Branch: `feat/13-pressure-shield`. No independent approval or merge yet.
 
 The pre-change native memory-allocation test produced a real database cgroup OOM
-kill and one sibling503/20. Arbitrary SQL access is therefore being removed from
+kill and one sibling503/20. Arbitrary SQL access was therefore removed from
 untrusted applications, with a finite authenticated interface in the trusted
 executor. Native role/resource/capability checks, receipts and independent Vault
 fences remain required. This changes where database login credentials live; no
@@ -49,7 +49,7 @@ Findings and current disposition:
     the actual signed bundle and native receipts in the successful self-run.
 
 127 current unit/local TLS and build-orchestration checks have passed, along with
-88 integrated native checks. Shared-component regressions remain in validation.
+91 integrated native checks. Shared-component regressions passed.
 G16 remains an open measured failure, and
 standard Linux, independent storage, complete crash reconciliation and full
 product cohorts are not claimed as passed.
@@ -97,3 +97,30 @@ headers as its third value, while backup_probe labels it latency_ms. Backup
 capture/recovery durations come from separate real timers and are unaffected.
 Correct the per-response observer after the current frozen regression finishes;
 retain original evidence and attribute any source-only observer change explicitly.
+
+All69 legacy-backup checks passed at frozen source revision
+`e271dc5581374ebf296c21d2c90837eb46310e6e`, including exact6/6/5 restores in
+35.443/34.054/35.055 seconds and six-deployment cleanup. All six primary/regression
+source maps match that Git revision. Verified21 backup audit signatures and the
+network registry's12 signatures against actual custody/checkpoints.
+
+The subsequent source change is only backup_probe's per-response timing observer:
+measure monotonic elapsed milliseconds instead of labeling returned headers as
+latency. Recovery and enforcement code are unchanged. The original report remains
+`pr13-backup-pre-observer-correction.json`; its per-response latency field is invalid
+and is not used for quantitative proof. Full native Pressure Shield plus three real
+backup-observer requests were then run at the corrected source; their passing
+results are recorded below. Unit127 passed again.
+See `pr13-self-source-provenance.json` for explicit old-source attribution.
+
+Final self-review: PASS after measurement-only correction. All127 unit/local TLS
+and91 native checks passed at85 unchanged current source hashes. The final drill
+took26.544s with500 budget refusals/462 policy denials/38 permitted reads and43/43
+exact legitimate responses. Native pressure preserved30/30 Trap-sibling and29/29
+compromised-service sibling reads. The actual2,566-record bundle, checkpoint,
+public key, all three corrected observer correlations and source/fresh registry
+custody verify. Recovery returned source200/restored403 for the same old token;
+both deployments cleaned. No blocking author finding remains for the scoped
+component. Separate review is required before merge. Full G16 remains FAIL;
+complete product cohorts, continuous ingestion/crash reconciliation, native Linux
+and independent custody are not claimed.

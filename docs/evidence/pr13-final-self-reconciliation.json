@@ -1,0 +1,33 @@
+{
+  "checks": {
+    "all_checks_true": true,
+    "all_current_source_inputs_match": true,
+    "canonical_bundle_hash_matches": true,
+    "checkpoint_matches": true,
+    "actual_key_matches": true,
+    "observer_script_matches": true,
+    "all_observer_correlations_verified": true
+  },
+  "verification": {
+    "integrity": "VERIFIED",
+    "records": 2566,
+    "sequence_rejections": 0,
+    "coverage": "OBSERVED_RECORDS_ONLY",
+    "product_acceptance": "NOT TESTED",
+    "off_system_protection": "NOT TESTED"
+  },
+  "actual_custody_signatures": {
+    "chakravyuh-pressure-2fcbc196": {
+      "trap_registry": 7,
+      "escape_registry": 8,
+      "backup_audit": 4
+    },
+    "chakravyuh-pressure-2fcbc196-fresh": {
+      "trap_registry": 0,
+      "escape_registry": 4
+    }
+  },
+  "source_count": 85,
+  "native_linux": "NOT TESTED",
+  "independent_storage": "NOT TESTED"
+}

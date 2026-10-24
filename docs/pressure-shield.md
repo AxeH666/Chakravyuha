@@ -1,8 +1,8 @@
 # Pressure Shield
 
-PR13 self-validation now passes127 unit/local-TLS/build and88 integrated native checks.
-Shared-component regressions and independent review are pending; no full product
-PASS is claimed.
+PR13 author self-review passes127 unit/local-TLS/build and91 integrated native checks.
+Shared-component regressions and the corrected timing observer pass. Independent
+review remains pending. No full product PASS is claimed.
 The full local fixture is `chakravyuh.pressure_lab`. Older per-component fixtures
 remain useful regression/baseline environments and do not include Layer 3.
 
@@ -108,7 +108,7 @@ wait. Execution always performs a new live check and keeps its fence through out
 The failed run remains evidence; the corrected self-run passed continuity. Separate
 review is still required before component acceptance.
 
-The final self-run passed88 native checks: the machine-speed drill completed
+The first corrected self-run passed88 native checks: the machine-speed drill completed
 1,000 actions in21,484.570ms (529 budget refusals,438 policy denials,33 permitted
 reads), with38/38 exact legitimate parallel responses. Trap pressure preserved
 35/35 exact reads and compromised-business pressure preserved32/32 other-service
@@ -134,7 +134,21 @@ The legacy resource regression uses `--samples 10 --trials 10` only for shared
 functional regression coverage, not full revocation/performance gate acceptance.
 
 Shared self-regressions currently pass 36 session, 23 hostile database, 76
-reduced-count resource and 110 native network checks. The resource run logged a transient trusted-role
+reduced-count resource, 110 native network and 69 backup checks. The latter
+restored 6/6/5 records exactly in35.443/34.054/35.055 seconds; all six deployments
+were removed. Its original per-response latency_ms field contains headers and is
+invalid as latency proof. The monotonic observer correction passed three actual encrypted-read checks in
+the final91-check run. Original source attribution is retained against e271dc5. The resource run logged a transient trusted-role
 connection-limit refusal and recovered. The final simultaneous broker/supervisor/
 reconciliation pool topology remains untested under FW-12/14 and PR18; this
 component run does not establish reserved capacity for that future topology.
+
+Final self-validation after the measurement-only correction passed91 checks at85
+unchanged current source hashes. The drill completed1,000 actual actions in
+26,543.636ms (500 budget refusals,462 policy denials,38 permitted reads), with43/43
+exact parallel legitimate responses. Native Trap and compromised-service pressure
+preserved30/30 and29/29 sibling reads. Verified2,566 signed records,1,372 main
+protected-response correlations and all three additional timing-observer
+correlations. Recovery preserved customer_a and source200/restored403 for the same
+old token; both deployments cleaned. See `evidence/pr13-pressure-final-self.json`
+and `evidence/pr13-final-self-reconciliation.json`. Independent review is pending.

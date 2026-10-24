@@ -231,3 +231,22 @@ NOT TESTED for simultaneous final executor/broker/supervisor/owner-reconciliatio
 pool occupancy. Validate explicit connection reservations and actual cancellation
 under that topology before claiming containment latency; do not treat this reduced
 regression as that proof. See pr13-controller-capacity-observation.json.
+
+PR13 shared regressions passed36 session/23 hostile DB/76 reduced-count resource/
+110 network/69 backup checks. The local backup regression recovered6/6/5 records
+exactly in35.443/34.054/35.055 seconds, with all six deployments removed and21
+actual custody audit signatures verified. This does not close independently
+protected G11. The original backup report has a pre-existing incorrectly typed
+per-response latency_ms field (headers); it is invalid as latency evidence.
+Its separate real capture/recovery timers are unaffected. PR13 corrects the
+observer and validates three actual encrypted reads plus a fresh complete
+Pressure Shield run; final proof and separate review are being completed.
+Source attribution is retained against commit e271dc5; no control or target changed.
+
+Final PR13 author validation passes127 unit/local-TLS/build and91 native checks,
+including the corrected observer. Actual1,000-action drill26.544s;43/43 exact
+legitimate responses;2,566 signed records and85 current source hashes verified.
+Fresh pressure-enabled recovery preserves customer_a and source200/restored403
+for the same old token; both deployments cleaned. Separate review is pending.
+This adds local proof and closes the measurement-observer defect only. It does
+not close FW-01–14 or any full product gate; G16 remains failed.
