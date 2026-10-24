@@ -166,11 +166,19 @@ PR11 retained local observations: default Docker OomKillDisable inspection chang
 
 PR12 deferred environment check (NOT TESTED; FW-05, PR12/25, G06/G20): a full Docker daemon/Desktop restart cannot safely be exercised on this shared installation without disrupting unrelated workloads. Test owned namespace/container recreation locally; repeat the actual daemon-restart security/no-unfiltered-window check on the standard Linux environment in PR25. This is not removal of the requirement or a passed restart test.
 
-PR12 local self-review passes 114 unit, 108 native network/lifecycle, 19 native
-fault, 13 guarded-recovery and 69 prior-backup checks. The 300 prohibited network
+PR12 initial self-review ran 114 unit, 108 coded native network/lifecycle, 19 native
+fault, 13 guarded-recovery and 69 prior-backup checks. Independent review found
+R12-01: the guard-exit denial lacked an immediate reachable positive control, so
+that individual claim is superseded pending corrected proof; no merge approval
+was given. The correction adds bracketing positive controls and a real dead-sink
+regression; enforcement code is unchanged. The 300 prohibited network
 attempts use reachable positive controls; actual scoped stop closes retained TCP
 on WSL while the sibling remains available. Guarded restore preserves exact data
 and rejects an old token still valid on the source. The preceding concurrent token
 assertion failure is retained; isolated verification passes without changing token
 lifetime. These results do not close FW-01–05/08/10/13/14 or full G06/G20.
-Independent PR12 review is pending; no product acceptance is claimed.
+Corrected PR12 self-validation passes 114 unit, 29 native lifecycle checks and
+an actual dead-listener rejection regression; 20 signatures/current inputs and
+cleanup reconcile. Separate re-review remains pending; no product
+acceptance is claimed. Initial independent quarantine measured 6,594.037 ms,
+another single observation under FW-14 rather than a passing latency cohort.

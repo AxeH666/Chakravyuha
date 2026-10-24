@@ -28,7 +28,7 @@ def serve_one(family, kind, port):
     sock.bind(('::' if family == socket.AF_INET6 else '0.0.0.0', port))
     if kind == socket.SOCK_STREAM: sock.listen(16)
     sock.settimeout(.5)
-    deadline = time.monotonic()+240
+    deadline = time.monotonic()+900
     while time.monotonic() < deadline:
         try:
             if kind == socket.SOCK_DGRAM:

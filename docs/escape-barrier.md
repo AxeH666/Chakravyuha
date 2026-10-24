@@ -1,7 +1,10 @@
 # Escape Barrier — local component validation
 
-Local validation passes: 114 unit, 108 native network/lifecycle, 19 native fault,
-13 guarded-recovery and 69 legacy-backup checks. Independent PR review is pending.
+Initial validation ran 114 unit, 108 coded native network/lifecycle, 19 native
+fault, 13 guarded-recovery and 69 legacy-backup checks. Independent review found
+R12-01 in the guard-exit proof; that earlier claim is superseded. The test-only
+correction passes 114 unit and 29 native lifecycle checks plus an actual dead-sink
+regression. Separate re-review is pending; no merge approval is claimed.
 Full product, portable-Linux and latency acceptance are not claimed. The network
 suite retains 100 prohibited service egress, 100 lateral and 100 Trap Chamber
 attempts with reachable positive controls and native observations.
@@ -179,12 +182,13 @@ retaining all mount attributes, multiplicity and ordered command/configuration
 fields. The native observation and unit tests retain the distinction between
 reordering and a changed writable mount or command.
 
-Frozen-source native result: 108 checks passed, including 100 prohibited service
+Initial frozen-source native result at `254b1d5`: 108 coded checks passed, including 100 prohibited service
 outbound attempts, 100 lateral attempts and 100 Trap Chamber attempts, all with
 reachable positives. Quarantine used the explicitly authorized exact-workload
 stop; runtime exit, PID zero, empty sockets, fresh denial and sibling availability
-were independently observed. Guard death preserved kernel denial; restarted
-namespace mismatch was refused; fresh recreation restored legitimate access.
+were independently observed. The original guard-death denial claim had R12-01
+and is superseded by the corrected lifecycle evidence. Restarted namespace
+mismatch was refused; fresh recreation restored legitimate access.
 All test-owned containers/networks were removed. See
 [`pr12-native-network.json`](evidence/pr12-native-network.json).
 
@@ -193,12 +197,12 @@ controller authorization and repeated native verification, not just Docker stop.
 This is an explicit response-time integration risk (FW-14); it does not establish
 the locked 100-trial containment/termination latency gates. No threshold is waived.
 
-Final local evidence:
+Initial local evidence at `254b1d5` (guard-exit proof superseded below):
 
 | Check | Result / artifact |
 |---|---|
 | Unit schema, real signatures and policy identities | 114 PASS; [unit output](evidence/pr12-unit.txt) |
-| Actual network matrices and lifecycle | 108 PASS; [network report](evidence/pr12-native-network.json) |
+| Actual network matrices and lifecycle | 108 coded checks; R12-01 supersedes guard-exit claim; [network report](evidence/pr12-native-network.json) |
 | Native privileges, rule drift and custody failures | 19 PASS; [fault report](evidence/pr12-native-faults.json) |
 | Guarded maintenance/downgrade/restore | 13 PASS; [recovery report](evidence/pr12-native-recovery.json) |
 | Prior backup functionality | 69 PASS; [legacy regression](evidence/pr12-legacy-backup.json) |
@@ -214,7 +218,32 @@ assertion. Its observational wrapper records only actual status/timing, never
 credentials or plaintext; do not infer an independently proved cause for the
 prior failure from the later pass.
 
-All final suites share the same 78 source hashes. The legacy regression additionally
+All initial suites share the same 78 source hashes at `254b1d5`. The correction
+changes two test files; the other 76 inputs and production enforcement remain
+identical. [Provenance](evidence/pr12-correction-provenance.json) verifies every
+original captured hash against Git rather than claiming it matches changed code. The legacy regression additionally
 verified 21 backup audit signatures and cleaned six owned deployments. These local
 functional results do not close independent custody, Linux, continuous ingestion,
 full containment/decapitation, or either outstanding latency risk (FW-09/FW-14).
+
+Independent review R12-01 blocks merge: the original guard-exit denial could accept
+an expired/stopped sink. The reviewer reproduced this with real runtime stops;
+no enforcement bypass was observed. The corrected test brackets the denial with
+immediate unguarded positive connections and keeps both finite fixtures alive for
+at most 900 seconds. A targeted regression actually stops the sink and requires
+the corrected proof to fail before claiming guard-exit enforcement. Correction
+self-validation passes; separate re-review remains pending. Previous 108-check reports
+remain historical; their guard-exit claim is superseded, not counted as validated
+by a bare failed connection. The outbound/lateral/Trap matrices were unchanged and
+already had reachable controls.
+
+Corrected lifecycle evidence: [29 native checks](evidence/pr12-corrected-lifecycle.json)
+pass with immediate reachable controls around guard-exit denial. The
+[actual dead-sink regression](evidence/pr12-dead-listener-regression.json) confirms
+an unavailable sink rejects the test before any denial claim. Its expected false
+positive-control observation is retained explicitly. [Reconciliation](evidence/pr12-correction-reconciliation.json)
+verifies 78 current inputs per report, 20 signatures and actual custody files;
+both owned deployments are removed. [114 unit tests](evidence/pr12-corrected-unit.txt)
+also pass. Reproduce the targeted checks with `PYTHONPATH=. .venv/bin/python
+docs/evidence/pr12-lifecycle-correction-probe.py` (append `--dead` for the negative
+control). The separate reviewer will rerun the complete corrected network suite.

@@ -1,8 +1,9 @@
-# PR12 self-review — local checks PASS; independent review pending
+# PR12 self-review — R12-01 corrected locally; separate re-review pending
 
 Base: `39eb59f4ed015925d9890a27132b9aa17e1dab9c` (`main`, independently approved
 PR11 merge). Branch: `feat/12-escape-barrier`. No independent PR12 approval or
-merge is claimed in this pre-push self-review.
+merge is claimed. Initial independent review of `254b1d5` requested changes
+for R12-01; this self-review covers that test-only correction as well.
 
 Protected business workloads now run in actual default-deny network namespaces,
 with authoritative-only lab DNS and a finite owner controller. The controller
@@ -32,12 +33,12 @@ Self-review corrections:
 - Real post-effect checkpoint failure leaves the operation unverified and blocks
   readiness/reuse, even after actual networking enforcement and runtime exit.
 
-Final frozen-source validation:
+Initial frozen-source validation at `254b1d5`:
 
 | Suite | Result |
 |---|---|
 | Unit schema/cryptography/policy | 114 PASS |
-| Native network/lifecycle | 108 PASS; 100 service outbound + 100 lateral + 100 Trap Chamber attempts |
+| Native network/lifecycle | 108 coded checks passed; guard-exit claim superseded by R12-01; 100 service outbound + 100 lateral + 100 Trap Chamber attempts |
 | Native privilege/drift/custody faults | 19 PASS |
 | Guarded backup maintenance/downgrade/restore | 13 PASS; exact data; old token source200/restored403 |
 | Legacy backup regression | 69 PASS; three exact restores; six deployments cleaned |
@@ -48,7 +49,10 @@ retained TLS, scoped stop, fresh denial, sibling continuity, guard death/restart
 and fresh namespace recreation. Fault tests use actual capabilities, real nft
 transactions and real filesystem custody faults; no simulated security result.
 
-All final reports match 78 unchanged source hashes. Reconciliation verifies 30
+All initial reports match 78 source hashes at `254b1d5`. The correction changes
+only `escape_probe.py` and `network_probe.py`; 76 current inputs remain identical.
+`pr12-correction-provenance.json` verifies every captured hash against that Git
+head and identifies both changed test files. Enforcement code is unchanged. Reconciliation verifies 30
 network registry signatures and actual journal/checkpoint correspondence; the
 legacy regression verifies 21 backup audit signatures. All owned containers and
 networks from final tests are removed. See `docs/evidence/pr12-reconciliation.json`
@@ -72,3 +76,21 @@ independent storage/custody, continuous native-denial ingestion, crash reconcili
 full attack/benign and latency cohorts, DRONA and both Agent Decapitation outcomes.
 FW-13 retains kernel-only socket destruction; WSL uses real authorized stop.
 The review scope is this local network component, not full product acceptance.
+
+R12-01 correction: check the sink from the independent unguarded probe immediately
+before and after the guard-exit denial. Both finite test fixtures now last at most
+900 seconds. Do not infer enforcement from a failed connection to a dead listener.
+
+Correction self-validation passed 114 unit tests and 29 native lifecycle checks.
+An additional real dead-listener run verifies 19 successful preceding observations
+and the expected failed positive control; it makes no guard-exit denial claim.
+That outer regression PASS means the invalid evidence was correctly rejected,
+not that the unavailable destination was blocked by the firewall. Both actual
+owned deployments were cleaned. Reconciliation verifies 78 current source hashes
+per report, 20 signatures, and actual journal/checkpoint correspondence. See
+`pr12-corrected-lifecycle.json`, `pr12-dead-listener-regression.json`,
+`pr12-correction-reconciliation.json` and the retained reproduction script.
+
+The separate reviewer must close R12-01 at the new pushed head and complete the
+corrected full network suite and remaining review. No independent approval is
+claimed by this self-review.

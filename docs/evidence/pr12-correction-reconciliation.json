@@ -1,0 +1,27 @@
+{
+  "result": "PASS",
+  "reports": [
+    {
+      "name": "corrected-lifecycle",
+      "project": "chakravyuh-network-a0a88238",
+      "checks": 29,
+      "expected_negative_control_rejected": false,
+      "source_hashes_verified": 78,
+      "signatures_verified": 12,
+      "actual_journal_checkpoint_verified": true,
+      "remaining_containers": [],
+      "remaining_networks": []
+    },
+    {
+      "name": "dead-listener-regression",
+      "project": "chakravyuh-network-f30c7bec",
+      "checks": 20,
+      "expected_negative_control_rejected": true,
+      "source_hashes_verified": 78,
+      "signatures_verified": 8,
+      "actual_journal_checkpoint_verified": true,
+      "remaining_containers": [],
+      "remaining_networks": []
+    }
+  ]
+}

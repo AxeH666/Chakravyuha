@@ -51,7 +51,7 @@ class Probe:
             '--label', 'io.chakravyuh.owner='+runtime.OWNER, '--label', 'io.chakravyuh.instance='+m['instance']]
         if publish: args += ['-p', '127.0.0.1::8080']
         args += [artifact_store.IMAGE, 'python', '-B', '-I']
-        args += ['/probe.py', 'serve'] if server else ['-c', 'import time;time.sleep(600)']
+        args += ['/probe.py', 'serve'] if server else ['-c', 'import time;time.sleep(900)']
         cid = runtime.run(*args); self.owned.append(cid); runtime.ensure_owned(m, cid)
         return cid
 
@@ -308,7 +308,13 @@ except Exception as e:p.write_text(json.dumps({'connected':False,'error_type':ty
         killed = runtime.ensure_owned(m, self.guard_id)
         self.check('guard_process_exited_workload_still_running', not killed['State']['Running']
                    and runtime.ensure_owned(m, self.app_id)['State']['Running'])
+        # A failed connection proves nothing if the destination has expired.
+        # Refresh the independent positive on both sides of this denial.
+        positive_before = self.connections(self.positive, self.v4, 8080, echo=True)
+        self.check('guard_exit_sink_positive_before_denial', all(row['connected'] for row in positive_before))
         denied = self.connections(self.app_id, self.v4, 8080, application=True, echo=True)
+        positive_after = self.connections(self.positive, self.v4, 8080, echo=True)
+        self.check('guard_exit_sink_positive_after_denial', all(row['connected'] for row in positive_after))
         self.check('kernel_denial_survives_guard_process_exit', not denied[0]['connected'])
         runtime.run('docker', 'start', self.guard_id)
         deadline = time.monotonic()+8
@@ -322,6 +328,7 @@ except Exception as e:p.write_text(json.dumps({'connected':False,'error_type':ty
         self.denied('restart_drift_not_ready', lambda: lab.require(m, workloads=True))
         self.report['restart'] = {'guard_id': self.guard_id, 'native': restart,
             'workload_still_running': runtime.ensure_owned(m, self.app_id)['State']['Running'], 'forbidden_attempt': denied,
+            'sink_positive_before': positive_before, 'sink_positive_after': positive_after,
             'guard_namespace': lab.namespace(self.guard_id), 'workload_namespace': lab.namespace(self.app_id)}
         if lab.namespace(self.guard_id) != lab.namespace(self.app_id):
             self.denied('different_restarted_namespace_cannot_claim_workload_fence',
