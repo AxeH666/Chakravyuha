@@ -1,0 +1,6 @@
+{
+  "project": "chakravyuh-nettools-38775fac",
+  "result": "PASS",
+  "output": "nftables:\n  Installed: (none)\n  Candidate: 1.0.6-2+deb12u2\n  Version table:\n     1.0.6-2+deb12u2 500\n        500 http://deb.debian.org/debian bookworm/main amd64 Packages\niproute2:\n  Installed: (none)\n  Candidate: 6.1.0-3\n  Version table:\n     6.1.0-3 500\n        500 http://deb.debian.org/debian bookworm/main amd64 Packages",
+  "exit_code": 0
+}

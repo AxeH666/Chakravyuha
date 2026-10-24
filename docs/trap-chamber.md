@@ -1,4 +1,4 @@
-# Trap Chamber lifecycle — PR11 in progress
+# Trap Chamber lifecycle — PR11 merged
 
 This component creates real, disposable Docker workloads in two fixed slots:
 `decoy` and `controlled-agent`. It implements Layer 4 lifecycle and filesystem,
@@ -109,7 +109,7 @@ control because the observer used `/api/customers/a` instead of the existing
 `/customers/a`; it cleaned all owned containers and is not a security pass.
 
 The final 100-test unit suite, 38 integrated native checks and 12 native fault
-checks passed. Separate review is pending. Final source fingerprints were
+checks passed. Separate AI review passed; PR11 is merged. Final source fingerprints were
 unchanged throughout both native runs. All test containers were removed without
 emergency teardown in the passing runs. Reports:
 
@@ -139,3 +139,5 @@ Earlier smoke/fault reports predate the final timestamped registry schema and
 additional native-start observation; they are historical, not current evidence. Full product acceptance, full network matrix,
 standard Linux, off-system custody and both decapitation outcomes are NOT TESTED.
 The existing G16 latency failure remains unresolved.
+
+Independent PR11 review reran 100 unit, 38 integrated and 12 fault checks, then passed 13 additional target-substitution and post-stop/removal persistence checks. It verified 47 signatures and all 67 source hashes. Three deployments were cleaned; one extra-fault teardown used an explicitly recorded exact-owned emergency removal. See [review](reviews/pr11-independent-review.md) and `evidence/pr11-independent-*.json`.

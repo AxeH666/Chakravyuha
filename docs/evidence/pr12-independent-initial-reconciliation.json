@@ -1,0 +1,8 @@
+{
+  "reviewed_sha": "254b1d5639576e6a32714132e7895b45eaae55e7",
+  "verified_signatures": 12,
+  "source_hashes_verified": 78,
+  "actual_journal_and_checkpoint_match": true,
+  "component_result": "PASS",
+  "blocking_finding": "lifecycle guard-exit denial lacks contemporaneous reachable sink control"
+}

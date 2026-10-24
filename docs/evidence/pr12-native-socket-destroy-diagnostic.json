@@ -1,0 +1,57 @@
+{
+  "project": "chakravyuh-sockdiag-30697a2f",
+  "trials": [
+    {
+      "quarantine": false,
+      "before": "0      0      192.168.32.3:56348 192.168.32.2:8080",
+      "commands": [
+        {
+          "flags": [
+            "-K"
+          ],
+          "exit": 0,
+          "stdout": "Netid Recv-Q Send-Q Local Address:Port Peer Address:PortProcess\n",
+          "stderr": "",
+          "after": "0      0      192.168.32.3:56348 192.168.32.2:8080"
+        },
+        {
+          "flags": [
+            "-K",
+            "-t"
+          ],
+          "exit": 0,
+          "stdout": "Recv-Q Send-Q Local Address:Port Peer Address:PortProcess\n",
+          "stderr": "",
+          "after": "0      0      192.168.32.3:56348 192.168.32.2:8080"
+        }
+      ]
+    },
+    {
+      "quarantine": true,
+      "before": "0      0      192.168.32.3:56348 192.168.32.2:8080\n0      0      192.168.32.3:58676 192.168.32.2:8080",
+      "commands": [
+        {
+          "flags": [
+            "-K"
+          ],
+          "exit": 0,
+          "stdout": "Netid Recv-Q Send-Q Local Address:Port Peer Address:PortProcess\n",
+          "stderr": "",
+          "after": "0      0      192.168.32.3:56348 192.168.32.2:8080\n0      0      192.168.32.3:58676 192.168.32.2:8080"
+        },
+        {
+          "flags": [
+            "-K",
+            "-t"
+          ],
+          "exit": 0,
+          "stdout": "Recv-Q Send-Q Local Address:Port Peer Address:PortProcess\n",
+          "stderr": "",
+          "after": "0      0      192.168.32.3:56348 192.168.32.2:8080\n0      0      192.168.32.3:58676 192.168.32.2:8080"
+        }
+      ]
+    }
+  ],
+  "nft_exit": 0,
+  "cleanup": true
+}

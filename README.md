@@ -65,5 +65,6 @@ verified execution and recovery. Separate review repeated those tests, the 69-ch
 regression and 20 additional adversarial checks. PR10 is merged; no full product acceptance is claimed.
 
 The [Trap Chamber lifecycle](docs/trap-chamber.md) passed 100 unit, 38 integrated
-native and 12 native fault checks. Self-review is complete; separate review is
-pending. It does not yet establish the full network matrix or Agent Decapitation.
+native and 12 native fault checks. Self-review and separate AI review passed; PR11 is merged. It does not yet establish the full network matrix or Agent Decapitation.
+
+[Escape Barrier](docs/escape-barrier.md) implementation and native capability validation are in progress.

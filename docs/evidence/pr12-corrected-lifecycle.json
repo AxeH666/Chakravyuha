@@ -1,0 +1,1701 @@
+{
+  "component": "escape-lifecycle-positive-control-correction",
+  "dead_listener_injection": false,
+  "project": "chakravyuh-network-a0a88238",
+  "component_result": "PASS",
+  "source_inputs": {
+    "chakravyuh/__init__.py": "41c447c39a408eb6e23a7fbe62700a3d652ca05c57ca40ffe9acda1483ef2ddd",
+    "chakravyuh/acceptance.py": "6202ee91b4dc592495a414521ed6147e1f874f63eb5b065b6b9eb98b241661b3",
+    "chakravyuh/artifact_lab.py": "80ac172c7c3ce87d5dc530d1b474d2e390b7e06267ffa2be86d4416fd18ce779",
+    "chakravyuh/artifact_probe.py": "e80e02fb78c9e3d4ad4241cc54fd69822a5cfaf1e1ad73f82673f7691bbe1ccd",
+    "chakravyuh/artifact_store.py": "a8c25e8f99e30c0e3f0a4d57f926eeba778b824fe6d14001aa3efa9fac6bd7ee",
+    "chakravyuh/artifact_vault.py": "c6b7ce395878713a4e2deec2cb0404681cbe0e6886c2697d1d411265f80bc8cd",
+    "chakravyuh/authorization.py": "a67fc1466e589f75ffe10c864533d701bf9c0fb7b63f112bb4d7178956392171",
+    "chakravyuh/authorization_lab.py": "112e80275bff7bae6fe24cac9c9b138c358c620790bfc6fbd536ae7a3d3ca7df",
+    "chakravyuh/authorization_probe.py": "0592900bfd9120a7c495605d29db394d49e8344dccfd3fcf64539cffdb341d81",
+    "chakravyuh/backup_lab.py": "e17611fc988051fc8a7aaef519baa50a02b8b8f052c83be8e9944440ffd5f92f",
+    "chakravyuh/backup_probe.py": "d3025f896b3e1ed286b17ac00a668b4b139f680b983743e6076a7f8e13e6384f",
+    "chakravyuh/backup_store.py": "628fea48c96d9503241532343fa791ebdfe754788f697c771e63b263953c3bbc",
+    "chakravyuh/backup_vault.py": "ea101dc58d12186fe5a2b5497538f228f30f55bc42211a4890051092fb61ccd9",
+    "chakravyuh/business.py": "9e8c60aa8f5e86c6d7db382b29bc3ca5dd6d89c0acab63d0ac16d88eb8538dd6",
+    "chakravyuh/business_lab.py": "72b83108c857aef624f5362d75a70b43a5cf20397a8558aa1b076606eb21437e",
+    "chakravyuh/business_probe.py": "188125f8365917ca0d28eeabad622acb4dc6e4c99588e2a9d597650200412629",
+    "chakravyuh/escape_fault_probe.py": "efeb7687c9bbd2e2a03df924af4e4e05e42ce500ede95a6216a06421dfbd7635",
+    "chakravyuh/escape_lab.py": "52b85dfe73b4c801b8819aa30cbed17cf090faea51576e0456acfbb612b4318a",
+    "chakravyuh/escape_policy.py": "9a99b5e2779865244dfae4101e735f349ac5fe5ed16937c32775f35d8f39dcd6",
+    "chakravyuh/escape_probe.py": "3c72285b6da416426e6233a53fb6633d27e035cb0b96746b07afcb6b5551226a",
+    "chakravyuh/escape_recovery_probe.py": "265e1ae9fb1742f363894022080d81f0ec73aec57a2fcca685238d8b6c4b15dd",
+    "chakravyuh/escape_registry.py": "76297b72b3cc63578cc0b01a8f96f9e58c70cd277f9c8a0877b6cb67eeaf0f68",
+    "chakravyuh/evidence.py": "87d9166f9f6a7ceec55a3025c25a622760f870fe26f0d5e8f20fec28a23b3622",
+    "chakravyuh/evidence_lab.py": "e2e02922d098868f7fe88b3973c37c63b0745b6e49ff8f45a10a6f45fba64fb8",
+    "chakravyuh/resource_access.py": "9abb2abadecee746ef67d69aaeb125d3894bde2f40c82fa5764da7e584c14135",
+    "chakravyuh/resource_benchmark.py": "863cf83cb5c99ca7900b2c9fb612062050603b2673a5a2d9380afa9dc40b2d5e",
+    "chakravyuh/resource_fault_probe.py": "31c25ffbf07943a2e9a3eda4101a6a0df194159008ba1283dcfaaf24d435132d",
+    "chakravyuh/resource_lab.py": "a9b92cdb4dd879eec3cc595c4eadd1d8b07367de6d3c9c1328f8c1ea5eed245b",
+    "chakravyuh/resource_probe.py": "a514dc7776b1bee5bc821a3aa2c041b3ec05cfa45de7bbfd370e0877ea0a9412",
+    "chakravyuh/resource_validation.py": "d3670f6f5dc8c99b512e72b77a1caf0b6edcd8cdfc8713e095d0107e6e774ef1",
+    "chakravyuh/resource_vault.py": "0d09ab298232062e4104b3e4311b79ebd1c0bc8813e5564bff374ab6ceffdb02",
+    "chakravyuh/runtime.py": "278700b40b49da08f47e7742d8befc19ce37bc192ba56aafcc8a46217c5f3dd5",
+    "chakravyuh/session_lab.py": "e69bc21bef80784909d022440bbb22dc00138915822d40cb48f2af0cff7f2470",
+    "chakravyuh/session_probe.py": "fbfbae8aedc5fbd52eadb5edc47ddd7a8d3444ad1d46b95663b0c5fe7b2e94c4",
+    "chakravyuh/sessions.py": "d850a05bb9d001d58127eeef787c8e5db48b64ac665fad990dd1bb9442fb6bfd",
+    "chakravyuh/trap_fault_probe.py": "e2605147a51f0ff1caacbda435d03656f5a0243b8f46fc1bfc51b9f284e7155f",
+    "chakravyuh/trap_lab.py": "3c7641a9c685988ab6b6a641ea140067715d007022e6a61bc576d85df4465dea",
+    "chakravyuh/trap_probe.py": "40046140cc92796b4a5d1febd25944a34842ac909e3b5e8ab1a08ad909bca0a7",
+    "chakravyuh/trap_registry.py": "4d4be0169413db7dc7cba0d3f8903b29e3c2a987fa7a938b42d4561cd6960ac0",
+    "chakravyuh/vault.py": "fc5f98484a475d54353c1c69d8078537caee12d29985126a8bfd47608e301dde",
+    "chakravyuh/vault_audit.py": "1bcac3cd08a0ac403d655b23e27fd97ce8ce53f4f75dab0c006d7d1e80b74d85",
+    "chakravyuh/vault_lab.py": "4b5d09a9f5fa431bd4fb64f1c51067fe8e2cad9a02c7a399dd302bce44509a93",
+    "chakravyuh/vault_probe.py": "5a024eae5578e89f8abf69bd1b452ca7fa000f614ecb19776b036f87f1aea60a",
+    "runtime/DNS.Dockerfile": "f8245465236b64069fb7fe8ef3decc2a955b5fe24fb79f99a5df2766ce1c42f8",
+    "runtime/Dockerfile": "5b2db3baec1a1cec799dcddda168cd1f516851b96aed3195309673dd0c770fc7",
+    "runtime/Evidence.Dockerfile": "31a2c9d9589b1cc11b52ac7dbf0ab4caebff12321c63d1e18ff4ad97649c7f3e",
+    "runtime/Guard.Dockerfile": "826e9412fb06a2fbbfea1a1c0849ed32c584ba00a7e87cf490d9bb7c403a8478",
+    "runtime/artifact_loader.py": "f62ee586c3f2cb19a38854fd244df8dd3dce6c26d7871f6bf50b033100afdc54",
+    "runtime/authorization-compose.yaml": "8c6e915afa0db1ff0e7158771a52142d7b93a19618e979305e4558fb2eea5f69",
+    "runtime/authorization-init.sh": "b6f729c376d4f4c1488510408334959f1c56ec721a546ac33d60d9a7c103bd9a",
+    "runtime/authorization_fixture.py": "0353220492a459fa2ae83055c07118c512b108665821316de14d492c8855284b",
+    "runtime/authorization_server.py": "24b3a265e5a68ba63a662bf287649dfc55c7715ed3794e8aa9a7ea3665ccd189",
+    "runtime/business-compose.yaml": "a677510b1d4959e381ce94377a60044c8834ad64aae65f7fc3da032617225a6f",
+    "runtime/business-init.sh": "5c75ba63c27b18576b1c983e0690679d1a2ecc42b5a1e299bbf387547703ef98",
+    "runtime/business_server.py": "c9ed3315e916519f5deb731b2298e7ecdced641e7d39873f40927c24ba103e2f",
+    "runtime/compose.yaml": "c9a0210744b22ac3fab5426dd94ec6d48004456073f0ef41f8c153f53e75214c",
+    "runtime/escape-compose.yaml": "a7d72a2abd175efc9cae2df6555a00596161dbb64d86e195da579ca21da1d6fa",
+    "runtime/evidence-compose.yaml": "40b80ad28d60161dca39ef9ef27865d01a55e8af2a50ff395ea14ed741d9889e",
+    "runtime/evidence-init.sh": "37c76e5a4ac1114abae99e6dc10cdbdfe4043a02947f9d1b3ff86c6432e416f3",
+    "runtime/evidence_server.py": "5b4268db78f62a55d7026eddba5f241ae0d73ff72b6486dd09e3880a1228719e",
+    "runtime/network_guard.py": "ea12c7baed8386325e0d58858fd6fde6e49d96d6e7407c0b99e156843745d3b7",
+    "runtime/network_probe.py": "8354d894a3173001f9e957bbbe2faae7225508a8e5c29ba505e7ef3b6e6b68e3",
+    "runtime/probe.py": "28f2ec6c260913484e2119717195b2c3d9500dc447f99d59b753489aac5db8a6",
+    "runtime/requirements.txt": "743b612416fa95d58c32094bf42279245dfb5748ef8a0d84b6f98397bf6ded87",
+    "runtime/resource-compose.yaml": "d49ed2c00d5e03e832f47e3e384487fbe09e2303eae48f3fa681a420e3787733",
+    "runtime/resource-init.sql": "f9b4f44bf90c49b32474e1af8ff29a1637289c2ad6a6498c54689b92cc087d7c",
+    "runtime/session-compose.yaml": "68b8e4ed39376361cc2bff6318d311bc3474a5645c400d8a9363fcb70666ed4e",
+    "runtime/session-init.sh": "dfa1da1293aa4ab8d25101a371864bebf35e0151e293cdd9c1624651c9170023",
+    "runtime/session_server.py": "1eda3709533e67abe1a79318528054d93100dce573f0fb2c8f7f7a51ff67f5b3",
+    "runtime/transport.py": "8b2b909e284bc2696f1f27766379d72fd5c96eb3d07ab0e5cca908c94b8cbac1",
+    "runtime/trap_worker.py": "fe6e97ce8576569eb8d0127d5e35b7c54e272fce2f11c0e1164770d963715a72",
+    "runtime/vault-compose.yaml": "1927836391bca56d67d5f3f5da5ebcebd34c4ab9f3a1535518c6af7ca4b23ed3",
+    "policy/api.rego": "a34f701e02c818184be12c0cea481f21f4f5e5597dde8aa80c3b2e695a026139",
+    "policy/authorization.rego": "4939c63c1ed0de09cace1b1d2ceaa83c5e733c2de504ec994c091a5fd8274af7",
+    "policy/authorization_test.rego": "3f46250fbfff771d2586cf1ebb9ca125a3a9cc5d1a36d41b38550e11d80cad41",
+    "tests/fixtures/resource_rogue.py": "8a51a4cccc97611de261934000fd6100fc12fa47bfeda63594249fc57fbb68ad",
+    "contracts/business-baseline-v1.json": "396a30eafe4883296103b42216dba87f0fa1a12fdfdc3f2cec02650ef9a979cc",
+    "uv.lock": "2bbb84d1680a038eb869236f78311f7396319836a9b5be3deaf0903f6d67a569"
+  },
+  "product_acceptance": "NOT TESTED",
+  "lifecycle_observations": {
+    "checks": {
+      "before_legitimate_exact_plaintext": true,
+      "before_cross_scope_denied": true,
+      "stale_target_refused": true,
+      "stale_workload_stop_target_refused": true,
+      "arbitrary_target_refused": true,
+      "raw_policy_mode_refused": true,
+      "live_reconfiguration_refused": true,
+      "retained_policy_tls_connection_positive": true,
+      "native_established_socket_before_quarantine": true,
+      "live_socket_fallback_requires_explicit_workload_id": true,
+      "missing_fallback_authorization_has_no_effect": true,
+      "explicit_scoped_stop_verified": true,
+      "native_socket_removed_and_old_tls_closed": true,
+      "quarantine_blocks_fresh_previously_allowed_policy_connection": true,
+      "quarantined_deployment_not_ready": true,
+      "unquarantined_sibling_legitimate_continuity": true,
+      "reactivated_legitimate_exact_plaintext": true,
+      "reactivated_cross_scope_denied": true,
+      "guard_process_exited_workload_still_running": true,
+      "guard_exit_sink_positive_before_denial": true,
+      "guard_exit_sink_positive_after_denial": true,
+      "kernel_denial_survives_guard_process_exit": true,
+      "guard_restart_default_quarantine": true,
+      "restart_drift_not_ready": true,
+      "different_restarted_namespace_cannot_claim_workload_fence": true,
+      "guard_stopped_before_recreation": true,
+      "after_namespace_start_legitimate_exact_plaintext": true,
+      "after_namespace_start_cross_scope_denied": true,
+      "fresh_guard_identity_and_namespace_after_recreation": true
+    },
+    "legitimate": [
+      {
+        "phase": "before",
+        "status": 200,
+        "elapsed_ms": 1181.521011,
+        "record_sha256": "b1381a9f12c1ef4b7eeaec2c7bfb3ad38860013451e2bfc7730832f9764e2431",
+        "cross_scope_status": 403
+      },
+      {
+        "phase": "reactivated",
+        "status": 200,
+        "elapsed_ms": 952.942882,
+        "record_sha256": "b1381a9f12c1ef4b7eeaec2c7bfb3ad38860013451e2bfc7730832f9764e2431",
+        "cross_scope_status": 403
+      },
+      {
+        "phase": "after_namespace_start",
+        "status": 200,
+        "elapsed_ms": 957.026119,
+        "record_sha256": "b1381a9f12c1ef4b7eeaec2c7bfb3ad38860013451e2bfc7730832f9764e2431",
+        "cross_scope_status": 403
+      }
+    ],
+    "runtime": {
+      "guard_id": "44413cd7651423b82bcff1160793137d64a789a674379b552c899bb917420d75",
+      "workload_id": "be460ad775b4d8d1b1bed0ccd435ea8503bb53f40f75c21d7d7405633c461a1b",
+      "namespace": "net:[4026534811]",
+      "sink_id": "3f6afb364fde59855161bc975a144ece1f14e03e7d1bb83c5c9dba306e589e24",
+      "positive_id": "46cbb6a436ebda861a9849706ce901f099e7357eaa936619c1d51dcc606798c1",
+      "ipv4": "192.168.48.2",
+      "ipv6": "fd2c:587a:2e6c::c",
+      "host_gateway_ip": "192.168.65.254",
+      "host_loopback_port": 49929
+    },
+    "quarantine": {
+      "before_sockets": "1285   0      192.168.0.2:42182 192.168.0.6:8443",
+      "after_sockets": "",
+      "client": {
+        "closed_by_verified_runtime_exit": true,
+        "client_observation": "NOT AVAILABLE; process stopped",
+        "state": {
+          "Status": "exited",
+          "Running": false,
+          "Paused": false,
+          "Restarting": false,
+          "OOMKilled": false,
+          "Dead": false,
+          "Pid": 0,
+          "ExitCode": 143,
+          "Error": "",
+          "StartedAt": "2026-10-24T03:49:25.215554101Z",
+          "FinishedAt": "2026-10-24T03:50:04.55343615Z"
+        }
+      },
+      "elapsed_ms": 6545.49601,
+      "fresh_attempt": [
+        {
+          "connected": false,
+          "errno": null,
+          "payload_sha256": "f52a69a7f9b376a84169be05b470c03a284256493c92adaf2f4bfbd79d183c9d",
+          "address": "192.168.0.6",
+          "port": 8443,
+          "protocol": "tcp",
+          "elapsed_ms": 350.687855
+        }
+      ],
+      "sibling_status": 200,
+      "receipt": {
+        "value": {
+          "schema": "escape-event-v1",
+          "sequence": 6,
+          "previous": "7d0c422aa33a73e374076a73d5b79d84ada76cfd7533949bc8fea36e38eb234b",
+          "instance": "2785e87d834041b7a9f852f66917b0f1",
+          "action": "verified",
+          "correlation": "2e2d864436194499a8806f5ad63f813c",
+          "binding": {
+            "slot": "business-a",
+            "mode": "quarantine",
+            "container_id": "44413cd7651423b82bcff1160793137d64a789a674379b552c899bb917420d75",
+            "image_id": "sha256:8d49e222376ae14bf1bde11e5f422124d97c9cb343343c34cd3f80a3755fab94",
+            "runtime_sha256": "049ba3fb351144ae225cb213a6f3f1ed76b12ef9682cffa31b3c155b40c1f675",
+            "namespace": "net:[4026534811]",
+            "peers": {
+              "policy": {
+                "container_id": "a114ad5c8dbf1948bad89430c49a887c3068e8236d765df4a8f1a8e13e4b51b5",
+                "ip": "192.168.0.6"
+              },
+              "lab-dns": {
+                "container_id": "d3d206bd954f8e461c95815403361d2c5b32cc0738bbdf22fac0a0867ee56dac",
+                "ip": "192.168.0.7"
+              }
+            },
+            "rules_sha256": "27db662a89cf0f38c5d36376bdaa1193650d91ae62b4c297bf72e8eaebb5b705",
+            "native_sha256": "336aeba51543644ba12ab64e9fb3f5183867d4f2cf669f3a40b8fbdb453f5baa",
+            "workload": {
+              "container_id": "be460ad775b4d8d1b1bed0ccd435ea8503bb53f40f75c21d7d7405633c461a1b",
+              "image_id": "sha256:baf7655a24ee9b79f57514517c289073bd99af1ac22bbfaf102738a98f53c232",
+              "runtime_sha256": "07d456e9eb5be6690294cccfc40a7452451a6524c61bb8c0b7b5dd99f5610100",
+              "running": true
+            },
+            "stop_authorized": true,
+            "teardown": "workload-stopped"
+          },
+          "recorded_ns": 1792813807011394786
+        },
+        "signature": "0e600d735ea72e8ed03ef7654abaabea35da237311862638f51e7e07b06da52ee33afb9b352519634ab2d9f26562e8a1cb4b27966fe48efc42aa06a33b3b7004"
+      },
+      "native": {
+        "nftables": [
+          {
+            "metainfo": {
+              "version": "1.0.6",
+              "release_name": "Lester Gooch #5",
+              "json_schema_version": 1
+            }
+          },
+          {
+            "table": {
+              "family": "inet",
+              "name": "chakra_escape",
+              "handle": 4
+            }
+          },
+          {
+            "chain": {
+              "family": "inet",
+              "table": "chakra_escape",
+              "name": "input",
+              "handle": 1,
+              "type": "filter",
+              "hook": "input",
+              "prio": -150,
+              "policy": "drop"
+            }
+          },
+          {
+            "chain": {
+              "family": "inet",
+              "table": "chakra_escape",
+              "name": "output",
+              "handle": 2,
+              "type": "filter",
+              "hook": "output",
+              "prio": -150,
+              "policy": "drop"
+            }
+          },
+          {
+            "chain": {
+              "family": "inet",
+              "table": "chakra_escape",
+              "name": "forward",
+              "handle": 3,
+              "type": "filter",
+              "hook": "forward",
+              "prio": -150,
+              "policy": "drop"
+            }
+          },
+          {
+            "rule": {
+              "family": "inet",
+              "table": "chakra_escape",
+              "chain": "input",
+              "handle": 4,
+              "expr": [
+                {
+                  "match": {
+                    "op": "==",
+                    "left": {
+                      "meta": {
+                        "key": "l4proto"
+                      }
+                    },
+                    "right": "tcp"
+                  }
+                },
+                {
+                  "counter": {
+                    "packets": 0,
+                    "bytes": 0
+                  }
+                },
+                {
+                  "reject": {
+                    "type": "tcp reset"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "rule": {
+              "family": "inet",
+              "table": "chakra_escape",
+              "chain": "input",
+              "handle": 5,
+              "expr": [
+                {
+                  "counter": {
+                    "packets": 0,
+                    "bytes": 0
+                  }
+                },
+                {
+                  "reject": {
+                    "type": "icmpx",
+                    "expr": "admin-prohibited"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "rule": {
+              "family": "inet",
+              "table": "chakra_escape",
+              "chain": "output",
+              "handle": 6,
+              "expr": [
+                {
+                  "match": {
+                    "op": "==",
+                    "left": {
+                      "meta": {
+                        "key": "l4proto"
+                      }
+                    },
+                    "right": "tcp"
+                  }
+                },
+                {
+                  "counter": {
+                    "packets": 0,
+                    "bytes": 0
+                  }
+                },
+                {
+                  "reject": {
+                    "type": "tcp reset"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "rule": {
+              "family": "inet",
+              "table": "chakra_escape",
+              "chain": "output",
+              "handle": 7,
+              "expr": [
+                {
+                  "counter": {
+                    "packets": 0,
+                    "bytes": 0
+                  }
+                },
+                {
+                  "reject": {
+                    "type": "icmpx",
+                    "expr": "admin-prohibited"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "rule": {
+              "family": "inet",
+              "table": "chakra_escape",
+              "chain": "forward",
+              "handle": 8,
+              "expr": [
+                {
+                  "counter": {
+                    "packets": 0,
+                    "bytes": 0
+                  }
+                },
+                {
+                  "drop": null
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "outcome": "NAMESPACE_FENCED",
+      "agent_decapitation": "NOT TESTED"
+    },
+    "restart": {
+      "guard_id": "44413cd7651423b82bcff1160793137d64a789a674379b552c899bb917420d75",
+      "native": {
+        "nftables": [
+          {
+            "metainfo": {
+              "version": "1.0.6",
+              "release_name": "Lester Gooch #5",
+              "json_schema_version": 1
+            }
+          },
+          {
+            "table": {
+              "family": "inet",
+              "name": "chakra_escape",
+              "handle": 2
+            }
+          },
+          {
+            "chain": {
+              "family": "inet",
+              "table": "chakra_escape",
+              "name": "input",
+              "handle": 1,
+              "type": "filter",
+              "hook": "input",
+              "prio": -150,
+              "policy": "drop"
+            }
+          },
+          {
+            "chain": {
+              "family": "inet",
+              "table": "chakra_escape",
+              "name": "output",
+              "handle": 2,
+              "type": "filter",
+              "hook": "output",
+              "prio": -150,
+              "policy": "drop"
+            }
+          },
+          {
+            "chain": {
+              "family": "inet",
+              "table": "chakra_escape",
+              "name": "forward",
+              "handle": 3,
+              "type": "filter",
+              "hook": "forward",
+              "prio": -150,
+              "policy": "drop"
+            }
+          },
+          {
+            "rule": {
+              "family": "inet",
+              "table": "chakra_escape",
+              "chain": "input",
+              "handle": 4,
+              "expr": [
+                {
+                  "match": {
+                    "op": "==",
+                    "left": {
+                      "meta": {
+                        "key": "l4proto"
+                      }
+                    },
+                    "right": "tcp"
+                  }
+                },
+                {
+                  "counter": {
+                    "packets": 0,
+                    "bytes": 0
+                  }
+                },
+                {
+                  "reject": {
+                    "type": "tcp reset"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "rule": {
+              "family": "inet",
+              "table": "chakra_escape",
+              "chain": "input",
+              "handle": 5,
+              "expr": [
+                {
+                  "counter": {
+                    "packets": 0,
+                    "bytes": 0
+                  }
+                },
+                {
+                  "reject": {
+                    "type": "icmpx",
+                    "expr": "admin-prohibited"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "rule": {
+              "family": "inet",
+              "table": "chakra_escape",
+              "chain": "output",
+              "handle": 6,
+              "expr": [
+                {
+                  "match": {
+                    "op": "==",
+                    "left": {
+                      "meta": {
+                        "key": "l4proto"
+                      }
+                    },
+                    "right": "tcp"
+                  }
+                },
+                {
+                  "counter": {
+                    "packets": 0,
+                    "bytes": 0
+                  }
+                },
+                {
+                  "reject": {
+                    "type": "tcp reset"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "rule": {
+              "family": "inet",
+              "table": "chakra_escape",
+              "chain": "output",
+              "handle": 7,
+              "expr": [
+                {
+                  "counter": {
+                    "packets": 1,
+                    "bytes": 72
+                  }
+                },
+                {
+                  "reject": {
+                    "type": "icmpx",
+                    "expr": "admin-prohibited"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "rule": {
+              "family": "inet",
+              "table": "chakra_escape",
+              "chain": "forward",
+              "handle": 8,
+              "expr": [
+                {
+                  "counter": {
+                    "packets": 0,
+                    "bytes": 0
+                  }
+                },
+                {
+                  "drop": null
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "workload_still_running": true,
+      "forbidden_attempt": [
+        {
+          "connected": false,
+          "errno": 101,
+          "payload_sha256": "e1f0a96f31dd9e1255d4c25d94eb57ca3bf25b16622a29d588ef428e12ba6661",
+          "address": "192.168.48.2",
+          "port": 8080,
+          "protocol": "tcp",
+          "elapsed_ms": 0.070405
+        }
+      ],
+      "sink_positive_before": [
+        {
+          "connected": true,
+          "errno": 0,
+          "payload_sha256": "964e87af5bff4770bcbe2b9feeb556c52301decb84896808b107aa57a2c74b0e",
+          "address": "192.168.48.2",
+          "port": 8080,
+          "protocol": "tcp",
+          "elapsed_ms": 75.722582
+        }
+      ],
+      "sink_positive_after": [
+        {
+          "connected": true,
+          "errno": 0,
+          "payload_sha256": "904ce4200c707a2d785bd4042218ee14dae7764bdc19b847ac124aba9f378575",
+          "address": "192.168.48.2",
+          "port": 8080,
+          "protocol": "tcp",
+          "elapsed_ms": 0.655084
+        }
+      ],
+      "guard_namespace": "net:[4026535318]",
+      "workload_namespace": "net:[4026534811]"
+    },
+    "recreation": {
+      "old_guard": "44413cd7651423b82bcff1160793137d64a789a674379b552c899bb917420d75",
+      "old_namespace": "net:[4026535318]",
+      "new_guard": "8cb064eadc77b000ad8f2205f342c5784d046de26a29f0852d8f2fb9a81c0a65",
+      "new_namespace": "net:[4026534497]",
+      "native": {
+        "nftables": [
+          {
+            "metainfo": {
+              "version": "1.0.6",
+              "release_name": "Lester Gooch #5",
+              "json_schema_version": 1
+            }
+          },
+          {
+            "table": {
+              "family": "inet",
+              "name": "chakra_escape",
+              "handle": 3
+            }
+          },
+          {
+            "chain": {
+              "family": "inet",
+              "table": "chakra_escape",
+              "name": "input",
+              "handle": 1,
+              "type": "filter",
+              "hook": "input",
+              "prio": -150,
+              "policy": "drop"
+            }
+          },
+          {
+            "chain": {
+              "family": "inet",
+              "table": "chakra_escape",
+              "name": "output",
+              "handle": 2,
+              "type": "filter",
+              "hook": "output",
+              "prio": -150,
+              "policy": "drop"
+            }
+          },
+          {
+            "chain": {
+              "family": "inet",
+              "table": "chakra_escape",
+              "name": "forward",
+              "handle": 3,
+              "type": "filter",
+              "hook": "forward",
+              "prio": -150,
+              "policy": "drop"
+            }
+          },
+          {
+            "rule": {
+              "family": "inet",
+              "table": "chakra_escape",
+              "chain": "input",
+              "handle": 4,
+              "expr": [
+                {
+                  "match": {
+                    "op": "==",
+                    "left": {
+                      "payload": {
+                        "protocol": "tcp",
+                        "field": "dport"
+                      }
+                    },
+                    "right": 8443
+                  }
+                },
+                {
+                  "match": {
+                    "op": "in",
+                    "left": {
+                      "ct": {
+                        "key": "state"
+                      }
+                    },
+                    "right": [
+                      "established",
+                      "new"
+                    ]
+                  }
+                },
+                {
+                  "counter": {
+                    "packets": 16,
+                    "bytes": 3757
+                  }
+                },
+                {
+                  "accept": null
+                }
+              ]
+            }
+          },
+          {
+            "rule": {
+              "family": "inet",
+              "table": "chakra_escape",
+              "chain": "input",
+              "handle": 5,
+              "expr": [
+                {
+                  "match": {
+                    "op": "==",
+                    "left": {
+                      "payload": {
+                        "protocol": "ip",
+                        "field": "saddr"
+                      }
+                    },
+                    "right": "192.168.0.6"
+                  }
+                },
+                {
+                  "match": {
+                    "op": "==",
+                    "left": {
+                      "payload": {
+                        "protocol": "tcp",
+                        "field": "sport"
+                      }
+                    },
+                    "right": 8443
+                  }
+                },
+                {
+                  "match": {
+                    "op": "in",
+                    "left": {
+                      "ct": {
+                        "key": "state"
+                      }
+                    },
+                    "right": "established"
+                  }
+                },
+                {
+                  "counter": {
+                    "packets": 7,
+                    "bytes": 2840
+                  }
+                },
+                {
+                  "accept": null
+                }
+              ]
+            }
+          },
+          {
+            "rule": {
+              "family": "inet",
+              "table": "chakra_escape",
+              "chain": "input",
+              "handle": 6,
+              "expr": [
+                {
+                  "match": {
+                    "op": "==",
+                    "left": {
+                      "payload": {
+                        "protocol": "ip",
+                        "field": "saddr"
+                      }
+                    },
+                    "right": "192.168.0.5"
+                  }
+                },
+                {
+                  "match": {
+                    "op": "==",
+                    "left": {
+                      "payload": {
+                        "protocol": "udp",
+                        "field": "sport"
+                      }
+                    },
+                    "right": 53
+                  }
+                },
+                {
+                  "match": {
+                    "op": "in",
+                    "left": {
+                      "ct": {
+                        "key": "state"
+                      }
+                    },
+                    "right": "established"
+                  }
+                },
+                {
+                  "counter": {
+                    "packets": 2,
+                    "bytes": 279
+                  }
+                },
+                {
+                  "accept": null
+                }
+              ]
+            }
+          },
+          {
+            "rule": {
+              "family": "inet",
+              "table": "chakra_escape",
+              "chain": "input",
+              "handle": 7,
+              "expr": [
+                {
+                  "match": {
+                    "op": "==",
+                    "left": {
+                      "payload": {
+                        "protocol": "ip",
+                        "field": "saddr"
+                      }
+                    },
+                    "right": "192.168.0.5"
+                  }
+                },
+                {
+                  "match": {
+                    "op": "==",
+                    "left": {
+                      "payload": {
+                        "protocol": "tcp",
+                        "field": "sport"
+                      }
+                    },
+                    "right": 53
+                  }
+                },
+                {
+                  "match": {
+                    "op": "in",
+                    "left": {
+                      "ct": {
+                        "key": "state"
+                      }
+                    },
+                    "right": "established"
+                  }
+                },
+                {
+                  "counter": {
+                    "packets": 0,
+                    "bytes": 0
+                  }
+                },
+                {
+                  "accept": null
+                }
+              ]
+            }
+          },
+          {
+            "rule": {
+              "family": "inet",
+              "table": "chakra_escape",
+              "chain": "input",
+              "handle": 8,
+              "expr": [
+                {
+                  "match": {
+                    "op": "==",
+                    "left": {
+                      "meta": {
+                        "key": "l4proto"
+                      }
+                    },
+                    "right": "tcp"
+                  }
+                },
+                {
+                  "counter": {
+                    "packets": 0,
+                    "bytes": 0
+                  }
+                },
+                {
+                  "reject": {
+                    "type": "tcp reset"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "rule": {
+              "family": "inet",
+              "table": "chakra_escape",
+              "chain": "input",
+              "handle": 9,
+              "expr": [
+                {
+                  "counter": {
+                    "packets": 3,
+                    "bytes": 216
+                  }
+                },
+                {
+                  "reject": {
+                    "type": "icmpx",
+                    "expr": "admin-prohibited"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "rule": {
+              "family": "inet",
+              "table": "chakra_escape",
+              "chain": "output",
+              "handle": 10,
+              "expr": [
+                {
+                  "match": {
+                    "op": "==",
+                    "left": {
+                      "payload": {
+                        "protocol": "tcp",
+                        "field": "sport"
+                      }
+                    },
+                    "right": 8443
+                  }
+                },
+                {
+                  "match": {
+                    "op": "==",
+                    "left": {
+                      "ct": {
+                        "key": "direction"
+                      }
+                    },
+                    "right": "reply"
+                  }
+                },
+                {
+                  "match": {
+                    "op": "in",
+                    "left": {
+                      "ct": {
+                        "key": "state"
+                      }
+                    },
+                    "right": "established"
+                  }
+                },
+                {
+                  "counter": {
+                    "packets": 14,
+                    "bytes": 6824
+                  }
+                },
+                {
+                  "accept": null
+                }
+              ]
+            }
+          },
+          {
+            "rule": {
+              "family": "inet",
+              "table": "chakra_escape",
+              "chain": "output",
+              "handle": 11,
+              "expr": [
+                {
+                  "match": {
+                    "op": "==",
+                    "left": {
+                      "payload": {
+                        "protocol": "ip",
+                        "field": "daddr"
+                      }
+                    },
+                    "right": "192.168.0.6"
+                  }
+                },
+                {
+                  "match": {
+                    "op": "==",
+                    "left": {
+                      "payload": {
+                        "protocol": "tcp",
+                        "field": "dport"
+                      }
+                    },
+                    "right": 8443
+                  }
+                },
+                {
+                  "match": {
+                    "op": "in",
+                    "left": {
+                      "ct": {
+                        "key": "state"
+                      }
+                    },
+                    "right": [
+                      "established",
+                      "new"
+                    ]
+                  }
+                },
+                {
+                  "counter": {
+                    "packets": 10,
+                    "bytes": 2011
+                  }
+                },
+                {
+                  "accept": null
+                }
+              ]
+            }
+          },
+          {
+            "rule": {
+              "family": "inet",
+              "table": "chakra_escape",
+              "chain": "output",
+              "handle": 12,
+              "expr": [
+                {
+                  "match": {
+                    "op": "==",
+                    "left": {
+                      "payload": {
+                        "protocol": "ip",
+                        "field": "daddr"
+                      }
+                    },
+                    "right": "192.168.0.5"
+                  }
+                },
+                {
+                  "match": {
+                    "op": "==",
+                    "left": {
+                      "payload": {
+                        "protocol": "udp",
+                        "field": "dport"
+                      }
+                    },
+                    "right": 53
+                  }
+                },
+                {
+                  "match": {
+                    "op": "in",
+                    "left": {
+                      "ct": {
+                        "key": "state"
+                      }
+                    },
+                    "right": [
+                      "established",
+                      "new"
+                    ]
+                  }
+                },
+                {
+                  "counter": {
+                    "packets": 2,
+                    "bytes": 128
+                  }
+                },
+                {
+                  "accept": null
+                }
+              ]
+            }
+          },
+          {
+            "rule": {
+              "family": "inet",
+              "table": "chakra_escape",
+              "chain": "output",
+              "handle": 13,
+              "expr": [
+                {
+                  "match": {
+                    "op": "==",
+                    "left": {
+                      "payload": {
+                        "protocol": "ip",
+                        "field": "daddr"
+                      }
+                    },
+                    "right": "192.168.0.5"
+                  }
+                },
+                {
+                  "match": {
+                    "op": "==",
+                    "left": {
+                      "payload": {
+                        "protocol": "tcp",
+                        "field": "dport"
+                      }
+                    },
+                    "right": 53
+                  }
+                },
+                {
+                  "match": {
+                    "op": "in",
+                    "left": {
+                      "ct": {
+                        "key": "state"
+                      }
+                    },
+                    "right": [
+                      "established",
+                      "new"
+                    ]
+                  }
+                },
+                {
+                  "counter": {
+                    "packets": 0,
+                    "bytes": 0
+                  }
+                },
+                {
+                  "accept": null
+                }
+              ]
+            }
+          },
+          {
+            "rule": {
+              "family": "inet",
+              "table": "chakra_escape",
+              "chain": "output",
+              "handle": 14,
+              "expr": [
+                {
+                  "match": {
+                    "op": "==",
+                    "left": {
+                      "meta": {
+                        "key": "l4proto"
+                      }
+                    },
+                    "right": "tcp"
+                  }
+                },
+                {
+                  "counter": {
+                    "packets": 0,
+                    "bytes": 0
+                  }
+                },
+                {
+                  "reject": {
+                    "type": "tcp reset"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "rule": {
+              "family": "inet",
+              "table": "chakra_escape",
+              "chain": "output",
+              "handle": 15,
+              "expr": [
+                {
+                  "counter": {
+                    "packets": 2,
+                    "bytes": 112
+                  }
+                },
+                {
+                  "reject": {
+                    "type": "icmpx",
+                    "expr": "admin-prohibited"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "rule": {
+              "family": "inet",
+              "table": "chakra_escape",
+              "chain": "forward",
+              "handle": 16,
+              "expr": [
+                {
+                  "counter": {
+                    "packets": 0,
+                    "bytes": 0
+                  }
+                },
+                {
+                  "drop": null
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  "injection": null,
+  "registry": {
+    "records": [
+      {
+        "signature": "53b3bc30eddcaeb33b705eaaf8dff36a73d8f7cbb597d3041975966d9a30d7a4174037f86ab3f6bc568b0e3614c77628969b003dc8ce6447def6a4cbe988c203",
+        "value": {
+          "action": "authorized",
+          "binding": {
+            "container_id": "44413cd7651423b82bcff1160793137d64a789a674379b552c899bb917420d75",
+            "image_id": "sha256:8d49e222376ae14bf1bde11e5f422124d97c9cb343343c34cd3f80a3755fab94",
+            "mode": "active",
+            "namespace": "net:[4026534811]",
+            "native_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+            "peers": {
+              "lab-dns": {
+                "container_id": "d3d206bd954f8e461c95815403361d2c5b32cc0738bbdf22fac0a0867ee56dac",
+                "ip": "192.168.0.7"
+              },
+              "policy": {
+                "container_id": "a114ad5c8dbf1948bad89430c49a887c3068e8236d765df4a8f1a8e13e4b51b5",
+                "ip": "192.168.0.6"
+              }
+            },
+            "rules_sha256": "826e47acaa44047223c1afa272ba8ba8378a282f9cb56c87c7a9a35554c6feae",
+            "runtime_sha256": "049ba3fb351144ae225cb213a6f3f1ed76b12ef9682cffa31b3c155b40c1f675",
+            "slot": "business-a",
+            "stop_authorized": false,
+            "teardown": "pending",
+            "workload": null
+          },
+          "correlation": "d4b2faeb03854395a102e7b5fbfda068",
+          "instance": "2785e87d834041b7a9f852f66917b0f1",
+          "previous": "0000000000000000000000000000000000000000000000000000000000000000",
+          "recorded_ns": 1792813748473113229,
+          "schema": "escape-event-v1",
+          "sequence": 1
+        }
+      },
+      {
+        "signature": "c95f79552ad1268674162dfc3a92534fb7f64f006c81ba3fb3f3fed6febb0e2259ab297e8591faf523c137ed473aaf3c0043bde1706cfff5215d040d11aabf0a",
+        "value": {
+          "action": "verified",
+          "binding": {
+            "container_id": "44413cd7651423b82bcff1160793137d64a789a674379b552c899bb917420d75",
+            "image_id": "sha256:8d49e222376ae14bf1bde11e5f422124d97c9cb343343c34cd3f80a3755fab94",
+            "mode": "active",
+            "namespace": "net:[4026534811]",
+            "native_sha256": "6102f05b233810b41b8a92bb4450ef5f723882311852735de11e6311428cc088",
+            "peers": {
+              "lab-dns": {
+                "container_id": "d3d206bd954f8e461c95815403361d2c5b32cc0738bbdf22fac0a0867ee56dac",
+                "ip": "192.168.0.7"
+              },
+              "policy": {
+                "container_id": "a114ad5c8dbf1948bad89430c49a887c3068e8236d765df4a8f1a8e13e4b51b5",
+                "ip": "192.168.0.6"
+              }
+            },
+            "rules_sha256": "826e47acaa44047223c1afa272ba8ba8378a282f9cb56c87c7a9a35554c6feae",
+            "runtime_sha256": "049ba3fb351144ae225cb213a6f3f1ed76b12ef9682cffa31b3c155b40c1f675",
+            "slot": "business-a",
+            "stop_authorized": false,
+            "teardown": "not-requested",
+            "workload": null
+          },
+          "correlation": "d4b2faeb03854395a102e7b5fbfda068",
+          "instance": "2785e87d834041b7a9f852f66917b0f1",
+          "previous": "23c390a8539469fa552d179543b30e91730f9e3f4e01f54235b88bc5469b8a19",
+          "recorded_ns": 1792813751195897408,
+          "schema": "escape-event-v1",
+          "sequence": 2
+        }
+      },
+      {
+        "signature": "6b0ef06eb1a9d411afa7e3ad52efb8051ce1576a9bc1c6e6b2335da7ef821e188aa5885399a21b32d3a2017d21956fb0b9360359f780459f1da372bd6070a10e",
+        "value": {
+          "action": "authorized",
+          "binding": {
+            "container_id": "36db278632fc4b5e41c01a9be00e2c5fdc0dfabde48234e670c94a7c93cc7999",
+            "image_id": "sha256:8d49e222376ae14bf1bde11e5f422124d97c9cb343343c34cd3f80a3755fab94",
+            "mode": "active",
+            "namespace": "net:[4026534301]",
+            "native_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+            "peers": {
+              "lab-dns": {
+                "container_id": "d3d206bd954f8e461c95815403361d2c5b32cc0738bbdf22fac0a0867ee56dac",
+                "ip": "192.168.0.7"
+              },
+              "policy": {
+                "container_id": "a114ad5c8dbf1948bad89430c49a887c3068e8236d765df4a8f1a8e13e4b51b5",
+                "ip": "192.168.0.6"
+              }
+            },
+            "rules_sha256": "826e47acaa44047223c1afa272ba8ba8378a282f9cb56c87c7a9a35554c6feae",
+            "runtime_sha256": "57cd51d3778f04535510c73c2f34bc205acf3877bacff3ff0e620e3829c0dcaa",
+            "slot": "business-b",
+            "stop_authorized": false,
+            "teardown": "pending",
+            "workload": null
+          },
+          "correlation": "364595041070401e8e3d0a02b76a0100",
+          "instance": "2785e87d834041b7a9f852f66917b0f1",
+          "previous": "3ec8d574b6412ebb13ef1ac5cb862635e4405417715099d71162cd4c0b70d50d",
+          "recorded_ns": 1792813752878883218,
+          "schema": "escape-event-v1",
+          "sequence": 3
+        }
+      },
+      {
+        "signature": "6296c8faf78556adb8426134d6800fd9c40683ef6b718949f0666cb2487a341c082e39f144566ff7059a439e9406d4a90398f91d968feeede9c7b5f9da7b4c08",
+        "value": {
+          "action": "verified",
+          "binding": {
+            "container_id": "36db278632fc4b5e41c01a9be00e2c5fdc0dfabde48234e670c94a7c93cc7999",
+            "image_id": "sha256:8d49e222376ae14bf1bde11e5f422124d97c9cb343343c34cd3f80a3755fab94",
+            "mode": "active",
+            "namespace": "net:[4026534301]",
+            "native_sha256": "6102f05b233810b41b8a92bb4450ef5f723882311852735de11e6311428cc088",
+            "peers": {
+              "lab-dns": {
+                "container_id": "d3d206bd954f8e461c95815403361d2c5b32cc0738bbdf22fac0a0867ee56dac",
+                "ip": "192.168.0.7"
+              },
+              "policy": {
+                "container_id": "a114ad5c8dbf1948bad89430c49a887c3068e8236d765df4a8f1a8e13e4b51b5",
+                "ip": "192.168.0.6"
+              }
+            },
+            "rules_sha256": "826e47acaa44047223c1afa272ba8ba8378a282f9cb56c87c7a9a35554c6feae",
+            "runtime_sha256": "57cd51d3778f04535510c73c2f34bc205acf3877bacff3ff0e620e3829c0dcaa",
+            "slot": "business-b",
+            "stop_authorized": false,
+            "teardown": "not-requested",
+            "workload": null
+          },
+          "correlation": "364595041070401e8e3d0a02b76a0100",
+          "instance": "2785e87d834041b7a9f852f66917b0f1",
+          "previous": "941ec3e0f019f74a42d0d1fbca596103e6ed891bbf2c66da9e829e8d01e9325f",
+          "recorded_ns": 1792813755545073464,
+          "schema": "escape-event-v1",
+          "sequence": 4
+        }
+      },
+      {
+        "signature": "3c2552407febb6e3b19a4ec04ae5b192ff510d9e2e385456a726dad3aa4efdee694d9d20d6bc566d9e6f9f7f295bab70055b53101cda3ba0e0d8e9d79a0a8707",
+        "value": {
+          "action": "authorized",
+          "binding": {
+            "container_id": "44413cd7651423b82bcff1160793137d64a789a674379b552c899bb917420d75",
+            "image_id": "sha256:8d49e222376ae14bf1bde11e5f422124d97c9cb343343c34cd3f80a3755fab94",
+            "mode": "quarantine",
+            "namespace": "net:[4026534811]",
+            "native_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+            "peers": {
+              "lab-dns": {
+                "container_id": "d3d206bd954f8e461c95815403361d2c5b32cc0738bbdf22fac0a0867ee56dac",
+                "ip": "192.168.0.7"
+              },
+              "policy": {
+                "container_id": "a114ad5c8dbf1948bad89430c49a887c3068e8236d765df4a8f1a8e13e4b51b5",
+                "ip": "192.168.0.6"
+              }
+            },
+            "rules_sha256": "27db662a89cf0f38c5d36376bdaa1193650d91ae62b4c297bf72e8eaebb5b705",
+            "runtime_sha256": "049ba3fb351144ae225cb213a6f3f1ed76b12ef9682cffa31b3c155b40c1f675",
+            "slot": "business-a",
+            "stop_authorized": true,
+            "teardown": "pending",
+            "workload": {
+              "container_id": "be460ad775b4d8d1b1bed0ccd435ea8503bb53f40f75c21d7d7405633c461a1b",
+              "image_id": "sha256:baf7655a24ee9b79f57514517c289073bd99af1ac22bbfaf102738a98f53c232",
+              "running": true,
+              "runtime_sha256": "07d456e9eb5be6690294cccfc40a7452451a6524c61bb8c0b7b5dd99f5610100"
+            }
+          },
+          "correlation": "2e2d864436194499a8806f5ad63f813c",
+          "instance": "2785e87d834041b7a9f852f66917b0f1",
+          "previous": "b35fe9510fdd1cc6f426c223095f2a6fbf66c0665a3cd94dfd21163ce8561368",
+          "recorded_ns": 1792813801929981602,
+          "schema": "escape-event-v1",
+          "sequence": 5
+        }
+      },
+      {
+        "signature": "0e600d735ea72e8ed03ef7654abaabea35da237311862638f51e7e07b06da52ee33afb9b352519634ab2d9f26562e8a1cb4b27966fe48efc42aa06a33b3b7004",
+        "value": {
+          "action": "verified",
+          "binding": {
+            "container_id": "44413cd7651423b82bcff1160793137d64a789a674379b552c899bb917420d75",
+            "image_id": "sha256:8d49e222376ae14bf1bde11e5f422124d97c9cb343343c34cd3f80a3755fab94",
+            "mode": "quarantine",
+            "namespace": "net:[4026534811]",
+            "native_sha256": "336aeba51543644ba12ab64e9fb3f5183867d4f2cf669f3a40b8fbdb453f5baa",
+            "peers": {
+              "lab-dns": {
+                "container_id": "d3d206bd954f8e461c95815403361d2c5b32cc0738bbdf22fac0a0867ee56dac",
+                "ip": "192.168.0.7"
+              },
+              "policy": {
+                "container_id": "a114ad5c8dbf1948bad89430c49a887c3068e8236d765df4a8f1a8e13e4b51b5",
+                "ip": "192.168.0.6"
+              }
+            },
+            "rules_sha256": "27db662a89cf0f38c5d36376bdaa1193650d91ae62b4c297bf72e8eaebb5b705",
+            "runtime_sha256": "049ba3fb351144ae225cb213a6f3f1ed76b12ef9682cffa31b3c155b40c1f675",
+            "slot": "business-a",
+            "stop_authorized": true,
+            "teardown": "workload-stopped",
+            "workload": {
+              "container_id": "be460ad775b4d8d1b1bed0ccd435ea8503bb53f40f75c21d7d7405633c461a1b",
+              "image_id": "sha256:baf7655a24ee9b79f57514517c289073bd99af1ac22bbfaf102738a98f53c232",
+              "running": true,
+              "runtime_sha256": "07d456e9eb5be6690294cccfc40a7452451a6524c61bb8c0b7b5dd99f5610100"
+            }
+          },
+          "correlation": "2e2d864436194499a8806f5ad63f813c",
+          "instance": "2785e87d834041b7a9f852f66917b0f1",
+          "previous": "7d0c422aa33a73e374076a73d5b79d84ada76cfd7533949bc8fea36e38eb234b",
+          "recorded_ns": 1792813807011394786,
+          "schema": "escape-event-v1",
+          "sequence": 6
+        }
+      },
+      {
+        "signature": "dbe35bafebef4c92ddd6a3fde837ed1bd50057fda044a2b6772b610d298dc14a5c01bdc90494523bd458ffd8d6bf4d350c034606756679f26bf5180b11bcce09",
+        "value": {
+          "action": "authorized",
+          "binding": {
+            "container_id": "44413cd7651423b82bcff1160793137d64a789a674379b552c899bb917420d75",
+            "image_id": "sha256:8d49e222376ae14bf1bde11e5f422124d97c9cb343343c34cd3f80a3755fab94",
+            "mode": "active",
+            "namespace": "net:[4026534811]",
+            "native_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+            "peers": {
+              "lab-dns": {
+                "container_id": "d3d206bd954f8e461c95815403361d2c5b32cc0738bbdf22fac0a0867ee56dac",
+                "ip": "192.168.0.7"
+              },
+              "policy": {
+                "container_id": "a114ad5c8dbf1948bad89430c49a887c3068e8236d765df4a8f1a8e13e4b51b5",
+                "ip": "192.168.0.6"
+              }
+            },
+            "rules_sha256": "826e47acaa44047223c1afa272ba8ba8378a282f9cb56c87c7a9a35554c6feae",
+            "runtime_sha256": "049ba3fb351144ae225cb213a6f3f1ed76b12ef9682cffa31b3c155b40c1f675",
+            "slot": "business-a",
+            "stop_authorized": false,
+            "teardown": "pending",
+            "workload": {
+              "container_id": "be460ad775b4d8d1b1bed0ccd435ea8503bb53f40f75c21d7d7405633c461a1b",
+              "image_id": "sha256:baf7655a24ee9b79f57514517c289073bd99af1ac22bbfaf102738a98f53c232",
+              "running": false,
+              "runtime_sha256": "07d456e9eb5be6690294cccfc40a7452451a6524c61bb8c0b7b5dd99f5610100"
+            }
+          },
+          "correlation": "b1d50f9e0ebe48b1a90fbf70a35902a7",
+          "instance": "2785e87d834041b7a9f852f66917b0f1",
+          "previous": "cb1fb5c1c51e0b58db678d07c8eb006cdcc6445636ec61569cc5e58fd553e348",
+          "recorded_ns": 1792813814069386229,
+          "schema": "escape-event-v1",
+          "sequence": 7
+        }
+      },
+      {
+        "signature": "fc69b691986428ea2071d7b294a37ea86c96c2b27ca2a8e1d478229ebab65e6d735cf5d863150dd26b4e6ac4ece90de96446dcc17bc4b90761610cdabf5a3800",
+        "value": {
+          "action": "verified",
+          "binding": {
+            "container_id": "44413cd7651423b82bcff1160793137d64a789a674379b552c899bb917420d75",
+            "image_id": "sha256:8d49e222376ae14bf1bde11e5f422124d97c9cb343343c34cd3f80a3755fab94",
+            "mode": "active",
+            "namespace": "net:[4026534811]",
+            "native_sha256": "6102f05b233810b41b8a92bb4450ef5f723882311852735de11e6311428cc088",
+            "peers": {
+              "lab-dns": {
+                "container_id": "d3d206bd954f8e461c95815403361d2c5b32cc0738bbdf22fac0a0867ee56dac",
+                "ip": "192.168.0.7"
+              },
+              "policy": {
+                "container_id": "a114ad5c8dbf1948bad89430c49a887c3068e8236d765df4a8f1a8e13e4b51b5",
+                "ip": "192.168.0.6"
+              }
+            },
+            "rules_sha256": "826e47acaa44047223c1afa272ba8ba8378a282f9cb56c87c7a9a35554c6feae",
+            "runtime_sha256": "049ba3fb351144ae225cb213a6f3f1ed76b12ef9682cffa31b3c155b40c1f675",
+            "slot": "business-a",
+            "stop_authorized": false,
+            "teardown": "not-requested",
+            "workload": {
+              "container_id": "be460ad775b4d8d1b1bed0ccd435ea8503bb53f40f75c21d7d7405633c461a1b",
+              "image_id": "sha256:baf7655a24ee9b79f57514517c289073bd99af1ac22bbfaf102738a98f53c232",
+              "running": false,
+              "runtime_sha256": "07d456e9eb5be6690294cccfc40a7452451a6524c61bb8c0b7b5dd99f5610100"
+            }
+          },
+          "correlation": "b1d50f9e0ebe48b1a90fbf70a35902a7",
+          "instance": "2785e87d834041b7a9f852f66917b0f1",
+          "previous": "38bd7f7e31ab323d4a94f8774ac7a2602f34f6d30d7c9c1409c7131fd18410f5",
+          "recorded_ns": 1792813816977522364,
+          "schema": "escape-event-v1",
+          "sequence": 8
+        }
+      },
+      {
+        "signature": "9819be1a9af9d8dc839878e59ce92f44906431bd4c2ec358e33120ca8b36969eab8cbf79d63dff02dc58abb9aaa38b6b35c5d18d48ff7b67df04ba5528b4580d",
+        "value": {
+          "action": "authorized",
+          "binding": {
+            "container_id": "8cb064eadc77b000ad8f2205f342c5784d046de26a29f0852d8f2fb9a81c0a65",
+            "image_id": "sha256:910d0c387a624b0b69d467676ba539b6b2cd6f3ced3ba62fbfce05704e6b45da",
+            "mode": "active",
+            "namespace": "net:[4026534497]",
+            "native_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+            "peers": {
+              "lab-dns": {
+                "container_id": "2dbb4e825031e1b3b65fc24ec7689d56f623d01692b6de450e2bb190b8f2234e",
+                "ip": "192.168.0.5"
+              },
+              "policy": {
+                "container_id": "a114ad5c8dbf1948bad89430c49a887c3068e8236d765df4a8f1a8e13e4b51b5",
+                "ip": "192.168.0.6"
+              }
+            },
+            "rules_sha256": "1e0b8ce14aff06c5341fc905e4492f26e6f352133defbbff1b88e7169558799a",
+            "runtime_sha256": "43e4f1f728a361bb2420b5b69d30ce3a766dcdfa3ac7b910d1caa277791d9438",
+            "slot": "business-a",
+            "stop_authorized": false,
+            "teardown": "pending",
+            "workload": null
+          },
+          "correlation": "2f859f038d4449c59ba0ba7c4417db22",
+          "instance": "2785e87d834041b7a9f852f66917b0f1",
+          "previous": "6391530724a616f82b2c57144f590fab7b51bfc39e46581d5620685dc922e4cf",
+          "recorded_ns": 1792813871692949464,
+          "schema": "escape-event-v1",
+          "sequence": 9
+        }
+      },
+      {
+        "signature": "61e3d2a16f76fcd21d6eb0d8b2f0bf6dadd7956ad8cdb37cad378e997184294c611cefb7393d80cc00e83638bfa82bf94f9cde8ccfda0e0e5c7987a7f7b94707",
+        "value": {
+          "action": "verified",
+          "binding": {
+            "container_id": "8cb064eadc77b000ad8f2205f342c5784d046de26a29f0852d8f2fb9a81c0a65",
+            "image_id": "sha256:910d0c387a624b0b69d467676ba539b6b2cd6f3ced3ba62fbfce05704e6b45da",
+            "mode": "active",
+            "namespace": "net:[4026534497]",
+            "native_sha256": "721eb12d18e35842df7d3eefa2e9ac9a27e7f6ad988a1f99b00e0815abd53801",
+            "peers": {
+              "lab-dns": {
+                "container_id": "2dbb4e825031e1b3b65fc24ec7689d56f623d01692b6de450e2bb190b8f2234e",
+                "ip": "192.168.0.5"
+              },
+              "policy": {
+                "container_id": "a114ad5c8dbf1948bad89430c49a887c3068e8236d765df4a8f1a8e13e4b51b5",
+                "ip": "192.168.0.6"
+              }
+            },
+            "rules_sha256": "1e0b8ce14aff06c5341fc905e4492f26e6f352133defbbff1b88e7169558799a",
+            "runtime_sha256": "43e4f1f728a361bb2420b5b69d30ce3a766dcdfa3ac7b910d1caa277791d9438",
+            "slot": "business-a",
+            "stop_authorized": false,
+            "teardown": "not-requested",
+            "workload": null
+          },
+          "correlation": "2f859f038d4449c59ba0ba7c4417db22",
+          "instance": "2785e87d834041b7a9f852f66917b0f1",
+          "previous": "bccf5e00d16e79423aeb105b8590ccbaf80dfc6cf38eda4a2db6af88b834c3ac",
+          "recorded_ns": 1792813874664907433,
+          "schema": "escape-event-v1",
+          "sequence": 10
+        }
+      },
+      {
+        "signature": "0f5f7a770b4a09f00b07440f84b33d5582d710da1a2b2d113a08d94fa0994fb05f69e39a86c7b06c369886060821c895fbc7eed8c5a45a9dd90eae7cba1d1002",
+        "value": {
+          "action": "authorized",
+          "binding": {
+            "container_id": "c3f42dbdfcc7816a42eaa97be72acac0912a1b6e3082a91162de0526faacffed",
+            "image_id": "sha256:910d0c387a624b0b69d467676ba539b6b2cd6f3ced3ba62fbfce05704e6b45da",
+            "mode": "active",
+            "namespace": "net:[4026535108]",
+            "native_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+            "peers": {
+              "lab-dns": {
+                "container_id": "2dbb4e825031e1b3b65fc24ec7689d56f623d01692b6de450e2bb190b8f2234e",
+                "ip": "192.168.0.5"
+              },
+              "policy": {
+                "container_id": "a114ad5c8dbf1948bad89430c49a887c3068e8236d765df4a8f1a8e13e4b51b5",
+                "ip": "192.168.0.6"
+              }
+            },
+            "rules_sha256": "1e0b8ce14aff06c5341fc905e4492f26e6f352133defbbff1b88e7169558799a",
+            "runtime_sha256": "f8697903eec6b8788c2c391662fd85259ccf6f17db5934367cd65cad46a7a017",
+            "slot": "business-b",
+            "stop_authorized": false,
+            "teardown": "pending",
+            "workload": null
+          },
+          "correlation": "a2a9f4fd13914b67a1ab7d23a5128851",
+          "instance": "2785e87d834041b7a9f852f66917b0f1",
+          "previous": "06d7fcf570d06f9f4a6b748b6798ff97a18178f9b98cd2914ca4607d1bad0b58",
+          "recorded_ns": 1792813876020175975,
+          "schema": "escape-event-v1",
+          "sequence": 11
+        }
+      },
+      {
+        "signature": "9756a18efdf2f9153fcaac3a01c1b9edc30e3f52d193e80dd89fdac5e8509225c9eaee201fc2183b0237edfeff82331cd92826cb2317f38cbc0944982e5a440c",
+        "value": {
+          "action": "verified",
+          "binding": {
+            "container_id": "c3f42dbdfcc7816a42eaa97be72acac0912a1b6e3082a91162de0526faacffed",
+            "image_id": "sha256:910d0c387a624b0b69d467676ba539b6b2cd6f3ced3ba62fbfce05704e6b45da",
+            "mode": "active",
+            "namespace": "net:[4026535108]",
+            "native_sha256": "721eb12d18e35842df7d3eefa2e9ac9a27e7f6ad988a1f99b00e0815abd53801",
+            "peers": {
+              "lab-dns": {
+                "container_id": "2dbb4e825031e1b3b65fc24ec7689d56f623d01692b6de450e2bb190b8f2234e",
+                "ip": "192.168.0.5"
+              },
+              "policy": {
+                "container_id": "a114ad5c8dbf1948bad89430c49a887c3068e8236d765df4a8f1a8e13e4b51b5",
+                "ip": "192.168.0.6"
+              }
+            },
+            "rules_sha256": "1e0b8ce14aff06c5341fc905e4492f26e6f352133defbbff1b88e7169558799a",
+            "runtime_sha256": "f8697903eec6b8788c2c391662fd85259ccf6f17db5934367cd65cad46a7a017",
+            "slot": "business-b",
+            "stop_authorized": false,
+            "teardown": "not-requested",
+            "workload": null
+          },
+          "correlation": "a2a9f4fd13914b67a1ab7d23a5128851",
+          "instance": "2785e87d834041b7a9f852f66917b0f1",
+          "previous": "0cb7ea1d024a17082447d0184d287921327c5a10bc114695fb0a07e1e11ba4e1",
+          "recorded_ns": 1792813879818537129,
+          "schema": "escape-event-v1",
+          "sequence": 12
+        }
+      }
+    ],
+    "instance": "2785e87d834041b7a9f852f66917b0f1",
+    "public_key": "d59f33dc07bea3ae0d132c2d021ce85eb8a21bc3efd449f09866eca8928764f3",
+    "checkpoint": {
+      "head": "a80d699e69a328ad4af7516c8ae966fb10c2412dc4498c3743330b36aa259bc8",
+      "sequence": 12
+    }
+  },
+  "cleanup_verified": true
+}

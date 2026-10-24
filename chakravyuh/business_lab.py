@@ -44,6 +44,8 @@ def compose(manifest, *args):
         environment["CHAKRA_VAULT_PORT"] = str(manifest["vault_port"])
         extra = ["-f", str(runtime.ROOT / "runtime/vault-compose.yaml"),
                  "-f", str(runtime.ROOT / "runtime/resource-compose.yaml")]
+    if manifest.get("escape_enabled"):
+        extra += ["-f", str(runtime.ROOT / "runtime/escape-compose.yaml")]
     return runtime.run("docker", "compose", "-f", str(evidence_lab.COMPOSE), "-f", str(session_lab.COMPOSE),
         "-f", str(authorization_lab.COMPOSE), "-f", str(COMPOSE), *extra, "-p", manifest["project"], *args,
         env=environment, timeout=180)
@@ -120,9 +122,8 @@ def db_config(manifest, variant="protected", role="postgres"):
             "password": (state / f"{variant}-{suffix}.password").read_text(), "connect_timeout": 2}
 
 
-def start(manifest):
-    runtime.preflight()
-    runtime.ensure_project_owned(manifest)
+def validate_bindings(manifest):
+    """Validate every source and encrypted seed before ANY database/service up."""
     if manifest.get("encrypted_resources"):
         from chakravyuh.resource_lab import require_encrypted_seed
         require_encrypted_seed(manifest)
@@ -155,7 +156,29 @@ def start(manifest):
         if sock.is_symlink() or (sock.exists() and (not stat.S_ISSOCK(sock.stat().st_mode)
                 or stat.S_IMODE(sock.stat().st_mode) != 0o700 or sock.stat().st_uid != manifest["uid"])):
             raise runtime.RuntimeFailure("private PostgreSQL socket required")
-    compose(manifest, "up", "-d", "--build")
+    return socket_dirs
+
+
+def start(manifest):
+    runtime.preflight()
+    runtime.ensure_project_owned(manifest)
+    from chakravyuh import escape_lab
+    escape_lab.require(manifest)
+    socket_dirs = validate_bindings(manifest)
+    if manifest.get('escape_enabled'):
+        # Guard/DNS/control creation is owned by escape_lab.start. Rebuilding
+        # them here could replace the exact namespace that was just verified.
+        compose(manifest, 'up', '-d', '--no-build', '--no-recreate')
+    else:
+        compose(manifest, "up", "-d", "--build")
+    if manifest.get("escape_enabled"):
+        try:
+            escape_lab.require(manifest, workloads=True)
+        except Exception:
+            # Compose may recreate a guard after the preflight. A fresh guard
+            # starts quarantined; never report exposed applications as ready.
+            compose(manifest, 'stop', '--timeout', '1', 'business-a', 'business-b')
+            raise
     session_lab.wait_ready(manifest)
     deadline = time.monotonic() + 35
     while time.monotonic() < deadline:

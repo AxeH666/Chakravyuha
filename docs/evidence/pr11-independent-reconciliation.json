@@ -1,0 +1,40 @@
+{
+  "head": "b70cb6ef665477edd36c51479c8ea001344e2585",
+  "reports": [
+    {
+      "report": "/tmp/pr11-independent-trap.json",
+      "project": "chakravyuh-trap-e02f01df",
+      "verified_signatures": 21,
+      "checkpoint_matches": true,
+      "report_records_match_actual": true,
+      "source_hashes_checked": 67,
+      "mismatches": [],
+      "remaining_containers": [],
+      "remaining_networks": []
+    },
+    {
+      "report": "/tmp/pr11-independent-faults.json",
+      "project": "chakravyuh-trap-fault-93daddee",
+      "verified_signatures": 16,
+      "checkpoint_matches": true,
+      "report_records_match_actual": true,
+      "source_hashes_checked": 67,
+      "mismatches": [],
+      "remaining_containers": [],
+      "remaining_networks": []
+    },
+    {
+      "report": "/tmp/pr11-independent-extra.json",
+      "project": "chakravyuh-review11-48b1e358",
+      "verified_signatures": 10,
+      "checkpoint_matches": true,
+      "report_records_match_actual": true,
+      "source_hashes_checked": 0,
+      "mismatches": [],
+      "remaining_containers": [],
+      "remaining_networks": []
+    }
+  ],
+  "git_status": "clean",
+  "result": "PASS"
+}

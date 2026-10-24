@@ -1,0 +1,5 @@
+{
+  "exit": 1,
+  "stdout": "",
+  "stderr": "Error response from daemon: failed to add interface vethde007ee to sandbox: failed to advertise addresses: write ip ::1->ff02::1: sendmsg: operation not permitted\n"
+}

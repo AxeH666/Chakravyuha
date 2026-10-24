@@ -1,0 +1,58 @@
+{
+  "result": "PASS",
+  "reports": [
+    {
+      "name": "native",
+      "checks": 108,
+      "source_hashes_verified": 78,
+      "observations": [
+        {
+          "project": "chakravyuh-network-962c7571",
+          "verified_signatures": 12,
+          "records_match_actual": true,
+          "checkpoint_fault_preserved": false,
+          "remaining_containers": [],
+          "remaining_networks": []
+        }
+      ]
+    },
+    {
+      "name": "faults",
+      "checks": 19,
+      "source_hashes_verified": 78,
+      "observations": [
+        {
+          "project": "chakravyuh-netfault-cd88490c",
+          "verified_signatures": 6,
+          "records_match_actual": true,
+          "checkpoint_fault_preserved": true,
+          "remaining_containers": [],
+          "remaining_networks": []
+        }
+      ]
+    },
+    {
+      "name": "recovery",
+      "checks": 13,
+      "source_hashes_verified": 78,
+      "observations": [
+        {
+          "project": "chakravyuh-netrestore-e52901f8",
+          "verified_signatures": 8,
+          "records_match_actual": true,
+          "checkpoint_fault_preserved": false,
+          "remaining_containers": [],
+          "remaining_networks": []
+        },
+        {
+          "project": "chakravyuh-netrestore-e52901f8-fresh",
+          "verified_signatures": 4,
+          "records_match_actual": true,
+          "checkpoint_fault_preserved": false,
+          "remaining_containers": [],
+          "remaining_networks": []
+        }
+      ]
+    }
+  ]
+}

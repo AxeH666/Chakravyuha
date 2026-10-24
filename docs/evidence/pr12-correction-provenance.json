@@ -1,0 +1,74 @@
+{
+  "result": "PASS",
+  "production_enforcement_changed": false,
+  "reports": [
+    {
+      "report": "docs/evidence/pr12-native-network.json",
+      "captured_revision": "254b1d5639576e6a32714132e7895b45eaae55e7",
+      "captured_hashes_verified_against_git": 78,
+      "unchanged_current_inputs": 76,
+      "changed_test_inputs": {
+        "chakravyuh/escape_probe.py": {
+          "captured": "7b870e6e22516f5c13fc543485d3e7e0ef5f5660081c33eda765a73b1a7e5871",
+          "corrected": "3c72285b6da416426e6233a53fb6633d27e035cb0b96746b07afcb6b5551226a"
+        },
+        "runtime/network_probe.py": {
+          "captured": "bda2cc1be11256b072a3d1715409b96b1b187091d785eec12840bd3a808d2db5",
+          "corrected": "8354d894a3173001f9e957bbbe2faae7225508a8e5c29ba505e7ef3b6e6b68e3"
+        }
+      },
+      "applicability": "Original matrices unchanged; guard-exit evidence superseded by correction"
+    },
+    {
+      "report": "docs/evidence/pr12-native-faults.json",
+      "captured_revision": "254b1d5639576e6a32714132e7895b45eaae55e7",
+      "captured_hashes_verified_against_git": 78,
+      "unchanged_current_inputs": 76,
+      "changed_test_inputs": {
+        "chakravyuh/escape_probe.py": {
+          "captured": "7b870e6e22516f5c13fc543485d3e7e0ef5f5660081c33eda765a73b1a7e5871",
+          "corrected": "3c72285b6da416426e6233a53fb6633d27e035cb0b96746b07afcb6b5551226a"
+        },
+        "runtime/network_probe.py": {
+          "captured": "bda2cc1be11256b072a3d1715409b96b1b187091d785eec12840bd3a808d2db5",
+          "corrected": "8354d894a3173001f9e957bbbe2faae7225508a8e5c29ba505e7ef3b6e6b68e3"
+        }
+      },
+      "applicability": "All exercised inputs unchanged; only unrelated network test files differ in global inventory"
+    },
+    {
+      "report": "docs/evidence/pr12-native-recovery.json",
+      "captured_revision": "254b1d5639576e6a32714132e7895b45eaae55e7",
+      "captured_hashes_verified_against_git": 78,
+      "unchanged_current_inputs": 76,
+      "changed_test_inputs": {
+        "chakravyuh/escape_probe.py": {
+          "captured": "7b870e6e22516f5c13fc543485d3e7e0ef5f5660081c33eda765a73b1a7e5871",
+          "corrected": "3c72285b6da416426e6233a53fb6633d27e035cb0b96746b07afcb6b5551226a"
+        },
+        "runtime/network_probe.py": {
+          "captured": "bda2cc1be11256b072a3d1715409b96b1b187091d785eec12840bd3a808d2db5",
+          "corrected": "8354d894a3173001f9e957bbbe2faae7225508a8e5c29ba505e7ef3b6e6b68e3"
+        }
+      },
+      "applicability": "All exercised inputs unchanged; only unrelated network test files differ in global inventory"
+    },
+    {
+      "report": "docs/evidence/pr12-legacy-backup.json",
+      "captured_revision": "254b1d5639576e6a32714132e7895b45eaae55e7",
+      "captured_hashes_verified_against_git": 78,
+      "unchanged_current_inputs": 76,
+      "changed_test_inputs": {
+        "chakravyuh/escape_probe.py": {
+          "captured": "7b870e6e22516f5c13fc543485d3e7e0ef5f5660081c33eda765a73b1a7e5871",
+          "corrected": "3c72285b6da416426e6233a53fb6633d27e035cb0b96746b07afcb6b5551226a"
+        },
+        "runtime/network_probe.py": {
+          "captured": "bda2cc1be11256b072a3d1715409b96b1b187091d785eec12840bd3a808d2db5",
+          "corrected": "8354d894a3173001f9e957bbbe2faae7225508a8e5c29ba505e7ef3b6e6b68e3"
+        }
+      },
+      "applicability": "All exercised inputs unchanged; only unrelated network test files differ in global inventory"
+    }
+  ]
+}

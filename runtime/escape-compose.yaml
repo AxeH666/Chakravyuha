@@ -1,0 +1,83 @@
+x-guard: &guard
+  build:
+    context: .
+    dockerfile: Guard.Dockerfile
+  image: chakravyuh-network-guard:pr12
+  user: '0:0'
+  read_only: true
+  cap_drop: [ALL]
+  cap_add: [NET_ADMIN]
+  security_opt: [no-new-privileges:true]
+  restart: 'no'
+  pids_limit: 32
+  mem_limit: 64m
+  memswap_limit: 64m
+  cpus: 0.25
+  ipc: private
+  ulimits:
+    core: {soft: 0, hard: 0}
+  logging: {driver: none}
+  healthcheck:
+    test: [CMD, python, -B, -I, /guard.py, check]
+    interval: 1s
+    timeout: 2s
+    retries: 5
+  labels:
+    io.chakravyuh.owner: local-poc
+    io.chakravyuh.instance: ${CHAKRA_INSTANCE}
+    io.chakravyuh.component: escape-barrier
+
+services:
+  escape-a:
+    <<: *guard
+    networks:
+      evidence_ingress: {aliases: [business-a]}
+    ports: ['127.0.0.1:${CHAKRA_BUSINESS_A_PORT}:8443']
+  escape-b:
+    <<: *guard
+    networks:
+      evidence_ingress: {aliases: [business-b]}
+    ports: ['127.0.0.1:${CHAKRA_BUSINESS_B_PORT}:8443']
+  business-a:
+    networks: !reset []
+    ports: !reset []
+    network_mode: service:escape-a
+    depends_on:
+      escape-a: {condition: service_healthy}
+    volumes:
+      - ${CHAKRA_STATE_DIR}/escape/resolv.conf:/etc/resolv.conf:ro
+  business-b:
+    networks: !reset []
+    ports: !reset []
+    network_mode: service:escape-b
+    depends_on:
+      escape-b: {condition: service_healthy}
+    volumes:
+      - ${CHAKRA_STATE_DIR}/escape/resolv.conf:/etc/resolv.conf:ro
+  lab-dns:
+    build:
+      context: .
+      dockerfile: DNS.Dockerfile
+    image: chakravyuh-lab-dns:pr12
+    user: ${CHAKRA_UID}:${CHAKRA_GID}
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    restart: 'no'
+    pids_limit: 32
+    mem_limit: 64m
+    memswap_limit: 64m
+    cpus: 0.25
+    command: [-conf, /dns/Corefile]
+    networks: [evidence_ingress]
+    volumes:
+      - ${CHAKRA_STATE_DIR}/escape/dns:/dns:ro
+    logging: {driver: none}
+    labels:
+      io.chakravyuh.owner: local-poc
+      io.chakravyuh.instance: ${CHAKRA_INSTANCE}
+      io.chakravyuh.component: lab-dns
+
+networks:
+  evidence_ingress:
+    enable_ipv6: true

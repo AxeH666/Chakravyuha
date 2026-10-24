@@ -23,6 +23,7 @@ QUIESCE = ('edge', 'authorizer', 'business-a', 'business-b')
 CONFIGURATION = {'schema': 'encrypted-company-v1', 'resources': list(KEYS),
     'authentication_restore': 'fresh-epoch-only', 'artifact_recovery': 'PR10-not-implemented'}
 ARTIFACT_CONFIGURATION = dict(CONFIGURATION, schema='encrypted-company-v2', artifact_recovery='signed-finite-v1')
+ESCAPE_CONFIGURATION = dict(ARTIFACT_CONFIGURATION, network_boundary='guarded-company-v1')
 
 
 def require_ciphertext_rows(rows):
@@ -177,13 +178,19 @@ def prepare(manifest):
 def start(manifest):
     if (Path(manifest['state_dir']) / 'backup-maintenance.json').exists():
         raise runtime.RuntimeFailure('explicit backup resume required')
-    resource_lab.start(manifest)
+    if manifest.get('escape_enabled'):
+        from chakravyuh import escape_lab
+        escape_lab.start(manifest)
+    else:
+        resource_lab.start(manifest)
     configure_reader(manifest)
 
 
 def freeze(manifest):
     state = Path(manifest['state_dir'])
     runtime.ensure_project_owned(manifest)
+    from chakravyuh import escape_lab
+    escape_lab.require(manifest, workloads=bool(manifest.get('escape_enabled')))
     ids = {}
     for name in QUIESCE:
         cid = business_lab.compose(manifest, 'ps', '-q', name)
@@ -223,7 +230,11 @@ def resume(manifest):
         try:
             store.audit(manifest, 'source_resume_authorized', correlation)
             # This resumes existing identities, never restores session state.
-            resource_lab.start(manifest)
+            if manifest.get('escape_enabled'):
+                from chakravyuh import escape_lab
+                escape_lab.start(manifest, maintenance_resume=True)
+            else:
+                resource_lab.start(manifest)
             configure_reader(manifest)
             store.audit(manifest, 'source_resumed', correlation)
             path.unlink()
@@ -254,7 +265,10 @@ def capture(manifest):
             require_ciphertext_rows(rows)
             store.write(directory / 'records.json', rows)
             enabled = manifest.get('artifacts_enabled', False)
-            store.write(directory / 'configuration.json', ARTIFACT_CONFIGURATION if enabled else CONFIGURATION)
+            configuration = ESCAPE_CONFIGURATION if manifest.get('escape_enabled') else ARTIFACT_CONFIGURATION if enabled else CONFIGURATION
+            if manifest.get('escape_enabled') and not enabled:
+                raise runtime.RuntimeFailure('guarded company requires artifact-aware backup')
+            store.write(directory / 'configuration.json', configuration)
             if enabled:
                 from chakravyuh import artifact_store
                 raw = store.private(state / 'artifacts.json').read_bytes()
@@ -289,11 +303,14 @@ def recover(source, snapshot, project):
         if meta['source_instance'] != source['instance'] or meta['source_project'] != source['project']:
             raise runtime.RuntimeFailure('backup source binding mismatch')
         configuration = json.loads((payload / 'configuration.json').read_text())
-        enabled = configuration == ARTIFACT_CONFIGURATION and meta['schema'] == 'chakravyuh-backup-v2'
+        escape = configuration == ESCAPE_CONFIGURATION
+        enabled = configuration in (ARTIFACT_CONFIGURATION, ESCAPE_CONFIGURATION) and meta['schema'] == 'chakravyuh-backup-v2'
         if not enabled and (configuration != CONFIGURATION or meta['schema'] != 'chakravyuh-backup-v1'):
             raise runtime.RuntimeFailure('unsupported backup configuration')
         if not enabled and (custody / 'artifacts').exists():
             raise runtime.RuntimeFailure('artifact custody requires artifact-aware backup')
+        if not escape and (custody / 'escape-required.json').exists():
+            raise runtime.RuntimeFailure('required network boundary missing from backup')
         artifact_custody = None
         if enabled:
             from chakravyuh import artifact_store
@@ -308,6 +325,9 @@ def recover(source, snapshot, project):
             raise runtime.RuntimeFailure('invalid unseal custody')
         restored = bootstrap(project, artifacts=enabled, artifact_custody=artifact_custody)
         try:
+            if escape:
+                from chakravyuh import escape_lab
+                escape_lab.enable(restored)
             state = Path(restored['state_dir'])
             # Source authentication files, session rows and old operation grants
             # are deliberately absent from the payload. All are fresh here.
