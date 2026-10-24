@@ -1,0 +1,8 @@
+{
+  "source_token_status": 200,
+  "target_bearer_status": 403,
+  "target_cookie_status": 401,
+  "target_old_bootstrap_status": 401,
+  "old_db_password_denied": true,
+  "old_cert_error_type": "SSLError"
+}

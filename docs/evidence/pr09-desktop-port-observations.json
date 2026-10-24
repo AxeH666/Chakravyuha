@@ -1,0 +1,167 @@
+{
+  "claim": "temporary Desktop host publication; not permanent reservation or containment",
+  "observations": {
+    "chakravyuh-backup-e7c8876d-audit": {
+      "observations": [
+        {
+          "attempt": 1,
+          "container_id": "11f73adb6657e87e3a8042baadeef5e5f0ca7d8c67d477fc752bb87e1d9b6f5b",
+          "containment_test": false,
+          "host_ports": [
+            50563,
+            50567,
+            50568,
+            50564,
+            50560,
+            50559,
+            50562,
+            50556,
+            50565,
+            50557,
+            50561,
+            50558,
+            50566
+          ],
+          "image_id": "sha256:136600b6ff6843d61d355f7f71f460a166429f35de6fd11b568fece3c9a4d510",
+          "permanent_reservation": false,
+          "status": "bound"
+        }
+      ]
+    },
+    "chakravyuh-backup-e7c8876d-wrong": {
+      "observations": [
+        {
+          "attempt": 1,
+          "container_id": "00be9af489a91406008d05f4ad963ee63e38ae2416e3a8a28f7497f111916aae",
+          "containment_test": false,
+          "host_ports": [
+            53500,
+            53507,
+            53502,
+            53496,
+            53501,
+            53503,
+            53504,
+            53505,
+            52090,
+            53498,
+            53499,
+            53506,
+            53497
+          ],
+          "image_id": "sha256:136600b6ff6843d61d355f7f71f460a166429f35de6fd11b568fece3c9a4d510",
+          "permanent_reservation": false,
+          "status": "bound"
+        }
+      ]
+    },
+    "chakravyuh-backup-e7c8876d-r3": {
+      "observations": [
+        {
+          "attempt": 1,
+          "container_id": "e6fad89066276544f40c253982ed2c288b6df22da1b07e6bbd926d02fa82ffc7",
+          "containment_test": false,
+          "host_ports": [
+            61041,
+            61045,
+            61035,
+            61038,
+            61039,
+            61046,
+            61036,
+            61042,
+            61043,
+            61040,
+            61044,
+            61037,
+            61047
+          ],
+          "image_id": "sha256:136600b6ff6843d61d355f7f71f460a166429f35de6fd11b568fece3c9a4d510",
+          "permanent_reservation": false,
+          "status": "bound"
+        }
+      ]
+    },
+    "chakravyuh-backup-e7c8876d-r2": {
+      "observations": [
+        {
+          "attempt": 1,
+          "container_id": "7e2ad540d10b7ff37bad6bd24229f6ebf4ec6c4f1b8bcbe67430ff02952f4213",
+          "containment_test": false,
+          "host_ports": [
+            52663,
+            52664,
+            52672,
+            52673,
+            52662,
+            52670,
+            52666,
+            52668,
+            52667,
+            52671,
+            52665,
+            52669,
+            52674
+          ],
+          "image_id": "sha256:136600b6ff6843d61d355f7f71f460a166429f35de6fd11b568fece3c9a4d510",
+          "permanent_reservation": false,
+          "status": "bound"
+        }
+      ]
+    },
+    "chakravyuh-backup-e7c8876d-r1": {
+      "observations": [
+        {
+          "attempt": 1,
+          "container_id": "e29c6114b7ef4288b09b68ea835694d52d0488d0b8bb3bfe11d7ea726dd7339b",
+          "containment_test": false,
+          "host_ports": [
+            55484,
+            55494,
+            55489,
+            55487,
+            55492,
+            55490,
+            55482,
+            55486,
+            55491,
+            55483,
+            55493,
+            55485,
+            55488
+          ],
+          "image_id": "sha256:136600b6ff6843d61d355f7f71f460a166429f35de6fd11b568fece3c9a4d510",
+          "permanent_reservation": false,
+          "status": "bound"
+        }
+      ]
+    },
+    "chakravyuh-backup-e7c8876d": {
+      "observations": [
+        {
+          "attempt": 1,
+          "container_id": "5fa40e1b2132fd0a05e934c2decf8316f1c1e1ea8c7bfe5cd34dab74759a24eb",
+          "containment_test": false,
+          "host_ports": [
+            50993,
+            50994,
+            50995,
+            50983,
+            50984,
+            50991,
+            50989,
+            50990,
+            50992,
+            50985,
+            50986,
+            50987,
+            50988
+          ],
+          "image_id": "sha256:136600b6ff6843d61d355f7f71f460a166429f35de6fd11b568fece3c9a4d510",
+          "permanent_reservation": false,
+          "status": "bound"
+        }
+      ]
+    }
+  }
+}

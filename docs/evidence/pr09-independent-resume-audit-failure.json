@@ -1,0 +1,17 @@
+{
+  "reviewed_sha": "d8bacd9e88e93bebed9a2202051d17cba4c883f6",
+  "project": "chakravyuh-backup-8d23df13",
+  "capture_created_maintenance": true,
+  "resume_raised": true,
+  "error": "invalid backup path type",
+  "running_after_failed_resume": {
+    "edge": true,
+    "authorizer": true,
+    "business-a": true,
+    "business-b": true
+  },
+  "maintenance_marker_remains": true,
+  "fresh_authorized_request_status": 404,
+  "blocker_reproduced": true,
+  "owned_deployment_cleaned": true
+}
