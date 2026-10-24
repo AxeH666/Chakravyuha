@@ -1,0 +1,7 @@
+{
+  "project": "chakravyuh-resource-smoke-3fdd0124",
+  "result": "FAIL",
+  "checks": {},
+  "failure_type": "RuntimeFailure",
+  "cleanup": "owned containers removed"
+}

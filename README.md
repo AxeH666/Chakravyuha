@@ -46,5 +46,10 @@ billing and configuration reads/updates/deletes, scoped PostgreSQL roles and a
 separately authenticated baseline. PR06 is independently reviewed and merged; at-rest encryption
 awaits PR08. Full-product acceptance remains incomplete.
 
-The [independent Vault component](docs/vault.md) is under implementation and
-validation in PR07. Its local commands do not establish full product acceptance.
+The [independent Vault component](docs/vault.md) was independently reviewed and
+merged in PR07. Encrypted business integration is in progress in PR08. Its local commands do not establish full product acceptance.
+
+The [encrypted resource deployment](docs/encrypted-resources.md) passed its full
+local functional cohort and shared-component regressions in PR08 preparation.
+It is awaiting independent review. The measured latency target remains failed;
+full-product acceptance and deferred infrastructure validation are incomplete.

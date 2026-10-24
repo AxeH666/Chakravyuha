@@ -46,8 +46,8 @@ def policies(entities=None):
 
 
 class Client:
-    def __init__(self, manifest, identity="vault-operator", token=None, *, context=None, timeout=4):
-        self.port, self.token, self.timeout = manifest["vault_port"], token, timeout
+    def __init__(self, manifest, identity="vault-operator", token=None, *, context=None, timeout=4, host="localhost"):
+        self.host, self.port, self.token, self.timeout = host, manifest["vault_port"], token, timeout
         if context is None:
             pki = Path(manifest["state_dir"]) / "pki"
             context = ssl.create_default_context(cafile=str(pki / "ca.crt"))
@@ -60,7 +60,7 @@ class Client:
         if self.token:
             request_headers["X-Vault-Token"] = self.token
         request_headers.update(headers or {})
-        connection = http.client.HTTPSConnection("localhost", self.port, timeout=self.timeout, context=self.context)
+        connection = http.client.HTTPSConnection(self.host, self.port, timeout=self.timeout, context=self.context)
         started = time.monotonic_ns()
         try:
             connection.request(method, "/v1/" + path, body=None if body is None else json.dumps(body), headers=request_headers)

@@ -1,0 +1,47 @@
+{
+  "project": "chakravyuh-resource-hostile-4c257e22",
+  "result": "PASS",
+  "phase": "uncommitted",
+  "modes": {
+    "fabricate": {
+      "http_status": 503,
+      "registry_state": "revoked",
+      "active_operations": 0
+    },
+    "substitute": {
+      "http_status": 503,
+      "registry_state": "revoked",
+      "active_operations": 0
+    },
+    "uncommitted": {
+      "http_status": 503,
+      "registry_state": "revoking",
+      "active_operations": 1
+    }
+  },
+  "checks": {
+    "fabricate_cannot_return_fabricated_or_uncommitted_plaintext": true,
+    "fabricate_does_not_reach_decrypt": true,
+    "fabricate_app_never_receives_vault_token": true,
+    "fabricate_rejected_response_leaves_no_active_authority": true,
+    "fabricate_captured_capability_reuse_denied": true,
+    "fabricate_revoked_session_denied": true,
+    "substitute_cannot_return_fabricated_or_uncommitted_plaintext": true,
+    "substitute_does_not_reach_decrypt": true,
+    "substitute_app_never_receives_vault_token": true,
+    "substitute_rejected_response_leaves_no_active_authority": true,
+    "substitute_captured_capability_reuse_denied": true,
+    "substitute_revoked_session_denied": true,
+    "uncommitted_cannot_return_fabricated_or_uncommitted_plaintext": true,
+    "uncommitted_does_not_reach_decrypt": true,
+    "uncommitted_app_never_receives_vault_token": true,
+    "uncommitted_effect_blocks_successful_revocation_claim": true,
+    "held_effect_actually_commits_after_release": true,
+    "independent_reconciliation_matches_actual_receipt": true,
+    "only_verified_fences_allow_final_revocation": true,
+    "uncommitted_captured_capability_reuse_denied": true,
+    "uncommitted_revoked_session_denied": true,
+    "legitimate_work_recovers_with_exact_data": true
+  },
+  "cleanup": "owned containers removed"
+}

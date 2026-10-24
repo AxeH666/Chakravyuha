@@ -20,10 +20,12 @@ evidence when a deferred item becomes testable. Keep this register current.
 | FW-05 — NOT TESTED | Identify and validate security behavior that cannot be reliably exercised on WSL/Desktop | Desktop daemon namespace, AppArmor/LSM differences, host gateway/DNS/IPv6 and resource behavior need observation | PRs 02, 11–13, 18, 25; G01–G06/G20; G, N, I, BO-LATERAL | Actual project-scoped runtime probes first; append each observed unsupported/failing control with evidence. Native Linux or an explicitly approved smallest alternative if needed. No global firewall changes or second engine without approval |
 | FW-06 — BLOCKED | Run actual-provider DRONA evaluation and live narrative demonstration | Provider-neutral/offline parsing tests cannot establish live-model outcomes or ≥200 adversarial-prompt results | PR 19, PRs 22–23/26; G18/G19; H/R, BO-DRONA-COMPROMISED | Owner-selected provider/model, securely supplied credentials, approved redacted-data handling and explicit request/token/spend budget before paid calls; see PA-01 in `pending_answers.md` |
 | FW-07 — NOT TESTED | Complete full acceptance and CEO reproduction after local and deferred checks | Complete v1.0 acceptance requires every mandatory gate, scenario, platform check and evidence prerequisite | PRs 22–26; D11; all 20 gates; all A–T/BO scenarios | All implementation components and meaningful local tests, resolution of relevant FW items, independent reviews and reproducible signed evidence pack |
-| FW-08 — NOT TESTED | Integrate end-to-end credential lineage, independently verify effects/completion and reconcile unexpected service exit | Registry fences and closed HTTP streams do not prove Vault-token, business-DB, queued-work or runtime handles are revoked; application responses and currently application-writable receipt rows can be forged; a crash without independently verified completion must remain pending | PRs 04, 06–08, 18, 22–23; G02/G03, BO-ROTATED-CREDENTIAL, BO-REENTRY; restart adverse cases | Implement dependent handle adapters and trusted transaction/effect/runtime observation; test a hostile service forging completion and receipt insertion (a read-only lookup alone is insufficient); repeat 100-trial revocation/termination cohorts, active-operation races and restart recovery without inferring exit from a new process |
+| FW-08 — NOT TESTED | Integrate end-to-end credential lineage, independently verify effects/completion and reconcile unexpected service exit | Registry fences and closed HTTP streams do not prove Vault-token, business-DB, queued-work or runtime handles are revoked; application responses and the standalone PR06 fixture’s app-writable receipts can be forged (PR08’s integrated native receipts address that boundary); a crash without independently verified completion must remain pending | PRs 04, 06–08, 18, 22–23; G02/G03, BO-ROTATED-CREDENTIAL, BO-REENTRY; restart adverse cases | Implement dependent handle adapters and trusted transaction/effect/runtime observation; test a hostile service forging completion and receipt insertion (a read-only lookup alone is insufficient); repeat 100-trial revocation/termination cohorts, active-operation races and restart recovery without inferring exit from a new process |
 | FW-09 — NOT TESTED | Meet and independently validate the unchanged full business-request latency gate; investigate the observed fixture overhead failure | The first real authorization fixture measured p95 232.934 ms protected vs 30.163 ms baseline (672.252% overhead), exceeding 20%; fixture results do not establish the future business gate | PRs 05–06, 08, 23; G16 | Remove transport setup/reconnection overhead without caching authorization or weakening controls; retain all failed runs, freeze genuine matched business workflows, repeat raw p95 measurements and obtain independent review |
 | FW-10 — NOT TESTED | Integrate continuous direct-DB and Vault evidence with deterministic response policy | PR06's SQL probes and PR07's serialized Vault audit verification establish observed component outcomes, but attackers bypassing applications must also be visible to the live evidence/response pipeline; admission events alone cannot prove effects | PRs 06, 17, 22–23; G17; N, BO-OVERPRIV/BO-LATERAL, S | Authenticated minimal DB/runtime event ingestion, redaction and correlation tests, distinction between policy denial and legitimate missing-record 404, and measured coverage during actual compromised-service probes |
 | FW-11 — NOT TESTED | Validate and constrain direct database resource abuse by a compromised application | Row policies constrain data visibility, not all availability effects: table-lock privileges, connection exhaustion and attacker-controlled SQL sessions need separate enforcement | PRs 06, 13, 17, 22–23; G14/G20; N/Q/T, BO-OVERPRIV/BO-MACHINE-SPEED | Actual bounded lock/connection/query-abuse probes with simultaneous legitimate service work; externally enforced budgets or narrower DB privileges/isolation; do not treat client-selected statement timeouts as an adversarial resource boundary |
+
+| FW-12 — NOT TESTED | Bound and validate dependency-outage cancellation and benign impact across the complete request lifecycle | PR08 observed a stopped Vault producing a gateway504 at about2s and an immediate revocation503/unknown; executor restart and explicit reconciliation recovered, but socket timeouts alone do not bound all resolution/transport work. Unknown-parent reconciliation also invalidates other children of that issuer | PRs 08, 13, 17–18, 22–23; G02/G14/G20; key-service outage and delayed-revocation adverse cases | Implement/verify bounded dependency execution and supervisor recovery; measure actual cancellation, stale-grant rejection and simultaneous benign traffic under repeated faults. Preserve unknown/pending until native handles and runtime state are proved |
 
 PR 02 now records real TLS 1.3/mTLS, non-root/capability/seccomp/cgroup and
 network-none namespace observations in `docs/evidence/pr02-runtime.json`. These
@@ -103,3 +105,34 @@ trusted completion checks, crash reconciliation and fresh controlled re-enrollme
 still need integration. The operator has no entity-update authority; the failed
 boolean-constraint experiment is retained, not relabeled as passing. FW-02–05
 and FW-10 remain open despite successful local signed-audit and persistence tests.
+
+PR08 in progress: native PostgreSQL one-use operation grants and protected receipt
+creation replace application-writable completion evidence in the encrypted
+deployment. Exploratory core and HTTP probes each passed nine checks, including
+actual pre-persistence Vault encryption, ciphertext-only updates, direct-write/
+receipt-forgery denial and revoked-session denial. These preliminary checks do
+not close FW-08: adversarial in-flight transactions/forged responses, lost replies,
+crash recovery, dependent token lineage, full repeated timing and scope suites
+still need validation. Continuous Vault evidence ingestion and the unchanged
+20% latency target remain FW-10/FW-09. No PR08 approval or full gate is claimed.
+
+PR08 hostile-container exploration now verifies the forged-completion case for
+the encrypted path: 22 checks passed, with an actual held transaction preventing
+a successful revocation claim until independently reconciled. This narrows FW-08
+but does not close it: formal repeated runs, uncertain issuance/crash recovery and
+all internal workload/session/network handles still need their specified proofs.
+
+PR08 expanded validation is in progress. Three exploratory real PostgreSQL
+in-flight update/revocation races passed (47.151 ms p95/max) with independent
+customer continuity. A test-observer readiness failure during deliberate Vault
+restart is retained; the full 100-trial and paired performance cohorts have not
+yet passed. Do not close FW-08 or infer full G02/G16/G17 from these small runs.
+
+PR08's full local run now passed76 functional checks, including100/100 revoked
+request denials (85.877ms p95),100 tamper rejections,12,000 exact measured responses,
+native receipts and complete deployment restart without reseeding or auto-unseal.
+The native spent-token deletion race was corrected by bounded confirmation,
+with42 actual tainted lookup responses observed and no measured request failures.
+The first incomplete full run remains retained as a failure. Latency is still an
+open failure:147.914/9.250ms p95,1498.990% overhead against the unchanged20% target.
+These component results do not close FW-08/09/10/12 or any full-product gate.

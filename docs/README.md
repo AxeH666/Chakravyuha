@@ -10,6 +10,7 @@
 | `docs/evidence-recorder.md` | Implemented recorder, signatures, copy protocol, startup and explicit custody limits |
 | `docs/sessions.md` | Registry API, actual stream revocation, cookie/CSRF and durable evidence delivery; keep downstream limits visible |
 | `docs/authorization.md` | OPA/Envoy policy boundary, finite grants, real fixture/baseline and unresolved performance measurements |
+| `docs/encrypted-resources.md` | Encrypted company deployment, native effect fencing, scoped grants, fault tests and honest validation limits |
 | `docs/vault.md` | Persistent Vault, exact-resource ACLs, operator custody, audited lifecycle and actual verification limits |
 | `docs/business-testbed.md` | Actual business services, DB scope, matched baseline, mutation uncertainty and reproduction |
 | `contracts/business-baseline-v1.json` | Frozen initial business workloads and explicit control differences; changes must be versioned and explained |

@@ -1,0 +1,24 @@
+{
+  "revoke-accessor": {
+    "status": 400,
+    "error_count": 1,
+    "contains_invalid_accessor": [
+      false
+    ],
+    "error_lengths": [
+      15
+    ],
+    "data_present": false
+  },
+  "lookup-accessor": {
+    "status": 403,
+    "error_count": 1,
+    "contains_invalid_accessor": [
+      false
+    ],
+    "error_lengths": [
+      40
+    ],
+    "data_present": false
+  }
+}
