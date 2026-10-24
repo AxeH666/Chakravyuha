@@ -7,8 +7,8 @@ current127 unit tests pass. The final full pressure/recovery rerun is complete a
 legitimate parallel reads and real correlated429 refusals,2,523 signed records and215
 native receipts,86 source hashes,customer_a source200/restored403,both deployments
 cleaned (project chakravyuh-pressure-79f3c338,17:49:56Z-17:56:24Z,EXIT=0;
-/tmp/chakravyuh-pr13-final-rerun.json). An earlier unobserved run that failed only on
-one legitimate503 in an earlier run (project chakravyuh-pressure-6495b16e) is a
+/tmp/chakravyuh-pr13-final-rerun.json). The retained earlier run that failed only on
+one legitimate read (503) (project chakravyuh-pressure-6495b16e) is a
 CONFIRMED low-frequency, load-dependent availability ceiling on the trusted independent-fence
 path (authorization_server.py:106, "backend result disagrees with independent effect proof"),
 with native protected-DB lock-timeout and capability-denied events in the same window and the
