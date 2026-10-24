@@ -1,0 +1,40 @@
+{
+  "date": "2026-10-25T03:10:40.951833+05:30",
+  "tested_commit": "0b8ac5409cd1655e686cce98a61ed60120dc6dd1",
+  "pr13_reviewed_head": "f16ea1b1be7f1de78a9ef3be10709a0bafc0c50c",
+  "pr13_merge": "b0696468f71267bafcd7f5b0662685de9618ff47",
+  "verification_attempts": 1,
+  "unit_tests_passed": 127,
+  "native_checks_passed": 88,
+  "machine_speed_actions": 1000,
+  "machine_speed_elapsed_ms": 24101.996337,
+  "legitimate_exact": 40,
+  "legitimate_total": 40,
+  "signed_records": 2523,
+  "bundle_integrity": "VERIFIED",
+  "source_hashes_verified": 86,
+  "cleanup": [
+    {
+      "project": "chakravyuh-pressure-cebf45ed-fresh",
+      "remaining_owned": {
+        "ps": [],
+        "network": []
+      }
+    },
+    {
+      "project": "chakravyuh-pressure-cebf45ed",
+      "remaining_owned": {
+        "ps": [],
+        "network": []
+      }
+    }
+  ],
+  "independent_reviewer": "/root/verify_pr13",
+  "review_verdict": "PR14 prerequisite NOT CLEARED: known mandatory legitimate-continuity failure remains unresolved; passing rerun does not prove repair",
+  "retained_failure": "/tmp/chakravyuh-pr13-r1-final-pressure.json",
+  "known_limitations": "LIMITATIONS.md",
+  "next_pr_started": false,
+  "product_acceptance": "INCOMPLETE",
+  "report_sha256": "0b5a80fd079812f44a4df00f68c26c2cef3bcfbd041cd9af9ee66bacc4987637",
+  "continuation_disposition": "Superseded by explicit owner EA-01; PR14 authorized, defect not declared fixed."
+}

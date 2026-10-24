@@ -3,7 +3,11 @@
 Confirmed deviations and unresolved issues that are **not yet resolved**. This is
 separate from `Future Work.md` (deferred *requirements* with a plan) and from
 `docs/` (design/test narratives). An entry here must state what was **observed**,
-what remains **unresolved**, and must not be read as an accepted or passing gate.
+what remains **unresolved**, and distinguish accepted continuation from a passing gate.
+
+EA-01 (`CHAKRAVYUH_Execution_Amendment_v1.1.md`, 25 October 2026) authorizes
+continued PoC construction with documented bounded limitations. This PR13 issue
+is accepted for continuation, not resolved or a full acceptance PASS.
 
 ## PR13 — one legitimate read dropped (503) under machine-speed cross-scope contention
 
@@ -100,3 +104,20 @@ timing-sensitive; it did not occur in the later identical-source re-run.
   for that gate, not declared successful on the basis of the single passing re-run.
   Full product G16, native Linux, independent custody and complete crash
   reconciliation remain NOT TESTED / deferred.
+
+### EA-01 continuation disposition — 25 October 2026
+
+Owner explicitly authorizes PR14 onward without further attempts to chase this
+isolated availability drop. Independent verification at `0b8ac54` passed 127 unit
+and 88 native checks, 1,000 actions in 24.102 s with 40/40 exact legitimate reads,
+2,523 signed records, fresh recovery and verified cleanup. Evidence:
+`docs/evidence/pr13-once-verification.json`; full private report retained at
+`.local/pr13-once-verification/pressure.json`. This is one additional observation,
+not a repair. Functional prerequisites may be used; full G14/G16 remain incomplete.
+Follow-up: correlate native operation/lock timelines and validate the complete
+PR22/23 cohort; FW-16 tracks the unresolved requirement. No enforcement or strict
+`all(...)` test assertion is changed.
+
+Historical `/tmp` reports are also retained under ignored restrictive
+`.local/pr13-availability-history/`; hashes and original paths are in
+`docs/evidence/pr13-availability-history-retention.json`.

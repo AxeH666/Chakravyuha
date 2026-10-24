@@ -71,6 +71,12 @@ native and 12 native fault checks. Self-review and separate AI review passed; PR
 Its network denials, namespace identity and scoped quarantine use real backend
 observations; native Linux and complete product containment remain outstanding.
 
-[Pressure Shield](docs/pressure-shield.md) is in PR13 validation. It adds actual
+[Pressure Shield](docs/pressure-shield.md) is merged as PR13. It adds actual
 resource and transport limits, principal budgets and a finite data-execution
-boundary. The full-product latency target remains unresolved.
+boundary. The full-product latency target remains unresolved. EA-01 permits continued
+PoC implementation with the observed availability limitation in `LIMITATIONS.md`.
+
+[Hall of Mirrors](docs/hall-of-mirrors.md) adds an isolated synthetic world API.
+See the [benchmark reference map](docs/benchmark-reference-map.md) for the intended
+external mappings and the distinction between actual local measurements and
+unexecuted broader validation.

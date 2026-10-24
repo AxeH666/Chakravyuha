@@ -1,10 +1,17 @@
 # CHAKRAVYUH complete local PoC — implementation plan
 
-Planning date: **24 October 2026 (Asia/Kolkata)**. Status: **implementation authorized with owner corrections; PRs 01–12 merged; PR 13 in progress; full product acceptance incomplete; measured latency target FAIL**.
+Planning date: **24 October 2026 (Asia/Kolkata)**. Status: **implementation authorized with owner corrections; PRs 01–13 merged; PR14 in progress under EA-01; full product acceptance incomplete; measured latency target FAIL**.
 
 This plan covers the complete locked v1.0 PoC. The owner's subsequent execution instruction authorizes development, ordinary local dependencies, controlled synthetic test infrastructure, sequential independently reviewed PRs, merge and cleanup. Public deployment, paid API calls without an approved budget, unsafe system-wide firewall changes and a second Docker Engine remain unauthorized. Locked requirements are unchanged.
 
 ### Execution record and owner corrections
+
+**25 October 2026 — EA-01:** owner directs completion-first PoC implementation.
+Continue past bounded documented limitations after focused investigation; preserve
+failed gates and independent review. See `CHAKRAVYUH_Execution_Amendment_v1.1.md`.
+PR13’s retained 503 is accepted for continuation, not fixed. Fresh one-shot
+verification passed127 unit/88 native checks; PR14 may proceed.
+
 
 The full execution direction was read from the supplied attachment `pasted-text-1.txt` (24 October 2026). All four repository documents were reread completely before implementation. Initial base was `main` at `93f7bd07996b44ca7478781a0dd224063421cdf8`; current merged component commits are recorded below. Existing Git configuration is retained; branch protection is currently absent, so review/check/merge sequencing must be explicitly verified before each merge. A separate review agent will review each pushed PR; its assessment will be recorded honestly as an independent agent review, not as approval by a different GitHub account.
 
@@ -37,6 +44,14 @@ Docker Desktop 4.46.0 / Engine 28.4.0 / Compose 2.39.2-desktop.1 now responds th
 Live DRONA tests remain NOT TESTED until usage is approved. The provider-neutral integration and offline tests may be reviewed/merged, and dependent work may proceed where it needs only that tested interface, per the owner's explicit instruction. This does not waive any release gate. Likewise, developing a protected-copy protocol locally does not prove off-system storage independence; record the external validation separately and keep full acceptance blocked.
 
 The owner subsequently directed continuous maintenance of `Future Work.md` and `pending_answers.md`. The former records remaining work, reason, affected PR/gate, prerequisites and BLOCKED/DEFERRED/NOT TESTED status. The latter records concrete inputs for the owner to answer after waking; do not repeatedly interrupt or ask about unavailable infrastructure. Missing environments do not block unrelated local work, but no failed mandatory check is silently waived. `docs/README.md` maps documentation responsibilities.
+
+PR14 current validation:135 unit/local-transport tests and122 integrated native
+checks passed (100/100 coherence trials,10/10 exact legitimate reads,510 signed
+owner observations, real inactive-key/import/network/filesystem denials).
+Evidence: `docs/evidence/pr14-world-self.json`. The12-check native trap fault/reset regression passed with cleanup.
+Independent exact-head review is pending. EA-01 is implemented in AGENTS.md;
+only its source fingerprint and the containing contract digest changed. All
+locked product cases/thresholds and both v1.0 files are byte-for-byte unchanged.
 
 ## 1. Authority, inspection, and decisions already made
 

@@ -1,0 +1,161 @@
+"""Owner-controlled synthetic world lifecycle; observer receipts outside the decoy."""
+import argparse
+import hashlib
+import json
+import os
+import time
+import uuid
+from pathlib import Path
+
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey, Ed25519PublicKey
+from chakravyuh import backup_store as files, runtime, trap_lab, trap_registry
+from chakravyuh.evidence import canonical
+from runtime import world_server as engine
+
+WORKER = runtime.ROOT / 'runtime/world_server.py'
+DOMAIN = b'CHAKRAVYUH-WORLD-OBSERVATION-V1\x00'
+
+
+def state(manifest):
+    return Path(manifest['state_dir'])
+
+
+def require(manifest):
+    root = state(manifest)
+    spec = engine.validate(json.loads(files.private(root / 'world.json').read_text()))
+    files.private(root / 'world-ingress', directory=True)
+    if manifest.get('world_version') != spec['world_version']:
+        raise runtime.RuntimeFailure('world binding disagrees with owner manifest')
+    return spec
+
+
+def bootstrap(project, seed=None):
+    return enable(trap_lab.bootstrap(project), seed)
+
+
+def enable(manifest, seed=None):
+    if manifest.get('world_enabled'):
+        raise runtime.RuntimeFailure('world already initialized')
+    root = state(manifest)
+    seed = uuid.uuid4().hex if seed is None else seed
+    spec = {'schema': engine.SCHEMA, 'decoy_seed': seed, 'world_version': engine.version(seed),
+            'credential_version': 1, 'route_version': 1, 'sandbox_instance_id': uuid.uuid4().hex}
+    engine.validate(spec)
+    files.write(root / 'world.json', spec)
+    files.write(root / 'world-provenance.json', engine.provenance(spec))
+    (root / 'world-ingress').mkdir(mode=0o700)
+    key = Ed25519PrivateKey.generate()
+    files.write(root / 'world-observer.key', key.private_bytes_raw())
+    files.write(root / 'world-observer.pub', key.public_key().public_bytes_raw())
+    files.write(root / 'world-events.json', [])
+    manifest.update(world_enabled=True, world_version=spec['world_version'])
+    files.replace_private(root / 'manifest.json', canonical(manifest))
+    return manifest
+
+
+def create(manifest):
+    descriptor = trap_lab.create(manifest, 'decoy')
+    try:
+        deadline = time.monotonic() + 5
+        while not (state(manifest) / 'world-ingress/world.sock').is_socket():
+            if time.monotonic() >= deadline:
+                raise runtime.RuntimeFailure('world listener not ready')
+            time.sleep(.05)
+        status, value = request(manifest, descriptor, 'GET', '/worlds/' + require(manifest)['world_version'])
+        if status != 200:
+            raise runtime.RuntimeFailure('world health observation failed')
+        return descriptor
+    except BaseException:
+        trap_lab.stop(manifest, 'decoy', descriptor['id'])
+        trap_lab.remove(manifest, 'decoy', descriptor['id'])
+        raise
+
+
+def request(manifest, descriptor, method, path, body=None, *, correlation=None):
+    """Finite transport observer; routing/authentication is added in PR15."""
+    if method not in ('GET', 'POST') or not isinstance(path, str) or len(path) > 256:
+        raise ValueError('invalid world request')
+    correlation = correlation or uuid.uuid4().hex
+    with trap_registry.locked(manifest):
+        entry = trap_lab.current(manifest, 'decoy', descriptor['id'])
+        if entry['action'] != 'started' or entry['descriptor'] != descriptor:
+            raise runtime.RuntimeFailure('world is not active')
+        if not trap_lab.observe(manifest, descriptor)['State']['Running']:
+            raise runtime.RuntimeFailure('world process stopped')
+        payload = canonical(body) if body is not None else None
+        if payload is not None and len(payload) > 256:
+            raise ValueError('world request body bound')
+        connection = engine.Connection(str(state(manifest) / 'world-ingress/world.sock'), timeout=3)
+        start = time.monotonic_ns()
+        try:
+            connection.request(method, path, body=payload, headers={'X-Correlation-ID': correlation, 'Content-Type': 'application/json'})
+            response = connection.getresponse()
+            raw = response.read(16385)
+            if len(raw) > 16384:
+                raise runtime.RuntimeFailure('world response bound')
+            status = response.status
+            value = json.loads(raw)
+        finally:
+            connection.close()
+        if status in (200, 404, 409, 429) and (value.get('binding') != require(manifest) or value.get('correlation_id') != correlation):
+            raise runtime.RuntimeFailure('world response binding unverified')
+        # Sign only what this trusted caller observed; no decoy private key.
+        root = state(manifest)
+        events = json.loads(files.private(root / 'world-events.json').read_text())
+        if len(events) >= 4096:
+            raise runtime.RuntimeFailure('observer event bound reached')
+        event = {'sequence': len(events) + 1, 'previous': hashlib.sha256(canonical(events[-1])).hexdigest() if events else '0'*64,
+                 'instance': descriptor['id'], 'world_version': require(manifest)['world_version'],
+                 'correlation': correlation, 'method': method, 'path_sha256': hashlib.sha256(path.encode()).hexdigest(),
+                 'status': status, 'response_sha256': hashlib.sha256(raw).hexdigest(),
+                 'elapsed_ms': (time.monotonic_ns() - start) / 1e6, 'classification': 'synthetic'}
+        key = Ed25519PrivateKey.from_private_bytes(files.private(root / 'world-observer.key').read_bytes())
+        events.append({'value': event, 'signature': key.sign(DOMAIN + canonical(event)).hex()})
+        files.replace_private(root / 'world-events.json', canonical(events))
+        # Atomic local anchor is operator-held, not independent off-system custody.
+        checkpoint_path = root / 'world-checkpoint.json'
+        checkpoint = {'count': len(events), 'head': hashlib.sha256(canonical(events[-1])).hexdigest()}
+        if checkpoint_path.exists():
+            files.replace_private(checkpoint_path, canonical(checkpoint))
+        else:
+            files.write(checkpoint_path, checkpoint)
+        return status, value
+
+
+def verify_events(manifest):
+    root = state(manifest)
+    events = json.loads(files.private(root / 'world-events.json').read_text())
+    checkpoint = json.loads(files.private(root / 'world-checkpoint.json').read_text())
+    public = Ed25519PublicKey.from_public_bytes(files.private(root / 'world-observer.pub').read_bytes())
+    previous = '0'*64
+    for number, row in enumerate(events, 1):
+        value = row['value']
+        public.verify(bytes.fromhex(row['signature']), DOMAIN + canonical(value))
+        if value['sequence'] != number or value['previous'] != previous or value['instance'] != require(manifest)['sandbox_instance_id']:
+            raise runtime.RuntimeFailure('world evidence chain mismatch')
+        previous = hashlib.sha256(canonical(row)).hexdigest()
+    if checkpoint != {'count': len(events), 'head': previous}:
+        raise runtime.RuntimeFailure('world evidence checkpoint mismatch')
+    return {'count': len(events), 'head': previous, 'scope': 'owner observation, local custody only'}
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser()
+    parser.add_argument('command', choices=('bootstrap', 'up', 'read', 'down'))
+    parser.add_argument('--project', default='chakravyuh-world')
+    parser.add_argument('--seed')
+    parser.add_argument('--path')
+    args = parser.parse_args()
+    manifest = bootstrap(args.project, args.seed) if args.command == 'bootstrap' else runtime.load_manifest(args.project)
+    if args.command == 'bootstrap':
+        result = {'project': manifest['project'], 'world_version': manifest['world_version']}
+    elif args.command == 'up':
+        result = create(manifest)
+    else:
+        descriptor = trap_registry.latest(trap_registry.read(manifest), 'decoy')['descriptor']
+        if args.command == 'read':
+            result = request(manifest, descriptor, 'GET', args.path or '/worlds/' + manifest['world_version'])
+        else:
+            trap_lab.stop(manifest, 'decoy', descriptor['id'])
+            result = trap_lab.remove(manifest, 'decoy', descriptor['id'])
+    print(json.dumps(result, indent=2))

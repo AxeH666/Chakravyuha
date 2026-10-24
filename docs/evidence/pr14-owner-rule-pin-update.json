@@ -1,0 +1,10 @@
+{
+  "authorization": "owner EA-01, 25 October 2026",
+  "changed_source_fingerprints": [
+    "AGENTS.md"
+  ],
+  "product_contract_other_fields_unchanged": true,
+  "locked_v1_documents_unchanged": true,
+  "agents_sha256": "479701d8b2ecc75d931ea36422e1f92a1a6e59ca08438c499938ed7f566f5c57",
+  "contract_sha256": "e0cde762b305106ed6c8cc0bc4bc839fdc1c5f0fad5c7f43dfe861670efd3b99"
+}

@@ -1,3 +1,9 @@
+Current status (25 October 2026): PR13 merged at reviewed head `f16ea1b`.
+EA-01 permits dependent implementation with the retained503 limitation. A fresh
+one-shot verification passed127 unit/88 native checks and recovery; see
+`evidence/pr13-once-verification.json`. Historical validation notes follow;
+references to pending review below describe those earlier stages.
+
 # Pressure Shield
 
 PR13 is undergoing independent re-review after the blocking stream-capacity finding.

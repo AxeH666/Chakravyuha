@@ -1,0 +1,12 @@
+[
+  {
+    "original": "/tmp/chakravyuh-pr13-r1-final-pressure.json",
+    "retained": ".local/pr13-availability-history/chakravyuh-pr13-r1-final-pressure.json",
+    "sha256": "9579384f19446b56d0b20029e8a836e177e69b1d1d58ed31b00956620697c4cd"
+  },
+  {
+    "original": "/tmp/chakravyuh-pr13-final-rerun.json",
+    "retained": ".local/pr13-availability-history/chakravyuh-pr13-final-rerun.json",
+    "sha256": "a55b507224b508a9f6c6930c29275547010d346fd8f3578d4ed1524ec301fe9c"
+  }
+]

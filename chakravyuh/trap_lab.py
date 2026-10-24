@@ -17,8 +17,25 @@ def bootstrap(project):
     return manifest
 
 
+
+def profile(manifest):
+    """Two finite profiles; a world adds only synthetic input and socket ingress."""
+    if not manifest.get('world_enabled'):
+        return WORKER, [(str(WORKER), '/worker.py', False)], registry.digest(WORKER.read_bytes())
+    from chakravyuh import world_lab
+    spec = world_lab.require(manifest)
+    state = world_lab.state(manifest)
+    worker = world_lab.WORKER
+    mounts = [(str(worker), '/worker.py', False),
+              (str(state / 'world.json'), '/world.json', False),
+              (str(state / 'world-ingress'), '/ingress', True)]
+    fingerprint = registry.digest(canonical({'worker': registry.digest(worker.read_bytes()), 'world': spec}))
+    return worker, mounts, fingerprint
+
+
 def runtime_digest(info):
     value = {key: info[key] for key in ('Image', 'Config', 'HostConfig', 'Mounts')}
+    value['Mounts'] = sorted(value['Mounts'], key=canonical)
     # Engine 28 reports default OomKillDisable as false before start and null
     # afterward. Both mean the OOM killer remains enabled; true is still denied.
     value['HostConfig'] = dict(value['HostConfig'], OomKillDisable=bool(value['HostConfig'].get('OomKillDisable')))
@@ -28,6 +45,7 @@ def runtime_digest(info):
 def confinement(info, manifest):
     host, config = info['HostConfig'], info['Config']
     mounts = info['Mounts']
+    _, expected_mounts, _ = profile(manifest)
     return (config['Image'] == IMAGE and config['User'] == f"{manifest['uid']}:{manifest['gid']}"
         and config['Cmd'] == ['python', '-B', '-I', '/worker.py', 'serve']
         and host['NetworkMode'] == 'none' and host['ReadonlyRootfs'] and not host['Privileged']
@@ -44,9 +62,10 @@ def confinement(info, manifest):
         and set(host['Tmpfs']) == {'/work', '/tmp'}
         and all(all(option in options.split(',') for option in ('rw', 'noexec', 'nosuid', 'nodev', 'size=8m'))
                 for options in host['Tmpfs'].values())
-        and len(mounts) == 1 and mounts[0]['Type'] == 'bind'
-        and mounts[0]['Source'] == str(WORKER) and mounts[0]['Destination'] == '/worker.py'
-        and not mounts[0]['RW'] and mounts[0]['Propagation'] == 'rprivate')
+        and len(mounts) == len(expected_mounts)
+        and all(any(m['Type'] == 'bind' and m['Source'] == source and m['Destination'] == target
+                    and m['RW'] == writable and m['Propagation'] == 'rprivate' for m in mounts)
+                for source, target, writable in expected_mounts))
 
 
 def observe(manifest, descriptor):
@@ -58,7 +77,7 @@ def observe(manifest, descriptor):
             or labels.get('io.chakravyuh.component') != 'trap-chamber'
             or labels.get('io.chakravyuh.slot') != descriptor['slot']
             or runtime_digest(info) != descriptor['runtime_sha256']
-            or registry.digest(WORKER.read_bytes()) != descriptor['worker_sha256']
+            or profile(manifest)[2] != descriptor['worker_sha256']
             or not confinement(info, manifest)):
         raise runtime.RuntimeFailure('sandbox runtime does not match immutable identity')
     return info
@@ -81,10 +100,19 @@ def _create(manifest, slot):
     if old and old['action'] != 'removed':
         raise runtime.RuntimeFailure('retire the current sandbox before replacement')
     generation = old['descriptor']['generation'] + 1 if old else 1
-    if generation > 512 or WORKER.is_symlink() or not WORKER.is_file():
+    worker, mounts, fingerprint = profile(manifest)
+    if manifest.get('world_enabled') and old:
+        raise runtime.RuntimeFailure('world instances are immutable; create a fresh world project')
+    if generation > 512 or worker.is_symlink() or not worker.is_file():
         raise runtime.RuntimeFailure('sandbox generation or worker invalid')
     runtime.preflight()
     ident, correlation = uuid.uuid4().hex, uuid.uuid4().hex
+    if manifest.get('world_enabled'):
+        from chakravyuh.world_lab import require
+        ident = require(manifest)['sandbox_instance_id']
+    mount_args = []
+    for source, target, writable in mounts:
+        mount_args.extend(['--mount', f'type=bind,src={source},dst={target}' + ('' if writable else ',readonly')])
     name = manifest['project'] + '-' + ident[:12]
     cid = None; completed = False
     try:
@@ -95,7 +123,7 @@ def _create(manifest, slot):
             '--ulimit', 'core=0:0', '--restart', 'no', '--log-driver', 'none',
             '--tmpfs', f"/work:rw,noexec,nosuid,nodev,size=8m,mode=0700,uid={manifest['uid']},gid={manifest['gid']}",
             '--tmpfs', '/tmp:rw,noexec,nosuid,nodev,size=8m,mode=1777',
-            '--mount', f'type=bind,src={WORKER},dst=/worker.py,readonly',
+            *mount_args,
             '--label', 'io.chakravyuh.owner=' + runtime.OWNER,
             '--label', 'io.chakravyuh.instance=' + manifest['instance'],
             '--label', 'io.chakravyuh.component=trap-chamber',
@@ -104,7 +132,7 @@ def _create(manifest, slot):
         info = runtime.ensure_owned(manifest, cid)
         descriptor = {'id': ident, 'slot': slot, 'generation': generation, 'container_id': cid,
             'image_id': info['Image'], 'runtime_sha256': runtime_digest(info),
-            'worker_sha256': registry.digest(WORKER.read_bytes())}
+            'worker_sha256': fingerprint}
         observe(manifest, descriptor)
         registry.append(manifest, 'registered', descriptor, correlation)
         registry.append(manifest, 'start_authorized', descriptor, correlation)

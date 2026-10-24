@@ -3,6 +3,7 @@
 | Document | Role / maintenance rule |
 |---|---|
 | `AGENTS.md` and the two v1.0 specification files | Binding source documents; do not silently edit or weaken |
+| `CHAKRAVYUH_Execution_Amendment_v1.1.md` | EA-01 owner authorization to continue with documented limitations; does not alter v1.0 test targets |
 | `IMPLEMENTATION_PLAN.md` | Component sequence, current implementation/review/test ledger and architecture; update with each PR |
 | `LIMITATIONS.md` | Confirmed observed deviations/limitations that are **not yet resolved**; separate from deferred `Future Work` and never a passed gate |
 | `Future Work.md` | All deferred requirements/external validation, with reason, affected gate, prerequisites and explicit status; retain resolved history |
@@ -17,6 +18,8 @@
 | `docs/vault.md` | Persistent Vault, exact-resource ACLs, operator custody, audited lifecycle and actual verification limits |
 | `docs/business-testbed.md` | Actual business services, DB scope, matched baseline, mutation uncertainty and reproduction |
 | `contracts/business-baseline-v1.json` | Frozen initial business workloads and explicit control differences; changes must be versioned and explained |
+| `docs/hall-of-mirrors.md` | Seeded synthetic world, actual Unix API/files/writes, provenance, isolation and coherence evidence |
+| `docs/benchmark-reference-map.md` | Explicit NIST/MITRE/OWASP mapping, measured local benchmark scope and untested external coverage |
 | `docs/pressure-shield.md` | Principal/transport/resource budgets, finite database boundary, native saturation/cancellation evidence and remaining validation |
 | `docs/escape-barrier.md` | Network boundary, exact allowed flows, quarantine, native counters and protocol/path evidence; keep unsupported checks explicit |
 | `docs/trap-chamber.md` | Immutable sandbox identities, actual lifecycle, filesystem/privilege boundaries, failure handling and reset evidence |
@@ -28,6 +31,7 @@
 Documentation checks in each PR: commands correspond to implemented tools;
 statuses match actual tests and review outcomes; links resolve; no secrets or
 invented measurements; pending/deferred items remain visible; locked source
-digests remain unchanged. Independent review comments can be recorded on GitHub
+digests remain unchanged except explicitly authorized source-fingerprint updates;
+record the exact scope of any update. Independent review comments can be recorded on GitHub
 without falsely claiming a separate GitHub identity when a separate agent used
 the same repository account.

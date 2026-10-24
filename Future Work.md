@@ -1,14 +1,14 @@
 # CHAKRAVYUH v1.0 — deferred requirements and external prerequisites
 
-Updated: 24 October 2026 (Asia/Kolkata). Owner direction: continue all genuine
+Updated: 25 October 2026 (Asia/Kolkata). Owner direction: continue all genuine
 local implementation and verification using existing WSL2 Ubuntu/Docker Desktop.
 No native Linux validation host or independently controlled storage is currently
 available. Do not repeatedly request those same environments.
 
 **Deferral does not remove a locked requirement.** No untested gate is PASSED.
 Local component implementation/review may proceed where independent of these
-prerequisites. A specific failed mandatory component check cannot be waived by
-moving it here. Record actual results in `IMPLEMENTATION_PLAN.md` and link
+prerequisites. EA-01 permits continued implementation with a documented bounded limitation;
+the affected mandatory check remains failed or incomplete. Record actual results in `IMPLEMENTATION_PLAN.md` and link
 evidence when a deferred item becomes testable. Keep this register current.
 
 | ID / current status | What remains to be done | Why necessary | Affected PR / requirement | Needed to complete |
@@ -27,6 +27,10 @@ evidence when a deferred item becomes testable. Keep this register current.
 | FW-12 — NOT TESTED | Bound and validate dependency-outage cancellation and benign impact across the complete request lifecycle | PR08 observed a stopped Vault producing a gateway504 at about2s and an immediate revocation503/unknown; executor restart and explicit reconciliation recovered, but socket timeouts alone do not bound all resolution/transport work. Unknown-parent reconciliation also invalidates other children of that issuer | PRs 08, 13, 17–18, 22–23; G02/G14/G20; key-service outage and delayed-revocation adverse cases | Implement/verify bounded dependency execution and supervisor recovery; measure actual cancellation, stale-grant rejection and simultaneous benign traffic under repeated faults. Preserve unknown/pending until native handles and runtime state are proved |
 | FW-13 — NOT TESTED | Validate native TCP socket destruction on standard Linux and compare with the explicit exact-workload stop fallback | Actual WSL trials show `ss -K` returning success while sockets remain; the published matching WSL kernel disables INET_DIAG_DESTROY. Quarantine must not claim closed sockets from that exit code. Local fallback requires an explicitly named owned workload, real stop/PID-zero and empty-socket verification, with service downtime recorded | PR 12 and PR 25; active-connection and G02/G06/G20 validation | Standard Linux kernel/runtime with socket-destruction support; retained-connection positive controls; native readback plus client denial; repeat guarded restart/recovery and benign sibling continuity. No host/kernel reconfiguration is authorized locally |
 | FW-14 — NOT TESTED | Reduce and validate end-to-end network/controller response time in integrated containment | PR12 frozen-source quarantine took 9,711.099 ms in one actual WSL trial including signed authorization, native policy change, explicit workload stop, socket/runtime verification and receipt. This exceeds the 5-second containment p95 target as an individual observation; no 100-trial p95 or complete containment result is inferred | PRs 12, 17–18, 22–23; G01–G03 | Profile repeated Docker/Compose observation overhead; implement bounded trusted control without removing native verification or durable authorization; repeat 100-trial full containment/revocation/termination cohorts with benign continuity and all raw timings |
+
+The chronological notes below retain earlier findings and superseded review
+states. Current disposition: PR01–13 merged; PR13 availability issue accepted
+for continued construction under EA-01, full gates unchanged. PR14 in progress.
 
 PR 02 now records real TLS 1.3/mTLS, non-root/capability/seccomp/cgroup and
 network-none namespace observations in `docs/evidence/pr02-runtime.json`. These
@@ -277,3 +281,19 @@ Latest PR13 local stream-capacity proof passes44 native checks after refined
 quota attribution, with all owned containers cleaned. R1 remains pending full
 relevant regression and independent re-review; the PR is unmerged. PA-02/FW-15
 concerns the separately observed app safeguard, not this test's pass/fail result.
+
+FW-16 — DEFERRED (EA-01, 25 October 2026): explain/correct PR13's retained
+1-of-41 legitimate503 and verify the full legitimate continuity cohort. Necessary
+for G14 and dependable behavior under contention; affects PR13/22/23. Requires
+correlated operation/lock receipts and focused investigation when integrated
+cohorts exist. Further immediate chasing is owner-deferred; subsequent components
+may proceed. `LIMITATIONS.md` retains the failed and passing observations. This
+does not change G14/G16 thresholds or constitute a resolved requirement.
+
+FW-17 — NOT TESTED (PR14–16/22–23): measure blind real/decoy distinguishability
+and agent engagement with a defined evaluator cohort; coherent deterministic
+responses alone cannot establish either. Necessary for the spec§23 exploratory
+measurements; requires routed worlds, a blind test protocol and actual agents.
+PR14 coherence remains separately measurable. Also complete exact ASVS5.0.0
+requirement-ID mapping for the operator API in PR20–23; the reference map is
+currently a scoped plan, not certification or completed ASVS coverage.

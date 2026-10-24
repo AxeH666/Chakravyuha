@@ -1,7 +1,6 @@
 # Pending owner answers
 
-Updated: 24 October 2026 (Asia/Kolkata). The owner will review this document after
-waking. Record required input here instead of interrupting development or asking
+Updated: 25 October 2026 (Asia/Kolkata). Record required input here instead of interrupting development or asking
 the same deferred-infrastructure question again. Never put secrets in this file,
 Git history, chat transcripts, PRs or evidence bundles.
 
@@ -20,3 +19,10 @@ reconfiguration is authorized.
 Add only concrete decisions needed for the next dependent action. For each new
 item record the affected PR/gate, what can safely proceed, and the eventual answer
 and date. An unanswered permission question is not approval.
+
+PA-03 — ANSWERED, 25 October 2026 (Asia/Kolkata). Owner explicitly accepts
+continued construction past PR13's retained503 and requests a standing rule to
+document bounded unresolved issues instead of delaying the PoC. Affects PR14–26,
+component merge dispositions and documentation. EA-01 records the answer;
+AGENTS.md applies it. Continue local implementation/review/merge sequentially;
+failed scorecard gates remain visible. No new permission is needed for this path.
