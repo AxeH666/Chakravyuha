@@ -135,7 +135,9 @@ class Handler(BaseHTTPRequestHandler):
             self.reject()
         except Limited as error:
             self.reject(429, error.principal)
-        except psycopg.Error:
+        except psycopg.Error as error:
+            print(json.dumps({'event': 'session_dependency_failed', 'type': type(error).__name__,
+                'sqlstate': error.sqlstate if error.sqlstate in ('40P01', '55P03', '57014', '53300', 'P0001') else None}), flush=True)
             self.respond(503, {"registry": "unknown"})
 
     def stream(self, token):
@@ -194,8 +196,10 @@ class Server(TLSServer):
 
     @contextmanager
     def stream_admission(self, token):
-        with self.registry.guard(token) as identity:
-            principal = identity["principal"]
+        # Do not create admission audit/operation work for every excess stream.
+        # This short native lookup authenticates quota attribution only. Both
+        # begin_operation and the original per-frame guard still reauthorize.
+        principal = self.registry.budget_principal(token)
         with self.stream_budgets.lease(principal):
             if not self.stream_slots.acquire(blocking=False):
                 raise Limited('global stream capacity exhausted', principal)

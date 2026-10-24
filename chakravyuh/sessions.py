@@ -113,6 +113,11 @@ class Registry:
             identity["evidence_correlation_id"] = correlation
             yield identity
 
+    def budget_principal(self, token):
+        """Live quota attribution only; never a grant to perform or emit work."""
+        with self.connect() as connection:
+            return self._locked(connection, token)["principal"]
+
     def renew(self, token, csrf=None):
         with self.connect() as connection:
             identity = self._locked(connection, token, exclusive=True, csrf=csrf)

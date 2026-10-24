@@ -1,0 +1,406 @@
+{
+  "component": "session-stream-pressure",
+  "component_result": "PASS",
+  "project": "chakravyuh-session-pressure-e9bcd38f",
+  "source_inputs": {
+    "chakravyuh/__init__.py": "41c447c39a408eb6e23a7fbe62700a3d652ca05c57ca40ffe9acda1483ef2ddd",
+    "chakravyuh/acceptance.py": "6202ee91b4dc592495a414521ed6147e1f874f63eb5b065b6b9eb98b241661b3",
+    "chakravyuh/artifact_lab.py": "80ac172c7c3ce87d5dc530d1b474d2e390b7e06267ffa2be86d4416fd18ce779",
+    "chakravyuh/artifact_probe.py": "e80e02fb78c9e3d4ad4241cc54fd69822a5cfaf1e1ad73f82673f7691bbe1ccd",
+    "chakravyuh/artifact_store.py": "a8c25e8f99e30c0e3f0a4d57f926eeba778b824fe6d14001aa3efa9fac6bd7ee",
+    "chakravyuh/artifact_vault.py": "c6b7ce395878713a4e2deec2cb0404681cbe0e6886c2697d1d411265f80bc8cd",
+    "chakravyuh/authorization.py": "15b823bafc0c272a5596a462a8c40f1694ef1043d6592522361d824c1ae288a5",
+    "chakravyuh/authorization_lab.py": "112e80275bff7bae6fe24cac9c9b138c358c620790bfc6fbd536ae7a3d3ca7df",
+    "chakravyuh/authorization_probe.py": "0592900bfd9120a7c495605d29db394d49e8344dccfd3fcf64539cffdb341d81",
+    "chakravyuh/backup_lab.py": "f30e1dd1e2e662b4aa0a701a4dac8117791ea295c46ab8b20b320c0e3c944717",
+    "chakravyuh/backup_probe.py": "657ded5dc88036e9cfe0f8a3c56a20b0dafee6a2725d21c3483c91f7bbcb495d",
+    "chakravyuh/backup_store.py": "628fea48c96d9503241532343fa791ebdfe754788f697c771e63b263953c3bbc",
+    "chakravyuh/backup_vault.py": "ea101dc58d12186fe5a2b5497538f228f30f55bc42211a4890051092fb61ccd9",
+    "chakravyuh/business.py": "9e8c60aa8f5e86c6d7db382b29bc3ca5dd6d89c0acab63d0ac16d88eb8538dd6",
+    "chakravyuh/business_lab.py": "942a1fa515a12d3c00123b8f60fd7a8636d3f36c130f46064927fba4c0e4a100",
+    "chakravyuh/business_probe.py": "188125f8365917ca0d28eeabad622acb4dc6e4c99588e2a9d597650200412629",
+    "chakravyuh/escape_fault_probe.py": "efeb7687c9bbd2e2a03df924af4e4e05e42ce500ede95a6216a06421dfbd7635",
+    "chakravyuh/escape_lab.py": "bba6cc85c3fb38e71ac830190e8aec77742ffe73722ca73226ffa8784a33d542",
+    "chakravyuh/escape_policy.py": "9a99b5e2779865244dfae4101e735f349ac5fe5ed16937c32775f35d8f39dcd6",
+    "chakravyuh/escape_probe.py": "3c72285b6da416426e6233a53fb6633d27e035cb0b96746b07afcb6b5551226a",
+    "chakravyuh/escape_recovery_probe.py": "265e1ae9fb1742f363894022080d81f0ec73aec57a2fcca685238d8b6c4b15dd",
+    "chakravyuh/escape_registry.py": "76297b72b3cc63578cc0b01a8f96f9e58c70cd277f9c8a0877b6cb67eeaf0f68",
+    "chakravyuh/evidence.py": "87d9166f9f6a7ceec55a3025c25a622760f870fe26f0d5e8f20fec28a23b3622",
+    "chakravyuh/evidence_lab.py": "e2e02922d098868f7fe88b3973c37c63b0745b6e49ff8f45a10a6f45fba64fb8",
+    "chakravyuh/pressure.py": "95f7add01aa48499547ab35e2436da913e93781d5819e86605727c93a85c7bf5",
+    "chakravyuh/pressure_lab.py": "048b25c84df9dcce39bae05a5d28d509e2ce10a3b40d6d3261d14edeb162c363",
+    "chakravyuh/pressure_probe.py": "bea2d57eabc8109e89c1647d75ab26ab3114c45925808dc27363bdf23a4a4e40",
+    "chakravyuh/resource_access.py": "9abb2abadecee746ef67d69aaeb125d3894bde2f40c82fa5764da7e584c14135",
+    "chakravyuh/resource_benchmark.py": "863cf83cb5c99ca7900b2c9fb612062050603b2673a5a2d9380afa9dc40b2d5e",
+    "chakravyuh/resource_fault_probe.py": "31c25ffbf07943a2e9a3eda4101a6a0df194159008ba1283dcfaaf24d435132d",
+    "chakravyuh/resource_lab.py": "a9b92cdb4dd879eec3cc595c4eadd1d8b07367de6d3c9c1328f8c1ea5eed245b",
+    "chakravyuh/resource_probe.py": "a514dc7776b1bee5bc821a3aa2c041b3ec05cfa45de7bbfd370e0877ea0a9412",
+    "chakravyuh/resource_validation.py": "d3670f6f5dc8c99b512e72b77a1caf0b6edcd8cdfc8713e095d0107e6e774ef1",
+    "chakravyuh/resource_vault.py": "0d09ab298232062e4104b3e4311b79ebd1c0bc8813e5564bff374ab6ceffdb02",
+    "chakravyuh/runtime.py": "278700b40b49da08f47e7742d8befc19ce37bc192ba56aafcc8a46217c5f3dd5",
+    "chakravyuh/session_lab.py": "e69bc21bef80784909d022440bbb22dc00138915822d40cb48f2af0cff7f2470",
+    "chakravyuh/session_pressure_probe.py": "ccfe73648598d9542a3213ad45271cf3a636746c2cd5a1aca29cf6805ec07e5d",
+    "chakravyuh/session_probe.py": "b2ac877efe87dfc8ced1d92ab865ca3c2ae0aa1c949db6eb3b84a73c8f4cf332",
+    "chakravyuh/sessions.py": "59251da7511b1030c6ac36046ff82fa306a0d99f9d35f6479aabd9004496515a",
+    "chakravyuh/transport_budget.py": "af0c83979eaf998cc2b1ba535dc2586eea084d6e94a3310c116cd7b595c13de0",
+    "chakravyuh/trap_fault_probe.py": "e2605147a51f0ff1caacbda435d03656f5a0243b8f46fc1bfc51b9f284e7155f",
+    "chakravyuh/trap_lab.py": "3c7641a9c685988ab6b6a641ea140067715d007022e6a61bc576d85df4465dea",
+    "chakravyuh/trap_probe.py": "40046140cc92796b4a5d1febd25944a34842ac909e3b5e8ab1a08ad909bca0a7",
+    "chakravyuh/trap_registry.py": "4d4be0169413db7dc7cba0d3f8903b29e3c2a987fa7a938b42d4561cd6960ac0",
+    "chakravyuh/vault.py": "de71dab3ba7fbce2ffc401f542e556ddfbc0386b950acc3b91b7182cf7ab7781",
+    "chakravyuh/vault_audit.py": "1bcac3cd08a0ac403d655b23e27fd97ce8ce53f4f75dab0c006d7d1e80b74d85",
+    "chakravyuh/vault_lab.py": "4b5d09a9f5fa431bd4fb64f1c51067fe8e2cad9a02c7a399dd302bce44509a93",
+    "chakravyuh/vault_probe.py": "5a024eae5578e89f8abf69bd1b452ca7fa000f614ecb19776b036f87f1aea60a",
+    "runtime/DNS.Dockerfile": "f8245465236b64069fb7fe8ef3decc2a955b5fe24fb79f99a5df2766ce1c42f8",
+    "runtime/Dockerfile": "5b2db3baec1a1cec799dcddda168cd1f516851b96aed3195309673dd0c770fc7",
+    "runtime/Evidence.Dockerfile": "916a1d098eefa317490e410b2c32073c36df35488f1b4c2dd2c47f2a22e3840b",
+    "runtime/Guard.Dockerfile": "826e9412fb06a2fbbfea1a1c0849ed32c584ba00a7e87cf490d9bb7c403a8478",
+    "runtime/artifact_loader.py": "f62ee586c3f2cb19a38854fd244df8dd3dce6c26d7871f6bf50b033100afdc54",
+    "runtime/authorization-compose.yaml": "8c6e915afa0db1ff0e7158771a52142d7b93a19618e979305e4558fb2eea5f69",
+    "runtime/authorization-init.sh": "b6f729c376d4f4c1488510408334959f1c56ec721a546ac33d60d9a7c103bd9a",
+    "runtime/authorization_fixture.py": "0353220492a459fa2ae83055c07118c512b108665821316de14d492c8855284b",
+    "runtime/authorization_server.py": "2fc04e7c8ac3b9836a8856546b46e9fdcb5225fb72169371482380a798036901",
+    "runtime/business-compose.yaml": "a677510b1d4959e381ce94377a60044c8834ad64aae65f7fc3da032617225a6f",
+    "runtime/business-init.sh": "5c75ba63c27b18576b1c983e0690679d1a2ecc42b5a1e299bbf387547703ef98",
+    "runtime/business_server.py": "354026a18fd92aeb4403243752d9fab0b1d48013465be1f5e23a3c96f81e531c",
+    "runtime/compose.yaml": "c9a0210744b22ac3fab5426dd94ec6d48004456073f0ef41f8c153f53e75214c",
+    "runtime/data_executor.py": "166ebf84d88eb11ca5c5f2f8ef3a5517b2c1d80d1dfa92e59f98978995bd4906",
+    "runtime/escape-compose.yaml": "a7d72a2abd175efc9cae2df6555a00596161dbb64d86e195da579ca21da1d6fa",
+    "runtime/evidence-compose.yaml": "40b80ad28d60161dca39ef9ef27865d01a55e8af2a50ff395ea14ed741d9889e",
+    "runtime/evidence-init.sh": "37c76e5a4ac1114abae99e6dc10cdbdfe4043a02947f9d1b3ff86c6432e416f3",
+    "runtime/evidence_server.py": "fa3badb6b9d9b38e9e16957b31c16ddc7b9766e893e3370f4742c8a928414a62",
+    "runtime/network_guard.py": "ea12c7baed8386325e0d58858fd6fde6e49d96d6e7407c0b99e156843745d3b7",
+    "runtime/network_probe.py": "8354d894a3173001f9e957bbbe2faae7225508a8e5c29ba505e7ef3b6e6b68e3",
+    "runtime/pressure-compose.yaml": "59a6196ffdcbdf2cb7d6f80e3b80992f0a3039918798ac9c43d8ddced242f300",
+    "runtime/pressure_probe_worker.py": "a8b8e5035cf82cbd2a0351beb53d438c1d8b7139cef457ea864ed4570907cbde",
+    "runtime/probe.py": "28f2ec6c260913484e2119717195b2c3d9500dc447f99d59b753489aac5db8a6",
+    "runtime/requirements.txt": "743b612416fa95d58c32094bf42279245dfb5748ef8a0d84b6f98397bf6ded87",
+    "runtime/resource-compose.yaml": "d49ed2c00d5e03e832f47e3e384487fbe09e2303eae48f3fa681a420e3787733",
+    "runtime/resource-init.sql": "4f3613de9ed3fa033631c87eb6f440d34526300e542afae17f36566b8cd9998f",
+    "runtime/session-compose.yaml": "68b8e4ed39376361cc2bff6318d311bc3474a5645c400d8a9363fcb70666ed4e",
+    "runtime/session-init.sh": "dfa1da1293aa4ab8d25101a371864bebf35e0151e293cdd9c1624651c9170023",
+    "runtime/session_server.py": "4804970d4161116339827beb2a7440212bc05c2bbdfcb22bb8c2e9e6e5429498",
+    "runtime/transport.py": "78924f0c3ddc3bce0e07e8a828923f101b141967f4e943536958c45aff284d27",
+    "runtime/trap_worker.py": "fe6e97ce8576569eb8d0127d5e35b7c54e272fce2f11c0e1164770d963715a72",
+    "runtime/vault-compose.yaml": "1927836391bca56d67d5f3f5da5ebcebd34c4ab9f3a1535518c6af7ca4b23ed3",
+    "policy/api.rego": "a34f701e02c818184be12c0cea481f21f4f5e5597dde8aa80c3b2e695a026139",
+    "policy/authorization.rego": "4939c63c1ed0de09cace1b1d2ceaa83c5e733c2de504ec994c091a5fd8274af7",
+    "policy/authorization_test.rego": "3f46250fbfff771d2586cf1ebb9ca125a3a9cc5d1a36d41b38550e11d80cad41",
+    "tests/fixtures/resource_rogue.py": "8a51a4cccc97611de261934000fd6100fc12fa47bfeda63594249fc57fbb68ad",
+    "contracts/business-baseline-v1.json": "396a30eafe4883296103b42216dba87f0fa1a12fdfdc3f2cec02650ef9a979cc",
+    "uv.lock": "2bbb84d1680a038eb869236f78311f7396319836a9b5be3deaf0903f6d67a569"
+  },
+  "checks": {
+    "login_af9637a6ed5d4bfc8d9feb4eabd0eaa5": true,
+    "login_0d0c6ed435dc4759a3058bd2f37f74b9": true,
+    "login_f5333e82bb92469fab383df3a30547de": true,
+    "login_4d0c784f7b204ec68f7889f9dd0886f1": true,
+    "login_b7b289e309f847808d7d3cf92e66da90": true,
+    "login_13b094bbfdfa405dbfe4cc3f21259815": true,
+    "positive_operator_health": true,
+    "positive_unrelated_identity": true,
+    "login_f56643437944478e8fed2d2e82cdcb09": true,
+    "eight_real_attempts_only_two_same_principal_streams": true,
+    "native_only_two_actual_operations_across_families": true,
+    "same_principal_saturation_operator_health": true,
+    "same_principal_saturation_unrelated_identity": true,
+    "login_ff30b3c6cc3b433382f368076e71201e": true,
+    "operator_revoke_is_real_and_not_delayed_to_expiry": true,
+    "revoked_stolen_token_cannot_reenter": true,
+    "capacity_denial_did_not_revoke_other_families": true,
+    "all_stream_operations_really_drained_8": true,
+    "racing_families_share_two_principal_slots": true,
+    "all_stream_operations_really_drained_16": true,
+    "aggregate_A_first": true,
+    "aggregate_A_second": true,
+    "aggregate_B_reserved_scope": true,
+    "aggregate_bound_applies_across_principals": true,
+    "aggregate_saturation_operator_health": true,
+    "aggregate_saturation_unrelated_identity": true,
+    "login_a2a684c81b634790b3ed431990da72d0": true,
+    "all_stream_operations_really_drained_20": true,
+    "native_operation_error_not_reported_success": true,
+    "native_failed_insert_really_rolled_back": true,
+    "operation_error_released_stream_lease": true,
+    "all_stream_operations_really_drained_22": true,
+    "failed_denial_audit_returns_unknown_not_durable_429": true,
+    "failed_denial_has_no_committed_audit_row": true,
+    "restored_audit_returns_real_budget_denial": true,
+    "all_stream_operations_really_drained_26": true,
+    "expiry_positive_stream": true,
+    "all_stream_operations_really_drained_27": true,
+    "natural_completion_releases_capacity": true,
+    "all_stream_operations_really_drained_28": true,
+    "actual_signed_control_evidence_verified": true,
+    "all_budget_denials_have_signed_native_principal_and_status": true,
+    "known_credentials_absent_from_actual_evidence_and_logs": true,
+    "source_inputs_unchanged": true
+  },
+  "observations": [
+    {
+      "label": "login_user-a",
+      "status": 201,
+      "elapsed_ms": 18.472537,
+      "correlation": "73e2871188ac47e998e6f0c8bf07327e"
+    },
+    {
+      "label": "login_user-a",
+      "status": 201,
+      "elapsed_ms": 25.782734,
+      "correlation": "019169a3e91f46d189bab90115f240f7"
+    },
+    {
+      "label": "login_user-a",
+      "status": 201,
+      "elapsed_ms": 22.050942,
+      "correlation": "e64e56cf2ec346cfa0e3e738b1981c9c"
+    },
+    {
+      "label": "login_user-a",
+      "status": 201,
+      "elapsed_ms": 18.851747,
+      "correlation": "b4e39df8e4c94ff09b1b9cb5eeec2065"
+    },
+    {
+      "label": "login_user-b",
+      "status": 201,
+      "elapsed_ms": 19.376195,
+      "correlation": "f9d492c61a134e0abca2ec45a3e69f8d"
+    },
+    {
+      "label": "login_service-a",
+      "status": 201,
+      "elapsed_ms": 17.619245,
+      "correlation": "7d6f8f67c1cc4fd0b196ce017030f29b"
+    },
+    {
+      "label": "positive_health",
+      "status": 200,
+      "elapsed_ms": 15.151632,
+      "correlation": null
+    },
+    {
+      "label": "positive_benign",
+      "status": 200,
+      "elapsed_ms": 25.235886,
+      "correlation": "39cda4762c074c1db9535e91703bc54f"
+    },
+    {
+      "label": "login_user-b",
+      "status": 201,
+      "elapsed_ms": 19.649002,
+      "correlation": "ca759769792b4183abf6731ebe98ba32"
+    },
+    {
+      "label": "same_principal_saturation_health",
+      "status": 200,
+      "elapsed_ms": 72.944047,
+      "correlation": null
+    },
+    {
+      "label": "same_principal_saturation_benign",
+      "status": 200,
+      "elapsed_ms": 27.328249,
+      "correlation": "df1ae2c033ec4e5c92e8a14346a21cb3"
+    },
+    {
+      "label": "login_user-b",
+      "status": 201,
+      "elapsed_ms": 76.96494,
+      "correlation": "1814886fe05d4f26bda47db1b6d618a6"
+    },
+    {
+      "label": "revoke_while_attacker_streams_active",
+      "status": 200,
+      "elapsed_ms": 114.010523,
+      "correlation": "8932707fdc8a4fafa4ed3f2025b7e167"
+    },
+    {
+      "label": "revoked_followup",
+      "status": 401,
+      "elapsed_ms": 77.226927,
+      "correlation": "0949a7f306af41b994b4adbfd52b79e0"
+    },
+    {
+      "label": "still_valid_family",
+      "status": 200,
+      "elapsed_ms": 27.775261,
+      "correlation": "8ea6861be84140babd51755b5ebe1b6a"
+    },
+    {
+      "label": "aggregate_saturation_health",
+      "status": 200,
+      "elapsed_ms": 17.967219,
+      "correlation": null
+    },
+    {
+      "label": "aggregate_saturation_benign",
+      "status": 200,
+      "elapsed_ms": 96.105305,
+      "correlation": "e9dec29c696b4f3aa0c32444e4a3fa4a"
+    },
+    {
+      "label": "login_user-b",
+      "status": 201,
+      "elapsed_ms": 85.107117,
+      "correlation": "35a359b0b1db463c89e17eb6f021f8aa"
+    }
+  ],
+  "stream_attempts": [
+    {
+      "status": 200,
+      "operation": "64001ab509da46418690ff0e38c38f23",
+      "principal": "user-a",
+      "family": "af9637a6ed5d4bfc8d9feb4eabd0eaa5"
+    },
+    {
+      "status": 200,
+      "operation": "b3d7f6a12a5a49a8acb486ec14ec6ff1",
+      "principal": "user-a",
+      "family": "0d0c6ed435dc4759a3058bd2f37f74b9"
+    },
+    {
+      "status": 429,
+      "correlation": "9b09866370084f16aa71d2ff3a6de74d"
+    },
+    {
+      "status": 429,
+      "correlation": "3bf8f31d661d477a8fe5acf33632c54c"
+    },
+    {
+      "status": 429,
+      "correlation": "c9319fe394ba4062b65897948e1200b1"
+    },
+    {
+      "status": 429,
+      "correlation": "c00abbc4935c4f13afde5e314a7e7315"
+    },
+    {
+      "status": 429,
+      "correlation": "111191769481479db299a2590289157f"
+    },
+    {
+      "status": 429,
+      "correlation": "50a1b347be7549ca8eafaf9384d81ee6"
+    },
+    {
+      "status": 429,
+      "correlation": "f839a8cb15864110bb9f99da2675ffea"
+    },
+    {
+      "status": 429,
+      "correlation": "ac1bf9ca587d409f927be1653fd2049e"
+    },
+    {
+      "status": 429,
+      "correlation": "839e86620c2647b4af18306384a6e8d6"
+    },
+    {
+      "status": 429,
+      "correlation": "14812ac69dd04a9d8e64b799c34b935f"
+    },
+    {
+      "status": 429,
+      "correlation": "5bc950c8914c40308d4f3057ccae6e8e"
+    },
+    {
+      "status": 429,
+      "correlation": "4dea4e81c7bb464dae1b2217f9375402"
+    },
+    {
+      "status": 200,
+      "operation": "6e7a6f48ecbf481891210f29307bfc50",
+      "principal": "user-a",
+      "family": "4d0c784f7b204ec68f7889f9dd0886f1"
+    },
+    {
+      "status": 200,
+      "operation": "42cc79985e8642588aad94788d69351b",
+      "principal": "user-a",
+      "family": "f5333e82bb92469fab383df3a30547de"
+    },
+    {
+      "status": 200,
+      "operation": "ed2aa20db01c4301ada7dd7880d9f426",
+      "principal": "user-a",
+      "family": "f5333e82bb92469fab383df3a30547de"
+    },
+    {
+      "status": 200,
+      "operation": "e9687ccfe53e4819bfbe843aa6eeedb1",
+      "principal": "user-a",
+      "family": "4d0c784f7b204ec68f7889f9dd0886f1"
+    },
+    {
+      "status": 200,
+      "operation": "4712aee9af484cd282674ecfaf6c3d49",
+      "principal": "user-b",
+      "family": "b7b289e309f847808d7d3cf92e66da90"
+    },
+    {
+      "status": 429,
+      "correlation": "808f66594ee54ce7a55993879be3e5fa"
+    },
+    {
+      "status": 503,
+      "correlation": null
+    },
+    {
+      "status": 200,
+      "operation": "01a0b9cf49fc4307aa0fa1d8041de967",
+      "principal": "user-a",
+      "family": "f5333e82bb92469fab383df3a30547de"
+    },
+    {
+      "status": 200,
+      "operation": "bf3a5768e4914be4bde9b850d25d37b5",
+      "principal": "user-a",
+      "family": "f5333e82bb92469fab383df3a30547de"
+    },
+    {
+      "status": 200,
+      "operation": "656da7bf9413475db2157c1c93e970b9",
+      "principal": "user-a",
+      "family": "4d0c784f7b204ec68f7889f9dd0886f1"
+    },
+    {
+      "status": 503,
+      "correlation": null
+    },
+    {
+      "status": 429,
+      "correlation": "04b22933621b496787eec12c5018423d"
+    },
+    {
+      "status": 200,
+      "operation": "f667bcac76aa4c4c9fb2acbe4d5e170d",
+      "principal": "user-a",
+      "family": "f5333e82bb92469fab383df3a30547de"
+    },
+    {
+      "status": 200,
+      "operation": "bb2e275b99474f3eb443dea3147796a1",
+      "principal": "user-a",
+      "family": "f5333e82bb92469fab383df3a30547de"
+    }
+  ],
+  "product_acceptance": "NOT TESTED",
+  "native_linux": "NOT TESTED",
+  "independent_storage": "NOT TESTED",
+  "natural_stream_completion_ms": 5003.000414,
+  "evidence": {
+    "signed_records": 221,
+    "public_key": "3e8f616896b87e4d49dcb38150de31be2ff70cfbcf31f64af47e31bd4641f770",
+    "checkpoint": {
+      "signature": "e3606d9b7f05cc25908671a146f37cbbf7136ddc4548257a482adec8d66c1cf32ed33d343fd2f1cb7d35b15c16b191f22b0352fed3c27551ba35d25ca798c501",
+      "value": {
+        "count": 221,
+        "head": "7aa7829f72deff269e8e8f8fbc010e857ce1b481974b82c5c0a1b6ab80510f5d",
+        "stream": "548b524e6a1d44aebc94777b9735282b",
+        "type": "checkpoint"
+      }
+    },
+    "bundle_sha256": "6c0af47c8cbb778835d2e8f0823ba74cbb981ab3d17a663dbf61e20e8b0facd0"
+  },
+  "cleanup_remaining": []
+}

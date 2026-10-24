@@ -148,3 +148,15 @@ with unrelated work continuing. This is one observation, not a gate PASS. The
 full regression FAILED later: eight racing admissions produced two real streams,
 five429 and one503/unknown. Preserve this failure and investigate the pre-budget
 registry guard/audit workload; do not call the whole correction accepted yet.
+
+After the initial racing503 failure, quota attribution was separated from output
+admission: Registry.budget_principal uses fresh native locked identity checks
+without a redundant pre-budget admission audit. begin_operation and every stream
+frame still reauthorize; no cached identity grants work. The refined native
+stream-capacity run passes44 checks, including races, actual revocation/legitimate
+continuity, error/EOF/expiry release, aggregate capacity, audit failure and signed
+denials; owned cleanup is empty. Report pr13-r1-stream-capacity-self.json.
+Current-head unit/shared integration checks and independent re-review remain
+pending; R1 is not yet marked independently closed. No merge or push of this fix.
+The owner also supplied an app cybersecurity restriction notice; PA-02/FW-15
+records the separate platform follow-up. No bypass or access application attempted.

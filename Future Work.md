@@ -260,3 +260,20 @@ aggregate stream occupancy, error/EOF/expiry release, actual operator revocation
 legitimate continuity and durable denial evidence before re-review/merge. Local
 fix is implemented and127 unit tests pass; native proof/re-review NOT TESTED yet.
 No new owner input is needed; do not waive this blocker under FW-01–14.
+
+FW-15 — BLOCKED for the affected app content; exact scope NOT TESTED. The owner
+supplied an OpenAI app screenshot saying “This content can’t be shown,” with a
+Daybreak/Learn more route. This is a platform safeguard, separately observed from
+PR13's real repository failure. What remains: clarify the affected request,
+approved identity/workspace/model/product surface, and access or false-positive
+review outcome. Why: blocked output cannot be treated as a completed review or
+worked around through another model/account/rephrasing. Affects assisted
+implementation/review where this safeguard applies; no product requirement is
+removed and no full project-wide access conclusion is inferred. Needed: owner
+platform-access follow-up (PA-02). Official documentation:
+https://learn.chatgpt.com/docs/cyber-safety. No application or feedback submitted.
+
+Latest PR13 local stream-capacity proof passes44 native checks after refined
+quota attribution, with all owned containers cleaned. R1 remains pending full
+relevant regression and independent re-review; the PR is unmerged. PA-02/FW-15
+concerns the separately observed app safeguard, not this test's pass/fail result.
