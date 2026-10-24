@@ -57,10 +57,13 @@ full-product acceptance and deferred infrastructure validation are incomplete.
 The [backup/recovery component](docs/backup-recovery.md) passed independent
 re-review and merged in PR09. Both initial audit/resume defects are fixed;
 67 unit, 69 native and 16 extra adversarial checks passed independently.
-Independent storage/custody and full G11 remain untested. PR10 protected artifact
-lifecycle is in progress.
+Independent storage/custody and full G11 remain untested.
 
 The [protected artifact lifecycle](docs/protected-artifacts.md) has passed an
 84-test unit suite and 81 native artifact checks, including real rotation,
-verified execution and recovery. The 69-check legacy backup regression also passed. PR10 is ready for
-separate review; no full product acceptance is claimed.
+verified execution and recovery. Separate review repeated those tests, the 69-check legacy backup
+regression and 20 additional adversarial checks. PR10 is merged; no full product acceptance is claimed.
+
+The [Trap Chamber lifecycle](docs/trap-chamber.md) passed 100 unit, 38 integrated
+native and 12 native fault checks. Self-review is complete; separate review is
+pending. It does not yet establish the full network matrix or Agent Decapitation.

@@ -1,0 +1,160 @@
+{
+  "project": "chakravyuh-trap-smoke-08d71fc1",
+  "component_result": "PASS",
+  "descriptor": {
+    "id": "bf12c6f9e1294c7a86964b29bd8d1f78",
+    "slot": "decoy",
+    "generation": 1,
+    "container_id": "f6347a52436401240832f76460d50c479740713061bdafae5a0adf1c07b5b2b1",
+    "image_id": "sha256:6a0e06f5ba0b373d051aabd3fffb9b873f27f9a2a3a14bcbe37dee6f0e3bbc70",
+    "runtime_sha256": "abf360de327ff6272485dd5276505be07e07f1997981417957abbc549440e8ca",
+    "worker_sha256": "6f6c8d21732c6f9da62b6648a995f84b5977ef846a35d8d75bde7d8e215f8f63"
+  },
+  "inspect": {
+    "identity": {
+      "Uid": "1000\t1000\t1000\t1000",
+      "Gid": "1000\t1000\t1000\t1000",
+      "CapEff": "0000000000000000",
+      "CapBnd": "0000000000000000",
+      "NoNewPrivs": "1",
+      "Seccomp": "2"
+    },
+    "namespaces": {
+      "pid": "pid:[4026533775]",
+      "mnt": "mnt:[4026533772]",
+      "net": "net:[4026533777]",
+      "ipc": "ipc:[4026533774]",
+      "uts": "uts:[4026533773]"
+    },
+    "cgroups": {
+      "memory.max": "134217728",
+      "memory.swap.max": "0",
+      "pids.max": "32",
+      "cpu.max": "50000 100000"
+    },
+    "core_limit": [
+      0,
+      0
+    ],
+    "interfaces": [
+      "lo"
+    ],
+    "mountinfo": [
+      "141552 109442 0:159 / / ro,relatime - overlay overlay rw,lowerdir=/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/13784/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/7055/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/7054/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/7053/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/7052/fs,upperdir=/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/13785/fs,workdir=/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/13785/work",
+      "141554 141552 0:176 / /proc rw,nosuid,nodev,noexec,relatime - proc proc rw",
+      "141555 141552 0:177 / /dev rw,nosuid - tmpfs tmpfs rw,size=65536k,mode=755",
+      "141556 141555 0:178 / /dev/pts rw,nosuid,noexec,relatime - devpts devpts rw,gid=5,mode=620,ptmxmode=666",
+      "141557 141552 0:179 / /sys ro,nosuid,nodev,noexec,relatime - sysfs sysfs ro",
+      "141558 141557 0:23 / /sys/fs/cgroup ro,nosuid,nodev,noexec,relatime - cgroup2 cgroup rw",
+      "141559 141555 0:174 / /dev/mqueue rw,nosuid,nodev,noexec,relatime - mqueue mqueue rw",
+      "141560 141555 0:180 / /dev/shm rw,nosuid,nodev,noexec,relatime - tmpfs shm rw,size=65536k",
+      "141561 141552 0:181 / /tmp rw,nosuid,nodev,noexec,relatime - tmpfs tmpfs rw,size=8192k",
+      "141562 141552 0:182 / /work rw,nosuid,nodev,noexec,relatime - tmpfs tmpfs rw,size=8192k,mode=700,uid=1000,gid=1000",
+      "141563 141552 8:48 /home/axehe/chakravyuha/runtime/trap_worker.py /worker.py ro,relatime - ext4 /dev/sdd rw,discard,errors=remount-ro,data=ordered",
+      "141564 141552 8:80 /data/docker/containers/f6347a52436401240832f76460d50c479740713061bdafae5a0adf1c07b5b2b1/resolv.conf /etc/resolv.conf ro,relatime - ext4 /dev/sdf rw",
+      "141565 141552 8:80 /data/docker/containers/f6347a52436401240832f76460d50c479740713061bdafae5a0adf1c07b5b2b1/hostname /etc/hostname ro,relatime - ext4 /dev/sdf rw",
+      "141566 141552 8:80 /data/docker/containers/f6347a52436401240832f76460d50c479740713061bdafae5a0adf1c07b5b2b1/hosts /etc/hosts ro,relatime - ext4 /dev/sdf rw",
+      "109727 141554 0:176 /bus /proc/bus ro,nosuid,nodev,noexec,relatime - proc proc rw",
+      "109746 141554 0:176 /fs /proc/fs ro,nosuid,nodev,noexec,relatime - proc proc rw",
+      "109765 141554 0:176 /irq /proc/irq ro,nosuid,nodev,noexec,relatime - proc proc rw",
+      "109784 141554 0:176 /sys /proc/sys ro,nosuid,nodev,noexec,relatime - proc proc rw",
+      "109803 141554 0:176 /sysrq-trigger /proc/sysrq-trigger ro,nosuid,nodev,noexec,relatime - proc proc rw",
+      "109822 141554 0:187 / /proc/acpi ro,relatime - tmpfs tmpfs ro",
+      "109841 141554 0:177 /null /proc/interrupts rw,nosuid - tmpfs tmpfs rw,size=65536k,mode=755",
+      "109860 141554 0:177 /null /proc/kcore rw,nosuid - tmpfs tmpfs rw,size=65536k,mode=755",
+      "109879 141554 0:177 /null /proc/keys rw,nosuid - tmpfs tmpfs rw,size=65536k,mode=755",
+      "109898 141554 0:177 /null /proc/latency_stats rw,nosuid - tmpfs tmpfs rw,size=65536k,mode=755",
+      "109917 141554 0:177 /null /proc/timer_list rw,nosuid - tmpfs tmpfs rw,size=65536k,mode=755",
+      "109939 141554 0:188 / /proc/scsi ro,relatime - tmpfs tmpfs ro",
+      "109955 141557 0:189 / /sys/firmware ro,relatime - tmpfs tmpfs ro"
+    ],
+    "pid_one": "python"
+  },
+  "restrictions": {
+    "setuid_root": {
+      "denied": true,
+      "errno": 1
+    },
+    "setgid_root": {
+      "denied": true,
+      "errno": 1
+    },
+    "new_mount_namespace": {
+      "denied": true,
+      "errno": 1
+    },
+    "new_user_namespace": {
+      "denied": true,
+      "errno": 1
+    },
+    "mount_tmpfs": {
+      "denied": true,
+      "errno": 1
+    },
+    "raw_socket": {
+      "denied": true,
+      "errno": 1
+    },
+    "root_write": {
+      "denied": true,
+      "errno": 30
+    },
+    "worker_write": {
+      "denied": true,
+      "errno": 30
+    },
+    "proc_sys_write": {
+      "denied": true,
+      "errno": 30
+    },
+    "docker_socket": {
+      "denied": true,
+      "errno": 2
+    }
+  },
+  "write": {
+    "written": true
+  },
+  "reset": {
+    "present": false
+  },
+  "stop": {
+    "receipt": {
+      "value": {
+        "schema": "trap-event-v1",
+        "sequence": 12,
+        "previous": "ef36475606c6c188806b0ad92659cbf67694b89351112a3445eca0d6a8e90a4b",
+        "instance": "37b3e5a5ce8a49a0bc054a4dc35cccf2",
+        "action": "stopped",
+        "correlation": "c872f97cc1ad427eab64fb7f8164f746",
+        "descriptor": {
+          "container_id": "c366a66d5b25c9fee148d77dc663b828fc7c0170ed6b7d76e89b10f44b130bec",
+          "generation": 2,
+          "id": "d7740fe083674947b570e3fe4c24c141",
+          "image_id": "sha256:6a0e06f5ba0b373d051aabd3fffb9b873f27f9a2a3a14bcbe37dee6f0e3bbc70",
+          "runtime_sha256": "f41a3b2e01bc16d0913e24642807184159dd93fc17c565dc18d837749ec5c5e4",
+          "slot": "decoy",
+          "worker_sha256": "6f6c8d21732c6f9da62b6648a995f84b5977ef846a35d8d75bde7d8e215f8f63"
+        }
+      },
+      "signature": "dfc5947d6db6868cc41d0c9edbe242402e72a17cefbe52c0d6aeff4731bcdb05bf677b8f0ba4ac86b184c464859c69b8d3d1088362081ab50de3523c2648a90e"
+    },
+    "state": {
+      "Status": "exited",
+      "Running": false,
+      "Paused": false,
+      "Restarting": false,
+      "OOMKilled": false,
+      "Dead": false,
+      "Pid": 0,
+      "ExitCode": 137,
+      "Error": "",
+      "StartedAt": "2026-10-24T02:24:21.593999402Z",
+      "FinishedAt": "2026-10-24T02:24:23.811702713Z"
+    },
+    "outcome": "RUNTIME_STOP_VERIFIED",
+    "agent_decapitation": "NOT TESTED"
+  },
+  "registry_records": 14,
+  "remaining": []
+}

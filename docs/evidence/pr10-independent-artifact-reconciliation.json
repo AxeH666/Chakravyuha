@@ -1,0 +1,11 @@
+{
+  "head": "a81c9ef8470021a05f4887952bdd0755ae0cf812",
+  "artifact_checks": 81,
+  "extra_checks": 20,
+  "source_hash_comparisons": 124,
+  "unique_source_files": 62,
+  "independently_verified_signed_audit_records": 22,
+  "independently_verified_launch_receipts": 4,
+  "owned_runtime_cleanup_verified": true,
+  "product_acceptance": "NOT TESTED"
+}

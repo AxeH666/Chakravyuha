@@ -1,0 +1,32 @@
+{
+  "reviewed_head": "a81c9ef8470021a05f4887952bdd0755ae0cf812",
+  "verdict": "APPROVE",
+  "unit_tests": 84,
+  "native_artifact_checks": 81,
+  "additional_native_checks": 20,
+  "legacy_backup_checks": 69,
+  "artifact_recovery_seconds": 41.678332286,
+  "backup_restore_records": [
+    6,
+    6,
+    5
+  ],
+  "backup_recovery_seconds": [
+    34.185188423,
+    32.039129856,
+    31.771137666999998
+  ],
+  "timing_conditions": "overlapping local suites; not a matched performance benchmark",
+  "unique_source_files": 62,
+  "all_three_report_hashes_match_current_and_git_head": true,
+  "artifact_audit_signatures_verified": 22,
+  "artifact_launch_signatures_and_output_hashes_verified": 4,
+  "backup_audit_signatures_verified": 21,
+  "owned_deployments_cleaned_and_rechecked": 9,
+  "tracked_tree_clean": true,
+  "product_acceptance": "NOT TESTED",
+  "full_G11": "NOT TESTED",
+  "native_linux": "NOT TESTED",
+  "independent_storage": "NOT TESTED",
+  "G16": "existing FAIL remains unresolved"
+}
