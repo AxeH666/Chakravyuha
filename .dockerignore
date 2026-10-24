@@ -9,4 +9,5 @@
 !runtime/authorization_server.py
 !runtime/authorization_fixture.py
 !runtime/business_server.py
+!runtime/data_executor.py
 !runtime/Evidence.Dockerfile

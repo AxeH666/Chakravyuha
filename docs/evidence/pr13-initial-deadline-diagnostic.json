@@ -1,0 +1,57 @@
+{
+  "phase": "start",
+  "status": 503,
+  "response_fields": [
+    "error",
+    "evidence_correlation_id"
+  ],
+  "authorizer": {
+    "state": {
+      "Status": "running",
+      "Running": true,
+      "Paused": false,
+      "Restarting": false,
+      "OOMKilled": false,
+      "Dead": false,
+      "Pid": 62507,
+      "ExitCode": 0,
+      "Error": "",
+      "StartedAt": "2026-10-24T05:26:36.930755401Z",
+      "FinishedAt": "0001-01-01T00:00:00Z"
+    },
+    "diagnostic_events": [
+      {
+        "event": "authorization_dependency_failed",
+        "type": "TimeoutError",
+        "source": "transport_budget.py",
+        "line": 65,
+        "operation_id": "9aa54288879940b8a671c2d5720cb408"
+      }
+    ],
+    "raw_log_sha256": "c9c4a721be6761fd8cf30555c688169b51f12bdd86607d098a766fd8ea25cb94",
+    "raw_log_lines": 1
+  },
+  "business-a": {
+    "state": {
+      "Status": "running",
+      "Running": true,
+      "Paused": false,
+      "Restarting": false,
+      "OOMKilled": false,
+      "Dead": false,
+      "Pid": 64931,
+      "ExitCode": 0,
+      "Error": "",
+      "StartedAt": "2026-10-24T05:27:05.211428992Z",
+      "FinishedAt": "0001-01-01T00:00:00Z"
+    },
+    "diagnostic_events": [],
+    "raw_log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "raw_log_lines": 0
+  },
+  "projection": {
+    "description": "Closed metadata; original raw native logs retained only in private owner state",
+    "original_sha256": "d9e27a7919b66bee9a6d1e7c88eb98fbf104d1ae7b029b1e2644e31ed26f5f2e",
+    "private_original": ".local/chakravyuh-pressure-smoke-d798a77c/pr13-initial-deadline-diagnostic.json.private-original"
+  }
+}

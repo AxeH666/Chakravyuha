@@ -130,6 +130,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def stream(self, token):
         operation = self.server.registry.begin_operation(token)
+        self.server.extend_stream(self.connection)
         sent = False
         self.connection.settimeout(.2)
         deadline = time.monotonic() + 5

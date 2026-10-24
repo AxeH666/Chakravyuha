@@ -1,10 +1,9 @@
 # Escape Barrier — local component validation
 
-Initial validation ran 114 unit, 108 coded native network/lifecycle, 19 native
-fault, 13 guarded-recovery and 69 legacy-backup checks. Independent review found
-R12-01 in the guard-exit proof; that earlier claim is superseded. The test-only
-correction passes 114 unit and 29 native lifecycle checks plus an actual dead-sink
-regression. Separate re-review is pending; no merge approval is claimed.
+PR12 is independently approved and merged at `f513eaa` (approved head `046acab`).
+Independent validation passes 114 unit, 110 network, 19 native fault, 13 guarded
+recovery and 69 legacy-backup checks, plus actual dead-sink rejection. R12-01 is
+closed; its original failure and correction history remain below.
 Full product, portable-Linux and latency acceptance are not claimed. The network
 suite retains 100 prohibited service egress, 100 lateral and 100 Trap Chamber
 attempts with reachable positive controls and native observations.
@@ -147,8 +146,8 @@ The gateway correction follows Envoy's documented
 [DNS lookup family behavior](https://www.envoyproxy.io/docs/envoy/latest/api-v3/config/cluster/v3/cluster.proto.html#enum-config-cluster-v3-cluster-dnslookupfamily).
 Native diagnostic evidence is retained in `docs/evidence/pr12-*failure.json`,
 `pr12-dual-stack-gateway-diagnostic.json` and
-`pr12-live-ipv6-attachment-observation.json`. Final local evidence uses frozen source inputs; independent review remains
-pending. Historical failures retain their original source hashes and results.
+`pr12-live-ipv6-attachment-observation.json`. Final local evidence uses frozen source inputs; the final independent review passed
+at `046acab` and PR12 merged as `f513eaa`. Historical failures retain their original source hashes and results.
 
 Denominators are explicit: the network suite exercises 100 prohibited outbound
 attempts from a real compromised-service test process, 100 lateral attempts, and
@@ -226,13 +225,13 @@ verified 21 backup audit signatures and cleaned six owned deployments. These loc
 functional results do not close independent custody, Linux, continuous ingestion,
 full containment/decapitation, or either outstanding latency risk (FW-09/FW-14).
 
-Independent review R12-01 blocks merge: the original guard-exit denial could accept
+Initial independent review R12-01 blocked merge: the original guard-exit denial could accept
 an expired/stopped sink. The reviewer reproduced this with real runtime stops;
 no enforcement bypass was observed. The corrected test brackets the denial with
 immediate unguarded positive connections and keeps both finite fixtures alive for
 at most 900 seconds. A targeted regression actually stops the sink and requires
 the corrected proof to fail before claiming guard-exit enforcement. Correction
-self-validation passes; separate re-review remains pending. Previous 108-check reports
+self-validation and separate re-review passed; R12-01 is closed. Previous 108-check reports
 remain historical; their guard-exit claim is superseded, not counted as validated
 by a bare failed connection. The outbound/lateral/Trap matrices were unchanged and
 already had reachable controls.
@@ -246,4 +245,18 @@ verifies 78 current inputs per report, 20 signatures and actual custody files;
 both owned deployments are removed. [114 unit tests](evidence/pr12-corrected-unit.txt)
 also pass. Reproduce the targeted checks with `PYTHONPATH=. .venv/bin/python
 docs/evidence/pr12-lifecycle-correction-probe.py` (append `--dead` for the negative
-control). The separate reviewer will rerun the complete corrected network suite.
+control). The separate reviewer reran the complete corrected 110-check network suite successfully.
+
+Final independent approval and merge are recorded in
+[the review](reviews/pr12-independent-review.md). [Reconciliation](evidence/pr12-independent-fixed-reconciliation.json)
+verifies all five current reports, 78 source hashes each, 38 reported network
+signatures plus the preserved pending authorization, and 21 backup signatures;
+all review-owned containers/networks are removed. Guarded recovery took
+96,921.121 ms with source200/restored403 for the same old token. Quarantine took
+5,919.610 ms once; no latency gate passes on that observation.
+
+The post-guard-exit error was ENETUNREACH with successful immediate sink controls.
+This proves no outbound path in that runtime state, not a measured post-exit nft
+reject-counter increment. Normal matrices separately verify native counters.
+Trusted Docker-owner peer replacement must use guarded maintenance; continuous
+replacement/crash reconciliation remains FW-08/10 and PR17/18.

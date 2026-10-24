@@ -4,9 +4,11 @@ import http.client
 import json
 import re
 import ssl
+import socket
 from pathlib import Path
 
 from chakravyuh.sessions import Denied
+from chakravyuh.transport_budget import HTTPSConnection
 
 PATHS = {"/customers/a": "customer_a", "/customers/b": "customer_b",
          "/billing/a": "billing_a", "/billing/b": "billing_b",
@@ -47,8 +49,11 @@ def peer(connection):
     return dict(item for group in connection.getpeercert().get("subject", ()) for item in group).get("commonName")
 
 
-def request(context, host, method, path, *, port=8443, headers=None, body=None, strict_json=True, timeout=.8):
-    connection = http.client.HTTPSConnection(host, port, context=context, timeout=timeout)
+def request(context, host, method, path, *, port=8443, headers=None, body=None, strict_json=True, timeout=.8, unix_path=None):
+    # The actual local Python/OPA upstream listeners are IPv4, including when
+    # the owned network has IPv6 for prohibited-path tests. Select their real
+    # listener family instead of spending the whole deadline on a dead AAAA.
+    connection = HTTPSConnection(host, port, context=context, timeout=timeout, unix_path=unix_path, family=socket.AF_INET)
     try:
         connection.request(method, path, body=body, headers=headers or {})
         response = connection.getresponse()

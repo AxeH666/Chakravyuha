@@ -5,6 +5,16 @@ CREATE ROLE resource_engine NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERI
 CREATE ROLE resource_controller LOGIN PASSWORD :'controller_password'
   NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOBYPASSRLS;
 GRANT CONNECT ON DATABASE company TO resource_controller;
+-- Login SQL credentials are mounted only in the trusted finite executor when
+-- Pressure Shield is enabled. Native limits also cap its aggregate connections
+-- and spills. User-settable timeouts alone were not a compromised-app boundary.
+ALTER ROLE app_a CONNECTION LIMIT 4;
+ALTER ROLE app_b CONNECTION LIMIT 4;
+ALTER ROLE resource_controller CONNECTION LIMIT 4;
+ALTER ROLE app_a SET temp_file_limit='8MB';
+ALTER ROLE app_b SET temp_file_limit='8MB';
+ALTER ROLE app_a SET work_mem='1MB';
+ALTER ROLE app_b SET work_mem='1MB';
 GRANT USAGE ON SCHEMA business TO resource_engine,resource_controller;
 REVOKE INSERT,UPDATE,DELETE ON business.records FROM app_a,app_b;
 REVOKE UPDATE(payload) ON business.records FROM app_a,app_b;

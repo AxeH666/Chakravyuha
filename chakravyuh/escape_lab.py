@@ -263,7 +263,8 @@ def start(manifest, *, maintenance_resume=False):
     config = json.loads(business_lab.compose(manifest, 'config', '--format', 'json'))
     services = [name for name, value in config['services'].items()
                 if name not in policy.SLOTS and not value.get('profiles')]
-    business_lab.compose(manifest, 'up', '-d', '--build', *services)
+    business_lab.build(manifest)
+    business_lab.compose(manifest, 'up', '-d', '--no-build', *services)
     deadline = time.monotonic() + 20
     while time.monotonic() < deadline:
         try:

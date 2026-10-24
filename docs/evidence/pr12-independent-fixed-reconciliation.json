@@ -1,0 +1,74 @@
+{
+  "reviewed_sha": "046acabbbffe8dd87edb5e6c38e6de0a2d27e2f6",
+  "reports": [
+    {
+      "report": "/tmp/pr12-independent-fixed-network.json",
+      "source_hashes_verified": 78,
+      "checks": 110,
+      "signatures": [
+        {
+          "project": "chakravyuh-network-ebb50779",
+          "verified_signatures": 12,
+          "actual_journal_checkpoint_match": true,
+          "actual_pending_custody_fault_retained": false
+        }
+      ]
+    },
+    {
+      "report": "/tmp/pr12-independent-fixed-faults.json",
+      "source_hashes_verified": 78,
+      "checks": 19,
+      "signatures": [
+        {
+          "project": "chakravyuh-netfault-23dcebda",
+          "verified_signatures": 6,
+          "actual_journal_checkpoint_match": false,
+          "actual_pending_custody_fault_retained": true
+        }
+      ]
+    },
+    {
+      "report": "/tmp/pr12-independent-fixed-recovery.json",
+      "source_hashes_verified": 78,
+      "checks": 13,
+      "signatures": [
+        {
+          "project": "chakravyuh-netrestore-e6d1fa72",
+          "verified_signatures": 8,
+          "actual_journal_checkpoint_match": true,
+          "actual_pending_custody_fault_retained": false
+        },
+        {
+          "project": "chakravyuh-netrestore-e6d1fa72-fresh",
+          "verified_signatures": 4,
+          "actual_journal_checkpoint_match": true,
+          "actual_pending_custody_fault_retained": false
+        }
+      ]
+    },
+    {
+      "report": "/tmp/pr12-independent-fixed-legacy-backup.json",
+      "source_hashes_verified": 78,
+      "checks": 69,
+      "signatures": [],
+      "backup_signatures_verified": 21
+    },
+    {
+      "report": "/tmp/pr12-independent-fixed-dead-listener.json",
+      "source_hashes_verified": 78,
+      "checks": 20,
+      "signatures": [
+        {
+          "project": "chakravyuh-network-92a1e4fc",
+          "verified_signatures": 8,
+          "actual_journal_checkpoint_match": true,
+          "actual_pending_custody_fault_retained": false
+        }
+      ]
+    }
+  ],
+  "remaining_owned_containers": [],
+  "remaining_owned_networks": [],
+  "git_status": "",
+  "result": "PASS"
+}

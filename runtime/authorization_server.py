@@ -7,6 +7,8 @@ import atexit
 import json
 import re
 import traceback
+import threading
+from contextlib import contextmanager, ExitStack
 from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 
@@ -16,9 +18,12 @@ from chakravyuh.authorization import Policy, forwarded_workload, peer, request, 
 from chakravyuh.business import ACTIONS, SCOPES, read_body, validate_record
 from chakravyuh.evidence import canonical
 from chakravyuh.sessions import Denied, Registry
+from chakravyuh.sessions import fingerprint
+from psycopg_pool import ConnectionPool
 from chakravyuh.resource_access import ResourceAccess
 from chakravyuh.resource_vault import Issuers
 from chakravyuh.runtime import RuntimeFailure
+from chakravyuh.pressure import Budgets, Limited
 from runtime.transport import TLSServer
 
 
@@ -65,14 +70,18 @@ class Handler(BaseHTTPRequestHandler):
             values = self.headers.get_all("Authorization", [])
             if len(values) != 1 or not re.fullmatch(r"Bearer [a-f0-9]{64}", values[0]):
                 raise Denied("invalid credential")
-            with self.server.registry.guard(values[0][7:]) as identity:
+            with self.server.admit(values[0][7:], stage) as identity:
                 subject = identity["principal"]
                 allowed = self.server.policy.decide(subject, workload, target, action)
                 correlation = self.record(subject, workload, target, stage, action, 200 if allowed else 403)
                 if not allowed:
                     return self.respond(403, {"error": "policy denied", "evidence_correlation_id": correlation}, correlation)
                 if stage == "edge":
-                    return self.respond(200, {"admission": "allowed", "evidence_correlation_id": correlation}, correlation)
+                    # Exit/commit admission leases before Envoy receives this
+                    # preliminary verdict and starts the separately guarded
+                    # execution request. Otherwise a fast handoff briefly
+                    # counts one benign request twice against global capacity.
+                    return 200, {"admission": "allowed", "evidence_correlation_id": correlation}, correlation
                 # This second live guard spans the bounded real backend read and
                 # response. The earlier ext_authz result is never a cached grant.
                 operation = self.server.registry.begin_operation(values[0][7:]) if business else None
@@ -133,6 +142,9 @@ class Handler(BaseHTTPRequestHandler):
                 return self.respond(status, dict(value, evidence_correlation_id=correlation), correlation)
         except Denied:
             status = 403
+        except Limited as error:
+            if error.principal: subject = error.principal
+            status = 429
         except (OSError, ValueError, KeyError, RuntimeFailure, psycopg.Error, http.client.HTTPException) as exc:
             frame = traceback.extract_tb(exc.__traceback__)[-1]
             # Closed diagnostic metadata only: no exception text, headers,
@@ -143,21 +155,50 @@ class Handler(BaseHTTPRequestHandler):
         try:
             correlation = self.record(subject, workload, target, stage, action, status)
         except psycopg.Error:
+            status = 503
             correlation = None
-        self.respond(status, {"error": "access denied" if status == 403 else "authorization unknown",
+        self.respond(status, {"error": "request budget exhausted" if status == 429 else "access denied" if status == 403 else "authorization unknown",
                               "evidence_correlation_id": correlation}, correlation)
 
-    do_GET = handle_call
-    do_POST = handle_call
-    do_PUT = handle_call
-    do_PATCH = handle_call
-    do_DELETE = handle_call
+    def dispatch(self):
+        preliminary = self.handle_call()
+        if preliminary is not None:
+            self.respond(*preliminary)
+
+    do_GET = dispatch
+    do_POST = dispatch
+    do_PUT = dispatch
+    do_PATCH = dispatch
+    do_DELETE = dispatch
 
     def log_message(self, *_):
         pass
 
 
 class Server(TLSServer):
+    @contextmanager
+    def admit(self, token, stage):
+        with ExitStack() as stack:
+            hinted = None
+            if self.pressure:
+                # Attribution only, never an authorization cache. A dedicated
+                # single native connection prevents waiting hint lookups from
+                # taking the nested live-guard/audit pool's reserved capacity.
+                with self.hints.connection() as db:
+                    row = db.execute('SELECT f.principal FROM sessions.credentials c JOIN sessions.families f ON f.id=c.family '
+                        'JOIN sessions.principals p ON p.id=f.principal WHERE c.digest=%s AND NOT c.revoked '
+                        "AND c.expires_at>clock_timestamp() AND f.state='active' AND f.expires_at>clock_timestamp() "
+                        'AND c.epoch=f.epoch AND f.principal_epoch=p.epoch AND p.enabled',
+                        (fingerprint(token),)).fetchone()
+                if row is None: raise Denied('credential denied')
+                hinted = row['principal']
+                stack.enter_context(self.budgets.lease(hinted, consume=stage == 'edge'))
+            if not self.admission_slots.acquire(timeout=.2): raise Limited('executor concurrency exhausted', hinted)
+            stack.callback(self.admission_slots.release)
+            identity = stack.enter_context(self.registry.guard(token))
+            if hinted is not None and hinted != identity['principal']: raise Denied('identity changed')
+            yield identity
+
     def handle_error(self, *_):
         print('{"event":"authorization_handler_failed","state":"unknown"}', flush=True)
 
@@ -165,6 +206,11 @@ class Server(TLSServer):
 if __name__ == "__main__":
     config = json.loads(Path("/run/keys/authorization.json").read_text())
     server = Server(("0.0.0.0", 8443), Handler)
+    server.admission_slots = threading.BoundedSemaphore(3)
+    server.pressure = config.get('pressure_boundary') == 'bounded-executor-v1'
+    server.budgets = Budgets()
+    if config.get('pressure_boundary') and not server.pressure:
+        raise ValueError('unknown pressure configuration')
     server.context = tls_context("/run/keys", "authorizer", server=True)
     server.outbound = tls_context("/run/keys", "authorizer")
     server.policy = Policy(server.outbound, config["policy_revision"])
@@ -172,10 +218,20 @@ if __name__ == "__main__":
     server.registry = Registry({"host": "/run/pg", "dbname": "chakra", "user": "session_service",
         "password": Path("/run/keys/session.password").read_text().strip()}, config["instance"], pool_size=8)
     atexit.register(server.registry.pool.close)
+    if server.pressure:
+        server.hints = ConnectionPool(kwargs=server.registry._connection_options(), min_size=1, max_size=1,
+            num_workers=1, timeout=.1, max_waiting=8, open=True)
+        atexit.register(server.hints.close)
     server.resources = None
     if config.get("encrypted_resources"):
         server.resources = ResourceAccess(server.registry, {"host": "/run/resource-pg", "dbname": "company",
             "user": "resource_controller", "password": Path("/run/keys/resource-controller.password").read_text().strip()},
             Issuers({scope: tls_context("/run/keys", "crypto-issuer-" + scope) for scope in SCOPES}))
         atexit.register(server.resources.pool.close)
+    if server.pressure:
+        from runtime.data_executor import create
+        for scope in ('a','b'):
+            data_server = create(server.context, scope)
+            atexit.register(data_server.pool.close)
+            threading.Thread(target=data_server.serve_forever, name='chakra-data-executor-'+scope, daemon=True).start()
     server.serve_forever()

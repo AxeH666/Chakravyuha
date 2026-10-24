@@ -1,0 +1,7 @@
+{
+  "phase": "reviewer launcher before native fixture",
+  "error": "ModuleNotFoundError: chakravyuh",
+  "cause": "direct observer script invocation lacked repository PYTHONPATH",
+  "native_checks_run": 0,
+  "correction": "explicit repository PYTHONPATH; no product changes"
+}

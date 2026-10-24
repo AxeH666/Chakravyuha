@@ -10,7 +10,7 @@ from pathlib import Path
 import psycopg
 from psycopg_pool import ConnectionPool
 
-from chakravyuh.authorization import Policy, forwarded_workload, peer, resource, tls_context
+from chakravyuh.authorization import Policy, forwarded_workload, peer, request, resource, tls_context
 from chakravyuh.business import ACTIONS, SCOPES, baseline_allowed, read_body
 from chakravyuh.evidence import canonical
 from chakravyuh.sessions import Denied, IDENTITIES, fingerprint
@@ -90,10 +90,18 @@ class Handler(BaseHTTPRequestHandler):
         capabilities = self.headers.get_all("X-Chakra-Data-Capability", [])
         if len(capabilities) != 1 or not re.fullmatch(r"[a-f0-9]{64}", capabilities[0]):
             raise Denied("resource capability required")
-        with self.server.pool.connection() as db:
-            row = db.execute("SELECT * FROM business.perform(%s,%s,%s::jsonb)",
-                (operation, capabilities[0], json.dumps(body) if body is not None else None)).fetchone()
-        if row is None or row[1:3] != (target, action) or row[0] not in (200, 404):
+        if self.server.pressure:
+            status, value, _ = request(self.server.crypto_context, 'authorizer', 'POST', '/perform',
+                body=json.dumps({'operation': operation, 'capability': capabilities[0], 'payload': body}),
+                headers={'Content-Type': 'application/json'}, unix_path='/run/data-rpc/executor.sock')
+            if status != 200 or set(value) != {'effect'}:
+                raise ValueError('data executor denied or unknown')
+            row = value['effect']
+        else:
+            with self.server.pool.connection() as db:
+                row = db.execute("SELECT * FROM business.perform(%s,%s,%s::jsonb)",
+                    (operation, capabilities[0], json.dumps(body) if body is not None else None)).fetchone()
+        if row is None or tuple(row[1:3]) != (target, action) or row[0] not in (200, 404):
             raise ValueError("invalid database effect proof")
         status, ciphertext = row[0], row[3]
         value = {"resource": target, "result": "absent" if status == 404 else "deleted" if action == "delete" else "found",
@@ -119,15 +127,19 @@ if __name__ == "__main__":
     server = TLSServer(("0.0.0.0", 8443), Handler)
     server.scope, server.baseline = config["scope"], config["variant"] == "baseline"
     server.encrypted = config.get("encrypted_resources", False)
+    server.pressure = config.get('pressure_boundary') == 'bounded-executor-v1'
+    if config.get('pressure_boundary') and not server.pressure:
+        raise ValueError('unknown pressure configuration')
     if server.encrypted and server.baseline:
         raise ValueError("contradictory deployment configuration")
     server.revision, server.identities = config["policy_revision"], config.get("identities", {})
     server.context = tls_context("/run/keys", "business", server=True)
     server.crypto_context = tls_context("/run/keys", "business")
     server.policy = Policy(server.crypto_context, server.revision)
-    server.pool = ConnectionPool(kwargs={"host": "/run/business-pg", "dbname": "company", "user": config["db_role"],
-        "password": Path("/run/keys/business.password").read_text().strip(), "connect_timeout": 2,
-        "options": "-c statement_timeout=500 -c lock_timeout=200 -c idle_in_transaction_session_timeout=1000"},
-        min_size=1, max_size=4, timeout=.5, max_waiting=16, open=True)
-    atexit.register(server.pool.close)
+    if not server.pressure:
+        server.pool = ConnectionPool(kwargs={"host": "/run/business-pg", "dbname": "company", "user": config["db_role"],
+            "password": Path("/run/keys/business.password").read_text().strip(), "connect_timeout": 2,
+            "options": "-c statement_timeout=500 -c lock_timeout=200 -c idle_in_transaction_session_timeout=1000"},
+            min_size=1, max_size=4, timeout=.5, max_waiting=16, open=True)
+        atexit.register(server.pool.close)
     server.serve_forever()

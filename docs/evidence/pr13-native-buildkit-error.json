@@ -1,0 +1,27 @@
+{
+  "Name": "chakravyuha/runtime/Evidence.Dockerfile",
+  "Ref": "so3pqth0vk27in1g2jdnf1gw0",
+  "VCSRevision": "f513eaab087cf77def1693ae0cdb7bae439ad942",
+  "StartedAt": "2026-10-24T05:56:59.151698781Z",
+  "CompletedAt": "2026-10-24T05:57:01.532787845Z",
+  "Status": "failed",
+  "NumCachedSteps": 3,
+  "Labels": [
+    {
+      "Name": "com.docker.compose.project",
+      "Value": "chakravyuh-pressure-d1505b15"
+    },
+    {
+      "Name": "com.docker.compose.service",
+      "Value": "evidence"
+    },
+    {
+      "Name": "com.docker.compose.version",
+      "Value": "2.39.2"
+    }
+  ],
+  "error": {
+    "Code": 2,
+    "Message": "failed to prepare extraction snapshot \"extract-441283414-unTA sha256:190cde1206270e2d36bf17aa3fce942841c19b5a3cde0ed52596e9c290735126\": parent snapshot sha256:2880d8f5b0d885194c42fce014c8c433d4a29784169973710efa9d96222fab86 does not exist: not found"
+  }
+}

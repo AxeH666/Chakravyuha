@@ -24,6 +24,7 @@ CONFIGURATION = {'schema': 'encrypted-company-v1', 'resources': list(KEYS),
     'authentication_restore': 'fresh-epoch-only', 'artifact_recovery': 'PR10-not-implemented'}
 ARTIFACT_CONFIGURATION = dict(CONFIGURATION, schema='encrypted-company-v2', artifact_recovery='signed-finite-v1')
 ESCAPE_CONFIGURATION = dict(ARTIFACT_CONFIGURATION, network_boundary='guarded-company-v1')
+PRESSURE_CONFIGURATION = dict(ESCAPE_CONFIGURATION, pressure_boundary='bounded-executor-v1')
 
 
 def require_ciphertext_rows(rows):
@@ -76,17 +77,20 @@ def choose_desktop_ports(manifest):
     observations = []
     for attempt in range(3):
         cid = None
+        phase = 'create'
         try:
             command = ['docker', 'create', '--network', 'bridge', '--read-only', '--cap-drop', 'ALL',
                 '--security-opt', 'no-new-privileges:true', '--user', f"{os.getuid()}:{os.getgid()}",
-                '--pids-limit', '8', '--memory', '16m', '--memory-swap', '16m', '--cpus', '0.1',
+                '--pids-limit', '8', '--memory', '32m', '--memory-swap', '32m', '--cpus', '0.1',
                 '--label', 'io.chakravyuh.owner=' + runtime.OWNER,
                 '--label', 'io.chakravyuh.instance=' + manifest['instance'], '--entrypoint', '/bin/sh']
             for index in range(len(names)):
                 command += ['-p', f'127.0.0.1::{20000 + index}']
             cid = runtime.run(*command, store.IMAGE, '-c', 'sleep 60')
             runtime.ensure_owned(manifest, cid)
+            phase = 'start'
             runtime.run('docker', 'start', cid)
+            phase = 'binding_readback'
             info = runtime.ensure_owned(manifest, cid)
             ports = []
             for index in range(len(names)):
@@ -110,7 +114,12 @@ def choose_desktop_ports(manifest):
             store.write(state / 'desktop-port-check.json', {'observations': observations})
             return
         except runtime.RuntimeFailure:
-            observations.append({'attempt': attempt + 1, 'status': 'failed'})
+            failure = {'attempt': attempt + 1, 'status': 'failed', 'phase': phase}
+            if cid:
+                native = runtime.ensure_owned(manifest, cid)['State']
+                failure.update(runtime_status=native['Status'], runtime_exit_code=native['ExitCode'],
+                    runtime_reported_init_oom='container init was OOM-killed' in native.get('Error', ''))
+            observations.append(failure)
         finally:
             if cid:
                 runtime.ensure_owned(manifest, cid)
@@ -190,6 +199,8 @@ def freeze(manifest):
     state = Path(manifest['state_dir'])
     runtime.ensure_project_owned(manifest)
     from chakravyuh import escape_lab
+    from chakravyuh import pressure_lab
+    pressure_lab.require(manifest)
     escape_lab.require(manifest, workloads=bool(manifest.get('escape_enabled')))
     ids = {}
     for name in QUIESCE:
@@ -265,7 +276,7 @@ def capture(manifest):
             require_ciphertext_rows(rows)
             store.write(directory / 'records.json', rows)
             enabled = manifest.get('artifacts_enabled', False)
-            configuration = ESCAPE_CONFIGURATION if manifest.get('escape_enabled') else ARTIFACT_CONFIGURATION if enabled else CONFIGURATION
+            configuration = PRESSURE_CONFIGURATION if manifest.get('pressure_enabled') else ESCAPE_CONFIGURATION if manifest.get('escape_enabled') else ARTIFACT_CONFIGURATION if enabled else CONFIGURATION
             if manifest.get('escape_enabled') and not enabled:
                 raise runtime.RuntimeFailure('guarded company requires artifact-aware backup')
             store.write(directory / 'configuration.json', configuration)
@@ -303,14 +314,17 @@ def recover(source, snapshot, project):
         if meta['source_instance'] != source['instance'] or meta['source_project'] != source['project']:
             raise runtime.RuntimeFailure('backup source binding mismatch')
         configuration = json.loads((payload / 'configuration.json').read_text())
-        escape = configuration == ESCAPE_CONFIGURATION
-        enabled = configuration in (ARTIFACT_CONFIGURATION, ESCAPE_CONFIGURATION) and meta['schema'] == 'chakravyuh-backup-v2'
+        pressure = configuration == PRESSURE_CONFIGURATION
+        escape = configuration in (ESCAPE_CONFIGURATION, PRESSURE_CONFIGURATION)
+        enabled = configuration in (ARTIFACT_CONFIGURATION, ESCAPE_CONFIGURATION, PRESSURE_CONFIGURATION) and meta['schema'] == 'chakravyuh-backup-v2'
         if not enabled and (configuration != CONFIGURATION or meta['schema'] != 'chakravyuh-backup-v1'):
             raise runtime.RuntimeFailure('unsupported backup configuration')
         if not enabled and (custody / 'artifacts').exists():
             raise runtime.RuntimeFailure('artifact custody requires artifact-aware backup')
         if not escape and (custody / 'escape-required.json').exists():
             raise runtime.RuntimeFailure('required network boundary missing from backup')
+        if not pressure and (custody / 'pressure-required.json').exists():
+            raise runtime.RuntimeFailure('required pressure boundary missing from backup')
         artifact_custody = None
         if enabled:
             from chakravyuh import artifact_store
@@ -328,6 +342,9 @@ def recover(source, snapshot, project):
             if escape:
                 from chakravyuh import escape_lab
                 escape_lab.enable(restored)
+            if pressure:
+                from chakravyuh import pressure_lab
+                pressure_lab.enable(restored)
             state = Path(restored['state_dir'])
             # Source authentication files, session rows and old operation grants
             # are deliberately absent from the payload. All are fresh here.

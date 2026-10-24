@@ -1,0 +1,27 @@
+services:
+  business-a:
+    memswap_limit: 128m
+    volumes: !override
+      - ${CHAKRA_STATE_DIR}/pki/ca.crt:/run/keys/ca.crt:ro
+      - ${CHAKRA_STATE_DIR}/pki/business-a.crt:/run/keys/business.crt:ro
+      - ${CHAKRA_STATE_DIR}/pki/business-a.key:/run/keys/business.key:ro
+      - ${CHAKRA_STATE_DIR}/business-a.json:/run/keys/business.json:ro
+      - ${CHAKRA_STATE_DIR}/pressure-rpc/a:/run/data-rpc:ro
+      - ${CHAKRA_STATE_DIR}/escape/resolv.conf:/etc/resolv.conf:ro
+  business-b:
+    memswap_limit: 128m
+    volumes: !override
+      - ${CHAKRA_STATE_DIR}/pki/ca.crt:/run/keys/ca.crt:ro
+      - ${CHAKRA_STATE_DIR}/pki/business-b.crt:/run/keys/business.crt:ro
+      - ${CHAKRA_STATE_DIR}/pki/business-b.key:/run/keys/business.key:ro
+      - ${CHAKRA_STATE_DIR}/business-b.json:/run/keys/business.json:ro
+      - ${CHAKRA_STATE_DIR}/pressure-rpc/b:/run/data-rpc:ro
+      - ${CHAKRA_STATE_DIR}/escape/resolv.conf:/etc/resolv.conf:ro
+  authorizer:
+    memswap_limit: 128m
+    volumes:
+      - ${CHAKRA_STATE_DIR}/protected-a.password:/run/keys/data-a.password:ro
+      - ${CHAKRA_STATE_DIR}/protected-b.password:/run/keys/data-b.password:ro
+      - ${CHAKRA_STATE_DIR}/pressure-rpc:/run/data-rpc
+  protected-db:
+    memswap_limit: 256m

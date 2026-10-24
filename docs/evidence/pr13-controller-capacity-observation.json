@@ -1,0 +1,10 @@
+{
+  "scope": "owned legacy resource regression, reduced counts",
+  "project": "chakravyuh-resource-6aebc7b4",
+  "regression_result": "PASS",
+  "checks": 76,
+  "observed_pool_connection_limit_refusal": true,
+  "stderr_sha256": "dc34d151c4a6bc46d5d4f1169d4327ddec9f78a6e210ce4a940aa1c433b9346d",
+  "controller_limit": 4,
+  "limitation": "Transient trusted-controller pool refusal recovered during the regression. This is not proof of reserved capacity for the future simultaneous broker/supervisor/reconciliation topology; FW-12/14 and PR18 must validate that topology."
+}

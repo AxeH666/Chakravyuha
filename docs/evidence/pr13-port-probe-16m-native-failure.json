@@ -1,0 +1,27 @@
+{
+  "project": "chakravyuh-pressure-4f94f3c7-fresh",
+  "attempts": [],
+  "create": {
+    "exit": 0,
+    "stderr": ""
+  },
+  "start": {
+    "exit": 1,
+    "stderr": "Error response from daemon: failed to create task for container: failed to create shim task: OCI runtime create failed: runc create failed: unable to start container process: container init was OOM-killed (memory limit too low?): unknown\nError: failed to start containers: 04153af297f0ff57cc4868143ff6d3bc10d32dec96c018b94eb7cc78296c3ac2\n"
+  },
+  "state": {
+    "Status": "created",
+    "Running": false,
+    "Paused": false,
+    "Restarting": false,
+    "OOMKilled": false,
+    "Dead": false,
+    "Pid": 0,
+    "ExitCode": 128,
+    "Error": "failed to create task for container: failed to create shim task: OCI runtime create failed: runc create failed: unable to start container process: container init was OOM-killed (memory limit too low?): unknown",
+    "StartedAt": "0001-01-01T00:00:00Z",
+    "FinishedAt": "0001-01-01T00:00:00Z"
+  },
+  "ports": {},
+  "cleanup_remaining": []
+}
