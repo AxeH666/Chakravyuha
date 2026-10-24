@@ -1,0 +1,14 @@
+services:
+  protected-db:
+    volumes:
+      - ${CHAKRA_STATE_DIR}/resource-controller.password:/run/keys/resource-controller.password:ro
+      - ./resource-init.sql:/run/keys/resource-init.sql:ro
+  authorizer:
+    networks: [vault_ingress]
+    volumes:
+      - ${CHAKRA_STATE_DIR}/pki/crypto-issuer-a.crt:/run/keys/crypto-issuer-a.crt:ro
+      - ${CHAKRA_STATE_DIR}/pki/crypto-issuer-a.key:/run/keys/crypto-issuer-a.key:ro
+      - ${CHAKRA_STATE_DIR}/pki/crypto-issuer-b.crt:/run/keys/crypto-issuer-b.crt:ro
+      - ${CHAKRA_STATE_DIR}/pki/crypto-issuer-b.key:/run/keys/crypto-issuer-b.key:ro
+      - ${CHAKRA_STATE_DIR}/resource-controller.password:/run/keys/resource-controller.password:ro
+      - ${CHAKRA_STATE_DIR}/protected-pgsocket:/run/resource-pg:ro

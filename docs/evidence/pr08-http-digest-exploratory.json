@@ -1,0 +1,19 @@
+{
+  "project": "chakravyuh-resource-http-9a425812",
+  "result": "PASS",
+  "phase": "http",
+  "checks": {
+    "login": true,
+    "authorized_decrypted_read": true,
+    "cross_scope_denied": true,
+    "authorized_encrypted_update": true,
+    "updated_plaintext_readback": true,
+    "stored_update_ciphertext_only": true,
+    "all_db_grants_fenced": true,
+    "registered_resource_operations_drained": true,
+    "revoked_session_denied": true
+  },
+  "read_status": 200,
+  "update_status": 200,
+  "cleanup": "owned containers removed"
+}

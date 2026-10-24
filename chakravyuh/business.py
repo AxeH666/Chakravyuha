@@ -34,7 +34,7 @@ def validate_record(target, value):
     return value
 
 
-def read_body(handler, target):
+def read_body(handler, target, *, encrypted=False):
     lengths = handler.headers.get_all("Content-Length", [])
     if handler.headers.get("Transfer-Encoding") or len(lengths) > 1:
         raise Denied("ambiguous body")
@@ -43,7 +43,7 @@ def read_body(handler, target):
             raise Denied("unexpected body")
         return None
     if (len(lengths) != 1 or not re.fullmatch(r"[0-9]{1,4}", lengths[0])
-            or not 1 <= int(lengths[0]) <= 2048
+            or not 1 <= int(lengths[0]) <= (8192 if encrypted else 2048)
             or handler.headers.get_all("Content-Type", []) != ["application/json"]):
         raise Denied("bounded JSON required")
     def unique(pairs):
@@ -55,6 +55,11 @@ def read_body(handler, target):
         return result
     try:
         value = json.loads(handler.rfile.read(int(lengths[0])), object_pairs_hook=unique)
+        if encrypted:
+            if (not isinstance(value, dict) or set(value) != {"ciphertext"} or not isinstance(value["ciphertext"], str)
+                    or not re.fullmatch(r"vault:v[0-9]+:[A-Za-z0-9+/=]{1,4096}", value["ciphertext"])):
+                raise Denied("invalid encrypted payload")
+            return value
         return validate_record(target, value)
     except (ValueError, TypeError, RecursionError) as exc:
         raise Denied("invalid JSON") from exc

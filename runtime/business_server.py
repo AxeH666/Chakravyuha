@@ -14,6 +14,7 @@ from chakravyuh.authorization import Policy, forwarded_workload, peer, resource,
 from chakravyuh.business import ACTIONS, SCOPES, baseline_allowed, read_body
 from chakravyuh.evidence import canonical
 from chakravyuh.sessions import Denied, IDENTITIES, fingerprint
+from chakravyuh.runtime import RuntimeFailure
 from runtime.transport import TLSServer
 
 
@@ -26,7 +27,7 @@ class Handler(BaseHTTPRequestHandler):
             target, action = resource(self.path), ACTIONS.get(self.command, "unsupported")
             if target not in SCOPES[self.server.scope]:
                 raise Denied("wrong service")
-            body = read_body(self, target)
+            body = read_body(self, target, encrypted=self.server.encrypted)
             if self.server.baseline:
                 if peer(self.connection) != "chakra-edge":
                     raise Denied("invalid peer")
@@ -49,30 +50,33 @@ class Handler(BaseHTTPRequestHandler):
                     raise Denied("invalid identity")
                 if not self.server.policy.decide(subject, workload, target, action):
                     raise Denied("independent policy denied")
-            with self.server.pool.connection() as db:
-                if action == "read":
-                    row = db.execute("SELECT payload FROM business.records WHERE resource=%s", (target,)).fetchone()
-                elif action == "update":
-                    row = db.execute("UPDATE business.records SET payload=%s::jsonb WHERE resource=%s RETURNING payload",
-                                     (json.dumps(body), target)).fetchone()
-                elif action == "delete":
-                    row = db.execute("DELETE FROM business.records WHERE resource=%s RETURNING payload", (target,)).fetchone()
-                else:
-                    raise Denied("unsupported operation")
-                status = 200 if row else 404
-                value = {"resource": target, "result": "absent" if not row else "deleted" if action == "delete" else "found",
-                         "policy_revision": self.server.revision, "operation_id": operation}
-                if row and action != "delete":
-                    value["record"] = row[0]
-                if operation:
-                    # Commit receipt and mutation together. Admission does not
-                    # assert completion; a lost response remains UNKNOWN upstream.
-                    db.execute("INSERT INTO business.receipts (operation,resource,action,status) VALUES (%s,%s,%s,%s)",
-                               (operation, target, action, status))
+            if self.server.encrypted:
+                status, value = self.encrypted_effect(target, action, operation, body)
+            else:
+                with self.server.pool.connection() as db:
+                    if action == "read":
+                        row = db.execute("SELECT payload FROM business.records WHERE resource=%s", (target,)).fetchone()
+                    elif action == "update":
+                        row = db.execute("UPDATE business.records SET payload=%s::jsonb WHERE resource=%s RETURNING payload",
+                                         (json.dumps(body), target)).fetchone()
+                    elif action == "delete":
+                        row = db.execute("DELETE FROM business.records WHERE resource=%s RETURNING payload", (target,)).fetchone()
+                    else:
+                        raise Denied("unsupported operation")
+                    status = 200 if row else 404
+                    value = {"resource": target, "result": "absent" if not row else "deleted" if action == "delete" else "found",
+                             "policy_revision": self.server.revision, "operation_id": operation}
+                    if row and action != "delete":
+                        value["record"] = row[0]
+                    if operation:
+                        # Commit receipt and mutation together. Admission does not
+                        # assert completion; a lost response remains UNKNOWN upstream.
+                        db.execute("INSERT INTO business.receipts (operation,resource,action,status) VALUES (%s,%s,%s,%s)",
+                                   (operation, target, action, status))
             # No response before COMMIT succeeds, including deferred triggers.
         except Denied:
             status, value = 403, {"error": "business access denied"}
-        except (OSError, ValueError, KeyError, psycopg.Error, http.client.HTTPException):
+        except (OSError, ValueError, KeyError, RuntimeFailure, psycopg.Error, http.client.HTTPException):
             status, value = 503, {"error": "business outcome unknown"}
         payload = canonical(value)
         self.send_response(status)
@@ -81,6 +85,24 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         self.end_headers()
         self.wfile.write(payload)
+
+    def encrypted_effect(self, target, action, operation, body):
+        capabilities = self.headers.get_all("X-Chakra-Data-Capability", [])
+        if len(capabilities) != 1 or not re.fullmatch(r"[a-f0-9]{64}", capabilities[0]):
+            raise Denied("resource capability required")
+        with self.server.pool.connection() as db:
+            row = db.execute("SELECT * FROM business.perform(%s,%s,%s::jsonb)",
+                (operation, capabilities[0], json.dumps(body) if body is not None else None)).fetchone()
+        if row is None or row[1:3] != (target, action) or row[0] not in (200, 404):
+            raise ValueError("invalid database effect proof")
+        status, ciphertext = row[0], row[3]
+        value = {"resource": target, "result": "absent" if status == 404 else "deleted" if action == "delete" else "found",
+                 "policy_revision": self.server.revision, "operation_id": operation}
+        if status == 200 and action == "read":
+            value["ciphertext"] = ciphertext["ciphertext"]
+        # The trusted executor verifies the native ciphertext digest and performs
+        # scoped decryption. No reusable decrypt handle enters this workload.
+        return status, value
 
     do_GET = handle_call
     do_PUT = handle_call
@@ -96,9 +118,13 @@ if __name__ == "__main__":
     config = json.loads(Path("/run/keys/business.json").read_text())
     server = TLSServer(("0.0.0.0", 8443), Handler)
     server.scope, server.baseline = config["scope"], config["variant"] == "baseline"
+    server.encrypted = config.get("encrypted_resources", False)
+    if server.encrypted and server.baseline:
+        raise ValueError("contradictory deployment configuration")
     server.revision, server.identities = config["policy_revision"], config.get("identities", {})
     server.context = tls_context("/run/keys", "business", server=True)
-    server.policy = Policy(tls_context("/run/keys", "business"), server.revision)
+    server.crypto_context = tls_context("/run/keys", "business")
+    server.policy = Policy(server.crypto_context, server.revision)
     server.pool = ConnectionPool(kwargs={"host": "/run/business-pg", "dbname": "company", "user": config["db_role"],
         "password": Path("/run/keys/business.password").read_text().strip(), "connect_timeout": 2,
         "options": "-c statement_timeout=500 -c lock_timeout=200 -c idle_in_transaction_session_timeout=1000"},

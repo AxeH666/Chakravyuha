@@ -23,7 +23,7 @@ CREATE TABLE sessions.credentials (
 CREATE TABLE sessions.operations (
   id text PRIMARY KEY, family text NOT NULL REFERENCES sessions.families(id),
   epoch bigint NOT NULL, instance text NOT NULL, opened_at timestamptz NOT NULL DEFAULT clock_timestamp(),
-  closed_at timestamptz
+  closed_at timestamptz, resources jsonb NOT NULL DEFAULT '{}'
 );
 CREATE TABLE sessions.audit (
   sequence bigserial PRIMARY KEY, subject text NOT NULL, outcome text NOT NULL,

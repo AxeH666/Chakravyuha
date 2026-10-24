@@ -1,0 +1,79 @@
+{
+  "checks": {
+    "pki/vault.key_unsafe_permissions_refused": true,
+    "vault-audit_unsafe_permissions_refused": true,
+    "socket_symlink_refused": true,
+    "retained_state_down_up_stays_initialized_and_sealed": true,
+    "operator_cannot_decrypt_export_widen_or_remove_unassigned_identity": true,
+    "service_resource_aliases_do_not_expand_scope": false,
+    "bearer_own_scope_remains_exposed_with_other_valid_certificate_as_documented": true,
+    "second_down_up_does_not_auto_unseal": true,
+    "ciphertext_and_scoped_token_survive_down_up_with_explicit_unseal": true,
+    "deleted_login_role_stays_deleted_after_down_up": true,
+    "revoked_root_stays_revoked_after_down_up": true
+  },
+  "observations": [
+    {
+      "probe": "operator_forbidden",
+      "path": "transit/decrypt/billing_a",
+      "status": 403,
+      "plaintext_returned": false
+    },
+    {
+      "probe": "operator_forbidden",
+      "path": "transit/export/encryption-key/billing_a",
+      "status": 403,
+      "plaintext_returned": false
+    },
+    {
+      "probe": "operator_forbidden",
+      "path": "transit/backup/billing_a",
+      "status": 403,
+      "plaintext_returned": false
+    },
+    {
+      "probe": "operator_forbidden",
+      "path": "transit/keys/billing_a/config",
+      "status": 403,
+      "plaintext_returned": false
+    },
+    {
+      "probe": "operator_forbidden",
+      "path": "auth/token/create",
+      "status": 403,
+      "plaintext_returned": false
+    },
+    {
+      "probe": "operator_forbidden",
+      "path": "auth/cert/certs/vault-operator",
+      "status": 403,
+      "plaintext_returned": false
+    },
+    {
+      "probe": "operator_forbidden",
+      "path": "identity/entity/id/5a5f74b5-9833-48cb-ae9f-75cd6ff126e1",
+      "status": 403,
+      "plaintext_returned": false
+    },
+    {
+      "probe": "service_boundary_alias",
+      "path": "transit/decrypt/customer_a",
+      "status": 403,
+      "plaintext_returned": false
+    },
+    {
+      "probe": "service_boundary_alias",
+      "path": "transit/decrypt/billing_a/../customer_a",
+      "status": 307,
+      "plaintext_returned": false
+    },
+    {
+      "probe": "service_boundary_alias",
+      "path": "transit/decrypt/%63ustomer_a",
+      "status": 403,
+      "plaintext_returned": false
+    }
+  ],
+  "result": "FAIL",
+  "cleanup": "owned fixture stopped; private state retained"
+}

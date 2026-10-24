@@ -1,0 +1,16 @@
+{
+  "project": "chakravyuh-resource-smoke-1890e96e",
+  "result": "PASS",
+  "checks": {
+    "all_fixtures_encrypted_by_actual_vault_before_db_start": true,
+    "actual_scoped_capability_read": true,
+    "exact_authorized_decrypt": true,
+    "single_use_vault_token_cannot_be_reused": true,
+    "database_capability_cannot_be_reused": true,
+    "direct_mutation_forged_receipt_grant_read_and_role_assumption_denied": true,
+    "function_rechecks_actual_app_resource_scope": true,
+    "fenced_capability_denied": true,
+    "grant_binds_exact_mutation_payload": true
+  },
+  "cleanup": "owned containers removed"
+}

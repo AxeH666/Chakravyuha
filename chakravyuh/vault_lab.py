@@ -23,10 +23,24 @@ def compose(manifest, *args):
 
 
 def bootstrap(project):
-    with socket.socket() as evidence_port, socket.socket() as vault_port:
-        evidence_port.bind(("127.0.0.1", 0)); vault_port.bind(("127.0.0.1", 0))
+    with socket.socket() as evidence_port:
+        evidence_port.bind(("127.0.0.1", 0))
         manifest = evidence_lab.bootstrap(project, evidence_port.getsockname()[1])
-        manifest["vault_port"] = vault_port.getsockname()[1]
+    return configure(manifest)
+
+
+def configure(manifest):
+    """Add private Vault state to a fresh owner-created component manifest."""
+    occupied = {manifest["port"], manifest.get("session_port"), *manifest.get("ports", {}).values()}
+    for _ in range(32):
+        with socket.socket() as vault_port:
+            vault_port.bind(("127.0.0.1", 0))
+            candidate = vault_port.getsockname()[1]
+        if candidate not in occupied:
+            manifest["vault_port"] = candidate
+            break
+    else:
+        raise runtime.RuntimeFailure("distinct Vault port unavailable")
     state = Path(manifest["state_dir"])
     previous = os.umask(0o077)
     try:
@@ -74,7 +88,7 @@ listener "tcp" {
     return manifest
 
 
-def start(manifest):
+def start(manifest, *, vault_only=False):
     runtime.preflight(); runtime.ensure_project_owned(manifest)
     state = Path(manifest["state_dir"])
     if state.is_symlink() or state.stat().st_mode & 0o077 or state.stat().st_uid != manifest["uid"]:
@@ -94,19 +108,20 @@ def start(manifest):
     if sock.is_symlink() or (sock.exists() and (not stat.S_ISSOCK(sock.stat().st_mode)
             or stat.S_IMODE(sock.stat().st_mode) != 0o700 or sock.stat().st_uid != manifest["uid"])):
         raise runtime.RuntimeFailure("private PostgreSQL socket required")
-    compose(manifest, "up", "-d", "--build")
-    database = compose(manifest, "ps", "-q", "evidence-db")
-    runtime.ensure_owned(manifest, database)
+    compose(manifest, "up", "-d", "--build", *(("vault",) if vault_only else ()))
+    database = None if vault_only else compose(manifest, "ps", "-q", "evidence-db")
+    if database:
+        runtime.ensure_owned(manifest, database)
     deadline = time.monotonic() + 40
     while time.monotonic() < deadline:
         try:
-            if runtime.run("docker", "exec", database, "cat", "/proc/1/comm") != "postgres":
+            if database and runtime.run("docker", "exec", database, "cat", "/proc/1/comm") != "postgres":
                 time.sleep(.1)
                 continue
             status, health, _ = Client(manifest).call("GET", "sys/health")
             if (status in (200, 501, 503) and type(health.get("sealed")) is bool
-                    and evidence_lab.request(manifest, "GET", "/health", identity="operator")[0] == 200
-                    and sock.is_socket() and stat.S_IMODE(sock.stat().st_mode) == 0o700):
+                    and (vault_only or (evidence_lab.request(manifest, "GET", "/health", identity="operator")[0] == 200
+                         and sock.is_socket() and stat.S_IMODE(sock.stat().st_mode) == 0o700))):
                 return health
         except (OSError, ValueError, http.client.HTTPException):
             pass
@@ -127,7 +142,7 @@ def unseal(manifest):
     raise runtime.RuntimeFailure("Vault unseal did not reach active state")
 
 
-def provision(manifest):
+def provision(manifest, *, configure_extra=None):
     state = Path(manifest["state_dir"])
     custody_path = state / "operator-custody.json"
     client = Client(manifest, timeout=30)
@@ -167,6 +182,9 @@ def provision(manifest):
         client.require("PUT", "sys/policies/acl/vault-operator", {"policy": json.dumps(configured["vault-operator"])})
         (state / "vault-identities.json").write_text(json.dumps(entities))
         (state / "vault-policies.json").write_text(json.dumps(configured, sort_keys=True))
+        if configure_extra is not None:
+            # Owner-only fresh provisioning hook; never mounted into workloads.
+            configure_extra(manifest, client)
         client.require("POST", "auth/token/revoke-self")
         if client.call("GET", "auth/token/lookup-self")[0] != 403:
             raise runtime.RuntimeFailure("bootstrap root revocation unverified")

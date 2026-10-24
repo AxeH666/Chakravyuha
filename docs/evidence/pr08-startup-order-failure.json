@@ -1,0 +1,9 @@
+{
+  "project": "chakravyuh-resource-smoke-5cc92be3",
+  "result": "FAIL",
+  "checks": {
+    "all_fixtures_encrypted_by_actual_vault_before_db_start": true
+  },
+  "failure_type": "RuntimeFailure",
+  "cleanup": "owned containers removed"
+}

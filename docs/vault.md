@@ -162,6 +162,21 @@ ciphertexts and 100 revoked-token attempts, with zero observed out-of-scope
 plaintext bytes. The signed evidence bundle contains 536 verified records.
 Vault-only revoke-plus-denied-decrypt p95 was 61.180 ms (maximum 68.670 ms); this
 includes the serialized evidence observer and does not establish full G02.
-See [the source-attributed report](evidence/pr07-vault.json). All 28 shared recorder regression checks also passed; independent review is pending.
+See [the source-attributed report](evidence/pr07-vault.json). All 28 shared recorder regression checks also passed; independent review passed at the exact head recorded below.
 The [signed, redacted bundle](evidence/pr07-vault-bundle.json) is verifiable with
 the public key and pinned checkpoint in the report.
+
+## Independent review and merge
+
+Separate reviewer `/root/review_pr02` approved exact head
+`7c95484c5aa0a8a3deaa83d4374e6a53b179973b` after independently rerunning all 55 unit,
+41 Vault and 28 recorder checks. Vault-only p95 was 57.391ms, maximum75.848ms.
+Additional operator, unsafe-mount and retained-state lifecycle checks passed. A
+malformed-path expectation initially failed on HTTP307; following its exact
+same-origin destination returned403 with no plaintext. Both observations remain
+in `evidence/pr07-independent-extra.json` and
+`evidence/pr07-independent-redirect.json`. No ACL bypass was demonstrated.
+
+[PR #7](https://github.com/AxeH666/Chakravyuha/pull/7) merged as
+`51373774d7425ad0b52a6b5fe393b89f4f63dba9`; local/remote feature branches were
+deleted and references pruned. Approval covers the component boundary only.

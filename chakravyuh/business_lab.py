@@ -39,8 +39,13 @@ def compose(manifest, *args):
     environment = runtime.environment(manifest)
     environment["CHAKRA_SESSION_PORT"] = str(manifest["session_port"])
     environment.update({f"CHAKRA_{name.upper().replace('-', '_')}_PORT": str(port) for name, port in manifest["ports"].items()})
+    extra = []
+    if manifest.get("encrypted_resources"):
+        environment["CHAKRA_VAULT_PORT"] = str(manifest["vault_port"])
+        extra = ["-f", str(runtime.ROOT / "runtime/vault-compose.yaml"),
+                 "-f", str(runtime.ROOT / "runtime/resource-compose.yaml")]
     return runtime.run("docker", "compose", "-f", str(evidence_lab.COMPOSE), "-f", str(session_lab.COMPOSE),
-        "-f", str(authorization_lab.COMPOSE), "-f", str(COMPOSE), "-p", manifest["project"], *args,
+        "-f", str(authorization_lab.COMPOSE), "-f", str(COMPOSE), *extra, "-p", manifest["project"], *args,
         env=environment, timeout=180)
 
 
@@ -118,6 +123,9 @@ def db_config(manifest, variant="protected", role="postgres"):
 def start(manifest):
     runtime.preflight()
     runtime.ensure_project_owned(manifest)
+    if manifest.get("encrypted_resources"):
+        from chakravyuh.resource_lab import require_encrypted_seed
+        require_encrypted_seed(manifest)
     # Validate every bind source before Desktop can create an absent file as a directory.
     state = Path(manifest["state_dir"])
     if (state.is_symlink() or not state.is_dir() or state.stat().st_mode & 0o077

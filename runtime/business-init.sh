@@ -5,6 +5,7 @@ psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" <<'S
 \set password_b `cat /run/keys/b.password`
 \set fixture `cat /run/keys/records.json`
 \set variant `cat /run/keys/variant`
+BEGIN;
 REVOKE ALL ON DATABASE company FROM PUBLIC;
 REVOKE CREATE ON SCHEMA public FROM PUBLIC;
 CREATE ROLE app_a LOGIN PASSWORD :'password_a' NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION NOBYPASSRLS;
@@ -42,4 +43,10 @@ DROP POLICY scope_a ON business.records;
 DROP POLICY scope_b ON business.records;
 CREATE POLICY baseline_scope ON business.records TO app_a,app_b USING (true) WITH CHECK (true);
 \endif
+SELECT :'variant' = 'protected-encrypted' AS is_encrypted \gset
+\if :is_encrypted
+\set controller_password `cat /run/keys/resource-controller.password`
+\i /run/keys/resource-init.sql
+\endif
+COMMIT;
 SQL

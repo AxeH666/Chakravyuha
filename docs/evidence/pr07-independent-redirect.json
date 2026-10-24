@@ -1,0 +1,9 @@
+{
+  "purpose": "investigate reviewer unexpected 307; original failure retained",
+  "initial_status": 307,
+  "redirect_location": "/v1/transit/decrypt/customer_a",
+  "initial_plaintext_returned": false,
+  "followed_status": 403,
+  "followed_plaintext_returned": false,
+  "result": "PASS"
+}
