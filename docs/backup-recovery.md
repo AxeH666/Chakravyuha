@@ -5,7 +5,7 @@ cleanup and unsigned audit-envelope fields—were fixed and independently retest
 The reviewer passed 67 unit, 69 native and 16 additional adversarial schema cases,
 including three exact restores. See the approval record below. No full G11,
 independent-storage, native-Linux or product acceptance is claimed. The measured
-latency target remains failed. PR10 artifact integration is in progress.
+latency target remains failed. PR10 artifact integration is independently reviewed and merged.
 
 The owner CLI uses Restic 0.19.1 pinned by image digest, in a non-root container
 with no network, dropped capabilities, a read-only root filesystem and bounded
@@ -231,7 +231,7 @@ All six deployments were removed; feature branches were deleted and references
 pruned. Reports are `docs/evidence/pr09-independent-fixed-*.json`.
 Earlier run measurements above remain historical evidence. Both original
 blockers are closed. Full G11, independent storage/custody and native Linux remain
-NOT TESTED; G16 remains failed. PR10 artifact integration is in progress.
+NOT TESTED; G16 remains failed. PR10 artifact integration is independently reviewed and merged.
 
 PR10 introduces an explicit artifact-aware v2 payload. The v1 format retains its
 historical `PR10-not-implemented` configuration literal for compatibility with

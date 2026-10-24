@@ -1,8 +1,8 @@
-# Protected artifact lifecycle — PR10 in progress
+# Protected artifact lifecycle — PR10 merged
 
 This component protects a finite synthetic application source, configuration and
-build for each of two scopes. Self-review is complete; independent review and
-full product acceptance are pending. The final artifact run passed all 81 native
+build for each of two scopes. Self-review and separate AI review passed; PR10 is merged.
+Full product acceptance remains incomplete. The final artifact run passed all 81 native
 checks with 84 unit tests. The complete legacy backup regression passed 69 checks.
 Artifact recovery took 34.30 s in the final standalone run. All owned deployments
 were removed. Earlier concurrent and failed runs remain separately retained.
@@ -171,3 +171,5 @@ restores in 40.61/30.85/29.59 s and all six deployments removed. It overlapped t
 artifact probe observer changed afterward; all product enforcement/shared backup
 source hashes remain identical, as verified in
 `docs/evidence/pr10-regression-source-attribution.json`.
+
+Independent PR10 review reran 84 unit, 81 artifact, 20 additional adversarial and 69 legacy backup checks. All passed; nine deployments were cleaned. It reconciled all 62 input hashes and verified 22 artifact audit signatures, four launch receipts/output hashes and 21 backup audit signatures. Reports are retained as `evidence/pr10-independent-*.json`. Recovery timings were concurrent observations: artifact 41.68 s, legacy 34.19/32.04/31.77 s. Full product and deferred gates remain unchanged.

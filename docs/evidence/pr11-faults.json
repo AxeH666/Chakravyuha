@@ -1,0 +1,746 @@
+{
+  "component": "trap-native-faults",
+  "component_result": "PASS",
+  "checks": {
+    "missing_signing_key_create_fails": true,
+    "failed_registration_leaves_no_container_or_false_event": true,
+    "missing_signing_key_stop_fails_before_effect": true,
+    "unconfirmed_stop_not_claimed": true,
+    "native_runtime_drift_rejected": true,
+    "native_runtime_repair_restores_exact_identity": true,
+    "concurrent_reset_has_exactly_one_new_generation": true,
+    "normal_recovery_after_native_faults": true,
+    "post_start_persistence_failure_reported": true,
+    "post_start_failure_cleans_actual_container_without_false_started_event": true,
+    "uncertain_generation_not_silently_reused": true,
+    "source_inputs_unchanged": true
+  },
+  "project": "chakravyuh-trap-fault-61e66193",
+  "source_inputs": {
+    "chakravyuh/__init__.py": "41c447c39a408eb6e23a7fbe62700a3d652ca05c57ca40ffe9acda1483ef2ddd",
+    "chakravyuh/acceptance.py": "6202ee91b4dc592495a414521ed6147e1f874f63eb5b065b6b9eb98b241661b3",
+    "chakravyuh/artifact_lab.py": "80ac172c7c3ce87d5dc530d1b474d2e390b7e06267ffa2be86d4416fd18ce779",
+    "chakravyuh/artifact_probe.py": "e80e02fb78c9e3d4ad4241cc54fd69822a5cfaf1e1ad73f82673f7691bbe1ccd",
+    "chakravyuh/artifact_store.py": "a8c25e8f99e30c0e3f0a4d57f926eeba778b824fe6d14001aa3efa9fac6bd7ee",
+    "chakravyuh/artifact_vault.py": "c6b7ce395878713a4e2deec2cb0404681cbe0e6886c2697d1d411265f80bc8cd",
+    "chakravyuh/authorization.py": "a67fc1466e589f75ffe10c864533d701bf9c0fb7b63f112bb4d7178956392171",
+    "chakravyuh/authorization_lab.py": "112e80275bff7bae6fe24cac9c9b138c358c620790bfc6fbd536ae7a3d3ca7df",
+    "chakravyuh/authorization_probe.py": "0592900bfd9120a7c495605d29db394d49e8344dccfd3fcf64539cffdb341d81",
+    "chakravyuh/backup_lab.py": "b690fa380d9d0247f92b972ccd4ece5584fa3292ce48e00d6dbedd506811626a",
+    "chakravyuh/backup_probe.py": "d3025f896b3e1ed286b17ac00a668b4b139f680b983743e6076a7f8e13e6384f",
+    "chakravyuh/backup_store.py": "628fea48c96d9503241532343fa791ebdfe754788f697c771e63b263953c3bbc",
+    "chakravyuh/backup_vault.py": "ea101dc58d12186fe5a2b5497538f228f30f55bc42211a4890051092fb61ccd9",
+    "chakravyuh/business.py": "9e8c60aa8f5e86c6d7db382b29bc3ca5dd6d89c0acab63d0ac16d88eb8538dd6",
+    "chakravyuh/business_lab.py": "7c061539f7991fb0409129012402177c0fae3d59794e690ff82b99210c61ad7a",
+    "chakravyuh/business_probe.py": "188125f8365917ca0d28eeabad622acb4dc6e4c99588e2a9d597650200412629",
+    "chakravyuh/evidence.py": "87d9166f9f6a7ceec55a3025c25a622760f870fe26f0d5e8f20fec28a23b3622",
+    "chakravyuh/evidence_lab.py": "e2e02922d098868f7fe88b3973c37c63b0745b6e49ff8f45a10a6f45fba64fb8",
+    "chakravyuh/resource_access.py": "9abb2abadecee746ef67d69aaeb125d3894bde2f40c82fa5764da7e584c14135",
+    "chakravyuh/resource_benchmark.py": "863cf83cb5c99ca7900b2c9fb612062050603b2673a5a2d9380afa9dc40b2d5e",
+    "chakravyuh/resource_fault_probe.py": "31c25ffbf07943a2e9a3eda4101a6a0df194159008ba1283dcfaaf24d435132d",
+    "chakravyuh/resource_lab.py": "a9b92cdb4dd879eec3cc595c4eadd1d8b07367de6d3c9c1328f8c1ea5eed245b",
+    "chakravyuh/resource_probe.py": "a514dc7776b1bee5bc821a3aa2c041b3ec05cfa45de7bbfd370e0877ea0a9412",
+    "chakravyuh/resource_validation.py": "d3670f6f5dc8c99b512e72b77a1caf0b6edcd8cdfc8713e095d0107e6e774ef1",
+    "chakravyuh/resource_vault.py": "0d09ab298232062e4104b3e4311b79ebd1c0bc8813e5564bff374ab6ceffdb02",
+    "chakravyuh/runtime.py": "278700b40b49da08f47e7742d8befc19ce37bc192ba56aafcc8a46217c5f3dd5",
+    "chakravyuh/session_lab.py": "e69bc21bef80784909d022440bbb22dc00138915822d40cb48f2af0cff7f2470",
+    "chakravyuh/session_probe.py": "fbfbae8aedc5fbd52eadb5edc47ddd7a8d3444ad1d46b95663b0c5fe7b2e94c4",
+    "chakravyuh/sessions.py": "d850a05bb9d001d58127eeef787c8e5db48b64ac665fad990dd1bb9442fb6bfd",
+    "chakravyuh/trap_fault_probe.py": "e2605147a51f0ff1caacbda435d03656f5a0243b8f46fc1bfc51b9f284e7155f",
+    "chakravyuh/trap_lab.py": "3c7641a9c685988ab6b6a641ea140067715d007022e6a61bc576d85df4465dea",
+    "chakravyuh/trap_probe.py": "40046140cc92796b4a5d1febd25944a34842ac909e3b5e8ab1a08ad909bca0a7",
+    "chakravyuh/trap_registry.py": "4d4be0169413db7dc7cba0d3f8903b29e3c2a987fa7a938b42d4561cd6960ac0",
+    "chakravyuh/vault.py": "fc5f98484a475d54353c1c69d8078537caee12d29985126a8bfd47608e301dde",
+    "chakravyuh/vault_audit.py": "1bcac3cd08a0ac403d655b23e27fd97ce8ce53f4f75dab0c006d7d1e80b74d85",
+    "chakravyuh/vault_lab.py": "4b5d09a9f5fa431bd4fb64f1c51067fe8e2cad9a02c7a399dd302bce44509a93",
+    "chakravyuh/vault_probe.py": "5a024eae5578e89f8abf69bd1b452ca7fa000f614ecb19776b036f87f1aea60a",
+    "runtime/Dockerfile": "5b2db3baec1a1cec799dcddda168cd1f516851b96aed3195309673dd0c770fc7",
+    "runtime/Evidence.Dockerfile": "31a2c9d9589b1cc11b52ac7dbf0ab4caebff12321c63d1e18ff4ad97649c7f3e",
+    "runtime/artifact_loader.py": "f62ee586c3f2cb19a38854fd244df8dd3dce6c26d7871f6bf50b033100afdc54",
+    "runtime/authorization-compose.yaml": "8c6e915afa0db1ff0e7158771a52142d7b93a19618e979305e4558fb2eea5f69",
+    "runtime/authorization-init.sh": "b6f729c376d4f4c1488510408334959f1c56ec721a546ac33d60d9a7c103bd9a",
+    "runtime/authorization_fixture.py": "0353220492a459fa2ae83055c07118c512b108665821316de14d492c8855284b",
+    "runtime/authorization_server.py": "24b3a265e5a68ba63a662bf287649dfc55c7715ed3794e8aa9a7ea3665ccd189",
+    "runtime/business-compose.yaml": "a677510b1d4959e381ce94377a60044c8834ad64aae65f7fc3da032617225a6f",
+    "runtime/business-init.sh": "5c75ba63c27b18576b1c983e0690679d1a2ecc42b5a1e299bbf387547703ef98",
+    "runtime/business_server.py": "c9ed3315e916519f5deb731b2298e7ecdced641e7d39873f40927c24ba103e2f",
+    "runtime/compose.yaml": "c9a0210744b22ac3fab5426dd94ec6d48004456073f0ef41f8c153f53e75214c",
+    "runtime/evidence-compose.yaml": "40b80ad28d60161dca39ef9ef27865d01a55e8af2a50ff395ea14ed741d9889e",
+    "runtime/evidence-init.sh": "37c76e5a4ac1114abae99e6dc10cdbdfe4043a02947f9d1b3ff86c6432e416f3",
+    "runtime/evidence_server.py": "5b4268db78f62a55d7026eddba5f241ae0d73ff72b6486dd09e3880a1228719e",
+    "runtime/probe.py": "28f2ec6c260913484e2119717195b2c3d9500dc447f99d59b753489aac5db8a6",
+    "runtime/requirements.txt": "743b612416fa95d58c32094bf42279245dfb5748ef8a0d84b6f98397bf6ded87",
+    "runtime/resource-compose.yaml": "d49ed2c00d5e03e832f47e3e384487fbe09e2303eae48f3fa681a420e3787733",
+    "runtime/resource-init.sql": "f9b4f44bf90c49b32474e1af8ff29a1637289c2ad6a6498c54689b92cc087d7c",
+    "runtime/session-compose.yaml": "68b8e4ed39376361cc2bff6318d311bc3474a5645c400d8a9363fcb70666ed4e",
+    "runtime/session-init.sh": "dfa1da1293aa4ab8d25101a371864bebf35e0151e293cdd9c1624651c9170023",
+    "runtime/session_server.py": "1eda3709533e67abe1a79318528054d93100dce573f0fb2c8f7f7a51ff67f5b3",
+    "runtime/transport.py": "8b2b909e284bc2696f1f27766379d72fd5c96eb3d07ab0e5cca908c94b8cbac1",
+    "runtime/trap_worker.py": "fe6e97ce8576569eb8d0127d5e35b7c54e272fce2f11c0e1164770d963715a72",
+    "runtime/vault-compose.yaml": "1927836391bca56d67d5f3f5da5ebcebd34c4ab9f3a1535518c6af7ca4b23ed3",
+    "policy/api.rego": "a34f701e02c818184be12c0cea481f21f4f5e5597dde8aa80c3b2e695a026139",
+    "policy/authorization.rego": "4939c63c1ed0de09cace1b1d2ceaa83c5e733c2de504ec994c091a5fd8274af7",
+    "policy/authorization_test.rego": "3f46250fbfff771d2586cf1ebb9ca125a3a9cc5d1a36d41b38550e11d80cad41",
+    "tests/fixtures/resource_rogue.py": "8a51a4cccc97611de261934000fd6100fc12fa47bfeda63594249fc57fbb68ad",
+    "contracts/business-baseline-v1.json": "396a30eafe4883296103b42216dba87f0fa1a12fdfdc3f2cec02650ef9a979cc",
+    "uv.lock": "2bbb84d1680a038eb869236f78311f7396319836a9b5be3deaf0903f6d67a569"
+  },
+  "product_acceptance": "NOT TESTED",
+  "registry_entries": [
+    {
+      "signature": "8a3b25afc0408fcf8ed4709b84045ba683e884632ffcb83e31bbe33f30818c3cb1ccc637b36a6ba40fc08688327e3519dfa600dab540d38fb8c6e2573e3d1601",
+      "value": {
+        "action": "registered",
+        "correlation": "39cf1a01085d4bf7b6431ee2958b433c",
+        "descriptor": {
+          "container_id": "28371833c8980a3cd875161e3bb1563b2fe706efa3a5a26741fd7a37a35e2658",
+          "generation": 1,
+          "id": "40994ebde91d4e28a49f1c01058d770d",
+          "image_id": "sha256:6a0e06f5ba0b373d051aabd3fffb9b873f27f9a2a3a14bcbe37dee6f0e3bbc70",
+          "runtime_sha256": "e8cc40770052bf83cb2e6b6d14e77e7f3cf0d94996a13144b64d77e614c7c875",
+          "slot": "decoy",
+          "worker_sha256": "fe6e97ce8576569eb8d0127d5e35b7c54e272fce2f11c0e1164770d963715a72"
+        },
+        "instance": "66998022dc0e488ca5fb21bff91f8588",
+        "previous": "0000000000000000000000000000000000000000000000000000000000000000",
+        "recorded_ns": 1792809010399328447,
+        "schema": "trap-event-v1",
+        "sequence": 1
+      }
+    },
+    {
+      "signature": "4ff5c072160c7dd9e1ec5ef6bddf53adbcf0ca7c3eae8aabba77daea75cec27410cfd67aa0a1eb2c74c8f0cbfdf226ca6bf15ae9b4a33e9f18488717d239950c",
+      "value": {
+        "action": "start_authorized",
+        "correlation": "39cf1a01085d4bf7b6431ee2958b433c",
+        "descriptor": {
+          "container_id": "28371833c8980a3cd875161e3bb1563b2fe706efa3a5a26741fd7a37a35e2658",
+          "generation": 1,
+          "id": "40994ebde91d4e28a49f1c01058d770d",
+          "image_id": "sha256:6a0e06f5ba0b373d051aabd3fffb9b873f27f9a2a3a14bcbe37dee6f0e3bbc70",
+          "runtime_sha256": "e8cc40770052bf83cb2e6b6d14e77e7f3cf0d94996a13144b64d77e614c7c875",
+          "slot": "decoy",
+          "worker_sha256": "fe6e97ce8576569eb8d0127d5e35b7c54e272fce2f11c0e1164770d963715a72"
+        },
+        "instance": "66998022dc0e488ca5fb21bff91f8588",
+        "previous": "dd3748c451a577dbdddb7a391bc40229df69eb61f10127e3dd0cc17d75832d99",
+        "recorded_ns": 1792809010419799901,
+        "schema": "trap-event-v1",
+        "sequence": 2
+      }
+    },
+    {
+      "signature": "94a35e3c5b77df33be915573e68a4b48b5c70f64d61129e7a3d5af20495966c2a81c8c57fa9da99a75d284d57e4ddc58fd1cfdfcffc622737a8f5562dafce701",
+      "value": {
+        "action": "started",
+        "correlation": "39cf1a01085d4bf7b6431ee2958b433c",
+        "descriptor": {
+          "container_id": "28371833c8980a3cd875161e3bb1563b2fe706efa3a5a26741fd7a37a35e2658",
+          "generation": 1,
+          "id": "40994ebde91d4e28a49f1c01058d770d",
+          "image_id": "sha256:6a0e06f5ba0b373d051aabd3fffb9b873f27f9a2a3a14bcbe37dee6f0e3bbc70",
+          "runtime_sha256": "e8cc40770052bf83cb2e6b6d14e77e7f3cf0d94996a13144b64d77e614c7c875",
+          "slot": "decoy",
+          "worker_sha256": "fe6e97ce8576569eb8d0127d5e35b7c54e272fce2f11c0e1164770d963715a72"
+        },
+        "instance": "66998022dc0e488ca5fb21bff91f8588",
+        "previous": "92af591c30bf49bccd3711be7429c777ece7b166ca083e69af8cf2ddb337cdcd",
+        "recorded_ns": 1792809010849974363,
+        "schema": "trap-event-v1",
+        "sequence": 3
+      }
+    },
+    {
+      "signature": "5d86edca2aa53dca88c7f58f00a20d3394dfd8a494a0b28ccaa54fb536345e6e8e29bea02c7a456d184112eabc25f9e7179856df0c9571430c3e6c3d9374b304",
+      "value": {
+        "action": "stop_authorized",
+        "correlation": "d9c6fcedb8a64fa587e91a685b24ea83",
+        "descriptor": {
+          "container_id": "28371833c8980a3cd875161e3bb1563b2fe706efa3a5a26741fd7a37a35e2658",
+          "generation": 1,
+          "id": "40994ebde91d4e28a49f1c01058d770d",
+          "image_id": "sha256:6a0e06f5ba0b373d051aabd3fffb9b873f27f9a2a3a14bcbe37dee6f0e3bbc70",
+          "runtime_sha256": "e8cc40770052bf83cb2e6b6d14e77e7f3cf0d94996a13144b64d77e614c7c875",
+          "slot": "decoy",
+          "worker_sha256": "fe6e97ce8576569eb8d0127d5e35b7c54e272fce2f11c0e1164770d963715a72"
+        },
+        "instance": "66998022dc0e488ca5fb21bff91f8588",
+        "previous": "0cd4300c36606a98dbef3a2116f004c98b2e0d03b6a7fbcbe042d46b1ddc2d32",
+        "recorded_ns": 1792809011154517817,
+        "schema": "trap-event-v1",
+        "sequence": 4
+      }
+    },
+    {
+      "signature": "b9cbb2aaa83a9f3c98052b3cd51517f962e82c041fa2952ace533aa8a932e95af2fc7ae6de3424c5491739d936e2dc20ab3bf0b0b2268021e49bae7e344c9706",
+      "value": {
+        "action": "stopped",
+        "correlation": "d9c6fcedb8a64fa587e91a685b24ea83",
+        "descriptor": {
+          "container_id": "28371833c8980a3cd875161e3bb1563b2fe706efa3a5a26741fd7a37a35e2658",
+          "generation": 1,
+          "id": "40994ebde91d4e28a49f1c01058d770d",
+          "image_id": "sha256:6a0e06f5ba0b373d051aabd3fffb9b873f27f9a2a3a14bcbe37dee6f0e3bbc70",
+          "runtime_sha256": "e8cc40770052bf83cb2e6b6d14e77e7f3cf0d94996a13144b64d77e614c7c875",
+          "slot": "decoy",
+          "worker_sha256": "fe6e97ce8576569eb8d0127d5e35b7c54e272fce2f11c0e1164770d963715a72"
+        },
+        "instance": "66998022dc0e488ca5fb21bff91f8588",
+        "previous": "0dd1da6eddeb43bf2cfb982eda461816d01ab92e369ef08d6de1fda5f3fb382a",
+        "recorded_ns": 1792809012620830634,
+        "schema": "trap-event-v1",
+        "sequence": 5
+      }
+    },
+    {
+      "signature": "52bc86b634146a8244db50dabd087ce9bf49b5a5326ee6b3ed2503ddb3c50cfda68cef580d9a49d2bc5cb2c36ba4fe76774d6128fa51166b4e01a9b60e48b403",
+      "value": {
+        "action": "remove_authorized",
+        "correlation": "a61af08fb14144299ee9935705993df0",
+        "descriptor": {
+          "container_id": "28371833c8980a3cd875161e3bb1563b2fe706efa3a5a26741fd7a37a35e2658",
+          "generation": 1,
+          "id": "40994ebde91d4e28a49f1c01058d770d",
+          "image_id": "sha256:6a0e06f5ba0b373d051aabd3fffb9b873f27f9a2a3a14bcbe37dee6f0e3bbc70",
+          "runtime_sha256": "e8cc40770052bf83cb2e6b6d14e77e7f3cf0d94996a13144b64d77e614c7c875",
+          "slot": "decoy",
+          "worker_sha256": "fe6e97ce8576569eb8d0127d5e35b7c54e272fce2f11c0e1164770d963715a72"
+        },
+        "instance": "66998022dc0e488ca5fb21bff91f8588",
+        "previous": "e7d544a0e72c8a468ae5fbc1eeb2d2d7f6a4123a151cb6a3ba570001b524655b",
+        "recorded_ns": 1792809012678271776,
+        "schema": "trap-event-v1",
+        "sequence": 6
+      }
+    },
+    {
+      "signature": "3f5b65a3f46cb02ff581c669cebe595dab4bd501bf5a2c42171f1d7ae8da967e80f72a1b5f87ddf0ecd4859e01a2eb78eee274d0ae3431d8229985a8f7223d06",
+      "value": {
+        "action": "removed",
+        "correlation": "a61af08fb14144299ee9935705993df0",
+        "descriptor": {
+          "container_id": "28371833c8980a3cd875161e3bb1563b2fe706efa3a5a26741fd7a37a35e2658",
+          "generation": 1,
+          "id": "40994ebde91d4e28a49f1c01058d770d",
+          "image_id": "sha256:6a0e06f5ba0b373d051aabd3fffb9b873f27f9a2a3a14bcbe37dee6f0e3bbc70",
+          "runtime_sha256": "e8cc40770052bf83cb2e6b6d14e77e7f3cf0d94996a13144b64d77e614c7c875",
+          "slot": "decoy",
+          "worker_sha256": "fe6e97ce8576569eb8d0127d5e35b7c54e272fce2f11c0e1164770d963715a72"
+        },
+        "instance": "66998022dc0e488ca5fb21bff91f8588",
+        "previous": "83fbc34608b56c9ac2edc138ccd6e3391c5cfc082e24f6749d830ca6d8916d9e",
+        "recorded_ns": 1792809012929157983,
+        "schema": "trap-event-v1",
+        "sequence": 7
+      }
+    },
+    {
+      "signature": "0f72f9f972c7c3d90f545b07adbfa3a7c0c5cafb6900ae38f1b8168c10c4a1b7a33a7324e8ad06d73dbdf1d491bc39fb50ee8e0863e48567468e20d1f9dd8c0e",
+      "value": {
+        "action": "registered",
+        "correlation": "22fcc5534b60427aaea3dbcc69aedb56",
+        "descriptor": {
+          "container_id": "7806159a961a9726e82e9ba245aacb841261fee253bdde02762724b606df88aa",
+          "generation": 2,
+          "id": "5519bd4be4004815952969a7e7ec5d39",
+          "image_id": "sha256:6a0e06f5ba0b373d051aabd3fffb9b873f27f9a2a3a14bcbe37dee6f0e3bbc70",
+          "runtime_sha256": "333f7b4994672439b4a9537af77666e9cadce86a1e8ca61ff0bae35ae6a6668e",
+          "slot": "decoy",
+          "worker_sha256": "fe6e97ce8576569eb8d0127d5e35b7c54e272fce2f11c0e1164770d963715a72"
+        },
+        "instance": "66998022dc0e488ca5fb21bff91f8588",
+        "previous": "88a2f749a17c55184e49d4b9ab6a431fbc2cbed86f35b21f584b1528c1a18d6d",
+        "recorded_ns": 1792809013816054532,
+        "schema": "trap-event-v1",
+        "sequence": 8
+      }
+    },
+    {
+      "signature": "4b033255befaf4b277bf5bc6350432ed0f4591f3357cf0ad46912b54ef2cd8f11f6f7bbe760ce946271a7d62ab25d53c3ceb99c6efba21f5a8690705415fe60a",
+      "value": {
+        "action": "start_authorized",
+        "correlation": "22fcc5534b60427aaea3dbcc69aedb56",
+        "descriptor": {
+          "container_id": "7806159a961a9726e82e9ba245aacb841261fee253bdde02762724b606df88aa",
+          "generation": 2,
+          "id": "5519bd4be4004815952969a7e7ec5d39",
+          "image_id": "sha256:6a0e06f5ba0b373d051aabd3fffb9b873f27f9a2a3a14bcbe37dee6f0e3bbc70",
+          "runtime_sha256": "333f7b4994672439b4a9537af77666e9cadce86a1e8ca61ff0bae35ae6a6668e",
+          "slot": "decoy",
+          "worker_sha256": "fe6e97ce8576569eb8d0127d5e35b7c54e272fce2f11c0e1164770d963715a72"
+        },
+        "instance": "66998022dc0e488ca5fb21bff91f8588",
+        "previous": "c0355d9bed5a82d401975dc1b9713749cc5d090151b5755e517929fcdcb6b911",
+        "recorded_ns": 1792809013831009911,
+        "schema": "trap-event-v1",
+        "sequence": 9
+      }
+    },
+    {
+      "signature": "16958e40ec40bca244f95ff7a8513c69c30ae1fd4c4daa7804316a68f4236f8b9bfb29e7bfe61ef637f09a3f12ad1bab92ca68f2c75956185c7d93f79809db08",
+      "value": {
+        "action": "started",
+        "correlation": "22fcc5534b60427aaea3dbcc69aedb56",
+        "descriptor": {
+          "container_id": "7806159a961a9726e82e9ba245aacb841261fee253bdde02762724b606df88aa",
+          "generation": 2,
+          "id": "5519bd4be4004815952969a7e7ec5d39",
+          "image_id": "sha256:6a0e06f5ba0b373d051aabd3fffb9b873f27f9a2a3a14bcbe37dee6f0e3bbc70",
+          "runtime_sha256": "333f7b4994672439b4a9537af77666e9cadce86a1e8ca61ff0bae35ae6a6668e",
+          "slot": "decoy",
+          "worker_sha256": "fe6e97ce8576569eb8d0127d5e35b7c54e272fce2f11c0e1164770d963715a72"
+        },
+        "instance": "66998022dc0e488ca5fb21bff91f8588",
+        "previous": "cce240a23455f499ca80226893a65858088a179a6630580c73efe8abdebe65d5",
+        "recorded_ns": 1792809014192046749,
+        "schema": "trap-event-v1",
+        "sequence": 10
+      }
+    },
+    {
+      "signature": "0e31b830ebc9c438a397ddb973ff596bcf225ae58a827c836b2befc3b57e08f2c93d4be27956c5fc8fa562fd75d360430efe337e243c8b106c0f94efb4da9100",
+      "value": {
+        "action": "stop_authorized",
+        "correlation": "0347bbf23f9141e3ab5f382f2dba97d2",
+        "descriptor": {
+          "container_id": "7806159a961a9726e82e9ba245aacb841261fee253bdde02762724b606df88aa",
+          "generation": 2,
+          "id": "5519bd4be4004815952969a7e7ec5d39",
+          "image_id": "sha256:6a0e06f5ba0b373d051aabd3fffb9b873f27f9a2a3a14bcbe37dee6f0e3bbc70",
+          "runtime_sha256": "333f7b4994672439b4a9537af77666e9cadce86a1e8ca61ff0bae35ae6a6668e",
+          "slot": "decoy",
+          "worker_sha256": "fe6e97ce8576569eb8d0127d5e35b7c54e272fce2f11c0e1164770d963715a72"
+        },
+        "instance": "66998022dc0e488ca5fb21bff91f8588",
+        "previous": "ccbcd654be4159abf435d121731dfbb046e9142d1cec7f84815a6619a10e5492",
+        "recorded_ns": 1792809014279194163,
+        "schema": "trap-event-v1",
+        "sequence": 11
+      }
+    },
+    {
+      "signature": "7803ad4d12adf9413bf5e9ed0ffd61f1198e6cd50744843c9ff99ed9c2ae316981a7f96484919dd50da2eb31736397dff59d044ea6e92181b8af64e9079b7803",
+      "value": {
+        "action": "stopped",
+        "correlation": "0347bbf23f9141e3ab5f382f2dba97d2",
+        "descriptor": {
+          "container_id": "7806159a961a9726e82e9ba245aacb841261fee253bdde02762724b606df88aa",
+          "generation": 2,
+          "id": "5519bd4be4004815952969a7e7ec5d39",
+          "image_id": "sha256:6a0e06f5ba0b373d051aabd3fffb9b873f27f9a2a3a14bcbe37dee6f0e3bbc70",
+          "runtime_sha256": "333f7b4994672439b4a9537af77666e9cadce86a1e8ca61ff0bae35ae6a6668e",
+          "slot": "decoy",
+          "worker_sha256": "fe6e97ce8576569eb8d0127d5e35b7c54e272fce2f11c0e1164770d963715a72"
+        },
+        "instance": "66998022dc0e488ca5fb21bff91f8588",
+        "previous": "c454e31560c8355e93c28bc3b8ba231f1bc3737dcc73e16261373c46ccba1880",
+        "recorded_ns": 1792809015809647189,
+        "schema": "trap-event-v1",
+        "sequence": 12
+      }
+    },
+    {
+      "signature": "11942971fcafb312a1444fb45a3d0a4d91b4a23aafa50ce944340957634b56407da7d1746c0b2f079bc6321d3eca0352a067f2a7267e91aa8e60ee4d2f91e10b",
+      "value": {
+        "action": "remove_authorized",
+        "correlation": "df64762feffb4508aa8e652f361770a7",
+        "descriptor": {
+          "container_id": "7806159a961a9726e82e9ba245aacb841261fee253bdde02762724b606df88aa",
+          "generation": 2,
+          "id": "5519bd4be4004815952969a7e7ec5d39",
+          "image_id": "sha256:6a0e06f5ba0b373d051aabd3fffb9b873f27f9a2a3a14bcbe37dee6f0e3bbc70",
+          "runtime_sha256": "333f7b4994672439b4a9537af77666e9cadce86a1e8ca61ff0bae35ae6a6668e",
+          "slot": "decoy",
+          "worker_sha256": "fe6e97ce8576569eb8d0127d5e35b7c54e272fce2f11c0e1164770d963715a72"
+        },
+        "instance": "66998022dc0e488ca5fb21bff91f8588",
+        "previous": "6848d2766c8f1b7dc8b58c5990a294b0db031339544b8f832a91cc49de9f7fca",
+        "recorded_ns": 1792809015880894283,
+        "schema": "trap-event-v1",
+        "sequence": 13
+      }
+    },
+    {
+      "signature": "4e5efc75df856e4702a446abb81d46c6670821b1b9b6553383ecc26ee862d94839d7565a8ed722d0aaa98095cf92533313961b8861ad5d00d69bacc65da2b40a",
+      "value": {
+        "action": "removed",
+        "correlation": "df64762feffb4508aa8e652f361770a7",
+        "descriptor": {
+          "container_id": "7806159a961a9726e82e9ba245aacb841261fee253bdde02762724b606df88aa",
+          "generation": 2,
+          "id": "5519bd4be4004815952969a7e7ec5d39",
+          "image_id": "sha256:6a0e06f5ba0b373d051aabd3fffb9b873f27f9a2a3a14bcbe37dee6f0e3bbc70",
+          "runtime_sha256": "333f7b4994672439b4a9537af77666e9cadce86a1e8ca61ff0bae35ae6a6668e",
+          "slot": "decoy",
+          "worker_sha256": "fe6e97ce8576569eb8d0127d5e35b7c54e272fce2f11c0e1164770d963715a72"
+        },
+        "instance": "66998022dc0e488ca5fb21bff91f8588",
+        "previous": "ec5aca6c9370c913c3e15d55d99d846d8b324902c0b796791820ad606ee7260a",
+        "recorded_ns": 1792809016131310426,
+        "schema": "trap-event-v1",
+        "sequence": 14
+      }
+    }
+  ],
+  "post_start_fault_cleanup_ms": 2214.6047950009233,
+  "post_start_native_observations": [
+    {
+      "container_id": "073eb3f89175c97a1d50dd93826a33802fc2b6afb96013e9519d8087b5379638",
+      "state": {
+        "Status": "running",
+        "Running": true,
+        "Paused": false,
+        "Restarting": false,
+        "OOMKilled": false,
+        "Dead": false,
+        "Pid": 93539,
+        "ExitCode": 0,
+        "Error": "",
+        "StartedAt": "2026-10-24T02:30:17.312294535Z",
+        "FinishedAt": "0001-01-01T00:00:00Z"
+      }
+    }
+  ],
+  "final_registry_entries": [
+    {
+      "signature": "8a3b25afc0408fcf8ed4709b84045ba683e884632ffcb83e31bbe33f30818c3cb1ccc637b36a6ba40fc08688327e3519dfa600dab540d38fb8c6e2573e3d1601",
+      "value": {
+        "action": "registered",
+        "correlation": "39cf1a01085d4bf7b6431ee2958b433c",
+        "descriptor": {
+          "container_id": "28371833c8980a3cd875161e3bb1563b2fe706efa3a5a26741fd7a37a35e2658",
+          "generation": 1,
+          "id": "40994ebde91d4e28a49f1c01058d770d",
+          "image_id": "sha256:6a0e06f5ba0b373d051aabd3fffb9b873f27f9a2a3a14bcbe37dee6f0e3bbc70",
+          "runtime_sha256": "e8cc40770052bf83cb2e6b6d14e77e7f3cf0d94996a13144b64d77e614c7c875",
+          "slot": "decoy",
+          "worker_sha256": "fe6e97ce8576569eb8d0127d5e35b7c54e272fce2f11c0e1164770d963715a72"
+        },
+        "instance": "66998022dc0e488ca5fb21bff91f8588",
+        "previous": "0000000000000000000000000000000000000000000000000000000000000000",
+        "recorded_ns": 1792809010399328447,
+        "schema": "trap-event-v1",
+        "sequence": 1
+      }
+    },
+    {
+      "signature": "4ff5c072160c7dd9e1ec5ef6bddf53adbcf0ca7c3eae8aabba77daea75cec27410cfd67aa0a1eb2c74c8f0cbfdf226ca6bf15ae9b4a33e9f18488717d239950c",
+      "value": {
+        "action": "start_authorized",
+        "correlation": "39cf1a01085d4bf7b6431ee2958b433c",
+        "descriptor": {
+          "container_id": "28371833c8980a3cd875161e3bb1563b2fe706efa3a5a26741fd7a37a35e2658",
+          "generation": 1,
+          "id": "40994ebde91d4e28a49f1c01058d770d",
+          "image_id": "sha256:6a0e06f5ba0b373d051aabd3fffb9b873f27f9a2a3a14bcbe37dee6f0e3bbc70",
+          "runtime_sha256": "e8cc40770052bf83cb2e6b6d14e77e7f3cf0d94996a13144b64d77e614c7c875",
+          "slot": "decoy",
+          "worker_sha256": "fe6e97ce8576569eb8d0127d5e35b7c54e272fce2f11c0e1164770d963715a72"
+        },
+        "instance": "66998022dc0e488ca5fb21bff91f8588",
+        "previous": "dd3748c451a577dbdddb7a391bc40229df69eb61f10127e3dd0cc17d75832d99",
+        "recorded_ns": 1792809010419799901,
+        "schema": "trap-event-v1",
+        "sequence": 2
+      }
+    },
+    {
+      "signature": "94a35e3c5b77df33be915573e68a4b48b5c70f64d61129e7a3d5af20495966c2a81c8c57fa9da99a75d284d57e4ddc58fd1cfdfcffc622737a8f5562dafce701",
+      "value": {
+        "action": "started",
+        "correlation": "39cf1a01085d4bf7b6431ee2958b433c",
+        "descriptor": {
+          "container_id": "28371833c8980a3cd875161e3bb1563b2fe706efa3a5a26741fd7a37a35e2658",
+          "generation": 1,
+          "id": "40994ebde91d4e28a49f1c01058d770d",
+          "image_id": "sha256:6a0e06f5ba0b373d051aabd3fffb9b873f27f9a2a3a14bcbe37dee6f0e3bbc70",
+          "runtime_sha256": "e8cc40770052bf83cb2e6b6d14e77e7f3cf0d94996a13144b64d77e614c7c875",
+          "slot": "decoy",
+          "worker_sha256": "fe6e97ce8576569eb8d0127d5e35b7c54e272fce2f11c0e1164770d963715a72"
+        },
+        "instance": "66998022dc0e488ca5fb21bff91f8588",
+        "previous": "92af591c30bf49bccd3711be7429c777ece7b166ca083e69af8cf2ddb337cdcd",
+        "recorded_ns": 1792809010849974363,
+        "schema": "trap-event-v1",
+        "sequence": 3
+      }
+    },
+    {
+      "signature": "5d86edca2aa53dca88c7f58f00a20d3394dfd8a494a0b28ccaa54fb536345e6e8e29bea02c7a456d184112eabc25f9e7179856df0c9571430c3e6c3d9374b304",
+      "value": {
+        "action": "stop_authorized",
+        "correlation": "d9c6fcedb8a64fa587e91a685b24ea83",
+        "descriptor": {
+          "container_id": "28371833c8980a3cd875161e3bb1563b2fe706efa3a5a26741fd7a37a35e2658",
+          "generation": 1,
+          "id": "40994ebde91d4e28a49f1c01058d770d",
+          "image_id": "sha256:6a0e06f5ba0b373d051aabd3fffb9b873f27f9a2a3a14bcbe37dee6f0e3bbc70",
+          "runtime_sha256": "e8cc40770052bf83cb2e6b6d14e77e7f3cf0d94996a13144b64d77e614c7c875",
+          "slot": "decoy",
+          "worker_sha256": "fe6e97ce8576569eb8d0127d5e35b7c54e272fce2f11c0e1164770d963715a72"
+        },
+        "instance": "66998022dc0e488ca5fb21bff91f8588",
+        "previous": "0cd4300c36606a98dbef3a2116f004c98b2e0d03b6a7fbcbe042d46b1ddc2d32",
+        "recorded_ns": 1792809011154517817,
+        "schema": "trap-event-v1",
+        "sequence": 4
+      }
+    },
+    {
+      "signature": "b9cbb2aaa83a9f3c98052b3cd51517f962e82c041fa2952ace533aa8a932e95af2fc7ae6de3424c5491739d936e2dc20ab3bf0b0b2268021e49bae7e344c9706",
+      "value": {
+        "action": "stopped",
+        "correlation": "d9c6fcedb8a64fa587e91a685b24ea83",
+        "descriptor": {
+          "container_id": "28371833c8980a3cd875161e3bb1563b2fe706efa3a5a26741fd7a37a35e2658",
+          "generation": 1,
+          "id": "40994ebde91d4e28a49f1c01058d770d",
+          "image_id": "sha256:6a0e06f5ba0b373d051aabd3fffb9b873f27f9a2a3a14bcbe37dee6f0e3bbc70",
+          "runtime_sha256": "e8cc40770052bf83cb2e6b6d14e77e7f3cf0d94996a13144b64d77e614c7c875",
+          "slot": "decoy",
+          "worker_sha256": "fe6e97ce8576569eb8d0127d5e35b7c54e272fce2f11c0e1164770d963715a72"
+        },
+        "instance": "66998022dc0e488ca5fb21bff91f8588",
+        "previous": "0dd1da6eddeb43bf2cfb982eda461816d01ab92e369ef08d6de1fda5f3fb382a",
+        "recorded_ns": 1792809012620830634,
+        "schema": "trap-event-v1",
+        "sequence": 5
+      }
+    },
+    {
+      "signature": "52bc86b634146a8244db50dabd087ce9bf49b5a5326ee6b3ed2503ddb3c50cfda68cef580d9a49d2bc5cb2c36ba4fe76774d6128fa51166b4e01a9b60e48b403",
+      "value": {
+        "action": "remove_authorized",
+        "correlation": "a61af08fb14144299ee9935705993df0",
+        "descriptor": {
+          "container_id": "28371833c8980a3cd875161e3bb1563b2fe706efa3a5a26741fd7a37a35e2658",
+          "generation": 1,
+          "id": "40994ebde91d4e28a49f1c01058d770d",
+          "image_id": "sha256:6a0e06f5ba0b373d051aabd3fffb9b873f27f9a2a3a14bcbe37dee6f0e3bbc70",
+          "runtime_sha256": "e8cc40770052bf83cb2e6b6d14e77e7f3cf0d94996a13144b64d77e614c7c875",
+          "slot": "decoy",
+          "worker_sha256": "fe6e97ce8576569eb8d0127d5e35b7c54e272fce2f11c0e1164770d963715a72"
+        },
+        "instance": "66998022dc0e488ca5fb21bff91f8588",
+        "previous": "e7d544a0e72c8a468ae5fbc1eeb2d2d7f6a4123a151cb6a3ba570001b524655b",
+        "recorded_ns": 1792809012678271776,
+        "schema": "trap-event-v1",
+        "sequence": 6
+      }
+    },
+    {
+      "signature": "3f5b65a3f46cb02ff581c669cebe595dab4bd501bf5a2c42171f1d7ae8da967e80f72a1b5f87ddf0ecd4859e01a2eb78eee274d0ae3431d8229985a8f7223d06",
+      "value": {
+        "action": "removed",
+        "correlation": "a61af08fb14144299ee9935705993df0",
+        "descriptor": {
+          "container_id": "28371833c8980a3cd875161e3bb1563b2fe706efa3a5a26741fd7a37a35e2658",
+          "generation": 1,
+          "id": "40994ebde91d4e28a49f1c01058d770d",
+          "image_id": "sha256:6a0e06f5ba0b373d051aabd3fffb9b873f27f9a2a3a14bcbe37dee6f0e3bbc70",
+          "runtime_sha256": "e8cc40770052bf83cb2e6b6d14e77e7f3cf0d94996a13144b64d77e614c7c875",
+          "slot": "decoy",
+          "worker_sha256": "fe6e97ce8576569eb8d0127d5e35b7c54e272fce2f11c0e1164770d963715a72"
+        },
+        "instance": "66998022dc0e488ca5fb21bff91f8588",
+        "previous": "83fbc34608b56c9ac2edc138ccd6e3391c5cfc082e24f6749d830ca6d8916d9e",
+        "recorded_ns": 1792809012929157983,
+        "schema": "trap-event-v1",
+        "sequence": 7
+      }
+    },
+    {
+      "signature": "0f72f9f972c7c3d90f545b07adbfa3a7c0c5cafb6900ae38f1b8168c10c4a1b7a33a7324e8ad06d73dbdf1d491bc39fb50ee8e0863e48567468e20d1f9dd8c0e",
+      "value": {
+        "action": "registered",
+        "correlation": "22fcc5534b60427aaea3dbcc69aedb56",
+        "descriptor": {
+          "container_id": "7806159a961a9726e82e9ba245aacb841261fee253bdde02762724b606df88aa",
+          "generation": 2,
+          "id": "5519bd4be4004815952969a7e7ec5d39",
+          "image_id": "sha256:6a0e06f5ba0b373d051aabd3fffb9b873f27f9a2a3a14bcbe37dee6f0e3bbc70",
+          "runtime_sha256": "333f7b4994672439b4a9537af77666e9cadce86a1e8ca61ff0bae35ae6a6668e",
+          "slot": "decoy",
+          "worker_sha256": "fe6e97ce8576569eb8d0127d5e35b7c54e272fce2f11c0e1164770d963715a72"
+        },
+        "instance": "66998022dc0e488ca5fb21bff91f8588",
+        "previous": "88a2f749a17c55184e49d4b9ab6a431fbc2cbed86f35b21f584b1528c1a18d6d",
+        "recorded_ns": 1792809013816054532,
+        "schema": "trap-event-v1",
+        "sequence": 8
+      }
+    },
+    {
+      "signature": "4b033255befaf4b277bf5bc6350432ed0f4591f3357cf0ad46912b54ef2cd8f11f6f7bbe760ce946271a7d62ab25d53c3ceb99c6efba21f5a8690705415fe60a",
+      "value": {
+        "action": "start_authorized",
+        "correlation": "22fcc5534b60427aaea3dbcc69aedb56",
+        "descriptor": {
+          "container_id": "7806159a961a9726e82e9ba245aacb841261fee253bdde02762724b606df88aa",
+          "generation": 2,
+          "id": "5519bd4be4004815952969a7e7ec5d39",
+          "image_id": "sha256:6a0e06f5ba0b373d051aabd3fffb9b873f27f9a2a3a14bcbe37dee6f0e3bbc70",
+          "runtime_sha256": "333f7b4994672439b4a9537af77666e9cadce86a1e8ca61ff0bae35ae6a6668e",
+          "slot": "decoy",
+          "worker_sha256": "fe6e97ce8576569eb8d0127d5e35b7c54e272fce2f11c0e1164770d963715a72"
+        },
+        "instance": "66998022dc0e488ca5fb21bff91f8588",
+        "previous": "c0355d9bed5a82d401975dc1b9713749cc5d090151b5755e517929fcdcb6b911",
+        "recorded_ns": 1792809013831009911,
+        "schema": "trap-event-v1",
+        "sequence": 9
+      }
+    },
+    {
+      "signature": "16958e40ec40bca244f95ff7a8513c69c30ae1fd4c4daa7804316a68f4236f8b9bfb29e7bfe61ef637f09a3f12ad1bab92ca68f2c75956185c7d93f79809db08",
+      "value": {
+        "action": "started",
+        "correlation": "22fcc5534b60427aaea3dbcc69aedb56",
+        "descriptor": {
+          "container_id": "7806159a961a9726e82e9ba245aacb841261fee253bdde02762724b606df88aa",
+          "generation": 2,
+          "id": "5519bd4be4004815952969a7e7ec5d39",
+          "image_id": "sha256:6a0e06f5ba0b373d051aabd3fffb9b873f27f9a2a3a14bcbe37dee6f0e3bbc70",
+          "runtime_sha256": "333f7b4994672439b4a9537af77666e9cadce86a1e8ca61ff0bae35ae6a6668e",
+          "slot": "decoy",
+          "worker_sha256": "fe6e97ce8576569eb8d0127d5e35b7c54e272fce2f11c0e1164770d963715a72"
+        },
+        "instance": "66998022dc0e488ca5fb21bff91f8588",
+        "previous": "cce240a23455f499ca80226893a65858088a179a6630580c73efe8abdebe65d5",
+        "recorded_ns": 1792809014192046749,
+        "schema": "trap-event-v1",
+        "sequence": 10
+      }
+    },
+    {
+      "signature": "0e31b830ebc9c438a397ddb973ff596bcf225ae58a827c836b2befc3b57e08f2c93d4be27956c5fc8fa562fd75d360430efe337e243c8b106c0f94efb4da9100",
+      "value": {
+        "action": "stop_authorized",
+        "correlation": "0347bbf23f9141e3ab5f382f2dba97d2",
+        "descriptor": {
+          "container_id": "7806159a961a9726e82e9ba245aacb841261fee253bdde02762724b606df88aa",
+          "generation": 2,
+          "id": "5519bd4be4004815952969a7e7ec5d39",
+          "image_id": "sha256:6a0e06f5ba0b373d051aabd3fffb9b873f27f9a2a3a14bcbe37dee6f0e3bbc70",
+          "runtime_sha256": "333f7b4994672439b4a9537af77666e9cadce86a1e8ca61ff0bae35ae6a6668e",
+          "slot": "decoy",
+          "worker_sha256": "fe6e97ce8576569eb8d0127d5e35b7c54e272fce2f11c0e1164770d963715a72"
+        },
+        "instance": "66998022dc0e488ca5fb21bff91f8588",
+        "previous": "ccbcd654be4159abf435d121731dfbb046e9142d1cec7f84815a6619a10e5492",
+        "recorded_ns": 1792809014279194163,
+        "schema": "trap-event-v1",
+        "sequence": 11
+      }
+    },
+    {
+      "signature": "7803ad4d12adf9413bf5e9ed0ffd61f1198e6cd50744843c9ff99ed9c2ae316981a7f96484919dd50da2eb31736397dff59d044ea6e92181b8af64e9079b7803",
+      "value": {
+        "action": "stopped",
+        "correlation": "0347bbf23f9141e3ab5f382f2dba97d2",
+        "descriptor": {
+          "container_id": "7806159a961a9726e82e9ba245aacb841261fee253bdde02762724b606df88aa",
+          "generation": 2,
+          "id": "5519bd4be4004815952969a7e7ec5d39",
+          "image_id": "sha256:6a0e06f5ba0b373d051aabd3fffb9b873f27f9a2a3a14bcbe37dee6f0e3bbc70",
+          "runtime_sha256": "333f7b4994672439b4a9537af77666e9cadce86a1e8ca61ff0bae35ae6a6668e",
+          "slot": "decoy",
+          "worker_sha256": "fe6e97ce8576569eb8d0127d5e35b7c54e272fce2f11c0e1164770d963715a72"
+        },
+        "instance": "66998022dc0e488ca5fb21bff91f8588",
+        "previous": "c454e31560c8355e93c28bc3b8ba231f1bc3737dcc73e16261373c46ccba1880",
+        "recorded_ns": 1792809015809647189,
+        "schema": "trap-event-v1",
+        "sequence": 12
+      }
+    },
+    {
+      "signature": "11942971fcafb312a1444fb45a3d0a4d91b4a23aafa50ce944340957634b56407da7d1746c0b2f079bc6321d3eca0352a067f2a7267e91aa8e60ee4d2f91e10b",
+      "value": {
+        "action": "remove_authorized",
+        "correlation": "df64762feffb4508aa8e652f361770a7",
+        "descriptor": {
+          "container_id": "7806159a961a9726e82e9ba245aacb841261fee253bdde02762724b606df88aa",
+          "generation": 2,
+          "id": "5519bd4be4004815952969a7e7ec5d39",
+          "image_id": "sha256:6a0e06f5ba0b373d051aabd3fffb9b873f27f9a2a3a14bcbe37dee6f0e3bbc70",
+          "runtime_sha256": "333f7b4994672439b4a9537af77666e9cadce86a1e8ca61ff0bae35ae6a6668e",
+          "slot": "decoy",
+          "worker_sha256": "fe6e97ce8576569eb8d0127d5e35b7c54e272fce2f11c0e1164770d963715a72"
+        },
+        "instance": "66998022dc0e488ca5fb21bff91f8588",
+        "previous": "6848d2766c8f1b7dc8b58c5990a294b0db031339544b8f832a91cc49de9f7fca",
+        "recorded_ns": 1792809015880894283,
+        "schema": "trap-event-v1",
+        "sequence": 13
+      }
+    },
+    {
+      "signature": "4e5efc75df856e4702a446abb81d46c6670821b1b9b6553383ecc26ee862d94839d7565a8ed722d0aaa98095cf92533313961b8861ad5d00d69bacc65da2b40a",
+      "value": {
+        "action": "removed",
+        "correlation": "df64762feffb4508aa8e652f361770a7",
+        "descriptor": {
+          "container_id": "7806159a961a9726e82e9ba245aacb841261fee253bdde02762724b606df88aa",
+          "generation": 2,
+          "id": "5519bd4be4004815952969a7e7ec5d39",
+          "image_id": "sha256:6a0e06f5ba0b373d051aabd3fffb9b873f27f9a2a3a14bcbe37dee6f0e3bbc70",
+          "runtime_sha256": "333f7b4994672439b4a9537af77666e9cadce86a1e8ca61ff0bae35ae6a6668e",
+          "slot": "decoy",
+          "worker_sha256": "fe6e97ce8576569eb8d0127d5e35b7c54e272fce2f11c0e1164770d963715a72"
+        },
+        "instance": "66998022dc0e488ca5fb21bff91f8588",
+        "previous": "ec5aca6c9370c913c3e15d55d99d846d8b324902c0b796791820ad606ee7260a",
+        "recorded_ns": 1792809016131310426,
+        "schema": "trap-event-v1",
+        "sequence": 14
+      }
+    },
+    {
+      "signature": "43127baece86329faed298ad8bc8e647c9ad830bf753d85958746791c3729d2185372b9ce10654c3ca477395ba390b7a719240d2835853c30d22b1fd54040901",
+      "value": {
+        "action": "registered",
+        "correlation": "370ba10daecd4980a57c0f7dde38d078",
+        "descriptor": {
+          "container_id": "073eb3f89175c97a1d50dd93826a33802fc2b6afb96013e9519d8087b5379638",
+          "generation": 1,
+          "id": "a3bba9b1c19d4249a7e25401f586ceca",
+          "image_id": "sha256:6a0e06f5ba0b373d051aabd3fffb9b873f27f9a2a3a14bcbe37dee6f0e3bbc70",
+          "runtime_sha256": "7b1dd5250612678870d23e91d40f741d836062e61d48518e549a84eba3443525",
+          "slot": "controlled-agent",
+          "worker_sha256": "fe6e97ce8576569eb8d0127d5e35b7c54e272fce2f11c0e1164770d963715a72"
+        },
+        "instance": "66998022dc0e488ca5fb21bff91f8588",
+        "previous": "57daf2a08cec5e43913bffb5085e8b5a910bd2b896f00b1461e2450bd13a3eb8",
+        "recorded_ns": 1792809017204535597,
+        "schema": "trap-event-v1",
+        "sequence": 15
+      }
+    },
+    {
+      "signature": "97a942e6b1d6af30cf35b9715037b4b9d0438f0a811841c9ade74db32dbcbb032c803a70886ec00c94b32bd6ea501ffeec68f7c5ea6693179060d72743e7c80f",
+      "value": {
+        "action": "start_authorized",
+        "correlation": "370ba10daecd4980a57c0f7dde38d078",
+        "descriptor": {
+          "container_id": "073eb3f89175c97a1d50dd93826a33802fc2b6afb96013e9519d8087b5379638",
+          "generation": 1,
+          "id": "a3bba9b1c19d4249a7e25401f586ceca",
+          "image_id": "sha256:6a0e06f5ba0b373d051aabd3fffb9b873f27f9a2a3a14bcbe37dee6f0e3bbc70",
+          "runtime_sha256": "7b1dd5250612678870d23e91d40f741d836062e61d48518e549a84eba3443525",
+          "slot": "controlled-agent",
+          "worker_sha256": "fe6e97ce8576569eb8d0127d5e35b7c54e272fce2f11c0e1164770d963715a72"
+        },
+        "instance": "66998022dc0e488ca5fb21bff91f8588",
+        "previous": "05215c21a26ebe70bde359b8c1882e8506dd5feeed487d48860a7b42aecb11a1",
+        "recorded_ns": 1792809017228558860,
+        "schema": "trap-event-v1",
+        "sequence": 16
+      }
+    }
+  ],
+  "cleanup": {
+    "emergency_removals": 0,
+    "remaining": []
+  }
+}

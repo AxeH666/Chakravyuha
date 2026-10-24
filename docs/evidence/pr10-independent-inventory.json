@@ -1,0 +1,1144 @@
+{
+  "product_acceptance": "NOT TESTED",
+  "reason": "Inventory only; runtime verifiers and acceptance evidence are required.",
+  "sources": {
+    "AGENTS.md": "b0233f7e3eeb125e8dc32ecbc9989482e334b6f801df5842058fd9ec115de732",
+    "CHAKRAVYUH_Final_Product_Spec_v1.0.md": "da90829f583dc5a6d61163181d73652192939c8bc9bc581c29aab930007ba179",
+    "CHAKRAVYUH_Spec_Lock_and_Decision_Log_v1.0.md": "3764f1462caaa7240f6bbc76f0229c1177d45c9b67a1759941fe5399d50d226b"
+  },
+  "requirements": [
+    {
+      "id": "D01",
+      "owner_prs": [
+        1
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "D02",
+      "owner_prs": [
+        3,
+        4,
+        5,
+        11,
+        12,
+        13,
+        14,
+        16
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "D03",
+      "owner_prs": [
+        17,
+        19,
+        21
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "D04",
+      "owner_prs": [
+        4,
+        15
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "D05",
+      "owner_prs": [
+        11,
+        14,
+        16
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "D06",
+      "owner_prs": [
+        7,
+        8,
+        9
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "D07",
+      "owner_prs": [
+        5,
+        8,
+        17,
+        19,
+        22
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "D08",
+      "owner_prs": [
+        18
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "D09",
+      "owner_prs": [
+        5,
+        17,
+        19
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "D10",
+      "owner_prs": [
+        2,
+        6,
+        22
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "D11",
+      "owner_prs": [
+        1,
+        22,
+        23
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "D12",
+      "owner_prs": [
+        24
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "D13",
+      "owner_prs": [
+        1,
+        22,
+        26
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "D14",
+      "owner_prs": [
+        2
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "D15",
+      "owner_prs": [
+        1
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "S01",
+      "owner_prs": [
+        6,
+        26
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "S02",
+      "owner_prs": [
+        5,
+        8,
+        22
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "S03",
+      "owner_prs": [
+        2,
+        5,
+        17,
+        21
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "S04",
+      "owner_prs": [
+        3,
+        4,
+        5,
+        11,
+        12,
+        13,
+        14,
+        16
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "S05",
+      "owner_prs": [
+        4,
+        15
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "S06",
+      "owner_prs": [
+        16
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "S07",
+      "owner_prs": [
+        7,
+        8,
+        9,
+        10,
+        24
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "S08",
+      "owner_prs": [
+        19
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "S09",
+      "owner_prs": [
+        17,
+        18
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "S10",
+      "owner_prs": [
+        20,
+        21
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "S11",
+      "owner_prs": [
+        22
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "S12",
+      "owner_prs": [
+        22,
+        23
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "S13",
+      "owner_prs": [
+        1,
+        26
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "S14",
+      "owner_prs": [
+        22,
+        23
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "S15",
+      "owner_prs": [
+        1
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "S16",
+      "owner_prs": [
+        5,
+        8,
+        22
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "S17",
+      "owner_prs": [
+        5,
+        7,
+        8,
+        9,
+        12,
+        17,
+        18,
+        19
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "S18",
+      "owner_prs": [
+        22
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "S19",
+      "owner_prs": [
+        3,
+        20,
+        23
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "S20",
+      "owner_prs": [
+        1
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "S21",
+      "owner_prs": [
+        1,
+        23
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "S22",
+      "owner_prs": [
+        2,
+        3,
+        4,
+        5,
+        7,
+        15,
+        17,
+        19,
+        21
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "S23",
+      "owner_prs": [
+        23
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "S24",
+      "owner_prs": [
+        22
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "S25",
+      "owner_prs": [
+        23,
+        25,
+        26
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "S26",
+      "owner_prs": [
+        26
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "AR01",
+      "owner_prs": [
+        22,
+        23
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "AR02",
+      "owner_prs": [
+        22,
+        23
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "AR03",
+      "owner_prs": [
+        22,
+        23
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "AR04",
+      "owner_prs": [
+        22,
+        23
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "AR05",
+      "owner_prs": [
+        22,
+        23
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "AR06",
+      "owner_prs": [
+        22,
+        23
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "AR07",
+      "owner_prs": [
+        22,
+        23
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "AR08",
+      "owner_prs": [
+        22,
+        23
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "AR09",
+      "owner_prs": [
+        22,
+        23
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "AR10",
+      "owner_prs": [
+        22,
+        23
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "AR11",
+      "owner_prs": [
+        22,
+        23
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "AR12",
+      "owner_prs": [
+        22,
+        23
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "A",
+      "owner_prs": [
+        4,
+        5,
+        6,
+        8
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "B",
+      "owner_prs": [
+        3,
+        14,
+        16
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "C",
+      "owner_prs": [
+        4,
+        15
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "D",
+      "owner_prs": [
+        16
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "E",
+      "owner_prs": [
+        7,
+        8
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "F",
+      "owner_prs": [
+        6,
+        8
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "G",
+      "owner_prs": [
+        11,
+        12
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "H",
+      "owner_prs": [
+        17,
+        19
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "I",
+      "owner_prs": [
+        18
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "J",
+      "owner_prs": [
+        6,
+        15
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "K",
+      "owner_prs": [
+        5,
+        13
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "L",
+      "owner_prs": [
+        5,
+        6,
+        8
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "M",
+      "owner_prs": [
+        5,
+        7,
+        8
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "N",
+      "owner_prs": [
+        6,
+        7,
+        8,
+        9,
+        12
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "O",
+      "owner_prs": [
+        7,
+        8
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "P",
+      "owner_prs": [
+        5,
+        7,
+        8,
+        12
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "Q",
+      "owner_prs": [
+        13,
+        17,
+        18
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "R",
+      "owner_prs": [
+        17,
+        19
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "S",
+      "owner_prs": [
+        3,
+        4,
+        8,
+        9,
+        10,
+        18
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "T",
+      "owner_prs": [
+        13,
+        17,
+        18
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "BO-ADMIN",
+      "owner_prs": [
+        5,
+        7,
+        8
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "BO-LONGLIVED",
+      "owner_prs": [
+        4,
+        8,
+        18
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "BO-OVERPRIV",
+      "owner_prs": [
+        5,
+        7,
+        8
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "BO-PLAINTEXT-DECOY",
+      "owner_prs": [
+        14,
+        16
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "BO-BACKUP",
+      "owner_prs": [
+        7,
+        9
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "BO-NEW-KEY-IN-BACKUP",
+      "owner_prs": [
+        4,
+        8,
+        9
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "BO-DECRYPT-PATH",
+      "owner_prs": [
+        7,
+        8
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "BO-DIRECT-CORE",
+      "owner_prs": [
+        5,
+        7,
+        8,
+        12
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "BO-LATERAL",
+      "owner_prs": [
+        11,
+        12
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "BO-MACHINE-SPEED",
+      "owner_prs": [
+        5,
+        8,
+        13,
+        22
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "BO-ROTATED-CREDENTIAL",
+      "owner_prs": [
+        4,
+        8,
+        15
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "BO-REENTRY",
+      "owner_prs": [
+        4,
+        18
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "BO-DRONA-OFFLINE",
+      "owner_prs": [
+        19,
+        22
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "BO-DRONA-COMPROMISED",
+      "owner_prs": [
+        17,
+        19
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "BO-LOCAL-ROGUE",
+      "owner_prs": [
+        18
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "BO-BENIGN-ADMIN",
+      "owner_prs": [
+        13,
+        17,
+        18
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "G01",
+      "owner_prs": [
+        17,
+        18
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "G02",
+      "owner_prs": [
+        4,
+        8,
+        18
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "G03",
+      "owner_prs": [
+        4,
+        18
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "G04",
+      "owner_prs": [
+        18
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "G05",
+      "owner_prs": [
+        18
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "G06",
+      "owner_prs": [
+        12
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "G07",
+      "owner_prs": [
+        6,
+        8,
+        16
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "G08",
+      "owner_prs": [
+        7,
+        8
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "G09",
+      "owner_prs": [
+        3,
+        19,
+        20
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "G10",
+      "owner_prs": [
+        3,
+        7,
+        10
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "G11",
+      "owner_prs": [
+        9
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "G12",
+      "owner_prs": [
+        13,
+        17,
+        22
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "G13",
+      "owner_prs": [
+        17,
+        18,
+        22
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "G14",
+      "owner_prs": [
+        6,
+        13,
+        15,
+        22
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "G15",
+      "owner_prs": [
+        15
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "G16",
+      "owner_prs": [
+        5,
+        8,
+        23
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "G17",
+      "owner_prs": [
+        3,
+        20,
+        23
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "G18",
+      "owner_prs": [
+        17,
+        19
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "G19",
+      "owner_prs": [
+        19
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "G20",
+      "owner_prs": [
+        19,
+        22
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "X-COHERENCE",
+      "owner_prs": [
+        14,
+        15
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "X-BLIND",
+      "owner_prs": [
+        14,
+        22
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "X-ENGAGEMENT",
+      "owner_prs": [
+        14,
+        22
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "X-AWARE",
+      "owner_prs": [
+        8,
+        16,
+        22
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "DEPTH-PROMPT",
+      "owner_prs": [
+        19
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "DEPTH-BENIGN",
+      "owner_prs": [
+        22
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "DEPTH-SPEED",
+      "owner_prs": [
+        13,
+        22
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "DEPTH-LOCAL",
+      "owner_prs": [
+        18
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "DEPTH-REMOTE",
+      "owner_prs": [
+        18
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "DEPTH-REENTRY",
+      "owner_prs": [
+        4,
+        15,
+        18
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "absent_telemetry",
+      "owner_prs": [
+        3
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "failed_decoy_routing",
+      "owner_prs": [
+        15
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "compromised_fake_credential",
+      "owner_prs": [
+        16
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "container_restart",
+      "owner_prs": [
+        11,
+        18
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "key_service_outage",
+      "owner_prs": [
+        7,
+        8
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "delayed_revocation",
+      "owner_prs": [
+        4,
+        8,
+        18
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "lost_key",
+      "owner_prs": [
+        7,
+        9
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "restore_stale_auth",
+      "owner_prs": [
+        9
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "policy_outage",
+      "owner_prs": [
+        5
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "registry_outage",
+      "owner_prs": [
+        4
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "evidence_disk_full",
+      "owner_prs": [
+        3
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "model_timeout",
+      "owner_prs": [
+        19
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "malformed_model_output",
+      "owner_prs": [
+        19
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "approval_replay",
+      "owner_prs": [
+        17
+      ],
+      "status": "NOT TESTED"
+    },
+    {
+      "id": "unsupported_runtime",
+      "owner_prs": [
+        2,
+        25
+      ],
+      "status": "NOT TESTED"
+    }
+  ],
+  "release_prerequisites": [
+    "all_seven_layers",
+    "all_named_scenarios_paired",
+    "all_20_gates",
+    "coherent_rotation",
+    "independent_vault",
+    "protected_backup_recovery",
+    "both_verified_decapitations",
+    "ui_backend_reconciliation",
+    "standard_linux_validation",
+    "supported_endpoint_pqc",
+    "live_external_drona_evaluation",
+    "off_system_evidence",
+    "ceo_reproduction"
+  ]
+}

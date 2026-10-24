@@ -1,0 +1,7 @@
+{
+  "project": "chakravyuh-trap-smoke-59b3303a",
+  "component_result": "FAIL",
+  "error_type": "RuntimeFailure",
+  "traceback": "Traceback (most recent call last):\n  File \"<stdin>\", line 6, in <module>\n  File \"/home/axehe/chakravyuha/chakravyuh/trap_lab.py\", line 73, in create\n    return _create(manifest, slot)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/axehe/chakravyuha/chakravyuh/trap_lab.py\", line 109, in _create\n    final = observe(manifest, descriptor)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/axehe/chakravyuha/chakravyuh/trap_lab.py\", line 60, in observe\n    raise runtime.RuntimeFailure('sandbox runtime does not match immutable identity')\nchakravyuh.runtime.RuntimeFailure: sandbox runtime does not match immutable identity\n",
+  "remaining": []
+}
