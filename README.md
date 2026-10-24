@@ -43,13 +43,18 @@ Its local security matrix passed independent review and PR05 is merged. The
 
 The [synthetic company testbed](docs/business-testbed.md) adds actual customer,
 billing and configuration reads/updates/deletes, scoped PostgreSQL roles and a
-separately authenticated baseline. PR06 is independently reviewed and merged; at-rest encryption
-awaits PR08. Full-product acceptance remains incomplete.
+separately authenticated baseline. PR06 is independently reviewed and merged; encrypted
+business integration was independently reviewed and merged in PR08. Full-product acceptance remains incomplete.
 
 The [independent Vault component](docs/vault.md) was independently reviewed and
-merged in PR07. Encrypted business integration is in progress in PR08. Its local commands do not establish full product acceptance.
+merged in PR07. Encrypted business integration merged in PR08. Its local commands do not establish full product acceptance.
 
 The [encrypted resource deployment](docs/encrypted-resources.md) passed its full
-local functional cohort and shared-component regressions in PR08 preparation.
-It is awaiting independent review. The measured latency target remains failed;
+local functional cohort, shared-component regressions and separate independent review.
+PR08 is merged. The measured latency target remains failed;
 full-product acceptance and deferred infrastructure validation are incomplete.
+
+The [backup/recovery component](docs/backup-recovery.md) is in development in PR09.
+All 63 native component checks passed, including three exact restores and failed-
+recovery startup refusal. Separate review and independent storage validation
+remain incomplete.

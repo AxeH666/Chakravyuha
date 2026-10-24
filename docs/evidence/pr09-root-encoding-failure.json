@@ -1,0 +1,45 @@
+{
+  "component_result": "FAIL",
+  "source": "chakravyuh-backup-c23e8120",
+  "destination": "chakravyuh-backup-c23e8120-restore",
+  "phase": "recover",
+  "product_acceptance": "NOT TESTED",
+  "backup": {
+    "backup_id": "fa2e542aba6d4c07a6bc812ebcbd979c",
+    "snapshot": "78cbfe70d5668cc070e78099e4bac6abd77bd49e71597bfe3481be691d109b66",
+    "manifest_sha256": "98747bafe8f245a0c3922bc10e1f86482d746b2d2a6a821156ca437f1f0f43f7",
+    "record_count": 6,
+    "elapsed_ms": 6863.821682,
+    "source_quiesced": true,
+    "resume_required": true,
+    "independent_storage": "NOT TESTED"
+  },
+  "error_type": "Error",
+  "error_frames": [
+    {
+      "file": "chakravyuh-pr09-smoke.py",
+      "line": 16,
+      "function": "<module>"
+    },
+    {
+      "file": "backup_lab.py",
+      "line": 186,
+      "function": "recover"
+    },
+    {
+      "file": "backup_vault.py",
+      "line": 126,
+      "function": "restore"
+    },
+    {
+      "file": "backup_vault.py",
+      "line": 91,
+      "function": "generate_root"
+    },
+    {
+      "file": "base64.py",
+      "line": 88,
+      "function": "b64decode"
+    }
+  ]
+}

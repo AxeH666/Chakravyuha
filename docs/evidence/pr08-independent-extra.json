@@ -1,0 +1,55 @@
+{
+  "source_head": "242113a4899c5bfbe7bc6becfd6d3e4101757cb0",
+  "checks": {
+    "additional_native_role_overrides_denied_or_bounded": true,
+    "concurrent_prepare_issued_actual_live_child": true,
+    "close_waits_for_actual_preparation_lock": true,
+    "concurrent_close_fences_preparation_without_false_effect": true,
+    "concurrent_close_rejects_captured_child_before_expiry": true,
+    "reconciled_preparation_then_allows_confirmed_revocation": true,
+    "expiry_probe_observes_actual_native_lock_wait": true,
+    "native_expiry_rechecked_after_capability_lock_wait": true,
+    "expired_attempt_has_no_native_receipt": true,
+    "sources_still_exact_reviewed_head": true
+  },
+  "role_attempts": [
+    {
+      "case": "body_role_override",
+      "status": 400,
+      "credential_returned": false,
+      "bounded": false
+    },
+    {
+      "case": "entity_alias_override",
+      "status": 400,
+      "credential_returned": false,
+      "bounded": false
+    },
+    {
+      "case": "explicit_max_ttl_override",
+      "status": 200,
+      "credential_returned": true,
+      "bounded": true
+    },
+    {
+      "case": "mixed_issuer_policy",
+      "status": 400,
+      "credential_returned": false,
+      "bounded": false
+    },
+    {
+      "case": "arbitrary_token_id",
+      "status": 400,
+      "credential_returned": false,
+      "bounded": false
+    },
+    {
+      "case": "no_explicit_policy",
+      "status": 200,
+      "credential_returned": true,
+      "bounded": true
+    }
+  ],
+  "result": "PASS",
+  "cleanup": "owned containers removed; private state retained"
+}

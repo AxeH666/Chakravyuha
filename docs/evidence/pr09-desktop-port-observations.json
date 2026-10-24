@@ -1,0 +1,167 @@
+{
+  "claim": "temporary Desktop host publication; not permanent reservation or containment",
+  "observations": {
+    "chakravyuh-backup-37588b02-audit": {
+      "observations": [
+        {
+          "attempt": 1,
+          "container_id": "958dd7b6f4891966f838ce4b4fb9cca849a3d3e33b1ed1bc152dfd4549fb022a",
+          "containment_test": false,
+          "host_ports": [
+            49743,
+            49745,
+            49748,
+            49742,
+            49751,
+            49750,
+            49746,
+            49744,
+            49749,
+            49752,
+            49747,
+            49740,
+            49741
+          ],
+          "image_id": "sha256:136600b6ff6843d61d355f7f71f460a166429f35de6fd11b568fece3c9a4d510",
+          "permanent_reservation": false,
+          "status": "bound"
+        }
+      ]
+    },
+    "chakravyuh-backup-37588b02-wrong": {
+      "observations": [
+        {
+          "attempt": 1,
+          "container_id": "1916a6f450c68f7a0ccb2011ac15880f0575b7389c4da6fd7b530cedafdfaca1",
+          "containment_test": false,
+          "host_ports": [
+            60763,
+            60754,
+            60761,
+            60764,
+            60755,
+            60756,
+            60758,
+            60759,
+            60765,
+            60760,
+            60762,
+            60757,
+            60766
+          ],
+          "image_id": "sha256:136600b6ff6843d61d355f7f71f460a166429f35de6fd11b568fece3c9a4d510",
+          "permanent_reservation": false,
+          "status": "bound"
+        }
+      ]
+    },
+    "chakravyuh-backup-37588b02-r3": {
+      "observations": [
+        {
+          "attempt": 1,
+          "container_id": "2d0cab5bbe82bf71e39aceaf363122429cb7ad344dc096355d382a3bcfa03f1e",
+          "containment_test": false,
+          "host_ports": [
+            54765,
+            54761,
+            54762,
+            54769,
+            54758,
+            54759,
+            54760,
+            54770,
+            54766,
+            54763,
+            54764,
+            54767,
+            54768
+          ],
+          "image_id": "sha256:136600b6ff6843d61d355f7f71f460a166429f35de6fd11b568fece3c9a4d510",
+          "permanent_reservation": false,
+          "status": "bound"
+        }
+      ]
+    },
+    "chakravyuh-backup-37588b02-r2": {
+      "observations": [
+        {
+          "attempt": 1,
+          "container_id": "7da46b1258fea3e5b4850069cf59f5eaf39c2a1f74b0cf85ef9098839314355a",
+          "containment_test": false,
+          "host_ports": [
+            61339,
+            61348,
+            61349,
+            61344,
+            61342,
+            61347,
+            61340,
+            61346,
+            61343,
+            61350,
+            61341,
+            61338,
+            61345
+          ],
+          "image_id": "sha256:136600b6ff6843d61d355f7f71f460a166429f35de6fd11b568fece3c9a4d510",
+          "permanent_reservation": false,
+          "status": "bound"
+        }
+      ]
+    },
+    "chakravyuh-backup-37588b02-r1": {
+      "observations": [
+        {
+          "attempt": 1,
+          "container_id": "1be6f5821fb35a31c2ebdabaf9b897fd7ee4af618c8dd352953c58f1804ae137",
+          "containment_test": false,
+          "host_ports": [
+            59026,
+            59031,
+            59023,
+            59027,
+            59029,
+            59034,
+            59024,
+            59032,
+            59025,
+            59030,
+            59022,
+            59028,
+            59033
+          ],
+          "image_id": "sha256:136600b6ff6843d61d355f7f71f460a166429f35de6fd11b568fece3c9a4d510",
+          "permanent_reservation": false,
+          "status": "bound"
+        }
+      ]
+    },
+    "chakravyuh-backup-37588b02": {
+      "observations": [
+        {
+          "attempt": 1,
+          "container_id": "97d1e23610c33ad3c3e6a73c5bca748b1dd1e9e7e087895751d12eff9b4030d6",
+          "containment_test": false,
+          "host_ports": [
+            51128,
+            51120,
+            51121,
+            51129,
+            51125,
+            51126,
+            51123,
+            51131,
+            51133,
+            51132,
+            51124,
+            51122,
+            51127
+          ],
+          "image_id": "sha256:136600b6ff6843d61d355f7f71f460a166429f35de6fd11b568fece3c9a4d510",
+          "permanent_reservation": false,
+          "status": "bound"
+        }
+      ]
+    }
+  }
+}

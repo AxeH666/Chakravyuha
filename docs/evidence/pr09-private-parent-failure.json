@@ -1,0 +1,36 @@
+{
+  "component_result": "FAIL",
+  "source": "chakravyuh-backup-92c95d18",
+  "destination": "chakravyuh-backup-92c95d18-restore",
+  "phase": "bootstrap",
+  "product_acceptance": "NOT TESTED",
+  "error_type": "RuntimeFailure",
+  "error_frames": [
+    {
+      "file": "chakravyuh-pr09-smoke.py",
+      "line": 8,
+      "function": "<module>"
+    },
+    {
+      "file": "backup_lab.py",
+      "line": 49,
+      "function": "bootstrap"
+    },
+    {
+      "file": "backup_store.py",
+      "line": 58,
+      "function": "initialize"
+    },
+    {
+      "file": "backup_store.py",
+      "line": 32,
+      "function": "private"
+    }
+  ],
+  "cleanup_errors": [
+    {
+      "project": "chakravyuh-backup-92c95d18-restore",
+      "type": "RuntimeFailure"
+    }
+  ]
+}

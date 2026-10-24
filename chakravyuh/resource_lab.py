@@ -41,7 +41,12 @@ def require_encrypted_seed(manifest):
     if not (state / "resource-prepared.json").is_file():
         raise runtime.RuntimeFailure("encrypted fixture preparation required before database startup")
     values = json.loads((state / "records.json").read_text())
-    if (set(values) != set(KEYS) or any(not isinstance(v, dict) or set(v) != {"ciphertext"}
+    prepared = json.loads((state / 'resource-prepared.json').read_text())
+    # Recovery may legitimately contain deletions. This owner-only format
+    # marker permits a partial seed; it is not security/recovery evidence.
+    recovery = prepared.get('seed_mode') == 'restored-subset'
+    if (not isinstance(values, dict) or (not set(values) <= set(KEYS) if recovery else set(values) != set(KEYS))
+        or any(not isinstance(v, dict) or set(v) != {"ciphertext"}
         or not isinstance(v["ciphertext"], str) or not re.fullmatch(r"vault:v[0-9]+:[A-Za-z0-9+/=]{1,16384}", v["ciphertext"])
         for v in values.values())):
         raise runtime.RuntimeFailure("ciphertext-only database seed required")
@@ -52,13 +57,17 @@ def issuer(manifest):
         for scope in SCOPES}, "localhost", manifest["vault_port"])
 
 
-def prepare(manifest):
+def prepare(manifest, *, configure_extra=None):
     state = Path(manifest["state_dir"])
     if (state / "protected-pgdata/PG_VERSION").exists() or (state / "resource-prepared.json").exists():
         raise runtime.RuntimeFailure("prepare only a fresh encrypted database")
     health = vault_lab.start(manifest, vault_only=True)
     if not health["initialized"]:
-        vault_lab.provision(manifest, configure_extra=resource_vault.configure)
+        def configure(fixture, root):
+            resource_vault.configure(fixture, root)
+            if configure_extra is not None:
+                configure_extra(fixture, root)
+        vault_lab.provision(manifest, configure_extra=configure)
     elif health["sealed"] or not (state / "vault-provisioned.json").is_file():
         raise runtime.RuntimeFailure("explicit operator recovery/unseal required")
     custody = json.loads((state / "operator-custody.json").read_text())

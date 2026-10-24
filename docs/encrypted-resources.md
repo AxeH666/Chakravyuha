@@ -114,8 +114,9 @@ remained single-use, scoped, non-orphan, non-renewable and bounded to 30 seconds
 The unchanged 20% latency target **FAILED**: p95 147.914 ms protected versus 9.250 ms
 baseline, 1498.990% overhead. Raw measurements and all six per-workload results are
 retained. This is the frozen initial CRUD mix with actual encryption, not full
-G16 acceptance: supported exports and final CPU/RSS/storage/network profiling
-remain part of the later final workload. No baseline padding, authorization cache
+G16 acceptance: PR20 authenticated incident exports and final CPU/RSS/storage/network
+profiling remain part of the later final workload. PR08 denies business bulk exports;
+no separate future business bulk-export endpoint is assumed. No baseline padding, authorization cache
 or removed control was used to improve the result.
 
 Complete deployment restart remained sealed until explicit operator unseal,
@@ -139,8 +140,10 @@ Final-source regressions passed 55 unit, 23 hostile-container, 36 session,
 28 recorder, 41 Vault, 44 company and 34 authorization checks. Their reports are
 retained under `docs/evidence/pr08-*.json` with source attribution. The earlier
 concurrent exploratory run's legitimate 503 is also retained. The submitted PR
-records the final staged secret scan and independent-review provenance. No
-reviewed PR8 merge is claimed here. Functional PASS is never full-product PASS.
+records the final staged secret scan and independent-review provenance. PR08 was independently approved at `242113a` and merged as `8d1e8af`.
+The reviewer reproduced 76 resource checks, 23 hostile checks, 55 unit tests and
+10 additional native/concurrency checks. Reviewer revocation p95 was 87.479 ms
+(maximum 98.573 ms); latency remained FAIL at 150.916/8.647 ms (1645.211%). Functional PASS is never full-product PASS.
 
 The verifier distinguishes actual client HTTP observations, native DB receipts,
 Vault request/response audit pairs and signed control events. Native Vault audit
