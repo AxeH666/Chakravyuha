@@ -16,6 +16,7 @@
 | `docs/vault.md` | Persistent Vault, exact-resource ACLs, operator custody, audited lifecycle and actual verification limits |
 | `docs/business-testbed.md` | Actual business services, DB scope, matched baseline, mutation uncertainty and reproduction |
 | `contracts/business-baseline-v1.json` | Frozen initial business workloads and explicit control differences; changes must be versioned and explained |
+| `docs/escape-barrier.md` | Network boundary, exact allowed flows, quarantine, native counters and protocol/path evidence; keep unsupported checks explicit |
 | `docs/trap-chamber.md` | Immutable sandbox identities, actual lifecycle, filesystem/privilege boundaries, failure handling and reset evidence |
 | `docs/runtime.md` | Actual Docker/TLS commands and runtime observations |
 | `docs/evidence-format.md` | Actual producer/validator contract and limitations; update with schema changes |

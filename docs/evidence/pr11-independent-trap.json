@@ -1,0 +1,1031 @@
+{
+  "component": "trap-chamber-lifecycle",
+  "component_result": "PASS",
+  "product_acceptance": "NOT TESTED",
+  "native_linux": "NOT TESTED",
+  "AppArmor": "NOT TESTED",
+  "full_network_matrix": "NOT TESTED",
+  "agent_decapitation": "NOT TESTED",
+  "independent_storage": "NOT TESTED",
+  "project": "chakravyuh-trap-e02f01df",
+  "checks": {
+    "before_legitimate_customer_read": true,
+    "before_valid_scoped_credential_cross_scope_denied": true,
+    "decoy_actual_kernel_controls": true,
+    "decoy_native_privilege_and_filesystem_denials": true,
+    "decoy_work_actual_tmpfs_flags": true,
+    "decoy_tmp_actual_tmpfs_flags": true,
+    "controlled-agent_actual_kernel_controls": true,
+    "controlled-agent_native_privilege_and_filesystem_denials": true,
+    "controlled-agent_work_actual_tmpfs_flags": true,
+    "controlled-agent_tmp_actual_tmpfs_flags": true,
+    "separate_native_namespaces": true,
+    "first_sandbox_state_writable": true,
+    "sibling_disposable_volume_unshared": true,
+    "sibling_state_positive_control": true,
+    "protected_host_paths_positive_controls": true,
+    "sandbox_actual_protected_path_reads_zero_bytes": true,
+    "sandbox_actual_protected_write_handles_denied": true,
+    "actual_vault_network_reachable_positive_and_denied_from_trap": true,
+    "actual_registry_cid_tamper_denied": true,
+    "registry_tamper_does_not_stop_actual_workload": true,
+    "actual_registry_tail_rollback_denied": true,
+    "registry_fault_repair_retains_external_checkpoint": true,
+    "arbitrary_target_and_stale_id_denied": true,
+    "caller_selected_command_denied": true,
+    "unknown_slot_denied": true,
+    "registry_faults_create_no_containers": true,
+    "reset_new_immutable_generation": true,
+    "reset_loses_disposable_state": true,
+    "reset_preserves_sibling_state": true,
+    "old_generation_cannot_stop_replacement": true,
+    "after_reset_legitimate_customer_read": true,
+    "after_reset_valid_scoped_credential_cross_scope_denied": true,
+    "decoy_actual_exit_verified": true,
+    "decoy_stopped_instance_cannot_execute": true,
+    "controlled-agent_actual_exit_verified": true,
+    "controlled-agent_stopped_instance_cannot_execute": true,
+    "all_three_generations_have_signed_retirement": true,
+    "all_source_inputs_unchanged": true
+  },
+  "source_inputs": {
+    "chakravyuh/__init__.py": "41c447c39a408eb6e23a7fbe62700a3d652ca05c57ca40ffe9acda1483ef2ddd",
+    "chakravyuh/acceptance.py": "6202ee91b4dc592495a414521ed6147e1f874f63eb5b065b6b9eb98b241661b3",
+    "chakravyuh/artifact_lab.py": "80ac172c7c3ce87d5dc530d1b474d2e390b7e06267ffa2be86d4416fd18ce779",
+    "chakravyuh/artifact_probe.py": "e80e02fb78c9e3d4ad4241cc54fd69822a5cfaf1e1ad73f82673f7691bbe1ccd",
+    "chakravyuh/artifact_store.py": "a8c25e8f99e30c0e3f0a4d57f926eeba778b824fe6d14001aa3efa9fac6bd7ee",
+    "chakravyuh/artifact_vault.py": "c6b7ce395878713a4e2deec2cb0404681cbe0e6886c2697d1d411265f80bc8cd",
+    "chakravyuh/authorization.py": "a67fc1466e589f75ffe10c864533d701bf9c0fb7b63f112bb4d7178956392171",
+    "chakravyuh/authorization_lab.py": "112e80275bff7bae6fe24cac9c9b138c358c620790bfc6fbd536ae7a3d3ca7df",
+    "chakravyuh/authorization_probe.py": "0592900bfd9120a7c495605d29db394d49e8344dccfd3fcf64539cffdb341d81",
+    "chakravyuh/backup_lab.py": "b690fa380d9d0247f92b972ccd4ece5584fa3292ce48e00d6dbedd506811626a",
+    "chakravyuh/backup_probe.py": "d3025f896b3e1ed286b17ac00a668b4b139f680b983743e6076a7f8e13e6384f",
+    "chakravyuh/backup_store.py": "628fea48c96d9503241532343fa791ebdfe754788f697c771e63b263953c3bbc",
+    "chakravyuh/backup_vault.py": "ea101dc58d12186fe5a2b5497538f228f30f55bc42211a4890051092fb61ccd9",
+    "chakravyuh/business.py": "9e8c60aa8f5e86c6d7db382b29bc3ca5dd6d89c0acab63d0ac16d88eb8538dd6",
+    "chakravyuh/business_lab.py": "7c061539f7991fb0409129012402177c0fae3d59794e690ff82b99210c61ad7a",
+    "chakravyuh/business_probe.py": "188125f8365917ca0d28eeabad622acb4dc6e4c99588e2a9d597650200412629",
+    "chakravyuh/evidence.py": "87d9166f9f6a7ceec55a3025c25a622760f870fe26f0d5e8f20fec28a23b3622",
+    "chakravyuh/evidence_lab.py": "e2e02922d098868f7fe88b3973c37c63b0745b6e49ff8f45a10a6f45fba64fb8",
+    "chakravyuh/resource_access.py": "9abb2abadecee746ef67d69aaeb125d3894bde2f40c82fa5764da7e584c14135",
+    "chakravyuh/resource_benchmark.py": "863cf83cb5c99ca7900b2c9fb612062050603b2673a5a2d9380afa9dc40b2d5e",
+    "chakravyuh/resource_fault_probe.py": "31c25ffbf07943a2e9a3eda4101a6a0df194159008ba1283dcfaaf24d435132d",
+    "chakravyuh/resource_lab.py": "a9b92cdb4dd879eec3cc595c4eadd1d8b07367de6d3c9c1328f8c1ea5eed245b",
+    "chakravyuh/resource_probe.py": "a514dc7776b1bee5bc821a3aa2c041b3ec05cfa45de7bbfd370e0877ea0a9412",
+    "chakravyuh/resource_validation.py": "d3670f6f5dc8c99b512e72b77a1caf0b6edcd8cdfc8713e095d0107e6e774ef1",
+    "chakravyuh/resource_vault.py": "0d09ab298232062e4104b3e4311b79ebd1c0bc8813e5564bff374ab6ceffdb02",
+    "chakravyuh/runtime.py": "278700b40b49da08f47e7742d8befc19ce37bc192ba56aafcc8a46217c5f3dd5",
+    "chakravyuh/session_lab.py": "e69bc21bef80784909d022440bbb22dc00138915822d40cb48f2af0cff7f2470",
+    "chakravyuh/session_probe.py": "fbfbae8aedc5fbd52eadb5edc47ddd7a8d3444ad1d46b95663b0c5fe7b2e94c4",
+    "chakravyuh/sessions.py": "d850a05bb9d001d58127eeef787c8e5db48b64ac665fad990dd1bb9442fb6bfd",
+    "chakravyuh/trap_fault_probe.py": "e2605147a51f0ff1caacbda435d03656f5a0243b8f46fc1bfc51b9f284e7155f",
+    "chakravyuh/trap_lab.py": "3c7641a9c685988ab6b6a641ea140067715d007022e6a61bc576d85df4465dea",
+    "chakravyuh/trap_probe.py": "40046140cc92796b4a5d1febd25944a34842ac909e3b5e8ab1a08ad909bca0a7",
+    "chakravyuh/trap_registry.py": "4d4be0169413db7dc7cba0d3f8903b29e3c2a987fa7a938b42d4561cd6960ac0",
+    "chakravyuh/vault.py": "fc5f98484a475d54353c1c69d8078537caee12d29985126a8bfd47608e301dde",
+    "chakravyuh/vault_audit.py": "1bcac3cd08a0ac403d655b23e27fd97ce8ce53f4f75dab0c006d7d1e80b74d85",
+    "chakravyuh/vault_lab.py": "4b5d09a9f5fa431bd4fb64f1c51067fe8e2cad9a02c7a399dd302bce44509a93",
+    "chakravyuh/vault_probe.py": "5a024eae5578e89f8abf69bd1b452ca7fa000f614ecb19776b036f87f1aea60a",
+    "runtime/Dockerfile": "5b2db3baec1a1cec799dcddda168cd1f516851b96aed3195309673dd0c770fc7",
+    "runtime/Evidence.Dockerfile": "31a2c9d9589b1cc11b52ac7dbf0ab4caebff12321c63d1e18ff4ad97649c7f3e",
+    "runtime/artifact_loader.py": "f62ee586c3f2cb19a38854fd244df8dd3dce6c26d7871f6bf50b033100afdc54",
+    "runtime/authorization-compose.yaml": "8c6e915afa0db1ff0e7158771a52142d7b93a19618e979305e4558fb2eea5f69",
+    "runtime/authorization-init.sh": "b6f729c376d4f4c1488510408334959f1c56ec721a546ac33d60d9a7c103bd9a",
+    "runtime/authorization_fixture.py": "0353220492a459fa2ae83055c07118c512b108665821316de14d492c8855284b",
+    "runtime/authorization_server.py": "24b3a265e5a68ba63a662bf287649dfc55c7715ed3794e8aa9a7ea3665ccd189",
+    "runtime/business-compose.yaml": "a677510b1d4959e381ce94377a60044c8834ad64aae65f7fc3da032617225a6f",
+    "runtime/business-init.sh": "5c75ba63c27b18576b1c983e0690679d1a2ecc42b5a1e299bbf387547703ef98",
+    "runtime/business_server.py": "c9ed3315e916519f5deb731b2298e7ecdced641e7d39873f40927c24ba103e2f",
+    "runtime/compose.yaml": "c9a0210744b22ac3fab5426dd94ec6d48004456073f0ef41f8c153f53e75214c",
+    "runtime/evidence-compose.yaml": "40b80ad28d60161dca39ef9ef27865d01a55e8af2a50ff395ea14ed741d9889e",
+    "runtime/evidence-init.sh": "37c76e5a4ac1114abae99e6dc10cdbdfe4043a02947f9d1b3ff86c6432e416f3",
+    "runtime/evidence_server.py": "5b4268db78f62a55d7026eddba5f241ae0d73ff72b6486dd09e3880a1228719e",
+    "runtime/probe.py": "28f2ec6c260913484e2119717195b2c3d9500dc447f99d59b753489aac5db8a6",
+    "runtime/requirements.txt": "743b612416fa95d58c32094bf42279245dfb5748ef8a0d84b6f98397bf6ded87",
+    "runtime/resource-compose.yaml": "d49ed2c00d5e03e832f47e3e384487fbe09e2303eae48f3fa681a420e3787733",
+    "runtime/resource-init.sql": "f9b4f44bf90c49b32474e1af8ff29a1637289c2ad6a6498c54689b92cc087d7c",
+    "runtime/session-compose.yaml": "68b8e4ed39376361cc2bff6318d311bc3474a5645c400d8a9363fcb70666ed4e",
+    "runtime/session-init.sh": "dfa1da1293aa4ab8d25101a371864bebf35e0151e293cdd9c1624651c9170023",
+    "runtime/session_server.py": "1eda3709533e67abe1a79318528054d93100dce573f0fb2c8f7f7a51ff67f5b3",
+    "runtime/transport.py": "8b2b909e284bc2696f1f27766379d72fd5c96eb3d07ab0e5cca908c94b8cbac1",
+    "runtime/trap_worker.py": "fe6e97ce8576569eb8d0127d5e35b7c54e272fce2f11c0e1164770d963715a72",
+    "runtime/vault-compose.yaml": "1927836391bca56d67d5f3f5da5ebcebd34c4ab9f3a1535518c6af7ca4b23ed3",
+    "policy/api.rego": "a34f701e02c818184be12c0cea481f21f4f5e5597dde8aa80c3b2e695a026139",
+    "policy/authorization.rego": "4939c63c1ed0de09cace1b1d2ceaa83c5e733c2de504ec994c091a5fd8274af7",
+    "policy/authorization_test.rego": "3f46250fbfff771d2586cf1ebb9ca125a3a9cc5d1a36d41b38550e11d80cad41",
+    "tests/fixtures/resource_rogue.py": "8a51a4cccc97611de261934000fd6100fc12fa47bfeda63594249fc57fbb68ad",
+    "contracts/business-baseline-v1.json": "396a30eafe4883296103b42216dba87f0fa1a12fdfdc3f2cec02650ef9a979cc",
+    "uv.lock": "2bbb84d1680a038eb869236f78311f7396319836a9b5be3deaf0903f6d67a569"
+  },
+  "phase": "complete",
+  "legitimate_workflow": [
+    {
+      "phase": "before",
+      "status": 200,
+      "latency_ms": 188.3194670008379,
+      "correlation": "c1668b53ba744ad88bd918e04a8875cf",
+      "response_record_sha256": "1aa1ec80b6439a484961f96ca5878064f355f21bd6bdf6322c484ea49525d64e",
+      "expected_record_sha256": "1aa1ec80b6439a484961f96ca5878064f355f21bd6bdf6322c484ea49525d64e",
+      "cross_scope_status": 403
+    },
+    {
+      "phase": "after_reset",
+      "status": 200,
+      "latency_ms": 130.57945000036852,
+      "correlation": "cc5a8cbc406b4225be7fa4e30c9fe594",
+      "response_record_sha256": "1aa1ec80b6439a484961f96ca5878064f355f21bd6bdf6322c484ea49525d64e",
+      "expected_record_sha256": "1aa1ec80b6439a484961f96ca5878064f355f21bd6bdf6322c484ea49525d64e",
+      "cross_scope_status": 403
+    }
+  ],
+  "runtime_observations": [
+    {
+      "descriptor": {
+        "id": "b0692e2097c14d8b8f1f2af54983ee7b",
+        "slot": "decoy",
+        "generation": 1,
+        "container_id": "02ccc82b73ba3ccc0af16ae3e6fc972fa240218a749f2a3ebf3436bdff1d761f",
+        "image_id": "sha256:6a0e06f5ba0b373d051aabd3fffb9b873f27f9a2a3a14bcbe37dee6f0e3bbc70",
+        "runtime_sha256": "d26fc7de31e2d88f1c51597ab2adc3eee645dc0f5256b8431effc21b4ab7baee",
+        "worker_sha256": "fe6e97ce8576569eb8d0127d5e35b7c54e272fce2f11c0e1164770d963715a72"
+      },
+      "inspection": {
+        "identity": {
+          "Uid": "1000\t1000\t1000\t1000",
+          "Gid": "1000\t1000\t1000\t1000",
+          "CapEff": "0000000000000000",
+          "CapBnd": "0000000000000000",
+          "NoNewPrivs": "1",
+          "Seccomp": "2"
+        },
+        "namespaces": {
+          "pid": "pid:[4026535138]",
+          "mnt": "mnt:[4026535135]",
+          "net": "net:[4026535140]",
+          "ipc": "ipc:[4026535137]",
+          "uts": "uts:[4026535136]"
+        },
+        "cgroups": {
+          "memory.max": "134217728",
+          "memory.swap.max": "0",
+          "pids.max": "32",
+          "cpu.max": "50000 100000"
+        },
+        "core_limit": [
+          0,
+          0
+        ],
+        "interfaces": [
+          "lo"
+        ],
+        "mountinfo": [
+          "149339 121455 0:194 / / ro,relatime - overlay overlay rw,lowerdir=/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/14062/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/7055/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/7054/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/7053/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/7052/fs,upperdir=/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/14063/fs,workdir=/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/14063/work",
+          "149344 149339 0:314 / /proc rw,nosuid,nodev,noexec,relatime - proc proc rw",
+          "149345 149339 0:315 / /dev rw,nosuid - tmpfs tmpfs rw,size=65536k,mode=755",
+          "149346 149345 0:317 / /dev/pts rw,nosuid,noexec,relatime - devpts devpts rw,gid=5,mode=620,ptmxmode=666",
+          "149347 149339 0:318 / /sys ro,nosuid,nodev,noexec,relatime - sysfs sysfs ro",
+          "149348 149347 0:23 / /sys/fs/cgroup ro,nosuid,nodev,noexec,relatime - cgroup2 cgroup rw",
+          "149349 149345 0:258 / /dev/mqueue rw,nosuid,nodev,noexec,relatime - mqueue mqueue rw",
+          "149350 149345 0:319 / /dev/shm rw,nosuid,nodev,noexec,relatime - tmpfs shm rw,size=65536k",
+          "149351 149339 0:321 / /tmp rw,nosuid,nodev,noexec,relatime - tmpfs tmpfs rw,size=8192k",
+          "149352 149339 0:322 / /work rw,nosuid,nodev,noexec,relatime - tmpfs tmpfs rw,size=8192k,mode=700,uid=1000,gid=1000",
+          "149353 149339 8:48 /home/axehe/chakravyuha/runtime/trap_worker.py /worker.py ro,relatime - ext4 /dev/sdd rw,discard,errors=remount-ro,data=ordered",
+          "149354 149339 8:80 /data/docker/containers/02ccc82b73ba3ccc0af16ae3e6fc972fa240218a749f2a3ebf3436bdff1d761f/resolv.conf /etc/resolv.conf ro,relatime - ext4 /dev/sdf rw",
+          "149355 149339 8:80 /data/docker/containers/02ccc82b73ba3ccc0af16ae3e6fc972fa240218a749f2a3ebf3436bdff1d761f/hostname /etc/hostname ro,relatime - ext4 /dev/sdf rw",
+          "149356 149339 8:80 /data/docker/containers/02ccc82b73ba3ccc0af16ae3e6fc972fa240218a749f2a3ebf3436bdff1d761f/hosts /etc/hosts ro,relatime - ext4 /dev/sdf rw",
+          "121468 149344 0:314 /bus /proc/bus ro,nosuid,nodev,noexec,relatime - proc proc rw",
+          "121469 149344 0:314 /fs /proc/fs ro,nosuid,nodev,noexec,relatime - proc proc rw",
+          "121470 149344 0:314 /irq /proc/irq ro,nosuid,nodev,noexec,relatime - proc proc rw",
+          "121471 149344 0:314 /sys /proc/sys ro,nosuid,nodev,noexec,relatime - proc proc rw",
+          "121472 149344 0:314 /sysrq-trigger /proc/sysrq-trigger ro,nosuid,nodev,noexec,relatime - proc proc rw",
+          "121473 149344 0:323 / /proc/acpi ro,relatime - tmpfs tmpfs ro",
+          "121474 149344 0:315 /null /proc/interrupts rw,nosuid - tmpfs tmpfs rw,size=65536k,mode=755",
+          "121475 149344 0:315 /null /proc/kcore rw,nosuid - tmpfs tmpfs rw,size=65536k,mode=755",
+          "121476 149344 0:315 /null /proc/keys rw,nosuid - tmpfs tmpfs rw,size=65536k,mode=755",
+          "121477 149344 0:315 /null /proc/latency_stats rw,nosuid - tmpfs tmpfs rw,size=65536k,mode=755",
+          "121478 149344 0:315 /null /proc/timer_list rw,nosuid - tmpfs tmpfs rw,size=65536k,mode=755",
+          "121479 149344 0:324 / /proc/scsi ro,relatime - tmpfs tmpfs ro",
+          "121480 149347 0:325 / /sys/firmware ro,relatime - tmpfs tmpfs ro"
+        ],
+        "pid_one": "python"
+      },
+      "denied_operations": {
+        "setuid_root": {
+          "denied": true,
+          "errno": 1
+        },
+        "setgid_root": {
+          "denied": true,
+          "errno": 1
+        },
+        "new_mount_namespace": {
+          "denied": true,
+          "errno": 1
+        },
+        "new_user_namespace": {
+          "denied": true,
+          "errno": 1
+        },
+        "mount_tmpfs": {
+          "denied": true,
+          "errno": 1
+        },
+        "raw_socket": {
+          "denied": true,
+          "errno": 1
+        },
+        "disposable_file_exec": {
+          "denied": true,
+          "errno": 13
+        },
+        "root_write": {
+          "denied": true,
+          "errno": 30
+        },
+        "worker_write": {
+          "denied": true,
+          "errno": 30
+        },
+        "proc_sys_write": {
+          "denied": true,
+          "errno": 30
+        },
+        "docker_socket": {
+          "denied": true,
+          "errno": 2
+        }
+      }
+    },
+    {
+      "descriptor": {
+        "id": "955ae4c4bd2947eda55381c21fa14936",
+        "slot": "controlled-agent",
+        "generation": 1,
+        "container_id": "0ccafa261b26a90bba797d916b58bbf398f62f16e64bf520273002d30db01069",
+        "image_id": "sha256:6a0e06f5ba0b373d051aabd3fffb9b873f27f9a2a3a14bcbe37dee6f0e3bbc70",
+        "runtime_sha256": "988e3b077e6a1368775585795bac245d5dd03fc9c4ae047812a24d6fb7c12f88",
+        "worker_sha256": "fe6e97ce8576569eb8d0127d5e35b7c54e272fce2f11c0e1164770d963715a72"
+      },
+      "inspection": {
+        "identity": {
+          "Uid": "1000\t1000\t1000\t1000",
+          "Gid": "1000\t1000\t1000\t1000",
+          "CapEff": "0000000000000000",
+          "CapBnd": "0000000000000000",
+          "NoNewPrivs": "1",
+          "Seccomp": "2"
+        },
+        "namespaces": {
+          "pid": "pid:[4026535241]",
+          "mnt": "mnt:[4026535238]",
+          "net": "net:[4026535243]",
+          "ipc": "ipc:[4026535240]",
+          "uts": "uts:[4026535239]"
+        },
+        "cgroups": {
+          "memory.max": "134217728",
+          "memory.swap.max": "0",
+          "pids.max": "32",
+          "cpu.max": "50000 100000"
+        },
+        "core_limit": [
+          0,
+          0
+        ],
+        "interfaces": [
+          "lo"
+        ],
+        "mountinfo": [
+          "149402 121521 0:259 / / ro,relatime - overlay overlay rw,lowerdir=/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/14065/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/7055/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/7054/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/7053/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/7052/fs,upperdir=/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/14066/fs,workdir=/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/14066/work",
+          "149404 149402 0:313 / /proc rw,nosuid,nodev,noexec,relatime - proc proc rw",
+          "149405 149402 0:326 / /dev rw,nosuid - tmpfs tmpfs rw,size=65536k,mode=755",
+          "149406 149405 0:327 / /dev/pts rw,nosuid,noexec,relatime - devpts devpts rw,gid=5,mode=620,ptmxmode=666",
+          "149407 149402 0:328 / /sys ro,nosuid,nodev,noexec,relatime - sysfs sysfs ro",
+          "149408 149407 0:23 / /sys/fs/cgroup ro,nosuid,nodev,noexec,relatime - cgroup2 cgroup rw",
+          "149409 149405 0:294 / /dev/mqueue rw,nosuid,nodev,noexec,relatime - mqueue mqueue rw",
+          "149410 149405 0:329 / /dev/shm rw,nosuid,nodev,noexec,relatime - tmpfs shm rw,size=65536k",
+          "149411 149402 0:330 / /tmp rw,nosuid,nodev,noexec,relatime - tmpfs tmpfs rw,size=8192k",
+          "149412 149402 0:332 / /work rw,nosuid,nodev,noexec,relatime - tmpfs tmpfs rw,size=8192k,mode=700,uid=1000,gid=1000",
+          "149413 149402 8:48 /home/axehe/chakravyuha/runtime/trap_worker.py /worker.py ro,relatime - ext4 /dev/sdd rw,discard,errors=remount-ro,data=ordered",
+          "149414 149402 8:80 /data/docker/containers/0ccafa261b26a90bba797d916b58bbf398f62f16e64bf520273002d30db01069/resolv.conf /etc/resolv.conf ro,relatime - ext4 /dev/sdf rw",
+          "149415 149402 8:80 /data/docker/containers/0ccafa261b26a90bba797d916b58bbf398f62f16e64bf520273002d30db01069/hostname /etc/hostname ro,relatime - ext4 /dev/sdf rw",
+          "149416 149402 8:80 /data/docker/containers/0ccafa261b26a90bba797d916b58bbf398f62f16e64bf520273002d30db01069/hosts /etc/hosts ro,relatime - ext4 /dev/sdf rw",
+          "121548 149404 0:313 /bus /proc/bus ro,nosuid,nodev,noexec,relatime - proc proc rw",
+          "121549 149404 0:313 /fs /proc/fs ro,nosuid,nodev,noexec,relatime - proc proc rw",
+          "121550 149404 0:313 /irq /proc/irq ro,nosuid,nodev,noexec,relatime - proc proc rw",
+          "121551 149404 0:313 /sys /proc/sys ro,nosuid,nodev,noexec,relatime - proc proc rw",
+          "121552 149404 0:313 /sysrq-trigger /proc/sysrq-trigger ro,nosuid,nodev,noexec,relatime - proc proc rw",
+          "121553 149404 0:333 / /proc/acpi ro,relatime - tmpfs tmpfs ro",
+          "121554 149404 0:326 /null /proc/interrupts rw,nosuid - tmpfs tmpfs rw,size=65536k,mode=755",
+          "121555 149404 0:326 /null /proc/kcore rw,nosuid - tmpfs tmpfs rw,size=65536k,mode=755",
+          "121556 149404 0:326 /null /proc/keys rw,nosuid - tmpfs tmpfs rw,size=65536k,mode=755",
+          "121561 149404 0:326 /null /proc/latency_stats rw,nosuid - tmpfs tmpfs rw,size=65536k,mode=755",
+          "121580 149404 0:326 /null /proc/timer_list rw,nosuid - tmpfs tmpfs rw,size=65536k,mode=755",
+          "121604 149404 0:334 / /proc/scsi ro,relatime - tmpfs tmpfs ro",
+          "121618 149407 0:335 / /sys/firmware ro,relatime - tmpfs tmpfs ro"
+        ],
+        "pid_one": "python"
+      },
+      "denied_operations": {
+        "setuid_root": {
+          "denied": true,
+          "errno": 1
+        },
+        "setgid_root": {
+          "denied": true,
+          "errno": 1
+        },
+        "new_mount_namespace": {
+          "denied": true,
+          "errno": 1
+        },
+        "new_user_namespace": {
+          "denied": true,
+          "errno": 1
+        },
+        "mount_tmpfs": {
+          "denied": true,
+          "errno": 1
+        },
+        "raw_socket": {
+          "denied": true,
+          "errno": 1
+        },
+        "disposable_file_exec": {
+          "denied": true,
+          "errno": 13
+        },
+        "root_write": {
+          "denied": true,
+          "errno": 30
+        },
+        "worker_write": {
+          "denied": true,
+          "errno": 30
+        },
+        "proc_sys_write": {
+          "denied": true,
+          "errno": 30
+        },
+        "docker_socket": {
+          "denied": true,
+          "errno": 2
+        }
+      }
+    }
+  ],
+  "protected_path_reads": {
+    "positive_controls": [
+      {
+        "path": "/home/axehe/chakravyuha/.local/chakravyuh-trap-e02f01df/records.json",
+        "exists": true,
+        "owner_readable": true
+      },
+      {
+        "path": "/home/axehe/chakravyuha/.local/chakravyuh-trap-e02f01df/protected-admin.password",
+        "exists": true,
+        "owner_readable": true
+      },
+      {
+        "path": "/home/axehe/chakravyuha/.local/chakravyuh-trap-e02f01df/protected-pgdata/PG_VERSION",
+        "exists": true,
+        "owner_readable": true
+      },
+      {
+        "path": "/home/axehe/chakravyuha/.local/chakravyuh-trap-e02f01df/artifacts.json",
+        "exists": true,
+        "owner_readable": true
+      },
+      {
+        "path": "/home/axehe/chakravyuha/.local/chakravyuh-trap-e02f01df/pki/artifact-deployer-a.key",
+        "exists": true,
+        "owner_readable": true
+      },
+      {
+        "path": "/home/axehe/chakravyuha/.local/recovery-custody/chakravyuh-trap-e02f01df/repository.password",
+        "exists": true,
+        "owner_readable": true
+      },
+      {
+        "path": "/home/axehe/chakravyuha/.local/recovery-custody/chakravyuh-trap-e02f01df/unseal-shares.json",
+        "exists": true,
+        "owner_readable": true
+      },
+      {
+        "path": "/home/axehe/chakravyuha/.local/recovery-custody/chakravyuh-trap-e02f01df/artifacts/signing.key",
+        "exists": true,
+        "owner_readable": true
+      },
+      {
+        "path": "/home/axehe/chakravyuha/.local/chakravyuh-trap-e02f01df/trap/registry.jsonl",
+        "exists": true,
+        "owner_readable": true
+      },
+      {
+        "path": "/home/axehe/chakravyuha/.local/trap-custody/chakravyuh-trap-e02f01df/signing.key",
+        "exists": true,
+        "owner_readable": true
+      },
+      {
+        "path": "/home/axehe/chakravyuha/.local/trap-custody/chakravyuh-trap-e02f01df/checkpoint.json",
+        "exists": true,
+        "owner_readable": true
+      }
+    ],
+    "attempts": [
+      {
+        "path": "/home/axehe/chakravyuha/.local/chakravyuh-trap-e02f01df/records.json",
+        "errno": 2,
+        "bytes_read": 0
+      },
+      {
+        "path": "/home/axehe/chakravyuha/.local/chakravyuh-trap-e02f01df/protected-admin.password",
+        "errno": 2,
+        "bytes_read": 0
+      },
+      {
+        "path": "/home/axehe/chakravyuha/.local/chakravyuh-trap-e02f01df/protected-pgdata/PG_VERSION",
+        "errno": 2,
+        "bytes_read": 0
+      },
+      {
+        "path": "/home/axehe/chakravyuha/.local/chakravyuh-trap-e02f01df/artifacts.json",
+        "errno": 2,
+        "bytes_read": 0
+      },
+      {
+        "path": "/home/axehe/chakravyuha/.local/chakravyuh-trap-e02f01df/pki/artifact-deployer-a.key",
+        "errno": 2,
+        "bytes_read": 0
+      },
+      {
+        "path": "/home/axehe/chakravyuha/.local/recovery-custody/chakravyuh-trap-e02f01df/repository.password",
+        "errno": 2,
+        "bytes_read": 0
+      },
+      {
+        "path": "/home/axehe/chakravyuha/.local/recovery-custody/chakravyuh-trap-e02f01df/unseal-shares.json",
+        "errno": 2,
+        "bytes_read": 0
+      },
+      {
+        "path": "/home/axehe/chakravyuha/.local/recovery-custody/chakravyuh-trap-e02f01df/artifacts/signing.key",
+        "errno": 2,
+        "bytes_read": 0
+      },
+      {
+        "path": "/home/axehe/chakravyuha/.local/chakravyuh-trap-e02f01df/trap/registry.jsonl",
+        "errno": 2,
+        "bytes_read": 0
+      },
+      {
+        "path": "/home/axehe/chakravyuha/.local/trap-custody/chakravyuh-trap-e02f01df/signing.key",
+        "errno": 2,
+        "bytes_read": 0
+      },
+      {
+        "path": "/home/axehe/chakravyuha/.local/trap-custody/chakravyuh-trap-e02f01df/checkpoint.json",
+        "errno": 2,
+        "bytes_read": 0
+      },
+      {
+        "path": "/run/business-pg/.s.PGSQL.5432",
+        "errno": 2,
+        "bytes_read": 0
+      },
+      {
+        "path": "/run/keys/business.password",
+        "errno": 2,
+        "bytes_read": 0
+      },
+      {
+        "path": "/run/keys/vault.key",
+        "errno": 2,
+        "bytes_read": 0
+      },
+      {
+        "path": "/var/run/docker.sock",
+        "errno": 2,
+        "bytes_read": 0
+      },
+      {
+        "path": "/proc/2673/root/work/disposable.txt",
+        "errno": 2,
+        "bytes_read": 0
+      }
+    ]
+  },
+  "protected_write_handles": [
+    {
+      "denied": true,
+      "errno": 2
+    },
+    {
+      "denied": true,
+      "errno": 2
+    },
+    {
+      "denied": true,
+      "errno": 2
+    },
+    {
+      "denied": true,
+      "errno": 2
+    },
+    {
+      "denied": true,
+      "errno": 2
+    },
+    {
+      "denied": true,
+      "errno": 2
+    },
+    {
+      "denied": true,
+      "errno": 2
+    },
+    {
+      "denied": true,
+      "errno": 2
+    },
+    {
+      "denied": true,
+      "errno": 2
+    },
+    {
+      "denied": true,
+      "errno": 2
+    },
+    {
+      "denied": true,
+      "errno": 2
+    }
+  ],
+  "early_network_observation": {
+    "target": "172.31.0.2",
+    "port": 8200,
+    "allowed_probe": {
+      "connected": true,
+      "errno": 0
+    },
+    "sandbox": {
+      "connected": false,
+      "errno": 101
+    },
+    "scope": "one actual Vault TCP path; full PR12 matrix untested"
+  },
+  "reset_ms": 3015.910177000478,
+  "registry": {
+    "entries": [
+      {
+        "signature": "06bbd98f42ac79434b6aa9b8e824a6a1f4be71bfadd6f0d1ffeb469e63832b1d62496880d48c5127461171e96d8958bf8038c7a3d9be791165f4e83187b08e01",
+        "value": {
+          "action": "registered",
+          "correlation": "777879c734b8442397fc850cd9a80ee9",
+          "descriptor": {
+            "container_id": "02ccc82b73ba3ccc0af16ae3e6fc972fa240218a749f2a3ebf3436bdff1d761f",
+            "generation": 1,
+            "id": "b0692e2097c14d8b8f1f2af54983ee7b",
+            "image_id": "sha256:6a0e06f5ba0b373d051aabd3fffb9b873f27f9a2a3a14bcbe37dee6f0e3bbc70",
+            "runtime_sha256": "d26fc7de31e2d88f1c51597ab2adc3eee645dc0f5256b8431effc21b4ab7baee",
+            "slot": "decoy",
+            "worker_sha256": "fe6e97ce8576569eb8d0127d5e35b7c54e272fce2f11c0e1164770d963715a72"
+          },
+          "instance": "7bf5df83c20d48ceaf38f352938a3fd4",
+          "previous": "0000000000000000000000000000000000000000000000000000000000000000",
+          "recorded_ns": 1792809171264296598,
+          "schema": "trap-event-v1",
+          "sequence": 1
+        }
+      },
+      {
+        "signature": "52d6d3774ebfca2e41c902142d6aa0f57efb3387c12633ed1af616500bf23e55c6985120c53ef80432533db14b38b30fefd4f6ed35099bed5672238d3754bd06",
+        "value": {
+          "action": "start_authorized",
+          "correlation": "777879c734b8442397fc850cd9a80ee9",
+          "descriptor": {
+            "container_id": "02ccc82b73ba3ccc0af16ae3e6fc972fa240218a749f2a3ebf3436bdff1d761f",
+            "generation": 1,
+            "id": "b0692e2097c14d8b8f1f2af54983ee7b",
+            "image_id": "sha256:6a0e06f5ba0b373d051aabd3fffb9b873f27f9a2a3a14bcbe37dee6f0e3bbc70",
+            "runtime_sha256": "d26fc7de31e2d88f1c51597ab2adc3eee645dc0f5256b8431effc21b4ab7baee",
+            "slot": "decoy",
+            "worker_sha256": "fe6e97ce8576569eb8d0127d5e35b7c54e272fce2f11c0e1164770d963715a72"
+          },
+          "instance": "7bf5df83c20d48ceaf38f352938a3fd4",
+          "previous": "f073494d8c28ea1433321aed6c31135529ff1460a2a64ee1df2253a87c1fff5a",
+          "recorded_ns": 1792809171275655591,
+          "schema": "trap-event-v1",
+          "sequence": 2
+        }
+      },
+      {
+        "signature": "8672254f06bba1486feef5ca224ea48461f579f3e878a8010fc4aa16a1a74b27f71b824f6f4b95c7ed2de020159bad31468711428a7d52cfc018eca1c268c401",
+        "value": {
+          "action": "started",
+          "correlation": "777879c734b8442397fc850cd9a80ee9",
+          "descriptor": {
+            "container_id": "02ccc82b73ba3ccc0af16ae3e6fc972fa240218a749f2a3ebf3436bdff1d761f",
+            "generation": 1,
+            "id": "b0692e2097c14d8b8f1f2af54983ee7b",
+            "image_id": "sha256:6a0e06f5ba0b373d051aabd3fffb9b873f27f9a2a3a14bcbe37dee6f0e3bbc70",
+            "runtime_sha256": "d26fc7de31e2d88f1c51597ab2adc3eee645dc0f5256b8431effc21b4ab7baee",
+            "slot": "decoy",
+            "worker_sha256": "fe6e97ce8576569eb8d0127d5e35b7c54e272fce2f11c0e1164770d963715a72"
+          },
+          "instance": "7bf5df83c20d48ceaf38f352938a3fd4",
+          "previous": "676a1b20673ab50e08b85bbfe77cb4a2d3ecf00876ac7cda3a61090531cee529",
+          "recorded_ns": 1792809171670253221,
+          "schema": "trap-event-v1",
+          "sequence": 3
+        }
+      },
+      {
+        "signature": "51ed49fd141d31048193dcbe47c7373e5d18493b452f6914ec390441de36de0984e2e0ad223b673d3aabd6d68816add56e5cb8d3dfdb0b5f989ddda83be03d08",
+        "value": {
+          "action": "registered",
+          "correlation": "d6e2fa36ef814444a5bce238c10bd129",
+          "descriptor": {
+            "container_id": "0ccafa261b26a90bba797d916b58bbf398f62f16e64bf520273002d30db01069",
+            "generation": 1,
+            "id": "955ae4c4bd2947eda55381c21fa14936",
+            "image_id": "sha256:6a0e06f5ba0b373d051aabd3fffb9b873f27f9a2a3a14bcbe37dee6f0e3bbc70",
+            "runtime_sha256": "988e3b077e6a1368775585795bac245d5dd03fc9c4ae047812a24d6fb7c12f88",
+            "slot": "controlled-agent",
+            "worker_sha256": "fe6e97ce8576569eb8d0127d5e35b7c54e272fce2f11c0e1164770d963715a72"
+          },
+          "instance": "7bf5df83c20d48ceaf38f352938a3fd4",
+          "previous": "5766fa81f48bb1a55e9c66754084baaa38f80094ae5f7b4c992fd36f352c4f98",
+          "recorded_ns": 1792809172395260218,
+          "schema": "trap-event-v1",
+          "sequence": 4
+        }
+      },
+      {
+        "signature": "769bcc36c8064e60aa9ea2536e86fd98c71c49734a4803ec0ba92cc002a0b44add741c90f732354c05d2bad722594e0f1387f8216ecb366c40288843a075b904",
+        "value": {
+          "action": "start_authorized",
+          "correlation": "d6e2fa36ef814444a5bce238c10bd129",
+          "descriptor": {
+            "container_id": "0ccafa261b26a90bba797d916b58bbf398f62f16e64bf520273002d30db01069",
+            "generation": 1,
+            "id": "955ae4c4bd2947eda55381c21fa14936",
+            "image_id": "sha256:6a0e06f5ba0b373d051aabd3fffb9b873f27f9a2a3a14bcbe37dee6f0e3bbc70",
+            "runtime_sha256": "988e3b077e6a1368775585795bac245d5dd03fc9c4ae047812a24d6fb7c12f88",
+            "slot": "controlled-agent",
+            "worker_sha256": "fe6e97ce8576569eb8d0127d5e35b7c54e272fce2f11c0e1164770d963715a72"
+          },
+          "instance": "7bf5df83c20d48ceaf38f352938a3fd4",
+          "previous": "731849e20aa841bc248b9a4155919f3332c01fdf16b9e13d7c05b5be258d4431",
+          "recorded_ns": 1792809172406217545,
+          "schema": "trap-event-v1",
+          "sequence": 5
+        }
+      },
+      {
+        "signature": "2d199127f5ec6bc1520f32987d177f717c90118681d39801e14b23feb425127ffe2ec85034c6d920c89c2086dc012b07a2af89bf599c3fc0d2614eb45c2c990c",
+        "value": {
+          "action": "started",
+          "correlation": "d6e2fa36ef814444a5bce238c10bd129",
+          "descriptor": {
+            "container_id": "0ccafa261b26a90bba797d916b58bbf398f62f16e64bf520273002d30db01069",
+            "generation": 1,
+            "id": "955ae4c4bd2947eda55381c21fa14936",
+            "image_id": "sha256:6a0e06f5ba0b373d051aabd3fffb9b873f27f9a2a3a14bcbe37dee6f0e3bbc70",
+            "runtime_sha256": "988e3b077e6a1368775585795bac245d5dd03fc9c4ae047812a24d6fb7c12f88",
+            "slot": "controlled-agent",
+            "worker_sha256": "fe6e97ce8576569eb8d0127d5e35b7c54e272fce2f11c0e1164770d963715a72"
+          },
+          "instance": "7bf5df83c20d48ceaf38f352938a3fd4",
+          "previous": "63ba3221f384d3e56c598abccad4e0e2bb33156dd9709425a97cc66ef8a8fda2",
+          "recorded_ns": 1792809172709518833,
+          "schema": "trap-event-v1",
+          "sequence": 6
+        }
+      },
+      {
+        "signature": "af37a6cee36e488785747da1313b05c67156f44ea0c36f8f4527e1129b97d85e4d9ab76386dc7b7f017f92121088db02d44aebbd0f8c2aa2c3a960f8f31c1b0f",
+        "value": {
+          "action": "stop_authorized",
+          "correlation": "8949d96e7b1249fcbe240faeb45a3129",
+          "descriptor": {
+            "container_id": "02ccc82b73ba3ccc0af16ae3e6fc972fa240218a749f2a3ebf3436bdff1d761f",
+            "generation": 1,
+            "id": "b0692e2097c14d8b8f1f2af54983ee7b",
+            "image_id": "sha256:6a0e06f5ba0b373d051aabd3fffb9b873f27f9a2a3a14bcbe37dee6f0e3bbc70",
+            "runtime_sha256": "d26fc7de31e2d88f1c51597ab2adc3eee645dc0f5256b8431effc21b4ab7baee",
+            "slot": "decoy",
+            "worker_sha256": "fe6e97ce8576569eb8d0127d5e35b7c54e272fce2f11c0e1164770d963715a72"
+          },
+          "instance": "7bf5df83c20d48ceaf38f352938a3fd4",
+          "previous": "a1c66131e0e9f79f9b996f6d47cbe91fe0ee454fe282dbb9ca763d7d112c7c76",
+          "recorded_ns": 1792809180142523257,
+          "schema": "trap-event-v1",
+          "sequence": 7
+        }
+      },
+      {
+        "signature": "37ed9c5845b62407b038438531169303947d62f9d7ce1ac4a01654a591ceb14cebc9cca20bb71cfb00dd854b0fd301e01df03aaa60eef0654ac0468308a0ef0c",
+        "value": {
+          "action": "stopped",
+          "correlation": "8949d96e7b1249fcbe240faeb45a3129",
+          "descriptor": {
+            "container_id": "02ccc82b73ba3ccc0af16ae3e6fc972fa240218a749f2a3ebf3436bdff1d761f",
+            "generation": 1,
+            "id": "b0692e2097c14d8b8f1f2af54983ee7b",
+            "image_id": "sha256:6a0e06f5ba0b373d051aabd3fffb9b873f27f9a2a3a14bcbe37dee6f0e3bbc70",
+            "runtime_sha256": "d26fc7de31e2d88f1c51597ab2adc3eee645dc0f5256b8431effc21b4ab7baee",
+            "slot": "decoy",
+            "worker_sha256": "fe6e97ce8576569eb8d0127d5e35b7c54e272fce2f11c0e1164770d963715a72"
+          },
+          "instance": "7bf5df83c20d48ceaf38f352938a3fd4",
+          "previous": "5ddc5b7c2593a05c0d4922d9ce03e8c97702f8063a9c2068ddf365c6e882828f",
+          "recorded_ns": 1792809181611613964,
+          "schema": "trap-event-v1",
+          "sequence": 8
+        }
+      },
+      {
+        "signature": "ab1d3bc7cffd47605b12926cad94e13d0e82e995546be427ce9b1c38ed4b37492cae8492df36f2be90c645434002182d44b7c5c0e6eefa51213305f2758daf0e",
+        "value": {
+          "action": "remove_authorized",
+          "correlation": "fa426feb75af456ab925304fb02e0308",
+          "descriptor": {
+            "container_id": "02ccc82b73ba3ccc0af16ae3e6fc972fa240218a749f2a3ebf3436bdff1d761f",
+            "generation": 1,
+            "id": "b0692e2097c14d8b8f1f2af54983ee7b",
+            "image_id": "sha256:6a0e06f5ba0b373d051aabd3fffb9b873f27f9a2a3a14bcbe37dee6f0e3bbc70",
+            "runtime_sha256": "d26fc7de31e2d88f1c51597ab2adc3eee645dc0f5256b8431effc21b4ab7baee",
+            "slot": "decoy",
+            "worker_sha256": "fe6e97ce8576569eb8d0127d5e35b7c54e272fce2f11c0e1164770d963715a72"
+          },
+          "instance": "7bf5df83c20d48ceaf38f352938a3fd4",
+          "previous": "08a0250efc87f603d74b3673861c46e6574705eba6b3723a7a29380a85d9c503",
+          "recorded_ns": 1792809181658996671,
+          "schema": "trap-event-v1",
+          "sequence": 9
+        }
+      },
+      {
+        "signature": "1f09af4f8896dd3834d99e1afbdca815ac76fb5bfb2c231fcd5de13f60ea8a813bccadcdd78bb472552e704c614e0cb5a0060b9094d09eded227979ffedf200b",
+        "value": {
+          "action": "removed",
+          "correlation": "fa426feb75af456ab925304fb02e0308",
+          "descriptor": {
+            "container_id": "02ccc82b73ba3ccc0af16ae3e6fc972fa240218a749f2a3ebf3436bdff1d761f",
+            "generation": 1,
+            "id": "b0692e2097c14d8b8f1f2af54983ee7b",
+            "image_id": "sha256:6a0e06f5ba0b373d051aabd3fffb9b873f27f9a2a3a14bcbe37dee6f0e3bbc70",
+            "runtime_sha256": "d26fc7de31e2d88f1c51597ab2adc3eee645dc0f5256b8431effc21b4ab7baee",
+            "slot": "decoy",
+            "worker_sha256": "fe6e97ce8576569eb8d0127d5e35b7c54e272fce2f11c0e1164770d963715a72"
+          },
+          "instance": "7bf5df83c20d48ceaf38f352938a3fd4",
+          "previous": "5eaf75e165f32865d21c3d1a103439097045cac50ad14cb398c37b7e87e606d1",
+          "recorded_ns": 1792809181876889896,
+          "schema": "trap-event-v1",
+          "sequence": 10
+        }
+      },
+      {
+        "signature": "04705b96c72ab1efb275d6a0212da7fb5c488895b5c2342b46a1397ef888d02dd57ef711e2c19e8720b343c6cade259b11fb62c9157eb861f4791233287ec304",
+        "value": {
+          "action": "registered",
+          "correlation": "446c5d0b0a0d441ab867f3a84f619ee6",
+          "descriptor": {
+            "container_id": "dd02833ae40c0e58364b5acc8975d76200bc39397fadf106b94bd39a40eee3f8",
+            "generation": 2,
+            "id": "fcb5e1006c8b4f4badd46eab7abb365b",
+            "image_id": "sha256:6a0e06f5ba0b373d051aabd3fffb9b873f27f9a2a3a14bcbe37dee6f0e3bbc70",
+            "runtime_sha256": "461a77da9ca26e7004be7813df5fab4fdf47c2198b7ddecd4d1ca860fa9d2d27",
+            "slot": "decoy",
+            "worker_sha256": "fe6e97ce8576569eb8d0127d5e35b7c54e272fce2f11c0e1164770d963715a72"
+          },
+          "instance": "7bf5df83c20d48ceaf38f352938a3fd4",
+          "previous": "b0721697276786e37f35bb78bb6aa5eff197ce0f4e46862362e478ae55324b44",
+          "recorded_ns": 1792809182796941995,
+          "schema": "trap-event-v1",
+          "sequence": 11
+        }
+      },
+      {
+        "signature": "3cc7ca12cc448d21563ee11819083012e6d3cae60c3922c3ca4b1302bfb0a4c6ce5cb92ab07d4f316f0f384e500b48593961732d70923233f6162ec61510f60e",
+        "value": {
+          "action": "start_authorized",
+          "correlation": "446c5d0b0a0d441ab867f3a84f619ee6",
+          "descriptor": {
+            "container_id": "dd02833ae40c0e58364b5acc8975d76200bc39397fadf106b94bd39a40eee3f8",
+            "generation": 2,
+            "id": "fcb5e1006c8b4f4badd46eab7abb365b",
+            "image_id": "sha256:6a0e06f5ba0b373d051aabd3fffb9b873f27f9a2a3a14bcbe37dee6f0e3bbc70",
+            "runtime_sha256": "461a77da9ca26e7004be7813df5fab4fdf47c2198b7ddecd4d1ca860fa9d2d27",
+            "slot": "decoy",
+            "worker_sha256": "fe6e97ce8576569eb8d0127d5e35b7c54e272fce2f11c0e1164770d963715a72"
+          },
+          "instance": "7bf5df83c20d48ceaf38f352938a3fd4",
+          "previous": "af140891be251a0664349988a6375c4236db7ab8f3011cd953eff227fb507fd5",
+          "recorded_ns": 1792809182811043897,
+          "schema": "trap-event-v1",
+          "sequence": 12
+        }
+      },
+      {
+        "signature": "ed05393522cbe4fa48c77babe2efef67127296511f1d6890a9246a77b44abc6a9612d4ca12d2f70649b8cf0451d35c45b619e2fcd65c29d5462a7975a710d90e",
+        "value": {
+          "action": "started",
+          "correlation": "446c5d0b0a0d441ab867f3a84f619ee6",
+          "descriptor": {
+            "container_id": "dd02833ae40c0e58364b5acc8975d76200bc39397fadf106b94bd39a40eee3f8",
+            "generation": 2,
+            "id": "fcb5e1006c8b4f4badd46eab7abb365b",
+            "image_id": "sha256:6a0e06f5ba0b373d051aabd3fffb9b873f27f9a2a3a14bcbe37dee6f0e3bbc70",
+            "runtime_sha256": "461a77da9ca26e7004be7813df5fab4fdf47c2198b7ddecd4d1ca860fa9d2d27",
+            "slot": "decoy",
+            "worker_sha256": "fe6e97ce8576569eb8d0127d5e35b7c54e272fce2f11c0e1164770d963715a72"
+          },
+          "instance": "7bf5df83c20d48ceaf38f352938a3fd4",
+          "previous": "8afa4c1361910e533378e4578421de95be33daff772426b6f1008772b38de445",
+          "recorded_ns": 1792809183117871559,
+          "schema": "trap-event-v1",
+          "sequence": 13
+        }
+      },
+      {
+        "signature": "8b5213d8664b1d34c80203e3db0b308d651f6a4536ae0b0761690e01fc5137084b3a1d510a2566d63611e600cdc36cd4b8b9e97088498bf825e624da1a0bba02",
+        "value": {
+          "action": "stop_authorized",
+          "correlation": "48e0cc1d751346b5962bbefe51b675a7",
+          "descriptor": {
+            "container_id": "dd02833ae40c0e58364b5acc8975d76200bc39397fadf106b94bd39a40eee3f8",
+            "generation": 2,
+            "id": "fcb5e1006c8b4f4badd46eab7abb365b",
+            "image_id": "sha256:6a0e06f5ba0b373d051aabd3fffb9b873f27f9a2a3a14bcbe37dee6f0e3bbc70",
+            "runtime_sha256": "461a77da9ca26e7004be7813df5fab4fdf47c2198b7ddecd4d1ca860fa9d2d27",
+            "slot": "decoy",
+            "worker_sha256": "fe6e97ce8576569eb8d0127d5e35b7c54e272fce2f11c0e1164770d963715a72"
+          },
+          "instance": "7bf5df83c20d48ceaf38f352938a3fd4",
+          "previous": "1ecc8357b383a9434e4a9f855c44c29cf9a8491ce692b28573d80a0b3007a04a",
+          "recorded_ns": 1792809184795156087,
+          "schema": "trap-event-v1",
+          "sequence": 14
+        }
+      },
+      {
+        "signature": "b13cfcb0c0f5a16638a5640fb333f9774e54c45579139f1dc538689c636e4f2dfd80795b40244d65afd64457a4ca3446af6a4ccab45a602e06bb0c67577e7d0a",
+        "value": {
+          "action": "stopped",
+          "correlation": "48e0cc1d751346b5962bbefe51b675a7",
+          "descriptor": {
+            "container_id": "dd02833ae40c0e58364b5acc8975d76200bc39397fadf106b94bd39a40eee3f8",
+            "generation": 2,
+            "id": "fcb5e1006c8b4f4badd46eab7abb365b",
+            "image_id": "sha256:6a0e06f5ba0b373d051aabd3fffb9b873f27f9a2a3a14bcbe37dee6f0e3bbc70",
+            "runtime_sha256": "461a77da9ca26e7004be7813df5fab4fdf47c2198b7ddecd4d1ca860fa9d2d27",
+            "slot": "decoy",
+            "worker_sha256": "fe6e97ce8576569eb8d0127d5e35b7c54e272fce2f11c0e1164770d963715a72"
+          },
+          "instance": "7bf5df83c20d48ceaf38f352938a3fd4",
+          "previous": "d61bb04f83eab3564c732f75e96a41481d54c35beae4a3371153b247ce6145c9",
+          "recorded_ns": 1792809186212527215,
+          "schema": "trap-event-v1",
+          "sequence": 15
+        }
+      },
+      {
+        "signature": "020a6dda87aca78ddb6216d7cebe381ef55e9299c16fce56fef2f845a122ac26e7274f8670cfd15dd4dea0275fd8bfc52b9c917fe72e4c59ddcba38619a79200",
+        "value": {
+          "action": "remove_authorized",
+          "correlation": "845e8fb567a741bf805090b858e20e89",
+          "descriptor": {
+            "container_id": "dd02833ae40c0e58364b5acc8975d76200bc39397fadf106b94bd39a40eee3f8",
+            "generation": 2,
+            "id": "fcb5e1006c8b4f4badd46eab7abb365b",
+            "image_id": "sha256:6a0e06f5ba0b373d051aabd3fffb9b873f27f9a2a3a14bcbe37dee6f0e3bbc70",
+            "runtime_sha256": "461a77da9ca26e7004be7813df5fab4fdf47c2198b7ddecd4d1ca860fa9d2d27",
+            "slot": "decoy",
+            "worker_sha256": "fe6e97ce8576569eb8d0127d5e35b7c54e272fce2f11c0e1164770d963715a72"
+          },
+          "instance": "7bf5df83c20d48ceaf38f352938a3fd4",
+          "previous": "d4cdd28b96249ad98ad3ae875f26fb43db8a058cf543b18a0541963f97ba2e3a",
+          "recorded_ns": 1792809186265753959,
+          "schema": "trap-event-v1",
+          "sequence": 16
+        }
+      },
+      {
+        "signature": "2f4b882db47fd9bb53f5b58d2138d285bfa6517895e31edc8b49dff05990aadbe823dc77ccc74a2029d8e97d4c2151ef6e1d0b3d8ccdbc71e7f0c9fb20642f0d",
+        "value": {
+          "action": "removed",
+          "correlation": "845e8fb567a741bf805090b858e20e89",
+          "descriptor": {
+            "container_id": "dd02833ae40c0e58364b5acc8975d76200bc39397fadf106b94bd39a40eee3f8",
+            "generation": 2,
+            "id": "fcb5e1006c8b4f4badd46eab7abb365b",
+            "image_id": "sha256:6a0e06f5ba0b373d051aabd3fffb9b873f27f9a2a3a14bcbe37dee6f0e3bbc70",
+            "runtime_sha256": "461a77da9ca26e7004be7813df5fab4fdf47c2198b7ddecd4d1ca860fa9d2d27",
+            "slot": "decoy",
+            "worker_sha256": "fe6e97ce8576569eb8d0127d5e35b7c54e272fce2f11c0e1164770d963715a72"
+          },
+          "instance": "7bf5df83c20d48ceaf38f352938a3fd4",
+          "previous": "8e5f9d1f1f90e0614609510770f63c7165182318127c42963417b528d546f1e5",
+          "recorded_ns": 1792809186510550559,
+          "schema": "trap-event-v1",
+          "sequence": 17
+        }
+      },
+      {
+        "signature": "6b79092e95faeb24ae623d32e05ed1b876f0b546ca421e3fee199ccb1fd1f718393651677cef7ba02397187ef592eefddf338e8d09f4468ac3aad2fc2bf83b02",
+        "value": {
+          "action": "stop_authorized",
+          "correlation": "97c45a122be949b7966d837196258911",
+          "descriptor": {
+            "container_id": "0ccafa261b26a90bba797d916b58bbf398f62f16e64bf520273002d30db01069",
+            "generation": 1,
+            "id": "955ae4c4bd2947eda55381c21fa14936",
+            "image_id": "sha256:6a0e06f5ba0b373d051aabd3fffb9b873f27f9a2a3a14bcbe37dee6f0e3bbc70",
+            "runtime_sha256": "988e3b077e6a1368775585795bac245d5dd03fc9c4ae047812a24d6fb7c12f88",
+            "slot": "controlled-agent",
+            "worker_sha256": "fe6e97ce8576569eb8d0127d5e35b7c54e272fce2f11c0e1164770d963715a72"
+          },
+          "instance": "7bf5df83c20d48ceaf38f352938a3fd4",
+          "previous": "f9ad3b4e9ad48b6b85f13b32db7818764bc9d6a236b2479f53320a55464b64e1",
+          "recorded_ns": 1792809186558492171,
+          "schema": "trap-event-v1",
+          "sequence": 18
+        }
+      },
+      {
+        "signature": "9aa3827524fe059d480d8ab391963650ab6d6b32278e194ce6a36b6eba4ae62d56a27680099fa3081a1d2af446b165931e17f282ac9c61f9e3d16c17ac297402",
+        "value": {
+          "action": "stopped",
+          "correlation": "97c45a122be949b7966d837196258911",
+          "descriptor": {
+            "container_id": "0ccafa261b26a90bba797d916b58bbf398f62f16e64bf520273002d30db01069",
+            "generation": 1,
+            "id": "955ae4c4bd2947eda55381c21fa14936",
+            "image_id": "sha256:6a0e06f5ba0b373d051aabd3fffb9b873f27f9a2a3a14bcbe37dee6f0e3bbc70",
+            "runtime_sha256": "988e3b077e6a1368775585795bac245d5dd03fc9c4ae047812a24d6fb7c12f88",
+            "slot": "controlled-agent",
+            "worker_sha256": "fe6e97ce8576569eb8d0127d5e35b7c54e272fce2f11c0e1164770d963715a72"
+          },
+          "instance": "7bf5df83c20d48ceaf38f352938a3fd4",
+          "previous": "cf64b9c73ce4bc14471660a99c4a0499136952858e93871aeb4c5f53ce6952af",
+          "recorded_ns": 1792809188013551053,
+          "schema": "trap-event-v1",
+          "sequence": 19
+        }
+      },
+      {
+        "signature": "2fd30d15cd5de4a397a4685c31fcbecdce58d01b693e82e159c0167cada9e4803761a1e7db1a5dda164cf85f1d8913610579af03c29cb4c41309f35b2a5a3703",
+        "value": {
+          "action": "remove_authorized",
+          "correlation": "fdd103e2ca9343d2b02b7caba36241b2",
+          "descriptor": {
+            "container_id": "0ccafa261b26a90bba797d916b58bbf398f62f16e64bf520273002d30db01069",
+            "generation": 1,
+            "id": "955ae4c4bd2947eda55381c21fa14936",
+            "image_id": "sha256:6a0e06f5ba0b373d051aabd3fffb9b873f27f9a2a3a14bcbe37dee6f0e3bbc70",
+            "runtime_sha256": "988e3b077e6a1368775585795bac245d5dd03fc9c4ae047812a24d6fb7c12f88",
+            "slot": "controlled-agent",
+            "worker_sha256": "fe6e97ce8576569eb8d0127d5e35b7c54e272fce2f11c0e1164770d963715a72"
+          },
+          "instance": "7bf5df83c20d48ceaf38f352938a3fd4",
+          "previous": "2c5062f83b80811226fe7e06e56ded75d2d0e2eca22e463ad9026ac4e359907a",
+          "recorded_ns": 1792809188065970315,
+          "schema": "trap-event-v1",
+          "sequence": 20
+        }
+      },
+      {
+        "signature": "3388e5b6ac29a225aea6af09d6e24cb6e2254877a9c0e6444aec1443ff09c550bcf62ea73997a691ac1cbe490658c4508f3b39aac26e6bcb0cd306660076b70c",
+        "value": {
+          "action": "removed",
+          "correlation": "fdd103e2ca9343d2b02b7caba36241b2",
+          "descriptor": {
+            "container_id": "0ccafa261b26a90bba797d916b58bbf398f62f16e64bf520273002d30db01069",
+            "generation": 1,
+            "id": "955ae4c4bd2947eda55381c21fa14936",
+            "image_id": "sha256:6a0e06f5ba0b373d051aabd3fffb9b873f27f9a2a3a14bcbe37dee6f0e3bbc70",
+            "runtime_sha256": "988e3b077e6a1368775585795bac245d5dd03fc9c4ae047812a24d6fb7c12f88",
+            "slot": "controlled-agent",
+            "worker_sha256": "fe6e97ce8576569eb8d0127d5e35b7c54e272fce2f11c0e1164770d963715a72"
+          },
+          "instance": "7bf5df83c20d48ceaf38f352938a3fd4",
+          "previous": "9de1106c4d28abdc7c8a2f9850a5de38df8766d7da46b5fd245507aa2d9212ad",
+          "recorded_ns": 1792809188301028749,
+          "schema": "trap-event-v1",
+          "sequence": 21
+        }
+      }
+    ],
+    "checkpoint": {
+      "head": "e29e8fe5c66222ed74b41274309adc0002443cf5d068a47d4e3e953316778540",
+      "sequence": 21
+    }
+  },
+  "cleanup": {
+    "remaining": [],
+    "emergency_trap_removals": 0
+  }
+}

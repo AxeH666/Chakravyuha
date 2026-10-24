@@ -1,0 +1,8 @@
+{
+  "project": "chakravyuh-escape-eaaf07d2",
+  "phase": "start",
+  "result": "FAIL",
+  "error_type": "RuntimeFailure",
+  "trace": "Traceback (most recent call last):\n  File \"/tmp/chakravyuh-pr12-smoke.py\", line 7, in <module>\n    r['phase']='start';lab.start(m)\n                       ^^^^^^^^^^^^\n  File \"/home/axehe/chakravyuha/chakravyuh/escape_lab.py\", line 227, in start\n    # hold it. Write privately before exposing any application.\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/axehe/chakravyuha/chakravyuh/business_lab.py\", line 165, in start\n    compose(manifest, 'up', '-d', '--no-build', '--no-recreate')\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/axehe/chakravyuha/chakravyuh/escape_lab.py\", line 177, in require\n    raise runtime.RuntimeFailure('active boundary drift detected')\nchakravyuh.runtime.RuntimeFailure: active boundary drift detected\n",
+  "cleanup": true
+}

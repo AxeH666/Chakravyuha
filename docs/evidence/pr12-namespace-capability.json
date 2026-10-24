@@ -1,0 +1,198 @@
+{
+  "project": "chakravyuh-nft-95782d10",
+  "checks": {
+    "nft_enforced": true
+  },
+  "acceptance": "NOT TESTED",
+  "native_rules": {
+    "nftables": [
+      {
+        "metainfo": {
+          "version": "1.0.6",
+          "release_name": "Lester Gooch #5",
+          "json_schema_version": 1
+        }
+      },
+      {
+        "table": {
+          "family": "inet",
+          "name": "chakra_escape",
+          "handle": 3
+        }
+      },
+      {
+        "chain": {
+          "family": "inet",
+          "table": "chakra_escape",
+          "name": "input",
+          "handle": 1,
+          "type": "filter",
+          "hook": "input",
+          "prio": -150,
+          "policy": "drop"
+        }
+      },
+      {
+        "chain": {
+          "family": "inet",
+          "table": "chakra_escape",
+          "name": "output",
+          "handle": 2,
+          "type": "filter",
+          "hook": "output",
+          "prio": -150,
+          "policy": "drop"
+        }
+      },
+      {
+        "chain": {
+          "family": "inet",
+          "table": "chakra_escape",
+          "name": "forward",
+          "handle": 3,
+          "type": "filter",
+          "hook": "forward",
+          "prio": -150,
+          "policy": "drop"
+        }
+      },
+      {
+        "rule": {
+          "family": "inet",
+          "table": "chakra_escape",
+          "chain": "input",
+          "handle": 4,
+          "expr": [
+            {
+              "match": {
+                "op": "==",
+                "left": {
+                  "meta": {
+                    "key": "l4proto"
+                  }
+                },
+                "right": "tcp"
+              }
+            },
+            {
+              "counter": {
+                "packets": 0,
+                "bytes": 0
+              }
+            },
+            {
+              "reject": {
+                "type": "tcp reset"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "rule": {
+          "family": "inet",
+          "table": "chakra_escape",
+          "chain": "input",
+          "handle": 5,
+          "expr": [
+            {
+              "counter": {
+                "packets": 0,
+                "bytes": 0
+              }
+            },
+            {
+              "reject": {
+                "type": "icmpx",
+                "expr": "admin-prohibited"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "rule": {
+          "family": "inet",
+          "table": "chakra_escape",
+          "chain": "output",
+          "handle": 6,
+          "expr": [
+            {
+              "match": {
+                "op": "==",
+                "left": {
+                  "meta": {
+                    "key": "l4proto"
+                  }
+                },
+                "right": "tcp"
+              }
+            },
+            {
+              "counter": {
+                "packets": 0,
+                "bytes": 0
+              }
+            },
+            {
+              "reject": {
+                "type": "tcp reset"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "rule": {
+          "family": "inet",
+          "table": "chakra_escape",
+          "chain": "output",
+          "handle": 7,
+          "expr": [
+            {
+              "counter": {
+                "packets": 0,
+                "bytes": 0
+              }
+            },
+            {
+              "reject": {
+                "type": "icmpx",
+                "expr": "admin-prohibited"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "rule": {
+          "family": "inet",
+          "table": "chakra_escape",
+          "chain": "forward",
+          "handle": 8,
+          "expr": [
+            {
+              "counter": {
+                "packets": 0,
+                "bytes": 0
+              }
+            },
+            {
+              "drop": null
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "positive": {
+    "connected": true
+  },
+  "negative": {
+    "connected": false,
+    "errno": null
+  },
+  "kernel": "Name:\tpython\nUmask:\t0022\nState:\tS (sleeping)\nTgid:\t1\nNgid:\t0\nPid:\t1\nPPid:\t0\nTracerPid:\t0\nUid:\t0\t0\t0\t0\nGid:\t0\t0\t0\t0\nFDSize:\t64\nGroups:\t0 \nNStgid:\t1\nNSpid:\t1\nNSpgid:\t1\nNSsid:\t1\nKthread:\t0\nVmPeak:\t   20060 kB\nVmSize:\t   20052 kB\nVmLck:\t       0 kB\nVmPin:\t       0 kB\nVmHWM:\t   16824 kB\nVmRSS:\t   16824 kB\nRssAnon:\t   10168 kB\nRssFile:\t    6656 kB\nRssShmem:\t       0 kB\nVmData:\t   10828 kB\nVmStk:\t     132 kB\nVmExe:\t       4 kB\nVmLib:\t    4552 kB\nVmPTE:\t      80 kB\nVmSwap:\t       0 kB\nHugetlbPages:\t       0 kB\nCoreDumping:\t0\nTHP_enabled:\t1\nuntag_mask:\t0xffffffffffffffff\nThreads:\t1\nSigQ:\t1/94937\nSigPnd:\t0000000000000000\nShdPnd:\t0000000000000000\nSigBlk:\t0000000000000000\nSigIgn:\t0000000001001000\nSigCgt:\t0000000000000002\nCapInh:\t0000000000000000\nCapPrm:\t0000000000001000\nCapEff:\t0000000000001000\nCapBnd:\t0000000000001000\nCapAmb:\t0000000000000000\nNoNewPrivs:\t1\nSeccomp:\t2\nSeccomp_filters:\t2\nSpeculation_Store_Bypass:\tthread vulnerable\nSpeculationIndirectBranch:\tconditional enabled\nCpus_allowed:\tff\nCpus_allowed_list:\t0-7\nMems_allowed:\t00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000001\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t45\nnonvoluntary_ctxt_switches:\t23",
+  "result": "PASS",
+  "cleanup": true
+}

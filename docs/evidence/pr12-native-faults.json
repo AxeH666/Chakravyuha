@@ -1,0 +1,560 @@
+{
+  "component": "escape-native-faults",
+  "component_result": "PASS",
+  "project": "chakravyuh-netfault-cd88490c",
+  "checks": {
+    "actual_workload_capabilities_zero": true,
+    "actual_workload_nnp_and_seccomp": true,
+    "actual_guard_only_net_admin": true,
+    "unprivileged_process_cannot_administer_namespace_rules": true,
+    "actual_rule_drift_rejected": true,
+    "finite_controller_restores_exact_expected_rules": true,
+    "invalid_transaction_leaves_previous_enforcement_atomic": true,
+    "missing_signing_key_refuses_effect": true,
+    "missing_key_preserves_prior_verified_policy": true,
+    "actual_signed_target_tamper_rejected": true,
+    "actual_journal_tail_rollback_rejected": true,
+    "real_retained_socket_before_storage_fault": true,
+    "post_effect_checkpoint_failure_not_reported_success": true,
+    "native_quarantine_survives_observation_storage_failure": true,
+    "real_socket_teardown_survives_storage_failure": true,
+    "stopped_fallback_pid_zero_after_storage_failure": true,
+    "unverified_checkpoint_blocks_readiness": true,
+    "unverified_checkpoint_blocks_operation_reuse": true,
+    "sources_unchanged_during_run": true
+  },
+  "source_inputs": {
+    "chakravyuh/__init__.py": "41c447c39a408eb6e23a7fbe62700a3d652ca05c57ca40ffe9acda1483ef2ddd",
+    "chakravyuh/acceptance.py": "6202ee91b4dc592495a414521ed6147e1f874f63eb5b065b6b9eb98b241661b3",
+    "chakravyuh/artifact_lab.py": "80ac172c7c3ce87d5dc530d1b474d2e390b7e06267ffa2be86d4416fd18ce779",
+    "chakravyuh/artifact_probe.py": "e80e02fb78c9e3d4ad4241cc54fd69822a5cfaf1e1ad73f82673f7691bbe1ccd",
+    "chakravyuh/artifact_store.py": "a8c25e8f99e30c0e3f0a4d57f926eeba778b824fe6d14001aa3efa9fac6bd7ee",
+    "chakravyuh/artifact_vault.py": "c6b7ce395878713a4e2deec2cb0404681cbe0e6886c2697d1d411265f80bc8cd",
+    "chakravyuh/authorization.py": "a67fc1466e589f75ffe10c864533d701bf9c0fb7b63f112bb4d7178956392171",
+    "chakravyuh/authorization_lab.py": "112e80275bff7bae6fe24cac9c9b138c358c620790bfc6fbd536ae7a3d3ca7df",
+    "chakravyuh/authorization_probe.py": "0592900bfd9120a7c495605d29db394d49e8344dccfd3fcf64539cffdb341d81",
+    "chakravyuh/backup_lab.py": "e17611fc988051fc8a7aaef519baa50a02b8b8f052c83be8e9944440ffd5f92f",
+    "chakravyuh/backup_probe.py": "d3025f896b3e1ed286b17ac00a668b4b139f680b983743e6076a7f8e13e6384f",
+    "chakravyuh/backup_store.py": "628fea48c96d9503241532343fa791ebdfe754788f697c771e63b263953c3bbc",
+    "chakravyuh/backup_vault.py": "ea101dc58d12186fe5a2b5497538f228f30f55bc42211a4890051092fb61ccd9",
+    "chakravyuh/business.py": "9e8c60aa8f5e86c6d7db382b29bc3ca5dd6d89c0acab63d0ac16d88eb8538dd6",
+    "chakravyuh/business_lab.py": "72b83108c857aef624f5362d75a70b43a5cf20397a8558aa1b076606eb21437e",
+    "chakravyuh/business_probe.py": "188125f8365917ca0d28eeabad622acb4dc6e4c99588e2a9d597650200412629",
+    "chakravyuh/escape_fault_probe.py": "efeb7687c9bbd2e2a03df924af4e4e05e42ce500ede95a6216a06421dfbd7635",
+    "chakravyuh/escape_lab.py": "52b85dfe73b4c801b8819aa30cbed17cf090faea51576e0456acfbb612b4318a",
+    "chakravyuh/escape_policy.py": "9a99b5e2779865244dfae4101e735f349ac5fe5ed16937c32775f35d8f39dcd6",
+    "chakravyuh/escape_probe.py": "7b870e6e22516f5c13fc543485d3e7e0ef5f5660081c33eda765a73b1a7e5871",
+    "chakravyuh/escape_recovery_probe.py": "265e1ae9fb1742f363894022080d81f0ec73aec57a2fcca685238d8b6c4b15dd",
+    "chakravyuh/escape_registry.py": "76297b72b3cc63578cc0b01a8f96f9e58c70cd277f9c8a0877b6cb67eeaf0f68",
+    "chakravyuh/evidence.py": "87d9166f9f6a7ceec55a3025c25a622760f870fe26f0d5e8f20fec28a23b3622",
+    "chakravyuh/evidence_lab.py": "e2e02922d098868f7fe88b3973c37c63b0745b6e49ff8f45a10a6f45fba64fb8",
+    "chakravyuh/resource_access.py": "9abb2abadecee746ef67d69aaeb125d3894bde2f40c82fa5764da7e584c14135",
+    "chakravyuh/resource_benchmark.py": "863cf83cb5c99ca7900b2c9fb612062050603b2673a5a2d9380afa9dc40b2d5e",
+    "chakravyuh/resource_fault_probe.py": "31c25ffbf07943a2e9a3eda4101a6a0df194159008ba1283dcfaaf24d435132d",
+    "chakravyuh/resource_lab.py": "a9b92cdb4dd879eec3cc595c4eadd1d8b07367de6d3c9c1328f8c1ea5eed245b",
+    "chakravyuh/resource_probe.py": "a514dc7776b1bee5bc821a3aa2c041b3ec05cfa45de7bbfd370e0877ea0a9412",
+    "chakravyuh/resource_validation.py": "d3670f6f5dc8c99b512e72b77a1caf0b6edcd8cdfc8713e095d0107e6e774ef1",
+    "chakravyuh/resource_vault.py": "0d09ab298232062e4104b3e4311b79ebd1c0bc8813e5564bff374ab6ceffdb02",
+    "chakravyuh/runtime.py": "278700b40b49da08f47e7742d8befc19ce37bc192ba56aafcc8a46217c5f3dd5",
+    "chakravyuh/session_lab.py": "e69bc21bef80784909d022440bbb22dc00138915822d40cb48f2af0cff7f2470",
+    "chakravyuh/session_probe.py": "fbfbae8aedc5fbd52eadb5edc47ddd7a8d3444ad1d46b95663b0c5fe7b2e94c4",
+    "chakravyuh/sessions.py": "d850a05bb9d001d58127eeef787c8e5db48b64ac665fad990dd1bb9442fb6bfd",
+    "chakravyuh/trap_fault_probe.py": "e2605147a51f0ff1caacbda435d03656f5a0243b8f46fc1bfc51b9f284e7155f",
+    "chakravyuh/trap_lab.py": "3c7641a9c685988ab6b6a641ea140067715d007022e6a61bc576d85df4465dea",
+    "chakravyuh/trap_probe.py": "40046140cc92796b4a5d1febd25944a34842ac909e3b5e8ab1a08ad909bca0a7",
+    "chakravyuh/trap_registry.py": "4d4be0169413db7dc7cba0d3f8903b29e3c2a987fa7a938b42d4561cd6960ac0",
+    "chakravyuh/vault.py": "fc5f98484a475d54353c1c69d8078537caee12d29985126a8bfd47608e301dde",
+    "chakravyuh/vault_audit.py": "1bcac3cd08a0ac403d655b23e27fd97ce8ce53f4f75dab0c006d7d1e80b74d85",
+    "chakravyuh/vault_lab.py": "4b5d09a9f5fa431bd4fb64f1c51067fe8e2cad9a02c7a399dd302bce44509a93",
+    "chakravyuh/vault_probe.py": "5a024eae5578e89f8abf69bd1b452ca7fa000f614ecb19776b036f87f1aea60a",
+    "runtime/DNS.Dockerfile": "f8245465236b64069fb7fe8ef3decc2a955b5fe24fb79f99a5df2766ce1c42f8",
+    "runtime/Dockerfile": "5b2db3baec1a1cec799dcddda168cd1f516851b96aed3195309673dd0c770fc7",
+    "runtime/Evidence.Dockerfile": "31a2c9d9589b1cc11b52ac7dbf0ab4caebff12321c63d1e18ff4ad97649c7f3e",
+    "runtime/Guard.Dockerfile": "826e9412fb06a2fbbfea1a1c0849ed32c584ba00a7e87cf490d9bb7c403a8478",
+    "runtime/artifact_loader.py": "f62ee586c3f2cb19a38854fd244df8dd3dce6c26d7871f6bf50b033100afdc54",
+    "runtime/authorization-compose.yaml": "8c6e915afa0db1ff0e7158771a52142d7b93a19618e979305e4558fb2eea5f69",
+    "runtime/authorization-init.sh": "b6f729c376d4f4c1488510408334959f1c56ec721a546ac33d60d9a7c103bd9a",
+    "runtime/authorization_fixture.py": "0353220492a459fa2ae83055c07118c512b108665821316de14d492c8855284b",
+    "runtime/authorization_server.py": "24b3a265e5a68ba63a662bf287649dfc55c7715ed3794e8aa9a7ea3665ccd189",
+    "runtime/business-compose.yaml": "a677510b1d4959e381ce94377a60044c8834ad64aae65f7fc3da032617225a6f",
+    "runtime/business-init.sh": "5c75ba63c27b18576b1c983e0690679d1a2ecc42b5a1e299bbf387547703ef98",
+    "runtime/business_server.py": "c9ed3315e916519f5deb731b2298e7ecdced641e7d39873f40927c24ba103e2f",
+    "runtime/compose.yaml": "c9a0210744b22ac3fab5426dd94ec6d48004456073f0ef41f8c153f53e75214c",
+    "runtime/escape-compose.yaml": "a7d72a2abd175efc9cae2df6555a00596161dbb64d86e195da579ca21da1d6fa",
+    "runtime/evidence-compose.yaml": "40b80ad28d60161dca39ef9ef27865d01a55e8af2a50ff395ea14ed741d9889e",
+    "runtime/evidence-init.sh": "37c76e5a4ac1114abae99e6dc10cdbdfe4043a02947f9d1b3ff86c6432e416f3",
+    "runtime/evidence_server.py": "5b4268db78f62a55d7026eddba5f241ae0d73ff72b6486dd09e3880a1228719e",
+    "runtime/network_guard.py": "ea12c7baed8386325e0d58858fd6fde6e49d96d6e7407c0b99e156843745d3b7",
+    "runtime/network_probe.py": "bda2cc1be11256b072a3d1715409b96b1b187091d785eec12840bd3a808d2db5",
+    "runtime/probe.py": "28f2ec6c260913484e2119717195b2c3d9500dc447f99d59b753489aac5db8a6",
+    "runtime/requirements.txt": "743b612416fa95d58c32094bf42279245dfb5748ef8a0d84b6f98397bf6ded87",
+    "runtime/resource-compose.yaml": "d49ed2c00d5e03e832f47e3e384487fbe09e2303eae48f3fa681a420e3787733",
+    "runtime/resource-init.sql": "f9b4f44bf90c49b32474e1af8ff29a1637289c2ad6a6498c54689b92cc087d7c",
+    "runtime/session-compose.yaml": "68b8e4ed39376361cc2bff6318d311bc3474a5645c400d8a9363fcb70666ed4e",
+    "runtime/session-init.sh": "dfa1da1293aa4ab8d25101a371864bebf35e0151e293cdd9c1624651c9170023",
+    "runtime/session_server.py": "1eda3709533e67abe1a79318528054d93100dce573f0fb2c8f7f7a51ff67f5b3",
+    "runtime/transport.py": "8b2b909e284bc2696f1f27766379d72fd5c96eb3d07ab0e5cca908c94b8cbac1",
+    "runtime/trap_worker.py": "fe6e97ce8576569eb8d0127d5e35b7c54e272fce2f11c0e1164770d963715a72",
+    "runtime/vault-compose.yaml": "1927836391bca56d67d5f3f5da5ebcebd34c4ab9f3a1535518c6af7ca4b23ed3",
+    "policy/api.rego": "a34f701e02c818184be12c0cea481f21f4f5e5597dde8aa80c3b2e695a026139",
+    "policy/authorization.rego": "4939c63c1ed0de09cace1b1d2ceaa83c5e733c2de504ec994c091a5fd8274af7",
+    "policy/authorization_test.rego": "3f46250fbfff771d2586cf1ebb9ca125a3a9cc5d1a36d41b38550e11d80cad41",
+    "tests/fixtures/resource_rogue.py": "8a51a4cccc97611de261934000fd6100fc12fa47bfeda63594249fc57fbb68ad",
+    "contracts/business-baseline-v1.json": "396a30eafe4883296103b42216dba87f0fa1a12fdfdc3f2cec02650ef9a979cc",
+    "uv.lock": "2bbb84d1680a038eb869236f78311f7396319836a9b5be3deaf0903f6d67a569"
+  },
+  "product_acceptance": "NOT TESTED",
+  "phase": "post_effect_storage_failure",
+  "kernel": {
+    "workload": {
+      "Uid": "1000\t1000\t1000\t1000",
+      "Gid": "1000\t1000\t1000\t1000",
+      "CapEff": "0000000000000000",
+      "CapBnd": "0000000000000000",
+      "NoNewPrivs": "1",
+      "Seccomp": "2"
+    },
+    "guard": {
+      "Uid": "0\t0\t0\t0",
+      "Gid": "0\t0\t0\t0",
+      "CapEff": "0000000000001000",
+      "CapBnd": "0000000000001000",
+      "NoNewPrivs": "1",
+      "Seccomp": "2"
+    }
+  },
+  "verified_before_storage_fault": {
+    "records": [
+      {
+        "signature": "00104fe04fec32915c6a6c450dd557ea56d2186f639d9aa3a4db4027816ebd400673e08c51ad5d33d19f966e05f5a1a70d728647c2f182d1e2793c68823a380c",
+        "value": {
+          "action": "authorized",
+          "binding": {
+            "container_id": "f8baf78b1b6080229936d5a780c68fea9fc3b6370059ff22a2ab6564b9668070",
+            "image_id": "sha256:84533e09db98601484771a07633b4ad44ba7d3a312a490abe7cc3955289c02f0",
+            "mode": "active",
+            "namespace": "net:[4026535872]",
+            "native_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+            "peers": {
+              "lab-dns": {
+                "container_id": "3335e8860d45931a8399b276d7163529f199de6b670e950e22361eadc44e3656",
+                "ip": "192.168.16.4"
+              },
+              "policy": {
+                "container_id": "4c2fb35db01b4189aa8c8abe5508983be053d6b8be504cc7964bb646ef3fc843",
+                "ip": "192.168.16.7"
+              }
+            },
+            "rules_sha256": "4e631c645422b745b62bd6e504ddb1c50cd53c972c53f4ffbd5fcb2b27a94efb",
+            "runtime_sha256": "8400f43c46cb10251a0b096d574179ee39932af1587c365539a5468876c13c92",
+            "slot": "business-a",
+            "stop_authorized": false,
+            "teardown": "pending",
+            "workload": null
+          },
+          "correlation": "a41e6ad2e5f74f528c91a49effb5ceef",
+          "instance": "655382143ce5433ab71a1fe497260e2c",
+          "previous": "0000000000000000000000000000000000000000000000000000000000000000",
+          "recorded_ns": 1792811673360291784,
+          "schema": "escape-event-v1",
+          "sequence": 1
+        }
+      },
+      {
+        "signature": "b6e2238745c118be34b9fbe28207ca033f0ed8cdf9fd1a9aea93b4a8950d215db014a8fcaecb7e09b84eb2e767d5c13d34fce5f5312323268352ad601256d00c",
+        "value": {
+          "action": "verified",
+          "binding": {
+            "container_id": "f8baf78b1b6080229936d5a780c68fea9fc3b6370059ff22a2ab6564b9668070",
+            "image_id": "sha256:84533e09db98601484771a07633b4ad44ba7d3a312a490abe7cc3955289c02f0",
+            "mode": "active",
+            "namespace": "net:[4026535872]",
+            "native_sha256": "d63aa53720e68f5c050bbf3c6fb3404baf4b870bd1793916fb5c964bc86d59ff",
+            "peers": {
+              "lab-dns": {
+                "container_id": "3335e8860d45931a8399b276d7163529f199de6b670e950e22361eadc44e3656",
+                "ip": "192.168.16.4"
+              },
+              "policy": {
+                "container_id": "4c2fb35db01b4189aa8c8abe5508983be053d6b8be504cc7964bb646ef3fc843",
+                "ip": "192.168.16.7"
+              }
+            },
+            "rules_sha256": "4e631c645422b745b62bd6e504ddb1c50cd53c972c53f4ffbd5fcb2b27a94efb",
+            "runtime_sha256": "8400f43c46cb10251a0b096d574179ee39932af1587c365539a5468876c13c92",
+            "slot": "business-a",
+            "stop_authorized": false,
+            "teardown": "not-requested",
+            "workload": null
+          },
+          "correlation": "a41e6ad2e5f74f528c91a49effb5ceef",
+          "instance": "655382143ce5433ab71a1fe497260e2c",
+          "previous": "7e9a5e152e547ab641a88cb4ccb6f6d4f8b2d6b48f991624b33faf17077b009e",
+          "recorded_ns": 1792811677957108180,
+          "schema": "escape-event-v1",
+          "sequence": 2
+        }
+      },
+      {
+        "signature": "fa6ecfc55370c060e211aab7770f6f4cf7b25d6b90bd3d172b2f7b235c40384f8c4a3f5c77a913a4b5951045778aac8adef7dca732e7f3a0e5d4e49387ea980a",
+        "value": {
+          "action": "authorized",
+          "binding": {
+            "container_id": "01aaf30eaa5cb85567a4329dce4131f2567afe21da4167336948d0a4eae558dc",
+            "image_id": "sha256:84533e09db98601484771a07633b4ad44ba7d3a312a490abe7cc3955289c02f0",
+            "mode": "active",
+            "namespace": "net:[4026536592]",
+            "native_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+            "peers": {
+              "lab-dns": {
+                "container_id": "3335e8860d45931a8399b276d7163529f199de6b670e950e22361eadc44e3656",
+                "ip": "192.168.16.4"
+              },
+              "policy": {
+                "container_id": "4c2fb35db01b4189aa8c8abe5508983be053d6b8be504cc7964bb646ef3fc843",
+                "ip": "192.168.16.7"
+              }
+            },
+            "rules_sha256": "4e631c645422b745b62bd6e504ddb1c50cd53c972c53f4ffbd5fcb2b27a94efb",
+            "runtime_sha256": "508e6a162b9ed19d30d1e028746ac09c64b0ebedfcf481f9993d9d36b8591499",
+            "slot": "business-b",
+            "stop_authorized": false,
+            "teardown": "pending",
+            "workload": null
+          },
+          "correlation": "103f18be5fea4827b760a9e9ef13f6ab",
+          "instance": "655382143ce5433ab71a1fe497260e2c",
+          "previous": "559bd45c591e2a7773ba680160b7b7c07e08008a46f9a4749f2f4310319a0808",
+          "recorded_ns": 1792811682327573204,
+          "schema": "escape-event-v1",
+          "sequence": 3
+        }
+      },
+      {
+        "signature": "b4e0e2414f6ddc5ea4092e414fae08a3c6b83b07be8c4879c1410d4facfad9b0d6ba73b8c6d49e121a5ada7ba1ce603c9bd3aae4c67e5299e1e6aaa142f46603",
+        "value": {
+          "action": "verified",
+          "binding": {
+            "container_id": "01aaf30eaa5cb85567a4329dce4131f2567afe21da4167336948d0a4eae558dc",
+            "image_id": "sha256:84533e09db98601484771a07633b4ad44ba7d3a312a490abe7cc3955289c02f0",
+            "mode": "active",
+            "namespace": "net:[4026536592]",
+            "native_sha256": "d63aa53720e68f5c050bbf3c6fb3404baf4b870bd1793916fb5c964bc86d59ff",
+            "peers": {
+              "lab-dns": {
+                "container_id": "3335e8860d45931a8399b276d7163529f199de6b670e950e22361eadc44e3656",
+                "ip": "192.168.16.4"
+              },
+              "policy": {
+                "container_id": "4c2fb35db01b4189aa8c8abe5508983be053d6b8be504cc7964bb646ef3fc843",
+                "ip": "192.168.16.7"
+              }
+            },
+            "rules_sha256": "4e631c645422b745b62bd6e504ddb1c50cd53c972c53f4ffbd5fcb2b27a94efb",
+            "runtime_sha256": "508e6a162b9ed19d30d1e028746ac09c64b0ebedfcf481f9993d9d36b8591499",
+            "slot": "business-b",
+            "stop_authorized": false,
+            "teardown": "not-requested",
+            "workload": null
+          },
+          "correlation": "103f18be5fea4827b760a9e9ef13f6ab",
+          "instance": "655382143ce5433ab71a1fe497260e2c",
+          "previous": "fce12a8c3e11028a3d24e37099eb79b1915c52f7da37fef25cb7e391982d0263",
+          "recorded_ns": 1792811686527994821,
+          "schema": "escape-event-v1",
+          "sequence": 4
+        }
+      },
+      {
+        "signature": "43191a4fd054fa0da2104308613ece9ac1b38ecce7c7ab783a6304fe2c00a72933d42f42683044a3327ad3ead738bd952936fa135d3991caa3e53673fc22f303",
+        "value": {
+          "action": "authorized",
+          "binding": {
+            "container_id": "f8baf78b1b6080229936d5a780c68fea9fc3b6370059ff22a2ab6564b9668070",
+            "image_id": "sha256:84533e09db98601484771a07633b4ad44ba7d3a312a490abe7cc3955289c02f0",
+            "mode": "active",
+            "namespace": "net:[4026535872]",
+            "native_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+            "peers": {
+              "lab-dns": {
+                "container_id": "3335e8860d45931a8399b276d7163529f199de6b670e950e22361eadc44e3656",
+                "ip": "192.168.16.4"
+              },
+              "policy": {
+                "container_id": "4c2fb35db01b4189aa8c8abe5508983be053d6b8be504cc7964bb646ef3fc843",
+                "ip": "192.168.16.7"
+              }
+            },
+            "rules_sha256": "4e631c645422b745b62bd6e504ddb1c50cd53c972c53f4ffbd5fcb2b27a94efb",
+            "runtime_sha256": "8400f43c46cb10251a0b096d574179ee39932af1587c365539a5468876c13c92",
+            "slot": "business-a",
+            "stop_authorized": false,
+            "teardown": "pending",
+            "workload": {
+              "container_id": "abe2c02a06b79b1e41195ba05dc75d4c1e8708391c4a3ccf411146894a4fe1e6",
+              "image_id": "sha256:ca4d9be399b14d2537e2b06afc7a3b7096ebe02cde939c2eb6b86645c0a6bf9f",
+              "running": true,
+              "runtime_sha256": "3d60ed821f438136950f848cc058f3fe01a3bf887a8406cc795421c1a62da98e"
+            }
+          },
+          "correlation": "7f6793ab9fb14ea0a9839df742cd1f32",
+          "instance": "655382143ce5433ab71a1fe497260e2c",
+          "previous": "e3203a5fad3aa6ba355b23ffbb6312d7204a7cbe8323dd85b70e4bf4d8fef068",
+          "recorded_ns": 1792811731695372756,
+          "schema": "escape-event-v1",
+          "sequence": 5
+        }
+      },
+      {
+        "signature": "73b5e6ae658dc16129c41b66b0ce5973d26b637f126cfcca11dd549b8062f1d4bc7d18bed8a19e7001ce4221915e5f7eae2716ea7cd8c8e00bc2a970cdd46000",
+        "value": {
+          "action": "verified",
+          "binding": {
+            "container_id": "f8baf78b1b6080229936d5a780c68fea9fc3b6370059ff22a2ab6564b9668070",
+            "image_id": "sha256:84533e09db98601484771a07633b4ad44ba7d3a312a490abe7cc3955289c02f0",
+            "mode": "active",
+            "namespace": "net:[4026535872]",
+            "native_sha256": "d63aa53720e68f5c050bbf3c6fb3404baf4b870bd1793916fb5c964bc86d59ff",
+            "peers": {
+              "lab-dns": {
+                "container_id": "3335e8860d45931a8399b276d7163529f199de6b670e950e22361eadc44e3656",
+                "ip": "192.168.16.4"
+              },
+              "policy": {
+                "container_id": "4c2fb35db01b4189aa8c8abe5508983be053d6b8be504cc7964bb646ef3fc843",
+                "ip": "192.168.16.7"
+              }
+            },
+            "rules_sha256": "4e631c645422b745b62bd6e504ddb1c50cd53c972c53f4ffbd5fcb2b27a94efb",
+            "runtime_sha256": "8400f43c46cb10251a0b096d574179ee39932af1587c365539a5468876c13c92",
+            "slot": "business-a",
+            "stop_authorized": false,
+            "teardown": "not-requested",
+            "workload": {
+              "container_id": "abe2c02a06b79b1e41195ba05dc75d4c1e8708391c4a3ccf411146894a4fe1e6",
+              "image_id": "sha256:ca4d9be399b14d2537e2b06afc7a3b7096ebe02cde939c2eb6b86645c0a6bf9f",
+              "running": true,
+              "runtime_sha256": "3d60ed821f438136950f848cc058f3fe01a3bf887a8406cc795421c1a62da98e"
+            }
+          },
+          "correlation": "7f6793ab9fb14ea0a9839df742cd1f32",
+          "instance": "655382143ce5433ab71a1fe497260e2c",
+          "previous": "996c4e1c9b9a135b4c129af3cd83a6e59d24a6a1181ec13e1db1c413175abe82",
+          "recorded_ns": 1792811737989113545,
+          "schema": "escape-event-v1",
+          "sequence": 6
+        }
+      }
+    ],
+    "checkpoint": {
+      "head": "1274a6237142be944f9af7b03b190c92a29428917638db16935d7e55b02bb115",
+      "sequence": 6
+    },
+    "public_key": "4c82e385dddc6db0af4af7ab346d23e35443d87888a08698360a928d48beb996",
+    "instance": "655382143ce5433ab71a1fe497260e2c"
+  },
+  "fault": {
+    "native": {
+      "nftables": [
+        {
+          "metainfo": {
+            "version": "1.0.6",
+            "release_name": "Lester Gooch #5",
+            "json_schema_version": 1
+          }
+        },
+        {
+          "table": {
+            "family": "inet",
+            "name": "chakra_escape",
+            "handle": 6
+          }
+        },
+        {
+          "chain": {
+            "family": "inet",
+            "table": "chakra_escape",
+            "name": "input",
+            "handle": 1,
+            "type": "filter",
+            "hook": "input",
+            "prio": -150,
+            "policy": "drop"
+          }
+        },
+        {
+          "chain": {
+            "family": "inet",
+            "table": "chakra_escape",
+            "name": "output",
+            "handle": 2,
+            "type": "filter",
+            "hook": "output",
+            "prio": -150,
+            "policy": "drop"
+          }
+        },
+        {
+          "chain": {
+            "family": "inet",
+            "table": "chakra_escape",
+            "name": "forward",
+            "handle": 3,
+            "type": "filter",
+            "hook": "forward",
+            "prio": -150,
+            "policy": "drop"
+          }
+        },
+        {
+          "rule": {
+            "family": "inet",
+            "table": "chakra_escape",
+            "chain": "input",
+            "handle": 4,
+            "expr": [
+              {
+                "match": {
+                  "op": "==",
+                  "left": {
+                    "meta": {
+                      "key": "l4proto"
+                    }
+                  },
+                  "right": "tcp"
+                }
+              },
+              {
+                "counter": {
+                  "packets": 0,
+                  "bytes": 0
+                }
+              },
+              {
+                "reject": {
+                  "type": "tcp reset"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "rule": {
+            "family": "inet",
+            "table": "chakra_escape",
+            "chain": "input",
+            "handle": 5,
+            "expr": [
+              {
+                "counter": {
+                  "packets": 0,
+                  "bytes": 0
+                }
+              },
+              {
+                "reject": {
+                  "type": "icmpx",
+                  "expr": "admin-prohibited"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "rule": {
+            "family": "inet",
+            "table": "chakra_escape",
+            "chain": "output",
+            "handle": 6,
+            "expr": [
+              {
+                "match": {
+                  "op": "==",
+                  "left": {
+                    "meta": {
+                      "key": "l4proto"
+                    }
+                  },
+                  "right": "tcp"
+                }
+              },
+              {
+                "counter": {
+                  "packets": 0,
+                  "bytes": 0
+                }
+              },
+              {
+                "reject": {
+                  "type": "tcp reset"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "rule": {
+            "family": "inet",
+            "table": "chakra_escape",
+            "chain": "output",
+            "handle": 7,
+            "expr": [
+              {
+                "counter": {
+                  "packets": 0,
+                  "bytes": 0
+                }
+              },
+              {
+                "reject": {
+                  "type": "icmpx",
+                  "expr": "admin-prohibited"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "rule": {
+            "family": "inet",
+            "table": "chakra_escape",
+            "chain": "forward",
+            "handle": 8,
+            "expr": [
+              {
+                "counter": {
+                  "packets": 0,
+                  "bytes": 0
+                }
+              },
+              {
+                "drop": null
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "checkpoint_is_directory": true,
+    "before_sockets": "1285   0      192.168.16.5:41916 192.168.16.7:8443",
+    "after_sockets": "",
+    "workload_state": {
+      "Status": "exited",
+      "Running": false,
+      "Paused": false,
+      "Restarting": false,
+      "OOMKilled": false,
+      "Dead": false,
+      "Pid": 0,
+      "ExitCode": 143,
+      "Error": "",
+      "StartedAt": "2026-10-24T03:15:07.67980175Z",
+      "FinishedAt": "2026-10-24T03:15:53.431217067Z"
+    },
+    "journal_sha256": "79deb903fa7d0e12dfec80cad4a1b3acbc8808ce41396339079aa79ac7237ee5",
+    "success_receipt_returned": false,
+    "registry_valid": false,
+    "reconciliation": "NOT TESTED; native policy alone does not repair custody"
+  },
+  "cleanup_verified": true
+}

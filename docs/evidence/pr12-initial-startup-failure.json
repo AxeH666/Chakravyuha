@@ -1,0 +1,8 @@
+{
+  "project": "chakravyuh-escape-92e357f0",
+  "phase": "start",
+  "result": "FAIL",
+  "error_type": "RuntimeFailure",
+  "trace": "Traceback (most recent call last):\n  File \"/tmp/chakravyuh-pr12-smoke.py\", line 7, in <module>\n    r['phase']='start';lab.start(m)\n                       ^^^^^^^^^^^^\n  File \"/home/axehe/chakravyuha/chakravyuh/escape_lab.py\", line 209, in start\n    raise runtime.RuntimeFailure('default-deny guards not ready')\nchakravyuh.runtime.RuntimeFailure: default-deny guards not ready\n",
+  "cleanup": true
+}

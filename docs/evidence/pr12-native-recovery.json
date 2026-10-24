@@ -1,0 +1,887 @@
+{
+  "component": "escape-barrier-backup-recovery",
+  "component_result": "PASS",
+  "project": "chakravyuh-netrestore-e52901f8",
+  "phase": "fresh_restore",
+  "checks": {
+    "legacy_positive_legitimate": true,
+    "valid_legacy_backup_cannot_remove_required_boundary": true,
+    "downgrade_refused_before_destination_created": true,
+    "maintenance_cannot_be_bypassed_by_network_start": true,
+    "maintenance_resume_preserves_identity_and_exact_data": true,
+    "fresh_recovery_requires_barrier": true,
+    "application_not_started_before_boundary": true,
+    "generic_start_cannot_bypass_fresh_guard": true,
+    "guarded_restore_exact_plaintext": true,
+    "still_valid_source_token_rejected_after_restore": true,
+    "restored_guard_ids_and_namespaces_are_fresh": true,
+    "manifest_flag_cannot_disable_required_barrier": true,
+    "sources_unchanged_during_run": true
+  },
+  "source_inputs": {
+    "chakravyuh/__init__.py": "41c447c39a408eb6e23a7fbe62700a3d652ca05c57ca40ffe9acda1483ef2ddd",
+    "chakravyuh/acceptance.py": "6202ee91b4dc592495a414521ed6147e1f874f63eb5b065b6b9eb98b241661b3",
+    "chakravyuh/artifact_lab.py": "80ac172c7c3ce87d5dc530d1b474d2e390b7e06267ffa2be86d4416fd18ce779",
+    "chakravyuh/artifact_probe.py": "e80e02fb78c9e3d4ad4241cc54fd69822a5cfaf1e1ad73f82673f7691bbe1ccd",
+    "chakravyuh/artifact_store.py": "a8c25e8f99e30c0e3f0a4d57f926eeba778b824fe6d14001aa3efa9fac6bd7ee",
+    "chakravyuh/artifact_vault.py": "c6b7ce395878713a4e2deec2cb0404681cbe0e6886c2697d1d411265f80bc8cd",
+    "chakravyuh/authorization.py": "a67fc1466e589f75ffe10c864533d701bf9c0fb7b63f112bb4d7178956392171",
+    "chakravyuh/authorization_lab.py": "112e80275bff7bae6fe24cac9c9b138c358c620790bfc6fbd536ae7a3d3ca7df",
+    "chakravyuh/authorization_probe.py": "0592900bfd9120a7c495605d29db394d49e8344dccfd3fcf64539cffdb341d81",
+    "chakravyuh/backup_lab.py": "e17611fc988051fc8a7aaef519baa50a02b8b8f052c83be8e9944440ffd5f92f",
+    "chakravyuh/backup_probe.py": "d3025f896b3e1ed286b17ac00a668b4b139f680b983743e6076a7f8e13e6384f",
+    "chakravyuh/backup_store.py": "628fea48c96d9503241532343fa791ebdfe754788f697c771e63b263953c3bbc",
+    "chakravyuh/backup_vault.py": "ea101dc58d12186fe5a2b5497538f228f30f55bc42211a4890051092fb61ccd9",
+    "chakravyuh/business.py": "9e8c60aa8f5e86c6d7db382b29bc3ca5dd6d89c0acab63d0ac16d88eb8538dd6",
+    "chakravyuh/business_lab.py": "72b83108c857aef624f5362d75a70b43a5cf20397a8558aa1b076606eb21437e",
+    "chakravyuh/business_probe.py": "188125f8365917ca0d28eeabad622acb4dc6e4c99588e2a9d597650200412629",
+    "chakravyuh/escape_fault_probe.py": "efeb7687c9bbd2e2a03df924af4e4e05e42ce500ede95a6216a06421dfbd7635",
+    "chakravyuh/escape_lab.py": "52b85dfe73b4c801b8819aa30cbed17cf090faea51576e0456acfbb612b4318a",
+    "chakravyuh/escape_policy.py": "9a99b5e2779865244dfae4101e735f349ac5fe5ed16937c32775f35d8f39dcd6",
+    "chakravyuh/escape_probe.py": "7b870e6e22516f5c13fc543485d3e7e0ef5f5660081c33eda765a73b1a7e5871",
+    "chakravyuh/escape_recovery_probe.py": "265e1ae9fb1742f363894022080d81f0ec73aec57a2fcca685238d8b6c4b15dd",
+    "chakravyuh/escape_registry.py": "76297b72b3cc63578cc0b01a8f96f9e58c70cd277f9c8a0877b6cb67eeaf0f68",
+    "chakravyuh/evidence.py": "87d9166f9f6a7ceec55a3025c25a622760f870fe26f0d5e8f20fec28a23b3622",
+    "chakravyuh/evidence_lab.py": "e2e02922d098868f7fe88b3973c37c63b0745b6e49ff8f45a10a6f45fba64fb8",
+    "chakravyuh/resource_access.py": "9abb2abadecee746ef67d69aaeb125d3894bde2f40c82fa5764da7e584c14135",
+    "chakravyuh/resource_benchmark.py": "863cf83cb5c99ca7900b2c9fb612062050603b2673a5a2d9380afa9dc40b2d5e",
+    "chakravyuh/resource_fault_probe.py": "31c25ffbf07943a2e9a3eda4101a6a0df194159008ba1283dcfaaf24d435132d",
+    "chakravyuh/resource_lab.py": "a9b92cdb4dd879eec3cc595c4eadd1d8b07367de6d3c9c1328f8c1ea5eed245b",
+    "chakravyuh/resource_probe.py": "a514dc7776b1bee5bc821a3aa2c041b3ec05cfa45de7bbfd370e0877ea0a9412",
+    "chakravyuh/resource_validation.py": "d3670f6f5dc8c99b512e72b77a1caf0b6edcd8cdfc8713e095d0107e6e774ef1",
+    "chakravyuh/resource_vault.py": "0d09ab298232062e4104b3e4311b79ebd1c0bc8813e5564bff374ab6ceffdb02",
+    "chakravyuh/runtime.py": "278700b40b49da08f47e7742d8befc19ce37bc192ba56aafcc8a46217c5f3dd5",
+    "chakravyuh/session_lab.py": "e69bc21bef80784909d022440bbb22dc00138915822d40cb48f2af0cff7f2470",
+    "chakravyuh/session_probe.py": "fbfbae8aedc5fbd52eadb5edc47ddd7a8d3444ad1d46b95663b0c5fe7b2e94c4",
+    "chakravyuh/sessions.py": "d850a05bb9d001d58127eeef787c8e5db48b64ac665fad990dd1bb9442fb6bfd",
+    "chakravyuh/trap_fault_probe.py": "e2605147a51f0ff1caacbda435d03656f5a0243b8f46fc1bfc51b9f284e7155f",
+    "chakravyuh/trap_lab.py": "3c7641a9c685988ab6b6a641ea140067715d007022e6a61bc576d85df4465dea",
+    "chakravyuh/trap_probe.py": "40046140cc92796b4a5d1febd25944a34842ac909e3b5e8ab1a08ad909bca0a7",
+    "chakravyuh/trap_registry.py": "4d4be0169413db7dc7cba0d3f8903b29e3c2a987fa7a938b42d4561cd6960ac0",
+    "chakravyuh/vault.py": "fc5f98484a475d54353c1c69d8078537caee12d29985126a8bfd47608e301dde",
+    "chakravyuh/vault_audit.py": "1bcac3cd08a0ac403d655b23e27fd97ce8ce53f4f75dab0c006d7d1e80b74d85",
+    "chakravyuh/vault_lab.py": "4b5d09a9f5fa431bd4fb64f1c51067fe8e2cad9a02c7a399dd302bce44509a93",
+    "chakravyuh/vault_probe.py": "5a024eae5578e89f8abf69bd1b452ca7fa000f614ecb19776b036f87f1aea60a",
+    "runtime/DNS.Dockerfile": "f8245465236b64069fb7fe8ef3decc2a955b5fe24fb79f99a5df2766ce1c42f8",
+    "runtime/Dockerfile": "5b2db3baec1a1cec799dcddda168cd1f516851b96aed3195309673dd0c770fc7",
+    "runtime/Evidence.Dockerfile": "31a2c9d9589b1cc11b52ac7dbf0ab4caebff12321c63d1e18ff4ad97649c7f3e",
+    "runtime/Guard.Dockerfile": "826e9412fb06a2fbbfea1a1c0849ed32c584ba00a7e87cf490d9bb7c403a8478",
+    "runtime/artifact_loader.py": "f62ee586c3f2cb19a38854fd244df8dd3dce6c26d7871f6bf50b033100afdc54",
+    "runtime/authorization-compose.yaml": "8c6e915afa0db1ff0e7158771a52142d7b93a19618e979305e4558fb2eea5f69",
+    "runtime/authorization-init.sh": "b6f729c376d4f4c1488510408334959f1c56ec721a546ac33d60d9a7c103bd9a",
+    "runtime/authorization_fixture.py": "0353220492a459fa2ae83055c07118c512b108665821316de14d492c8855284b",
+    "runtime/authorization_server.py": "24b3a265e5a68ba63a662bf287649dfc55c7715ed3794e8aa9a7ea3665ccd189",
+    "runtime/business-compose.yaml": "a677510b1d4959e381ce94377a60044c8834ad64aae65f7fc3da032617225a6f",
+    "runtime/business-init.sh": "5c75ba63c27b18576b1c983e0690679d1a2ecc42b5a1e299bbf387547703ef98",
+    "runtime/business_server.py": "c9ed3315e916519f5deb731b2298e7ecdced641e7d39873f40927c24ba103e2f",
+    "runtime/compose.yaml": "c9a0210744b22ac3fab5426dd94ec6d48004456073f0ef41f8c153f53e75214c",
+    "runtime/escape-compose.yaml": "a7d72a2abd175efc9cae2df6555a00596161dbb64d86e195da579ca21da1d6fa",
+    "runtime/evidence-compose.yaml": "40b80ad28d60161dca39ef9ef27865d01a55e8af2a50ff395ea14ed741d9889e",
+    "runtime/evidence-init.sh": "37c76e5a4ac1114abae99e6dc10cdbdfe4043a02947f9d1b3ff86c6432e416f3",
+    "runtime/evidence_server.py": "5b4268db78f62a55d7026eddba5f241ae0d73ff72b6486dd09e3880a1228719e",
+    "runtime/network_guard.py": "ea12c7baed8386325e0d58858fd6fde6e49d96d6e7407c0b99e156843745d3b7",
+    "runtime/network_probe.py": "bda2cc1be11256b072a3d1715409b96b1b187091d785eec12840bd3a808d2db5",
+    "runtime/probe.py": "28f2ec6c260913484e2119717195b2c3d9500dc447f99d59b753489aac5db8a6",
+    "runtime/requirements.txt": "743b612416fa95d58c32094bf42279245dfb5748ef8a0d84b6f98397bf6ded87",
+    "runtime/resource-compose.yaml": "d49ed2c00d5e03e832f47e3e384487fbe09e2303eae48f3fa681a420e3787733",
+    "runtime/resource-init.sql": "f9b4f44bf90c49b32474e1af8ff29a1637289c2ad6a6498c54689b92cc087d7c",
+    "runtime/session-compose.yaml": "68b8e4ed39376361cc2bff6318d311bc3474a5645c400d8a9363fcb70666ed4e",
+    "runtime/session-init.sh": "dfa1da1293aa4ab8d25101a371864bebf35e0151e293cdd9c1624651c9170023",
+    "runtime/session_server.py": "1eda3709533e67abe1a79318528054d93100dce573f0fb2c8f7f7a51ff67f5b3",
+    "runtime/transport.py": "8b2b909e284bc2696f1f27766379d72fd5c96eb3d07ab0e5cca908c94b8cbac1",
+    "runtime/trap_worker.py": "fe6e97ce8576569eb8d0127d5e35b7c54e272fce2f11c0e1164770d963715a72",
+    "runtime/vault-compose.yaml": "1927836391bca56d67d5f3f5da5ebcebd34c4ab9f3a1535518c6af7ca4b23ed3",
+    "policy/api.rego": "a34f701e02c818184be12c0cea481f21f4f5e5597dde8aa80c3b2e695a026139",
+    "policy/authorization.rego": "4939c63c1ed0de09cace1b1d2ceaa83c5e733c2de504ec994c091a5fd8274af7",
+    "policy/authorization_test.rego": "3f46250fbfff771d2586cf1ebb9ca125a3a9cc5d1a36d41b38550e11d80cad41",
+    "tests/fixtures/resource_rogue.py": "8a51a4cccc97611de261934000fd6100fc12fa47bfeda63594249fc57fbb68ad",
+    "contracts/business-baseline-v1.json": "396a30eafe4883296103b42216dba87f0fa1a12fdfdc3f2cec02650ef9a979cc",
+    "uv.lock": "2bbb84d1680a038eb869236f78311f7396319836a9b5be3deaf0903f6d67a569"
+  },
+  "product_acceptance": "NOT TESTED",
+  "independent_storage": "NOT TESTED",
+  "native_linux": "NOT TESTED",
+  "legacy_snapshot": "dc30107e82ef6302da4b36166cc384bb23fb7d42c93faf2d7323ae2891a9f665",
+  "guarded_backup": {
+    "backup_id": "fd0ff6ae815e45a3ab0958556d745a90",
+    "snapshot": "596baa3b6a172c1be4b8f6ae4165e4ed081b96ec503e428a0ccaacfc8eb45f2b",
+    "manifest_sha256": "2f78b82610ca7e8b394340cf8f928ccc3c84ce8df6a3f29f830d602db11aedb6",
+    "record_count": 6,
+    "elapsed_ms": 15010.470869,
+    "source_quiesced": true,
+    "resume_required": true,
+    "independent_storage": "NOT TESTED",
+    "signed_audit": {
+      "value": {
+        "schema": "backup-audit-v1",
+        "sequence": 4,
+        "action": "backup_created",
+        "correlation": "fd0ff6ae815e45a3ab0958556d745a90",
+        "instance": "85deb245b8a547aa986be9e11c55bacd",
+        "snapshot": "596baa3b6a172c1be4b8f6ae4165e4ed081b96ec503e428a0ccaacfc8eb45f2b",
+        "destination": null,
+        "previous": "384b57aeaa400aa3c8ef3fa11df9a64daff6156258f8c54597c78c8cafa8e954",
+        "storage_scope": "local_only"
+      },
+      "signature": "e6b08165eee7784559fc636d1611b1b4d88c00232fed419fec15e1c780a7adcc0deb1ed08bbfe1a3e6dfa2a3694457be582ad1b09d651d2fc57942fb3a8f0b09"
+    }
+  },
+  "restore": {
+    "elapsed_ms": 94871.324134,
+    "old_token_status": 403,
+    "same_token_source_status": 200,
+    "plaintext_sha256": "b1b676cb1364c72c7bd4650eecf497c42e2e1585c83d106c4eba7dd05876ff0e",
+    "source_bindings": {
+      "business-a": {
+        "container_id": "2a5ff0a9e29fff5ca320a363c0c0edc7c949737f0ae7921fdf3e3ab63fe3c06a",
+        "image_id": "sha256:66de8179fc9a7df73075015870a1841b29982559a1593d8c08c70bba469d3fe6",
+        "mode": "active",
+        "namespace": "net:[4026534401]",
+        "native_sha256": "b28efcca9b6459bfc1157be69aa3d749a0a0b92c80ee4668bfd7a940e6eef2cd",
+        "peers": {
+          "lab-dns": {
+            "container_id": "a2e1d7276dff2a16a3888833baff22e65390160a2e473d70d66393fb75dd3594",
+            "ip": "192.168.0.3"
+          },
+          "policy": {
+            "container_id": "aa82653bad4556b21ccb6c8a25e9cbab4f629da006a7ab9e36dac32430a6c454",
+            "ip": "192.168.0.5"
+          }
+        },
+        "rules_sha256": "4ee6e079b8f17af7edaa508257920a8fbf94012422888e1bfe1cdaa709b51451",
+        "runtime_sha256": "88583004c7753c17f74c5565448a06e89005f6c367e830e85645aed398408c17",
+        "slot": "business-a",
+        "stop_authorized": false,
+        "teardown": "not-requested",
+        "workload": null
+      },
+      "business-b": {
+        "container_id": "a03821942235956bfe9393a5c8f50d81fe2cb93bdd170fa9bde305c2bf6ffca9",
+        "image_id": "sha256:66de8179fc9a7df73075015870a1841b29982559a1593d8c08c70bba469d3fe6",
+        "mode": "active",
+        "namespace": "net:[4026534503]",
+        "native_sha256": "b28efcca9b6459bfc1157be69aa3d749a0a0b92c80ee4668bfd7a940e6eef2cd",
+        "peers": {
+          "lab-dns": {
+            "container_id": "a2e1d7276dff2a16a3888833baff22e65390160a2e473d70d66393fb75dd3594",
+            "ip": "192.168.0.3"
+          },
+          "policy": {
+            "container_id": "aa82653bad4556b21ccb6c8a25e9cbab4f629da006a7ab9e36dac32430a6c454",
+            "ip": "192.168.0.5"
+          }
+        },
+        "rules_sha256": "4ee6e079b8f17af7edaa508257920a8fbf94012422888e1bfe1cdaa709b51451",
+        "runtime_sha256": "95dcc369abcf782eccf40cfa854c1af686a665b6fa18c384354dfd0202515cce",
+        "slot": "business-b",
+        "stop_authorized": false,
+        "teardown": "not-requested",
+        "workload": null
+      }
+    },
+    "restored_bindings": {
+      "business-a": {
+        "container_id": "a197d2b7c8fc740c67b7befb0ce302217afc2d98fd261818d6b6168afc6c6a3d",
+        "image_id": "sha256:e7f8022f6219f71ea2ba7fb5d54e3b5ec402db51a584d4525134c3712e65764e",
+        "mode": "active",
+        "namespace": "net:[4026535777]",
+        "native_sha256": "78cc5fbb93c9ae23ad450233b1e5d73a0c52e73eef4b0535c7d27ea1e7feb2e5",
+        "peers": {
+          "lab-dns": {
+            "container_id": "d447d3d46ac751fee870b2ca4062f32457ca993ab1cf4e555fdd01672e175cc9",
+            "ip": "192.168.32.4"
+          },
+          "policy": {
+            "container_id": "424dbaf31c16d47a0f0d6623b48fe7d4e97d53a22934d9a9c3f9503bcea63275",
+            "ip": "192.168.32.2"
+          }
+        },
+        "rules_sha256": "71c1be69717890ef4e17adfdfc7afc5b5ffc68c0a00d371eb0d52dff0ef7dd6d",
+        "runtime_sha256": "cb4657040fc2f77a6893acbf49c30e1960e96478a6f6b34f8fdb08dfefaee4b8",
+        "slot": "business-a",
+        "stop_authorized": false,
+        "teardown": "not-requested",
+        "workload": null
+      },
+      "business-b": {
+        "container_id": "05b6515705cda8bafaa30dec277cbbc6c3888bf17aca499016113ab982d8555d",
+        "image_id": "sha256:e7f8022f6219f71ea2ba7fb5d54e3b5ec402db51a584d4525134c3712e65764e",
+        "mode": "active",
+        "namespace": "net:[4026536083]",
+        "native_sha256": "78cc5fbb93c9ae23ad450233b1e5d73a0c52e73eef4b0535c7d27ea1e7feb2e5",
+        "peers": {
+          "lab-dns": {
+            "container_id": "d447d3d46ac751fee870b2ca4062f32457ca993ab1cf4e555fdd01672e175cc9",
+            "ip": "192.168.32.4"
+          },
+          "policy": {
+            "container_id": "424dbaf31c16d47a0f0d6623b48fe7d4e97d53a22934d9a9c3f9503bcea63275",
+            "ip": "192.168.32.2"
+          }
+        },
+        "rules_sha256": "71c1be69717890ef4e17adfdfc7afc5b5ffc68c0a00d371eb0d52dff0ef7dd6d",
+        "runtime_sha256": "18765143bb3475db879424e854d6b6221b57814ce79ce31916fe7d03a8e0ed9f",
+        "slot": "business-b",
+        "stop_authorized": false,
+        "teardown": "not-requested",
+        "workload": null
+      }
+    }
+  },
+  "registries": [
+    {
+      "project": "chakravyuh-netrestore-e52901f8",
+      "instance": "85deb245b8a547aa986be9e11c55bacd",
+      "records": [
+        {
+          "signature": "b5fb61eada8c82d83a3af0463f274130aaa3b8bb308429fe6fdcfed6f9aa8eaff5fdfba082dc772be26d7edd235c8e6d189d1f5951f4c338f6d9db2e1ba15506",
+          "value": {
+            "action": "authorized",
+            "binding": {
+              "container_id": "764c415461635880c00d0228548458d52ac0e95bd6a5d48ab2b7c0d9f1528ae9",
+              "image_id": "sha256:eea726cc401d0cdfff6e7373452fc3aa62cf7b48427257f127e52e6ca3168f0c",
+              "mode": "active",
+              "namespace": "net:[4026535018]",
+              "native_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+              "peers": {
+                "lab-dns": {
+                  "container_id": "8407ce389633b73d7bf2627e8dbbc4ecec7568c536ea82098c5c0d7592ecdad5",
+                  "ip": "192.168.0.8"
+                },
+                "policy": {
+                  "container_id": "726c63c31741b322c08a0e1c19f7a91d5d9103cfa6fcd99c380cf3753b794a0c",
+                  "ip": "192.168.0.7"
+                }
+              },
+              "rules_sha256": "f038380f7a8c8d4132b594ff5b6460af6057d8f5b92eedb28cfe5d2137a2d134",
+              "runtime_sha256": "488756f609f560db25f9add8263f1e873977e2f3d87921b10ea3c15df5f16f21",
+              "slot": "business-a",
+              "stop_authorized": false,
+              "teardown": "pending",
+              "workload": null
+            },
+            "correlation": "cad078902c624260a9cc5e5a115868c6",
+            "instance": "85deb245b8a547aa986be9e11c55bacd",
+            "previous": "0000000000000000000000000000000000000000000000000000000000000000",
+            "recorded_ns": 1792812591526007753,
+            "schema": "escape-event-v1",
+            "sequence": 1
+          }
+        },
+        {
+          "signature": "d4cc7d592639cfc317e559deacdb34914e7b74f6ec9da4d84d6ab7d22df1286ba19f97f6d61d68e83591fa487439427edec0d1b07953adaf82af0810c5e2500a",
+          "value": {
+            "action": "verified",
+            "binding": {
+              "container_id": "764c415461635880c00d0228548458d52ac0e95bd6a5d48ab2b7c0d9f1528ae9",
+              "image_id": "sha256:eea726cc401d0cdfff6e7373452fc3aa62cf7b48427257f127e52e6ca3168f0c",
+              "mode": "active",
+              "namespace": "net:[4026535018]",
+              "native_sha256": "825d3541891810e209f141b841a75fd2686d9ff3bb8d945350cf8f1f6a53f291",
+              "peers": {
+                "lab-dns": {
+                  "container_id": "8407ce389633b73d7bf2627e8dbbc4ecec7568c536ea82098c5c0d7592ecdad5",
+                  "ip": "192.168.0.8"
+                },
+                "policy": {
+                  "container_id": "726c63c31741b322c08a0e1c19f7a91d5d9103cfa6fcd99c380cf3753b794a0c",
+                  "ip": "192.168.0.7"
+                }
+              },
+              "rules_sha256": "f038380f7a8c8d4132b594ff5b6460af6057d8f5b92eedb28cfe5d2137a2d134",
+              "runtime_sha256": "488756f609f560db25f9add8263f1e873977e2f3d87921b10ea3c15df5f16f21",
+              "slot": "business-a",
+              "stop_authorized": false,
+              "teardown": "not-requested",
+              "workload": null
+            },
+            "correlation": "cad078902c624260a9cc5e5a115868c6",
+            "instance": "85deb245b8a547aa986be9e11c55bacd",
+            "previous": "ca2fb33deb5ca21af2a24c27dad90b9697fe176580be6fa6784c7a4c144605d5",
+            "recorded_ns": 1792812594232950090,
+            "schema": "escape-event-v1",
+            "sequence": 2
+          }
+        },
+        {
+          "signature": "5728aeaef81d2846024d0764473e0745853594d6d47886b4e56c4d7f8926fb700e2e72e8e6d22a78e17dbefece9fbb79795ca5057ac16ce70e5cbd22c1e4e001",
+          "value": {
+            "action": "authorized",
+            "binding": {
+              "container_id": "7b1114f45a645b163756c0664fca8fbe6a6d01efdc1f0a051acbe6ab2ec42546",
+              "image_id": "sha256:eea726cc401d0cdfff6e7373452fc3aa62cf7b48427257f127e52e6ca3168f0c",
+              "mode": "active",
+              "namespace": "net:[4026534916]",
+              "native_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+              "peers": {
+                "lab-dns": {
+                  "container_id": "8407ce389633b73d7bf2627e8dbbc4ecec7568c536ea82098c5c0d7592ecdad5",
+                  "ip": "192.168.0.8"
+                },
+                "policy": {
+                  "container_id": "726c63c31741b322c08a0e1c19f7a91d5d9103cfa6fcd99c380cf3753b794a0c",
+                  "ip": "192.168.0.7"
+                }
+              },
+              "rules_sha256": "f038380f7a8c8d4132b594ff5b6460af6057d8f5b92eedb28cfe5d2137a2d134",
+              "runtime_sha256": "b3baa30a613d02ba4e25107f1174ff9e6f3812905e23c67810299573ef7ae7d2",
+              "slot": "business-b",
+              "stop_authorized": false,
+              "teardown": "pending",
+              "workload": null
+            },
+            "correlation": "6084fb4c39fb458bab9e2bb64c9fdfa1",
+            "instance": "85deb245b8a547aa986be9e11c55bacd",
+            "previous": "7da47a44e861132a57ecafeade08a41eb62a6c7b8a804f23fec314633995bd40",
+            "recorded_ns": 1792812595679820395,
+            "schema": "escape-event-v1",
+            "sequence": 3
+          }
+        },
+        {
+          "signature": "191199ca7505e9f839c6b08430b7d0368fe4f10aff8eac891f19bcc207d713a403c1a278a70dfe35b2dd7535750ba5b645cdf95d9f20c3a861ce334da5eadb07",
+          "value": {
+            "action": "verified",
+            "binding": {
+              "container_id": "7b1114f45a645b163756c0664fca8fbe6a6d01efdc1f0a051acbe6ab2ec42546",
+              "image_id": "sha256:eea726cc401d0cdfff6e7373452fc3aa62cf7b48427257f127e52e6ca3168f0c",
+              "mode": "active",
+              "namespace": "net:[4026534916]",
+              "native_sha256": "825d3541891810e209f141b841a75fd2686d9ff3bb8d945350cf8f1f6a53f291",
+              "peers": {
+                "lab-dns": {
+                  "container_id": "8407ce389633b73d7bf2627e8dbbc4ecec7568c536ea82098c5c0d7592ecdad5",
+                  "ip": "192.168.0.8"
+                },
+                "policy": {
+                  "container_id": "726c63c31741b322c08a0e1c19f7a91d5d9103cfa6fcd99c380cf3753b794a0c",
+                  "ip": "192.168.0.7"
+                }
+              },
+              "rules_sha256": "f038380f7a8c8d4132b594ff5b6460af6057d8f5b92eedb28cfe5d2137a2d134",
+              "runtime_sha256": "b3baa30a613d02ba4e25107f1174ff9e6f3812905e23c67810299573ef7ae7d2",
+              "slot": "business-b",
+              "stop_authorized": false,
+              "teardown": "not-requested",
+              "workload": null
+            },
+            "correlation": "6084fb4c39fb458bab9e2bb64c9fdfa1",
+            "instance": "85deb245b8a547aa986be9e11c55bacd",
+            "previous": "e3ea26da90485d07349ceeb3c6fdfed72d73bbc72fad3d1f3542094dc7252d7a",
+            "recorded_ns": 1792812598701325724,
+            "schema": "escape-event-v1",
+            "sequence": 4
+          }
+        },
+        {
+          "signature": "02ccf365bb3ea649148ae9e4256021591a81adc36c7db844da536aafe6d6b0715ec38e8c927eadf753fde46095ecb0177df101de267b4e67b6ebb114f0bf5909",
+          "value": {
+            "action": "authorized",
+            "binding": {
+              "container_id": "2a5ff0a9e29fff5ca320a363c0c0edc7c949737f0ae7921fdf3e3ab63fe3c06a",
+              "image_id": "sha256:66de8179fc9a7df73075015870a1841b29982559a1593d8c08c70bba469d3fe6",
+              "mode": "active",
+              "namespace": "net:[4026534401]",
+              "native_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+              "peers": {
+                "lab-dns": {
+                  "container_id": "a2e1d7276dff2a16a3888833baff22e65390160a2e473d70d66393fb75dd3594",
+                  "ip": "192.168.0.3"
+                },
+                "policy": {
+                  "container_id": "aa82653bad4556b21ccb6c8a25e9cbab4f629da006a7ab9e36dac32430a6c454",
+                  "ip": "192.168.0.5"
+                }
+              },
+              "rules_sha256": "4ee6e079b8f17af7edaa508257920a8fbf94012422888e1bfe1cdaa709b51451",
+              "runtime_sha256": "88583004c7753c17f74c5565448a06e89005f6c367e830e85645aed398408c17",
+              "slot": "business-a",
+              "stop_authorized": false,
+              "teardown": "pending",
+              "workload": null
+            },
+            "correlation": "be57ce05507f474583d6e93c5c7780d5",
+            "instance": "85deb245b8a547aa986be9e11c55bacd",
+            "previous": "425bed9e505dbdb50009f8521661e6699555edb54f129b9a345125f5c712aea0",
+            "recorded_ns": 1792812668554022346,
+            "schema": "escape-event-v1",
+            "sequence": 5
+          }
+        },
+        {
+          "signature": "81b90309fe5a707297c05c90a8eabac74503aa06b6eeef09164e87a4041ad89acad46cda11bfebecb9b199eefa37d5aa75c5747e3145b2df747cd60988255207",
+          "value": {
+            "action": "verified",
+            "binding": {
+              "container_id": "2a5ff0a9e29fff5ca320a363c0c0edc7c949737f0ae7921fdf3e3ab63fe3c06a",
+              "image_id": "sha256:66de8179fc9a7df73075015870a1841b29982559a1593d8c08c70bba469d3fe6",
+              "mode": "active",
+              "namespace": "net:[4026534401]",
+              "native_sha256": "b28efcca9b6459bfc1157be69aa3d749a0a0b92c80ee4668bfd7a940e6eef2cd",
+              "peers": {
+                "lab-dns": {
+                  "container_id": "a2e1d7276dff2a16a3888833baff22e65390160a2e473d70d66393fb75dd3594",
+                  "ip": "192.168.0.3"
+                },
+                "policy": {
+                  "container_id": "aa82653bad4556b21ccb6c8a25e9cbab4f629da006a7ab9e36dac32430a6c454",
+                  "ip": "192.168.0.5"
+                }
+              },
+              "rules_sha256": "4ee6e079b8f17af7edaa508257920a8fbf94012422888e1bfe1cdaa709b51451",
+              "runtime_sha256": "88583004c7753c17f74c5565448a06e89005f6c367e830e85645aed398408c17",
+              "slot": "business-a",
+              "stop_authorized": false,
+              "teardown": "not-requested",
+              "workload": null
+            },
+            "correlation": "be57ce05507f474583d6e93c5c7780d5",
+            "instance": "85deb245b8a547aa986be9e11c55bacd",
+            "previous": "f1d1d0d7f0cf216fe8f51e4177aff41a81dc7d1544d2f361e090ca9d32ec1ff8",
+            "recorded_ns": 1792812671290517990,
+            "schema": "escape-event-v1",
+            "sequence": 6
+          }
+        },
+        {
+          "signature": "c4633510d7bb0b4e0a05c8e423747db650bef9a7882c0d929d7664f59b9c6dbe0ba94d68321c526c26e7f30f22910a13f39fccd88cac1639ed579402a5442005",
+          "value": {
+            "action": "authorized",
+            "binding": {
+              "container_id": "a03821942235956bfe9393a5c8f50d81fe2cb93bdd170fa9bde305c2bf6ffca9",
+              "image_id": "sha256:66de8179fc9a7df73075015870a1841b29982559a1593d8c08c70bba469d3fe6",
+              "mode": "active",
+              "namespace": "net:[4026534503]",
+              "native_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+              "peers": {
+                "lab-dns": {
+                  "container_id": "a2e1d7276dff2a16a3888833baff22e65390160a2e473d70d66393fb75dd3594",
+                  "ip": "192.168.0.3"
+                },
+                "policy": {
+                  "container_id": "aa82653bad4556b21ccb6c8a25e9cbab4f629da006a7ab9e36dac32430a6c454",
+                  "ip": "192.168.0.5"
+                }
+              },
+              "rules_sha256": "4ee6e079b8f17af7edaa508257920a8fbf94012422888e1bfe1cdaa709b51451",
+              "runtime_sha256": "95dcc369abcf782eccf40cfa854c1af686a665b6fa18c384354dfd0202515cce",
+              "slot": "business-b",
+              "stop_authorized": false,
+              "teardown": "pending",
+              "workload": null
+            },
+            "correlation": "ce484fa887df44e0a36d11a16af69f7a",
+            "instance": "85deb245b8a547aa986be9e11c55bacd",
+            "previous": "f9a4e51d5b83fbe3418c47decb6b2cb2d1240fd0f5261355c7a9b3c52330abd3",
+            "recorded_ns": 1792812672787997313,
+            "schema": "escape-event-v1",
+            "sequence": 7
+          }
+        },
+        {
+          "signature": "09ca85a348dd1ca2a262b2c50d7e4f9bff8a4b3c271d3c104bd1f2d331cf23583345ebe942684f7257f543f8fd41c7b620bf2b57f7ffe4ea6ba548915b1b7701",
+          "value": {
+            "action": "verified",
+            "binding": {
+              "container_id": "a03821942235956bfe9393a5c8f50d81fe2cb93bdd170fa9bde305c2bf6ffca9",
+              "image_id": "sha256:66de8179fc9a7df73075015870a1841b29982559a1593d8c08c70bba469d3fe6",
+              "mode": "active",
+              "namespace": "net:[4026534503]",
+              "native_sha256": "b28efcca9b6459bfc1157be69aa3d749a0a0b92c80ee4668bfd7a940e6eef2cd",
+              "peers": {
+                "lab-dns": {
+                  "container_id": "a2e1d7276dff2a16a3888833baff22e65390160a2e473d70d66393fb75dd3594",
+                  "ip": "192.168.0.3"
+                },
+                "policy": {
+                  "container_id": "aa82653bad4556b21ccb6c8a25e9cbab4f629da006a7ab9e36dac32430a6c454",
+                  "ip": "192.168.0.5"
+                }
+              },
+              "rules_sha256": "4ee6e079b8f17af7edaa508257920a8fbf94012422888e1bfe1cdaa709b51451",
+              "runtime_sha256": "95dcc369abcf782eccf40cfa854c1af686a665b6fa18c384354dfd0202515cce",
+              "slot": "business-b",
+              "stop_authorized": false,
+              "teardown": "not-requested",
+              "workload": null
+            },
+            "correlation": "ce484fa887df44e0a36d11a16af69f7a",
+            "instance": "85deb245b8a547aa986be9e11c55bacd",
+            "previous": "0c0d3ea42403cec4b9e5c4caade038aa11e43315b292ccac2ccc15aaa9b637ae",
+            "recorded_ns": 1792812675913655581,
+            "schema": "escape-event-v1",
+            "sequence": 8
+          }
+        }
+      ],
+      "checkpoint": {
+        "head": "30ceae524e6b30d55cc29a625e68c2bfdfc79e190dcd1d3bf58fbdb1efb720bb",
+        "sequence": 8
+      },
+      "public_key": "331e79984d8b7cf42b82237c897f6059466428bbd2a253b3dcf4754dfe562470"
+    },
+    {
+      "project": "chakravyuh-netrestore-e52901f8-fresh",
+      "instance": "f7ae98c61a4d403f8709b12ab9ea48b3",
+      "records": [
+        {
+          "signature": "47d6550248d797ef495912f15c6a8be5100573b8e54b4f4057882f6762c7162e75b1cc45098daa85d4019223e72ae9b0603fc1ab52e8dda2db0938c396a8c407",
+          "value": {
+            "action": "authorized",
+            "binding": {
+              "container_id": "a197d2b7c8fc740c67b7befb0ce302217afc2d98fd261818d6b6168afc6c6a3d",
+              "image_id": "sha256:e7f8022f6219f71ea2ba7fb5d54e3b5ec402db51a584d4525134c3712e65764e",
+              "mode": "active",
+              "namespace": "net:[4026535777]",
+              "native_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+              "peers": {
+                "lab-dns": {
+                  "container_id": "d447d3d46ac751fee870b2ca4062f32457ca993ab1cf4e555fdd01672e175cc9",
+                  "ip": "192.168.32.4"
+                },
+                "policy": {
+                  "container_id": "424dbaf31c16d47a0f0d6623b48fe7d4e97d53a22934d9a9c3f9503bcea63275",
+                  "ip": "192.168.32.2"
+                }
+              },
+              "rules_sha256": "71c1be69717890ef4e17adfdfc7afc5b5ffc68c0a00d371eb0d52dff0ef7dd6d",
+              "runtime_sha256": "cb4657040fc2f77a6893acbf49c30e1960e96478a6f6b34f8fdb08dfefaee4b8",
+              "slot": "business-a",
+              "stop_authorized": false,
+              "teardown": "pending",
+              "workload": null
+            },
+            "correlation": "3d5183fa22cf4c9588b3d1e30db7dfca",
+            "instance": "f7ae98c61a4d403f8709b12ab9ea48b3",
+            "previous": "0000000000000000000000000000000000000000000000000000000000000000",
+            "recorded_ns": 1792812761648855988,
+            "schema": "escape-event-v1",
+            "sequence": 1
+          }
+        },
+        {
+          "signature": "30a99f5d7f89d6e36cdb870cb0089aa37da3206d8bd65320e0aa6333fae52a158e9c0a74a2f8bcc768f6592c4db004a960dd4e655fcd1d3e75f485a74e560107",
+          "value": {
+            "action": "verified",
+            "binding": {
+              "container_id": "a197d2b7c8fc740c67b7befb0ce302217afc2d98fd261818d6b6168afc6c6a3d",
+              "image_id": "sha256:e7f8022f6219f71ea2ba7fb5d54e3b5ec402db51a584d4525134c3712e65764e",
+              "mode": "active",
+              "namespace": "net:[4026535777]",
+              "native_sha256": "78cc5fbb93c9ae23ad450233b1e5d73a0c52e73eef4b0535c7d27ea1e7feb2e5",
+              "peers": {
+                "lab-dns": {
+                  "container_id": "d447d3d46ac751fee870b2ca4062f32457ca993ab1cf4e555fdd01672e175cc9",
+                  "ip": "192.168.32.4"
+                },
+                "policy": {
+                  "container_id": "424dbaf31c16d47a0f0d6623b48fe7d4e97d53a22934d9a9c3f9503bcea63275",
+                  "ip": "192.168.32.2"
+                }
+              },
+              "rules_sha256": "71c1be69717890ef4e17adfdfc7afc5b5ffc68c0a00d371eb0d52dff0ef7dd6d",
+              "runtime_sha256": "cb4657040fc2f77a6893acbf49c30e1960e96478a6f6b34f8fdb08dfefaee4b8",
+              "slot": "business-a",
+              "stop_authorized": false,
+              "teardown": "not-requested",
+              "workload": null
+            },
+            "correlation": "3d5183fa22cf4c9588b3d1e30db7dfca",
+            "instance": "f7ae98c61a4d403f8709b12ab9ea48b3",
+            "previous": "7cf0561448b4b10c61a3a152934e67e6a1dce56948e16a35ad6c67435dbc4490",
+            "recorded_ns": 1792812764327658900,
+            "schema": "escape-event-v1",
+            "sequence": 2
+          }
+        },
+        {
+          "signature": "511fec605531d27703a323b3e8d4015166a90f0f16df80d3a66a255f7bad739353e61f9291a7b3eb769e0255067865437a2c44a2ad4e21c97f0325f5886f6e09",
+          "value": {
+            "action": "authorized",
+            "binding": {
+              "container_id": "05b6515705cda8bafaa30dec277cbbc6c3888bf17aca499016113ab982d8555d",
+              "image_id": "sha256:e7f8022f6219f71ea2ba7fb5d54e3b5ec402db51a584d4525134c3712e65764e",
+              "mode": "active",
+              "namespace": "net:[4026536083]",
+              "native_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+              "peers": {
+                "lab-dns": {
+                  "container_id": "d447d3d46ac751fee870b2ca4062f32457ca993ab1cf4e555fdd01672e175cc9",
+                  "ip": "192.168.32.4"
+                },
+                "policy": {
+                  "container_id": "424dbaf31c16d47a0f0d6623b48fe7d4e97d53a22934d9a9c3f9503bcea63275",
+                  "ip": "192.168.32.2"
+                }
+              },
+              "rules_sha256": "71c1be69717890ef4e17adfdfc7afc5b5ffc68c0a00d371eb0d52dff0ef7dd6d",
+              "runtime_sha256": "18765143bb3475db879424e854d6b6221b57814ce79ce31916fe7d03a8e0ed9f",
+              "slot": "business-b",
+              "stop_authorized": false,
+              "teardown": "pending",
+              "workload": null
+            },
+            "correlation": "cc09bf9a36334206a6afdc0231cba999",
+            "instance": "f7ae98c61a4d403f8709b12ab9ea48b3",
+            "previous": "23fddcf002d50918383cc7fc7fe8d0a9f5a7bf0bb3f525b0d1fdae6c0aaba1d0",
+            "recorded_ns": 1792812765865011135,
+            "schema": "escape-event-v1",
+            "sequence": 3
+          }
+        },
+        {
+          "signature": "1e65514dce565ee1ecc3c494b69446856183b1ee225994424272c0221e828b70f98f758016cf4e99c495d93415b0aef2fbf3dca584f6ba0caa8b7e3507266a01",
+          "value": {
+            "action": "verified",
+            "binding": {
+              "container_id": "05b6515705cda8bafaa30dec277cbbc6c3888bf17aca499016113ab982d8555d",
+              "image_id": "sha256:e7f8022f6219f71ea2ba7fb5d54e3b5ec402db51a584d4525134c3712e65764e",
+              "mode": "active",
+              "namespace": "net:[4026536083]",
+              "native_sha256": "78cc5fbb93c9ae23ad450233b1e5d73a0c52e73eef4b0535c7d27ea1e7feb2e5",
+              "peers": {
+                "lab-dns": {
+                  "container_id": "d447d3d46ac751fee870b2ca4062f32457ca993ab1cf4e555fdd01672e175cc9",
+                  "ip": "192.168.32.4"
+                },
+                "policy": {
+                  "container_id": "424dbaf31c16d47a0f0d6623b48fe7d4e97d53a22934d9a9c3f9503bcea63275",
+                  "ip": "192.168.32.2"
+                }
+              },
+              "rules_sha256": "71c1be69717890ef4e17adfdfc7afc5b5ffc68c0a00d371eb0d52dff0ef7dd6d",
+              "runtime_sha256": "18765143bb3475db879424e854d6b6221b57814ce79ce31916fe7d03a8e0ed9f",
+              "slot": "business-b",
+              "stop_authorized": false,
+              "teardown": "not-requested",
+              "workload": null
+            },
+            "correlation": "cc09bf9a36334206a6afdc0231cba999",
+            "instance": "f7ae98c61a4d403f8709b12ab9ea48b3",
+            "previous": "4cdb34ff76f80d61160b0b050edce08e06a58bc3f97d1ca41e89b88ab991f632",
+            "recorded_ns": 1792812768479839170,
+            "schema": "escape-event-v1",
+            "sequence": 4
+          }
+        }
+      ],
+      "checkpoint": {
+        "head": "9c313e303a3066914561cf62a59ca20880fab752464eb76afe33fd04b65aaddd",
+        "sequence": 4
+      },
+      "public_key": "2b2429ea50b8327a2403de22b232585ed2eb993f1d9990ec1df724f10e19e6d0"
+    }
+  ],
+  "cleanup": [
+    {
+      "project": "chakravyuh-netrestore-e52901f8-fresh",
+      "remaining": []
+    },
+    {
+      "project": "chakravyuh-netrestore-e52901f8",
+      "remaining": []
+    }
+  ],
+  "independent_call_timing_observations": [
+    {
+      "project": "chakravyuh-netrestore-e52901f8",
+      "method": "GET",
+      "path": "/customers/a",
+      "status": 403,
+      "started_ns": 1792812533312439117,
+      "ended_ns": 1792812533332333157
+    },
+    {
+      "project": "chakravyuh-netrestore-e52901f8",
+      "method": "GET",
+      "path": "/customers/a",
+      "status": 200,
+      "started_ns": 1792812533332538064,
+      "ended_ns": 1792812533348753478
+    },
+    {
+      "project": "chakravyuh-netrestore-e52901f8",
+      "method": "GET",
+      "path": "/customers/a",
+      "status": 403,
+      "started_ns": 1792812533348764310,
+      "ended_ns": 1792812533360314822
+    },
+    {
+      "project": "chakravyuh-netrestore-e52901f8",
+      "method": "GET",
+      "path": "/billing/a",
+      "status": 403,
+      "started_ns": 1792812533360320108,
+      "ended_ns": 1792812533369143782
+    },
+    {
+      "project": "chakravyuh-netrestore-e52901f8",
+      "method": "GET",
+      "path": "/customers/a",
+      "status": 200,
+      "started_ns": 1792812533416320636,
+      "ended_ns": 1792812533643361889
+    },
+    {
+      "project": "chakravyuh-netrestore-e52901f8",
+      "method": "GET",
+      "path": "/customers/a",
+      "status": 403,
+      "started_ns": 1792812556591409838,
+      "ended_ns": 1792812556606146198
+    },
+    {
+      "project": "chakravyuh-netrestore-e52901f8",
+      "method": "GET",
+      "path": "/customers/a",
+      "status": 200,
+      "started_ns": 1792812556606287849,
+      "ended_ns": 1792812556616153348
+    },
+    {
+      "project": "chakravyuh-netrestore-e52901f8",
+      "method": "GET",
+      "path": "/customers/a",
+      "status": 403,
+      "started_ns": 1792812556616166779,
+      "ended_ns": 1792812556622757877
+    },
+    {
+      "project": "chakravyuh-netrestore-e52901f8",
+      "method": "GET",
+      "path": "/billing/a",
+      "status": 403,
+      "started_ns": 1792812556622762944,
+      "ended_ns": 1792812556629596958
+    },
+    {
+      "project": "chakravyuh-netrestore-e52901f8",
+      "method": "GET",
+      "path": "/customers/a",
+      "status": 403,
+      "started_ns": 1792812613829542444,
+      "ended_ns": 1792812613845933657
+    },
+    {
+      "project": "chakravyuh-netrestore-e52901f8",
+      "method": "GET",
+      "path": "/customers/a",
+      "status": 200,
+      "started_ns": 1792812613846082538,
+      "ended_ns": 1792812613856325912
+    },
+    {
+      "project": "chakravyuh-netrestore-e52901f8",
+      "method": "GET",
+      "path": "/customers/a",
+      "status": 403,
+      "started_ns": 1792812613856336275,
+      "ended_ns": 1792812613862714042
+    },
+    {
+      "project": "chakravyuh-netrestore-e52901f8",
+      "method": "GET",
+      "path": "/billing/a",
+      "status": 403,
+      "started_ns": 1792812613862719083,
+      "ended_ns": 1792812613869415286
+    },
+    {
+      "project": "chakravyuh-netrestore-e52901f8",
+      "method": "GET",
+      "path": "/customers/a",
+      "status": 403,
+      "started_ns": 1792812689764197869,
+      "ended_ns": 1792812689780121293
+    },
+    {
+      "project": "chakravyuh-netrestore-e52901f8",
+      "method": "GET",
+      "path": "/customers/a",
+      "status": 200,
+      "started_ns": 1792812689780260879,
+      "ended_ns": 1792812689792757968
+    },
+    {
+      "project": "chakravyuh-netrestore-e52901f8",
+      "method": "GET",
+      "path": "/customers/a",
+      "status": 403,
+      "started_ns": 1792812689792767681,
+      "ended_ns": 1792812689800196332
+    },
+    {
+      "project": "chakravyuh-netrestore-e52901f8",
+      "method": "GET",
+      "path": "/billing/a",
+      "status": 403,
+      "started_ns": 1792812689800200882,
+      "ended_ns": 1792812689807380285
+    },
+    {
+      "project": "chakravyuh-netrestore-e52901f8",
+      "method": "GET",
+      "path": "/customers/a",
+      "status": 200,
+      "started_ns": 1792812696041242394,
+      "ended_ns": 1792812697015706780
+    },
+    {
+      "project": "chakravyuh-netrestore-e52901f8-fresh",
+      "method": "GET",
+      "path": "/customers/a",
+      "status": 403,
+      "started_ns": 1792812784496401601,
+      "ended_ns": 1792812784511471987
+    },
+    {
+      "project": "chakravyuh-netrestore-e52901f8-fresh",
+      "method": "GET",
+      "path": "/customers/a",
+      "status": 200,
+      "started_ns": 1792812784511614047,
+      "ended_ns": 1792812784522239579
+    },
+    {
+      "project": "chakravyuh-netrestore-e52901f8-fresh",
+      "method": "GET",
+      "path": "/customers/a",
+      "status": 403,
+      "started_ns": 1792812784522249539,
+      "ended_ns": 1792812784528392403
+    },
+    {
+      "project": "chakravyuh-netrestore-e52901f8-fresh",
+      "method": "GET",
+      "path": "/billing/a",
+      "status": 403,
+      "started_ns": 1792812784528396781,
+      "ended_ns": 1792812784535377348
+    },
+    {
+      "project": "chakravyuh-netrestore-e52901f8-fresh",
+      "method": "GET",
+      "path": "/customers/a",
+      "status": 200,
+      "started_ns": 1792812790400916594,
+      "ended_ns": 1792812791412576870
+    },
+    {
+      "project": "chakravyuh-netrestore-e52901f8-fresh",
+      "method": "GET",
+      "path": "/customers/a",
+      "status": 403,
+      "started_ns": 1792812791412588974,
+      "ended_ns": 1792812791422341931
+    },
+    {
+      "project": "chakravyuh-netrestore-e52901f8",
+      "method": "GET",
+      "path": "/customers/a",
+      "status": 200,
+      "started_ns": 1792812791422347309,
+      "ended_ns": 1792812792351586307
+    }
+  ]
+}

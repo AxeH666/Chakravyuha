@@ -1,0 +1,8 @@
+{
+  "project": "chakravyuh-escape-f025c1d8",
+  "phase": "start",
+  "result": "FAIL",
+  "error_type": "JSONDecodeError",
+  "trace": "Traceback (most recent call last):\n  File \"/tmp/chakravyuh-pr12-smoke.py\", line 7, in <module>\n    r['phase']='start';lab.start(m)\n                       ^^^^^^^^^^^^\n  File \"/home/axehe/chakravyuha/chakravyuh/escape_lab.py\", line 227, in start\n    apply(manifest, slot, 'active', guard(manifest, slot)['Id'])\n  File \"/home/axehe/chakravyuha/chakravyuh/escape_lab.py\", line 120, in apply\n    return _apply(manifest, slot, mode, expected_id)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/axehe/chakravyuha/chakravyuh/escape_lab.py\", line 157, in _apply\n    install(info['Id'], policy.rules('quarantine'))\n  File \"/home/axehe/chakravyuha/chakravyuh/escape_lab.py\", line 110, in install\n    echoed = json.loads(process.stdout)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/json/__init__.py\", line 346, in loads\n    return _default_decoder.decode(s)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/json/decoder.py\", line 337, in decode\n    obj, end = self.raw_decode(s, idx=_w(s, 0).end())\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/json/decoder.py\", line 355, in raw_decode\n    raise JSONDecodeError(\"Expecting value\", s, err.value) from None\njson.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)\n",
+  "cleanup": true
+}
