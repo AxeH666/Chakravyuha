@@ -1,0 +1,13 @@
+{
+  "source_commit": "4f3d341f4e83a2feff5f5f9f949127b942011768",
+  "symlink_present": true,
+  "native_profile_accepted": true,
+  "foreign_socket_received_http": true,
+  "foreign_response_status": 503,
+  "foreign_response_accepted": true,
+  "path_cleanup": [],
+  "slot_positive_running": true,
+  "second_slot_error": "RuntimeFailure",
+  "original_decoy_still_present": false,
+  "slot_cleanup": []
+}

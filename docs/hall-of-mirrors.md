@@ -69,3 +69,27 @@ availability limitation; no full product scorecard PASS is claimed.
 The12-check native trap fault/reset regression also passes; prior-profile
 registration, exact runtime drift rejection, reset and failure cleanup remain
 functional. See `evidence/pr14-trap-regression.json`.
+
+Initial independent review at4f3d341 found three native-confirmed defects in the
+trusted client/lifecycle: a dripping peer delayed stop, a socket symlink delegated
+to a foreign host peer, and a wrong-slot create removed the existing decoy. Failed
+proof remains archived. The correction bounds the owner client across the whole
+HTTP response, pins a no-follow socket inode through connect and restricts world
+creation to the decoy slot. Cleanup additionally requires the exact creation
+attempt label.137 unit checks pass; native correction review is in progress.
+
+Corrected hostile native regression:12/12 checks pass. The actively dripping
+peer is cut off in3,028.682ms; actual controlled stop completes4,711.872ms after
+the request began. This is a single control-availability observation, not G04's
+100-trial/p95 acceptance. The real external synthetic socket remains reachable
+before/after the denied symlink; it receives no delegated connection. Wrong-slot
+creation is denied while the original decoy still runs and serves200. All three
+fixtures removed. Run `.venv/bin/python -m chakravyuh.world_fault_probe`.
+
+Corrected author verification at final runtime source:138 unit/local-transport
+checks,122 native world checks and12 hostile-world plus12 legacy-trap checks
+PASS.100/100 coherent stateful trials,10/10 legitimate reads,510 verified signed
+observations and90 unchanged input hashes; all owned containers/networks cleaned.
+The original failures remain archived. No test threshold or enforcement relaxed.
+Independent exact-head re-review remains pending. Reports:pr14-world-corrected,
+pr14-world-faults-self andpr14-trap-corrected in docs/evidence.

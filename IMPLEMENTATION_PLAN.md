@@ -587,3 +587,21 @@ and evidence rules. Its current SHA-256 is
 The acceptance manifest and its verifier pin were updated only for that operational
 source fingerprint; all other contract fields, locked v1.0 documents, cases and
 quantitative thresholds are unchanged. See pr13-owner-rules-pin-update.json.
+
+PR14 initial independent review REQUEST CHANGES at4f3d341: R14-01 compromised
+peer could drip a response and delay controller stop; R14-02 a decoy-created
+socket symlink could delegate the owner's HTTP call outside ingress; R14-03 a
+wrong-slot create could remove the existing world via name-collision cleanup.
+Native reproductions and review are retained in docs/evidence and docs/reviews.
+These are control-boundary defects, not EA-01's accepted PR13 limitation. Fixes
+add an absolute trusted deadline, O_PATH/no-follow inode-pinned connection, a
+single permitted world slot and creation-attempt cleanup labels.137 unit tests
+pass; corrected native tests and exact-head re-review are in progress.
+
+Corrected author verification at final runtime source:138 unit/local-transport
+checks,122 native world checks and12 hostile-world plus12 legacy-trap checks
+PASS.100/100 coherent stateful trials,10/10 legitimate reads,510 verified signed
+observations and90 unchanged input hashes; all owned containers/networks cleaned.
+The original failures remain archived. No test threshold or enforcement relaxed.
+Independent exact-head re-review remains pending. Reports:pr14-world-corrected,
+pr14-world-faults-self andpr14-trap-corrected in docs/evidence.

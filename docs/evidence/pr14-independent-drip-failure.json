@@ -1,0 +1,14 @@
+{
+  "source_commit": "4f3d341f4e83a2feff5f5f9f949127b942011768",
+  "project": "chakravyuh-world-review-3010200e",
+  "positive_original_status": 200,
+  "native_profile_still_verified": true,
+  "request_pending_after_3500ms": true,
+  "stop_pending_after_3500ms": true,
+  "native_still_running_after_3500ms": true,
+  "request_error": "JSONDecodeError",
+  "request_elapsed_ms": 5787.129614996957,
+  "stop_outcome": "RUNTIME_STOP_VERIFIED",
+  "stop_elapsed_ms": 7343.551432000822,
+  "cleanup_remaining": []
+}

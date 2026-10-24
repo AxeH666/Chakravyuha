@@ -1,7 +1,6 @@
 """Finite synthetic world and local Unix HTTP service. No real-data import path."""
 import argparse
 import hashlib
-import http.client
 import json
 import os
 import re
@@ -207,13 +206,6 @@ class Server(socketserver.UnixStreamServer):
 
     def handle_error(self, *_):
         pass
-
-
-class Connection(http.client.HTTPConnection):
-    def connect(self):
-        self.sock = socket.socket(socket.AF_UNIX)
-        self.sock.settimeout(self.timeout)
-        self.sock.connect(self.host)
 
 
 def serve(spec):

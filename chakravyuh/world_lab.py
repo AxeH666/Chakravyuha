@@ -1,6 +1,9 @@
 """Owner-controlled synthetic world lifecycle; observer receipts outside the decoy."""
 import argparse
 import hashlib
+import http.client
+import socket
+import stat
 import json
 import os
 import time
@@ -9,11 +12,64 @@ from pathlib import Path
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey, Ed25519PublicKey
 from chakravyuh import backup_store as files, runtime, trap_lab, trap_registry
+from chakravyuh.transport_budget import Deadline, Response
 from chakravyuh.evidence import canonical
 from runtime import world_server as engine
 
 WORKER = runtime.ROOT / 'runtime/world_server.py'
 DOMAIN = b'CHAKRAVYUH-WORLD-OBSERVATION-V1\x00'
+
+
+class WorldConnection(http.client.HTTPConnection):
+    """Pin a local socket inode and bound all I/O even when the decoy lies."""
+    response_class = Response
+
+    def __init__(self, path, timeout=3):
+        super().__init__(str(path), timeout=timeout)
+        self.deadline = Deadline(timeout)
+        self.receiving, self.received = False, None
+
+    def connect(self):
+        path = Path(self.host)
+        directory = os.open(path.parent, os.O_DIRECTORY | os.O_NOFOLLOW)
+        inode = None
+        raw = socket.socket(socket.AF_UNIX)
+        try:
+            inode = os.open(path.name, os.O_PATH | os.O_NOFOLLOW, dir_fd=directory)
+            info = os.fstat(inode)
+            if not stat.S_ISSOCK(info.st_mode) or info.st_uid != os.getuid() or info.st_mode & 0o077:
+                raise runtime.RuntimeFailure('private Unix socket inode required')
+            self.deadline.bind(raw)
+            # Connecting via this retained inode closes the lstat/connect race:
+            # replacement of the pathname cannot redirect the owner to a peer.
+            raw.connect('/proc/self/fd/' + str(inode))
+            self.sock = raw
+        except BaseException:
+            raw.close()
+            raise
+        finally:
+            if inode is not None:
+                os.close(inode)
+            os.close(directory)
+
+    def getresponse(self):
+        self.receiving = True
+        try:
+            self.received = super().getresponse()
+            return self.received
+        finally:
+            self.receiving = False
+
+    def close(self):
+        if self.receiving:
+            super().close()
+            return
+        try:
+            if self.received is not None:
+                self.received.close()
+            super().close()
+        finally:
+            self.deadline.close()
 
 
 def state(manifest):
@@ -85,12 +141,13 @@ def request(manifest, descriptor, method, path, body=None, *, correlation=None):
         payload = canonical(body) if body is not None else None
         if payload is not None and len(payload) > 256:
             raise ValueError('world request body bound')
-        connection = engine.Connection(str(state(manifest) / 'world-ingress/world.sock'), timeout=3)
+        connection = WorldConnection(state(manifest) / 'world-ingress/world.sock', timeout=3)
         start = time.monotonic_ns()
         try:
             connection.request(method, path, body=payload, headers={'X-Correlation-ID': correlation, 'Content-Type': 'application/json'})
             response = connection.getresponse()
             raw = response.read(16385)
+            connection.deadline.remaining()
             if len(raw) > 16384:
                 raise runtime.RuntimeFailure('world response bound')
             status = response.status

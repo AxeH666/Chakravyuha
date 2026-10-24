@@ -1,4 +1,5 @@
 import copy
+import http.client
 import json
 import sqlite3
 import tempfile
@@ -6,6 +7,7 @@ import unittest
 from pathlib import Path
 
 from runtime import world_server as world
+from chakravyuh.world_lab import WorldConnection
 from chakravyuh.business import validate_record
 from chakravyuh.sessions import Denied
 
@@ -69,6 +71,7 @@ class WorldLocalTransportTests(unittest.TestCase):
         root = Path(self.directory.name)
         self.path = str(root/'socket')
         self.server = world.Server(self.path, world.Handler)
+        Path(self.path).chmod(0o600)
         self.server.spec = spec()
         self.server.database = str(root/'state.sqlite')
         self.server.records = world.initialize(spec(), self.server.database, str(root/'files'))
@@ -83,7 +86,7 @@ class WorldLocalTransportTests(unittest.TestCase):
         self.directory.cleanup()
 
     def call(self, method='GET', body=None):
-        connection=world.Connection(self.path,timeout=3)
+        connection=WorldConnection(self.path,timeout=3)
         try:
             connection.request(method,self.ticket,body=body,
                                headers={'X-Correlation-ID':'a'*32, 'Content-Type':'application/json'})
@@ -122,3 +125,65 @@ class WorldLocalTransportTests(unittest.TestCase):
             self.assertLess(time.monotonic()-started,2.8)
         finally:
             slow.close()
+
+
+class WorldHostPeerTests(unittest.TestCase):
+    def test_symlink_peer_is_rejected_before_connection(self):
+        import socket
+        from chakravyuh.runtime import RuntimeFailure
+        with tempfile.TemporaryDirectory() as root:
+            target=Path(root)/'target';alias=Path(root)/'alias'
+            server=socket.socket(socket.AF_UNIX);server.bind(str(target));server.listen(1)
+            target.chmod(0o600);alias.symlink_to(target)
+            connection=WorldConnection(alias,timeout=.3)
+            try:
+                with self.assertRaises(RuntimeFailure):connection.request('GET','/')
+                server.settimeout(.05)
+                with self.assertRaises(TimeoutError):server.accept()
+            finally:
+                connection.close();server.close()
+
+    def test_dripping_http10_body_cannot_extend_owner_deadline(self):
+        import socket,threading,time
+        with tempfile.TemporaryDirectory() as root:
+            target=Path(root)/'peer';server=socket.socket(socket.AF_UNIX)
+            server.bind(str(target));server.listen(1);target.chmod(0o600)
+            def drip():
+                peer,_=server.accept()
+                with peer:
+                    peer.recv(4096)
+                    try:
+                        peer.sendall(b'HTTP/1.0 200 OK\r\nContent-Length: 100\r\n\r\n')
+                        for _ in range(30):
+                            peer.sendall(b'x');time.sleep(.03)
+                    except OSError:pass
+            worker=threading.Thread(target=drip,daemon=True);worker.start()
+            connection=WorldConnection(target,timeout=.2);started=time.monotonic()
+            try:
+                connection.request('GET','/');response=connection.getresponse()
+                with self.assertRaises((OSError,ValueError,http.client.IncompleteRead)):
+                    response.read(100);connection.deadline.remaining()
+                self.assertLess(time.monotonic()-started,.6)
+            finally:
+                connection.close();server.close();worker.join(timeout=2)
+
+    def test_inode_pin_survives_path_replacement_before_connect(self):
+        import socket
+        with tempfile.TemporaryDirectory() as root:
+            target=Path(root)/'peer';foreign=Path(root)/'foreign'
+            original=socket.socket(socket.AF_UNIX);original.bind(str(target));original.listen(1);target.chmod(0o600)
+            stranger=socket.socket(socket.AF_UNIX);stranger.bind(str(foreign));stranger.listen(1);foreign.chmod(0o600)
+            connection=WorldConnection(target,timeout=.5)
+            bind=connection.deadline.bind
+            def replace_after_inode_open(sock):
+                target.rename(Path(root)/'retained')
+                target.symlink_to(foreign)
+                bind(sock)
+            connection.deadline.bind=replace_after_inode_open
+            try:
+                connection.connect()
+                original.settimeout(.2);peer,_=original.accept();peer.close()
+                stranger.settimeout(.05)
+                with self.assertRaises(TimeoutError):stranger.accept()
+            finally:
+                connection.close();original.close();stranger.close()

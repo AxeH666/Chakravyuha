@@ -28,3 +28,11 @@ router/session admission until PR15, no protected/synthetic composition until
 PR16, no continuous ingestion until PR17. Blind distinguishability/engagement
 remain unmeasured. Benchmarks map to primary references; there is no global
 ranking, certification, full ASVS coverage or full v1 acceptance claim.
+
+Corrected author verification at final runtime source:138 unit/local-transport
+checks,122 native world checks and12 hostile-world plus12 legacy-trap checks
+PASS.100/100 coherent stateful trials,10/10 legitimate reads,510 verified signed
+observations and90 unchanged input hashes; all owned containers/networks cleaned.
+The original failures remain archived. No test threshold or enforcement relaxed.
+Independent exact-head re-review remains pending. Reports:pr14-world-corrected,
+pr14-world-faults-self andpr14-trap-corrected in docs/evidence.

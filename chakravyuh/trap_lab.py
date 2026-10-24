@@ -96,6 +96,8 @@ def create(manifest, slot):
 
 
 def _create(manifest, slot):
+    if manifest.get('world_enabled') and slot != 'decoy':
+        raise runtime.RuntimeFailure('world profile permits only the decoy slot')
     old = registry.latest(registry.read(manifest), slot)
     if old and old['action'] != 'removed':
         raise runtime.RuntimeFailure('retire the current sandbox before replacement')
@@ -128,6 +130,7 @@ def _create(manifest, slot):
             '--label', 'io.chakravyuh.instance=' + manifest['instance'],
             '--label', 'io.chakravyuh.component=trap-chamber',
             '--label', 'io.chakravyuh.sandbox=' + ident, '--label', 'io.chakravyuh.slot=' + slot,
+            '--label', 'io.chakravyuh.creation=' + correlation,
             IMAGE, 'python', '-B', '-I', '/worker.py', 'serve')
         info = runtime.ensure_owned(manifest, cid)
         descriptor = {'id': ident, 'slot': slot, 'generation': generation, 'container_id': cid,
@@ -151,7 +154,8 @@ def _create(manifest, slot):
             for candidate in candidates:
                 info = runtime.ensure_owned(manifest, candidate)
                 labels = info['Config']['Labels']
-                if labels.get('io.chakravyuh.sandbox') != ident or labels.get('io.chakravyuh.component') != 'trap-chamber':
+                if (labels.get('io.chakravyuh.sandbox') != ident or labels.get('io.chakravyuh.component') != 'trap-chamber'
+                        or labels.get('io.chakravyuh.slot') != slot or labels.get('io.chakravyuh.creation') != correlation):
                     raise runtime.RuntimeFailure('failed creation cleanup identity unknown')
                 runtime.run('docker', 'rm', '-f', candidate)
             if runtime.run('docker', 'ps', '-aq', '--filter', 'name=^/' + name + '$'):
