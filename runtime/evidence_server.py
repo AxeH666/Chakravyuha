@@ -72,6 +72,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.respond(200, {"storage_read": "available", "ingestion": "UNKNOWN",
                     "records": self.server.recorder.count(), "coverage": "UNKNOWN", "off_system_protection": "NOT TESTED"})
             chunks = self.server.recorder.export()
+            self.server.extend_export(self.connection)
             first = next(chunks)  # Open snapshot before returning HTTP success.
         except (psycopg.Error, EvidenceFailure):
             return self.respond(503, {"evidence": "unknown", "error": "storage unavailable"})

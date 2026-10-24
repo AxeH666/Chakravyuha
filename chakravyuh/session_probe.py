@@ -87,8 +87,9 @@ def integration():
                     failed_stream.request("GET", "/stream", headers={"Authorization": "Bearer " + fault_credential["token"]})
                     try:
                         failed_response = failed_stream.getresponse()
-                        checks["audit_commit_failure_blocks_stream_output"] = False
-                        failed_response.read()
+                        checks["audit_commit_failure_blocks_stream_output"] = (
+                            failed_response.status == 503
+                            and json.loads(failed_response.read()) == {"registry": "unknown"})
                     except http.client.RemoteDisconnected:
                         checks["audit_commit_failure_blocks_stream_output"] = True
                 finally:

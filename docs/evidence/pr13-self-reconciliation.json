@@ -1,0 +1,33 @@
+{
+  "scope": "PR13 primary source/fresh private custody and source attribution",
+  "checks": {
+    "source_inputs_match": true,
+    "bundle_canonical_hash_matches": true,
+    "bundle_key_matches_private_custody": true,
+    "bundle_checkpoint_matches": true,
+    "all_checks_true": true,
+    "signed_records_match": true
+  },
+  "bundle_verification": {
+    "integrity": "VERIFIED",
+    "records": 2511,
+    "sequence_rejections": 0,
+    "coverage": "OBSERVED_RECORDS_ONLY",
+    "product_acceptance": "NOT TESTED",
+    "off_system_protection": "NOT TESTED"
+  },
+  "registries": {
+    "chakravyuh-pressure-cc39bdda": {
+      "chakravyuh.trap_registry": 7,
+      "chakravyuh.escape_registry": 8,
+      "backup_signed_audit": 4
+    },
+    "chakravyuh-pressure-cc39bdda-fresh": {
+      "chakravyuh.trap_registry": 0,
+      "chakravyuh.escape_registry": 4
+    }
+  },
+  "source_count": 85,
+  "native_linux": "NOT TESTED",
+  "independent_storage": "NOT TESTED"
+}

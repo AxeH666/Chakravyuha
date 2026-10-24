@@ -1,0 +1,3283 @@
+{
+  "component": "session-registry-http",
+  "component_result": "PASS",
+  "checks": {
+    "audit_commit_failure_blocks_single_response": true,
+    "audit_commit_failure_blocks_stream_output": true,
+    "failed_admission_commit_has_no_durable_row": true,
+    "admission_recovers_after_commit_fault_removed": true,
+    "secure_cookie_attributes": true,
+    "caller_headers_cannot_change_identity": true,
+    "forged_cookie_denied": true,
+    "wrong_workload_certificate_denied": true,
+    "cookie_mutation_requires_csrf": true,
+    "cross_origin_mutation_denied": true,
+    "wrong_csrf_denied": true,
+    "denied_mutation_did_not_rotate": true,
+    "legitimate_cookie_renewal": true,
+    "renewed_old_token_denied": true,
+    "renewal_cannot_increase_role": true,
+    "ordinary_client_cannot_revoke_others": true,
+    "login_cannot_select_privilege": true,
+    "expired_session_denied_over_http": true,
+    "registered_stream_closed_before_registry_receipt": true,
+    "stream_effects_preceded_committed_fence": true,
+    "stream_token_followup_denied": true,
+    "parallel_legitimate_work_survives": true,
+    "one_hundred_http_revocations_denied": true,
+    "one_hundred_actual_streams_closed": true,
+    "registry_http_p95_within_one_second": true,
+    "collector_outage_visible_as_pending": true,
+    "session_audit_chain_verified": true,
+    "other_producer_cannot_read_receipt": true,
+    "lost_ack_recovered_without_duplicate_append": true,
+    "disabled_bootstrap_cannot_login_again": true,
+    "revocation_survives_service_restart": true,
+    "registry_outage_prevents_admission": true,
+    "credentials_absent_from_evidence_and_logs": true,
+    "final_source_chain_verified": true,
+    "response_correlations_match_signed_actual_status": true,
+    "source_inputs_unchanged_during_run": true
+  },
+  "product_acceptance": "NOT TESTED",
+  "end_to_end_revocation": "NOT TESTED",
+  "project": "chakravyuh-session-http-b175a82c",
+  "limitations": [
+    "Only registry admission and registered bounded HTTP streams exist in this component.",
+    "Vault, business DB connections, broker/runtime handles and native Linux remain untested."
+  ],
+  "source_inputs": {
+    "chakravyuh/__init__.py": "41c447c39a408eb6e23a7fbe62700a3d652ca05c57ca40ffe9acda1483ef2ddd",
+    "chakravyuh/acceptance.py": "6202ee91b4dc592495a414521ed6147e1f874f63eb5b065b6b9eb98b241661b3",
+    "chakravyuh/artifact_lab.py": "80ac172c7c3ce87d5dc530d1b474d2e390b7e06267ffa2be86d4416fd18ce779",
+    "chakravyuh/artifact_probe.py": "e80e02fb78c9e3d4ad4241cc54fd69822a5cfaf1e1ad73f82673f7691bbe1ccd",
+    "chakravyuh/artifact_store.py": "a8c25e8f99e30c0e3f0a4d57f926eeba778b824fe6d14001aa3efa9fac6bd7ee",
+    "chakravyuh/artifact_vault.py": "c6b7ce395878713a4e2deec2cb0404681cbe0e6886c2697d1d411265f80bc8cd",
+    "chakravyuh/authorization.py": "15b823bafc0c272a5596a462a8c40f1694ef1043d6592522361d824c1ae288a5",
+    "chakravyuh/authorization_lab.py": "112e80275bff7bae6fe24cac9c9b138c358c620790bfc6fbd536ae7a3d3ca7df",
+    "chakravyuh/authorization_probe.py": "0592900bfd9120a7c495605d29db394d49e8344dccfd3fcf64539cffdb341d81",
+    "chakravyuh/backup_lab.py": "f30e1dd1e2e662b4aa0a701a4dac8117791ea295c46ab8b20b320c0e3c944717",
+    "chakravyuh/backup_probe.py": "657ded5dc88036e9cfe0f8a3c56a20b0dafee6a2725d21c3483c91f7bbcb495d",
+    "chakravyuh/backup_store.py": "628fea48c96d9503241532343fa791ebdfe754788f697c771e63b263953c3bbc",
+    "chakravyuh/backup_vault.py": "ea101dc58d12186fe5a2b5497538f228f30f55bc42211a4890051092fb61ccd9",
+    "chakravyuh/business.py": "9e8c60aa8f5e86c6d7db382b29bc3ca5dd6d89c0acab63d0ac16d88eb8538dd6",
+    "chakravyuh/business_lab.py": "942a1fa515a12d3c00123b8f60fd7a8636d3f36c130f46064927fba4c0e4a100",
+    "chakravyuh/business_probe.py": "188125f8365917ca0d28eeabad622acb4dc6e4c99588e2a9d597650200412629",
+    "chakravyuh/escape_fault_probe.py": "efeb7687c9bbd2e2a03df924af4e4e05e42ce500ede95a6216a06421dfbd7635",
+    "chakravyuh/escape_lab.py": "bba6cc85c3fb38e71ac830190e8aec77742ffe73722ca73226ffa8784a33d542",
+    "chakravyuh/escape_policy.py": "9a99b5e2779865244dfae4101e735f349ac5fe5ed16937c32775f35d8f39dcd6",
+    "chakravyuh/escape_probe.py": "3c72285b6da416426e6233a53fb6633d27e035cb0b96746b07afcb6b5551226a",
+    "chakravyuh/escape_recovery_probe.py": "265e1ae9fb1742f363894022080d81f0ec73aec57a2fcca685238d8b6c4b15dd",
+    "chakravyuh/escape_registry.py": "76297b72b3cc63578cc0b01a8f96f9e58c70cd277f9c8a0877b6cb67eeaf0f68",
+    "chakravyuh/evidence.py": "87d9166f9f6a7ceec55a3025c25a622760f870fe26f0d5e8f20fec28a23b3622",
+    "chakravyuh/evidence_lab.py": "e2e02922d098868f7fe88b3973c37c63b0745b6e49ff8f45a10a6f45fba64fb8",
+    "chakravyuh/pressure.py": "95f7add01aa48499547ab35e2436da913e93781d5819e86605727c93a85c7bf5",
+    "chakravyuh/pressure_lab.py": "048b25c84df9dcce39bae05a5d28d509e2ce10a3b40d6d3261d14edeb162c363",
+    "chakravyuh/pressure_probe.py": "bea2d57eabc8109e89c1647d75ab26ab3114c45925808dc27363bdf23a4a4e40",
+    "chakravyuh/resource_access.py": "9abb2abadecee746ef67d69aaeb125d3894bde2f40c82fa5764da7e584c14135",
+    "chakravyuh/resource_benchmark.py": "863cf83cb5c99ca7900b2c9fb612062050603b2673a5a2d9380afa9dc40b2d5e",
+    "chakravyuh/resource_fault_probe.py": "31c25ffbf07943a2e9a3eda4101a6a0df194159008ba1283dcfaaf24d435132d",
+    "chakravyuh/resource_lab.py": "a9b92cdb4dd879eec3cc595c4eadd1d8b07367de6d3c9c1328f8c1ea5eed245b",
+    "chakravyuh/resource_probe.py": "a514dc7776b1bee5bc821a3aa2c041b3ec05cfa45de7bbfd370e0877ea0a9412",
+    "chakravyuh/resource_validation.py": "d3670f6f5dc8c99b512e72b77a1caf0b6edcd8cdfc8713e095d0107e6e774ef1",
+    "chakravyuh/resource_vault.py": "0d09ab298232062e4104b3e4311b79ebd1c0bc8813e5564bff374ab6ceffdb02",
+    "chakravyuh/runtime.py": "278700b40b49da08f47e7742d8befc19ce37bc192ba56aafcc8a46217c5f3dd5",
+    "chakravyuh/session_lab.py": "e69bc21bef80784909d022440bbb22dc00138915822d40cb48f2af0cff7f2470",
+    "chakravyuh/session_pressure_probe.py": "ccfe73648598d9542a3213ad45271cf3a636746c2cd5a1aca29cf6805ec07e5d",
+    "chakravyuh/session_probe.py": "b2ac877efe87dfc8ced1d92ab865ca3c2ae0aa1c949db6eb3b84a73c8f4cf332",
+    "chakravyuh/sessions.py": "59251da7511b1030c6ac36046ff82fa306a0d99f9d35f6479aabd9004496515a",
+    "chakravyuh/transport_budget.py": "af0c83979eaf998cc2b1ba535dc2586eea084d6e94a3310c116cd7b595c13de0",
+    "chakravyuh/trap_fault_probe.py": "e2605147a51f0ff1caacbda435d03656f5a0243b8f46fc1bfc51b9f284e7155f",
+    "chakravyuh/trap_lab.py": "3c7641a9c685988ab6b6a641ea140067715d007022e6a61bc576d85df4465dea",
+    "chakravyuh/trap_probe.py": "40046140cc92796b4a5d1febd25944a34842ac909e3b5e8ab1a08ad909bca0a7",
+    "chakravyuh/trap_registry.py": "4d4be0169413db7dc7cba0d3f8903b29e3c2a987fa7a938b42d4561cd6960ac0",
+    "chakravyuh/vault.py": "de71dab3ba7fbce2ffc401f542e556ddfbc0386b950acc3b91b7182cf7ab7781",
+    "chakravyuh/vault_audit.py": "1bcac3cd08a0ac403d655b23e27fd97ce8ce53f4f75dab0c006d7d1e80b74d85",
+    "chakravyuh/vault_lab.py": "4b5d09a9f5fa431bd4fb64f1c51067fe8e2cad9a02c7a399dd302bce44509a93",
+    "chakravyuh/vault_probe.py": "5a024eae5578e89f8abf69bd1b452ca7fa000f614ecb19776b036f87f1aea60a",
+    "runtime/DNS.Dockerfile": "f8245465236b64069fb7fe8ef3decc2a955b5fe24fb79f99a5df2766ce1c42f8",
+    "runtime/Dockerfile": "5b2db3baec1a1cec799dcddda168cd1f516851b96aed3195309673dd0c770fc7",
+    "runtime/Evidence.Dockerfile": "916a1d098eefa317490e410b2c32073c36df35488f1b4c2dd2c47f2a22e3840b",
+    "runtime/Guard.Dockerfile": "826e9412fb06a2fbbfea1a1c0849ed32c584ba00a7e87cf490d9bb7c403a8478",
+    "runtime/artifact_loader.py": "f62ee586c3f2cb19a38854fd244df8dd3dce6c26d7871f6bf50b033100afdc54",
+    "runtime/authorization-compose.yaml": "8c6e915afa0db1ff0e7158771a52142d7b93a19618e979305e4558fb2eea5f69",
+    "runtime/authorization-init.sh": "b6f729c376d4f4c1488510408334959f1c56ec721a546ac33d60d9a7c103bd9a",
+    "runtime/authorization_fixture.py": "0353220492a459fa2ae83055c07118c512b108665821316de14d492c8855284b",
+    "runtime/authorization_server.py": "2fc04e7c8ac3b9836a8856546b46e9fdcb5225fb72169371482380a798036901",
+    "runtime/business-compose.yaml": "a677510b1d4959e381ce94377a60044c8834ad64aae65f7fc3da032617225a6f",
+    "runtime/business-init.sh": "5c75ba63c27b18576b1c983e0690679d1a2ecc42b5a1e299bbf387547703ef98",
+    "runtime/business_server.py": "354026a18fd92aeb4403243752d9fab0b1d48013465be1f5e23a3c96f81e531c",
+    "runtime/compose.yaml": "c9a0210744b22ac3fab5426dd94ec6d48004456073f0ef41f8c153f53e75214c",
+    "runtime/data_executor.py": "166ebf84d88eb11ca5c5f2f8ef3a5517b2c1d80d1dfa92e59f98978995bd4906",
+    "runtime/escape-compose.yaml": "a7d72a2abd175efc9cae2df6555a00596161dbb64d86e195da579ca21da1d6fa",
+    "runtime/evidence-compose.yaml": "40b80ad28d60161dca39ef9ef27865d01a55e8af2a50ff395ea14ed741d9889e",
+    "runtime/evidence-init.sh": "37c76e5a4ac1114abae99e6dc10cdbdfe4043a02947f9d1b3ff86c6432e416f3",
+    "runtime/evidence_server.py": "fa3badb6b9d9b38e9e16957b31c16ddc7b9766e893e3370f4742c8a928414a62",
+    "runtime/network_guard.py": "ea12c7baed8386325e0d58858fd6fde6e49d96d6e7407c0b99e156843745d3b7",
+    "runtime/network_probe.py": "8354d894a3173001f9e957bbbe2faae7225508a8e5c29ba505e7ef3b6e6b68e3",
+    "runtime/pressure-compose.yaml": "59a6196ffdcbdf2cb7d6f80e3b80992f0a3039918798ac9c43d8ddced242f300",
+    "runtime/pressure_probe_worker.py": "a8b8e5035cf82cbd2a0351beb53d438c1d8b7139cef457ea864ed4570907cbde",
+    "runtime/probe.py": "28f2ec6c260913484e2119717195b2c3d9500dc447f99d59b753489aac5db8a6",
+    "runtime/requirements.txt": "743b612416fa95d58c32094bf42279245dfb5748ef8a0d84b6f98397bf6ded87",
+    "runtime/resource-compose.yaml": "d49ed2c00d5e03e832f47e3e384487fbe09e2303eae48f3fa681a420e3787733",
+    "runtime/resource-init.sql": "4f3613de9ed3fa033631c87eb6f440d34526300e542afae17f36566b8cd9998f",
+    "runtime/session-compose.yaml": "68b8e4ed39376361cc2bff6318d311bc3474a5645c400d8a9363fcb70666ed4e",
+    "runtime/session-init.sh": "dfa1da1293aa4ab8d25101a371864bebf35e0151e293cdd9c1624651c9170023",
+    "runtime/session_server.py": "4804970d4161116339827beb2a7440212bc05c2bbdfcb22bb8c2e9e6e5429498",
+    "runtime/transport.py": "78924f0c3ddc3bce0e07e8a828923f101b141967f4e943536958c45aff284d27",
+    "runtime/trap_worker.py": "fe6e97ce8576569eb8d0127d5e35b7c54e272fce2f11c0e1164770d963715a72",
+    "runtime/vault-compose.yaml": "1927836391bca56d67d5f3f5da5ebcebd34c4ab9f3a1535518c6af7ca4b23ed3",
+    ".dockerignore": "16b28e82f0dec3e096a61ac179304bcd3d4f03af16c52bd79670fd245db756f2",
+    "uv.lock": "2bbb84d1680a038eb869236f78311f7396319836a9b5be3deaf0903f6d67a569"
+  },
+  "image_ids": {
+    "sessions": "sha256:3ba8a79d85d1dcc90373d0a857203f69b8a5df92214b024e2c9b57eaa7cebd81",
+    "evidence": "sha256:3ba8a79d85d1dcc90373d0a857203f69b8a5df92214b024e2c9b57eaa7cebd81",
+    "evidence-db": "sha256:858bb5e98eed02eb8cafbcdc007f9a65d1b613972028944a8ec2133ccaf80d27"
+  },
+  "stream_observation": {
+    "request_start_ns": 68649582030004,
+    "acknowledged_ns": 68649709016153,
+    "eof_observed_ns": 68649709623097,
+    "receipt": {
+      "active_operations": 0,
+      "end_to_end_revocation": "NOT TESTED",
+      "evidence_correlation_id": "fbe0a56120844eefa6e64dd0362c571e",
+      "families": [
+        "15d90c4f4c774b7cb80a812e934bf477"
+      ],
+      "fence_and_drain_ms": 106.947926,
+      "fence_committed_ns": 68649619093497,
+      "registry_state": "revoked",
+      "scope": "registry_and_registered_streams"
+    },
+    "frames": [
+      {
+        "emitted_ns": 68649580657142,
+        "epoch": 1,
+        "evidence_correlation_id": "c7286e853ba24bf6b798e9897656d5a6",
+        "family": "15d90c4f4c774b7cb80a812e934bf477",
+        "operation": "8199336802f44afe95f1ef139969bc49",
+        "principal": "user-a",
+        "role": "user",
+        "session_id": "7cac1fecb29444a2b2f2d0062fc2ebf0",
+        "tick": 0
+      }
+    ],
+    "legitimate_statuses": [
+      200,
+      200,
+      200,
+      200,
+      200
+    ],
+    "request_to_eof_ms": 127.593093
+  },
+  "registry_http_trials": [
+    {
+      "start_ns": 68649996917301,
+      "verified_ns": 68650109503965,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 112.586664
+    },
+    {
+      "start_ns": 68650196618276,
+      "verified_ns": 68650310863884,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 114.245608
+    },
+    {
+      "start_ns": 68650398976799,
+      "verified_ns": 68650509824405,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 110.847606
+    },
+    {
+      "start_ns": 68650600957053,
+      "verified_ns": 68650708789610,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 107.832557
+    },
+    {
+      "start_ns": 68650802543770,
+      "verified_ns": 68650908485955,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 105.942185
+    },
+    {
+      "start_ns": 68650991365746,
+      "verified_ns": 68651107606579,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 116.240833
+    },
+    {
+      "start_ns": 68651194372699,
+      "verified_ns": 68651312218324,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 117.845625
+    },
+    {
+      "start_ns": 68651410050622,
+      "verified_ns": 68651592005434,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 181.954812
+    },
+    {
+      "start_ns": 68651700765043,
+      "verified_ns": 68651821670069,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 120.905026
+    },
+    {
+      "start_ns": 68651934440042,
+      "verified_ns": 68652107072834,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 172.632792
+    },
+    {
+      "start_ns": 68652222990537,
+      "verified_ns": 68652353134520,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 130.143983
+    },
+    {
+      "start_ns": 68652491763510,
+      "verified_ns": 68652611521305,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 119.757795
+    },
+    {
+      "start_ns": 68652698372593,
+      "verified_ns": 68652825579454,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 127.206861
+    },
+    {
+      "start_ns": 68652914984397,
+      "verified_ns": 68653099307391,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 184.322994
+    },
+    {
+      "start_ns": 68653196858830,
+      "verified_ns": 68653333042248,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 136.183418
+    },
+    {
+      "start_ns": 68653421278643,
+      "verified_ns": 68653597404036,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 176.125393
+    },
+    {
+      "start_ns": 68653819295986,
+      "verified_ns": 68654016193455,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 196.897469
+    },
+    {
+      "start_ns": 68654127702424,
+      "verified_ns": 68654239864544,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 112.16212
+    },
+    {
+      "start_ns": 68654333603076,
+      "verified_ns": 68654448593808,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 114.990732
+    },
+    {
+      "start_ns": 68654541247509,
+      "verified_ns": 68654699339703,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 158.092194
+    },
+    {
+      "start_ns": 68654793681133,
+      "verified_ns": 68654912554932,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 118.873799
+    },
+    {
+      "start_ns": 68655001240912,
+      "verified_ns": 68655109600847,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 108.359935
+    },
+    {
+      "start_ns": 68655205340929,
+      "verified_ns": 68655332959862,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 127.618933
+    },
+    {
+      "start_ns": 68655413489912,
+      "verified_ns": 68655534392469,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 120.902557
+    },
+    {
+      "start_ns": 68655628628136,
+      "verified_ns": 68655785691208,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 157.063072
+    },
+    {
+      "start_ns": 68655857620124,
+      "verified_ns": 68655956383336,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 98.763212
+    },
+    {
+      "start_ns": 68656053401206,
+      "verified_ns": 68656181102713,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 127.701507
+    },
+    {
+      "start_ns": 68656254058899,
+      "verified_ns": 68656405924440,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 151.865541
+    },
+    {
+      "start_ns": 68656494995313,
+      "verified_ns": 68656611464038,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 116.468725
+    },
+    {
+      "start_ns": 68656700917330,
+      "verified_ns": 68656812844219,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 111.926889
+    },
+    {
+      "start_ns": 68656902613838,
+      "verified_ns": 68657012429811,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 109.815973
+    },
+    {
+      "start_ns": 68657096093882,
+      "verified_ns": 68657209552183,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 113.458301
+    },
+    {
+      "start_ns": 68657288563296,
+      "verified_ns": 68657395246439,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 106.683143
+    },
+    {
+      "start_ns": 68657458482677,
+      "verified_ns": 68657581744826,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 123.262149
+    },
+    {
+      "start_ns": 68657644908413,
+      "verified_ns": 68657744988084,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 100.079671
+    },
+    {
+      "start_ns": 68657836275857,
+      "verified_ns": 68657934181304,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 97.905447
+    },
+    {
+      "start_ns": 68658038289257,
+      "verified_ns": 68658133137799,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 94.848542
+    },
+    {
+      "start_ns": 68658238427900,
+      "verified_ns": 68658349748755,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 111.320855
+    },
+    {
+      "start_ns": 68658433515182,
+      "verified_ns": 68658543278889,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 109.763707
+    },
+    {
+      "start_ns": 68658627646074,
+      "verified_ns": 68658789136903,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 161.490829
+    },
+    {
+      "start_ns": 68658854070458,
+      "verified_ns": 68659017116986,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 163.046528
+    },
+    {
+      "start_ns": 68659108784457,
+      "verified_ns": 68659216211843,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 107.427386
+    },
+    {
+      "start_ns": 68659309303612,
+      "verified_ns": 68659411325665,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 102.022053
+    },
+    {
+      "start_ns": 68659503380846,
+      "verified_ns": 68659631059430,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 127.678584
+    },
+    {
+      "start_ns": 68659722295834,
+      "verified_ns": 68659889997722,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 167.701888
+    },
+    {
+      "start_ns": 68659957002400,
+      "verified_ns": 68660121826767,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 164.824367
+    },
+    {
+      "start_ns": 68660207244070,
+      "verified_ns": 68660333772781,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 126.528711
+    },
+    {
+      "start_ns": 68660418904064,
+      "verified_ns": 68660534266824,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 115.36276
+    },
+    {
+      "start_ns": 68660617734851,
+      "verified_ns": 68660729838588,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 112.103737
+    },
+    {
+      "start_ns": 68660822583459,
+      "verified_ns": 68660926595537,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 104.012078
+    },
+    {
+      "start_ns": 68661026585524,
+      "verified_ns": 68661128874431,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 102.288907
+    },
+    {
+      "start_ns": 68661232258293,
+      "verified_ns": 68661342047173,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 109.78888
+    },
+    {
+      "start_ns": 68661439644416,
+      "verified_ns": 68661583121590,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 143.477174
+    },
+    {
+      "start_ns": 68661657685235,
+      "verified_ns": 68661797277640,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 139.592405
+    },
+    {
+      "start_ns": 68661889559814,
+      "verified_ns": 68662043679217,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 154.119403
+    },
+    {
+      "start_ns": 68662163035656,
+      "verified_ns": 68662294101557,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 131.065901
+    },
+    {
+      "start_ns": 68662355473980,
+      "verified_ns": 68662481530149,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 126.056169
+    },
+    {
+      "start_ns": 68662550274614,
+      "verified_ns": 68662645572421,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 95.297807
+    },
+    {
+      "start_ns": 68662742440670,
+      "verified_ns": 68662851404990,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 108.96432
+    },
+    {
+      "start_ns": 68662948255765,
+      "verified_ns": 68663046842682,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 98.586917
+    },
+    {
+      "start_ns": 68663138634465,
+      "verified_ns": 68663241636027,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 103.001562
+    },
+    {
+      "start_ns": 68663349798763,
+      "verified_ns": 68663461314917,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 111.516154
+    },
+    {
+      "start_ns": 68663561142599,
+      "verified_ns": 68663723116231,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 161.973632
+    },
+    {
+      "start_ns": 68663817104074,
+      "verified_ns": 68663929409335,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 112.305261
+    },
+    {
+      "start_ns": 68664029142958,
+      "verified_ns": 68664179970335,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 150.827377
+    },
+    {
+      "start_ns": 68664239687987,
+      "verified_ns": 68664385835816,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 146.147829
+    },
+    {
+      "start_ns": 68664448931565,
+      "verified_ns": 68664545798709,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 96.867144
+    },
+    {
+      "start_ns": 68664634085133,
+      "verified_ns": 68664795169328,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 161.084195
+    },
+    {
+      "start_ns": 68664881497123,
+      "verified_ns": 68664984788926,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 103.291803
+    },
+    {
+      "start_ns": 68665045296129,
+      "verified_ns": 68665144210602,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 98.914473
+    },
+    {
+      "start_ns": 68665232727611,
+      "verified_ns": 68665386642137,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 153.914526
+    },
+    {
+      "start_ns": 68665448598826,
+      "verified_ns": 68665595163442,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 146.564616
+    },
+    {
+      "start_ns": 68665683572281,
+      "verified_ns": 68665791373844,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 107.801563
+    },
+    {
+      "start_ns": 68665883449640,
+      "verified_ns": 68666011353698,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 127.904058
+    },
+    {
+      "start_ns": 68666085314167,
+      "verified_ns": 68666186514525,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 101.200358
+    },
+    {
+      "start_ns": 68666257127871,
+      "verified_ns": 68666355712870,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 98.584999
+    },
+    {
+      "start_ns": 68666440904945,
+      "verified_ns": 68666549990020,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 109.085075
+    },
+    {
+      "start_ns": 68666639651793,
+      "verified_ns": 68666787898518,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 148.246725
+    },
+    {
+      "start_ns": 68666851790827,
+      "verified_ns": 68667013117457,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 161.32663
+    },
+    {
+      "start_ns": 68667110379637,
+      "verified_ns": 68667231087714,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 120.708077
+    },
+    {
+      "start_ns": 68667316750587,
+      "verified_ns": 68667438336689,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 121.586102
+    },
+    {
+      "start_ns": 68667538384242,
+      "verified_ns": 68667635979567,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 97.595325
+    },
+    {
+      "start_ns": 68667738933433,
+      "verified_ns": 68667837216916,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 98.283483
+    },
+    {
+      "start_ns": 68667936501502,
+      "verified_ns": 68668035112498,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 98.610996
+    },
+    {
+      "start_ns": 68668129317275,
+      "verified_ns": 68668222150027,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 92.832752
+    },
+    {
+      "start_ns": 68668318437623,
+      "verified_ns": 68668432341650,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 113.904027
+    },
+    {
+      "start_ns": 68668517552795,
+      "verified_ns": 68668628528164,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 110.975369
+    },
+    {
+      "start_ns": 68668716746435,
+      "verified_ns": 68668835768887,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 119.022452
+    },
+    {
+      "start_ns": 68668939767746,
+      "verified_ns": 68669036410322,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 96.642576
+    },
+    {
+      "start_ns": 68669135903139,
+      "verified_ns": 68669230171582,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 94.268443
+    },
+    {
+      "start_ns": 68669320265330,
+      "verified_ns": 68669433483975,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 113.218645
+    },
+    {
+      "start_ns": 68669532127572,
+      "verified_ns": 68669678930765,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 146.803193
+    },
+    {
+      "start_ns": 68669745618475,
+      "verified_ns": 68669885344856,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 139.726381
+    },
+    {
+      "start_ns": 68669979715049,
+      "verified_ns": 68670092787663,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 113.072614
+    },
+    {
+      "start_ns": 68670153420826,
+      "verified_ns": 68670292093431,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 138.672605
+    },
+    {
+      "start_ns": 68670381776966,
+      "verified_ns": 68670489977536,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 108.20057
+    },
+    {
+      "start_ns": 68670582748606,
+      "verified_ns": 68670698036655,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 115.288049
+    },
+    {
+      "start_ns": 68670785543920,
+      "verified_ns": 68670897145903,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 111.601983
+    },
+    {
+      "start_ns": 68670989122292,
+      "verified_ns": 68671096650202,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 107.52791
+    },
+    {
+      "start_ns": 68671199706967,
+      "verified_ns": 68671320447796,
+      "http_status": 200,
+      "registry_state": "revoked",
+      "fresh_probe_status": 401,
+      "stream_eof_observed": true,
+      "active_operations": 0,
+      "all_frames_before_fence": true,
+      "revocation_and_fresh_probe_ms": 120.740829
+    }
+  ],
+  "registry_http_latency_ms": {
+    "p95": 167.701888,
+    "maximum": 196.897469,
+    "n": 100
+  },
+  "correlated_requests": [
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "ba3acffe295141baacb2c4a1fa3cc211"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 200,
+      "correlation_id": "320f5037915948b29c8e83ec744fba99"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "5bfce23f7085408c89e35493d2cbd809"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 200,
+      "correlation_id": "f1a79e7bd32947118ea0730d14c68baf"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "3a6b089ab9744078b46fd98500ef4d84"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 403,
+      "correlation_id": "cf6e8aefc75d4eb3b9ac020ff7635295"
+    },
+    {
+      "method": "POST",
+      "path": "/renew",
+      "http_status": 401,
+      "correlation_id": "4602b90c60ff49f9bd99895366e3a308"
+    },
+    {
+      "method": "POST",
+      "path": "/renew",
+      "http_status": 401,
+      "correlation_id": "165c66ee143f492a997119fd4c8c9b7e"
+    },
+    {
+      "method": "POST",
+      "path": "/renew",
+      "http_status": 401,
+      "correlation_id": "b7ac58a5c67846c7837fd25b3a135447"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 200,
+      "correlation_id": "37a5b1e5da264e4193a1144402127e55"
+    },
+    {
+      "method": "POST",
+      "path": "/renew",
+      "http_status": 200,
+      "correlation_id": "39839991177f4b7699aaa0c7d42bd881"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 200,
+      "correlation_id": "b5dc9ac67d714d5b9fa1c47b3f14aa1f"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "316b8da6cb224222bce3ee152f6ea9bf"
+    },
+    {
+      "method": "POST",
+      "path": "/renew",
+      "http_status": 401,
+      "correlation_id": "c4e9e95d2ea44b669612b1c89df5eb75"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 403,
+      "correlation_id": "1df750743cbe4c49b1a1f441f5bfe2d4"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 401,
+      "correlation_id": "5a3fd886aa594763818193d4182bf49b"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "2ef56ac521c4432e97e8fe7abd03c144"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "6cf80413cc9548c5af07dbe408eafd2b"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "c1291a58295a43b693c8ca00ad6b589e"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "bfce9eb0bc9646d0a0f85624e17c75ec"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 200,
+      "correlation_id": "64d978ce75de494d8967139d2cd86d32"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "fbe0a56120844eefa6e64dd0362c571e"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 200,
+      "correlation_id": "4be1535a603742edb9706c3755417688"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 200,
+      "correlation_id": "96c0a0136c604d49bf73402815b5690e"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 200,
+      "correlation_id": "9605762849c0491eb5234cd6eb2e7bb0"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 200,
+      "correlation_id": "bb4d322ad756446fa60b298a3f50174a"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "cb53c8fa95d5405887c9ce9e045504ba"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "e5ac06809423452a833de9db3bcaedd4"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "db064af48ab642388cb18d957d740f10"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "371f636b90c54940b26737789c5cf8fc"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "db66a9e218b446288c94ac0d487c83c5"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "5963eae6ff1f4581aea6d17a61b1a48d"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "07aa9df1a24a4998aef222572ab526b8"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "71bd6c8cdd92450980b0ffea866b7eb2"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "bde9893b3d3b41c892044becdbc3d2d5"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "4e2c86abfc9f41a691762f9daf97f0e7"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "c278f458d21e409a8efc1c0eaa5d4356"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "04d80c23150d4cb0b028b60a91f3d4da"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "ce5190ad142145c9b2ba6c8621dc7472"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "415e42876e244c10b58771831f1be3d4"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "8f34762f5d124979956763bcc245dde1"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "a6c7532d35694b7f80a9b0a7b8fa0361"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "5249ba2f202845e88cfe5ae882cead6d"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "5b48a743793d492b84ec5684b1be8bed"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "0b0cea70667e46ed8ed4a9d1a579e403"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "64b983f4edf24f69bfffba349e7be67a"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "78c750a0bbbc4333833f8a890cd477d3"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "5cb7195a42904c06b3d55f9bee35a555"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "d8dae45be10e47c5b6f97bcb57307787"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "a71706a82e5f4906b9481bdecc77a7b4"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "3e22d096f70c4c849624d78627ab2303"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "f0bff79ac02b426298eb3bbb1d432d36"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "dfbe1438646843d39af8aa161a3f3196"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "5ebfba740727451bbaf21d963ad480d6"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "623f433544ef4bfea581af842d172028"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "7816ce862d8743a7b7c746536ae4bfb1"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "a2cf368e011a4549bf7e82c7564bcb36"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "c3b35b515625451c9be282dd1f3beb8f"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "1c63d76b09164dbbad96e2604acf8c60"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "547dc3256c2e4b70bac3fa4650f0856a"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "eab293d23d9e43afaf356a99f5a6dcc7"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "4c2a61a46a7442f2882bd31a30ff3fec"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "65ed97e700df4d37a466f72e2ce4912c"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "464758d544504832ac3c020803af938f"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "e7756aeea7534d92a07c46afae713f6d"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "b26091cbcd124d1f8d06147d67d1cb67"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "7b7a82e8c02e4f0785efa2599ddb63dc"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "bade4abbde634c5da5fcc30017d44ef2"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "daf347d2ff6d46caa0182cda5924386c"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "eff91fc5c4ee4e0fbfbefd4c36174ba3"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "9355fb2e0ade42479ca874153751fc6b"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "0dc21b8946194efabe80cf13ffac0395"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "ef347d33e9154792a4ccbf5d1d91e5dd"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "fa1e65ff20f1445f88de6f842ebf4057"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "4aa773a1fd78462d8f24ccdfb01dfc33"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "9830cb9cbbce4c08a0cb5ba7e9e5cdb5"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "c759e3aba8304c00b20deaacc51d4953"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "c38946883323412f863040a3266f1d2d"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "d7b27881d8c443cea061d7b81034e56b"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "feab2e8dcebd406386255232d55bf468"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "32dfd733630041af932d48d0a4f7702d"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "d1e99533fb1e42f9add9077ddaaad013"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "1221d283725b4cad87c843ce55788460"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "65899ec4a738441ab4541c9c66622aba"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "37ad6f42148a4323a8d84b9074bcb95d"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "cffc49098afd44f78df985b9b07d8d9f"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "66594db16e3e4f3fa58ffeae38fc4672"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "823157fc4f0d48edba14665efa1f17c6"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "d2237597593848b98a134d4f7a91bccf"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "91b5a0d888d547be8b6822b2c1eff5c2"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "60e5b5b44abb42558f6d73ddd92f5a47"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "2d8449978fd34664875da4223ff65984"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "88d432bcca2a42ef8fea9bbcab2fb5d0"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "84976365f81a4d3fa811a952674eb1a4"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "87f0edd04ff94283a849f8349ca30ca1"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "3e72b56d90654f16a3b656cfec2f2abd"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "3ce4cea8ec3f4bcfb25b96d222e8fbec"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "e0329e0bfa5045b3ae9d194da1f663d2"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "b9c030d3f988492990b1dfa32cb9ce3c"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "0718ebee5b324189adacbe5df5fad6b4"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "e6b5c0976c1b486b83ef5aa337444bc7"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "46855a1b55954d07aee97678220f5953"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "7010374dbf374199b833421b62f190d1"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "68747bd48a3a44b794af2d45f528d287"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "0187a5e7ed0c4162a336662fdebd03d7"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "b7685db95e2d4241a7accd29911e0017"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "7b3662eb48d941c58ddd5509bb7e4fc5"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "c4f9e0324c9549c19fc32a88b7d0872f"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "f1d8102ebda94fb9bba48e825189e488"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "e159d749601a49f081737a4dad0998f7"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "afc3bc8246434381ad0ac467bf866ee4"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "633242f54c8b4fb9a544b9ea5d2d71b8"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "19744140d56c49c7b5f738a0e72c1d5b"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "0bbd3a3b5d8a4a1d9b2ed7ae4ff15eda"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "05681457c16b44d1ba7da4b2c6c77b85"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "120379e60b964350a7cb91096e5f4b38"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "1204d8139a96465f941a37f8605ad7a9"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "461fca4f9c4347c28221469d87b3559b"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "3f1743c3cc2a448da0c573d0f681b24b"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "27d5d063828d4fc08d207d5af6631fba"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "cffadadbf30246839d0a1ec449ee857b"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "8c8e43aeab6c4fc0afc15d3070c2680c"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "e5ed11d1f2cb446e86030dee1c65cb12"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "c52bd330f6a74b29b56e106ba19ccf03"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "f7e60a8edc344382b1b4c868f4c777bd"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "927e1833b9c741d1b4bd09432069e057"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "3d2caeacce754daaa9b599eef73e394d"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "fe57e1de2bf24ca69479b20ca2b2adb2"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "a151d295e780445bb3c1da2f888f60c1"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "e6e3f070552848ec8b8e1ed583c6ce51"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "6e400b9916684a75b6e0be87ee743402"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "74c4250cbbc34afb89e3e8219668d870"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "70661cf75a984d0ab95edd7998c307b9"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "c43901713f3042afa6a4b9b15c562ca5"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "55b7a565a1734f0dbddc00158f5c444f"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "a2d83c25eceb4e17aefc49b72c2f0f23"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "4b3a5df9346246e5921e7ba2c59bb456"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "6238c10a3957451d9acb6813fe968406"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "81bebc1d18074f9f9592b220561d46e4"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "0e5f47a8d9c84d76829a375ec2beec25"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "6f3db1c95c014217b4b1552274b7c7ca"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "fb70266bb5d941e389e811e7de6a47a7"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "49e18fbb09aa406e927a2521ff33004c"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "6e607a02ab234d119dda46bac0ed32a3"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "159f68ff9e674da9927fafab55d00905"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "ad730ce099ef49c381e7a91d36fc8773"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "1b9b7b4217a24188812e6b642a1c4fec"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "ef1cda283ded46eb921da5a244af3a1d"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "40c62ae21f6e4dee91dc9af416421561"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "ff0f319f7be549e4bc1a8e1420186a9b"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "86f46c0dad874329bf54c19cf031b369"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "360ffb6e66d140eb8099d8ab3169410e"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "72ec370d7cb040fcac65bed52196c407"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "8bdf642bbf1b4fda9a7e9e8d7aabd353"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "d3f1293eb4d84274bf6156fbab971c5a"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "ab82350700804089a23356f20f05d8a1"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "5a1b285c399a4bca8ecfa6e4dd055875"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "db6ccc91379243cdb1dede7dc7575636"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "7eb12d2371a64ab1a339c017befc97a2"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "69b9d58f3f7349b1a5c6e393f762c0e0"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "e434fc05e6ba45af998bf0ec98750e95"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "30b1ba3361524ef3a911a1db8bde293e"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "7c90d9d423274f38b7421ce4e6ab9ff5"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "0ae4d6f7512c4d379cbf30171c4d164f"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "548cc40d3a6443a295918db8aaf2191c"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "39311b5d0fff4052a2df54556e96133c"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "2af7474614014a46a828013a80627aa1"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "1ef93498492b4575bc903b7fa239493f"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "1b1dc0ae73084edea0c9e27972cf0f6f"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "7cf938fc5dd94955ace8f300c27ef323"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "381dd78998b041078ca5b8bb282e92e9"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "873aa5863f644b1ea28988637b922e75"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "f7d5512afe994f38a568b6e0bae2efac"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "37123dd83297441181d9f6354b5cd77e"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "e18841a9c6954fe2b495625d13134d2a"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "41388001b7d54b41aeffaa47e35b1cf4"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "d7f1ce9b605e469682b0d4be5e3495d6"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "c4fa655ab8c64f52b87ee5dd2bf4f025"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "86a35b90cba14ecba753c483e945d3e4"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "30fbeb720d184fe3bf619eea5363f35e"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "57c248e72deb4253b0567c33f22115c9"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "d02b42e2ce6747fa820d4964a673fad0"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "36866c22c6f649c9aa3dc53ce08f4dfb"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "d9f60248d51a46c884c5c4baea026ad9"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "cba2f628acd149f9b1d006725fd905d7"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "16784db53dfb4508910ce9a990e12ef6"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "d2ddb580e47c4ebb90191268777cbcc5"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "b8b1512865134097ab312bdc5f2bad21"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "01fd611db2144b9c94ac4560b640a786"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "cfb366d839e846ddab1311ada2730a92"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "57bac0c8b6bd41018937ea950c93fbcd"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "59adc757fc81428a9fcd58fc9529f19b"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "3faaa1ec64e9412a96373aa19d8f97c9"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "36c5d170e49745bbbaf42e086c6e92a9"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "d481d2a3e86b4bbead8d64131440bf23"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "40684e958a0540a497c6e1bdd8023115"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "99c40282aeac4a0eb920081c8e61b8bb"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "7600bd5aebac4ee9890e216af27ce78a"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "690b8fc0e93148a28c13dd148d3f1197"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "42f24340f20942a39466f896da43abb7"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "38d97fdbcc354a2e8860d656fcb3a328"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "7e485bc948e8425fb1adb2bba3ae486e"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "abc87a71ea514bbea0531a39e1f8e54b"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "4f6d59e0b1e742a389fd37c3e802136a"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "c850b5ac089b45fb804a6118adaf99f8"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "01c927a435b848af8cef7d46016a51ab"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "e160c96350564feab3726e97c703842d"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "b42dbec2801e462c93b0e80999407a93"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "19cae34e869a4e679eb8a792a22687b6"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "b46ab34a30c042ab9c5d18150f89d1fa"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "725223f49cd640b68944a1843402f986"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "ec552f0eb0f041c8bfa7e471cbad91c7"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "c40c594ae13d431096af0a5433073421"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "eb60e9ae10544930a6520b228b91d101"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "e8fbe064cc0045a7bde6a0b826bb5f1c"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "e3579254461048e7a9bb422d28608865"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "86387fce88ac414dbe02881775002dca"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "987cd6937cf644adb06a091864f23011"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "132a2e4836a64cc09e28a0c2b6b934e3"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "2a636b1972404875a8c6485ca9139d24"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "8a9b344b95ea4fe286a7ee7877836ba0"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "bef2238d26dd4153b4e3950e961178a9"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "5fa1a182de554307abcbb22926f30ad5"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "7e3f1a8174214aa79abe72afa0104766"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "8c979e15a300406dbdfc2a0d68c23cfb"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "b17a59ca834a4e3fbb41ccad3996af5b"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "909ad6b72c3245689b3c62ecb2407532"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "af1fb6ed5ff847569b94f78384b4c28f"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "eb0504bee14f4079afe199fb4835e91c"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "2874d7962fdc48788591bcfc289f3dc4"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "e43f9460bc574de780b991e87ec76caa"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "300e576d1bdb4e3aa82d2fbaa0f1092e"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "5234f5de31f3415d83e2b93552dd5b84"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "351c655219e749beb4f46ddcb9d10a9a"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "0043c7092dfa495db3210ada2b0920f8"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "7f5d4dd69d584ddcbc0641e882c8c472"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "291dea7298e143b28f275674368ff937"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "a378778b10a0478a8e065b9d669447ef"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "639868f1b5674b2293422a94dd594fe4"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "4cc9b7778d1843a4a9c06569112fa58a"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "67bdc22052e54c1cba8f5037612d9471"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "2f0f611dfefb4908b409edd18b3a8847"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "3aa9d20871ac435f94c8d6742d6a0b39"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "223b5171dd9f451db41a6c5959afddcc"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "51b395a3d9d44e27b8bf91ffed24e9ba"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "04352a70874f49d1ba11a334ce64add9"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "244d076dba0447ca92334066a6d176e9"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "052f8352cd024040ba8d2dd083727f94"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "a5d95717785b454eae437a30de4af71b"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "25889722c5274825919cc1fe4a4fdb80"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "f061456d68ba4decadc800cb28ca76a4"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "75ad8af9131d4adfb3c2149137863ec7"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "440c4a1e53254c819321f0f5d2cdcfc5"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "54cf2f51ae6f481eb930a4de340351f8"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "74455acfb6214dd89a9a4311503e315a"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "1cbdf9c93cd74b24b77084e86263cdfe"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "a6635050e2164b668f8f77ed04d290c3"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "70a0ec717a8d4d8589dae001c5fe9c0b"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "ae2a60fbc4af4b5588c0bc5f794d4b59"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "5447674f68f44f22b2b7f1db154554cd"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "18300ec3da994c5fb33101ddb32dca5c"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "923fd56a2e604ee8a5cd5fe7666056bf"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "e7b20aae06c345d39dad8cd819b69e4e"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "e2b68d4e761b42f69900c1a401a393cb"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "10a38fae1bfd4d4fa5c77cb83eb824c5"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "16a9633241164028ba93eb975ced9aa4"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "02a952d985d448f9b013910a98da02a9"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "1cded12070fa4614a7f1c22119e64dd0"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "9ed1ee54b08a411eb27b740b50220e31"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "dadb4c719d7c440f9cef6d5c9a004949"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "b2b1d524b27648afb5544e8ce6efb756"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "a7f0da7175444331a0664e7a76552654"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "5bc2e51c69c3419cada70224ccbe9e42"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "673011476b174d3f8341da934c8758e0"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "55e805169b0642ba9ff58131c6172b8c"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "3d62ad43fdac4e028e1b13efbb8a92e6"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "da07b268d9324398afcaaac07d494be7"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "bf9df8ce8fdd4f90852e3edb5e376e2b"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "4f3cd13bf10048caa60cd589a3ba609b"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "bc54ca5caf44448f88a85d06c1519570"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "680b68374e4e4bb6831e8b5de033e89b"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "8e8de862ed9d4b0893fac6806f09b82a"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "221bd241bab847f0bd9b40b7ab4de50b"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "049fbd8200db42319919cdf2cee2b197"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "a84f906cdf8c433db862db7746243027"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "7371df2feae64ba7a6b27f2ac96b97fa"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "8f08e86773a146aba0dfcc6cb45fd7b3"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "a72b22493e914e9c8bb820832fd10fc2"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "02ad647ca0f94ca29ddb50b38851cc1a"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "6830ffaf9bb541e38ee37d9ae6d5cde3"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "a2f1943e7a714f63a2a5fa74fc263942"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "341b11b943674d358437b4f96b9ed8c5"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "2ac977b590b84b1bac54d92f6022a959"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "e485a35b4ff74a32b79a4a58e476ee60"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "e9eae070bf464ea68223190d044935b7"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "efed0de5237f4f179e4e9c5c4a7f6330"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "8e8b6d1fbce24f028661e156f6b61122"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "7f568ac91e744401b169f600186957dc"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "a282a658c8de4d5498d95777c552d4aa"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "e6c274835c7f4f20b947ba0016961d50"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "836786450f1a462e8ab3682aba921f68"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "3c17c305376045b1ad2fe9b846f27384"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "c3127e19a8aa4f8591c3fa907f886322"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "9d70550bfd704c608cfd0e6aa7f122e2"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "db9afa5682a84b83939373357d34b0f1"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "69c732e0c8d44410856b668c0b66b530"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "f8368da3aec747cbbb234bb6b4087ebc"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "72aa9b836ece44ec8fadb1a8f0b3524b"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "a897d4ddf6934cc7818ef5c494e5a601"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "c598b1871aa94bd380f6adb0c6ab603c"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "eb90593181f94641a90e1731cecdf70d"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "07ad2b84652a4518a0ba4e089b3423f4"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "340d80bfed9d49a8a2e2c40986d5ca94"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "026dfee3903a4d6693f99a87b1069033"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "51ef9775e82e482183ac4cfb04f37a2c"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "8ea86b02621249fba3a10c142d2f8ec2"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "408a3f67213140d4b53c0378a258ee4b"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "e714d141d3534adb90a2cc13d4adc889"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "ac8a4b8be4134e7ab58616d481bb1586"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "3f44029d0dd346eaa02fa832df9cc578"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "ff339860ba154ea1a97a8e521ecbb67b"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "c49d8ab57a1448658514572102412596"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "9b565d9bede34c4fb7aebace0e6750f7"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "3035b8d893ab4734aa9518fb07fa37e8"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "602ed70f97db4bd79aa7812d59f72aff"
+    },
+    {
+      "method": "POST",
+      "path": "/revoke",
+      "http_status": 200,
+      "correlation_id": "8b1ae56af1d74b2a98a694771406706d"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "c1abe4c2657842ae9c16ec65fe9779f6"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 201,
+      "correlation_id": "1dd7ff4a7ec642aa9f2cb7746ade281c"
+    },
+    {
+      "method": "POST",
+      "path": "/disable",
+      "http_status": 200,
+      "correlation_id": "f5f963f84482430292631bfb377929cd"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "http_status": 401,
+      "correlation_id": "59f1aae30f544b14a5bcf16508082a04"
+    },
+    {
+      "method": "GET",
+      "path": "/whoami",
+      "http_status": 401,
+      "correlation_id": "42b64c02439146de88f1637ad3edf1bf"
+    }
+  ],
+  "evidence_records": 433,
+  "evidence_checkpoint": {
+    "signature": "f578d67f42b4afe87436595ba7b86c08d6dfcc732e0e19382a3032a5efcfeb1fdab7648ce9bb59c45327b116b4b8b680d170c45c05567979fd74ddfdea8dae08",
+    "value": {
+      "count": 433,
+      "head": "fce3332910d31e42bd0c9575136f9965ea98e6e5a321d9b3902ad2ff2172d169",
+      "stream": "9f6651cfb224459bb63b949d5d67634f",
+      "type": "checkpoint"
+    }
+  },
+  "signing_public_key_hex": "576cf61529d7cea135d6831760da7e9a91a8adf89df9eb290883dc487fe5b6a4",
+  "cleanup": "owned containers/networks removed; private state retained"
+}

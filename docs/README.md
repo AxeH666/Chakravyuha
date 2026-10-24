@@ -4,6 +4,7 @@
 |---|---|
 | `AGENTS.md` and the two v1.0 specification files | Binding source documents; do not silently edit or weaken |
 | `IMPLEMENTATION_PLAN.md` | Component sequence, current implementation/review/test ledger and architecture; update with each PR |
+| `LIMITATIONS.md` | Confirmed observed deviations/limitations that are **not yet resolved**; separate from deferred `Future Work` and never a passed gate |
 | `Future Work.md` | All deferred requirements/external validation, with reason, affected gate, prerequisites and explicit status; retain resolved history |
 | `pending_answers.md` | Owner inputs needed; keep secrets out, record answers/date, avoid repeated requests |
 | `README.md` | Commands that actually work now; add startup/demo instructions only when implemented |
@@ -16,6 +17,7 @@
 | `docs/vault.md` | Persistent Vault, exact-resource ACLs, operator custody, audited lifecycle and actual verification limits |
 | `docs/business-testbed.md` | Actual business services, DB scope, matched baseline, mutation uncertainty and reproduction |
 | `contracts/business-baseline-v1.json` | Frozen initial business workloads and explicit control differences; changes must be versioned and explained |
+| `docs/pressure-shield.md` | Principal/transport/resource budgets, finite database boundary, native saturation/cancellation evidence and remaining validation |
 | `docs/escape-barrier.md` | Network boundary, exact allowed flows, quarantine, native counters and protocol/path evidence; keep unsupported checks explicit |
 | `docs/trap-chamber.md` | Immutable sandbox identities, actual lifecycle, filesystem/privilege boundaries, failure handling and reset evidence |
 | `docs/runtime.md` | Actual Docker/TLS commands and runtime observations |

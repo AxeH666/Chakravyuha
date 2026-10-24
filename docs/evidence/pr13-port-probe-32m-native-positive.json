@@ -1,0 +1,106 @@
+{
+  "project": "chakravyuh-pressure-4f94f3c7-fresh",
+  "attempts": [],
+  "create": {
+    "exit": 0,
+    "stderr": ""
+  },
+  "start": {
+    "exit": 0,
+    "stderr": ""
+  },
+  "state": {
+    "Status": "running",
+    "Running": true,
+    "Paused": false,
+    "Restarting": false,
+    "OOMKilled": false,
+    "Dead": false,
+    "Pid": 94357,
+    "ExitCode": 0,
+    "Error": "",
+    "StartedAt": "2026-10-24T07:15:38.937103154Z",
+    "FinishedAt": "0001-01-01T00:00:00Z"
+  },
+  "ports": {
+    "20000/tcp": [
+      {
+        "HostIp": "127.0.0.1",
+        "HostPort": "49203"
+      }
+    ],
+    "20001/tcp": [
+      {
+        "HostIp": "127.0.0.1",
+        "HostPort": "49200"
+      }
+    ],
+    "20002/tcp": [
+      {
+        "HostIp": "127.0.0.1",
+        "HostPort": "49201"
+      }
+    ],
+    "20003/tcp": [
+      {
+        "HostIp": "127.0.0.1",
+        "HostPort": "49204"
+      }
+    ],
+    "20004/tcp": [
+      {
+        "HostIp": "127.0.0.1",
+        "HostPort": "49205"
+      }
+    ],
+    "20005/tcp": [
+      {
+        "HostIp": "127.0.0.1",
+        "HostPort": "49198"
+      }
+    ],
+    "20006/tcp": [
+      {
+        "HostIp": "127.0.0.1",
+        "HostPort": "49199"
+      }
+    ],
+    "20007/tcp": [
+      {
+        "HostIp": "127.0.0.1",
+        "HostPort": "49207"
+      }
+    ],
+    "20008/tcp": [
+      {
+        "HostIp": "127.0.0.1",
+        "HostPort": "49208"
+      }
+    ],
+    "20009/tcp": [
+      {
+        "HostIp": "127.0.0.1",
+        "HostPort": "49196"
+      }
+    ],
+    "20010/tcp": [
+      {
+        "HostIp": "127.0.0.1",
+        "HostPort": "49202"
+      }
+    ],
+    "20011/tcp": [
+      {
+        "HostIp": "127.0.0.1",
+        "HostPort": "49206"
+      }
+    ],
+    "20012/tcp": [
+      {
+        "HostIp": "127.0.0.1",
+        "HostPort": "49197"
+      }
+    ]
+  },
+  "cleanup_remaining": []
+}

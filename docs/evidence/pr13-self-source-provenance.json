@@ -1,0 +1,49 @@
+{
+  "tested_source_revision": "e271dc5581374ebf296c21d2c90837eb46310e6e",
+  "reports": [
+    {
+      "report": "pr13-pressure-self.json",
+      "source_count": 85,
+      "mismatched_git_objects": [],
+      "all_checks_true": true
+    },
+    {
+      "report": "pr13-session-regression.json",
+      "source_count": 81,
+      "mismatched_git_objects": [],
+      "all_checks_true": true
+    },
+    {
+      "report": "pr13-resource-fault-regression.json",
+      "source_count": 81,
+      "mismatched_git_objects": [],
+      "all_checks_true": true
+    },
+    {
+      "report": "pr13-resource-regression.json",
+      "source_count": 85,
+      "mismatched_git_objects": [],
+      "all_checks_true": true
+    },
+    {
+      "report": "pr13-network-regression.json",
+      "source_count": 85,
+      "mismatched_git_objects": [],
+      "all_checks_true": true
+    },
+    {
+      "report": "pr13-backup-pre-observer-correction.json",
+      "source_count": 85,
+      "mismatched_git_objects": [],
+      "all_checks_true": true
+    }
+  ],
+  "backup_audit_signatures_verified_from_actual_custody": 21,
+  "native_network_registry_signatures_verified_from_actual_checkpoint": 12,
+  "only_current_source_difference_from_tested_revision": [
+    "chakravyuh/backup_probe.py"
+  ],
+  "difference_scope": "per-response backup observer uses monotonic elapsed milliseconds; enforcement/recovery/benchmark logic unchanged",
+  "original_backup_latency_ms_field": "INVALID (headers); not used as latency proof",
+  "full_product_acceptance": "NOT TESTED"
+}

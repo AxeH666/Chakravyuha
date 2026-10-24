@@ -21,7 +21,7 @@ evidence when a deferred item becomes testable. Keep this register current.
 | FW-06 — BLOCKED | Run actual-provider DRONA evaluation and live narrative demonstration | Provider-neutral/offline parsing tests cannot establish live-model outcomes or ≥200 adversarial-prompt results | PR 19, PRs 22–23/26; G18/G19; H/R, BO-DRONA-COMPROMISED | Owner-selected provider/model, securely supplied credentials, approved redacted-data handling and explicit request/token/spend budget before paid calls; see PA-01 in `pending_answers.md` |
 | FW-07 — NOT TESTED | Complete full acceptance and CEO reproduction after local and deferred checks | Complete v1.0 acceptance requires every mandatory gate, scenario, platform check and evidence prerequisite | PRs 22–26; D11; all 20 gates; all A–T/BO scenarios | All implementation components and meaningful local tests, resolution of relevant FW items, independent reviews and reproducible signed evidence pack |
 | FW-08 — NOT TESTED | Integrate end-to-end credential lineage, independently verify effects/completion and reconcile unexpected service exit | Registry fences and closed HTTP streams do not prove Vault-token, business-DB, queued-work or runtime handles are revoked; application responses and the standalone PR06 fixture’s app-writable receipts can be forged (PR08’s integrated native receipts address that boundary); a crash without independently verified completion must remain pending | PRs 04, 06–08, 18, 22–23; G02/G03, BO-ROTATED-CREDENTIAL, BO-REENTRY; restart adverse cases | Implement dependent handle adapters and trusted transaction/effect/runtime observation; test a hostile service forging completion and receipt insertion (a read-only lookup alone is insufficient); repeat 100-trial revocation/termination cohorts, active-operation races and restart recovery without inferring exit from a new process |
-| FW-09 — NOT TESTED | Meet and independently validate the unchanged full business-request latency gate; investigate the observed fixture overhead failure | The first real authorization fixture measured p95 232.934 ms protected vs 30.163 ms baseline (672.252% overhead), exceeding 20%; fixture results do not establish the future business gate | PRs 05–06, 08, 23; G16 | Remove transport setup/reconnection overhead without caching authorization or weakening controls; retain all failed runs, freeze genuine matched business workflows, repeat raw p95 measurements and obtain independent review |
+| FW-09 — NOT TESTED | Meet and independently validate the unchanged full business-request latency gate; investigate the observed fixture overhead failure | The first real authorization fixture measured p95 232.934 ms protected vs 30.163 ms baseline (672.252% overhead), exceeding 20%; fixture results do not establish the future business gate | PRs 05–06, 08, 13, 23; G16 | Remove transport setup/reconnection overhead without caching authorization or weakening controls; retain all failed runs, freeze genuine matched business workflows, repeat raw p95 measurements and obtain independent review |
 | FW-10 — NOT TESTED | Integrate continuous direct-DB, Vault, backup and artifact evidence with deterministic response policy | PR06's SQL probes and PR07's serialized Vault audit verification establish observed component outcomes, but attackers bypassing applications must also be visible to the live evidence/response pipeline; admission events alone cannot prove effects | PRs 06, 17, 22–23; G17; N, BO-OVERPRIV/BO-LATERAL, S | Authenticated minimal DB/runtime/network-denial event ingestion and signed backup/artifact/network-control audit ingestion, redaction and correlation tests, distinction between policy denial and legitimate missing-record 404, and measured coverage during actual compromised-service probes |
 | FW-11 — NOT TESTED | Validate and constrain direct database resource abuse by a compromised application | Row policies constrain data visibility, not all availability effects: table-lock privileges, connection exhaustion and attacker-controlled SQL sessions need separate enforcement | PRs 06, 13, 17, 22–23; G14/G20; N/Q/T, BO-OVERPRIV/BO-MACHINE-SPEED | Actual bounded lock/connection/query-abuse probes with simultaneous legitimate service work; externally enforced budgets or narrower DB privileges/isolation; do not treat client-selected statement timeouts as an adversarial resource boundary |
 | FW-12 — NOT TESTED | Bound and validate dependency-outage cancellation and benign impact across the complete request lifecycle | PR08 observed a stopped Vault producing a gateway504 at about2s and an immediate revocation503/unknown; executor restart and explicit reconciliation recovered, but socket timeouts alone do not bound all resolution/transport work. Unknown-parent reconciliation also invalidates other children of that issuer | PRs 08, 13, 17–18, 22–23; G02/G14/G20; key-service outage and delayed-revocation adverse cases | Implement/verify bounded dependency execution and supervisor recovery; measure actual cancellation, stale-grant rejection and simultaneous benign traffic under repeated faults. Preserve unknown/pending until native handles and runtime state are proved |
@@ -169,8 +169,8 @@ PR12 deferred environment check (NOT TESTED; FW-05, PR12/25, G06/G20): a full Do
 PR12 initial self-review ran 114 unit, 108 coded native network/lifecycle, 19 native
 fault, 13 guarded-recovery and 69 prior-backup checks. Independent review found
 R12-01: the guard-exit denial lacked an immediate reachable positive control, so
-that individual claim is superseded pending corrected proof; no merge approval
-was given. The correction adds bracketing positive controls and a real dead-sink
+that initial individual claim required corrected proof; no merge approval
+was given at that stage. The corrected claim was subsequently approved below. The correction adds bracketing positive controls and a real dead-sink
 regression; enforcement code is unchanged. The 300 prohibited network
 attempts use reachable positive controls; actual scoped stop closes retained TCP
 on WSL while the sibling remains available. Guarded restore preserves exact data
@@ -179,6 +179,101 @@ assertion failure is retained; isolated verification passes without changing tok
 lifetime. These results do not close FW-01–05/08/10/13/14 or full G06/G20.
 Corrected PR12 self-validation passes 114 unit, 29 native lifecycle checks and
 an actual dead-listener rejection regression; 20 signatures/current inputs and
-cleanup reconcile. Separate re-review remains pending; no product
+cleanup reconcile. Subsequent separate re-review passed as recorded below; no product
 acceptance is claimed. Initial independent quarantine measured 6,594.037 ms,
 another single observation under FW-14 rather than a passing latency cohort.
+
+PR12 merged after independent approval of `046acab` (merge `f513eaa`). R12-01 is
+closed by immediate reachable controls and an actual stopped-sink regression.
+Independent 114 unit/110 network/19 fault/13 guarded-recovery/69 legacy-backup checks
+pass; all owned resources cleaned. The independent 5,919.610 ms quarantine remains
+a single observation under FW-14. Guard-exit ENETUNREACH establishes no outbound
+path with live controls, not post-exit nft-counter attribution. Trusted owner peer
+replacement/continuous reconciliation stays FW-08/10; Linux/custody/full cohorts
+remain outstanding. Final review and evidence are archived with PR13.
+
+PR13 has started. FW-11 includes a specific untested availability risk: a short,
+memory-heavy arbitrary SQL operation may exhaust the shared protected DB before
+a polling timeout can cancel it. Test actual bounded abuse and simultaneous
+sibling work before selecting a correction; client-selected timeout settings are
+not adversarial enforcement. This is local implementation work, not an approved
+deferral of a failed component check. Transport changes must preserve the real
+five-second revocable session stream and never confuse closed HTTP with fenced
+DB/Vault effects. FW-09 profiling belongs to PR13 as well as final PR23 validation.
+
+PR13 pre-change bounded native test (recorded failure): a compromised application's
+real SQL role disabled its client timeouts and evaluated one fixed two-160-MiB
+expression. The database cgroup recorded oom_kill=1 and one of 20 sibling reads
+returned503. The remaining19 were exact. This confirms FW-11's shared-resource
+risk. PR13 is implementing a finite authenticated data-execution boundary that
+removes arbitrary SQL/socket/password access from untrusted apps; acceptance is
+pending native cancellation, saturation, continuity, recovery and separate review.
+Do not report FW-11 resolved from this design alone.
+
+PR13 corrected local self-validation passes 127 unit/local-TLS/build and 88 native
+checks. The finite executor removed actual SQL sockets/passwords from untrusted
+apps; native cancellation, per-scope RPC capacity, revoked-credential quota
+immunity and bounded CPU/pids/tmpfs/OOM tests preserved sibling work. The actual
+1,000-action drill took 21.485 s with 38/38 exact parallel legitimate reads.
+The signed 2,511-record bundle, 85 source fingerprints and source/fresh signed
+registries reconcile against actual local custody. New-mode recovery preserved
+customer_a and rejected an old token still valid on the source. This is scoped
+local proof, not full FW-11 closure, independently protected G11 or final G14/G17.
+The exploratory 155.165/10.197 ms p95 comparison (1,421.617% overhead) is FAIL;
+FW-09/G16 remain open. Shared regressions and separate review are still pending.
+FW-01–05/08/10/12–14 remain outstanding; no host or off-system claims are added.
+
+PR13 legacy resource regression passed76 checks at reduced counts, including
+reconciliation and legitimate recovery. Its native client logged one transient
+resource_controller connection-limit refusal (role limit4); later owner inspection
+found two idle controller connections and the suite completed. FW-12/14 / PR18:
+NOT TESTED for simultaneous final executor/broker/supervisor/owner-reconciliation
+pool occupancy. Validate explicit connection reservations and actual cancellation
+under that topology before claiming containment latency; do not treat this reduced
+regression as that proof. See pr13-controller-capacity-observation.json.
+
+PR13 shared regressions passed36 session/23 hostile DB/76 reduced-count resource/
+110 network/69 backup checks. The local backup regression recovered6/6/5 records
+exactly in35.443/34.054/35.055 seconds, with all six deployments removed and21
+actual custody audit signatures verified. This does not close independently
+protected G11. The original backup report has a pre-existing incorrectly typed
+per-response latency_ms field (headers); it is invalid as latency evidence.
+Its separate real capture/recovery timers are unaffected. PR13 corrects the
+observer and validates three actual encrypted reads plus a fresh complete
+Pressure Shield run; final proof and separate review are being completed.
+Source attribution is retained against commit e271dc5; no control or target changed.
+
+Final PR13 author validation passes127 unit/local-TLS/build and91 native checks,
+including the corrected observer. Actual1,000-action drill26.544s;43/43 exact
+legitimate responses;2,566 signed records and85 current source hashes verified.
+Fresh pressure-enabled recovery preserves customer_a and source200/restored403
+for the same old token; both deployments cleaned. Separate review is pending.
+This adds local proof and closes the measurement-observer defect only. It does
+not close FW-01–14 or any full product gate; G16 remains failed.
+
+PR13 independent R1 — CURRENT LOCAL BLOCKER, not infrastructure deferral:
+REQUEST CHANGES at e7c4db3. Eight ordinary stolen-token streams exhausted the
+shared session listener; actual operator revoke/health and legitimate login/whoami
+failed while the native attacker family remained active. Reproduced twice, with
+recovered positive controls after expiry. PR13 must verify bounded principal and
+aggregate stream occupancy, error/EOF/expiry release, actual operator revocation,
+legitimate continuity and durable denial evidence before re-review/merge. Local
+fix is implemented and127 unit tests pass; native proof/re-review NOT TESTED yet.
+No new owner input is needed; do not waive this blocker under FW-01–14.
+
+FW-15 — BLOCKED for the affected app content; exact scope NOT TESTED. The owner
+supplied an OpenAI app screenshot saying “This content can’t be shown,” with a
+Daybreak/Learn more route. This is a platform safeguard, separately observed from
+PR13's real repository failure. What remains: clarify the affected request,
+approved identity/workspace/model/product surface, and access or false-positive
+review outcome. Why: blocked output cannot be treated as a completed review or
+worked around through another model/account/rephrasing. Affects assisted
+implementation/review where this safeguard applies; no product requirement is
+removed and no full project-wide access conclusion is inferred. Needed: owner
+platform-access follow-up (PA-02). Official documentation:
+https://learn.chatgpt.com/docs/cyber-safety. No application or feedback submitted.
+
+Latest PR13 local stream-capacity proof passes44 native checks after refined
+quota attribution, with all owned containers cleaned. R1 remains pending full
+relevant regression and independent re-review; the PR is unmerged. PA-02/FW-15
+concerns the separately observed app safeguard, not this test's pass/fail result.

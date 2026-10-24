@@ -3,12 +3,14 @@
 import http.client
 import json
 import ssl
+import socket
 import time
 import uuid
 from pathlib import Path
 
 from chakravyuh.business import SCOPES
 from chakravyuh.runtime import RuntimeFailure
+from chakravyuh.transport_budget import HTTPSConnection
 
 KEYS = tuple(sorted(set.union(*SCOPES.values())))
 ACTORS = ("service-a", "service-b", "synthetic-admin", "drona", "decoy")
@@ -60,7 +62,7 @@ class Client:
         if self.token:
             request_headers["X-Vault-Token"] = self.token
         request_headers.update(headers or {})
-        connection = http.client.HTTPSConnection(self.host, self.port, timeout=self.timeout, context=self.context)
+        connection = HTTPSConnection(self.host, self.port, timeout=self.timeout, context=self.context, family=socket.AF_INET)
         started = time.monotonic_ns()
         try:
             connection.request(method, "/v1/" + path, body=None if body is None else json.dumps(body), headers=request_headers)

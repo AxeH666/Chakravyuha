@@ -1,0 +1,382 @@
+EEEEEEEEEEEEEEEEEEEEEEEEEEEEE..................................................................................................
+======================================================================
+ERROR: test_authorized_exposure_is_distinct (test_acceptance.EnvelopeTests.test_authorized_exposure_is_distinct)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/axehe/chakravyuha/tests/test_acceptance.py", line 110, in setUp
+    self.contract = load_contract()
+                    ^^^^^^^^^^^^^^^
+  File "/home/axehe/chakravyuha/chakravyuh/acceptance.py", line 140, in load_contract
+    require(digest(source_root / name) == expected, "locked source digest")
+  File "/home/axehe/chakravyuha/chakravyuh/acceptance.py", line 45, in require
+    raise EvidenceError(f"invalid or incomplete {field}")
+chakravyuh.acceptance.EvidenceError: invalid or incomplete locked source digest
+
+======================================================================
+ERROR: test_boolean_schema_version_is_not_version_one (test_acceptance.EnvelopeTests.test_boolean_schema_version_is_not_version_one)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/axehe/chakravyuha/tests/test_acceptance.py", line 110, in setUp
+    self.contract = load_contract()
+                    ^^^^^^^^^^^^^^^
+  File "/home/axehe/chakravyuha/chakravyuh/acceptance.py", line 140, in load_contract
+    require(digest(source_root / name) == expected, "locked source digest")
+  File "/home/axehe/chakravyuha/chakravyuh/acceptance.py", line 45, in require
+    raise EvidenceError(f"invalid or incomplete {field}")
+chakravyuh.acceptance.EvidenceError: invalid or incomplete locked source digest
+
+======================================================================
+ERROR: test_cli_binds_frozen_cohort_and_fails_without_printing_supplied_data (test_acceptance.EnvelopeTests.test_cli_binds_frozen_cohort_and_fails_without_printing_supplied_data)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/axehe/chakravyuha/tests/test_acceptance.py", line 110, in setUp
+    self.contract = load_contract()
+                    ^^^^^^^^^^^^^^^
+  File "/home/axehe/chakravyuha/chakravyuh/acceptance.py", line 140, in load_contract
+    require(digest(source_root / name) == expected, "locked source digest")
+  File "/home/axehe/chakravyuha/chakravyuh/acceptance.py", line 45, in require
+    raise EvidenceError(f"invalid or incomplete {field}")
+chakravyuh.acceptance.EvidenceError: invalid or incomplete locked source digest
+
+======================================================================
+ERROR: test_cli_malformed_inputs_are_sanitized_invalid (test_acceptance.EnvelopeTests.test_cli_malformed_inputs_are_sanitized_invalid)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/axehe/chakravyuha/tests/test_acceptance.py", line 110, in setUp
+    self.contract = load_contract()
+                    ^^^^^^^^^^^^^^^
+  File "/home/axehe/chakravyuha/chakravyuh/acceptance.py", line 140, in load_contract
+    require(digest(source_root / name) == expected, "locked source digest")
+  File "/home/axehe/chakravyuha/chakravyuh/acceptance.py", line 45, in require
+    raise EvidenceError(f"invalid or incomplete {field}")
+chakravyuh.acceptance.EvidenceError: invalid or incomplete locked source digest
+
+======================================================================
+ERROR: test_cli_unknown_and_failed_exit_nonzero (test_acceptance.EnvelopeTests.test_cli_unknown_and_failed_exit_nonzero)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/axehe/chakravyuha/tests/test_acceptance.py", line 110, in setUp
+    self.contract = load_contract()
+                    ^^^^^^^^^^^^^^^
+  File "/home/axehe/chakravyuha/chakravyuh/acceptance.py", line 140, in load_contract
+    require(digest(source_root / name) == expected, "locked source digest")
+  File "/home/axehe/chakravyuha/chakravyuh/acceptance.py", line 45, in require
+    raise EvidenceError(f"invalid or incomplete {field}")
+chakravyuh.acceptance.EvidenceError: invalid or incomplete locked source digest
+
+======================================================================
+ERROR: test_clock_disagreement_and_nonfinite_latency_rejected (test_acceptance.EnvelopeTests.test_clock_disagreement_and_nonfinite_latency_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/axehe/chakravyuha/tests/test_acceptance.py", line 110, in setUp
+    self.contract = load_contract()
+                    ^^^^^^^^^^^^^^^
+  File "/home/axehe/chakravyuha/chakravyuh/acceptance.py", line 140, in load_contract
+    require(digest(source_root / name) == expected, "locked source digest")
+  File "/home/axehe/chakravyuha/chakravyuh/acceptance.py", line 45, in require
+    raise EvidenceError(f"invalid or incomplete {field}")
+chakravyuh.acceptance.EvidenceError: invalid or incomplete locked source digest
+
+======================================================================
+ERROR: test_every_required_field_is_required (test_acceptance.EnvelopeTests.test_every_required_field_is_required)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/axehe/chakravyuha/tests/test_acceptance.py", line 110, in setUp
+    self.contract = load_contract()
+                    ^^^^^^^^^^^^^^^
+  File "/home/axehe/chakravyuha/chakravyuh/acceptance.py", line 140, in load_contract
+    require(digest(source_root / name) == expected, "locked source digest")
+  File "/home/axehe/chakravyuha/chakravyuh/acceptance.py", line 45, in require
+    raise EvidenceError(f"invalid or incomplete {field}")
+chakravyuh.acceptance.EvidenceError: invalid or incomplete locked source digest
+
+======================================================================
+ERROR: test_exposure_cannot_be_relabeled_blocked (test_acceptance.EnvelopeTests.test_exposure_cannot_be_relabeled_blocked)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/axehe/chakravyuha/tests/test_acceptance.py", line 110, in setUp
+    self.contract = load_contract()
+                    ^^^^^^^^^^^^^^^
+  File "/home/axehe/chakravyuha/chakravyuh/acceptance.py", line 140, in load_contract
+    require(digest(source_root / name) == expected, "locked source digest")
+  File "/home/axehe/chakravyuha/chakravyuh/acceptance.py", line 45, in require
+    raise EvidenceError(f"invalid or incomplete {field}")
+chakravyuh.acceptance.EvidenceError: invalid or incomplete locked source digest
+
+======================================================================
+ERROR: test_forged_pass_flag_cannot_enable_acceptance (test_acceptance.EnvelopeTests.test_forged_pass_flag_cannot_enable_acceptance)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/axehe/chakravyuha/tests/test_acceptance.py", line 110, in setUp
+    self.contract = load_contract()
+                    ^^^^^^^^^^^^^^^
+  File "/home/axehe/chakravyuha/chakravyuh/acceptance.py", line 140, in load_contract
+    require(digest(source_root / name) == expected, "locked source digest")
+  File "/home/axehe/chakravyuha/chakravyuh/acceptance.py", line 45, in require
+    raise EvidenceError(f"invalid or incomplete {field}")
+chakravyuh.acceptance.EvidenceError: invalid or incomplete locked source digest
+
+======================================================================
+ERROR: test_invalid_artifact_reference_rejected (test_acceptance.EnvelopeTests.test_invalid_artifact_reference_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/axehe/chakravyuha/tests/test_acceptance.py", line 110, in setUp
+    self.contract = load_contract()
+                    ^^^^^^^^^^^^^^^
+  File "/home/axehe/chakravyuha/chakravyuh/acceptance.py", line 140, in load_contract
+    require(digest(source_root / name) == expected, "locked source digest")
+  File "/home/axehe/chakravyuha/chakravyuh/acceptance.py", line 45, in require
+    raise EvidenceError(f"invalid or incomplete {field}")
+chakravyuh.acceptance.EvidenceError: invalid or incomplete locked source digest
+
+======================================================================
+ERROR: test_invalid_json_duplicate_keys_and_nan_are_rejected (test_acceptance.EnvelopeTests.test_invalid_json_duplicate_keys_and_nan_are_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/axehe/chakravyuha/tests/test_acceptance.py", line 110, in setUp
+    self.contract = load_contract()
+                    ^^^^^^^^^^^^^^^
+  File "/home/axehe/chakravyuha/chakravyuh/acceptance.py", line 140, in load_contract
+    require(digest(source_root / name) == expected, "locked source digest")
+  File "/home/axehe/chakravyuha/chakravyuh/acceptance.py", line 45, in require
+    raise EvidenceError(f"invalid or incomplete {field}")
+chakravyuh.acceptance.EvidenceError: invalid or incomplete locked source digest
+
+======================================================================
+ERROR: test_local_exit_cannot_be_inferred_from_a_request (test_acceptance.EnvelopeTests.test_local_exit_cannot_be_inferred_from_a_request)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/axehe/chakravyuha/tests/test_acceptance.py", line 110, in setUp
+    self.contract = load_contract()
+                    ^^^^^^^^^^^^^^^
+  File "/home/axehe/chakravyuha/chakravyuh/acceptance.py", line 140, in load_contract
+    require(digest(source_root / name) == expected, "locked source digest")
+  File "/home/axehe/chakravyuha/chakravyuh/acceptance.py", line 45, in require
+    raise EvidenceError(f"invalid or incomplete {field}")
+chakravyuh.acceptance.EvidenceError: invalid or incomplete locked source digest
+
+======================================================================
+ERROR: test_missing_failed_or_duplicate_trial_cannot_be_hidden (test_acceptance.EnvelopeTests.test_missing_failed_or_duplicate_trial_cannot_be_hidden)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/axehe/chakravyuha/tests/test_acceptance.py", line 110, in setUp
+    self.contract = load_contract()
+                    ^^^^^^^^^^^^^^^
+  File "/home/axehe/chakravyuha/chakravyuh/acceptance.py", line 140, in load_contract
+    require(digest(source_root / name) == expected, "locked source digest")
+  File "/home/axehe/chakravyuha/chakravyuh/acceptance.py", line 45, in require
+    raise EvidenceError(f"invalid or incomplete {field}")
+chakravyuh.acceptance.EvidenceError: invalid or incomplete locked source digest
+
+======================================================================
+ERROR: test_missing_tampered_or_unreferenced_artifact_rejected (test_acceptance.EnvelopeTests.test_missing_tampered_or_unreferenced_artifact_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/axehe/chakravyuha/tests/test_acceptance.py", line 110, in setUp
+    self.contract = load_contract()
+                    ^^^^^^^^^^^^^^^
+  File "/home/axehe/chakravyuha/chakravyuh/acceptance.py", line 140, in load_contract
+    require(digest(source_root / name) == expected, "locked source digest")
+  File "/home/axehe/chakravyuha/chakravyuh/acceptance.py", line 45, in require
+    raise EvidenceError(f"invalid or incomplete {field}")
+chakravyuh.acceptance.EvidenceError: invalid or incomplete locked source digest
+
+======================================================================
+ERROR: test_not_applicable_needs_reason_and_cannot_hide_core_fields (test_acceptance.EnvelopeTests.test_not_applicable_needs_reason_and_cannot_hide_core_fields)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/axehe/chakravyuha/tests/test_acceptance.py", line 110, in setUp
+    self.contract = load_contract()
+                    ^^^^^^^^^^^^^^^
+  File "/home/axehe/chakravyuha/chakravyuh/acceptance.py", line 140, in load_contract
+    require(digest(source_root / name) == expected, "locked source digest")
+  File "/home/axehe/chakravyuha/chakravyuh/acceptance.py", line 45, in require
+    raise EvidenceError(f"invalid or incomplete {field}")
+chakravyuh.acceptance.EvidenceError: invalid or incomplete locked source digest
+
+======================================================================
+ERROR: test_path_traversal_and_symlink_rejected (test_acceptance.EnvelopeTests.test_path_traversal_and_symlink_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/axehe/chakravyuha/tests/test_acceptance.py", line 110, in setUp
+    self.contract = load_contract()
+                    ^^^^^^^^^^^^^^^
+  File "/home/axehe/chakravyuha/chakravyuh/acceptance.py", line 140, in load_contract
+    require(digest(source_root / name) == expected, "locked source digest")
+  File "/home/axehe/chakravyuha/chakravyuh/acceptance.py", line 45, in require
+    raise EvidenceError(f"invalid or incomplete {field}")
+chakravyuh.acceptance.EvidenceError: invalid or incomplete locked source digest
+
+======================================================================
+ERROR: test_remote_process_cannot_be_reported_locally_killed (test_acceptance.EnvelopeTests.test_remote_process_cannot_be_reported_locally_killed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/axehe/chakravyuha/tests/test_acceptance.py", line 110, in setUp
+    self.contract = load_contract()
+                    ^^^^^^^^^^^^^^^
+  File "/home/axehe/chakravyuha/chakravyuh/acceptance.py", line 140, in load_contract
+    require(digest(source_root / name) == expected, "locked source digest")
+  File "/home/axehe/chakravyuha/chakravyuh/acceptance.py", line 45, in require
+    raise EvidenceError(f"invalid or incomplete {field}")
+chakravyuh.acceptance.EvidenceError: invalid or incomplete locked source digest
+
+======================================================================
+ERROR: test_seed_scope_and_case_are_required (test_acceptance.EnvelopeTests.test_seed_scope_and_case_are_required)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/axehe/chakravyuha/tests/test_acceptance.py", line 110, in setUp
+    self.contract = load_contract()
+                    ^^^^^^^^^^^^^^^
+  File "/home/axehe/chakravyuha/chakravyuh/acceptance.py", line 140, in load_contract
+    require(digest(source_root / name) == expected, "locked source digest")
+  File "/home/axehe/chakravyuha/chakravyuh/acceptance.py", line 45, in require
+    raise EvidenceError(f"invalid or incomplete {field}")
+chakravyuh.acceptance.EvidenceError: invalid or incomplete locked source digest
+
+======================================================================
+ERROR: test_unknown_and_failed_results_stay_visible (test_acceptance.EnvelopeTests.test_unknown_and_failed_results_stay_visible)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/axehe/chakravyuha/tests/test_acceptance.py", line 110, in setUp
+    self.contract = load_contract()
+                    ^^^^^^^^^^^^^^^
+  File "/home/axehe/chakravyuha/chakravyuh/acceptance.py", line 140, in load_contract
+    require(digest(source_root / name) == expected, "locked source digest")
+  File "/home/axehe/chakravyuha/chakravyuh/acceptance.py", line 45, in require
+    raise EvidenceError(f"invalid or incomplete {field}")
+chakravyuh.acceptance.EvidenceError: invalid or incomplete locked source digest
+
+======================================================================
+ERROR: test_unknown_source_prevents_valid_envelope (test_acceptance.EnvelopeTests.test_unknown_source_prevents_valid_envelope)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/axehe/chakravyuha/tests/test_acceptance.py", line 110, in setUp
+    self.contract = load_contract()
+                    ^^^^^^^^^^^^^^^
+  File "/home/axehe/chakravyuha/chakravyuh/acceptance.py", line 140, in load_contract
+    require(digest(source_root / name) == expected, "locked source digest")
+  File "/home/axehe/chakravyuha/chakravyuh/acceptance.py", line 45, in require
+    raise EvidenceError(f"invalid or incomplete {field}")
+chakravyuh.acceptance.EvidenceError: invalid or incomplete locked source digest
+
+======================================================================
+ERROR: test_valid_fixture_is_never_product_pass (test_acceptance.EnvelopeTests.test_valid_fixture_is_never_product_pass)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/axehe/chakravyuha/tests/test_acceptance.py", line 110, in setUp
+    self.contract = load_contract()
+                    ^^^^^^^^^^^^^^^
+  File "/home/axehe/chakravyuha/chakravyuh/acceptance.py", line 140, in load_contract
+    require(digest(source_root / name) == expected, "locked source digest")
+  File "/home/axehe/chakravyuha/chakravyuh/acceptance.py", line 45, in require
+    raise EvidenceError(f"invalid or incomplete {field}")
+chakravyuh.acceptance.EvidenceError: invalid or incomplete locked source digest
+
+======================================================================
+ERROR: test_zero_denominator_is_invalid (test_acceptance.EnvelopeTests.test_zero_denominator_is_invalid)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/axehe/chakravyuha/tests/test_acceptance.py", line 110, in setUp
+    self.contract = load_contract()
+                    ^^^^^^^^^^^^^^^
+  File "/home/axehe/chakravyuha/chakravyuh/acceptance.py", line 140, in load_contract
+    require(digest(source_root / name) == expected, "locked source digest")
+  File "/home/axehe/chakravyuha/chakravyuh/acceptance.py", line 45, in require
+    raise EvidenceError(f"invalid or incomplete {field}")
+chakravyuh.acceptance.EvidenceError: invalid or incomplete locked source digest
+
+======================================================================
+ERROR: test_changed_locked_source_is_rejected (test_acceptance.LockedContractTests.test_changed_locked_source_is_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/axehe/chakravyuha/tests/test_acceptance.py", line 19, in setUp
+    self.contract = load_contract()
+                    ^^^^^^^^^^^^^^^
+  File "/home/axehe/chakravyuha/chakravyuh/acceptance.py", line 140, in load_contract
+    require(digest(source_root / name) == expected, "locked source digest")
+  File "/home/axehe/chakravyuha/chakravyuh/acceptance.py", line 45, in require
+    raise EvidenceError(f"invalid or incomplete {field}")
+chakravyuh.acceptance.EvidenceError: invalid or incomplete locked source digest
+
+======================================================================
+ERROR: test_every_locked_case_and_decision_is_accounted_for (test_acceptance.LockedContractTests.test_every_locked_case_and_decision_is_accounted_for)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/axehe/chakravyuha/tests/test_acceptance.py", line 19, in setUp
+    self.contract = load_contract()
+                    ^^^^^^^^^^^^^^^
+  File "/home/axehe/chakravyuha/chakravyuh/acceptance.py", line 140, in load_contract
+    require(digest(source_root / name) == expected, "locked source digest")
+  File "/home/axehe/chakravyuha/chakravyuh/acceptance.py", line 45, in require
+    raise EvidenceError(f"invalid or incomplete {field}")
+chakravyuh.acceptance.EvidenceError: invalid or incomplete locked source digest
+
+======================================================================
+ERROR: test_exploratory_targets_do_not_replace_security_gates (test_acceptance.LockedContractTests.test_exploratory_targets_do_not_replace_security_gates)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/axehe/chakravyuha/tests/test_acceptance.py", line 19, in setUp
+    self.contract = load_contract()
+                    ^^^^^^^^^^^^^^^
+  File "/home/axehe/chakravyuha/chakravyuh/acceptance.py", line 140, in load_contract
+    require(digest(source_root / name) == expected, "locked source digest")
+  File "/home/axehe/chakravyuha/chakravyuh/acceptance.py", line 45, in require
+    raise EvidenceError(f"invalid or incomplete {field}")
+chakravyuh.acceptance.EvidenceError: invalid or incomplete locked source digest
+
+======================================================================
+ERROR: test_inventory_never_converts_requirements_into_results (test_acceptance.LockedContractTests.test_inventory_never_converts_requirements_into_results)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/axehe/chakravyuha/tests/test_acceptance.py", line 19, in setUp
+    self.contract = load_contract()
+                    ^^^^^^^^^^^^^^^
+  File "/home/axehe/chakravyuha/chakravyuh/acceptance.py", line 140, in load_contract
+    require(digest(source_root / name) == expected, "locked source digest")
+  File "/home/axehe/chakravyuha/chakravyuh/acceptance.py", line 45, in require
+    raise EvidenceError(f"invalid or incomplete {field}")
+chakravyuh.acceptance.EvidenceError: invalid or incomplete locked source digest
+
+======================================================================
+ERROR: test_missing_case_or_duplicate_gate_is_rejected (test_acceptance.LockedContractTests.test_missing_case_or_duplicate_gate_is_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/axehe/chakravyuha/tests/test_acceptance.py", line 19, in setUp
+    self.contract = load_contract()
+                    ^^^^^^^^^^^^^^^
+  File "/home/axehe/chakravyuha/chakravyuh/acceptance.py", line 140, in load_contract
+    require(digest(source_root / name) == expected, "locked source digest")
+  File "/home/axehe/chakravyuha/chakravyuh/acceptance.py", line 45, in require
+    raise EvidenceError(f"invalid or incomplete {field}")
+chakravyuh.acceptance.EvidenceError: invalid or incomplete locked source digest
+
+======================================================================
+ERROR: test_numeric_gates_preserve_locked_thresholds (test_acceptance.LockedContractTests.test_numeric_gates_preserve_locked_thresholds)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/axehe/chakravyuha/tests/test_acceptance.py", line 19, in setUp
+    self.contract = load_contract()
+                    ^^^^^^^^^^^^^^^
+  File "/home/axehe/chakravyuha/chakravyuh/acceptance.py", line 140, in load_contract
+    require(digest(source_root / name) == expected, "locked source digest")
+  File "/home/axehe/chakravyuha/chakravyuh/acceptance.py", line 45, in require
+    raise EvidenceError(f"invalid or incomplete {field}")
+chakravyuh.acceptance.EvidenceError: invalid or incomplete locked source digest
+
+======================================================================
+ERROR: test_textual_assertions_are_exactly_present_in_locked_documents (test_acceptance.LockedContractTests.test_textual_assertions_are_exactly_present_in_locked_documents)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/axehe/chakravyuha/tests/test_acceptance.py", line 19, in setUp
+    self.contract = load_contract()
+                    ^^^^^^^^^^^^^^^
+  File "/home/axehe/chakravyuha/chakravyuh/acceptance.py", line 140, in load_contract
+    require(digest(source_root / name) == expected, "locked source digest")
+  File "/home/axehe/chakravyuha/chakravyuh/acceptance.py", line 45, in require
+    raise EvidenceError(f"invalid or incomplete {field}")
+chakravyuh.acceptance.EvidenceError: invalid or incomplete locked source digest
+
+----------------------------------------------------------------------
+Ran 127 tests in 4.029s
+
+FAILED (errors=29)

@@ -1,0 +1,39 @@
+{
+  "tested_source_revision": "3490d14299b2b95b39803d3cff113ad867225884",
+  "reports": [
+    {
+      "report": "pr13-r1-stream-capacity-self.json",
+      "source_count": 86,
+      "mismatched_git_objects": [],
+      "checks": 44,
+      "all_checks_true": true,
+      "actual_bundle_verification": {
+        "integrity": "VERIFIED",
+        "records": 221,
+        "sequence_rejections": 0,
+        "coverage": "OBSERVED_RECORDS_ONLY",
+        "product_acceptance": "NOT TESTED",
+        "off_system_protection": "NOT TESTED"
+      }
+    },
+    {
+      "report": "pr13-r1-session-regression-self.json",
+      "source_count": 82,
+      "mismatched_git_objects": [],
+      "checks": 36,
+      "all_checks_true": true,
+      "actual_bundle_verification": {
+        "integrity": "VERIFIED",
+        "records": 433,
+        "sequence_rejections": 0,
+        "coverage": "OBSERVED_RECORDS_ONLY",
+        "product_acceptance": "NOT TESTED",
+        "off_system_protection": "NOT TESTED"
+      }
+    }
+  ],
+  "later_enforcement_changes": "none; only acceptance metadata pin follows this revision",
+  "owner_authorized_AGENTS_update": true,
+  "unrelated_owner_change": ".gitignore entry for local .openforge directory is preserved and excluded from this PR",
+  "full_product_acceptance": "NOT TESTED"
+}

@@ -46,9 +46,24 @@ def compose(manifest, *args):
                  "-f", str(runtime.ROOT / "runtime/resource-compose.yaml")]
     if manifest.get("escape_enabled"):
         extra += ["-f", str(runtime.ROOT / "runtime/escape-compose.yaml")]
+    if manifest.get("pressure_enabled"):
+        extra += ["-f", str(runtime.ROOT / "runtime/pressure-compose.yaml")]
     return runtime.run("docker", "compose", "-f", str(evidence_lab.COMPOSE), "-f", str(session_lab.COMPOSE),
         "-f", str(authorization_lab.COMPOSE), "-f", str(COMPOSE), *extra, "-p", manifest["project"], *args,
         env=environment, timeout=180)
+
+
+def build(manifest):
+    """Build each owned image once; duplicate Compose services share artifacts."""
+    config = json.loads(compose(manifest, 'config', '--format', 'json'))
+    unique = {}
+    for name, service in config['services'].items():
+        if 'build' not in service: continue
+        image = service['image']
+        if image in unique and unique[image][1] != service['build']:
+            raise runtime.RuntimeFailure('conflicting build definitions for shared image')
+        unique.setdefault(image, (name, service['build']))
+    if unique: compose(manifest, 'build', *(name for name, _ in unique.values()))
 
 
 def bootstrap(project):
@@ -127,6 +142,8 @@ def validate_bindings(manifest):
     if manifest.get("encrypted_resources"):
         from chakravyuh.resource_lab import require_encrypted_seed
         require_encrypted_seed(manifest)
+    from chakravyuh import pressure_lab
+    pressure_lab.require(manifest)
     # Validate every bind source before Desktop can create an absent file as a directory.
     state = Path(manifest["state_dir"])
     if (state.is_symlink() or not state.is_dir() or state.stat().st_mode & 0o077
@@ -170,7 +187,8 @@ def start(manifest):
         # them here could replace the exact namespace that was just verified.
         compose(manifest, 'up', '-d', '--no-build', '--no-recreate')
     else:
-        compose(manifest, "up", "-d", "--build")
+        build(manifest)
+        compose(manifest, "up", "-d", "--no-build")
     if manifest.get("escape_enabled"):
         try:
             escape_lab.require(manifest, workloads=True)

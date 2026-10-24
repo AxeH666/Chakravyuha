@@ -67,4 +67,10 @@ regression and 20 additional adversarial checks. PR10 is merged; no full product
 The [Trap Chamber lifecycle](docs/trap-chamber.md) passed 100 unit, 38 integrated
 native and 12 native fault checks. Self-review and separate AI review passed; PR11 is merged. It does not yet establish the full network matrix or Agent Decapitation.
 
-[Escape Barrier](docs/escape-barrier.md) implementation and native capability validation are in progress.
+[Escape Barrier](docs/escape-barrier.md) passed separate AI review and merged in PR12.
+Its network denials, namespace identity and scoped quarantine use real backend
+observations; native Linux and complete product containment remain outstanding.
+
+[Pressure Shield](docs/pressure-shield.md) is in PR13 validation. It adds actual
+resource and transport limits, principal budgets and a finite data-execution
+boundary. The full-product latency target remains unresolved.

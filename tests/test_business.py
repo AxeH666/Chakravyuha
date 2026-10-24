@@ -1,4 +1,6 @@
 import unittest
+import json
+from unittest.mock import patch
 
 from chakravyuh.business import validate_record
 from chakravyuh.sessions import Denied
@@ -19,3 +21,22 @@ class BusinessSchemaTest(unittest.TestCase):
         for amount in (True, -1, 1000001, 1.5, "1200"):
             with self.assertRaises(Denied):
                 validate_record("billing_a", dict(RECORDS["billing_a"], amount_minor=amount))
+
+
+class BuildOrchestrationTests(unittest.TestCase):
+    def test_shared_image_is_built_once(self):
+        from chakravyuh import business_lab
+        config={'services':{'evidence':{'image':'owned:test','build':{'context':'.'}},
+            'sessions':{'image':'owned:test','build':{'context':'.'}}}}
+        with patch.object(business_lab,'compose',return_value=json.dumps(config)) as compose:
+            business_lab.build({})
+        self.assertEqual(compose.call_args_list[-1].args,({},'build','evidence'))
+        self.assertEqual(len(compose.call_args_list),2)
+
+    def test_conflicting_shared_image_build_refused_before_build(self):
+        from chakravyuh import business_lab,runtime
+        config={'services':{'evidence':{'image':'owned:test','build':{'context':'.'}},
+            'sessions':{'image':'owned:test','build':{'context':'different'}}}}
+        with patch.object(business_lab,'compose',return_value=json.dumps(config)) as compose:
+            with self.assertRaises(runtime.RuntimeFailure):business_lab.build({})
+        self.assertEqual(len(compose.call_args_list),1)
