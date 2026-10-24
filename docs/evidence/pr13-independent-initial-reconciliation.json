@@ -1,0 +1,129 @@
+{
+  "head": "e7c4db368d0a90e49b4dbe5fe813c237a4b48d00",
+  "reports": [
+    {
+      "path": "/tmp/pr13-independent-pressure-e7c4db3.json",
+      "revision": "e7c4db368d0a90e49b4dbe5fe813c237a4b48d00",
+      "source_count": 85,
+      "mismatched_git_objects": [],
+      "checks": 91,
+      "all_checks_true": true,
+      "bundle_verification": {
+        "integrity": "VERIFIED",
+        "records": 2492,
+        "sequence_rejections": 0,
+        "coverage": "OBSERVED_RECORDS_ONLY",
+        "product_acceptance": "NOT TESTED",
+        "off_system_protection": "NOT TESTED"
+      },
+      "actual_public_matches_report": true,
+      "canonical_hash_matches": true
+    },
+    {
+      "path": "docs/evidence/pr13-pressure-final-self.json",
+      "revision": "e7c4db368d0a90e49b4dbe5fe813c237a4b48d00",
+      "source_count": 85,
+      "mismatched_git_objects": [],
+      "checks": 91,
+      "all_checks_true": true,
+      "bundle_verification": {
+        "integrity": "VERIFIED",
+        "records": 2566,
+        "sequence_rejections": 0,
+        "coverage": "OBSERVED_RECORDS_ONLY",
+        "product_acceptance": "NOT TESTED",
+        "off_system_protection": "NOT TESTED"
+      },
+      "actual_public_matches_report": true,
+      "canonical_hash_matches": true
+    },
+    {
+      "path": "docs/evidence/pr13-session-regression.json",
+      "revision": "e271dc5581374ebf296c21d2c90837eb46310e6e",
+      "source_count": 81,
+      "mismatched_git_objects": [],
+      "checks": 36,
+      "all_checks_true": true
+    },
+    {
+      "path": "docs/evidence/pr13-resource-fault-regression.json",
+      "revision": "e271dc5581374ebf296c21d2c90837eb46310e6e",
+      "source_count": 81,
+      "mismatched_git_objects": [],
+      "checks": 23,
+      "all_checks_true": true
+    },
+    {
+      "path": "docs/evidence/pr13-resource-regression.json",
+      "revision": "e271dc5581374ebf296c21d2c90837eb46310e6e",
+      "source_count": 85,
+      "mismatched_git_objects": [],
+      "checks": 76,
+      "all_checks_true": true
+    },
+    {
+      "path": "docs/evidence/pr13-network-regression.json",
+      "revision": "e271dc5581374ebf296c21d2c90837eb46310e6e",
+      "source_count": 85,
+      "mismatched_git_objects": [],
+      "checks": 110,
+      "all_checks_true": true
+    },
+    {
+      "path": "docs/evidence/pr13-backup-pre-observer-correction.json",
+      "revision": "e271dc5581374ebf296c21d2c90837eb46310e6e",
+      "source_count": 85,
+      "mismatched_git_objects": [],
+      "checks": 69,
+      "all_checks_true": true
+    }
+  ],
+  "actual_custody": {
+    "chakravyuh-pressure-9b550495": {
+      "trap_signatures": 7,
+      "network_signatures": 8,
+      "backup_signatures": 4,
+      "remaining_owned_containers": []
+    },
+    "chakravyuh-pressure-9b550495-fresh": {
+      "trap_signatures": 0,
+      "network_signatures": 4,
+      "remaining_owned_containers": []
+    },
+    "chakravyuh-pressure-2fcbc196": {
+      "trap_signatures": 7,
+      "network_signatures": 8,
+      "backup_signatures": 4,
+      "remaining_owned_containers": []
+    },
+    "chakravyuh-pressure-2fcbc196-fresh": {
+      "trap_signatures": 0,
+      "network_signatures": 4,
+      "remaining_owned_containers": []
+    }
+  },
+  "source_changes_since_shared_tests": [
+    "chakravyuh/backup_probe.py"
+  ],
+  "git_head": "e7c4db368d0a90e49b4dbe5fe813c237a4b48d00",
+  "git_status": "",
+  "session_hostile_probes": [
+    {
+      "report": "pr13-session-capacity-e7c4db3.json",
+      "project": "chakravyuh-review13-session-149060d6",
+      "source_count": 85,
+      "mismatched_head_sources": [],
+      "remaining_owned_containers": [],
+      "remaining_owned_networks": []
+    },
+    {
+      "report": "pr13-session-capacity-confirmed-e7c4db3.json",
+      "project": "chakravyuh-review13-session-8f2224e2",
+      "source_count": 85,
+      "mismatched_head_sources": [],
+      "remaining_owned_containers": [],
+      "remaining_owned_networks": []
+    }
+  ],
+  "final_git_status": ""
+}

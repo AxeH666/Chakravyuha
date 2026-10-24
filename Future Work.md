@@ -250,3 +250,13 @@ Fresh pressure-enabled recovery preserves customer_a and source200/restored403
 for the same old token; both deployments cleaned. Separate review is pending.
 This adds local proof and closes the measurement-observer defect only. It does
 not close FW-01–14 or any full product gate; G16 remains failed.
+
+PR13 independent R1 — CURRENT LOCAL BLOCKER, not infrastructure deferral:
+REQUEST CHANGES at e7c4db3. Eight ordinary stolen-token streams exhausted the
+shared session listener; actual operator revoke/health and legitimate login/whoami
+failed while the native attacker family remained active. Reproduced twice, with
+recovered positive controls after expiry. PR13 must verify bounded principal and
+aggregate stream occupancy, error/EOF/expiry release, actual operator revocation,
+legitimate continuity and durable denial evidence before re-review/merge. Local
+fix is implemented and127 unit tests pass; native proof/re-review NOT TESTED yet.
+No new owner input is needed; do not waive this blocker under FW-01–14.

@@ -1,4 +1,4 @@
-# PR13 author self-review — PASS; independent review pending
+# PR13 author self-review — R1 correction in progress
 
 Base: approved PR12 merge `f513eaab087cf77def1693ae0cdb7bae439ad942`.
 Branch: `feat/13-pressure-shield`. No independent approval or merge yet.
@@ -124,3 +124,27 @@ both deployments cleaned. No blocking author finding remains for the scoped
 component. Separate review is required before merge. Full G16 remains FAIL;
 complete product cohorts, continuous ingestion/crash reconciliation, native Linux
 and independent custody are not claimed.
+
+Independent review at e7c4db3 returned REQUEST CHANGES (R1/P1). Its127 unit and91
+native checks passed, but two actual session-saturation probes admitted eight
+streams from one stolen credential and blocked operator revoke/health, sibling
+whoami and login with SSLEOFError. Native family remained active; after stream
+expiry, revoke200/zero operations and sibling200 recovered. This current local
+failure is not covered by an external deferral. Initial review/failure retained.
+
+Correction now bounds long streams to two per native principal and three globally,
+retaining the eight-worker listener. Attribution uses a short live guard; operation
+creation and every emitted frame recheck fences. Leases release after actual
+transport close, including exceptions. Budget rejection is durably correlated429
+or503/unknown if its audit cannot commit. Extend-stream errors now enter transport
+cleanup before acknowledging the registered operation. The pre-output commit-fault
+test accepts only the existing disconnect or an exact503 registry-unknown response.
+127 unit checks pass; comprehensive native admission/revocation/continuity proof
+and independent re-review are pending. Do not merge yet.
+
+First R1 correction native run: original eight-stream case now yields two active
+streams/six correlated429 responses, and real operator revoke succeeds in130.661ms
+with unrelated work continuing. This is one observation, not a gate PASS. The
+full regression FAILED later: eight racing admissions produced two real streams,
+five429 and one503/unknown. Preserve this failure and investigate the pre-budget
+registry guard/audit workload; do not call the whole correction accepted yet.

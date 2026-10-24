@@ -7,6 +7,7 @@ import socket
 import ssl
 import threading
 import time
+from contextlib import contextmanager
 from http.cookies import CookieError, SimpleCookie
 from http.server import BaseHTTPRequestHandler
 from pathlib import Path
@@ -16,6 +17,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
 from chakravyuh.evidence import authentic, canonical, digest
 from chakravyuh.sessions import Denied, Registry
+from chakravyuh.pressure import Budgets, Limited
 from runtime.transport import TLSServer
 
 COOKIE = "__Host-chakra"
@@ -78,12 +80,17 @@ class Handler(BaseHTTPRequestHandler):
             csrf = self.headers["X-CSRF-Token"]
         return parsed[COOKIE].value, csrf
 
-    def reject(self, status=401):
+    def reject(self, status=401, principal=None):
         try:
-            correlation = self.server.registry.denied_event(status)
+            if principal is None:
+                correlation = self.server.registry.denied_event(status)
+            else:
+                with self.server.registry.connect() as connection:
+                    correlation = self.server.registry.audit(connection, principal, "denied", status, "deny")
         except psycopg.Error:
             return self.respond(503, {"registry": "unknown"})
-        return self.respond(status, {"error": "access denied", "evidence_correlation_id": correlation})
+        return self.respond(status, {"error": "stream budget exhausted" if status == 429 else "access denied",
+                                     "evidence_correlation_id": correlation})
 
     def handle_call(self, mutation):
         try:
@@ -121,20 +128,23 @@ class Handler(BaseHTTPRequestHandler):
                 with self.server.registry.guard(token) as identity:
                     return self.respond(200, identity)
             if not mutation and self.path == "/stream":
-                return self.stream(token)
+                with self.server.stream_admission(token):
+                    return self.stream(token)
             return self.respond(404, {"error": "unsupported operation"})
         except (Denied, ValueError, RecursionError, CookieError):
             self.reject()
+        except Limited as error:
+            self.reject(429, error.principal)
         except psycopg.Error:
             self.respond(503, {"registry": "unknown"})
 
     def stream(self, token):
         operation = self.server.registry.begin_operation(token)
-        self.server.extend_stream(self.connection)
         sent = False
-        self.connection.settimeout(.2)
-        deadline = time.monotonic() + 5
         try:
+            self.server.extend_stream(self.connection)
+            self.connection.settimeout(.2)
+            deadline = time.monotonic() + 5
             for tick in range(250):  # Bounded iterations and per-iteration DB/socket timeouts.
                 if time.monotonic() >= deadline:
                     break
@@ -175,6 +185,27 @@ class Handler(BaseHTTPRequestHandler):
 
 
 class Server(TLSServer):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Long streams cannot occupy all eight TLS request workers. Keys are
+        # native principals, so extra tokens/families never buy extra capacity.
+        self.stream_budgets = Budgets(concurrent=2)
+        self.stream_slots = threading.BoundedSemaphore(3)
+
+    @contextmanager
+    def stream_admission(self, token):
+        with self.registry.guard(token) as identity:
+            principal = identity["principal"]
+        with self.stream_budgets.lease(principal):
+            if not self.stream_slots.acquire(blocking=False):
+                raise Limited('global stream capacity exhausted', principal)
+            try:
+                # begin_operation and each emitted frame recheck live fences;
+                # the attribution guard is never held across the five seconds.
+                yield
+            finally:
+                self.stream_slots.release()
+
     def handle_error(self, *_):
         print('{"event":"session_handler_failed","state":"unknown"}', flush=True)
 
