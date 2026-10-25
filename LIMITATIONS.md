@@ -913,3 +913,30 @@ does not establish a uniform speedup. G16 remains FAIL, full acceptance incomple
 The startup failure remains UNKNOWN; finite admission, peer-byte arrival races,
 lazy idle disposal and sustained-load validation remain as documented. Source
 changed after initial review, so final-head review is required before merge.
+
+
+PR33 closure: final-head DeepSeek review passed at `55abc01`; merged `e822ce8`,
+feature branches removed. This supersedes prior pending-review wording. The
+measured cleanup timeout is corrected; G16 remains FAIL. See
+`docs/reviews/pr33-final-independent-review.md` for full findings/dispositions.
+
+PR34 confirmed evidence defect and correction: the two pressure stages attached
+legitimate-request rows only after success checks, omitting stage denominators
+and exception rows on failure. A normal regression at `e822ce8` passes88 checks
+(1000 actions/21.019s,43/43 exact concurrent reads,30/30+30/30 cgroup reads, local
+restore). Separate actual database pauses then reproduced19 observed attempts
+with one JSONDecodeError per stage, both omitted from the dedicated report fields.
+The corrected source at `ba136c2` retains all20/20 attempts in both stages while
+keeping the same availability checks false; positive controls recover. Four
+diagnostic checks and361 unit tests pass; native cleanup/source/signatures/image
+receipts verified. The first diagnostic launcher omitted encrypted preparation
+and failed before requests; that failure is retained, not a product regression.
+
+Scope/remaining work: this fixes lost evidence, not dependency availability or
+all transport telemetry. A parsing exception does not establish an HTTP status
+or out-of-scope bytes; record unknowns. Full G14/G17/G20 and historical G16 FAIL
+remain, with separate counts and unchanged assertions. Existing demo load and
+WSL2 prevent calling these cohorts a formal benchmark or standard-Linux proof.
+The historical G14 failure is not causally explained or erased by later passes.
+EA-01 permits continuing finite-journal/routed-load and remaining gate work.
+Details/evidence: `docs/pressure-failure-evidence.md`; final PR34 review pending.

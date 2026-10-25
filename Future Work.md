@@ -681,3 +681,15 @@ phase-owned Vault audit request-ID filtering remain **DEFERRED** robustness work
 (PR33 NB2/NB3), requiring unchanged transport/security checks and native audit
 regression. The existing demo has separate audit storage; only same-fixture
 concurrency affects that offset-based check. Keep actual 2s/30s age tests.
+
+
+PR34 / FW-12/18/20 — dedicated pressure failure-row loss is **resolved locally**,
+final-head review pending. The lists now attach before threads/assertions; actual
+DB-pause cohorts preserve20/20 rows per stage including parsing exceptions.
+Earlier missing19-row cohorts, diagnostic preparation failure and old G14 failure
+remain retained. Full legitimate-load and telemetry requirements stay **DEFERRED**:
+complete transport-error status/body/correlation accounting and original full
+cohorts are still needed; exception type is not proof of zero exposure or a
+particular HTTP status. Native Linux and independent custody remain **NOT TESTED**.
+Next prerequisites: final-head review/merge, measured journal capacity/routed
+revocation, remaining latency attribution and complete qualification denominators.

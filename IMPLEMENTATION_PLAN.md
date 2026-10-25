@@ -846,3 +846,16 @@ JSONDecodeError each. An initial diagnostic launcher preparation failure and an
 initial unit import failure are retained separately. Four failing unit subcases
 on the old source distinguish the correction. Full tests, corrected native
 evidence and final-head independent review follow; no new DRONA paid calls.
+
+
+PR34 qualification at `ba136c2` (runtime/tests identical to `78cd9d3`):361 unit
+tests PASS; six focused pressure tests include four passing retention subcases.
+Corrected actual dependency-fault diagnostic passes all4 checks: both original
+availability assertions remain false, but all20/20 rows in each stage survive,
+including one JSONDecodeError each; exact before/after HTTP positives and native
+pause/resume observed. Source hashes, local signatures, owned image receipts and
+cleanup verified. Public full selected rows and retained failures:
+`docs/evidence/pressure-failure-evidence-qualification.json`; exact fault harness
+archived under docs/evidence. This is a report-retention repair, not full G14/
+G17/G20 acceptance or ordinary-load improvement. Final pushed-head independent
+review/merge pending; no new DRONA calls.

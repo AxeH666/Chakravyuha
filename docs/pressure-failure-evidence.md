@@ -53,7 +53,15 @@ remain retained. The corrected launcher uses the normal probe's
 unit-test launch also failed import; the corrected launch separately reproduced
 four actual regression failures. Neither harness error is a product load result.
 
-Corrected native qualification and final review are pending. Full G14/G16 and
+At corrected source `ba136c2` (runtime/tests identical to `78cd9d3`), both stages
+retained all20/20 observed attempts, including one actual parsing failure each.
+The original availability checks still failed; the four diagnostic retention/
+fault/recovery checks passed. Exact cleanup, source inputs, archived launcher
+hash, native image receipts and local signatures verified. All361 unit tests
+passed (72.434s); six focused tests include the four failure-retention subcases.
+The normal baseline,19-attempt pre-fix fault cohorts and20-attempt corrected
+fault cohorts remain separate. Their variable loop counts are not a throughput
+improvement claim. Final pushed-head review follows. Full G14/G16 and
 G01–G20/A–T/BO acceptance remain incomplete; the older failures are preserved.
 
 ## Reproduction and evidence boundaries
@@ -83,7 +91,8 @@ retry to replace a failed sample. A PASS from this diagnostic means both
 deliberately failed availability assertions retained all actual rows. The
 availability checks themselves remain false.
 
-The public qualification artifact carries every selected cohort row and hashes
+The [public qualification artifact](evidence/pressure-failure-evidence-qualification.json)
+carries every selected cohort row and hashes
 of the private originals. Native outcomes were executed by the author; the
 independent reviewer may verify public arithmetic and source binding without
 claiming to have rerun Docker. Standard Linux, independent custody, full benign
