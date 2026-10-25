@@ -49,6 +49,9 @@ def run():
             cleanup.callback(context.tracing.stop,path=str(directory/'browser-trace.zip'))
             context.route('**/*',lambda route:route.continue_() if route.request.url.startswith(lab.api.origin+'/') or route.request.url.startswith('blob:') else route.abort())
             page=context.new_page();errors=[];page.on('pageerror',lambda error:errors.append(str(error)))
+            def navigate(screen):
+                page.locator('nav a[data-screen="'+screen+'"]').click()
+                expect(page.locator('nav a[aria-current="page"]')).to_have_attribute('data-screen',screen)
             def connected(role):
                 page.locator('#access-token').fill(lab.tokens[role]);page.locator('#connect-form button').click()
                 expect(page.locator('#connection')).to_have_text('Authenticated · '+role,timeout=40000)
@@ -59,9 +62,9 @@ def run():
             connected('viewer')
             check('credentials_cleared_and_not_persisted',page.locator('#access-token').input_value()=='' and page.evaluate('localStorage.length + sessionStorage.length')==0)
             for screen in ('overview','seven-layer','rotating-world','deception','drona','simulation','vault','incident-reports'):
-                page.locator('nav a[data-screen="'+screen+'"]').click();expect(page.locator('main h1')).to_be_visible()
+                navigate(screen);expect(page.locator('main h1')).to_be_visible()
                 check('screen_'+screen,not page.locator('main').inner_text().startswith('Source unavailable'))
-            page.locator('nav a[data-screen="seven-layer"]').click()
+            navigate('seven-layer')
             geometry=page.evaluate('''() => {const svg=document.querySelector('#chakra-view'), core=document.querySelector('#drona-node'),vault=document.querySelector('#independent-vault');return {layers:[...svg.querySelectorAll('.defense-ring')].map(r=>({n:Number(r.dataset.layer),cx:Number(r.getAttribute('cx')),cy:Number(r.getAttribute('cy')),r:Number(r.getAttribute('r'))})),center:[Number(core.getAttribute('cx')),Number(core.getAttribute('cy'))],vaultOutside:!svg.contains(vault),vaultBelow:vault.getBoundingClientRect().top>=svg.getBoundingClientRect().bottom,animations:document.getAnimations().length};}''')
             report['geometry']=geometry
             check('exactly_seven_ordered_concentric_rings', [r['n'] for r in geometry['layers']]==[7,6,5,4,3,2,1] and all(r['cx']==320 and r['cy']==320 for r in geometry['layers']))
@@ -86,7 +89,7 @@ def run():
             refresh()
             payload='<img src=x onerror="window.__xss=1">'
             lab.view.analysis_transport=lambda messages:canonical(dict(narrative=payload,uncertainty='Fixture only; no provider call.',evidence_ids=[f['evidence_id'] for f in json.loads(messages[1]['content'])['observations']],recommendations=[]))
-            refresh();page.locator('nav a[data-screen="drona"]').click()
+            refresh();navigate('drona')
             check('untrusted_analysis_rendered_as_text',payload in page.locator('main').inner_text() and page.evaluate('window.__xss === undefined') and page.locator('main img').count()==0)
             lab.view.analysis_transport=None
             check('viewer_has_no_approval_or_execute_controls',page.get_by_role('button',name='Execute registered action').count()==0 and page.get_by_role('button',name='Submit signed approval',exact=True).count()==0)
@@ -104,7 +107,7 @@ def run():
             check('remote_revocation_not_process_kill',all(p['status']==403 and not p['record_returned'] and p['pid']==positive['pid'] for p in pulses) and remote.process.poll() is None)
             check('legitimate_work_exact_after_both_actions',lab.read(lab.benign,'b',True)[1].get('record')==lab.oracle['customer_b'])
             page.screenshot(path=str(directory/'outcomes.png'),full_page=True)
-            page.locator('nav a[data-screen="incident-reports"]').click()
+            navigate('incident-reports')
             with page.expect_download() as download:page.get_by_role('button',name='Download JSON').click()
             path=directory/'download.json';download.value.save_as(path);bundle=json.loads(path.read_text())
             report['export_verification']=verify(bundle,lab.report_key.public_key(),lab.native.sources,lab.native.last_tails)
