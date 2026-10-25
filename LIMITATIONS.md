@@ -489,3 +489,35 @@ reset followed by fresh reconciliation removed the retired-runtime success.
 See `docs/evidence/pr21-dashboard-summary.json` for exact revisions, corrections,
 checks and lossless reports. The Docker startup cause remains unknown; later
 successful startup is an additional observation. No failure is converted to PASS.
+
+PR21 independent review at `fb1d31d` passed with non-blocking findings. The two
+PASS exports at that head contain an **empty routing decision stream**: their
+rotation coverage derives from world observations, while the Rotating World
+screen separately verifies current router bindings. Those historical runs do
+not prove a routed request. A follow-up now exercises the actual workspace
+route; its separately retained results must establish that additional claim.
+
+World-stream counts include owner health checks and preview reads, with no
+actor discriminator. They are counts of signed observations, **not adversary
+engagement**; PR22/23 must use actor-attributed requests for engagement metrics.
+The local owner setup and HTTP API share a process/account and private state
+location. HTTP never exposes or reads the approval key, but this is **not OS or
+process isolation** of that key. A stronger deployment boundary requires separate
+operator custody/process identity. Native Vault and runtime boundaries remain
+independent; the owner/runtime-controller account remains trusted.
+
+Public failed-run reports were reviewed for known secrets and retain local paths
+and diagnostic tracebacks; raw browser traces containing authorization headers
+remain private. The authoritative result is `component_result`, not the number
+of true checks reached before an exception. Later fixes strengthen navigation,
+motion, disconnect, reset-scope and credential-absence checks without deleting
+old results. The 401 UI inconsistency (stale authenticated label after a refused
+mutation) is corrected in source; final browser evidence/review tracks its
+verification, not an assumption that native authority was bypassed.
+
+PR21 review-fix verification at `13264c5`: 214 unit and 41 native/browser checks
+passed, including two genuine routed decisions, actual ring motion, expired
+operator mutation clearing, known-secret absence and stronger reset scope.
+This resolves the empty-stream/401 integration findings for that new fixture
+run, without attributing the new coverage to old reports. Actor attribution,
+owner/API OS separation and complete cross-layer acceptance remain deferred.

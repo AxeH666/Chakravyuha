@@ -3,7 +3,17 @@
   "actual_github_pr": 20,
   "product_acceptance": "INCOMPLETE",
   "unit_tests": 214,
-  "unit_revision": "4189c75",
+  "unit_revision": "13264c5",
+  "unit_runs": [
+    {
+      "revision": "4189c75",
+      "tests": 214
+    },
+    {
+      "revision": "13264c5",
+      "tests": 214
+    }
+  ],
   "external_provider_calls": 0,
   "native_linux": "NOT TESTED",
   "independent_custody": "NOT TESTED",
@@ -19,6 +29,8 @@
         "owned_fixtures_cleaned": true
       },
       "cleanup_verified": true,
+      "error_type": "FileNotFoundError",
+      "failed_checks": [],
       "artifact": "docs/evidence/pr21-native-initial.json.gz",
       "sha256": "7976c08f4ae603d22264aa0d242465174aab1e140601cc5bde843896830f92bc",
       "gzip_sha256": "d147afbd3b7049f4f5bf9f92157e5906e5787bf45b98e25a305aa576204ccf4c"
@@ -35,6 +47,8 @@
         "remote_positive_control_reachable": true
       },
       "cleanup_verified": true,
+      "error_type": "Error",
+      "failed_checks": [],
       "artifact": "docs/evidence/pr21-native-rerun.json.gz",
       "sha256": "1cbb2f5610f72e1e97151b289fc6a03af2676748bcfb7bd50f950b5310869cac",
       "gzip_sha256": "8a1c34b72592975f4b1ecc464c4954f91ffaaafb126b6add8e1ca0ece90866ad"
@@ -50,6 +64,8 @@
         "owned_fixtures_cleaned": true
       },
       "cleanup_verified": true,
+      "error_type": "RuntimeFailure",
+      "failed_checks": [],
       "artifact": "docs/evidence/pr21-native-browser.json.gz",
       "sha256": "6965c8b06ccd3c47914d21e0dcff53948a103bee27a672ada5495d8e91bbda09",
       "gzip_sha256": "a5a480a90ec8c5191ae72d3c4c202c5c2ca6dc7ed6884fbd47058f401647aa30",
@@ -78,6 +94,8 @@
         "shell_does_not_include_incident_or_token": true
       },
       "cleanup_verified": true,
+      "error_type": "Error",
+      "failed_checks": [],
       "artifact": "docs/evidence/pr21-native-observed.json.gz",
       "sha256": "9d5b2515f11d5f38f1142de002c1723220bea28c96004af138f544a4756217cb",
       "gzip_sha256": "ce1b8faa84ba4b2dfe28e9ca51d39f896a7dcf5928513e8d3a576228ba1ee14e",
@@ -119,6 +137,8 @@
         "viewer_has_no_approval_or_execute_controls": true
       },
       "cleanup_verified": true,
+      "error_type": "AssertionError",
+      "failed_checks": [],
       "artifact": "docs/evidence/pr21-native-ui.json.gz",
       "sha256": "81190d2ea6591c0b52a42622875be80eee23bba60f9269f17515db6bddb5ab46",
       "gzip_sha256": "2fd5be411fc207be31196f40016478977acc90964370803bf34a88fd94cd7ed4",
@@ -158,6 +178,10 @@
         "shell_does_not_include_incident_or_token": true
       },
       "cleanup_verified": true,
+      "error_type": "ValueError",
+      "failed_checks": [
+        "mobile_has_no_horizontal_overflow"
+      ],
       "artifact": "docs/evidence/pr21-native-exact.json.gz",
       "sha256": "8b0c983802d60b834862bb0f7ff6811f3118edfbc2027856f94df311d257adef",
       "gzip_sha256": "62fb4a31d200bd127eb0c07715fc65761d710528d0ca1686ebc55c17e24eced6",
@@ -209,6 +233,8 @@
         "viewer_has_no_approval_or_execute_controls": true
       },
       "cleanup_verified": true,
+      "error_type": null,
+      "failed_checks": [],
       "artifact": "docs/evidence/pr21-native-responsive.json.gz",
       "sha256": "8694514e6aa2ee8ca003be4316531ca9d5f96609b2721cc2691ee409876e9b24",
       "gzip_sha256": "edc1cc72284fbb948193404d6aa2c70b6e116f555edd9dfbfc93c372d7d85269",
@@ -266,6 +292,8 @@
         "viewer_has_no_approval_or_execute_controls": true
       },
       "cleanup_verified": true,
+      "error_type": null,
+      "failed_checks": [],
       "artifact": "docs/evidence/pr21-native-final.json.gz",
       "sha256": "4138f9389a45962dd557d148d0d4cdb21ade4e5380dd168e0a5228b42981a920",
       "gzip_sha256": "4ab121e06c1a8f9f236d2af26f47302772775271dcc8b31b5f1644dba7c313c5",
@@ -275,6 +303,70 @@
         ".local/pr21-dashboard/run-04cfc238/mobile.png": "024a3c0cb3a72ebe196f4699c7d10cd5d120f60c99033250cf407d74c7c9884e",
         ".local/pr21-dashboard/run-04cfc238/download.json": "4624f22866beaf1d34c458ce2998f85a82f555b107d8a74a737fb0dee27ad8bc",
         ".local/pr21-dashboard/run-04cfc238/browser-trace.zip": "8f452b3c5cc6afc5eafdb4218620b80b7799981b1e8962d49ba8ef38f914c71b"
+      }
+    },
+    {
+      "name": "native-review-fixes",
+      "source_revision": "13264c5117df18dc05c339356c2029e17f694550",
+      "source_dirty": false,
+      "result": "PASS",
+      "true_checks": 41,
+      "total_checks": 41,
+      "checks": {
+        "actual_routed_decision_stream_observed": true,
+        "actual_verified_rotation_changes_visual_revision": true,
+        "approval_dialog_binds_registered_intent": true,
+        "browser_download_signatures_verified": true,
+        "browser_local_stop_independently_verified": true,
+        "browser_negotiated_tls13": true,
+        "browser_reset_replaces_only_registered_instance": true,
+        "completed": true,
+        "credentials_cleared_and_not_persisted": true,
+        "disconnect_clears_evidence": true,
+        "drona_exact_center_and_vault_independent": true,
+        "exactly_seven_ordered_concentric_rings": true,
+        "expired_mutation_clears_stale_authentication_and_evidence": true,
+        "failed_stop_native_instance_still_running": true,
+        "failed_stop_never_shows_success": true,
+        "fresh_reconcile_removes_retired_runtime_success": true,
+        "legitimate_work_exact_after_both_actions": true,
+        "missing_pressure_network_stays_unknown": true,
+        "mobile_has_no_horizontal_overflow": true,
+        "native_evidence_outage_clears_all_claims": true,
+        "no_animation_for_unchanged_route": true,
+        "no_browser_script_errors": true,
+        "no_known_credentials_or_protected_plaintext_displayed_or_exported": true,
+        "owned_fixtures_cleaned": true,
+        "reduced_motion_respected": true,
+        "remote_positive_control_reachable": true,
+        "remote_revocation_not_process_kill": true,
+        "screen_deception": true,
+        "screen_drona": true,
+        "screen_incident-reports": true,
+        "screen_overview": true,
+        "screen_rotating-world": true,
+        "screen_seven-layer": true,
+        "screen_simulation": true,
+        "screen_vault": true,
+        "shell_does_not_include_incident_or_token": true,
+        "source_inputs_unchanged": true,
+        "untrusted_analysis_rendered_as_text": true,
+        "viewer_has_no_approval_or_execute_controls": true,
+        "viewer_reconnect_has_evidence": true,
+        "visual_ring_motion_after_native_rotation": true
+      },
+      "cleanup_verified": true,
+      "error_type": null,
+      "failed_checks": [],
+      "artifact": "docs/evidence/pr21-native-review-fixes.json.gz",
+      "sha256": "e7ffa3a763e6f32e8183f4c7fb9e65b3a31ee9e69e24f58fb722412d4459494a",
+      "gzip_sha256": "e5955680edec43a94bb92bdb8abd75fbf28a502f2b113dfa9266d6b98ca28ec7",
+      "private_browser_artifacts": {
+        ".local/pr21-dashboard/run-ff9de737/outcomes.png": "f8cba5f9b82b48237907ecc0305c857bfe4328eaa1ab132c434048b99c336b4c",
+        ".local/pr21-dashboard/run-ff9de737/desktop.png": "f113e86381e966d2e80f6042bccfaced39873dae29580bd10a31998c07159345",
+        ".local/pr21-dashboard/run-ff9de737/mobile.png": "3705d4a401e565053089c498653b20b53e3a619fd60009b744e472f06d3a83e6",
+        ".local/pr21-dashboard/run-ff9de737/download.json": "75af0507cad3f4b01eab048bec0873dbc5c43d6102e7e0ab7c8a818882f3e50d",
+        ".local/pr21-dashboard/run-ff9de737/browser-trace.zip": "b3e67419a4c9069aba98879de88b7ed530a49b431cfcc33e1d955ed4c42784aa"
       }
     }
   ],

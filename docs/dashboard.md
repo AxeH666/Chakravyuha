@@ -28,7 +28,8 @@ stop request. Generate a 60-second approval from the local owner terminal:
 ```
 
 Paste that receipt into the approval dialog, inspect the displayed request and
-instance, then execute. The web service never receives the approval private key.
+instance, then execute. HTTP routes never receive or expose the approval private key. The local owner
+setup and API share a process/account; this is not OS-level key isolation.
 The separately registered remote request has deterministic policy approval;
 its result describes protected access loss, not killing a remote process.
 Reset archives evidence before replacing only the registered disposable instance;
@@ -61,7 +62,8 @@ PLAYWRIGHT_BROWSERS_PATH="$PWD/.local/playwright-browsers" .venv/bin/python -m p
 
 See the [official Playwright Python instructions](https://playwright.dev/python/docs/intro).
 Browser traces contain authenticated requests and stay under restrictive ignored
-`.local/pr21-dashboard/`; only reviewed redacted summaries may be published.
+`.local/pr21-dashboard/`; only reviewed reports and screenshots may be published. Failed reports retain
+local paths/tracebacks after known-secret scanning; raw browser traces remain private.
 
 Implementation choice: local JavaScript/SVG and the existing bounded Python TLS
 API replace the planning candidates React/TypeScript/FastAPI/SSE. The locked spec
@@ -99,3 +101,18 @@ execution. Generate the approval and execute promptly after startup; expiry is
 not extended by refreshing the UI. Start a fresh owned setup for another demo.
 This preserves broker freshness checks instead of making historical observations
 new authority. The browser and incident exports remain historical thereafter.
+
+World record counts include owner health/preview traffic and are not attacker
+engagement counts. The first two passing exports had an empty routing decision
+stream; their rotation category came from world observations and the UI verified
+router bindings separately. New routed-request checks are retained at their own
+source revision. Screen checks establish navigation/rendering and loaded read
+models, not complete scenario/cryptographic acceptance for every screen.
+
+After DeepSeek's initial review, `13264c5` passed 214 unit and 41 native/browser
+checks. The added routed workspace reads produce two real signed routing
+records. The browser observes seven actual ring animations after a native route
+change, proves expired operator mutation clears stale authentication/evidence,
+checks known credential/private-note absence, and verifies reset leaves both
+worlds and legitimate work intact while removing the old instance. Prior six
+FAIL and two PASS runs remain unchanged; this is the third retained PASS.

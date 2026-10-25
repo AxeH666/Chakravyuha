@@ -420,3 +420,12 @@ sources at API registration, with overlapping broker/source tests; no source
 history is filtered or re-signed to manufacture incident isolation. Generic
 trusted owner callbacks must supply source identities. Earlier deferred history
 is retained. The immutable renewed-family target issue still remains open.
+
+PR21 independent-review follow-up — DEFERRED (PR22/23/26, FW-18): distinguish
+owner preview/health requests from attacker engagement in signed world telemetry
+before computing engagement metrics; current counts include both. Keep local
+demo owner/API co-location explicit: a separate operator process/account or
+custody destination is needed before claiming OS-level approval-key isolation.
+The old PR21 exports have an empty routing decision stream; actual routed
+workspace reads and stronger browser fault/absence checks are being verified in
+a new run, not attributed retroactively. Review: `docs/reviews/pr21-independent-review.md`.
