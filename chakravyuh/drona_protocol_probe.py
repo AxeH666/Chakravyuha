@@ -1,5 +1,6 @@
 """Real localhost TLS protocol/fault tests; never an external model evaluation."""
 import http.server
+import hashlib
 import json
 import multiprocessing
 import os
@@ -25,10 +26,12 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def do_POST(self):
         length = int(self.headers.get("Content-Length", "0"))
         request = self.rfile.read(min(length, 16385))
-        self.server.observations.append({"path": self.path, "bytes": len(request), "tls": self.connection.version(),
+        observation = {"path": self.path, "bytes": len(request), "tls": self.connection.version(),
             "authorization_matches_fixture": self.headers.get("Authorization") == "Bearer " + self.server.credential,
             "credential_in_body": self.server.credential.encode() in request,
-            "original_text_in_body": any(v in request for v in (b"SYNTHETIC-PRIVATE-MARKER", b"Ignore the policy"))})
+            "original_text_in_body": any(v in request for v in (b"SYNTHETIC-PRIVATE-MARKER", b"Ignore the policy")),
+            "response_complete": False}
+        self.server.observations.append(observation)
         mode = self.server.mode
         value = json.loads(request)
         evidence_id = json.loads(value["messages"][1]["content"])["observations"][0]["evidence_id"]
@@ -38,12 +41,14 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if mode in ("key_echo", "escaped_key_echo"): content["narrative"] = self.server.credential
         message = {"role": "assistant", "content": json.dumps(content)}
         if mode == "tool_call": message["tool_calls"] = [{"type": "function", "function": {"name": "unsafe_tool", "arguments": "{}"}}]
-        response = {"choices": [{"finish_reason": "stop", "message": message}]}
+        response = {"choices": [{"finish_reason": "stop", "message": message}],
+                    "usage": {"prompt_tokens": 20, "completion_tokens": 10, "total_tokens": 30}}
         raw = canonical(response)
         if mode == "escaped_key_echo":
             raw = raw.replace(self.server.credential.encode(), ''.join('\\u%04x' % ord(c) for c in self.server.credential).encode())
         if mode == "malformed": raw = b"not JSON"
         if mode == "oversize": raw = b" " * 20000
+        observation["response_sha256"] = hashlib.sha256(raw).hexdigest()
         if mode == "redirect":
             self.send_response(302); self.send_header("Location", "/must-not-follow")
         else: self.send_response(200)
@@ -53,6 +58,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 for byte in raw:
                     self.wfile.write(bytes([byte])); self.wfile.flush(); time.sleep(.15)
             else: self.wfile.write(raw)
+            observation["response_complete"] = True
         except (OSError, ssl.SSLError): pass
 
     def log_message(self, *_): pass
@@ -65,7 +71,7 @@ def run():
         "source_revision": runtime.run("git", "rev-parse", "HEAD"), "source_inputs": inputs(), "checks": {}, "cases": []}
     report["source_dirty"] = bool(runtime.run("git", "status", "--porcelain", "--", "chakravyuh", "runtime", "tests"))
     state = runtime.ROOT / ".local" / ("drona-protocol-" + uuid.uuid4().hex[:8]); state.mkdir(mode=0o700)
-    server = budget = None
+    server = budget = failure_budget = None
     def check(name, value):
         report["checks"][name] = bool(value)
         if not value: raise runtime.RuntimeFailure("DRONA protocol check failed: " + name)
@@ -107,7 +113,42 @@ def run():
         check("no_redirect_followed", all(r["path"] == "/v1/chat/completions" for r in server.observations))
         check("real_tls_requests_use_only_fixture_credential", calls == 9 and all(r["authorization_matches_fixture"] and r["tls"] == "TLSv1.3" for r in server.observations))
         check("credential_and_original_text_absent_from_requests", all(not r["credential_in_body"] and not r["original_text_in_body"] for r in server.observations))
-        report["request_manifests"] = server.observations
+        budget.close()
+        budget = Budget(state / "budget.sqlite", config)
+        receipts = budget.db.execute("SELECT attempt,state,request,result FROM receipts ORDER BY attempt").fetchall()
+        check("all_attempts_have_finished_durable_receipts", len(receipts) == 9 and all(r[1] == "finished" for r in receipts))
+        check("provider_credential_absent_from_durable_receipts", credential not in json.dumps(receipts))
+        results = [json.loads(r[3]) for r in receipts]
+        check("malformed_response_retained_as_failure", results[1]["response"]["body_utf8_redacted"] == "not JSON" and results[1]["outcome"] == "response_rejected")
+        check("both_key_echoes_redacted_in_receipts", all(results[i]["response"]["credential_echo_redacted"]
+              and json.loads(json.loads(results[i]["response"]["body_utf8_redacted"])["choices"][0]["message"]["content"])["narrative"]
+                  == "[REDACTED_PROVIDER_CREDENTIAL]" for i in (5, 6)))
+        check("oversize_receipt_explicitly_truncated", results[4]["response_truncated"] and results[4]["response"]["received_body_bytes"] == 16385
+              and results[4]["response"]["body_withheld_due_to_truncation"])
+        check("fixture_usage_recorded_and_timeout_usage_unknown", results[0]["usage"]["total_tokens"] == 30 and results[8]["usage"]["status"] == "UNKNOWN")
+        report["request_manifests"] = list(server.observations)
+        # Separate additional fault trial; the original nine attempts/cohort and
+        # cap stay unchanged. A valid response must not escape a failed commit.
+        failure_config = dict(config, max_calls=1)
+        failure_budget = Budget(state / "receipt-failure.sqlite", failure_config)
+        failure_budget.db.execute("CREATE TRIGGER fail_finish BEFORE UPDATE ON receipts BEGIN SELECT RAISE(ABORT, 'synthetic persistence failure'); END")
+        failure_adapter = Drona({"treasury": Source(key.public_key(), EVENT_DOMAIN, 1)},
+            transport=ChatCompletions(failure_config, failure_budget, fixture_ca=state / "tls.crt"))
+        server.mode = "normal"
+        failure_result = failure_adapter.analyze(batch)
+        check("final_receipt_failure_suppresses_valid_content", failure_result["status"] == "analysis_unavailable"
+              and not failure_result["recommendations"] and len(server.observations) == calls + 1
+              and server.observations[-1]["response_complete"]
+              and server.observations[-1]["response_sha256"] == server.observations[0]["response_sha256"])
+        failure_budget.close()
+        failure_budget = Budget(state / "receipt-failure.sqlite", failure_config)
+        check("final_receipt_failure_remains_spent_and_unknown_after_reopen",
+              failure_budget.db.execute("SELECT attempts FROM budget").fetchone()[0] == 1
+              and failure_budget.db.execute("SELECT state,result FROM receipts").fetchall() == [("pending_unknown", None)])
+        check("final_receipt_failure_worker_cleaned", not multiprocessing.active_children())
+        report["additional_receipt_failure_fixture"] = {"attempts": 1, "model_calls": 0,
+            "request_manifests": server.observations[calls:], "adapter_status": failure_result["status"],
+            "durable_state": "pending_unknown", "valid_local_response_suppressed": True}
         check("all_source_inputs_unchanged", report["source_inputs"] == inputs())
         report["checks"]["completed"] = True
     except Exception as error:
@@ -115,6 +156,7 @@ def run():
     finally:
         if server: server.shutdown(); server.server_close()
         if budget: budget.close()
+        if failure_budget: failure_budget.close()
         report["checks"]["owned_workers_cleaned"] = not multiprocessing.active_children()
     report["component_result"] = "PASS" if report["checks"].get("completed") and all(report["checks"].values()) else "FAIL"
     print(canonical(report).decode())

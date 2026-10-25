@@ -744,3 +744,11 @@ the requested live evaluation. Do not execute the paid cohort before adding
 reviewed bounded evidence capture with credential redaction. The key-entry
 preparation does not resolve this gap. FW-06 and G18/G19 remain incomplete;
 independently valid local stabilization can continue under EA-01.
+
+Update, 26 October: PA-01 budget/data handling is approved and dedicated-key
+metadata verified. The receipt correction now retains bounded response/failure
+text and usage, with offline validation/review pending at final source. It cannot
+recover partial bytes lost inside a killed worker, accepts no oversized response,
+and marks absent/invalid usage unknown. Full signed live evaluation and currency
+accounting are still required. See `docs/drona-receipts.md`; neither approval nor
+this local correction closes G18/G19 or establishes provider authentication.

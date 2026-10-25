@@ -28,6 +28,7 @@ def inputs():
              *sorted((runtime.ROOT / "runtime").glob("*")),
              *sorted((runtime.ROOT / "policy").glob("*")),
              *sorted((runtime.ROOT / "tests/fixtures").glob("*")),
+             *sorted((runtime.ROOT / "tests").rglob("*.py")),
              runtime.ROOT / "contracts/business-baseline-v1.json", runtime.ROOT / "uv.lock"]
     return {str(p.relative_to(runtime.ROOT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in paths if p.is_file()}
 

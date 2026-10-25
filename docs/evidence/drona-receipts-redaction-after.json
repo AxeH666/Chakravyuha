@@ -1,0 +1,19 @@
+{
+  "source_revision": "a6842ac52775d7b3ddac71565c2ad055b00e6b96",
+  "credential_kind": "synthetic fixture only",
+  "cases": {
+    "uppercase_hex": {
+      "echo_detected": true,
+      "encoded_key_retained": false
+    },
+    "urlsafe_base64": {
+      "echo_detected": true,
+      "encoded_key_retained": false
+    },
+    "unpadded_urlsafe_base64": {
+      "echo_detected": true,
+      "encoded_key_retained": false
+    }
+  },
+  "actual_provider_calls": 0
+}

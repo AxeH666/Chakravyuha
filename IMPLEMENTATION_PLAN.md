@@ -3,13 +3,23 @@
 Post-PoC stabilization started **26 October 2026 (Asia/Kolkata)** under the
 owner's goal objective. Initial baseline is merged main `d501a96`. See
 [prioritized stabilization plan](docs/post-poc-stabilization.md) and
-[Fireworks activation](docs/drona-fireworks-activation.md). First focused branch
-`fix/drona-live-evaluation` prepares safe dedicated credential entry and records
-the verified candidate; 313 unit tests and 27 local TLS protocol checks pass at
-`7147566` (runtime/test source clean; zero provider calls). Evidence:
-`docs/evidence/drona-activation-preparation.json`. Budget/data approval, live
-response accounting, actual-provider evaluation and independent review remain
-pending. No live DRONA calls or new security-acceptance PASS are claimed.
+[Fireworks activation](docs/drona-fireworks-activation.md). Preparation PR #27
+merged as `7942d2d` after designated DeepSeek approval of `1ac0a25`; local/remote
+feature branches were removed. [Exact review and disposition](https://github.com/AxeH666/Chakravyuha/pull/27#issuecomment-6402128230).
+Its evidence retains 313 unit / 27 local TLS checks at `7147566`.
+Owner approved USD 2 / 250 attempts and data handling; dedicated-key private
+metadata is verified, authentication remains NOT TESTED. Current focused branch
+`fix/drona-evaluation-evidence` adds durable bounded request/response/usage
+receipts and setup echo/CLI regressions. At committed `129f4bd`, all 320 unit
+tests and 33 local TLS checks pass with clean runtime/test source; retained in
+`docs/evidence/drona-receipts.json`. Initial DeepSeek review at `69c3411` returned
+PASS with non-blocking findings; author diagnostics then found two synthetic
+encoded-credential leaks. Remediation at `a6842ac` passes 321 unit / 36 local TLS
+checks, including a real final-write failure fixture. Before-fix failures and
+corrected evidence are retained separately. Final pushed-head review remains
+pending; see `docs/reviews/pr28-initial-review.md`.
+Cost accounting/frozen live runner remain required. No live
+DRONA calls or new security-acceptance PASS are claimed.
 
 Planning date: **24 October 2026 (Asia/Kolkata)**. Status: **implementation authorized with owner corrections; components 01–26 integrated under EA-01 (final review/merge record below); full product acceptance incomplete; measured latency target FAIL**.
 

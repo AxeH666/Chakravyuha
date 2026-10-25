@@ -51,7 +51,24 @@ new container suite executed yet. At `7147566`, all 313 unit tests and 27 local
 TLS protocol checks passed (runtime/test source clean). The earlier working-tree
 protocol run also passed and remains privately retained with its dirty flag.
 Evidence: [preparation checks](evidence/drona-activation-preparation.json).
-Independent review and merge are pending; final review/closure belongs to the
-GitHub PR and private closure record, without changing an approved head.
-Live response accounting and the
-adversarial runner remain subsequent work, not implemented by this preparation.
+PR #27 merged as `7942d2d` after DeepSeek approval at `1ac0a25`; both feature
+branches were removed. [Review and author disposition](https://github.com/AxeH666/Chakravyuha/pull/27#issuecomment-6402128230)
+retain the non-blocking findings, including the factually incorrect claim that
+the committed `.dockerignore` was absent. Its root allowlist excludes `.local/`;
+the historical nested-bytecode defect remains a separate genuine build issue.
+
+PA-01's USD 2 / 250-attempt and data-handling proposal was explicitly approved;
+the dedicated key's private metadata was verified without displaying its value.
+The next focused PR implements per-attempt receipts, with final validation and
+independent review pending. Setup echo-fallback and CLI regression tests address
+review N1. The key check remains deliberately metadata-only: it cannot validate
+authentication or recognize every interrupted/corrupt key (N2/O1). No automatic
+key overwrite/deletion is introduced. Cost accounting and the frozen adversarial
+runner remain subsequent work; no paid DRONA call has occurred.
+
+A fresh local verification of all seven pinned historical scorecard artifacts
+at `1ac0a25` preserved the same gate states and verified the new local signature
+(expected incomplete exit 1). It is historical reconciliation, not new native
+execution. Evidence remains in `.local/stabilization-20261026/historical-scorecard/`.
+The public endpoint also negotiated verified TLS 1.3 without credentials or an
+HTTP/model request; this proves connectivity, not authenticated compatibility.
