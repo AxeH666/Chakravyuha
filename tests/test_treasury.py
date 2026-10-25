@@ -109,7 +109,7 @@ class TreasuryFailureTests(unittest.TestCase):
         fake = envelope["value"]["items"][1]["data"]["content"]["api_key"]
         headers = Message(); headers["Authorization"] = "Bearer  " + fake + " "
         self.assertEqual(self.treasury.request(bearer(headers), "GET", "/treasury/customers/a")[0], 403)
-        rows = json.loads(self.log.path.read_text())
+        rows = self.log.entries()
         event = rows[-1]["value"]["decision"]
         self.assertEqual(event["kind"], "honeytoken_reuse")
         self.assertEqual(event["principal"], "unknown")

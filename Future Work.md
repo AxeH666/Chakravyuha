@@ -693,3 +693,38 @@ cohorts are still needed; exception type is not proof of zero exposure or a
 particular HTTP status. Native Linux and independent custody remain **NOT TESTED**.
 Next prerequisites: final-head review/merge, measured journal capacity/routed
 revocation, remaining latency attribution and complete qualification denominators.
+
+
+PR35 / FW-18 — **IN PROGRESS** for measured decision/Treasury rewrite cost and
+row-quota availability. Replacement uses transactional signed entries/tips with
+8MiB logical and32MiB database-page bounds; no eviction. **DEFERRED**: exhausted
+byte-budget handling with independently protected archival/retention, remaining
+broker/operator capacities, sustained routed revoke cohorts and complete G17.
+These need native capacity/crash/consumer tests and final-head review, plus
+approved external custody before an independent-retention claim. Host power-loss
+and standard-Linux validation remain **NOT TESTED**; process-kill tests do not
+substitute for them. Preserve the original8192-row failures and old JSON.
+
+
+PR35 / FW-18 qualification update: local rewrite-cost and old row-boundary
+correction passed five native diagnostic/component suites at `f854946` (14/17/
+46/41/19 checks); final-head review/merge still required. Actual 8MiB exhaustion
+remains **DEFERRED** for durable archival/retention and availability completion;
+no history is evicted. Broker/operator capacity and full G17 remain **DEFERRED**,
+although the existing unchanged-broker-state coalescing now has a fresh native
+three-reconciliation observation. Whole-local-state deletion/rollback detection
+requires the still-unavailable independent checkpoint destination. Standard
+Linux and host power-loss validation remain **NOT TESTED**. Preserve all original
+503/degraded samples and separate before/after denominators. PR34 is merged;
+its earlier pending-review text above is historical.
+
+
+PR35 / FW-12/18 — concurrent-writer availability is **DEFERRED** for focused
+fair-admission/contention diagnosis. One full 374-test run hit SQLite's one-second
+busy timeout; three focused runs and one full serialized rerun passed unchanged.
+Cause is unresolved; concurrent artifact verification is only an observation.
+Original error, exact source and both full-run denominators are retained. This
+affects audit availability and G14/G17 qualification, not a new pass. Prerequisites:
+independent final-head review of the bounded disposition, controlled contention
+measurements and a correction that preserves finite waits, all history and no
+uncertain-operation replay. Original concurrency assertion stays enabled.

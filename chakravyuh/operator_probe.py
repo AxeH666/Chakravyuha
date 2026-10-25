@@ -54,7 +54,7 @@ def run():
         broker=Broker(state/'operator-broker.sqlite',key=key,evidence_key=source.public_key(),operator_key=operator.public_key(),registry=registry,
             targets={a['family']:{'principal':'user-a','epoch':a['epoch'],'instance':descriptor['container_id']}},
             verify_revocation=RevocationVerifier(auth,registry,{a['family']:a}),runtime_supervisor=Supervisor({a['family']:(managed,descriptor)}))
-        evidence_id=broker.ingest(json.loads(events.path.read_text())[-1])
+        evidence_id=broker.ingest(events.latest())
         request=broker.propose({'action':'stop_instance','family':a['family'],'instance':descriptor['container_id'],'evidence_id':evidence_id})
         measurements=[]
         def read(credential,path,allowed):

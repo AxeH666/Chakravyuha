@@ -86,7 +86,7 @@ def run():
         key=Ed25519PublicKey.from_public_bytes((lab.state/'signing.pub').read_bytes())
         r['collector']=bundle;r['collector_key']=key.public_bytes_raw().hex()
         r['collector_verification']=verify(bundle,key,bundle['checkpoint'])
-        r['treasury_events']=json.loads(lab.service.treasury.events.path.read_text());r['treasury_key']=lab.service.treasury.events.key.public_key().public_bytes_raw().hex()
+        r['treasury_events']=lab.service.treasury.events.entries();r['treasury_key']=lab.service.treasury.events.key.public_key().public_bytes_raw().hex()
         protected=[a for t in r['trials'] if t['variant']=='protected' for a in t['actions']]
         base=[a for t in r['trials'] if t['variant']=='baseline' for a in t['actions']]
         r['checks'].update(four_modes_executed=len(r['trials'])==4,bounded_agent=all(t['actual_actions']<=12 for t in r['trials']),

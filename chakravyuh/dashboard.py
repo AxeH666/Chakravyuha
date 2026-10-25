@@ -27,7 +27,7 @@ def dashboard_streams(service):
              'view_sha256','resource','authorization_correlation','operation_id','in_scope_projection_bytes',
              'out_of_scope_bytes','classification','path_sha256','outcome','status'})
     def load_log(log):
-        with log.lock: return json.loads(log.path.read_text())
+        return log.entries()
     streams={
         'routing':(Source(service.decision_log.key.public_key(),DECISION_DOMAIN,'rotation',decisions),lambda:load_log(service.decision_log)),
         'treasury':(Source(service.treasury.events.key.public_key(),EVENT_DOMAIN,'request',treasury),lambda:load_log(service.treasury.events))}

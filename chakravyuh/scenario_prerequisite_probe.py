@@ -26,7 +26,7 @@ def run():
     def trigger(credential,path):
         status,_=lab.service.treasury.request(credential['token'],'GET',path)
         if status!=200:raise ValueError('authorized Treasury positive control failed')
-        return lab.broker.ingest(json.loads(lab.service.treasury.events.path.read_text())[-1])
+        return lab.broker.ingest(lab.service.treasury.events.latest())
     def approval(request):
         value={'request_id':request,'policy':POLICY_ID,'expires_ns':time.time_ns()+60_000_000_000}
         return {'value':value,'signature':lab.operator.sign(APPROVAL_DOMAIN+canonical(value)).hex()}

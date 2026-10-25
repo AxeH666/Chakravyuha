@@ -940,3 +940,55 @@ WSL2 prevent calling these cohorts a formal benchmark or standard-Linux proof.
 The historical G14 failure is not causally explained or erased by later passes.
 EA-01 permits continuing finite-journal/routed-load and remaining gate work.
 Details/evidence: `docs/pressure-failure-evidence.md`; final PR34 review pending.
+
+
+PR35 measured journal root causes (merged source `6d93ee4`): router append
+latency grows from0.7–3.5ms to54–97ms around4096 rows and126–142ms just before
+8192 entries; eight of26 actual TLS/mTLS requests then visibly lack routing
+audit entries. Every permitted record stayed exact with native DB receipts;
+quiescent revoke succeeded in96.235ms. Separate actual Treasury method calls
+confirm full audit storage produces503 without projection while the encrypted
+backend remains200/exact; explicit test-log replacement isolates the cause.
+Histories were owner-seeded, not counted as actual ingress. Both owned fixture
+cleanups/source/signatures verified. These are diagnostic limitations, not
+passing G14/G16/G17/G20 or formal benchmark results.
+
+The correction under validation replaces full JSON rewriting with transactional
+SQLite appends and byte/page bounds; it does not promise unlimited retention.
+Full capacity must remain visibly failed/degraded, Treasury audit-before-delivery
+remains enforced, and no failed sample or signed entry may be removed. Local
+state rollback/host power-loss durability and independent custody remain gaps.
+Details: `docs/decision-journal.md`; native post-change checks/review pending.
+
+
+PR34 final-head review/merge is complete at `657e726` / `6d93ee4`; prior pending
+text above is historical. Full review and the bounded ignored-file access
+disclosure are retained in `docs/reviews/pr34-final-independent-review.md`.
+
+PR35 native after-fix observations (`f854946`) support the journal rewrite-cost
+correction: 4096-row appends are 7.292–25.569 ms versus 54.290–97.425 ms before;
+all eight appends at the 8190-row seed now succeed. Empty-history appends are
+6.749–11.082 ms versus 0.713–3.473 ms before, with synchronous transactional
+storage. This is not a general speedup or G16 PASS. The Treasury continues past
+8192 small entries; at 8,388,404 retained canonical bytes, real 503 refusals still
+withhold the projection and preserve history. The byte bound is finite and
+can admit fewer large entries. No archival or sustained-availability fix is
+claimed. Whole-store deletion/replacement and signed rollback still require an
+independently retained anchor; process interruption tests do not prove host
+power-loss safety. Native consumers pass focused suites, and three actual
+operator reconciliations confirm existing unchanged-state broker coalescing.
+Other journal capacities remain deferred. Public before/after cohorts are
+separate and retain all selected raw report bytes, local signatures, exact
+sources/images and cleanup. See `docs/decision-journal.md`; final review pending.
+
+
+PR35 concurrent-writer limitation (`f854946`): one of two full 374-test runs
+failed when a writer hit the one-second SQLite lock timeout at BEGIN IMMEDIATE.
+The first run overlapped artifact verification; causality is unproven. Three
+focused repeats and the serialized full rerun passed with unchanged source,
+timeout and assertions. The observable failure is a bounded audit-write refusal,
+not evidence of successful concurrent writes or sustained availability. Retain
+the failure and request explicit final-review EA-01 assessment. Fair admission/
+contention diagnosis remains follow-up; no retry of uncertain commits, timeout
+increase, dropped row, filtered result or enforcement bypass is authorized by
+this disposition. Native diagnostic PASS does not erase this unit failure.

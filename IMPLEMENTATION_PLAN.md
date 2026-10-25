@@ -859,3 +859,43 @@ cleanup verified. Public full selected rows and retained failures:
 archived under docs/evidence. This is a report-retention repair, not full G14/
 G17/G20 acceptance or ordinary-load improvement. Final pushed-head independent
 review/merge pending; no new DRONA calls.
+
+
+PR34 CLOSED — merged `6d93ee4` after DeepSeek final-head approval of `657e726`,
+independent361 unit and6 focused tests at that head. Both feature branches
+deleted. Review/disposition: https://github.com/AxeH666/Chakravyuha/pull/34#issuecomment-6404671933 .
+The helper's ignored-file metadata access is disclosed there; known-secret scan
+of both review exports found zero matches across781 values. Native execution
+remains author-reported, full acceptance incomplete.
+
+PR35 IN PROGRESS — transactional bounded decision/Treasury journal. Native
+26-request router and7-Treasury-call+1-direct-control diagnostics at `6d93ee4`
+confirm O(history) append latency and real audit-capacity degradation/refusal.
+Correct encrypted backend effects and quiescent revocation remain independent.
+The new SQLite store preserves entry domains/chains, adds signed transactional
+tips, byte/page bounds and explicit verified legacy import; consumers now use
+latest-entry or fully verified snapshot APIs. Initial373 unit tests and a later
+physical-capacity regression pass; full final-source and native qualification
+follow. No provider calls. See `docs/decision-journal.md`.
+
+
+PR35 native qualification at `f854946`: router timing/capacity 14/14,
+Treasury capacity/dashboard consumers 17/17, unchanged native Treasury 46/46,
+operator 41/41 and offline DRONA 19/19 checks PASS. All exact owned cleanup,
+source maps, image receipts and local signatures verified. Router history-cost
+improves while empty-history durable writes are slower. Old row-limit refusal
+is removed, but actual byte-budget exhaustion still visibly fails/degrades.
+The native operator confirms actual stop/access fencing and unchanged-journal
+reconciliation; offline DRONA is 200 crafted responses, zero provider calls.
+Public complete selected reports and reproducible signed receipts:
+`docs/evidence/decision-journal-qualification.json`. Final full unit results and
+final-head DeepSeek review/merge remain pending. Full v1.0 acceptance incomplete.
+
+
+PR35 final unit qualification: 374 PASS in 74.740 s on a serialized rerun. An
+earlier identical-source full run failed one four-writer test with SQLite lock
+timeout (374 tests, one error, 80.417 s); three isolated focused repeats then
+passed. No code, timeout or assertion changes; causality remains unproven.
+The failed run and all rechecks are retained in
+`docs/evidence/decision-journal-unit-results.json`. Final review must explicitly
+assess this bounded availability disposition; no merge yet.

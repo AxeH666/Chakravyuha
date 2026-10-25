@@ -84,7 +84,7 @@ def run():
         trigger_started = time.monotonic_ns()
         status, view = service.treasury.request(a["token"], "GET", "/treasury/customers/a")
         check("native_treasury_trigger", status == 200)
-        access = json.loads(events.path.read_text())[-1]
+        access = events.latest()
         evidence_id = broker.ingest(access)
         proposal = {"action": "revoke_family", "family": a["family"], "instance": descriptor["container_id"], "evidence_id": evidence_id}
         forged = json.loads(json.dumps(access)); forged["value"]["decision"]["principal"] = "synthetic-admin"
@@ -96,7 +96,7 @@ def run():
             check(name + "_denied", broker.propose(dict(proposal, **changes))["state"] == "denied")
         # A real denial is lower-confidence and needs independent approval.
         check("native_cross_scope_denial", service.treasury.request(a["token"], "GET", "/treasury/customers/b")[0] == 403)
-        denial_id = broker.ingest(json.loads(events.path.read_text())[-1])
+        denial_id = broker.ingest(events.latest())
         weak = broker.propose(dict(proposal, evidence_id=denial_id))
         check("uncertain_signal_requires_operator", weak["state"] == "awaiting_approval")
         check("unapproved_request_cannot_execute", broker.execute(weak["request_id"])["state"] == "awaiting_approval")
