@@ -38,18 +38,22 @@ Docker Desktop 4.46.0 / Engine 28.4.0 / Compose 2.39.2-desktop.1 now responds th
 | PR 11 — Trap Chamber lifecycle | [PR #11](https://github.com/AxeH666/Chakravyuha/pull/11) merged as `39eb59f4ed015925d9890a27132b9aa17e1dab9c`; independently approved head `b70cb6ef665477edd36c51479c8ea001344e2585`; branches cleaned; [review](https://github.com/AxeH666/Chakravyuha/pull/11#issuecomment-6378807823) | Independent 100 unit, 38 integrated, 12 fault and 13 additional checks passed; 47 signatures and 67 source hashes verified; three reviewer deployments cleaned.  100 unit, 38 integrated native and 12 native fault checks passed. Signed immutable identities, actual privilege/filesystem denials, real Vault-path denial with reachable positive control, reset and simultaneous-reset serialization verified. All owned containers cleaned; failed metadata/observer runs retained. Full network matrix, continuous ingestion, decapitation and Linux validation remain PR12/17/18/25. See `docs/trap-chamber.md`. |
 | PR 12 — Escape Barrier | [PR #12](https://github.com/AxeH666/Chakravyuha/pull/12) merged as `f513eaab087cf77def1693ae0cdb7bae439ad942`; approved head `046acabbbffe8dd87edb5e6c38e6de0a2d27e2f6`; branches cleaned; [independent review](https://github.com/AxeH666/Chakravyuha/pull/12#issuecomment-6379770142) | R12-01 fixed and independently re-reviewed. 114 unit, 110 network, 19 native fault, 13 guarded-recovery and 69 legacy-backup checks pass, plus actual dead-sink rejection. Five reports verify 78 source hashes each, 38 reported network signatures plus pending authorization and 21 backup signatures; all owned deployments cleaned. Exact guarded restore 96,921.121 ms; same old token source200/restored403. Guard-exit ENETUNREACH proves no outbound path to a concurrently reachable sink, not post-exit nft counters. Quarantine 5,919.610 ms is one observation under FW-14, not a latency PASS. Initial review/failures/provenance retained in `docs/evidence/pr12-*`; native Linux, daemon restart, continuous reconciliation and full gates remain outstanding. |
 | PR 13 — Pressure Shield | [PR #13](https://github.com/AxeH666/Chakravyuha/pull/13) merged as `b0696468f71267bafcd7f5b0662685de9618ff47`; independently approved head `f16ea1b1be7f1de78a9ef3be10709a0bafc0c50c`; branches cleaned; [independent review](https://github.com/AxeH666/Chakravyuha/pull/13#issuecomment-6389679370) | Pre-change arbitrary SQL caused actual database OOM and one sibling503/20; retained evidence. Finite scoped mTLS execution removes SQL sockets/passwords from untrusted apps; native receipts/Vault fences retained. Final127 unit/local-TLS/build and91 native checks pass:1,000 actions in26.544s,43/43 exact legitimate responses,2,566 signed records, current85 source hashes, customer_a recovery and source200/restored403, both deployments cleaned. Shared36 session/23 hostile DB/76 reduced-count resource/110 network/69 backup checks pass;6/6/5 exact legacy restores. Independent127 unit/91 native checks passed, but an additional native probe reproduced eight stolen-token streams starving operator revoke and legitimate login; do not merge this head. Bounded principal/global stream admissions implemented; the refined local stream regression passes44 checks with cleanup. Fresh observed full pressure/recovery rerun at current source PASS:88/88 native checks,1,000 actions in23.879s with40/40 exact legitimate parallel reads and real correlated429 refusals,2,523 signed records/215 native receipts,86 source hashes,source200/restored403,both deployments cleaned (project chakravyuh-pressure-79f3c338,17:49:56Z-17:56:24Z,EXIT=0; /tmp/chakravyuh-pr13-final-rerun.json); the earlier single-legitimate-503 run (project chakravyuh-pressure-6495b16e) is a CONFIRMED low-frequency, load-dependent availability ceiling on the trusted independent-fence path (authorization_server.py:106) with native protected-DB lock-timeout/capability-denied events in the same window and the response failing closed; the exact causal chain is UNRESOLVED and the failed run is NOT marked passing (LIMITATIONS.md). 127 unit tests pass at this source. Independent review of the exact pushed head f16ea1b APPROVED (three separate reviewer agent sessions, 2026-10-24; dedicated reviewer model unavailable due to provider errors — recorded in the PR review comment); merged into main as a working-PoC component, full-acceptance/native-Linux/independent-storage gates remain NOT TESTED and the retained 1-of-41 legitimate 503 remains the documented availability limitation in LIMITATIONS.md. Original observer/report/source preserved at e271dc5; corrected timing verified against real requests. Exploratory p95 overhead1,421.617% remains FAIL; complete acceptance not claimed. |
-| PRs 14–26 | Not started | Entire remaining sequence below is mandatory |
+| PRs 14–26 | PR14 at pushed head `de0f8a5c9604`, exact-head independent review PASS-with-non-blocking-findings; PRs 15–26 not started | PR14 review/ledger in the sections below and `docs/hall-of-mirrors.md`; entire remaining sequence is mandatory |
 | External prerequisites | Owner explicitly deferred unavailable infrastructure | See `Future Work.md`: no native Linux host/VM or independently controlled storage currently available. Continue genuine local work; provider credentials/budget remain blocked. |
 
 Live DRONA tests remain NOT TESTED until usage is approved. The provider-neutral integration and offline tests may be reviewed/merged, and dependent work may proceed where it needs only that tested interface, per the owner's explicit instruction. This does not waive any release gate. Likewise, developing a protected-copy protocol locally does not prove off-system storage independence; record the external validation separately and keep full acceptance blocked.
 
 The owner subsequently directed continuous maintenance of `Future Work.md` and `pending_answers.md`. The former records remaining work, reason, affected PR/gate, prerequisites and BLOCKED/DEFERRED/NOT TESTED status. The latter records concrete inputs for the owner to answer after waking; do not repeatedly interrupt or ask about unavailable infrastructure. Missing environments do not block unrelated local work, but no failed mandatory check is silently waived. `docs/README.md` maps documentation responsibilities.
 
-PR14 current validation:135 unit/local-transport tests and122 integrated native
-checks passed (100/100 coherence trials,10/10 exact legitimate reads,510 signed
-owner observations, real inactive-key/import/network/filesystem denials).
-Evidence: `docs/evidence/pr14-world-self.json`. The12-check native trap fault/reset regression passed with cleanup.
-Independent exact-head review is pending. EA-01 is implemented in AGENTS.md;
+PR14 current validation at pushed head de0f8a5c9604:tests.test_world 14/14,
+122 integrated native world checks (100/100 coherence trials,10/10 exact
+legitimate reads,510 signed owner observations, real inactive-key/import/network/
+filesystem denials). Evidence: `docs/evidence/pr14-final-world.json`. The12-check
+native trap fault/reset regression passed with cleanup (`pr14-final-trap-faults.json`);
+the16-check hostile-world fixture PASS (`pr14-final-world-faults.json`).
+Independent exact-head review (DeepSeek V4.1 Flash 1017 reviewer):
+PASS-with-non-blocking-findings; R14-06/07/08 corrections committed on top.
+EA-01 is implemented in AGENTS.md;
 only its source fingerprint and the containing contract digest changed. All
 locked product cases/thresholds and both v1.0 files are byte-for-byte unchanged.
 
@@ -595,13 +599,30 @@ wrong-slot create could remove the existing world via name-collision cleanup.
 Native reproductions and review are retained in docs/evidence and docs/reviews.
 These are control-boundary defects, not EA-01's accepted PR13 limitation. Fixes
 add an absolute trusted deadline, O_PATH/no-follow inode-pinned connection, a
-single permitted world slot and creation-attempt cleanup labels.137 unit tests
-pass; corrected native tests and exact-head re-review are in progress.
+single permitted world slot and creation-attempt cleanup labels. Corrected
+native tests pass at head; the exact-head re-review and its disposition are
+recorded below.
 
 Corrected author verification at final runtime source:138 unit/local-transport
 checks,122 native world checks and12 hostile-world plus12 legacy-trap checks
 PASS.100/100 coherent stateful trials,10/10 legitimate reads,510 verified signed
 observations and90 unchanged input hashes; all owned containers/networks cleaned.
 The original failures remain archived. No test threshold or enforcement relaxed.
-Independent exact-head re-review remains pending. Reports:pr14-world-corrected,
-pr14-world-faults-self andpr14-trap-corrected in docs/evidence.
+Reports:pr14-world-corrected, pr14-world-faults-self andpr14-trap-corrected in
+docs/evidence record those intermediate source fingerprints.
+
+Second independent review at9266372 (R14-04/R14-05) allowed progress with
+attributed local deltas; its findings and the platform finding were then fixed
+in commit de0f8a5c9604. Platform finding: in-container SIGSTOP/SIGKILL to
+container PID 1 is silently not honored on this WSL2/Docker Desktop host
+(bare python:3.12-slim repro exonerates chakravyuh); fixture 1 was redesigned
+to a cadence-race hostile peer with bounded retries — documented bounded
+limitation under EA-01 in LIMITATIONS.md, re-validation carried by FW-01/PR25.
+
+Exact-head verification at de0f8a5c9604:tests.test_world 14/14 OK, world_probe
+PASS (122 checks, measured with the read-only trap_lab), world_fault_probe PASS
+(16 checks; hostile won the accept slot on attempt 1 with marker verified;
+drip cut off 3,048.25ms, controlled stop verified 5,114.38ms), trap_fault_probe
+PASS (12 checks); zero leftover chakravyuh-labeled containers after each run.
+Exact-head reports: docs/evidence/pr14-final-world.json,
+pr14-final-world-faults.json, pr14-final-trap-faults.json.

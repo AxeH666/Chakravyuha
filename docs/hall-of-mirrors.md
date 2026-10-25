@@ -19,7 +19,9 @@ is not supported. PR15 adds actual session routing, transitions and rollback.
 The worker runs non-root with no network interfaces beyond loopback, read-only
 root, no capabilities, seccomp/no-new-privileges and existing128MiB/0.5CPU/32PID
 limits. Its only mounts are the read-only worker, read-only synthetic binding,
-and a private writable directory containing its Unix ingress socket. It receives
+and a read-only ingress directory whose Unix socket the worker dials (the
+decoy-side mount is read-only, so a compromised decoy cannot create, replace
+or link that socket, and cannot chmod the mount). It receives
 no protected database, Vault, backup, Docker or evidence-signing credentials.
 The worker has a two-second absolute request deadline and finite schema/storage
 bounds. The operator alone currently invokes it; PR15 supplies authenticated
@@ -61,14 +63,19 @@ The pinned Python image must already be available from the existing runtime
 setup. This command does not expose a web port; use the supplied owner client.
 Complete live routing and Poisoned Treasury composition are PR15/16 work.
 
-Validation status:135 unit/local-transport tests and122 native checks passed,
+Validation status:138 unit/local-transport tests and122 native checks passed at
+pushed head de0f8a5c9604 (source fingerprints in the report match that head),
 including100/100 coherent trials,10/10 legitimate reads and510 signed owner
-observations. See `evidence/pr14-world-self.json`. Independent review is pending. EA-01 permits continued construction with the PR13
-availability limitation; no full product scorecard PASS is claimed.
+observations. See `evidence/pr14-final-world.json` (exact-head; earlier runs
+pr14-world-self and pr14-world-corrected record intermediate source states).
+Independent review at the exact head returned PASS-with-non-blocking-findings
+(docs/reviews/pr14-independent-final-head-review.md). EA-01 permits continued
+construction with the PR13 availability limitation; no full product scorecard
+PASS is claimed.
 
 The12-check native trap fault/reset regression also passes; prior-profile
 registration, exact runtime drift rejection, reset and failure cleanup remain
-functional. See `evidence/pr14-trap-regression.json`.
+functional. See `evidence/pr14-final-trap-faults.json`.
 
 Initial independent review at4f3d341 found three native-confirmed defects in the
 trusted client/lifecycle: a dripping peer delayed stop, a socket symlink delegated
@@ -76,20 +83,24 @@ to a foreign host peer, and a wrong-slot create removed the existing decoy. Fail
 proof remains archived. The correction bounds the owner client across the whole
 HTTP response, pins a no-follow socket inode through connect and restricts world
 creation to the decoy slot. Cleanup additionally requires the exact creation
-attempt label.137 unit checks pass; native correction review is in progress.
+attempt label.
 
-Corrected hostile native regression:12/12 checks pass. The actively dripping
-peer is cut off in3,028.682ms; actual controlled stop completes4,711.872ms after
-the request began. This is a single control-availability observation, not G04's
-100-trial/p95 acceptance. The real external synthetic socket remains reachable
-before/after the denied symlink; it receives no delegated connection. Wrong-slot
-creation is denied while the original decoy still runs and serves200. All three
-fixtures removed. Run `.venv/bin/python -m chakravyuh.world_fault_probe`.
+Corrected hostile native regression at head de0f8a5c9604:16/16 checks pass
+(the original12 plus4 added RO-ingress/reverse-world checks). The actively
+dripping peer is cut off in3,048.25ms; actual controlled stop completes
+5,114.38ms after the request began. This is a single control-availability
+observation, not G04's 100-trial/p95 acceptance. The real external synthetic
+socket remains reachable before/after the denied symlink; it receives no
+delegated connection. Wrong-slot creation is denied while the original decoy
+still runs and serves200. All three fixtures removed. Run
+`.venv/bin/python -m chakravyuh.world_fault_probe`. Reports:
+`evidence/pr14-final-world-faults.json` and `evidence/pr14-final-trap-faults.json`.
 
 Corrected author verification at final runtime source:138 unit/local-transport
-checks,122 native world checks and12 hostile-world plus12 legacy-trap checks
-PASS.100/100 coherent stateful trials,10/10 legitimate reads,510 verified signed
-observations and90 unchanged input hashes; all owned containers/networks cleaned.
-The original failures remain archived. No test threshold or enforcement relaxed.
-Independent exact-head re-review remains pending. Reports:pr14-world-corrected,
-pr14-world-faults-self andpr14-trap-corrected in docs/evidence.
+checks,122 native world checks and16 hostile-world plus12 legacy-trap checks
+PASS at pushed head de0f8a5c9604.100/100 coherent stateful trials,10/10
+legitimate reads,510 verified signed observations and90 unchanged input hashes;
+all owned containers/networks cleaned. The original failures remain archived.
+No test threshold or enforcement relaxed. Prior intermediate reports
+(pr14-world-corrected, pr14-world-faults-self, pr14-trap-corrected) record
+earlier source fingerprints and are retained as history, not head proof.

@@ -63,6 +63,10 @@ while time.monotonic()<deadline:
             attempts=[];decisive=None
             for n in range(1,13):
                 if n>1:time.sleep(.15)
+                # Clear any prior attempt's marker first so a hostile
+                # classification can only rest on THIS attempt's delivery
+                # evidence, never a stale file from an earlier attempt.
+                runtime.run('docker','exec',d['container_id'],'sh','-c','rm -f /work/hostile-accepted')
                 began=time.monotonic();outcome={}
                 def request():
                     try:world_lab.request(m,d,'GET','/worlds/'+m['world_version']);outcome['accepted']=True

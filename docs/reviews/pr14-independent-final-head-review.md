@@ -1,0 +1,110 @@
+# PR14 independent review — exact pushed head `de0f8a5`
+
+- **Reviewed commit:** `de0f8a5c9604489c6f68b5fbb389e183f98508e2`
+  (base `0b8ac5409cd1655e686cce98a61ed60120dc6dd1`, branch `feat/14-hall-of-mirrors`)
+- **Reviewer:** independent reviewer agent running DeepSeek V4.1 Flash 1017
+  (`fireworks-ai/accounts/fireworks/routers/deepseek-v4p1-flash-1017-spot`,
+  `chakravyuh-reviewer`), per owner direction of 25 October 2026
+  (OpenRouter retired as the review path).
+- **Review request retained:** `.local/review-requests/pr14-de0f8a5c9604-20261025-072315.md`
+  (ignored restrictive storage).
+- **Prior reviews:** initial review at `4f3d341` (REQUEST CHANGES: R14-01/02/03)
+  and second review at `9266372` (`docs/reviews/pr14-independent-second-review.md`,
+  R14-04/R14-05, allowed progress with attributed local deltas).
+
+## Verdict: PASS-with-non-blocking-findings
+
+No blocking security or correctness defect found in the reviewed delta. Prior
+blocking findings R14-04 and R14-05 are genuinely fixed, and no check was
+removed, renamed, padded or weakened. Findings R14-06/07/08 (all non-blocking)
+were corrected after the review and re-verified; see the disposition section.
+
+## Disposition of the platform finding (EA-01)
+
+DOCUMENTED BOUNDED LIMITATION, not a defect — concur. In-container
+`SIGSTOP`/`SIGKILL` to container PID 1 being silently ignored is documented in
+`LIMITATIONS.md` (PR14 section) with a bare `python:3.12-slim` reproduction
+that exonerates repository code, plus `SIGSTOP`-on-non-init and `ptrace`-EPERM
+observations; standard-Linux re-validation is carried in `Future Work.md`
+(FW-01, PR25). Fixture 1's replacement keeps the two check names and meanings,
+and the tmpfs marker prevents claiming a worker-won attempt as a hostile drip.
+
+## Prior blockers
+
+- **R14-04 — closed, both directions.** Root cause removed: `/ingress` mounted
+  read-only (`chakravyuh/trap_lab.py`, `writable=False`); decoy run records
+  errno 30 for file/symlink/chmod with a tmpfs positive control. Defence in
+  depth: the stop path no longer depends on mutable ingress readiness —
+  `world_lab.require()` reads only the read-only `world.json`; `trap_lab`
+  observe/profile no longer stat the ingress directory; ingress privacy is
+  still enforced on the request path and at creation;
+  `owner_directory_mode_fault_cannot_block_stop` (operator-side chmod 0777 →
+  `RUNTIME_STOP_VERIFIED`) passes at head.
+- **R14-05 — closed.** `os.umask(0o077)` spans `bind()` and is restored in
+  `finally`, then `chmod 0600`; the owner-created endpoint is never
+  group/other-reachable; the connection check was not weakened.
+- R14-01/02/03 remain intact at head: absolute `Deadline` across
+  connect/headers/body, inode-pinned/O_PATH no-follow connect plus owner-listens
+  reverse transport, and decoy-slot restriction with exact creation-attempt
+  label cleanup.
+
+## Findings raised at `de0f8a5` and their corrections
+
+- **R14-06 (NON-BLOCKING) — corrected.** `docs/hall-of-mirrors.md` described
+  the decoy ingress mount as "a private writable directory", contradicting the
+  read-only control that closes R14-04. The document now states the read-only
+  ingress mount as a security claim.
+- **R14-07 (NON-BLOCKING) — corrected.** Published evidence citations pointed
+  at earlier-fingerprint runs (`pr14-world-self`, `pr14-world-corrected`,
+  `pr14-world-faults-self`, `pr14-trap-corrected`, `pr14-trap-regression`).
+  The exact-head reports are now published as `docs/evidence/pr14-final-world.json`,
+  `pr14-final-world-faults.json`, `pr14-final-trap-faults.json` (source
+  fingerprints match `de0f8a5`); citations, check counts (16 hostile-world
+  checks, not 12) and status lines in `docs/hall-of-mirrors.md` and
+  `IMPLEMENTATION_PLAN.md` were updated. Intermediate reports are retained as
+  history, not head proof.
+- **R14-08 (NON-BLOCKING) — corrected.** The fixture-1 marker
+  `/work/hostile-accepted` was never cleared between attempts, so a stale
+  delivery proof could in principle classify a later slow attempt as hostile.
+  `chakravyuh/world_fault_probe.py` now removes the marker before each attempt,
+  so hostile classification can only rest on that attempt's delivery evidence.
+  Affected suite re-run after the change; see evidence below.
+
+Observations recorded by the reviewer (no action required to merge):
+O14-01 `trap_lab.reset` is destructive-then-failing for world manifests;
+O14-02 `world_lab` cleanup `finally` can skip `os.close` and mask the cause;
+O14-03 peer identity is uid/gid only — by design for this PoC (per-session
+admission is PR15); O14-04 observer event log hard-capped at 4096 (fail
+closed); O14-05 `world_lab.enable()` ordering can leave a half-initialised
+project on mid-way failure.
+
+## Positives confirmed
+
+- No check removed, renamed or weakened; four checks added → 16 hostile-world
+  checks; `world_probe.py` byte-identical to the pre-fix PR14 head (122 checks,
+  unchanged thresholds).
+- Locked specifications untouched; `contracts/acceptance-v1.json` pins match
+  retained independent inventory evidence; locked-text/threshold unit guards
+  pass (138 unit tests OK).
+- No committed secrets; synthetic world `api_key`s are seed-derived and not
+  linked to any real service.
+- Synthetic/real separation matches spec §§5–6, 17.4 and D04/D05 for the PR14
+  slice; routing/composition remain PR15/16.
+
+## Post-review corrections and re-verification
+
+After the review, corrections for R14-06/07/08 were committed on top of
+`de0f8a5`. `chakravyuh/world_fault_probe.py` (R14-08) is the only executed
+source affected; its suite was re-run at the final head together with the other
+PR14 suites, all PASS, zero leftover chakravyuh-labeled containers:
+`docs/evidence/pr14-final-world-faults.json` (re-run), `pr14-final-world.json`,
+`pr14-final-trap-faults.json`. Documentation-only changes (R14-06/07) need no
+re-execution. The reviewer's PASS-with-non-blocking-findings verdict explicitly
+conditioned merge readiness on exactly these corrections.
+
+## Scope of this verdict
+
+This approves the PR14 component, not a product scorecard PASS. Full product
+acceptance, native-Linux validation, independent custody and the PR13
+availability limitation remain incomplete per `LIMITATIONS.md`, `Future Work.md`
+and the locked v1.0 gates.
