@@ -1,0 +1,37 @@
+test_committed_transition_identity_cannot_be_reused (tests.test_router.RollbackRegressionTests.test_committed_transition_identity_cannot_be_reused) ... FAIL
+test_repeated_rollback_consumes_ancestry_without_forward_toggle (tests.test_router.RollbackRegressionTests.test_repeated_rollback_consumes_ancestry_without_forward_toggle) ... FAIL
+test_rollback_does_not_revalidate_stale_aba_expectation (tests.test_router.RollbackRegressionTests.test_rollback_does_not_revalidate_stale_aba_expectation) ... FAIL
+
+======================================================================
+FAIL: test_committed_transition_identity_cannot_be_reused (tests.test_router.RollbackRegressionTests.test_committed_transition_identity_cannot_be_reused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/axehe/chakravyuha/tests/test_router.py", line 477, in test_committed_transition_identity_cannot_be_reused
+    with self.assertRaises(RouterFailure):self.router.commit_transition(repeated,healthy=True,expect_version=first['route_version'])
+AssertionError: RouterFailure not raised
+
+======================================================================
+FAIL: test_repeated_rollback_consumes_ancestry_without_forward_toggle (tests.test_router.RollbackRegressionTests.test_repeated_rollback_consumes_ancestry_without_forward_toggle)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/axehe/chakravyuha/tests/test_router.py", line 471, in test_repeated_rollback_consumes_ancestry_without_forward_toggle
+    self.assertEqual(current['world_version'],world)
+AssertionError: 'world-c' != 'world-a'
+- world-c
+?       ^
++ world-a
+?       ^
+
+
+======================================================================
+FAIL: test_rollback_does_not_revalidate_stale_aba_expectation (tests.test_router.RollbackRegressionTests.test_rollback_does_not_revalidate_stale_aba_expectation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/axehe/chakravyuha/tests/test_router.py", line 460, in test_rollback_does_not_revalidate_stale_aba_expectation
+    with self.assertRaises(RouterFailure):
+AssertionError: RouterFailure not raised
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.127s
+
+FAILED (failures=3)

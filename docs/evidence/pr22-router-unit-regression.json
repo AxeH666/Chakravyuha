@@ -1,0 +1,25 @@
+{
+  "component": 22,
+  "scope": "hermetic prerequisite regression, not native security acceptance",
+  "before": {
+    "production_revision": "fc423f2584e61a9635f392038c70fad6ee739498",
+    "test_status": "three new uncommitted regression cases against unchanged production source",
+    "result": "FAIL",
+    "failed_cases": 3,
+    "artifact": "docs/evidence/pr22-router-unit-before.txt",
+    "sha256": "ba54d0c45e73b93ae1d8f42fb54ced4d6f22f2c0c082e0c7f860033290e5eeb1"
+  },
+  "after": {
+    "result": "PASS",
+    "unit_tests": 217,
+    "source_status": "uncommitted implementation at unit execution",
+    "source_inputs": {
+      "chakravyuh/router.py": "31ed269e831070ce4ae86006004be5488ecad5965a9bd0d66b78b2d058ffbbef",
+      "chakravyuh/router_probe.py": "38d20135f49d70d9e488399e3ea78b9a799f7d27c9678fd5e978944755aba911",
+      "tests/test_router.py": "b134141189433281af867bf037c734e0ac86324901252e382336e2f7ac22b857"
+    },
+    "unit_log_sha256": "b4d416b7e958249a4e6c0b86c8e6048504217f67fc90fe35e40c6e52fc839ee2"
+  },
+  "native_validation": "PENDING",
+  "independent_review": "PENDING"
+}

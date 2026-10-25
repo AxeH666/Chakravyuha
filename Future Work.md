@@ -427,5 +427,13 @@ before computing engagement metrics; current counts include both. Keep local
 demo owner/API co-location explicit: a separate operator process/account or
 custody destination is needed before claiming OS-level approval-key isolation.
 The old PR21 exports have an empty routing decision stream; actual routed
-workspace reads and stronger browser fault/absence checks are being verified in
-a new run, not attributed retroactively. Review: `docs/reviews/pr21-independent-review.md`.
+workspace reads and stronger browser fault/absence checks were verified at
+`13264c5` (41 checks), not attributed retroactively. Review: `docs/reviews/pr21-independent-review.md`.
+
+FW-19 / PR22 correction is implemented and unit-verified (217 tests), but native
+healthy-world and independent review remain pending. Three pre-fix failing unit
+regressions are retained. Rollback uses a new unique transition ID and explicit
+parent ancestry; stale expectations never regain authority. Legacy history
+without parent metadata cannot supply inferred deeper ancestry. Keep the item
+DEFERRED until native scenario validation/review is recorded; no old result is
+relabeled and original route-version-reuse assertions are explicitly corrected.

@@ -521,3 +521,15 @@ operator mutation clearing, known-secret absence and stronger reset scope.
 This resolves the empty-stream/401 integration findings for that new fixture
 run, without attributing the new coverage to old reports. Actor attribution,
 owner/API OS separation and complete cross-layer acceptance remain deferred.
+
+PR22 FW-19 correction in progress: three new hermetic regressions reproduced
+stale ABA acceptance, rollback toggling forward and duplicate transition IDs
+against production `fc423f2`; their FAIL transcript is retained in
+`docs/evidence/pr22-router-unit-before.txt`. The implementation now gives every
+rollback a fresh route/CAS identity, refuses previously committed IDs and records
+an explicit parent consumed by rollback. All 217 unit tests pass with recorded
+source fingerprints; native healthy-world validation and independent review are
+pending. Old assertions that required reusing the original route ID represented
+the defect; they now require a distinct transition ID and the original world's
+content/lifetime. No quantitative target is changed. Historical rows without
+parent metadata do not invent ancestry; deeper legacy rollback is unavailable.
