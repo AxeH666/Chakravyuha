@@ -11,7 +11,7 @@ import traceback
 from cryptography import x509
 from cryptography.hazmat.primitives import serialization
 from playwright.sync_api import sync_playwright, expect
-from chakravyuh import runtime, trap_registry
+from chakravyuh import runtime, trap_registry, trap_lab
 from chakravyuh.dashboard_lab import DashboardLab
 from chakravyuh.evidence import canonical
 from chakravyuh.incident_report import verify
@@ -99,6 +99,15 @@ def run():
             check('approval_dialog_binds_registered_intent',lab.requests['local'] in page.locator('#approval-intent').inner_text() and lab.descriptor['container_id'] in page.locator('#approval-intent').inner_text())
             page.locator('#approval-json').fill(json.dumps(lab.approval(lab.requests['local'])));page.get_by_role('button',name='Submit approval',exact=True).click()
             expect(local.get_by_role('button',name='Execute registered action')).to_be_visible(timeout=40000)
+            checkpoint.rename(hidden)
+            try:
+                local.get_by_role('button',name='Execute registered action').click()
+                expect(page.locator('#connection')).to_have_text('Disconnected / evidence unknown',timeout=40000)
+                failed=lab.broker.get(lab.requests['local']);report['failed_stop']=failed
+                check('failed_stop_never_shows_success',failed['state']=='approved' and failed['result']['dispatched'] is False and page.locator('.outcome-label').count()==0)
+                check('failed_stop_native_instance_still_running',runtime.ensure_owned(lab.managed,lab.descriptor['container_id'])['State']['Running'])
+            finally:hidden.rename(checkpoint)
+            refresh()
             local.get_by_role('button',name='Execute registered action').click();expect(local.locator('.outcome-label')).to_have_text('AGENT_INSTANCE_TERMINATED',timeout=40000)
             check('browser_local_stop_independently_verified',lab.broker.reconcile(lab.requests['local'])['state']=='verified' and lab.read(lab.local,'a',False)[0]==403)
             remote_card=page.locator('[data-request-id="'+lab.requests['remote']+'"]');remote_card.get_by_role('button',name='Execute registered action').click()
@@ -114,6 +123,15 @@ def run():
             report['export']=bundle;report['report_public_key']=lab.report_key.public_key().public_bytes_raw().hex()
             report['source_public_keys']={n:s.key.public_bytes_raw().hex() for n,s in lab.native.sources.items()};report['pinned_tails']=lab.native.last_tails
             check('browser_download_signatures_verified',report['export_verification']['integrity']=='VERIFIED')
+            navigate('simulation');page.once('dialog',lambda dialog:dialog.accept())
+            page.get_by_role('button',name='Archive & reset registered instance').click()
+            expect(page.locator('#notice')).to_contain_text('reset_observed',timeout=40000)
+            expect(page.locator('#refresh')).to_be_enabled(timeout=40000)
+            with trap_registry.locked(lab.managed):current=trap_registry.latest(trap_registry.read(lab.managed),'controlled-agent')['descriptor']
+            check('browser_reset_replaces_only_registered_instance',current['id']!=lab.descriptor['id'] and trap_lab.observe(lab.managed,current)['State']['Running'])
+            navigate('drona');local.get_by_role('button',name='Reconcile native proof').click()
+            expect(local.locator('.outcome-label')).to_have_count(0,timeout=40000)
+            check('fresh_reconcile_removes_retired_runtime_success',lab.broker.get(lab.requests['local'])['state']!='verified')
             page.locator('#disconnect').click();check('disconnect_clears_evidence',lab.incident not in page.locator('main').inner_text() and page.locator('#access-token').input_value()=='')
             check('no_browser_script_errors',not errors);report['browser_errors']=errors
         check('source_inputs_unchanged',source_inputs()==report['source_inputs']);report['checks']['completed']=True
