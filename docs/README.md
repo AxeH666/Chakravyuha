@@ -41,3 +41,5 @@ without falsely claiming a separate GitHub identity when a separate agent used
 the same repository account.
 
 - `runtime-supervisor.md`: registered runtime authority, fresh outcome verification, fixed cohorts and fault reproduction (PR18).
+
+- `drona-adapter.md`: minimal evidence, provider transport/budgets, read-only CLI and offline/native validation boundaries (PR19).
