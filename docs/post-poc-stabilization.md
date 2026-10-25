@@ -18,7 +18,7 @@ been re-executed in this stabilization phase. Preserve old signed artifacts.
 | 1 — integration prerequisite | PA-01/FW-06: no live provider; G18/G19 untested. Existing transport discards usage and rejected payloads. | Private dedicated credential entry; approved configuration; safe per-attempt evidence/cost capture; freeze and run >=200 actual adversarial cases after approval. Offline checks first. |
 | 2 — confirmed reproducibility defect | Final CEO review NB1/NB2: nested host bytecode enters images; base/PQC source modes remain checkout-dependent. FW-20. | Exclude host caches and normalize public source modes. Build from clean/restrictive checkouts and verify non-root readability plus denied writes without altering private mounts. |
 | 3 — performance bottleneck, cause incomplete | Historical G16 FAIL: 1487.758% p95 overhead from all 60 baseline/60 protected samples. Earlier authorization cohorts also fail; these are different cohorts. FW-09/14/20. | Profile each request stage, connections, authorization, DB/Vault and durable evidence under a frozen matched workload. Keep authorization fresh; retain raw latencies and every failure. |
-| 4 — reliability defect / uncertain startup cause | G14 retained 40/41 legitimate-read failure under load; separate Compose startup failure has no stderr. Readability defect was corrected, but original startup cause remains unknown. FW-12/16/18. | Capture bounded private subprocess diagnostics; reproduce load with simultaneous legitimate workflows and lock/transport/effect timings. Do not count retries as replacements. |
+| 4 — reliability defect / uncertain startup cause | G14 retained 40 successful legitimate reads out of 41 under load (one failure); separate Compose startup failure has no stderr. Readability defect was corrected, but original startup cause remains unknown. FW-12/16/18. | Capture bounded private subprocess diagnostics; reproduce load with simultaneous legitimate workflows and lock/transport/effect timings. Do not count retries as replacements. |
 | 5 — false-positive risk | Policy v1 revoked an eligible Treasury reader; v2 corrected it. Three wrong-scope reads can still approve revocation; approval is not dispatch. G12/G13, FW-18. | Broader frozen benign/admin/burst/wrong-scope cohorts, >=500 sessions; observe proposals, approvals, executions and actual permitted-work outcomes separately. |
 | 6 — bounded-capacity availability risk | Decision log cap 8192, shared broker journal and unmeasured history-scan latency. FW-18; G14/G17/G20. | Measure exhaustion and concurrent revoke behavior. Preserve durable evidence and visible unknown/degraded states; design bounded archival/recovery only from observations. |
 | 7 — recovery and in-flight revocation gaps | Pending DB/Vault handles, crashed runner markers, startup reconciliation and routed-request revoke races. FW-08/12/18; G02/G03/G20. | Native crash/restart and in-flight cohorts with independent DB/Vault/runtime receipts. A timeout or HTTP close cannot prove fencing. |
@@ -97,3 +97,22 @@ First real Fireworks pilot at `120af24` returned HTTP401 for an invalid key.
 One attempt/USD0.008 reservation retained with unknown billing; zero live
 adversarial cases. PR32 adds reviewed bounded credential recovery before another
 pilot. This updates the earlier historical zero-call status without erasing it.
+
+
+PR33 merged as `e822ce8` after final-head DeepSeek review at `55abc01`; feature
+branches were removed. The completed-response cleanup defect is fixed, with
+360 unit /18 TLS /82 native resource /23 native fault checks passing. Reduced
+p95 remains above the locked target; no uniform speedup or G16 PASS is claimed.
+The fresh pressure/recovery regression at merged `e822ce8` passed88 checks,
+including1000 actual hostile actions in21.019s,43/43 exact simultaneous legitimate
+reads,30/30 and30/30 exact cgroup-pressure reads, and local restore. It does not
+erase the earlier G14 failure or replace the full qualification cohorts.
+
+PR34 addresses a reproduced failure-accounting defect: two pressure stages
+attached legitimate attempt lists only after success assertions, losing them
+on failure. Separate actual database-pause probes reproduced missing19-attempt
+lists in both stages (one JSONDecodeError each); the database recovered and
+positive controls passed. Preserve those deliberately faulted runs separately
+from ordinary-load evidence. Provider activation still awaits a replacement
+dedicated key; no new DRONA calls were made. Journal-capacity/routed-load,
+remaining latency attribution and complete gate reruns are subsequent work.

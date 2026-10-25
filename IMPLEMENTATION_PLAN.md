@@ -829,3 +829,33 @@ p95 protected/baseline 176.487258/8.981101ms. G16 remains FAIL (1865.096% overhe
 Earlier cohorts and failures remain separate. Evidence:
 `docs/evidence/vault-transport-cleanup-qualification.json`. Full acceptance remains
 incomplete; final-head review/merge pending, no new DRONA calls.
+
+
+PR33 CLOSED — merged as `e822ce80705e1b777d7ebeb04c23d06d12ebf1de` after
+DeepSeek final-head PASS-with-non-blocking-findings at `55abc01`, independently
+360 unit /18 focused TLS tests. Both feature branches deleted; remote tracking
+pruned. Full report and author dispositions: `docs/reviews/pr33-final-independent-review.md`.
+Earlier pending-review entries are historical. G16 remains FAIL.
+
+PR34 IN PROGRESS — retain legitimate pressure attempts before threads/assertions.
+Normal merged-main pressure/recovery baseline:88/88 native checks,1000 actions
+in21.019s,43/43 exact concurrent legitimate reads,30/30+30/30 cgroup-pressure
+reads, verified local restore and exact fixture cleanup. A separate real database
+pause reproduced missing19-attempt lists in both stages, including one actual
+JSONDecodeError each. An initial diagnostic launcher preparation failure and an
+initial unit import failure are retained separately. Four failing unit subcases
+on the old source distinguish the correction. Full tests, corrected native
+evidence and final-head independent review follow; no new DRONA paid calls.
+
+
+PR34 qualification at `ba136c2` (runtime/tests identical to `78cd9d3`):361 unit
+tests PASS; six focused pressure tests include four passing retention subcases.
+Corrected actual dependency-fault diagnostic passes all4 checks: both original
+availability assertions remain false, but all20/20 rows in each stage survive,
+including one JSONDecodeError each; exact before/after HTTP positives and native
+pause/resume observed. Source hashes, local signatures, owned image receipts and
+cleanup verified. Public full selected rows and retained failures:
+`docs/evidence/pressure-failure-evidence-qualification.json`; exact fault harness
+archived under docs/evidence. This is a report-retention repair, not full G14/
+G17/G20 acceptance or ordinary-load improvement. Final pushed-head independent
+review/merge pending; no new DRONA calls.

@@ -69,3 +69,6 @@ the same repository account.
 - [vault-transport-reuse.md](vault-transport-reuse.md): bounded issuer connections, native authority regressions, retained startup failure and separate reduced latency cohorts (PR33).
 - [reviews/pr32-independent-review.md](reviews/pr32-independent-review.md): final PR32 reviewer verdict and author disposition.
 - [reviews/pr33-initial-independent-review.md](reviews/pr33-initial-independent-review.md): initial PR33 review; later source changes require a fresh final-head review.
+
+- [reviews/pr33-final-independent-review.md](reviews/pr33-final-independent-review.md): final pushed-head approval, merge closure and author dispositions.
+- [pressure-failure-evidence.md](pressure-failure-evidence.md): normal pressure/recovery regression, separately injected native failures, failure-retention correction and unchanged acceptance limits (PR34).
