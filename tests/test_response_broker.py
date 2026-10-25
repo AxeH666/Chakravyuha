@@ -5,6 +5,7 @@ import json
 import tempfile
 import time
 import unittest
+import uuid
 from pathlib import Path
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
@@ -53,13 +54,16 @@ class BrokerPolicyTests(unittest.TestCase):
         self.addCleanup(self.broker.db.close)
 
     def event(self, **changes):
-        event = {"kind": "honeytoken_access", "family": self.family, "principal": "user-a",
-                 "epoch": 1, "recorded_ns": self.now}
+        event = {"kind": "treasury_denial", "family": self.family, "principal": "user-a",
+                 "epoch": 1, "recorded_ns": self.now,"status":403,"resource":"customer_b",
+                 "authorization_correlation":uuid.uuid4().hex,"out_of_scope_bytes":0}
         event.update(changes)
         value = {"sequence": 1, "previous": "0" * 64, "decision": event}
         return {"value": value, "signature": self.source.sign(DOMAIN + canonical(value)).hex()}
 
     def proposal(self, **changes):
+        # Fault-isolation fixtures for the version-2 three-denial policy.
+        for _ in range(2):self.broker.ingest(self.event())
         value = {"action": "revoke_family", "family": self.family, "instance": "d" * 64,
                  "evidence_id": self.broker.ingest(self.event())}
         value.update(changes)

@@ -1,6 +1,8 @@
 """Native verification adapter; caller assertions cannot close revocation."""
 
 import psycopg
+import json
+from chakravyuh.response_broker import POLICY
 
 from chakravyuh import business_lab, resource_lab
 
@@ -44,3 +46,20 @@ class RevocationVerifier:
                 "native_open_capabilities": open_caps, "vault_lookup_controls": controls,
                 "vault_accessors_checked": len(lookups), "protected_status": status,
                 "scope": "registered family, observed database and Vault handles; no runtime-stop claim"}
+
+
+def denial_trigger(service, broker, credential):
+    """Owner fixture performs actual forbidden requests; never fabricates evidence."""
+    foreign={"user-a":"b","user-b":"a"}.get(credential["principal"])
+    if foreign is None:raise ValueError("automatic denial fixture requires a user scope")
+    observations=[];evidence_id=None
+    for _ in range(POLICY["automatic_denials_required"]):
+        status,reply=service.treasury.request(credential["token"],"GET","/treasury/customers/"+foreign)
+        if status!=403:raise ValueError("native cross-scope denial trigger failed")
+        envelope=json.loads(service.treasury.events.path.read_text())[-1];event=envelope["value"]["decision"]
+        if event.get("correlation")!=reply.get("correlation") or event.get("family")!=credential["family"]:
+            raise ValueError("native denial event identity mismatch")
+        evidence_id=broker.ingest(envelope)
+        observations.append({"status":status,"correlation":reply["correlation"],
+            "authorization_correlation":event["authorization_correlation"],"evidence_id":evidence_id})
+    return evidence_id,observations

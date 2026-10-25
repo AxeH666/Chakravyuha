@@ -533,3 +533,25 @@ pending. Old assertions that required reusing the original route ID represented
 the defect; they now require a distinct transition ID and the original world's
 content/lifetime. No quantitative target is changed. Historical rows without
 parent metadata do not invent ancestry; deeper legacy rollback is unavailable.
+
+## PR22 prerequisite — authorized Treasury delivery triggered automatic revocation
+
+Observed at `972ca40` on isolated owned native fixtures: an explicitly eligible
+user-b read its permitted mixed Treasury view, then a proposal citing that signed
+access event caused policy v1 to revoke the family automatically. The legitimate
+follow-up was HTTP 403, not exact allowed work. This concretely confirms the
+previously disclosed PR17 trigger risk; it is not a passing false-alarm gate.
+The same run verified renewed-epoch local containment and old-approval refusal,
+but final report construction also failed on a collector/response correlation
+mismatch. The cause of that mismatch is not yet determined; cleanup passed.
+Evidence: `docs/evidence/pr22-prerequisite-before-policy-summary.json` and its
+lossless retained FAIL report.
+
+Policy v2 is being verified: an authorized view does not automatically approve
+revocation. Automatic revocation instead requires three distinct fresh signed
+403 cross-scope authorization receipts for the same user family/epoch, including
+independent authorization correlations, reverified at dispatch. Other evidence
+requires a separately signed operator approval. This corrects a false-positive
+trigger without weakening actual authorization, Vault or runtime enforcement.
+All old policy-v1 runs remain bound to their original revisions; no old benign
+cohort is reclassified as covering authorized Treasury readers.

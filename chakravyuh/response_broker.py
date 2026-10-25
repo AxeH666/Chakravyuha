@@ -25,8 +25,8 @@ from chakravyuh.treasury import EVENT_DOMAIN as SOURCE_DOMAIN
 
 DOMAIN = b"CHAKRAVYUH-RESPONSE-BROKER-v1\0"
 APPROVAL_DOMAIN = b"CHAKRAVYUH-RESPONSE-APPROVAL-v1\0"
-POLICY = {"version": 1, "actions": ["revoke_family", "stop_instance", "quarantine_instance"],
-          "automatic": ["honeytoken_access"], "max_evidence_age_seconds": 120,
+POLICY = {"version": 2, "actions": ["revoke_family", "stop_instance", "quarantine_instance"],
+          "automatic": ["treasury_denial"], "automatic_denials_required": 3, "max_evidence_age_seconds": 120,
           "runtime_requires_operator_approval": True}
 POLICY_ID = hashlib.sha256(canonical(POLICY)).hexdigest()
 
@@ -133,7 +133,7 @@ class Broker:
             if hashlib.sha256(canonical(envelope)).hexdigest()!=evidence_id:raise ValueError("evidence digest changed")
             self.evidence_key.verify(bytes.fromhex(envelope["signature"]),SOURCE_DOMAIN+canonical(envelope["value"]))
             event=envelope["value"]["decision"]
-            if (type(event.get("recorded_ns")) is not int
+            if (not isinstance(event,dict) or type(event.get("recorded_ns")) is not int
                     or not 0 <= self.now_ns()-event["recorded_ns"] <= POLICY["max_evidence_age_seconds"]*1_000_000_000):
                 raise ValueError("evidence freshness")
             return event
@@ -193,6 +193,32 @@ class Broker:
             raise BrokerDenied("target is no longer active at the approved epoch")
         return event
 
+    def _automatic(self, payload, event):
+        """Three distinct signed cross-scope denials; delivery is not misuse.
+
+        Every counted receipt is reverified at use, belongs to this live target
+        epoch, and has an independent authorization correlation. Caller/model
+        assertions, repeated envelope ingestion and owner health traffic do not
+        count. Other evidence still permits a separately approved action.
+        """
+        principal=event.get("principal")
+        foreign={"user-a":"customer_b","user-b":"customer_a"}.get(principal)
+        def qualifies(candidate):
+            return (foreign is not None and candidate.get("kind") in POLICY["automatic"]
+                and candidate.get("family")==payload["family"] and candidate.get("principal")==principal
+                and type(candidate.get("epoch")) is int and candidate.get("epoch")==event.get("epoch") and candidate.get("resource")==foreign
+                and type(candidate.get("status")) is int and candidate.get("status")==403
+                and type(candidate.get("out_of_scope_bytes")) is int and candidate.get("out_of_scope_bytes")==0
+                and identifier(candidate.get("authorization_correlation")))
+        if payload["action"]!="revoke_family" or not qualifies(event):return False
+        receipts=set()
+        for row in self.db.execute("SELECT id FROM evidence"):
+            try:candidate=self._stored_event(row[0])
+            except BrokerDenied:continue
+            if qualifies(candidate):receipts.add(candidate["authorization_correlation"])
+            if len(receipts)>=POLICY["automatic_denials_required"]:return True
+        return False
+
     def propose(self, payload):
         with self.lock:
             # Validate before deriving a digest; no arbitrary model text enters
@@ -215,7 +241,7 @@ class Broker:
                 self._event(request_id, "requested", {"proposal_sha256": hashlib.sha256(canonical(payload)).hexdigest()})
                 try:
                     event = self._context(payload)
-                    automatic = payload["action"] == "revoke_family" and event["kind"] in POLICY["automatic"]
+                    automatic = self._automatic(payload,event)
                     state = "approved" if automatic else "awaiting_approval"
                 except BrokerDenied:
                     state = "denied"
@@ -266,7 +292,7 @@ class Broker:
             payload = json.loads(row["payload"])
             try:
                 event = self._context(payload)
-                if not row["approval"] and (payload["action"] != "revoke_family" or event["kind"] not in POLICY["automatic"]):
+                if not row["approval"] and not self._automatic(payload,event):
                     raise BrokerDenied("operator approval required")
                 if row["approval"]:
                     self._verify_stored_approval(request_id, row["approval"])

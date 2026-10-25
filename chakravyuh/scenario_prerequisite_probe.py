@@ -5,7 +5,7 @@ from pathlib import Path
 import time
 import traceback
 
-from chakravyuh import runtime, trap_lab
+from chakravyuh import runtime, trap_lab, evidence_lab
 from chakravyuh.dashboard_lab import DashboardLab
 from chakravyuh.evidence import canonical
 from chakravyuh.incident_report import verify
@@ -65,7 +65,24 @@ def run():
         status,body=lab.read(benign,'b',True)
         report['benign_followup']={'status':status,'exact':body.get('record')==lab.oracle['customer_b']}
         check('benign_mixed_view_does_not_automatically_revoke',result['state']=='awaiting_approval' and status==200 and body.get('record')==lab.oracle['customer_b'],retain_failure=True)
-        bundle=lab.native();report['export']=bundle
+        # The recorder receives the session outbox asynchronously. A missing or
+        # contradictory correlation stays unavailable, never a fabricated PASS.
+        # Retain every failed readiness observation; do not repeat business work.
+        deadline=time.monotonic()+3;report['snapshot_readiness_failures']=[]
+        while True:
+            try:bundle=lab.native();break
+            except ValueError as error:
+                status,snapshot=evidence_lab.request(lab.auth,'GET','/bundle',identity='operator')
+                mismatch=[]
+                if status==200:
+                    for observation in lab.observations:
+                        expected=observation['value'];matches=[e['value'] for e in snapshot['entries'] if e['value'].get('correlation_id')==expected['correlation']]
+                        if not matches or matches[-1].get('status')!=expected['status']:
+                            mismatch.append({'correlation':expected['correlation'],'expected_status':expected['status'],'observed':matches})
+                report['snapshot_readiness_failures'].append({'type':type(error).__name__,'mismatches':mismatch})
+                if time.monotonic()>=deadline:raise
+                time.sleep(.1)
+        report['export']=bundle
         report['export_verification']=verify(bundle,lab.report_key.public_key(),lab.native.sources,lab.native.last_tails)
         report['report_public_key']=lab.report_key.public_key().public_bytes_raw().hex()
         report['source_public_keys']={n:s.key.public_bytes_raw().hex() for n,s in lab.native.sources.items()};report['pinned_tails']=lab.native.last_tails

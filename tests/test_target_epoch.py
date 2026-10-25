@@ -25,7 +25,7 @@ class TargetEpochTests(unittest.TestCase):
         self.addCleanup(reopened.db.close)
         self.assertEqual(reopened.targets[self.family]['epoch'],2)
         fresh=reopened.propose(dict(action='revoke_family',family=self.family,instance='d'*64,evidence_id=evidence))
-        self.assertEqual(fresh['state'],'approved')
+        self.assertEqual(fresh['state'],'awaiting_approval')
 
     def test_mismatched_scope_epoch_and_stale_evidence_are_refused(self):
         for changes in ({'epoch':2,'family':'b'*32},{'epoch':2,'principal':'user-b'},{'epoch':1},{'epoch':3}):

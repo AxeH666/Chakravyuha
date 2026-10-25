@@ -1,0 +1,30 @@
+{
+  "source_revision": "972ca40f1959b30cff39a794bd3eaa12637ea817",
+  "result": "FAIL",
+  "checks": {
+    "advanced_epoch_survives_broker_reopen": true,
+    "benign_mixed_view_does_not_automatically_revoke": false,
+    "both_old_and_new_tokens_denied_after_revocation": true,
+    "fresh_approved_renewed_scope_stop_verified": true,
+    "fresh_runtime_request_still_requires_operator": true,
+    "old_action_did_not_stop_native_instance": true,
+    "old_approved_action_cannot_execute_after_renewal": true,
+    "owned_fixtures_cleaned": true,
+    "owner_epoch_advance_preserves_identity_and_instance": true,
+    "pre_renewal_runtime_request_approved": true,
+    "renewed_old_token_denied": true,
+    "renewed_token_preserves_exact_allowed_work": true
+  },
+  "error_type": "ValueError",
+  "benign_followup": {
+    "exact": false,
+    "status": 403
+  },
+  "renewed_scope_outcome": "AGENT_INSTANCE_TERMINATED",
+  "cleanup_verified": true,
+  "artifact": "docs/evidence/pr22-prerequisite-before-policy.json.gz",
+  "sha256": "e100904358e2f9c0bb4234bca488949b329372e2750f5e1d4fee8229b593e1f8",
+  "gzip_sha256": "03b269865bc248ce672b41c037bdcc12c35eee1318393064fc2849386d7fd9a7",
+  "observation": "Policy v1 automatically revoked an authorized benign Treasury reader after an untrusted proposal. Snapshot correlation verification also failed; exact cause not yet determined.",
+  "product_acceptance": "INCOMPLETE"
+}

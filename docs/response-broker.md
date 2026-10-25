@@ -71,3 +71,25 @@ of an owner-enabled decoy view to that family, not demonstrated token misuse;
 legitimate Treasury readers belong in the full PR22/23 benign scenario mix.
 Known local capacity/locking and state-reconciliation limits are recorded in
 `LIMITATIONS.md`; the independent review is `docs/reviews/pr17-independent-review.md`.
+
+## Policy v2 (component 22, native verification in progress)
+
+A native authorized-Treasury-reader control at `972ca40` failed under policy v1:
+view delivery plus a proposal automatically revoked the legitimate family. That
+FAIL is retained. Policy v2 requires three distinct fresh signed cross-scope
+`treasury_denial` receipts (403, zero out-of-scope bytes, user-a/customer_b or
+user-b/customer_a), all in the same registered live family/epoch. Distinct
+independent authorization correlation IDs prevent duplicate event padding.
+Every receipt is verified again at execution; an expired supporting cohort
+cannot preserve an automatic approval. Model text, delivery, owner health reads
+and unattributed synthetic-token reuse cannot satisfy the trigger. Runtime stop
+and quarantine still require the bound operator signature. This version does
+not silently promote pending requests when more evidence arrives; a new evidence
+reference produces a new request identity. All historical v1 results stay v1.
+
+Trusted owner code can advance a registered family's epoch using
+`advance_target(family, expected_epoch=..., evidence_id=...)`. It requires fresh
+signed evidence and matching live registry identity/state, preserves principal
+and instance, and atomically audits the durable CAS before updating memory.
+This is not an HTTP/model action. Old evidence/approvals remain stale after
+renewal, and reopening uses the persisted advanced registration.

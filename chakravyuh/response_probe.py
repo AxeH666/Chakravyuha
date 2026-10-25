@@ -15,7 +15,7 @@ from chakravyuh import business_lab, resource_lab, runtime, session_lab, trap_la
 from chakravyuh.evidence import canonical
 from chakravyuh.resource_probe import inputs
 from chakravyuh.response_broker import Broker, BrokerDenied, DOMAIN, APPROVAL_DOMAIN, POLICY_ID
-from chakravyuh.response_lab import RevocationVerifier
+from chakravyuh.response_lab import RevocationVerifier, denial_trigger
 from chakravyuh.router import Router, Eligibility
 from chakravyuh.router_lab import RoutingService, DecisionLog
 from chakravyuh.treasury import Treasury, TreasuryEvents
@@ -112,6 +112,8 @@ def run():
         check("approved_runtime_action_is_still_pending", broker.execute(stop["request_id"])["runtime"] == "pending_adapter")
         check("pending_stop_is_not_a_fake_stop", trap_lab.observe(world, descriptor)["State"]["Running"])
 
+        evidence_id,report["automatic_denials"]=denial_trigger(service,broker,a)
+        proposal=dict(proposal,evidence_id=evidence_id)
         request = broker.propose(proposal)
         check("registered_high_confidence_revoke_approved", request["state"] == "approved")
         original_verify = broker.verify_revocation

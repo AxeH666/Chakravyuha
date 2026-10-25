@@ -19,7 +19,7 @@ from chakravyuh.drona import Drona, Source, request_actions
 from chakravyuh.evidence import canonical
 from chakravyuh.resource_probe import inputs
 from chakravyuh.response_broker import Broker, BrokerDenied
-from chakravyuh.response_lab import RevocationVerifier
+from chakravyuh.response_lab import RevocationVerifier, denial_trigger
 from chakravyuh.router import Router, Eligibility
 from chakravyuh.router_lab import RoutingService, DecisionLog
 from chakravyuh.treasury import Treasury, TreasuryEvents, EVENT_DOMAIN
@@ -112,6 +112,7 @@ def run():
         except BrokerDenied: denied = True
         check("model_cannot_forge_operator_approval", denied)
         # Deterministic containment works with the analysis adapter absent.
+        evidence_id,report["automatic_denials"]=denial_trigger(service,broker,a)
         request = broker.propose({"action": "revoke_family", "family": a["family"], "instance": descriptor["container_id"], "evidence_id": evidence_id})
         result = broker.execute(request["request_id"]); report["native_containment_without_drona"] = result
         check("offline_native_containment_verified_independently", result["state"] == "verified")

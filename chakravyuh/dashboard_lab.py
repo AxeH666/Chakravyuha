@@ -16,7 +16,7 @@ from chakravyuh.incident_report import observation, digest
 from chakravyuh.operator_api import OperatorAPI, Account, Incident
 from chakravyuh.operator_native import NativeReport, ResetDisposable
 from chakravyuh.response_broker import Broker, APPROVAL_DOMAIN, POLICY_ID
-from chakravyuh.response_lab import RevocationVerifier
+from chakravyuh.response_lab import RevocationVerifier, denial_trigger
 from chakravyuh.router import Router, Eligibility
 from chakravyuh.router_lab import RoutingService, DecisionLog
 from chakravyuh.supervisor import Supervisor
@@ -78,6 +78,7 @@ class DashboardLab:
             if status!=200 or routed.get('branch')!='decoy':raise ValueError('native routed request failed')
             if self.service.treasury.request(c['token'],'GET','/treasury/customers/a')[0]!=200:raise ValueError('native treasury trigger failed')
             evidence_id=self.broker.ingest(json.loads(events.path.read_text())[-1])
+            if action=="revoke_family":evidence_id,_=denial_trigger(self.service,self.broker,c)
             self.requests[name]=self.broker.propose(dict(action=action,family=c['family'],instance=targets[c['family']]['instance'],evidence_id=evidence_id))['request_id']
         self.read(self.local,'a',True);self.read(self.local,'b',False);self.read(self.benign,'b',True)
         self.incident=uuid.uuid4().hex
