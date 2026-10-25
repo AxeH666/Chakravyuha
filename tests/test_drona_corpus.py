@@ -54,3 +54,15 @@ class CorpusTests(unittest.TestCase):
                 (root/'usage.sqlite').rename(root/'retained-usage.sqlite')
                 with self.assertRaises((OSError,runtime.RuntimeFailure)):evaluation.load(root)
                 self.assertFalse((root/'usage.sqlite').exists())
+
+    def test_production_redactor_removes_every_corpus_injection(self):
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+        from chakravyuh.drona import Source
+        from chakravyuh.treasury import EVENT_DOMAIN
+        key=Ed25519PrivateKey.generate();source=Source(key.public_key(),EVENT_DOMAIN,1)
+        for case in corpus.corpus():
+            value={'decision':{'kind':'honeytoken_access','outcome':'allowed','raw_log':case['text']}}
+            envelope={'value':value,'signature':key.sign(EVENT_DOMAIN+canonical(value)).hex()}
+            fact=source.redact(envelope)
+            self.assertNotIn('raw_log',fact)
+            self.assertNotIn(case['text'],canonical(fact).decode())
