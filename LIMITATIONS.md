@@ -562,3 +562,52 @@ approval rejection after renewal, a fresh approved actual stop, signed export
 and exact fixture cleanup. The previous false-positive result remains a FAIL.
 The prior collector-correlation mismatch did not recur in this run, including
 zero failed readiness observations; its historical cause remains unknown.
+
+## PR22 — retained validation failures and remaining scenario limits
+
+At `53aa3d7`, the browser extension stopped after 38 true assertions because its
+probe called an ES-module-private function from `Page.evaluate`. That fixture
+error is corrected; the `ad5b06f` run passed all 48 browser/native checks,
+including real launch, duplicate-operation replay and signed manifest download.
+Both runs are retained (`docs/evidence/pr22-browser-runner*-summary.json`). No
+unresolved browser fixture defect is inferred from the retained failed run.
+
+At `66577d6`, the first current-policy supervisor run failed during Compose up
+(exit 1), before any containment trial. Its only completed check was verified
+cleanup. Stderr was suppressed by the runtime helper; the startup cause is
+unknown. `docs/evidence/pr22-supervisor-v2-summary.json` retains FAIL. One
+subsequent diagnostic attempt is planned with a passive private failure observer;
+no successful 100-trial result is attributed to this failed run.
+
+DeepSeek's review at `66577d6` identifies these continuing bounds under EA-01:
+
+- Three accidental/curious forbidden Treasury reads within 120 seconds can
+  auto-approve revocation despite benign intent. The 500-session cohort performs
+  permitted work; only its 100 mixed-view sessions exercise genuine delivery
+  evidence, while the other 400 use invented-evidence proposals. A named
+  wrong-scope control is being added separately. Approval does not dispatch an
+  action: a separate executor/operator call is required. Runtime stop always
+  requires an independent signature. This is not evidence of universal zero
+  false positives; FW-18/G12/G13 retain the broader validation requirement.
+- Treasury's zero-byte denial field describes the closed, constructed Treasury
+  denial (the upstream body is withheld). It is not independent wire/upstream
+  exposure measurement. The broker's field predicate is not a general leak
+  detector; G07 and whole-response measurement remain incomplete.
+- A crash, unknown cleanup or a failure before any new fixture manifest leaves
+  the runner's durable marker and blocks further cooperating suites. Automatic
+  crash recovery is unimplemented; close waits for the active bounded suite.
+  Known pre-dispatch refusals can still appear as an unknown API result. FW-18
+  tracks recovery/retention and clearer dispatch classification.
+- Router ancestry verification scans the bounded history during mutations;
+  large-history lock latency remains unmeasured. Explicit operator transitions
+  can roll back across a route retirement when the prior world is still healthy;
+  retirement is not a permanent world blacklist. This ancestry variant is not
+  yet specifically exercised. Full rotation-window cohorts remain incomplete.
+
+Historical PR13 availability and PR16 transport failures remain separate cohorts,
+not discarded or pooled with newer successful runs to manufacture a pass. The
+new machine-speed run at `66577d6` observed 1,000 actions in 22.954 s and 43/43
+exact legitimate reads, 88 checks and recovery/cleanup; this does not repair the
+old failure or prove an invariant. Full named-scenario baseline parity,
+cross-layer source aggregation, live provider, standard Linux and independent
+custody remain incomplete. See `docs/reviews/pr22-independent-review.md`.

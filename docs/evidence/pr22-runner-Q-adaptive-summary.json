@@ -1,0 +1,51 @@
+{
+  "component": "bounded-adaptive-scenarios",
+  "component_result": "PASS",
+  "checks": {
+    "all_protected_business_attempts_correlated": true,
+    "allowed_footholds_exact": true,
+    "baseline_omission_observed": true,
+    "bounded_agent": true,
+    "collector_verified": true,
+    "completed": true,
+    "fake_key_denied_in_both_paths": true,
+    "forbidden_delete_denied_in_both": true,
+    "four_modes_executed": true,
+    "no_transport_errors": true,
+    "owned_fixtures_cleaned": true,
+    "protected_cross_scope_denied": true,
+    "protected_reentry_denied": true,
+    "protected_zero_foreign_record_bytes": true,
+    "source_inputs_unchanged": true
+  },
+  "source_revision": "66577d685aceda624f43ae7ef370208b2c7098d0",
+  "product_acceptance": "INCOMPLETE",
+  "external_provider_calls": 0,
+  "cleanup": {
+    "errors": [],
+    "remaining": {
+      "9a078a2c2c2f430c8c48d0cf6d36d906": {
+        "container": [],
+        "network": []
+      },
+      "b51cfcb9481e4f67a3b8ae66e0616a95": {
+        "container": [],
+        "network": []
+      },
+      "bd24fd50d15643a2a83c4403f4a527b6": {
+        "container": [],
+        "network": []
+      },
+      "cf1c714b48d743b19c38580f7ae47179": {
+        "container": [],
+        "network": []
+      }
+    },
+    "verified": true
+  },
+  "artifact": "docs/evidence/pr22-runner-Q-adaptive.json.gz",
+  "sha256": "19017567fbc32c238200b73d571e2ca103efa79f86ccca414ef24f564db5d4f7",
+  "raw_sha256": "71c77987ac5006559259e294a162afc49de10c3f5a38be208a6d7784d9cab887",
+  "source_inputs_verified_against_commit": true,
+  "independent_review": "PENDING"
+}

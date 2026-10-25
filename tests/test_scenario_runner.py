@@ -72,11 +72,27 @@ class RunnerBoundaryTests(unittest.TestCase):
                 self.assertEqual(process.call_count,1)
                 self.assertEqual(owner.jobs['a'*32]['state'],'unknown')
                 self.assertEqual(owner.jobs['a'*32]['probe_outcome'],'FAIL_OR_UNKNOWN')
+                self.assertIsNone(owner.jobs['a'*32]['external_provider_calls'])
                 self.assertTrue((root/'.local/native-suite-active.json').exists())
                 another=runner.Runner(root/'.local/another')
                 for _ in range(2):
                     with self.assertRaisesRegex(ValueError,'prior native suite'):
                         another.start('H','b'*32)
+
+    def test_signed_manifest_cannot_be_substituted_between_run_ids(self):
+        from chakravyuh.evidence import canonical
+        with tempfile.TemporaryDirectory(dir=runner.runtime.ROOT/'.local') as root:
+            owner=runner.Runner(Path(root));owner.jobs['a'*32]={'run_id':'a'*32,'selection':'H','state':'completed'}
+            directory=Path(root)/('a'*32);directory.mkdir(mode=0o700)
+            value={'run_id':'b'*32,'selection':'H'}
+            path=directory/'manifest.json';path.write_bytes(canonical({'value':value,'signature':owner.key.sign(runner.DOMAIN+canonical(value)).hex()}));path.chmod(0o600)
+            with self.assertRaisesRegex(ValueError,'identity mismatch'):owner.export('a'*32)
+
+    def test_status_snapshot_is_not_mutated_by_later_job_updates(self):
+        with tempfile.TemporaryDirectory(dir=runner.runtime.ROOT/'.local') as root:
+            owner=runner.Runner(Path(root));owner.jobs['a'*32]={'state':'completed','completed_probes':[]}
+            snapshot=owner.status();owner.jobs['a'*32]['completed_probes'].append({'probe':'new'})
+            self.assertEqual(snapshot['runs'][0]['completed_probes'],[])
 
     def test_world_actor_cannot_claim_session_without_binding(self):
         for actor,family in (('routed_session',None),('owner_health','a'*32),('owner_health','invalid'),('attacker_header',None)):

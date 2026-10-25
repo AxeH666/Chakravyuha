@@ -71,3 +71,15 @@ container cleanup still requires exact native verification. A crash or unknown
 cleanup leaves the marker and blocks later cooperating suites. Operator recovery
 must reconcile the retained fixture identities; deleting the marker alone is not
 cleanup evidence. Direct component CLIs are owner tools and must also be serialized.
+
+After independent review, collection manifests aggregate only explicit child
+provider counts, otherwise UNKNOWN; those counts are labelled child-reported,
+not independently metered. Child component results and quantitative failures are
+exposed separately from acceptance. A child PASS with contradictory/empty checks
+cannot yield collector PASS. Export verifies the signed requested run identity;
+status snapshots are detached copies made under the job lock.
+
+The primary 500-session cohort covers permitted work. A separate named control
+will retain the fact that three benign-intent navigation mistakes can satisfy
+the forbidden-read auto-approval rule. It observes approval without dispatch;
+no broad zero-false-positive claim follows from the permitted-work cohort.

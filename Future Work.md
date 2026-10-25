@@ -446,3 +446,17 @@ Old native failures remain retained. Actual scenario-specific baseline parity,
 complete cross-layer exports, live-provider false-positive/injection cases and
 continuous rotation-window cohorts remain DEFERRED/NOT TESTED for PR22/23/26;
 prerequisites are the finite runner and independently verified producer evidence.
+
+PR22 reviewer continuation items — DEFERRED / NOT TESTED (FW-14/FW-18, PR23/26):
+measure accidental-forbidden-read false approvals separately from the 500
+permitted-work cohort; add independent upstream/wire byte measurement; implement
+native crash cleanup reconciliation without blind marker deletion; distinguish
+pre-dispatch refusal from unknown effects; validate full-history rotation lock
+latency and explicit retirement ancestry. The finite local runner and focused
+native evidence permit continued PoC construction under EA-01, not a full gate
+PASS. Provider counts in old runner manifests are declared constants, not metered
+usage; the corrected collector aggregates only explicit child reports and leaves
+missing usage UNKNOWN. Current source/provider acceptance is not inferred from
+an older manifest's zero. New supervisor startup FAIL remains retained while a
+single diagnostic retry is pending. Every historical failure keeps its own cohort
+and denominator in the quantitative evaluator, without pooling unlike trials.

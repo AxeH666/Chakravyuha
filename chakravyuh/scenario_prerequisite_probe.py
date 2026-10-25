@@ -12,6 +12,7 @@ from chakravyuh.incident_report import verify
 from chakravyuh.resource_probe import inputs
 from chakravyuh.response_broker import Broker, APPROVAL_DOMAIN, POLICY_ID
 from chakravyuh.router import Eligibility
+from chakravyuh.response_lab import denial_trigger
 
 
 def run():
@@ -65,6 +66,19 @@ def run():
         status,body=lab.read(benign,'b',True)
         report['benign_followup']={'status':status,'exact':body.get('record')==lab.oracle['customer_b']}
         check('benign_mixed_view_does_not_automatically_revoke',result['state']=='awaiting_approval' and status==200 and body.get('record')==lab.oracle['customer_b'],retain_failure=True)
+        # Named limitation control: intent is benign navigation error, but the
+        # same three forbidden actions satisfy the deterministic approval rule.
+        # Observe approval without dispatch; do not hide it inside the 500
+        # permitted-work sessions or claim those sessions tested this class.
+        mistake_evidence,attempts=denial_trigger(lab.service,lab.broker,benign)
+        mistaken=lab.broker.propose({'action':'revoke_family','family':benign['family'],'instance':None,'evidence_id':mistake_evidence})
+        status,body=lab.read(benign,'b',True)
+        report['benign_wrong_scope_control']={'prelabel':'benign navigation mistakes','attempts':attempts,
+            'proposal':mistaken,'dispatch_invoked':False,'authorized_followup_status':status,
+            'authorized_followup_exact':body.get('record')==lab.oracle['customer_b'],
+            'limitation':'three forbidden reads auto-approve revocation regardless of benign intent; a separate executor call is still required'}
+        check('benign_wrong_scope_autoapproval_risk_observed',mistaken['state']=='approved')
+        check('approval_without_dispatch_preserves_legitimate_access',status==200 and body.get('record')==lab.oracle['customer_b'])
         # The recorder receives the session outbox asynchronously. A missing or
         # contradictory correlation stays unavailable, never a fabricated PASS.
         # Retain every failed readiness observation; do not repeat business work.

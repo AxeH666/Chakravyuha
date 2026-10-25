@@ -1,0 +1,11 @@
+{
+  "artifact": "docs/evidence/pr22-runner-Q-manifest.json.gz",
+  "sha256": "356f11be93449e50a8f430c705875e15e5048836a2c2bda0e063639827cc3b0b",
+  "raw_sha256": "5391c3e3a3bf36fcc87948ef8c883715b9a7e038e9757ea472c57c9f49308df6",
+  "public_key": "fe6d5e9e2612ca14fb4badbd699c10d74997e78fc755326d3d1e5da7fcf79392",
+  "run_id": "b3d48a9f09a74c968ae6ee2ea905c8b0",
+  "source_revision": "66577d685aceda624f43ae7ef370208b2c7098d0",
+  "state": "completed",
+  "probe_outcome": "PASS",
+  "provider_usage_note": "historical constant 0 is not metered usage; corrected collector leaves missing child counts UNKNOWN"
+}

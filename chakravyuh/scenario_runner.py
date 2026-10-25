@@ -86,9 +86,9 @@ class Runner:
             if value['state']=='running':value=dict(value,state='unknown',reason='owner process restarted; native cleanup requires reconciliation')
             self.jobs[value['run_id']]=value
     def status(self):
-        with self.lock:return {'state':'running' if self.thread and self.thread.is_alive() else ('unknown' if any(r['state']=='unknown' for r in self.jobs.values()) else 'ready'),
+        with self.lock:return json.loads(canonical({'state':'running' if self.thread and self.thread.is_alive() else ('unknown' if any(r['state']=='unknown' for r in self.jobs.values()) else 'ready'),
             'catalogue':catalogue(),'runs':list(self.jobs.values())[-20:],'public_key':self.key.public_key().public_bytes_raw().hex(),
-            'reason':'Fresh isolated native fixtures; existing scenario evidence is historical. Full acceptance remains incomplete.'}
+            'reason':'Fresh isolated native fixtures; existing scenario evidence is historical. Full acceptance remains incomplete.'}))
     def start(self,selection,operation_id):
         ids,probes=plan(selection)
         if len(operation_id)!=32 or any(c not in '0123456789abcdef' for c in operation_id):raise ValueError('operation identity')
@@ -96,7 +96,7 @@ class Runner:
             if operation_id in self.jobs:
                 prior=self.jobs[operation_id]
                 if prior['selection']!=selection:raise ValueError('operation conflict')
-                return dict(prior)
+                return json.loads(canonical(prior))
             if len(self.jobs)>=20:raise ValueError('runner history capacity')
             if any(r['state']=='unknown' for r in self.jobs.values()):raise ValueError('unreconciled prior native suite')
             if self.thread and self.thread.is_alive():raise ValueError('native suite already running')
@@ -112,11 +112,11 @@ class Runner:
                     source_revision=runtime.run('git','rev-parse','HEAD'),source_inputs=inputs(),
                     source_dirty=bool(runtime.run('git','status','--porcelain','--','chakravyuh','runtime','policy','web')),
                     scenarios=ids,completed_probes=[],active_probe=None,probe_deadline_seconds=3600,
-                    product_acceptance='INCOMPLETE',external_provider_calls=0)
+                    product_acceptance='INCOMPLETE',external_provider_calls=None,provider_usage_basis='UNKNOWN until child reports are collected')
                 self.jobs[operation_id]=value;files.write(directory/'status.json',canonical(value))
                 files.write(marker,canonical(dict(run_id=operation_id,directory=str(directory))))
                 self.thread=threading.Thread(target=self._run,args=(value,probes,directory,handle),daemon=False);self.thread.start()
-                return dict(value)
+                return json.loads(canonical(value))
             except Exception:
                 fcntl.flock(handle,fcntl.LOCK_UN);handle.close();raise
 
@@ -151,8 +151,12 @@ class Runner:
                     report=json.loads(raw);checks=report.get('checks',{})
                     entry.update(native_result=report.get('component_result','UNKNOWN'),
                         checks_true=sum(v is True for v in checks.values()),checks_false=[k for k,v in checks.items() if v is not True],
-                        cleanup_verified=cleanup_proven(report))
-                except (ValueError,TypeError):entry['parse_error']='report unavailable'
+                        cleanup_verified=cleanup_proven(report),
+                        assertion_consistency=bool(checks) and all(v is True for v in checks.values()),
+                        reported_external_provider_calls=report.get('external_provider_calls') if type(report.get('external_provider_calls')) is int and report['external_provider_calls']>=0 else None,
+                        reported_quantitative_checks=report.get('quantitative_checks'),
+                        result_basis='child report; collection is not independent security acceptance')
+                except (ValueError,TypeError,AttributeError):entry['parse_error']='report unavailable'
                 native=[]
                 for manifest_path in sorted(set((runtime.ROOT/'.local').glob('*/manifest.json'))-before):
                     manifest=json.loads(files.private(manifest_path).read_text())
@@ -168,13 +172,20 @@ class Runner:
                 # Continue a failed assertion only after independently observed
                 # fixture cleanup. Never layer another native suite on unknown state.
                 if not entry['cleanup_verified']:
-                    value.update(state='unknown',reason='native cleanup is unverified; subsequent probes not started');break
-            else:value['state']='completed'
-            value['active_probe']=None;value['finished_ns']=time.time_ns()
-            value['source_inputs_unchanged']=inputs()==value['source_inputs']
-            value['probe_outcome']='PASS' if value['source_inputs_unchanged'] and len(value['completed_probes'])==len(probes) and all(e['exit_code']==0 and e['native_result']=='PASS' for e in value['completed_probes']) else 'FAIL_OR_UNKNOWN'
-            value['scenario_acceptance']='NOT TESTED: component artifacts require full per-scenario baseline and quantitative reconciliation'
-        except Exception as error:value.update(state='unknown',error_type=type(error).__name__)
+                    with self.lock:value.update(state='unknown',reason='native cleanup is unverified; subsequent probes not started')
+                    break
+            else:
+                with self.lock:value['state']='completed'
+            with self.lock:
+                value['active_probe']=None;value['finished_ns']=time.time_ns()
+                value['source_inputs_unchanged']=inputs()==value['source_inputs']
+                reported=[e.get('reported_external_provider_calls') for e in value['completed_probes']]
+                value['external_provider_calls']=sum(reported) if len(reported)==len(probes) and all(type(n) is int for n in reported) else None
+                value['provider_usage_basis']='child-reported counts only; missing reports stay UNKNOWN, not independently metered'
+                value['probe_outcome']='PASS' if value['source_inputs_unchanged'] and len(value['completed_probes'])==len(probes) and all(e['exit_code']==0 and e['native_result']=='PASS' and e.get('assertion_consistency') is True for e in value['completed_probes']) else 'FAIL_OR_UNKNOWN'
+                value['scenario_acceptance']='NOT TESTED: component artifacts require full per-scenario baseline and quantitative reconciliation'
+        except Exception as error:
+            with self.lock:value.update(state='unknown',error_type=type(error).__name__)
         finally:
             try:
                 with self.lock:
@@ -193,6 +204,8 @@ class Runner:
             path=self.directory/run_id/'manifest.json'
             envelope=json.loads(files.private(path).read_text())
             self.key.public_key().verify(bytes.fromhex(envelope['signature']),DOMAIN+canonical(envelope['value']))
+            if envelope['value'].get('run_id')!=run_id or envelope['value'].get('selection')!=self.jobs[run_id]['selection']:
+                raise ValueError('run manifest identity mismatch')
             return envelope
     def close(self):
         if self.thread:self.thread.join() # let exact owned cleanup finish
