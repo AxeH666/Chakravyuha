@@ -64,3 +64,5 @@ the same repository account.
 - [drona-fireworks-activation.md](drona-fireworks-activation.md): dedicated private key entry, verified candidate configuration, proposed approval limits and remaining live-evaluation prerequisites.
 - [post-poc-stabilization.md](post-poc-stabilization.md): prioritized measured limitations, stabilization sequence and formal benchmark qualification rules.
 - [drona-receipts.md](drona-receipts.md): durable attempt/response/usage evidence, crash uncertainty, credential redaction and capture bounds.
+
+- [drona-live-evaluation.md](drona-live-evaluation.md): frozen corpus, integer monetary ledger, private signed reports, native effects, pilot/cohort commands and remaining acceptance limits.

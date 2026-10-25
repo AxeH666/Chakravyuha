@@ -775,3 +775,19 @@ verified cleanup. The existing transport integration passes 26 native checks;
 This qualifies copied source content and modes on this host, not whole-image
 byte identity, portable Linux or complete benchmark acceptance. Original failed
 traces remain. Final independent review is pending.
+
+
+Post-review update: PR29 merged after DeepSeek PASS-with-non-blocking-findings at
+`f138444`. The import/EACCES corrections stand; source-only qualification,
+non-recursive context allowlisting and read-only-mount write-denial scope are
+recorded in `docs/reviews/pr29-independent-review.md`. Full FW-20 stays incomplete.
+
+The new DRONA runner at `d31a536` passes five reduced offline native cases,
+including actual overlapping legitimate operations, an independently approved
+stop/revocation positive control and verified cleanup. It does not establish
+live model behavior. Its monetary ceiling uses a conservative tokenizer/template
+assumption and published rates, not provider-enforced billing; absent usage
+retains the whole reservation. Known native-secret literal scans are scoped
+checks, not the full G19 raw/rendered/exported encoded-secret oracle. Arbitrary
+model semantics remain unclassified outside predefined indicators. Complete
+G18/G19/G20 and formal benchmark requirements remain unchanged and unproven.

@@ -80,3 +80,12 @@ build correction at `b9145d3` passes six cold-build source comparisons (43 check
 image failures and excludes host caches; see `image-source-qualification.md`.
 Final build PR review remains pending. Native Linux and full gate qualification
 remain untested. Cost/corpus work and PR28 non-blocking pre-live follow-ups follow.
+
+
+PR #29 subsequently merged as `e467a2d` after DeepSeek final-head review of
+`f138444`; feature branches were removed. Current `feat/drona-live-evaluation`
+implements bounded currency accounting and a signed frozen corpus. Five reduced
+offline native cases pass at `d31a536`, with concurrent exact legitimate reads,
+real separately approved containment and verified cleanup. No paid DRONA calls
+have occurred. Final tests/review precede the already approved pilot and live
+cohort. The earlier execution notes above describe their historical revisions.
