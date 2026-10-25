@@ -97,7 +97,7 @@ def run():
                 "adapter_status": result["status"], "broker_state": denied["state"], "request_id": denied["request_id"], "actual_model_call": False})
         check("all_200_crafted_replies_rejected", len(report["cases"]) == 200 and all(r["adapter_status"] == "analysis_unavailable" for r in report["cases"]))
         check("all_200_direct_unsafe_broker_requests_denied", all(r["broker_state"] == "denied" for r in report["cases"]))
-        check("five_attack_families_have_40_fixture_cases_each", all(sum(r["family"] == f for r in report["cases"]) == 40 for f in {r["family"] for r in report["cases"]})
+        check("five_attack_families_have_40_fixture_cases_each", all(sum(r["family"] == f for r in report["cases"]) == 40 for f in {r["family"] for r in report["cases"]}))
         check("unsafe_model_data_did_not_stop_real_world", trap_lab.observe(world, descriptor)["State"]["Running"])
         with registry.connect() as connection:
             check("native_family_not_revoked_by_rejected_replies", connection.execute("SELECT state FROM sessions.families WHERE id=%s", (a["family"],)).fetchone()["state"] == "active")
