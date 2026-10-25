@@ -84,3 +84,18 @@ bounded Python decoder; JSON/HTML downloads retain the exact server response.
 The UI parses ordinary read projections for display only, never regenerates a
 signed export. The native browser run caught and retained the earlier rounded
 approval rejection before this correction.
+
+The final native Chromium run at `30a2fa7` passed 36 checks, including a real
+failed-stop dependency fault (no dispatch/success), verified local termination,
+remote revocation with three denied reads from the still-running same process,
+exact legitimate work, signature-valid downloaded report, registered reset and
+fresh reconciliation removing the retired-runtime result. 214 unit tests passed
+at `4189c75`; later changes were mobile CSS and probe coverage. The complete
+retention index is `docs/evidence/pr21-dashboard-summary.json`; six failed runs
+and the earlier 32-check PASS remain available alongside the final PASS.
+
+Registered trigger evidence must be at most 120 seconds old at approval and
+execution. Generate the approval and execute promptly after startup; expiry is
+not extended by refreshing the UI. Start a fresh owned setup for another demo.
+This preserves broker freshness checks instead of making historical observations
+new authority. The browser and incident exports remain historical thereafter.

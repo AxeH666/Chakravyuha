@@ -477,3 +477,15 @@ dashboard directory did not exist when permissions were checked. All four owned
 fixtures were cleaned. The failure is retained; `58abbbd` creates the private
 directory before verification. Subsequent execution/review results belong in
 `IMPLEMENTATION_PLAN.md`, not a relabeling of that failed run.
+
+PR21 execution update: the final suite at `30a2fa7` passed 36 browser/native
+checks and cleaned all four fixtures. The earlier 32-check PASS remains retained,
+as do six failed runs. Those include an unattributed Compose/Vault startup exit,
+probe navigation timing, mobile overflow, and a real signed-JSON browser defect:
+JavaScript rounded nanosecond approval integers, causing correct broker denial.
+Exact text transport now preserves approval/export signatures; native downloaded
+reports verify. The browser also proved a failed stop showed no success, and
+reset followed by fresh reconciliation removed the retired-runtime success.
+See `docs/evidence/pr21-dashboard-summary.json` for exact revisions, corrections,
+checks and lossless reports. The Docker startup cause remains unknown; later
+successful startup is an additional observation. No failure is converted to PASS.
