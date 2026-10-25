@@ -189,7 +189,13 @@ class HTTPSConnection(http.client.HTTPSConnection):
                 or not response.isclosed() or response.length not in (None, 0)):
             return False
         with self.deadline.clock.changed:
-            self.deadline.remaining()
+            try:
+                self.deadline.remaining()
+            except TimeoutError:
+                # The caller already consumed and validated this response.
+                # Expiry during cleanup forbids reuse; it must not replace a
+                # completed result with an exception or trigger any replay.
+                return False
             response.close()
             self.received = None
             self.deadline.close()

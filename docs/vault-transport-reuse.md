@@ -23,12 +23,22 @@ Each request uses its current token and unchanged native ACL/grant checks; no
 authorization decision or decrypt grant is cached. Revocation lookups, both
 positive authority controls, database fences and journal writes remain intact.
 
-At most eight additional borrowers may wait. Waiting, DNS, connect, TLS and body
+At most eight additional borrowers may wait: with three active requests, an
+eleventh admitted call fills capacity and a twelfth concurrent borrower is
+refused before sending. The deployed authorizer separately caps its handlers at
+three. Waiting, DNS, connect, TLS and body
 I/O consume one fresh absolute deadline, including reused sockets. A completed
-response detaches its old deadline. Incomplete/malformed/oversized responses and
+response detaches its old deadline if still eligible; expiry during cleanup
+discards the connection without replacing an already validated result with an
+exception. Incomplete/malformed/oversized responses and
 errors discard the connection. There is no automatic replay after a request may
-have been sent. Ready/unexpected bytes on an idle socket cause disposal before
-sending a new request. Eligible reuse ends at 64 requests, 30 seconds total age
+have been sent. Bytes observed in the SSL/socket buffers at checkout cause
+disposal before sending a new request. Surplus bytes already read into a finished
+response's file buffer may be discarded with that buffer without closing the
+connection. Bytes arriving from the trusted Vault peer after checkout can race
+the next response: malformed status data fails the call and discards the socket,
+with no replay. The readiness check cannot prevent that race. Eligible reuse
+ends at 64 requests, 30 seconds total age
 or two seconds idle; idle sockets remain bounded until the next borrow or pool
 shutdown. A stale socket race may still fail one call; no speculative retry masks
 that failure. Pool shutdown closes idle sockets and active borrowers close on
@@ -68,9 +78,13 @@ measure database/Vault/evidence costs and load effects without caching permissio
 decisions or removing native revocation checks.
 
 [Qualification evidence](evidence/vault-transport-reuse-qualification.json)
-contains exact source hashes, every reduced timing sample including warmups,
+contains exact source hashes, every post-change timing sample including warmups,
 native check results, retained-failure hashes and private signed artifact
-references. Local signatures do not establish independent custody. Full
+references. [Pre-change diagnostic evidence](evidence/vault-transport-prechange-diagnostics.json)
+publishes all 396 earlier timing rows, the separate profiling readiness failures,
+18 corrected profiled requests and per-profile native TLS handshake counts/times.
+Python wrapper and native handshake time are not counted twice. Local signatures
+do not establish independent custody. Full
 G01–G20/A–T/BO reruns, standard Linux and independent storage remain incomplete.
 No external DRONA calls were made for this change.
 
@@ -88,3 +102,12 @@ private failure evidence remains under `.local/`. Do not overlap native suites
 or shared image builds. Thirty samples per workload is explicitly diagnostic.
 The exact pre/post timing and profiling harnesses are retained beside their
 private artifacts with their SHA-256 values; they are not a formal benchmark.
+
+The initial DeepSeek review of `46ab0ee` approved the component with non-blocking
+findings, then independently reproduced a cleanup defect in 9/900 near-deadline
+loopback cases: a fully read response could be replaced by a timeout on context
+exit. This is a legitimate-workflow defect, not an idle-close race. The new
+cleanup behavior above fixes it; prior source/evidence and failed reviewer
+samples remain retained. Tests now cover completed-response cleanup, finite
+admission, unexpected idle data, in-flight shutdown, and actual idle/age expiry.
+Subsequent native qualification and final-head review are required before merge.

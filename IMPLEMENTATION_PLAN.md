@@ -805,3 +805,18 @@ p95 163.637712/10.135789 ms protected/baseline, versus earlier184.926745/8.99567
 Both are reduced diagnostic cohorts under demo load; G16 remains FAIL. See
 `docs/vault-transport-reuse.md` and its qualification artifact. Final pushed-head
 independent review/merge pending; full acceptance incomplete, no new DRONA calls.
+
+PR33 initial review at `46ab0ee`: designated DeepSeek PASS-with-non-blocking-findings,
+independently reran 355 unit/13 TLS tests and matched all 169 source input hashes.
+Before merge, address its measured completed-response cleanup defect, protocol
+wording, admission/expiry/shutdown test gaps and missing public prior timing rows.
+The new regression first failed on reviewed source, then passed with the fix;
+18 focused TLS checks pass. Runtime source changed, so old approval is not final:
+full/native reruns and a new final-pushed-head review are required. Retained review:
+`docs/reviews/pr33-initial-independent-review.md`.
+
+PR33 cleanup remediation local qualification: 360/360 unit tests PASS (72.335s)
+and 18/18 focused TLS tests PASS (44.107s). Combined logs retain the summary,
+unlike the earlier separate empty stdout/nonempty stderr capture. Known-secret
+scan across 354 actual dedicated/fixture values found zero matches. Native reruns
+and final pushed-head review remain pending.

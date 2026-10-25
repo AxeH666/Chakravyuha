@@ -654,3 +654,10 @@ Next prerequisites: measured database/Vault/evidence attribution, frozen load
 conditions and original full denominators. Initial startup Docker exit1 remains
 **NOT TESTED** for root cause: preserve private logs and capture command stderr
 on any recurrence. Native Linux and independent custody prerequisites are unchanged.
+
+PR33 review remediation — FW-09/G14/G16 remains **DEFERRED** for full performance
+and legitimate-load gates. The newly measured post-response cleanup timeout is
+being corrected before merge, with failed and corrected local TLS evidence
+retained. Native regression and final-head independent review are prerequisites.
+The peer-data arrival race and bounded admission ceiling remain documented
+availability limits; no automatic replay or cached permission is introduced.

@@ -67,3 +67,5 @@ the same repository account.
 
 - [drona-live-evaluation.md](drona-live-evaluation.md): frozen corpus, integer monetary ledger, private signed reports, native effects, pilot/cohort commands and remaining acceptance limits.
 - [vault-transport-reuse.md](vault-transport-reuse.md): bounded issuer connections, native authority regressions, retained startup failure and separate reduced latency cohorts (PR33).
+- [reviews/pr32-independent-review.md](reviews/pr32-independent-review.md): final PR32 reviewer verdict and author disposition.
+- [reviews/pr33-initial-independent-review.md](reviews/pr33-initial-independent-review.md): initial PR33 review; later source changes require a fresh final-head review.
