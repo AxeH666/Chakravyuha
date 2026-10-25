@@ -1,0 +1,125 @@
+import copy
+import json
+import unittest
+from unittest.mock import patch
+
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from chakravyuh import incident_report as reports
+from chakravyuh.incident_report import ReportDenied
+from chakravyuh.response_broker import BrokerDenied
+from chakravyuh.supervisor import SupervisorUnavailable
+from tests import test_response_broker as fixtures
+
+
+class BrokerFacadeTests(unittest.TestCase):
+    setUp=fixtures.BrokerPolicyTests.setUp
+    event=fixtures.BrokerPolicyTests.event
+    proposal=fixtures.BrokerPolicyTests.proposal
+
+    def test_registration_cannot_be_mutated_or_rebound(self):
+        with self.assertRaises(TypeError): self.broker.targets[self.family]['instance']=None
+        with self.assertRaises(BrokerDenied): self.broker.register_target(self.family,{'principal':'user-b','epoch':1,'instance':None})
+        with self.assertRaises(BrokerDenied): self.broker.register_target('b'*32,{'principal':'unknown','epoch':1,'instance':None})
+        self.assertEqual(self.broker.targets[self.family]['principal'],'user-a')
+
+    def test_polling_rechecks_native_proof_without_journal_growth(self):
+        request=self.broker.propose(self.proposal()); self.broker.execute(request['request_id'])
+        count=len(self.broker.journal())
+        with patch.object(self.broker,'verify_revocation',wraps=self.broker.verify_revocation) as check:
+            for _ in range(100): self.assertEqual(self.broker.reconcile(request['request_id'])['state'],'verified')
+            self.assertEqual(check.call_count,100)
+        self.assertEqual(len(self.broker.journal()),count)
+        self.broker.verify_revocation=lambda _: (_ for _ in ()).throw(OSError())
+        self.assertEqual(self.broker.reconcile(request['request_id'])['state'],'executed')
+        self.assertEqual(len(self.broker.journal()),count+1)
+
+    def test_dependency_retry_does_not_bypass_context_or_approval(self):
+        request=self.broker.propose(self.proposal())
+        with patch.object(self.broker,'_context',side_effect=SupervisorUnavailable()):
+            result=self.broker.execute(request['request_id'])
+        self.assertEqual(result['state'],'approved');self.assertFalse(result['result']['dispatched'])
+        self.registry.value['epoch']=2
+        self.assertEqual(self.broker.execute(request['request_id'])['state'],'stale')
+        self.assertEqual(self.registry.calls,0)
+
+    def test_known_retired_instance_is_stale_before_runtime_lookup(self):
+        import contextlib
+        from chakravyuh.supervisor import Supervisor
+        supervisor=Supervisor({}); descriptor={'id':'d'*32,'slot':'controlled-agent'}
+        with patch.object(supervisor,'_target',return_value=({},descriptor)), \
+             patch('chakravyuh.trap_registry.locked',return_value=contextlib.nullcontext()), \
+             patch('chakravyuh.trap_lab.current',return_value={'descriptor':descriptor,'action':'removed'}), \
+             patch('chakravyuh.trap_lab.observe') as observe:
+            with self.assertRaises(ValueError): supervisor.validate({'action':'stop_instance'})
+            observe.assert_not_called()
+
+    def test_native_rejection_and_lost_result_are_distinct(self):
+        from chakravyuh.sessions import Denied
+        request=self.broker.propose(self.proposal())
+        with patch.object(self.registry,'revoke',side_effect=Denied()): result=self.broker.execute(request['request_id'])
+        self.assertEqual(result['result']['effect'],'rejected_before_revocation')
+        request=self.broker.propose(self.proposal(evidence_id=self.broker.ingest(self.event(recorded_ns=self.now-1))))
+        with patch.object(self.registry,'revoke',side_effect=OSError()): result=self.broker.execute(request['request_id'])
+        self.assertEqual(result['result']['effect'],'unknown');self.assertEqual(result['state'],'executing')
+        self.assertEqual(result['approval_authority'],'deterministic_policy')
+
+
+class ReportTests(unittest.TestCase):
+    def setUp(self):
+        self.source,self.key=(Ed25519PrivateKey.generate() for _ in range(2))
+        v={'sequence':1,'previous':'0'*64,'recorded_ns':100,'correlation':'c'*32,'status':200,
+            'in_scope_bytes':33,'out_of_scope_bytes':0,'classification':'real_test'}
+        self.entry=reports.observation(v,self.source)
+        self.sources={'observer':reports.Source(self.source.public_key(),reports.OBSERVATION_DOMAIN,'request',reports.validate_observation)}
+        self.tail={'count':1,'head':reports.digest(self.entry)}
+        self.report=reports.build('a'*32,{'observer':{'entries':[self.entry],'tail':self.tail}},self.sources,self.key)
+
+    def test_signed_report_recomputes_counts_and_keeps_missing_evidence_unknown(self):
+        result=reports.verify(self.report,self.key.public_key(),self.sources,{'observer':self.tail})
+        self.assertEqual(result['exposure']['in_scope_bytes'],33)
+        self.assertEqual(result['coverage']['network'],'UNKNOWN')
+        self.assertEqual(result['observation'],'historical')
+        self.assertEqual(reports.build('a'*32,{},self.sources,self.key)['value']['exposure']['status'],'UNKNOWN')
+
+    def test_wrong_key_tamper_missing_tail_and_signed_contradiction_refused(self):
+        variants=[]
+        v=copy.deepcopy(self.report);v['value']['exposure']['out_of_scope_bytes']=0x123;variants.append(v)
+        # Even a report signer cannot override fields derived from producer proof.
+        v=copy.deepcopy(v);v['signature']=self.key.sign(reports.DOMAIN+reports.canonical(v['value'])).hex();variants.append(v)
+        v=copy.deepcopy(self.report);v['value']['artifacts']['observer']['entries']=[];variants.append(v)
+        for v in variants:
+            with self.assertRaises(ReportDenied): reports.verify(v,self.key.public_key(),self.sources,{'observer':self.tail})
+        with self.assertRaises(ReportDenied): reports.verify(self.report,self.source.public_key(),self.sources,{'observer':self.tail})
+        with self.assertRaises(ReportDenied): reports.verify(self.report,self.key.public_key(),self.sources,{})
+
+    def test_unknown_observer_cannot_be_hidden_by_a_second_observer(self):
+        first=copy.deepcopy(self.entry['value']);first['classification']='unknown'
+        entry=reports.observation(first,self.source)
+        snapshots={'a_unknown':{'entries':[entry],'tail':{'count':1,'head':reports.digest(entry)}},
+            'z_known':{'entries':[self.entry],'tail':self.tail}}
+        source=self.sources['observer']
+        with self.assertRaises(ReportDenied): reports.build('a'*32,snapshots,{'a_unknown':source,'z_known':source},self.key)
+
+    def test_export_html_cannot_execute_hostile_text(self):
+        raw=reports.html_report({'value':'</pre><script>alert(1)</script><img src=x onerror=alert(1)>'})
+        self.assertNotIn(b'<script>',raw);self.assertNotIn(b'<img',raw);self.assertIn(b'&lt;script&gt;',raw)
+
+
+class AuditIsolationTests(unittest.TestCase):
+    def test_independent_incident_audit_chains_do_not_leak_other_actor(self):
+        import sqlite3
+        import threading
+        from chakravyuh.operator_api import OperatorAPI, AUDIT_DOMAIN
+        api=OperatorAPI.__new__(OperatorAPI)
+        api.db=sqlite3.connect(':memory:');api.db.row_factory=sqlite3.Row
+        self.addCleanup(api.db.close);api.lock=threading.RLock();api.key=Ed25519PrivateKey.generate()
+        api.db.execute('CREATE TABLE journal(sequence INTEGER,incident TEXT,envelope TEXT,PRIMARY KEY(incident,sequence))')
+        api._audit('first','a'*32,'execute','requested','1'*32)
+        api._audit('private_other','b'*32,'reset','requested','2'*32)
+        api._audit('first','a'*32,'execute','returned','3'*64)
+        rows=api.journal('a'*32)
+        self.assertEqual(len(rows),2);self.assertNotIn('private_other',json.dumps(rows))
+        reports.verify_stream(rows,api.key.public_key(),AUDIT_DOMAIN,{'count':2,'head':reports.digest(rows[-1])})
+
+
+if __name__=='__main__': unittest.main()

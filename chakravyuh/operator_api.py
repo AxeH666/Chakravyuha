@@ -1,0 +1,223 @@
+"""Loopback TLS operator facade over existing independent controls.
+
+Bearer roles and incident grants are owner configuration. Model output never
+enters this authentication or approval path. No policy, target-registration,
+filesystem, shell, Vault-decrypt or success-marking endpoint exists.
+"""
+from dataclasses import dataclass
+import hashlib
+import hmac
+import http.server
+import json
+import os
+from pathlib import Path
+import re
+import sqlite3
+import ssl
+import threading
+import time
+
+from chakravyuh import backup_store as files
+from chakravyuh.drona import decode
+from chakravyuh.evidence import canonical
+from chakravyuh.incident_report import html_report, digest
+from chakravyuh.response_broker import BrokerDenied, identifier
+from runtime.transport import TLSServer
+
+AUDIT_DOMAIN = b"CHAKRAVYUH-OPERATOR-AUDIT-v1\0"
+
+
+class APIError(ValueError):
+    def __init__(self, status, reason): self.status, self.reason = status, reason
+
+
+@dataclass(frozen=True)
+class Account:
+    name: str
+    token_sha256: str
+    role: str
+    incidents: frozenset
+    expires_ns: int
+
+
+@dataclass(frozen=True)
+class Incident:
+    id: str
+    report: object  # trusted owner snapshot/verification callback
+    broker: object = None
+    requests: frozenset = frozenset()
+    reset: object = None  # fixed disposable instance adapter; never client target
+
+
+class OperatorAPI:
+    def __init__(self, directory, *, accounts, incidents, audit_key, certificate, private_key, port=0):
+        self.directory = files.private(Path(directory).absolute(), directory=True)
+        self.accounts = tuple(accounts); self.incidents = {i.id: i for i in incidents}
+        if len(self.incidents) != len(incidents) or len(incidents) > 100: raise ValueError("incident registry")
+        for i in incidents:
+            if not identifier(i.id) or any(not identifier(r, 64) for r in i.requests): raise ValueError("incident registration")
+        seen = set()
+        for a in accounts:
+            if (not re.fullmatch('[a-zA-Z0-9_.-]{1,64}', a.name) or not identifier(a.token_sha256,64)
+                    or a.token_sha256 in seen or a.role not in {'viewer','operator'}
+                    or not isinstance(a.incidents,frozenset) or not a.incidents <= self.incidents.keys()
+                    or type(a.expires_ns) is not int): raise ValueError("account registry")
+            seen.add(a.token_sha256)
+        self.key = audit_key; self.lock = threading.RLock(); self.mutation = threading.Lock()
+        path = self.directory/'operator.sqlite'
+        if path.exists(): files.private(path)
+        else: files.write(path,b'')
+        self.db = sqlite3.connect(path,timeout=2,isolation_level=None,check_same_thread=False)
+        self.db.row_factory = sqlite3.Row
+        self.db.executescript('''PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL;
+            CREATE TABLE IF NOT EXISTS journal(sequence INTEGER NOT NULL,incident TEXT NOT NULL,envelope TEXT NOT NULL, PRIMARY KEY(incident,sequence));
+            CREATE TABLE IF NOT EXISTS mutations(id TEXT PRIMARY KEY, incident TEXT NOT NULL, actor TEXT NOT NULL,
+                operation TEXT NOT NULL, body_hash TEXT NOT NULL, result TEXT);''')
+        columns={r[1] for r in self.db.execute('PRAGMA table_info(journal)')}
+        if columns!={'sequence','incident','envelope'}: self.db.close();raise ValueError('operator audit schema mismatch')
+        api = self
+        class Handler(http.server.BaseHTTPRequestHandler):
+            def log_message(self,*_): pass
+            def dispatch(self):
+                try:
+                    # Duplicate credentials/framing and cross-origin calls fail
+                    # before loading any incident or performing a native action.
+                    for field in ('Authorization','Content-Length','Content-Type','Origin','Host','X-Chakra-Request'):
+                        if len(self.headers.get_all(field,[])) > 1: raise APIError(400,'duplicate header')
+                    if self.headers.get('Host') != api.authority: raise APIError(403,'host denied')
+                    origin = self.headers.get('Origin')
+                    if origin is not None and origin != api.origin: raise APIError(403,'origin denied')
+                    if self.headers.get('Transfer-Encoding'): raise APIError(400,'framing denied')
+                    account = api.authenticate(self.headers.get('Authorization',''))
+                    body = None
+                    if self.command == 'POST':
+                        if self.headers.get('X-Chakra-Request') != '1': raise APIError(403,'request marker required')
+                        if self.headers.get('Content-Type') != 'application/json': raise APIError(415,'JSON required')
+                        length = self.headers.get('Content-Length','')
+                        if not length.isdecimal() or not 0 < int(length) <= 16384: raise APIError(400,'body bound')
+                        body = decode(self.rfile.read(int(length)),16384)
+                    elif self.headers.get('Content-Length') not in (None,'0'): raise APIError(400,'unexpected body')
+                    if self.command=='GET' or account.role=='operator': self.server.extend_export(self.connection)
+                    status, value, content_type = api.dispatch(account,self.command,self.path,body)
+                except APIError as error:
+                    status,value,content_type=error.status,{'state':'unknown' if error.status==503 else 'denied','reason':error.reason},'application/json'
+                except (ValueError,TypeError,KeyError):
+                    status,value,content_type=400,{'state':'denied','reason':'invalid request'},'application/json'
+                except Exception:
+                    status,value,content_type=503,{'state':'unknown','reason':'dependency or evidence unavailable'},'application/json'
+                raw = value if isinstance(value,bytes) else canonical(value)
+                self.send_response(status); self.send_header('Content-Type',content_type)
+                self.send_header('Content-Length',str(len(raw))); self.send_header('Cache-Control','no-store')
+                self.send_header('X-Content-Type-Options','nosniff'); self.send_header('Referrer-Policy','no-referrer')
+                self.send_header('Content-Security-Policy',"default-src 'none'; frame-ancestors 'none'; base-uri 'none'")
+                self.end_headers(); self.wfile.write(raw)
+            do_GET=do_POST=do_PUT=do_DELETE=do_OPTIONS=dispatch
+        self.server = TLSServer(('127.0.0.1',port),Handler)
+        self.server.context=ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        self.server.context.minimum_version=ssl.TLSVersion.TLSv1_3
+        self.server.context.load_cert_chain(certificate,private_key)
+        self.port=self.server.server_address[1]; self.authority=f'localhost:{self.port}'; self.origin='https://'+self.authority
+        self.thread=None
+
+    def start(self):
+        self.thread=threading.Thread(target=self.server.serve_forever,daemon=True); self.thread.start()
+
+    def close(self):
+        if self.thread: self.server.shutdown(); self.thread.join(timeout=5)
+        self.server.server_close()
+        with self.lock: self.db.close()
+
+    def journal(self,incident=None):
+        with self.lock:
+            if incident is None:
+                rows=self.db.execute('SELECT envelope FROM journal ORDER BY incident,sequence')
+            else:
+                rows=self.db.execute('SELECT envelope FROM journal WHERE incident=? ORDER BY sequence',(incident,))
+            return [json.loads(r[0]) for r in rows]
+
+    def authenticate(self, header):
+        if not re.fullmatch('Bearer [a-f0-9]{64}',header): raise APIError(401,'authentication required')
+        hashed=hashlib.sha256(header[7:].encode()).hexdigest(); matched=None
+        for account in self.accounts:
+            if hmac.compare_digest(hashed,account.token_sha256): matched=account
+        if matched is None or matched.expires_ns <= time.time_ns(): raise APIError(401,'authentication required')
+        return matched
+
+    def _audit(self,actor,incident,operation,state,reference):
+        row=self.db.execute('SELECT sequence,envelope FROM journal WHERE incident=? ORDER BY sequence DESC LIMIT 1',(incident,)).fetchone()
+        sequence=row['sequence']+1 if row else 1
+        if sequence>8192: raise APIError(503,'operator audit capacity')
+        value={'sequence':sequence,'previous':hashlib.sha256(row['envelope'].encode()).hexdigest() if row else '0'*64,
+            'recorded_ns':time.time_ns(),'actor':actor,'incident':incident,'operation':operation,'state':state,'reference':reference}
+        envelope={'value':value,'signature':self.key.sign(AUDIT_DOMAIN+canonical(value)).hex()}
+        self.db.execute('INSERT INTO journal VALUES (?,?,?)',(sequence,incident,canonical(envelope).decode()))
+
+    def archive(self,incident):
+        try: report=incident.report() # callback must independently verify pinned sources
+        except Exception as error: raise APIError(503,'incident evidence unavailable') from error
+        if report['value']['incident_id'] != incident.id: raise APIError(503,'incident evidence mismatch')
+        raw=canonical(report)
+        if len(raw)>8*1024*1024: raise APIError(503,'report capacity')
+        path=self.directory/(hashlib.sha256(raw).hexdigest()+'.json')
+        if path.exists():
+            if files.private(path).read_bytes()!=raw: raise APIError(503,'archive mismatch')
+        else: files.write(path,raw)
+        return report
+
+    def dispatch(self,account,method,path,body):
+        if method=='GET' and path=='/api/incidents':
+            return 200,{'incidents':sorted(account.incidents),'product_acceptance':'INCOMPLETE'},'application/json'
+        match=re.fullmatch(r'/api/incidents/([a-f0-9]{32})/(report|report.html|actions|reconcile|approve|execute|reset)',path)
+        if not match: raise APIError(404,'route unavailable')
+        incident_id,operation=match.groups()
+        if incident_id not in account.incidents: raise APIError(403,'incident access denied')
+        incident=self.incidents[incident_id]
+        if method=='GET' and operation in {'report','report.html'}:
+            with self.lock: report=self.archive(incident)
+            return 200,html_report(report) if operation=='report.html' else report,'text/html; charset=utf-8' if operation=='report.html' else 'application/json'
+        if method=='GET' and operation=='actions':
+            return 200,{'actions':[incident.broker.get(r) for r in sorted(incident.requests)] if incident.broker else [],
+                'observation':'historical; explicit reconciliation required for current outcomes'},'application/json'
+        if method!='POST' or operation not in {'approve','execute','reconcile','reset'}: raise APIError(405,'method denied')
+        if account.role!='operator': raise APIError(403,'operator required')
+        expected={'operation_id','expected_instance'} if operation=='reset' else {'operation_id','request_id'}
+        if operation=='approve': expected.add('approval')
+        if not isinstance(body,dict) or set(body)!=expected or not identifier(body['operation_id']): raise APIError(400,'finite operation required')
+        if operation!='reset' and (incident.broker is None or body['request_id'] not in incident.requests): raise APIError(403,'request outside incident')
+        if operation=='reset' and (incident.reset is None or not identifier(body['expected_instance'])): raise APIError(403,'reset unavailable')
+        if not self.mutation.acquire(blocking=False): raise APIError(409,'operator mutation in progress')
+        try:
+            with self.lock:
+                row=self.db.execute('SELECT * FROM mutations WHERE id=?',(body['operation_id'],)).fetchone()
+                if row:
+                    if (row['incident'],row['actor'],row['operation'],row['body_hash'])!=(incident_id,account.name,operation,digest(body)):
+                        raise APIError(409,'operation identity conflict')
+                    return 200,json.loads(row['result']) if row['result'] else {'state':'unknown','reason':'prior dispatch requires reconciliation'},'application/json'
+                # Reserve both the begin and final audit slots before side effects.
+                if self.db.execute('SELECT count(*) FROM journal').fetchone()[0]>8190: raise APIError(503,'operator audit capacity')
+                if operation=='reset': self.archive(incident) # retain before destructive disposable reset
+                self.db.execute('BEGIN IMMEDIATE')
+                try:
+                    self.db.execute('INSERT INTO mutations VALUES (?,?,?,?,?,NULL)',(body['operation_id'],incident_id,account.name,operation,digest(body)))
+                    self._audit(account.name,incident_id,operation,'requested',body['operation_id']);self.db.execute('COMMIT')
+                except Exception:
+                    self.db.execute('ROLLBACK');raise
+            try:
+                if operation=='reset': result=incident.reset(body['expected_instance'])
+                elif operation=='approve': result=incident.broker.approve(body['request_id'],body['approval'])
+                elif operation=='execute': result=incident.broker.execute(body['request_id'])
+                else:
+                    result=incident.broker.reconcile(body['request_id'])
+                    # A fresh observation is a point-in-time fact, not a lease.
+                    result=dict(result,observed_at_ns=time.time_ns(),observation='reconciliation completed; inspect state and proof')
+            except BrokerDenied: result={'state':'denied','reason':'independent broker refused'}
+            except Exception: result={'state':'unknown','reason':'native result unavailable; reconcile before retry'}
+            with self.lock:
+                self.db.execute('BEGIN IMMEDIATE')
+                try:
+                    self.db.execute('UPDATE mutations SET result=? WHERE id=?',(canonical(result).decode(),body['operation_id']))
+                    self._audit(account.name,incident_id,operation,'returned',digest(result));self.db.execute('COMMIT')
+                except Exception:
+                    self.db.execute('ROLLBACK');raise
+            return 200,result,'application/json'
+        finally: self.mutation.release()

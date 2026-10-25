@@ -369,3 +369,41 @@ TESTED pending PA-01 provider/model/endpoint, data handling and budget. Local
 TLS response fixtures and 200 crafted offline replies cannot close G18/G19.
 Full all-layer live aggregation and DRONA-offline critical suite remain PR20/22/23;
 independent custody and standard Linux remain deferred. No requirement removed.
+
+PR20 follow-up (FW-18, DEFERRED for remaining cohorts): validated immutable
+owner target registration, distinct pre-dispatch dependency/rejection/unknown
+results, and coalescing identical reconciliations are implemented. Reconciliation
+still executes native proof each time. Sustained-input retention, lock hold time
+under Vault outage and total operator journal capacity remain unmeasured; the
+new operator journal is bounded at 8192 entries and fails closed. Historical
+GET status is explicitly labelled; fresh reconciliation is an authenticated
+operator action, not an automatic browser polling loop. The operator API adds
+per-incident audit chains; native fixture source streams belong to the entire
+owner-assigned incident. Full cross-layer aggregation and a scoped scenario
+launch adapter remain PR21/22/26; no arbitrary CLI execution endpoint is added.
+
+PR20 independent-review follow-up — DEFERRED (EA-01; PR21/22/23; full PR20
+export contract and G05/G14/G20 cohorts remain incomplete):
+
+- FW-18: support owner-authorized epoch advancement from fresh signed evidence
+  for an already registered family after renewal; keep old approvals invalid.
+  Required because immutable registration currently refuses new epochs/reopen.
+  Prerequisites: explicit registration-update authority and native renewal plus
+  stale-approval tests; use newly logged-in families for current local flows.
+- Enforce whole-fixture/broker exclusivity between incident registrations and
+  test cross-incident exported metadata. Current scope is trusted owner setup,
+  not constructor enforcement; no re-chaining or filtering of historical proof
+  may pretend to preserve the original stream. Required before multi-incident
+  dashboard/scenario integration shares controllers.
+- Add independent whole-response marker/wire checks and complete missing
+  Vault/network/rotation/DRONA source coverage. Current export derives parsed
+  record-field counts from its owner probe; 348/0 is not a complete disclosure
+  proof. Prerequisites: complete native scenario source adapters and separately
+  verified observations; keep missing sources UNKNOWN meanwhile.
+- Distinguish fresh wrong-target reset rejection from unknown native execution
+  and test that an unrelated live instance is unchanged; narrow dependency
+  classifications where native failure types are reliable. No effect occurs
+  under the current fail-closed path; future UI must preserve the unknown label.
+
+Review: `docs/reviews/pr20-independent-review.md` at `b2f1cd7`. These are not
+waivers of locked requirements, and no raw failed sample or assertion changed.

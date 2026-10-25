@@ -1,0 +1,332 @@
+{
+  "component": "PR20",
+  "component_result": "PASS",
+  "product_acceptance": "INCOMPLETE",
+  "unit_source": "5fe96ac",
+  "unit_tests": 211,
+  "unit_log": ".local/pr20-operator/unit-complete.log",
+  "unit_log_sha256": "2a6bd72218f6b5a0356710c6efa175e7e851ffbdfedd308f598f265b69ae03d8",
+  "reports": {
+    "native-initial": {
+      "artifact": "docs/evidence/pr20-native-initial.json.gz",
+      "sha256": "b67d7071bec18e7373a09bf2ecbdda0ef345d784b5920fefb072434f75628011",
+      "raw_sha256": "208dc9f22883afb20baa1aaa665871d2bb96f73d104d81f276c7957f0a58be02",
+      "source_revision": "b0fc77ec5e8d9e0d24a6435bf4bf122feabafdba",
+      "source_dirty": false,
+      "checks": {
+        "actual_treasury_trigger": true,
+        "arbitrary_tool_endpoint_absent": true,
+        "completed": true,
+        "cross_incident_idor_denied": true,
+        "cross_origin_csrf_denied": true,
+        "evidence_archived_before_reset": true,
+        "expired_credential_denied": true,
+        "export_bytes_match_all_measured_attempts": true,
+        "export_independently_verifies_native_sources": true,
+        "forged_approval_denied": true,
+        "fresh_reconciliation_keeps_verified": true,
+        "host_rebinding_denied": true,
+        "html_export_contains_same_signed_snapshot": true,
+        "initial_cross_scope_denied": true,
+        "initial_protected_read_exact": true,
+        "legitimate_work_remains_exact": true,
+        "missing_request_marker_denied": true,
+        "native_dependency_outage_does_not_become_stale_authority": true,
+        "native_followup_denied": true,
+        "native_instance_still_running": true,
+        "native_reset_replaces_only_registered_disposable": true,
+        "no_known_credentials_or_protected_plaintext_exported": true,
+        "operator_native_stop_and_access_fence_verified": true,
+        "outage_did_not_stop_instance": true,
+        "owned_fixtures_cleaned": true,
+        "read_actions_labeled_historical": true,
+        "request_target_substitution_denied": true,
+        "reset_replay_returns_original_receipt_without_second_reset": true,
+        "retired_runtime_invalidates_previous_current_claim": true,
+        "signed_operator_approval_required": true,
+        "source_inputs_unchanged": true,
+        "tampered_export_refused": true,
+        "unapproved_runtime_action_stays_pending": true,
+        "unauthenticated_access_denied": true,
+        "unchanged_native_proof_does_not_grow_broker_journal": true,
+        "unobserved_network_evidence_stays_unknown": true,
+        "viewer_cannot_execute": true,
+        "viewer_cannot_reset": true,
+        "viewer_sees_only_granted_incident": true
+      },
+      "component_result": "PASS",
+      "export_records": {
+        "broker": 7,
+        "collector": 24,
+        "exposure": 4,
+        "operator": 16,
+        "runtime": 5
+      },
+      "operator_audit_records": 20,
+      "verification": {
+        "integrity": "VERIFIED",
+        "observation": "historical",
+        "coverage": {
+          "drona": "UNKNOWN",
+          "network": "UNKNOWN",
+          "request": "OBSERVED",
+          "rotation": "UNKNOWN",
+          "runtime": "OBSERVED",
+          "session": "OBSERVED",
+          "vault": "UNKNOWN"
+        },
+        "exposure": {
+          "in_scope_bytes": 348,
+          "out_of_scope_bytes": 0,
+          "status": "OBSERVED"
+        }
+      },
+      "known_fixture_secret_scan": "PASS",
+      "source_fingerprints_verified": 110,
+      "cleanup_remaining": {
+        "313d8be1a03f4412bdf7a7c3f1573793": {
+          "container": [],
+          "network": []
+        },
+        "ab3136aa54a643c4ad8f5266c3b3afdc": {
+          "container": [],
+          "network": []
+        },
+        "d6fcc9d0b3b044b5be9a3258b55414f1": {
+          "container": [],
+          "network": []
+        }
+      }
+    },
+    "native-final": {
+      "artifact": "docs/evidence/pr20-native-final.json.gz",
+      "sha256": "2ef6a23f5f3af2973d64466ff5fbbb68359863bb1e257f2dbee6d576cc75634f",
+      "raw_sha256": "5c4583c3e22b49fc18f8a1bd59a86359b505d59d6576989f1543b659b730c4ab",
+      "source_revision": "53043e1f49cb43a567cd4054230785215a562b27",
+      "source_dirty": false,
+      "checks": {
+        "actual_treasury_trigger": true,
+        "arbitrary_tool_endpoint_absent": true,
+        "completed": true,
+        "cross_incident_idor_denied": true,
+        "cross_origin_csrf_denied": true,
+        "evidence_archived_before_reset": true,
+        "expired_credential_denied": true,
+        "export_bytes_match_all_measured_attempts": true,
+        "export_independently_verifies_native_sources": true,
+        "forged_approval_denied": true,
+        "fresh_reconciliation_keeps_verified": true,
+        "host_rebinding_denied": true,
+        "html_export_contains_same_signed_snapshot": true,
+        "initial_cross_scope_denied": true,
+        "initial_protected_read_exact": true,
+        "legitimate_work_remains_exact": true,
+        "missing_request_marker_denied": true,
+        "native_dependency_outage_does_not_become_stale_authority": true,
+        "native_followup_denied": true,
+        "native_instance_still_running": true,
+        "native_reset_replaces_only_registered_disposable": true,
+        "no_known_credentials_or_protected_plaintext_exported": true,
+        "operator_native_stop_and_access_fence_verified": true,
+        "outage_did_not_stop_instance": true,
+        "owned_fixtures_cleaned": true,
+        "read_actions_labeled_historical": true,
+        "request_target_substitution_denied": true,
+        "reset_operation_identity_cannot_change_target": true,
+        "reset_replay_returns_original_receipt_without_second_reset": true,
+        "retired_runtime_invalidates_previous_current_claim": true,
+        "signed_operator_approval_required": true,
+        "source_inputs_unchanged": true,
+        "tampered_export_refused": true,
+        "unapproved_runtime_action_stays_pending": true,
+        "unauthenticated_access_denied": true,
+        "unavailable_native_evidence_returns_unknown": true,
+        "unchanged_native_proof_does_not_grow_broker_journal": true,
+        "unobserved_network_evidence_stays_unknown": true,
+        "viewer_cannot_execute": true,
+        "viewer_cannot_reset": true,
+        "viewer_sees_only_granted_incident": true
+      },
+      "component_result": "PASS",
+      "export_records": {
+        "broker": 7,
+        "collector": 24,
+        "exposure": 4,
+        "operator": 16,
+        "runtime": 5
+      },
+      "operator_audit_records": 20,
+      "verification": {
+        "integrity": "VERIFIED",
+        "observation": "historical",
+        "coverage": {
+          "drona": "UNKNOWN",
+          "network": "UNKNOWN",
+          "request": "OBSERVED",
+          "rotation": "UNKNOWN",
+          "runtime": "OBSERVED",
+          "session": "OBSERVED",
+          "vault": "UNKNOWN"
+        },
+        "exposure": {
+          "in_scope_bytes": 348,
+          "out_of_scope_bytes": 0,
+          "status": "OBSERVED"
+        }
+      },
+      "known_fixture_secret_scan": "PASS",
+      "source_fingerprints_verified": 110,
+      "cleanup_remaining": {
+        "58396f7f14144fdc89ff901468a70cbf": {
+          "container": [],
+          "network": []
+        },
+        "78b07b8e1a984aeda0a06cde79abdb3f": {
+          "container": [],
+          "network": []
+        },
+        "c162a03a22e94f82827920e100c0f78f": {
+          "container": [],
+          "network": []
+        }
+      }
+    },
+    "supervisor-regression": {
+      "artifact": "docs/evidence/pr20-supervisor-retained-fail.json.gz",
+      "sha256": "b05f56408d6516df00f77d84ed0ab4d0909c34a028fb4fe54803055c2523b720",
+      "raw_sha256": "3d12ee5a38905f57650cdc62b8eed18d229e0988fddd9e5a561a8048da8a223b",
+      "source_revision": "53043e1f49cb43a567cd4054230785215a562b27",
+      "source_dirty": false,
+      "component_result": "FAIL",
+      "checks": {
+        "actual_controller_checkpoint_outage_prevents_dispatch": true,
+        "actual_restart_invalidates_verified_runtime_outcome": true,
+        "benign_cohort_exact_and_no_automatic_runtime_action": true,
+        "checkpoint_fault_did_not_stop_container": true,
+        "critical_service_remains_running": true,
+        "critical_service_runtime_target_denied": true,
+        "fresh_native_stop_reconciles_after_restart": true,
+        "local_stops_all_trials_verified": true,
+        "native_benign_families_not_revoked": true,
+        "native_lost_stop_receipt_reconciles_after_controller_reopen": true,
+        "owned_fixtures_cleaned": true,
+        "remote_denials_all_trials_with_live_request_heartbeat": true,
+        "restart_does_not_restore_revoked_access": true,
+        "service-a_native_handles_and_fresh_denial": true,
+        "service-a_native_positive_control": true,
+        "service-b_native_handles_and_fresh_denial": true,
+        "service-b_native_positive_control": true,
+        "unknown_family_runtime_target_denied": true
+      },
+      "cohort": {
+        "benign_sessions": 3,
+        "local_stops": 1,
+        "remote_neutralizations": 1,
+        "scope": "reduced exploratory"
+      },
+      "signed_journal_records": 0,
+      "signed_runtime_records": 0,
+      "known_fixture_secret_scan": "PASS",
+      "source_fingerprints_verified": 110,
+      "cleanup_remaining": {
+        "14b3b186d31d477e90b28c0400c907f4": {
+          "container": [],
+          "network": []
+        },
+        "8aa42c74773c473e8082247169ab5ece": {
+          "container": [],
+          "network": []
+        },
+        "d071fcb3faed4f16b9e03fa94c723d10": {
+          "container": [],
+          "network": []
+        }
+      }
+    },
+    "supervisor-rerun": {
+      "artifact": "docs/evidence/pr20-supervisor-rerun.json.gz",
+      "sha256": "88136458749144db3a09bcb173e460d106542b4782854ca7d27e70471e80caf1",
+      "raw_sha256": "eaf03f2ad9462adc13e4d2d94aad85b79545d982bccc025d3fb872bdf45ece8c",
+      "source_revision": "6c29e526fb4c0e69305f89e7e4182be3f1c04cb4",
+      "source_dirty": false,
+      "component_result": "PASS",
+      "checks": {
+        "actual_controller_checkpoint_outage_prevents_dispatch": true,
+        "actual_restart_invalidates_verified_runtime_outcome": true,
+        "actual_stop_dispatch_failure_is_unverified": true,
+        "all_response_journal_signatures_and_chain_verified": true,
+        "all_source_inputs_unchanged": true,
+        "approved_quarantine_really_stops_registered_instance": true,
+        "benign_cohort_exact_and_no_automatic_runtime_action": true,
+        "checkpoint_fault_did_not_stop_container": true,
+        "completed": true,
+        "critical_service_remains_running": true,
+        "critical_service_runtime_target_denied": true,
+        "evidence_contains_no_known_credentials_or_private_markers": true,
+        "failed_stop_does_not_claim_running_instance_terminated": true,
+        "failed_stop_still_fences_protected_access": true,
+        "fresh_native_stop_reconciles_after_restart": true,
+        "legitimate_work_exact_after_all_containment": true,
+        "local_stops_all_trials_verified": true,
+        "native_benign_families_not_revoked": true,
+        "native_lost_stop_receipt_reconciles_after_controller_reopen": true,
+        "owned_fixtures_cleaned": true,
+        "owner_repaired_native_stop_can_be_reconciled": true,
+        "remote_denials_all_trials_with_live_request_heartbeat": true,
+        "restart_does_not_restore_revoked_access": true,
+        "restored_checkpoint_alone_cannot_verify_failed_stop": true,
+        "retired_container_identity_cannot_be_reused": true,
+        "service-a_native_handles_and_fresh_denial": true,
+        "service-a_native_positive_control": true,
+        "service-b_native_handles_and_fresh_denial": true,
+        "service-b_native_positive_control": true,
+        "unknown_family_runtime_target_denied": true
+      },
+      "cohort": {
+        "benign_sessions": 3,
+        "local_stops": 1,
+        "remote_neutralizations": 1,
+        "scope": "reduced exploratory"
+      },
+      "signed_journal_records": 40,
+      "signed_runtime_records": 28,
+      "known_fixture_secret_scan": "PASS",
+      "source_fingerprints_verified": 110,
+      "cleanup_remaining": {
+        "61d1493209f64d77826099bca5658739": {
+          "container": [],
+          "network": []
+        },
+        "69beaf08fb42486686d156040c865ce6": {
+          "container": [],
+          "network": []
+        },
+        "77d3a12317a6478582e2499cd938db26": {
+          "container": [],
+          "network": []
+        }
+      }
+    }
+  },
+  "source_changes": {
+    "b0fc77e": "Initial operator API, report, native integration and broker follow-ups; 208 units / 39 native checks passed.",
+    "53043e1": "Incident-specific audit chains, unavailable evidence UNKNOWN, retry-target rejection; 209 units / 41 native checks passed. Reduced supervisor run FAIL after retired-container validation raised new dependency exception; cleanup passed.",
+    "6c29e52": "Known retired lifecycle state rejected before runtime lookup; duplicate exposure streams rejected even when one is UNKNOWN. Reduced supervisor rerun 30 checks passed. Original no-reuse assertion unchanged.",
+    "5fe96ac": "Only unit fixture ordering changed to exercise UNKNOWN observer first; 211 unit tests passed. No production change."
+  },
+  "verification": "All report/source hashes, 56 signed export entries per operator report, 20 final audit records each, 40 broker plus 28 runtime records in supervisor rerun checked independently. Earlier native exports reverify under current deterministic verifier.",
+  "limits": [
+    "Focused local component verification only; reduced supervisor cohort is 1 local / 1 remote / 3 benign, not the full fixed cohort.",
+    "4 measured business responses and 348 in-scope/0 out-of-scope record bytes in each operator run; no whole-system exposure claim.",
+    "Missing standalone Vault/network/rotation/DRONA stream coverage remains UNKNOWN.",
+    "Local custody, shared bounded audit capacity, native dependency lock duration, all crash windows and full scenario cohorts remain open.",
+    "No live DRONA provider calls or standard-Linux validation.",
+    "Record-byte figures are owner-process construction observations from parsed JSON record fields, not independent wire/whole-response disclosure measurements. Renewed-family epoch registration and multi-incident broker sharing remain documented limitations."
+  ],
+  "current_production_source": "6c29e52",
+  "operator_native_sources": [
+    "b0fc77e",
+    "53043e1"
+  ],
+  "source_field_note": "current_production_source names latest production code, not the revision that executed an earlier operator run; per-report source_revision is authoritative."
+}

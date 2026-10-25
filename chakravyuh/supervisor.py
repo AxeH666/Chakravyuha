@@ -10,6 +10,10 @@ from copy import deepcopy
 from chakravyuh import runtime, trap_lab, trap_registry
 
 
+class SupervisorUnavailable(RuntimeError):
+    pass
+
+
 class Supervisor:
     def __init__(self, targets):
         # Trusted operator configuration keyed by family; contains owner-bound
@@ -33,11 +37,13 @@ class Supervisor:
         try:
             with trap_registry.locked(manifest):
                 entry = trap_lab.current(manifest, descriptor["slot"], descriptor["id"])
+                if entry["descriptor"] != descriptor or entry["action"] != "started":
+                    raise ValueError("runtime target is not active")
                 info = trap_lab.observe(manifest, descriptor)
-                if entry["descriptor"] != descriptor or entry["action"] != "started" or not info["State"]["Running"]:
+                if not info["State"]["Running"]:
                     raise ValueError("runtime target is not active")
         except (runtime.RuntimeFailure, OSError) as error:
-            raise ValueError("runtime identity unverified") from error
+            raise SupervisorUnavailable("runtime identity unverified") from error
 
     def execute(self, payload):
         manifest, descriptor = self._target(payload)

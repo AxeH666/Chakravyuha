@@ -61,7 +61,7 @@ def run():
             verify_revocation=RevocationVerifier(auth, registry, credentials))
         for index in range(500):
             benign = registry.login(bootstraps["user-b"])
-            broker.targets[benign["family"]] = {"principal": "user-b", "epoch": benign["epoch"], "instance": None}
+            broker.register_target(benign["family"], {"principal": "user-b", "epoch": benign["epoch"], "instance": None})
             began = time.monotonic_ns()
             status, body, _ = business_lab.call(auth, "GET", "/customers/b", token=benign["token"])
             request = broker.propose({"action": "revoke_family", "family": benign["family"],

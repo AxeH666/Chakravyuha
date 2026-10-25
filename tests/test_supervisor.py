@@ -61,7 +61,14 @@ class RuntimeBrokerTests(unittest.TestCase):
         self.assertEqual(adapter.calls, 1)
 
     def test_remote_outcome_has_no_process_termination_claim(self):
-        self.broker.targets[self.family]["instance"] = None
+        from pathlib import Path
+        from chakravyuh.response_broker import Broker
+        self.broker = Broker(Path(self.tmp.name) / "remote.sqlite", key=self.key,
+            evidence_key=self.source.public_key(), operator_key=self.operator.public_key(),
+            registry=self.registry, targets={self.family: {"principal": "user-a", "epoch": 1, "instance": None}},
+            verify_revocation=lambda family: {"registry_revoked": True, "protected_denied": True, "resource_handles_fenced": True},
+            now_ns=lambda: self.now)
+        self.addCleanup(self.broker.db.close)
         request = self.broker.propose(self.proposal(instance=None))
         result = self.broker.execute(request["request_id"])
         self.assertEqual(result["result"]["outcome"], "INTRUSION_NEUTRALIZED")

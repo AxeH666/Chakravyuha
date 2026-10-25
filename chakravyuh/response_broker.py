@@ -13,6 +13,9 @@ import re
 import sqlite3
 import threading
 import time
+from types import MappingProxyType
+
+from chakravyuh.sessions import Denied, IDENTITIES
 
 from cryptography.exceptions import InvalidSignature
 
@@ -41,7 +44,7 @@ class Broker:
                  verify_revocation, runtime_supervisor=None, now_ns=time.time_ns):
         # Constructor inputs are trusted owner configuration, never model fields.
         self.key, self.evidence_key, self.operator_key = key, evidence_key, operator_key
-        self.registry, self.targets = registry, dict(targets)
+        self.registry, self._targets = registry, {}
         self.verify_revocation, self.now_ns = verify_revocation, now_ns
         self.runtime_supervisor = runtime_supervisor
         self.lock = threading.RLock()
@@ -56,11 +59,34 @@ class Broker:
         self.db.executescript("""
             PRAGMA journal_mode=WAL;
             PRAGMA synchronous=FULL;
+            CREATE TABLE IF NOT EXISTS targets(family TEXT PRIMARY KEY, value TEXT NOT NULL);
             CREATE TABLE IF NOT EXISTS evidence(id TEXT PRIMARY KEY, value TEXT NOT NULL);
             CREATE TABLE IF NOT EXISTS requests(id TEXT PRIMARY KEY, payload TEXT NOT NULL,
                 state TEXT NOT NULL, approval TEXT, result TEXT);
             CREATE TABLE IF NOT EXISTS journal(sequence INTEGER PRIMARY KEY, envelope TEXT NOT NULL);
         """)
+
+        for family, target in targets.items(): self.register_target(family, target)
+
+    @property
+    def targets(self):
+        with self.lock:
+            return MappingProxyType({k: MappingProxyType(dict(v)) for k, v in self._targets.items()})
+
+    def register_target(self, family, target):
+        """Trusted owner registration only; never exposed to model or HTTP input."""
+        if (not identifier(family) or not isinstance(target, dict)
+                or set(target) != {"principal", "epoch", "instance"}
+                or target["principal"] not in IDENTITIES or type(target["epoch"]) is not int
+                or not 1 <= target["epoch"] < 2**63
+                or not (target["instance"] is None or identifier(target["instance"], 64))):
+            raise BrokerDenied("invalid target registration")
+        raw = canonical(target).decode()
+        with self.lock:
+            self.db.execute("INSERT OR IGNORE INTO targets VALUES (?,?)", (family, raw))
+            if self.db.execute("SELECT value FROM targets WHERE family=?", (family,)).fetchone()[0] != raw:
+                raise BrokerDenied("target registration is immutable")
+            self._targets[family] = dict(target)
 
     def _event(self, request_id, state, detail):
         row = self.db.execute("SELECT sequence,envelope FROM journal ORDER BY sequence DESC LIMIT 1").fetchone()
@@ -99,7 +125,7 @@ class Broker:
             raise BrokerDenied("finite request required")
         if payload["action"] != "revoke_family" and not identifier(payload["instance"], 64):
             raise BrokerDenied("registered runtime instance required")
-        target = self.targets.get(payload["family"])
+        target = self._targets.get(payload["family"])
         if (target is None or set(target) != {"principal", "epoch", "instance"}
                 or payload["instance"] != target["instance"]):
             raise BrokerDenied("target not registered")
@@ -207,6 +233,10 @@ class Broker:
             except (BrokerDenied, ValueError, InvalidSignature, KeyError, TypeError):
                 self._transition(request_id, "stale", {"reason": "context_or_approval_no_longer_valid", "dispatched": False})
                 return self.get(request_id)
+            except Exception:
+                self._transition(request_id, "approved", {"reason": "pre_dispatch_dependency_unavailable",
+                    "dispatched": False, "effect": "not_attempted"})
+                return self.get(request_id)
             if payload["action"] != "revoke_family" and self.runtime_supervisor is None:
                 return dict(self.get(request_id), runtime="pending_adapter")
             self.db.execute("BEGIN IMMEDIATE")
@@ -221,15 +251,19 @@ class Broker:
                 if self.db.in_transaction: self.db.execute("ROLLBACK")
                 raise
             try:
-                receipt = self.registry.revoke(family=payload["family"], expected_epoch=self.targets[payload["family"]]["epoch"])
+                receipt = self.registry.revoke(family=payload["family"], expected_epoch=self._targets[payload["family"]]["epoch"])
                 if payload["action"] != "revoke_family":
                     self.runtime_supervisor.execute(payload)
                 self._transition(request_id, "executed", {"registry_state": receipt["registry_state"],
                     "active_operations": receipt["active_operations"], "evidence_correlation_id": receipt["evidence_correlation_id"]})
+            except Denied:
+                self._transition(request_id, "stale", {"reason": "native_revocation_rejected",
+                    "dispatched": True, "effect": "rejected_before_revocation"})
+                return self.get(request_id)
             except Exception:
                 # A crash or lost reply is never converted into a success. Only
                 # an independent fresh reconciliation may close this state.
-                self._transition(request_id, "executing", {"reason": "dispatch_result_unverified", "dispatched": True})
+                self._transition(request_id, "executing", {"reason": "dispatch_result_unverified", "dispatched": True, "effect": "unknown"})
                 return self.get(request_id)
             return self.reconcile(request_id)
 
@@ -273,6 +307,10 @@ class Broker:
             return self.get(request_id)
 
     def _transition(self, request_id, state, result):
+        prior = self.db.execute("SELECT state,result FROM requests WHERE id=?", (request_id,)).fetchone()
+        # Every reconciliation still performs fresh native verification. Only
+        # identical persisted state is coalesced, never authorization decisions.
+        if prior and prior["state"] == state and prior["result"] == canonical(result).decode(): return
         self.db.execute("BEGIN IMMEDIATE")
         try:
             self.db.execute("UPDATE requests SET state=?,result=? WHERE id=?", (state, canonical(result).decode(), request_id))
@@ -284,10 +322,12 @@ class Broker:
 
     def get(self, request_id):
         with self.lock:
-            row = self.db.execute("SELECT state,result FROM requests WHERE id=?", (request_id,)).fetchone()
+            row = self.db.execute("SELECT state,result,approval FROM requests WHERE id=?", (request_id,)).fetchone()
             if not row:
                 raise BrokerDenied("unknown request")
             return {"request_id": request_id, "state": row["state"], "policy": POLICY_ID,
+                    "approval_authority": "operator_signature" if row["approval"] else ("deterministic_policy" if row["state"] in {"approved", "executing", "executed", "verified", "stale"} else "none"),
+                    "observation": "historical; use fresh reconciliation for current outcome",
                     "result": json.loads(row["result"]) if row["result"] else None}
 
     def journal(self):

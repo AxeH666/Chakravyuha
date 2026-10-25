@@ -110,7 +110,7 @@ def run(trials=100, benign_count=500):
             credentials[family] = credential
             targets[family] = {"principal": credential["principal"], "epoch": credential["epoch"],
                                "instance": descriptor["container_id"] if descriptor else None}
-            broker.targets[family] = targets[family]
+            broker.register_target(family, targets[family])
             if descriptor: runtime_targets[family] = (managed, descriptor)
             broker.runtime_supervisor = Supervisor(runtime_targets)
             service.eligibility = Eligibility([family])
@@ -136,7 +136,7 @@ def run(trials=100, benign_count=500):
         for i in range(benign_count):
             benign = registry.login(bootstrap["user-b"])
             targets[benign["family"]] = {"principal": "user-b", "epoch": benign["epoch"], "instance": None}
-            broker.targets[benign["family"]] = targets[benign["family"]]
+            broker.register_target(benign["family"], targets[benign["family"]])
             status, body, _ = business_lab.call(auth, "GET", "/customers/b", token=benign["token"])
             req = broker.propose({"action": "stop_instance", "family": benign["family"], "instance": "f" * 64, "evidence_id": "0" * 64})
             result = broker.execute(req["request_id"])
@@ -254,7 +254,7 @@ def run(trials=100, benign_count=500):
         hidden = custody / "checkpoint.fault"; checkpoint.rename(hidden)
         try:
             failed = broker.execute(request["request_id"])
-            check("actual_controller_checkpoint_outage_prevents_dispatch", failed["state"] == "stale")
+            check("actual_controller_checkpoint_outage_prevents_dispatch", failed["state"] == "approved" and failed["result"]["dispatched"] is False and failed["result"]["reason"] == "pre_dispatch_dependency_unavailable")
             check("checkpoint_fault_did_not_stop_container", runtime.ensure_owned(managed, descriptor["container_id"])["State"]["Running"])
         finally: hidden.rename(checkpoint)
         request, _ = trigger(credential, "stop_instance")
