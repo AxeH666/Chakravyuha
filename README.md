@@ -85,3 +85,7 @@ unexecuted broader validation.
 independent real-record authorization, signed synthetic lineage and monitored
 honeytokens. Its native reproduction command and remaining limitations are in
 the component document; full product acceptance remains incomplete.
+
+The [response broker](docs/response-broker.md) adds evidence-bound proposals,
+operator approvals, durable execution states and native revocation verification.
+Runtime stop/quarantine integration remains the next component.
