@@ -20,6 +20,7 @@ from chakravyuh.response_lab import RevocationVerifier, denial_trigger
 from chakravyuh.router import Router, Eligibility
 from chakravyuh.router_lab import RoutingService, DecisionLog
 from chakravyuh.supervisor import Supervisor
+from chakravyuh.scenario_runner import Runner
 from chakravyuh.treasury import Treasury, TreasuryEvents
 
 
@@ -40,7 +41,7 @@ def browser_pki(directory):
 class DashboardLab:
     def __init__(self):
         self.fixtures=[];self.auth=self.managed=self.service=self.broker=self.api=None
-        self.observations=[];self.cleanup={}
+        self.observations=[];self.cleanup={};self.runner=None
 
     def start(self,port=0):
         os.umask(0o077);suffix=uuid.uuid4().hex[:8]
@@ -90,8 +91,9 @@ class DashboardLab:
         directory=self.state/'dashboard';directory.mkdir(mode=0o700)
         files.private(directory,directory=True)
         self.browser_pki=browser_pki(directory)
+        self.runner=Runner(directory/'scenario-runs')
         self.api=OperatorAPI(directory,accounts=accounts,incidents=[Incident(self.incident,self.native,self.broker,frozenset(self.requests.values()),
-            ResetDisposable(self.managed,self.descriptor),self.view)],audit_key=audit,certificate=self.browser_pki/'server.crt',
+            ResetDisposable(self.managed,self.descriptor),self.view,self.runner)],audit_key=audit,certificate=self.browser_pki/'server.crt',
             private_key=self.browser_pki/'server.key',port=port,dashboard=True)
         self.native.bind_audit(self.api);self.api.start()
         files.write(directory/'credentials.json',canonical(self.tokens))
@@ -116,6 +118,7 @@ class DashboardLab:
 
     def close(self):
         errors=[]
+        if self.runner:self.runner.close()
         for close in ([self.api.close] if self.api else [])+([self.broker.db.close] if self.broker else [])+([self.service.router.connection.close] if self.service else []):
             try:close()
             except Exception as error:errors.append(type(error).__name__)

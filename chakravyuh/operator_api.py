@@ -48,6 +48,7 @@ class Incident:
     requests: frozenset = frozenset()
     reset: object = None  # fixed disposable instance adapter; never client target
     view: object = None  # evidence-backed owner read model; no model side effects
+    runner: object = None  # owner-created finite native scenario catalogue
 
 
 def validate_incidents(incidents):
@@ -195,7 +196,14 @@ class OperatorAPI:
     def dispatch(self,account,method,path,body):
         if method=='GET' and path=='/api/incidents':
             return 200,{'incidents':sorted(account.incidents),'role':account.role,'product_acceptance':'INCOMPLETE'},'application/json'
-        match=re.fullmatch(r'/api/incidents/([a-f0-9]{32})/(report|report.html|actions|view|reconcile|approve|execute|reset)',path)
+        exported=re.fullmatch(r'/api/incidents/([a-f0-9]{32})/scenario-reports/([a-f0-9]{32})',path)
+        if exported:
+            incident_id,run_id=exported.groups()
+            if incident_id not in account.incidents:raise APIError(403,'incident access denied')
+            runner=self.incidents[incident_id].runner
+            if method!='GET' or runner is None:raise APIError(404,'scenario report unavailable')
+            return 200,runner.export(run_id),'application/json'
+        match=re.fullmatch(r'/api/incidents/([a-f0-9]{32})/(report|report.html|actions|view|reconcile|approve|execute|reset|run)',path)
         if not match: raise APIError(404,'route unavailable')
         incident_id,operation=match.groups()
         if incident_id not in account.incidents: raise APIError(403,'incident access denied')
@@ -205,6 +213,7 @@ class OperatorAPI:
             try: value=incident.view()
             except Exception as error: raise APIError(503,'read model evidence unavailable') from error
             if value.get('incident_id')!=incident_id: raise APIError(503,'read model identity mismatch')
+            if incident.runner is not None:value=dict(value,scenario_runner=incident.runner.status())
             value=dict(value,controls={'reset_expected_instance':getattr(incident.reset,'descriptor',{}).get('id')})
             return 200,value,'application/json'
         if method=='GET' and operation in {'report','report.html'}:
@@ -213,12 +222,17 @@ class OperatorAPI:
         if method=='GET' and operation=='actions':
             return 200,{'actions':[incident.broker.describe(r) for r in sorted(incident.requests)] if incident.broker else [],
                 'observation':'historical; explicit reconciliation required for current outcomes'},'application/json'
-        if method!='POST' or operation not in {'approve','execute','reconcile','reset'}: raise APIError(405,'method denied')
+        if method!='POST' or operation not in {'approve','execute','reconcile','reset','run'}: raise APIError(405,'method denied')
         if account.role!='operator': raise APIError(403,'operator required')
         expected={'operation_id','expected_instance'} if operation=='reset' else {'operation_id','request_id'}
+        if operation=='run':expected={'operation_id','scenario'}
         if operation=='approve': expected.add('approval')
         if not isinstance(body,dict) or set(body)!=expected or not identifier(body['operation_id']): raise APIError(400,'finite operation required')
-        if operation!='reset' and (incident.broker is None or body['request_id'] not in incident.requests): raise APIError(403,'request outside incident')
+        if operation not in {'reset','run'} and (incident.broker is None or body['request_id'] not in incident.requests): raise APIError(403,'request outside incident')
+        if operation=='run':
+            from chakravyuh.scenario_runner import plan
+            if incident.runner is None:raise APIError(403,'scenario runner unavailable')
+            plan(body['scenario'])
         if operation=='reset' and (incident.reset is None or not identifier(body['expected_instance'])): raise APIError(403,'reset unavailable')
         # Preserve signed integer values beyond JavaScript's safe range.
         # Browser submits the original bounded JSON text; Python decodes it.
@@ -242,7 +256,8 @@ class OperatorAPI:
                 except Exception:
                     self.db.execute('ROLLBACK');raise
             try:
-                if operation=='reset': result=incident.reset(body['expected_instance'])
+                if operation=='run':result=incident.runner.start(body['scenario'],body['operation_id'])
+                elif operation=='reset': result=incident.reset(body['expected_instance'])
                 elif operation=='approve': result=incident.broker.approve(body['request_id'],body['approval'])
                 elif operation=='execute': result=incident.broker.execute(body['request_id'])
                 else:
