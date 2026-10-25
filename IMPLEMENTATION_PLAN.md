@@ -12,7 +12,12 @@ metadata is verified, authentication remains NOT TESTED. Current focused branch
 `fix/drona-evaluation-evidence` adds durable bounded request/response/usage
 receipts and setup echo/CLI regressions. At committed `129f4bd`, all 320 unit
 tests and 33 local TLS checks pass with clean runtime/test source; retained in
-`docs/evidence/drona-receipts.json`. Independent review remains pending.
+`docs/evidence/drona-receipts.json`. Initial DeepSeek review at `69c3411` returned
+PASS with non-blocking findings; author diagnostics then found two synthetic
+encoded-credential leaks. Remediation at `a6842ac` passes 321 unit / 36 local TLS
+checks, including a real final-write failure fixture. Before-fix failures and
+corrected evidence are retained separately. Final pushed-head review remains
+pending; see `docs/reviews/pr28-initial-review.md`.
 Cost accounting/frozen live runner remain required. No live
 DRONA calls or new security-acceptance PASS are claimed.
 

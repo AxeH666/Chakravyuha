@@ -38,3 +38,21 @@ the scanner reads the private key locally but prints only the match count.
 No key value is printed, sent to the reviewer or committed. Locked specs and
 historical failures remain untouched. Full G18/G19/product acceptance remains
 incomplete; PA-01's explicit approval is recorded as a decision, not an outcome.
+
+## Remediation verification
+
+At clean committed `a6842ac52775d7b3ddac71565c2ad055b00e6b96`, all **321 unit tests / 36 local TLS checks** pass.
+`docs/evidence/drona-receipts-remediated.json` retains exact source/test hashes,
+timings, the original nine-attempt cohort and a separate one-attempt failed-write
+fixture. A byte-identical valid response succeeds in the positive control but
+is suppressed when the final receipt write fails; reopening preserves spent /
+pending-unknown state. All workers are cleaned.
+
+Additional synthetic diagnostics found uppercase-hex and URL-safe base64 echoes
+retained at `69c3411`. Before and corrected evidence remain in the separate
+redaction-before/after JSON files. The correction and regression also cover
+mixed-case hex and omitted base64 padding. Receipt DB reopen, decoded nested
+redaction checks, test-source fingerprints, qualified test imports and mandatory
+bounded JSON reservation bodies address the initial review follow-ups.
+Final pushed-head independent review is still required; the earlier verdict
+does not approve this remediation. No paid DRONA calls have been made.
