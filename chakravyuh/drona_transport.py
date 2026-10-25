@@ -20,13 +20,15 @@ from chakravyuh import backup_store as files, runtime
 from chakravyuh.drona import DronaError, decode
 from chakravyuh.evidence import canonical
 from chakravyuh.drona_receipts import redacted_response, usage_record
+from chakravyuh import drona_cost
 
 FIELDS = {"provider", "model", "endpoint", "data_policy_approval", "owner_approved", "max_calls",
           "max_input_bytes", "max_output_tokens", "deadline_seconds", "secret_file"}
 
 
 def configuration(value):
-    if not isinstance(value, dict) or set(value) != FIELDS or value["owner_approved"] is not True:
+    if (not isinstance(value, dict) or not FIELDS <= set(value)
+            or set(value) - FIELDS - {'cost_policy', 'request_options'} or value["owner_approved"] is not True):
         raise DronaError("explicit owner approval/configuration required")
     if (not isinstance(value["provider"], str) or not re.fullmatch(r"[a-zA-Z0-9_.-]{1,64}", value["provider"])
             or not isinstance(value["model"], str) or not re.fullmatch(r"[a-zA-Z0-9_./:-]{1,160}", value["model"])
@@ -47,7 +49,16 @@ def configuration(value):
     secret = Path(value["secret_file"])
     if not secret.is_absolute() or ".." in secret.parts or not secret.is_relative_to(runtime.ROOT / ".local"):
         raise DronaError("ignored local secret mechanism required")
-    return dict(value)
+    options = value.get('request_options', {})
+    if (not isinstance(options, dict) or set(options) - {'reasoning_effort', 'service_tier', 'context_length_exceeded_behavior'}
+            or ('reasoning_effort' in options and options['reasoning_effort'] not in ('low', 'high', 'max', 'none'))
+            or ('service_tier' in options and options['service_tier'] != 'default')
+            or ('context_length_exceeded_behavior' in options and options['context_length_exceeded_behavior'] != 'error')):
+        raise DronaError('unsupported bounded request options')
+    if 'cost_policy' in value: drona_cost.validate(value['cost_policy'], value)
+    elif value['provider'] != 'local-protocol-fixture' or endpoint.hostname not in {'localhost', '127.0.0.1'}:
+        raise DronaError('external provider requires explicit currency policy')
+    return decode(canonical(value), 4096)  # detach nested approved policy/options
 
 
 def load_configuration(path):
@@ -71,14 +82,25 @@ class Budget:
         if self.db.execute("SELECT configuration FROM budget WHERE id=1").fetchone()[0] != self.fingerprint:
             self.db.close(); raise DronaError("budget approval/configuration changed")
         self.db.execute("CREATE TABLE IF NOT EXISTS receipts(attempt INTEGER PRIMARY KEY, state TEXT NOT NULL, request TEXT NOT NULL, result TEXT)")
+        if 'cost_policy' in self.config:
+            self.db.execute('CREATE TABLE IF NOT EXISTS currency(id INTEGER PRIMARY KEY CHECK(id=1), reserved INTEGER NOT NULL, halt_reason TEXT)')
+            self.db.execute('INSERT OR IGNORE INTO currency VALUES(1,0,NULL)')
 
     def reserve(self, payload):
         if not isinstance(payload, bytes) or len(payload) > self.config["max_input_bytes"]:
             raise DronaError("bounded request body required for every attempt")
-        decode(payload, self.config["max_input_bytes"])
+        value = decode(payload, self.config["max_input_bytes"])
+        policy = self.config.get('cost_policy')
+        if policy: drona_cost.validate_request(value, self.config)
         with self.lock:
             self.db.execute("BEGIN IMMEDIATE")
             try:
+                if policy:
+                    if self.db.execute("SELECT 1 FROM receipts WHERE state='pending_unknown' LIMIT 1").fetchone():
+                        raise DronaError('prior paid attempt unresolved; no overlapping paid calls')
+                    changed = self.db.execute('UPDATE currency SET reserved=reserved+? WHERE id=1 AND halt_reason IS NULL AND reserved+?<=?',
+                        (policy['reservation_nano_usd'], policy['reservation_nano_usd'], policy['limit_nano_usd'])).rowcount
+                    if not changed: raise DronaError('currency ceiling exhausted or provider accounting halted')
                 changed = self.db.execute("UPDATE budget SET attempts=attempts+1 WHERE id=1 AND configuration=? AND attempts<?",
                     (self.fingerprint, self.config["max_calls"])).rowcount
                 if not changed: raise DronaError("approved call budget exhausted")
@@ -94,9 +116,19 @@ class Budget:
 
     def finish(self, attempt, result):
         with self.lock:
-            updated = self.db.execute("UPDATE receipts SET state='finished',result=? WHERE attempt=? AND state='pending_unknown'",
-                                      (canonical(result).decode(), attempt))
-            if updated.rowcount != 1: raise DronaError("provider receipt identity/state mismatch")
+            self.db.execute('BEGIN IMMEDIATE')
+            try:
+                if 'cost_policy' in self.config:
+                    result = dict(result, cost=drona_cost.receipt(result.get('usage', {}), self.config))
+                    if result['cost']['halt_reason']:
+                        self.db.execute('UPDATE currency SET halt_reason=? WHERE id=1', (result['cost']['halt_reason'],))
+                updated = self.db.execute("UPDATE receipts SET state='finished',result=? WHERE attempt=? AND state='pending_unknown'",
+                                          (canonical(result).decode(), attempt))
+                if updated.rowcount != 1: raise DronaError("provider receipt identity/state mismatch")
+                self.db.execute('COMMIT')
+            except Exception:
+                self.db.execute('ROLLBACK'); raise
+            if result.get('cost', {}).get('halt_reason'): raise DronaError('provider accounting bound violated')
 
     def close(self): self.db.close()
 
@@ -136,7 +168,8 @@ class ChatCompletions:
 
     def __call__(self, messages):
         payload = canonical({"model": self.config["model"], "messages": messages,
-            "max_tokens": self.config["max_output_tokens"], "stream": False, "n": 1})
+            "max_tokens": self.config["max_output_tokens"], "stream": False, "n": 1,
+            **self.config.get('request_options', {})})
         if len(payload) > self.config["max_input_bytes"]: raise DronaError("approved input bound exceeded")
         key = files.private(Path(self.config["secret_file"])).read_text().strip()
         if not re.fullmatch(r"[A-Za-z0-9_.~+/-]{16,510}={0,2}", key) or key.encode() in payload:

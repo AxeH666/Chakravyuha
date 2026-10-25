@@ -31,13 +31,27 @@ def redacted_response(raw, key, *, truncated=False):
         if char == "/": values.append(r"\\+/")
         alternatives.append("(?:" + "|".join(values) + ")")
     text, count = re.subn("".join(alternatives), "[REDACTED_PROVIDER_CREDENTIAL]", text, flags=re.IGNORECASE)
+    # Whole-key replacement above keeps historical full-echo receipt semantics.
+    # Withhold otherwise unmatched long fragments, including encoded ends.
+    width = max(8, len(key) // 2)
+    fragments = {key[i:i + width] for i in range(len(key) - width + 1)}
+    partial_forms = {key.encode().hex(), *encoded,
+                     ''.join('\\u%04x' % ord(c) for c in key)}
+    for _ in range(3):
+        partial_forms.update(json.dumps(v)[1:-1] for v in tuple(partial_forms))
+    for value in partial_forms:
+        size = max(8, len(value) // 2)
+        fragments.update((value[:size], value[-size:]))
+    partial = any(fragment.lower() in text.lower() for fragment in fragments)
+    if partial: text = "[WITHHELD_PARTIAL_PROVIDER_CREDENTIAL]"
     # A cut at the response limit could leave an unmatched credential prefix.
     # Keep its count/hash and explicit loss marker, never that partial body.
     if truncated: text = "[WITHHELD_TRUNCATED_PROVIDER_RESPONSE]"
-    return {"body_utf8_redacted": text, "credential_echo_redacted": found or bool(count),
+    return {"body_utf8_redacted": text, "credential_echo_redacted": found or bool(count) or partial,
+            "partial_credential_echo_withheld": partial,
             "body_withheld_due_to_truncation": truncated,
             "raw_body_sha256": hashlib.sha256(raw).hexdigest(), "received_body_bytes": len(raw),
-            "utf8_lossless": text.encode() == raw if not found and not count and not truncated else None}
+            "utf8_lossless": text.encode() == raw if not found and not count and not partial and not truncated else None}
 
 
 def usage_record(response):
