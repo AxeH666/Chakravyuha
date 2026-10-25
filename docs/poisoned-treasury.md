@@ -60,3 +60,9 @@ failure/recovery, stopped-world denial and revocation, then verifies cleanup by
 exact fixture ownership. It records source fingerprints, dirty-source status,
 actual response hashes, denominators and all observed failures. A passing
 component report is not the locked full-product scorecard.
+
+Local validation at committed source `842e04e`: 46/46 native checks pass, including
+six concurrently submitted pairs of mixed/legitimate reads. The matched ordinary
+business baseline exposes the other customer to user-a; the protected request
+is denied. This is not a blind deception benchmark. Full unit suite: 176 pass.
+See `evidence/pr16-treasury.json`; final independent review remains pending.

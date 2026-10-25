@@ -226,3 +226,25 @@ fingerprints and distinguishes the fresh 174-test run at `e7a525c`; it does not
 invent a replacement run head. Component 15 is present on remote main by fast-
 forward; GitHub has PRs #1–14 and no PR #15 as of this inspection. Future component
 numbers and actual GitHub PR numbers must therefore be recorded separately.
+
+## PR16 regression — router startup failure and one concurrent transport error
+
+At committed source `842e04e`, the first router regression failed at
+`authorization_lab.start` / Compose up (exit 1), before functional checks.
+The existing runtime helper suppressed command stderr, so the cause is unknown.
+Cleanup passed. `docs/evidence/pr16-router-startup-failure.json` retains FAIL.
+A same-source rerun with a private subprocess-failure observer started normally
+and passed all 42 named checks, but retained **1 concurrent reader transport
+error** alongside 14 consistent successful concurrent reads. Its stdout also
+contains `transport_handler_failed / unknown`. No causal link to the earlier
+startup failure is established. See `pr16-router-regression.json` and the raw
+stdout hash/event manifest `pr16-router-output-retention.json` under docs/evidence.
+
+These are bounded availability/integration observations under EA-01. The 42
+named assertions are unchanged; they do not assert zero transport errors and
+are not proof that every attempted request succeeded. No failed sample was
+removed. PR16's separate Treasury run passed 46 checks with all six paired
+concurrent workflows exact. Continue component review without repeated pressure
+runs; full rotation continuity/G14/G15 and FW-18 remain incomplete. Follow-up:
+correlate native transport exceptions and run the complete PR22/23 cohort, with
+all attempts in the denominator. No authorization or isolation bypass observed.

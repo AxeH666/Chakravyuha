@@ -310,3 +310,11 @@ correctness defect, not a passing invariant; details and continuation rationale
 are in LIMITATIONS.md and the DeepSeek prerequisite review. Historical PR15 report
 commit attribution is also unreliable; preserve it and obtain a newly attributable
 native router run with the next relevant integration check.
+
+FW-18 observation update (25 October 2026): the router regression at `842e04e`
+recorded 1 concurrent reader transport error and 14 consistent successful reads;
+42 named checks passed, not every attempted request. Retain that failed sample
+in PR22/23 continuity/rotation denominators. A preceding Compose startup failure
+is separately retained with unresolved cause. LIMITATIONS.md links both reports.
+The Treasury's independent six-pair concurrent cohort passed; it does not close
+FW-18, G14 or G15. Status remains DEFERRED.

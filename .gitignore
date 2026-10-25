@@ -24,3 +24,4 @@ build/
 
 # Local runtime keys, transient evidence and containers' state
 .local/
+.openforge/
