@@ -15,10 +15,12 @@
 | 6 | `c205893d99…` | REQUEST-CHANGES | record/test hygiene: a duplicated `CheckpointWriteFailureTests` class shadowed three tests, a mid-file `unittest.main()` dropped tests, the `audit_degraded` response flag was unasserted, rollback TTL drift, fixture container IDs missing, the conservative-scan behavior undocumented |
 | 7 | `ef4ae3d8fb…` | REQUEST-CHANGES | ledger counts stale in `IMPLEMENTATION_PLAN.md` (24/165 → corrected 33/174), review-record forward reference to a verdict not yet issued, FW-17 references for PR15 deferrals (corrected to FW-18) |
 | 8 | `c67bc6dfae…` | REQUEST-CHANGES | the component doc still said "five rounds to date" and the round table omitted rounds 6–8; MIN-C1 (round-6 verdict unrecorded); NIT-C2 spacing artifact — all documentation-accuracy only |
+| 9 | `56e3ff7ccd…` | REQUEST-CHANGES | record residue: the round table still lacked rows 6–8, lines 16–17 still pre-asserted the verdict recording, and the plan/component-doc counts were stale (24/165) — addressed by the author at the next head |
 
-Each round's findings were then fixed; the FINAL verdict is appended to this
-document only after the last review round at the final pushed head, with the
-exact reviewed hash — until that round no verdict is asserted here.
+Each round's findings were then addressed by the author; the FINAL verdict is
+appended to this document only after the last review round at the final pushed
+head, with the exact reviewed hash — until that round no verdict is asserted
+here.
 
 ## Dispositions carried across rounds
 

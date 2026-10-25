@@ -153,7 +153,7 @@ The routing ingress uses the PR12 bounded-TLS server (handshake in a bounded
 worker under a deadline), so a silent peer stalls only itself. See
 `evidence/pr15-router.json` (source fingerprints match the probe). Command:
 `.venv/bin/python -m chakravyuh.router_probe`.
-Independent review: nine review rounds to date, all recorded in
+Independent review: eight review rounds are recorded in
 `docs/reviews/pr15-independent-review.md` — round 1 BLOCKED at af6f092
 (bounded transport + body handling); rounds 2–8 REQUEST-CHANGES at 216664f
 (checkpoint anchor/locking), d09247b (stale evidence + record accuracy),
@@ -161,9 +161,11 @@ Independent review: nine review rounds to date, all recorded in
 residue), c205893 (record/test hygiene: duplicate test class, TTL
 preservation, fixture IDs, counts), ef4ae3d (ledger counts + review-record
 forward reference) and c67bc6d (component-doc round count + MIN-C1/NIT-C2) —
-each round's findings fixed and re-verified, with the final verdict to be
-appended to that file once issued for the pushed head. No full product
-scorecard PASS is claimed. The operator/user separation inside the router is a
+each round's findings addressed by the author in the following commit. A ninth
+review round at `56e3ff7…` returned REQUEST-CHANGES on record-accuracy residue;
+its corrections are in the current head and the final verdict is appended to
+that file once issued for the pushed head. No full product scorecard PASS is
+claimed. The operator/user separation inside the router is a
 certificate policy check in one trusted process, not an isolation boundary.
 Known bounded deferrals (decoy-branch budgets, revoke-during-routed-flight
 cohort, evidence credential scan, per-request O(history) chain-walk cost) are FW-18 in `Future Work.md`.
