@@ -686,3 +686,26 @@ The CLI demo lease coordinates its own start/run commands; unrelated direct
 native CLIs still require owner serialization. Interrupted runs retain markers;
 complete automated crash recovery is not implemented. These bounded integration
 limits continue under EA-01 with FW-01/02/03/06/14/18/20, not a full acceptance PASS.
+
+## CEO validation — intermittent startup and retained initial failures
+
+At `0ef92f7`, the complete supported collection retained a business RuntimeFailure
+before any named check (14/15 probes passed). A focused same-source diagnostic
+then reproduced EACCES on root-owned public source copied with mode 0600 into
+the UID-1000 image. The specific readability defect is corrected at `8d9cb28`: a
+fresh original-Dockerfile reproduction fails reads; the corrected image permits
+reads, denies writes and retains root ownership. All 44 business checks pass.
+The original generic failure had no stderr; its exact cause remains unattributed.
+
+The first automated demo separately failed during Compose up before functional
+checks. Its stderr was suppressed; cause is UNKNOWN and is not claimed repaired
+by the mode correction. The second original-source demo and both corrected-source
+demos passed 49 browser/native + 24 PQC checks with verified cleanup. All failed
+reports/packs remain, including a helper attempt using unavailable image IDs.
+
+Two corrected passes are observed repeatability, not proof of zero startup
+failures. Impact is local demonstration availability; no authorization bypass
+observed. Continue demonstration under EA-01 with this bounded limitation.
+FW-18/FW-20 follow up startup diagnostics and final-source repeated cohorts;
+G14/G16 failures and full acceptance remain unchanged. Exact runs/hashes and
+private retention paths: `docs/evidence/ceo-runtime-readability.json`.

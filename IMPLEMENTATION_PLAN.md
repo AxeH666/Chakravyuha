@@ -1,6 +1,6 @@
 # CHAKRAVYUH complete local PoC — implementation plan
 
-Planning date: **24 October 2026 (Asia/Kolkata)**. Status: **implementation authorized with owner corrections; components 01–25 integrated; component 26 implemented under EA-01 (final review/merge record below); full product acceptance incomplete; measured latency target FAIL**.
+Planning date: **24 October 2026 (Asia/Kolkata)**. Status: **implementation authorized with owner corrections; components 01–26 integrated under EA-01 (final review/merge record below); full product acceptance incomplete; measured latency target FAIL**.
 
 This plan covers the complete locked v1.0 PoC. The owner's subsequent execution instruction authorizes development, ordinary local dependencies, controlled synthetic test infrastructure, sequential independently reviewed PRs, merge and cleanup. Public deployment, paid API calls without an approved budget, unsafe system-wide firewall changes and a second Docker Engine remain unauthorized. Locked requirements are unchanged.
 
@@ -665,3 +665,16 @@ collector verification and exact cleanup. Reduced five-session smoke is separate
 Two new runner unit tests initially used an impermissible `/tmp` private-state
 path; those fixture paths were corrected to `.local` and all six runner boundary
 tests pass. No native control was relaxed. Independent component review pending.
+
+## Post-component-26 CEO validation — 25 October 2026
+
+Verified remote/main `0ef92f7` and all 26 integrated components. Fresh full local
+collection retained 14/15 passing probes and one business failure; initial demos
+retained one startup failure and one pass. Focused diagnosis reproduced non-root
+source unreadability. Corrective branch `fix/runtime-source-readability` changes
+only public image file modes. At `8d9cb28`: 309 unit, 44 business, six image checks
+and two separate 49-browser/native + 24-PQC walkthroughs passed; cleanup verified.
+Exact-head DeepSeek review/merge is required and recorded on the corrective PR
+and private closure, not inferred from these tests. This is no new component.
+See [CEO validation](docs/ceo-validation-2026-10-25.md). Original failures and
+unknown Compose startup cause remain; full product acceptance stays incomplete.

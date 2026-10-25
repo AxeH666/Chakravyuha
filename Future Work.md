@@ -514,3 +514,14 @@ Use the reviewed native producers and qualified environments; preserve failed
 samples and thresholds. The current package deliberately keeps these gates
 incomplete. Crash reconciliation and cross-CLI scheduling remain explicit owner
 procedures; no automated recovery or host-wide exclusion is claimed.
+
+FW-18/FW-20 CEO validation follow-up — DEFERRED. Retain and investigate the
+`0ef92f7` Compose startup failure with native command diagnostics on future
+failures; the cause is unknown. The public-source mode defect has a focused
+correction at `8d9cb28`, but two corrected walkthrough passes do not establish
+startup reliability. Before formal benchmarking, freeze the merged runtime and
+execute the full matched final-source scenario/latency and availability cohorts,
+counting every attempt. This is necessary for G14/G16 and reproducible PR26
+demonstrations. Prerequisites: retained diagnostics, controlled serialized native
+fixtures and benchmark environment; native Linux and independent custody remain
+separately NOT TESTED. No extra PR13 pressure runs are requested by this entry.
