@@ -74,7 +74,7 @@ custody anchor. All 284 unit tests passed at that source.
 The native adapter labels the supervisor's benign rows as unsigned owner
 observations: that artifact does not contain collector entries linking those
 500 correlations. The rotation renewal has a native signed renewal event plus
-an owner position/epoch observation; the collector does not export its epoch.
+an owner position/epoch observation; the collector does not export its epoch or bind the event to attempt position 500.
 The evaluator verifies historical source with `git show`, so a shallow clone
 missing the catalogue's pinned revisions cannot verify the evidence. Fetch the
 required historical commits before evaluation; an unavailable revision is

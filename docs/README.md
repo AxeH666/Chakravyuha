@@ -51,3 +51,5 @@ the same repository account.
 - `scenario-runner.md`: finite A–T/BO catalogue, paired native cohorts, collection signatures and unresolved acceptance coverage (PR22).
 
 - [quantitative-evaluation.md](quantitative-evaluation.md): locked metric arithmetic, signed historical scorecard, input provenance and full rotation cohort; no numerical universal security score.
+
+- [supported-endpoint-pqc.md](supported-endpoint-pqc.md): isolated standardized signing/key-confirmation reproduction and bounded proof scope (PR24).
