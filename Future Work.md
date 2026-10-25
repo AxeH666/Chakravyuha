@@ -30,7 +30,7 @@ evidence when a deferred item becomes testable. Keep this register current.
 | FW-18 — DEFERRED | Bound decoy-branch load (per-principal rate/concurrency budgets on the routed decoy path), prove revoke-during-routed-request under sustained routed traffic, and scan probe evidence for credential text; the 8192-entry decision-log bound degrades auditing VISIBLY (audit_degraded on responses) rather than silently | PR15's decoy branch is bounded by the world's own request/storage limits but does not re-enter the PR13 authorizer budget machinery; the session fence spans the bounded decoy/Envoy round trip plus one O(history) chain verification (≤8192 rows), so a concurrent revoke can wait out one effect plus verification and no cohort proves revoke latency under continuous routed traffic; probe evidence lacks a full credential-text scan | PR 15–18, 22–23; G05/G14/G20; N/Q, BO-MACHINE-SPEED | The PR17 broker and PR18 supervisor add enforcement paths these budgets belong to; a revoke-during-routed-request cohort with raw revoke-latency denominators; an evidence credential-text scanner run in every probe |
 
 The chronological notes below retain earlier findings and superseded review
-states. Current disposition: components 01–25 integrated; component 26 is in progress. PR13 availability is accepted for continued construction under EA-01;
+states. Current disposition: components 01–25 integrated; component 26 is implemented, with final review/merge recorded in GitHub PR25. PR13 availability is accepted for continued construction under EA-01;
 full gates remain unchanged.
 
 PR 02 now records real TLS 1.3/mTLS, non-root/capability/seccomp/cgroup and

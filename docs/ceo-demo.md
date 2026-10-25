@@ -151,5 +151,5 @@ The reviewed public example is [the recorded walkthrough](evidence/pr26-demo-pac
 Its detached public key is `evidence/pr26-demo-signing.pub`; the manifest and
 `evidence/pr26-demo-summary.json` bind hashes, exact revisions and run identity.
 The final exact-head independent review and merge disposition are recorded in the
-component's GitHub PR; the complete transcript is also retained privately at
+[component's GitHub PR25](https://github.com/AxeH666/Chakravyuha/pull/25); the complete transcript is also retained privately at
 `.local/pr26-demo/final-review.md` to avoid modifying an already approved head.
