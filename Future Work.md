@@ -502,3 +502,15 @@ unchanged policy/fixtures/baseline contracts. CLI refusal can create a private
 runner key but never dispatches fixtures. NB-8's claimed Docker context priority
 defect was rejected using official CLI documentation; the original finding and
 source link are retained in `docs/reviews/pr25-final-head-review.md`.
+
+Component 26 handoff — DEFERRED / NOT TESTED (FW-01/02/03/06/14/18/20).
+The reproducible local presentation/package is implemented and fresh native
+walkthrough/PQC evidence is retained. Completing the locked PoC still requires
+full-layer live dashboard adapters, complete per-scenario baseline parity and
+whole-output exposure accounting, all quantitative cohorts at the final frozen
+source, actual approved-provider tests, native Linux and independent evidence/
+backup custody. These are necessary for full acceptance, not cosmetic polish.
+Use the reviewed native producers and qualified environments; preserve failed
+samples and thresholds. The current package deliberately keeps these gates
+incomplete. Crash reconciliation and cross-CLI scheduling remain explicit owner
+procedures; no automated recovery or host-wide exclusion is claimed.

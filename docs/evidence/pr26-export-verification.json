@@ -1,0 +1,14 @@
+{
+  "integrity": "VERIFIED",
+  "run_id": "59700da1abd94ff8807fda2032683e61",
+  "walkthrough_result": "PASS",
+  "pqc_result": "PASS",
+  "product_acceptance": "INCOMPLETE",
+  "release_ready": false,
+  "files": 10,
+  "scope": "Pack integrity and embedded signature chains; not independent custody or a fresh security test",
+  "html_rendered": true,
+  "screenshots_loaded": 2,
+  "local_evidence_links": 6,
+  "browser_errors": []
+}

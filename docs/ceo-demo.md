@@ -138,3 +138,18 @@ scenario-specific baseline parity and whole-output exposure accounting, live
 DRONA/model cohorts, full-layer dashboard telemetry, comprehensive quantitative
 qualification, independent custody/recovery and standard Linux. No mandatory
 requirement or failed historical sample is removed by this demonstration.
+
+## Retained execution
+
+The first package run at `744e926` retained a failed walkthrough: CLI reset lacked
+the API's required request marker. The API refused it; cleanup passed. The client
+fix at `01ece3b` added the marker and a regression test without changing the API.
+At that source, 309 unit tests, 49 fresh browser/native checks and 24 fresh PQC
+checks passed. Both native reports and the failed pack remain retained.
+
+The reviewed public example is [the recorded walkthrough](evidence/pr26-demo-pack/index.html).
+Its detached public key is `evidence/pr26-demo-signing.pub`; the manifest and
+`evidence/pr26-demo-summary.json` bind hashes, exact revisions and run identity.
+The final exact-head independent review and merge disposition are recorded in the
+component's GitHub PR; the complete transcript is also retained privately at
+`.local/pr26-demo/final-review.md` to avoid modifying an already approved head.
