@@ -52,6 +52,7 @@ def run():
     fixtures = []
 
     def cleanup():
+        report["fixtures"] = fixtures
         remaining = runtime.run("docker", "ps", "-aq", "--filter",
                                 "label=io.chakravyuh.owner").split()
         for manifest in (auth, world_a, world_b):
@@ -100,7 +101,8 @@ def run():
         service = RoutingService(
             auth_manifest=auth, registry=registry,
             worlds={"a": (world_a, descriptor_a), "b": (world_b, descriptor_b)},
-            router=Router(state / "router-routes.sqlite3", operator_key),
+            router=Router(state / "router-routes.sqlite3", operator_key,
+                          checkpoint_path=state / "router-routes.ckpt"),
             eligibility=eligibility, decision_log=DecisionLog(state / "router-decisions.json", operator_key),
             pki=state / "pki", port=router_port, operator_port=operator_port)
         service.serve()
@@ -251,12 +253,11 @@ def run():
               and payload["route_version"] == value["route"]["route_version"])
 
         # 7. Forged or traversal references are rejected before any upstream.
-        for hostile in ("company/../..%2Freal", "worlds/" + version_a + "/company",
-                        "//attacker.invalid/company", "company/./x", "%2e%2e%2fcustomers"):
-            status, payload = workspace(renewed["token"], hostile)
-            if status in (200,):
-                break
-        check("forged_reference_paths_rejected", status != 200 or payload["branch"] == DECOY)
+        statuses = {hostile: workspace(renewed["token"], hostile)[0] for hostile in (
+            "company/../..%2Freal", "worlds/" + version_a + "/company",
+            "//attacker.invalid/company", "company/./x", "%2e%2e%2fcustomers")}
+        check("forged_reference_paths_rejected",
+              all(status in (400, 404) for status in statuses.values()))
 
         # 8. Failed-health successor: stop world B, rotation to B is refused
         #    (pointer unchanged), the currently routed world keeps serving.
@@ -288,8 +289,8 @@ def run():
         current = operator("GET", "/router/routes/current?family=" + family_a)[1]["route"]
         status, value = operator("POST", "/router/routes", {"family": family_a, "label": "a",
                                                             "expect_version": current["route_version"]})
-        check("failed_health_transition_rejected", status == 409)
-        check("pointer_unchanged_after_refused_rotation",
+        check("rotate_to_unhealthy_world_refused", status == 409)
+        check("pointer_stable_after_refused_rotation",
               operator("GET", "/router/routes/current?family=" + family_a)[1]["route"]["route_version"]
               == current["route_version"])
 
@@ -363,6 +364,11 @@ def run():
         check("operator_certificate_cannot_use_workspace", status == 403)
         check("decision_log_chain_and_signatures_verify",
               service.decision_log.verify(operator_key.public_key()))
+        checkpoint = json.loads((state / "router-routes.ckpt").read_text())
+        check("route_checkpoint_anchored",
+              Path(state / "router-routes.ckpt").exists()
+              and isinstance(checkpoint.get("count"), int) and checkpoint["count"] >= 3
+              and isinstance(checkpoint.get("head"), str) and len(checkpoint["head"]) == 64)
 
         # 18. Routing never moved or restarted real infrastructure: the decoy
         #     and protected containers keep their exact recorded identities.

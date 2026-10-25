@@ -169,42 +169,52 @@ class RoutingService:
 
     def workspace(self, token, method, suffix, *, body=None, headers=None):
         """One routed request. The Registry guard fence is held across the
-        bounded branch effect and response read only; the health snapshot is
-        observed outside the fence, and a stale observation fails closed
-        because branch execution errors become denials."""
+        bounded branch effect and response read only: the decision-log write
+        happens outside the fence, the per-world health snapshot is refreshed
+        by the background monitor, and a stale observation fails closed
+        because branch errors become denials."""
         correlation = uuid.uuid4().hex
+        decision = {"correlation": correlation, "branch": None, "method": method,
+                    "workspace_path_sha256": hashlib.sha256(suffix.encode()).hexdigest(),
+                    "route_version": None, "world_version": None, "at": round(time.time(), 3)}
+        status, payload = 503, {"outcome": "denied", "reason": "decoy route unavailable",
+                                "correlation": correlation}
         try:
             with self.registry.guard(token) as subject:
                 family = subject["family"]
+                decision["family"] = family
                 eligible = self.eligibility.check(family)
                 route = self.router.current(family, verify_chain=True) if eligible else None
                 if route is not None and route.get("state") == "active":
                     health = self.health.snapshot.get(route.get("sandbox_label"))
                 else:
                     health = None
-                branch, route = self.router.decide(family, eligible=eligible, world_health=health)
-                decision = {"correlation": correlation, "family": family, "branch": branch,
-                            "method": method, "workspace_path_sha256": hashlib.sha256(suffix.encode()).hexdigest(),
-                            "route_version": route.get("route_version") if route else None,
-                            "world_version": route.get("world_version") if route else None,
-                            "at": round(time.time(), 3)}
-                status, payload = 503, {"outcome": "denied", "reason": "decoy route unavailable",
-                                        "correlation": correlation}
+                branch, route = self.router.decide(family, eligible=eligible, world_health=health,
+                                                   route=route)
+                decision.update(branch=branch,
+                                route_version=route.get("route_version") if route else None,
+                                world_version=route.get("world_version") if route else None)
                 try:
                     if branch == REAL:
                         status, payload = self.real_branch(token, method, suffix, body)
                     elif branch == DECOY:
                         status, payload = self.decoy_branch(route, method, suffix, correlation, body)
                 except (runtime.RuntimeFailure, OSError, RouterFailure, TypeError,
-                        ValueError) as error:
+                        ValueError, KeyError) as error:
                     status, payload = 503, {"outcome": "denied", "reason": "branch execution failed",
                                             "correlation": correlation, "detail": type(error).__name__}
                 decision["status"] = status
-                self.decision_log.append(decision)
                 return status, dict(payload, branch=branch, correlation=correlation,
                                     route_version=decision["route_version"])
         except Denied:
             return 401, {"outcome": "denied", "reason": "credential denied", "correlation": correlation}
+        finally:
+            # Outside the session fence: the audit write must not extend the
+            # revoker's lock-hold window.
+            try:
+                self.decision_log.append(decision)
+            except RouterFailure:
+                pass
 
     def real_branch(self, token, method, suffix, body):
         # Fixed real upstream: the protected authorization fixture. Client
@@ -363,7 +373,6 @@ class RoutingService:
         # bounded deadline, caps concurrent workers and bounds header reading;
         # a silent or slow peer can stall its own thread, never the accept
         # loop or the other listener (the PR14 bounded-transport pattern).
-        from chakravyuh.transport_budget import HeaderReader  # noqa: F401 (TLSServer wires it)
         from runtime.transport import TLSServer
         for port in (self.port, self.operator_port):
             server = TLSServer(("127.0.0.1", port), Handler)

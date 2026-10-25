@@ -34,11 +34,10 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey,
 from chakravyuh.evidence import canonical
 
 DOMAIN = b"CHAKRAVYUH-ROUTER-v1\0"
+HISTORY_BOUND = 8192
 REAL = "real"
 DECOY = "decoy"
 DENY = "deny"
-BINDING_FIELDS = ("world_version", "credential_version", "decoy_seed",
-                  "route_version", "sandbox_instance_id")
 
 
 class RouterFailure(Exception):
@@ -150,7 +149,11 @@ class Router:
     def _append(self, value: dict) -> str:
         """Append one row inside the caller's open BEGIN IMMEDIATE transaction.
         The chain link is part of the signed value, so a reordered or spliced
-        row cannot carry a valid signature."""
+        row cannot carry a valid signature. The caller updates the owner
+        checkpoint only after a successful COMMIT."""
+        count = self.connection.execute("SELECT count(*) AS n FROM history").fetchone()[0]
+        if count >= HISTORY_BOUND:
+            raise RouterFailure("route history bound reached; provision a new router state")
         previous = self._head()
         linked = dict(value, previous=previous)
         signature = self.key.sign(DOMAIN + canonical(linked)).hex()
@@ -159,22 +162,21 @@ class Router:
         row_hash = _digest(encoded)
         self.connection.execute("INSERT INTO history (hash, previous, value, signature) VALUES (?,?,?,?)",
                                 (row_hash, previous, encoded.decode(), envelope["signature"]))
-        self._checkpoint(row_hash, self.connection.execute(
-            "SELECT count(*) AS n FROM history").fetchone()[0])
-        return row_hash
+        return row_hash, count + 1
 
     def _checkpoint(self, head: str, count: int):
-        """External anchor beside the database: tail truncation or row drops
-        diverge from this owner-held checkpoint and fail verification."""
-        path = self.checkpoint_path
-        if path is None:
+        """External anchor beside the database, written only after a successful
+        COMMIT: tail truncation, row drops or a rewound database diverge from
+        this owner-held checkpoint and fail verification."""
+        if self.checkpoint_path is None:
             return
-        write_private(path, {"count": count, "head": head})
+        write_private(self.checkpoint_path, {"count": count, "head": head})
 
     def _head(self) -> str:
         row = self.connection.execute("SELECT hash FROM history ORDER BY rowid DESC LIMIT 1").fetchone()
         return row[0] if row else "0" * 64
 
+    @locked_method
     def commit_transition(self, draft: dict, *, healthy: bool, expect_version: str = None) -> dict:
         """Append the transition and CAS the family pointer atomically: the
         history row and the pointer move in one transaction, so a rejected CAS
@@ -195,11 +197,12 @@ class Router:
             # Strict CAS: the caller must have read exactly this state.
             if (current[0] if current else None) != expect_version:
                 raise RouterFailure("family pointer moved since read; CAS rejected")
-            row_hash = self._append(value)
+            row_hash, count = self._append(value)
             self.connection.execute("INSERT INTO pointer (family, route_version, hash) VALUES (?,?,?) "
                                     "ON CONFLICT(family) DO UPDATE SET route_version=excluded.route_version, hash=excluded.hash",
                                     (family, value["route_version"], row_hash))
             self.connection.execute("COMMIT")
+            self._checkpoint(row_hash, count)
         except RouterFailure:
             self.connection.execute("ROLLBACK")
             raise
@@ -213,20 +216,23 @@ class Router:
         """Retire the current route (expiry/operator removal); pointer keeps the
         retirement row so the family is explicitly unrouted, not implicitly real."""
         current = self.current(family)
+        if current is None:
+            raise RouterFailure("family is not routed; nothing to retire")
         if current["route_version"] != expect_version:
             raise RouterFailure("family pointer moved since read; retire CAS rejected")
-        value = dict(current, state="retired")
+        value = dict(current, state="retired", route_version=secrets.token_hex(16))
         self.connection.execute("BEGIN IMMEDIATE")
         try:
             current_row = self.connection.execute("SELECT route_version FROM pointer WHERE family=?",
                                                   (family,)).fetchone()
             if current_row[0] != expect_version:
                 raise RouterFailure("family pointer moved since read; retire CAS rejected")
-            row_hash = self._append(value)
+            row_hash, count = self._append(value)
             self.connection.execute("INSERT INTO pointer (family, route_version, hash) VALUES (?,?,?) "
                                     "ON CONFLICT(family) DO UPDATE SET route_version=excluded.route_version, hash=excluded.hash",
                                     (family, value["route_version"], row_hash))
             self.connection.execute("COMMIT")
+            self._checkpoint(row_hash, count)
         except Exception:
             self.connection.execute("ROLLBACK")
             raise
@@ -241,12 +247,17 @@ class Router:
         expected_hash = self._head()
         for encoded, signature, previous, row_hash in rows:
             envelope = json.loads(encoded)
+            value = envelope["value"]
             if not hmac.compare_digest(_digest(encoded.encode()), row_hash) \
                     or not hmac.compare_digest(row_hash, expected_hash) \
-                    or not hmac.compare_digest(envelope.get("previous", ""), previous):
+                    or not hmac.compare_digest(envelope.get("previous", ""), previous) \
+                    or not hmac.compare_digest(value.get("previous", ""), previous):
                 raise RouterFailure("route history chain broken")
+            try:
+                self.verify_key.verify(bytes.fromhex(signature), DOMAIN + canonical(value))
+            except (InvalidSignature, ValueError, KeyError) as error:
+                raise RouterFailure("route row signature invalid") from error
             expected_hash = envelope["previous"]
-            value = envelope["value"]
             if (value.get("kind") == "route" and value.get("family") == family
                     and value.get("state") == "active" and value.get("route_version") != expect_version):
                 return value
@@ -261,23 +272,27 @@ class Router:
         if not healthy:
             raise RouterFailure("rollback target health check failed; pointer unchanged")
         current = self.current(family)
+        if current is None:
+            raise RouterFailure("family is not routed; nothing to roll back")
         if current["route_version"] != expect_version:
             raise RouterFailure("family pointer moved since read; rollback CAS rejected")
         target = self.previous_active(family, expect_version=expect_version)
         if target is None:
             raise RouterFailure("no prior healthy route to roll back to")
-        restored = dict(target, state="active")
+        restored = dict(target, state="active",
+                        expires_at=round(self._now() + target.get("ttl", 3600), 3))
         self.connection.execute("BEGIN IMMEDIATE")
         try:
             current_row = self.connection.execute("SELECT route_version FROM pointer WHERE family=?",
                                                   (family,)).fetchone()
             if current_row[0] != expect_version:
                 raise RouterFailure("family pointer moved since read; rollback CAS rejected")
-            row_hash = self._append(restored)
+            row_hash, count = self._append(restored)
             self.connection.execute("INSERT INTO pointer (family, route_version, hash) VALUES (?,?,?) "
                                     "ON CONFLICT(family) DO UPDATE SET route_version=excluded.route_version, hash=excluded.hash",
                                     (family, restored["route_version"], row_hash))
             self.connection.execute("COMMIT")
+            self._checkpoint(row_hash, count)
         except Exception:
             self.connection.execute("ROLLBACK")
             raise
@@ -327,10 +342,10 @@ class Router:
                     reached_target = True
             if not reached_target or expected_hash != "0" * 64:
                 raise RouterFailure("pointer row missing from history walk")
-            checkpoint = json.loads(self.checkpoint_path.read_text()) \
-                if self.checkpoint_path and Path(self.checkpoint_path).exists() else None
-            if checkpoint is not None and (checkpoint.get("head") != self._head()
-                                           or checkpoint.get("count") != count):
+            if self.checkpoint_path is None or not Path(self.checkpoint_path).exists():
+                raise RouterFailure("route checkpoint missing; failing closed")
+            checkpoint = json.loads(Path(self.checkpoint_path).read_text())
+            if checkpoint.get("head") != self._head() or checkpoint.get("count") != count:
                 raise RouterFailure("route history diverges from the owner checkpoint")
         envelope = json.loads(encoded)
         value = envelope["value"]
@@ -340,7 +355,8 @@ class Router:
 
     # -- decision logic ----------------------------------------------------
 
-    def decide(self, family: str, *, eligible: bool, world_health: str = None, now=None) -> tuple[str, dict]:
+    def decide(self, family: str, *, eligible: bool, world_health: str = None, now=None,
+               route=None) -> tuple[str, dict]:
         """Fail-closed branch decision for one request from a live session.
 
         - not eligible -> (real, None): the default protected view.
@@ -353,7 +369,8 @@ class Router:
         """
         if not eligible:
             return REAL, None
-        route = self.current(family, verify_chain=True)
+        if route is None:
+            route = self.current(family, verify_chain=True)
         if route is None:
             return REAL, None
         if route.get("state") != "active":

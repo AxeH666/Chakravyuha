@@ -135,25 +135,30 @@ select a backend. Operator mutations (rotate/rollback/current) require the
 operator client certificate on a separate listener. Decisions and decoy
 deliveries are signed, hash-chained and correlated.
 
-Validation status at the PR15 head:19 router state/decision unit checks and161
-total unit checks pass; the 37-check integration probe passes with real
+Validation status at the PR15 head:21 router state/decision unit checks and162
+total unit checks pass; the 40-check integration probe passes with real
 before(real)/after(synthetic) views, shared decision/decoy correlation IDs,
 cross-scope denials by the independent authorizer, body-carrying write
-forwarding (the read-oriented fixture gates mutation, so the authorizer's own
-policy denial is the expected outcome), old-bearer denial after renewal,
+forwarding (the read-oriented fixture gates mutation behind business_enabled,
+so the authorizer's own policy denial is the expected outcome — body
+serialization is additionally unit-tested), old-bearer denial after renewal,
 consistent concurrent reads spanning both route versions across a live
 rotation, refused failed-health rotation, fail-closed outage denial without
 real-view leakage, healthy-only rollback (successful and refused cases),
 revoked-family denial with no route resurrection via re-login, hostile-header/
 path/encoded-traversal rejection, certificate-role negatives, decision-log and
-route-checkpoint verification, and clean fixture teardown. The routing ingress
-uses the PR12 bounded-TLS server (handshake in a bounded worker under a
-deadline), so a silent peer stalls only itself. See
+route-checkpoint verification (the owner-held checkpoint anchors the route
+history tail and rewinds/truncations fail closed), and clean fixture teardown.
+The routing ingress uses the PR12 bounded-TLS server (handshake in a bounded
+worker under a deadline), so a silent peer stalls only itself. See
 `evidence/pr15-router.json` (source fingerprints match the probe). Command:
 `.venv/bin/python -m chakravyuh.router_probe`.
 Independent review: first round BLOCKED (bounded-transport and body-handling
-blockers, both fixed; dispositions in docs/reviews/pr15-self-review.md and
-docs/reviews/pr15-independent-review.md); re-review at the final head pending.
-No full product scorecard PASS is claimed. The operator/user separation inside
-the router is a certificate policy check in one trusted process, not an
-isolation boundary.
+blockers, fixed); second round REQUEST-CHANGES (checkpoint anchor unconfigured
+in runtime paths, commit_transition outside the lock, checkpoint written
+pre-commit, review-record overclaims — all fixed); the independent review
+record is `docs/reviews/pr15-independent-review.md`. No full product scorecard
+PASS is claimed. The operator/user separation inside the router is a
+certificate policy check in one trusted process, not an isolation boundary.
+Known bounded deferrals (decoy-branch budgets, revoke-during-routed-flight
+cohort, evidence credential scan) are FW-17 in `Future Work.md`.

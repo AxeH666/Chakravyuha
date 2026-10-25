@@ -8,8 +8,7 @@ import unittest
 from pathlib import Path
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
-from chakravyuh.router import (BINDING_FIELDS, DENY, DECOY, REAL, Router, RouterFailure,
-                               Eligibility, canonical)
+from chakravyuh.router import DENY, DECOY, REAL, Router, RouterFailure, Eligibility, canonical
 
 WORLD = {"world_version": "w-20261025a", "credential_version": "c-14", "decoy_seed": "seed-77",
          "route_version": None, "sandbox_instance_id": "chakravyuh-world-test0001",
@@ -29,7 +28,8 @@ class RouterStateTests(unittest.TestCase):
         self.key = Ed25519PrivateKey.generate()
         self.dir = tempfile.TemporaryDirectory()
         self.path = Path(self.dir.name) / "routes.sqlite3"
-        self.router = Router(self.path, self.key)
+        self.router = Router(self.path, self.key,
+                             checkpoint_path=self.path.with_suffix(".ckpt"))
         self.family = hashlib.sha256(b"family-a").hexdigest()[:32]
 
     def tearDown(self):
@@ -106,6 +106,12 @@ class RouterStateTests(unittest.TestCase):
             self.router.rollback(self.family, expect_version=second["route_version"], healthy=True)
         self.assertEqual(self.router.current(self.family)["route_version"], first["route_version"])
 
+    def test_retire_or_rollback_on_unrouted_family_is_refused(self):
+        with self.assertRaises(RouterFailure):
+            self.router.retire(self.family, expect_version="x")
+        with self.assertRaises(RouterFailure):
+            self.router.rollback(self.family, expect_version="x", healthy=True)
+
     def test_rollback_without_prior_route_is_refused(self):
         self.router.commit_transition(draft(self.family), healthy=True)
         with self.assertRaises(RouterFailure):
@@ -115,7 +121,9 @@ class RouterStateTests(unittest.TestCase):
     def test_retire_makes_family_explicitly_unrouted(self):
         route = self.router.commit_transition(draft(self.family), healthy=True)
         self.router.retire(self.family, expect_version=route["route_version"])
-        self.assertEqual(self.router.current(self.family)["state"], "retired")
+        retired = self.router.current(self.family)
+        self.assertEqual(retired["state"], "retired")
+        self.assertNotEqual(retired["route_version"], route["route_version"])
 
     def test_plan_requires_operator_approval_and_full_binding(self):
         with self.assertRaises(RouterFailure):
@@ -146,7 +154,8 @@ class DecisionTests(unittest.TestCase):
         self.key = Ed25519PrivateKey.generate()
         self.dir = tempfile.TemporaryDirectory()
         self.router = Router(Path(self.dir.name) / "routes.sqlite3", self.key,
-                             now=lambda: 1_000_000.0)
+                             now=lambda: 1_000_000.0,
+                             checkpoint_path=Path(self.dir.name) / "routes.ckpt")
         self.family = hashlib.sha256(b"family-b").hexdigest()[:32]
 
     def tearDown(self):
