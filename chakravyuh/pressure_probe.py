@@ -218,6 +218,9 @@ class Probe:
         self.phase('native_cgroups_with_benign_work')
         self.trap=trap_lab.create(self.manifest,'decoy');cid=self.trap['container_id']
         self.login('user-b');rows=[];stop=threading.Event()
+        # Attach before starting work: an assertion/worker failure must retain
+        # every completed attempt, including exceptions without an HTTP result.
+        self.report['resource_benign']=rows
         def benign():
             while not stop.is_set():
                 try:
@@ -241,12 +244,12 @@ class Probe:
             self.report['resources']={'cpu':cpu,'pids':pids,'tmpfs':tmpfs,'oom':{'before':before,'exec':oom,'after':after},'container_state':runtime.ensure_owned(self.manifest,cid)['State']}
         finally:stop.set();thread.join(5)
         self.check('legitimate_sibling_survives_all_sacrificial_resource_pressure',len(rows)>=5 and all(r.get('status')==200 and r.get('exact') for r in rows))
-        self.report['resource_benign']=rows
         trap_lab.stop(self.manifest,'decoy',self.trap['id']);trap_lab.remove(self.manifest,'decoy',self.trap['id']);self.trap=None
 
     def compromised_workload_pressure(self):
         self.phase('compromised_business_cgroup_pressure')
         self.login('service-b');rows=[];stop=threading.Event()
+        self.report['compromised_workload_benign']=rows
         cid=business_lab.compose(self.manifest,'ps','-q','business-a')
         db=business_lab.compose(self.manifest,'ps','-q','protected-db')
         for target in (cid,db):runtime.ensure_owned(self.manifest,target)
@@ -273,7 +276,6 @@ class Probe:
                 'container_state':runtime.ensure_owned(self.manifest,cid)['State']}
         finally:stop.set();thread.join(5)
         self.check('legitimate_other_service_survives_actual_compromised_business_pressure',len(rows)>=5 and all(r.get('status')==200 and r.get('exact') for r in rows))
-        self.report['compromised_workload_benign']=rows
         self.login('user-a')
         status,value,_=self.call('user-a','customer_a')
         self.check('same_business_container_recovers_with_exact_record_after_child_OOM',runtime.ensure_owned(self.manifest,cid)['State']['Running'] and status==200 and value.get('record')==self.oracle['customer_a'])
