@@ -98,6 +98,19 @@ def restrict(path: pathlib.Path) -> None:
     path.chmod(stat.S_IRUSR | stat.S_IWUSR)
 
 
+# Pattern-based pre-dispatch guard (best effort, not a redaction engine).
+SECRET_PATTERNS = (
+    "-----BEGIN ",
+    "ghp_", "gho_", "github_pat_", "AKIA", "ASIA",
+    "sk-", "sk_", "xoxb-", "xoxp-", "hvs.",
+    "password=", "passwd=", " Authorization: Bearer ",
+)
+
+
+def scan_prompt(prompt: str) -> list:
+    return [pattern for pattern in SECRET_PATTERNS if pattern in prompt]
+
+
 def direct_call(prompt: str, api_key: str) -> dict:
     payload = json.dumps({
         "model": API_MODEL,
@@ -173,6 +186,11 @@ def main() -> None:
         if not api_key:
             sys.exit("FIREWORKS_API_KEY is not set in the environment; refusing "
                      "to read keys from files or prompt text.")
+        hits = scan_prompt(prompt)
+        if hits:
+            sys.exit(f"possible secret material in the prompt ({len(hits)} pattern "
+                     f"hits); refusing to send to an external API. Inspect "
+                     f"{request_path} and remove the material first.")
         verdict = direct_call(prompt, api_key)
         review_path = request_path.with_suffix(".verdict.json")
         restrict_flag = os.umask(0o077)

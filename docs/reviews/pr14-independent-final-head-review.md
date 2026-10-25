@@ -94,14 +94,40 @@ project on mid-way failure.
 ## Post-review corrections and re-verification
 
 After the review, corrections for R14-06/07/08 were committed on top of
-`de0f8a5` as `ef0b40a59098537b4b7c3ec37f1d7c7ec3199d43` (pushed head verified
-against the remote). `chakravyuh/world_fault_probe.py` (R14-08) is the only executed
-source affected; its suite was re-run at the final head together with the other
-PR14 suites, all PASS, zero leftover chakravyuh-labeled containers:
-`docs/evidence/pr14-final-world-faults.json` (re-run), `pr14-final-world.json`,
-`pr14-final-trap-faults.json`. Documentation-only changes (R14-06/07) need no
-re-execution. The reviewer's PASS-with-non-blocking-findings verdict explicitly
-conditioned merge readiness on exactly these corrections.
+`de0f8a5` as `ef0b40a59098537b4b7c3ec37f1d7c7ec3199d43`. `chakravyuh/world_fault_probe.py`
+(R14-08) is the only executed source affected; its suite was re-run at the
+corrected source (PASS 16/16 with fresh marker evidence). Documentation-only
+changes (R14-06/07) need no re-execution. The reviewer's
+PASS-with-non-blocking-findings verdict explicitly conditioned merge readiness
+on exactly these corrections.
+
+## Final-head delta re-review (`de0f8a5..fa93012`) — DeepSeek V4.1 Flash 1017 reviewer
+
+A second independent review of the delta at pushed head
+`fa930120de88e6a9b4b3671d2bd7fc88ee65725a` returned REQUEST-CHANGES with no
+security or correctness defect: it confirmed R14-06 and R14-08 correctly fixed
+and not weakened, the tooling secret-safe, and the AGENTS.md↔contract pin
+consistent, but required completion of R14-07's evidence traceability (findings
+F1 stale timing citations, F2 two reports still fingerprinting the
+pre-correction `world_fault_probe.py`, F3 final head not recorded in the
+ledger) plus observations O14-06/07/08/09/10.
+
+Applied corrections (commit recorded below):
+- F2 fully closed by regeneration: `world_probe` (PASS 122/122) and
+  `trap_fault_probe` (PASS 12/12) re-run at the exact head `fa93012`; the
+  published `pr14-final-world.json` and `pr14-final-trap-faults.json` now
+  fingerprint the corrected `world_fault_probe.py` (`3b296f3c…`), matching the
+  head-run `pr14-final-world-faults.json`.
+- F1/F3 closed: timing citations updated to the published report's values
+  (3,027.96 ms / 5,006.26 ms) and the final head recorded in
+  `docs/hall-of-mirrors.md` and the `IMPLEMENTATION_PLAN.md` ledger.
+- O14-06: the overstated re-verification sentence above was corrected.
+- O14-07: `IMPLEMENTATION_PLAN.md` now notes the current pinned AGENTS.md
+  fingerprint (`479701d8…`) superseding the historical `d80e031a…` paragraph.
+- O14-09: both `tools/` scripts gained a best-effort secret-pattern scan that
+  aborts a `--direct` external send when the prompt contains suspected secret
+  material. O14-08 (deterministic pre-seeded-marker demonstration) and O14-10
+  are recorded as observations for PR15's session-admission work.
 
 ## Scope of this verdict
 

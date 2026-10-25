@@ -64,7 +64,7 @@ setup. This command does not expose a web port; use the supplied owner client.
 Complete live routing and Poisoned Treasury composition are PR15/16 work.
 
 Validation status:138 unit/local-transport tests and122 native checks passed at
-pushed head de0f8a5c9604 (source fingerprints in the report match that head),
+pushed head fa930120de8 (source fingerprints in the report match that head),
 including100/100 coherent trials,10/10 legitimate reads and510 signed owner
 observations. See `evidence/pr14-final-world.json` (exact-head; earlier runs
 pr14-world-self and pr14-world-corrected record intermediate source states).
@@ -85,10 +85,10 @@ HTTP response, pins a no-follow socket inode through connect and restricts world
 creation to the decoy slot. Cleanup additionally requires the exact creation
 attempt label.
 
-Corrected hostile native regression at head de0f8a5c9604:16/16 checks pass
+Corrected hostile native regression at head fa930120de8:16/16 checks pass
 (the original12 plus4 added RO-ingress/reverse-world checks). The actively
-dripping peer is cut off in3,048.25ms; actual controlled stop completes
-5,114.38ms after the request began. This is a single control-availability
+dripping peer is cut off in3,027.96ms; actual controlled stop completes
+5,006.26ms after the request began. This is a single control-availability
 observation, not G04's 100-trial/p95 acceptance. The real external synthetic
 socket remains reachable before/after the denied symlink; it receives no
 delegated connection. Wrong-slot creation is denied while the original decoy
@@ -98,7 +98,7 @@ still runs and serves200. All three fixtures removed. Run
 
 Corrected author verification at final runtime source:138 unit/local-transport
 checks,122 native world checks and16 hostile-world plus12 legacy-trap checks
-PASS at pushed head de0f8a5c9604.100/100 coherent stateful trials,10/10
+PASS at pushed head fa930120de8.100/100 coherent stateful trials,10/10
 legitimate reads,510 verified signed observations and90 unchanged input hashes;
 all owned containers/networks cleaned. The original failures remain archived.
 No test threshold or enforcement relaxed. Prior intermediate reports
