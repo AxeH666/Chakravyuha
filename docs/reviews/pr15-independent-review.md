@@ -103,8 +103,13 @@ evidence-only commit after it changes no probed file.
 
 ## Final verdict
 
-To be appended after the final review round at the pushed head; until then no
-verdict is asserted by the author.
+**APPROVE-MERGE** — issued by the DeepSeek V4.1 Flash 1017 reviewer for the
+round-8 correction delta at `c67bc6dfae…` and confirmed at the docs-only
+follow-up head, with the merge-record conditions applied: the verdict and the
+exact reviewed hash `fb87641ff1e82681fb82dc272c3788d180ff9ca5` are recorded
+here and in the `IMPLEMENTATION_PLAN.md` ledger row; the follow-up commit is
+documentation-only. PR15 was merged into `main` at `fb87641ff1e…` (verified on
+origin). Component approval only — no full product scorecard PASS is claimed.
 
 ## Scope
 
