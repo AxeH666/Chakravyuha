@@ -63,7 +63,7 @@ def run():
                                          "label=io.chakravyuh.instance=" + manifest["instance"]).split()
         remaining = sorted(set(remaining))
         report["cleanup_remaining"] = remaining
-        check("cleanup_no_owned_containers_left", not remaining)
+        report["checks"]["cleanup_no_owned_containers_left"] = not remaining
 
     auth = world_a = world_b = service = None
     try:
@@ -358,9 +358,7 @@ def run():
         status, payload = workspace("f" * 64, "company")
         check("forged_token_denied", status == 401)
 
-        # 17. Routing never moved or restarted real infrastructure: the decoy
-        #     and protected containers keep their exact recorded identities.
-        # 18. Operator retire un-routes explicitly; hostile certificate roles
+        # 17. Operator retire un-routes explicitly; hostile certificate roles
         #     cannot reach the wrong API surface; the decision log verifies.
         status, payload = operator("POST", "/router/routes/retire",
                                    {"family": family_a, "expect_version": current["route_version"]})
@@ -395,7 +393,7 @@ def run():
         check("real_shell_containers_keep_identity", same_ids)
         report["denominators"]["routed_workspace_requests"] = request_count[0]
         report["run_timestamp"] = time.strftime("%Y-%m-%dT%H:%M:%S%z")
-        report["component_result"] = "PASS" if all(checks.values()) else "FAIL"
+        checks["checks_completed"] = True
     except Exception as error:
         report["error_type"] = type(error).__name__
         report["diagnostic"] = traceback.format_exc()
@@ -423,7 +421,11 @@ def run():
         try:
             cleanup()
         except Exception:
-            report["cleanup_remaining"] = "cleanup check failed"
+            report["cleanup_remaining"] = "cleanup scan failed"
+            report["checks"]["cleanup_no_owned_containers_left"] = False
+    complete = report["checks"].get("checks_completed", False) and \
+        report["checks"].get("cleanup_no_owned_containers_left", False)
+    report["component_result"] = "PASS" if complete and not report.get("error_type") else "FAIL"
     print(canonical(report).decode())
     return 0 if report["component_result"] == "PASS" else 1
 

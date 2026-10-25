@@ -7,7 +7,8 @@ import unittest
 from pathlib import Path
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
-from chakravyuh.router import DENY, DECOY, REAL, Router, RouterFailure, Eligibility, canonical
+from chakravyuh.router import (DENY, DECOY, REAL, Router, RouterFailure, Eligibility, canonical)
+from chakravyuh.router_lab import DECISION_LOG_BOUND, DecisionLog
 
 WORLD = {"world_version": "w-20261025a", "credential_version": "c-14", "decoy_seed": "seed-77",
          "route_version": None, "sandbox_instance_id": "chakravyuh-world-test0001",
@@ -75,11 +76,18 @@ class RouterStateTests(unittest.TestCase):
     def test_cross_family_pointer_repoint_is_detected(self):
         other = hashlib.sha256(b"family-z").hexdigest()[:32]
         self.router.commit_transition(draft(other), healthy=True)
-        # An owner-state writer repoints family-other's row at this family.
-        self.router.connection.execute("UPDATE pointer SET family=?, route_version='snatched'",
-                                       (self.family,))
-        with self.assertRaises(RouterFailure):
+        # Repoint this family's pointer at the OTHER family's real row (both
+        # the hash and the row's own route_version are consistent) — only the
+        # family-isolation check can catch this.
+        other_row = self.router.connection.execute(
+            "SELECT hash FROM history ORDER BY rowid ASC LIMIT 1").fetchone()[0]
+        other_version = json.loads(self.router.connection.execute(
+            "SELECT value FROM history WHERE hash=?", (other_row,)).fetchone()[0])["value"]["route_version"]
+        self.router.connection.execute("UPDATE pointer SET family=?, route_version=?, hash=?",
+                                       (self.family, other_version, other_row))
+        with self.assertRaises(RouterFailure) as caught:
             self.router.current(self.family, verify_chain=True)
+        self.assertIn("another family", str(caught.exception))
 
     def test_stale_pointer_behind_a_newer_transition_is_detected(self):
         first = self.router.commit_transition(draft(self.family), healthy=True)
@@ -331,7 +339,7 @@ class CheckpointWriteFailureTests(unittest.TestCase):
         self.assertEqual(router.connection.execute(
             "SELECT route_version FROM pointer WHERE family=?", (self.family,)).fetchone()[0], pointer)
 
-    def test_rollback_reports_committed_despite_checkpoint_failure(self):
+    def test_rollback_refused_when_anchor_stale(self):
         router = self.failing_router()
         with self.assertRaises(RouterFailure) as first_error:
             router.commit_transition(draft(self.family), healthy=True)
@@ -348,3 +356,91 @@ class CheckpointWriteFailureTests(unittest.TestCase):
         # rollback is refused explicitly and the pointer is unchanged.
         self.assertIn("route checkpoint missing", str(rollback_error.exception))
         self.assertEqual(router.current(self.family)["route_version"], second_version)
+
+
+class CheckpointWriteFailureTests(unittest.TestCase):
+    """A failed post-COMMIT checkpoint write is reported distinctly (the
+    mutation IS committed) and never masks as a refused transition."""
+
+    def setUp(self):
+        self.key = Ed25519PrivateKey.generate()
+        self.dir = tempfile.TemporaryDirectory()
+        self.path = Path(self.dir.name) / "routes.sqlite3"
+        self.ckpt = self.path.with_suffix(".ckpt")
+        self.family = hashlib.sha256(b"family-d").hexdigest()[:32]
+        import chakravyuh.router as router_module
+        self.router_module = router_module
+        self.real_write = router_module.write_private
+
+    def tearDown(self):
+        self.router_module.write_private = self.real_write
+        self.dir.cleanup()
+
+    def counting_router(self, succeed_through):
+        calls = {"n": 0}
+
+        def counting_write(path, value):
+            calls["n"] += 1
+            if calls["n"] > succeed_through:
+                raise OSError("disk full")
+            self.real_write(path, value)
+
+        self.router_module.write_private = counting_write
+        return Router(self.path, self.key, checkpoint_path=self.ckpt, now=lambda: 1_000_000.0)
+
+    def test_commit_checkpoint_failure_reports_committed(self):
+        router = self.counting_router(succeed_through=0)
+        with self.assertRaises(RouterFailure) as caught:
+            router.commit_transition(draft(self.family), healthy=True)
+        self.assertIn("transition committed but checkpoint update failed", str(caught.exception))
+        # The state IS committed: history and pointer advanced.
+        self.assertEqual(len(router.connection.execute("SELECT * FROM history").fetchall()), 1)
+        self.assertIsNotNone(router.connection.execute(
+            "SELECT route_version FROM pointer WHERE family=?", (self.family,)).fetchone())
+
+    def test_retire_checkpoint_failure_reports_committed(self):
+        router = self.counting_router(succeed_through=1)
+        router.commit_transition(draft(self.family), healthy=True)
+        pointer = router.current(self.family)["route_version"]
+        with self.assertRaises(RouterFailure) as caught:
+            router.retire(self.family, expect_version=pointer)
+        self.assertIn("retire committed but checkpoint update failed", str(caught.exception))
+        self.assertEqual(router.current(self.family)["state"], "retired")
+
+    def test_rollback_checkpoint_failure_reports_committed(self):
+        router = self.counting_router(succeed_through=2)
+        first = router.commit_transition(draft(self.family), healthy=True)
+        router.commit_transition(draft(self.family), healthy=True,
+                                 expect_version=first["route_version"])
+        second_version = router.current(self.family)["route_version"]
+        with self.assertRaises(RouterFailure) as caught:
+            router.rollback(self.family, expect_version=second_version, healthy=True)
+        self.assertIn("rollback committed but checkpoint update failed", str(caught.exception))
+        self.assertEqual(router.current(self.family)["route_version"], first["route_version"])
+
+
+class DecisionLogBoundTests(unittest.TestCase):
+    def test_decision_log_bound_fails_visibly(self):
+        from chakravyuh.router_lab import DECISION_LOG_BOUND, DecisionLog
+        key = Ed25519PrivateKey.generate()
+        log_dir = tempfile.TemporaryDirectory()
+        log_path = Path(log_dir.name) / "decisions.json"
+        write_private_fn = json.dump
+        log_path.write_text(json.dumps([{"stub": i} for i in range(DECISION_LOG_BOUND)]))
+        log = DecisionLog(log_path, key)
+        with self.assertRaises(RouterFailure):
+            log.append({"decision": "x"})
+        self.assertEqual(len(json.loads(log_path.read_text())), DECISION_LOG_BOUND)
+
+    def test_log_chain_and_signature_verification(self):
+        key = Ed25519PrivateKey.generate()
+        log_dir = tempfile.TemporaryDirectory()
+        log_path = Path(log_dir.name) / "decisions.json"
+        log = DecisionLog(log_path, key)
+        log.append({"a": 1})
+        log.append({"b": 2})
+        self.assertTrue(log.verify(key.public_key()))
+        events = json.loads(log_path.read_text())
+        events[0]["value"]["decision"]["a"] = 999
+        log_path.write_text(json.dumps(events))
+        self.assertFalse(log.verify(key.public_key()))

@@ -44,6 +44,14 @@ class RouterFailure(Exception):
     pass
 
 
+class CheckpointFailure(RouterFailure):
+    """The transition IS committed in the route history, but the owner-held
+    checkpoint could not be updated. Operators must treat the route as live
+    and the anchor as stale (verified reads fail closed until repair)."""
+
+    committed = True
+
+
 class Eligibility:
     """Operator-approved finite decoy-eligibility set. The set is loaded from
     an operator-signed file; no caller input, load signal or AI suspicion score
@@ -217,7 +225,7 @@ class Router:
         try:
             self._checkpoint(row_hash, count)
         except Exception as error:
-            raise RouterFailure(f"transition committed but checkpoint update failed: {error}") from error
+            raise CheckpointFailure(f"transition committed but checkpoint update failed: {error}") from error
         return value
 
     @locked_method
@@ -248,7 +256,7 @@ class Router:
         try:
             self._checkpoint(row_hash, count)
         except Exception as error:
-            raise RouterFailure(f"retire committed but checkpoint update failed: {error}") from error
+            raise CheckpointFailure(f"retire committed but checkpoint update failed: {error}") from error
         return value
 
     @locked_method
@@ -312,7 +320,7 @@ class Router:
         try:
             self._checkpoint(row_hash, count)
         except Exception as error:
-            raise RouterFailure(f"rollback committed but checkpoint update failed: {error}") from error
+            raise CheckpointFailure(f"rollback committed but checkpoint update failed: {error}") from error
         return restored
 
     @locked_method

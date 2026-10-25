@@ -360,15 +360,25 @@ class RoutingService:
                             try:
                                 value = service.rollback(body["family"], expect_version=body["expect_version"])
                                 self._reply(200, {"outcome": "rolled-back", "route": value})
-                            except (RouterFailure, KeyError) as error:
-                                self._reply(409, {"outcome": "rejected", "reason": str(error)})
+                            except RouterFailure as error:
+                                committed = getattr(error, "committed", False)
+                                self._reply(409, {"outcome": "committed_checkpoint_stale" if committed
+                                                  else "rejected",
+                                                  "warning": "the mutation IS committed; the owner"
+                                                  " checkpoint is stale" if committed else None,
+                                                  "reason": str(error)})
                             return
                         if self.command == "POST" and self.path == "/router/routes/retire":
                             try:
                                 value = service.retire(body["family"], expect_version=body["expect_version"])
                                 self._reply(200, {"outcome": "retired", "route": value})
-                            except (RouterFailure, KeyError) as error:
-                                self._reply(409, {"outcome": "rejected", "reason": str(error)})
+                            except RouterFailure as error:
+                                committed = getattr(error, "committed", False)
+                                self._reply(409, {"outcome": "committed_checkpoint_stale" if committed
+                                                  else "rejected",
+                                                  "warning": "the mutation IS committed; the owner"
+                                                  " checkpoint is stale" if committed else None,
+                                                  "reason": str(error)})
                             return
                         if self.command == "GET" and self.path.startswith("/router/routes/current"):
                             query = dict(part.split("=", 1) for part in self.path.split("?", 1)[1].split("&")) \

@@ -135,8 +135,8 @@ select a backend. Operator mutations (rotate/rollback/current) require the
 operator client certificate on a separate listener. Decisions and decoy
 deliveries are signed, hash-chained and correlated.
 
-Validation status at the PR15 head:24 router state/decision unit checks and165
-total unit checks pass; the 41-check integration probe passes with real
+Validation status at the PR15 head:31 router state/decision unit checks and172
+total unit checks pass; the 42-check integration probe passes with real
 before(real)/after(synthetic) views, shared decision/decoy correlation IDs,
 cross-scope denials by the independent authorizer, body-carrying write
 forwarding (the read-oriented fixture gates mutation behind business_enabled,
@@ -148,7 +148,8 @@ real-view leakage, healthy-only rollback (successful and refused cases),
 revoked-family denial with no route resurrection via re-login, hostile-header/
 path/encoded-traversal rejection, certificate-role negatives, decision-log and
 route-checkpoint verification (the owner-held checkpoint anchors the route
-history tail and rewinds/truncations fail closed), and clean fixture teardown.
+history tail; rewinds/truncations and a missing anchor fail closed; the
+decision-log bound degrades VISIBLY with an audit_degraded flag on responses), and clean fixture teardown.
 The routing ingress uses the PR12 bounded-TLS server (handshake in a bounded
 worker under a deadline), so a silent peer stalls only itself. See
 `evidence/pr15-router.json` (source fingerprints match the probe). Command:
@@ -161,4 +162,4 @@ record is `docs/reviews/pr15-independent-review.md`. No full product scorecard
 PASS is claimed. The operator/user separation inside the router is a
 certificate policy check in one trusted process, not an isolation boundary.
 Known bounded deferrals (decoy-branch budgets, revoke-during-routed-flight
-cohort, evidence credential scan) are FW-17 in `Future Work.md`.
+cohort, evidence credential scan, per-request O(history) chain-walk cost) are FW-18 in `Future Work.md`.
