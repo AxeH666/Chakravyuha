@@ -877,3 +877,25 @@ tips, byte/page bounds and explicit verified legacy import; consumers now use
 latest-entry or fully verified snapshot APIs. Initial373 unit tests and a later
 physical-capacity regression pass; full final-source and native qualification
 follow. No provider calls. See `docs/decision-journal.md`.
+
+
+PR35 native qualification at `f854946`: router timing/capacity 14/14,
+Treasury capacity/dashboard consumers 17/17, unchanged native Treasury 46/46,
+operator 41/41 and offline DRONA 19/19 checks PASS. All exact owned cleanup,
+source maps, image receipts and local signatures verified. Router history-cost
+improves while empty-history durable writes are slower. Old row-limit refusal
+is removed, but actual byte-budget exhaustion still visibly fails/degrades.
+The native operator confirms actual stop/access fencing and unchanged-journal
+reconciliation; offline DRONA is 200 crafted responses, zero provider calls.
+Public complete selected reports and reproducible signed receipts:
+`docs/evidence/decision-journal-qualification.json`. Final full unit results and
+final-head DeepSeek review/merge remain pending. Full v1.0 acceptance incomplete.
+
+
+PR35 final unit qualification: 374 PASS in 74.740 s on a serialized rerun. An
+earlier identical-source full run failed one four-writer test with SQLite lock
+timeout (374 tests, one error, 80.417 s); three isolated focused repeats then
+passed. No code, timeout or assertion changes; causality remains unproven.
+The failed run and all rechecks are retained in
+`docs/evidence/decision-journal-unit-results.json`. Final review must explicitly
+assess this bounded availability disposition; no merge yet.

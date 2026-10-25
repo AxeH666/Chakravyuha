@@ -129,3 +129,11 @@ Quantitative reconciliation: `.venv/bin/python -m chakravyuh.scorecard` writes a
 [Supported-endpoint PQC](docs/supported-endpoint-pqc.md): real isolated ML-DSA signing and ML-KEM key confirmation, with corruption/wrong-key controls and no private-key/shared-secret export.
 
 [Standard-Linux validation profile](docs/linux-validation.md): `.venv/bin/python -m chakravyuh.linux_profile preflight` refuses WSL/Desktop qualification. The actual Linux suite remains NOT TESTED until the required environment is supplied.
+
+
+Decision and Treasury journals now use bounded transactional SQLite storage.
+Existing JSON histories require explicit verified owner import with their original
+signing key; they are preserved. Fresh demo startup creates new owned journals.
+See [journal operation and qualification](docs/decision-journal.md) before
+reopening old storage. Full storage still causes visible audit degradation or
+Treasury refusal; full acceptance and independent retention remain incomplete.

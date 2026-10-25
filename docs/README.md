@@ -74,3 +74,5 @@ the same repository account.
 - [pressure-failure-evidence.md](pressure-failure-evidence.md): normal pressure/recovery regression, separately injected native failures, failure-retention correction and unchanged acceptance limits (PR34).
 
 - [decision-journal.md](decision-journal.md): measured history/capacity failures, transactional signed journal, explicit legacy migration and validation limits (PR35).
+
+- [reviews/pr34-final-independent-review.md](reviews/pr34-final-independent-review.md): final approval, merge disposition and disclosed review-process limitation.

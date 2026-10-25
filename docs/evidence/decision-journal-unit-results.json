@@ -1,0 +1,41 @@
+{
+  "schema": "decision-journal-unit-results-v1",
+  "source_revision": "f854946f74a2952e31518f1f53221db00cec0f9b",
+  "commands": {
+    "full": ".venv/bin/python -m unittest discover -s tests -v",
+    "focused": "Three serial unittest executions of test_decision_log.DecisionJournalTests.test_distinct_connections_serialize_without_lost_entries; no source/test changes"
+  },
+  "runs": {
+    "full_initial_failure": {
+      "log_sha256": "220a5582734012acfb0b4d1b34f7678fac2e6503777c06df877d59bf5c1b3565",
+      "log_bytes": 57615,
+      "summary_or_failure": "======================================================================\nERROR: test_distinct_connections_serialize_without_lost_entries (test_decision_log.DecisionJournalTests.test_distinct_connections_serialize_without_lost_entries)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/home/axehe/chakravyuha/chakravyuh/decision_log.py\", line 176, in append\n    db.execute('BEGIN IMMEDIATE')\nsqlite3.OperationalError: database is locked\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"/home/axehe/chakravyuha/tests/test_decision_log.py\", line 70, in test_distinct_connections_serialize_without_lost_entries\n    results = list(pool.map(append, range(4)))\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/concurrent/futures/_base.py\", line 619, in result_iterator\n    yield _result_or_cancel(fs.pop())\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/concurrent/futures/_base.py\", line 317, in _result_or_cancel\n    return fut.result(timeout)\n           ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/concurrent/futures/_base.py\", line 456, in result\n    return self.__get_result()\n           ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/concurrent/futures/_base.py\", line 401, in __get_result\n    raise self._exception\n  File \"/usr/lib/python3.12/concurrent/futures/thread.py\", line 58, in run\n    result = self.fn(*self.args, **self.kwargs)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/axehe/chakravyuha/tests/test_decision_log.py\", line 68, in append\n    return [logs[worker].append({'worker': worker, 'i': i}) for i in range(20)]\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/axehe/chakravyuha/chakravyuh/decision_log.py\", line 189, in append\n    raise RouterFailure('journal append unavailable') from error\nchakravyuh.router.RouterFailure: journal append unavailable\n\n----------------------------------------------------------------------\nRan 374 tests in 80.417s\n\nFAILED (errors=1)\n"
+    },
+    "focused_three_runs": {
+      "log_sha256": "cb35d74c25467b7171ec55e197bd875d1dd904cff8c5e5433a17ebab31e0b156",
+      "log_bytes": 852,
+      "summary_or_failure": "\n----------------------------------------------------------------------\nRan 1 test in 0.753s\n\nOK\n",
+      "full_output": "SERIAL FOCUSED ATTEMPT 1\ntest_distinct_connections_serialize_without_lost_entries (test_decision_log.DecisionJournalTests.test_distinct_connections_serialize_without_lost_entries) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.843s\n\nOK\nSERIAL FOCUSED ATTEMPT 2\ntest_distinct_connections_serialize_without_lost_entries (test_decision_log.DecisionJournalTests.test_distinct_connections_serialize_without_lost_entries) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.827s\n\nOK\nSERIAL FOCUSED ATTEMPT 3\ntest_distinct_connections_serialize_without_lost_entries (test_decision_log.DecisionJournalTests.test_distinct_connections_serialize_without_lost_entries) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.753s\n\nOK\n"
+    },
+    "full_serialized_recheck": {
+      "log_sha256": "31b686fa41ccb8ab3c3a75441a171de2069087862b24e46314116753ba2157d2",
+      "log_bytes": 55606,
+      "summary_or_failure": "\n----------------------------------------------------------------------\nRan 374 tests in 74.740s\n\nOK\n"
+    }
+  },
+  "disposition": "One of two full runs failed its four-writer test at BEGIN IMMEDIATE with SQLite database-is-locked after the unchanged one-second busy timeout. The first full run overlapped qualification source-hash verification, not native timing; causality is unproven. Three isolated focused runs and one serialized full rerun passed. Preserve failure, keep the assertion and timeout, and request independent assessment of bounded contention availability under EA-01. No silent replay or security bypass.",
+  "full_counts": {
+    "initial": {
+      "tests": 374,
+      "errors": 1,
+      "seconds": 80.417
+    },
+    "serialized_recheck": {
+      "tests": 374,
+      "errors": 0,
+      "seconds": 74.74
+    }
+  },
+  "native_cohorts_changed": false,
+  "product_acceptance": "INCOMPLETE"
+}
