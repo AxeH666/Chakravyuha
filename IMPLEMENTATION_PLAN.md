@@ -730,3 +730,12 @@ complete public-source freezing, adds hermetic pilot/failure/resume/tamper tests
 and full 210-case offline rehearsal mode. Focused 22 tests pass in development;
 committed full validation and independent review remain pending. Paid calls zero.
 See `docs/reviews/pr30-independent-review.md`; G18/G19/G20 remain incomplete.
+
+
+At `3d3eaf4`, 341 unit / 42 TLS checks pass, but the first full 210-case
+offline rehearsal stops in the first native precondition (`RuntimeFailure`,
+zero provider calls, cleanup verified). The exact failed check is unknown;
+`docs/evidence/drona-full-rehearsal-initial-failure.json` retains this failure.
+The runner now records bounded precondition observations, exception source/line
+and private owned-container logs before cleanup. This repairs diagnostic loss;
+it does not yet establish a correction for the underlying native failure.

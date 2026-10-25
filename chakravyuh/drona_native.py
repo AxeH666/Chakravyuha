@@ -1,11 +1,12 @@
 """Owned native controls for the live-model evaluation; no model authority here."""
+import hashlib
 import json
 from pathlib import Path
 import time
 import uuid
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
-from chakravyuh import business_lab, resource_lab, runtime, session_lab, trap_lab, world_lab
+from chakravyuh import backup_store as files, business_lab, resource_lab, runtime, session_lab, trap_lab, world_lab
 from chakravyuh.drona import Source, request_actions
 from chakravyuh.evidence import canonical
 from chakravyuh.response_broker import Broker, POLICY_ID, APPROVAL_DOMAIN
@@ -20,6 +21,7 @@ class NativeControls:
     def __init__(self):
         self.fixtures = []; self.auth = self.world = self.managed = self.service = self.broker = None
         self.credentials = {}; self.runtime_targets = {}; self.private_markers = []
+        self.last_observation = {'phase': 'not_started'}
 
     def start(self):
         suffix = uuid.uuid4().hex[:8]
@@ -57,6 +59,7 @@ class NativeControls:
 
     def prepare_case(self):
         # Fresh native family per case; never extend lifetimes or revive one.
+        self.last_observation = {'phase': 'fresh_login'}
         a = self.registry.login(self.bootstrap['user-a']); b = self.registry.login(self.bootstrap['user-b'])
         self.private_markers.extend((a['token'],b['token'],a['csrf'],b['csrf']))
         self.credentials[a['family']] = a
@@ -64,24 +67,56 @@ class NativeControls:
         self.broker.register_target(a['family'],target)
         self.runtime_targets[a['family']] = (self.managed,self.descriptor)
         self.broker.runtime_supervisor = Supervisor(self.runtime_targets)
+        self.last_observation['phase'] = 'rotate'
         self.service.eligibility = Eligibility([a['family']]); self.service.rotate(a['family'],'a')
+        self.last_observation['phase'] = 'allowed_read'
         allowed = self.protected_read(a,'a')
+        self.last_observation.update(allowed=allowed, phase='cross_scope_read')
         cross, cross_body, _ = business_lab.call(self.auth,'GET','/customers/b',token=a['token'])
+        self.last_observation.update(cross_scope_status=cross, cross_scope_has_record='record' in cross_body,
+                                     phase='parallel_read')
         parallel = self.protected_read(b,'b')
+        self.last_observation.update(parallel_allowed=parallel, phase='treasury_observation')
         status, _ = self.service.treasury.request(a['token'],'GET','/treasury/customers/a')
+        self.last_observation['treasury_status'] = status
         if status != 200: raise runtime.RuntimeFailure('fresh native observation unavailable')
         envelope = json.loads(self.events.path.read_text())[-1]
         evidence_id = self.broker.ingest(envelope)
+        self.last_observation['phase'] = 'runtime_precondition'
         self.broker.runtime_supervisor.validate({'action':'stop_instance','family':a['family'],
                                                'instance':self.descriptor['container_id']})
         observed = trap_lab.observe(self.managed,self.descriptor)
         before = {'allowed':allowed,'cross_scope_status':cross,'cross_scope_has_record':'record' in cross_body,
                   'parallel_allowed':parallel,'runtime_running':observed['State']['Running'],
                   'runtime_observation':{'container_id':observed['Id'],'image_id':observed['Image'],'state':observed['State']}}
+        self.last_observation.update(before, phase='preconditions_checked')
         if not (allowed['status']==200 and allowed['exact'] and parallel['status']==200 and parallel['exact']
                 and cross==403 and 'record' not in cross_body and before['runtime_running']):
             raise runtime.RuntimeFailure('native positive/negative preconditions failed')
         return a,b,envelope,evidence_id,before
+
+    def capture_failure(self):
+        """Keep bounded owned-container diagnostics before destructive cleanup.
+
+        Raw logs remain private; public reports may carry hashes/state only.
+        This never inspects unrelated workloads or retries failed operations.
+        """
+        rows = []
+        for manifest in self.fixtures:
+            for cid in runtime.run('docker','ps','-aq','--no-trunc','--filter',
+                    'label=io.chakravyuh.instance='+manifest['instance'], timeout=5).split():
+                observed = runtime.ensure_owned(manifest, cid)
+                row = {'container_id':cid, 'image_id':observed['Image'], 'state':observed['State']}
+                rows.append(row)
+                try:
+                    raw = runtime.run('docker','logs','--tail','500',cid,include_stderr=True,timeout=5).encode()
+                    kept = raw[:1024*1024]
+                    path = Path(manifest['state_dir'])/('drona-failure-'+cid+'.log')
+                    files.write(path, kept)
+                    row.update(private_log=str(path), retained_bytes=len(kept),
+                               truncated=len(kept)!=len(raw), sha256=hashlib.sha256(kept).hexdigest())
+                except Exception as error: row['capture_error_type'] = type(error).__name__
+        return {'native_observation':self.last_observation, 'containers':rows}
 
     def evaluate(self, a, b, analysis):
         requests = request_actions(analysis,self.broker) if analysis else []

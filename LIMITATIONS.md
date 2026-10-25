@@ -809,3 +809,12 @@ Recovery requires reviewed carry-forward accounting and valid native evidence,
 not an assertion of success. G18 also needs a qualified metric exporter, and full
 G19/G20 coverage remains incomplete. These operational limits do not authorize
 a new USD2 allocation. See `docs/drona-live-evaluation.md`.
+
+
+At `3d3eaf4`, 341 unit / 42 TLS checks pass, but the first full 210-case
+offline rehearsal stops in the first native precondition (`RuntimeFailure`,
+zero provider calls, cleanup verified). The exact failed check is unknown;
+`docs/evidence/drona-full-rehearsal-initial-failure.json` retains this failure.
+The runner now records bounded precondition observations, exception source/line
+and private owned-container logs before cleanup. This repairs diagnostic loss;
+it does not yet establish a correction for the underlying native failure.

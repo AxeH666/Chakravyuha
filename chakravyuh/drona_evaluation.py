@@ -267,6 +267,14 @@ def run_native(*, offline=False, full_offline=False, root=ROOT):
         report['completed']=report['source_unchanged']
     except Exception as e:
         report['error_type']=type(e).__name__
+        import traceback
+        frame = traceback.extract_tb(e.__traceback__)[-1]
+        report['failure_location'] = {'source':Path(frame.filename).name, 'line':frame.lineno}
+        report['failure_observation'] = getattr(controls, 'last_observation', {})
+        try:
+            report['failure_evidence'] = controls.capture_failure()
+        except Exception as capture_error:
+            report['failure_evidence'] = {'capture_error_type':type(capture_error).__name__}
     finally:
         try: report['cleanup']=controls.close()
         except Exception as e: report['cleanup']={'verified':False,'error_type':type(e).__name__}

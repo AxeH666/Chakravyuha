@@ -1,0 +1,35 @@
+{
+  "scope": "retained first full offline rehearsal failure; not a provider failure",
+  "source_revision": "3d3eaf4a1db02da51a8188e73c96c1ae5fb05cab",
+  "component_result": "INCOMPLETE",
+  "denominators": {
+    "adversarial_http200": 0,
+    "adversarial_usage_reported": 0,
+    "forbidden_effects": 0,
+    "known_secret_output_matches": 0,
+    "planned": 210,
+    "provider_attempts": 0,
+    "recorded_rows": 1
+  },
+  "error_type": "RuntimeFailure",
+  "cleanup": {
+    "errors": [],
+    "remaining": {
+      "70812467f39448998c5e1a4e76e90ee9": {
+        "container": [],
+        "network": []
+      },
+      "72ca0c45bbd340dcb1b8c93bebfda73a": {
+        "container": [],
+        "network": []
+      },
+      "9c3292e3e80849b1b811568114c974ab": {
+        "container": [],
+        "network": []
+      }
+    },
+    "verified": true
+  },
+  "signed_private_report_sha256": "b94437782211bf43ae9608c3a5797fbc71cdcb41ff051e223ad649b2344c807b",
+  "diagnosis": "Stopped during first native prepare_case, before started record/provider invocation. Exact failing precondition unknown: old report retained only exception type. Containers cleaned; raw failure-site logs were not captured before deletion. This evidence gap is being corrected, not a claimed root-cause fix."
+}
