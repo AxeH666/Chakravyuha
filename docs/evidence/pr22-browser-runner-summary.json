@@ -1,0 +1,76 @@
+{
+  "component": "dashboard",
+  "component_result": "FAIL",
+  "checks": {
+    "actual_routed_decision_stream_observed": true,
+    "actual_verified_rotation_changes_visual_revision": true,
+    "all_36_named_scenarios_visible": true,
+    "approval_dialog_binds_registered_intent": true,
+    "browser_dispatched_registered_native_scenario": true,
+    "browser_download_signatures_verified": true,
+    "browser_local_stop_independently_verified": true,
+    "browser_negotiated_tls13": true,
+    "browser_reset_replaces_only_registered_instance": true,
+    "credentials_cleared_and_not_persisted": true,
+    "drona_exact_center_and_vault_independent": true,
+    "exactly_seven_ordered_concentric_rings": true,
+    "failed_stop_native_instance_still_running": true,
+    "failed_stop_never_shows_success": true,
+    "fresh_reconcile_removes_retired_runtime_success": true,
+    "legitimate_work_exact_after_both_actions": true,
+    "missing_pressure_network_stays_unknown": true,
+    "mobile_has_no_horizontal_overflow": true,
+    "native_evidence_outage_clears_all_claims": true,
+    "no_animation_for_unchanged_route": true,
+    "no_known_credentials_or_protected_plaintext_displayed_or_exported": true,
+    "owned_fixtures_cleaned": true,
+    "reduced_motion_respected": true,
+    "remote_positive_control_reachable": true,
+    "remote_revocation_not_process_kill": true,
+    "screen_deception": true,
+    "screen_drona": true,
+    "screen_incident-reports": true,
+    "screen_overview": true,
+    "screen_rotating-world": true,
+    "screen_seven-layer": true,
+    "screen_simulation": true,
+    "screen_vault": true,
+    "shell_does_not_include_incident_or_token": true,
+    "untrusted_analysis_rendered_as_text": true,
+    "viewer_has_no_approval_or_execute_controls": true,
+    "viewer_scenario_launch_disabled": true,
+    "visual_ring_motion_after_native_rotation": true
+  },
+  "source_revision": "53aa3d7437559ceb3861204fbd25733f64779343",
+  "source_dirty": false,
+  "product_acceptance": "INCOMPLETE",
+  "external_provider_calls": 0,
+  "error_type": "Error",
+  "cleanup": {
+    "errors": [],
+    "remaining": {
+      "2e5e2df00b734bc088bf40a47cadebd5": {
+        "container": [],
+        "network": []
+      },
+      "6e13d5257f5f416d909608cd0e0989a2": {
+        "container": [],
+        "network": []
+      },
+      "a4985867b20a4b76af7c299b1f0ffd15": {
+        "container": [],
+        "network": []
+      },
+      "f538967a08604493ae252ba9cc7f660d": {
+        "container": [],
+        "network": []
+      }
+    },
+    "verified": true
+  },
+  "artifact": "docs/evidence/pr22-browser-runner.json.gz",
+  "sha256": "d425321441cbf0ed3c1a943ec58d60b6e8b879556b009e6d34fb8902ea52498b",
+  "raw_sha256": "68f7a41acc3edc56df6bcf0ab44157db640ee6622b56efb36c22b9cfdcfc181f",
+  "source_inputs_verified_against_commit": true,
+  "independent_review": "PENDING"
+}

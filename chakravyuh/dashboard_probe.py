@@ -155,7 +155,7 @@ def run():
                 page.get_by_role('button',name='Run selected scenario').click()
             launch=launched.value.json();run_id=launch['run_id'];report['scenario_run_id']=run_id
             check('browser_dispatched_registered_native_scenario',launch['selection']=='H' and launch['state']=='running')
-            duplicate=page.evaluate("""async id => await request(root()+'run','POST',{operation_id:id,scenario:'H'})""",run_id)
+            duplicate=page.evaluate("""async ({id,incident,token}) => {const response=await fetch('/api/incidents/'+incident+'/run',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json','X-Chakra-Request':'1'},body:JSON.stringify({operation_id:id,scenario:'H'})});if(response.status!==200)throw new Error('Duplicate operation refused');return await response.json();}""",{'id':run_id,'incident':lab.incident,'token':lab.tokens['operator']})
             check('scenario_launch_idempotency',duplicate['run_id']==run_id and len(lab.runner.jobs)==1)
             deadline=time.monotonic()+600
             while lab.runner.jobs[run_id]['state']=='running' and time.monotonic()<deadline:

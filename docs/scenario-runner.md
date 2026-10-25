@@ -57,3 +57,17 @@ outside the probe's input set was made during the run; this is not a whole-tree
 clean-checkout claim. Reduced five-session smoke evidence is retained separately.
 See `docs/evidence/pr22-benign-500-summary.json`. Live-model verdict accuracy and
 full acceptance are still NOT TESTED/incomplete.
+
+The first browser-runner extension at `53aa3d7` retained 38 passing assertions,
+then failed at a probe-only `Page.evaluate` reference to an ES-module-private
+function. The child scenario H completed separately: 19 native DRONA/broker
+checks and exact cleanup, with zero external provider calls. The corrected
+probe submits a real authenticated browser HTTP request for duplicate-operation
+verification; the failure is preserved as `pr22-browser-runner.json.gz`.
+
+The runner has a 3,600-second per-probe process deadline and a persistent global
+active marker. On timeout it terminates only the child process group it created;
+container cleanup still requires exact native verification. A crash or unknown
+cleanup leaves the marker and blocks later cooperating suites. Operator recovery
+must reconcile the retained fixture identities; deleting the marker alone is not
+cleanup evidence. Direct component CLIs are owner tools and must also be serialized.

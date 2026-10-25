@@ -1,0 +1,13 @@
+{
+  "production_revision_before": "53aa3d7",
+  "tests_status": "new uncommitted fault-isolation tests at execution; not native acceptance",
+  "test_sha256": "6c8dd3fc7569a54597af268181950a9ee8e065c121531f749e91d58cb2c89d5a",
+  "retained_failure_log": "docs/evidence/pr22-policy-binding-unit-before.txt",
+  "observed_failures": 2,
+  "observed_passes": 1,
+  "causes": [
+    "existing journals were not pinned to the current policy ID",
+    "execution did not rebind stored payload to the request digest"
+  ],
+  "external_authorization_bypass_observed": false
+}

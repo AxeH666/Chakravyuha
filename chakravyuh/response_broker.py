@@ -66,6 +66,22 @@ class Broker:
             CREATE TABLE IF NOT EXISTS journal(sequence INTEGER PRIMARY KEY, envelope TEXT NOT NULL);
         """)
 
+        # A policy change must not relabel or execute historical requests under
+        # a new policy. Legacy journals keep their original signed provenance;
+        # the owner archives them and starts a fresh controller explicitly.
+        try:
+            policies={row[0] for row in self.db.execute("SELECT DISTINCT json_extract(envelope,'$.value.policy') FROM journal")}
+            if policies and policies!={POLICY_ID}:raise BrokerDenied("stored broker policy differs; archive and re-register explicitly")
+            self.db.execute("CREATE TABLE IF NOT EXISTS policy_binding(id INTEGER PRIMARY KEY CHECK(id=1),policy TEXT NOT NULL)")
+            self.db.execute("INSERT OR IGNORE INTO policy_binding VALUES (1,?)",(POLICY_ID,))
+            if self.db.execute("SELECT policy FROM policy_binding WHERE id=1").fetchone()[0]!=POLICY_ID:
+                raise BrokerDenied("stored broker policy differs; archive and re-register explicitly")
+            for row in self.db.execute("SELECT id,payload,state FROM requests WHERE state!='denied'"):
+                if hashlib.sha256(POLICY_ID.encode()+canonical(json.loads(row['payload']))).hexdigest()!=row['id']:
+                    raise BrokerDenied("stored request policy binding invalid")
+        except Exception:
+            self.db.close();raise
+
         for family, target in targets.items(): self.register_target(family, target)
 
     @property
@@ -258,6 +274,12 @@ class Broker:
                 raise
             return self.get(request_id)
 
+    def _bound_payload(self, row, request_id):
+        payload=json.loads(row["payload"])
+        if hashlib.sha256(POLICY_ID.encode()+canonical(payload)).hexdigest()!=request_id:
+            raise BrokerDenied("stored request intent binding invalid")
+        return payload
+
     def approve(self, request_id, envelope):
         with self.lock:
             row = self.db.execute("SELECT * FROM requests WHERE id=?", (request_id,)).fetchone()
@@ -269,7 +291,7 @@ class Broker:
                         or type(value["expires_ns"]) is not int or not 0 < value["expires_ns"] - self.now_ns() <= 60_000_000_000
                         or not row or row["state"] != "awaiting_approval"):
                     raise ValueError("approval binding")
-                self._context(json.loads(row["payload"]))
+                self._context(self._bound_payload(row,request_id))
             except (InvalidSignature, KeyError, TypeError, ValueError) as error:
                 raise BrokerDenied("approval unverified or stale") from error
             self.db.execute("BEGIN IMMEDIATE")
@@ -289,8 +311,8 @@ class Broker:
             row = self.db.execute("SELECT * FROM requests WHERE id=?", (request_id,)).fetchone()
             if not row or row["state"] != "approved":
                 return self.get(request_id)
-            payload = json.loads(row["payload"])
             try:
+                payload = self._bound_payload(row,request_id)
                 event = self._context(payload)
                 if not row["approval"] and not self._automatic(payload,event):
                     raise BrokerDenied("operator approval required")
@@ -350,8 +372,8 @@ class Broker:
             row = self.db.execute("SELECT * FROM requests WHERE id=?", (request_id,)).fetchone()
             if not row or row["state"] not in {"executing", "executed", "verified"}:
                 return self.get(request_id)
-            payload = json.loads(row["payload"])
             try:
+                payload = self._bound_payload(row,request_id)
                 result = self.verify_revocation(payload["family"])
                 if payload["action"] != "revoke_family":
                     if self.runtime_supervisor is None:

@@ -99,3 +99,12 @@ Treasury-reader follow-up, actual renewed-family stop, stale approval refusal,
 signature verification and cleanup. The prior false-positive run at `972ca40`
 is retained. The earlier collector mismatch did not recur; no causal explanation
 or general repair of that mismatch is claimed.
+
+Policy upgrades now refuse a persisted controller whose journal/database policy
+binding differs. Historical v1 evidence must be archived and targets explicitly
+registered in a fresh controller; history is not relabelled as v2. Approved
+payloads are rebound to their request digest before approval, execution and
+reconciliation. Two hermetic pre-fix regressions at `53aa3d7` showed old-policy
+history accepted and a deliberately substituted private database payload acted
+upon by a registry double. Those are retained unit fault observations, not an
+observed external authorization bypass or actual native stop.
