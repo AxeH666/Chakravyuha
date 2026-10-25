@@ -1,0 +1,19 @@
+{
+  "command": ".venv/bin/python -m unittest discover -s tests -q",
+  "source_revision": "271cc66",
+  "tests": 194,
+  "result": "PASS",
+  "raw_log": ".local/pr18-supervisor/unit-final-head.log",
+  "raw_log_sha256": "47711b5fefd0a851351ff54d10a0152824193857ce932c38e398617f0db740da",
+  "retained_summary": [
+    "Ran 194 tests in 10.840s",
+    "OK"
+  ],
+  "independent_reproduction": {
+    "reviewer": "DeepSeek designated review session",
+    "head": "f613108a591133c505505a9492fb83fb302557c7",
+    "tests": 194,
+    "result": "PASS",
+    "record": "docs/reviews/pr18-independent-review.md"
+  }
+}

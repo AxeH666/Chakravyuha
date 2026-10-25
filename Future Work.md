@@ -353,3 +353,10 @@ admin/Treasury-reader scenarios, continuous fresh-status integration, all crash
 windows, local journal capacity/routed-load validation and independent custody
 remain NOT TESTED/DEFERRED under their existing requirements (PR20/22/23/25,
 FW-02–05/08/12/18). FW-19 is unused and remains DEFERRED.
+
+PR18 independent review follow-up (FW-18, DEFERRED; PR20 before operator status
+polling): distinguish dependency-outage `stale` from expired authority, and
+rejected dispatch from unknown effects. Current `dispatched: true` is only an
+attempt indicator. Prevent repeated successful reconciliation from exhausting
+the 16384-entry journal; validate sustained polling/retention. PR17 N1 remains
+partially resolved. Record: `docs/reviews/pr18-independent-review.md`.

@@ -324,3 +324,15 @@ and lossless report hashes: `docs/evidence/pr18-supervisor-summary.json`.
 EA-01 continuation preserves these bounds and all older failed samples. FW-18
 capacity/load work and FW-19 rollback remain deferred; the supervisor never
 uses rollback. Complete product acceptance remains incomplete.
+
+PR18 independent review (`f613108`, DeepSeek PASS with non-blocking findings)
+identified further unresolved availability/reporting bounds: a pre-dispatch
+checkpoint/runtime identity dependency outage becomes terminal `stale` even
+when approval remains valid; recovery requires fresh evidence/new proposal.
+After dispatch is attempted, rejection and uncertain effect share `executing /
+dispatch_result_unverified`; `dispatched: true` proves only an attempt, not an
+effect. PR17 N1 is therefore partially resolved. Neither path claims success.
+Repeated successful `reconcile()` calls append records and may exhaust the
+16384-entry journal; no sustained-polling cohort was run. FW-18/PR20 tracks
+distinct dependency/rejection/unknown reporting and polling/retention handling.
+EA-01 permits continuation with these boundaries explicit, not their resolution.

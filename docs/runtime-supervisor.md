@@ -75,3 +75,18 @@ proposals while the runtime adapter is present; the broader legitimate-admin
 and Treasury-reader mix remains PR22/23. A decoy-view delivery trigger is
 engagement, not proof of token misuse. Full v1.0 acceptance, independent custody,
 standard Linux and live DRONA remain incomplete regardless of these results.
+
+Independent review follow-ups (FW-18/PR20): a pre-dispatch runtime dependency
+outage currently becomes terminal `stale`, requiring fresh evidence and a new
+proposal/approval after recovery. The reason does not distinguish this outage
+from expired authority. `dispatch_result_unverified` means dispatch was attempted;
+it does not prove revocation or stop took effect. Rejection and unknown effects
+remain conflated. Repeated successful reconciliation appends a new journal
+record and can exhaust the finite log; sustained polling is not validated.
+
+A family-only revoke with a registered local instance can verify access fencing
+without either decapitation label: it has not proved that local process stopped.
+Re-verification after the fixture owner's out-of-band restart/repair proves
+that the instance is currently stopped with blocked access; it does not claim
+that the broker executed a second stop or signed an authorization for that
+owner repair. The historical runtime receipt remains from the initial action.
