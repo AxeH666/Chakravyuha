@@ -104,6 +104,11 @@ def run():
             eligibility=eligibility, decision_log=DecisionLog(state / "router-decisions.json", operator_key),
             pki=state / "pki", port=router_port, operator_port=operator_port)
         service.serve()
+        request_count = [0]
+        identity_at_start = {manifest["instance"]:
+                             set(runtime.run("docker", "ps", "-aq", "--filter",
+                                             "label=io.chakravyuh.instance=" + manifest["instance"]).split())
+                             for manifest in (auth, world_a, world_b)}
 
         def rcall(port, method, path, *, identity="session-client", token=None, body=None, headers=None):
             context = ssl.create_default_context(cafile=str(state / "pki" / "ca.crt"))
@@ -122,6 +127,7 @@ def run():
                 connection.close()
 
         def workspace(token, suffix, **kwargs):
+            request_count[0] += 1
             return rcall(router_port, kwargs.pop("method", "GET"), "/workspace/" + suffix, token=token, **kwargs)
 
         def operator(method, path, body=None):
@@ -145,6 +151,19 @@ def run():
         check("real_view_before_routing", status == 200 and payload["branch"] == REAL
               and payload.get("record", {}).get("name") == "Synthetic Ada")
         check("real_view_route_fields_absent", payload["route_version"] is None)
+
+        # 1b. A body-carrying real write is forwarded whole: the authorizer
+        #     evaluates its update rule (the read-oriented fixture gates
+        #     mutation behind business_enabled, so the expected outcome is the
+        #     authorizer's own policy denial, not a router crash or a stripped
+        #     body — see the serialize_body unit check).
+        record = json.loads((state / "records.json").read_text())["customer_a"]
+        began = time.monotonic()
+        status, payload = workspace(credential_a["token"], "customers/a", method="PUT", body=record)
+        report["timings"]["routed_write_ms"] = round((time.monotonic() - began) * 1000, 3)
+        check("routed_real_write_reaches_authorizer_policy",
+              status == 403 and payload["branch"] == REAL and payload.get("error") == "policy denied"
+              and "evidence_correlation_id" in payload)
 
         # 2. Cross-scope is denied by the independent authorizer, not the router.
         status, payload, _ = authorization_lab.call(auth, "GET", "/customers/b", listener="edge",
@@ -197,20 +216,29 @@ def run():
         readers = [threading.Thread(target=reader, daemon=True) for _ in range(6)]
         for item in readers:
             item.start()
-        time.sleep(.2)
+        deadline = time.monotonic() + 5
+        while time.monotonic() < deadline and not results:
+            time.sleep(.02)  # at least one pre-rotation sample
         current = operator("GET", "/router/routes/current?family=" + family_a)[1]["route"]
         status, value = operator("POST", "/router/routes", {"family": family_a, "label": "b",
                                                             "expect_version": current["route_version"]})
         rotation_ok = status == 200 and value["route"]["world_version"] == version_b
-        time.sleep(.3)
+        deadline = time.monotonic() + 5
+        while time.monotonic() < deadline and not any(
+                item[1] == value["route"]["route_version"] for item in results):
+            time.sleep(.02)  # at least one post-rotation sample
+        time.sleep(.2)
         stop_flag.set()
         for item in readers:
             item.join(timeout=5)
         report["denominators"]["concurrent_rotation_reads"] = len(results)
         check("rotation_to_healthy_successor_committed", rotation_ok)
+        observed = {item[1] for item in results}
         check("concurrent_reads_all_consistent", results and all(
             item[2] == DECOY and item[1] in (route_a["route_version"], value["route"]["route_version"])
             for item in results))
+        check("concurrent_reads_span_both_versions",
+              {route_a["route_version"], value["route"]["route_version"]} <= observed)
         report["timings"]["concurrent_read_max_ms"] = round(max(item[3] for item in results), 3)
 
         # 6. Renewal invalidates the old bearer; the route persists per family.
@@ -224,7 +252,7 @@ def run():
 
         # 7. Forged or traversal references are rejected before any upstream.
         for hostile in ("company/../..%2Freal", "worlds/" + version_a + "/company",
-                        "//attacker.invalid/company", "company/./x"):
+                        "//attacker.invalid/company", "company/./x", "%2e%2e%2fcustomers"):
             status, payload = workspace(renewed["token"], hostile)
             if status in (200,):
                 break
@@ -266,8 +294,14 @@ def run():
               == current["route_version"])
 
         # 11. Outage fail-closed: routed family with a dead decoy is denied;
-        #     the real view is never leaked as a fallback.
+        #     the real view is never leaked as a fallback. The health monitor
+        #     refreshes every 2s; wait for it to observe the step-10 stop so
+        #     the decision-level (not just effect-level) fail-closed path runs.
+        deadline = time.monotonic() + 8
         status, payload = workspace(renewed["token"], "company")
+        while time.monotonic() < deadline and (status != 503 or payload.get("branch") != DENY):
+            time.sleep(.3)
+            status, payload = workspace(renewed["token"], "company")
         check("outage_fail_closed_denies", status == 503 and payload["branch"] == DENY)
         check("outage_never_leaks_real_view", "Synthetic Ada" not in canonical(payload).decode())
 
@@ -315,7 +349,30 @@ def run():
 
         # 17. Routing never moved or restarted real infrastructure: the decoy
         #     and protected containers keep their exact recorded identities.
-        report["denominators"]["routed_workspace_requests"] = len(results)
+        # 17. Operator retire un-routes explicitly; hostile certificate roles
+        #     cannot reach the wrong API surface; the decision log verifies.
+        status, payload = operator("POST", "/router/routes/retire",
+                                   {"family": family_a, "expect_version": current["route_version"]})
+        check("operator_retire_unroutes_family", status == 200
+              and operator("GET", "/router/routes/current?family=" + family_a)[1]["route"]["state"] == "retired")
+        status, payload = rcall(operator_port, "POST", "/router/routes",
+                                identity="session-client", body={"family": family_a, "label": "b"})
+        check("session_certificate_cannot_mutate_routes", status == 403)
+        status, payload = rcall(router_port, "GET", "/workspace/customers/a", identity="router-operator",
+                                token=new_credential["token"])
+        check("operator_certificate_cannot_use_workspace", status == 403)
+        check("decision_log_chain_and_signatures_verify",
+              service.decision_log.verify(operator_key.public_key()))
+
+        # 18. Routing never moved or restarted real infrastructure: the decoy
+        #     and protected containers keep their exact recorded identities.
+        same_ids = all(
+            set(runtime.run("docker", "ps", "-aq", "--filter",
+                            "label=io.chakravyuh.instance=" + manifest["instance"]).split())
+            == identity_at_start[manifest["instance"]]
+            for manifest in (auth, world_a, world_b))
+        check("real_shell_containers_keep_identity", same_ids)
+        report["denominators"]["routed_workspace_requests"] = request_count[0]
         report["component_result"] = "PASS" if all(checks.values()) else "FAIL"
     except Exception as error:
         report["error_type"] = type(error).__name__

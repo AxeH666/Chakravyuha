@@ -135,14 +135,25 @@ select a backend. Operator mutations (rotate/rollback/current) require the
 operator client certificate on a separate listener. Decisions and decoy
 deliveries are signed, hash-chained and correlated.
 
-Validation status at the PR15 head:17 router state/decision unit checks and158
-total unit checks pass; the 30-check integration probe passes with real
+Validation status at the PR15 head:19 router state/decision unit checks and161
+total unit checks pass; the 37-check integration probe passes with real
 before(real)/after(synthetic) views, shared decision/decoy correlation IDs,
-cross-scope denials by the independent authorizer, old-bearer denial after
-renewal, consistent concurrent reads across a live rotation (9 reads), refused
-failed-health rotation, fail-closed outage denial without real-view leakage,
-healthy-only rollback (successful and refused cases), revoked-family denial
-with no route resurrection via re-login, hostile-header/path rejection and
-clean fixture teardown. See `evidence/pr15-router.json` (source fingerprints
-match the probe). Command: `.venv/bin/python -m chakravyuh.router_probe`.
-Independent review: pending. No full product scorecard PASS is claimed.
+cross-scope denials by the independent authorizer, body-carrying write
+forwarding (the read-oriented fixture gates mutation, so the authorizer's own
+policy denial is the expected outcome), old-bearer denial after renewal,
+consistent concurrent reads spanning both route versions across a live
+rotation, refused failed-health rotation, fail-closed outage denial without
+real-view leakage, healthy-only rollback (successful and refused cases),
+revoked-family denial with no route resurrection via re-login, hostile-header/
+path/encoded-traversal rejection, certificate-role negatives, decision-log and
+route-checkpoint verification, and clean fixture teardown. The routing ingress
+uses the PR12 bounded-TLS server (handshake in a bounded worker under a
+deadline), so a silent peer stalls only itself. See
+`evidence/pr15-router.json` (source fingerprints match the probe). Command:
+`.venv/bin/python -m chakravyuh.router_probe`.
+Independent review: first round BLOCKED (bounded-transport and body-handling
+blockers, both fixed; dispositions in docs/reviews/pr15-self-review.md and
+docs/reviews/pr15-independent-review.md); re-review at the final head pending.
+No full product scorecard PASS is claimed. The operator/user separation inside
+the router is a certificate policy check in one trusted process, not an
+isolation boundary.

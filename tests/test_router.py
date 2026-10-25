@@ -63,6 +63,36 @@ class RouterStateTests(unittest.TestCase):
         with self.assertRaises(RouterFailure):
             self.router.current(self.family, verify_chain=True)
 
+    def test_cas_rejection_leaves_no_stranded_history_row(self):
+        first = self.router.commit_transition(draft(self.family), healthy=True)
+        with self.assertRaises(RouterFailure):
+            self.router.commit_transition(draft(self.family), healthy=True, expect_version="wrong")
+        count = self.router.connection.execute("SELECT count(*) AS n FROM history").fetchone()[0]
+        self.assertEqual(count, 1)
+        # A rejected transition can never later be selected by a rollback.
+        self.assertEqual(self.router.previous_active(
+            self.family, expect_version=first["route_version"]), None)
+
+    def test_tail_truncation_is_detected_by_the_checkpoint(self):
+        router = Router(self.path, self.key, checkpoint_path=self.path.with_suffix(".ckpt"),
+                        now=self.router._now)
+        try:
+            first = router.commit_transition(draft(self.family), healthy=True)
+            router.commit_transition(draft(self.family), healthy=True,
+                                     expect_version=first["route_version"])
+            router.current(self.family, verify_chain=True)  # head matches checkpoint
+            # A rewound database (newest row dropped, pointer forced back to
+            # the retained row) leaves the owner-held checkpoint stale;
+            # verification must fail closed.
+            router.connection.execute("DELETE FROM history WHERE rowid = "
+                                      "(SELECT max(rowid) FROM history)")
+            router.connection.execute("UPDATE pointer SET hash=(SELECT hash FROM history "
+                                      "ORDER BY rowid DESC LIMIT 1)")
+            with self.assertRaises(RouterFailure):
+                router.current(self.family, verify_chain=True)
+        finally:
+            router.close()
+
     def test_rollback_returns_to_prior_active_route_and_is_cas_guarded(self):
         first = self.router.commit_transition(draft(self.family), healthy=True)
         second = self.router.commit_transition(draft(self.family), healthy=True,
@@ -100,6 +130,15 @@ class RouterStateTests(unittest.TestCase):
         self.router.connection.execute("UPDATE pointer SET route_version='forged'")
         with self.assertRaises(RouterFailure):
             self.router.current(self.family)
+
+
+class BodySerializationTests(unittest.TestCase):
+    def test_bodies_are_serialized_not_passed_as_dicts(self):
+        from chakravyuh.router_lab import serialize_body
+        self.assertIsNone(serialize_body(None))
+        encoded = serialize_body({"customer_id": "a"})
+        self.assertIsInstance(encoded, (bytes, bytearray))
+        self.assertEqual(json.loads(encoded), {"customer_id": "a"})
 
 
 class DecisionTests(unittest.TestCase):

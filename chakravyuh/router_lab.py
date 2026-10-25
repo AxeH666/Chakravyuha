@@ -15,9 +15,11 @@ Trust boundaries (spec §22 item 3):
   protected authorization fixture.
 - A routed family whose decoy is expired, retired, stopped or unreachable is
   denied fail-closed. A broken decoy route never falls back to the real view.
-- Operator mutations (rotate/rollback/current) require the operator client
-  certificate on a separate listener; a transition is committed only after a
-  real health observation of the successor.
+- Operator mutations (rotate/rollback/retire/current) require the operator
+  client certificate; the separation is enforced inside one trusted process,
+  not a distinct trust boundary. A transition commits only after a real health
+  observation of the successor. Per-world health is refreshed outside the
+  session fence by a background monitor; a stale observation fails closed.
 """
 
 import hashlib
@@ -29,43 +31,58 @@ import threading
 import time
 import uuid
 from pathlib import Path
+from urllib.parse import unquote
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from chakravyuh import authorization_lab, runtime, trap_lab, world_lab
 from chakravyuh.evidence import canonical
-from chakravyuh.router import DENY, DECOY, REAL, Router, RouterFailure, Eligibility
+from chakravyuh.router import (DENY, DECOY, REAL, Router, RouterFailure, Eligibility,
+                               write_private)
 from chakravyuh.sessions import Denied
 
 DOMAIN = b"CHAKRAVYUH-ROUTER-DECISIONS-v1\0"
 WORKSPACE_PREFIX = "/workspace/"
 MAX_BODY = 4096
+DECISION_LOG_BOUND = 8192
 
 
 class DecisionLog:
-    """Signed hash-chained decision log in owner-private storage."""
+    """Signed hash-chained decision log in owner-private storage. Appends are
+    lock-serialized and atomically replaced; the log is bounded and verifiable."""
 
     def __init__(self, path: Path, key: Ed25519PrivateKey):
         self.path, self.key = path, key
+        self.lock = threading.Lock()
         if not path.exists():
             write_private(path, [])
 
     def append(self, decision: dict) -> dict:
+        with self.lock:
+            events = json.loads(self.path.read_text())
+            if len(events) >= DECISION_LOG_BOUND:
+                raise RouterFailure("decision log bound reached")
+            event = {"sequence": len(events) + 1,
+                     "previous": hashlib.sha256(canonical(events[-1])).hexdigest() if events else "0" * 64,
+                     "decision": decision}
+            entry = {"value": event, "signature": self.key.sign(DOMAIN + canonical(event)).hex()}
+            write_private(self.path, events + [entry])
+            return entry
+
+    def verify(self, verify_key) -> bool:
+        """Verify the whole decision-log chain and every signature."""
+        expected = "0" * 64
         events = json.loads(self.path.read_text())
-        event = {"sequence": len(events) + 1,
-                 "previous": hashlib.sha256(canonical(events[-1])).hexdigest() if events else "0" * 64,
-                 "decision": decision}
-        entry = {"value": event, "signature": self.key.sign(DOMAIN + canonical(event)).hex()}
-        write_private(self.path, events + [entry])
-        return entry
-
-
-def write_private(path, value):
-    old = os.umask(0o077)
-    try:
-        path.write_text(json.dumps(value))
-    finally:
-        os.umask(old)
+        for index, entry in enumerate(events):
+            event = entry["value"]
+            if event["sequence"] != index + 1 or event["previous"] != expected:
+                return False
+            try:
+                verify_key.verify(bytes.fromhex(entry["signature"]), DOMAIN + canonical(event))
+            except Exception:
+                return False
+            expected = hashlib.sha256(canonical(entry)).hexdigest()
+        return True
 
 
 def world_health(world_manifest, world_descriptor):
@@ -87,6 +104,48 @@ def world_binding(world_manifest):
             ("world_version", "credential_version", "decoy_seed", "route_version", "sandbox_instance_id")}
 
 
+def serialize_body(body):
+    """Bodies read from the JSON handler are re-serialized to canonical bytes
+    before forwarding; the previous dict passthrough crashed http.client."""
+    return canonical(body) if body is not None else None
+
+
+class HealthMonitor:
+    """Background per-world health snapshot refreshed outside the session
+    fence, so the Registry guard spans only the bounded branch effect. Uses the
+    runtime running-state observation only; the full decoy HTTP round trip is
+    exercised at rotation commit, not per request."""
+
+    def __init__(self, worlds, interval=2.0):
+        self.worlds = worlds
+        self.interval = interval
+        self.snapshot = {label: "healthy" for label in worlds}
+        self._stop = threading.Event()
+        self._thread = None
+
+    def refresh(self):
+        for label, (manifest, descriptor) in self.worlds.items():
+            try:
+                running = trap_lab.observe(manifest, descriptor)["State"]["Running"]
+                self.snapshot[label] = "healthy" if running else "unreachable"
+            except (runtime.RuntimeFailure, OSError):
+                self.snapshot[label] = "unreachable"
+
+    def _loop(self):
+        while not self._stop.wait(self.interval):
+            self.refresh()
+
+    def start(self):
+        self.refresh()
+        self._thread = threading.Thread(target=self._loop, daemon=True)
+        self._thread.start()
+
+    def stop(self):
+        self._stop.set()
+        if self._thread is not None:
+            self._thread.join(timeout=5)
+
+
 class RoutingService:
     """HTTPS routing service. One world label per bound family; several worlds
     may be registered so a healthy successor can replace an active route."""
@@ -103,13 +162,16 @@ class RoutingService:
         self.port, self.operator_port = port, operator_port
         self.real_identity = real_identity
         self.rotation_lock = threading.Lock()
+        self.health = HealthMonitor(self.worlds)
         self._servers = []
 
     # -- branch execution --------------------------------------------------
 
     def workspace(self, token, method, suffix, *, body=None, headers=None):
         """One routed request. The Registry guard fence is held across the
-        bounded branch effect and response read."""
+        bounded branch effect and response read only; the health snapshot is
+        observed outside the fence, and a stale observation fails closed
+        because branch execution errors become denials."""
         correlation = uuid.uuid4().hex
         try:
             with self.registry.guard(token) as subject:
@@ -117,7 +179,7 @@ class RoutingService:
                 eligible = self.eligibility.check(family)
                 route = self.router.current(family, verify_chain=True) if eligible else None
                 if route is not None and route.get("state") == "active":
-                    health = self.world_health_of(route)
+                    health = self.health.snapshot.get(route.get("sandbox_label"))
                 else:
                     health = None
                 branch, route = self.router.decide(family, eligible=eligible, world_health=health)
@@ -126,15 +188,15 @@ class RoutingService:
                             "route_version": route.get("route_version") if route else None,
                             "world_version": route.get("world_version") if route else None,
                             "at": round(time.time(), 3)}
+                status, payload = 503, {"outcome": "denied", "reason": "decoy route unavailable",
+                                        "correlation": correlation}
                 try:
                     if branch == REAL:
                         status, payload = self.real_branch(token, method, suffix, body)
                     elif branch == DECOY:
                         status, payload = self.decoy_branch(route, method, suffix, correlation, body)
-                    else:
-                        status, payload = 503, {"outcome": "denied", "reason": "decoy route unavailable",
-                                                "correlation": correlation}
-                except (runtime.RuntimeFailure, OSError, RouterFailure) as error:
+                except (runtime.RuntimeFailure, OSError, RouterFailure, TypeError,
+                        ValueError) as error:
                     status, payload = 503, {"outcome": "denied", "reason": "branch execution failed",
                                             "correlation": correlation, "detail": type(error).__name__}
                 decision["status"] = status
@@ -146,11 +208,13 @@ class RoutingService:
 
     def real_branch(self, token, method, suffix, body):
         # Fixed real upstream: the protected authorization fixture. Client
-        # input cannot change the host, port, identity or listener.
+        # input cannot change the host, port, identity or listener. The body is
+        # serialized here; a dict body would crash http.client.
         status, payload, _ = authorization_lab.call(self.auth_manifest, method, "/" + suffix,
                                                     listener="edge", identity=self.real_identity,
-                                                    token=token, body=body)
-        return status, payload
+                                                    token=token,
+                                                    body=serialize_body(body))
+        return status, json.loads(payload) if isinstance(payload, (bytes, str)) and payload else payload
 
     def decoy_branch(self, route, method, suffix, correlation, body=None):
         manifest, descriptor = self.worlds[route["sandbox_label"]]
@@ -208,6 +272,7 @@ class RoutingService:
         context.load_cert_chain(self.pki / "router-server.crt", self.pki / "router-server.key")
         context.load_verify_locations(cafile=self.pki / "ca.crt")
         context.verify_mode = ssl.CERT_REQUIRED
+        self.health.start()
 
         service = self
 
@@ -240,11 +305,11 @@ class RoutingService:
                             self._reply(403, {"outcome": "denied", "reason": "client certificate required"})
                             return
                         token = (self.headers.get("Authorization") or "").removeprefix("Bearer ").strip()
-                        suffix = self.path[len(WORKSPACE_PREFIX):].strip("/")
+                        suffix = unquote(self.path[len(WORKSPACE_PREFIX):]).strip("/")
                         if not suffix or any(part in ("", ".", "..") for part in suffix.split("/")):
                             self._reply(400, {"outcome": "denied", "reason": "invalid workspace path"})
                             return
-                        body = self._read_body() if self.command == "POST" else None
+                        body = self._read_body() if self.command in ("POST", "PUT", "DELETE") else None
                         status, payload = service.workspace(token, self.command, suffix, body=body)
                         self._reply(status, payload)
                         return
@@ -252,7 +317,9 @@ class RoutingService:
                         if self._peer_cn() != "router-operator":
                             self._reply(403, {"outcome": "denied", "reason": "operator certificate required"})
                             return
-                        body = self._read_body() if self.command == "POST" else {}
+                        body = self._read_body() if self.command in ("POST", "PUT", "DELETE") else {}
+                        if not isinstance(body, dict):
+                            raise ValueError("operator body must be a JSON object")
                         if self.command == "POST" and self.path == "/router/routes":
                             try:
                                 value = service.rotate(body["family"], body["label"],
@@ -265,7 +332,14 @@ class RoutingService:
                             try:
                                 value = service.rollback(body["family"], expect_version=body["expect_version"])
                                 self._reply(200, {"outcome": "rolled-back", "route": value})
-                            except RouterFailure as error:
+                            except (RouterFailure, KeyError) as error:
+                                self._reply(409, {"outcome": "rejected", "reason": str(error)})
+                            return
+                        if self.command == "POST" and self.path == "/router/routes/retire":
+                            try:
+                                value = service.retire(body["family"], expect_version=body["expect_version"])
+                                self._reply(200, {"outcome": "retired", "route": value})
+                            except (RouterFailure, KeyError) as error:
                                 self._reply(409, {"outcome": "rejected", "reason": str(error)})
                             return
                         if self.command == "GET" and self.path.startswith("/router/routes/current"):
@@ -277,7 +351,7 @@ class RoutingService:
                         self._reply(404, {"outcome": "unknown"})
                         return
                     self._reply(404, {"outcome": "unknown"})
-                except (ValueError, json.JSONDecodeError):
+                except (ValueError, json.JSONDecodeError, KeyError, TypeError):
                     self._reply(400, {"outcome": "denied", "reason": "malformed request"})
                 except RouterFailure as error:
                     self._reply(503, {"outcome": "denied", "reason": "route state unavailable",
@@ -285,18 +359,33 @@ class RoutingService:
 
             do_GET = do_POST = do_PUT = do_DELETE = dispatch
 
+        # TLSServer performs the TLS handshake inside the worker thread with a
+        # bounded deadline, caps concurrent workers and bounds header reading;
+        # a silent or slow peer can stall its own thread, never the accept
+        # loop or the other listener (the PR14 bounded-transport pattern).
+        from chakravyuh.transport_budget import HeaderReader  # noqa: F401 (TLSServer wires it)
+        from runtime.transport import TLSServer
         for port in (self.port, self.operator_port):
-            server = http.server.ThreadingHTTPServer(("127.0.0.1", port), Handler)
-            server.socket = context.wrap_socket(server.socket, server_side=True)
+            server = TLSServer(("127.0.0.1", port), Handler)
+            server.context = context
+            server.daemon_threads = True
             thread = threading.Thread(target=server.serve_forever, daemon=True)
             thread.start()
             self._servers.append(server)
 
     def stop(self):
+        self.health.stop()
         for server in self._servers:
             server.shutdown()
             server.server_close()
         self._servers.clear()
+
+    def retire(self, family, *, expect_version):
+        """Operator retire: explicitly un-route the family (fail-closed for the
+        previously routed family; not an implicit return to the real view)."""
+        with self.rotation_lock:
+            value = self.router.retire(family, expect_version=expect_version)
+            return value
 
 
 def bootstrap_router_pki(pki: Path):

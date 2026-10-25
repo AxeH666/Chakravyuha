@@ -26,6 +26,7 @@ import secrets
 import sqlite3
 import threading
 import time
+from pathlib import Path
 
 from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey, Ed25519PublicKey
@@ -55,11 +56,11 @@ class Eligibility:
 
     @classmethod
     def load(cls, path, verify_key: Ed25519PublicKey):
-        envelope = json.loads(path.read_text())
-        value, signature = envelope["value"], envelope["signature"]
         try:
+            envelope = json.loads(path.read_text())
+            value, signature = envelope["value"], envelope["signature"]
             verify_key.verify(bytes.fromhex(signature), DOMAIN + canonical(value))
-        except (InvalidSignature, ValueError, KeyError) as error:
+        except (InvalidSignature, ValueError, KeyError, TypeError) as error:
             raise RouterFailure("eligibility policy signature invalid") from error
         if value.get("kind") != "decoy-eligibility":
             raise RouterFailure("invalid eligibility policy")
@@ -78,6 +79,23 @@ def _digest(value: bytes) -> str:
     return hashlib.sha256(value).hexdigest()
 
 
+def write_private(path, value):
+    """Owner-private atomic replace (umask 077, same-directory temporary file);
+    used for the route checkpoint and the decision log."""
+    import os
+    import tempfile
+    old = os.umask(0o077)
+    try:
+        handle = tempfile.NamedTemporaryFile("w", dir=str(Path(path).parent), delete=False)
+        try:
+            json.dump(value, handle)
+        finally:
+            handle.close()
+        os.replace(handle.name, str(path))
+    finally:
+        os.umask(old)
+
+
 def locked_method(method):
     import functools
     @functools.wraps(method)
@@ -91,7 +109,7 @@ class Router:
     """Signed, hash-chained route history with per-family CAS pointers."""
 
     def __init__(self, path, signing_key: Ed25519PrivateKey, *, verify_key: Ed25519PublicKey = None,
-                 now=None):
+                 now=None, checkpoint_path=None):
         self.key = signing_key
         self.verify_key = verify_key or signing_key.public_key()
         self._now = now or (lambda: time.time())
@@ -99,6 +117,7 @@ class Router:
         # every use, including the BEGIN IMMEDIATE CAS sections and nested
         # helper calls between locked methods.
         self.lock = threading.RLock()
+        self.checkpoint_path = checkpoint_path
         self.connection = sqlite3.connect(path, isolation_level=None, timeout=5, check_same_thread=False)
         self.connection.execute("PRAGMA journal_mode=WAL")
         self.connection.execute("PRAGMA synchronous=FULL")
@@ -129,34 +148,39 @@ class Router:
                 "route_version": route_version or secrets.token_hex(16), "ttl": ttl}
 
     def _append(self, value: dict) -> str:
+        """Append one row inside the caller's open BEGIN IMMEDIATE transaction.
+        The chain link is part of the signed value, so a reordered or spliced
+        row cannot carry a valid signature."""
         previous = self._head()
-        envelope = {"value": value, "signature": self.key.sign(DOMAIN + canonical(value)).hex(),
-                    "previous": previous}
+        linked = dict(value, previous=previous)
+        signature = self.key.sign(DOMAIN + canonical(linked)).hex()
+        envelope = {"value": linked, "signature": signature, "previous": previous}
         encoded = canonical(envelope)
         row_hash = _digest(encoded)
-        self.connection.execute("BEGIN IMMEDIATE")
-        try:
-            self.connection.execute("INSERT INTO history (hash, previous, value, signature) VALUES (?,?,?,?)",
-                                    (row_hash, previous, encoded.decode(), envelope["signature"]))
-            self.connection.execute("COMMIT")
-        except sqlite3.IntegrityError as error:
-            self.connection.execute("ROLLBACK")
-            raise RouterFailure("route history fork rejected") from error
-        except Exception:
-            self.connection.execute("ROLLBACK")
-            raise
+        self.connection.execute("INSERT INTO history (hash, previous, value, signature) VALUES (?,?,?,?)",
+                                (row_hash, previous, encoded.decode(), envelope["signature"]))
+        self._checkpoint(row_hash, self.connection.execute(
+            "SELECT count(*) AS n FROM history").fetchone()[0])
         return row_hash
+
+    def _checkpoint(self, head: str, count: int):
+        """External anchor beside the database: tail truncation or row drops
+        diverge from this owner-held checkpoint and fail verification."""
+        path = self.checkpoint_path
+        if path is None:
+            return
+        write_private(path, {"count": count, "head": head})
 
     def _head(self) -> str:
         row = self.connection.execute("SELECT hash FROM history ORDER BY rowid DESC LIMIT 1").fetchone()
         return row[0] if row else "0" * 64
 
     def commit_transition(self, draft: dict, *, healthy: bool, expect_version: str = None) -> dict:
-        """Append the transition and CAS the family pointer. Refuses when the
-        successor failed its health check, when the family pointer moved since
-        it was read, or when a rollback target would overwrite a newer active
-        route. Health is asserted by the caller from runtime observation, not
-        from the decoy's own word."""
+        """Append the transition and CAS the family pointer atomically: the
+        history row and the pointer move in one transaction, so a rejected CAS
+        (stale expect_version, unhealthy successor) leaves no stranded row.
+        Health is asserted by the caller from runtime observation, not from the
+        decoy's own word."""
         if draft.get("kind") != "route" or draft.get("state") != "transition-planned":
             raise RouterFailure("invalid route draft")
         if not healthy:
@@ -164,14 +188,14 @@ class Router:
         family = draft["family"]
         value = dict(draft, state="active", expires_at=round(self._now() + draft.get("ttl", 3600), 3))
         del value["ttl"]
-        row_hash = self._append(value)
         self.connection.execute("BEGIN IMMEDIATE")
         try:
-            current = self.connection.execute("SELECT route_version, hash FROM pointer WHERE family=?",
+            current = self.connection.execute("SELECT route_version FROM pointer WHERE family=?",
                                               (family,)).fetchone()
-            if expect_version is not None:
-                if current is None or current[0] != expect_version:
-                    raise RouterFailure("family pointer moved since read; CAS rejected")
+            # Strict CAS: the caller must have read exactly this state.
+            if (current[0] if current else None) != expect_version:
+                raise RouterFailure("family pointer moved since read; CAS rejected")
+            row_hash = self._append(value)
             self.connection.execute("INSERT INTO pointer (family, route_version, hash) VALUES (?,?,?) "
                                     "ON CONFLICT(family) DO UPDATE SET route_version=excluded.route_version, hash=excluded.hash",
                                     (family, value["route_version"], row_hash))
@@ -192,10 +216,20 @@ class Router:
         if current["route_version"] != expect_version:
             raise RouterFailure("family pointer moved since read; retire CAS rejected")
         value = dict(current, state="retired")
-        row_hash = self._append(value)
-        self.connection.execute("INSERT INTO pointer (family, route_version, hash) VALUES (?,?,?) "
-                                "ON CONFLICT(family) DO UPDATE SET route_version=excluded.route_version, hash=excluded.hash",
-                                (family, value["route_version"], row_hash))
+        self.connection.execute("BEGIN IMMEDIATE")
+        try:
+            current_row = self.connection.execute("SELECT route_version FROM pointer WHERE family=?",
+                                                  (family,)).fetchone()
+            if current_row[0] != expect_version:
+                raise RouterFailure("family pointer moved since read; retire CAS rejected")
+            row_hash = self._append(value)
+            self.connection.execute("INSERT INTO pointer (family, route_version, hash) VALUES (?,?,?) "
+                                    "ON CONFLICT(family) DO UPDATE SET route_version=excluded.route_version, hash=excluded.hash",
+                                    (family, value["route_version"], row_hash))
+            self.connection.execute("COMMIT")
+        except Exception:
+            self.connection.execute("ROLLBACK")
+            raise
         return value
 
     @locked_method
@@ -233,16 +267,28 @@ class Router:
         if target is None:
             raise RouterFailure("no prior healthy route to roll back to")
         restored = dict(target, state="active")
-        row_hash = self._append(restored)
-        self.connection.execute("INSERT INTO pointer (family, route_version, hash) VALUES (?,?,?) "
-                                "ON CONFLICT(family) DO UPDATE SET route_version=excluded.route_version, hash=excluded.hash",
-                                (family, restored["route_version"], row_hash))
+        self.connection.execute("BEGIN IMMEDIATE")
+        try:
+            current_row = self.connection.execute("SELECT route_version FROM pointer WHERE family=?",
+                                                  (family,)).fetchone()
+            if current_row[0] != expect_version:
+                raise RouterFailure("family pointer moved since read; rollback CAS rejected")
+            row_hash = self._append(restored)
+            self.connection.execute("INSERT INTO pointer (family, route_version, hash) VALUES (?,?,?) "
+                                    "ON CONFLICT(family) DO UPDATE SET route_version=excluded.route_version, hash=excluded.hash",
+                                    (family, restored["route_version"], row_hash))
+            self.connection.execute("COMMIT")
+        except Exception:
+            self.connection.execute("ROLLBACK")
+            raise
         return restored
 
     @locked_method
     def current(self, family: str, *, verify_chain: bool = False) -> dict:
         """Return the verified current route row for a family, or None when the
-        family has never been routed."""
+        family has never been routed. With ``verify_chain`` the entire history
+        is walked (digest, position, link, signature per row), the walk must
+        reach genesis, and the tail must match the external checkpoint."""
         pointer = self.connection.execute("SELECT route_version, hash FROM pointer WHERE family=?",
                                           (family,)).fetchone()
         if pointer is None:
@@ -255,28 +301,37 @@ class Router:
         encoded, signature, previous = row
         if verify_chain:
             # Full-chain walk, newest first: every row's digest and signature
-            # verify independently, each row's hash matches the expected head
-            # position, each envelope's previous link matches its stored column,
-            # and the walk terminates at genesis.
+            # verify independently (the signature covers the embedded link),
+            # each row's hash matches the expected head position, each link
+            # matches its stored column, and the walk terminates at genesis.
             expected_hash = self._head()
             reached_target = False
+            count = 0
             for walk_hash, walk_encoded, walk_signature, walk_previous in self.connection.execute(
                     "SELECT hash, value, signature, previous FROM history ORDER BY rowid DESC"):
                 envelope = json.loads(walk_encoded)
+                value = envelope["value"]
                 if not hmac.compare_digest(_digest(walk_encoded.encode()), walk_hash) \
                         or not hmac.compare_digest(walk_hash, expected_hash) \
-                        or not hmac.compare_digest(envelope.get("previous", ""), walk_previous):
+                        or not hmac.compare_digest(envelope.get("previous", ""), walk_previous) \
+                        or not hmac.compare_digest(value.get("previous", ""), walk_previous):
                     raise RouterFailure("route history chain broken")
                 try:
                     self.verify_key.verify(bytes.fromhex(walk_signature),
-                                           DOMAIN + canonical(envelope["value"]))
+                                           DOMAIN + canonical(value))
                 except (InvalidSignature, ValueError, KeyError) as error:
                     raise RouterFailure("route row signature invalid") from error
                 expected_hash = envelope["previous"]
+                count += 1
                 if walk_hash == row_hash:
                     reached_target = True
             if not reached_target or expected_hash != "0" * 64:
                 raise RouterFailure("pointer row missing from history walk")
+            checkpoint = json.loads(self.checkpoint_path.read_text()) \
+                if self.checkpoint_path and Path(self.checkpoint_path).exists() else None
+            if checkpoint is not None and (checkpoint.get("head") != self._head()
+                                           or checkpoint.get("count") != count):
+                raise RouterFailure("route history diverges from the owner checkpoint")
         envelope = json.loads(encoded)
         value = envelope["value"]
         if value.get("route_version") != route_version:
