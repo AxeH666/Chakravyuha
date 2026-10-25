@@ -259,6 +259,32 @@ def run(trials=100, benign_count=500):
         try: broker.runtime_supervisor.validate({"family": credential["family"], "instance": descriptor["container_id"], "action": "stop_instance"}); denied = False
         except (ValueError, runtime.RuntimeFailure): denied = True
         check("retired_container_identity_cannot_be_reused", denied)
+        # Fail the real stop path after its admission and native revocation:
+        # remove the owner checkpoint just before the adapter enters trap_lab.
+        # This injects a real filesystem dependency outage, not a fake result.
+        descriptor = trap_lab.create(managed, "controlled-agent")
+        credential = registry.login(bootstrap["user-a"]); register(credential, descriptor)
+        request, _ = trigger(credential, "stop_instance")
+        original_revoke = registry.revoke
+        def revoke_then_lose_checkpoint(**kwargs):
+            receipt = original_revoke(**kwargs)
+            checkpoint.rename(hidden)
+            return receipt
+        registry.revoke = revoke_then_lose_checkpoint
+        try:
+            failed = broker.execute(request["request_id"])
+            check("actual_stop_dispatch_failure_is_unverified", failed["state"] == "executing" and
+                failed["result"].get("reason") == "dispatch_result_unverified" and "outcome" not in failed["result"])
+            check("failed_stop_does_not_claim_running_instance_terminated", runtime.ensure_owned(managed, descriptor["container_id"])["State"]["Running"])
+            check("failed_stop_still_fences_protected_access", business_lab.call(auth,"GET","/customers/a",token=credential["token"])[0] == 403)
+        finally:
+            registry.revoke = original_revoke
+            if hidden.exists(): hidden.rename(checkpoint)
+        check("restored_checkpoint_alone_cannot_verify_failed_stop", broker.reconcile(request["request_id"])["state"] == "executing")
+        # Explicit owner repair of this exact fixture, then fresh observation.
+        trap_lab.stop(managed, "controlled-agent", descriptor["id"])
+        check("owner_repaired_native_stop_can_be_reconciled", broker.reconcile(request["request_id"])["state"] == "verified")
+        trap_lab.remove(managed, "controlled-agent", descriptor["id"])
         descriptor = trap_lab.create(managed, "controlled-agent")
         credential = registry.login(bootstrap["user-a"]); register(credential, descriptor)
         request, _ = trigger(credential, "quarantine_instance")
