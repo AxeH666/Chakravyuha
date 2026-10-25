@@ -618,3 +618,27 @@ exact legitimate reads, 88 checks and recovery/cleanup; this does not repair the
 old failure or prove an invariant. Full named-scenario baseline parity,
 cross-layer source aggregation, live provider, standard Linux and independent
 custody remain incomplete. See `docs/reviews/pr22-independent-review.md`.
+
+
+## PR23 — quantitative qualification is narrower than arithmetic coverage
+
+The evaluator recomputes all locked metrics from complete typed cohorts and
+reconciles available retained native artifacts. Most historical exports lack a
+full frozen environment/scenario declaration, clock-stage endpoints or whole-
+output exposure proofs. Their signatures authenticate observations, not missing
+measurements. Full gate qualification remains NOT TESTED where incomplete; the
+retained PR13 40/41 legitimate-read cohort remains a G14 FAIL. Recomputing all
+60 baseline and 60 protected samples in `pr13-resource-regression.json` yields
+p95 overhead 1487.758%, an exploratory G16 threshold FAIL; it is not a new run or
+the full final G16 cohort. Other failed historical performance runs remain kept.
+
+At `02811ab`, the new declared local rotation cohort passed 11 native checks:
+1,000/1,000 exact HTTPS workspace responses, 20 actual rotations, 20/20 exact
+business follow-ups, no 5xx/transport errors and verified cleanup. All 20
+rotations overlap measured requests. G15 passes for this local cohort, not as a
+portable guarantee or a repair of PR16's 14-success/1-transport-error observation.
+No failed request was removed. The evaluator retains all raw clocks/attempts,
+plan signature, native streams and exact source hashes in
+`docs/evidence/pr23-rotation.json.gz`. FW-20 tracks full qualification, with
+live-provider, standard Linux and independent custody still unavailable/deferred.
+EA-01 allows subsequent components; full product acceptance remains INCOMPLETE.
