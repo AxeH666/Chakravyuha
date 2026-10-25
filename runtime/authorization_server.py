@@ -226,8 +226,9 @@ if __name__ == "__main__":
     if config.get("encrypted_resources"):
         server.resources = ResourceAccess(server.registry, {"host": "/run/resource-pg", "dbname": "company",
             "user": "resource_controller", "password": Path("/run/keys/resource-controller.password").read_text().strip()},
-            Issuers({scope: tls_context("/run/keys", "crypto-issuer-" + scope) for scope in SCOPES}))
+            Issuers({scope: tls_context("/run/keys", "crypto-issuer-" + scope) for scope in SCOPES}, reuse_transport=True))
         atexit.register(server.resources.pool.close)
+        atexit.register(server.resources.issuer.close)
     if server.pressure:
         from runtime.data_executor import create
         for scope in ('a','b'):

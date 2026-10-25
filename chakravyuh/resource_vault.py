@@ -13,6 +13,7 @@ from pathlib import Path
 from chakravyuh import runtime
 from chakravyuh.business import SCOPES
 from chakravyuh.vault import ACTORS, Client, KEYS
+from chakravyuh.transport_budget import HTTPSPool
 
 
 def configure(manifest, root):
@@ -66,12 +67,16 @@ def certificate(manifest):
             (pki / f"{name}.{suffix}").chmod(0o600)
 
 class Issuer:
-    def __init__(self, context, host="vault", port=8200, *, name="crypto-issuer-a"):
+    def __init__(self, context, host="vault", port=8200, *, name="crypto-issuer-a", reuse_transport=False):
         self.context, self.host, self.port, self.name = context, host, port, name
         self.lock, self.token, self.accessor, self.refresh_at = threading.Lock(), None, None, 0
+        self.transport = HTTPSPool(host, port, context) if reuse_transport else None
 
     def client(self, token=None):
-        return Client({"vault_port": self.port}, context=self.context, host=self.host, token=token, timeout=.5)
+        return Client({"vault_port": self.port}, context=self.context, host=self.host, token=token, timeout=.5, pool=self.transport)
+
+    def close(self):
+        if self.transport is not None: self.transport.close()
 
     def controller(self, *, refresh=False):
         # Reuse only a bounded controller credential, never a session/policy
@@ -165,11 +170,14 @@ class Issuers:
     cannot mint the other service's grants. Compromise of the complete executor
     remains compromise of the trusted enforcement boundary.
     """
-    def __init__(self, contexts, host='vault', port=8200):
+    def __init__(self, contexts, host='vault', port=8200, *, reuse_transport=False):
         if set(contexts) != set(SCOPES):
             raise runtime.RuntimeFailure('both scoped issuer contexts required')
-        self.scopes = {scope: Issuer(context, host, port, name='crypto-issuer-' + scope)
+        self.scopes = {scope: Issuer(context, host, port, name='crypto-issuer-' + scope, reuse_transport=reuse_transport)
             for scope, context in contexts.items()}
+
+    def close(self):
+        for issuer in self.scopes.values(): issuer.close()
 
     def for_resource(self, resource):
         for scope, resources in SCOPES.items():

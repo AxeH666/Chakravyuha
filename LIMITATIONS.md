@@ -855,3 +855,20 @@ provider calls. Actual pilot/plan hashes and one USD0.008 reservation are unchan
 Evidence: `docs/evidence/drona-auth-recovery-qualification.json`. Offline validation
 is complete; independent review/merge remain pending, valid-key/live completion
 blocked. No native acceptance rerun is claimed for this credential/runner change.
+
+PR33 measured latency investigation: pre-change `b950fdd` reduced 180/180 exact
+requests measured p95 184.926745ms protected vs8.995672ms baseline under existing
+demo load. This is not a formal benchmark or comparable historical cohort.
+Corrected separate profiles identify repeated TLS setup, native Vault calls and
+database waits; instrumentation time is not acceptance latency. Two earlier
+profiling failures are preserved, including one with unknown exact cause and one
+with captured concurrent cProfile activation errors. All owned cleanup verified.
+Bounded issuer transport reuse is under validation. No request replay, auth/grant
+cache, deadline increase or omitted revocation control is permitted. Idle-close
+races may still fail one request; performance target and fullacceptance remain open.
+
+PR32 merge supersedes its earlier pending-review status. Carried local evidence
+is not independently tamper-resistant: coordinated ledger/counter rollback is
+not detected, replacement history only compares the immediately prior key, and
+signed replacement hashes are not reread after activation. These are retained
+local robustness/provenance limits, not permission to reset spending or evidence.

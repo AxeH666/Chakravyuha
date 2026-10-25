@@ -7,6 +7,7 @@ import socket
 import time
 import uuid
 from pathlib import Path
+from contextlib import closing
 
 from chakravyuh.business import SCOPES
 from chakravyuh.runtime import RuntimeFailure
@@ -48,7 +49,7 @@ def policies(entities=None):
 
 
 class Client:
-    def __init__(self, manifest, identity="vault-operator", token=None, *, context=None, timeout=4, host="localhost"):
+    def __init__(self, manifest, identity="vault-operator", token=None, *, context=None, timeout=4, host="localhost", pool=None):
         self.host, self.port, self.token, self.timeout = host, manifest["vault_port"], token, timeout
         if context is None:
             pki = Path(manifest["state_dir"]) / "pki"
@@ -56,20 +57,26 @@ class Client:
             context.minimum_version = context.maximum_version = ssl.TLSVersion.TLSv1_3
             context.load_cert_chain(pki / f"{identity}.crt", pki / f"{identity}.key")
         self.context = context
+        if pool is not None and not pool.matches(host, self.port, context):
+            raise ValueError('Vault pool endpoint/certificate mismatch')
+        self.pool = pool
 
     def call(self, method, path, body=None, *, headers=None):
         request_headers = {"Content-Type": "application/json"}
         if self.token:
             request_headers["X-Vault-Token"] = self.token
         request_headers.update(headers or {})
-        connection = HTTPSConnection(self.host, self.port, timeout=self.timeout, context=self.context, family=socket.AF_INET)
         started = time.monotonic_ns()
-        try:
+        lease = self.pool.connection(self.timeout) if self.pool is not None else closing(
+            HTTPSConnection(self.host, self.port, timeout=self.timeout, context=self.context, family=socket.AF_INET))
+        with lease as connection:
             connection.request(method, "/v1/" + path, body=None if body is None else json.dumps(body), headers=request_headers)
             response = connection.getresponse()
             raw = response.read(1024 * 1024 + 1)
             if len(raw) > 1024 * 1024:
                 raise RuntimeFailure("Vault response exceeds bound")
+            if response.length not in (None, 0):
+                raise RuntimeFailure("incomplete Vault response")
             try:
                 value = json.loads(raw) if raw else {}
             except (ValueError, RecursionError) as exc:
@@ -77,8 +84,6 @@ class Client:
             if not isinstance(value, dict):
                 raise RuntimeFailure("invalid Vault response type")
             return response.status, value, (time.monotonic_ns() - started) / 1e6
-        finally:
-            connection.close()
 
     def require(self, method, path, body=None, statuses=(200, 204)):
         status, value, _ = self.call(method, path, body)

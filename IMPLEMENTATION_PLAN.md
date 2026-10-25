@@ -782,3 +782,16 @@ provider calls. Actual pilot/plan hashes and one USD0.008 reservation are unchan
 Evidence: `docs/evidence/drona-auth-recovery-qualification.json`. Offline validation
 is complete; independent review/merge remain pending, valid-key/live completion
 blocked. No native acceptance rerun is claimed for this credential/runner change.
+
+PR32 merged as `b950fdd` after exact-head DeepSeek PASS-with-non-blocking-findings
+at `4887d14`; both feature branches deleted. See `docs/reviews/pr32-independent-review.md`.
+No fresh dedicated key has been entered; actual ledger remains one failed401
+attempt/USD0.008 reservation, zero adversarial prompts.
+
+PR33 — bounded Vault transport reuse IN PROGRESS. Measured repeated TLS setup
+contributes latency; add endpoint/certificate-bound finite reuse only for the
+long-lived issuer clients, with new per-request absolute deadlines and no replay.
+Seven new real localTLS tests pass together with six existing deadline tests.
+Fresh native regression at pre-change `b950fdd` passed all23 forged/substituted/
+held-transaction checks and exact cleanup. Native post-change verification and
+matched diagnostic remain pending. No gate or boundary has been weakened.

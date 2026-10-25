@@ -7,8 +7,10 @@ Closing transport is never evidence that a protected database effect was fenced.
 import concurrent.futures
 import http.client
 import socket
+import select
 import threading
 import time
+from contextlib import contextmanager
 
 
 class Exhausted(OSError):
@@ -128,9 +130,9 @@ class HTTPSConnection(http.client.HTTPSConnection):
     """Whole request deadline includes DNS, TLS, headers and response body."""
     response_class = Response
 
-    def __init__(self, host, port=None, *, context, timeout=.8, unix_path=None, family=socket.AF_UNSPEC):
+    def __init__(self, host, port=None, *, context, timeout=.8, unix_path=None, family=socket.AF_UNSPEC, deadline=None):
         super().__init__(host, port, context=context, timeout=timeout)
-        self.deadline = Deadline(timeout)
+        self.deadline = deadline if deadline is not None else Deadline(timeout)
         self.unix_path = unix_path
         self.family = family
         self.receiving, self.received = False, None
@@ -179,3 +181,90 @@ class HTTPSConnection(http.client.HTTPSConnection):
             super().close()
         finally:
             self.deadline.close()
+
+    def release_response(self):
+        """Detach a finished request deadline; never reuse an incomplete body."""
+        response = self.received
+        if (self.sock is None or response is None or response.will_close
+                or not response.isclosed() or response.length not in (None, 0)):
+            return False
+        with self.deadline.clock.changed:
+            self.deadline.remaining()
+            response.close()
+            self.received = None
+            self.deadline.close()
+        return True
+
+
+class HTTPSPool:
+    """Small endpoint/certificate-bound pool; no tokens, decisions or retries.
+
+    A request owns its connection exclusively. Waiting consumes the same absolute
+    deadline as DNS/TLS/body I/O. Idle connections have no live request deadline.
+    Connection reuse never establishes that a database/Vault effect was fenced.
+    """
+    def __init__(self, host, port, context, *, max_size=3):
+        if type(max_size) is not int or not 1 <= max_size <= 3:
+            raise ValueError('bounded pool size required')
+        self.host, self.port, self.context = host, port, context
+        self.slots = threading.BoundedSemaphore(max_size)
+        self.admission = threading.BoundedSemaphore(max_size + 8)
+        self.lock = threading.Lock()
+        self.idle, self.closed = [], False
+
+    def matches(self, host, port, context):
+        return (host, port) == (self.host, self.port) and context is self.context
+
+    @contextmanager
+    def connection(self, timeout):
+        if not self.admission.acquire(blocking=False):
+            raise Exhausted('connection pool wait capacity exhausted')
+        deadline = connection = None
+        acquired = False
+        entry = None
+        try:
+            deadline = Deadline(timeout)
+            acquired = self.slots.acquire(timeout=deadline.remaining())
+            if not acquired: raise Exhausted('connection pool deadline exhausted')
+            with self.lock:
+                if self.closed: raise Exhausted('connection pool closed')
+                now = time.monotonic()
+                while self.idle:
+                    candidate = self.idle.pop()
+                    conn, born, returned, uses = candidate
+                    try:
+                        ready = (now - born < 30 and now - returned < 2 and uses < 64
+                            and conn.sock is not None and not conn.sock.pending()
+                            and not select.select([conn.sock], [], [], 0)[0])
+                    except (OSError, ValueError): ready = False
+                    if ready:
+                        entry = candidate; connection = conn
+                        break
+                    conn.close()
+            if connection is None:
+                connection = HTTPSConnection(self.host, self.port, context=self.context,
+                    timeout=deadline.remaining(), family=socket.AF_INET, deadline=deadline)
+                entry = (connection, time.monotonic(), 0, 0)
+            else:
+                connection.deadline = deadline
+                connection.timeout = deadline.remaining()
+                deadline.bind(connection.sock)
+            yield connection
+            if connection.release_response():
+                with self.lock:
+                    if not self.closed:
+                        self.idle.append((connection, entry[1], time.monotonic(), entry[3]+1))
+                        connection = None
+        finally:
+            if connection is not None: connection.close()
+            if deadline is not None: deadline.close()
+            if acquired: self.slots.release()
+            self.admission.release()
+
+    def close(self):
+        # Active requests finish within their existing deadline, then close on
+        # return. Closing idle transport is not a claim of authority revocation.
+        with self.lock:
+            self.closed = True
+            idle, self.idle = self.idle, []
+        for connection, *_ in idle: connection.close()

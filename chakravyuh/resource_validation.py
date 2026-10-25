@@ -43,6 +43,61 @@ def drain(probe):
     wait_for(lambda: session_lab.request(probe.manifest, 'GET', '/health', identity='operator')[1]['evidence_pending'] == 0, 90)
 
 
+def pooled_vault_authority(p):
+    """Real Vault checks on reused TLS, with native audit connection receipts."""
+    from chakravyuh.authorization import tls_context
+    from chakravyuh.resource_vault import Issuer
+    p.report['phase'] = 'pooled_vault_authority'
+    audit = p.state/'vault-audit/audit.jsonl'
+    offset = audit.stat().st_size
+    issuer = Issuer(tls_context(p.state/'pki', 'crypto-issuer-a'), 'localhost',
+                    p.manifest['vault_port'], reuse_transport=True)
+    with psycopg.connect(**business_lab.db_config(p.manifest)) as db:
+        records = dict(db.execute("SELECT resource,payload FROM business.records"))
+    def grant():
+        auth = issuer.issue('customer_a', 'decrypt', uuid.uuid4().hex)
+        p.private_values.append(auth['client_token'])
+        return auth
+    results = []
+    def decrypt(auth, resource):
+        status, value, _ = issuer.client(auth['client_token']).call('POST', 'transit/decrypt/'+resource, records[resource])
+        results.append({'resource':resource, 'status':status,
+                        'plaintext_present':'plaintext' in value.get('data', {})})
+        return status, value
+    try:
+        first = grant(); status, value = decrypt(first, 'customer_a')
+        p.checks['pooled_tls_native_grant_decrypts_exact_authorized_data'] = status == 200 and json.loads(
+            base64.b64decode(value['data']['plaintext'])) == p.oracle['customer_a']
+        status, value = decrypt(first, 'customer_a')
+        p.checks['pooled_tls_spent_grant_reuse_denied'] = status == 403 and 'plaintext' not in value.get('data', {})
+        unused = grant(); issuer.revoke(unused['accessor'])
+        status, value = decrypt(unused, 'customer_a')
+        p.checks['pooled_tls_revoked_unused_grant_denied'] = status == 403 and 'plaintext' not in value.get('data', {})
+        wrong = grant(); status, value = decrypt(wrong, 'billing_a')
+        p.checks['pooled_tls_fresh_grant_wrong_resource_denied'] = status == 403 and 'plaintext' not in value.get('data', {})
+        final = grant(); status, value = decrypt(final, 'customer_a')
+        p.checks['pooled_tls_reachable_positive_after_denials'] = status == 200 and json.loads(
+            base64.b64decode(value['data']['plaintext'])) == p.oracle['customer_a']
+        issuer.revoke(first['accessor']); issuer.revoke(wrong['accessor']); issuer.revoke(final['accessor'])
+        if issuer.token: p.private_values.append(issuer.token)
+        with audit.open('rb') as stream: stream.seek(offset); raw = stream.read()
+        events = [json.loads(line) for line in raw.splitlines()]
+        requests = [r['request'] for r in events if r.get('type') == 'request']
+        responses = {r['request']['id'] for r in events if r.get('type') == 'response'}
+        decrypts = [r for r in requests if r['path'].startswith('transit/decrypt/')]
+        endpoints = {(r.get('remote_address'), r.get('remote_port')) for r in decrypts}
+        p.checks['pooled_tls_native_audit_proves_same_connection_across_token_changes_and_denials'] = (
+            len(decrypts) == len(results) == 5 and len(endpoints) == 1
+            and all(address and port for address, port in endpoints)
+            and all(r['id'] in responses for r in requests))
+        p.report['pooled_vault_authority'] = {'results':results, 'audit_segment_sha256':hashlib.sha256(raw).hexdigest(),
+            'request_count':len(requests), 'decrypt_connection_count':len(endpoints),
+            'native_decrypt_receipts':[{'request_id':r['id'], 'path':r['path'], 'remote_port':r['remote_port']} for r in decrypts],
+            'scope':'Actual Vault scoped/used/revoked token decisions on a reused connection; not full G02/G08 acceptance'}
+    finally:
+        issuer.close()
+
+
 def repeated_revocations(p, trials):
     p.report['phase'] = 'actual_inflight_revocations'
     rows = p.report['resource_revocation_trials'] = []
