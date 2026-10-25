@@ -53,3 +53,5 @@ the same repository account.
 - [quantitative-evaluation.md](quantitative-evaluation.md): locked metric arithmetic, signed historical scorecard, input provenance and full rotation cohort; no numerical universal security score.
 
 - [supported-endpoint-pqc.md](supported-endpoint-pqc.md): isolated standardized signing/key-confirmation reproduction and bounded proof scope (PR24).
+
+- [linux-validation.md](linux-validation.md): fixed standard-Linux collection, environment refusal and unexecuted external/manual qualification prerequisites (PR25).

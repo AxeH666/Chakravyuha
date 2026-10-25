@@ -482,3 +482,12 @@ The new fixed rotation cohort passed 1,000 requests/20 rotations at `02811ab`,
 with all 20 rotations overlapping measured requests, no 5xx/transport error and
 exact follow-ups. G15 is observed PASS for that declared local cohort; remaining
 qualification gaps and all retained failures are unchanged.
+
+FW-01 / FW-05 / FW-13 / FW-20 — DEFERRED / NOT TESTED, component 25 profile.
+`docs/linux-validation.md` and the fixed 19-probe runner now provide a reproducible
+standard-Linux collection path, including component 24 PQC. No standard-Linux
+host or independent destination is available. Actual platform execution, PID-1
+signal diagnostic, dedicated-daemon restart, retained-socket destruction/readback,
+independent recovery/tamper custody and a separately reviewed native scorecard
+remain required. The available-host refusal and mocked boundary tests are not
+portable security proof. WSL/Desktop and Linux timings must remain separate.

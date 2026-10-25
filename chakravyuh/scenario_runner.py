@@ -33,7 +33,9 @@ PROBES={name:(module,*args) for name,module,args in (
     ('escape_fault','escape_fault_probe',()),('trap','trap_probe',()),
     ('artifact','artifact_probe',()),('drona','drona_probe',()),
     ('prerequisites','scenario_prerequisite_probe',()),('benign','benign_scenario_probe',()),
-    ('adaptive','adaptive_scenario_probe',()))}
+    ('adaptive','adaptive_scenario_probe',()),('trap_fault','trap_fault_probe',()),
+    ('world','world_probe',()),('world_fault','world_fault_probe',()),('session','session_probe',()),
+    ('rotation','rotation_cohort_probe',()),('pqc','pqc_probe',()))}
 GROUPS={
  'A':('adaptive','resource'),'B':('adaptive','treasury'),'C':('router','prerequisites'),
  'D':('treasury','adaptive'),'E':('resource',),'F':('business','resource'),
@@ -91,6 +93,16 @@ class Runner:
             'reason':'Fresh isolated native fixtures; existing scenario evidence is historical. Full acceptance remains incomplete.'}))
     def start(self,selection,operation_id):
         ids,probes=plan(selection)
+        return self._start(selection,ids,probes,operation_id)
+
+    def start_platform(self,operation_id):
+        # Owner CLI only: HTTP scenario selection cannot select this profile.
+        from chakravyuh import linux_profile
+        profile=linux_profile.preflight()
+        if not profile['eligible']:raise ValueError('; '.join(profile['reasons']))
+        return self._start(linux_profile.PROFILE,[],list(linux_profile.PROBES),operation_id,profile)
+
+    def _start(self,selection,ids,probes,operation_id,profile=None):
         if len(operation_id)!=32 or any(c not in '0123456789abcdef' for c in operation_id):raise ValueError('operation identity')
         with self.lock:
             if operation_id in self.jobs:
@@ -113,6 +125,7 @@ class Runner:
                     source_dirty=bool(runtime.run('git','status','--porcelain','--','chakravyuh','runtime','policy','web')),
                     scenarios=ids,completed_probes=[],active_probe=None,probe_deadline_seconds=3600,
                     product_acceptance='INCOMPLETE',external_provider_calls=None,provider_usage_basis='UNKNOWN until child reports are collected')
+                if profile is not None:value['platform_profile']=profile
                 self.jobs[operation_id]=value;files.write(directory/'status.json',canonical(value))
                 files.write(marker,canonical(dict(run_id=operation_id,directory=str(directory))))
                 self.thread=threading.Thread(target=self._run,args=(value,probes,directory,handle),daemon=False);self.thread.start()

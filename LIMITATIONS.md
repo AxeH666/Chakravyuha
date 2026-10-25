@@ -642,3 +642,26 @@ plan signature, native streams and exact source hashes in
 `docs/evidence/pr23-rotation.json.gz`. FW-20 tracks full qualification, with
 live-provider, standard Linux and independent custody still unavailable/deferred.
 EA-01 allows subsequent components; full product acceptance remains INCOMPLETE.
+
+## Component 24 — bounded supported-endpoint proof
+
+At `fb972ab`, 24 actual container checks passed; DeepSeek approved `71e938f`.
+Isolation in this focused probe is observed through native Docker configuration,
+not fresh egress/noexec behavioral cohorts. The build transcript linking the
+image to source is private; committed fingerprints identify source and image
+separately. Cleanup verifies containers removed; private local fixture evidence
+and unused bootstrap PKI remain restrictive and retained. Endpoint errors are
+generic, and truncated KEM input fails closed without a separate boolean result.
+The endpoint operation allowlist has no private export operation. These bounds
+do not establish a production channel, FIPS validation or whole-platform PQC.
+The final review records remaining non-blocking diagnostics/documentation items.
+Standard-Linux PQC revalidation belongs to FW-01/component 25.
+
+## Component 25 — validation environment unavailable
+
+The available environment is WSL2/Docker Desktop. The standard-Linux profile
+refuses it before fixture dispatch; no native Linux suite was executed. The fixed
+profile and preflight tests establish tooling behavior only. External/manual
+requirements in `docs/linux-validation.md` remain NOT TESTED, with FW-01/05/13/20
+tracking completion. Continue the local demonstration package under EA-01; full
+portable Linux and product acceptance remain incomplete.
