@@ -10,6 +10,10 @@ from copy import deepcopy
 from chakravyuh import runtime, trap_lab, trap_registry
 
 
+class SupervisorUnavailable(RuntimeError):
+    pass
+
+
 class Supervisor:
     def __init__(self, targets):
         # Trusted operator configuration keyed by family; contains owner-bound
@@ -37,7 +41,7 @@ class Supervisor:
                 if entry["descriptor"] != descriptor or entry["action"] != "started" or not info["State"]["Running"]:
                     raise ValueError("runtime target is not active")
         except (runtime.RuntimeFailure, OSError) as error:
-            raise ValueError("runtime identity unverified") from error
+            raise SupervisorUnavailable("runtime identity unverified") from error
 
     def execute(self, payload):
         manifest, descriptor = self._target(payload)

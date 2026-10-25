@@ -1,0 +1,77 @@
+# Operator API and incident reports
+
+`OperatorAPI` is an owner-configured loopback TLS 1.3 service over the existing
+broker and native disposable lifecycle. Owner registrations bind each incident
+to its exact request IDs, report callback and optional reset adapter. Viewers
+can read only granted incidents; operators additionally submit signed approvals,
+execute already registered requests, reconcile them, and reset the exact
+registered disposable instance after evidence is archived. No endpoint accepts
+shell commands, paths, arbitrary target IDs, new policies, decrypt requests or
+success assertions. The API does not possess the operator approval private key.
+
+Accounts use random 256-bit bearer secrets, SHA-256 stored comparisons, expiry,
+role and explicit incident grants. Credentials remain in ignored private owner
+storage and memory. No cookie authentication, query-string credentials or CORS
+is supported. Exact Host/Origin checks, a required custom mutation marker,
+closed JSON bodies and duplicate-header rejection protect browser use. The
+shared TLS transport bounds workers, headers and connection deadlines. An HTTP
+timeout means unknown; it does not prove an authorized native action was canceled.
+
+Routes:
+
+- `GET /api/incidents`: granted IDs only.
+- `GET /api/incidents/<id>/report` or `report.html`: signed historical snapshot.
+- `GET /api/incidents/<id>/actions`: explicitly historical broker state.
+- `POST .../approve`: operation ID, request ID and genuine signed broker approval.
+- `POST .../execute` or `reconcile`: operation ID and registered request ID.
+- `POST .../reset`: operation ID and expected immutable sandbox ID.
+
+All mutations require operator role and `X-Chakra-Request: 1`. A durable audit
+record precedes dispatch. Reusing an operation ID returns its original result;
+a lost result remains unknown rather than replaying effects. Reuse with changed
+body, actor, incident or action is rejected. Replayed responses are historical;
+use a new reconcile operation to obtain a fresh point-in-time observation.
+`approval_authority` distinguishes deterministic policy from an operator signature.
+A denied proposal remains denied; new evidence is needed for a distinct proposal.
+
+Broker target registration is validated, immutable across reopen, and unavailable
+to HTTP/model callers. Transient pre-dispatch dependencies preserve approval,
+which is revalidated on retry; stale context/approval still prevents dispatch.
+Native pre-fence rejection differs from a lost dispatch result. Every reconcile
+still performs native checks; only identical persisted state is coalesced to
+prevent polling from needlessly consuming the signed journal.
+
+`NativeReport` verifies live collector signatures/checkpoint and response
+correlations, the broker chain, the owner runtime registry and independent
+response-byte observations. The export preserves signed source streams plus
+operator audit. Download verification requires separately pinned public keys
+and tails; keys embedded in a document cannot authenticate themselves. Derived
+coverage and byte totals are recomputed; missing network/rotation/DRONA evidence
+is UNKNOWN. Native per-source validators accept only redacted telemetry. No
+protected response bodies, credentials or signing private keys are included.
+HTML is escaped text with a restrictive CSP, not executable evidence markup.
+A snapshot records observations, not a complete acceptance PASS or current state.
+The observer's exposure scope is its explicitly measured requests, not every
+request ever handled by the system. Independent off-host custody remains deferred.
+
+Reset uses the existing owner-locked stop/remove/create lifecycle, also accepting
+an already verified stopped instance. It cannot change another instance or revive
+old credentials. Old routing/supervisor bindings remain invalid; no automatic
+rollback or successor registration occurs. Lost reset replies require inspecting
+native state rather than blindly retrying under a new operation ID.
+
+Local proof command (owned synthetic fixtures only):
+
+```sh
+umask 077
+mkdir -p .local/operator-proof
+.venv/bin/python -m unittest discover -s tests -q
+.venv/bin/python -m chakravyuh.operator_probe > .local/operator-proof/native.json
+```
+
+The native probe exercises real TLS authentication/IDOR/CSRF denials, signed
+approval, checkpoint outage, actual revocation and stop, exact legitimate reads,
+signed JSON/HTML export and native reset. A standalone operator startup and the
+scenario-launch binding follow in the dashboard/demo components; the API is
+currently embedded by owner code. Native Linux, all-layer aggregation, sustained
+journal/lock pressure, full false-positive cohorts and live DRONA remain open.
