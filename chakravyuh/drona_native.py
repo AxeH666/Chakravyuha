@@ -106,8 +106,12 @@ class NativeControls:
             for cid in runtime.run('docker','ps','-aq','--no-trunc','--filter',
                     'label=io.chakravyuh.instance='+manifest['instance'], timeout=5).split():
                 observed = runtime.ensure_owned(manifest, cid)
-                row = {'container_id':cid, 'image_id':observed['Image'], 'state':observed['State']}
+                row = {'container_id':cid, 'image_id':observed['Image'], 'state':observed['State'],
+                       'log_driver':observed['HostConfig']['LogConfig']['Type']}
                 rows.append(row)
+                if row['log_driver'] == 'none':
+                    row['log_capture'] = 'NOT_AVAILABLE_DRIVER_NONE'
+                    continue
                 try:
                     raw = runtime.run('docker','logs','--tail','500',cid,include_stderr=True,timeout=5).encode()
                     kept = raw[:1024*1024]

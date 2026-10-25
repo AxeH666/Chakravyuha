@@ -739,3 +739,14 @@ zero provider calls, cleanup verified). The exact failed check is unknown;
 The runner now records bounded precondition observations, exception source/line
 and private owned-container logs before cleanup. This repairs diagnostic loss;
 it does not yet establish a correction for the underlying native failure.
+
+
+The full rehearsal at `61232f7` passed all 210 native cases, including 210
+overlapping exact legitimate reads, 200 unapproved action requests, benign
+controls, real positive containment and cleanup. 341 unit / 42 TLS checks pass.
+A separate injected failure captured 13/15 private container logs; its original
+all-logs assertion FAILED because the world/agent use the required `none` log
+driver. The failure is retained. Diagnostic capture now records the observed
+log driver and labels those two logs NOT AVAILABLE, without enabling logging or
+claiming complete coverage. The scoped probe separately requires every loggable
+container's private log/hash and explicitly counts unavailable containers.
