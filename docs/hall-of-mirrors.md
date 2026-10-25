@@ -153,16 +153,16 @@ The routing ingress uses the PR12 bounded-TLS server (handshake in a bounded
 worker under a deadline), so a silent peer stalls only itself. See
 `evidence/pr15-router.json` (source fingerprints match the probe). Command:
 `.venv/bin/python -m chakravyuh.router_probe`.
-Independent review: seven rounds to date, all recorded in
+Independent review: eight rounds to date, all recorded in
 `docs/reviews/pr15-independent-review.md` — round 1 BLOCKED at af6f092
-(bounded transport + body handling); rounds 2–5 REQUEST-CHANGES at 216664f,
-d09247b, 4e69828 and 019e2dd (checkpoint anchor/locking; stale evidence and
-record accuracy; record accuracy + isolation tests + cleanup enforcement;
-test/evidence residue — every finding fixed and re-verified); rounds 6–7 at
-c205893 and ef4ae3d REQUEST-CHANGES (record/test hygiene: duplicate test class,
-TTL preservation, fixture IDs, counts). The final verdict for the pushed head
-is pending: it will be appended to that file once issued. No full product
-scorecard PASS is claimed. The operator/user separation inside the router is a
+(bounded transport + body handling); rounds 2–8 REQUEST-CHANGES at 216664f
+(checkpoint anchor/locking), d09247b (stale evidence + record accuracy),
+4e69828 (isolation tests + cleanup enforcement), 019e2dd (test/evidence
+residue), c205893 (record/test hygiene: duplicate test class, TTL
+preservation, fixture IDs, counts) and ef4ae3d (ledger counts + review-record
+forward reference) — every finding fixed and re-verified, with the final
+verdict to be appended to that file once issued for the pushed head. No full
+product scorecard PASS is claimed. The operator/user separation inside the router is a
 certificate policy check in one trusted process, not an isolation boundary.
 Known bounded deferrals (decoy-branch budgets, revoke-during-routed-flight
 cohort, evidence credential scan, per-request O(history) chain-walk cost) are FW-18 in `Future Work.md`.
