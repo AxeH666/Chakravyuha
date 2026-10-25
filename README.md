@@ -108,3 +108,5 @@ Local eight-screen dashboard: `.venv/bin/python -m chakravyuh.dashboard_lab serv
 Quantitative reconciliation: `.venv/bin/python -m chakravyuh.scorecard` writes a signed historical report under `.local/scorecards/`; exit 1 means incomplete acceptance. See [quantitative evaluation](docs/quantitative-evaluation.md) for scopes, retained failures and native rotation validation.
 
 [Supported-endpoint PQC](docs/supported-endpoint-pqc.md): real isolated ML-DSA signing and ML-KEM key confirmation, with corruption/wrong-key controls and no private-key/shared-secret export.
+
+[Standard-Linux validation profile](docs/linux-validation.md): `.venv/bin/python -m chakravyuh.linux_profile preflight` refuses WSL/Desktop qualification. The actual Linux suite remains NOT TESTED until the required environment is supplied.
