@@ -765,3 +765,13 @@ under `.local/stabilization-20261026/base-import-d793284a/` and
 statement that sibling failure had not yet been observed. No secret mounted,
 network disabled, unrelated workloads unchanged. FW-20 / source qualification
 remain affected; correction and clean/restrictive cold-build proof are in progress.
+
+PR29 correction at `b9145d3` resolves the observed base import/EACCES defects
+and excludes injected host-cache markers from all three root-context images.
+Six cold ordinary/restrictive builds pass 43 checks, with exact public file sets,
+root ownership, normalized modes, actual non-root imports/denied writes and
+verified cleanup. The existing transport integration passes 26 native checks;
+321 unit tests pass. Evidence: `docs/evidence/image-source-qualification.json`.
+This qualifies copied source content and modes on this host, not whole-image
+byte identity, portable Linux or complete benchmark acceptance. Original failed
+traces remain. Final independent review is pending.

@@ -560,3 +560,10 @@ clarify N2 local-request/model-call labels, implement currency reservations and
 the frozen >=200 actual-provider corpus. Review details and author dispositions
 are in `docs/reviews/pr28-independent-review.md`; explicit owner approval and
 private dedicated credential already exist. G18/G19 remain incomplete.
+
+FW-20 PR29 scoped correction verified at `b9145d3` (43 cold-build checks across
+six images, 26 native transport checks, 321 unit tests). Final-head review is
+pending. The observed missing dependency, source EACCES and host-cache copying
+are corrected for base/evidence/PQC root-context images; full FW-20 quantitative
+qualification and native Linux remain NOT TESTED. Retain earlier failure history
+and whole-image reproducibility limitations.
