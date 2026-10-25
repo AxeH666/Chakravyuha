@@ -1,4 +1,6 @@
 """Actual Chromium + native owned services. No model calls or mocked security outcomes."""
+from contextlib import ExitStack
+import uuid
 import base64
 import hashlib
 import json
@@ -25,24 +27,26 @@ def source_inputs():
 
 
 def run():
-    os.umask(0o077);directory=runtime.ROOT/'.local/pr21-dashboard';directory.mkdir(exist_ok=True)
+    os.umask(0o077);directory=runtime.ROOT/'.local/pr21-dashboard'/('run-'+uuid.uuid4().hex[:8]);directory.mkdir(parents=True)
     report=dict(component='dashboard',component_result='FAIL',checks={},source_revision=runtime.run('git','rev-parse','HEAD'),
         source_inputs=source_inputs(),source_dirty=bool(runtime.run('git','status','--porcelain','--','chakravyuh','web','tests','pyproject.toml','uv.lock')),
-        product_acceptance='INCOMPLETE',external_provider_calls=0,native_linux='NOT TESTED')
+        product_acceptance='INCOMPLETE',external_provider_calls=0,native_linux='NOT TESTED',private_browser_artifacts=str(directory))
     lab=DashboardLab();remote=None
     def check(name,value):
         report['checks'][name]=bool(value)
         if not value:raise ValueError('dashboard check failed: '+name)
     try:
-        lab.start();remote=Remote(lab.auth,lab.remote,'a');positive=remote.pulse()
+        lab.start();lab.view();remote=Remote(lab.auth,lab.remote,'a');positive=remote.pulse()
         check('remote_positive_control_reachable',positive['status']==200 and positive['record_returned'])
-        cert=x509.load_pem_x509_certificate((lab.state/'pki/session-server.crt').read_bytes())
+        cert=x509.load_pem_x509_certificate((lab.browser_pki/'server.crt').read_bytes())
         spki=base64.b64encode(hashlib.sha256(cert.public_key().public_bytes(serialization.Encoding.DER,serialization.PublicFormat.SubjectPublicKeyInfo)).digest()).decode()
         os.environ.setdefault('PLAYWRIGHT_BROWSERS_PATH',str(runtime.ROOT/'.local/playwright-browsers'))
-        with sync_playwright() as playwright:
-            browser=playwright.chromium.launch(args=['--ignore-certificate-errors-spki-list='+spki])
+        with sync_playwright() as playwright, ExitStack() as cleanup:
+            browser=playwright.chromium.launch(args=['--ignore-certificate-errors-spki-list='+spki]);cleanup.callback(browser.close)
             context=browser.new_context(viewport={'width':1440,'height':1100},reduced_motion='reduce')
+            cleanup.callback(context.close)
             context.tracing.start(screenshots=True,snapshots=True,sources=False)
+            cleanup.callback(context.tracing.stop,path=str(directory/'browser-trace.zip'))
             context.route('**/*',lambda route:route.continue_() if route.request.url.startswith(lab.api.origin+'/') or route.request.url.startswith('blob:') else route.abort())
             page=context.new_page();errors=[];page.on('pageerror',lambda error:errors.append(str(error)))
             def connected(role):
@@ -51,7 +55,7 @@ def run():
             def refresh():
                 with page.expect_response(lambda response:response.url.endswith('/actions')):page.locator('#refresh').click()
                 expect(page.locator('#refresh')).to_be_enabled(timeout=40000)
-            page.goto(lab.api.origin);check('shell_does_not_include_incident_or_token',lab.incident not in page.content() and all(t not in page.content() for t in lab.tokens.values()))
+            response=page.goto(lab.api.origin);report['browser_tls']=response.security_details();check('browser_negotiated_tls13',report['browser_tls']['protocol']=='TLS 1.3');check('shell_does_not_include_incident_or_token',lab.incident not in page.content() and all(t not in page.content() for t in lab.tokens.values()))
             connected('viewer')
             check('credentials_cleared_and_not_persisted',page.locator('#access-token').input_value()=='' and page.evaluate('localStorage.length + sessionStorage.length')==0)
             for screen in ('overview','seven-layer','rotating-world','deception','drona','simulation','vault','incident-reports'):
@@ -109,7 +113,6 @@ def run():
             check('browser_download_signatures_verified',report['export_verification']['integrity']=='VERIFIED')
             page.locator('#disconnect').click();check('disconnect_clears_evidence',lab.incident not in page.locator('main').inner_text() and page.locator('#access-token').input_value()=='')
             check('no_browser_script_errors',not errors);report['browser_errors']=errors
-            context.tracing.stop(path=str(directory/'browser-trace.zip'));context.close();browser.close()
         check('source_inputs_unchanged',source_inputs()==report['source_inputs']);report['checks']['completed']=True
     except Exception as error:
         report['error_type']=type(error).__name__;report['private_traceback']=traceback.format_exc()

@@ -23,6 +23,20 @@ from chakravyuh.supervisor import Supervisor
 from chakravyuh.treasury import Treasury, TreasuryEvents
 
 
+def browser_pki(directory):
+    """Browser-compatible local ECDSA CA/leaf; internal mTLS is unchanged."""
+    pki=directory/'browser-pki';pki.mkdir(mode=0o700)
+    runtime.run('openssl','req','-x509','-newkey','ec','-pkeyopt','ec_paramgen_curve:P-256','-nodes','-sha256',
+        '-subj','/CN=CHAKRAVYUH local dashboard CA','-days','2','-addext','basicConstraints=critical,CA:TRUE',
+        '-addext','keyUsage=critical,keyCertSign,cRLSign','-keyout',str(pki/'ca.key'),'-out',str(pki/'ca.crt'))
+    runtime.run('openssl','req','-new','-newkey','ec','-pkeyopt','ec_paramgen_curve:P-256','-nodes','-sha256',
+        '-subj','/CN=localhost','-keyout',str(pki/'server.key'),'-out',str(pki/'server.csr'))
+    files.write(pki/'server.ext',b'basicConstraints=critical,CA:FALSE\nkeyUsage=critical,digitalSignature\nextendedKeyUsage=serverAuth\nsubjectAltName=DNS:localhost,IP:127.0.0.1\n')
+    runtime.run('openssl','x509','-req','-in',str(pki/'server.csr'),'-CA',str(pki/'ca.crt'),'-CAkey',str(pki/'ca.key'),
+        '-CAcreateserial','-sha256','-days','2','-extfile',str(pki/'server.ext'),'-out',str(pki/'server.crt'))
+    return pki
+
+
 class DashboardLab:
     def __init__(self):
         self.fixtures=[];self.auth=self.managed=self.service=self.broker=self.api=None
@@ -72,14 +86,15 @@ class DashboardLab:
         accounts=[Account(role,hashlib.sha256(token.encode()).hexdigest(),role,frozenset({self.incident}),time.time_ns()+3_600_000_000_000) for role,token in self.tokens.items()]
         directory=self.state/'dashboard';directory.mkdir(mode=0o700)
         files.private(directory,directory=True)
+        self.browser_pki=browser_pki(directory)
         self.api=OperatorAPI(directory,accounts=accounts,incidents=[Incident(self.incident,self.native,self.broker,frozenset(self.requests.values()),
-            ResetDisposable(self.managed,self.descriptor),self.view)],audit_key=audit,certificate=self.state/'pki/session-server.crt',
-            private_key=self.state/'pki/session-server.key',port=port,dashboard=True)
+            ResetDisposable(self.managed,self.descriptor),self.view)],audit_key=audit,certificate=self.browser_pki/'server.crt',
+            private_key=self.browser_pki/'server.key',port=port,dashboard=True)
         self.native.bind_audit(self.api);self.api.start()
         files.write(directory/'credentials.json',canonical(self.tokens))
         files.write(directory/'operator-approval.key',self.operator.private_bytes_raw())
         self.metadata={'endpoint':self.api.origin,'incident':self.incident,'requests':self.requests,
-            'ca':str(self.state/'pki/ca.crt'),'credentials':str(directory/'credentials.json'),
+            'ca':str(self.browser_pki/'ca.crt'),'credentials':str(directory/'credentials.json'),
             'credential_lifetime_seconds':300,'operator_access_lifetime_seconds':3600,'state':str(directory)}
         files.write(directory/'demo.json',canonical(self.metadata));return self.metadata
 

@@ -451,3 +451,29 @@ defect as dependency unavailable; no effect occurs and retry revalidates all
 authority. Read requests are not audited. These reporting/availability bounds
 are accepted for PoC continuation under EA-01, with PR21/22/23 follow-up; they
 are not declared repaired or passed invariants.
+
+## PR21 — dashboard integration scope and bounded observation capacity
+
+The local dashboard integrates real signed collector, broker, runtime, routing,
+Treasury and world observations, plus owner parsed-record measurements. The
+fixture does not yet supply Pressure Shield / Escape Barrier event streams or a
+complete standalone Vault stream; their indicators remain UNKNOWN. DRONA is
+explicitly offline (PA-01). The scenario-launch screen remains disabled pending
+the fixed native runner in PR22. These are incomplete integration requirements,
+not complete eight-screen or all-layer acceptance.
+
+Read-model refresh invokes owner-side native health/synthetic-read observations,
+which append to the existing bounded world event log (4096 entries). Capacity
+exhaustion and simultaneous viewer-refresh latency were not measured. Exhaustion
+fails closed/unavailable and must not preserve a current success claim. Full
+streams are verified on each refresh; this is a bounded local demo, not a proven
+sustained polling service. Native report snapshot and route health checks have
+separate timestamps and are not claimed to be atomic. FW-18 and PR22/23 track
+retention/admission and integrated source coverage; the user can explicitly
+refresh, and no automatic high-rate browser polling is enabled.
+
+The first PR21 probe at `d6b9d5b` failed before browser startup because its private
+dashboard directory did not exist when permissions were checked. All four owned
+fixtures were cleaned. The failure is retained; `58abbbd` creates the private
+directory before verification. Subsequent execution/review results belong in
+`IMPLEMENTATION_PLAN.md`, not a relabeling of that failed run.

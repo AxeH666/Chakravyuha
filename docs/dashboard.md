@@ -68,3 +68,12 @@ API replace the planning candidates React/TypeScript/FastAPI/SSE. The locked spe
 §22 identifies these as candidates, not hard requirements. Explicit refresh keeps
 historical evidence distinct from fresh authenticated reconciliation and avoids
 adding a second authorization or streaming stack. No locked gate is changed.
+
+Browser endpoint compatibility: the internal fixture certificates use Ed25519.
+Chromium rejected the initial dashboard handshake with
+`ERR_SSL_VERSION_OR_CIPHER_MISMATCH`. The owner setup now creates a separate
+P-256 ECDSA local CA/leaf for the browser endpoint, retaining TLS 1.3 and all
+internal mTLS/evidence keys. The automated browser trusts only that fixture's
+pinned leaf SPKI for its local self-signed test setup; ordinary demo users use
+the printed browser CA. No global browser trust or host certificate store is
+modified. Failed traces remain private and each browser run has a unique path.
