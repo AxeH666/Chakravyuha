@@ -1,0 +1,11 @@
+{
+  "component": "drona-offline-native-boundaries",
+  "component_result": "FAIL",
+  "phase": "module parsing before fixture startup",
+  "source_revision": "0c706ff",
+  "reason": "SyntaxError: unclosed parenthesis at drona_probe.py cohort assertion",
+  "native_fixtures_created": 0,
+  "raw_stderr": ".local/pr19-drona/native-final.log",
+  "raw_stderr_sha256": "ecdc235b6f2eb43f2620ace35728308832daca5460842e3eff065c0b71ddb71e",
+  "product_acceptance": "INCOMPLETE"
+}

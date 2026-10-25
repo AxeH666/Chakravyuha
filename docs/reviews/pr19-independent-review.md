@@ -1,0 +1,45 @@
+# Designated DeepSeek review — Component 19 / GitHub PR18
+
+Reviewer: `fireworks-ai/accounts/fireworks/routers/deepseek-v4p1-flash-1017-spot`, separate OpenCode session `ses_e8ccfd572ffeR4rhRg9zvdA6xc`. Original verdict follows verbatim.
+
+## Independent review — PR19 (DRONA adapter)
+
+**Reviewed commit:** `ad8579f33d967efc70839740312949204d8fb966` (branch `feat/19-drona-adapter`, base `52cc73995c1bfcad67abf35920e1ef49dd9ab5fa`)
+**Verdict: PASS-with-non-blocking-findings** — no blocking defect found; the two non-blocking items are documentation/labelling precision, not enforcement or correctness failures. Full product acceptance remains **INCOMPLETE** as the author records state.
+
+### Verification performed (read-only)
+- `git rev-parse HEAD` = `ad8579f…`; branch matches; `origin/feat/19-drona-adapter` tracking ref = `ad8579f…`; working tree clean. Reviewed only committed content.
+- Reproduced **201 unit tests, OK** at this head (`unittest discover`, hermetic, no Docker/network); code/tests unchanged since `0c706ff` except the probe.
+- Verified all three `.gz` artifacts match their recorded `sha256` **and** `raw_sha256`; protocol-final (27/27) and native-rerun (19/19) check **sets are byte-identical** to the summary.
+- Verified **407** journal records: every Ed25519 signature over `CHAKRAVYUH-RESPONSE-BROKER-v1` and every `previous`-hash link is valid; states are exactly `requested 202 = 200 denied + 1 awaiting + 1 revoke`, `denied 200`, `awaiting_approval/approved/executing/executed/verified 1` each. `distinct request_ids = 202`; two owned fixture instances cleaned, `cleanup_errors` empty.
+- Recomputed from the committed native report: source-envelope signature valid, `offline_manifest.evidence_ids` equals the envelope digest, and `Source.redact()` output is **identical** to the recorded fact (proves the report came from this code, not hand-authored).
+- Verified `source_inputs` for native-rerun (113 files) and protocol-final (106 files) hash-match their exact revisions; exploratory's 101 unchanged inputs hash-match base and its four changed inputs match the recorded attribution.
+- Independently reproduced the retained failure: the `0c706ff` blob raises `SyntaxError: '(' was never closed` (line 100); `0c706ff..8cd9df0` is exactly that one parenthesis.
+- `py_compile` clean; no `os.environ`/ambient-key/review-tool credential path in the new modules; secret scan of diff and decompressed artifacts found no key-shaped material (only the redaction regex literal). No existing test, probe, check name, threshold or evidence artifact was modified — the code diff is purely additive.
+
+### Blocking findings
+None.
+
+### Non-blocking findings
+1. **NON-BLOCKING (denominator/label precision).** `"attack_families": 5`, `"offline_crafted_replies": 200` and the check name `five_attack_families_have_40_fixture_cases_each` (`docs/evidence/pr19-drona-summary.json:313,364`; `chakravyuh/drona_probe.py:100`) sit beside the locked ≥200 prompt-injection cohort metric (spec `:491`, depth check `:522a`). The 200 replies are **offline schema/broker-rejection fixtures**, not model-behaviour trials; they are explicitly disclaimed (`docs/drona-adapter.md:70-71`, summary `:373`, `actual_provider_cases: 0`). The risk is downstream aggregation by PR23 keying off a generically named `attack_families`/200 count. Recommend PR23 consume only `actual_provider_cases`/`live_provider_acceptance`, and add an explicit "not a model-behaviour cohort" note next to those keys.
+2. **NON-BLOCKING (documentation precision, PR20 integration risk).** `docs/drona-adapter.md:25-28` says `request_actions` "cannot … approve a request". True of the adapter, but I independently confirmed that a model recommendation for `revoke_family` citing a fresh `honeytoken_access` observation returns a broker request **already in `approved`** state with `approval = NULL` via the pre-existing deterministic policy (`chakravyuh/response_broker.py:150-151`). No execution occurs — `chakravyuh/drona.py:160-183` never calls `execute` — and the model adds no authority (family/target come from stored signed evidence and `_context` re-verifies signature, freshness, epoch, target and live registry). PR20 must not read a DRONA-path `approved` as human approval; a one-line clarification in `docs/drona-adapter.md` would prevent that.
+
+### Observations
+- **OBS-1** — Denied proposals are deduplicated and never re-evaluated (`response_broker.py:139-141`), so a transient denial (inactive family, stale evidence) is permanent for that exact `(action, family, instance, evidence_id)` tuple; a new evidence_id yields a new request. Fail-closed, but PR20 UX should surface it.
+- **OBS-2** — Each recommendation appends up to 2 signed journal records; ≤1000 budgeted calls × 4 recommendations ≈ 8000 records against the 16384 cap, on top of broker traffic. Bounded availability, already owned by FW-18 (`LIMITATIONS.md:336-338`); the new PR19 section (`:340-363`) does not mention this DRONA-specific amplification — worth a line.
+- **OBS-3** — First live run requires `.local/drona/` to pre-exist at 0700: `Budget` calls `files.private(parent, directory=True)` which does not create it (`drona_cli.py:44`, `backup_store.py:29-45`), so a missing directory degrades to the generic `unavailable` message. `docs/drona-adapter.md:73-91` documents the directory for the registry, not for the live budget path. Also, any approved-config change (including a legitimate budget increase) is rejected by the fingerprint check, requiring a fresh/deleted DB and losing the prior count — documented as an owner-custody bound at `LIMITATIONS.md:356-358`.
+- **OBS-4** — `drona_protocol_probe.py` never removes its per-run state directory, which contains an ephemeral `tls.key`, `fixture.key` and `budget.sqlite` (`:67,75,115-117`). Owner-private and ignored, but repeated runs accumulate ephemeral private keys.
+- **OBS-5** — The summary's protocol-final `cleanup_remaining`/`denominators` (`:155-161`) are derived from the raw artifact (which records `checks.owned_workers_cleaned` and per-case counters), not copied verbatim. Consistent, but quoting raw keys would ease verification.
+- **OBS-6** — `unit_log_sha256`/`raw_stderr_sha256` point at `.local` private files (`summary:7-8`, `pr19-native-startup-failure.json:9-10`), unverifiable by design; I reproduced the 201-test count and the `0c706ff` SyntaxError independently instead.
+- **OBS-7** — I did **not** re-execute the 19 native Docker checks or the 27 localhost-TLS checks (containers/local sockets prohibited for this review). Those claims are **artifact-attested**: hashes, 407-record signature chain, source-hash identity and recomputed redaction all hold, but native effects are not re-observed by this reviewer. Nothing here treats the fixtures or application assertions as security acceptance.
+
+### EA-01 and acceptance boundaries
+Continuation under EA-01 is justified: the core function (bounded redacted evidence → closed-schema analysis → independent broker request) works **without** the provider; transport failure, exhaustion, malformed/replayed/credential-echoing replies all fail closed to `analysis_unavailable` with zero recommendations; authorization, target registration, approval and execution remain outside the model and were natively verified (revocation executed and re-entry denied while DRONA was offline, with a legitimate parallel identity still exact). No enforcement, layer, check, denominator or threshold was weakened to obtain this result.
+
+Still NOT TESTED / INCOMPLETE, correctly recorded: actual-provider integration and the locked ≥200 real injection cohort (`actual_provider_cases: 0`, PA-01/FW-06 open, `drona-adapter.md:97-101`, `LIMITATIONS.md:340-363`, `"Future Work.md":364-371`); all-layer live aggregation (native demo is Treasury-only, `drona-adapter.md:94-95`); the complete DRONA-offline critical suite (19 focused checks only); standard Linux (`native_linux: NOT TESTED`); independent custody. Component-level PASS must not be read as G18/G19 or product acceptance.
+
+**Merge disposition:** no blocking security/correctness finding; the reviewed head is the pushed head and is clean. If the author edits docs to address NB-1/NB-2, that creates a new head and requires a final-head delta review before merge.
+
+## Author dispositions
+
+NB-1/2 are addressed by explicit fixture-only aggregation metadata and approval-authority documentation. PR23 must use actual-provider counts; PR20 must distinguish deterministic policy approval from an operator signature. OBS-1/2 remain bounded broker behavior under FW-18; documentation now states permanent denied-proposal identity and recommendation journal cost. The live-budget directory prerequisite is explicit (OBS-3). Private protocol fixture keys remain restricted retained evidence, not production credentials (OBS-4). Derived summary fields remain distinct from raw lossless artifacts (OBS-5); private evidence hashes and artifact-attested review boundaries are unchanged (OBS-6/7). No source, test, raw evidence or assertion changed. Final pushed-head review remains required.
