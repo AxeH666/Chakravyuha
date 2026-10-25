@@ -1,0 +1,11 @@
+{
+  "raw_stdout_sha256": "b08d394572be3ca71cc5c25c84a5d40435445b8009eccdc5eb5d5b5dc1105479",
+  "raw_stdout_private_path": ".local/pr16-treasury/router-rerun.json",
+  "non_report_events": [
+    {
+      "event": "transport_handler_failed",
+      "state": "unknown"
+    }
+  ],
+  "observation": "42 named checks passed; one concurrent reader transport error retained. No all-request-success or full gate claim."
+}

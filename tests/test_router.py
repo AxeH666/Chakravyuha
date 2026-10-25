@@ -406,6 +406,7 @@ class AuditDegradedResponseTests(unittest.TestCase):
         self.service.pki = Path(self.dir.name)
         self.service.real_identity = "client"
         self.service.audit_degraded = False
+        self.service.treasury = None
         self.service.real_branch = lambda token, method, suffix, body: (
             200, {"record": {"name": "Synthetic Ada"}})
 

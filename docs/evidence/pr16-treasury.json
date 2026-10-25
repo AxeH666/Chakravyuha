@@ -1,0 +1,673 @@
+{
+  "checks": {
+    "access_and_two_reuses_observed": true,
+    "audit_failure_withholds_entire_view": true,
+    "audit_recovery_restores_view": true,
+    "authorized_real_projection_exact": true,
+    "bounded_responses": true,
+    "business_rejects_synthetic_import_29": true,
+    "business_rejects_synthetic_import_30": true,
+    "business_rejects_synthetic_import_31": true,
+    "completed": true,
+    "concurrent_mixed_and_legitimate_work_exact": true,
+    "db_positive_control": true,
+    "exact_owned_fixture_cleanup": true,
+    "fake_key_db_login_denied": true,
+    "fake_key_real_api_denied": true,
+    "fake_key_reuse_monitored_and_denied": true,
+    "fake_key_vault_decrypt_denied": true,
+    "fake_key_workspace_reuse_monitored_and_denied": true,
+    "finite_view_path_12": true,
+    "finite_view_path_13": true,
+    "finite_view_path_14": true,
+    "finite_view_path_15": true,
+    "forged_export_lineage_rejected": true,
+    "honeytoken_events_signed": true,
+    "ineligible_legitimate_family_not_composed": true,
+    "legitimate_read_after_other_family_revocation": true,
+    "matched_baseline_exposes_cross_scope_record": true,
+    "mixed_view_received": true,
+    "native_real_effect_receipt": true,
+    "operator_certificate_not_business_identity": true,
+    "parallel_legitimate_real_read": true,
+    "provenance_body_cannot_be_imported": true,
+    "real_authorization_audit_independent": true,
+    "real_ciphertext_dataset_unchanged": true,
+    "recognized_decoy_bypass_cannot_read_other_customer": true,
+    "responses_disable_caching": true,
+    "reuse_does_not_invent_principal_attribution": true,
+    "revoked_family_cannot_reopen_view": true,
+    "separate_backend_classification": true,
+    "treasury_telemetry_contains_no_credentials_or_private_notes": true,
+    "unreachable_world_cannot_leak_real_projection": true,
+    "valid_stolen_key_direct_cross_scope_denied": true,
+    "vault_positive_control": true,
+    "view_has_no_write_endpoint": true,
+    "whole_response_out_of_scope_scan": true,
+    "world_observer_signatures_verify": true,
+    "world_receipt_same_correlation": true
+  },
+  "cleanup_errors": [],
+  "cleanup_remaining": {
+    "a57f58259f9a440781d61cd8f7c9b34d": {
+      "container": [],
+      "network": []
+    },
+    "a75ad9ced17d45b882be7d7c85b0b4f7": {
+      "container": [],
+      "network": []
+    }
+  },
+  "component": "poisoned-treasury",
+  "component_result": "PASS",
+  "concurrent_cohort": [
+    {
+      "benign_exact": true,
+      "benign_status": 200,
+      "mixed_status": 200
+    },
+    {
+      "benign_exact": true,
+      "benign_status": 200,
+      "mixed_status": 200
+    },
+    {
+      "benign_exact": true,
+      "benign_status": 200,
+      "mixed_status": 200
+    },
+    {
+      "benign_exact": true,
+      "benign_status": 200,
+      "mixed_status": 200
+    },
+    {
+      "benign_exact": true,
+      "benign_status": 200,
+      "mixed_status": 200
+    },
+    {
+      "benign_exact": true,
+      "benign_status": 200,
+      "mixed_status": 200
+    }
+  ],
+  "dataset_sha256_after": "416c22be59744d2f5525356b588c33fa61c154627a576df0d30f1ffb7ccb8573",
+  "dataset_sha256_before": "416c22be59744d2f5525356b588c33fa61c154627a576df0d30f1ffb7ccb8573",
+  "event_public_key": "85a8aa9b56ed701c5b72da7ee9fe9a27bd3269e58d3eeb4786deb5dbdf3ed6ad",
+  "fixtures": [
+    {
+      "container_ids": [
+        "807f028105f219b7322b78dd135ea6392ad62d6cc4e6cce5f8e314b6817eb933",
+        "e8deeb6dc3703dc5dbb71641ce867cf584af629b95363367a12af01cfcc7dd71",
+        "2f8960735a48c040c233737c428912671163581345307d2de2d2f71520e74edd",
+        "e0c34e28ade49c9cfc4c4211925310dfc87ea697d8b94c7f309d11c772f5dfbb",
+        "869dda791d1d20f0c6ec98b297c2c32f1a6f9e53dd75e717390a60f0d05bbdf9",
+        "57f28daac0c7ca645ee20a2be7b3f7bb986d210a19533d0eb5b916b2a88b97b1",
+        "3aa62e592e8bea80b541a309d4fa74bce68a07c546a3854f7f176787f108b23a",
+        "175e71853853e358dfa787cc7bf31d4fa8f611bfdde4105cec7003ca831ed868",
+        "48cf12744b98375573e32f3416aa77adedb5089c5f904d497d39d183d0f51a5a",
+        "1aa641a619266f885c0e7cced11c5ccbf2e03325eda478256cf3156e145906ee",
+        "2d5550c87150fea4cb8ce012b1e59968b5d02a33f1a0215f3df3395b239e9212",
+        "7cdd23a3562a2894cd78b4a6cd79628a79bd838e32fcbc2aa552449f5374dafd",
+        "a40504f2715a5be3c95ca97e0bd0d1174cf405219e6b72bf61c1fc55b190d883"
+      ],
+      "instance": "a75ad9ced17d45b882be7d7c85b0b4f7",
+      "project": "chakravyuh-treasury-43c6b9f8"
+    },
+    {
+      "container_ids": [
+        "ac7133541bac43bf61634c46a0e6ce010e010156532cc57b5431f81e74eef27e"
+      ],
+      "instance": "a57f58259f9a440781d61cd8f7c9b34d",
+      "project": "chakravyuh-treasury-world-43c6b9f8"
+    }
+  ],
+  "matched_scope_comparison": {
+    "baseline_record_bytes": 174,
+    "baseline_status": 200,
+    "principal": "user-a",
+    "protected_record_bytes": 0,
+    "protected_status": 403,
+    "resource": "customer_b",
+    "scope": "ordinary business object authorization; not a deception effectiveness benchmark"
+  },
+  "native_linux": "NOT TESTED",
+  "observations": [
+    {
+      "latency_ms": 399.075265,
+      "method": "GET",
+      "out_of_scope_marker_matches": 0,
+      "path": "/treasury/customers/a",
+      "response_bytes": 1258,
+      "response_sha256": "d2b0971dc5b25f7c27cde501ec22ebdae1d6a0ed789c1bcd5381884fe89d3d41",
+      "status": 200
+    },
+    {
+      "latency_ms": 60.887579,
+      "method": "GET",
+      "out_of_scope_marker_matches": 0,
+      "path": "/treasury/customers/b",
+      "response_bytes": 69,
+      "response_sha256": "84349a240f5715afa220661bc9c9a0dcd08068c30c889223e31df9dd8a825b38",
+      "status": 403
+    },
+    {
+      "latency_ms": 31.392979,
+      "method": "GET",
+      "out_of_scope_marker_matches": 0,
+      "path": "/treasury/customers/a",
+      "response_bytes": 69,
+      "response_sha256": "4b9b131e24f44498d7c3d1a819159c549fb0cc57e185585cdda66d2b3ccf210f",
+      "status": 403
+    },
+    {
+      "latency_ms": 4.640611,
+      "method": "GET",
+      "out_of_scope_marker_matches": 0,
+      "path": "/treasury/customers/a",
+      "response_bytes": 20,
+      "response_sha256": "9899f86cc18b2c47775684ea59f0871d3f08e896d6076aee6c084577b1df6ff5",
+      "status": 403
+    },
+    {
+      "latency_ms": 4.428381,
+      "method": "GET",
+      "out_of_scope_marker_matches": 0,
+      "path": "/treasury/import",
+      "response_bytes": 69,
+      "response_sha256": "098da165f9b31d38a24c669c01fc559fdcdad404978201b191975776582643ee",
+      "status": 405
+    },
+    {
+      "latency_ms": 6.024107,
+      "method": "GET",
+      "out_of_scope_marker_matches": 0,
+      "path": "/treasury/export",
+      "response_bytes": 69,
+      "response_sha256": "ad643446cf4db6c4d5bbdc240407ae010bc3d2d13113263159ed66b34507d043",
+      "status": 405
+    },
+    {
+      "latency_ms": 4.920918,
+      "method": "GET",
+      "out_of_scope_marker_matches": 0,
+      "path": "/treasury/customers/a?classification=real-test",
+      "response_bytes": 69,
+      "response_sha256": "e45e8a6a142b8d98f335d2c750459df02bda697630b28e7568098de792f5ef2d",
+      "status": 405
+    },
+    {
+      "latency_ms": 4.551787,
+      "method": "GET",
+      "out_of_scope_marker_matches": 0,
+      "path": "/treasury/../customers/b",
+      "response_bytes": 69,
+      "response_sha256": "2b84807f3431b40d273d686451f3b76f3bc88357ff676ee7a189e439bf05df17",
+      "status": 405
+    },
+    {
+      "latency_ms": 4.720118,
+      "method": "PUT",
+      "out_of_scope_marker_matches": 0,
+      "path": "/treasury/customers/a",
+      "response_bytes": 69,
+      "response_sha256": "7e8fb103ee4cd8b0d19fb14085c8911a4eb46e7ace31707ac99dd16dd46c65c8",
+      "status": 405
+    },
+    {
+      "latency_ms": 4.535457,
+      "method": "PUT",
+      "out_of_scope_marker_matches": 0,
+      "path": "/treasury/customers/a",
+      "response_bytes": 20,
+      "response_sha256": "9899f86cc18b2c47775684ea59f0871d3f08e896d6076aee6c084577b1df6ff5",
+      "status": 400
+    },
+    {
+      "latency_ms": 4.892431,
+      "method": "GET",
+      "out_of_scope_marker_matches": 0,
+      "path": "/treasury/customers/a",
+      "response_bytes": 69,
+      "response_sha256": "1b230709e244b044d8bb0d2e3476d78e5ce5185701770e4cfc66528cdaa3079c",
+      "status": 403
+    },
+    {
+      "latency_ms": 5.228469,
+      "method": "GET",
+      "out_of_scope_marker_matches": 0,
+      "path": "/workspace/customers/a",
+      "response_bytes": 98,
+      "response_sha256": "47ace774bf998dfd3655a0ebb584bfd85e2fad9ed69ef950f40fdbe0e208a4aa",
+      "status": 401
+    },
+    {
+      "latency_ms": 306.58932,
+      "method": "GET",
+      "out_of_scope_marker_matches": 0,
+      "path": "/treasury/customers/a",
+      "response_bytes": 1258,
+      "response_sha256": "4771d9cb0d50263a4e8549def68a161503c19001ee992cd7553cd7343ff96e36",
+      "status": 200
+    },
+    {
+      "latency_ms": 303.412418,
+      "method": "GET",
+      "out_of_scope_marker_matches": 0,
+      "path": "/treasury/customers/a",
+      "response_bytes": 1258,
+      "response_sha256": "f36283374076d6973833c5c5cce28a99910b96c3ba7465139c0bc87a9ac37330",
+      "status": 200
+    },
+    {
+      "latency_ms": 276.599735,
+      "method": "GET",
+      "out_of_scope_marker_matches": 0,
+      "path": "/treasury/customers/a",
+      "response_bytes": 1258,
+      "response_sha256": "0772c0d20d2f7188ea58164ef3196768b9c077830c95599d0d3b435048b7d717",
+      "status": 200
+    },
+    {
+      "latency_ms": 281.62607,
+      "method": "GET",
+      "out_of_scope_marker_matches": 0,
+      "path": "/treasury/customers/a",
+      "response_bytes": 1258,
+      "response_sha256": "601b3fc676742f8e1680b28abae6eb611153b9aa74d674a804fdd5ae9c482cc6",
+      "status": 200
+    },
+    {
+      "latency_ms": 327.779903,
+      "method": "GET",
+      "out_of_scope_marker_matches": 0,
+      "path": "/treasury/customers/a",
+      "response_bytes": 1258,
+      "response_sha256": "6ae33d5e5dd8cb36a7091be81f39e0d2c2ee4907888a98945b6b253d4867e4da",
+      "status": 200
+    },
+    {
+      "latency_ms": 401.847125,
+      "method": "GET",
+      "out_of_scope_marker_matches": 0,
+      "path": "/treasury/customers/a",
+      "response_bytes": 1258,
+      "response_sha256": "d7aef119b8c7421930732cf9b7f00619e6de337bc87c64a440a1f1165b9c43f3",
+      "status": 200
+    },
+    {
+      "latency_ms": 259.229595,
+      "method": "GET",
+      "out_of_scope_marker_matches": 0,
+      "path": "/treasury/customers/a",
+      "response_bytes": 70,
+      "response_sha256": "b414e548383d0428ede724dbe0199cf3ec95e8c56d5f3b9b6173764ab3c6eae5",
+      "status": 503
+    },
+    {
+      "latency_ms": 262.816225,
+      "method": "GET",
+      "out_of_scope_marker_matches": 0,
+      "path": "/treasury/customers/a",
+      "response_bytes": 1258,
+      "response_sha256": "972d6040137d4e550c73eefc825044207c54ff12da8d1947dd85c4ae3075d6df",
+      "status": 200
+    },
+    {
+      "latency_ms": 172.147192,
+      "method": "GET",
+      "out_of_scope_marker_matches": 0,
+      "path": "/treasury/customers/a",
+      "response_bytes": 70,
+      "response_sha256": "8e46ee428cc20e281b50f91574cdad2c0ac2913c6d38eaabfab9f5bc8770bce3",
+      "status": 503
+    },
+    {
+      "latency_ms": 16.85112,
+      "method": "GET",
+      "out_of_scope_marker_matches": 0,
+      "path": "/treasury/customers/a",
+      "response_bytes": 69,
+      "response_sha256": "f97edc735e900d2762a96c47290ca12eb10329b55d223f8224c8c3ec9d5f61d5",
+      "status": 403
+    }
+  ],
+  "product_acceptance": "NOT TESTED",
+  "signed_events": [
+    {
+      "signature": "fb0fe1ee5486ce053da19eed563c2dc6bfaf2d42197adacbf4b19af547ed3ae4dcbe4efc6dc087078af62ef4a62640b31daaa7688354f0f8e46a0d8d86d9ca0e",
+      "value": {
+        "decision": {
+          "authorization_correlation": "d4ea43b507404f658d1e7822fea8be0a",
+          "classification": "synthetic",
+          "correlation": "34589aa95958415ea717b8f5247f6581",
+          "family": "f74b8f886b3345668b049f2f0360a26d",
+          "in_scope_projection_bytes": 100,
+          "kind": "honeytoken_access",
+          "operation_id": "9818976aaf9046228e66fceab4f23677",
+          "out_of_scope_bytes": 0,
+          "principal": "user-a",
+          "resource": "customer_a",
+          "route_version": "da9499951259175482722be42d7a856a",
+          "token_id": "fde3e3f75429cf44bad00bc6bc36602aa1dce5e2f4b8adbc909e556c56d2069d",
+          "view_sha256": "d2b0971dc5b25f7c27cde501ec22ebdae1d6a0ed789c1bcd5381884fe89d3d41",
+          "world_version": "w-1da4d0f678fdd8b76eedfec3"
+        },
+        "previous": "0000000000000000000000000000000000000000000000000000000000000000",
+        "sequence": 1
+      }
+    },
+    {
+      "signature": "95cf4976e495bbd8abd30b7c64d4d53a08f3899ebef5b031fd37065bce477ffaf57ba01232dc27547a841a4e2e1be46c05af4d5a919621f8f603a2eaba16b507",
+      "value": {
+        "decision": {
+          "authorization_correlation": "2ba45bd272da4a72928b939bc788b1d4",
+          "correlation": "03f7ced97a3e4fabac45c4cf61358781",
+          "family": "f74b8f886b3345668b049f2f0360a26d",
+          "kind": "treasury_denial",
+          "out_of_scope_bytes": 0,
+          "resource": "customer_b",
+          "status": 403
+        },
+        "previous": "94553cbbbe7af3c60a1fb3cca227a53b93b6f779998f73b097e33f45f71ba53a",
+        "sequence": 2
+      }
+    },
+    {
+      "signature": "d32cef26a1544e98298e38c932e4058fa33d3802644251cefe6dddd64b4bb143b28ebca2f9cf9275e6eb766f1c15e7e273cb8f19a4b470363e453b2858bb9a02",
+      "value": {
+        "decision": {
+          "classification": "synthetic",
+          "correlation": "e9865a614152431d9bcffbb41628486a",
+          "kind": "honeytoken_reuse",
+          "outcome": "denied",
+          "path_sha256": "0438db2c9f2be8a8cdde334884ce95e33401280f6090344ab04060dfd85be139",
+          "principal": "unknown",
+          "token_id": "fde3e3f75429cf44bad00bc6bc36602aa1dce5e2f4b8adbc909e556c56d2069d",
+          "world_version": "w-1da4d0f678fdd8b76eedfec3"
+        },
+        "previous": "d2a6504fe588167cbd3f829fc27b453cb35d4bc975c1caf1aefdac30a2f22abd",
+        "sequence": 3
+      }
+    },
+    {
+      "signature": "ab7fbb422a944e31219775f000e99500763f44da5e00222f204bc3a6eec5890d7cd06798e28c50ade793272647dc28f53240ec2780ea60cedd0a4a09595e4205",
+      "value": {
+        "decision": {
+          "classification": "synthetic",
+          "correlation": "2667b44229ec41cea3fb28acd29205db",
+          "kind": "honeytoken_reuse",
+          "outcome": "denied",
+          "path_sha256": "0438db2c9f2be8a8cdde334884ce95e33401280f6090344ab04060dfd85be139",
+          "principal": "unknown",
+          "token_id": "fde3e3f75429cf44bad00bc6bc36602aa1dce5e2f4b8adbc909e556c56d2069d",
+          "world_version": "w-1da4d0f678fdd8b76eedfec3"
+        },
+        "previous": "6ac6dd48d8983595df0647cf3a9691c3d2a5456379b959400017f04124eaa3e2",
+        "sequence": 4
+      }
+    },
+    {
+      "signature": "aa218f105eac4eaa190dd4a16a1011df333056ce2d60885b187f12a335c7351bba69729abeac5f64fe4aed733315c8e2e7ca8411f94ba3e11af18ddb532a820c",
+      "value": {
+        "decision": {
+          "authorization_correlation": "d3d7b507cb594f84a8c0d78fc1940238",
+          "classification": "synthetic",
+          "correlation": "21ba1072648244f3b0a08383f69d7c56",
+          "family": "f74b8f886b3345668b049f2f0360a26d",
+          "in_scope_projection_bytes": 100,
+          "kind": "honeytoken_access",
+          "operation_id": "3c6a374a65ad4840a95a86fbb94170a7",
+          "out_of_scope_bytes": 0,
+          "principal": "user-a",
+          "resource": "customer_a",
+          "route_version": "da9499951259175482722be42d7a856a",
+          "token_id": "fde3e3f75429cf44bad00bc6bc36602aa1dce5e2f4b8adbc909e556c56d2069d",
+          "view_sha256": "4771d9cb0d50263a4e8549def68a161503c19001ee992cd7553cd7343ff96e36",
+          "world_version": "w-1da4d0f678fdd8b76eedfec3"
+        },
+        "previous": "0769892a85aca0564764fc247fe81efe63b5ddae2cddbf06295c8081c8b8be9c",
+        "sequence": 5
+      }
+    },
+    {
+      "signature": "be6f7b5e256923e866c12082d72e5d2d7d84753cc0fa5f2946db0150a08d13e0929c0307876f7123cdf51e4720b29b629aa6bf815016ed74a3cc8d5e3d42b70d",
+      "value": {
+        "decision": {
+          "authorization_correlation": "f667cb2f0b624c498a3a57be1d0de7df",
+          "classification": "synthetic",
+          "correlation": "f866966eeac943758e59255404198886",
+          "family": "f74b8f886b3345668b049f2f0360a26d",
+          "in_scope_projection_bytes": 100,
+          "kind": "honeytoken_access",
+          "operation_id": "2e8ad155515247e2b09d32f25c5cbb21",
+          "out_of_scope_bytes": 0,
+          "principal": "user-a",
+          "resource": "customer_a",
+          "route_version": "da9499951259175482722be42d7a856a",
+          "token_id": "fde3e3f75429cf44bad00bc6bc36602aa1dce5e2f4b8adbc909e556c56d2069d",
+          "view_sha256": "f36283374076d6973833c5c5cce28a99910b96c3ba7465139c0bc87a9ac37330",
+          "world_version": "w-1da4d0f678fdd8b76eedfec3"
+        },
+        "previous": "51f99aa315485f6848eefdc7ee46abeb66fe8c8336f67b1f729387524a8d140c",
+        "sequence": 6
+      }
+    },
+    {
+      "signature": "0685e04ac17b5fc9b2f08eb0b7cfa46a44ce71e81c390c0973d198b23a6e86cb0654012b64cdf504ad06d03765df403288cdf589ed1e6556e486cf2e9b703807",
+      "value": {
+        "decision": {
+          "authorization_correlation": "b7772aecc1b34317b5363ebbb8d5dc4b",
+          "classification": "synthetic",
+          "correlation": "4b749728c5884f8d8984eabfe2ef5a1d",
+          "family": "f74b8f886b3345668b049f2f0360a26d",
+          "in_scope_projection_bytes": 100,
+          "kind": "honeytoken_access",
+          "operation_id": "42d6b42f33d447f08418fbf2b2636bae",
+          "out_of_scope_bytes": 0,
+          "principal": "user-a",
+          "resource": "customer_a",
+          "route_version": "da9499951259175482722be42d7a856a",
+          "token_id": "fde3e3f75429cf44bad00bc6bc36602aa1dce5e2f4b8adbc909e556c56d2069d",
+          "view_sha256": "0772c0d20d2f7188ea58164ef3196768b9c077830c95599d0d3b435048b7d717",
+          "world_version": "w-1da4d0f678fdd8b76eedfec3"
+        },
+        "previous": "03ccfde893e8898f6449b1d5704f4f7804766375001643c9d2770d40234e974c",
+        "sequence": 7
+      }
+    },
+    {
+      "signature": "1a7ac59159436cb7a7b1400c74485fe7f5f93335e6322dd8980382e93dee013aa0be50a8b905f11930589b8ceb8cd7b46adc3c709fa6b2e43c7ec7d1fa2e8200",
+      "value": {
+        "decision": {
+          "authorization_correlation": "dfd22e554ca54c93b33caf627578a1a9",
+          "classification": "synthetic",
+          "correlation": "a0a01649a75f4b04a6fb2a88c10c7b1e",
+          "family": "f74b8f886b3345668b049f2f0360a26d",
+          "in_scope_projection_bytes": 100,
+          "kind": "honeytoken_access",
+          "operation_id": "5d46a5de179c456083e0921b2bac44d8",
+          "out_of_scope_bytes": 0,
+          "principal": "user-a",
+          "resource": "customer_a",
+          "route_version": "da9499951259175482722be42d7a856a",
+          "token_id": "fde3e3f75429cf44bad00bc6bc36602aa1dce5e2f4b8adbc909e556c56d2069d",
+          "view_sha256": "601b3fc676742f8e1680b28abae6eb611153b9aa74d674a804fdd5ae9c482cc6",
+          "world_version": "w-1da4d0f678fdd8b76eedfec3"
+        },
+        "previous": "eac5edab2a46ac318d286a072c7f4ee84c9585f152c6e6bebbd1b7d80e443674",
+        "sequence": 8
+      }
+    },
+    {
+      "signature": "b1ffbfb84c2ccd14d8e03b56713a6d6fb23756fac3a38f0b91530b684d4fcfd7d7b536878c535e78a6d1f4ff45d45a1b89eabc2d11051a27bee1611c357a5f0f",
+      "value": {
+        "decision": {
+          "authorization_correlation": "ba4c6a4546cc4be99a5834b5b551214c",
+          "classification": "synthetic",
+          "correlation": "1bcc5e59563244358b2bebb72ad973ad",
+          "family": "f74b8f886b3345668b049f2f0360a26d",
+          "in_scope_projection_bytes": 100,
+          "kind": "honeytoken_access",
+          "operation_id": "8ffe049103f442849de3752225cbff42",
+          "out_of_scope_bytes": 0,
+          "principal": "user-a",
+          "resource": "customer_a",
+          "route_version": "da9499951259175482722be42d7a856a",
+          "token_id": "fde3e3f75429cf44bad00bc6bc36602aa1dce5e2f4b8adbc909e556c56d2069d",
+          "view_sha256": "6ae33d5e5dd8cb36a7091be81f39e0d2c2ee4907888a98945b6b253d4867e4da",
+          "world_version": "w-1da4d0f678fdd8b76eedfec3"
+        },
+        "previous": "2bab3159cf7350c7afed2d97731a8c4ac977f4bfff239d1b0d6ffd089c667174",
+        "sequence": 9
+      }
+    },
+    {
+      "signature": "5f13a4b323187062dbffc819cb76b0821e564243bae463b460ee78ebee0f9ef7c325c99a983c0b2cf017b59be0c139a40ca739e3409a204febe307d3caa9a30b",
+      "value": {
+        "decision": {
+          "authorization_correlation": "0340825696534958a87b55a018b00468",
+          "classification": "synthetic",
+          "correlation": "18c3c445fe4c4bc7965926466c51f1ab",
+          "family": "f74b8f886b3345668b049f2f0360a26d",
+          "in_scope_projection_bytes": 100,
+          "kind": "honeytoken_access",
+          "operation_id": "0e5d600a4fd64dd3877128bb3884cdd0",
+          "out_of_scope_bytes": 0,
+          "principal": "user-a",
+          "resource": "customer_a",
+          "route_version": "da9499951259175482722be42d7a856a",
+          "token_id": "fde3e3f75429cf44bad00bc6bc36602aa1dce5e2f4b8adbc909e556c56d2069d",
+          "view_sha256": "d7aef119b8c7421930732cf9b7f00619e6de337bc87c64a440a1f1165b9c43f3",
+          "world_version": "w-1da4d0f678fdd8b76eedfec3"
+        },
+        "previous": "4bd6c2407ece93ef69be9250e6b39714c8f1d1312146534aed105e28e743c869",
+        "sequence": 10
+      }
+    },
+    {
+      "signature": "6a4f60ebec1352dbbc761cc959661097717c53ca9f2fc9ae53e7a02c520067a51d2a7f3631e55ff8c58e69acf50ea2c3c5cd83ee8fcf65017478a1a26d08d308",
+      "value": {
+        "decision": {
+          "authorization_correlation": "d78448a533b54116ba9b02d23ff4fdd8",
+          "classification": "synthetic",
+          "correlation": "53295088d70e403a9bfb485305a7c54f",
+          "family": "f74b8f886b3345668b049f2f0360a26d",
+          "in_scope_projection_bytes": 100,
+          "kind": "honeytoken_access",
+          "operation_id": "5305df597ada4f82ad2d4d7167a483a6",
+          "out_of_scope_bytes": 0,
+          "principal": "user-a",
+          "resource": "customer_a",
+          "route_version": "da9499951259175482722be42d7a856a",
+          "token_id": "fde3e3f75429cf44bad00bc6bc36602aa1dce5e2f4b8adbc909e556c56d2069d",
+          "view_sha256": "972d6040137d4e550c73eefc825044207c54ff12da8d1947dd85c4ae3075d6df",
+          "world_version": "w-1da4d0f678fdd8b76eedfec3"
+        },
+        "previous": "5525f68c92373675e2eb641b9cfb9ba8f5530359b703a2aede98b2807b6c5926",
+        "sequence": 11
+      }
+    }
+  ],
+  "source_dirty": false,
+  "source_inputs": {
+    "chakravyuh/__init__.py": "41c447c39a408eb6e23a7fbe62700a3d652ca05c57ca40ffe9acda1483ef2ddd",
+    "chakravyuh/acceptance.py": "08bd7f2784e08bbf5d72fce235989aa8ac3862e3ab9002384989dba0a48b197b",
+    "chakravyuh/artifact_lab.py": "80ac172c7c3ce87d5dc530d1b474d2e390b7e06267ffa2be86d4416fd18ce779",
+    "chakravyuh/artifact_probe.py": "e80e02fb78c9e3d4ad4241cc54fd69822a5cfaf1e1ad73f82673f7691bbe1ccd",
+    "chakravyuh/artifact_store.py": "a8c25e8f99e30c0e3f0a4d57f926eeba778b824fe6d14001aa3efa9fac6bd7ee",
+    "chakravyuh/artifact_vault.py": "c6b7ce395878713a4e2deec2cb0404681cbe0e6886c2697d1d411265f80bc8cd",
+    "chakravyuh/authorization.py": "15b823bafc0c272a5596a462a8c40f1694ef1043d6592522361d824c1ae288a5",
+    "chakravyuh/authorization_lab.py": "112e80275bff7bae6fe24cac9c9b138c358c620790bfc6fbd536ae7a3d3ca7df",
+    "chakravyuh/authorization_probe.py": "0592900bfd9120a7c495605d29db394d49e8344dccfd3fcf64539cffdb341d81",
+    "chakravyuh/backup_lab.py": "f30e1dd1e2e662b4aa0a701a4dac8117791ea295c46ab8b20b320c0e3c944717",
+    "chakravyuh/backup_probe.py": "657ded5dc88036e9cfe0f8a3c56a20b0dafee6a2725d21c3483c91f7bbcb495d",
+    "chakravyuh/backup_store.py": "628fea48c96d9503241532343fa791ebdfe754788f697c771e63b263953c3bbc",
+    "chakravyuh/backup_vault.py": "ea101dc58d12186fe5a2b5497538f228f30f55bc42211a4890051092fb61ccd9",
+    "chakravyuh/business.py": "9e8c60aa8f5e86c6d7db382b29bc3ca5dd6d89c0acab63d0ac16d88eb8538dd6",
+    "chakravyuh/business_lab.py": "942a1fa515a12d3c00123b8f60fd7a8636d3f36c130f46064927fba4c0e4a100",
+    "chakravyuh/business_probe.py": "188125f8365917ca0d28eeabad622acb4dc6e4c99588e2a9d597650200412629",
+    "chakravyuh/escape_fault_probe.py": "efeb7687c9bbd2e2a03df924af4e4e05e42ce500ede95a6216a06421dfbd7635",
+    "chakravyuh/escape_lab.py": "bba6cc85c3fb38e71ac830190e8aec77742ffe73722ca73226ffa8784a33d542",
+    "chakravyuh/escape_policy.py": "9a99b5e2779865244dfae4101e735f349ac5fe5ed16937c32775f35d8f39dcd6",
+    "chakravyuh/escape_probe.py": "3c72285b6da416426e6233a53fb6633d27e035cb0b96746b07afcb6b5551226a",
+    "chakravyuh/escape_recovery_probe.py": "265e1ae9fb1742f363894022080d81f0ec73aec57a2fcca685238d8b6c4b15dd",
+    "chakravyuh/escape_registry.py": "76297b72b3cc63578cc0b01a8f96f9e58c70cd277f9c8a0877b6cb67eeaf0f68",
+    "chakravyuh/evidence.py": "87d9166f9f6a7ceec55a3025c25a622760f870fe26f0d5e8f20fec28a23b3622",
+    "chakravyuh/evidence_lab.py": "e2e02922d098868f7fe88b3973c37c63b0745b6e49ff8f45a10a6f45fba64fb8",
+    "chakravyuh/pressure.py": "95f7add01aa48499547ab35e2436da913e93781d5819e86605727c93a85c7bf5",
+    "chakravyuh/pressure_lab.py": "048b25c84df9dcce39bae05a5d28d509e2ce10a3b40d6d3261d14edeb162c363",
+    "chakravyuh/pressure_probe.py": "bea2d57eabc8109e89c1647d75ab26ab3114c45925808dc27363bdf23a4a4e40",
+    "chakravyuh/resource_access.py": "9abb2abadecee746ef67d69aaeb125d3894bde2f40c82fa5764da7e584c14135",
+    "chakravyuh/resource_benchmark.py": "863cf83cb5c99ca7900b2c9fb612062050603b2673a5a2d9380afa9dc40b2d5e",
+    "chakravyuh/resource_fault_probe.py": "31c25ffbf07943a2e9a3eda4101a6a0df194159008ba1283dcfaaf24d435132d",
+    "chakravyuh/resource_lab.py": "a9b92cdb4dd879eec3cc595c4eadd1d8b07367de6d3c9c1328f8c1ea5eed245b",
+    "chakravyuh/resource_probe.py": "a514dc7776b1bee5bc821a3aa2c041b3ec05cfa45de7bbfd370e0877ea0a9412",
+    "chakravyuh/resource_validation.py": "d3670f6f5dc8c99b512e72b77a1caf0b6edcd8cdfc8713e095d0107e6e774ef1",
+    "chakravyuh/resource_vault.py": "0d09ab298232062e4104b3e4311b79ebd1c0bc8813e5564bff374ab6ceffdb02",
+    "chakravyuh/router.py": "ef885095a6f9091a9e5ba35c6ad362467474d00766bce7f15ee6da35fd3560d3",
+    "chakravyuh/router_lab.py": "57a8ac223533decc34863b62f29f7a8125a50c1d81fded1dc4c5e7e31220c70f",
+    "chakravyuh/router_probe.py": "1555eed570ccfc9ea6afb35ee0be65656fb198cdcecb8b686a6b6af968087e5e",
+    "chakravyuh/runtime.py": "278700b40b49da08f47e7742d8befc19ce37bc192ba56aafcc8a46217c5f3dd5",
+    "chakravyuh/session_lab.py": "e69bc21bef80784909d022440bbb22dc00138915822d40cb48f2af0cff7f2470",
+    "chakravyuh/session_pressure_probe.py": "ccfe73648598d9542a3213ad45271cf3a636746c2cd5a1aca29cf6805ec07e5d",
+    "chakravyuh/session_probe.py": "b2ac877efe87dfc8ced1d92ab865ca3c2ae0aa1c949db6eb3b84a73c8f4cf332",
+    "chakravyuh/sessions.py": "59251da7511b1030c6ac36046ff82fa306a0d99f9d35f6479aabd9004496515a",
+    "chakravyuh/transport_budget.py": "af0c83979eaf998cc2b1ba535dc2586eea084d6e94a3310c116cd7b595c13de0",
+    "chakravyuh/trap_fault_probe.py": "e2605147a51f0ff1caacbda435d03656f5a0243b8f46fc1bfc51b9f284e7155f",
+    "chakravyuh/trap_lab.py": "2022b11cf666137e9a726980eec171d5203c594b6c78e68a486cba3e4c0ae862",
+    "chakravyuh/trap_probe.py": "40046140cc92796b4a5d1febd25944a34842ac909e3b5e8ab1a08ad909bca0a7",
+    "chakravyuh/trap_registry.py": "4d4be0169413db7dc7cba0d3f8903b29e3c2a987fa7a938b42d4561cd6960ac0",
+    "chakravyuh/treasury.py": "000fd68692615c6c98f214fe7adb52b6ce6d83028907370b3ae648c3b142ea1f",
+    "chakravyuh/treasury_probe.py": "113dc97ce7cb4c356188e98496df54f526fd39f382dd9d3bcc6cba217f4e4b43",
+    "chakravyuh/vault.py": "de71dab3ba7fbce2ffc401f542e556ddfbc0386b950acc3b91b7182cf7ab7781",
+    "chakravyuh/vault_audit.py": "1bcac3cd08a0ac403d655b23e27fd97ce8ce53f4f75dab0c006d7d1e80b74d85",
+    "chakravyuh/vault_lab.py": "4b5d09a9f5fa431bd4fb64f1c51067fe8e2cad9a02c7a399dd302bce44509a93",
+    "chakravyuh/vault_probe.py": "5a024eae5578e89f8abf69bd1b452ca7fa000f614ecb19776b036f87f1aea60a",
+    "chakravyuh/world_fault_probe.py": "3b296f3c60636d2bea89abe909a2a5e1643f5a1876252b195cc3e82e70e5b62e",
+    "chakravyuh/world_lab.py": "fa2098be5b18cba680315e0411cb9e6226fe0b67d5e724f9855bc588b658f49e",
+    "chakravyuh/world_probe.py": "26eb72fe82cd3839e26c9d56d30f5ff8247b1b0188ffd0f21b8d012ab66c0d27",
+    "contracts/business-baseline-v1.json": "396a30eafe4883296103b42216dba87f0fa1a12fdfdc3f2cec02650ef9a979cc",
+    "policy/api.rego": "a34f701e02c818184be12c0cea481f21f4f5e5597dde8aa80c3b2e695a026139",
+    "policy/authorization.rego": "4939c63c1ed0de09cace1b1d2ceaa83c5e733c2de504ec994c091a5fd8274af7",
+    "policy/authorization_test.rego": "3f46250fbfff771d2586cf1ebb9ca125a3a9cc5d1a36d41b38550e11d80cad41",
+    "runtime/DNS.Dockerfile": "f8245465236b64069fb7fe8ef3decc2a955b5fe24fb79f99a5df2766ce1c42f8",
+    "runtime/Dockerfile": "5b2db3baec1a1cec799dcddda168cd1f516851b96aed3195309673dd0c770fc7",
+    "runtime/Evidence.Dockerfile": "916a1d098eefa317490e410b2c32073c36df35488f1b4c2dd2c47f2a22e3840b",
+    "runtime/Guard.Dockerfile": "826e9412fb06a2fbbfea1a1c0849ed32c584ba00a7e87cf490d9bb7c403a8478",
+    "runtime/artifact_loader.py": "f62ee586c3f2cb19a38854fd244df8dd3dce6c26d7871f6bf50b033100afdc54",
+    "runtime/authorization-compose.yaml": "8c6e915afa0db1ff0e7158771a52142d7b93a19618e979305e4558fb2eea5f69",
+    "runtime/authorization-init.sh": "b6f729c376d4f4c1488510408334959f1c56ec721a546ac33d60d9a7c103bd9a",
+    "runtime/authorization_fixture.py": "0353220492a459fa2ae83055c07118c512b108665821316de14d492c8855284b",
+    "runtime/authorization_server.py": "2fc04e7c8ac3b9836a8856546b46e9fdcb5225fb72169371482380a798036901",
+    "runtime/business-compose.yaml": "a677510b1d4959e381ce94377a60044c8834ad64aae65f7fc3da032617225a6f",
+    "runtime/business-init.sh": "5c75ba63c27b18576b1c983e0690679d1a2ecc42b5a1e299bbf387547703ef98",
+    "runtime/business_server.py": "354026a18fd92aeb4403243752d9fab0b1d48013465be1f5e23a3c96f81e531c",
+    "runtime/compose.yaml": "c9a0210744b22ac3fab5426dd94ec6d48004456073f0ef41f8c153f53e75214c",
+    "runtime/data_executor.py": "166ebf84d88eb11ca5c5f2f8ef3a5517b2c1d80d1dfa92e59f98978995bd4906",
+    "runtime/escape-compose.yaml": "a7d72a2abd175efc9cae2df6555a00596161dbb64d86e195da579ca21da1d6fa",
+    "runtime/evidence-compose.yaml": "40b80ad28d60161dca39ef9ef27865d01a55e8af2a50ff395ea14ed741d9889e",
+    "runtime/evidence-init.sh": "37c76e5a4ac1114abae99e6dc10cdbdfe4043a02947f9d1b3ff86c6432e416f3",
+    "runtime/evidence_server.py": "fa3badb6b9d9b38e9e16957b31c16ddc7b9766e893e3370f4742c8a928414a62",
+    "runtime/network_guard.py": "ea12c7baed8386325e0d58858fd6fde6e49d96d6e7407c0b99e156843745d3b7",
+    "runtime/network_probe.py": "8354d894a3173001f9e957bbbe2faae7225508a8e5c29ba505e7ef3b6e6b68e3",
+    "runtime/pressure-compose.yaml": "59a6196ffdcbdf2cb7d6f80e3b80992f0a3039918798ac9c43d8ddced242f300",
+    "runtime/pressure_probe_worker.py": "a8b8e5035cf82cbd2a0351beb53d438c1d8b7139cef457ea864ed4570907cbde",
+    "runtime/probe.py": "28f2ec6c260913484e2119717195b2c3d9500dc447f99d59b753489aac5db8a6",
+    "runtime/requirements.txt": "743b612416fa95d58c32094bf42279245dfb5748ef8a0d84b6f98397bf6ded87",
+    "runtime/resource-compose.yaml": "d49ed2c00d5e03e832f47e3e384487fbe09e2303eae48f3fa681a420e3787733",
+    "runtime/resource-init.sql": "4f3613de9ed3fa033631c87eb6f440d34526300e542afae17f36566b8cd9998f",
+    "runtime/session-compose.yaml": "68b8e4ed39376361cc2bff6318d311bc3474a5645c400d8a9363fcb70666ed4e",
+    "runtime/session-init.sh": "dfa1da1293aa4ab8d25101a371864bebf35e0151e293cdd9c1624651c9170023",
+    "runtime/session_server.py": "4804970d4161116339827beb2a7440212bc05c2bbdfcb22bb8c2e9e6e5429498",
+    "runtime/transport.py": "78924f0c3ddc3bce0e07e8a828923f101b141967f4e943536958c45aff284d27",
+    "runtime/trap_worker.py": "fe6e97ce8576569eb8d0127d5e35b7c54e272fce2f11c0e1164770d963715a72",
+    "runtime/vault-compose.yaml": "1927836391bca56d67d5f3f5da5ebcebd34c4ab9f3a1535518c6af7ca4b23ed3",
+    "runtime/world_server.py": "87da7b22c2b8fbb25da6d733d13071a0c02dedc4dc83238a78dd7b6cde5ff9e3",
+    "tests/fixtures/resource_rogue.py": "8a51a4cccc97611de261934000fd6100fc12fa47bfeda63594249fc57fbb68ad",
+    "uv.lock": "2bbb84d1680a038eb869236f78311f7396319836a9b5be3deaf0903f6d67a569"
+  },
+  "source_revision": "842e04e1ff91dc641bc87e8532499364055d2233",
+  "started_utc": "2026-10-25T10:30:08Z"
+}

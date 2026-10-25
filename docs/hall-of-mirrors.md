@@ -135,7 +135,7 @@ select a backend. Operator mutations (rotate/rollback/current) require the
 operator client certificate on a separate listener. Decisions and decoy
 deliveries are signed, hash-chained and correlated.
 
-Validation status at the PR15 source head (the head the recorded runs executed): 33 router state/decision unit checks and 174 total unit checks pass; the 42-check integration probe passes with real
+Historical PR15 validation record (the raw report’s commit attribution is inconsistent; its file hashes match `e7a525c`): 33 router state/decision unit checks and 174 total unit checks pass; the 42-check integration probe passes with real
 before(real)/after(synthetic) views, shared decision/decoy correlation IDs,
 cross-scope denials by the independent authorizer, body-carrying write
 forwarding (the read-oriented fixture gates mutation behind business_enabled,
@@ -153,7 +153,7 @@ The routing ingress uses the PR12 bounded-TLS server (handshake in a bounded
 worker under a deadline), so a silent peer stalls only itself. See
 `evidence/pr15-router.json` (source fingerprints match the probe). Command:
 `.venv/bin/python -m chakravyuh.router_probe`.
-Independent review: eight review rounds are recorded in
+Independent review: nine numbered review rounds are recorded in
 `docs/reviews/pr15-independent-review.md` — round 1 BLOCKED at af6f092
 (bounded transport + body handling); rounds 2–8 REQUEST-CHANGES at 216664f
 (checkpoint anchor/locking), d09247b (stale evidence + record accuracy),
@@ -163,8 +163,10 @@ preservation, fixture IDs, counts), ef4ae3d (ledger counts + review-record
 forward reference) and c67bc6d (component-doc round count + MIN-C1/NIT-C2) —
 each round's findings addressed by the author in the following commit. A ninth
 review round at `56e3ff7…` returned REQUEST-CHANGES on record-accuracy residue;
-its corrections are in the current head and the final verdict is appended to
-that file once issued for the pushed head. No full product scorecard PASS is
+the historical final verdict is recorded at `fb87641`. A fresh prerequisite review
+at `e7a525c` identified the operator-only rollback ABA defect (FW-19) and
+corrected the source-attribution claim. The retained report is not proof of
+execution from a clean checkout of its `reviewed_head`. No full product scorecard PASS is
 claimed. The operator/user separation inside the router is a
 certificate policy check in one trusted process, not an isolation boundary.
 Known bounded deferrals (decoy-branch budgets, revoke-during-routed-flight

@@ -19,6 +19,7 @@
 | `docs/business-testbed.md` | Actual business services, DB scope, matched baseline, mutation uncertainty and reproduction |
 | `contracts/business-baseline-v1.json` | Frozen initial business workloads and explicit control differences; changes must be versioned and explained |
 | `docs/hall-of-mirrors.md` | Seeded synthetic world, actual Unix API/files/writes, provenance, isolation and coherence evidence |
+| `docs/poisoned-treasury.md` | Authorized mixed projections, synthetic provenance, exact-token monitoring, native proof and remaining integration limits |
 | `docs/benchmark-reference-map.md` | Explicit NIST/MITRE/OWASP mapping, measured local benchmark scope and untested external coverage |
 | `docs/pressure-shield.md` | Principal/transport/resource budgets, finite database boundary, native saturation/cancellation evidence and remaining validation |
 | `docs/escape-barrier.md` | Network boundary, exact allowed flows, quarantine, native counters and protocol/path evidence; keep unsupported checks explicit |
