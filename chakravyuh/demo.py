@@ -133,7 +133,7 @@ def reset_live(state):
     def request(method,path,body=None):
         connection=http.client.HTTPSConnection(endpoint.hostname,endpoint.port,context=context,timeout=40)
         try:
-            connection.request(method,path,body=canonical(body) if body else None,headers={'Authorization':'Bearer '+tokens['operator'],'Content-Type':'application/json','Origin':metadata['endpoint']})
+            connection.request(method,path,body=canonical(body) if body else None,headers={'Authorization':'Bearer '+tokens['operator'],'Content-Type':'application/json','Origin':metadata['endpoint'],'X-Chakra-Request':'1'})
             response=connection.getresponse();raw=response.read(8*1024*1024+1)
             demo_pack.require(response.status==200 and len(raw)<=8*1024*1024,'operator request refused')
             return json.loads(raw)

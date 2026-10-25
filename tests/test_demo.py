@@ -4,7 +4,7 @@ import os
 from pathlib import Path
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import patch, Mock
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from chakravyuh import demo, demo_pack as pack, runtime
 from chakravyuh.evidence import canonical
@@ -80,3 +80,17 @@ class DemoPackTests(unittest.TestCase):
         with patch.object(demo,'root',return_value=self.directory):
             with demo.lease('test') as state:state['cleaned']=True
             self.assertFalse((self.directory/'active.json').exists())
+
+    def test_reset_uses_required_request_marker_and_preserves_unknown(self):
+        state=self.directory;ca=state/'ca.crt';ca.write_bytes(b'test certificate placeholder');ca.chmod(0o600)
+        metadata={'endpoint':'https://localhost:12345','incident':'a'*32,'ca':str(ca)}
+        for name,value in [('demo.json',metadata),('credentials.json',{'operator':'synthetic-test-only'})]:
+            p=state/name;p.write_bytes(canonical(value));p.chmod(0o600)
+        connection=Mock();connection.getresponse.side_effect=[Mock(status=200,read=Mock(return_value=canonical({'controls':{'reset_expected_instance':'b'*32}}))),Mock(status=200,read=Mock(return_value=canonical({'state':'unknown'})))]
+        with patch.object(demo.ssl,'create_default_context',return_value=Mock()),patch.object(demo.http.client,'HTTPSConnection',return_value=connection):
+            result=demo.reset_live(state)
+        self.assertEqual(result,{'state':'unknown'})
+        post=connection.request.call_args_list[1]
+        self.assertEqual(post.args[:2],('POST','/api/incidents/'+'a'*32+'/reset'))
+        self.assertEqual(post.kwargs['headers']['X-Chakra-Request'],'1')
+        self.assertEqual(json.loads(post.kwargs['body'])['expected_instance'],'b'*32)
