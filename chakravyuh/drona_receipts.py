@@ -12,7 +12,8 @@ def redacted_response(raw, key, *, truncated=False):
     Full response text stays in restrictive local custody, never public reports.
     """
     text = raw.decode("utf-8", errors="replace")
-    forms = {key, base64.b64encode(key.encode()).decode(), key.encode().hex()}
+    encoded = {base64.b64encode(key.encode()).decode(), base64.urlsafe_b64encode(key.encode()).decode()}
+    forms = {key, *encoded, *(v.rstrip('=') for v in encoded)}
     for _ in range(3):
         forms.update(json.dumps(v)[1:-1] for v in tuple(forms))
     found = False
@@ -20,6 +21,8 @@ def redacted_response(raw, key, *, truncated=False):
         if value in text:
             found = True
             text = text.replace(value, "[REDACTED_PROVIDER_CREDENTIAL]")
+    text, hex_count = re.subn(re.escape(key.encode().hex()), "[REDACTED_PROVIDER_CREDENTIAL]", text, flags=re.IGNORECASE)
+    found = found or bool(hex_count)
     # Mixed literal and Unicode-escaped characters, including JSON nested in JSON.
     alternatives = []
     for char in key:

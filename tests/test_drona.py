@@ -109,7 +109,7 @@ class BudgetTests(unittest.TestCase):
         first = Budget(self.root / "budget.sqlite", config); second = Budget(self.root / "budget.sqlite", config)
         self.addCleanup(first.close); self.addCleanup(second.close)
         def reserve(index):
-            try: (first if index % 2 else second).reserve(); return True
+            try: (first if index % 2 else second).reserve(b'{}'); return True
             except DronaError: return False
         with ThreadPoolExecutor(max_workers=8) as pool:
             self.assertEqual(sum(pool.map(reserve, range(24))), 3)

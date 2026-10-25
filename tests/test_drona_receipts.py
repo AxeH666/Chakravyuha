@@ -9,7 +9,7 @@ from chakravyuh import runtime
 from chakravyuh.drona import DronaError
 from chakravyuh.drona_receipts import redacted_response, usage_record
 from chakravyuh.drona_transport import Budget
-from test_drona import fixture_config
+from tests.test_drona import fixture_config
 
 
 class ReceiptTests(unittest.TestCase):
@@ -43,6 +43,16 @@ class ReceiptTests(unittest.TestCase):
         self.assertNotIn(key[:15], r['body_utf8_redacted'])
         self.assertIsNone(r['utf8_lossless'])
 
+    def test_upper_mixed_hex_and_unpadded_urlsafe_base64_echoes(self):
+        key = 'synthetic-fixture-key~~~'
+        hex_key = key.encode().hex()
+        mixed = ''.join(c.upper() if i % 2 else c for i, c in enumerate(hex_key))
+        encoded = [base64.b64encode(key.encode()).decode(), base64.urlsafe_b64encode(key.encode()).decode()]
+        for value in (hex_key.upper(), mixed, *encoded, *(v.rstrip('=') for v in encoded)):
+            result = redacted_response(value.encode(), key)
+            self.assertTrue(result['credential_echo_redacted'])
+            self.assertEqual(result['body_utf8_redacted'], '[REDACTED_PROVIDER_CREDENTIAL]')
+
     def test_usage_never_invents_missing_costs_or_accepts_inconsistent_counts(self):
         self.assertEqual(usage_record({}), {'status': 'UNKNOWN'})
         valid = {'prompt_tokens': 50, 'completion_tokens': 10, 'total_tokens': 60,
@@ -69,6 +79,8 @@ class ReceiptTests(unittest.TestCase):
                 with self.assertRaises(DronaError): reopened.finish(attempt, {'outcome': 'overwritten'})
                 reopened.db.execute("CREATE TRIGGER fail_receipt BEFORE INSERT ON receipts BEGIN SELECT RAISE(ABORT, 'fixture'); END")
                 with self.assertRaises(sqlite3.IntegrityError): reopened.reserve(b'{}')
+                for invalid in (None, b'not JSON', b' ' * (config['max_input_bytes'] + 1)):
+                    with self.assertRaises(DronaError): reopened.reserve(invalid)
                 self.assertEqual(reopened.db.execute('SELECT attempts FROM budget').fetchone()[0], 1)
             finally:
                 reopened.close()

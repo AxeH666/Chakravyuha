@@ -72,7 +72,10 @@ class Budget:
             self.db.close(); raise DronaError("budget approval/configuration changed")
         self.db.execute("CREATE TABLE IF NOT EXISTS receipts(attempt INTEGER PRIMARY KEY, state TEXT NOT NULL, request TEXT NOT NULL, result TEXT)")
 
-    def reserve(self, payload=None):
+    def reserve(self, payload):
+        if not isinstance(payload, bytes) or len(payload) > self.config["max_input_bytes"]:
+            raise DronaError("bounded request body required for every attempt")
+        decode(payload, self.config["max_input_bytes"])
         with self.lock:
             self.db.execute("BEGIN IMMEDIATE")
             try:
@@ -80,11 +83,10 @@ class Budget:
                     (self.fingerprint, self.config["max_calls"])).rowcount
                 if not changed: raise DronaError("approved call budget exhausted")
                 attempt = self.db.execute("SELECT attempts FROM budget WHERE id=1").fetchone()[0]
-                if payload is not None:
-                    # One transaction reserves cost exposure and records the exact
-                    # bounded body before any worker/network activity can begin.
-                    self.db.execute("INSERT INTO receipts VALUES(?, 'pending_unknown', ?, NULL)",
-                                    (attempt, payload.decode("utf-8")))
+                # One transaction reserves cost exposure and records the exact
+                # bounded body before any worker/network activity can begin.
+                self.db.execute("INSERT INTO receipts VALUES(?, 'pending_unknown', ?, NULL)",
+                                (attempt, payload.decode("utf-8")))
                 self.db.execute("COMMIT")
                 return attempt
             except Exception:

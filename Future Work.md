@@ -535,3 +535,13 @@ focused reviewed build correction and serialized native rebuild checks, while
 preserving UID1000, read-only runtime roots and private mounts. Review at `4739ae8`
 classified both findings non-blocking for this local demonstration; neither is
 claimed resolved.
+
+FW-06/FW-20 — 26 October, PR #28 review follow-up. The initial receipt review
+requested final-write fail-closed coverage, reopened/decoded receipt assertions,
+test-source fingerprints and removal of receipt-less new reservations. These
+are implemented for final validation/review, not yet acceptance. A separate
+synthetic diagnostic found uppercase-hex/URL-safe credential-echo retention;
+its failed evidence is preserved and correction must pass review before live
+use. Paid cost accounting, signed frozen corpus, >=200 actual adversarial cases,
+native effect verification and qualified scorecard remain NOT TESTED. No budget
+estimate using bytes/4 is a worst-case bound. See `docs/reviews/pr28-initial-review.md`.

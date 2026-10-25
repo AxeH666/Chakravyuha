@@ -15,7 +15,8 @@ they remain historical unknown attempts, not fabricated records.
 
 Final results retain UTC start and monotonic start/end clocks, observed worker
 start/exit/cleanup, HTTP status when received, and bounded response text. Literal,
-mixed JSON-Unicode, nested JSON, base64 and hex echoes of the known provider key
+mixed JSON-Unicode, nested JSON, standard/URL-safe (including unpadded) base64
+and case-insensitive hex echoes of the known provider key
 are redacted and cause response rejection. No response headers or exception
 messages are logged. Unknown secrets and arbitrary encodings are not claimed
 detectable; the production input redactor still discards original logs/records.
@@ -55,4 +56,10 @@ and `.venv/bin/python -m chakravyuh.drona_protocol_probe`. The latter now checks
 durable receipts, malformed-response retention, known-key redaction, explicit
 oversize truncation and fixture token counts in addition to all 27 original
 protocol assertions. Its token counts are synthetic fixture data, not Fireworks
-billing or actual-provider adversarial coverage.
+billing or actual-provider adversarial coverage. The original nine-call cohort
+retains its own cap and denominator; a separate one-call local fault fixture
+proves a byte-identical valid response is suppressed when final receipt writing
+fails, leaving one spent/pending attempt after reopen. Protocol receipt checks
+also reopen the database and inspect decoded redacted narrative text.
+Native source manifests now include `tests/**/*.py`; test changes are bound to
+the recorded revision alongside runtime inputs.
