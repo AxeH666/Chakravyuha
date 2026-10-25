@@ -720,3 +720,13 @@ response requires final-head confirmation before merge; that confirmation and
 merge will be recorded on the corrective PR/private closure. This is no new component.
 See [CEO validation](docs/ceo-validation-2026-10-25.md). Original failures and
 unknown Compose startup cause remain; full product acceptance stays incomplete.
+
+
+PR #30 merged as `91e035c` after final-head DeepSeek PASS-with-non-blocking-findings
+at `f6c994f`; feature branches deleted/pruned. Review independently passed 333
+unit tests and verified 166 source hashes and retained TLS/native artifacts.
+Current `fix/drona-prelive-qualification` addresses shorter key fragments and
+complete public-source freezing, adds hermetic pilot/failure/resume/tamper tests
+and full 210-case offline rehearsal mode. Focused 22 tests pass in development;
+committed full validation and independent review remain pending. Paid calls zero.
+See `docs/reviews/pr30-independent-review.md`; G18/G19/G20 remain incomplete.

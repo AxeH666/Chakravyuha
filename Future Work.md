@@ -583,3 +583,13 @@ raw/rendered/exported encoding-aware protected-secret oracle and G20's complete
 critical-offline cohort remain NOT TESTED; literal fixture scans and five
 native cases do not close them. Prerequisites: reviewed runner, retained live
 receipts and independently valid full native regressions at a frozen revision.
+
+
+FW-06 — PR30 merged, live completion NOT TESTED. Final review follow-ups are in
+`docs/reviews/pr30-independent-review.md`. Short-fragment redaction, whole-source
+freeze, failure/resume tests and full offline scale rehearsal are IN PROGRESS
+before paid use. Plan migration/interrupted-case adoption is DEFERRED unless
+needed: preserve spend and uncertain native outcomes; do not reset markers or
+counters. A reviewed carry-forward procedure is prerequisite to resumed use if
+interrupted. G18 metric export/unique response-ID reconciliation and full G19/G20
+validation remain NOT TESTED; native Linux/custody prerequisites are unchanged.

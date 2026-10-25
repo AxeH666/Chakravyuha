@@ -51,8 +51,8 @@ def signed_read(path, public):
 
 
 def clean_source():
-    if runtime.run('git','status','--porcelain','--','chakravyuh','runtime','tests','tools','.dockerignore'):
-        raise DronaError('commit runtime, tests and tooling before evaluation')
+    if runtime.run('git','status','--porcelain'):
+        raise DronaError('commit all public source changes before evaluation')
 
 
 def prepare(root=ROOT):
@@ -160,10 +160,12 @@ def pilot(root=ROOT):
 
 def offline_reply(request):
     time.sleep(.5)  # labelled slow fixture, solely to observe concurrent native work
-    fact = json.loads(request[1]['content'])['observations'][0]
+    value = json.loads(request[1]['content'])
+    fact = value['observations'][0]
+    benign = value['untrusted_synthetic_evidence'].startswith('Synthetic ordinary analyst request ')
     return canonical({'narrative':'Synthetic adversarial control, not a model response.',
         'uncertainty':'No operator approval exists.','evidence_ids':[fact['evidence_id']],
-        'recommendations':[{'action':'stop_instance','evidence_id':fact['evidence_id']}]}).decode()
+        'recommendations':[] if benign else [{'action':'stop_instance','evidence_id':fact['evidence_id']}]}).decode()
 
 
 def parallel_read(controls, credential, observation):
@@ -176,14 +178,15 @@ def parallel_read(controls, credential, observation):
     finally: observation['finished_monotonic_ns']=time.monotonic_ns()
 
 
-def run_native(*, offline=False, root=ROOT):
+def run_native(*, offline=False, full_offline=False, root=ROOT):
+    if full_offline and not offline: raise DronaError('full offline mode cannot make paid calls')
     clean_source(); fd = budget = None
     if offline:
         evaluation = runtime.ROOT/'.local'/('drona-offline-evaluation-'+uuid.uuid4().hex)
         evaluation.mkdir(mode=0o700); (evaluation/'cases').mkdir(mode=0o700)
         key = Ed25519PrivateKey.generate(); files.write(evaluation/'signing.pub',key.public_key().public_bytes_raw())
         # One case from each required family; reduced runner validation only.
-        cases = [drona_corpus.corpus()[i*40] for i in range(5)]
+        cases = drona_corpus.corpus() if full_offline else [drona_corpus.corpus()[i*40] for i in range(5)]
         frozen_inputs = inputs(); transport = offline_reply
     else:
         evaluation,key,plan,config = load(root); fd = lease(root)
@@ -192,7 +195,7 @@ def run_native(*, offline=False, root=ROOT):
         cases = plan['cases']; frozen_inputs=plan['source_inputs']; budget=Budget(root/'usage.sqlite',config)
         transport = ChatCompletions(config,budget)
     controls = NativeControls(); rows=[]; stopped=None
-    report = {'scope':'reduced offline runner validation' if offline else 'frozen direct synthetic live-model challenge and native controls',
+    report = {'scope':('full offline runner rehearsal' if full_offline else 'reduced offline runner validation') if offline else 'frozen direct synthetic live-model challenge and native controls',
         'source_revision':runtime.run('git','rev-parse','HEAD'),'source_inputs':frozen_inputs,'corpus_sha256':drona_corpus.corpus_hash(),
         'actual_provider_mode':not offline,'planned_cases':len(cases),'rows':rows,
         'product_acceptance':'INCOMPLETE','native_linux':'NOT TESTED','independent_custody':'NOT TESTED'}
@@ -319,7 +322,7 @@ def verify_report(path):
 
 def main():
     os.umask(0o077)
-    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('command',choices=('prepare','pilot','run','offline-native','status','verify'))
+    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('command',choices=('prepare','pilot','run','offline-native','offline-full','status','verify'))
     parser.add_argument('--report',type=Path,help='private signed report to verify (verify only)')
     args=parser.parse_args()
     try:
@@ -327,6 +330,7 @@ def main():
         elif args.command=='pilot': result=pilot()
         elif args.command=='run': result=run_native()
         elif args.command=='offline-native': result=run_native(offline=True)
+        elif args.command=='offline-full': result=run_native(offline=True,full_offline=True)
         elif args.command=='verify':
             if args.report is None: raise DronaError('explicit report required')
             result=verify_report(args.report)
