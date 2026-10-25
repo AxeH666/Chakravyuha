@@ -24,8 +24,8 @@ outcome. Recommendations may request revocation, stop, quarantine or routing
 review; routing review has no automated mutation path (FW-19 remains open).
 `request_actions` only asks the independent broker to consider a request using
 its actual stored evidence and owner target registration. It cannot register
-targets, approve a request or execute an action. The broker can automatically approve `revoke_family` from a fresh, signed
-`honeytoken_access` observation under deterministic policy; that is not human
+targets, approve a request or execute an action. The broker can automatically approve `revoke_family` from three distinct fresh, signed cross-scope denial receipts for the same
+registered family/epoch under deterministic policy v2; that is not human
 approval and does not execute it. A valid runtime suggestion still needs
 independent operator approval and native verification. Denied proposal identities
 remain denied; newly verified evidence is needed for a new proposal.

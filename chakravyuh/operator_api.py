@@ -61,6 +61,8 @@ def validate_incidents(incidents):
         owned = set(getattr(incident.report, 'scope_ids', ()))
         if incident.broker is not None:
             owned.add('broker-key:' + incident.broker.key.public_key().public_bytes_raw().hex())
+        if incident.runner is not None:
+            owned.add('scenario-runner:'+str(incident.runner.directory))
         if scopes & owned: raise ValueError("incident source streams must not overlap")
         scopes.update(owned); registered[incident.id] = incident
     if len(registered) > 100: raise ValueError("incident registry")
@@ -233,6 +235,7 @@ class OperatorAPI:
             from chakravyuh.scenario_runner import plan
             if incident.runner is None:raise APIError(403,'scenario runner unavailable')
             plan(body['scenario'])
+            if not identifier(body['operation_id'],32):raise APIError(400,'scenario operation identity')
         if operation=='reset' and (incident.reset is None or not identifier(body['expected_instance'])): raise APIError(403,'reset unavailable')
         # Preserve signed integer values beyond JavaScript's safe range.
         # Browser submits the original bounded JSON text; Python decodes it.

@@ -10,6 +10,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import signal
 import threading
 import time
 import uuid
@@ -18,6 +19,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from chakravyuh import runtime, backup_store as files
 from chakravyuh.acceptance import SCENARIO_IDS
 from chakravyuh.evidence import canonical
+from chakravyuh.resource_probe import inputs
 
 DOMAIN=b'CHAKRAVYUH-SCENARIO-RUN-v1\0'
 # Arguments are source-controlled. Tiny overhead samples are diagnostic only;
@@ -84,7 +86,7 @@ class Runner:
             if value['state']=='running':value=dict(value,state='unknown',reason='owner process restarted; native cleanup requires reconciliation')
             self.jobs[value['run_id']]=value
     def status(self):
-        with self.lock:return {'state':'running' if self.thread and self.thread.is_alive() else 'ready',
+        with self.lock:return {'state':'running' if self.thread and self.thread.is_alive() else ('unknown' if any(r['state']=='unknown' for r in self.jobs.values()) else 'ready'),
             'catalogue':catalogue(),'runs':list(self.jobs.values())[-20:],'public_key':self.key.public_key().public_bytes_raw().hex(),
             'reason':'Fresh isolated native fixtures; existing scenario evidence is historical. Full acceptance remains incomplete.'}
     def start(self,selection,operation_id):
@@ -102,13 +104,22 @@ class Runner:
             handle=open(lockpath,'a+b');os.chmod(lockpath,0o600)
             try:fcntl.flock(handle,fcntl.LOCK_EX|fcntl.LOCK_NB)
             except Exception:handle.close();raise ValueError('another native suite owns the lease')
-            directory=self.directory/operation_id;directory.mkdir(mode=0o700)
-            value=dict(run_id=operation_id,selection=selection,state='running',started_ns=time.time_ns(),
-                source_revision=runtime.run('git','rev-parse','HEAD'),scenarios=ids,completed_probes=[],active_probe=None,
-                product_acceptance='INCOMPLETE',external_provider_calls=0)
-            self.jobs[operation_id]=value;files.write(directory/'status.json',canonical(value))
-            self.thread=threading.Thread(target=self._run,args=(value,probes,directory,handle),daemon=False);self.thread.start()
-            return dict(value)
+            try:
+                marker=runtime.ROOT/'.local/native-suite-active.json'
+                if marker.exists():raise ValueError('prior native suite requires cleanup reconciliation')
+                directory=self.directory/operation_id;directory.mkdir(mode=0o700)
+                value=dict(run_id=operation_id,selection=selection,state='running',started_ns=time.time_ns(),
+                    source_revision=runtime.run('git','rev-parse','HEAD'),source_inputs=inputs(),
+                    source_dirty=bool(runtime.run('git','status','--porcelain','--','chakravyuh','runtime','policy','web')),
+                    scenarios=ids,completed_probes=[],active_probe=None,probe_deadline_seconds=3600,
+                    product_acceptance='INCOMPLETE',external_provider_calls=0)
+                self.jobs[operation_id]=value;files.write(directory/'status.json',canonical(value))
+                files.write(marker,canonical(dict(run_id=operation_id,directory=str(directory))))
+                self.thread=threading.Thread(target=self._run,args=(value,probes,directory,handle),daemon=False);self.thread.start()
+                return dict(value)
+            except Exception:
+                fcntl.flock(handle,fcntl.LOCK_UN);handle.close();raise
+
     def _save(self,value,directory):
         files.replace_private(directory/'status.json',canonical(value))
     def _run(self,value,probes,directory,handle):
@@ -122,9 +133,18 @@ class Runner:
                     os.chmod(output,0o600);os.chmod(log,0o600)
                     # No shell, environment-provided executable, arbitrary module,
                     # caller arguments or automatic retry. Child owns its cleanup.
-                    result=subprocess.run([str(runtime.ROOT/'.venv/bin/python'),'-m','chakravyuh.'+module,*args],
-                        cwd=runtime.ROOT,stdout=stdout,stderr=stderr,check=False)
-                raw=output.read_bytes();entry=dict(probe=name,exit_code=result.returncode,elapsed_ms=(time.monotonic_ns()-start)/1e6,
+                    process=subprocess.Popen([str(runtime.ROOT/'.venv/bin/python'),'-m','chakravyuh.'+module,*args],
+                        cwd=runtime.ROOT,stdout=stdout,stderr=stderr,start_new_session=True)
+                    timed_out=False
+                    try:exit_code=process.wait(timeout=3600)
+                    except subprocess.TimeoutExpired:
+                        timed_out=True
+                        # Only the child process group created above is ours.
+                        os.killpg(process.pid,signal.SIGTERM)
+                        try:process.wait(timeout=10)
+                        except subprocess.TimeoutExpired:os.killpg(process.pid,signal.SIGKILL);process.wait()
+                        exit_code=process.returncode
+                raw=output.read_bytes();entry=dict(probe=name,exit_code=exit_code,timed_out=timed_out,elapsed_ms=(time.monotonic_ns()-start)/1e6,
                     artifact_sha256=hashlib.sha256(raw).hexdigest(),log_sha256=hashlib.sha256(log.read_bytes()).hexdigest(),
                     native_result='UNKNOWN',cleanup_verified=False)
                 try:
@@ -151,15 +171,22 @@ class Runner:
                     value.update(state='unknown',reason='native cleanup is unverified; subsequent probes not started');break
             else:value['state']='completed'
             value['active_probe']=None;value['finished_ns']=time.time_ns()
-            value['probe_outcome']='PASS' if len(value['completed_probes'])==len(probes) and all(e['exit_code']==0 and e['native_result']=='PASS' for e in value['completed_probes']) else 'FAIL_OR_UNKNOWN'
+            value['source_inputs_unchanged']=inputs()==value['source_inputs']
+            value['probe_outcome']='PASS' if value['source_inputs_unchanged'] and len(value['completed_probes'])==len(probes) and all(e['exit_code']==0 and e['native_result']=='PASS' for e in value['completed_probes']) else 'FAIL_OR_UNKNOWN'
             value['scenario_acceptance']='NOT TESTED: component artifacts require full per-scenario baseline and quantitative reconciliation'
         except Exception as error:value.update(state='unknown',error_type=type(error).__name__)
         finally:
-            with self.lock:
-                self._save(value,directory)
-                envelope={'value':value,'signature':self.key.sign(DOMAIN+canonical(value)).hex()}
-                files.write(directory/'manifest.json',canonical(envelope))
-            fcntl.flock(handle,fcntl.LOCK_UN);handle.close()
+            try:
+                with self.lock:
+                    self._save(value,directory)
+                    envelope={'value':value,'signature':self.key.sign(DOMAIN+canonical(value)).hex()}
+                    files.write(directory/'manifest.json',canonical(envelope))
+                    if value['state']=='completed':
+                        marker=runtime.ROOT/'.local/native-suite-active.json'
+                        recorded=json.loads(files.private(marker).read_text())
+                        if recorded['run_id']!=value['run_id']:raise ValueError('native suite lease identity')
+                        marker.unlink()
+            finally:fcntl.flock(handle,fcntl.LOCK_UN);handle.close()
     def export(self,run_id):
         with self.lock:
             if run_id not in self.jobs or self.jobs[run_id]['state']=='running':raise ValueError('completed run required')

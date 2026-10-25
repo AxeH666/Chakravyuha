@@ -437,3 +437,12 @@ parent ancestry; stale expectations never regain authority. Legacy history
 without parent metadata cannot supply inferred deeper ancestry. Keep the item
 DEFERRED until native scenario validation/review is recorded; no old result is
 relabeled and original route-version-reuse assertions are explicitly corrected.
+
+PR22 in-progress correction evidence: FW-19 has 46 native healthy-world router
+checks at `60a4bac`; owner epoch advancement and the authorized Treasury-reader
+false-positive correction have 15 native checks at `e6a7055`. Independent review
+is still pending, so these observations do not yet close the deferred items.
+Old native failures remain retained. Actual scenario-specific baseline parity,
+complete cross-layer exports, live-provider false-positive/injection cases and
+continuous rotation-window cohorts remain DEFERRED/NOT TESTED for PR22/23/26;
+prerequisites are the finite runner and independently verified producer evidence.

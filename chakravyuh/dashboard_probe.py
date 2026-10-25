@@ -66,6 +66,9 @@ def run():
             for screen in ('overview','seven-layer','rotating-world','deception','drona','simulation','vault','incident-reports'):
                 navigate(screen);expect(page.locator('main h1')).to_be_visible()
                 check('screen_'+screen,'No current evidence source is available' not in page.locator('main').inner_text())
+            navigate('simulation')
+            check('viewer_scenario_launch_disabled',page.get_by_role('button',name='Run selected scenario').is_disabled())
+            check('all_36_named_scenarios_visible',page.locator('#scenario-choice option').count()==36)
             navigate('seven-layer')
             geometry=page.evaluate('''() => {const svg=document.querySelector('#chakra-view'), core=document.querySelector('#drona-node'),vault=document.querySelector('#independent-vault');return {layers:[...svg.querySelectorAll('.defense-ring')].map(r=>({n:Number(r.dataset.layer),cx:Number(r.getAttribute('cx')),cy:Number(r.getAttribute('cy')),r:Number(r.getAttribute('r'))})),center:[Number(core.getAttribute('cx')),Number(core.getAttribute('cy'))],vaultOutside:!svg.contains(vault),vaultBelow:vault.getBoundingClientRect().top>=svg.getBoundingClientRect().bottom,animations:document.getAnimations().length};}''')
             report['geometry']=geometry
@@ -147,6 +150,29 @@ def run():
                 forbidden.extend(v['data']['content']['api_key'] for v in world_server.generate(world_lab.require(manifest)).values() if 'content' in v['data'])
             rendered=page.content()+json.dumps(lab.view())+json.dumps(report)
             check('no_known_credentials_or_protected_plaintext_displayed_or_exported',not any(secret in rendered for secret in forbidden))
+            navigate('simulation');page.locator('#scenario-choice').select_option('H')
+            with page.expect_response(lambda response:response.url.endswith('/run')) as launched:
+                page.get_by_role('button',name='Run selected scenario').click()
+            launch=launched.value.json();run_id=launch['run_id'];report['scenario_run_id']=run_id
+            check('browser_dispatched_registered_native_scenario',launch['selection']=='H' and launch['state']=='running')
+            duplicate=page.evaluate("""async id => await request(root()+'run','POST',{operation_id:id,scenario:'H'})""",run_id)
+            check('scenario_launch_idempotency',duplicate['run_id']==run_id and len(lab.runner.jobs)==1)
+            deadline=time.monotonic()+600
+            while lab.runner.jobs[run_id]['state']=='running' and time.monotonic()<deadline:
+                time.sleep(1)
+            check('native_scenario_completed_and_cleaned',lab.runner.jobs[run_id]['state']=='completed' and lab.runner.jobs[run_id]['probe_outcome']=='PASS' and all(p['cleanup_verified'] for p in lab.runner.jobs[run_id]['completed_probes']))
+            refresh()
+            with page.expect_download() as downloaded:page.get_by_role('button',name='Download run manifest').click()
+            run_path=directory/'scenario-manifest.json';downloaded.value.save_as(run_path)
+            manifest=json.loads(run_path.read_text())
+            from chakravyuh.scenario_runner import DOMAIN as RUN_DOMAIN
+            lab.runner.key.public_key().verify(bytes.fromhex(manifest['signature']),RUN_DOMAIN+canonical(manifest['value']))
+            report['scenario_manifest']=manifest;report['scenario_public_key']=lab.runner.key.public_key().public_bytes_raw().hex()
+            check('browser_scenario_export_signature_and_identity',manifest['value']['run_id']==run_id and manifest==lab.runner.export(run_id))
+            child=lab.runner.directory/run_id/'drona.json'
+            check('native_scenario_artifact_hash_matches_manifest',hashlib.sha256(child.read_bytes()).hexdigest()==manifest['value']['completed_probes'][0]['artifact_sha256'])
+            report['scenario_native_report']=json.loads(child.read_text())
+            navigate('drona')
             before_expiry=len(lab.broker.journal());lab.api.accounts=tuple(replace(a,expires_ns=time.time_ns()-1) if a.role=='operator' else a for a in lab.api.accounts)
             remote_card.get_by_role('button',name='Reconcile native proof').click()
             expect(page.locator('#connection')).to_have_text('Disconnected / evidence unknown',timeout=40000)

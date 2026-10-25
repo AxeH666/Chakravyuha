@@ -555,3 +555,10 @@ requires a separately signed operator approval. This corrects a false-positive
 trigger without weakening actual authorization, Vault or runtime enforcement.
 All old policy-v1 runs remain bound to their original revisions; no old benign
 cohort is reclassified as covering authorized Treasury readers.
+
+PR22 correction observation at `e6a7055`: the native prerequisite run passed all
+15 checks, including preservation of an authorized Treasury reader, stale
+approval rejection after renewal, a fresh approved actual stop, signed export
+and exact fixture cleanup. The previous false-positive result remains a FAIL.
+The prior collector-correlation mismatch did not recur in this run, including
+zero failed readiness observations; its historical cause remains unknown.

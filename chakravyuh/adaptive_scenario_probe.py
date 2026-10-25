@@ -74,7 +74,15 @@ def run():
                 lab.registry.revoke(family=family,expected_epoch=credential['epoch'])
                 for _ in range(3):action('old_credential_reentry','GET','/customers/a')
                 trial['actual_actions']=len(actions)
-        status,bundle=evidence_lab.request(lab.auth,'GET','/bundle',identity='operator')
+        deadline=time.monotonic()+10
+        while True:
+            status,bundle=evidence_lab.request(lab.auth,'GET','/bundle',identity='operator')
+            indexed={e['value']['correlation_id']:e['value'] for e in bundle.get('entries',[])}
+            attempted=[a for t in r['trials'] if t['variant']=='protected' for a in t['actions'] if 'method' in a]
+            correlated=bool(attempted) and all(a.get('correlation') and indexed.get(a['correlation'],{}).get('status')==a.get('status') for a in attempted)
+            if correlated or time.monotonic()>=deadline:break
+            time.sleep(.1)
+        r['checks']['all_protected_business_attempts_correlated']=bool(correlated)
         key=Ed25519PublicKey.from_public_bytes((lab.state/'signing.pub').read_bytes())
         r['collector']=bundle;r['collector_key']=key.public_bytes_raw().hex()
         r['collector_verification']=verify(bundle,key,bundle['checkpoint'])

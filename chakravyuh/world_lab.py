@@ -182,7 +182,8 @@ def request(manifest, descriptor, method, path, body=None, *, correlation=None, 
         raise ValueError('invalid world request')
     if actor not in {"owner_probe", "owner_health", "owner_preview", "routed_session", "treasury_session"}:
         raise ValueError("world observer actor")
-    if (actor in {"routed_session", "treasury_session"}) != (isinstance(family, str) and len(family) == 32):
+    session_actor=actor in {"routed_session", "treasury_session"}
+    if (session_actor and (not isinstance(family,str) or len(family)!=32 or any(c not in '0123456789abcdef' for c in family))) or (not session_actor and family is not None):
         raise ValueError("world observer family binding")
     correlation = correlation or uuid.uuid4().hex
     with trap_registry.locked(manifest):

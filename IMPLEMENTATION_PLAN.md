@@ -651,3 +651,13 @@ pr14-final-world-faults.json, pr14-final-trap-faults.json.
 Component 20 is merged; exact review/test scope is recorded above. Component 21 is in progress on `feat/21-chakra-dashboard`: eight local evidence screens, native routing/world projections, independently authorized controls and browser validation. Its expanded 41-check native browser suite passed at `13264c5`; DeepSeek approved the final head and the component is merged. The scenario launcher awaits component 22; unsampled layer sources remain UNKNOWN.
 
 Component 22 is in progress on `feat/22-scenario-runner`: complete finite scenario execution and paired native evidence, including renewal/rollback prerequisite corrections. No component 22 acceptance PASS is claimed.
+
+PR22 in progress: policy v2 corrects the native legitimate-Treasury-reader false
+revocation (retained FAIL at `972ca40`, 15 corrected prerequisite checks at
+`e6a7055`). Unique rollback ancestry has 46 native checks at `60a4bac`.
+The fixed five-workflow cohort at `3c1b762` passed 500/500 sessions, 2,300 paired
+business requests, zero transport errors/automatic interventions, signed
+collector verification and exact cleanup. Reduced five-session smoke is separate.
+Two new runner unit tests initially used an impermissible `/tmp` private-state
+path; those fixture paths were corrected to `.local` and all six runner boundary
+tests pass. No native control was relaxed. Independent component review pending.
