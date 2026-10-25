@@ -232,6 +232,19 @@ def run(trials=100, benign_count=500):
             if (i+1) % 10 == 0: print("remote " + str(i+1), file=sys.stderr, flush=True)
         check("remote_denials_all_trials_with_live_request_heartbeat", len(report["remote"]) == trials and all(r["success"] for r in report["remote"]))
 
+        report["service_verification"] = []
+        for principal, path in (("service-a", "/customers/a"), ("service-b", "/billing/b")):
+            credential = registry.login(bootstrap[principal])
+            credentials[credential["family"]] = credential
+            status, body, _ = business_lab.call(auth, "GET", path, identity=principal, token=credential["token"])
+            check(principal + "_native_positive_control", status == 200 and "record" in body)
+            receipt = registry.revoke(family=credential["family"], expected_epoch=credential["epoch"])
+            verified = verifier(credential["family"])
+            report["service_verification"].append({"principal": principal, "path": path,
+                "positive_status": status, "receipt": receipt, "verification": verified})
+            check(principal + "_native_handles_and_fresh_denial", verified["registry_revoked"] and
+                verified["protected_denied"] and verified["resource_handles_fenced"])
+
         # Native controller-reopen fault: checkpoint unavailable prevents stop;
         # then a lost receipt after actual stop is reconciled without repeating it.
         descriptor = trap_lab.create(managed, "controlled-agent")
@@ -271,19 +284,25 @@ def run(trials=100, benign_count=500):
             checkpoint.rename(hidden)
             return receipt
         registry.revoke = revoke_then_lose_checkpoint
+        fault = {"request_id": request["request_id"]}; report["stop_dispatch_fault"] = fault
         try:
             failed = broker.execute(request["request_id"])
+            fault["dispatch"] = failed
             check("actual_stop_dispatch_failure_is_unverified", failed["state"] == "executing" and
                 failed["result"].get("reason") == "dispatch_result_unverified" and "outcome" not in failed["result"])
-            check("failed_stop_does_not_claim_running_instance_terminated", runtime.ensure_owned(managed, descriptor["container_id"])["State"]["Running"])
-            check("failed_stop_still_fences_protected_access", business_lab.call(auth,"GET","/customers/a",token=credential["token"])[0] == 403)
+            fault["native_state"] = runtime.ensure_owned(managed, descriptor["container_id"])["State"]
+            check("failed_stop_does_not_claim_running_instance_terminated", fault["native_state"]["Running"])
+            fault["protected_status"] = business_lab.call(auth,"GET","/customers/a",token=credential["token"])[0]
+            check("failed_stop_still_fences_protected_access", fault["protected_status"] == 403)
         finally:
             registry.revoke = original_revoke
             if hidden.exists(): hidden.rename(checkpoint)
-        check("restored_checkpoint_alone_cannot_verify_failed_stop", broker.reconcile(request["request_id"])["state"] == "executing")
+        fault["checkpoint_restored"] = broker.reconcile(request["request_id"])
+        check("restored_checkpoint_alone_cannot_verify_failed_stop", fault["checkpoint_restored"]["state"] == "executing")
         # Explicit owner repair of this exact fixture, then fresh observation.
         trap_lab.stop(managed, "controlled-agent", descriptor["id"])
-        check("owner_repaired_native_stop_can_be_reconciled", broker.reconcile(request["request_id"])["state"] == "verified")
+        fault["after_owner_repair"] = broker.reconcile(request["request_id"])
+        check("owner_repaired_native_stop_can_be_reconciled", fault["after_owner_repair"]["state"] == "verified")
         trap_lab.remove(managed, "controlled-agent", descriptor["id"])
         descriptor = trap_lab.create(managed, "controlled-agent")
         credential = registry.login(bootstrap["user-a"]); register(credential, descriptor)

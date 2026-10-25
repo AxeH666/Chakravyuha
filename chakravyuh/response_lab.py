@@ -35,7 +35,8 @@ class RevocationVerifier:
             status, value, _ = controller.call("POST", "auth/token/lookup-accessor", {"accessor": accessor})
             lookups.append(status in (400, 403) and not value.get("data"))
         controls = positive() and controls
-        status, body, _ = business_lab.call(self.manifest, "GET", "/customers/" + scope,
+        path = "/billing/b" if state["principal"] == "service-b" else "/customers/" + scope
+        status, body, _ = business_lab.call(self.manifest, "GET", path,
             identity=state["principal"] if state["principal"].startswith("service-") else "client", token=credential["token"])
         return {"registry_revoked": bool(state and state["state"] == "revoked"),
                 "protected_denied": status == 403 and "record" not in body,
