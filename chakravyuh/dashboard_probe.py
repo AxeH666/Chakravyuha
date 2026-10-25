@@ -139,6 +139,9 @@ def run():
             with trap_registry.locked(lab.managed):current=trap_registry.latest(trap_registry.read(lab.managed),'controlled-agent')['descriptor']
             remaining=runtime.run('docker','ps','-aq','--no-trunc','--filter','label=io.chakravyuh.instance='+lab.managed['instance']).split()
             check('browser_reset_replaces_only_registered_instance',current['id']!=lab.descriptor['id'] and trap_lab.observe(lab.managed,current)['State']['Running'] and lab.descriptor['container_id'] not in remaining and all(descriptor['container_id']==owned_before[label] and trap_lab.observe(manifest,descriptor)['State']['Running'] for label,(manifest,descriptor) in lab.service.worlds.items()) and lab.read(lab.benign,'b',True)[1].get('record')==lab.oracle['customer_b'])
+            from chakravyuh.demo import reset_live
+            repeated=reset_live(lab.state/'dashboard')
+            check('cli_stale_reset_fails_closed',repeated.get('state')!='reset_observed' and trap_lab.observe(lab.managed,current)['State']['Running'])
             navigate('drona');local.get_by_role('button',name='Reconcile native proof').click()
             expect(local.locator('.outcome-label')).to_have_count(0,timeout=40000)
             check('fresh_reconcile_removes_retired_runtime_success',lab.broker.get(lab.requests['local'])['state']!='verified')

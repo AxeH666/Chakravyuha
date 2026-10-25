@@ -659,7 +659,9 @@ Standard-Linux PQC revalidation belongs to FW-01/component 25.
 
 ## Component 25 — validation environment unavailable
 
-The available environment is WSL2/Docker Desktop. The standard-Linux profile
+At `29a49b8` (`docs/evidence/pr25-verification.json`, preflight/run-refusal
+artifacts), the available environment is WSL2/Docker Desktop. G06/G20 and full
+platform qualification remain affected. The standard-Linux profile
 refuses it before fixture dispatch; no native Linux suite was executed. The fixed
 profile and preflight tests establish tooling behavior only. External/manual
 requirements in `docs/linux-validation.md` remain NOT TESTED, with FW-01/05/13/20

@@ -55,3 +55,5 @@ the same repository account.
 - [supported-endpoint-pqc.md](supported-endpoint-pqc.md): isolated standardized signing/key-confirmation reproduction and bounded proof scope (PR24).
 
 - [linux-validation.md](linux-validation.md): fixed standard-Linux collection, environment refusal and unexecuted external/manual qualification prerequisites (PR25).
+
+- [ceo-demo.md](ceo-demo.md): reproducible local preflight/start/reset/run/verify/export, fresh recorded walkthrough and incomplete acceptance boundaries (PR26).
