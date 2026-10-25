@@ -94,7 +94,8 @@ project on mid-way failure.
 ## Post-review corrections and re-verification
 
 After the review, corrections for R14-06/07/08 were committed on top of
-`de0f8a5`. `chakravyuh/world_fault_probe.py` (R14-08) is the only executed
+`de0f8a5` as `ef0b40a59098537b4b7c3ec37f1d7c7ec3199d43` (pushed head verified
+against the remote). `chakravyuh/world_fault_probe.py` (R14-08) is the only executed
 source affected; its suite was re-run at the final head together with the other
 PR14 suites, all PASS, zero leftover chakravyuh-labeled containers:
 `docs/evidence/pr14-final-world-faults.json` (re-run), `pr14-final-world.json`,
