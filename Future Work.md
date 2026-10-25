@@ -407,3 +407,25 @@ export contract and G05/G14/G20 cohorts remain incomplete):
 
 Review: `docs/reviews/pr20-independent-review.md` at `b2f1cd7`. These are not
 waivers of locked requirements, and no raw failed sample or assertion changed.
+
+PR21 integration update — DEFERRED (PR22/23/26, FW-18): provide actual scoped
+scenario launch, Pressure Shield / Escape Barrier and complete Vault source
+adapters, all-layer DRONA aggregation, whole-response disclosure measurement,
+and sustained view/admission/retention cohorts. These are necessary for the full
+eight-screen and cross-layer acceptance contracts; current missing data remains
+UNKNOWN and live provider calls remain blocked by PA-01. Prerequisites: native
+scenario receipts, validated source schemas and immutable evaluation cohorts.
+Whole-fixture/broker source exclusivity is now enforced for declared owner
+sources at API registration, with overlapping broker/source tests; no source
+history is filtered or re-signed to manufacture incident isolation. Generic
+trusted owner callbacks must supply source identities. Earlier deferred history
+is retained. The immutable renewed-family target issue still remains open.
+
+PR21 independent-review follow-up — DEFERRED (PR22/23/26, FW-18): distinguish
+owner preview/health requests from attacker engagement in signed world telemetry
+before computing engagement metrics; current counts include both. Keep local
+demo owner/API co-location explicit: a separate operator process/account or
+custody destination is needed before claiming OS-level approval-key isolation.
+The old PR21 exports have an empty routing decision stream; actual routed
+workspace reads and stronger browser fault/absence checks are being verified in
+a new run, not attributed retroactively. Review: `docs/reviews/pr21-independent-review.md`.

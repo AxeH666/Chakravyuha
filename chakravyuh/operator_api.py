@@ -47,15 +47,38 @@ class Incident:
     broker: object = None
     requests: frozenset = frozenset()
     reset: object = None  # fixed disposable instance adapter; never client target
+    view: object = None  # evidence-backed owner read model; no model side effects
+
+
+def validate_incidents(incidents):
+    registered, scopes = {}, set()
+    for incident in incidents:
+        if (not identifier(incident.id) or incident.id in registered
+                or not isinstance(incident.requests, frozenset)
+                or any(not identifier(r, 64) for r in incident.requests)):
+            raise ValueError("incident registration")
+        owned = set(getattr(incident.report, 'scope_ids', ()))
+        if incident.broker is not None:
+            owned.add('broker-key:' + incident.broker.key.public_key().public_bytes_raw().hex())
+        if scopes & owned: raise ValueError("incident source streams must not overlap")
+        scopes.update(owned); registered[incident.id] = incident
+    if len(registered) > 100: raise ValueError("incident registry")
+    return registered
 
 
 class OperatorAPI:
-    def __init__(self, directory, *, accounts, incidents, audit_key, certificate, private_key, port=0):
+    def __init__(self, directory, *, accounts, incidents, audit_key, certificate, private_key, port=0, dashboard=False):
         self.directory = files.private(Path(directory).absolute(), directory=True)
-        self.accounts = tuple(accounts); self.incidents = {i.id: i for i in incidents}
-        if len(self.incidents) != len(incidents) or len(incidents) > 100: raise ValueError("incident registry")
-        for i in incidents:
-            if not identifier(i.id) or any(not identifier(r, 64) for r in i.requests): raise ValueError("incident registration")
+        self.accounts = tuple(accounts); self.incidents = validate_incidents(incidents)
+        self.assets = {}
+        if dashboard:
+            root = Path(__file__).resolve().parents[1] / 'web'
+            for route, name, mime in (('/', 'index.html', 'text/html; charset=utf-8'),
+                    ('/app.js', 'app.js', 'text/javascript; charset=utf-8'),
+                    ('/app.css', 'app.css', 'text/css; charset=utf-8')):
+                raw = (root/name).read_bytes()
+                if len(raw) > 262144: raise ValueError("dashboard asset bound")
+                self.assets[route] = (raw,mime)
         seen = set()
         for a in accounts:
             if (not re.fullmatch('[a-zA-Z0-9_.-]{1,64}', a.name) or not identifier(a.token_sha256,64)
@@ -88,6 +111,9 @@ class OperatorAPI:
                     origin = self.headers.get('Origin')
                     if origin is not None and origin != api.origin: raise APIError(403,'origin denied')
                     if self.headers.get('Transfer-Encoding'): raise APIError(400,'framing denied')
+                    if self.command=='GET' and self.path in api.assets:
+                        if self.headers.get('Content-Length') not in (None,'0'): raise APIError(400,'unexpected body')
+                        raw,mime=api.assets[self.path]; self.reply(200,raw,mime,True); return
                     account = api.authenticate(self.headers.get('Authorization',''))
                     body = None
                     if self.command == 'POST':
@@ -105,11 +131,13 @@ class OperatorAPI:
                     status,value,content_type=400,{'state':'denied','reason':'invalid request'},'application/json'
                 except Exception:
                     status,value,content_type=503,{'state':'unknown','reason':'dependency or evidence unavailable'},'application/json'
+                self.reply(status,value,content_type)
+            def reply(self,status,value,content_type,asset=False):
                 raw = value if isinstance(value,bytes) else canonical(value)
                 self.send_response(status); self.send_header('Content-Type',content_type)
                 self.send_header('Content-Length',str(len(raw))); self.send_header('Cache-Control','no-store')
                 self.send_header('X-Content-Type-Options','nosniff'); self.send_header('Referrer-Policy','no-referrer')
-                self.send_header('Content-Security-Policy',"default-src 'none'; frame-ancestors 'none'; base-uri 'none'")
+                self.send_header('Content-Security-Policy',("default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; form-action 'none'; frame-ancestors 'none'; base-uri 'none'" if asset else "default-src 'none'; frame-ancestors 'none'; base-uri 'none'"))
                 self.end_headers(); self.wfile.write(raw)
             do_GET=do_POST=do_PUT=do_DELETE=do_OPTIONS=dispatch
         self.server = TLSServer(('127.0.0.1',port),Handler)
@@ -166,17 +194,24 @@ class OperatorAPI:
 
     def dispatch(self,account,method,path,body):
         if method=='GET' and path=='/api/incidents':
-            return 200,{'incidents':sorted(account.incidents),'product_acceptance':'INCOMPLETE'},'application/json'
-        match=re.fullmatch(r'/api/incidents/([a-f0-9]{32})/(report|report.html|actions|reconcile|approve|execute|reset)',path)
+            return 200,{'incidents':sorted(account.incidents),'role':account.role,'product_acceptance':'INCOMPLETE'},'application/json'
+        match=re.fullmatch(r'/api/incidents/([a-f0-9]{32})/(report|report.html|actions|view|reconcile|approve|execute|reset)',path)
         if not match: raise APIError(404,'route unavailable')
         incident_id,operation=match.groups()
         if incident_id not in account.incidents: raise APIError(403,'incident access denied')
         incident=self.incidents[incident_id]
+        if method=='GET' and operation=='view':
+            if incident.view is None: raise APIError(503,'read model unavailable')
+            try: value=incident.view()
+            except Exception as error: raise APIError(503,'read model evidence unavailable') from error
+            if value.get('incident_id')!=incident_id: raise APIError(503,'read model identity mismatch')
+            value=dict(value,controls={'reset_expected_instance':getattr(incident.reset,'descriptor',{}).get('id')})
+            return 200,value,'application/json'
         if method=='GET' and operation in {'report','report.html'}:
             with self.lock: report=self.archive(incident)
             return 200,html_report(report) if operation=='report.html' else report,'text/html; charset=utf-8' if operation=='report.html' else 'application/json'
         if method=='GET' and operation=='actions':
-            return 200,{'actions':[incident.broker.get(r) for r in sorted(incident.requests)] if incident.broker else [],
+            return 200,{'actions':[incident.broker.describe(r) for r in sorted(incident.requests)] if incident.broker else [],
                 'observation':'historical; explicit reconciliation required for current outcomes'},'application/json'
         if method!='POST' or operation not in {'approve','execute','reconcile','reset'}: raise APIError(405,'method denied')
         if account.role!='operator': raise APIError(403,'operator required')
@@ -185,6 +220,10 @@ class OperatorAPI:
         if not isinstance(body,dict) or set(body)!=expected or not identifier(body['operation_id']): raise APIError(400,'finite operation required')
         if operation!='reset' and (incident.broker is None or body['request_id'] not in incident.requests): raise APIError(403,'request outside incident')
         if operation=='reset' and (incident.reset is None or not identifier(body['expected_instance'])): raise APIError(403,'reset unavailable')
+        # Preserve signed integer values beyond JavaScript's safe range.
+        # Browser submits the original bounded JSON text; Python decodes it.
+        if operation=='approve' and isinstance(body['approval'],str):
+            body=dict(body,approval=decode(body['approval'],8192))
         if not self.mutation.acquire(blocking=False): raise APIError(409,'operator mutation in progress')
         try:
             with self.lock:

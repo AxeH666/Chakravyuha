@@ -451,3 +451,73 @@ defect as dependency unavailable; no effect occurs and retry revalidates all
 authority. Read requests are not audited. These reporting/availability bounds
 are accepted for PoC continuation under EA-01, with PR21/22/23 follow-up; they
 are not declared repaired or passed invariants.
+
+## PR21 — dashboard integration scope and bounded observation capacity
+
+The local dashboard integrates real signed collector, broker, runtime, routing,
+Treasury and world observations, plus owner parsed-record measurements. The
+fixture does not yet supply Pressure Shield / Escape Barrier event streams or a
+complete standalone Vault stream; their indicators remain UNKNOWN. DRONA is
+explicitly offline (PA-01). The scenario-launch screen remains disabled pending
+the fixed native runner in PR22. These are incomplete integration requirements,
+not complete eight-screen or all-layer acceptance.
+
+Read-model refresh invokes owner-side native health/synthetic-read observations,
+which append to the existing bounded world event log (4096 entries). Capacity
+exhaustion and simultaneous viewer-refresh latency were not measured. Exhaustion
+fails closed/unavailable and must not preserve a current success claim. Full
+streams are verified on each refresh; this is a bounded local demo, not a proven
+sustained polling service. Native report snapshot and route health checks have
+separate timestamps and are not claimed to be atomic. FW-18 and PR22/23 track
+retention/admission and integrated source coverage; the user can explicitly
+refresh, and no automatic high-rate browser polling is enabled.
+
+The first PR21 probe at `d6b9d5b` failed before browser startup because its private
+dashboard directory did not exist when permissions were checked. All four owned
+fixtures were cleaned. The failure is retained; `58abbbd` creates the private
+directory before verification. Subsequent execution/review results belong in
+`IMPLEMENTATION_PLAN.md`, not a relabeling of that failed run.
+
+PR21 execution update: the final suite at `30a2fa7` passed 36 browser/native
+checks and cleaned all four fixtures. The earlier 32-check PASS remains retained,
+as do six failed runs. Those include an unattributed Compose/Vault startup exit,
+probe navigation timing, mobile overflow, and a real signed-JSON browser defect:
+JavaScript rounded nanosecond approval integers, causing correct broker denial.
+Exact text transport now preserves approval/export signatures; native downloaded
+reports verify. The browser also proved a failed stop showed no success, and
+reset followed by fresh reconciliation removed the retired-runtime success.
+See `docs/evidence/pr21-dashboard-summary.json` for exact revisions, corrections,
+checks and lossless reports. The Docker startup cause remains unknown; later
+successful startup is an additional observation. No failure is converted to PASS.
+
+PR21 independent review at `fb1d31d` passed with non-blocking findings. The two
+PASS exports at that head contain an **empty routing decision stream**: their
+rotation coverage derives from world observations, while the Rotating World
+screen separately verifies current router bindings. Those historical runs do
+not prove a routed request. A follow-up now exercises the actual workspace
+route; its separately retained results must establish that additional claim.
+
+World-stream counts include owner health checks and preview reads, with no
+actor discriminator. They are counts of signed observations, **not adversary
+engagement**; PR22/23 must use actor-attributed requests for engagement metrics.
+The local owner setup and HTTP API share a process/account and private state
+location. HTTP never exposes or reads the approval key, but this is **not OS or
+process isolation** of that key. A stronger deployment boundary requires separate
+operator custody/process identity. Native Vault and runtime boundaries remain
+independent; the owner/runtime-controller account remains trusted.
+
+Public failed-run reports were reviewed for known secrets and retain local paths
+and diagnostic tracebacks; raw browser traces containing authorization headers
+remain private. The authoritative result is `component_result`, not the number
+of true checks reached before an exception. Later fixes strengthen navigation,
+motion, disconnect, reset-scope and credential-absence checks without deleting
+old results. The 401 UI inconsistency (stale authenticated label after a refused
+mutation) is corrected in source; final browser evidence/review tracks its
+verification, not an assumption that native authority was bypassed.
+
+PR21 review-fix verification at `13264c5`: 214 unit and 41 native/browser checks
+passed, including two genuine routed decisions, actual ring motion, expired
+operator mutation clearing, known-secret absence and stronger reset scope.
+This resolves the empty-stream/401 integration findings for that new fixture
+run, without attributing the new coverage to old reports. Actor attribution,
+owner/API OS separation and complete cross-layer acceptance remain deferred.

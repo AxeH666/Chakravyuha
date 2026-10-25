@@ -330,6 +330,22 @@ class Broker:
                     "observation": "historical; use fresh reconciliation for current outcome",
                     "result": json.loads(row["result"]) if row["result"] else None}
 
+    def describe(self, request_id):
+        """Bounded historical intent for an operator; no authority or execution."""
+        with self.lock:
+            row=self.db.execute("SELECT payload FROM requests WHERE id=?",(request_id,)).fetchone()
+            if not row: raise BrokerDenied("unknown request")
+            payload=json.loads(row["payload"])
+            if (set(payload)!={"action","family","instance","evidence_id"}
+                    or hashlib.sha256(POLICY_ID.encode()+canonical(payload)).hexdigest()!=request_id
+                    or payload["action"] not in POLICY["actions"]
+                    or not identifier(payload["family"]) or not identifier(payload["evidence_id"],64)
+                    or not (payload["instance"] is None or identifier(payload["instance"],64))):
+                raise BrokerDenied("historical request intent unverified")
+            return dict(self.get(request_id),intent={"action":payload["action"],
+                "family_alias":hashlib.sha256(canonical(payload["family"])).hexdigest()[:12],
+                "instance":payload["instance"],"evidence_id":payload["evidence_id"]})
+
     def journal(self):
         with self.lock:
             return [json.loads(r[0]) for r in self.db.execute("SELECT envelope FROM journal ORDER BY sequence")]

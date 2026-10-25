@@ -34,7 +34,7 @@ def broker_schema(value):
 
 
 class NativeReport:
-    def __init__(self, *, incident_id, auth_manifest, broker, managed_manifest, observations, observation_key, report_key):
+    def __init__(self, *, incident_id, auth_manifest, broker, managed_manifest, observations, observation_key, report_key, additional_streams=None):
         self.id,self.auth,self.broker,self.managed=incident_id,auth_manifest,broker,managed_manifest
         self.observations,self.observation_key,self.report_key=observations,observation_key,report_key
         self.collector_key=Ed25519PublicKey.from_public_bytes((Path(auth_manifest['state_dir'])/'signing.pub').read_bytes())
@@ -45,6 +45,10 @@ class NativeReport:
             'broker':Source(broker.key.public_key(),BROKER_DOMAIN,'session',broker_schema),
             'runtime':Source(self.runtime_key,trap_registry.DOMAIN,'runtime',lambda v:set(v)==trap_registry.FIELDS),
             'exposure':Source(observation_key,OBSERVATION_DOMAIN,'request',validate_observation)}
+        self.additional_streams = dict(additional_streams or {})
+        if set(self.additional_streams) & set(self.sources): raise ValueError('source names overlap')
+        self.sources.update({name:row[0] for name,row in self.additional_streams.items()})
+        self.scope_ids = frozenset(source.domain.hex()+':'+source.key.public_bytes_raw().hex() for source in self.sources.values())
         self.last_tails=None
         self.audit=None
 
@@ -62,6 +66,7 @@ class NativeReport:
         with trap_registry.locked(self.managed): records=trap_registry.read(self.managed)
         journal=self.broker.journal()
         entries={'collector':bundle['entries'],'broker':journal,'runtime':records,'exposure':list(self.observations)}
+        for name,(_,load) in self.additional_streams.items(): entries[name]=load()
         if self.audit: entries['operator']=self.audit()
         correlations={e['value'].get('correlation_id'):e['value'].get('status') for e in entries['collector']}
         if any(correlations.get(e['value']['correlation'])!=e['value']['status'] for e in self.observations):

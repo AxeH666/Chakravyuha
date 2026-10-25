@@ -1,0 +1,170 @@
+const $ = s => document.querySelector(s);
+const screens = {
+  overview: ['Overview','An evidence-backed view of this isolated test incident.'],
+  'seven-layer': ['Seven-Layer View','Seven functional defensive layers. DRONA coordinates analysis; independent services enforce every action.'],
+  'rotating-world': ['Rotating World','Verified route bindings and separately observed peer health. Credentials and real datasets do not move with the diagram.'],
+  deception: ['Deception Lab','Synthetic assets and observed engagement. Decoy delivery alone is not proof of malicious intent.'],
+  drona: ['DRONA Guardian','Untrusted analysis, independent approvals, and the exact recorded containment outcome.'],
+  simulation: ['Attack Simulation Lab','Run only owner-configured scenarios against isolated synthetic infrastructure.'],
+  vault: ['Vault & Security','Cryptographic authority stays outside DRONA and the dashboard.'],
+  'incident-reports': ['Incident Reports','Inspect and export signed historical observations. Missing evidence remains UNKNOWN.']
+};
+const layerNames = ['Poisoned Treasury','Escape Barrier','Pressure Shield','Trap Chamber','Hall of Mirrors','Rotating Gates','Silent Watchman'];
+let refreshEpoch = 0;
+let token = '', role = 'viewer', incident = '', view = null, actions = [], busy = false;
+let previousRoutes = null, rotationCount = 0, animateRotation = false, approvalRequest = null, resetAttempted = false;
+function el(tag, cls='', text=null) { const n=document.createElement(tag);if(cls)n.className=cls;if(text!==null)n.textContent=String(text);return n; }
+function pill(text,state='unknown') { return el('span',`pill ${safeState(state)}`,text); }
+function safeState(s) { return ['observed','allowed','verified','blocked','denied','stale','unknown','pending','awaiting_approval','approved','executing','synthetic'].includes(s)?s:'unknown'; }
+function empty(text) { return el('div','empty',text); }
+function note(text) { return el('div','note',text); }
+function panel(title, subtitle='') { const n=el('section','panel');const h=el('div','panel-head');h.append(el('h2','',title));if(subtitle)h.append(el('small','',subtitle));n.append(h);return n; }
+function button(text,fn,cls='quiet') { const n=el('button',cls,text);n.type='button';n.disabled=busy;n.addEventListener('click',fn);return n; }
+function short(text,length=12) { return typeof text==='string'?text.slice(0,length):'Unknown'; }
+function timestamp(ns) { return ns ? new Date(Number(ns)/1e6).toLocaleString() : 'Timestamp not captured'; }
+function notice(text='') { $('#notice').textContent=text; }
+function evidenceLink(id) { const a=el('a','evidence-link',short(id)+' ↗');a.href='#incident-reports?evidence='+encodeURIComponent(id);a.title='Inspect signed evidence '+id;return a; }
+function dataList(data) { const n=el('dl','data-list');for(const [k,v] of Object.entries(data)){n.append(el('dt','',k),el('dd','',v??'Unknown'));}return n; }
+async function request(path,method='GET',body=null,raw=false) {
+  if(!token)throw new Error('Authentication required');
+  const requestToken=token;
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),32000);
+  try {
+    const response=await fetch(path,{method,credentials:'omit',cache:'no-store',redirect:'error',signal:controller.signal,
+      headers:{Authorization:'Bearer '+token,'Content-Type':'application/json','X-Chakra-Request':'1'},body:body===null?null:JSON.stringify(body)});
+    if(!response.ok){if(response.status===401&&token===requestToken){clearSession('Authentication expired. Reconnect to inspect evidence.');}throw new Error(response.status===503?'Evidence or dependency unavailable':'Request refused ('+response.status+')');}
+    if(raw)return await response.text();
+    return response.headers.get('Content-Type').startsWith('application/json')?await response.json():await response.text();
+  } finally { clearTimeout(timer); }
+}
+function root() { return '/api/incidents/'+incident+'/'; }
+function setConnected(connected) {
+  $('#connection').textContent=connected?'Authenticated · '+role:'Disconnected / evidence unknown';
+  $('#connection').className='connection '+(connected?'observed':'unknown');
+  $('#login').hidden=Boolean(token);$('#refresh').disabled=busy||!token;
+}
+function clearSession(message) {
+  refreshEpoch++;busy=false;token='';view=null;actions=[];incident='';previousRoutes=null;approvalRequest=null;
+  $('#access-token').value='';$('#approval-json').value='';$('#approval-dialog').close();
+  $('#incident').replaceChildren(el('option','','No incident selected'));$('#snapshot-label').textContent='No evidence loaded';
+  setConnected(false);notice(message);render();
+}
+async function refresh() {
+  if(!token)return;
+  const epoch=++refreshEpoch;busy=true;setConnected(Boolean(view));
+  try {
+    const inventory=await request('/api/incidents');if(epoch!==refreshEpoch)return;role=inventory.role;
+    if(!inventory.incidents.includes(incident)){incident=inventory.incidents[0]||'';previousRoutes=null;resetAttempted=false;}
+    const select=$('#incident');select.replaceChildren();for(const id of inventory.incidents){const option=el('option','', 'Incident '+short(id));option.value=id;select.append(option);}select.value=incident;
+    if(!incident)throw new Error('No incident is granted to this account');
+    const next=await request(root()+'view');if(epoch!==refreshEpoch)return;const result=await request(root()+'actions');if(epoch!==refreshEpoch)return;
+    const routes=next.worlds.filter(w=>w.integrity==='owner router chain verified'&&w.state==='active').map(w=>w.route_version).sort().join(':');
+    if(previousRoutes!==null && routes && routes!==previousRoutes){rotationCount++;animateRotation=true;}
+    previousRoutes=routes;view=next;actions=result.actions;
+    $('#snapshot-label').textContent='Snapshot · '+timestamp(view.observed_at_ns);
+    setConnected(true);
+  } catch(error) {
+    if(epoch!==refreshEpoch)return;view=null;actions=[];previousRoutes=null;$('#snapshot-label').textContent='Source unavailable — no current claim';
+    notice(error.name==='AbortError'?'Request timed out. Authorized work may still be running; reconcile before retrying.':error.message);
+    setConnected(false);
+  } finally {if(epoch===refreshEpoch){busy=false;$('#refresh').disabled=!token;render();}}
+}
+function svgNode(tag,attrs={}) { const n=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));return n; }
+function chakra() {
+  const wrapper=el('div','chakra-wrap'),svg=svgNode('svg',{viewBox:'0 0 640 640',class:'chakra-svg',id:'chakra-view',role:'img','aria-label':'Seven concentric defensive layers with DRONA at the exact center','data-rotation-count':rotationCount});
+  for(let layer=7;layer>=1;layer--){
+    const radius=64+(layer-1)*36,state=view?.layers.find(v=>v.number===layer)?.state||'unknown';
+    const ring=svgNode('circle',{cx:320,cy:320,r:radius,class:'defense-ring','data-layer':layer,'data-state':state});
+    ring.append(svgNode('title'));ring.firstChild.textContent=`Layer ${layer}: ${layerNames[layer-1]} — ${state}`;svg.append(ring);
+    const label=svgNode('text',{x:320,y:320-radius-11,'text-anchor':'middle',class:'orbit-label'});label.textContent=String(layer).padStart(2,'0');svg.append(label);
+    if(animateRotation&&!matchMedia('(prefers-reduced-motion: reduce)').matches){ring.animate([{strokeDashoffset:0},{strokeDashoffset:(layer%2?1:-1)*72}],{duration:1400,easing:'ease-out'});}
+  }
+  const core=svgNode('circle',{id:'drona-node',cx:320,cy:320,r:42,class:'drona-core'});svg.append(core);
+  const title=svgNode('text',{x:320,y:318,'text-anchor':'middle',class:'drona-text'});title.textContent='DRONA';svg.append(title);
+  const subtitle=svgNode('text',{x:320,y:334,'text-anchor':'middle',class:'drona-subtext'});subtitle.textContent=view?.analysis.status==='offline'?'OFFLINE ANALYSIS':'ANALYSIS ONLY';svg.append(subtitle);
+  wrapper.append(svg);animateRotation=false;
+  const vault=el('div','vault-separate');vault.id='independent-vault';const label=el('div');label.append(el('strong','','◇ Independent Cryptographic Vault'),el('span','','Authorization and keys remain outside DRONA'));vault.append(label,pill(view?.vault.status||'UNKNOWN',view?.vault.status==='OBSERVED'?'observed':'unknown'));wrapper.append(vault);
+  return wrapper;
+}
+function layerList() {
+  const list=el('ol','layer-list');
+  for(let number=7;number>=1;number--){const layer=view?.layers.find(l=>l.number===number),row=el('li'),body=el('div');
+    body.append(el('strong','',layerNames[number-1]),el('small','',layer?`${layer.records} signed records · ${layer.state==='observed'?'historical':'not sampled'}`:'Source unavailable'));
+    if(layer?.evidence_ids.length)body.append(evidenceLink(layer.evidence_ids.at(-1)));
+    row.append(el('span','layer-number',number),body,pill(layer?.state||'UNKNOWN',layer?.state||'unknown'));list.append(row);}
+  return list;
+}
+function timeline(rows=view?.timeline||[]) {
+  if(!rows.length)return empty('No signed observations available.');
+  const wrapper=el('div','table-wrap'),table=el('table'),head=el('thead'),header=el('tr');
+  for(const value of ['Source / event','Observation','Evidence'])header.append(el('th','',value));head.append(header);table.append(head);const body=el('tbody');
+  for(const row of rows.slice(-35).reverse()){const tr=el('tr'),a=el('td'),b=el('td'),c=el('td');a.append(el('strong','',row.source),el('small','',row.kind));
+    const state=row.status>=400?'blocked':row.status>=200&&row.status<300?'allowed':safeState(row.outcome);
+    b.append(pill(row.status?`${row.status} · ${state}`:row.outcome,state),el('small','',timestamp(row.recorded_ns)));c.append(evidenceLink(row.evidence_id));tr.append(a,b,c);body.append(tr);}
+  table.append(body);wrapper.append(table);return wrapper;
+}
+function metric(label,value,detail,state='') { const card=el('div','card');card.append(el('div','metric-label',label),el('div','metric '+state,value),el('div','metric-note',detail));return card; }
+function actionList() {
+  const list=el('div','action-list');if(!actions.length)return empty('No registered action requests in this incident.');
+  for(const action of actions){const card=el('article','action'),top=el('div','action-top');card.dataset.requestId=action.request_id;
+    top.append(el('h3','',action.intent?.action||'Request intent unavailable'),pill(action.state,action.state));card.append(top);
+    card.append(el('p','',`Request ${short(action.request_id)} · ${action.approval_authority==='operator_signature'?'Operator signature':action.approval_authority==='deterministic_policy'?'Deterministic policy approval':'No approval'} · historical state`));
+    if(action.intent)card.append(el('small','',`Family ${action.intent.family_alias} · ${action.intent.instance?'Registered instance '+short(action.intent.instance):'Remote access scope; no process control'}`),evidenceLink(action.intent.evidence_id));
+    const outcome=action.result?.outcome;
+    if(action.state==='verified'&&outcome){card.append(el('strong','outcome-label',outcome));card.append(el('div','outcome-note',outcome==='AGENT_INSTANCE_TERMINATED'?'Recorded proof: the registered local instance stopped and protected follow-ups were denied.':'Recorded proof: protected access was revoked. The remote process may still be running.'));}
+    else if(action.result?.reason)card.append(el('p','unknown',action.result.reason));
+    const controls=el('div','action-buttons');
+    if(role==='operator'){
+      if(action.state==='awaiting_approval')controls.append(button('Submit signed approval',()=>openApproval(action)));
+      if(action.state==='approved')controls.append(button('Execute registered action',()=>operate('execute',action.request_id),'danger'));
+      if(['executing','executed','verified'].includes(action.state))controls.append(button('Reconcile native proof',()=>operate('reconcile',action.request_id)));
+    }else controls.append(el('small','','Viewer role · controls require operator access'));
+    card.append(controls);list.append(card);}
+  return list;
+}
+async function operate(operation,requestId,extra={}) {
+  if(busy)return;busy=true;render();notice('Request recorded locally in this tab; awaiting the independent service. No success is assumed.');
+  try {const result=await request(root()+operation,'POST',{operation_id:crypto.randomUUID().replaceAll('-',''),request_id:requestId,...extra});
+    notice(`Service returned ${result.state}. ${result.observed_at_ns?'Reconciled at '+timestamp(result.observed_at_ns)+'. ':''}A recorded result is not a continuing runtime guarantee.`);
+  }catch(error){notice('Outcome unknown or refused. Do not assume the action stopped; reconcile before retrying.');}
+  finally{busy=false;await refresh();}
+}
+function openApproval(action) { approvalRequest=action.request_id;$('#approval-intent').textContent=`${action.intent.action} · family ${action.intent.family_alias} · instance ${action.intent.instance||'none'} · request ${action.request_id}`;$('#approval-json').value='';$('#approval-dialog').showModal(); }
+async function download(format) {try{const report=await request(root()+(format==='json'?'report':'report.html'),'GET',null,true);const blob=new Blob([report],{type:format==='json'?'application/json':'text/html'});const url=URL.createObjectURL(blob);const a=el('a');a.href=url;a.download=`chakravyuh-${incident}.${format}`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);notice('Downloaded a historical snapshot. Verify with separately pinned source keys and tails.');}catch(error){notice('Export unavailable; no verified bundle was downloaded.');}}
+async function reset() {if(busy||resetAttempted||!view?.controls.reset_expected_instance)return;if(!confirm('Archive this incident and replace only its registered disposable instance? Existing credentials and route bindings are not revived.'))return;resetAttempted=true;busy=true;render();try{const result=await request(root()+'reset','POST',{operation_id:crypto.randomUUID().replaceAll('-',''),expected_instance:view.controls.reset_expected_instance});notice('Reset returned '+result.state+'. Inspect native state before attempting another reset.');}catch(error){notice('Reset result unknown. The request may still finish; owner reconciliation is required before any retry.');}finally{busy=false;await refresh();}}
+function render(){
+  const screen=location.hash.slice(1).split('?')[0]||'overview',active=screens[screen]?screen:'overview',main=$('#main');main.replaceChildren();
+  document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',false));$(`nav a[data-screen="${active}"]`).setAttribute('aria-current','page');
+  const head=el('div','page-head'),heading=el('div');heading.append(el('span','eyebrow','EVIDENCE / '+active.replaceAll('-',' ').toUpperCase()),el('h1','',screens[active][0]),el('p','',screens[active][1]));head.append(heading,pill('Acceptance incomplete','unknown'));main.append(head);
+  if(!view){main.append(note('No current evidence source is available. Every protection indicator remains UNKNOWN.'));
+    if(active==='seven-layer'||active==='overview'){const grid=el('div','grid'),a=panel('Chakra View'),b=panel('Layer observations');a.append(chakra());b.append(layerList());grid.append(a,b);main.append(grid);}else main.append(empty('Connect to an authorized incident to inspect its real backend observations.'));return;}
+  if(active==='overview'){
+    const cards=el('div','cards');cards.append(metric('Signed source records',Object.values(view.evidence_counts).reduce((a,b)=>a+b,0),'Historical records in the selected snapshot','observed'),metric('Recorded verifications',actions.filter(a=>a.state==='verified').length,'Reconcile before relying on current state','observed'),metric('Out-of-scope record bytes',view.exposure.status==='OBSERVED'?view.exposure.out_of_scope_bytes:'Unknown','Parsed record fields only; not whole-response disclosure proof'),metric('Live provider','Not tested','Offline analysis does not close live-model acceptance','unknown'));main.append(cards);
+    const grid=el('div','grid'),a=panel('Chakra View','SEVEN LAYERS / ONE INCIDENT'),b=panel('Defense observations');a.append(chakra());b.append(layerList());grid.append(a,b);main.append(grid);const events=panel('Recent signed observations','LATEST 35 SHOWN');events.append(timeline());main.append(events);
+  }else if(active==='seven-layer'){
+    const grid=el('div','grid'),a=panel('Chakra View','MOTION FOLLOWS VERIFIED ROUTE REVISIONS'),b=panel('Exactly seven defensive layers');a.append(chakra());b.append(layerList(),note('Observed means signed evidence exists. It is not a guarantee that a control is currently enforcing.'));grid.append(a,b);main.append(grid);
+  }else if(active==='rotating-world'){
+    main.append(note('Route bindings are independently verified and session state is checked separately. Rotation does not move a real shell or change protected business datasets.'));
+    const grid=el('div','world-grid');for(const w of view.worlds){const card=panel('World '+(w.sandbox_label||'unavailable'),w.family_alias);card.append(pill(w.state,w.state==='active'?'observed':'unknown'),dataList({'World version':w.world_version,'Credential version':w.credential_version,'Route version':w.route_version,'Seed':w.decoy_seed,'Sandbox':w.sandbox_instance_id,'Session state':w.session_state,'Peer health':w.health,'Observed at':timestamp(w.observed_at_ns)}));grid.append(card);}main.append(grid.childNodes.length?grid:empty('No verified route binding in this incident.'));
+  }else if(active==='deception'){
+    main.append(note('All displayed content below is synthetic. Native responses are compared with owner provenance. Decoy delivery is engagement evidence, not proof of honeytoken misuse.'));
+    const grid=el('div','world-grid');for(const d of view.decoys){const card=panel('Synthetic world '+d.world);card.append(pill(d.classification,d.classification==='synthetic'?'synthetic':'unknown'),el('p','',d.observation));if(d.content)card.append(el('pre','',JSON.stringify(d.content,null,2)),el('small','',d.credential));grid.append(card);}main.append(grid);const events=panel('Treasury observations');events.append(timeline(view.timeline.filter(e=>e.source==='treasury')));main.append(events);
+  }else if(active==='drona'){
+    const grid=el('div','grid'),a=panel('Analysis chamber'),b=panel('Independent response authority');a.append(pill(view.analysis.status,view.analysis.status==='offline'?'unknown':'observed'),el('p','narrative',view.analysis.narrative),note(view.analysis.uncertainty||'Analysis is unverified.'));const facts=el('div','facts');for(const id of view.analysis.evidence_ids||[])facts.append(evidenceLink(id));a.append(facts,el('small','','Live provider acceptance: NOT TESTED. Analysis text is never an authorization grant.'));
+    for(const rec of view.analysis.recommendations||[]){a.append(el('p','',`Untrusted recommendation: ${rec.action}`),evidenceLink(rec.evidence_id));}
+    b.append(note('A local verified stop is AGENT_INSTANCE_TERMINATED. Remote access revocation is INTRUSION_NEUTRALIZED; it does not kill the remote process.'),actionList());grid.append(a,b);main.append(grid);
+  }else if(active==='simulation'){
+    const p=panel('Bounded scenario runner');p.append(pill(view.scenario_runner.state,'unknown'),el('p','',view.scenario_runner.reason),note('This screen cannot launch arbitrary commands or targets. A scenario must come from the owner’s fixed isolated runner.'),button('Run selected scenario',()=>{}));p.lastChild.disabled=true;main.append(p);const controls=panel('Disposable environment');controls.append(el('p','','Reset preserves an incident snapshot, then replaces only its registered disposable instance. Existing credentials and route bindings are not restored.'));if(role==='operator'){const b=button('Archive & reset registered instance',reset,'danger');b.disabled=busy||resetAttempted||!view.controls.reset_expected_instance;controls.append(b);}else controls.append(el('small','','Operator access required for reset.'));main.append(controls);
+  }else if(active==='vault'){
+    const p=panel('Independent Cryptographic Vault');p.append(pill(view.vault.status,view.vault.status==='OBSERVED'?'observed':'unknown'),el('p','',view.vault.boundary),note(view.vault.note),dataList({'Standalone Vault stream':view.coverage.vault,'Network stream':view.coverage.network,'Independent custody':'NOT TESTED','Standard Linux':'NOT TESTED','Master keys':'Never exposed in this interface'}));main.append(p);const actionsPanel=panel('Recorded access-fence observations');actionsPanel.append(actionList());main.append(actionsPanel);
+  }else{
+    const p=panel('Signed incident export');const buttons=el('div','action-buttons');buttons.append(button('Download JSON',()=>download('json')),button('Download HTML',()=>download('html')));p.append(buttons,note('Exports are historical. Verify signatures and tails using separately pinned trust anchors. Parsed record-field totals are construction observations, not complete disclosure measurements.'),dataList({'Incident':incident,'Report digest':view.report_digest,'Record byte scope':view.exposure.scope,'In-scope record bytes':view.exposure.in_scope_bytes,'Out-of-scope record bytes':view.exposure.out_of_scope_bytes}));main.append(p);
+    const target=new URLSearchParams(location.hash.split('?')[1]||'').get('evidence');if(target){const row=view.timeline.find(e=>e.evidence_id===target),detail=panel('Selected evidence');detail.append(row?el('pre','',JSON.stringify(row,null,2)):empty('This evidence is outside the recent view. Use the signed export to inspect the full retained stream.'));main.append(detail);}
+    const events=panel('Recent evidence timeline','FULL STREAMS IN EXPORT');events.append(timeline());main.append(events);
+  }
+}
+$('#connect-form').addEventListener('submit',async event=>{event.preventDefault();const candidate=$('#access-token').value.trim();$('#access-token').value='';if(!/^[a-f0-9]{64}$/.test(candidate)){notice('A 64-character scoped access token is required.');return;}token=candidate;incident='';view=null;actions=[];previousRoutes=null;resetAttempted=false;notice();await refresh();});
+$('#disconnect').addEventListener('click',()=>clearSession('Disconnected. The token was removed from this tab’s memory.'));
+$('#refresh').addEventListener('click',()=>refresh());$('#incident').addEventListener('change',event=>{incident=event.target.value;previousRoutes=null;resetAttempted=false;refresh();});
+$('#cancel-approval').addEventListener('click',()=>$('#approval-dialog').close());$('#approval-form').addEventListener('submit',async event=>{event.preventDefault();let approval;try{approval=$('#approval-json').value;JSON.parse(approval);}catch{notice('Approval JSON is invalid.');return;}$('#approval-json').value='';$('#approval-dialog').close();await operate('approve',approvalRequest,{approval});});
+window.addEventListener('hashchange',render);setConnected(false);render();
