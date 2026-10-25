@@ -104,3 +104,5 @@ The native reproduction command uses real owned fixtures; product acceptance
 and unavailable evidence remain explicitly incomplete/unknown.
 
 Local eight-screen dashboard: `.venv/bin/python -m chakravyuh.dashboard_lab serve`. See [dashboard setup and approval instructions](docs/dashboard.md). The [finite scenario runner](docs/scenario-runner.md) is attached to the operator interface. Live-provider and full product acceptance remain incomplete.
+
+Quantitative reconciliation: `.venv/bin/python -m chakravyuh.scorecard` writes a signed historical report under `.local/scorecards/`; exit 1 means incomplete acceptance. See [quantitative evaluation](docs/quantitative-evaluation.md) for scopes, retained failures and native rotation validation.

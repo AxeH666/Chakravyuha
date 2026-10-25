@@ -1,0 +1,47 @@
+{
+  "schema": "reviewed-historical-native-inputs-v1",
+  "scope": "Distinct historical observations; no pooling or claim of final source/environment acceptance. Artifact digest pins producer keys; custody remains local.",
+  "artifacts": [
+    {
+      "id": "supervisor",
+      "path": "docs/evidence/pr22-supervisor-v2-diagnostic.json.gz",
+      "sha256": "573a655f8e837c77f05f41871b44c09f07e6cf70d8d79c84a1343587f4b4db06",
+      "raw_sha256": "6c117fffb001870c36486e69b75ba40484a8d2002fe59d1a74aaf4d5a8a7446b",
+      "source_revision": "aafd7a11a5a0919d1690f031954d3fe299763a1f"
+    },
+    {
+      "id": "benign",
+      "path": "docs/evidence/pr22-benign-500.json.gz",
+      "sha256": "0b156e939f86d6038b0fa0ebc7fc8ee7dabc97cc92e718d429962462cc03f715",
+      "raw_sha256": "f3c8101555fb91c4c92a857fd04cd7826f6ca338aef6466dd2d8f63f74a3c32d",
+      "source_revision": "3c1b762942cb52840b247ac71aac30cc21fa1e14"
+    },
+    {
+      "id": "pressure",
+      "path": "docs/evidence/pr22-runner-Q-pressure.json.gz",
+      "sha256": "8f3fca2cac5c0867eae8ead0605bdc21030856a8b2e981b0080235c14b8c629d",
+      "raw_sha256": "32c720712f399daf77b7af9d37bdb8c41e1bd20f6435591bb447eb2746fec0fc",
+      "source_revision": "66577d685aceda624f43ae7ef370208b2c7098d0"
+    },
+    {
+      "id": "availability",
+      "path": "docs/evidence/pr22-retained-availability-cohorts.json",
+      "sha256": "b53dd8721bf532f3bf0549f9bc647ea4ba3c3cad4e9c00f7334f40091a915d1e",
+      "raw_sha256": "b53dd8721bf532f3bf0549f9bc647ea4ba3c3cad4e9c00f7334f40091a915d1e"
+    },
+    {
+      "id": "supervisor_startup_fail",
+      "path": "docs/evidence/pr22-supervisor-v2.json.gz",
+      "sha256": "58150c87583abbbf88bc53b949a0cda121364a8dbd84e8ecdf2880761bda37b3",
+      "raw_sha256": "a681498470362fc9d9c3ef44605374964d593c7fdbfb9074d37b98d05469a740",
+      "source_revision": "66577d685aceda624f43ae7ef370208b2c7098d0"
+    },
+    {
+      "id": "historical_resource",
+      "path": "docs/evidence/pr13-resource-regression.json",
+      "sha256": "073d78f47bfaa1698558a8464d19ceb826ddc376aedb4b32850e46f8d7a6f4ea",
+      "raw_sha256": "073d78f47bfaa1698558a8464d19ceb826ddc376aedb4b32850e46f8d7a6f4ea",
+      "attribution": "Historical retained artifact/source fingerprints; no clean-checkout execution revision asserted."
+    }
+  ]
+}

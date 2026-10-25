@@ -460,3 +460,22 @@ missing usage UNKNOWN. Current source/provider acceptance is not inferred from
 an older manifest's zero. The supervisor startup FAIL remains retained; the single diagnostic retry passed
 100 local/100 remote/500 benign trials, without establishing the old cause. Every historical failure keeps its own cohort
 and denominator in the quantitative evaluator, without pooling unlike trials.
+
+
+FW-19 — RESOLVED for the observed rollback ABA/explicit-ancestry defect in
+component 22 (`cadaccd0` merge, final reviewed `df9541b0`). The 46-check native
+router cohort and retained pre-fix failures were assessed by DeepSeek; stale
+transition expectations no longer regain authority. Earlier deferred history
+above is retained. Large-history mutation latency, legacy ancestry and explicit
+commit-after-retire semantics remain distinct FW-14/FW-18 follow-ups.
+
+FW-20 — DEFERRED / NOT TESTED — complete quantitative qualification profiles.
+Component 23 computes every locked metric and independently reconciles available
+native artifacts. Older reports lack complete clock-stage endpoints, immutable
+hardware/cohort declarations, whole-output exposure or full scenario coverage;
+source/hash/signature verification cannot invent those measurements. Complete
+versioned native producer exports/cohorts are needed for PR23/26 and full
+G01–G20 qualification. Keep arithmetic, observed thresholds and full gate status
+separate; retain historical G14/G16 failures and do not pool unlike runs. Live
+provider, standard Linux and independent custody still require PA-01/FW-01/02/03.
+A new fixed rotation cohort is implemented; its outcome is not predeclared.
