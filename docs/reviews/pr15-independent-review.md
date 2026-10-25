@@ -12,9 +12,13 @@
 | 3 | `d09247ba95…` | REQUEST-CHANGES | BL-1 stale committed evidence (37-check artifact, empty fixtures); BL-2 record claimed an "explicit 400 assertion for traversal" that did not exist; BL-3 missing negative tests (missing checkpoint, malformed eligibility envelope, HISTORY_BOUND) and a tautological probe checkpoint check; MJ-1 post-COMMIT checkpoint failure masked by a no-transaction ROLLBACK in retire/rollback; MJ-2 decision-log exhaustion silently swallowed; MJ-A negative tests per mutator; MJ-B weak checkpoint check; MJ-C FW-17→FW-18 ID collision |
 | 4 | `4e6982812c…` | REQUEST-CHANGES | BLK-1 retire/rollback still masked post-COMMIT checkpoint failures (only commit_transition was fixed); BLK-2 record overclaims again (pre-asserted verdict, missing round-4 findings, wrong FW ID, stale counts); MAJ-1 cross-family pointer repoints and stale pointers undetected; MAJ-2 a cleanup leak could not fail the probe report; MAJ-3 audit exhaustion untested and misdocumented |
 | 5 | `019e2ddc9f…` | REQUEST-CHANGES (evidence regenerated at head `678629e`/`1e609fc`, 41 checks) | record/test-accuracy residue: the retire/rollback post-COMMIT tests failed early on the (correct) fail-closed pre-read; the cross-family test failed on the route-version mismatch rather than the family-isolation check; `audit_degraded` untested; FW-18 omitted the decision-log bound; stale counts; review-doc FW references pointed at FW-17 |
+| 6 | `c205893d99…` | REQUEST-CHANGES | record/test hygiene: a duplicated `CheckpointWriteFailureTests` class shadowed three tests, a mid-file `unittest.main()` dropped tests, the `audit_degraded` response flag was unasserted, rollback TTL drift, fixture container IDs missing, the conservative-scan behavior undocumented |
+| 7 | `ef4ae3d8fb…` | REQUEST-CHANGES | ledger counts stale in `IMPLEMENTATION_PLAN.md` (24/165 → corrected 33/174), review-record forward reference to a verdict not yet issued, FW-17 references for PR15 deferrals (corrected to FW-18) |
+| 8 | `c67bc6dfae…` | REQUEST-CHANGES | the component doc still said "five rounds to date" and the round table omitted rounds 6–8; MIN-C1 (round-6 verdict unrecorded); NIT-C2 spacing artifact — all documentation-accuracy only |
 
-Every round's findings were then fixed and re-verified; the final verdict is
-recorded at the end of this document with the exact reviewed hash.
+Each round's findings were then fixed; the FINAL verdict is appended to this
+document only after the last review round at the final pushed head, with the
+exact reviewed hash — until that round no verdict is asserted here.
 
 ## Dispositions carried across rounds
 
@@ -58,8 +62,10 @@ recorded at the end of this document with the exact reviewed hash.
   unrelated blind-distinguishability item). The per-request O(history)
   verification and the decision-log rewrite cost are disclosed in FW-18.
 
-## Round 6 — head `c205893…` and the final evidence head
+## Round 6 — head `c205893…`: REQUEST-CHANGES (record/test hygiene)
 
+Verdict: REQUEST-CHANGES — the round-5 code fixes were confirmed but the
+round-record contained overclaims and the test/log hygiene gaps below.
 Round 5's remaining items were fixed: the shadowed duplicate test class and the
 mid-file `unittest.main()` removed (24→32 router tests all collected), the
 cross-family repoint test made fully consistent (only the family check catches
@@ -84,6 +90,14 @@ evidence-only commit after it changes no probed file.
 - Confirmed in this round: MIN-1 (audit_degraded response test), MIN-2 (TTL
   preservation with the RollbackTTLTests regression test), MIN-4 (fixture
   container IDs recorded, conservative scan documented).
+
+## Round 8 — head `c67bc6dfae…`: REQUEST-CHANGES (documentation accuracy)
+
+- The component doc said "five rounds to date" and pre-asserted a recorded
+  final verdict; the round table omitted rounds 6–8; MIN-C1 (round-6 verdict
+  unrecorded) and NIT-C2 (spacing artifact) were raised. Fixed in the next
+  commit; the final verdict is appended at the end of this document only after
+  the last review round, with the exact reviewed hash.
 
 ## Final verdict
 
