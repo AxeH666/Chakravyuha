@@ -114,10 +114,12 @@ ledger) plus observations O14-06/07/08/09/10.
 
 Applied corrections:
 - F2 fully closed by regeneration: `world_probe` (PASS 122/122) and
-  `trap_fault_probe` (PASS 12/12) re-run at the exact head `fa93012`; the
-  published `pr14-final-world.json` and `pr14-final-trap-faults.json` now
-  fingerprint the corrected `world_fault_probe.py` (`3b296f3c…`), matching the
-  head-run `pr14-final-world-faults.json`.
+  `trap_fault_probe` (PASS 12/12) were executed while the working tree was at
+  source head `fa93012` and committed in `fc14365` (execution precedes the
+  record commit that publishes them — no post-run hand-editing). The published
+  `pr14-final-world.json` and `pr14-final-trap-faults.json` fingerprint the
+  corrected `world_fault_probe.py` (`3b296f3c…`), matching the head-run
+  `pr14-final-world-faults.json`.
 - F1/F3 closed: timing citations updated to the published report's values
   (3,027.96 ms / 5,006.26 ms) and the final head recorded in
   `docs/hall-of-mirrors.md` and the `IMPLEMENTATION_PLAN.md` ledger.
@@ -126,9 +128,17 @@ Applied corrections:
   fingerprint (`479701d8…`) superseding the historical `d80e031a…` paragraph.
 - O14-09: both `tools/` scripts gained a best-effort secret-pattern scan that
   aborts a `--direct` external send when the prompt contains suspected secret
-  material. O14-08 (deterministic pre-seeded-marker demonstration) and O14-10
-  are recorded in this document as observations to address during PR15's
-  session-admission work.
+  material. O14-08 and O14-10, recorded here as observations for PR15's
+  session-admission work:
+  - **O14-08** — the R14-08 marker-clearing behaviour has no deterministic
+    demonstration: the recorded run won the accept slot on attempt 1, so no
+    stale marker existed to clear, and no test pre-seeds
+    `/work/hostile-accepted` to prove the clearing step decides a hostile
+    classification. Code is correct; effect-level evidence is absent.
+  - **O14-10** — `world_fault_probe.py` verifies marker existence via
+    `test -f`, not its `delivered` content; low risk because the marker is
+    cleared before each attempt and only the hostile peer writes it, but a
+    content check would remove the ambiguity.
 
 ### Correction and record commits
 
@@ -139,13 +149,34 @@ Applied corrections:
   docs/reviews/pr14-independent-final-head-review.md,
   tools/edge_case_debug.py, tools/independent_review.py — no enforcement
   source, no tests, no locked specifications).
-- This record update plus the ledger verdict-accuracy fixes from the follow-up
-  review round: the subsequent commit (final pushed head; remote verified
-  before merge).
+- Ledger verdict-accuracy fixes from the follow-up review round plus this
+  verdict record: `1856cabe9448ab05c3ab518e71febf38f630d134` — the exact head
+  the final APPROVE-MERGE reviewed; merged into `main` by fast-forward (remote
+  `main` verified at the same hash before and after merge).
+
+## Final verdict (DeepSeek V4.1 Flash 1017 reviewer, third round)
+
+**APPROVE-MERGE at `1856cabe9448ab05c3ab518e71febf38f630d134`** (remote
+`origin/feat/14-hall-of-mirrors` verified equal before merge; merged into `main`
+by fast-forward, remote `main` verified at the same hash, feature branch deleted
+remote+local, stale refs pruned). The reviewer confirmed: no blocking finding;
+both prior record-accuracy defects fixed; no `APPROVE-MERGE` claim existed in
+the tree before this verdict; check counts (16 hostile-world, 12 legacy-trap,
+122 world) verified against the published reports; the corrected-probe
+fingerprint `3b296f3c…` verified identical across all three final reports.
+Merge-record conditions (N1 stale-head phrasings, N2 final-head hash, N3 F3
+closure, N5 O14-08/10 content, N6 verdict scoping, N7 derivation precision, N8
+report provenance) are applied in the post-merge documentation commit. The
+reviewer's disclosed limits: no shell in the reviewer sandbox — the
+`git diff --name-status fa93012..fc14365` and `fc14365..1856cab` path captures
+were author-run and the remote equality was re-verified locally with
+`git ls-remote` immediately before merge.
 
 ## Scope of this verdict
 
-This approves the PR14 component, not a product scorecard PASS. Full product
+The `de0f8a5` round's PASS-with-non-blocking-findings approved the PR14
+component subject to corrections; the final APPROVE-MERGE above approves the
+component at the merged head. Neither is a product scorecard PASS: full product
 acceptance, native-Linux validation, independent custody and the PR13
 availability limitation remain incomplete per `LIMITATIONS.md`, `Future Work.md`
 and the locked v1.0 gates.

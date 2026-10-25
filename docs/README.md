@@ -26,6 +26,8 @@
 | `docs/runtime.md` | Actual Docker/TLS commands and runtime observations |
 | `docs/evidence-format.md` | Actual producer/validator contract and limitations; update with schema changes |
 | `docs/reviews/` | Self-review and independent-review provenance; identify tested commit and scope accurately |
+| `tools/independent_review.py` | Assembles and dispatches independent PR reviews with DeepSeek V4.1 Flash 1017 (Fireworks) per PA-04; requests retained under ignored `.local/review-requests/` |
+| `tools/edge_case_debug.py` | DeepSeek V4.1 Flash 1017 edge-case/concurrency/security-failure analysis requests; requests retained under ignored `.local/debug-requests/` |
 | `contracts/acceptance-v1.json` | Machine-readable locked inventory/thresholds; reviewed changes only, never test results |
 
 Documentation checks in each PR: commands correspond to implemented tools;
