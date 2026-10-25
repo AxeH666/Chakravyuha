@@ -336,3 +336,35 @@ Repeated successful `reconcile()` calls append records and may exhaust the
 16384-entry journal; no sustained-polling cohort was run. FW-18/PR20 tracks
 distinct dependency/rejection/unknown reporting and polling/retention handling.
 EA-01 permits continuation with these boundaries explicit, not their resolution.
+
+## PR19 — live-provider and full telemetry acceptance untested
+
+Provider-neutral integration is implemented at `0c706ff`; 201 unit tests and
+27 real localhost TLS protocol checks passed. The local responder is a fixture,
+not a model. No external DRONA provider, endpoint, data-retention approval or
+usage budget has been selected/authorized under PA-01. Actual-provider
+integration and the locked ≥200 prompt-injection cohort remain NOT TESTED.
+Crafted reply fixtures do not measure model compromise or provider behavior.
+
+The native component demonstration uses Treasury observations and a focused
+subset of offline authorization/containment controls. The adapter accepts
+owner-pinned sources assigned to layers1–7, but complete live all-layer
+aggregation and the entire critical offline scenario suite remain PR20/22/23.
+Individual source signatures establish origin/integrity, not chain completeness
+or a current runtime outcome; those remain independently verified elsewhere.
+
+The configured local request cap is not an account-wide billing guarantee.
+The owner controls its private budget database; deletion/reset or a different
+embedding must not be presented as preserving an account-wide cap. The included
+chat-completions transport has local protocol coverage, not universal provider
+compatibility. Native Linux and independent custody remain untested. EA-01
+permits reviewed offline/provider-neutral work to continue; FW-06 and full
+G18/G19 acceptance remain incomplete.
+
+PR19 local validation update: the corrected native probe at `8cd9df0` passed
+19 checks, including 200 crafted replies and 200 unsafe broker requests, genuine
+approval refusal and native revocation without model assistance. Cleanup passed.
+The earlier parser failure at `0c706ff` occurred before fixture startup and is
+retained separately; it was a probe defect, now corrected. These observations
+do not resolve the live-provider/all-layer/full-scenario bounds above. Evidence:
+`docs/evidence/pr19-drona-summary.json`.

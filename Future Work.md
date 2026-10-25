@@ -360,3 +360,12 @@ rejected dispatch from unknown effects. Current `dispatched: true` is only an
 attempt indicator. Prevent repeated successful reconciliation from exhausting
 the 16384-entry journal; validate sustained polling/retention. PR17 N1 remains
 partially resolved. Record: `docs/reviews/pr18-independent-review.md`.
+
+PR19 implementation update (FW-06, BLOCKED for live acceptance): provider-neutral
+minimal signed-evidence analysis, a private approval-gated HTTPS transport,
+durable request cap, offline CLI and independent broker request path are
+implemented. Actual-provider calls and ≥200 live injection cases remain NOT
+TESTED pending PA-01 provider/model/endpoint, data handling and budget. Local
+TLS response fixtures and 200 crafted offline replies cannot close G18/G19.
+Full all-layer live aggregation and DRONA-offline critical suite remain PR20/22/23;
+independent custody and standard Linux remain deferred. No requirement removed.
