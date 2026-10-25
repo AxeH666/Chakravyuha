@@ -709,3 +709,21 @@ observed. Continue demonstration under EA-01 with this bounded limitation.
 FW-18/FW-20 follow up startup diagnostics and final-source repeated cohorts;
 G14/G16 failures and full acceptance remain unchanged. Exact runs/hashes and
 private retention paths: `docs/evidence/ceo-runtime-readability.json`.
+
+## CEO corrective review — clean-clone build reproducibility not established
+
+DeepSeek review at `4739ae8` found that nested host `__pycache__` files enter the
+evidence image: the observed build has 184 files, including bytecode outside the
+committed-source fingerprints. The correction makes that copied public tree
+readable; it does not remove host caches. Local test results remain observations
+of the recorded images, not proof of a byte-identical clean-clone build.
+Separately, `runtime/Dockerfile` and `runtime/PQC.Dockerfile` still copy public
+files without mode normalization before UID 1000. Their current inputs were
+readable and the native tests passed; a restrictive checkout could reproduce the
+same failure class there. No native failure of those sibling images was observed.
+
+These are non-blocking findings for this focused local demonstration under EA-01,
+not resolved build invariants. Follow-up: exclude host caches, normalize/check
+public source modes in all relevant images, and compare clean and restrictive
+checkouts with focused native tests. FW-20 tracks this prerequisite before formal
+benchmark source/image qualification. Review: `docs/reviews/ceo-runtime-readability-review.md`.

@@ -357,7 +357,8 @@
       "result_basis": "child report; collection is not independent security acceptance",
       "run_id": "a199e21250ff4da9a53446de054f420c",
       "source_fingerprints_verified": 125,
-      "timed_out": false
+      "timed_out": false,
+      "committed_operations": 112
     },
     "change": "Normalize only public framework files/directories inside the image; non-root user and private mounts unchanged.",
     "demos": [
@@ -688,5 +689,40 @@
   "verified_results_sha256": "30e89de9626e8983b01959a5e86ecdb730f40dd49f801cedb1a1eb83b45a6d96",
   "product_acceptance": "INCOMPLETE",
   "full_benchmark_ready": false,
-  "unknown_startup_failure": "First original-source demo failed during Compose up; stderr was suppressed. No causal attribution to the readability defect. Retained unchanged."
+  "unknown_startup_failure": "First original-source demo failed during Compose up; stderr was suppressed. No causal attribution to the readability defect. Retained unchanged.",
+  "unit_tests": {
+    "initial": {
+      "count": 309,
+      "result": "PASS",
+      "stderr_sha256": "e34935af5a57ee6c1654e7f571ea59891aa8c2c6ef2851f85117da5bcdede833"
+    },
+    "corrected": {
+      "count": 309,
+      "result": "PASS",
+      "stderr_sha256": "3ac0def346825cb3e8274c3e74a44d36c1d4f2bced23f38eb69e5bc6d3075fe3"
+    }
+  },
+  "fresh_stolen_grant_observation": {
+    "source_revision": "0ef92f7257417f63c9c3f5f454b0a21779923e63",
+    "run_id": "de55dc0969224e09bf77ba571ecbec67",
+    "artifact_sha256": "9972f6e44e8f80f24757dc6d59a20c0e922d4cd6ae6e69fdf9da6548b0b94326",
+    "observation": {
+      "classification": "real synthetic protected fixture",
+      "in_scope_plaintext_bytes": 165,
+      "out_of_scope_plaintext_bytes": 0,
+      "resource": "customer_a",
+      "status": 200
+    }
+  },
+  "retained_helper_failure": {
+    "scope": "historical image IDs unavailable; no permission comparison completed",
+    "cleanup_verified": true,
+    "private_directory": ".local/ceo-validation-20261025-171532/image-permissions-unavailable-images",
+    "artifacts": {
+      "image-permissions-proof.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "image-permissions-proof.json": "1165f94db48b291862df934944ba8d50741663b488d4a948c0090e70debf2492",
+      "disposition.json": "75b7863e5b5acdb198e1e1a871d55c319475e6e655055f15002fde8f7da5adbb",
+      "image-permissions-proof.stderr": "7fc9d419dcdd083415d1b15bd437a5093180b544a4189cdd147a0dc3b81bf100"
+    }
+  }
 }

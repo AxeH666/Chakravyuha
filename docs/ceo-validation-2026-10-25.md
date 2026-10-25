@@ -45,7 +45,9 @@ deception, actual controlled process termination, remote access revocation while
 the remote process survives, offline DRONA/broker rejection and signed incident
 reporting. Seven visible rings do not establish complete live telemetry coverage.
 An attacker with a still-valid scoped credential can read authorized data (the
-resource test observed 165 in-scope plaintext bytes); decoy avoidance and bounded
+fresh resource test at `0ef92f7`, run `de55dc0969224e09bf77ba571ecbec67`,
+observed 165 in-scope plaintext bytes; see `fresh_stolen_grant_observation`
+in the corrective evidence); decoy avoidance and bounded
 availability remain relevant. No external target or live DRONA provider was used.
 
 Two corrected walkthrough passes establish observed local repeatability, not a
@@ -55,10 +57,16 @@ scorecard. Complete final-source matched benchmarks, broader scenario/exposure
 and benign cohorts, native Linux, independent evidence/backup custody and an
 approved live DRONA provider are still required. Full benchmarking is not ready.
 
-The final exact-head designated DeepSeek review and merge are recorded on the
-corrective GitHub PR and in the private closure record. This document records
+The final exact-head designated DeepSeek review and merge will be recorded on
+the corrective GitHub PR and in the private closure record before handoff. This document records
 executed checks, not advance approval. Subsequent documentation-only changes do
 not change the tested runtime inputs. The CEO's desktop launcher and local report
 folder are owner-side convenience artifacts; they contain no credentials and
 are not a new product feature. Closing the demo window cleans its owned fixtures;
 reopening the launcher creates a fresh isolated demonstration.
+
+Independent review found two non-blocking build limitations: nested host Python
+bytecode is included in these images, outside the committed source fingerprints;
+two sibling images still depend on readable host checkout modes. Both are retained
+in LIMITATIONS/Future Work. Local repeated success does not establish clean-clone
+image reproducibility. See [retained review](reviews/ceo-runtime-readability-review.md).

@@ -674,7 +674,8 @@ retained one startup failure and one pass. Focused diagnosis reproduced non-root
 source unreadability. Corrective branch `fix/runtime-source-readability` changes
 only public image file modes. At `8d9cb28`: 309 unit, 44 business, six image checks
 and two separate 49-browser/native + 24-PQC walkthroughs passed; cleanup verified.
-Exact-head DeepSeek review/merge is required and recorded on the corrective PR
-and private closure, not inferred from these tests. This is no new component.
+DeepSeek approved `4739ae8` with non-blocking build findings. The documentation
+response requires final-head confirmation before merge; that confirmation and
+merge will be recorded on the corrective PR/private closure. This is no new component.
 See [CEO validation](docs/ceo-validation-2026-10-25.md). Original failures and
 unknown Compose startup cause remain; full product acceptance stays incomplete.

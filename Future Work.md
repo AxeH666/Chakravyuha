@@ -525,3 +525,13 @@ counting every attempt. This is necessary for G14/G16 and reproducible PR26
 demonstrations. Prerequisites: retained diagnostics, controlled serialized native
 fixtures and benchmark environment; native Linux and independent custody remain
 separately NOT TESTED. No extra PR13 pressure runs are requested by this entry.
+
+FW-20 — DEFERRED, CEO independent-review build findings. Exclude nested host
+bytecode from build contexts, normalize/check public source modes in the sibling
+base/PQC images, and validate clean/restrictive checkouts with source/image
+fingerprints. Necessary for PR24/26 replay and formal benchmark reproducibility;
+current same-host passes do not prove clean-clone image equivalence. Requires a
+focused reviewed build correction and serialized native rebuild checks, while
+preserving UID1000, read-only runtime roots and private mounts. Review at `4739ae8`
+classified both findings non-blocking for this local demonstration; neither is
+claimed resolved.
