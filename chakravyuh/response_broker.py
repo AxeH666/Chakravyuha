@@ -125,7 +125,7 @@ class Broker:
             raise BrokerDenied("finite request required")
         if payload["action"] != "revoke_family" and not identifier(payload["instance"], 64):
             raise BrokerDenied("registered runtime instance required")
-        target = self.targets.get(payload["family"])
+        target = self._targets.get(payload["family"])
         if (target is None or set(target) != {"principal", "epoch", "instance"}
                 or payload["instance"] != target["instance"]):
             raise BrokerDenied("target not registered")
@@ -251,7 +251,7 @@ class Broker:
                 if self.db.in_transaction: self.db.execute("ROLLBACK")
                 raise
             try:
-                receipt = self.registry.revoke(family=payload["family"], expected_epoch=self.targets[payload["family"]]["epoch"])
+                receipt = self.registry.revoke(family=payload["family"], expected_epoch=self._targets[payload["family"]]["epoch"])
                 if payload["action"] != "revoke_family":
                     self.runtime_supervisor.execute(payload)
                 self._transition(request_id, "executed", {"registry_state": receipt["registry_state"],

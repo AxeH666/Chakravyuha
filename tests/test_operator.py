@@ -86,4 +86,21 @@ class ReportTests(unittest.TestCase):
         self.assertNotIn(b'<script>',raw);self.assertNotIn(b'<img',raw);self.assertIn(b'&lt;script&gt;',raw)
 
 
+class AuditIsolationTests(unittest.TestCase):
+    def test_independent_incident_audit_chains_do_not_leak_other_actor(self):
+        import sqlite3
+        import threading
+        from chakravyuh.operator_api import OperatorAPI, AUDIT_DOMAIN
+        api=OperatorAPI.__new__(OperatorAPI)
+        api.db=sqlite3.connect(':memory:');api.db.row_factory=sqlite3.Row
+        self.addCleanup(api.db.close);api.lock=threading.RLock();api.key=Ed25519PrivateKey.generate()
+        api.db.execute('CREATE TABLE journal(sequence INTEGER,incident TEXT,envelope TEXT,PRIMARY KEY(incident,sequence))')
+        api._audit('first','a'*32,'execute','requested','1'*32)
+        api._audit('private_other','b'*32,'reset','requested','2'*32)
+        api._audit('first','a'*32,'execute','returned','3'*64)
+        rows=api.journal('a'*32)
+        self.assertEqual(len(rows),2);self.assertNotIn('private_other',json.dumps(rows))
+        reports.verify_stream(rows,api.key.public_key(),AUDIT_DOMAIN,{'count':2,'head':reports.digest(rows[-1])})
+
+
 if __name__=='__main__': unittest.main()

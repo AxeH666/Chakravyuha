@@ -44,7 +44,9 @@ prevent polling from needlessly consuming the signed journal.
 `NativeReport` verifies live collector signatures/checkpoint and response
 correlations, the broker chain, the owner runtime registry and independent
 response-byte observations. The export preserves signed source streams plus
-operator audit. Download verification requires separately pinned public keys
+the selected incident’s audit chain, excluding other incidents. Native fixture
+streams are owner-assigned as a whole to one incident; per-request partitioning
+of a shared fixture is not claimed. Download verification requires separately pinned public keys
 and tails; keys embedded in a document cannot authenticate themselves. Derived
 coverage and byte totals are recomputed; missing network/rotation/DRONA evidence
 is UNKNOWN. Native per-source validators accept only redacted telemetry. No

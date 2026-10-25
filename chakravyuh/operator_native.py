@@ -50,7 +50,7 @@ class NativeReport:
 
     def bind_audit(self,api):
         from chakravyuh.operator_api import AUDIT_DOMAIN
-        self.audit=api.journal
+        self.audit=lambda:api.journal(self.id)
         fields={'sequence','previous','recorded_ns','actor','incident','operation','state','reference'}
         self.sources['operator']=Source(api.key.public_key(),AUDIT_DOMAIN,'session',lambda v:set(v)==fields)
 

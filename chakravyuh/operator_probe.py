@@ -109,6 +109,8 @@ def run():
         _,custody=trap_registry.paths(managed);checkpoint=custody/'checkpoint.json';hidden=custody/'checkpoint.operator-fault'
         checkpoint.rename(hidden)
         try:
+            unavailable=call('GET',root+'report')
+            check('unavailable_native_evidence_returns_unknown',unavailable[0]==503 and unavailable[1]['state']=='unknown')
             failed=action('execute')[1];report['pre_dispatch_fault']=failed
             check('native_dependency_outage_does_not_become_stale_authority',failed['state']=='approved' and failed['result']['dispatched'] is False)
             check('outage_did_not_stop_instance',runtime.ensure_owned(managed,descriptor['container_id'])['State']['Running'])
@@ -136,6 +138,7 @@ def run():
         before=set(directory.glob('*.json'));status,reset=call('POST',root+'reset','operator',reset_body);report['reset']=reset
         check('native_reset_replaces_only_registered_disposable',status==200 and reset['state']=='reset_observed' and reset['replacement']['container_id']!=descriptor['container_id'])
         check('evidence_archived_before_reset',bool(before) and all(p.exists() for p in before))
+        check('reset_operation_identity_cannot_change_target',call('POST',root+'reset','operator',dict(reset_body,expected_instance='f'*32))[0]==409)
         replay=call('POST',root+'reset','operator',reset_body)[1]
         check('reset_replay_returns_original_receipt_without_second_reset',replay==reset and trap_lab.observe(managed,reset['replacement'])['State']['Running'])
         current=action('reconcile')[1]

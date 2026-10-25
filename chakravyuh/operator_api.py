@@ -70,9 +70,11 @@ class OperatorAPI:
         self.db = sqlite3.connect(path,timeout=2,isolation_level=None,check_same_thread=False)
         self.db.row_factory = sqlite3.Row
         self.db.executescript('''PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL;
-            CREATE TABLE IF NOT EXISTS journal(sequence INTEGER PRIMARY KEY,envelope TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS journal(sequence INTEGER NOT NULL,incident TEXT NOT NULL,envelope TEXT NOT NULL, PRIMARY KEY(incident,sequence));
             CREATE TABLE IF NOT EXISTS mutations(id TEXT PRIMARY KEY, incident TEXT NOT NULL, actor TEXT NOT NULL,
                 operation TEXT NOT NULL, body_hash TEXT NOT NULL, result TEXT);''')
+        columns={r[1] for r in self.db.execute('PRAGMA table_info(journal)')}
+        if columns!={'sequence','incident','envelope'}: self.db.close();raise ValueError('operator audit schema mismatch')
         api = self
         class Handler(http.server.BaseHTTPRequestHandler):
             def log_message(self,*_): pass
@@ -98,7 +100,7 @@ class OperatorAPI:
                     if self.command=='GET' or account.role=='operator': self.server.extend_export(self.connection)
                     status, value, content_type = api.dispatch(account,self.command,self.path,body)
                 except APIError as error:
-                    status,value,content_type=error.status,{'state':'denied','reason':error.reason},'application/json'
+                    status,value,content_type=error.status,{'state':'unknown' if error.status==503 else 'denied','reason':error.reason},'application/json'
                 except (ValueError,TypeError,KeyError):
                     status,value,content_type=400,{'state':'denied','reason':'invalid request'},'application/json'
                 except Exception:
@@ -125,9 +127,13 @@ class OperatorAPI:
         self.server.server_close()
         with self.lock: self.db.close()
 
-    def journal(self):
+    def journal(self,incident=None):
         with self.lock:
-            return [json.loads(r[0]) for r in self.db.execute('SELECT envelope FROM journal ORDER BY sequence')]
+            if incident is None:
+                rows=self.db.execute('SELECT envelope FROM journal ORDER BY incident,sequence')
+            else:
+                rows=self.db.execute('SELECT envelope FROM journal WHERE incident=? ORDER BY sequence',(incident,))
+            return [json.loads(r[0]) for r in rows]
 
     def authenticate(self, header):
         if not re.fullmatch('Bearer [a-f0-9]{64}',header): raise APIError(401,'authentication required')
@@ -138,16 +144,17 @@ class OperatorAPI:
         return matched
 
     def _audit(self,actor,incident,operation,state,reference):
-        row=self.db.execute('SELECT sequence,envelope FROM journal ORDER BY sequence DESC LIMIT 1').fetchone()
+        row=self.db.execute('SELECT sequence,envelope FROM journal WHERE incident=? ORDER BY sequence DESC LIMIT 1',(incident,)).fetchone()
         sequence=row['sequence']+1 if row else 1
         if sequence>8192: raise APIError(503,'operator audit capacity')
         value={'sequence':sequence,'previous':hashlib.sha256(row['envelope'].encode()).hexdigest() if row else '0'*64,
             'recorded_ns':time.time_ns(),'actor':actor,'incident':incident,'operation':operation,'state':state,'reference':reference}
         envelope={'value':value,'signature':self.key.sign(AUDIT_DOMAIN+canonical(value)).hex()}
-        self.db.execute('INSERT INTO journal VALUES (?,?)',(sequence,canonical(envelope).decode()))
+        self.db.execute('INSERT INTO journal VALUES (?,?,?)',(sequence,incident,canonical(envelope).decode()))
 
     def archive(self,incident):
-        report=incident.report() # callback must independently verify pinned sources
+        try: report=incident.report() # callback must independently verify pinned sources
+        except Exception as error: raise APIError(503,'incident evidence unavailable') from error
         if report['value']['incident_id'] != incident.id: raise APIError(503,'incident evidence mismatch')
         raw=canonical(report)
         if len(raw)>8*1024*1024: raise APIError(503,'report capacity')
