@@ -776,3 +776,9 @@ Owner asked for fresh hidden-entry credential. The focused recovery preserves ol
 signed files in place, unchanged ledger and approved limits, creates one signed
 new generation, and refuses interrupted native cases. Tests/review pending; no
 second paid call. Public failure evidence: `docs/evidence/drona-live-pilot-auth-failure.json`.
+
+PR32 validation at `f3153d4`: 348 unit and 42 local TLS checks PASS, zero new
+provider calls. Actual pilot/plan hashes and one USD0.008 reservation are unchanged.
+Evidence: `docs/evidence/drona-auth-recovery-qualification.json`. Offline validation
+is complete; independent review/merge remain pending, valid-key/live completion
+blocked. No native acceptance rerun is claimed for this credential/runner change.

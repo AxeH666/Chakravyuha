@@ -849,3 +849,9 @@ partial-row/deadline robustness and wider manifest coverage remain deferred.
 PR31's first native-precondition failure remains UNKNOWN in cause/classification;
 calling it purely an availability failure is not established by its incomplete
 observations. Later success does not erase it. Full acceptance remains incomplete.
+
+PR32 validation at `f3153d4`: 348 unit and 42 local TLS checks PASS, zero new
+provider calls. Actual pilot/plan hashes and one USD0.008 reservation are unchanged.
+Evidence: `docs/evidence/drona-auth-recovery-qualification.json`. Offline validation
+is complete; independent review/merge remain pending, valid-key/live completion
+blocked. No native acceptance rerun is claimed for this credential/runner change.

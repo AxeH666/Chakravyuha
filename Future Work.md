@@ -621,3 +621,9 @@ wording; bind diagnostic harness hashes inside signed reports. These affect
 future diagnostic reliability/provenance (PR31/32, FW-06/18/20), not an exemption
 from security gates. Prerequisites: focused implementation, fault regression and
 final-head review. Existing failures and unavailable logging-driver evidence stay.
+
+PR32 validation at `f3153d4`: 348 unit and 42 local TLS checks PASS, zero new
+provider calls. Actual pilot/plan hashes and one USD0.008 reservation are unchanged.
+Evidence: `docs/evidence/drona-auth-recovery-qualification.json`. Offline validation
+is complete; independent review/merge remain pending, valid-key/live completion
+blocked. No native acceptance rerun is claimed for this credential/runner change.
