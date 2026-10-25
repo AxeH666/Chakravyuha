@@ -47,6 +47,11 @@ remain missing; diagnostic runs are not full benchmark acceptance.
 
 First focused branch prepares dedicated key entry and records verified public
 Fireworks configuration. No key value read by the agent; no provider request or
-new native suite executed yet. The 11 focused DRONA/setup unit tests passed.
-Independent review and merge are pending. Live response accounting and the
+new container suite executed yet. At `7147566`, all 313 unit tests and 27 local
+TLS protocol checks passed (runtime/test source clean). The earlier working-tree
+protocol run also passed and remains privately retained with its dirty flag.
+Evidence: [preparation checks](evidence/drona-activation-preparation.json).
+Independent review and merge are pending; final review/closure belongs to the
+GitHub PR and private closure record, without changing an approved head.
+Live response accounting and the
 adversarial runner remain subsequent work, not implemented by this preparation.

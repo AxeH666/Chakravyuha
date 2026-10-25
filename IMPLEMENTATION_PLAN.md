@@ -5,7 +5,9 @@ owner's goal objective. Initial baseline is merged main `d501a96`. See
 [prioritized stabilization plan](docs/post-poc-stabilization.md) and
 [Fireworks activation](docs/drona-fireworks-activation.md). First focused branch
 `fix/drona-live-evaluation` prepares safe dedicated credential entry and records
-the verified candidate; 11 focused unit tests pass. Budget/data approval, live
+the verified candidate; 313 unit tests and 27 local TLS protocol checks pass at
+`7147566` (runtime/test source clean; zero provider calls). Evidence:
+`docs/evidence/drona-activation-preparation.json`. Budget/data approval, live
 response accounting, actual-provider evaluation and independent review remain
 pending. No live DRONA calls or new security-acceptance PASS are claimed.
 
