@@ -42,6 +42,17 @@ class BrokerFacadeTests(unittest.TestCase):
         self.assertEqual(self.broker.execute(request['request_id'])['state'],'stale')
         self.assertEqual(self.registry.calls,0)
 
+    def test_known_retired_instance_is_stale_before_runtime_lookup(self):
+        import contextlib
+        from chakravyuh.supervisor import Supervisor
+        supervisor=Supervisor({}); descriptor={'id':'d'*32,'slot':'controlled-agent'}
+        with patch.object(supervisor,'_target',return_value=({},descriptor)), \
+             patch('chakravyuh.trap_registry.locked',return_value=contextlib.nullcontext()), \
+             patch('chakravyuh.trap_lab.current',return_value={'descriptor':descriptor,'action':'removed'}), \
+             patch('chakravyuh.trap_lab.observe') as observe:
+            with self.assertRaises(ValueError): supervisor.validate({'action':'stop_instance'})
+            observe.assert_not_called()
+
     def test_native_rejection_and_lost_result_are_distinct(self):
         from chakravyuh.sessions import Denied
         request=self.broker.propose(self.proposal())
@@ -80,6 +91,14 @@ class ReportTests(unittest.TestCase):
             with self.assertRaises(ReportDenied): reports.verify(v,self.key.public_key(),self.sources,{'observer':self.tail})
         with self.assertRaises(ReportDenied): reports.verify(self.report,self.source.public_key(),self.sources,{'observer':self.tail})
         with self.assertRaises(ReportDenied): reports.verify(self.report,self.key.public_key(),self.sources,{})
+
+    def test_unknown_observer_cannot_be_hidden_by_a_second_observer(self):
+        first=copy.deepcopy(self.entry['value']);first['classification']='unknown'
+        entry=reports.observation(first,self.source)
+        snapshots={'unknown':{'entries':[entry],'tail':{'count':1,'head':reports.digest(entry)}},
+            'known':{'entries':[self.entry],'tail':self.tail}}
+        source=self.sources['observer']
+        with self.assertRaises(ReportDenied): reports.build('a'*32,snapshots,{'unknown':source,'known':source},self.key)
 
     def test_export_html_cannot_execute_hostile_text(self):
         raw=reports.html_report({'value':'</pre><script>alert(1)</script><img src=x onerror=alert(1)>'})

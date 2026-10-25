@@ -37,8 +37,10 @@ class Supervisor:
         try:
             with trap_registry.locked(manifest):
                 entry = trap_lab.current(manifest, descriptor["slot"], descriptor["id"])
+                if entry["descriptor"] != descriptor or entry["action"] != "started":
+                    raise ValueError("runtime target is not active")
                 info = trap_lab.observe(manifest, descriptor)
-                if entry["descriptor"] != descriptor or entry["action"] != "started" or not info["State"]["Running"]:
+                if not info["State"]["Running"]:
                     raise ValueError("runtime target is not active")
         except (runtime.RuntimeFailure, OSError) as error:
             raise SupervisorUnavailable("runtime identity unverified") from error

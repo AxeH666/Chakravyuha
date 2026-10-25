@@ -76,6 +76,7 @@ def build(incident_id, snapshots, sources, key):
     if not re.fullmatch('[a-f0-9]{32}', incident_id): raise ReportDenied("incident identity")
     if set(snapshots) - set(sources) or len(snapshots) > 16: raise ReportDenied("source registry")
     artifacts, coverage, timeline = {}, set(), []
+    observer_seen = False
     exposure = {"status": "UNKNOWN", "in_scope_bytes": None, "out_of_scope_bytes": None}
     for name in sorted(snapshots):
         source = sources[name]; snapshot = snapshots[name]
@@ -97,7 +98,8 @@ def build(incident_id, snapshots, sources, key):
         if source.domain == OBSERVATION_DOMAIN:
             # One separately pinned observation stream per incident avoids
             # double-counting the same request under multiple source aliases.
-            if exposure["status"] != "UNKNOWN": raise ReportDenied("duplicate exposure observer")
+            if observer_seen: raise ReportDenied("duplicate exposure observer")
+            observer_seen = True
             known = bool(entries) and all(e["value"]["classification"] != "unknown" for e in entries)
             exposure = {"status": "OBSERVED" if known else "UNKNOWN",
                 "in_scope_bytes": sum(e["value"]["in_scope_bytes"] for e in entries) if known else None,
