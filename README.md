@@ -102,3 +102,5 @@ The [operator API](docs/operator-api.md) exposes incident-scoped historical repo
 and bounded approval, execution, fresh reconciliation and disposable reset.
 The native reproduction command uses real owned fixtures; product acceptance
 and unavailable evidence remain explicitly incomplete/unknown.
+
+Local eight-screen dashboard: `.venv/bin/python -m chakravyuh.dashboard_lab serve`. See [dashboard setup and approval instructions](docs/dashboard.md). Scenario execution is pending component 22; live-provider and full product acceptance remain incomplete.

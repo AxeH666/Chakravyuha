@@ -1,0 +1,64 @@
+# Local Chakra dashboard
+
+Component 21 serves eight screens from the existing loopback TLS operator API.
+The SVG has exactly seven concentric defensive rings, ordered 7 outside to 1
+inside; DRONA is at their exact center and Vault is outside the rings. Changes
+in verified active route versions trigger motion; reduced-motion preferences
+are respected. Missing sources and unavailable dependencies remain UNKNOWN.
+
+The owner setup starts real, uniquely owned Docker fixtures:
+
+```sh
+.venv/bin/python -m chakravyuh.dashboard_lab serve
+```
+
+Startup prints the localhost URL, CA path and private state/credential paths,
+never credential values. Trust only that locally generated CA for this demo.
+Read the viewer or operator token from the printed private credentials file and
+paste it into the login form. Tokens remain in browser memory; no browser storage
+or cookies are used. Ctrl-C cleans only this setup's labeled exact native IDs.
+Business credentials expire after 300 seconds; start a fresh fixture for another
+session. Historical evidence remains labeled historical after expiry.
+
+The operator can submit an independently signed approval for the registered local
+stop request. Generate a 60-second approval from the local owner terminal:
+
+```sh
+.venv/bin/python -m chakravyuh.dashboard_lab approve --state PRIVATE_STATE_DIR --request REGISTERED_REQUEST_ID --output PRIVATE_APPROVAL_FILE
+```
+
+Paste that receipt into the approval dialog, inspect the displayed request and
+instance, then execute. The web service never receives the approval private key.
+The separately registered remote request has deterministic policy approval;
+its result describes protected access loss, not killing a remote process.
+Reset archives evidence before replacing only the registered disposable instance;
+it does not revive old credentials or routes. Reconciliation is explicit and
+point-in-time; a historical verified label is not a continuing guarantee.
+
+Reports verify collector, broker, runtime, owner parsed-record observations,
+routing, Treasury and world signatures before projection. Source keys/domains
+cannot be assigned to two incidents in one API registry. Generic owner-supplied
+callbacks must declare their source identities; they are trusted code, not HTTP
+or model inputs. Pressure/network streams and complete Vault proof are not wired
+into this dashboard fixture. An observed ring indicates historical signed
+records, not complete layer acceptance. Exported record-byte counts are not
+whole-response or wire disclosure measurements. Synthetic previews are compared
+with owner provenance and omit inactive synthetic credential strings.
+
+DRONA defaults offline. The XSS browser fixture supplies an explicitly labeled
+crafted schema reply and does not contact a provider. PA-01 live-provider
+approval remains open. The scenario-runner screen is present but disabled until
+component 22 attaches an owner-registered runner. This is not full eight-screen
+functional acceptance or a full G14/G15/G20 PASS.
+
+Browser verification uses pinned Playwright 1.64.1 and its Chromium revision:
+
+```sh
+uv sync --frozen
+PLAYWRIGHT_BROWSERS_PATH="$PWD/.local/playwright-browsers" .venv/bin/python -m playwright install chromium
+.venv/bin/python -m chakravyuh.dashboard_probe > PRIVATE_REPORT_FILE
+```
+
+See the [official Playwright Python instructions](https://playwright.dev/python/docs/intro).
+Browser traces contain authenticated requests and stay under restrictive ignored
+`.local/pr21-dashboard/`; only reviewed redacted summaries may be published.

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>CHAKRAVYUH · Defensive command</title><link rel="stylesheet" href="/app.css"><script src="/app.js" type="module"></script></head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidebar">
+  <a class="brand" href="#overview"><span class="brand-mark" aria-hidden="true">◉</span><span>CHAKRAVYUH<small>DEFENSIVE COMMAND</small></span></a>
+  <div class="lab-label"><span class="dot"></span> LOCAL SYNTHETIC LAB</div>
+  <nav aria-label="Main navigation">
+    <a href="#overview" data-screen="overview"><span>01</span>Overview</a>
+    <a href="#seven-layer" data-screen="seven-layer"><span>02</span>Seven-Layer View</a>
+    <a href="#rotating-world" data-screen="rotating-world"><span>03</span>Rotating World</a>
+    <a href="#deception" data-screen="deception"><span>04</span>Deception Lab</a>
+    <a href="#drona" data-screen="drona"><span>05</span>DRONA Guardian</a>
+    <a href="#simulation" data-screen="simulation"><span>06</span>Attack Simulation Lab</a>
+    <a href="#vault" data-screen="vault"><span>07</span>Vault &amp; Security</a>
+    <a href="#incident-reports" data-screen="incident-reports"><span>08</span>Incident Reports</a>
+  </nav>
+  <div class="sidebar-foot"><p>Seven layers.<br>Independent authority.</p><span class="pill unknown">Acceptance incomplete</span><small>Evidence describes observations.<br>It does not guarantee protection.</small></div>
+</aside>
+<div class="workspace">
+  <header class="topbar"><div><span class="eyebrow">COMMAND WORKSPACE</span><span id="connection" class="connection unknown">Disconnected</span></div><div class="toolbar"><label class="sr-only" for="incident">Incident</label><select id="incident" aria-label="Incident"><option value="">No incident selected</option></select><button id="refresh" class="quiet" type="button">↻ Refresh evidence</button><button id="disconnect" class="quiet" type="button">Disconnect</button></div></header>
+  <section id="login" class="login"><div><span class="eyebrow">OWNER-AUTHORIZED ACCESS</span><h2>Connect to your evidence.</h2><p>Use the scoped access token from your local owner setup. It stays in memory for this tab.</p></div><form id="connect-form"><label for="access-token">Access token</label><input id="access-token" type="password" autocomplete="off" spellcheck="false" required maxlength="64" placeholder="Scoped viewer or operator token"><button type="submit">Connect</button></form></section>
+  <div id="notice" role="status" aria-live="polite"></div>
+  <main id="main" tabindex="-1"></main>
+  <footer class="workspace-foot"><span>CHAKRAVYUH / PROOF OF CONCEPT</span><span id="snapshot-label">No evidence loaded</span><span>Live provider acceptance: NOT TESTED</span></footer>
+</div>
+<dialog id="approval-dialog"><form id="approval-form"><span class="eyebrow">INDEPENDENT OPERATOR APPROVAL</span><h2>Submit a signed approval</h2><p id="approval-intent"></p><p>The signature must bind this request, policy and expiry. A model recommendation cannot approve it.</p><label for="approval-json">Signed approval JSON</label><textarea id="approval-json" rows="8" maxlength="8192" required autocomplete="off" spellcheck="false"></textarea><div class="dialog-actions"><button id="cancel-approval" type="button" class="quiet">Cancel</button><button type="submit">Submit approval</button></div></form></dialog>
+</body></html>

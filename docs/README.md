@@ -45,3 +45,5 @@ the same repository account.
 - `drona-adapter.md`: minimal evidence, provider transport/budgets, read-only CLI and offline/native validation boundaries (PR19).
 
 - `operator-api.md`: incident grants, finite controls, historical signed exports and native verification (PR20).
+
+- `dashboard.md`: local eight-screen Chakra View, private owner setup, independent approval and browser proof boundaries (PR21).
