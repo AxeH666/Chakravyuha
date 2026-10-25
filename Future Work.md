@@ -298,3 +298,15 @@ measurements; requires routed worlds, a blind test protocol and actual agents.
 PR14 coherence remains separately measurable. Also complete exact ASVS5.0.0
 requirement-ID mapping for the operator API in PR20–23; the reference map is
 currently a scoped plan, not certification or completed ASVS coverage.
+
+FW-19 — DEFERRED (EA-01, 25 October 2026): repair component 15's operator rollback
+ABA and repeated-rollback ancestry semantics before broker automation uses them.
+Why: restoring the old CAS version admits an old operator expectation; the next
+rollback may revisit a newer world. Affects PR15/17/18 and scenario C/G14. Requires
+unique transition IDs (or pointer hashes), explicit ancestry, healthy-world native
+repeated rollback and stale-operator-request tests, plus final-head independent
+review. PR16 uses fresh creation/current bindings only. This is a bounded known
+correctness defect, not a passing invariant; details and continuation rationale
+are in LIMITATIONS.md and the DeepSeek prerequisite review. Historical PR15 report
+commit attribution is also unreliable; preserve it and obtain a newly attributable
+native router run with the next relevant integration check.

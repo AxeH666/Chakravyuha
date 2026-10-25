@@ -75,9 +75,11 @@ it), `audit_degraded` verified on the response (failing audit write → flag
 present; healthy log → absent), rollback TTL preserved, fixture container IDs
 recorded, component_result computed after cleanup, and the review record
 rewritten with the accurate five-round history and no pre-asserted verdict.
-The evidence report records `reviewed_head` (the source head the probe
-executed) plus `source_inputs` fingerprints and `run_timestamp`; the
-evidence-only commit after it changes no probed file.
+Correction, 25 October 2026: the report records `reviewed_head` plus
+`source_inputs` fingerprints and `run_timestamp`, but that head does not match
+the recorded probe hash. The raw artifact is retained unchanged; its file hashes
+match `e7a525c`, while the exact clean-checkout run revision is unverified.
+See `pr16-prerequisite-review.md`; the former clean-head attribution was wrong.
 
 ## Round 7 — head `ef4ae3d…`: REQUEST-CHANGES (record accuracy + counts)
 
@@ -108,8 +110,8 @@ round-8 correction delta at `c67bc6dfae…` and confirmed at the docs-only
 follow-up head, with the merge-record conditions applied: the verdict and the
 exact reviewed hash `fb87641ff1e82681fb82dc272c3788d180ff9ca5` are recorded
 here and in the `IMPLEMENTATION_PLAN.md` ledger row; the follow-up commit is
-documentation-only. PR15 was merged into `main` at `fb87641ff1e…` (verified on
-origin). Component approval only — no full product scorecard PASS is claimed.
+documentation-only. Component 15 reached `main` by fast-forward through `fb87641ff1e…`.
+Correction: GitHub inspection found no PR #15; this was not a GitHub PR merge. Component approval only — no full product scorecard PASS is claimed.
 
 ## Scope
 

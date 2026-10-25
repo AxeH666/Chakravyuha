@@ -27,3 +27,10 @@ document bounded unresolved issues instead of delaying the PoC. Affects PR14–2
 component merge dispositions and documentation. EA-01 records the answer;
 AGENTS.md applies it. Continue local implementation/review/merge sequentially;
 failed scorecard gates remain visible. No new permission is needed for this path.
+
+PA-05 — ANSWERED, 25 October 2026 (Asia/Kolkata). Owner explicitly retained
+the designated DeepSeek reviewer after being offered a separate Codex reviewer.
+The configured Fireworks/OpenCode route was available and completed the component
+15 prerequisite review. Continue using that route for final pushed-head reviews;
+no alternate reviewer model was substituted. This does not authorize live DRONA
+calls or change PA-01.

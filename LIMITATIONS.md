@@ -191,3 +191,38 @@ progress while a peer would still drip.
   folded into PR25 via `FW-01 — DEFERRED` in `Future Work.md` (cross-referenced
   there). Full v1.0 acceptance remains incomplete regardless of local fixture
   outcomes.
+
+## Component 15 — operator rollback reuses its compare-and-swap version
+
+Observed by the designated DeepSeek prerequisite reviewer at `e7a525c`:
+`Router.rollback` restores the prior route's version. After A→B→A, an operator
+expectation captured at the first A can match again (ABA), and another rollback
+can select B. The existing single-rollback test does not establish unique
+transition identity or monotonic rollback ancestry. See
+`docs/reviews/pr16-prerequisite-review.md` (B1).
+
+Impact: stale **operator-authorized** mutations may succeed and select a prior
+registered healthy world. The live registry, family checks, fixed world allowlist,
+health check and independent real authorization still apply. This is a known
+correctness defect, not an unexplained platform issue or a passed invariant.
+There is no observed external authorization bypass. Cause is known: reused
+`route_version` in the CAS and newest-first historical target selection.
+
+EA-01 continuation disposition: PR16 uses fresh route creation and current
+verified bindings; it does not use rollback. Continue that component with this
+bounded defect disclosed, subject to its independent review. Before automated
+broker-driven rotation/rollback relies on this interface, implement a unique CAS
+transition identity and explicit rollback ancestry, and execute ABA/repeated-
+rollback tests with healthy worlds. FW-19 tracks PR17/18 and full scenario C/G14.
+No old assertion or failed observation is removed or declared passed.
+
+## Component 15 — historical evidence commit attribution is inconsistent
+
+The retained `docs/evidence/pr15-router.json` has 42 true checks and source hashes
+matching pre-PR16 `e7a525c`, but its `reviewed_head` does not match its probe hash.
+The exact clean-checkout revision of that historical execution is unverified.
+The original artifact is unchanged. Corrective documentation relies on file
+fingerprints and distinguishes the fresh 174-test run at `e7a525c`; it does not
+invent a replacement run head. Component 15 is present on remote main by fast-
+forward; GitHub has PRs #1–14 and no PR #15 as of this inspection. Future component
+numbers and actual GitHub PR numbers must therefore be recorded separately.

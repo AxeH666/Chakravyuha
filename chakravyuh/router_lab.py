@@ -165,6 +165,9 @@ class RoutingService:
         self.rotation_lock = threading.Lock()
         self.health = HealthMonitor(self.worlds)
         self._servers = []
+        # Optional owner-enabled PR16 read-only mixed view. No new upstream
+        # credential, decrypt capability or client-selected backend is added.
+        self.treasury = None
 
     # -- branch execution --------------------------------------------------
 
@@ -180,6 +183,8 @@ class RoutingService:
                     "route_version": None, "world_version": None, "at": round(time.time(), 3)}
         outcome = None
         try:
+            if self.treasury is not None and self.treasury.reuse(token, correlation):
+                raise Denied("synthetic credential has no authority")
             with self.registry.guard(token) as subject:
                 family = subject["family"]
                 decision["family"] = family
@@ -211,6 +216,8 @@ class RoutingService:
                                         route_version=decision["route_version"]))
         except Denied:
             outcome = (401, {"outcome": "denied", "reason": "credential denied", "correlation": correlation})
+        except (RouterFailure, OSError, ValueError):
+            outcome = (503, {"outcome": "unknown", "correlation": correlation})
         finally:
             # Outside the session fence: the audit write must not extend the
             # revoker's lock-hold window. Audit exhaustion (or any audit write
@@ -312,6 +319,7 @@ class RoutingService:
                 body = canonical(payload)
                 self.send_response(status)
                 self.send_header("Content-Type", "application/json")
+                self.send_header("Cache-Control", "no-store")
                 self.send_header("Content-Length", str(len(body)))
                 self.end_headers()
                 self.wfile.write(body)
@@ -328,6 +336,20 @@ class RoutingService:
 
             def dispatch(self):
                 try:
+                    if self.path.startswith("/treasury/"):
+                        self.close_connection = True
+                        if self._peer_cn() != "session-client" or service.treasury is None:
+                            self._reply(403, {"outcome": "denied"})
+                            return
+                        authorization = self.headers.get_all("Authorization", [])
+                        if (len(authorization) != 1 or not authorization[0].startswith("Bearer ")
+                                or self.headers.get("Transfer-Encoding")
+                                or self.headers.get_all("Content-Length", []) not in ([], ["0"])):
+                            self._reply(400, {"outcome": "denied"})
+                            return
+                        status, payload = service.treasury.request(authorization[0][7:], self.command, self.path)
+                        self._reply(status, payload)
+                        return
                     if self.path.startswith(WORKSPACE_PREFIX):
                         if self._peer_cn() != "session-client":
                             self._reply(403, {"outcome": "denied", "reason": "client certificate required"})

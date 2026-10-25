@@ -80,3 +80,8 @@ PoC implementation with the observed availability limitation in `LIMITATIONS.md`
 See the [benchmark reference map](docs/benchmark-reference-map.md) for the intended
 external mappings and the distinction between actual local measurements and
 unexecuted broader validation.
+
+[Poisoned Treasury](docs/poisoned-treasury.md) adds a read-only mixed view with
+independent real-record authorization, signed synthetic lineage and monitored
+honeytokens. Its native reproduction command and remaining limitations are in
+the component document; full product acceptance remains incomplete.
