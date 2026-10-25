@@ -135,7 +135,7 @@ select a backend. Operator mutations (rotate/rollback/current) require the
 operator client certificate on a separate listener. Decisions and decoy
 deliveries are signed, hash-chained and correlated.
 
-Validation status at the PR15 head:31 router state/decision unit checks and172
+Validation status at the PR15 source head (the head the recorded runs executed):32 router state/decision unit checks and173
 total unit checks pass; the 42-check integration probe passes with real
 before(real)/after(synthetic) views, shared decision/decoy correlation IDs,
 cross-scope denials by the independent authorizer, body-carrying write
@@ -154,11 +154,14 @@ The routing ingress uses the PR12 bounded-TLS server (handshake in a bounded
 worker under a deadline), so a silent peer stalls only itself. See
 `evidence/pr15-router.json` (source fingerprints match the probe). Command:
 `.venv/bin/python -m chakravyuh.router_probe`.
-Independent review: first round BLOCKED (bounded-transport and body-handling
-blockers, fixed); second round REQUEST-CHANGES (checkpoint anchor unconfigured
-in runtime paths, commit_transition outside the lock, checkpoint written
-pre-commit, review-record overclaims — all fixed); the independent review
-record is `docs/reviews/pr15-independent-review.md`. No full product scorecard
+Independent review: five rounds to date, all recorded in
+`docs/reviews/pr15-independent-review.md` (round 1 BLOCKED at af6f092:
+bounded transport + body handling; round 2 REQUEST-CHANGES at 216664f:
+checkpoint anchor/locking; round 3 REQUEST-CHANGES at d09247b: stale evidence
++ record accuracy; round 4 REQUEST-CHANGES at 4e69828: record accuracy +
+isolation tests + cleanup enforcement; round 5 REQUEST-CHANGES at 019e2dd:
+test/evidence residue — every finding fixed and re-verified). The final
+verdict at the pushed head is recorded in that file. No full product scorecard
 PASS is claimed. The operator/user separation inside the router is a
 certificate policy check in one trusted process, not an isolation boundary.
 Known bounded deferrals (decoy-branch budgets, revoke-during-routed-flight

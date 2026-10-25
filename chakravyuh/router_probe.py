@@ -80,6 +80,12 @@ def run():
         fixtures.extend([{"project": world_a["project"]}, {"project": world_b["project"]}])
         descriptor_a = world_lab.create(world_a)
         descriptor_b = world_lab.create(world_b)
+        fixture_containers = {world_a["instance"]: set(runtime.run(
+            "docker", "ps", "-aq", "--filter",
+            "label=io.chakravyuh.instance=" + world_a["instance"]).split()),
+            world_b["instance"]: set(runtime.run(
+                "docker", "ps", "-aq", "--filter",
+                "label=io.chakravyuh.instance=" + world_b["instance"]).split())}
 
         bootstrap_tokens = json.loads((state / "bootstrap-credentials.json").read_text())
         credential_a = registry.login(bootstrap_tokens["user-a"])
@@ -391,6 +397,9 @@ def run():
             == identity_at_start[manifest["instance"]]
             for manifest in (auth, world_a, world_b))
         check("real_shell_containers_keep_identity", same_ids)
+        report["fixture_containers"] = {m["instance"]: sorted(ids)
+                                        for m, ids in ((world_a, fixture_containers[world_a["instance"]]),
+                                                       (world_b, fixture_containers[world_b["instance"]]))}
         report["denominators"]["routed_workspace_requests"] = request_count[0]
         report["run_timestamp"] = time.strftime("%Y-%m-%dT%H:%M:%S%z")
         checks["checks_completed"] = True

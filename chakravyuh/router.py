@@ -200,8 +200,9 @@ class Router:
         if not healthy:
             raise RouterFailure("successor health check failed; pointer unchanged")
         family = draft["family"]
+        # The ttl stays in the committed row so a rollback restores the route's
+        # own lifetime instead of silently resetting it to the default.
         value = dict(draft, state="active", expires_at=round(self._now() + draft.get("ttl", 3600), 3))
-        del value["ttl"]
         self.connection.execute("BEGIN IMMEDIATE")
         try:
             current = self.connection.execute("SELECT route_version FROM pointer WHERE family=?",

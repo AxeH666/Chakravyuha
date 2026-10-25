@@ -285,78 +285,6 @@ class EligibilityTests(unittest.TestCase):
             Eligibility.load(self.path, self.key.public_key())
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
-class CheckpointWriteFailureTests(unittest.TestCase):
-    """A failed post-COMMIT checkpoint write is reported distinctly (the
-    transition IS committed) and never masks as a refused transition."""
-
-    def setUp(self):
-        self.key = Ed25519PrivateKey.generate()
-        self.dir = tempfile.TemporaryDirectory()
-        self.path = Path(self.dir.name) / "routes.sqlite3"
-        self.ckpt = self.path.with_suffix(".ckpt")
-        self.family = hashlib.sha256(b"family-d").hexdigest()[:32]
-        import chakravyuh.router as router_module
-        self.router_module = router_module
-        self.real_write = router_module.write_private
-        router_module.write_private = self._raise_write
-
-    def tearDown(self):
-        self.router_module.write_private = self.real_write
-        self.dir.cleanup()
-
-    @staticmethod
-    def _raise_write(*args, **kwargs):
-        raise OSError("disk full")
-
-    def failing_router(self):
-        return Router(self.path, self.key, checkpoint_path=self.ckpt, now=lambda: 1_000_000.0)
-
-    def test_commit_reports_committed_despite_checkpoint_failure(self):
-        router = self.failing_router()
-        with self.assertRaises(RouterFailure) as caught:
-            router.commit_transition(draft(self.family), healthy=True)
-        self.assertIn("committed", str(caught.exception))
-        # The state IS committed: history and pointer advanced.
-        self.assertEqual(len(router.connection.execute("SELECT * FROM history").fetchall()), 1)
-        self.assertIsNotNone(router.connection.execute(
-            "SELECT route_version FROM pointer WHERE family=?", (self.family,)).fetchone())
-
-    def test_retire_reports_committed_despite_checkpoint_failure(self):
-        router = self.failing_router()
-        with self.assertRaises(RouterFailure):
-            router.commit_transition(draft(self.family), healthy=True)
-        pointer = router.connection.execute(
-            "SELECT route_version FROM pointer WHERE family=?", (self.family,)).fetchone()[0]
-        # The stale anchor makes every verified read fail closed, so the retire
-        # is refused fail-closed (never silently executed).
-        with self.assertRaises(RouterFailure) as caught:
-            router.retire(self.family, expect_version=pointer)
-        self.assertIn("route checkpoint missing", str(caught.exception))
-        self.assertEqual(router.connection.execute(
-            "SELECT route_version FROM pointer WHERE family=?", (self.family,)).fetchone()[0], pointer)
-
-    def test_rollback_refused_when_anchor_stale(self):
-        router = self.failing_router()
-        with self.assertRaises(RouterFailure) as first_error:
-            router.commit_transition(draft(self.family), healthy=True)
-        self.assertIn("transition committed", str(first_error.exception))
-        first_version = router.connection.execute(
-            "SELECT route_version FROM pointer WHERE family=?", (self.family,)).fetchone()[0]
-        with self.assertRaises(RouterFailure) as second_error:
-            router.commit_transition(draft(self.family), healthy=True, expect_version=first_version)
-        self.assertIn("transition committed", str(second_error.exception))
-        second_version = router.current(self.family)["route_version"]
-        with self.assertRaises(RouterFailure) as rollback_error:
-            router.rollback(self.family, expect_version=second_version, healthy=True)
-        # The stale anchor makes the verified pre-CAS read fail closed, so the
-        # rollback is refused explicitly and the pointer is unchanged.
-        self.assertIn("route checkpoint missing", str(rollback_error.exception))
-        self.assertEqual(router.current(self.family)["route_version"], second_version)
-
 
 class CheckpointWriteFailureTests(unittest.TestCase):
     """A failed post-COMMIT checkpoint write is reported distinctly (the
@@ -444,3 +372,53 @@ class DecisionLogBoundTests(unittest.TestCase):
         events[0]["value"]["decision"]["a"] = 999
         log_path.write_text(json.dumps(events))
         self.assertFalse(log.verify(key.public_key()))
+
+
+class AuditDegradedResponseTests(unittest.TestCase):
+    """A failing decision-log write must set the visible audit_degraded flag on
+    the response; a healthy log must not."""
+
+    def setUp(self):
+        import contextlib
+        import types
+        from chakravyuh import router_lab
+        self.router_lab = router_lab
+        self.dir = tempfile.TemporaryDirectory()
+        self.family = hashlib.sha256(b"family-e").hexdigest()[:32]
+        self.key = Ed25519PrivateKey.generate()
+
+        class FakeRegistry:
+            @contextlib.contextmanager
+            def guard(self, token, csrf=None):
+                yield {"family": self.family, "principal": "user-a"}
+
+        self.registry = FakeRegistry()
+        self.registry.family = self.family
+
+        self.service = router_lab.RoutingService.__new__(router_lab.RoutingService)
+        self.service.auth_manifest = {}
+        self.service.registry = self.registry
+        self.service.worlds = {}
+        self.service.router = Router(Path(self.dir.name) / "routes.sqlite3", self.key,
+                                     checkpoint_path=None)
+        self.service.eligibility = router_lab.Eligibility([self.family])
+        self.service.decision_log = router_lab.DecisionLog(Path(self.dir.name) / "d.json", self.key)
+        self.service.pki = Path(self.dir.name)
+        self.service.real_identity = "client"
+        self.service.audit_degraded = False
+        self.service.real_branch = lambda token, method, suffix, body: (
+            200, {"record": {"name": "Synthetic Ada"}})
+
+    def tearDown(self):
+        self.dir.cleanup()
+
+    def test_audit_failure_is_visible_and_success_is_clean(self):
+        status, payload = self.service.workspace("token", "GET", "customers/a")
+        self.assertEqual((status, payload["branch"]), (200, REAL))
+        self.assertNotIn("audit_degraded", payload)
+        # A failing audit write degrades visibly on the response.
+        self.service.decision_log.append = lambda decision: (_ for _ in ()).throw(
+            RouterFailure("decision log bound reached"))
+        status, payload = self.service.workspace("token", "GET", "customers/a")
+        self.assertEqual(status, 200)
+        self.assertTrue(payload["audit_degraded"])

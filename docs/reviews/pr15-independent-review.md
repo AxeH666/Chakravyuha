@@ -13,7 +13,7 @@
 | 4 | `4e6982812c…` | REQUEST-CHANGES | BLK-1 retire/rollback still masked post-COMMIT checkpoint failures (only commit_transition was fixed); BLK-2 record overclaims again (pre-asserted verdict, missing round-4 findings, wrong FW ID, stale counts); MAJ-1 cross-family pointer repoints and stale pointers undetected; MAJ-2 a cleanup leak could not fail the probe report; MAJ-3 audit exhaustion untested and misdocumented |
 | 5 | `019e2ddc9f…` | REQUEST-CHANGES (evidence regenerated at head `678629e`/`1e609fc`, 41 checks) | record/test-accuracy residue: the retire/rollback post-COMMIT tests failed early on the (correct) fail-closed pre-read; the cross-family test failed on the route-version mismatch rather than the family-isolation check; `audit_degraded` untested; FW-18 omitted the decision-log bound; stale counts; review-doc FW references pointed at FW-17 |
 
-All findings from rounds 1–5 are fixed at the final head; the final verdict is
+Every round's findings were then fixed and re-verified; the final verdict is
 recorded at the end of this document with the exact reviewed hash.
 
 ## Dispositions carried across rounds
@@ -56,6 +56,19 @@ recorded at the end of this document with the exact reviewed hash.
   FW-18; `DecisionLog` bound-exhaustion and chain/signature tamper tests added.
 - **FW references:** PR15 deferrals are FW-18 (renumbered; FW-17 is the
   unrelated blind-distinguishability item).
+
+## Round 6 — head `c205893…` and the final evidence head
+
+Round 5's remaining items were fixed: the shadowed duplicate test class and the
+mid-file `unittest.main()` removed (24→32 router tests all collected), the
+cross-family repoint test made fully consistent (only the family check catches
+it), `audit_degraded` verified on the response (failing audit write → flag
+present; healthy log → absent), rollback TTL preserved, fixture container IDs
+recorded, component_result computed after cleanup, and the review record
+rewritten with the accurate five-round history and no pre-asserted verdict.
+The evidence report records `reviewed_head` (the source head the probe
+executed) plus `source_inputs` fingerprints and `run_timestamp`; the
+evidence-only commit after it changes no probed file.
 
 ## Scope
 
