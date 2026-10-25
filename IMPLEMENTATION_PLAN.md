@@ -782,3 +782,50 @@ provider calls. Actual pilot/plan hashes and one USD0.008 reservation are unchan
 Evidence: `docs/evidence/drona-auth-recovery-qualification.json`. Offline validation
 is complete; independent review/merge remain pending, valid-key/live completion
 blocked. No native acceptance rerun is claimed for this credential/runner change.
+
+PR32 merged as `b950fdd` after exact-head DeepSeek PASS-with-non-blocking-findings
+at `4887d14`; both feature branches deleted. See `docs/reviews/pr32-independent-review.md`.
+No fresh dedicated key has been entered; actual ledger remains one failed401
+attempt/USD0.008 reservation, zero adversarial prompts.
+
+PR33 — bounded Vault transport reuse IN PROGRESS. Measured repeated TLS setup
+contributes latency; add endpoint/certificate-bound finite reuse only for the
+long-lived issuer clients, with new per-request absolute deadlines and no replay.
+Seven new real localTLS tests pass together with six existing deadline tests.
+Fresh native regression at pre-change `b950fdd` passed all23 forged/substituted/
+held-transaction checks and exact cleanup. Native post-change verification and
+matched diagnostic remain pending. No gate or boundary has been weakened.
+
+PR33 validation update at `58cde5f`: 355 unit, 13 focused TLS, 82 native resource
+and 23 native fault checks PASS. The native resource suite includes 100 in-flight
+revocations and 100 tamper trials. Same-connection native Vault audit proof passes.
+Initial startup Docker exit1 remains UNKNOWN and retained; diagnostic rerun and
+all fixture cleanups verified. Separate matched 180+180 exact requests yield
+p95 163.637712/10.135789 ms protected/baseline, versus earlier184.926745/8.995672 ms.
+Both are reduced diagnostic cohorts under demo load; G16 remains FAIL. See
+`docs/vault-transport-reuse.md` and its qualification artifact. Final pushed-head
+independent review/merge pending; full acceptance incomplete, no new DRONA calls.
+
+PR33 initial review at `46ab0ee`: designated DeepSeek PASS-with-non-blocking-findings,
+independently reran 355 unit/13 TLS tests and matched all 169 source input hashes.
+Before merge, address its measured completed-response cleanup defect, protocol
+wording, admission/expiry/shutdown test gaps and missing public prior timing rows.
+The new regression first failed on reviewed source, then passed with the fix;
+18 focused TLS checks pass. Runtime source changed, so old approval is not final:
+full/native reruns and a new final-pushed-head review are required. Retained review:
+`docs/reviews/pr33-initial-independent-review.md`.
+
+PR33 cleanup remediation local qualification: 360/360 unit tests PASS (72.335s)
+and 18/18 focused TLS tests PASS (44.107s). Combined logs retain the summary,
+unlike the earlier separate empty stdout/nonempty stderr capture. Known-secret
+scan across 354 actual dedicated/fixture values found zero matches. Native reruns
+and final pushed-head review remain pending.
+
+PR33 corrected-source native qualification at `4d31a99`: 82 resource and 23 fault
+checks PASS, all cleanup/source checks verified. One hundred in-flight revocations
+passed (p95 99.124094ms, maximum 114.653124ms); all 100 tamper trials passed. The
+separate matched cohort returned 360/360 exact measured responses plus 36 warmups;
+p95 protected/baseline 176.487258/8.981101ms. G16 remains FAIL (1865.096% overhead).
+Earlier cohorts and failures remain separate. Evidence:
+`docs/evidence/vault-transport-cleanup-qualification.json`. Full acceptance remains
+incomplete; final-head review/merge pending, no new DRONA calls.

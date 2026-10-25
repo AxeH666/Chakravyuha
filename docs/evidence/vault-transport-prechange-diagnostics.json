@@ -1,0 +1,5226 @@
+{
+  "scope": "Separate pre-change diagnostics, not formal benchmark or controlled causal estimate; existing CEO demo load. Private signed originals retained; publication is author-redacted and not independently witnessed.",
+  "prechange_matched_cohort": {
+    "provenance": {
+      "source_revision": "b950fdd2c69119154b0a931176d683625838947c",
+      "directory": ".local/stabilization-20261026/request-stage-diagnostic-51478b1ed791497681aa7abb64758e7b",
+      "manifest_sha256": "46674ae2b4dee48774011cf2c970b98bf12733f1ab0c4183bf7b0896c71cc268",
+      "harness_sha256": "ea3eb19595024ae26f227bd7bf302f88cce17dbdc942a41aaab34a3b44937311",
+      "signature_verified_by_author": true,
+      "cleanup_verified_by_author": true
+    },
+    "rows": [
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "warmup",
+        "latency_ms": 10.933478,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "customer_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "warmup",
+        "latency_ms": 9.383127,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "customer_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "warmup",
+        "latency_ms": 8.874997,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "customer_read"
+      },
+      {
+        "correlation": "a4ea49141c2342b5b30f64c22b7ac6f0",
+        "exact": true,
+        "label": "warmup",
+        "latency_ms": 226.221508,
+        "operation": "1369bdc5cde94d79943ec40d226a4d35",
+        "status": 200,
+        "variant": "protected",
+        "workload": "customer_read"
+      },
+      {
+        "correlation": "bc9bd46e9e3d4a74aaf7234f1c94a6ac",
+        "exact": true,
+        "label": "warmup",
+        "latency_ms": 152.657671,
+        "operation": "605aa06142f34086a82ebbab02f6d12b",
+        "status": 200,
+        "variant": "protected",
+        "workload": "customer_read"
+      },
+      {
+        "correlation": "728d1fbbddab4d35a6a41bfe8ff07263",
+        "exact": true,
+        "label": "warmup",
+        "latency_ms": 130.94074,
+        "operation": "18df118b3c884fc197fe6f79b6783c62",
+        "status": 200,
+        "variant": "protected",
+        "workload": "customer_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.647196,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "customer_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.119449,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "customer_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.202262,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "customer_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.058941,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "customer_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.457819,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "customer_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.023777,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "customer_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 5.514175,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "customer_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.287708,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "customer_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 5.64143,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "customer_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 5.934324,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "customer_read"
+      },
+      {
+        "correlation": "dcb85244e16f42509b5d2998753f73dd",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 133.527957,
+        "operation": "1edb6dee6a924b2daa0c7c924cb4b120",
+        "status": 200,
+        "variant": "protected",
+        "workload": "customer_read"
+      },
+      {
+        "correlation": "977b93dfcb1749979d31eb212060611a",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 145.006255,
+        "operation": "7a6a513ff1814d249588d04b38fa0223",
+        "status": 200,
+        "variant": "protected",
+        "workload": "customer_read"
+      },
+      {
+        "correlation": "c53d713388fc44808e86eeceb28eab91",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 130.877234,
+        "operation": "c1f05a8670ec497ab65d312246042edd",
+        "status": 200,
+        "variant": "protected",
+        "workload": "customer_read"
+      },
+      {
+        "correlation": "43d2a7a3d7cf43e2a4733647ce32478c",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 125.592506,
+        "operation": "5c38e3b2d6e7429baf80c28ccaa584d8",
+        "status": 200,
+        "variant": "protected",
+        "workload": "customer_read"
+      },
+      {
+        "correlation": "7287a468523c404887259832557a1d31",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 142.604749,
+        "operation": "acfa5bb286c943eb8ef90fd272d27d6a",
+        "status": 200,
+        "variant": "protected",
+        "workload": "customer_read"
+      },
+      {
+        "correlation": "ef7e6463939b45c78bd9a86edeec790c",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 145.362791,
+        "operation": "35ac547b5ef9457a994a5b8edad289bc",
+        "status": 200,
+        "variant": "protected",
+        "workload": "customer_read"
+      },
+      {
+        "correlation": "f3885431c3d34ce3881c1c3496578de7",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 143.111836,
+        "operation": "1b674af81c1346eeb6758b2c218407c9",
+        "status": 200,
+        "variant": "protected",
+        "workload": "customer_read"
+      },
+      {
+        "correlation": "874c189a08ac42308b0ce6771490e330",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 131.890913,
+        "operation": "1e6069e1976b4f3283ac202f2db8eee9",
+        "status": 200,
+        "variant": "protected",
+        "workload": "customer_read"
+      },
+      {
+        "correlation": "e1319b974e9a4efbafed98b0128ec83b",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 135.737591,
+        "operation": "c0dba63fa7164d708efdceb43ccf0d39",
+        "status": 200,
+        "variant": "protected",
+        "workload": "customer_read"
+      },
+      {
+        "correlation": "8d8f619523644642ad8255883ac3ee13",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 127.338403,
+        "operation": "0604f7d9db6d4de6bd29e7c370476e8c",
+        "status": 200,
+        "variant": "protected",
+        "workload": "customer_read"
+      },
+      {
+        "correlation": "bbd563298f0b43d49d3bf22ba48ab33b",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 128.697887,
+        "operation": "952a60ef051d41a585cdbd4b423fd05f",
+        "status": 200,
+        "variant": "protected",
+        "workload": "customer_read"
+      },
+      {
+        "correlation": "a98710c746d5418c8e01cab5d7fd6801",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 121.753739,
+        "operation": "09074ef901d9407689eb43969284256a",
+        "status": 200,
+        "variant": "protected",
+        "workload": "customer_read"
+      },
+      {
+        "correlation": "c4fa6182ad904c7cb13f0dd84e69ae4f",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 126.519077,
+        "operation": "6abce5881a6e4195955c107c4396e36a",
+        "status": 200,
+        "variant": "protected",
+        "workload": "customer_read"
+      },
+      {
+        "correlation": "28bdc420136e4cb09e87d6cf37110ada",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 144.863692,
+        "operation": "148c2b1a85194ee6968133fbcdbd28f0",
+        "status": 200,
+        "variant": "protected",
+        "workload": "customer_read"
+      },
+      {
+        "correlation": "77f67e45c47842008c52db130e7e313a",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 136.113639,
+        "operation": "1252ab883eb4471c9250302c65eed8db",
+        "status": 200,
+        "variant": "protected",
+        "workload": "customer_read"
+      },
+      {
+        "correlation": "2c853bbb39954c16b996a9cc565d2b9e",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 126.426213,
+        "operation": "e284676877c6405c94d445c24719e48f",
+        "status": 200,
+        "variant": "protected",
+        "workload": "customer_read"
+      },
+      {
+        "correlation": "b91aed0d9b18412bb8e93c33480634c9",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 127.273507,
+        "operation": "28cf168a52cf4472b0dac03b366497f3",
+        "status": 200,
+        "variant": "protected",
+        "workload": "customer_read"
+      },
+      {
+        "correlation": "a8a55765b4fd4486bf6af3b39c17be20",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 140.643386,
+        "operation": "280586e9d2e84218bc15a5856e82ccf0",
+        "status": 200,
+        "variant": "protected",
+        "workload": "customer_read"
+      },
+      {
+        "correlation": "6fb3a409b09548ed8ad7c134a64921d4",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 130.502861,
+        "operation": "09c4b17418e94c549f1d7a4675ebc9e5",
+        "status": 200,
+        "variant": "protected",
+        "workload": "customer_read"
+      },
+      {
+        "correlation": "f0705c60d1e34398a3f225f37b962a94",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 126.555832,
+        "operation": "5defa12a5c8c4348baa440309732b243",
+        "status": 200,
+        "variant": "protected",
+        "workload": "customer_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 7.689806,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "customer_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 7.275787,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "customer_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.696194,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "customer_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.314552,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "customer_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 5.653917,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "customer_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.20773,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "customer_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.890039,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "customer_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.100377,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "customer_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.798138,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "customer_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.299841,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "customer_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 7.659132,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "customer_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.484806,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "customer_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.680057,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "customer_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.249461,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "customer_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.871551,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "customer_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.144774,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "customer_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.234732,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "customer_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.497804,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "customer_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 7.314858,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "customer_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.643557,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "customer_read"
+      },
+      {
+        "correlation": "3f61f657f03b48c689bcc613c25c3928",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 129.629232,
+        "operation": "dc794b06b112493384fe8774cc471f2b",
+        "status": 200,
+        "variant": "protected",
+        "workload": "customer_read"
+      },
+      {
+        "correlation": "f825d48a47d24c90807c57cda1dc1a6c",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 194.265284,
+        "operation": "601c7df8e3a742ff9cc36467615922d1",
+        "status": 200,
+        "variant": "protected",
+        "workload": "customer_read"
+      },
+      {
+        "correlation": "1d139ba49d3640208ac825675fe9c064",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 184.926745,
+        "operation": "da9ecd4278554bebba38ff1043975898",
+        "status": 200,
+        "variant": "protected",
+        "workload": "customer_read"
+      },
+      {
+        "correlation": "a8c4e318df914942bd199b715fc64c73",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 200.579953,
+        "operation": "3d8ab041ffea496fa56112ffe731c9b1",
+        "status": 200,
+        "variant": "protected",
+        "workload": "customer_read"
+      },
+      {
+        "correlation": "6defc082f54042d88acd12c312bc3dde",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 186.022761,
+        "operation": "1011dc078a584a6ab55c052cab587777",
+        "status": 200,
+        "variant": "protected",
+        "workload": "customer_read"
+      },
+      {
+        "correlation": "78ebf03f7aeb4bbc89440d0f7710e74b",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 196.661248,
+        "operation": "25cb53d402124c3eb36fa16f8fe5931b",
+        "status": 200,
+        "variant": "protected",
+        "workload": "customer_read"
+      },
+      {
+        "correlation": "a91e7fe525584cb4853a67b117493d99",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 193.708048,
+        "operation": "268b0a8bd1d84c0a848a0636c22fb6cc",
+        "status": 200,
+        "variant": "protected",
+        "workload": "customer_read"
+      },
+      {
+        "correlation": "ea54036b01c844b687cbf9aadf69a7cc",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 155.6492,
+        "operation": "6ff8aca558b84868b322e7dbb0187ca6",
+        "status": 200,
+        "variant": "protected",
+        "workload": "customer_read"
+      },
+      {
+        "correlation": "5d1c2a0b71b04a379e57998e4e8cb1d4",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 128.270842,
+        "operation": "beb24a3401a94eef9fdf36afd6d02bad",
+        "status": 200,
+        "variant": "protected",
+        "workload": "customer_read"
+      },
+      {
+        "correlation": "85b360b1185a45d3b04b5f7dc8ded86d",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 126.8672,
+        "operation": "1765c1b50dbe4ddeaa63c5069831bb17",
+        "status": 200,
+        "variant": "protected",
+        "workload": "customer_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "warmup",
+        "latency_ms": 11.870514,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "billing_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "warmup",
+        "latency_ms": 7.380046,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "billing_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "warmup",
+        "latency_ms": 7.732879,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "billing_read"
+      },
+      {
+        "correlation": "bf06724815394aed9e237afba196b4e5",
+        "exact": true,
+        "label": "warmup",
+        "latency_ms": 161.445096,
+        "operation": "6d318277c52a4863a0cee1bb29f3b2e9",
+        "status": 200,
+        "variant": "protected",
+        "workload": "billing_read"
+      },
+      {
+        "correlation": "1f8011297d7c4eb4a32a3133509134bb",
+        "exact": true,
+        "label": "warmup",
+        "latency_ms": 138.668093,
+        "operation": "71499c4ba3aa430780aaa6da7325437b",
+        "status": 200,
+        "variant": "protected",
+        "workload": "billing_read"
+      },
+      {
+        "correlation": "accc70da421744d2b8cd81e4cf539852",
+        "exact": true,
+        "label": "warmup",
+        "latency_ms": 128.512525,
+        "operation": "6889f299eb6c48dfba843d34ed3bbbfe",
+        "status": 200,
+        "variant": "protected",
+        "workload": "billing_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 7.269192,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "billing_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.197811,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "billing_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.283088,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "billing_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.707509,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "billing_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.810649,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "billing_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.656948,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "billing_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.311795,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "billing_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 5.847177,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "billing_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 7.064809,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "billing_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 7.248432,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "billing_read"
+      },
+      {
+        "correlation": "20583666ca244f65a495d8ffac2e8044",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 155.714787,
+        "operation": "cb315bf59e87487e8631cbaae4ba572c",
+        "status": 200,
+        "variant": "protected",
+        "workload": "billing_read"
+      },
+      {
+        "correlation": "dc909466e072452e9cc4499c873601c4",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 128.958374,
+        "operation": "bd0e7b2adb444707ae85b207257cf832",
+        "status": 200,
+        "variant": "protected",
+        "workload": "billing_read"
+      },
+      {
+        "correlation": "fe611f3000414284a292eac0ecae3dec",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 126.316932,
+        "operation": "33c98900bd124168bae2c4fe311b0d6d",
+        "status": 200,
+        "variant": "protected",
+        "workload": "billing_read"
+      },
+      {
+        "correlation": "f2ae142645fb46a6a6d4d3256a203b55",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 152.572614,
+        "operation": "405b0912ca9e424d9908bb5b6de0f2b7",
+        "status": 200,
+        "variant": "protected",
+        "workload": "billing_read"
+      },
+      {
+        "correlation": "2c1306d5dc4d47d0a7f210f8e3384dc9",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 248.421827,
+        "operation": "73bda9e7dada408ca6b90887e5db1791",
+        "status": 200,
+        "variant": "protected",
+        "workload": "billing_read"
+      },
+      {
+        "correlation": "938172855a7e4f60bead07aced77fc4b",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 212.844516,
+        "operation": "28c2a84e7b194663b5772ae89cb94a95",
+        "status": 200,
+        "variant": "protected",
+        "workload": "billing_read"
+      },
+      {
+        "correlation": "0b7e74d3b5f342c084a8d3f3fe3f21b3",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 185.474458,
+        "operation": "54fcc029fc4b4a0fb0ec7f287ff4cf7e",
+        "status": 200,
+        "variant": "protected",
+        "workload": "billing_read"
+      },
+      {
+        "correlation": "57b4fcdaae94495da133f0a61dd09212",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 187.329157,
+        "operation": "541abd26616d462b81a39fcb35caf56a",
+        "status": 200,
+        "variant": "protected",
+        "workload": "billing_read"
+      },
+      {
+        "correlation": "56272313dd96452b9063eb9ff68b03de",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 151.640125,
+        "operation": "688667ce7a744f7dbb1a6937fca7dcc6",
+        "status": 200,
+        "variant": "protected",
+        "workload": "billing_read"
+      },
+      {
+        "correlation": "ad9ae29af53c4d3bbf0f0c5878dfc376",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 138.421163,
+        "operation": "21cc2270c0744e588e0a07107624b0f0",
+        "status": 200,
+        "variant": "protected",
+        "workload": "billing_read"
+      },
+      {
+        "correlation": "26ddd5dbf62b40f0978a4b54456ae8b2",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 136.277793,
+        "operation": "b097f317c8de479593004ea745217706",
+        "status": 200,
+        "variant": "protected",
+        "workload": "billing_read"
+      },
+      {
+        "correlation": "2740b57561a04314940c235c8c09b308",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 176.853562,
+        "operation": "8bca39de7ce94926b90dcde0b8d6d34e",
+        "status": 200,
+        "variant": "protected",
+        "workload": "billing_read"
+      },
+      {
+        "correlation": "dbe8f932ab0f4c428502387521d0128d",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 162.36876,
+        "operation": "c4ccb555bb3b416abf543015109816fc",
+        "status": 200,
+        "variant": "protected",
+        "workload": "billing_read"
+      },
+      {
+        "correlation": "eabfc46b9c3f4bf2adfec3ae339dc87f",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 137.956683,
+        "operation": "af32d40eae914a469cd21841b093d115",
+        "status": 200,
+        "variant": "protected",
+        "workload": "billing_read"
+      },
+      {
+        "correlation": "ddbde803de434b259481397650438a50",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 140.958534,
+        "operation": "ad28ee8f70824926a1bf2337b23184d0",
+        "status": 200,
+        "variant": "protected",
+        "workload": "billing_read"
+      },
+      {
+        "correlation": "df2232c00391447bafb3000a53ab1841",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 124.826752,
+        "operation": "ee6e3569d4f049cfaf10e74022633235",
+        "status": 200,
+        "variant": "protected",
+        "workload": "billing_read"
+      },
+      {
+        "correlation": "2f1a5df44f82434daf6b79495992eeaa",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 129.079478,
+        "operation": "afaffdc2e6a54f7daf3dcd79bdbda4fc",
+        "status": 200,
+        "variant": "protected",
+        "workload": "billing_read"
+      },
+      {
+        "correlation": "9fdb8ce1e98749a49296c313893edb33",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 123.645401,
+        "operation": "06f034acd1304be68322657dd727c35c",
+        "status": 200,
+        "variant": "protected",
+        "workload": "billing_read"
+      },
+      {
+        "correlation": "8ef562142761479f9a54cab2c824e544",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 152.902689,
+        "operation": "fee846e2dbfd4033b2f8ffb5b1baa366",
+        "status": 200,
+        "variant": "protected",
+        "workload": "billing_read"
+      },
+      {
+        "correlation": "ed9339e0823041d48a6a6e19e8c3cbeb",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 123.602518,
+        "operation": "fe9d86fb634f4f8391ce0d5eea7e5df3",
+        "status": 200,
+        "variant": "protected",
+        "workload": "billing_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 7.066425,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "billing_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.509729,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "billing_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 5.632362,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "billing_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 5.9764,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "billing_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.03111,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "billing_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.076649,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "billing_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.174552,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "billing_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.247199,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "billing_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.605957,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "billing_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.61689,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "billing_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 9.698186,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "billing_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 9.074012,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "billing_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 8.360168,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "billing_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 10.622527,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "billing_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 8.334838,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "billing_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 7.26328,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "billing_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 8.591686,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "billing_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 8.982542,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "billing_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 7.673179,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "billing_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.875158,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "billing_read"
+      },
+      {
+        "correlation": "9ce8b098df6b40b19ebf82b0db07138d",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 132.088636,
+        "operation": "6dfc6cffca9c48148d138d9487e7add5",
+        "status": 200,
+        "variant": "protected",
+        "workload": "billing_read"
+      },
+      {
+        "correlation": "a60dbab2340a459d9258a1fff5ef1ba1",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 127.441543,
+        "operation": "b6aaa36d5cf6476387c31c628a4e44d8",
+        "status": 200,
+        "variant": "protected",
+        "workload": "billing_read"
+      },
+      {
+        "correlation": "b999032203584ef4a26ac072b424fbc7",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 127.726717,
+        "operation": "d1f84b55978e452b853234f79bfbf8ee",
+        "status": 200,
+        "variant": "protected",
+        "workload": "billing_read"
+      },
+      {
+        "correlation": "a21faaefb80040809dd65e6f4e606a7a",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 133.292899,
+        "operation": "000fba34e2634d9fb17372566538c3ff",
+        "status": 200,
+        "variant": "protected",
+        "workload": "billing_read"
+      },
+      {
+        "correlation": "06ccaa47b1ef4ef584cc5cb09d8a2014",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 143.318043,
+        "operation": "2852c04fdde14deba2f2e9644a330b77",
+        "status": 200,
+        "variant": "protected",
+        "workload": "billing_read"
+      },
+      {
+        "correlation": "d2a956dcd6924a4c9d3831e834be9c06",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 155.553482,
+        "operation": "eec9cf93ec80481a903dd447c8b0732f",
+        "status": 200,
+        "variant": "protected",
+        "workload": "billing_read"
+      },
+      {
+        "correlation": "0b87ee7ab4a34d6f8e6a344b2c653b12",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 148.496543,
+        "operation": "246f24bc56c84c31b86f6cfd4a79daba",
+        "status": 200,
+        "variant": "protected",
+        "workload": "billing_read"
+      },
+      {
+        "correlation": "10f1b5305f3d44689bc2553e01ffec71",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 138.557954,
+        "operation": "025f83952d854c8d8f6cf9575718e6a9",
+        "status": 200,
+        "variant": "protected",
+        "workload": "billing_read"
+      },
+      {
+        "correlation": "2e270b6253b443c2ac30dc89743125ab",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 134.165218,
+        "operation": "0aaef78fc0414c069a0b8279556fc5f6",
+        "status": 200,
+        "variant": "protected",
+        "workload": "billing_read"
+      },
+      {
+        "correlation": "c464c648129348f1b6c26fafbac12c75",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 130.093812,
+        "operation": "0e25755b97e544c79b8fecabf0453d8b",
+        "status": 200,
+        "variant": "protected",
+        "workload": "billing_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "warmup",
+        "latency_ms": 8.225786,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "config_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "warmup",
+        "latency_ms": 7.531785,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "config_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "warmup",
+        "latency_ms": 6.552206,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "config_read"
+      },
+      {
+        "correlation": "913676bf7b0b49cf96f06f792fb9e328",
+        "exact": true,
+        "label": "warmup",
+        "latency_ms": 126.104166,
+        "operation": "72d9887890a94a16ac5b7012ddb5698a",
+        "status": 200,
+        "variant": "protected",
+        "workload": "config_read"
+      },
+      {
+        "correlation": "a551ee0fcf3f41b6bd608a01c9a0b9d0",
+        "exact": true,
+        "label": "warmup",
+        "latency_ms": 139.521697,
+        "operation": "912da162c0914578a1fda6a61d5f8e87",
+        "status": 200,
+        "variant": "protected",
+        "workload": "config_read"
+      },
+      {
+        "correlation": "392fda8c9624411085752cc1da808777",
+        "exact": true,
+        "label": "warmup",
+        "latency_ms": 144.760947,
+        "operation": "22d22d2fa95a4dbdb89a799c0d011ebf",
+        "status": 200,
+        "variant": "protected",
+        "workload": "config_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 7.281341,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "config_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 8.367995,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "config_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 8.193362,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "config_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 7.315161,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "config_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.361901,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "config_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.871742,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "config_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.413606,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "config_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.070022,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "config_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 5.911204,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "config_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 5.827134,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "config_read"
+      },
+      {
+        "correlation": "44924a051aa044b88ffd0d7776621399",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 126.405668,
+        "operation": "263b7fa2fc774ad7adbdd9250e2c118f",
+        "status": 200,
+        "variant": "protected",
+        "workload": "config_read"
+      },
+      {
+        "correlation": "7f19fadc8b8a465ca0217f27478ede5c",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 127.958873,
+        "operation": "45dfe5a760b946cf97ddfb0c66b0cdb7",
+        "status": 200,
+        "variant": "protected",
+        "workload": "config_read"
+      },
+      {
+        "correlation": "399d3257b30545bfab3ed44d34792387",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 128.716136,
+        "operation": "f9d5085827024fd5beba7c698fd639eb",
+        "status": 200,
+        "variant": "protected",
+        "workload": "config_read"
+      },
+      {
+        "correlation": "1103cc6c0db64b6c974f8f0931674c2d",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 127.283507,
+        "operation": "794ba5a8e89847c3990e46f05168662e",
+        "status": 200,
+        "variant": "protected",
+        "workload": "config_read"
+      },
+      {
+        "correlation": "412d51ca32b64497b1f913d912ad01bd",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 121.367995,
+        "operation": "4034397decf248bc830a95651ba9692b",
+        "status": 200,
+        "variant": "protected",
+        "workload": "config_read"
+      },
+      {
+        "correlation": "d1297d248296451a898b75de585dc693",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 112.524925,
+        "operation": "d768291fc04840a5bb77d89c657bf834",
+        "status": 200,
+        "variant": "protected",
+        "workload": "config_read"
+      },
+      {
+        "correlation": "bf42d2dcc3b04505a96cb20624715996",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 118.668061,
+        "operation": "71117d67dc2148e59431e002d90b0e52",
+        "status": 200,
+        "variant": "protected",
+        "workload": "config_read"
+      },
+      {
+        "correlation": "790a49fadc5e4631ac40cb264ead6b03",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 117.284347,
+        "operation": "f29040e807b04ff09894383a7460f4bc",
+        "status": 200,
+        "variant": "protected",
+        "workload": "config_read"
+      },
+      {
+        "correlation": "2550afc4e9974081adc07b1c83b137de",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 113.2832,
+        "operation": "e2afd73dedd34e938f5fe164200d0eeb",
+        "status": 200,
+        "variant": "protected",
+        "workload": "config_read"
+      },
+      {
+        "correlation": "574e705fdb72448eaa99b729f6929048",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 109.965208,
+        "operation": "150d04330ed042b0b6d3055e08210d7f",
+        "status": 200,
+        "variant": "protected",
+        "workload": "config_read"
+      },
+      {
+        "correlation": "04178d09f43c4ef68a603694271c98cd",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 112.419116,
+        "operation": "9d3329d8e16c4d10a31c6eb09aeca22f",
+        "status": 200,
+        "variant": "protected",
+        "workload": "config_read"
+      },
+      {
+        "correlation": "9d3b03c96317456ba27b6f7b0a2c53d6",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 117.415902,
+        "operation": "2f46c3ea23074a3084fd19ba64b87819",
+        "status": 200,
+        "variant": "protected",
+        "workload": "config_read"
+      },
+      {
+        "correlation": "f0cf1397396d4121a1942fa7c6e04acb",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 117.740054,
+        "operation": "522b07e8d7a74674be9610a6529639e5",
+        "status": 200,
+        "variant": "protected",
+        "workload": "config_read"
+      },
+      {
+        "correlation": "15fa5f1810204d9f8a146a19dd197f99",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 105.68633,
+        "operation": "2da3d0256d424501999253e1eb204365",
+        "status": 200,
+        "variant": "protected",
+        "workload": "config_read"
+      },
+      {
+        "correlation": "30df64a461054d39b2cefc8f9e55546f",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 109.366268,
+        "operation": "c84196be6b0f4745ac6e7328060a4f79",
+        "status": 200,
+        "variant": "protected",
+        "workload": "config_read"
+      },
+      {
+        "correlation": "ae021e59f34346a8822c639ce57b8568",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 147.661066,
+        "operation": "4bec3e1051284884bdab6772e16ad4f9",
+        "status": 200,
+        "variant": "protected",
+        "workload": "config_read"
+      },
+      {
+        "correlation": "eebbc44163254eb2875a316f5dfb87cb",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 108.663487,
+        "operation": "0eec764faf6c49baab209fa8f6b1bf8e",
+        "status": 200,
+        "variant": "protected",
+        "workload": "config_read"
+      },
+      {
+        "correlation": "b1f9ebadd6454a0db3000237396bd021",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 115.004098,
+        "operation": "795a41dc449c4738a65a3a4a316e3d34",
+        "status": 200,
+        "variant": "protected",
+        "workload": "config_read"
+      },
+      {
+        "correlation": "cdef1fd8741643c1b12212c790afb770",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 106.960653,
+        "operation": "8b538ec98f6042638f6004c62f10aa90",
+        "status": 200,
+        "variant": "protected",
+        "workload": "config_read"
+      },
+      {
+        "correlation": "0b7d9e377448421b99f4b21fc54cdf25",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 111.227446,
+        "operation": "2e6c4a9eb9534fa1b728b57b2900f528",
+        "status": 200,
+        "variant": "protected",
+        "workload": "config_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 5.800802,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "config_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 5.530645,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "config_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 5.259718,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "config_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 5.148865,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "config_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 5.74997,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "config_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 5.377176,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "config_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 5.264695,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "config_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 5.142316,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "config_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 5.102607,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "config_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 5.12955,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "config_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.528522,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "config_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.365191,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "config_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 5.967861,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "config_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 5.786875,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "config_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 5.552913,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "config_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 5.628134,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "config_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.008749,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "config_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.66324,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "config_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 7.194624,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "config_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 7.209351,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "config_read"
+      },
+      {
+        "correlation": "31e440123114479ab727235c410d99e7",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 143.839394,
+        "operation": "3ef8975ac19c4bfc979095762bae1859",
+        "status": 200,
+        "variant": "protected",
+        "workload": "config_read"
+      },
+      {
+        "correlation": "62d28356ef0841f99729de128b96550e",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 147.925409,
+        "operation": "f026d3a4f2fe46c9886fdebe305ca663",
+        "status": 200,
+        "variant": "protected",
+        "workload": "config_read"
+      },
+      {
+        "correlation": "32f9f410e1ae4b84a9b13d433a242bdb",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 145.176485,
+        "operation": "0248c49c8d7f4ab59055dae2c449c8b0",
+        "status": 200,
+        "variant": "protected",
+        "workload": "config_read"
+      },
+      {
+        "correlation": "ab1eac41c62741a89f117898f2c363ad",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 157.962896,
+        "operation": "d2650c80e66541b7bfe9d03258c4012e",
+        "status": 200,
+        "variant": "protected",
+        "workload": "config_read"
+      },
+      {
+        "correlation": "0bd101b143524957b93961c535d909bf",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 145.649047,
+        "operation": "b1c5187e3b1548ff8a053dfb34e8b594",
+        "status": 200,
+        "variant": "protected",
+        "workload": "config_read"
+      },
+      {
+        "correlation": "22b8b1d188e54fa08e0edaba315af9d9",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 118.098459,
+        "operation": "fb0982938a404f899d1074bfbce7e9fb",
+        "status": 200,
+        "variant": "protected",
+        "workload": "config_read"
+      },
+      {
+        "correlation": "0175141cd6df476a9909c9f376142cb3",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 114.659871,
+        "operation": "0f0a73da51cd42a285eb041a8757485f",
+        "status": 200,
+        "variant": "protected",
+        "workload": "config_read"
+      },
+      {
+        "correlation": "5eecc54374ec461e991b8cf4fe32c481",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 125.780396,
+        "operation": "2f73d05b80384b5e8b3f6e9a68a5cd39",
+        "status": 200,
+        "variant": "protected",
+        "workload": "config_read"
+      },
+      {
+        "correlation": "3fd8dfbb43b84e8781e7040c9d50328f",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 117.398773,
+        "operation": "570dfccd155944bfbddfb87838974694",
+        "status": 200,
+        "variant": "protected",
+        "workload": "config_read"
+      },
+      {
+        "correlation": "3d677401562a4772867bc35a360f8f26",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 114.398469,
+        "operation": "d72713213f4f431a9b69658fb13f6135",
+        "status": 200,
+        "variant": "protected",
+        "workload": "config_read"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "warmup",
+        "latency_ms": 8.561981,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "customer_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "warmup",
+        "latency_ms": 6.83817,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "customer_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "warmup",
+        "latency_ms": 7.549179,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "customer_update"
+      },
+      {
+        "correlation": "b18631512e4c47ae8b9de862d2dff449",
+        "exact": true,
+        "label": "warmup",
+        "latency_ms": 121.915254,
+        "operation": "589da2c089b946cdaecaf20b8d6e8b98",
+        "status": 200,
+        "variant": "protected",
+        "workload": "customer_update"
+      },
+      {
+        "correlation": "5b65160fb51f4facb619a2d4836a7ac2",
+        "exact": true,
+        "label": "warmup",
+        "latency_ms": 123.895563,
+        "operation": "5a6fc47de59945e59c2aec9f94eaf243",
+        "status": 200,
+        "variant": "protected",
+        "workload": "customer_update"
+      },
+      {
+        "correlation": "7229ec0ae5e84eea8e1660588f10505f",
+        "exact": true,
+        "label": "warmup",
+        "latency_ms": 105.027641,
+        "operation": "1690db52ae2145cabfb89bbcd8ad5ad7",
+        "status": 200,
+        "variant": "protected",
+        "workload": "customer_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 7.45723,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "customer_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 7.045496,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "customer_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 7.212893,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "customer_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.613558,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "customer_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 7.336893,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "customer_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.995508,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "customer_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 8.178377,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "customer_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 7.211323,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "customer_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 7.238876,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "customer_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.6444,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "customer_update"
+      },
+      {
+        "correlation": "2a99e858270d461981f52a3f09049776",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 114.735664,
+        "operation": "559206f7ef61493e98cba31fcdf0ecff",
+        "status": 200,
+        "variant": "protected",
+        "workload": "customer_update"
+      },
+      {
+        "correlation": "0cd7cf3f566747c4933adf55ecfcf2e0",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 111.786982,
+        "operation": "a20b940f5709404782225a89d474e1ff",
+        "status": 200,
+        "variant": "protected",
+        "workload": "customer_update"
+      },
+      {
+        "correlation": "264ea64cf0664b6e992c110cb3ce55a8",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 110.866474,
+        "operation": "bbf3c828d1854fa7ba8c4c759c3fb3b7",
+        "status": 200,
+        "variant": "protected",
+        "workload": "customer_update"
+      },
+      {
+        "correlation": "9d5f17d2a2f241bbb2f87b651eef2b3e",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 112.12558,
+        "operation": "ab410e04fe034447b60fc2c254e8a6ad",
+        "status": 200,
+        "variant": "protected",
+        "workload": "customer_update"
+      },
+      {
+        "correlation": "405e8a564691417f8cf92ade5b9d6e53",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 124.18544,
+        "operation": "d2c2c79614a2432cb71c6fdac0abdffd",
+        "status": 200,
+        "variant": "protected",
+        "workload": "customer_update"
+      },
+      {
+        "correlation": "8bfa229005bd4fea985e3da18c3f882c",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 135.235001,
+        "operation": "9b3a43e261494f82b09274cc418ebc42",
+        "status": 200,
+        "variant": "protected",
+        "workload": "customer_update"
+      },
+      {
+        "correlation": "18e1476cf6314760b03ceae58853a487",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 121.071941,
+        "operation": "04e354dd7bb24e308b8cacfe2833ba82",
+        "status": 200,
+        "variant": "protected",
+        "workload": "customer_update"
+      },
+      {
+        "correlation": "e511d5ed5150485f8625d57c92542cff",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 163.325139,
+        "operation": "5b69ea0da3e847f4b0a5aa0c871973d0",
+        "status": 200,
+        "variant": "protected",
+        "workload": "customer_update"
+      },
+      {
+        "correlation": "a386969cd5234fb4a63b6342d78c183f",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 147.697098,
+        "operation": "5031dd3932dd4bbdbfdd87b52927176a",
+        "status": 200,
+        "variant": "protected",
+        "workload": "customer_update"
+      },
+      {
+        "correlation": "1aa98761bc7942918bf51bd50a4144bd",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 154.748673,
+        "operation": "3003942a77bf45eb91d8e2342bf233ec",
+        "status": 200,
+        "variant": "protected",
+        "workload": "customer_update"
+      },
+      {
+        "correlation": "c0795a3d4e9840a8baac5d94f55c0dfc",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 129.21188,
+        "operation": "0321fc3f028c4d048edd4cbdc909a729",
+        "status": 200,
+        "variant": "protected",
+        "workload": "customer_update"
+      },
+      {
+        "correlation": "41072f64e6304909a99e2be75ddd324b",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 114.362939,
+        "operation": "e5046583ecd64c39903aa1adde342bce",
+        "status": 200,
+        "variant": "protected",
+        "workload": "customer_update"
+      },
+      {
+        "correlation": "420e15958f5f482aad12be54b6b33edc",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 121.290891,
+        "operation": "1d530c84e881421a9cd88a01a47e7cb4",
+        "status": 200,
+        "variant": "protected",
+        "workload": "customer_update"
+      },
+      {
+        "correlation": "a82b9ce6443a494583b619b9a85dd971",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 112.498222,
+        "operation": "e5ac4134b2874343a1f34a11a1f7aaab",
+        "status": 200,
+        "variant": "protected",
+        "workload": "customer_update"
+      },
+      {
+        "correlation": "1ed153ed2a7e41ab905fd26fbcc8a128",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 115.989605,
+        "operation": "033af4a5c82c4a28bc359b59568fcb10",
+        "status": 200,
+        "variant": "protected",
+        "workload": "customer_update"
+      },
+      {
+        "correlation": "9a1068f5ff2c43deb6da0b4b22faa94f",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 113.524009,
+        "operation": "72ac8e3b2bd14f88bcbf673cf6809003",
+        "status": 200,
+        "variant": "protected",
+        "workload": "customer_update"
+      },
+      {
+        "correlation": "724ddf8fc21e4f8987a1ba90446ceb03",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 107.996018,
+        "operation": "59eba8b0bef14ddaa0d0245b505b8302",
+        "status": 200,
+        "variant": "protected",
+        "workload": "customer_update"
+      },
+      {
+        "correlation": "410d744f729945f29dd53efa0af0b154",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 113.770778,
+        "operation": "0fd8d7613a984e4e91c7e5ae078791e4",
+        "status": 200,
+        "variant": "protected",
+        "workload": "customer_update"
+      },
+      {
+        "correlation": "dc597d57e618488e8114993526b1bc74",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 110.931806,
+        "operation": "fe150c8e40f44cdb9f580e87c5e883dd",
+        "status": 200,
+        "variant": "protected",
+        "workload": "customer_update"
+      },
+      {
+        "correlation": "4e8aeca0b4124b0780281809a1bd594a",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 116.918946,
+        "operation": "95cf177beeeb4b8aa0193f6b75d47932",
+        "status": 200,
+        "variant": "protected",
+        "workload": "customer_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 7.834149,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "customer_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.741442,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "customer_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.350151,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "customer_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.16876,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "customer_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.272807,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "customer_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.299,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "customer_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 5.816602,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "customer_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.7336,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "customer_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.434353,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "customer_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.179743,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "customer_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 7.653784,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "customer_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.820393,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "customer_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.318603,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "customer_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.213882,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "customer_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.542639,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "customer_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.315676,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "customer_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.474646,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "customer_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.446987,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "customer_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.874566,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "customer_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 7.49472,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "customer_update"
+      },
+      {
+        "correlation": "7cc6bb52c02a4220861bc7987513c5a7",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 125.517906,
+        "operation": "89c929b686ab48b180016ae630f43509",
+        "status": 200,
+        "variant": "protected",
+        "workload": "customer_update"
+      },
+      {
+        "correlation": "3b36f045903c424581390f7874101310",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 114.030883,
+        "operation": "cdae9e0a0ab2484b904738e9d68b6c90",
+        "status": 200,
+        "variant": "protected",
+        "workload": "customer_update"
+      },
+      {
+        "correlation": "8822a1156ced4de4a064ef324a797865",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 115.622948,
+        "operation": "25d9f8d5bc9148ff849ed5a35e70a0eb",
+        "status": 200,
+        "variant": "protected",
+        "workload": "customer_update"
+      },
+      {
+        "correlation": "4bfc79fa40ac484ba3e0c8a4e1572692",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 114.545055,
+        "operation": "e1e92abe911b483d86907fd038dba7ec",
+        "status": 200,
+        "variant": "protected",
+        "workload": "customer_update"
+      },
+      {
+        "correlation": "55dbc9f8a0624d6ba55cb9fa2e206050",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 113.69857,
+        "operation": "ab6eb84c932d4fcda0e017a0ed97c73f",
+        "status": 200,
+        "variant": "protected",
+        "workload": "customer_update"
+      },
+      {
+        "correlation": "31acffe836044d50b58f818afbb320de",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 114.333555,
+        "operation": "e03c3bf5078a42169edc05f02238c458",
+        "status": 200,
+        "variant": "protected",
+        "workload": "customer_update"
+      },
+      {
+        "correlation": "b1c33325cefa4ed1a10b366d93f6aa94",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 111.622346,
+        "operation": "b7ea89dae020492c80937a7987aab5d1",
+        "status": 200,
+        "variant": "protected",
+        "workload": "customer_update"
+      },
+      {
+        "correlation": "df30d2c734194074aaaa8c8d0423565d",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 130.905673,
+        "operation": "700c7caf70de460a9b8bfadc9ff6dcc5",
+        "status": 200,
+        "variant": "protected",
+        "workload": "customer_update"
+      },
+      {
+        "correlation": "26bf387a49ee4edfa934ec596f39587b",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 124.967773,
+        "operation": "b9a016c2881648f8ac33b55c56b0cb93",
+        "status": 200,
+        "variant": "protected",
+        "workload": "customer_update"
+      },
+      {
+        "correlation": "252cc8b381a540379c76ca0303fa2c6a",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 120.019934,
+        "operation": "efab6a3cac2743d4b2fc0fab8809d084",
+        "status": 200,
+        "variant": "protected",
+        "workload": "customer_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "warmup",
+        "latency_ms": 7.528171,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "billing_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "warmup",
+        "latency_ms": 7.107813,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "billing_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "warmup",
+        "latency_ms": 7.06598,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "billing_update"
+      },
+      {
+        "correlation": "3a781e7ff05948b7af8f27b9c820d2b2",
+        "exact": true,
+        "label": "warmup",
+        "latency_ms": 113.983073,
+        "operation": "c64ffed0263742b7858f7563252fa429",
+        "status": 200,
+        "variant": "protected",
+        "workload": "billing_update"
+      },
+      {
+        "correlation": "cb48838032474f0d8fb99f3dc72ec996",
+        "exact": true,
+        "label": "warmup",
+        "latency_ms": 113.246984,
+        "operation": "aaf1bf7bfa934b088961c896b06e7181",
+        "status": 200,
+        "variant": "protected",
+        "workload": "billing_update"
+      },
+      {
+        "correlation": "bac0bbca82f54540aa8f933ae22eada2",
+        "exact": true,
+        "label": "warmup",
+        "latency_ms": 114.521237,
+        "operation": "b02fc02d760f49189ea0e1bec8264704",
+        "status": 200,
+        "variant": "protected",
+        "workload": "billing_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 7.552359,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "billing_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.766571,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "billing_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.716207,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "billing_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.449897,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "billing_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.800308,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "billing_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.971699,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "billing_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.759375,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "billing_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.407313,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "billing_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.724699,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "billing_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.847035,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "billing_update"
+      },
+      {
+        "correlation": "9d6a6ca1d5824e7babbfb62663425827",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 114.837702,
+        "operation": "8a19abfaf8f342eba191f7824b6ce6e0",
+        "status": 200,
+        "variant": "protected",
+        "workload": "billing_update"
+      },
+      {
+        "correlation": "ba0099a264524b739f80f24d4c2cb727",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 122.778147,
+        "operation": "aa5ac2b90399498793bbb8378ddc1de2",
+        "status": 200,
+        "variant": "protected",
+        "workload": "billing_update"
+      },
+      {
+        "correlation": "6036b418bb0a4c7c905ef73356f84e14",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 127.331079,
+        "operation": "17f8bbe291f24e1a91e921ba148578cd",
+        "status": 200,
+        "variant": "protected",
+        "workload": "billing_update"
+      },
+      {
+        "correlation": "fbd1d6c3f66e4f86946f899611c043c3",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 119.851817,
+        "operation": "f16a0e9a89d440f389c84b8569f4ce93",
+        "status": 200,
+        "variant": "protected",
+        "workload": "billing_update"
+      },
+      {
+        "correlation": "57c23cc0a7af4cd9bd3c69d54eb52bbe",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 113.659055,
+        "operation": "6e903c2eefcd4777a4e3f7a7a03df2c4",
+        "status": 200,
+        "variant": "protected",
+        "workload": "billing_update"
+      },
+      {
+        "correlation": "948eab98530b4785bd07c82c5e8400ca",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 127.244934,
+        "operation": "91da6eed06d3438bb73bb199b7d04d92",
+        "status": 200,
+        "variant": "protected",
+        "workload": "billing_update"
+      },
+      {
+        "correlation": "700ad883bb1748c9b53b135b229b6021",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 110.447975,
+        "operation": "5034167c4d0a4c77bda629ee453a6c65",
+        "status": 200,
+        "variant": "protected",
+        "workload": "billing_update"
+      },
+      {
+        "correlation": "ff3f951cf1944621bba69d2f672402a9",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 110.13662,
+        "operation": "df042792be6548a8883d9cb49700d9a8",
+        "status": 200,
+        "variant": "protected",
+        "workload": "billing_update"
+      },
+      {
+        "correlation": "37105906e89847eeaa3c42c8510e5c52",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 110.261604,
+        "operation": "c64fa13f1c2a441cb7410f1fe70b5ab5",
+        "status": 200,
+        "variant": "protected",
+        "workload": "billing_update"
+      },
+      {
+        "correlation": "22376ae6ebce432195d29a8ca255b546",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 112.680333,
+        "operation": "4cace1abfa4741a0aa5ad77b6e2a1f1a",
+        "status": 200,
+        "variant": "protected",
+        "workload": "billing_update"
+      },
+      {
+        "correlation": "18a1543a69b147bb8e5c950676902c9a",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 115.269502,
+        "operation": "36822ba81a804b57ab2a0e0328eeb8d5",
+        "status": 200,
+        "variant": "protected",
+        "workload": "billing_update"
+      },
+      {
+        "correlation": "1be760331cc246adadfbf862085912a6",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 110.587377,
+        "operation": "24cb733f6c2448fbbff0090696160254",
+        "status": 200,
+        "variant": "protected",
+        "workload": "billing_update"
+      },
+      {
+        "correlation": "c5f70c3826bd4105a3fbb648c9e7c416",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 108.458621,
+        "operation": "48df0270ba8f46a0adfb0c2705207948",
+        "status": 200,
+        "variant": "protected",
+        "workload": "billing_update"
+      },
+      {
+        "correlation": "c1453d1cad1d44688f2fc5e285c584ed",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 109.556978,
+        "operation": "4fbba0c6a42446688c84d6f5b4181fd1",
+        "status": 200,
+        "variant": "protected",
+        "workload": "billing_update"
+      },
+      {
+        "correlation": "9657e278a8454201a3b3bff779e5f050",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 113.754455,
+        "operation": "addf57d15b2a4d34b99aef001aa3f7c2",
+        "status": 200,
+        "variant": "protected",
+        "workload": "billing_update"
+      },
+      {
+        "correlation": "57d103856c38439a909856ef7d3d9013",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 112.728683,
+        "operation": "4f7fec43fef3478c9f05fd7b277f291f",
+        "status": 200,
+        "variant": "protected",
+        "workload": "billing_update"
+      },
+      {
+        "correlation": "d28024572284485b826e538c89e1c36c",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 110.246751,
+        "operation": "43ef0dd2caf24f3cb6c7261c77e403a8",
+        "status": 200,
+        "variant": "protected",
+        "workload": "billing_update"
+      },
+      {
+        "correlation": "44e5ffe6d36c4ad9b941d5ad7055813b",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 111.24135,
+        "operation": "f8d2bf6d17a0463a8ffe48e2456ebed9",
+        "status": 200,
+        "variant": "protected",
+        "workload": "billing_update"
+      },
+      {
+        "correlation": "b9687511b5784c9e992df240dbe9be94",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 108.711616,
+        "operation": "96e2275e8f5545daa4677af4244ae229",
+        "status": 200,
+        "variant": "protected",
+        "workload": "billing_update"
+      },
+      {
+        "correlation": "fa9427c314024042b68280e88c7a8d3e",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 111.452463,
+        "operation": "b1c2715df5ec44a4a46bd7408b563aa6",
+        "status": 200,
+        "variant": "protected",
+        "workload": "billing_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 8.202381,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "billing_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 7.196516,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "billing_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.547525,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "billing_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.278052,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "billing_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.405029,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "billing_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.236407,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "billing_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.334623,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "billing_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 5.957513,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "billing_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.068842,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "billing_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.238228,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "billing_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 7.3718,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "billing_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.480968,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "billing_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.761886,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "billing_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.35942,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "billing_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.260884,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "billing_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.446526,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "billing_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.491241,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "billing_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.664681,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "billing_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.258977,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "billing_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.219604,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "billing_update"
+      },
+      {
+        "correlation": "5b5a7d5de61f46dd9388a38067d6481f",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 110.184888,
+        "operation": "0309516f800348c5bf0ce2a2751c1b9a",
+        "status": 200,
+        "variant": "protected",
+        "workload": "billing_update"
+      },
+      {
+        "correlation": "d6e62829ec3d43258e648e8343bf49c3",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 111.342563,
+        "operation": "e88d01aeda3d4170b82407d40761e9c1",
+        "status": 200,
+        "variant": "protected",
+        "workload": "billing_update"
+      },
+      {
+        "correlation": "e6d399ada7094a629a561a062fdf8a80",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 109.601516,
+        "operation": "e7b076f0f8df47f5bc4554a5e2d291c6",
+        "status": 200,
+        "variant": "protected",
+        "workload": "billing_update"
+      },
+      {
+        "correlation": "0928f6b14c6241e3830c9b20be388ebf",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 107.637904,
+        "operation": "e78008855a5f411282b5f7b1fcefa275",
+        "status": 200,
+        "variant": "protected",
+        "workload": "billing_update"
+      },
+      {
+        "correlation": "3b6d16752f0c44699dabacee121b1fc1",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 109.739634,
+        "operation": "61dbbbf240844ac6a2ecbc914ae89a21",
+        "status": 200,
+        "variant": "protected",
+        "workload": "billing_update"
+      },
+      {
+        "correlation": "36ec1e439b3c4d28b6816b90cac87b57",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 111.202765,
+        "operation": "10b30d80cce642d5965b0ddff597e445",
+        "status": 200,
+        "variant": "protected",
+        "workload": "billing_update"
+      },
+      {
+        "correlation": "7e9d1cd346114bdcbae8278918b4f7ef",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 111.442896,
+        "operation": "ea3bb72ccee340ca81cf3e0275a4c0b4",
+        "status": 200,
+        "variant": "protected",
+        "workload": "billing_update"
+      },
+      {
+        "correlation": "9c54a06777774b09bc4fc4004bc2924e",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 119.885171,
+        "operation": "35f28fc5e1194429b312aea4769e5c0c",
+        "status": 200,
+        "variant": "protected",
+        "workload": "billing_update"
+      },
+      {
+        "correlation": "278d8dae12d444e6b76fd61665028e04",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 116.907306,
+        "operation": "5b8c8e1e356b4cebb8bb7a1b4aac95f5",
+        "status": 200,
+        "variant": "protected",
+        "workload": "billing_update"
+      },
+      {
+        "correlation": "2575c50e4cba4c89b7c558d4ae2e61a4",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 113.787768,
+        "operation": "93576d46217541afbfd96d0b782fe9e8",
+        "status": 200,
+        "variant": "protected",
+        "workload": "billing_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "warmup",
+        "latency_ms": 7.780505,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "config_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "warmup",
+        "latency_ms": 9.340878,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "config_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "warmup",
+        "latency_ms": 8.94752,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "config_update"
+      },
+      {
+        "correlation": "74723bc03f7c4d1990d0d0ab8076a371",
+        "exact": true,
+        "label": "warmup",
+        "latency_ms": 145.461301,
+        "operation": "836bc4f645d14673868dceb43812fc80",
+        "status": 200,
+        "variant": "protected",
+        "workload": "config_update"
+      },
+      {
+        "correlation": "852a9aa6054c40e59c4fc413b892e5f6",
+        "exact": true,
+        "label": "warmup",
+        "latency_ms": 146.897932,
+        "operation": "207d074a9e0f473a88c7c692bb9ba7f4",
+        "status": 200,
+        "variant": "protected",
+        "workload": "config_update"
+      },
+      {
+        "correlation": "9054c6ec6ebb43438376e41724b545bb",
+        "exact": true,
+        "label": "warmup",
+        "latency_ms": 146.618562,
+        "operation": "95eda66414174541bbfd28715e82b716",
+        "status": 200,
+        "variant": "protected",
+        "workload": "config_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 8.510126,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "config_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 9.095269,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "config_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 8.322603,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "config_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 10.005201,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "config_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 10.854064,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "config_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 9.648102,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "config_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 8.153283,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "config_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 8.186221,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "config_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 8.995672,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "config_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 8.155201,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "config_update"
+      },
+      {
+        "correlation": "65d1665a2ac64a60ad28e6fd1507bff4",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 128.652446,
+        "operation": "7f83bfcc4916407db545384028657520",
+        "status": 200,
+        "variant": "protected",
+        "workload": "config_update"
+      },
+      {
+        "correlation": "93ac327aec6a4483a116b128ab1e4977",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 116.242746,
+        "operation": "ff49b1fcd3bc48c88859af4f81ed7241",
+        "status": 200,
+        "variant": "protected",
+        "workload": "config_update"
+      },
+      {
+        "correlation": "3cfedf6aaf434c3394fb3d043e14e702",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 111.873373,
+        "operation": "4c7ed87574694dac8384acf5f574723c",
+        "status": 200,
+        "variant": "protected",
+        "workload": "config_update"
+      },
+      {
+        "correlation": "adf7f60238b640c49feed5ddd0fc20c9",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 109.691191,
+        "operation": "10ca9c62640e4307b9dbac77274077d6",
+        "status": 200,
+        "variant": "protected",
+        "workload": "config_update"
+      },
+      {
+        "correlation": "a60ed77e0ac94926ae12dbfb8722de2b",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 113.720672,
+        "operation": "21d53a1b9ff341a6a04968a4cd07671d",
+        "status": 200,
+        "variant": "protected",
+        "workload": "config_update"
+      },
+      {
+        "correlation": "82aced7d2fd9414487b0103894f09f78",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 114.640658,
+        "operation": "aa6fad1175344d29a4845d7fc740cb80",
+        "status": 200,
+        "variant": "protected",
+        "workload": "config_update"
+      },
+      {
+        "correlation": "5ada60b362f04ced998e37468233455d",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 114.028895,
+        "operation": "b0db2f9b022042ca86062608e1ecc2ca",
+        "status": 200,
+        "variant": "protected",
+        "workload": "config_update"
+      },
+      {
+        "correlation": "db66144c1fed4d5bbc04115bde089311",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 125.41827,
+        "operation": "18fb476d6de44a83981f55f51e13d4fe",
+        "status": 200,
+        "variant": "protected",
+        "workload": "config_update"
+      },
+      {
+        "correlation": "9edbedda61264ab9a4b42f3b4f85913e",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 120.867552,
+        "operation": "ed6860cfe0e8459582a94fd3c3241ae9",
+        "status": 200,
+        "variant": "protected",
+        "workload": "config_update"
+      },
+      {
+        "correlation": "3b7d3fa847cc4f72915731d9499bdce7",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 119.341834,
+        "operation": "7af0eda509f94defa1eee336a8673a1e",
+        "status": 200,
+        "variant": "protected",
+        "workload": "config_update"
+      },
+      {
+        "correlation": "46ac2aa693a8445c9d7e4ea0916ccee4",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 117.894302,
+        "operation": "6b196331218e47b9aec39642a45a5b8a",
+        "status": 200,
+        "variant": "protected",
+        "workload": "config_update"
+      },
+      {
+        "correlation": "741ccb86efbc451e9049881424ca369a",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 120.109687,
+        "operation": "33e4f08f8f2149b790c09a5b1956bc42",
+        "status": 200,
+        "variant": "protected",
+        "workload": "config_update"
+      },
+      {
+        "correlation": "f93aa0a4ae31488e973d928c9e4e2622",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 119.570811,
+        "operation": "ff8fd6bf71734237bfc5fbe190c9639c",
+        "status": 200,
+        "variant": "protected",
+        "workload": "config_update"
+      },
+      {
+        "correlation": "8efd2ac1d7644de09573796dce24f1fa",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 108.621356,
+        "operation": "65b1261c6f644620bc21658e41dc791a",
+        "status": 200,
+        "variant": "protected",
+        "workload": "config_update"
+      },
+      {
+        "correlation": "07b41dff9d614c5f854570b3816c6ba5",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 110.460509,
+        "operation": "0cdbb7e010124dc29e3aa8951b6a55be",
+        "status": 200,
+        "variant": "protected",
+        "workload": "config_update"
+      },
+      {
+        "correlation": "4fa790298f724a8da3dff8191a5ad09b",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 122.856981,
+        "operation": "306925b3855742c097a6c5dc7abfcaf1",
+        "status": 200,
+        "variant": "protected",
+        "workload": "config_update"
+      },
+      {
+        "correlation": "ecbe99a003484dbbafaa11e7195d16e3",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 134.140049,
+        "operation": "f01ec7ad9d3b4388a9d4c76aa0b19498",
+        "status": 200,
+        "variant": "protected",
+        "workload": "config_update"
+      },
+      {
+        "correlation": "5d6daae57d4444fe9248e492c85368d3",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 137.542499,
+        "operation": "da39fca674c84283b5b9d7488ef1f1c4",
+        "status": 200,
+        "variant": "protected",
+        "workload": "config_update"
+      },
+      {
+        "correlation": "3b2b41cd1cf445779bf1671ddddd9615",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 170.623507,
+        "operation": "82da426b66724b018c33d48c6f992cbb",
+        "status": 200,
+        "variant": "protected",
+        "workload": "config_update"
+      },
+      {
+        "correlation": "1ba01f3a9f1b46bbad2b0ad5ff0e982b",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 142.188353,
+        "operation": "06e88b7b4cab4f9eb0ee3e58047f9a86",
+        "status": 200,
+        "variant": "protected",
+        "workload": "config_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 7.689899,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "config_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.919569,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "config_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 7.484275,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "config_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 8.929677,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "config_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 8.107906,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "config_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 10.602424,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "config_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 8.340917,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "config_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 8.972425,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "config_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 7.622253,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "config_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 8.574249,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "config_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 9.595675,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "config_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 8.870544,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "config_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 8.329478,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "config_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 7.059202,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "config_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.643191,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "config_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.816163,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "config_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.891087,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "config_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.245019,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "config_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.513272,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "config_update"
+      },
+      {
+        "correlation": null,
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 6.827204,
+        "operation": null,
+        "status": 200,
+        "variant": "baseline",
+        "workload": "config_update"
+      },
+      {
+        "correlation": "3a6a6830e833443fb808bd4d496033b9",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 115.519703,
+        "operation": "25fa48a51abf4a68af590bdc672f1b62",
+        "status": 200,
+        "variant": "protected",
+        "workload": "config_update"
+      },
+      {
+        "correlation": "cca272400e82437b83f26ee56184b90e",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 117.168063,
+        "operation": "4a78dee875ca4739b2dd6d18100b08f1",
+        "status": 200,
+        "variant": "protected",
+        "workload": "config_update"
+      },
+      {
+        "correlation": "d8f2d8d5d1ef4256b4bc95650deab1be",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 120.801952,
+        "operation": "a29ead303ede4414973d22085cf05a9a",
+        "status": 200,
+        "variant": "protected",
+        "workload": "config_update"
+      },
+      {
+        "correlation": "9b8302f2e15141439b4992ba8094ec03",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 115.470027,
+        "operation": "8e60d3adcfe74671884dc444d297d3aa",
+        "status": 200,
+        "variant": "protected",
+        "workload": "config_update"
+      },
+      {
+        "correlation": "971fdd2b02ae4c1fa911c4f1b55fedcc",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 123.233625,
+        "operation": "8c80a730454a4aa7bf12d874bdfeb8b5",
+        "status": 200,
+        "variant": "protected",
+        "workload": "config_update"
+      },
+      {
+        "correlation": "be31dae3ca2d4abe86a995e0a2b7d432",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 112.543541,
+        "operation": "92d9bdf964e742abb2002ac5e6903153",
+        "status": 200,
+        "variant": "protected",
+        "workload": "config_update"
+      },
+      {
+        "correlation": "49576556237740ec87bae5512d0b03c0",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 117.718619,
+        "operation": "248a581d06f34ae28738addf04a8f93d",
+        "status": 200,
+        "variant": "protected",
+        "workload": "config_update"
+      },
+      {
+        "correlation": "6d2838b03f1f4eb0a7e2dc0d42d07c78",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 117.147062,
+        "operation": "d6ff3674b0ce4f408ba0f107d65f250f",
+        "status": 200,
+        "variant": "protected",
+        "workload": "config_update"
+      },
+      {
+        "correlation": "f1d57a891d47470a95edd2762a89f584",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 118.913539,
+        "operation": "6056b3ee26424b878b2b6cb1015cfe2e",
+        "status": 200,
+        "variant": "protected",
+        "workload": "config_update"
+      },
+      {
+        "correlation": "4ff860d0ee364bff9985b73741fd694d",
+        "exact": true,
+        "label": "measured",
+        "latency_ms": 109.087758,
+        "operation": "c735bca7e5494d14b6b04eb364af1a50",
+        "status": 200,
+        "variant": "protected",
+        "workload": "config_update"
+      }
+    ],
+    "summaries": {
+      "baseline": {
+        "attempts": 180,
+        "exact": 180,
+        "p95_ms": 8.995672,
+        "warmups": 18
+      },
+      "protected": {
+        "attempts": 180,
+        "exact": 180,
+        "p95_ms": 184.926745,
+        "warmups": 18
+      }
+    }
+  },
+  "retained_profile_failures": [
+    {
+      "provenance": {
+        "source_revision": "b950fdd2c69119154b0a931176d683625838947c",
+        "directory": ".local/stabilization-20261026/request-stage-diagnostic-51478b1ed791497681aa7abb64758e7b",
+        "manifest_sha256": "46674ae2b4dee48774011cf2c970b98bf12733f1ab0c4183bf7b0896c71cc268",
+        "harness_sha256": "ea3eb19595024ae26f227bd7bf302f88cce17dbdc942a41aaab34a3b44937311",
+        "signature_verified_by_author": true,
+        "cleanup_verified_by_author": true
+      },
+      "readiness_rows": [
+        {
+          "correlation": null,
+          "exact": false,
+          "label": "readiness",
+          "latency_ms": 7.020186,
+          "operation": null,
+          "status": 503,
+          "variant": "protected",
+          "workload": "customer_read"
+        },
+        {
+          "correlation": null,
+          "exact": false,
+          "label": "readiness",
+          "latency_ms": 4.488828,
+          "operation": null,
+          "status": 503,
+          "variant": "protected",
+          "workload": "customer_read"
+        },
+        {
+          "correlation": null,
+          "exact": false,
+          "label": "readiness",
+          "latency_ms": 3.179411,
+          "operation": null,
+          "status": 503,
+          "variant": "protected",
+          "workload": "customer_read"
+        },
+        {
+          "correlation": null,
+          "exact": false,
+          "label": "readiness",
+          "latency_ms": 7.169479,
+          "operation": null,
+          "status": 503,
+          "variant": "protected",
+          "workload": "customer_read"
+        },
+        {
+          "correlation": null,
+          "exact": false,
+          "label": "readiness",
+          "latency_ms": 3.698388,
+          "operation": null,
+          "status": 503,
+          "variant": "protected",
+          "workload": "customer_read"
+        },
+        {
+          "correlation": null,
+          "exact": false,
+          "label": "readiness",
+          "latency_ms": 3.303299,
+          "operation": null,
+          "status": 503,
+          "variant": "protected",
+          "workload": "customer_read"
+        },
+        {
+          "correlation": null,
+          "exact": false,
+          "label": "readiness",
+          "latency_ms": 3.378493,
+          "operation": null,
+          "status": 503,
+          "variant": "protected",
+          "workload": "customer_read"
+        },
+        {
+          "correlation": null,
+          "exact": false,
+          "label": "readiness",
+          "latency_ms": 5.586234,
+          "operation": null,
+          "status": 503,
+          "variant": "protected",
+          "workload": "customer_read"
+        },
+        {
+          "elapsed_until_error_ms": 42.31519,
+          "error_type": "JSONDecodeError",
+          "exact": false,
+          "label": "readiness",
+          "variant": "protected",
+          "workload": "customer_read"
+        },
+        {
+          "elapsed_until_error_ms": 38.400941,
+          "error_type": "JSONDecodeError",
+          "exact": false,
+          "label": "readiness",
+          "variant": "protected",
+          "workload": "customer_read"
+        },
+        {
+          "correlation": "8f43e1ae9f6540b6bcc4f945ce0c1c16",
+          "exact": false,
+          "label": "readiness",
+          "latency_ms": 187.799134,
+          "operation": null,
+          "status": 503,
+          "variant": "protected",
+          "workload": "customer_read"
+        },
+        {
+          "correlation": "571c533c3886444bb8cde4c5c3816a37",
+          "exact": false,
+          "label": "readiness",
+          "latency_ms": 133.255351,
+          "operation": null,
+          "status": 503,
+          "variant": "protected",
+          "workload": "customer_read"
+        },
+        {
+          "correlation": "9835aff51aef44fb820f0050416bc9d6",
+          "exact": false,
+          "label": "readiness",
+          "latency_ms": 131.154521,
+          "operation": null,
+          "status": 503,
+          "variant": "protected",
+          "workload": "customer_read"
+        },
+        {
+          "correlation": "8891a56664e8439dba081d4bcae8ea40",
+          "exact": false,
+          "label": "readiness",
+          "latency_ms": 135.999812,
+          "operation": null,
+          "status": 503,
+          "variant": "protected",
+          "workload": "customer_read"
+        },
+        {
+          "correlation": "29aeab0910eb473882031c0c037b4291",
+          "exact": false,
+          "label": "readiness",
+          "latency_ms": 133.057998,
+          "operation": null,
+          "status": 503,
+          "variant": "protected",
+          "workload": "customer_read"
+        },
+        {
+          "correlation": "614c6561a6534a53a880c048875f2781",
+          "exact": false,
+          "label": "readiness",
+          "latency_ms": 148.451367,
+          "operation": null,
+          "status": 503,
+          "variant": "protected",
+          "workload": "customer_read"
+        },
+        {
+          "correlation": "823332ecebc2425caa9622093c77a65f",
+          "exact": false,
+          "label": "readiness",
+          "latency_ms": 144.633808,
+          "operation": null,
+          "status": 503,
+          "variant": "protected",
+          "workload": "customer_read"
+        },
+        {
+          "correlation": "147faaf42641433d8d01b38989d5356f",
+          "exact": false,
+          "label": "readiness",
+          "latency_ms": 135.322464,
+          "operation": null,
+          "status": 503,
+          "variant": "protected",
+          "workload": "customer_read"
+        },
+        {
+          "correlation": "a7793c371fcb4e529dd0079a3e46ba81",
+          "exact": false,
+          "label": "readiness",
+          "latency_ms": 126.129966,
+          "operation": null,
+          "status": 503,
+          "variant": "protected",
+          "workload": "customer_read"
+        },
+        {
+          "correlation": "fa3b456559bd40d68ced6d19fb57d9ed",
+          "exact": false,
+          "label": "readiness",
+          "latency_ms": 137.529966,
+          "operation": null,
+          "status": 503,
+          "variant": "protected",
+          "workload": "customer_read"
+        }
+      ],
+      "profiled_rows": [],
+      "cause": "UNKNOWN; failure logs not retained before cleanup"
+    },
+    {
+      "provenance": {
+        "source_revision": "b950fdd2c69119154b0a931176d683625838947c",
+        "directory": ".local/stabilization-20261026/request-stage-diagnostic-b359be377d6c40a3aa0e36fbbc48e211",
+        "manifest_sha256": "9f0f8b7aeba1672363f2e1782d74679343809492e6d23a8b33af83e5e1698ac9",
+        "harness_sha256": "08ea0a92e54a9a52bf2ae33a9cfbcd98729050ab4301580576d39a64576842bb",
+        "signature_verified_by_author": true,
+        "cleanup_verified_by_author": true
+      },
+      "readiness_rows": [
+        {
+          "correlation": "92792d6ad3bc440b89765bc02255a7f2",
+          "exact": false,
+          "label": "readiness",
+          "latency_ms": 295.034123,
+          "operation": null,
+          "status": 503,
+          "variant": "protected",
+          "workload": "customer_read"
+        },
+        {
+          "correlation": "123cd1e0816045cf87da455228f55034",
+          "exact": false,
+          "label": "readiness",
+          "latency_ms": 187.244884,
+          "operation": null,
+          "status": 503,
+          "variant": "protected",
+          "workload": "customer_read"
+        },
+        {
+          "correlation": "74df495cefce4194beedb780497c053f",
+          "exact": false,
+          "label": "readiness",
+          "latency_ms": 257.316515,
+          "operation": null,
+          "status": 503,
+          "variant": "protected",
+          "workload": "customer_read"
+        },
+        {
+          "correlation": "09a31739d28242249d92cfbb393af1e6",
+          "exact": false,
+          "label": "readiness",
+          "latency_ms": 209.169836,
+          "operation": null,
+          "status": 503,
+          "variant": "protected",
+          "workload": "customer_read"
+        },
+        {
+          "correlation": "54eb83ee827540cca0c30118f6a1c708",
+          "exact": false,
+          "label": "readiness",
+          "latency_ms": 150.202692,
+          "operation": null,
+          "status": 503,
+          "variant": "protected",
+          "workload": "customer_read"
+        },
+        {
+          "correlation": "e3c3def1737943dc90365c4112a74f7d",
+          "exact": false,
+          "label": "readiness",
+          "latency_ms": 150.564946,
+          "operation": null,
+          "status": 503,
+          "variant": "protected",
+          "workload": "customer_read"
+        },
+        {
+          "elapsed_until_error_ms": 31.888855,
+          "error_type": "JSONDecodeError",
+          "exact": false,
+          "label": "readiness",
+          "variant": "protected",
+          "workload": "customer_read"
+        },
+        {
+          "correlation": "cf2e22e61b8e4fb99141b5f49f328cb0",
+          "exact": false,
+          "label": "readiness",
+          "latency_ms": 243.521826,
+          "operation": null,
+          "status": 503,
+          "variant": "protected",
+          "workload": "customer_read"
+        },
+        {
+          "correlation": "e996e6a5f2b04e9e9590920e12aa57e0",
+          "exact": false,
+          "label": "readiness",
+          "latency_ms": 177.289017,
+          "operation": null,
+          "status": 503,
+          "variant": "protected",
+          "workload": "customer_read"
+        },
+        {
+          "correlation": "1eb5f1f6ab0840519fcb1c38205b0bea",
+          "exact": false,
+          "label": "readiness",
+          "latency_ms": 169.733343,
+          "operation": null,
+          "status": 503,
+          "variant": "protected",
+          "workload": "customer_read"
+        },
+        {
+          "correlation": "402eb29433084385a72f5dbb374a5b66",
+          "exact": false,
+          "label": "readiness",
+          "latency_ms": 167.477031,
+          "operation": null,
+          "status": 503,
+          "variant": "protected",
+          "workload": "customer_read"
+        },
+        {
+          "correlation": "a4f64adc34f44572ab2a4bb84464e52e",
+          "exact": false,
+          "label": "readiness",
+          "latency_ms": 169.855701,
+          "operation": null,
+          "status": 503,
+          "variant": "protected",
+          "workload": "customer_read"
+        },
+        {
+          "correlation": "183fba90421043e6a7b405ac35ebfc17",
+          "exact": false,
+          "label": "readiness",
+          "latency_ms": 328.837401,
+          "operation": null,
+          "status": 503,
+          "variant": "protected",
+          "workload": "customer_read"
+        },
+        {
+          "correlation": "a58f70e85727449581bd60678429bb5f",
+          "exact": false,
+          "label": "readiness",
+          "latency_ms": 297.57355,
+          "operation": null,
+          "status": 503,
+          "variant": "protected",
+          "workload": "customer_read"
+        },
+        {
+          "correlation": "8dd149bcf18a4202a49252ab4dd62413",
+          "exact": false,
+          "label": "readiness",
+          "latency_ms": 182.750031,
+          "operation": null,
+          "status": 503,
+          "variant": "protected",
+          "workload": "customer_read"
+        },
+        {
+          "correlation": "900b741bc22a4f9e8f897b9dc1635ce9",
+          "exact": false,
+          "label": "readiness",
+          "latency_ms": 216.032795,
+          "operation": null,
+          "status": 503,
+          "variant": "protected",
+          "workload": "customer_read"
+        },
+        {
+          "correlation": "2d449435669d4419bece3c11aab06c60",
+          "exact": false,
+          "label": "readiness",
+          "latency_ms": 162.98542,
+          "operation": null,
+          "status": 503,
+          "variant": "protected",
+          "workload": "customer_read"
+        },
+        {
+          "correlation": "93c12a382d1d44e5b346b23c4db3e90e",
+          "exact": false,
+          "label": "readiness",
+          "latency_ms": 174.296881,
+          "operation": null,
+          "status": 503,
+          "variant": "protected",
+          "workload": "customer_read"
+        },
+        {
+          "correlation": "e694f412ce354506a7fa26a256dcee95",
+          "exact": false,
+          "label": "readiness",
+          "latency_ms": 202.659989,
+          "operation": null,
+          "status": 503,
+          "variant": "protected",
+          "workload": "customer_read"
+        },
+        {
+          "correlation": "d3ffcf352e6b484b9f0f729360dae5d6",
+          "exact": false,
+          "label": "readiness",
+          "latency_ms": 179.205412,
+          "operation": null,
+          "status": 503,
+          "variant": "protected",
+          "workload": "customer_read"
+        }
+      ],
+      "profiled_rows": [],
+      "cause": "Concurrent cProfile enable raised ValueError: Another profiling tool is already active, before original request handling; private logs retained",
+      "failure_log_sha256": [
+        {
+          "service": "authorizer",
+          "log_sha256": "5466f6f2ecd0125b4a99a82f224ed2139608d67d4eb712f0f9e4c98baa89927d"
+        },
+        {
+          "service": "business-a",
+          "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "service": "edge",
+          "log_sha256": "99de4d8f82205b79140b13f9493b3dc8adf275a67ef95afd45cd626e11e21b12"
+        }
+      ]
+    }
+  ],
+  "corrected_separate_profile": {
+    "provenance": {
+      "source_revision": "b950fdd2c69119154b0a931176d683625838947c",
+      "directory": ".local/stabilization-20261026/request-stage-diagnostic-36bef333b9e54087be91386d5f2e5f16",
+      "manifest_sha256": "b94d7e14cddf3516d29c4e184f5e749da3e9b4005f82ad88832121cfe46f40fd",
+      "harness_sha256": "b2b168e231450e574802b5136919ef4430a9180ac07ddbd1f942f9c10fbb5f37",
+      "signature_verified_by_author": true,
+      "cleanup_verified_by_author": true
+    },
+    "only_command_changed": true,
+    "profiled_rows": [
+      {
+        "correlation": "0262eab41daf4bcba3a5a653ae10e1df",
+        "exact": true,
+        "label": "profiled_diagnostic",
+        "latency_ms": 187.548354,
+        "operation": "6a86c598c03342e488ac175de7e13cb3",
+        "status": 200,
+        "variant": "protected",
+        "workload": "customer_read"
+      },
+      {
+        "correlation": "32a89fde1d4d41f684d5cd64e114f42b",
+        "exact": true,
+        "label": "profiled_diagnostic",
+        "latency_ms": 185.533705,
+        "operation": "aeeda858f3bd4363813ed27221513095",
+        "status": 200,
+        "variant": "protected",
+        "workload": "customer_read"
+      },
+      {
+        "correlation": "49ce4c7f197d4152b71b89d6bd1ef06a",
+        "exact": true,
+        "label": "profiled_diagnostic",
+        "latency_ms": 254.02197,
+        "operation": "f4aec6921fba4e1b940ae305ecc49ec4",
+        "status": 200,
+        "variant": "protected",
+        "workload": "customer_read"
+      },
+      {
+        "correlation": "98be2725c5974c13a21fa5aa06c4523b",
+        "exact": true,
+        "label": "profiled_diagnostic",
+        "latency_ms": 205.8889,
+        "operation": "d589e3ba02a14f1f848672732132954d",
+        "status": 200,
+        "variant": "protected",
+        "workload": "billing_read"
+      },
+      {
+        "correlation": "7ff39b946ee64ee3b96a7c7447464297",
+        "exact": true,
+        "label": "profiled_diagnostic",
+        "latency_ms": 206.707205,
+        "operation": "e5164aa56052476a8013a7d1d038000d",
+        "status": 200,
+        "variant": "protected",
+        "workload": "billing_read"
+      },
+      {
+        "correlation": "51a16cda15f84809b998834261025f8b",
+        "exact": true,
+        "label": "profiled_diagnostic",
+        "latency_ms": 167.016267,
+        "operation": "d276f8549d4b480eb189880a31dfb93d",
+        "status": 200,
+        "variant": "protected",
+        "workload": "billing_read"
+      },
+      {
+        "correlation": "c84e5611dcb045e6833e64e9d84e95d7",
+        "exact": true,
+        "label": "profiled_diagnostic",
+        "latency_ms": 198.080189,
+        "operation": "84e743f3a1c2456db5b359ff3c9d229a",
+        "status": 200,
+        "variant": "protected",
+        "workload": "config_read"
+      },
+      {
+        "correlation": "e97df5c234504064ac18c2ff5c6b2ab0",
+        "exact": true,
+        "label": "profiled_diagnostic",
+        "latency_ms": 177.177107,
+        "operation": "2c0c50c7e31d4d7fb55c150f92b123d4",
+        "status": 200,
+        "variant": "protected",
+        "workload": "config_read"
+      },
+      {
+        "correlation": "6163c4c35f9e40b7bedf328b14eab9df",
+        "exact": true,
+        "label": "profiled_diagnostic",
+        "latency_ms": 165.651254,
+        "operation": "5132d68136ea4bb4b4e616fdc25ef747",
+        "status": 200,
+        "variant": "protected",
+        "workload": "config_read"
+      },
+      {
+        "correlation": "82a1215f5ad244e7b0f14fbfcc8becbe",
+        "exact": true,
+        "label": "profiled_diagnostic",
+        "latency_ms": 183.373603,
+        "operation": "3683b67552d94fc686de2905897a0ff0",
+        "status": 200,
+        "variant": "protected",
+        "workload": "customer_update"
+      },
+      {
+        "correlation": "a3d06d02f4e94e80bb38adce5acc3e39",
+        "exact": true,
+        "label": "profiled_diagnostic",
+        "latency_ms": 183.592393,
+        "operation": "ef2095998044470ea1c44877a1af9ee3",
+        "status": 200,
+        "variant": "protected",
+        "workload": "customer_update"
+      },
+      {
+        "correlation": "dee40b54042245c7ac3fc0ed759e1fb3",
+        "exact": true,
+        "label": "profiled_diagnostic",
+        "latency_ms": 175.93414,
+        "operation": "ded721332008405d84b9b09c736b4900",
+        "status": 200,
+        "variant": "protected",
+        "workload": "customer_update"
+      },
+      {
+        "correlation": "bc977bddb24b486094db84ec1ad3101d",
+        "exact": true,
+        "label": "profiled_diagnostic",
+        "latency_ms": 171.961638,
+        "operation": "d1818b2c5ff4409dae2ab1d83ff15fe1",
+        "status": 200,
+        "variant": "protected",
+        "workload": "billing_update"
+      },
+      {
+        "correlation": "d3e819def95340c3a11c649a92c6986e",
+        "exact": true,
+        "label": "profiled_diagnostic",
+        "latency_ms": 173.495719,
+        "operation": "570889682a5f4f25a646d8760d4e9ea8",
+        "status": 200,
+        "variant": "protected",
+        "workload": "billing_update"
+      },
+      {
+        "correlation": "4c08c082be6246b789810395335fe00e",
+        "exact": true,
+        "label": "profiled_diagnostic",
+        "latency_ms": 188.92077,
+        "operation": "473b0fecfd384b27835454a4fa78a070",
+        "status": 200,
+        "variant": "protected",
+        "workload": "billing_update"
+      },
+      {
+        "correlation": "6b779e171da84ce4b678cd98eb16a809",
+        "exact": true,
+        "label": "profiled_diagnostic",
+        "latency_ms": 158.290319,
+        "operation": "b00f6bb4b5e74d3698d4dd082839b9d0",
+        "status": 200,
+        "variant": "protected",
+        "workload": "config_update"
+      },
+      {
+        "correlation": "0c0250cceb614bbcab790f6eaa931fb3",
+        "exact": true,
+        "label": "profiled_diagnostic",
+        "latency_ms": 196.725363,
+        "operation": "491bd31a4df7404593ec5826bea1b3e3",
+        "status": 200,
+        "variant": "protected",
+        "workload": "config_update"
+      },
+      {
+        "correlation": "ac19b5723e774b4d944b62c78512f7ae",
+        "exact": true,
+        "label": "profiled_diagnostic",
+        "latency_ms": 177.922876,
+        "operation": "c4bd4bf72c674e3b851f75ee96f6dba7",
+        "status": 200,
+        "variant": "protected",
+        "workload": "config_update"
+      }
+    ],
+    "profile_log_sha256": "5f05dbf37d57e712db939a000d3c31bcf20c2d81813954c8d00ef40ea5353727",
+    "profile_count": 32,
+    "profiles": [
+      {
+        "number": 1,
+        "execution_profile": false,
+        "retained_function_count": 120,
+        "function_inventory_truncated": true,
+        "native_tls_handshake_functions": [
+          {
+            "calls": 1,
+            "cumulative_seconds": 0.002408219,
+            "function": "<method 'do_handshake' of '_ssl._SSLSocket' objects>",
+            "recursive_calls": 0,
+            "self_seconds": 0.002408219
+          }
+        ]
+      },
+      {
+        "number": 2,
+        "execution_profile": false,
+        "retained_function_count": 120,
+        "function_inventory_truncated": true,
+        "native_tls_handshake_functions": [
+          {
+            "calls": 1,
+            "cumulative_seconds": 0.0015370350000000002,
+            "function": "<method 'do_handshake' of '_ssl._SSLSocket' objects>",
+            "recursive_calls": 0,
+            "self_seconds": 0.0015370350000000002
+          }
+        ]
+      },
+      {
+        "number": 3,
+        "execution_profile": false,
+        "retained_function_count": 120,
+        "function_inventory_truncated": true,
+        "native_tls_handshake_functions": [
+          {
+            "calls": 2,
+            "cumulative_seconds": 0.002824239,
+            "function": "<method 'do_handshake' of '_ssl._SSLSocket' objects>",
+            "recursive_calls": 0,
+            "self_seconds": 0.002824239
+          }
+        ]
+      },
+      {
+        "number": 4,
+        "execution_profile": true,
+        "retained_function_count": 120,
+        "function_inventory_truncated": true,
+        "native_tls_handshake_functions": [
+          {
+            "calls": 11,
+            "cumulative_seconds": 0.021139957,
+            "function": "<method 'do_handshake' of '_ssl._SSLSocket' objects>",
+            "recursive_calls": 0,
+            "self_seconds": 0.021139957
+          }
+        ]
+      },
+      {
+        "number": 6,
+        "execution_profile": false,
+        "retained_function_count": 120,
+        "function_inventory_truncated": true,
+        "native_tls_handshake_functions": [
+          {
+            "calls": 2,
+            "cumulative_seconds": 0.003753245,
+            "function": "<method 'do_handshake' of '_ssl._SSLSocket' objects>",
+            "recursive_calls": 0,
+            "self_seconds": 0.003753245
+          }
+        ]
+      },
+      {
+        "number": 7,
+        "execution_profile": true,
+        "retained_function_count": 120,
+        "function_inventory_truncated": true,
+        "native_tls_handshake_functions": [
+          {
+            "calls": 10,
+            "cumulative_seconds": 0.020902711,
+            "function": "<method 'do_handshake' of '_ssl._SSLSocket' objects>",
+            "recursive_calls": 0,
+            "self_seconds": 0.020902711
+          }
+        ]
+      },
+      {
+        "number": 9,
+        "execution_profile": false,
+        "retained_function_count": 120,
+        "function_inventory_truncated": true,
+        "native_tls_handshake_functions": [
+          {
+            "calls": 2,
+            "cumulative_seconds": 0.0030433860000000004,
+            "function": "<method 'do_handshake' of '_ssl._SSLSocket' objects>",
+            "recursive_calls": 0,
+            "self_seconds": 0.0030433860000000004
+          }
+        ]
+      },
+      {
+        "number": 10,
+        "execution_profile": true,
+        "retained_function_count": 120,
+        "function_inventory_truncated": true,
+        "native_tls_handshake_functions": [
+          {
+            "calls": 10,
+            "cumulative_seconds": 0.021691103,
+            "function": "<method 'do_handshake' of '_ssl._SSLSocket' objects>",
+            "recursive_calls": 0,
+            "self_seconds": 0.021691103
+          }
+        ]
+      },
+      {
+        "number": 12,
+        "execution_profile": false,
+        "retained_function_count": 120,
+        "function_inventory_truncated": true,
+        "native_tls_handshake_functions": [
+          {
+            "calls": 2,
+            "cumulative_seconds": 0.0064393440000000005,
+            "function": "<method 'do_handshake' of '_ssl._SSLSocket' objects>",
+            "recursive_calls": 0,
+            "self_seconds": 0.0064393440000000005
+          }
+        ]
+      },
+      {
+        "number": 15,
+        "execution_profile": false,
+        "retained_function_count": 120,
+        "function_inventory_truncated": true,
+        "native_tls_handshake_functions": [
+          {
+            "calls": 2,
+            "cumulative_seconds": 0.003980057,
+            "function": "<method 'do_handshake' of '_ssl._SSLSocket' objects>",
+            "recursive_calls": 0,
+            "self_seconds": 0.003980057
+          }
+        ]
+      },
+      {
+        "number": 16,
+        "execution_profile": true,
+        "retained_function_count": 120,
+        "function_inventory_truncated": true,
+        "native_tls_handshake_functions": [
+          {
+            "calls": 11,
+            "cumulative_seconds": 0.021727430000000002,
+            "function": "<method 'do_handshake' of '_ssl._SSLSocket' objects>",
+            "recursive_calls": 0,
+            "self_seconds": 0.021727430000000002
+          }
+        ]
+      },
+      {
+        "number": 18,
+        "execution_profile": false,
+        "retained_function_count": 120,
+        "function_inventory_truncated": true,
+        "native_tls_handshake_functions": [
+          {
+            "calls": 2,
+            "cumulative_seconds": 0.0032804730000000003,
+            "function": "<method 'do_handshake' of '_ssl._SSLSocket' objects>",
+            "recursive_calls": 0,
+            "self_seconds": 0.0032804730000000003
+          }
+        ]
+      },
+      {
+        "number": 19,
+        "execution_profile": true,
+        "retained_function_count": 120,
+        "function_inventory_truncated": true,
+        "native_tls_handshake_functions": [
+          {
+            "calls": 10,
+            "cumulative_seconds": 0.025583164000000002,
+            "function": "<method 'do_handshake' of '_ssl._SSLSocket' objects>",
+            "recursive_calls": 0,
+            "self_seconds": 0.025583164000000002
+          }
+        ]
+      },
+      {
+        "number": 21,
+        "execution_profile": false,
+        "retained_function_count": 120,
+        "function_inventory_truncated": true,
+        "native_tls_handshake_functions": [
+          {
+            "calls": 2,
+            "cumulative_seconds": 0.00165583,
+            "function": "<method 'do_handshake' of '_ssl._SSLSocket' objects>",
+            "recursive_calls": 0,
+            "self_seconds": 0.00165583
+          }
+        ]
+      },
+      {
+        "number": 22,
+        "execution_profile": true,
+        "retained_function_count": 120,
+        "function_inventory_truncated": true,
+        "native_tls_handshake_functions": [
+          {
+            "calls": 10,
+            "cumulative_seconds": 0.019326963000000003,
+            "function": "<method 'do_handshake' of '_ssl._SSLSocket' objects>",
+            "recursive_calls": 0,
+            "self_seconds": 0.019326963000000003
+          }
+        ]
+      },
+      {
+        "number": 24,
+        "execution_profile": false,
+        "retained_function_count": 120,
+        "function_inventory_truncated": true,
+        "native_tls_handshake_functions": [
+          {
+            "calls": 2,
+            "cumulative_seconds": 0.002713347,
+            "function": "<method 'do_handshake' of '_ssl._SSLSocket' objects>",
+            "recursive_calls": 0,
+            "self_seconds": 0.002713347
+          }
+        ]
+      },
+      {
+        "number": 27,
+        "execution_profile": false,
+        "retained_function_count": 120,
+        "function_inventory_truncated": true,
+        "native_tls_handshake_functions": [
+          {
+            "calls": 2,
+            "cumulative_seconds": 0.004437397,
+            "function": "<method 'do_handshake' of '_ssl._SSLSocket' objects>",
+            "recursive_calls": 0,
+            "self_seconds": 0.004437397
+          }
+        ]
+      },
+      {
+        "number": 28,
+        "execution_profile": true,
+        "retained_function_count": 120,
+        "function_inventory_truncated": true,
+        "native_tls_handshake_functions": [
+          {
+            "calls": 10,
+            "cumulative_seconds": 0.020388307,
+            "function": "<method 'do_handshake' of '_ssl._SSLSocket' objects>",
+            "recursive_calls": 0,
+            "self_seconds": 0.020388307
+          }
+        ]
+      },
+      {
+        "number": 30,
+        "execution_profile": false,
+        "retained_function_count": 120,
+        "function_inventory_truncated": true,
+        "native_tls_handshake_functions": [
+          {
+            "calls": 2,
+            "cumulative_seconds": 0.0029590190000000002,
+            "function": "<method 'do_handshake' of '_ssl._SSLSocket' objects>",
+            "recursive_calls": 0,
+            "self_seconds": 0.0029590190000000002
+          }
+        ]
+      },
+      {
+        "number": 33,
+        "execution_profile": false,
+        "retained_function_count": 120,
+        "function_inventory_truncated": true,
+        "native_tls_handshake_functions": [
+          {
+            "calls": 2,
+            "cumulative_seconds": 0.0050534180000000005,
+            "function": "<method 'do_handshake' of '_ssl._SSLSocket' objects>",
+            "recursive_calls": 0,
+            "self_seconds": 0.0050534180000000005
+          }
+        ]
+      },
+      {
+        "number": 36,
+        "execution_profile": false,
+        "retained_function_count": 120,
+        "function_inventory_truncated": true,
+        "native_tls_handshake_functions": [
+          {
+            "calls": 2,
+            "cumulative_seconds": 0.002074144,
+            "function": "<method 'do_handshake' of '_ssl._SSLSocket' objects>",
+            "recursive_calls": 0,
+            "self_seconds": 0.002074144
+          }
+        ]
+      },
+      {
+        "number": 37,
+        "execution_profile": true,
+        "retained_function_count": 120,
+        "function_inventory_truncated": true,
+        "native_tls_handshake_functions": [
+          {
+            "calls": 10,
+            "cumulative_seconds": 0.022032060000000003,
+            "function": "<method 'do_handshake' of '_ssl._SSLSocket' objects>",
+            "recursive_calls": 0,
+            "self_seconds": 0.022032060000000003
+          }
+        ]
+      },
+      {
+        "number": 39,
+        "execution_profile": false,
+        "retained_function_count": 120,
+        "function_inventory_truncated": true,
+        "native_tls_handshake_functions": [
+          {
+            "calls": 2,
+            "cumulative_seconds": 0.0028133700000000004,
+            "function": "<method 'do_handshake' of '_ssl._SSLSocket' objects>",
+            "recursive_calls": 0,
+            "self_seconds": 0.0028133700000000004
+          }
+        ]
+      },
+      {
+        "number": 42,
+        "execution_profile": false,
+        "retained_function_count": 120,
+        "function_inventory_truncated": true,
+        "native_tls_handshake_functions": [
+          {
+            "calls": 2,
+            "cumulative_seconds": 0.002786704,
+            "function": "<method 'do_handshake' of '_ssl._SSLSocket' objects>",
+            "recursive_calls": 0,
+            "self_seconds": 0.002786704
+          }
+        ]
+      },
+      {
+        "number": 45,
+        "execution_profile": false,
+        "retained_function_count": 120,
+        "function_inventory_truncated": true,
+        "native_tls_handshake_functions": [
+          {
+            "calls": 2,
+            "cumulative_seconds": 0.0038666240000000004,
+            "function": "<method 'do_handshake' of '_ssl._SSLSocket' objects>",
+            "recursive_calls": 0,
+            "self_seconds": 0.0038666240000000004
+          }
+        ]
+      },
+      {
+        "number": 48,
+        "execution_profile": false,
+        "retained_function_count": 120,
+        "function_inventory_truncated": true,
+        "native_tls_handshake_functions": [
+          {
+            "calls": 2,
+            "cumulative_seconds": 0.004667042000000001,
+            "function": "<method 'do_handshake' of '_ssl._SSLSocket' objects>",
+            "recursive_calls": 0,
+            "self_seconds": 0.004667042000000001
+          }
+        ]
+      },
+      {
+        "number": 49,
+        "execution_profile": true,
+        "retained_function_count": 120,
+        "function_inventory_truncated": true,
+        "native_tls_handshake_functions": [
+          {
+            "calls": 10,
+            "cumulative_seconds": 0.026102075000000002,
+            "function": "<method 'do_handshake' of '_ssl._SSLSocket' objects>",
+            "recursive_calls": 0,
+            "self_seconds": 0.026102075000000002
+          }
+        ]
+      },
+      {
+        "number": 51,
+        "execution_profile": false,
+        "retained_function_count": 120,
+        "function_inventory_truncated": true,
+        "native_tls_handshake_functions": [
+          {
+            "calls": 2,
+            "cumulative_seconds": 0.0031866760000000003,
+            "function": "<method 'do_handshake' of '_ssl._SSLSocket' objects>",
+            "recursive_calls": 0,
+            "self_seconds": 0.0031866760000000003
+          }
+        ]
+      },
+      {
+        "number": 52,
+        "execution_profile": true,
+        "retained_function_count": 120,
+        "function_inventory_truncated": true,
+        "native_tls_handshake_functions": [
+          {
+            "calls": 10,
+            "cumulative_seconds": 0.020324227,
+            "function": "<method 'do_handshake' of '_ssl._SSLSocket' objects>",
+            "recursive_calls": 0,
+            "self_seconds": 0.020324227
+          }
+        ]
+      },
+      {
+        "number": 54,
+        "execution_profile": false,
+        "retained_function_count": 120,
+        "function_inventory_truncated": true,
+        "native_tls_handshake_functions": [
+          {
+            "calls": 2,
+            "cumulative_seconds": 0.0030203760000000004,
+            "function": "<method 'do_handshake' of '_ssl._SSLSocket' objects>",
+            "recursive_calls": 0,
+            "self_seconds": 0.0030203760000000004
+          }
+        ]
+      },
+      {
+        "number": 55,
+        "execution_profile": true,
+        "retained_function_count": 120,
+        "function_inventory_truncated": true,
+        "native_tls_handshake_functions": [
+          {
+            "calls": 10,
+            "cumulative_seconds": 0.028700288,
+            "function": "<method 'do_handshake' of '_ssl._SSLSocket' objects>",
+            "recursive_calls": 0,
+            "self_seconds": 0.028700288
+          }
+        ]
+      },
+      {
+        "number": 57,
+        "execution_profile": false,
+        "retained_function_count": 120,
+        "function_inventory_truncated": true,
+        "native_tls_handshake_functions": [
+          {
+            "calls": 2,
+            "cumulative_seconds": 0.0033186970000000002,
+            "function": "<method 'do_handshake' of '_ssl._SSLSocket' objects>",
+            "recursive_calls": 0,
+            "self_seconds": 0.0033186970000000002
+          }
+        ]
+      }
+    ],
+    "execution_profiles": 11,
+    "execution_native_tls_handshakes": 112,
+    "execution_native_tls_handshake_self_seconds": 0.24791828500000002,
+    "selection": "All captured profiles are listed; execution profiles contain resource_access.prepare. Native SSL method only, excluding its Python wrapper to avoid double counting. Concurrent and Unix handlers were intentionally unprofiled.",
+    "scope": "Serial single-active TCP profile, concurrent and Unix handlers unprofiled; subset of 18 requests plus readiness/health. Instrumented function times are diagnostic, not acceptance latency. Top120 cumulative functions retained per profile; truncated function inventories not full exclusive-time totals.",
+    "other_selected_functions": [
+      {
+        "function": "/usr/local/lib/python3.12/site-packages/psycopg/connection.py:479:wait",
+        "self_seconds_sum": 0.347757827,
+        "cumulative_seconds_sum": 0.477716219,
+        "calls": 525
+      },
+      {
+        "function": "/opt/chakra/chakravyuh/vault.py:60:call",
+        "self_seconds_sum": 0.002020005,
+        "cumulative_seconds_sum": 0.914874247,
+        "calls": 68
+      },
+      {
+        "function": "/usr/local/lib/python3.12/site-packages/psycopg/connection.py:281:execute",
+        "self_seconds_sum": 0.001970466,
+        "cumulative_seconds_sum": 0.21448653299999998,
+        "calls": 334
+      },
+      {
+        "function": "/usr/local/lib/python3.12/site-packages/psycopg/connection.py:232:cursor",
+        "self_seconds_sum": 0.001387948,
+        "cumulative_seconds_sum": 0.007407647999999999,
+        "calls": 334
+      },
+      {
+        "function": "/opt/chakra/chakravyuh/resource_access.py:30:prepare",
+        "self_seconds_sum": 0.001181533,
+        "cumulative_seconds_sum": 0.7403473350000002,
+        "calls": 11
+      },
+      {
+        "function": "/usr/local/lib/python3.12/site-packages/psycopg/connection.py:306:commit",
+        "self_seconds_sum": 0.0010141610000000002,
+        "cumulative_seconds_sum": 0.28171602100000004,
+        "calls": 191
+      },
+      {
+        "function": "/opt/chakra/chakravyuh/resource_access.py:21:journal",
+        "self_seconds_sum": 0.000995855,
+        "cumulative_seconds_sum": 0.14894272600000003,
+        "calls": 59
+      },
+      {
+        "function": "/usr/local/lib/python3.12/site-packages/psycopg/connection.py:159:__exit__",
+        "self_seconds_sum": 0.0007335420000000001,
+        "cumulative_seconds_sum": 0.28325245800000004,
+        "calls": 191
+      },
+      {
+        "function": "/opt/chakra/chakravyuh/resource_access.py:76:fence",
+        "self_seconds_sum": 0.000577857,
+        "cumulative_seconds_sum": 0.07467876799999999,
+        "calls": 22
+      },
+      {
+        "function": "/opt/chakra/chakravyuh/resource_vault.py:114:revoke",
+        "self_seconds_sum": 0.000406016,
+        "cumulative_seconds_sum": 0.299572328,
+        "calls": 11
+      },
+      {
+        "function": "/opt/chakra/chakravyuh/resource_access.py:88:close",
+        "self_seconds_sum": 0.0003372490000000001,
+        "cumulative_seconds_sum": 0.23592515800000002,
+        "calls": 11
+      },
+      {
+        "function": "/opt/chakra/chakravyuh/resource_vault.py:89:issue",
+        "self_seconds_sum": 0.0003338,
+        "cumulative_seconds_sum": 0.41699715000000004,
+        "calls": 11
+      },
+      {
+        "function": "/opt/chakra/chakravyuh/resource_vault.py:123:control",
+        "self_seconds_sum": 0.000214837,
+        "cumulative_seconds_sum": 0.13105847,
+        "calls": 22
+      },
+      {
+        "function": "/opt/chakra/chakravyuh/resource_access.py:50:remember_parent",
+        "self_seconds_sum": 0.000148068,
+        "cumulative_seconds_sum": 0.031481498000000004,
+        "calls": 11
+      },
+      {
+        "function": "/opt/chakra/chakravyuh/resource_vault.py:194:revoke",
+        "self_seconds_sum": 0.00013468500000000003,
+        "cumulative_seconds_sum": 0.2997499170000001,
+        "calls": 11
+      },
+      {
+        "function": "/opt/chakra/chakravyuh/vault.py:83:require",
+        "self_seconds_sum": 0.00013317800000000002,
+        "cumulative_seconds_sum": 0.286010608,
+        "calls": 13
+      },
+      {
+        "function": "/opt/chakra/chakravyuh/resource_vault.py:180:issue",
+        "self_seconds_sum": 7.9178e-05,
+        "cumulative_seconds_sum": 0.41713836400000004,
+        "calls": 11
+      },
+      {
+        "function": "/opt/chakra/chakravyuh/resource_vault.py:76:controller",
+        "self_seconds_sum": 4.6646e-05,
+        "cumulative_seconds_sum": 0.047103149000000004,
+        "calls": 4
+      },
+      {
+        "function": "/opt/chakra/chakravyuh/vault.py:90:login",
+        "self_seconds_sum": 1.2453000000000001e-05,
+        "cumulative_seconds_sum": 0.047005362,
+        "calls": 2
+      }
+    ]
+  },
+  "full_acceptance": "INCOMPLETE"
+}

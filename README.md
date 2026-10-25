@@ -10,6 +10,10 @@ The acceptance inventory/envelope validator remains dependency-free. The runtime
 and evidence recorder are implemented components; the full product is in progress.
 Use Python 3.12+ and the frozen development environment for the complete tests.
 
+Post-PoC [Vault transport stabilization](docs/vault-transport-reuse.md) records
+scoped native regression results and reduced latency measurements. The 20%
+overhead target remains failed; these diagnostics are not a formal benchmark.
+
 For the owner-selected Fireworks DRONA candidate, follow
 [private key setup](docs/drona-fireworks-activation.md). Key entry makes no API
 call. PA-01 budget/data approval is recorded. The

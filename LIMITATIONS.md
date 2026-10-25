@@ -855,3 +855,61 @@ provider calls. Actual pilot/plan hashes and one USD0.008 reservation are unchan
 Evidence: `docs/evidence/drona-auth-recovery-qualification.json`. Offline validation
 is complete; independent review/merge remain pending, valid-key/live completion
 blocked. No native acceptance rerun is claimed for this credential/runner change.
+
+PR33 measured latency investigation: pre-change `b950fdd` reduced 180/180 exact
+requests measured p95 184.926745ms protected vs8.995672ms baseline under existing
+demo load. This is not a formal benchmark or comparable historical cohort.
+Corrected separate profiles identify repeated TLS setup, native Vault calls and
+database waits; instrumentation time is not acceptance latency. Two earlier
+profiling failures are preserved, including one with unknown exact cause and one
+with captured concurrent cProfile activation errors. All owned cleanup verified.
+Bounded issuer transport reuse is under validation. No request replay, auth/grant
+cache, deadline increase or omitted revocation control is permitted. Idle-close
+races may still fail one request; performance target and fullacceptance remain open.
+
+PR32 merge supersedes its earlier pending-review status. Carried local evidence
+is not independently tamper-resistant: coordinated ledger/counter rollback is
+not detected, replacement history only compares the immediately prior key, and
+signed replacement hashes are not reread after activation. These are retained
+local robustness/provenance limits, not permission to reset spending or evidence.
+
+PR33 native validation at `58cde5f`: 82 resource and23 fault checks PASS, including
+100 actual in-flight revocations (p95 116.524665ms),100 tamper attempts and native
+same-connection current-token proof. A prior attempt failed at startup with Docker
+exit1; runtime logs retained but command stderr missing, exact cause UNKNOWN.
+The observation-only diagnostic rerun passed; all owned cleanups verified.
+The post-change matched reduced cohort returned360/360 exact measured responses
+(36 warmups separate), protected/baseline p95 163.637712/10.135789ms. Earlier
+184.926745/8.995672ms remains separate. Demo load and different wall times prevent
+a controlled causal estimate; G16's20% overhead target remains FAIL. Pool reuse
+does not fix database/Vault/evidence costs or prove sustained-load reliability.
+Evidence and scope: `docs/vault-transport-reuse.md`; independent review pending.
+
+PR33 initial DeepSeek review at `46ab0ee` passed with non-blocking findings and
+reproduced a real cleanup defect: 9/900 near-deadline loopback calls had complete
+200 responses replaced by timeout exceptions at pool exit. A deterministic local
+TLS regression failed on that source; the correction now discards the expired
+connection and preserves the completed response. Both failed evidence sets are
+retained. New tests cover the 11-borrower admission ceiling (the twelfth fails
+before send), observed idle surplus bytes, active shutdown and real 2s/30s expiry.
+Eighteen focused TLS tests pass; full/native tests and final-head review follow.
+
+The idle-byte check observes SSL/socket readiness at checkout, not future bytes:
+buffered surplus may be discarded with a completed response, while malicious
+bytes from the trusted Vault peer arriving after checkout can fail the next
+parse. That call is discarded, never replayed. Immediate failure of the twelfth
+borrower is intentional bounded admission; deployed authorizer concurrency is
+already capped at three. Full G16 and sustained-load qualification remain open.
+All pre-change timing samples and bounded profiling receipts are now published
+in `docs/evidence/vault-transport-prechange-diagnostics.json` without combining
+cohorts or changing any previous result.
+
+PR33 cleanup correction at `4d31a99` passes 360 unit, 18 focused TLS, 82 native
+resource and 23 native fault checks. It resolves the reproduced completed-response
+timeout with a failing-before/passing-after regression; all owned cleanup verified.
+The new 360/360 exact matched diagnostic gives p95 176.487258/8.981101ms protected/
+baseline, 1865.096% overhead. This differs from the earlier reduced cohorts and
+does not establish a uniform speedup. G16 remains FAIL, full acceptance incomplete.
+The startup failure remains UNKNOWN; finite admission, peer-byte arrival races,
+lazy idle disposal and sustained-load validation remain as documented. Source
+changed after initial review, so final-head review is required before merge.

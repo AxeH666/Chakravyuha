@@ -627,3 +627,46 @@ provider calls. Actual pilot/plan hashes and one USD0.008 reservation are unchan
 Evidence: `docs/evidence/drona-auth-recovery-qualification.json`. Offline validation
 is complete; independent review/merge remain pending, valid-key/live completion
 blocked. No native acceptance rerun is claimed for this credential/runner change.
+
+FW-06 current status: PR32 recovery is MERGED (`b950fdd`); owner hidden replacement
+key entry remains BLOCKED. Original first401 and reservation remain preserved;
+no second paid call or live cohort. Historical pending/in-development wording
+above refers to earlier revisions, not the current merged recovery.
+
+FW-09/G16 — IN PROGRESS in PR33 for measured TLS setup overhead; full requirement
+remains NOT TESTED/failed historical diagnostic. Retain 360 exact ordinary
+requests, two profiling failures and corrected separate profiles at `b950fdd`.
+Prerequisites: bounded reuse regression, native Vault current-token/audit proof,
+full relevant containment checks and independently reviewed matched measurements.
+No authorization caching, relaxed targets or pooled historical cohorts.
+
+PR32 non-blocking follow-ups — DEFERRED (FW-06/03/04): stronger signed spend
+checkpoints/independent custody, rejected-key-history refusal, activation recheck
+of retained replacement records and clearer test naming. Needed for stronger
+local tamper/provenance assurance; require focused tests and reviewed migration
+without touching/resetting actual spend. Current recovery remains one fresh-key
+replacement and one pilot within the original allocation.
+PR33 validation follow-up — FW-09/G16 remains **DEFERRED** for the full latency
+target and formal cohort. At `58cde5f`, bounded Vault connection reuse passes
+355 unit,82 native resource and23 native fault checks. Reduced matched protected
+p95 is163.637712ms versus10.135789ms baseline, still above the20% overhead limit.
+Next prerequisites: measured database/Vault/evidence attribution, frozen load
+conditions and original full denominators. Initial startup Docker exit1 remains
+**NOT TESTED** for root cause: preserve private logs and capture command stderr
+on any recurrence. Native Linux and independent custody prerequisites are unchanged.
+
+PR33 review remediation — FW-09/G14/G16 remains **DEFERRED** for full performance
+and legitimate-load gates. The newly measured post-response cleanup timeout is
+being corrected before merge, with failed and corrected local TLS evidence
+retained. Native regression and final-head independent review are prerequisites.
+The peer-data arrival race and bounded admission ceiling remain documented
+availability limits; no automatic replay or cached permission is introduced.
+
+PR33 cleanup defect — **resolved locally at `4d31a99`, final review pending**:
+360 unit/18 focused TLS and 82+23 native checks pass, with retained failed proof.
+FW-09/G16 stays **DEFERRED** for full latency qualification: the new reduced
+cohort is 176.487258ms protected versus 8.981101ms baseline (1865.096% overhead).
+Further measured database/Vault/evidence and load work is required. The shared
+TestCase certificate-setup helper remains a **DEFERRED** test-maintenance issue
+(PR33 NB4), without a known functional or security defect; extraction requires
+maintaining the actual TLS coverage rather than replacing it with doubles.

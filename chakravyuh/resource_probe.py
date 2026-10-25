@@ -352,6 +352,8 @@ class Probe:
                 user="resource_controller", password=(self.state / "resource-controller.password").read_text()), lab.issuer(self.manifest))
             self.core()
             self.direct_credentials()
+            from chakravyuh.resource_validation import pooled_vault_authority
+            pooled_vault_authority(self)
             self.lost_reply()
             from chakravyuh.resource_validation import repeated_revocations, tamper, failures, evidence, scope_matrix, deletion, lifecycle
             from chakravyuh.resource_benchmark import benchmark
