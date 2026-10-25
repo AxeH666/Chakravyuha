@@ -8,7 +8,7 @@ from pathlib import Path
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from chakravyuh.router import (DENY, DECOY, REAL, Router, RouterFailure, Eligibility, canonical)
-from chakravyuh.router_lab import DECISION_LOG_BOUND, DecisionLog
+from chakravyuh.router_lab import DecisionLog
 
 WORLD = {"world_version": "w-20261025a", "credential_version": "c-14", "decoy_seed": "seed-77",
          "route_version": None, "sandbox_instance_id": "chakravyuh-world-test0001",
@@ -350,17 +350,18 @@ class CheckpointWriteFailureTests(unittest.TestCase):
 
 
 class DecisionLogBoundTests(unittest.TestCase):
-    def test_decision_log_bound_fails_visibly(self):
-        from chakravyuh.router_lab import DECISION_LOG_BOUND, DecisionLog
+    def test_decision_log_byte_bound_fails_visibly(self):
+        from unittest.mock import patch
         key = Ed25519PrivateKey.generate()
-        log_dir = tempfile.TemporaryDirectory()
-        log_path = Path(log_dir.name) / "decisions.json"
-        write_private_fn = json.dump
-        log_path.write_text(json.dumps([{"stub": i} for i in range(DECISION_LOG_BOUND)]))
-        log = DecisionLog(log_path, key)
-        with self.assertRaises(RouterFailure):
-            log.append({"decision": "x"})
-        self.assertEqual(len(json.loads(log_path.read_text())), DECISION_LOG_BOUND)
+        with tempfile.TemporaryDirectory() as directory:
+            log = DecisionLog(Path(directory) / "decisions.json", key)
+            with patch('chakravyuh.decision_log.MAX_LOG_BYTES', 1024):
+                log.append({"decision": "x" * 300})
+                before = log.entries()
+                with self.assertRaises(RouterFailure):
+                    log.append({"decision": "y" * 300})
+                self.assertEqual(log.entries(), before)
+                self.assertTrue(log.verify(key.public_key()))
 
     def test_log_chain_and_signature_verification(self):
         key = Ed25519PrivateKey.generate()
@@ -370,9 +371,11 @@ class DecisionLogBoundTests(unittest.TestCase):
         log.append({"a": 1})
         log.append({"b": 2})
         self.assertTrue(log.verify(key.public_key()))
-        events = json.loads(log_path.read_text())
+        events = log.entries()
         events[0]["value"]["decision"]["a"] = 999
-        log_path.write_text(json.dumps(events))
+        import sqlite3
+        with sqlite3.connect(log.path) as db:
+            db.execute('UPDATE journal SET envelope=? WHERE sequence=1', (canonical(events[0]),))
         self.assertFalse(log.verify(key.public_key()))
 
 

@@ -196,14 +196,14 @@ def run():
         registry.revoke(family=a["family"])
         check("revoked_family_cannot_reopen_view", request()[0] == 403)
         check("legitimate_read_after_other_family_revocation", business_lab.call(auth, "GET", "/customers/b", token=b["token"])[0] == 200)
-        entries = json.loads(events.path.read_text())
+        entries = events.entries()
         check("honeytoken_events_signed", events.verify(key.public_key()))
         check("access_and_two_reuses_observed", sum(e["value"]["decision"]["kind"] == "honeytoken_access" for e in entries) >= 2
               and sum(e["value"]["decision"]["kind"] == "honeytoken_reuse" for e in entries) == 2)
         check("reuse_does_not_invent_principal_attribution", all(e["value"]["decision"]["principal"] == "unknown"
               for e in entries if e["value"]["decision"]["kind"] == "honeytoken_reuse"))
         private_values = [a["token"], b["token"], fake, *bootstraps.values(), *(r["private_note"] for r in oracle.values())]
-        check("treasury_telemetry_contains_no_credentials_or_private_notes", not any(v in events.path.read_text() for v in private_values))
+        check("treasury_telemetry_contains_no_credentials_or_private_notes", not any(v in canonical(entries).decode() for v in private_values))
         check("whole_response_out_of_scope_scan", all(o["out_of_scope_marker_matches"] == 0 for o in report["observations"]))
         report["signed_events"] = entries
         report["event_public_key"] = key.public_key().public_bytes_raw().hex()

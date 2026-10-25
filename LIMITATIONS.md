@@ -940,3 +940,22 @@ WSL2 prevent calling these cohorts a formal benchmark or standard-Linux proof.
 The historical G14 failure is not causally explained or erased by later passes.
 EA-01 permits continuing finite-journal/routed-load and remaining gate work.
 Details/evidence: `docs/pressure-failure-evidence.md`; final PR34 review pending.
+
+
+PR35 measured journal root causes (merged source `6d93ee4`): router append
+latency grows from0.7–3.5ms to54–97ms around4096 rows and126–142ms just before
+8192 entries; eight of26 actual TLS/mTLS requests then visibly lack routing
+audit entries. Every permitted record stayed exact with native DB receipts;
+quiescent revoke succeeded in96.235ms. Separate actual Treasury method calls
+confirm full audit storage produces503 without projection while the encrypted
+backend remains200/exact; explicit test-log replacement isolates the cause.
+Histories were owner-seeded, not counted as actual ingress. Both owned fixture
+cleanups/source/signatures verified. These are diagnostic limitations, not
+passing G14/G16/G17/G20 or formal benchmark results.
+
+The correction under validation replaces full JSON rewriting with transactional
+SQLite appends and byte/page bounds; it does not promise unlimited retention.
+Full capacity must remain visibly failed/degraded, Treasury audit-before-delivery
+remains enforced, and no failed sample or signed entry may be removed. Local
+state rollback/host power-loss durability and independent custody remain gaps.
+Details: `docs/decision-journal.md`; native post-change checks/review pending.

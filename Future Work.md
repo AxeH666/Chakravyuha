@@ -693,3 +693,14 @@ cohorts are still needed; exception type is not proof of zero exposure or a
 particular HTTP status. Native Linux and independent custody remain **NOT TESTED**.
 Next prerequisites: final-head review/merge, measured journal capacity/routed
 revocation, remaining latency attribution and complete qualification denominators.
+
+
+PR35 / FW-18 — **IN PROGRESS** for measured decision/Treasury rewrite cost and
+row-quota availability. Replacement uses transactional signed entries/tips with
+8MiB logical and32MiB database-page bounds; no eviction. **DEFERRED**: exhausted
+byte-budget handling with independently protected archival/retention, remaining
+broker/operator capacities, sustained routed revoke cohorts and complete G17.
+These need native capacity/crash/consumer tests and final-head review, plus
+approved external custody before an independent-retention claim. Host power-loss
+and standard-Linux validation remain **NOT TESTED**; process-kill tests do not
+substitute for them. Preserve the original8192-row failures and old JSON.

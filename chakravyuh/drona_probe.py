@@ -69,7 +69,7 @@ def run():
             pki=state / "pki", port=0, operator_port=0)
         service.treasury = Treasury(service, source, events); service.rotate(a["family"], "a")
         check("native_treasury_observation", service.treasury.request(a["token"], "GET", "/treasury/customers/a")[0] == 200)
-        envelope = json.loads(events.path.read_text())[-1]
+        envelope = events.latest()
         report["source_envelope"] = envelope
         report["source_public_key"] = source.public_key().public_bytes_raw().hex()
         broker = Broker(state / "drona-broker.sqlite", key=key, evidence_key=source.public_key(),

@@ -120,7 +120,7 @@ def run(trials=100, benign_count=500):
             started = time.monotonic_ns()
             status, _ = service.treasury.request(credential["token"], "GET", "/treasury/customers/" + credential["principal"][-1])
             if status != 200: raise runtime.RuntimeFailure("native trigger unavailable")
-            envelope = json.loads(events.path.read_text())[-1]
+            envelope = events.latest()
             evidence_id = broker.ingest(envelope)
             if action=="revoke_family":evidence_id,_=denial_trigger(service,broker,credential)
             request = broker.propose({"action": action, "family": credential["family"],

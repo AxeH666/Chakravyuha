@@ -80,7 +80,7 @@ class NativeControls:
         status, _ = self.service.treasury.request(a['token'],'GET','/treasury/customers/a')
         self.last_observation['treasury_status'] = status
         if status != 200: raise runtime.RuntimeFailure('fresh native observation unavailable')
-        envelope = json.loads(self.events.path.read_text())[-1]
+        envelope = self.events.latest()
         evidence_id = self.broker.ingest(envelope)
         self.last_observation['phase'] = 'runtime_precondition'
         self.broker.runtime_supervisor.validate({'action':'stop_instance','family':a['family'],

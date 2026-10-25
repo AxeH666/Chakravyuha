@@ -44,47 +44,7 @@ from chakravyuh.sessions import Denied
 DOMAIN = b"CHAKRAVYUH-ROUTER-DECISIONS-v1\0"
 WORKSPACE_PREFIX = "/workspace/"
 MAX_BODY = 4096
-DECISION_LOG_BOUND = 8192
-
-
-class DecisionLog:
-    """Signed hash-chained decision log in owner-private storage. Appends are
-    lock-serialized and atomically replaced; the log is bounded and verifiable."""
-
-    domain = DOMAIN
-
-    def __init__(self, path: Path, key: Ed25519PrivateKey):
-        self.path, self.key = path, key
-        self.lock = threading.Lock()
-        if not path.exists():
-            write_private(path, [])
-
-    def append(self, decision: dict) -> dict:
-        with self.lock:
-            events = json.loads(self.path.read_text())
-            if len(events) >= DECISION_LOG_BOUND:
-                raise RouterFailure("decision log bound reached")
-            event = {"sequence": len(events) + 1,
-                     "previous": hashlib.sha256(canonical(events[-1])).hexdigest() if events else "0" * 64,
-                     "decision": decision}
-            entry = {"value": event, "signature": self.key.sign(self.domain + canonical(event)).hex()}
-            write_private(self.path, events + [entry])
-            return entry
-
-    def verify(self, verify_key) -> bool:
-        """Verify the whole decision-log chain and every signature."""
-        expected = "0" * 64
-        events = json.loads(self.path.read_text())
-        for index, entry in enumerate(events):
-            event = entry["value"]
-            if event["sequence"] != index + 1 or event["previous"] != expected:
-                return False
-            try:
-                verify_key.verify(bytes.fromhex(entry["signature"]), self.domain + canonical(event))
-            except Exception:
-                return False
-            expected = hashlib.sha256(canonical(entry)).hexdigest()
-        return True
+from chakravyuh.decision_log import DecisionLog
 
 
 def world_health(world_manifest, world_descriptor):

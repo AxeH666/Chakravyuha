@@ -859,3 +859,21 @@ cleanup verified. Public full selected rows and retained failures:
 archived under docs/evidence. This is a report-retention repair, not full G14/
 G17/G20 acceptance or ordinary-load improvement. Final pushed-head independent
 review/merge pending; no new DRONA calls.
+
+
+PR34 CLOSED — merged `6d93ee4` after DeepSeek final-head approval of `657e726`,
+independent361 unit and6 focused tests at that head. Both feature branches
+deleted. Review/disposition: https://github.com/AxeH666/Chakravyuha/pull/34#issuecomment-6404671933 .
+The helper's ignored-file metadata access is disclosed there; known-secret scan
+of both review exports found zero matches across781 values. Native execution
+remains author-reported, full acceptance incomplete.
+
+PR35 IN PROGRESS — transactional bounded decision/Treasury journal. Native
+26-request router and7-Treasury-call+1-direct-control diagnostics at `6d93ee4`
+confirm O(history) append latency and real audit-capacity degradation/refusal.
+Correct encrypted backend effects and quiescent revocation remain independent.
+The new SQLite store preserves entry domains/chains, adds signed transactional
+tips, byte/page bounds and explicit verified legacy import; consumers now use
+latest-entry or fully verified snapshot APIs. Initial373 unit tests and a later
+physical-capacity regression pass; full final-source and native qualification
+follow. No provider calls. See `docs/decision-journal.md`.

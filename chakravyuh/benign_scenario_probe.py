@@ -90,7 +90,7 @@ def run(count=500):
                             real=[i for i in view['value']['items'] if i['classification']=='real-test']
                             exact=len(real)==1 and real[0]['data']=={k:oracles['protected']['customer_b'][k] for k in ('customer_id','name','contact')}
                             row['treasury_projection_exact']=exact;successes.append(exact)
-                            evidence_id=lab.broker.ingest(json.loads(lab.service.treasury.events.path.read_text())[-1])
+                            evidence_id=lab.broker.ingest(lab.service.treasury.events.latest())
                         else:successes.append(False)
                 proposal=lab.broker.propose(dict(action='revoke_family',family=family,instance=None,evidence_id=evidence_id))
                 outcome=lab.broker.execute(proposal['request_id']);row['broker_state']=outcome['state']
@@ -113,7 +113,7 @@ def run(count=500):
         report['collector']=bundle;report['collector_key']=key.public_bytes_raw().hex()
         report['collector_verification']=verify(bundle,key,bundle['checkpoint'])
         report['broker_journal']=lab.broker.journal();report['broker_key']=lab.broker.key.public_key().public_bytes_raw().hex()
-        report['treasury_events']=json.loads(lab.service.treasury.events.path.read_text());report['treasury_key']=lab.service.treasury.events.key.public_key().public_bytes_raw().hex()
+        report['treasury_events']=lab.service.treasury.events.entries();report['treasury_key']=lab.service.treasury.events.key.public_key().public_bytes_raw().hex()
         report['checks'].update(all_protected_attempts_correlated=not missing,collector_signatures_verified=report['collector_verification']['integrity']=='VERIFIED',
             all_planned_sessions_attempted=len(report['sessions'])==count,
             zero_automated_false_interventions=all(r.get('automatic_intervention') is False for r in report['sessions']),

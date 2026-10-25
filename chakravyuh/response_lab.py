@@ -56,7 +56,7 @@ def denial_trigger(service, broker, credential):
     for _ in range(POLICY["automatic_denials_required"]):
         status,reply=service.treasury.request(credential["token"],"GET","/treasury/customers/"+foreign)
         if status!=403:raise ValueError("native cross-scope denial trigger failed")
-        envelope=json.loads(service.treasury.events.path.read_text())[-1];event=envelope["value"]["decision"]
+        envelope=service.treasury.events.latest();event=envelope["value"]["decision"]
         if event.get("correlation")!=reply.get("correlation") or event.get("family")!=credential["family"]:
             raise ValueError("native denial event identity mismatch")
         evidence_id=broker.ingest(envelope)
