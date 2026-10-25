@@ -1,0 +1,185 @@
+"""Router state, transition and decision unit tests (hermetic, no containers)."""
+
+import hashlib
+import json
+import tempfile
+import time
+import unittest
+from pathlib import Path
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+from chakravyuh.router import (BINDING_FIELDS, DENY, DECOY, REAL, Router, RouterFailure,
+                               Eligibility, canonical)
+
+WORLD = {"world_version": "w-20261025a", "credential_version": "c-14", "decoy_seed": "seed-77",
+         "route_version": None, "sandbox_instance_id": "chakravyuh-world-test0001",
+         "extra": "ignored"}
+
+
+def draft(family, principal="user-a", *, ttl=None, **overrides):
+    value = {**WORLD, **overrides}
+    kwargs = {"operator_approved": True}
+    if ttl is not None:
+        kwargs["ttl"] = ttl
+    return Router.plan(family, principal, value, **kwargs)
+
+
+class RouterStateTests(unittest.TestCase):
+    def setUp(self):
+        self.key = Ed25519PrivateKey.generate()
+        self.dir = tempfile.TemporaryDirectory()
+        self.path = Path(self.dir.name) / "routes.sqlite3"
+        self.router = Router(self.path, self.key)
+        self.family = hashlib.sha256(b"family-a").hexdigest()[:32]
+
+    def tearDown(self):
+        self.router.close()
+        self.dir.cleanup()
+
+    def test_pointer_moves_only_by_cas(self):
+        first = self.router.commit_transition(draft(self.family), healthy=True)
+        with self.assertRaises(RouterFailure):
+            self.router.commit_transition(draft(self.family), healthy=True, expect_version="wrong")
+        second = self.router.commit_transition(draft(self.family), healthy=True,
+                                               expect_version=first["route_version"])
+        self.assertNotEqual(first["route_version"], second["route_version"])
+        self.assertEqual(self.router.current(self.family)["route_version"], second["route_version"])
+
+    def test_unhealthy_successor_is_rejected_and_pointer_unchanged(self):
+        first = self.router.commit_transition(draft(self.family), healthy=True)
+        with self.assertRaises(RouterFailure):
+            self.router.commit_transition(draft(self.family), healthy=False,
+                                          expect_version=first["route_version"])
+        self.assertEqual(self.router.current(self.family)["route_version"], first["route_version"])
+
+    def test_history_chain_and_signatures_verify(self):
+        first = self.router.commit_transition(draft(self.family), healthy=True)
+        self.router.commit_transition(draft(self.family), healthy=True, expect_version=first["route_version"])
+        route = self.router.current(self.family, verify_chain=True)
+        self.assertEqual(route["family"], self.family)
+        # A mutated history row must fail chain/signature verification.
+        self.router.connection.execute("UPDATE history SET value=replace(value,'user-a','user-z') "
+                                       "WHERE rowid=1")
+        with self.assertRaises(RouterFailure):
+            self.router.current(self.family, verify_chain=True)
+
+    def test_rollback_returns_to_prior_active_route_and_is_cas_guarded(self):
+        first = self.router.commit_transition(draft(self.family), healthy=True)
+        second = self.router.commit_transition(draft(self.family), healthy=True,
+                                               expect_version=first["route_version"])
+        with self.assertRaises(RouterFailure):
+            self.router.rollback(self.family, expect_version=second["route_version"], healthy=False)
+        self.assertEqual(self.router.current(self.family)["route_version"], second["route_version"])
+        restored = self.router.rollback(self.family, expect_version=second["route_version"], healthy=True)
+        self.assertEqual(restored["route_version"], first["route_version"])
+        with self.assertRaises(RouterFailure):
+            self.router.rollback(self.family, expect_version=second["route_version"], healthy=True)
+        self.assertEqual(self.router.current(self.family)["route_version"], first["route_version"])
+
+    def test_rollback_without_prior_route_is_refused(self):
+        self.router.commit_transition(draft(self.family), healthy=True)
+        with self.assertRaises(RouterFailure):
+            self.router.rollback(self.family, expect_version=self.router.current(self.family)["route_version"],
+                                 healthy=True)
+
+    def test_retire_makes_family_explicitly_unrouted(self):
+        route = self.router.commit_transition(draft(self.family), healthy=True)
+        self.router.retire(self.family, expect_version=route["route_version"])
+        self.assertEqual(self.router.current(self.family)["state"], "retired")
+
+    def test_plan_requires_operator_approval_and_full_binding(self):
+        with self.assertRaises(RouterFailure):
+            Router.plan(self.family, "user-a", WORLD, operator_approved=False)
+        for field in ("world_version", "credential_version", "decoy_seed", "sandbox_instance_id"):
+            broken = {**WORLD, field: None}
+            with self.assertRaises(RouterFailure):
+                Router.plan(self.family, "user-a", broken, operator_approved=True)
+
+    def test_forged_or_mismatched_pointer_is_detected(self):
+        self.router.commit_transition(draft(self.family), healthy=True)
+        self.router.connection.execute("UPDATE pointer SET route_version='forged'")
+        with self.assertRaises(RouterFailure):
+            self.router.current(self.family)
+
+
+class DecisionTests(unittest.TestCase):
+    def setUp(self):
+        self.key = Ed25519PrivateKey.generate()
+        self.dir = tempfile.TemporaryDirectory()
+        self.router = Router(Path(self.dir.name) / "routes.sqlite3", self.key,
+                             now=lambda: 1_000_000.0)
+        self.family = hashlib.sha256(b"family-b").hexdigest()[:32]
+
+    def tearDown(self):
+        self.router.close()
+        self.dir.cleanup()
+
+    def decide(self, health="healthy", now=None):
+        return self.router.decide(self.family, eligible=True, world_health=health, now=now)
+
+    def test_ineligible_family_always_takes_real_branch(self):
+        branch, route = self.router.decide(self.family, eligible=False, world_health="healthy")
+        self.assertEqual((branch, route), (REAL, None))
+
+    def test_eligible_without_route_takes_real_branch(self):
+        self.assertEqual(self.decide(), (REAL, None))
+
+    def test_active_healthy_route_goes_to_decoy(self):
+        self.router.commit_transition(draft(self.family), healthy=True)
+        branch, route = self.decide()
+        self.assertEqual(branch, DECOY)
+        self.assertEqual(route["world_version"], WORLD["world_version"])
+
+    def test_expired_route_denies_instead_of_real_fallback(self):
+        self.router.commit_transition(draft(self.family, ttl=10), healthy=True)
+        branch, route = self.decide(now=1_000_011.0)
+        self.assertEqual(branch, DENY)
+        self.assertEqual(route["route_version"],
+                         self.router.current(self.family)["route_version"])
+
+    def test_unreachable_world_denies_instead_of_real_fallback(self):
+        self.router.commit_transition(draft(self.family), healthy=True)
+        self.assertEqual(self.decide(health="unreachable")[0], DENY)
+        self.assertEqual(self.decide(health=None)[0], DENY)
+
+    def test_retired_route_denies(self):
+        route = self.router.commit_transition(draft(self.family), healthy=True)
+        self.router.retire(self.family, expect_version=route["route_version"])
+        self.assertEqual(self.decide()[0], DENY)
+
+
+class EligibilityTests(unittest.TestCase):
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        self.key = Ed25519PrivateKey.generate()
+        self.path = Path(self.dir.name) / "eligibility.json"
+        from chakravyuh.evidence import signed
+        family = hashlib.sha256(b"family-c").hexdigest()[:32]
+        self.family = family
+        value = {"kind": "decoy-eligibility", "families": [family]}
+        self.path.write_text(json.dumps({"value": value,
+                                         "signature": self.key.sign(b"CHAKRAVYUH-ROUTER-v1\0" + canonical(value)).hex()}))
+
+    def tearDown(self):
+        self.dir.cleanup()
+
+    def test_membership_is_eligibility(self):
+        policy = Eligibility.load(self.path, self.key.public_key())
+        self.assertTrue(policy.check(self.family))
+        self.assertFalse(policy.check("f" * 32))
+
+    def test_suspicion_score_cannot_create_eligibility(self):
+        policy = Eligibility.load(self.path, self.key.public_key())
+        self.assertFalse(policy.check("f" * 32, suspicion_score=0.99))
+        self.assertTrue(policy.check(self.family, suspicion_score=0.0))
+
+    def test_tampered_policy_is_refused(self):
+        document = json.loads(self.path.read_text())
+        document["value"]["families"].append("f" * 32)
+        self.path.write_text(json.dumps(document))
+        with self.assertRaises(RouterFailure):
+            Eligibility.load(self.path, self.key.public_key())
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -108,3 +108,41 @@ all owned containers/networks cleaned. The original failures remain archived.
 No test threshold or enforcement relaxed. Prior intermediate reports
 (pr14-world-corrected, pr14-world-faults-self, pr14-trap-corrected) record
 earlier source fingerprints and are retained as history, not head proof.
+
+## PR15 — Versioned Rotating World router
+
+`chakravyuh/router.py` holds the durable route state: signed, hash-chained
+route rows in SQLite with per-family compare-and-swap pointers. Every route
+records the five binding fields together (`world_version`, `credential_version`,
+`decoy_seed`, `route_version`, `sandbox_instance_id`); the pointer moves only
+by CAS, so concurrent readers see the complete old or the complete new route.
+Decisions are fail-closed: a family without a route keeps the real protected
+view; a family whose routed world is expired, retired, stopped or unreachable
+is denied outright and never falls back to the real view. Eligibility is an
+operator-signed finite set — an AI suspicion score is accepted and deliberately
+ignored by `Eligibility.check`, so no uncertain score can route or unroute a
+session. Rotation commits a successor only after a real runtime health
+observation; rollback is a pointer CAS to the most recent prior active route,
+refused when that target is unhealthy, and never touches credential state.
+
+`chakravyuh/router_lab.py` runs the owner-side mTLS routing service: session
+requests re-enter the live `Registry.guard` fence across the bounded branch
+effect, then delegate either to the protected business API (same scoped token,
+fixed upstream) or to the decoy via the hardened `world_lab` client. The client
+supplies only a workspace path; branch, upstream, world version and socket path
+come from route state alone, and hostile Host/upstream/version headers cannot
+select a backend. Operator mutations (rotate/rollback/current) require the
+operator client certificate on a separate listener. Decisions and decoy
+deliveries are signed, hash-chained and correlated.
+
+Validation status at the PR15 head:17 router state/decision unit checks and158
+total unit checks pass; the 30-check integration probe passes with real
+before(real)/after(synthetic) views, shared decision/decoy correlation IDs,
+cross-scope denials by the independent authorizer, old-bearer denial after
+renewal, consistent concurrent reads across a live rotation (9 reads), refused
+failed-health rotation, fail-closed outage denial without real-view leakage,
+healthy-only rollback (successful and refused cases), revoked-family denial
+with no route resurrection via re-login, hostile-header/path rejection and
+clean fixture teardown. See `evidence/pr15-router.json` (source fingerprints
+match the probe). Command: `.venv/bin/python -m chakravyuh.router_probe`.
+Independent review: pending. No full product scorecard PASS is claimed.
