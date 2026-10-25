@@ -23,8 +23,12 @@ cohort is not attributed to that failure. No old provider count becomes metering
 
 Focused tests cover every metric's arithmetic, false-success/tampered native
 receipts, missing raw samples, nonmonotonic clocks, signed plan changes, report
-signature changes and initial/repeated private scorecard publication. Full final
-unit and executable scorecard results will be recorded before push/review.
+signature changes and initial/repeated private scorecard publication. At committed `4e3b2cb`, all 284 unit tests passed; all 147 recorded source/test
+fingerprints match that commit. The full transcript retains three temporary-
+directory cleanup warnings. The actual CLI created a signature-verified report
+at that clean source and exited 1 as designed: G14/G16 FAIL, G15 PASS for the
+new local cohort, other gates NOT TESTED; full acceptance INCOMPLETE. Public
+artifacts are `pr23-unit-verification.json` and `pr23-scorecard-summary.json`.
 
 EA-01: missing historical stage clocks, full scenario/environment profiles,
 whole-output scans, complete action fields, live-provider responses, independent

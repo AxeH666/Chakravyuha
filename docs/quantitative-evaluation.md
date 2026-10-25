@@ -62,3 +62,10 @@ No new pressure drill is used to chase PR13's old 503. Full scenario parity,
 final frozen performance/clock-stage profiles, all required action fields,
 standard Linux, independent custody and live DRONA remain incomplete. EA-01
 permits continued component construction; it does not complete these gates.
+
+The retained scorecard was executed at clean `4e3b2cb`; its detached public key,
+file hash and expected exit 1 are in `docs/evidence/pr23-scorecard-summary.json`.
+`scorecard.verify_report(envelope, trusted_public_key_bytes)` verifies its
+signature. The report's catalogue hash uses canonical JSON; the summary also
+records the raw pinned catalogue file hash. Neither key is an independent
+custody anchor. All 284 unit tests passed at that source.
