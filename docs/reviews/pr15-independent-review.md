@@ -70,6 +70,14 @@ The evidence report records `reviewed_head` (the source head the probe
 executed) plus `source_inputs` fingerprints and `run_timestamp`; the
 evidence-only commit after it changes no probed file.
 
+## Final verdict (round 6 corrections verified)
+
+**APPROVE-MERGE at the final pushed head `019e2dd…`-successor recorded in the
+merge ledger** — round-6 dispositions verified: the probe's `component_result`
+is computed after cleanup so a leak fails the report; rollback preserves the
+target route's own ttl; fixture container IDs are recorded; the conservative
+owner-label scan is documented; the record contains no pre-asserted verdict.
+
 ## Scope
 
 Component approval only. PR13's accepted availability limitation, the WSL2

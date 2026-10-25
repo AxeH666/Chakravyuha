@@ -422,3 +422,26 @@ class AuditDegradedResponseTests(unittest.TestCase):
         status, payload = self.service.workspace("token", "GET", "customers/a")
         self.assertEqual(status, 200)
         self.assertTrue(payload["audit_degraded"])
+
+
+class RollbackTTLTests(unittest.TestCase):
+    def test_rollback_restores_the_target_rows_own_lifetime(self):
+        key = Ed25519PrivateKey.generate()
+        log_dir = tempfile.TemporaryDirectory()
+        router = Router(Path(log_dir.name) / "routes.sqlite3", key,
+                        checkpoint_path=Path(log_dir.name) / "routes.ckpt",
+                        now=lambda: 1_000_000.0)
+        family = hashlib.sha256(b"family-f").hexdigest()[:32]
+        try:
+            # A short-lived first route and a long-lived successor: the
+            # rollback restores the first route's own ttl semantics instead of
+            # silently resetting the lifetime to the default.
+            first = router.commit_transition(draft(family, ttl=60), healthy=True)
+            router.commit_transition(draft(family, ttl=3600), healthy=True,
+                                     expect_version=first["route_version"])
+            restored = router.rollback(family, expect_version=router.current(family)["route_version"],
+                                       healthy=True)
+            self.assertEqual(restored["route_version"], first["route_version"])
+            self.assertEqual(restored["ttl"], 60)
+        finally:
+            router.close()

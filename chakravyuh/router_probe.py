@@ -54,6 +54,10 @@ def run():
     fixtures = []
 
     def cleanup():
+        # Conservative scan: ANY leftover container carrying the chakravyuh
+        # owner label fails the report, even if it belongs to an unrelated
+        # project (the shared daemon makes over-claiming cleanup the greater
+        # risk).
         report["fixtures"] = fixtures
         remaining = runtime.run("docker", "ps", "-aq", "--filter",
                                 "label=io.chakravyuh.owner").split()
@@ -398,7 +402,8 @@ def run():
             for manifest in (auth, world_a, world_b))
         check("real_shell_containers_keep_identity", same_ids)
         report["fixture_containers"] = {m["instance"]: sorted(ids)
-                                        for m, ids in ((world_a, fixture_containers[world_a["instance"]]),
+                                        for m, ids in ((auth, identity_at_start[auth["instance"]]),
+                                                       (world_a, fixture_containers[world_a["instance"]]),
                                                        (world_b, fixture_containers[world_b["instance"]]))}
         report["denominators"]["routed_workspace_requests"] = request_count[0]
         report["run_timestamp"] = time.strftime("%Y-%m-%dT%H:%M:%S%z")
