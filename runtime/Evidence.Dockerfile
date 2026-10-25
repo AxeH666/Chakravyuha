@@ -5,5 +5,9 @@ COPY runtime/requirements.txt ./requirements.txt
 RUN pip install --no-cache-dir --require-hashes -r requirements.txt
 COPY chakravyuh ./chakravyuh
 COPY runtime/transport.py runtime/evidence_server.py runtime/session_server.py runtime/authorization_server.py runtime/authorization_fixture.py runtime/business_server.py runtime/data_executor.py ./runtime/
+# COPY preserves restrictive checkout modes. Only non-secret framework source
+# is present here; normalize it before switching to the unprivileged runtime.
+RUN find /opt/chakra -type d -exec chmod 0755 {} + \
+    && find /opt/chakra -type f -exec chmod 0644 {} +
 USER 1000:1000
 CMD ["python", "-m", "runtime.evidence_server"]
