@@ -457,6 +457,6 @@ native evidence permit continued PoC construction under EA-01, not a full gate
 PASS. Provider counts in old runner manifests are declared constants, not metered
 usage; the corrected collector aggregates only explicit child reports and leaves
 missing usage UNKNOWN. Current source/provider acceptance is not inferred from
-an older manifest's zero. New supervisor startup FAIL remains retained while a
-single diagnostic retry is pending. Every historical failure keeps its own cohort
+an older manifest's zero. The supervisor startup FAIL remains retained; the single diagnostic retry passed
+100 local/100 remote/500 benign trials, without establishing the old cause. Every historical failure keeps its own cohort
 and denominator in the quantitative evaluator, without pooling unlike trials.

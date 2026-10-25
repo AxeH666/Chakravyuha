@@ -1,0 +1,26 @@
+{
+  "purpose": "Retained availability cohorts; no pooling across sources/workloads or retroactive repair.",
+  "product_acceptance": "INCOMPLETE",
+  "cohorts": [
+    {
+      "id": "pr13-retained-failure",
+      "source": "docs/evidence/pr13-availability-history-retention.json",
+      "private_raw_sha256": "9579384f19446b56d0b20029e8a836e177e69b1d1d58ed31b00956620697c4cd",
+      "attempted_legitimate_reads": 41,
+      "exact_successes": 40,
+      "http_503": 1,
+      "strict_all_exact": "FAIL"
+    },
+    {
+      "id": "pr16-concurrent-router",
+      "source": "docs/evidence/pr16-router-regression.json",
+      "sha256": "5db915bf22ffe913b2e38c663c88e967749a0ee2e569882c14f83bcdf3752ddf",
+      "attempted_reads": 15,
+      "consistent_successes": 14,
+      "transport_errors": 1,
+      "all_attempts_successful": false,
+      "named_component_assertions_pass": true,
+      "interpretation": "concurrent_rotation_reads excludes error rows; total attempts is the sum, not 14."
+    }
+  ]
+}

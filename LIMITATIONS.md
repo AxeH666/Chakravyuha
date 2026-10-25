@@ -575,17 +575,24 @@ unresolved browser fixture defect is inferred from the retained failed run.
 At `66577d6`, the first current-policy supervisor run failed during Compose up
 (exit 1), before any containment trial. Its only completed check was verified
 cleanup. Stderr was suppressed by the runtime helper; the startup cause is
-unknown. `docs/evidence/pr22-supervisor-v2-summary.json` retains FAIL. One
-subsequent diagnostic attempt is planned with a passive private failure observer;
-no successful 100-trial result is attributed to this failed run.
+unknown. `docs/evidence/pr22-supervisor-v2-summary.json` retains FAIL. The single diagnostic retry at `aafd7a1` passed 30 checks, 100/100 local stops,
+100/100 remote neutralizations, 500/500 exact benign reads and cleanup. Local
+dispatch p95 was 2,800.796 ms. The passive subprocess observer captured no repeated
+startup failure, so the earlier cause remains unknown. Supervisor/enforcement
+source was unchanged; runner/prerequisite/test follow-ups differ between these
+commits. This is not an identical whole-source rerun or a repair. Both artifacts
+remain; see `pr22-supervisor-v2-diagnostic-summary.json`.
 
 DeepSeek's review at `66577d6` identifies these continuing bounds under EA-01:
 
 - Three accidental/curious forbidden Treasury reads within 120 seconds can
   auto-approve revocation despite benign intent. The 500-session cohort performs
   permitted work; only its 100 mixed-view sessions exercise genuine delivery
-  evidence, while the other 400 use invented-evidence proposals. A named
-  wrong-scope control is being added separately. Approval does not dispatch an
+  evidence, while the other 400 use invented-evidence proposals. At `aafd7a1`, the named
+  wrong-scope control observed this approval after three actual 403 receipts;
+  it did not dispatch, and the authorized follow-up remained 200/exact. The
+  17-check prerequisite run and its signed export are retained separately in
+  `pr22-prerequisite-reviewed-summary.json`. Approval does not dispatch an
   action: a separate executor/operator call is required. Runtime stop always
   requires an independent signature. This is not evidence of universal zero
   false positives; FW-18/G12/G13 retain the broader validation requirement.

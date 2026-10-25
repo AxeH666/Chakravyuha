@@ -1,0 +1,54 @@
+{
+  "component": "scenario-prerequisites",
+  "component_result": "PASS",
+  "checks": {
+    "advanced_epoch_survives_broker_reopen": true,
+    "approval_without_dispatch_preserves_legitimate_access": true,
+    "benign_mixed_view_does_not_automatically_revoke": true,
+    "benign_wrong_scope_autoapproval_risk_observed": true,
+    "both_old_and_new_tokens_denied_after_revocation": true,
+    "completed": true,
+    "fresh_approved_renewed_scope_stop_verified": true,
+    "fresh_runtime_request_still_requires_operator": true,
+    "native_export_signatures_verified": true,
+    "old_action_did_not_stop_native_instance": true,
+    "old_approved_action_cannot_execute_after_renewal": true,
+    "owned_fixtures_cleaned": true,
+    "owner_epoch_advance_preserves_identity_and_instance": true,
+    "pre_renewal_runtime_request_approved": true,
+    "renewed_old_token_denied": true,
+    "renewed_token_preserves_exact_allowed_work": true,
+    "source_inputs_unchanged": true
+  },
+  "source_revision": "aafd7a11a5a0919d1690f031954d3fe299763a1f",
+  "source_dirty": false,
+  "product_acceptance": "INCOMPLETE",
+  "external_provider_calls": 0,
+  "cleanup": {
+    "errors": [],
+    "remaining": {
+      "4597dbf2ade843ea9c5284970966b339": {
+        "container": [],
+        "network": []
+      },
+      "4a30cb1c48db4340a8d9151b9e7bf661": {
+        "container": [],
+        "network": []
+      },
+      "8d318ec85a7c4b2f80a75fcb3f3b8714": {
+        "container": [],
+        "network": []
+      },
+      "d96717a53b5948bb91856eb1d13ff84b": {
+        "container": [],
+        "network": []
+      }
+    },
+    "verified": true
+  },
+  "artifact": "docs/evidence/pr22-prerequisite-reviewed.json.gz",
+  "sha256": "a44e296f6a6ae6cf70d88283a3ee4a20ce78fe24969fcd4f5fe2c86968d8a1d4",
+  "raw_sha256": "155ae58e632465fea90496d15a75aa6acfc2e61c43e90e0f15849890da05b0e2",
+  "source_inputs_verified_against_commit": true,
+  "independent_review": "PENDING"
+}

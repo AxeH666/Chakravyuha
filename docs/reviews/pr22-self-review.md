@@ -29,20 +29,43 @@ Evidence already executed (exact hashes in the retained reports):
 - `53aa3d7`: browser extension retains FAIL at a probe-only ES-module function
   lookup after 38 true checks. Its actual launched H child passed 19 native
   checks and independent fixture cleanup. The browser request is corrected.
-- 236 unit tests passed with the source committed as `ad5b06f`. Two policy-binding
+- 238 unit tests passed; every implementation fingerprint matches `aafd7a1`. The full transcript is retained in `docs/evidence/pr22-unit-238.txt`. Two policy-binding
   unit faults before correction and two initial test-private-path errors are
   retained. These fault-isolation doubles are not native security acceptance.
 
-At this record's creation, corrected browser integration, the v2 native broker,
-full 100-local/100-remote/500-benign supervisor regression and the Q adaptive/
-machine-speed suite are running serially at `ad5b06f`. Their outcomes must be
-recorded before merge readiness; they are not predeclared PASS.
+Further completed native evidence: corrected browser integration passed 48
+checks (`ad5b06f` source); policy-v2 broker passed 33 checks/500 exact benign reads
+(`66577d6`); the actual runner Q completed adaptive 15 checks plus pressure 88
+checks, 1,000 actions in 22.954 seconds and 43/43 exact parallel legitimate reads.
+All respective fixture cleanup checks passed. Q's signed collection manifest
+binds the pressure artifact and source fingerprints, since the raw pressure
+report itself has no revision field. Its historical provider count was declared,
+not metered; current collection leaves missing child counts UNKNOWN.
+
+The first full current-policy supervisor run (`66577d6`) failed during Compose
+startup before containment trials, with cleanup verified. The single diagnostic
+retry at `aafd7a1` passed 30 checks, 100 local/100 remote/500 benign trials,
+local dispatch p95 2,800.796 ms and cleanup. All 2,123 broker journal signatures
+and their chain were reverified after collection. The native prerequisite then
+passed 17 checks, explicitly retaining approval after three benign-intent
+forbidden reads without dispatch (allowed follow-up 200/exact). The final browser run at `aafd7a1` passed all 48 checks, including actual H
+execution, idempotent replay and signed manifest download; parent and child
+fixtures were cleaned. The diagnostic observer records
+Compose startup failures only and does not alter subprocess results. Its artifact/source fingerprints are retained for final review.
+
+DeepSeek's initial review at `66577d6` found no blocking source defect but required
+native results before merge. Its residual automatic-approval, byte-accounting,
+runner recovery and ancestry limits are explicit in LIMITATIONS/Future Work.
+The current source corrects detached status/export identity and provider-report
+provenance concerns. Historical availability cohorts are separately enumerated in
+`docs/evidence/pr22-retained-availability-cohorts.json`; PR16's concurrent reader
+attempt denominator is 15 (14 successful plus one transport error).
 
 Self-review checked closed dispatch, per-incident runner uniqueness, no reuse of
 approval after renewal/version/payload change, local-only fixture ownership,
 failed/unknown cleanup stopping further probes, original quantitative assertions
 and retained failures. The changed source/artifacts passed a known-secret scan
-covering 124 private values across 26 represented fixture IDs, plus private-note,
+covering 244 private values across 48 represented fixture IDs, plus private-note,
 Vault token and private-key patterns. Raw logs/browser traces stay private.
 
 EA-01 disposition to assess independently: a working finite runner is not full

@@ -6,7 +6,7 @@
   "transcript": "docs/evidence/pr22-unit-238.txt",
   "transcript_sha256": "5a3e01e85d76cf642c8fea61c62535128f3c47824c38c3cd3e3cddc7f1888ca2",
   "source_base_revision": "66577d685aceda624f43ae7ef370208b2c7098d0",
-  "test_code_state": "working-tree implementation; fingerprints authoritative and will be matched to committed source",
+  "test_code_state": "All recorded implementation fingerprints match this committed revision; execution preceded the commit.",
   "source_inputs": {
     "chakravyuh/__init__.py": "41c447c39a408eb6e23a7fbe62700a3d652ca05c57ca40ffe9acda1483ef2ddd",
     "chakravyuh/acceptance.py": "08bd7f2784e08bbf5d72fce235989aa8ac3862e3ab9002384989dba0a48b197b",
@@ -153,5 +153,6 @@
     "web/app.js": "f6b44307a0d74622626337f5898a2dc93cc3b42b2fd4a32a1f03b0faca01f251",
     "web/app.css": "beb37aa55a8c93c4e71a24e0bd34ddef7b6c2a98e5e41b4892b26bb29375b07a",
     "pyproject.toml": "cd3a854553d79ac0248424e87adfb3a2df610f095228ebd59cd5144bf426d48a"
-  }
+  },
+  "tested_source_revision": "aafd7a11a5a0919d1690f031954d3fe299763a1f"
 }

@@ -79,7 +79,7 @@ exposed separately from acceptance. A child PASS with contradictory/empty checks
 cannot yield collector PASS. Export verifies the signed requested run identity;
 status snapshots are detached copies made under the job lock.
 
-The primary 500-session cohort covers permitted work. A separate named control
-will retain the fact that three benign-intent navigation mistakes can satisfy
-the forbidden-read auto-approval rule. It observes approval without dispatch;
+The primary 500-session cohort covers permitted work. A separate native control at `aafd7a1`
+confirmed that three benign-intent navigation mistakes satisfy
+the forbidden-read auto-approval rule. It observed approval without dispatch;
 no broad zero-false-positive claim follows from the permitted-work cohort.
