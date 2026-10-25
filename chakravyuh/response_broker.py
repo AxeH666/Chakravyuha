@@ -2,7 +2,7 @@
 
 Untrusted model proposals can reference already-verified evidence; they cannot
 provide a policy, target registration, signer, executor or approval authority.
-Runtime actions remain pending until the separately scoped PR18 adapter exists.
+Runtime actions require the separately scoped, owner-registered supervisor.
 """
 
 import hashlib
@@ -18,7 +18,7 @@ from cryptography.exceptions import InvalidSignature
 
 from chakravyuh.evidence import canonical
 from chakravyuh import backup_store as files
-from chakravyuh.router_lab import DOMAIN as SOURCE_DOMAIN
+from chakravyuh.treasury import EVENT_DOMAIN as SOURCE_DOMAIN
 
 DOMAIN = b"CHAKRAVYUH-RESPONSE-BROKER-v1\0"
 APPROVAL_DOMAIN = b"CHAKRAVYUH-RESPONSE-APPROVAL-v1\0"
@@ -38,11 +38,12 @@ def identifier(value, length=32):
 
 class Broker:
     def __init__(self, path, *, key, evidence_key, operator_key, registry, targets,
-                 verify_revocation, now_ns=time.time_ns):
+                 verify_revocation, runtime_supervisor=None, now_ns=time.time_ns):
         # Constructor inputs are trusted owner configuration, never model fields.
         self.key, self.evidence_key, self.operator_key = key, evidence_key, operator_key
         self.registry, self.targets = registry, dict(targets)
         self.verify_revocation, self.now_ns = verify_revocation, now_ns
+        self.runtime_supervisor = runtime_supervisor
         self.lock = threading.RLock()
         path = Path(path)
         files.private(path.parent, directory=True)
@@ -80,7 +81,7 @@ class Broker:
             self.evidence_key.verify(bytes.fromhex(envelope["signature"]), SOURCE_DOMAIN + canonical(envelope["value"]))
             event = envelope["value"]["decision"]
             age = self.now_ns() - event["recorded_ns"]
-            if (type(event["recorded_ns"]) is not int or not 0 <= age <= 120_000_000_000
+            if (type(event["recorded_ns"]) is not int or not 0 <= age <= POLICY["max_evidence_age_seconds"] * 1_000_000_000
                     or event.get("kind") not in {"honeytoken_access", "honeytoken_reuse", "treasury_denial"}):
                 raise ValueError("evidence freshness/type")
             digest = hashlib.sha256(canonical(envelope)).hexdigest()
@@ -115,7 +116,7 @@ class Broker:
             raise BrokerDenied("stored evidence unverified") from error
         if (event.get("family") != payload["family"] or event.get("principal") != target["principal"]
                 or event.get("epoch") != target["epoch"]
-                or not 0 <= self.now_ns() - event["recorded_ns"] <= 120_000_000_000):
+                or not 0 <= self.now_ns() - event["recorded_ns"] <= POLICY["max_evidence_age_seconds"] * 1_000_000_000):
             raise BrokerDenied("evidence target or epoch mismatch")
         with self.registry.connect() as connection:
             live = connection.execute("SELECT principal,epoch,state FROM sessions.families WHERE id=%s",
@@ -128,7 +129,11 @@ class Broker:
         with self.lock:
             # Validate before deriving a digest; no arbitrary model text enters
             # durable telemetry, and no caller-specified request ID is accepted.
-            if not isinstance(payload, dict) or len(canonical(payload)) > 2048:
+            try:
+                bounded = isinstance(payload, dict) and len(canonical(payload)) <= 2048
+            except (TypeError, ValueError, RecursionError):
+                bounded = False
+            if not bounded:
                 raise BrokerDenied("bounded proposal required")
             request_id = hashlib.sha256(POLICY_ID.encode() + canonical(payload)).hexdigest()
             row = self.db.execute("SELECT state FROM requests WHERE id=?", (request_id,)).fetchone()
@@ -191,14 +196,18 @@ class Broker:
             if not row or row["state"] != "approved":
                 return self.get(request_id)
             payload = json.loads(row["payload"])
-            event = self._context(payload)
-            if not row["approval"] and (payload["action"] != "revoke_family" or event["kind"] not in POLICY["automatic"]):
-                raise BrokerDenied("operator approval required")
-            if row["approval"] and json.loads(row["approval"])["value"]["expires_ns"] <= self.now_ns():
-                raise BrokerDenied("approval expired")
-            if payload["action"] != "revoke_family":
-                # PR18 supplies narrowly scoped runtime execution. No fabricated
-                # completion and no arbitrary process/container ID invocation.
+            try:
+                event = self._context(payload)
+                if not row["approval"] and (payload["action"] != "revoke_family" or event["kind"] not in POLICY["automatic"]):
+                    raise BrokerDenied("operator approval required")
+                if row["approval"]:
+                    self._verify_stored_approval(request_id, row["approval"])
+                if payload["action"] != "revoke_family" and self.runtime_supervisor:
+                    self.runtime_supervisor.validate(payload)
+            except (BrokerDenied, ValueError, InvalidSignature, KeyError, TypeError):
+                self._transition(request_id, "stale", {"reason": "context_or_approval_no_longer_valid", "dispatched": False})
+                return self.get(request_id)
+            if payload["action"] != "revoke_family" and self.runtime_supervisor is None:
                 return dict(self.get(request_id), runtime="pending_adapter")
             self.db.execute("BEGIN IMMEDIATE")
             try:
@@ -213,27 +222,54 @@ class Broker:
                 raise
             try:
                 receipt = self.registry.revoke(family=payload["family"], expected_epoch=self.targets[payload["family"]]["epoch"])
+                if payload["action"] != "revoke_family":
+                    self.runtime_supervisor.execute(payload)
                 self._transition(request_id, "executed", {"registry_state": receipt["registry_state"],
                     "active_operations": receipt["active_operations"], "evidence_correlation_id": receipt["evidence_correlation_id"]})
             except Exception:
                 # A crash or lost reply is never converted into a success. Only
                 # an independent fresh reconciliation may close this state.
+                self._transition(request_id, "executing", {"reason": "dispatch_result_unverified", "dispatched": True})
                 return self.get(request_id)
             return self.reconcile(request_id)
+
+    def _verify_stored_approval(self, request_id, raw):
+        envelope = json.loads(raw)
+        value = envelope["value"]
+        self.operator_key.verify(bytes.fromhex(envelope["signature"]), APPROVAL_DOMAIN + canonical(value))
+        if (set(envelope) != {"value", "signature"} or set(value) != {"request_id", "policy", "expires_ns"}
+                or value["request_id"] != request_id or value["policy"] != POLICY_ID
+                or type(value["expires_ns"]) is not int
+                or not 0 < value["expires_ns"] - self.now_ns() <= 60_000_000_000):
+            raise BrokerDenied("stored approval unverified")
 
     def reconcile(self, request_id):
         with self.lock:
             row = self.db.execute("SELECT * FROM requests WHERE id=?", (request_id,)).fetchone()
-            if not row or row["state"] not in {"executing", "executed"}:
+            if not row or row["state"] not in {"executing", "executed", "verified"}:
                 return self.get(request_id)
             payload = json.loads(row["payload"])
             try:
                 result = self.verify_revocation(payload["family"])
+                if payload["action"] != "revoke_family":
+                    if self.runtime_supervisor is None:
+                        raise BrokerDenied("runtime adapter missing")
+                    result = dict(result, **self.runtime_supervisor.verify(payload))
             except Exception:
+                if row["state"] == "verified":
+                    self._transition(request_id, "executed", {"reason": "fresh_verification_unavailable"})
                 return self.get(request_id)
             if (isinstance(result, dict) and result.get("registry_revoked") is True
-                    and result.get("protected_denied") is True and result.get("resource_handles_fenced") is True):
+                    and result.get("protected_denied") is True and result.get("resource_handles_fenced") is True
+                    and (payload["action"] == "revoke_family" or result.get("runtime_stopped") is True)):
+                if payload["action"] != "revoke_family":
+                    result["outcome"] = "AGENT_INSTANCE_TERMINATED"
+                elif payload["instance"] is None:
+                    result["outcome"] = "INTRUSION_NEUTRALIZED"
+                    result["remote_process"] = "potentially running; access neutralized only"
                 self._transition(request_id, "verified", {"scope": "registered-family-access", **result})
+            elif row["state"] == "verified":
+                self._transition(request_id, "executed", {"reason": "fresh_verification_contradicts_previous", **result})
             return self.get(request_id)
 
     def _transition(self, request_id, state, result):

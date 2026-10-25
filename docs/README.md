@@ -39,3 +39,5 @@ digests remain unchanged except explicitly authorized source-fingerprint updates
 record the exact scope of any update. Independent review comments can be recorded on GitHub
 without falsely claiming a separate GitHub identity when a separate agent used
 the same repository account.
+
+- `runtime-supervisor.md`: registered runtime authority, fresh outcome verification, fixed cohorts and fault reproduction (PR18).

@@ -89,3 +89,7 @@ the component document; full product acceptance remains incomplete.
 The [response broker](docs/response-broker.md) adds evidence-bound proposals,
 operator approvals, durable execution states and native revocation verification.
 Runtime stop/quarantine integration remains the next component.
+
+Component18 connects the evidence-bound broker to registered native stops and
+separate remote-access outcomes. See [runtime supervisor](docs/runtime-supervisor.md)
+for the 100-local/100-remote/500-benign reproduction command and limitations.

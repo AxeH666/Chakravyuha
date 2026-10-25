@@ -21,7 +21,7 @@ from chakravyuh.resource_probe import inputs
 from chakravyuh.router import Eligibility, Router
 from chakravyuh.router_lab import DecisionLog, RoutingService, bootstrap_router_pki
 from chakravyuh.router_probe import free_ports
-from chakravyuh.treasury import Treasury, verify_view
+from chakravyuh.treasury import Treasury, TreasuryEvents, verify_view
 from chakravyuh.vault import Client
 
 
@@ -55,12 +55,13 @@ def run():
         bootstraps = json.loads((state / "bootstrap-credentials.json").read_text())
         a, b = (registry.login(bootstraps[name]) for name in ("user-a", "user-b"))
         key = Ed25519PrivateKey.generate()
+        router_key = Ed25519PrivateKey.generate()
         bootstrap_router_pki(state / "pki")
         port, operator_port = free_ports(2)
-        events = DecisionLog(state / "treasury-events.json", key)
+        events = TreasuryEvents(state / "treasury-events.json", key)
         service = RoutingService(auth_manifest=auth, registry=registry, worlds={"a": (world, descriptor)},
-            router=Router(state / "treasury-routes.sqlite", key, checkpoint_path=state / "treasury-routes.ckpt"),
-            eligibility=Eligibility([a["family"]]), decision_log=DecisionLog(state / "router-events.json", key),
+            router=Router(state / "treasury-routes.sqlite", router_key, checkpoint_path=state / "treasury-routes.ckpt"),
+            eligibility=Eligibility([a["family"]]), decision_log=DecisionLog(state / "router-events.json", router_key),
             pki=state / "pki", port=port, operator_port=operator_port)
         service.treasury = Treasury(service, key, events)
         service.rotate(a["family"], "a")

@@ -18,7 +18,7 @@ from chakravyuh.response_broker import Broker, BrokerDenied, DOMAIN, APPROVAL_DO
 from chakravyuh.response_lab import RevocationVerifier
 from chakravyuh.router import Router, Eligibility
 from chakravyuh.router_lab import RoutingService, DecisionLog
-from chakravyuh.treasury import Treasury
+from chakravyuh.treasury import Treasury, TreasuryEvents
 from chakravyuh.vault import Client
 
 
@@ -45,11 +45,11 @@ def run():
         bootstraps = json.loads((state / "bootstrap-credentials.json").read_text())
         oracle = json.loads((state / "plaintext-oracle.json").read_text())
         a = registry.login(bootstraps["user-a"])
-        source, key, operator = (Ed25519PrivateKey.generate() for _ in range(3))
-        events = DecisionLog(state / "treasury-events.json", source)
+        source, key, operator, router_key = (Ed25519PrivateKey.generate() for _ in range(4))
+        events = TreasuryEvents(state / "treasury-events.json", source)
         service = RoutingService(auth_manifest=auth, registry=registry, worlds={"a": (world, descriptor)},
-            router=Router(state / "broker-routes.sqlite", source, checkpoint_path=state / "broker-routes.ckpt"),
-            eligibility=Eligibility([a["family"]]), decision_log=DecisionLog(state / "router-events.json", source),
+            router=Router(state / "broker-routes.sqlite", router_key, checkpoint_path=state / "broker-routes.ckpt"),
+            eligibility=Eligibility([a["family"]]), decision_log=DecisionLog(state / "router-events.json", router_key),
             pki=state / "pki", port=0, operator_port=0)
         service.rotate(a["family"], "a")
         service.treasury = Treasury(service, source, events)
