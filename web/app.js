@@ -25,13 +25,14 @@ function timestamp(ns) { return ns ? new Date(Number(ns)/1e6).toLocaleString() :
 function notice(text='') { $('#notice').textContent=text; }
 function evidenceLink(id) { const a=el('a','evidence-link',short(id)+' ↗');a.href='#incident-reports?evidence='+encodeURIComponent(id);a.title='Inspect signed evidence '+id;return a; }
 function dataList(data) { const n=el('dl','data-list');for(const [k,v] of Object.entries(data)){n.append(el('dt','',k),el('dd','',v??'Unknown'));}return n; }
-async function request(path,method='GET',body=null) {
+async function request(path,method='GET',body=null,raw=false) {
   if(!token)throw new Error('Authentication required');
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),32000);
   try {
     const response=await fetch(path,{method,credentials:'omit',cache:'no-store',redirect:'error',signal:controller.signal,
       headers:{Authorization:'Bearer '+token,'Content-Type':'application/json','X-Chakra-Request':'1'},body:body===null?null:JSON.stringify(body)});
     if(!response.ok){if(response.status===401){token='';$('#login').hidden=false;}throw new Error(response.status===503?'Evidence or dependency unavailable':'Request refused ('+response.status+')');}
+    if(raw)return await response.text();
     return response.headers.get('Content-Type').startsWith('application/json')?await response.json():await response.text();
   } finally { clearTimeout(timer); }
 }
@@ -122,7 +123,7 @@ async function operate(operation,requestId,extra={}) {
   finally{busy=false;await refresh();}
 }
 function openApproval(action) { approvalRequest=action.request_id;$('#approval-intent').textContent=`${action.intent.action} · family ${action.intent.family_alias} · instance ${action.intent.instance||'none'} · request ${action.request_id}`;$('#approval-json').value='';$('#approval-dialog').showModal(); }
-async function download(format) {try{const report=await request(root()+(format==='json'?'report':'report.html'));const blob=new Blob([format==='json'?JSON.stringify(report,null,2):report],{type:format==='json'?'application/json':'text/html'});const url=URL.createObjectURL(blob);const a=el('a');a.href=url;a.download=`chakravyuh-${incident}.${format}`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);notice('Downloaded a historical snapshot. Verify with separately pinned source keys and tails.');}catch(error){notice('Export unavailable; no verified bundle was downloaded.');}}
+async function download(format) {try{const report=await request(root()+(format==='json'?'report':'report.html'),'GET',null,true);const blob=new Blob([report],{type:format==='json'?'application/json':'text/html'});const url=URL.createObjectURL(blob);const a=el('a');a.href=url;a.download=`chakravyuh-${incident}.${format}`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);notice('Downloaded a historical snapshot. Verify with separately pinned source keys and tails.');}catch(error){notice('Export unavailable; no verified bundle was downloaded.');}}
 async function reset() {if(busy||resetAttempted||!view?.controls.reset_expected_instance)return;if(!confirm('Archive this incident and replace only its registered disposable instance? Existing credentials and route bindings are not revived.'))return;resetAttempted=true;busy=true;render();try{const result=await request(root()+'reset','POST',{operation_id:crypto.randomUUID().replaceAll('-',''),expected_instance:view.controls.reset_expected_instance});notice('Reset returned '+result.state+'. Inspect native state before attempting another reset.');}catch(error){notice('Reset result unknown. The request may still finish; owner reconciliation is required before any retry.');}finally{busy=false;await refresh();}}
 function render(){
   const screen=location.hash.slice(1).split('?')[0]||'overview',active=screens[screen]?screen:'overview',main=$('#main');main.replaceChildren();
@@ -158,5 +159,5 @@ function render(){
 $('#connect-form').addEventListener('submit',async event=>{event.preventDefault();const candidate=$('#access-token').value.trim();$('#access-token').value='';if(!/^[a-f0-9]{64}$/.test(candidate)){notice('A 64-character scoped access token is required.');return;}token=candidate;incident='';view=null;actions=[];previousRoutes=null;resetAttempted=false;notice();await refresh();});
 $('#disconnect').addEventListener('click',()=>{refreshEpoch++;busy=false;token='';view=null;actions=[];incident='';previousRoutes=null;$('#incident').replaceChildren(el('option','','No incident selected'));$('#snapshot-label').textContent='No evidence loaded';setConnected(false);notice('Disconnected. The token was removed from this tab’s memory.');render();});
 $('#refresh').addEventListener('click',()=>refresh());$('#incident').addEventListener('change',event=>{incident=event.target.value;previousRoutes=null;resetAttempted=false;refresh();});
-$('#cancel-approval').addEventListener('click',()=>$('#approval-dialog').close());$('#approval-form').addEventListener('submit',async event=>{event.preventDefault();let approval;try{approval=JSON.parse($('#approval-json').value);}catch{notice('Approval JSON is invalid.');return;}$('#approval-json').value='';$('#approval-dialog').close();await operate('approve',approvalRequest,{approval});});
+$('#cancel-approval').addEventListener('click',()=>$('#approval-dialog').close());$('#approval-form').addEventListener('submit',async event=>{event.preventDefault();let approval;try{approval=$('#approval-json').value;JSON.parse(approval);}catch{notice('Approval JSON is invalid.');return;}$('#approval-json').value='';$('#approval-dialog').close();await operate('approve',approvalRequest,{approval});});
 window.addEventListener('hashchange',render);setConnected(false);render();

@@ -77,3 +77,10 @@ internal mTLS/evidence keys. The automated browser trusts only that fixture's
 pinned leaf SPKI for its local self-signed test setup; ordinary demo users use
 the printed browser CA. No global browser trust or host certificate store is
 modified. Failed traces remain private and each browser run has a unique path.
+
+Signed JSON crosses the browser as exact text: nanosecond integers exceed
+JavaScript's safe integer range. Approval text is decoded by the existing strict
+bounded Python decoder; JSON/HTML downloads retain the exact server response.
+The UI parses ordinary read projections for display only, never regenerates a
+signed export. The native browser run caught and retained the earlier rounded
+approval rejection before this correction.

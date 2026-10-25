@@ -202,7 +202,8 @@ class OperatorAPI:
         incident=self.incidents[incident_id]
         if method=='GET' and operation=='view':
             if incident.view is None: raise APIError(503,'read model unavailable')
-            value=incident.view()
+            try: value=incident.view()
+            except Exception as error: raise APIError(503,'read model evidence unavailable') from error
             if value.get('incident_id')!=incident_id: raise APIError(503,'read model identity mismatch')
             value=dict(value,controls={'reset_expected_instance':getattr(incident.reset,'descriptor',{}).get('id')})
             return 200,value,'application/json'
@@ -219,6 +220,10 @@ class OperatorAPI:
         if not isinstance(body,dict) or set(body)!=expected or not identifier(body['operation_id']): raise APIError(400,'finite operation required')
         if operation!='reset' and (incident.broker is None or body['request_id'] not in incident.requests): raise APIError(403,'request outside incident')
         if operation=='reset' and (incident.reset is None or not identifier(body['expected_instance'])): raise APIError(403,'reset unavailable')
+        # Preserve signed integer values beyond JavaScript's safe range.
+        # Browser submits the original bounded JSON text; Python decodes it.
+        if operation=='approve' and isinstance(body['approval'],str):
+            body=dict(body,approval=decode(body['approval'],8192))
         if not self.mutation.acquire(blocking=False): raise APIError(409,'operator mutation in progress')
         try:
             with self.lock:
