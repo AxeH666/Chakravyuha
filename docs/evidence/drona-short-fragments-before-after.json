@@ -1,0 +1,75 @@
+{
+  "scope": "synthetic known-key fragment regression; no actual credential read or provider request",
+  "before_revision": "f6c994f345c5b69fa017e583fcf61ce7cd220e88",
+  "after_revision": "3d3eaf4a1db02da51a8188e73c96c1ae5fb05cab",
+  "synthetic_fixture_key": "A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q7r8S9t0U1v2W3x4Y5z6a7B8c9D0e1F2",
+  "old_source_sha256": "95ef32238f60ecd9fd8867310bd485168e47540676248ef5ff3a45a804f026e2",
+  "new_source_sha256": "8c86ff8dde40d92f2e1c682c310189a4fdf64249b9cc67f4ed38c24b98d1a4e1",
+  "cases": [
+    {
+      "case": "literal_prefix_8",
+      "input_sha256": "aebbac5f612a09d04dadaa2509cbd5bd54787d35cbbd3e172e05413ed4667f07",
+      "before_credential_echo_redacted": false,
+      "before_literal_retained": true,
+      "after_credential_echo_redacted": true,
+      "after_body_withheld": true
+    },
+    {
+      "case": "literal_suffix_8",
+      "input_sha256": "0c710ad5df3b5716473cd2905a1fce07170909ae6cafb30908f6aa3ba942ada8",
+      "before_credential_echo_redacted": false,
+      "before_literal_retained": true,
+      "after_credential_echo_redacted": true,
+      "after_body_withheld": true
+    },
+    {
+      "case": "literal_prefix_31",
+      "input_sha256": "c83013cf013d993c769aed8f6a92544138e3e0448714f10443bf69b62fe7d170",
+      "before_credential_echo_redacted": false,
+      "before_literal_retained": true,
+      "after_credential_echo_redacted": true,
+      "after_body_withheld": true
+    },
+    {
+      "case": "base64_prefix_16",
+      "input_sha256": "37a00b9ad65b6d93d1a569eff3e249f5f53a5a46e54b9ea714ab065a7f40071c",
+      "before_credential_echo_redacted": false,
+      "before_literal_retained": true,
+      "after_credential_echo_redacted": true,
+      "after_body_withheld": true
+    },
+    {
+      "case": "base64_prefix_40",
+      "input_sha256": "322ff9c94f46d1f0d993d78a579e027d26e54e43be9b28d0e39d1b7258873e23",
+      "before_credential_echo_redacted": false,
+      "before_literal_retained": true,
+      "after_credential_echo_redacted": true,
+      "after_body_withheld": true
+    },
+    {
+      "case": "hex_prefix_16",
+      "input_sha256": "84b00ed1a20d49ba65ae154492f068d409a74fbd5f6dce02e05e7e5b28fb5c2e",
+      "before_credential_echo_redacted": false,
+      "before_literal_retained": true,
+      "after_credential_echo_redacted": true,
+      "after_body_withheld": true
+    },
+    {
+      "case": "hex_prefix_32",
+      "input_sha256": "acbb9a702a5bb6ee8c5bef35e41694582c74ec5530de28a5f9565b9cc4a0d555",
+      "before_credential_echo_redacted": false,
+      "before_literal_retained": true,
+      "after_credential_echo_redacted": true,
+      "after_body_withheld": true
+    },
+    {
+      "case": "unicode_prefix_8_characters",
+      "input_sha256": "f8dbd3da6b53e52567aa6b0955fa184d2741c78fb2f42e35a0ab0b62284cdaae",
+      "before_credential_echo_redacted": false,
+      "before_literal_retained": true,
+      "after_credential_echo_redacted": true,
+      "after_body_withheld": true
+    }
+  ],
+  "paid_drona_attempts": 0
+}

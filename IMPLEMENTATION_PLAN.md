@@ -750,3 +750,13 @@ driver. The failure is retained. Diagnostic capture now records the observed
 log driver and labels those two logs NOT AVAILABLE, without enabling logging or
 claiming complete coverage. The scoped probe separately requires every loggable
 container's private log/hash and explicitly counts unavailable containers.
+
+
+Pre-live follow-up final validation at `3459f3b`: 341 unit / 42 TLS checks PASS;
+full offline native rehearsal at `61232f7`: 210/210 cases and overlapping exact
+legitimate reads, actual positive containment and cleanup PASS. Final controlled
+failure diagnostics capture 13 loggable containers and explicitly retain two
+disabled log drivers as unavailable; scoped checks/signatures/cleanup pass.
+Both earlier failures remain. Exact provenance/delta and unresolved limitations:
+`docs/evidence/drona-prelive-qualification.json`, `docs/reviews/pr31-self-review.md`.
+Independent final-head review pending; live G18/G19 and full G20 NOT TESTED.

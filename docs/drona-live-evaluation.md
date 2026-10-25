@@ -138,3 +138,12 @@ resuming within the existing PA-01 limits; otherwise obtain a new explicit budge
 This limitation may prevent completing the cohort; it never converts unknown
 outcomes into passes. The full offline rehearsal exercises operational scale
 without provider cost; actual model behavior still needs the paid cohort.
+
+
+Failure reports retain the latest bounded native precondition observations and
+exception source/line without exception text. Before cleanup, only exact owned
+containers are inspected; loggable containers' last 500 log lines (at most 1 MiB
+retained per container) stay in restrictive private files. Hashes, byte counts,
+state and observed logging drivers are recorded. Required `none` drivers stay
+NOT AVAILABLE; no logging setting or isolation boundary is changed. These
+snapshots improve diagnosis but do not prove the root cause of an earlier failure.
