@@ -55,7 +55,8 @@ recorded at the end of this document with the exact reviewed hash.
   set a visible `audit_degraded` flag on responses; the bound is documented in
   FW-18; `DecisionLog` bound-exhaustion and chain/signature tamper tests added.
 - **FW references:** PR15 deferrals are FW-18 (renumbered; FW-17 is the
-  unrelated blind-distinguishability item).
+  unrelated blind-distinguishability item). The per-request O(history)
+  verification and the decision-log rewrite cost are disclosed in FW-18.
 
 ## Round 6 — head `c205893…` and the final evidence head
 
