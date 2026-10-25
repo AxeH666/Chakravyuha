@@ -93,7 +93,7 @@ def world_health(world_manifest, world_descriptor):
         if not trap_lab.observe(world_manifest, world_descriptor)["State"]["Running"]:
             return "unreachable"
         status, _ = world_lab.request(world_manifest, world_descriptor, "GET",
-                                      "/worlds/" + world_lab.require(world_manifest)["world_version"])
+                                      "/worlds/" + world_lab.require(world_manifest)["world_version"], actor="owner_health")
         return "healthy" if status == 200 else "unreachable"
     except (runtime.RuntimeFailure, OSError):
         return "unreachable"
@@ -259,7 +259,7 @@ class RoutingService:
         # client never supplies a world version, socket path or upstream.
         target = "/worlds/" + route["world_version"] + "/" + suffix
         status, value = world_lab.request(manifest, descriptor, method, target, body=body,
-                                          correlation=correlation)
+                                          correlation=correlation, actor="routed_session", family=route["family"])
         return status, value
 
     def world_health_of(self, route):

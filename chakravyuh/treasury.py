@@ -139,7 +139,7 @@ class Treasury:
                        ("world_version", "credential_version", "decoy_seed", "sandbox_instance_id")):
                     raise ValueError("route and world disagree")
                 fake_path = "/worlds/" + spec["world_version"] + "/files/0"
-                status, fake = world_lab.request(manifest, descriptor, "GET", fake_path, correlation=correlation)
+                status, fake = world_lab.request(manifest, descriptor, "GET", fake_path, correlation=correlation, actor="treasury_session", family=family)
                 expected = world_server.generate(spec)[fake_path]
                 if status != 200 or fake != dict(expected, binding=spec, correlation_id=correlation):
                     raise ValueError("synthetic response disagrees with owner provenance")

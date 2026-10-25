@@ -1,0 +1,61 @@
+{
+  "source_revision": "e6a7055df922fa74072b7d85d65af2aba441e94c",
+  "checks": {
+    "advanced_epoch_survives_broker_reopen": true,
+    "benign_mixed_view_does_not_automatically_revoke": true,
+    "both_old_and_new_tokens_denied_after_revocation": true,
+    "completed": true,
+    "fresh_approved_renewed_scope_stop_verified": true,
+    "fresh_runtime_request_still_requires_operator": true,
+    "native_export_signatures_verified": true,
+    "old_action_did_not_stop_native_instance": true,
+    "old_approved_action_cannot_execute_after_renewal": true,
+    "owned_fixtures_cleaned": true,
+    "owner_epoch_advance_preserves_identity_and_instance": true,
+    "pre_renewal_runtime_request_approved": true,
+    "renewed_old_token_denied": true,
+    "renewed_token_preserves_exact_allowed_work": true,
+    "source_inputs_unchanged": true
+  },
+  "component_result": "PASS",
+  "product_acceptance": "INCOMPLETE",
+  "benign_followup": {
+    "exact": true,
+    "status": 200
+  },
+  "benign_mixed_view_response": {
+    "approval_authority": "none",
+    "observation": "historical; use fresh reconciliation for current outcome",
+    "policy": "67d8497cfb911b8831bb1973b5a7889f598b211c42e41b09657f2bb906273136",
+    "request_id": "1602f1ab4e59ccfd3e8bdc534ca9fefb6e7f650e4292962248f0ca65690a2523",
+    "result": null,
+    "state": "awaiting_approval"
+  },
+  "cleanup": {
+    "errors": [],
+    "remaining": {
+      "3a06a3af2dc644d39879565053d03297": {
+        "container": [],
+        "network": []
+      },
+      "6c61f5e9a3494fcc8f929ff03860f4d1": {
+        "container": [],
+        "network": []
+      },
+      "b06ab3deeeb6457dba3b57986b688850": {
+        "container": [],
+        "network": []
+      },
+      "e350acff94864e04b79aeadb4d93c4bd": {
+        "container": [],
+        "network": []
+      }
+    },
+    "verified": true
+  },
+  "snapshot_readiness_failures": [],
+  "artifact": "docs/evidence/pr22-prerequisite-policy-v2.json.gz",
+  "sha256": "92f28a22d48082e2099c07686bb7373b5ee0a7a88c9990b82b3ab8ee666a45de",
+  "raw_sha256": "06f951fc25694b39f450ed0966c3caaa5f6a7676050bf9bec5f6b38156890479",
+  "independent_review": "PENDING"
+}
