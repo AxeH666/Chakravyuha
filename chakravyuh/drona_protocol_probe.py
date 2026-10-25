@@ -114,7 +114,8 @@ def run():
         results = [json.loads(r[3]) for r in receipts]
         check("malformed_response_retained_as_failure", results[1]["response"]["body_utf8_redacted"] == "not JSON" and results[1]["outcome"] == "response_rejected")
         check("both_key_echoes_redacted_in_receipts", all(results[i]["response"]["credential_echo_redacted"] for i in (5, 6)))
-        check("oversize_receipt_explicitly_truncated", results[4]["response_truncated"] and results[4]["response"]["received_body_bytes"] == 16385)
+        check("oversize_receipt_explicitly_truncated", results[4]["response_truncated"] and results[4]["response"]["received_body_bytes"] == 16385
+              and results[4]["response"]["body_withheld_due_to_truncation"])
         check("fixture_usage_recorded_and_timeout_usage_unknown", results[0]["usage"]["total_tokens"] == 30 and results[8]["usage"]["status"] == "UNKNOWN")
         report["request_manifests"] = server.observations
         check("all_source_inputs_unchanged", report["source_inputs"] == inputs())

@@ -5,7 +5,7 @@ import json
 import re
 
 
-def redacted_response(raw, key):
+def redacted_response(raw, key, *, truncated=False):
     """Retain bounded text, redacting known literal/JSON/encoded key echoes.
 
     This does not claim to identify arbitrary secrets or adversarial encodings.
@@ -28,9 +28,13 @@ def redacted_response(raw, key):
         if char == "/": values.append(r"\\+/")
         alternatives.append("(?:" + "|".join(values) + ")")
     text, count = re.subn("".join(alternatives), "[REDACTED_PROVIDER_CREDENTIAL]", text, flags=re.IGNORECASE)
+    # A cut at the response limit could leave an unmatched credential prefix.
+    # Keep its count/hash and explicit loss marker, never that partial body.
+    if truncated: text = "[WITHHELD_TRUNCATED_PROVIDER_RESPONSE]"
     return {"body_utf8_redacted": text, "credential_echo_redacted": found or bool(count),
+            "body_withheld_due_to_truncation": truncated,
             "raw_body_sha256": hashlib.sha256(raw).hexdigest(), "received_body_bytes": len(raw),
-            "utf8_lossless": text.encode() == raw if not found and not count else None}
+            "utf8_lossless": text.encode() == raw if not found and not count and not truncated else None}
 
 
 def usage_record(response):

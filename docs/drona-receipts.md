@@ -37,8 +37,10 @@ The independent broker, Vault and runtime boundaries are unchanged.
 ## Explicit capture bounds
 
 - The existing 16 KiB response acceptance limit is unchanged. One excess byte
-  is retained to prove truncation; oversized responses are rejected and marked
-  truncated. They are not claimed fully captured.
+  is observed to prove truncation; oversized responses are rejected and marked
+  truncated. Only the observed prefix's count/hash is retained; its text is
+  withheld because the cut could split a credential echo. These responses are
+  not claimed fully captured.
 - Invalid UTF-8 is retained as replacement-character text with a losslessness
   flag and original byte count/hash. The model parser still rejects invalid JSON.
 - A worker deadline can discard a partial response still inside that worker.

@@ -34,6 +34,15 @@ class ReceiptTests(unittest.TestCase):
             self.assertEqual(r['received_body_bytes'], len(raw))
             self.assertEqual(r['utf8_lossless'], not raw.startswith(b'\xff'))
 
+    def test_truncated_body_cannot_persist_an_unmatched_key_prefix(self):
+        key = 'synthetic-fixture-key-12345'
+        raw = b' ' * 16370 + key[:15].encode()
+        r = redacted_response(raw, key, truncated=True)
+        self.assertEqual(r['received_body_bytes'], 16385)
+        self.assertTrue(r['body_withheld_due_to_truncation'])
+        self.assertNotIn(key[:15], r['body_utf8_redacted'])
+        self.assertIsNone(r['utf8_lossless'])
+
     def test_usage_never_invents_missing_costs_or_accepts_inconsistent_counts(self):
         self.assertEqual(usage_record({}), {'status': 'UNKNOWN'})
         valid = {'prompt_tokens': 50, 'completion_tokens': 10, 'total_tokens': 60,

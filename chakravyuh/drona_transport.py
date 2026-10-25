@@ -158,7 +158,7 @@ class ChatCompletions:
                 record["outcome"] = "transport_error"
                 raise DronaError("provider transport unverified")
             raw = base64.b64decode(packet["body"], validate=True)
-            sanitized = redacted_response(raw, key)
+            sanitized = redacted_response(raw, key, truncated=packet["truncated"])
             record.update(provider_response_received=True, http_status=packet["status"],
                           response_truncated=packet["truncated"], response=sanitized,
                           outcome="response_rejected")
