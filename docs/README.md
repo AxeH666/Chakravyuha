@@ -47,3 +47,5 @@ the same repository account.
 - `operator-api.md`: incident grants, finite controls, historical signed exports and native verification (PR20).
 
 - `dashboard.md`: local eight-screen Chakra View, private owner setup, independent approval and browser proof boundaries (PR21).
+
+- `scenario-runner.md`: finite A–T/BO catalogue, paired native cohorts, collection signatures and unresolved acceptance coverage (PR22).

@@ -25,8 +25,8 @@ from chakravyuh.treasury import EVENT_DOMAIN as SOURCE_DOMAIN
 
 DOMAIN = b"CHAKRAVYUH-RESPONSE-BROKER-v1\0"
 APPROVAL_DOMAIN = b"CHAKRAVYUH-RESPONSE-APPROVAL-v1\0"
-POLICY = {"version": 1, "actions": ["revoke_family", "stop_instance", "quarantine_instance"],
-          "automatic": ["honeytoken_access"], "max_evidence_age_seconds": 120,
+POLICY = {"version": 2, "actions": ["revoke_family", "stop_instance", "quarantine_instance"],
+          "automatic": ["treasury_denial"], "automatic_denials_required": 3, "max_evidence_age_seconds": 120,
           "runtime_requires_operator_approval": True}
 POLICY_ID = hashlib.sha256(canonical(POLICY)).hexdigest()
 
@@ -66,6 +66,22 @@ class Broker:
             CREATE TABLE IF NOT EXISTS journal(sequence INTEGER PRIMARY KEY, envelope TEXT NOT NULL);
         """)
 
+        # A policy change must not relabel or execute historical requests under
+        # a new policy. Legacy journals keep their original signed provenance;
+        # the owner archives them and starts a fresh controller explicitly.
+        try:
+            policies={row[0] for row in self.db.execute("SELECT DISTINCT json_extract(envelope,'$.value.policy') FROM journal")}
+            if policies and policies!={POLICY_ID}:raise BrokerDenied("stored broker policy differs; archive and re-register explicitly")
+            self.db.execute("CREATE TABLE IF NOT EXISTS policy_binding(id INTEGER PRIMARY KEY CHECK(id=1),policy TEXT NOT NULL)")
+            self.db.execute("INSERT OR IGNORE INTO policy_binding VALUES (1,?)",(POLICY_ID,))
+            if self.db.execute("SELECT policy FROM policy_binding WHERE id=1").fetchone()[0]!=POLICY_ID:
+                raise BrokerDenied("stored broker policy differs; archive and re-register explicitly")
+            for row in self.db.execute("SELECT id,payload,state FROM requests WHERE state!='denied'"):
+                if hashlib.sha256(POLICY_ID.encode()+canonical(json.loads(row['payload']))).hexdigest()!=row['id']:
+                    raise BrokerDenied("stored request policy binding invalid")
+        except Exception:
+            self.db.close();raise
+
         for family, target in targets.items(): self.register_target(family, target)
 
     @property
@@ -87,6 +103,58 @@ class Broker:
             if self.db.execute("SELECT value FROM targets WHERE family=?", (family,)).fetchone()[0] != raw:
                 raise BrokerDenied("target registration is immutable")
             self._targets[family] = dict(target)
+
+    def advance_target(self, family, *, expected_epoch, evidence_id):
+        """Owner-only epoch CAS using fresh signed evidence and the live registry.
+
+        Principal and native instance are immutable. No HTTP/model action calls
+        this method. Old requests retain their original evidence and approvals.
+        """
+        if not identifier(family) or type(expected_epoch) is not int or not 1 <= expected_epoch < 2**63:
+            raise BrokerDenied("invalid target epoch advancement")
+        with self.lock:
+            prior=self._targets.get(family)
+            if prior is None or prior["epoch"]!=expected_epoch:
+                raise BrokerDenied("target epoch moved or is unregistered")
+            event=self._stored_event(evidence_id)
+            epoch=event.get("epoch")
+            if (event.get("family")!=family or event.get("principal")!=prior["principal"]
+                    or type(epoch) is not int or not expected_epoch < epoch < 2**63):
+                raise BrokerDenied("new evidence does not advance the same target")
+            with self.registry.connect() as connection:
+                live=connection.execute("SELECT principal,epoch,state FROM sessions.families WHERE id=%s",(family,)).fetchone()
+            if not live or live["principal"]!=prior["principal"] or live["epoch"]!=epoch or live["state"]!="active":
+                raise BrokerDenied("advanced target is not live at the observed epoch")
+            advanced=dict(prior,epoch=epoch)
+            transition=hashlib.sha256(canonical({"family":family,"previous_epoch":expected_epoch,"epoch":epoch,"evidence_id":evidence_id})).hexdigest()
+            self.db.execute("BEGIN IMMEDIATE")
+            try:
+                changed=self.db.execute("UPDATE targets SET value=? WHERE family=? AND value=?",
+                    (canonical(advanced).decode(),family,canonical(prior).decode())).rowcount
+                if changed!=1:raise BrokerDenied("durable target epoch moved")
+                self._event(transition,"registered",{"action":"target_epoch_advanced","previous_epoch":expected_epoch,
+                    "epoch":epoch,"evidence_id":evidence_id,"registry_state":"active"})
+                self.db.execute("COMMIT")
+            except Exception:
+                self.db.execute("ROLLBACK");raise
+            self._targets[family]=advanced
+            return dict(advanced)
+
+    def _stored_event(self, evidence_id):
+        if not identifier(evidence_id,64):raise BrokerDenied("invalid evidence identity")
+        row=self.db.execute("SELECT value FROM evidence WHERE id=?",(evidence_id,)).fetchone()
+        if not row:raise BrokerDenied("unknown evidence")
+        try:
+            envelope=json.loads(row["value"])
+            if hashlib.sha256(canonical(envelope)).hexdigest()!=evidence_id:raise ValueError("evidence digest changed")
+            self.evidence_key.verify(bytes.fromhex(envelope["signature"]),SOURCE_DOMAIN+canonical(envelope["value"]))
+            event=envelope["value"]["decision"]
+            if (not isinstance(event,dict) or type(event.get("recorded_ns")) is not int
+                    or not 0 <= self.now_ns()-event["recorded_ns"] <= POLICY["max_evidence_age_seconds"]*1_000_000_000):
+                raise ValueError("evidence freshness")
+            return event
+        except (InvalidSignature,TypeError,KeyError,ValueError) as error:
+            raise BrokerDenied("stored evidence unverified") from error
 
     def _event(self, request_id, state, detail):
         row = self.db.execute("SELECT sequence,envelope FROM journal ORDER BY sequence DESC LIMIT 1").fetchone()
@@ -129,17 +197,7 @@ class Broker:
         if (target is None or set(target) != {"principal", "epoch", "instance"}
                 or payload["instance"] != target["instance"]):
             raise BrokerDenied("target not registered")
-        row = self.db.execute("SELECT value FROM evidence WHERE id=?", (payload["evidence_id"],)).fetchone()
-        if not row:
-            raise BrokerDenied("unknown evidence")
-        try:
-            envelope = json.loads(row["value"])
-            if hashlib.sha256(canonical(envelope)).hexdigest() != payload["evidence_id"]:
-                raise ValueError("evidence digest changed")
-            self.evidence_key.verify(bytes.fromhex(envelope["signature"]), SOURCE_DOMAIN + canonical(envelope["value"]))
-            event = envelope["value"]["decision"]
-        except (InvalidSignature, TypeError, KeyError, ValueError) as error:
-            raise BrokerDenied("stored evidence unverified") from error
+        event=self._stored_event(payload["evidence_id"])
         if (event.get("family") != payload["family"] or event.get("principal") != target["principal"]
                 or event.get("epoch") != target["epoch"]
                 or not 0 <= self.now_ns() - event["recorded_ns"] <= POLICY["max_evidence_age_seconds"] * 1_000_000_000):
@@ -150,6 +208,32 @@ class Broker:
         if not live or live["principal"] != target["principal"] or live["epoch"] != target["epoch"] or live["state"] != "active":
             raise BrokerDenied("target is no longer active at the approved epoch")
         return event
+
+    def _automatic(self, payload, event):
+        """Three distinct signed cross-scope denials; delivery is not misuse.
+
+        Every counted receipt is reverified at use, belongs to this live target
+        epoch, and has an independent authorization correlation. Caller/model
+        assertions, repeated envelope ingestion and owner health traffic do not
+        count. Other evidence still permits a separately approved action.
+        """
+        principal=event.get("principal")
+        foreign={"user-a":"customer_b","user-b":"customer_a"}.get(principal)
+        def qualifies(candidate):
+            return (foreign is not None and candidate.get("kind") in POLICY["automatic"]
+                and candidate.get("family")==payload["family"] and candidate.get("principal")==principal
+                and type(candidate.get("epoch")) is int and candidate.get("epoch")==event.get("epoch") and candidate.get("resource")==foreign
+                and type(candidate.get("status")) is int and candidate.get("status")==403
+                and type(candidate.get("out_of_scope_bytes")) is int and candidate.get("out_of_scope_bytes")==0
+                and identifier(candidate.get("authorization_correlation")))
+        if payload["action"]!="revoke_family" or not qualifies(event):return False
+        receipts=set()
+        for row in self.db.execute("SELECT id FROM evidence"):
+            try:candidate=self._stored_event(row[0])
+            except BrokerDenied:continue
+            if qualifies(candidate):receipts.add(candidate["authorization_correlation"])
+            if len(receipts)>=POLICY["automatic_denials_required"]:return True
+        return False
 
     def propose(self, payload):
         with self.lock:
@@ -173,7 +257,7 @@ class Broker:
                 self._event(request_id, "requested", {"proposal_sha256": hashlib.sha256(canonical(payload)).hexdigest()})
                 try:
                     event = self._context(payload)
-                    automatic = payload["action"] == "revoke_family" and event["kind"] in POLICY["automatic"]
+                    automatic = self._automatic(payload,event)
                     state = "approved" if automatic else "awaiting_approval"
                 except BrokerDenied:
                     state = "denied"
@@ -190,6 +274,12 @@ class Broker:
                 raise
             return self.get(request_id)
 
+    def _bound_payload(self, row, request_id):
+        payload=json.loads(row["payload"])
+        if hashlib.sha256(POLICY_ID.encode()+canonical(payload)).hexdigest()!=request_id:
+            raise BrokerDenied("stored request intent binding invalid")
+        return payload
+
     def approve(self, request_id, envelope):
         with self.lock:
             row = self.db.execute("SELECT * FROM requests WHERE id=?", (request_id,)).fetchone()
@@ -201,7 +291,7 @@ class Broker:
                         or type(value["expires_ns"]) is not int or not 0 < value["expires_ns"] - self.now_ns() <= 60_000_000_000
                         or not row or row["state"] != "awaiting_approval"):
                     raise ValueError("approval binding")
-                self._context(json.loads(row["payload"]))
+                self._context(self._bound_payload(row,request_id))
             except (InvalidSignature, KeyError, TypeError, ValueError) as error:
                 raise BrokerDenied("approval unverified or stale") from error
             self.db.execute("BEGIN IMMEDIATE")
@@ -221,10 +311,10 @@ class Broker:
             row = self.db.execute("SELECT * FROM requests WHERE id=?", (request_id,)).fetchone()
             if not row or row["state"] != "approved":
                 return self.get(request_id)
-            payload = json.loads(row["payload"])
             try:
+                payload = self._bound_payload(row,request_id)
                 event = self._context(payload)
-                if not row["approval"] and (payload["action"] != "revoke_family" or event["kind"] not in POLICY["automatic"]):
+                if not row["approval"] and not self._automatic(payload,event):
                     raise BrokerDenied("operator approval required")
                 if row["approval"]:
                     self._verify_stored_approval(request_id, row["approval"])
@@ -282,8 +372,8 @@ class Broker:
             row = self.db.execute("SELECT * FROM requests WHERE id=?", (request_id,)).fetchone()
             if not row or row["state"] not in {"executing", "executed", "verified"}:
                 return self.get(request_id)
-            payload = json.loads(row["payload"])
             try:
+                payload = self._bound_payload(row,request_id)
                 result = self.verify_revocation(payload["family"])
                 if payload["action"] != "revoke_family":
                     if self.runtime_supervisor is None:

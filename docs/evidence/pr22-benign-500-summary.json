@@ -1,0 +1,52 @@
+{
+  "component": "benign-scenario-mix",
+  "component_result": "PASS",
+  "checks": {
+    "all_planned_sessions_attempted": true,
+    "all_protected_attempts_correlated": true,
+    "collector_signatures_verified": true,
+    "completed": true,
+    "legitimate_workflow_completion_99_percent": true,
+    "owned_fixtures_cleaned": true,
+    "source_inputs_unchanged": true,
+    "zero_automated_false_interventions": true
+  },
+  "denominators": {
+    "attempted_requests": 2300,
+    "attempted_sessions": 500,
+    "automatic_interventions": 0,
+    "completed_sessions": 500,
+    "transport_errors": 0,
+    "unknown_intervention_state": 0
+  },
+  "source_revision": "3c1b762942cb52840b247ac71aac30cc21fa1e14",
+  "product_acceptance": "INCOMPLETE",
+  "external_provider_calls": 0,
+  "cleanup": {
+    "errors": [],
+    "remaining": {
+      "2615da51ba964e919e37db1118c91ec8": {
+        "container": [],
+        "network": []
+      },
+      "4ec3c5e7a2274d23887e28fa041143f5": {
+        "container": [],
+        "network": []
+      },
+      "6be754dc93c546db80f9c4b57f34d66c": {
+        "container": [],
+        "network": []
+      },
+      "73a6f7703d9048cd90e251fdb66cc09f": {
+        "container": [],
+        "network": []
+      }
+    },
+    "verified": true
+  },
+  "artifact": "docs/evidence/pr22-benign-500.json.gz",
+  "sha256": "0b156e939f86d6038b0fa0ebc7fc8ee7dabc97cc92e718d429962462cc03f715",
+  "raw_sha256": "f3c8101555fb91c4c92a857fd04cd7826f6ca338aef6466dd2d8f63f74a3c32d",
+  "source_inputs_verified_against_commit": true,
+  "independent_review": "PENDING"
+}

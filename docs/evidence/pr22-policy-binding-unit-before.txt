@@ -1,0 +1,23 @@
+======================================================================
+FAIL: test_changed_policy_cannot_relabel_or_reuse_prior_signed_requests (tests.test_policy_binding.PolicyBindingTests.test_changed_policy_cannot_relabel_or_reuse_prior_signed_requests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/axehe/chakravyuha/tests/test_policy_binding.py", line 24, in test_changed_policy_cannot_relabel_or_reuse_prior_signed_requests
+    with self.assertRaisesRegex(module.BrokerDenied,'stored broker policy differs'):
+AssertionError: BrokerDenied not raised
+
+======================================================================
+FAIL: test_stored_payload_substitution_cannot_reuse_request_identity (tests.test_policy_binding.PolicyBindingTests.test_stored_payload_substitution_cannot_reuse_request_identity)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/axehe/chakravyuha/tests/test_policy_binding.py", line 40, in test_stored_payload_substitution_cannot_reuse_request_identity
+    self.assertEqual(result['state'],'stale')
+AssertionError: 'verified' != 'stale'
+- verified
++ stale
+
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.195s
+
+FAILED (failures=2)

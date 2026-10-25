@@ -164,6 +164,10 @@ class Router:
         count = self.connection.execute("SELECT count(*) AS n FROM history").fetchone()[0]
         if count >= HISTORY_BOUND:
             raise RouterFailure("route history bound reached; provision a new router state")
+        version=value.get("route_version")
+        if (not isinstance(version,str) or not 1 <= len(version) <= 128
+                or self.connection.execute("SELECT 1 FROM history WHERE json_extract(value,'$.value.route_version')=?",(version,)).fetchone()):
+            raise RouterFailure("transition identity is invalid or already committed")
         previous = self._head()
         linked = dict(value, previous=previous)
         signature = self.key.sign(DOMAIN + canonical(linked)).hex()
@@ -210,6 +214,8 @@ class Router:
             # Strict CAS: the caller must have read exactly this state.
             if (current[0] if current else None) != expect_version:
                 raise RouterFailure("family pointer moved since read; CAS rejected")
+            prior=self.current(family,verify_chain=True)
+            value["rollback_parent"]=(prior["route_version"] if prior.get("state")=="active" else prior.get("rollback_parent")) if prior else None
             row_hash, count = self._append(value)
             self.connection.execute("INSERT INTO pointer (family, route_version, hash) VALUES (?,?,?) "
                                     "ON CONFLICT(family) DO UPDATE SET route_version=excluded.route_version, hash=excluded.hash",
@@ -238,7 +244,8 @@ class Router:
             raise RouterFailure("family is not routed; nothing to retire")
         if current["route_version"] != expect_version:
             raise RouterFailure("family pointer moved since read; retire CAS rejected")
-        value = dict(current, state="retired", route_version=secrets.token_hex(16))
+        value = dict(current, state="retired", route_version=secrets.token_hex(16),
+                     rollback_parent=current["route_version"] if current["state"]=="active" else current.get("rollback_parent"))
         self.connection.execute("BEGIN IMMEDIATE")
         try:
             current_row = self.connection.execute("SELECT route_version FROM pointer WHERE family=?",
@@ -262,28 +269,23 @@ class Router:
 
     @locked_method
     def previous_active(self, family: str, *, expect_version: str) -> dict:
-        """Preview the most recent prior active route for a family (verified,
-        no mutation). None when no such target exists."""
-        rows = self.connection.execute(
-            "SELECT value, signature, previous, hash FROM history ORDER BY rowid DESC").fetchall()
-        expected_hash = self._head()
-        for encoded, signature, previous, row_hash in rows:
-            envelope = json.loads(encoded)
-            value = envelope["value"]
-            if not hmac.compare_digest(_digest(encoded.encode()), row_hash) \
-                    or not hmac.compare_digest(row_hash, expected_hash) \
-                    or not hmac.compare_digest(envelope.get("previous", ""), previous) \
-                    or not hmac.compare_digest(value.get("previous", ""), previous):
-                raise RouterFailure("route history chain broken")
-            try:
-                self.verify_key.verify(bytes.fromhex(signature), DOMAIN + canonical(value))
-            except (InvalidSignature, ValueError, KeyError) as error:
-                raise RouterFailure("route row signature invalid") from error
-            expected_hash = envelope["previous"]
-            if (value.get("kind") == "route" and value.get("family") == family
-                    and value.get("state") == "active" and value.get("route_version") != expect_version):
-                return value
-        return None
+        """Verified explicit rollback parent; never newest-first history search.
+
+        Old rows without a parent do not invent ancestry. Each successful
+        rollback consumes one parent and creates a new transition identity.
+        """
+        current=self.current(family,verify_chain=True)
+        if current is None:return None
+        if current["route_version"]!=expect_version:
+            raise RouterFailure("family pointer moved since read; rollback CAS rejected")
+        parent=current.get("rollback_parent")
+        if parent is None:return None
+        row=self.connection.execute("SELECT value FROM history WHERE json_extract(value,'$.value.route_version')=?",(parent,)).fetchone()
+        if not row:raise RouterFailure("rollback parent missing")
+        target=json.loads(row[0])["value"]
+        if target.get("family")!=family or target.get("state")!="active":
+            raise RouterFailure("rollback parent is not an active route of this family")
+        return target
 
     @locked_method
     def rollback(self, family: str, *, expect_version: str, healthy: bool) -> dict:
@@ -301,8 +303,8 @@ class Router:
         target = self.previous_active(family, expect_version=expect_version)
         if target is None:
             raise RouterFailure("no prior healthy route to roll back to")
-        restored = dict(target, state="active",
-                        expires_at=round(self._now() + target.get("ttl", 3600), 3))
+        restored = dict(target, state="active", route_version=secrets.token_hex(16),
+                        rollback_parent=target.get("rollback_parent"), expires_at=round(self._now() + target.get("ttl", 3600), 3))
         self.connection.execute("BEGIN IMMEDIATE")
         try:
             current_row = self.connection.execute("SELECT route_version FROM pointer WHERE family=?",

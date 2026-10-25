@@ -17,6 +17,7 @@ import uuid
 from pathlib import Path
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from runtime import world_server
 
 from chakravyuh import authorization_lab, runtime, session_lab, trap_registry, trap_lab, world_lab
 from chakravyuh.evidence import canonical
@@ -297,15 +298,27 @@ def run():
                                  {"family": family_a, "expect_version": current["route_version"]})
         check("rollback_to_healthy_prior_route", status == 200
               and value["route"]["world_version"] == version_a)
+        restored=value["route"]
+        check("rollback_transition_identity_is_fresh",restored["route_version"] not in {route_a["route_version"],current["route_version"]})
         status, payload = workspace(renewed["token"], "company")
         check("rollback_serves_prior_world", status == 200 and payload["branch"] == DECOY
-              and payload["route_version"] == route_a["route_version"])
+              and payload["route_version"] == restored["route_version"]
+              and payload["data"] == world_server.generate(world_lab.require(world_a))["/worlds/"+version_a+"/company"]["data"])
+        stale_status,_=operator("POST","/router/routes",{"family":family_a,"label":"a","expect_version":route_a["route_version"]})
+        check("rollback_aba_stale_operator_expectation_refused",stale_status==409)
+        repeated_status,_=operator("POST","/router/routes/rollback",{"family":family_a,"expect_version":restored["route_version"]})
+        check("repeated_rollback_does_not_toggle_forward",repeated_status==409 and operator("GET","/router/routes/current?family="+family_a)[1]["route"]["route_version"]==restored["route_version"])
         with registry.guard(renewed["token"]) as subject:
             check("rollback_never_touched_credentials", subject["family"] == family_a)
 
         # 10. Failed-health transition: stop the current world A, rotation to
         #     the (now created fresh) target is refused on health; pointer
         #     unchanged and the refusal is a 409 with the pointer intact.
+        # Establish an explicit active predecessor while A is still healthy;
+        # after A is stopped the rollback denial below tests unhealthy ancestry,
+        # not merely absence of any remaining parent.
+        status,value=operator("POST","/router/routes",{"family":family_a,"label":"a","expect_version":restored["route_version"]})
+        check("healthy_transition_retains_explicit_rollback_parent",status==200 and value["route"].get("rollback_parent")==restored["route_version"])
         trap_lab.stop(world_a, "decoy", descriptor_a["id"])
         current = operator("GET", "/router/routes/current?family=" + family_a)[1]["route"]
         status, value = operator("POST", "/router/routes", {"family": family_a, "label": "a",

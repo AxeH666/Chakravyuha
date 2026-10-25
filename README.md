@@ -103,4 +103,4 @@ and bounded approval, execution, fresh reconciliation and disposable reset.
 The native reproduction command uses real owned fixtures; product acceptance
 and unavailable evidence remain explicitly incomplete/unknown.
 
-Local eight-screen dashboard: `.venv/bin/python -m chakravyuh.dashboard_lab serve`. See [dashboard setup and approval instructions](docs/dashboard.md). Scenario execution is pending component 22; live-provider and full product acceptance remain incomplete.
+Local eight-screen dashboard: `.venv/bin/python -m chakravyuh.dashboard_lab serve`. See [dashboard setup and approval instructions](docs/dashboard.md). The [finite scenario runner](docs/scenario-runner.md) is attached to the operator interface. Live-provider and full product acceptance remain incomplete.

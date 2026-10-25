@@ -48,7 +48,7 @@ with owner provenance and omit inactive synthetic credential strings.
 
 DRONA defaults offline. The XSS browser fixture supplies an explicitly labeled
 crafted schema reply and does not contact a provider. PA-01 live-provider
-approval remains open. The scenario-runner screen is present but disabled until
+approval remains open. The scenario-runner screen was initially disabled pending
 component 22 attaches an owner-registered runner. This is not full eight-screen
 functional acceptance or a full G14/G15/G20 PASS.
 
@@ -62,8 +62,8 @@ PLAYWRIGHT_BROWSERS_PATH="$PWD/.local/playwright-browsers" .venv/bin/python -m p
 
 See the [official Playwright Python instructions](https://playwright.dev/python/docs/intro).
 Browser traces contain authenticated requests and stay under restrictive ignored
-`.local/pr21-dashboard/`; only reviewed reports and screenshots may be published. Failed reports retain
-local paths/tracebacks after known-secret scanning; raw browser traces remain private.
+`.local/pr21-dashboard/`; only reviewed reports and screenshots may be published. Reports retain local paths; failed reports also retain
+diagnostic tracebacks after known-secret scanning; raw browser traces remain private.
 
 Implementation choice: local JavaScript/SVG and the existing bounded Python TLS
 API replace the planning candidates React/TypeScript/FastAPI/SSE. The locked spec
@@ -116,3 +116,5 @@ change, proves expired operator mutation clears stale authentication/evidence,
 checks known credential/private-note absence, and verifies reset leaves both
 worlds and legitimate work intact while removing the old instance. Prior six
 FAIL and two PASS runs remain unchanged; this is the third retained PASS.
+
+Component 22 attaches the finite scenario runner; see [execution and evidence boundaries](scenario-runner.md). Operator launches create separate owned fixtures, and the browser exports signed collection manifests. The observer now separates owner health/preview traffic from routed/Treasury session activity; legacy events remain unattributed.

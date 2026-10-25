@@ -1,0 +1,8 @@
+{
+  "production_revision": "3c1b762",
+  "private_log": ".local/pr22-scenarios/unit-runner-final.log",
+  "sha256": "fff95eca6ab11eed03160848c7527b9375d857d3f7d893e8d5370f3425e99961",
+  "result": "FAIL: 2 new test fixture path errors in 231 tests",
+  "cause": "private state outside repository .local rejected as designed",
+  "correction": "test fixtures moved to permitted restrictive .local; six focused boundary tests passed"
+}

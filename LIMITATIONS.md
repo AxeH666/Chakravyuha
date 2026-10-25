@@ -521,3 +521,100 @@ operator mutation clearing, known-secret absence and stronger reset scope.
 This resolves the empty-stream/401 integration findings for that new fixture
 run, without attributing the new coverage to old reports. Actor attribution,
 owner/API OS separation and complete cross-layer acceptance remain deferred.
+
+PR22 FW-19 correction in progress: three new hermetic regressions reproduced
+stale ABA acceptance, rollback toggling forward and duplicate transition IDs
+against production `fc423f2`; their FAIL transcript is retained in
+`docs/evidence/pr22-router-unit-before.txt`. The implementation now gives every
+rollback a fresh route/CAS identity, refuses previously committed IDs and records
+an explicit parent consumed by rollback. All 217 unit tests pass with recorded
+source fingerprints; native healthy-world validation and independent review are
+pending. Old assertions that required reusing the original route ID represented
+the defect; they now require a distinct transition ID and the original world's
+content/lifetime. No quantitative target is changed. Historical rows without
+parent metadata do not invent ancestry; deeper legacy rollback is unavailable.
+
+## PR22 prerequisite — authorized Treasury delivery triggered automatic revocation
+
+Observed at `972ca40` on isolated owned native fixtures: an explicitly eligible
+user-b read its permitted mixed Treasury view, then a proposal citing that signed
+access event caused policy v1 to revoke the family automatically. The legitimate
+follow-up was HTTP 403, not exact allowed work. This concretely confirms the
+previously disclosed PR17 trigger risk; it is not a passing false-alarm gate.
+The same run verified renewed-epoch local containment and old-approval refusal,
+but final report construction also failed on a collector/response correlation
+mismatch. The cause of that mismatch is not yet determined; cleanup passed.
+Evidence: `docs/evidence/pr22-prerequisite-before-policy-summary.json` and its
+lossless retained FAIL report.
+
+Policy v2 is being verified: an authorized view does not automatically approve
+revocation. Automatic revocation instead requires three distinct fresh signed
+403 cross-scope authorization receipts for the same user family/epoch, including
+independent authorization correlations, reverified at dispatch. Other evidence
+requires a separately signed operator approval. This corrects a false-positive
+trigger without weakening actual authorization, Vault or runtime enforcement.
+All old policy-v1 runs remain bound to their original revisions; no old benign
+cohort is reclassified as covering authorized Treasury readers.
+
+PR22 correction observation at `e6a7055`: the native prerequisite run passed all
+15 checks, including preservation of an authorized Treasury reader, stale
+approval rejection after renewal, a fresh approved actual stop, signed export
+and exact fixture cleanup. The previous false-positive result remains a FAIL.
+The prior collector-correlation mismatch did not recur in this run, including
+zero failed readiness observations; its historical cause remains unknown.
+
+## PR22 — retained validation failures and remaining scenario limits
+
+At `53aa3d7`, the browser extension stopped after 38 true assertions because its
+probe called an ES-module-private function from `Page.evaluate`. That fixture
+error is corrected; the `ad5b06f` run passed all 48 browser/native checks,
+including real launch, duplicate-operation replay and signed manifest download.
+Both runs are retained (`docs/evidence/pr22-browser-runner*-summary.json`). No
+unresolved browser fixture defect is inferred from the retained failed run.
+
+At `66577d6`, the first current-policy supervisor run failed during Compose up
+(exit 1), before any containment trial. Its only completed check was verified
+cleanup. Stderr was suppressed by the runtime helper; the startup cause is
+unknown. `docs/evidence/pr22-supervisor-v2-summary.json` retains FAIL. The single diagnostic retry at `aafd7a1` passed 30 checks, 100/100 local stops,
+100/100 remote neutralizations, 500/500 exact benign reads and cleanup. Local
+dispatch p95 was 2,800.796 ms. The passive subprocess observer captured no repeated
+startup failure, so the earlier cause remains unknown. Supervisor/enforcement
+source was unchanged; runner/prerequisite/test follow-ups differ between these
+commits. This is not an identical whole-source rerun or a repair. Both artifacts
+remain; see `pr22-supervisor-v2-diagnostic-summary.json`.
+
+DeepSeek's review at `66577d6` identifies these continuing bounds under EA-01:
+
+- Three accidental/curious forbidden Treasury reads within 120 seconds can
+  auto-approve revocation despite benign intent. The 500-session cohort performs
+  permitted work; only its 100 mixed-view sessions exercise genuine delivery
+  evidence, while the other 400 use invented-evidence proposals. At `aafd7a1`, the named
+  wrong-scope control observed this approval after three actual 403 receipts;
+  it did not dispatch, and the authorized follow-up remained 200/exact. The
+  17-check prerequisite run and its signed export are retained separately in
+  `pr22-prerequisite-reviewed-summary.json`. Approval does not dispatch an
+  action: a separate executor/operator call is required. Runtime stop always
+  requires an independent signature. This is not evidence of universal zero
+  false positives; FW-18/G12/G13 retain the broader validation requirement.
+- Treasury's zero-byte denial field describes the closed, constructed Treasury
+  denial (the upstream body is withheld). It is not independent wire/upstream
+  exposure measurement. The broker's field predicate is not a general leak
+  detector; G07 and whole-response measurement remain incomplete.
+- A crash, unknown cleanup or a failure before any new fixture manifest leaves
+  the runner's durable marker and blocks further cooperating suites. Automatic
+  crash recovery is unimplemented; close waits for the active bounded suite.
+  Known pre-dispatch refusals can still appear as an unknown API result. FW-18
+  tracks recovery/retention and clearer dispatch classification.
+- Router ancestry verification scans the bounded history during mutations;
+  large-history lock latency remains unmeasured. Explicit operator transitions
+  can roll back across a route retirement when the prior world is still healthy;
+  retirement is not a permanent world blacklist. This ancestry variant is not
+  yet specifically exercised. Full rotation-window cohorts remain incomplete.
+
+Historical PR13 availability and PR16 transport failures remain separate cohorts,
+not discarded or pooled with newer successful runs to manufacture a pass. The
+new machine-speed run at `66577d6` observed 1,000 actions in 22.954 s and 43/43
+exact legitimate reads, 88 checks and recovery/cleanup; this does not repair the
+old failure or prove an invariant. Full named-scenario baseline parity,
+cross-layer source aggregation, live provider, standard Linux and independent
+custody remain incomplete. See `docs/reviews/pr22-independent-review.md`.

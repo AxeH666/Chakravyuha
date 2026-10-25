@@ -72,8 +72,8 @@ the controller after a real stop with a missing receipt, and actually restart
 a previously stopped container. A successful quarantine uses the same finite
 registered stop path. The benign component cohort includes forged stop
 proposals while the runtime adapter is present; the broader legitimate-admin
-and Treasury-reader mix remains PR22/23. A decoy-view delivery trigger is
-engagement, not proof of token misuse. Full v1.0 acceptance, independent custody,
+and Treasury-reader mix remains PR22/23. Component 22 policy v2 requires three native cross-scope denials for automatic
+revocation. Decoy-view delivery alone requires independent approval. Full v1.0 acceptance, independent custody,
 standard Linux and live DRONA remain incomplete regardless of these results.
 
 Independent review follow-ups (FW-18/PR20): a pre-dispatch runtime dependency

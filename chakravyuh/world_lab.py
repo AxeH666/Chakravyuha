@@ -176,10 +176,15 @@ def create(manifest):
         raise
 
 
-def request(manifest, descriptor, method, path, body=None, *, correlation=None):
+def request(manifest, descriptor, method, path, body=None, *, correlation=None, actor="owner_probe", family=None):
     """Finite transport observer; routing/authentication is added in PR15."""
     if method not in ('GET', 'POST') or not isinstance(path, str) or len(path) > 256:
         raise ValueError('invalid world request')
+    if actor not in {"owner_probe", "owner_health", "owner_preview", "routed_session", "treasury_session"}:
+        raise ValueError("world observer actor")
+    session_actor=actor in {"routed_session", "treasury_session"}
+    if (session_actor and (not isinstance(family,str) or len(family)!=32 or any(c not in '0123456789abcdef' for c in family))) or (not session_actor and family is not None):
+        raise ValueError("world observer family binding")
     correlation = correlation or uuid.uuid4().hex
     with trap_registry.locked(manifest):
         entry = trap_lab.current(manifest, 'decoy', descriptor['id'])
@@ -212,7 +217,7 @@ def request(manifest, descriptor, method, path, body=None, *, correlation=None):
             raise runtime.RuntimeFailure('observer event bound reached')
         event = {'sequence': len(events) + 1, 'previous': hashlib.sha256(canonical(events[-1])).hexdigest() if events else '0'*64,
                  'instance': descriptor['id'], 'world_version': require(manifest)['world_version'],
-                 'correlation': correlation, 'method': method, 'path_sha256': hashlib.sha256(path.encode()).hexdigest(),
+                 'correlation': correlation, 'actor': actor, 'family_alias': hashlib.sha256(family.encode()).hexdigest()[:12] if family else None, 'method': method, 'path_sha256': hashlib.sha256(path.encode()).hexdigest(),
                  'status': status, 'response_sha256': hashlib.sha256(raw).hexdigest(),
                  'elapsed_ms': (time.monotonic_ns() - start) / 1e6, 'classification': 'synthetic'}
         key = Ed25519PrivateKey.from_private_bytes(files.private(root / 'world-observer.key').read_bytes())

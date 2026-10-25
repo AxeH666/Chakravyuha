@@ -427,5 +427,36 @@ before computing engagement metrics; current counts include both. Keep local
 demo owner/API co-location explicit: a separate operator process/account or
 custody destination is needed before claiming OS-level approval-key isolation.
 The old PR21 exports have an empty routing decision stream; actual routed
-workspace reads and stronger browser fault/absence checks are being verified in
-a new run, not attributed retroactively. Review: `docs/reviews/pr21-independent-review.md`.
+workspace reads and stronger browser fault/absence checks were verified at
+`13264c5` (41 checks), not attributed retroactively. Review: `docs/reviews/pr21-independent-review.md`.
+
+FW-19 / PR22 correction is implemented and unit-verified (217 tests), but native
+healthy-world and independent review remain pending. Three pre-fix failing unit
+regressions are retained. Rollback uses a new unique transition ID and explicit
+parent ancestry; stale expectations never regain authority. Legacy history
+without parent metadata cannot supply inferred deeper ancestry. Keep the item
+DEFERRED until native scenario validation/review is recorded; no old result is
+relabeled and original route-version-reuse assertions are explicitly corrected.
+
+PR22 in-progress correction evidence: FW-19 has 46 native healthy-world router
+checks at `60a4bac`; owner epoch advancement and the authorized Treasury-reader
+false-positive correction have 15 native checks at `e6a7055`. Independent review
+is still pending, so these observations do not yet close the deferred items.
+Old native failures remain retained. Actual scenario-specific baseline parity,
+complete cross-layer exports, live-provider false-positive/injection cases and
+continuous rotation-window cohorts remain DEFERRED/NOT TESTED for PR22/23/26;
+prerequisites are the finite runner and independently verified producer evidence.
+
+PR22 reviewer continuation items — DEFERRED / NOT TESTED (FW-14/FW-18, PR23/26):
+measure accidental-forbidden-read false approvals separately from the 500
+permitted-work cohort; add independent upstream/wire byte measurement; implement
+native crash cleanup reconciliation without blind marker deletion; distinguish
+pre-dispatch refusal from unknown effects; validate full-history rotation lock
+latency and explicit retirement ancestry. The finite local runner and focused
+native evidence permit continued PoC construction under EA-01, not a full gate
+PASS. Provider counts in old runner manifests are declared constants, not metered
+usage; the corrected collector aggregates only explicit child reports and leaves
+missing usage UNKNOWN. Current source/provider acceptance is not inferred from
+an older manifest's zero. The supervisor startup FAIL remains retained; the single diagnostic retry passed
+100 local/100 remote/500 benign trials, without establishing the old cause. Every historical failure keeps its own cohort
+and denominator in the quantitative evaluator, without pooling unlike trials.

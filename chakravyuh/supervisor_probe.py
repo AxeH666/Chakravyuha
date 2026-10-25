@@ -22,7 +22,7 @@ from chakravyuh import business_lab, resource_lab, runtime, session_lab, trap_la
 from chakravyuh.evidence import canonical
 from chakravyuh.resource_probe import inputs
 from chakravyuh.response_broker import Broker, DOMAIN, APPROVAL_DOMAIN, POLICY_ID
-from chakravyuh.response_lab import RevocationVerifier
+from chakravyuh.response_lab import RevocationVerifier, denial_trigger
 from chakravyuh.router import Router, Eligibility
 from chakravyuh.router_lab import DecisionLog, RoutingService
 from chakravyuh.supervisor import Supervisor
@@ -122,6 +122,7 @@ def run(trials=100, benign_count=500):
             if status != 200: raise runtime.RuntimeFailure("native trigger unavailable")
             envelope = json.loads(events.path.read_text())[-1]
             evidence_id = broker.ingest(envelope)
+            if action=="revoke_family":evidence_id,_=denial_trigger(service,broker,credential)
             request = broker.propose({"action": action, "family": credential["family"],
                 "instance": targets[credential["family"]]["instance"], "evidence_id": evidence_id})
             if action != "revoke_family":

@@ -1,0 +1,16 @@
+{
+  "component": "runtime-supervisor",
+  "component_result": "FAIL",
+  "checks": {
+    "owned_fixtures_cleaned": true
+  },
+  "source_revision": "66577d685aceda624f43ae7ef370208b2c7098d0",
+  "source_dirty": false,
+  "product_acceptance": "INCOMPLETE",
+  "error_type": "RuntimeFailure",
+  "artifact": "docs/evidence/pr22-supervisor-v2.json.gz",
+  "sha256": "58150c87583abbbf88bc53b949a0cda121364a8dbd84e8ecdf2880761bda37b3",
+  "raw_sha256": "a681498470362fc9d9c3ef44605374964d593c7fdbfb9074d37b98d05469a740",
+  "source_inputs_verified_against_commit": true,
+  "independent_review": "PENDING"
+}

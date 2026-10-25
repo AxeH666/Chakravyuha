@@ -128,10 +128,11 @@ class RouterStateTests(unittest.TestCase):
             self.router.rollback(self.family, expect_version=second["route_version"], healthy=False)
         self.assertEqual(self.router.current(self.family)["route_version"], second["route_version"])
         restored = self.router.rollback(self.family, expect_version=second["route_version"], healthy=True)
-        self.assertEqual(restored["route_version"], first["route_version"])
+        self.assertNotEqual(restored["route_version"], first["route_version"])
+        self.assertEqual(restored["world_version"], first["world_version"])
         with self.assertRaises(RouterFailure):
             self.router.rollback(self.family, expect_version=second["route_version"], healthy=True)
-        self.assertEqual(self.router.current(self.family)["route_version"], first["route_version"])
+        self.assertEqual(self.router.current(self.family)["route_version"], restored["route_version"])
 
     def test_retire_or_rollback_on_unrouted_family_is_refused(self):
         with self.assertRaises(RouterFailure):
@@ -344,7 +345,8 @@ class CheckpointWriteFailureTests(unittest.TestCase):
         with self.assertRaises(RouterFailure) as caught:
             router.rollback(self.family, expect_version=second_version, healthy=True)
         self.assertIn("rollback committed but checkpoint update failed", str(caught.exception))
-        self.assertEqual(router.current(self.family)["route_version"], first["route_version"])
+        self.assertNotEqual(router.current(self.family)["route_version"], first["route_version"])
+        self.assertEqual(router.current(self.family)["world_version"], first["world_version"])
 
 
 class DecisionLogBoundTests(unittest.TestCase):
@@ -442,7 +444,37 @@ class RollbackTTLTests(unittest.TestCase):
                                      expect_version=first["route_version"])
             restored = router.rollback(family, expect_version=router.current(family)["route_version"],
                                        healthy=True)
-            self.assertEqual(restored["route_version"], first["route_version"])
+            self.assertNotEqual(restored["route_version"], first["route_version"])
+            self.assertEqual(restored["world_version"], first["world_version"])
             self.assertEqual(restored["ttl"], 60)
         finally:
             router.close()
+
+
+class RollbackRegressionTests(unittest.TestCase):
+    setUp = RouterStateTests.setUp
+    tearDown = RouterStateTests.tearDown
+
+    def test_rollback_does_not_revalidate_stale_aba_expectation(self):
+        first=self.router.commit_transition(draft(self.family,world_version='world-a'),healthy=True)
+        second=self.router.commit_transition(draft(self.family,world_version='world-b'),healthy=True,expect_version=first['route_version'])
+        restored=self.router.rollback(self.family,expect_version=second['route_version'],healthy=True)
+        self.assertEqual(restored['world_version'],first['world_version'])
+        with self.assertRaises(RouterFailure):
+            self.router.commit_transition(draft(self.family,world_version='world-c'),healthy=True,expect_version=first['route_version'])
+        self.assertNotEqual(restored['route_version'],first['route_version'])
+
+    def test_repeated_rollback_consumes_ancestry_without_forward_toggle(self):
+        current=None
+        for world in ('world-a','world-b','world-c'):
+            current=self.router.commit_transition(draft(self.family,world_version=world),healthy=True,
+                expect_version=current['route_version'] if current else None)
+        for world in ('world-b','world-a'):
+            current=self.router.rollback(self.family,expect_version=current['route_version'],healthy=True)
+            self.assertEqual(current['world_version'],world)
+        with self.assertRaises(RouterFailure):self.router.rollback(self.family,expect_version=current['route_version'],healthy=True)
+
+    def test_committed_transition_identity_cannot_be_reused(self):
+        first=self.router.commit_transition(draft(self.family),healthy=True)
+        repeated=draft(self.family);repeated['route_version']=first['route_version']
+        with self.assertRaises(RouterFailure):self.router.commit_transition(repeated,healthy=True,expect_version=first['route_version'])

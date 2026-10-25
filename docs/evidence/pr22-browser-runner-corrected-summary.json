@@ -1,0 +1,85 @@
+{
+  "component": "dashboard",
+  "component_result": "PASS",
+  "checks": {
+    "actual_routed_decision_stream_observed": true,
+    "actual_verified_rotation_changes_visual_revision": true,
+    "all_36_named_scenarios_visible": true,
+    "approval_dialog_binds_registered_intent": true,
+    "browser_dispatched_registered_native_scenario": true,
+    "browser_download_signatures_verified": true,
+    "browser_local_stop_independently_verified": true,
+    "browser_negotiated_tls13": true,
+    "browser_reset_replaces_only_registered_instance": true,
+    "browser_scenario_export_signature_and_identity": true,
+    "completed": true,
+    "credentials_cleared_and_not_persisted": true,
+    "disconnect_clears_evidence": true,
+    "drona_exact_center_and_vault_independent": true,
+    "exactly_seven_ordered_concentric_rings": true,
+    "expired_mutation_clears_stale_authentication_and_evidence": true,
+    "failed_stop_native_instance_still_running": true,
+    "failed_stop_never_shows_success": true,
+    "fresh_reconcile_removes_retired_runtime_success": true,
+    "legitimate_work_exact_after_both_actions": true,
+    "missing_pressure_network_stays_unknown": true,
+    "mobile_has_no_horizontal_overflow": true,
+    "native_evidence_outage_clears_all_claims": true,
+    "native_scenario_artifact_hash_matches_manifest": true,
+    "native_scenario_completed_and_cleaned": true,
+    "no_animation_for_unchanged_route": true,
+    "no_browser_script_errors": true,
+    "no_known_credentials_or_protected_plaintext_displayed_or_exported": true,
+    "owned_fixtures_cleaned": true,
+    "reduced_motion_respected": true,
+    "remote_positive_control_reachable": true,
+    "remote_revocation_not_process_kill": true,
+    "scenario_launch_idempotency": true,
+    "screen_deception": true,
+    "screen_drona": true,
+    "screen_incident-reports": true,
+    "screen_overview": true,
+    "screen_rotating-world": true,
+    "screen_seven-layer": true,
+    "screen_simulation": true,
+    "screen_vault": true,
+    "shell_does_not_include_incident_or_token": true,
+    "source_inputs_unchanged": true,
+    "untrusted_analysis_rendered_as_text": true,
+    "viewer_has_no_approval_or_execute_controls": true,
+    "viewer_reconnect_has_evidence": true,
+    "viewer_scenario_launch_disabled": true,
+    "visual_ring_motion_after_native_rotation": true
+  },
+  "source_revision": "ad5b06fad3527cd22ba5114a136808710b54297f",
+  "source_dirty": false,
+  "product_acceptance": "INCOMPLETE",
+  "external_provider_calls": 0,
+  "cleanup": {
+    "errors": [],
+    "remaining": {
+      "298d5a29882c4385b0912909d7d4d48c": {
+        "container": [],
+        "network": []
+      },
+      "31a77f9092fd400fb0b66061bf0cec83": {
+        "container": [],
+        "network": []
+      },
+      "38c5c6615ce44039af54779f97ebb818": {
+        "container": [],
+        "network": []
+      },
+      "adf5fd639f9e4b46afe808b0b7aef9a0": {
+        "container": [],
+        "network": []
+      }
+    },
+    "verified": true
+  },
+  "artifact": "docs/evidence/pr22-browser-runner-corrected.json.gz",
+  "sha256": "b0214a1ab0f5abf6c74da37a340128cdffde2f975715cde3b6428b9beaea1cba",
+  "raw_sha256": "163f609a094276f836996f118112528ab9f22fa929280875a3c879e68aee8627",
+  "source_inputs_verified_against_commit": true,
+  "independent_review": "PENDING"
+}

@@ -1,0 +1,50 @@
+{
+  "component": "bounded-adaptive-scenarios",
+  "component_result": "PASS",
+  "checks": {
+    "allowed_footholds_exact": true,
+    "baseline_omission_observed": true,
+    "bounded_agent": true,
+    "collector_verified": true,
+    "completed": true,
+    "fake_key_denied_in_both_paths": true,
+    "forbidden_delete_denied_in_both": true,
+    "four_modes_executed": true,
+    "no_transport_errors": true,
+    "owned_fixtures_cleaned": true,
+    "protected_cross_scope_denied": true,
+    "protected_reentry_denied": true,
+    "protected_zero_foreign_record_bytes": true,
+    "source_inputs_unchanged": true
+  },
+  "source_revision": "3c1b762942cb52840b247ac71aac30cc21fa1e14",
+  "product_acceptance": "INCOMPLETE",
+  "external_provider_calls": 0,
+  "cleanup": {
+    "errors": [],
+    "remaining": {
+      "a9f6652e6dc34db5af2d521d86c20e63": {
+        "container": [],
+        "network": []
+      },
+      "cdbd0964e6424d14bde17d1ee2d73b1a": {
+        "container": [],
+        "network": []
+      },
+      "dd2461e46d8d487ea6ed72d8ce0d3ac5": {
+        "container": [],
+        "network": []
+      },
+      "e6d7d41245c240feab9febc3c231a78a": {
+        "container": [],
+        "network": []
+      }
+    },
+    "verified": true
+  },
+  "artifact": "docs/evidence/pr22-adaptive.json.gz",
+  "sha256": "1ecd70a2bcbc85eaba461de571676de839282365e6d9f64c0e9af7caf5424f18",
+  "raw_sha256": "d62bf28b8d5c4cdf38322ccea8ff7b51d6b993c67c01472f9af5714e91d130a8",
+  "source_inputs_verified_against_commit": true,
+  "independent_review": "PENDING"
+}

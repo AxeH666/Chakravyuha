@@ -38,7 +38,7 @@ def dashboard_streams(service):
             with trap_registry.locked(manifest):
                 world_lab.verify_events(manifest)
                 return json.loads((world_lab.state(manifest)/'world-events.json').read_text())
-        streams['world_'+label]=(Source(key,world_lab.DOMAIN,'rotation',lambda v:set(v)==fields and v['classification']=='synthetic'),load)
+        streams['world_'+label]=(Source(key,world_lab.DOMAIN,'rotation',lambda v:(set(v)==fields or (set(v)==fields|{'actor','family_alias'} and v['actor'] in {'owner_probe','owner_health','owner_preview','routed_session','treasury_session'} and ((v['actor'] in {'routed_session','treasury_session'} and isinstance(v['family_alias'],str) and len(v['family_alias'])==12) or (v['actor'].startswith('owner_') and v['family_alias'] is None)))) and v['classification']=='synthetic'),load)
     return streams
 
 
@@ -104,7 +104,7 @@ class DashboardView:
             for label,(manifest,descriptor) in self.routing.worlds.items():
                 try:
                     spec=world_lab.require(manifest);path='/worlds/'+spec['world_version']+'/files/0'
-                    status,reply=world_lab.request(manifest,descriptor,'GET',path)
+                    status,reply=world_lab.request(manifest,descriptor,'GET',path,actor='owner_preview')
                     expected=world_server.generate(spec)[path]
                     if status!=200 or reply.get('data')!=expected['data']: raise ValueError('synthetic response mismatch')
                     content=dict(reply['data']['content']);content.pop('api_key',None)
