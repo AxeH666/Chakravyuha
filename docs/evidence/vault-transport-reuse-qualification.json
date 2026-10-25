@@ -178,7 +178,7 @@
     "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "stderr_sha256": "762d4b569ea920c9598cf21e87a4f8c8657622c7d8c503c24d4f46f73eec42c3",
     "focused_stderr_sha256": "d5404ce7cf9df9e6722f50b4a34ef3e4da76285bbbfabe30e995f6410b115f40",
-    "provenance": "Executed on identical runtime/test bytes immediately before58cde5 commit; subsequent changes only documentation/evidence"
+    "provenance": "Executed on identical runtime/test bytes immediately before58cde5 commit; subsequent changes only documentation/evidence through initial reviewed head46ab0ee only. Later cleanup source/test changes at4d31a99 are separately qualified in vault-transport-cleanup-qualification.json; this historical artifact is not current-head proof."
   },
   "native_regression": {
     "directory": ".local/stabilization-20261026/resource-reuse-diagnostic-b1403275a1bb490c83829d1f27a98b2a",

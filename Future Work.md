@@ -656,9 +656,9 @@ conditions and original full denominators. Initial startup Docker exit1 remains
 on any recurrence. Native Linux and independent custody prerequisites are unchanged.
 
 PR33 review remediation — FW-09/G14/G16 remains **DEFERRED** for full performance
-and legitimate-load gates. The newly measured post-response cleanup timeout is
-being corrected before merge, with failed and corrected local TLS evidence
-retained. Native regression and final-head independent review are prerequisites.
+and legitimate-load gates. The measured post-response cleanup timeout was corrected before PR33 merged,
+with failed and corrected local TLS evidence retained. Native regression and
+final-head independent review subsequently passed; see the closure below.
 The peer-data arrival race and bounded admission ceiling remain documented
 availability limits; no automatic replay or cached permission is introduced.
 
@@ -670,3 +670,14 @@ Further measured database/Vault/evidence and load work is required. The shared
 TestCase certificate-setup helper remains a **DEFERRED** test-maintenance issue
 (PR33 NB4), without a known functional or security defect; extraction requires
 maintaining the actual TLS coverage rather than replacing it with doubles.
+
+
+PR33 closure — merged as `e822ce8` after DeepSeek PASS-with-non-blocking-findings
+at `55abc01`; both feature branches deleted. The earlier pending-review blocks
+are historical. The reproduced cleanup timeout is resolved; FW-09/G16 remains
+**DEFERRED** for the failed full latency target. Final review and dispositions:
+`docs/reviews/pr33-final-independent-review.md`. Chunked-response regression and
+phase-owned Vault audit request-ID filtering remain **DEFERRED** robustness work
+(PR33 NB2/NB3), requiring unchanged transport/security checks and native audit
+regression. The existing demo has separate audit storage; only same-fixture
+concurrency affects that offset-based check. Keep actual 2s/30s age tests.
