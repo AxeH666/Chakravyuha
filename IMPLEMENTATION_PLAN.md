@@ -10,9 +10,10 @@ Its evidence retains 313 unit / 27 local TLS checks at `7147566`.
 Owner approved USD 2 / 250 attempts and data handling; dedicated-key private
 metadata is verified, authentication remains NOT TESTED. Current focused branch
 `fix/drona-evaluation-evidence` adds durable bounded request/response/usage
-receipts and setup echo/CLI regressions; 17 focused unit / 33 local TLS checks
-pass in the working tree. Final committed validation and independent review
-remain pending. Cost accounting/frozen live runner remain required. No live
+receipts and setup echo/CLI regressions. At committed `129f4bd`, all 320 unit
+tests and 33 local TLS checks pass with clean runtime/test source; retained in
+`docs/evidence/drona-receipts.json`. Independent review remains pending.
+Cost accounting/frozen live runner remain required. No live
 DRONA calls or new security-acceptance PASS are claimed.
 
 Planning date: **24 October 2026 (Asia/Kolkata)**. Status: **implementation authorized with owner corrections; components 01–26 integrated under EA-01 (final review/merge record below); full product acceptance incomplete; measured latency target FAIL**.
