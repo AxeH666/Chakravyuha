@@ -1,5 +1,16 @@
 # CHAKRAVYUH complete local PoC — implementation plan
 
+Post-PoC stabilization started **26 October 2026 (Asia/Kolkata)** under the
+owner's goal objective. Initial baseline is merged main `d501a96`. See
+[prioritized stabilization plan](docs/post-poc-stabilization.md) and
+[Fireworks activation](docs/drona-fireworks-activation.md). First focused branch
+`fix/drona-live-evaluation` prepares safe dedicated credential entry and records
+the verified candidate; 313 unit tests and 27 local TLS protocol checks pass at
+`7147566` (runtime/test source clean; zero provider calls). Evidence:
+`docs/evidence/drona-activation-preparation.json`. Budget/data approval, live
+response accounting, actual-provider evaluation and independent review remain
+pending. No live DRONA calls or new security-acceptance PASS are claimed.
+
 Planning date: **24 October 2026 (Asia/Kolkata)**. Status: **implementation authorized with owner corrections; components 01–26 integrated under EA-01 (final review/merge record below); full product acceptance incomplete; measured latency target FAIL**.
 
 This plan covers the complete locked v1.0 PoC. The owner's subsequent execution instruction authorizes development, ordinary local dependencies, controlled synthetic test infrastructure, sequential independently reviewed PRs, merge and cleanup. Public deployment, paid API calls without an approved budget, unsafe system-wide firewall changes and a second Docker Engine remain unauthorized. Locked requirements are unchanged.

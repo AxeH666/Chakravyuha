@@ -727,3 +727,20 @@ not resolved build invariants. Follow-up: exclude host caches, normalize/check
 public source modes in all relevant images, and compare clean and restrictive
 checkouts with focused native tests. FW-20 tracks this prerequisite before formal
 benchmark source/image qualification. Review: `docs/reviews/ceo-runtime-readability-review.md`.
+
+## Post-PoC DRONA activation — live evidence prerequisites
+
+On 26 October 2026 the owner selected Fireworks GLM-5.3 Flash as the initial
+candidate. Its public model ID, chat endpoint, prices and data-handling terms
+are recorded in `docs/drona-fireworks-activation.md`. Explicit budget/data
+approval and the dedicated private key remain prerequisites; no live call is
+claimed. Existing historical statements about no selected provider describe
+their original revisions.
+
+Static inspection at `d501a96` confirms `ChatCompletions` returns only accepted
+message content: usage metadata, rejected replies and transport-failure details
+are discarded. That is insufficient to retain all responses/failures/costs for
+the requested live evaluation. Do not execute the paid cohort before adding
+reviewed bounded evidence capture with credential redaction. The key-entry
+preparation does not resolve this gap. FW-06 and G18/G19 remain incomplete;
+independently valid local stabilization can continue under EA-01.

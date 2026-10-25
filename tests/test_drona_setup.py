@@ -1,0 +1,64 @@
+import contextlib
+import io
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from chakravyuh import drona_setup, runtime
+
+
+class DronaSetupTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.patch = patch.object(runtime, "ROOT", self.root)
+        self.patch.start()
+        self.addCleanup(self.patch.stop)
+
+    def test_private_exclusive_storage_and_no_secret_output(self):
+        secret = "synthetic-dedicated-credential"
+        out = io.StringIO()
+        with patch("sys.stdin.isatty", return_value=True), contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+            target = drona_setup.store_key(lambda _: secret)
+            with self.assertRaises(runtime.RuntimeFailure):
+                drona_setup.store_key(lambda _: self.fail("must not prompt on overwrite"))
+        self.assertEqual(target.read_text(), secret)
+        self.assertEqual(target.stat().st_mode & 0o777, 0o600)
+        self.assertEqual(target.parent.stat().st_mode & 0o777, 0o700)
+        self.assertNotIn(secret, out.getvalue())
+
+    def test_refuses_noninteractive_secret_capture(self):
+        with patch("sys.stdin.isatty", return_value=False):
+            with self.assertRaises(runtime.RuntimeFailure):
+                drona_setup.store_key(lambda _: self.fail("must not read stdin"))
+        self.assertFalse((self.root / ".local/drona/fireworks-api-key").exists())
+
+    def test_rejects_symlinked_or_shared_storage_before_prompt(self):
+        base = self.root / ".local"
+        base.mkdir(mode=0o700)
+        root = base / "drona"
+        root.mkdir(mode=0o755)
+        with self.assertRaises(runtime.RuntimeFailure):
+            drona_setup.store_key(lambda _: self.fail("unsafe path"))
+        root.rmdir()
+        root.symlink_to(self.root, target_is_directory=True)
+        with self.assertRaises(runtime.RuntimeFailure):
+            drona_setup.directory()
+
+    def test_refuses_existing_symlink_and_invalid_key(self):
+        root = drona_setup.directory()
+        target = root / "fireworks-api-key"
+        target.symlink_to(self.root / "absent")
+        with self.assertRaises(runtime.RuntimeFailure):
+            drona_setup.store_key(lambda _: self.fail("must not follow link"))
+        target.unlink()
+        with patch("sys.stdin.isatty", return_value=True):
+            with self.assertRaises(runtime.RuntimeFailure):
+                drona_setup.store_key(lambda _: "bad\ncredential")
+        self.assertFalse(target.exists())
+
+
+if __name__ == "__main__":
+    unittest.main()

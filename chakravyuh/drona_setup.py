@@ -1,0 +1,66 @@
+"""Store a dedicated DRONA credential locally; never enables or calls a provider."""
+import argparse
+import getpass
+import os
+import re
+import sys
+import warnings
+
+from chakravyuh import backup_store as files, runtime
+
+
+def directory():
+    base = runtime.ROOT / ".local"
+    base.mkdir(mode=0o700, exist_ok=True)
+    info = base.lstat()
+    if base.is_symlink() or info.st_uid != os.getuid() or info.st_mode & 0o022:
+        raise runtime.RuntimeFailure("unsafe local storage")
+    root = base / "drona"
+    root.mkdir(mode=0o700, exist_ok=True)
+    return files.private(root, directory=True)
+
+
+def store_key(read_secret=getpass.getpass):
+    root = directory()
+    target = root / "fireworks-api-key"
+    if target.exists() or target.is_symlink():
+        raise runtime.RuntimeFailure("credential already exists; refusing overwrite")
+    # Refuse getpass's fallback to echoed stdin, including noninteractive use.
+    if not sys.stdin.isatty():
+        raise runtime.RuntimeFailure("interactive terminal required")
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", getpass.GetPassWarning)
+        key = read_secret("Paste the dedicated DRONA Fireworks key (hidden): ").strip()
+    if not re.fullmatch(r"[A-Za-z0-9_.~+/-]{16,510}={0,2}", key):
+        raise runtime.RuntimeFailure("invalid credential format")
+    fd = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+    with os.fdopen(fd, "wb") as stream:
+        stream.write(key.encode("ascii"))
+        stream.flush()
+        os.fsync(stream.fileno())
+    files.sync_directory(root)
+    return files.private(target)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("command", choices=["store-key", "check"])
+    args = parser.parse_args()
+    try:
+        if args.command == "store-key":
+            target = store_key()
+            print(f"Dedicated DRONA key stored privately at {target}. No provider call made.")
+        else:
+            target = directory() / "fireworks-api-key"
+            files.private(target)
+            if not 16 <= target.stat().st_size <= 512:
+                raise runtime.RuntimeFailure("invalid credential size")
+            print("Dedicated DRONA key file exists with private ownership/modes. Contents not displayed; provider validity NOT TESTED.")
+        return 0
+    except (OSError, ValueError, runtime.RuntimeFailure, getpass.GetPassWarning, EOFError):
+        print("Credential setup unavailable: check the private path, terminal and existing file. No key displayed; no provider call made.", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

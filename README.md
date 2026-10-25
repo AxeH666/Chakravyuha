@@ -10,6 +10,10 @@ The acceptance inventory/envelope validator remains dependency-free. The runtime
 and evidence recorder are implemented components; the full product is in progress.
 Use Python 3.12+ and the frozen development environment for the complete tests.
 
+For the owner-selected Fireworks DRONA candidate, follow
+[private key setup](docs/drona-fireworks-activation.md). Key entry makes no API
+call; live evaluation requires the explicit PA-01 budget/data approval.
+
 ```sh
 uv sync --frozen
 uv run --frozen python -m unittest discover -s tests -v
