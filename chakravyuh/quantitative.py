@@ -195,7 +195,7 @@ def evaluate(metric, cohort, contract=None):
             passed = True if expected else stats['fraction'] >= .5
         result['calculation_status'] = 'PASS' if passed else 'FAIL'
         if not passed: result['reason'] = 'observed threshold or required outcome failed; all attempts retained'
-    except (CohortError, KeyError, TypeError, OverflowError) as error:
+    except (CohortError, KeyError, TypeError, AttributeError, OverflowError) as error:
         result.update(calculation_status='FAIL', reason=str(error) if isinstance(error, CohortError) else 'invalid cohort schema')
     return result
 

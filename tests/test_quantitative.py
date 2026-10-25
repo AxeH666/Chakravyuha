@@ -163,3 +163,7 @@ class QuantitativeTests(unittest.TestCase):
     def test_mandatory_evidence_cannot_all_be_not_applicable(self):
         c=cohort(1,evidence_fields={f:{'state':'not_applicable','reason':'not measured'} for f in self.contract['evidence_fields']},native_signature_verified=True,internally_consistent=True)
         self.assertEqual(self.result('G17',c),'FAIL')
+
+    def test_malformed_required_field_fails_without_acceptance(self):
+        c=cohort(1,evidence_fields={f:None for f in self.contract['evidence_fields']},native_signature_verified=True,internally_consistent=True)
+        self.assertEqual(self.result('G17',c),'FAIL')

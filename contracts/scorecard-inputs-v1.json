@@ -42,6 +42,13 @@
       "sha256": "073d78f47bfaa1698558a8464d19ceb826ddc376aedb4b32850e46f8d7a6f4ea",
       "raw_sha256": "073d78f47bfaa1698558a8464d19ceb826ddc376aedb4b32850e46f8d7a6f4ea",
       "attribution": "Historical retained artifact/source fingerprints; no clean-checkout execution revision asserted."
+    },
+    {
+      "id": "rotation",
+      "path": "docs/evidence/pr23-rotation.json.gz",
+      "sha256": "8ecf83d4640bb57f46edbe8c9d4d6455a7eb3e85d7fa542ceaba8701675f46f2",
+      "raw_sha256": "fc8420666a2395039283a8a8768a950ea629ed9fec69c9f04c7715f282e28025",
+      "source_revision": "02811abcabc50abe92b3504affb1956fe29d766d"
     }
   ]
 }

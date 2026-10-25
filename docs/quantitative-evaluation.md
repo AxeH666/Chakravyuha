@@ -51,7 +51,12 @@ outcomes, and compares successes with signed routing/world receipts. It makes no
 causal attribution for a 5xx/transport failure merely because rotation happened
 nearby. Such unknown attribution prevents PASS. It exercises fresh owned fixtures
 and must run serially: `.venv/bin/python -m chakravyuh.rotation_cohort_probe`.
-Its results must be retained and independently reviewed before qualification.
+At `02811ab`, all 11 native checks passed: 1,000/1,000 exact workspace
+responses, 20 rotations, 20/20 exact business follow-ups, zero 5xx or transport
+errors, and verified cleanup. The evaluator independently verifies the plan and
+nine source streams, every response/route binding, and measured overlap for all
+20 rotations. G15 is PASS for this declared local cohort; prior PR16 transport
+failures remain separate. This does not qualify standard Linux or complete v1.0.
 
 No new pressure drill is used to chase PR13's old 503. Full scenario parity,
 final frozen performance/clock-stage profiles, all required action fields,

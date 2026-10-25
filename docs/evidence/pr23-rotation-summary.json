@@ -1,0 +1,70 @@
+{
+  "component": "rotation-quantitative-cohort",
+  "component_result": "PASS",
+  "checks": {
+    "all_1000_attempts_retained": true,
+    "all_20_rotations_completed": true,
+    "all_successes_match_signed_decision_and_world": true,
+    "completed": true,
+    "distinct_rotation_identities": true,
+    "legitimate_business_followups_exact": true,
+    "legitimate_workspace_completion_at_least_99_percent": true,
+    "native_export_signatures_verified": true,
+    "owned_fixtures_cleaned": true,
+    "rotation_5xx_below_half_percent": true,
+    "source_inputs_unchanged": true
+  },
+  "source_revision": "02811abcabc50abe92b3504affb1956fe29d766d",
+  "source_dirty": false,
+  "rotation_metric": {
+    "basis": "arithmetic only; native authenticity and complete acceptance scope are separate",
+    "calculation_status": "PASS",
+    "metric": "G15",
+    "observed": 1000,
+    "planned": 1000,
+    "product_acceptance": "INCOMPLETE",
+    "statistics": {
+      "fraction": 0.0,
+      "rotation_5xx": 0,
+      "total_5xx": 0,
+      "transport_errors": 0
+    }
+  },
+  "environment": {
+    "docker_kernel": "6.6.87.2-microsoft-standard-WSL2",
+    "docker_os": "Docker Desktop",
+    "docker_version": "28.4.0",
+    "kernel": "6.6.87.2-microsoft-standard-WSL2",
+    "logical_cpus": 8,
+    "machine": "x86_64",
+    "memory_bytes": 24897609728
+  },
+  "product_acceptance": "INCOMPLETE",
+  "cleanup": {
+    "errors": [],
+    "remaining": {
+      "6b737c60e2754fab97a322a49b5b191c": {
+        "container": [],
+        "network": []
+      },
+      "798952441a804b11baca3feb87faccd6": {
+        "container": [],
+        "network": []
+      },
+      "87680fad57df449fae01ae85c3cb267d": {
+        "container": [],
+        "network": []
+      },
+      "8776e6168a93437395fb79de7d06d6f7": {
+        "container": [],
+        "network": []
+      }
+    },
+    "verified": true
+  },
+  "artifact": "docs/evidence/pr23-rotation.json.gz",
+  "sha256": "8ecf83d4640bb57f46edbe8c9d4d6455a7eb3e85d7fa542ceaba8701675f46f2",
+  "raw_sha256": "fc8420666a2395039283a8a8768a950ea629ed9fec69c9f04c7715f282e28025",
+  "source_fingerprints_verified": 120,
+  "independent_review": "PENDING"
+}

@@ -24,7 +24,7 @@ from chakravyuh.trap_registry import DOMAIN as RUNTIME_DOMAIN
 DOMAIN = b'CHAKRAVYUH-QUANTITATIVE-SCORECARD-v1\0'
 CATALOG = runtime.ROOT / 'contracts/scorecard-inputs-v1.json'
 # The catalogue is a reviewed historical input index, not caller-provided truth.
-CATALOG_SHA256 = '31668800e342f114f22d4a69e2ebfbf905814839be75b61c6d9d6f944ee638d1'
+CATALOG_SHA256 = '928fd1eca22ee7ee8908b9c8581a925e3638565b74a2102825ff507052a1020f'
 
 
 def sha(raw):
@@ -41,7 +41,8 @@ def read_artifact(entry, root=runtime.ROOT):
     require(not relative.is_absolute() and '..' not in relative.parts, 'artifact path')
     path = root / relative
     require(path.resolve().is_relative_to(root.resolve()) and not any(p.is_symlink() for p in [path, *path.parents] if p != root and root in p.parents), 'artifact path boundary')
-    raw = path.read_bytes(); require(len(raw) <= 32 * 1024 * 1024 and sha(raw) == entry['sha256'], 'artifact hash mismatch')
+    with path.open('rb') as stream: raw = stream.read(32 * 1024 * 1024 + 1)
+    require(len(raw) <= 32 * 1024 * 1024 and sha(raw) == entry['sha256'], 'artifact hash mismatch')
     if path.suffix == '.gz':
         with gzip.open(path, 'rb') as stream: raw = stream.read(64 * 1024 * 1024 + 1)
     require(sha(raw) == entry['raw_sha256'], 'expanded artifact hash mismatch')
@@ -146,6 +147,52 @@ def pressure_observations(report):
                 proof_scope='Raw owner observations; artifact retains collector checkpoint/hash, not complete native collector entries. Collection hash is verified; no new native signature completeness claim.')
 
 
+def native_rotation(report):
+    from chakravyuh import evidence, incident_report, operator_api, router_lab, treasury, world_lab
+    from chakravyuh.rotation_cohort_probe import PLAN_DOMAIN
+    from chakravyuh.quantitative import evaluate, seconds
+    key=Ed25519PublicKey.from_public_bytes(bytes.fromhex(report['plan_public_key']))
+    plan=report['plan']['value'];key.verify(bytes.fromhex(report['plan']['signature']),PLAN_DOMAIN+canonical(plan))
+    require(plan['planned_ids']==[str(i) for i in range(1000)] and plan['planned_rotations']==20 and plan['rotation_after_started']==[i*50 for i in range(20)],'changed rotation cohort')
+    require(plan['source']==report['source_revision'] and plan['environment']==sha(canonical(report['environment'])),'rotation source/environment binding')
+    key.verify(bytes.fromhex(report['export']['signature']),incident_report.DOMAIN+canonical(report['export']['value']))
+    domains={'collector':evidence.DOMAIN,'broker':BROKER_DOMAIN,'runtime':RUNTIME_DOMAIN,'exposure':incident_report.OBSERVATION_DOMAIN,
+        'operator':operator_api.AUDIT_DOMAIN,'routing':router_lab.DOMAIN,'treasury':treasury.EVENT_DOMAIN,'world_a':world_lab.DOMAIN,'world_b':world_lab.DOMAIN}
+    artifacts=report['export']['value']['artifacts'];require(set(artifacts)==set(domains)==set(report['pinned_tails'])==set(report['source_public_keys']),'rotation source set')
+    for name,artifact in artifacts.items():
+        require(artifact['tail']==report['pinned_tails'][name],'rotation source tail')
+        incident_report.verify_stream(artifact['entries'],Ed25519PublicKey.from_public_bytes(bytes.fromhex(report['source_public_keys'][name])),domains[name],artifact['tail'])
+    decisions={e['value']['decision']['correlation']:e['value']['decision'] for e in artifacts['routing']['entries']}
+    world={e['value']['correlation']:e['value'] for n,a in artifacts.items() if n.startswith('world_') for e in a['entries']}
+    rows=report['rows'];require(len({r.get('correlation') for r in rows if r.get('status')==200})==sum(r.get('status')==200 for r in rows),'duplicate successful correlation')
+    require(len(rows)==1000 and all(r['clock']['observer']==plan['clock_observer'] for r in rows),'rotation attempt/clock completeness')
+    for row in rows:
+        seconds(row['clock'])
+        require(row['clock']['start']==row['started_ns'] and row['clock']['end']<=report['window_end_ns'],'request clock/window binding')
+        if row.get('status')==200:
+            correlation=row.get('correlation');require(correlation in decisions and correlation in world,'unobserved successful rotation request')
+            d,w=decisions[correlation],world[correlation]
+            require(d['status']==w['status']==200 and d['route_version']==row['route_version'] and d['world_version']==w['world_version']==row['world_version'],'rotation binding mismatch')
+            require(w.get('actor')=='routed_session' and w.get('family_alias')==sha(d['family'].encode())[:12],'owner observation cannot count as routed work')
+            require(w['response_sha256']==row['upstream_sha256'] and row['payload_sha256']==report['expected_world_hashes'][row['world_version']],'rotation response content mismatch')
+    rotations=report['rotations'];require(len(rotations)==20 and {r['index'] for r in rotations}==set(range(20)) and len({r.get('after_version') for r in rotations})==20,'missing/duplicate rotations')
+    require(all(r.get('success') is True and report['window_start_ns']<=r['started_ns']<=r['finished_ns']<=report['window_end_ns'] for r in rotations),'rotation outcome/clock mismatch')
+    require({r['after_version'] for r in rotations}<={r.get('route_version') for r in rows if r.get('status')==200},'unobserved rotated route')
+    overlaps=sum(any(row['started_ns']<=r['finished_ns'] and row['clock']['end']>=r['started_ns'] for row in rows) for r in rotations)
+    require(overlaps==20,'rotation did not overlap measured request work')
+    cohort=dict(source=plan['source'],environment=plan['environment'],planned_ids=plan['planned_ids'],rows=rows,
+        window_start_ns=report['window_start_ns'],window_end_ns=report['window_end_ns'])
+    metric=evaluate('G15',cohort)
+    indexed={e['value']['correlation_id']:e['value'] for e in artifacts['collector']['entries']}
+    followups=report['business_followups'];require(len(followups)==20 and {r['after_attempt'] for r in followups}==set(range(50,1001,50)),'business followup denominator')
+    require(all(r.get('status')==200 and r.get('exact') is True and indexed.get(r.get('correlation'),{}).get('status')==200 for r in followups),'business followup not exact/correlated')
+    # Clock/identity validation above supplements G15's declared-window checks.
+    require(all(r['clock']['start']==r['started_ns'] and r['clock']['end']>=r['started_ns'] for r in rows),'request clock ordering')
+    return dict(cohort='pr23-native-rotation-1000',attempted=len(rows),exact=sum(r.get('exact') is True for r in rows),
+        rotations=20,overlapping_rotations=overlaps,calculation=metric,signed_source_records=sum(len(a['entries']) for a in artifacts.values()),
+        environment_sha256=plan['environment'],source_revision=plan['source'],scope='This declared local HTTPS/mTLS cohort; historical transport failures remain separate. Standard Linux and full product acceptance incomplete.')
+
+
 def historical_benchmark(report):
     benchmark=report['benchmark'];workloads=benchmark['workloads'];count=benchmark['samples_per_workload_variant']
     require(type(count) is int and count>0 and len(workloads)==6,'historical benchmark mix')
@@ -168,7 +215,7 @@ def reconcile(catalog, reports, contract=None):
     contract=contract or load_contract()
     gates={g['id']:dict(id=g['id'],name=g['name'],threshold=g['locked_threshold'],status='NOT TESTED',measurements=[],
                        reason='Complete frozen acceptance evidence is not available for this gate.') for g in contract['gates']}
-    supervisor=native_supervisor(reports['supervisor']);benign=native_benign(reports['benign']);pressure=pressure_observations(reports['pressure']);performance=historical_benchmark(reports['historical_resource'])
+    supervisor=native_supervisor(reports['supervisor']);benign=native_benign(reports['benign']);pressure=pressure_observations(reports['pressure']);performance=historical_benchmark(reports['historical_resource']);rotation=native_rotation(reports['rotation'])
     def attach(gate,value,reason):gates[gate]['measurements'].append(value);gates[gate]['reason']=reason
     for gate,key in (('G04','local'),('G05','remote')):
         item=dict(supervisor[key],timings_ms=supervisor['timings_ms']['local_dispatch' if key=='local' else 'remote_trigger'])
@@ -191,6 +238,9 @@ def reconcile(catalog, reports, contract=None):
             gates['G14']['measurements'].append(value);gates['G14']['status']='FAIL'
         elif row['id']=='pr16-concurrent-router':
             gates['G15']['measurements'].append(dict(row,interpretation='15 attempts, one transport error; too small for 1000-request gate and no proven rotation-cause attribution'))
+    attach('G15',rotation,'Full 1000-request local rotation cohort and native receipts verified; historical 15-attempt transport observation remains separate. No standard-Linux qualification.')
+    gates['G15']['status']=rotation['calculation']['calculation_status']
+    attach('G14',dict(cohort=rotation['cohort'],attempted=rotation['attempted'],successes=rotation['exact'],fraction=rotation['exact']/rotation['attempted']),'Latest rotation cohort does not repair the retained PR13 failure.')
     attach('G16',performance,'Exploratory actual matched baseline is reported separately; full frozen final encrypted/export workflow and hardware-matched cohort remains NOT TESTED.')
     if performance.get('observed_threshold')=='FAIL':gates['G16']['status']='FAIL'
     for gate in ('G18','G19'):gates[gate]['reason']='Live provider NOT TESTED under PA-01; crafted offline outputs and declared zero calls cannot satisfy this gate.'
@@ -200,9 +250,9 @@ def reconcile(catalog, reports, contract=None):
     gates['G20']['reason']='Complete frozen critical suite with forcibly unavailable provider has not been reconciled.'
     return dict(schema='quantitative-scorecard-v1',product_acceptance='INCOMPLETE',release_ready=False,
         contract_sha256=sha((runtime.ROOT/'contracts/acceptance-v1.json').read_bytes()),
-        source_revision=runtime.run('git','rev-parse','HEAD'),catalog_sha256=sha(canonical(catalog)),gates=list(gates.values()),
+        source_revision=runtime.run('git','rev-parse','HEAD'),source_dirty=bool(runtime.run('git','status','--porcelain','--','chakravyuh','contracts','tests')),catalog_sha256=sha(canonical(catalog)),gates=list(gates.values()),
         extra_measurements=[dict(id=x['id'],status='NOT TESTED',reason='No complete frozen blind/coherence/engagement cohort; owner previews are not attacker engagement.') for x in contract['extra_measurements']],
-        native_verification={'supervisor':supervisor,'benign':benign,'pressure':pressure,'historical_performance':performance},
+        native_verification={'supervisor':supervisor,'benign':benign,'pressure':pressure,'historical_performance':performance,'rotation':rotation},
         retained_failures=history,retained_startup_failure={'artifact':'supervisor_startup_fail','component_result':reports['supervisor_startup_fail']['component_result'],'attempted_local':len(reports['supervisor_startup_fail']['local']),'cleanup_verified':reports['supervisor_startup_fail']['checks'].get('owned_fixtures_cleaned')},
         qualification='Historical local WSL2/Docker Desktop observations at separate source revisions, never pooled. Full hardware manifest/independent custody not exported. Numeric PASS alone is not gate PASS.',
         external_provider_usage='UNKNOWN from aggregate artifacts; no live provider cohort supplied',
@@ -227,15 +277,26 @@ def verify_report(envelope, public):
     return envelope['value']
 
 
+def write_report(result, directory):
+    directory=Path(directory).absolute();base=runtime.ROOT/'.local'
+    require(directory!=base and directory.is_relative_to(base) and '..' not in directory.parts, 'private local output directory required')
+    directory.mkdir(mode=0o700,parents=True,exist_ok=True);files.private(directory,directory=True)
+    keyfile=directory/'signing.key'
+    if not keyfile.exists():files.write(keyfile,Ed25519PrivateKey.generate().private_bytes_raw())
+    key=Ed25519PrivateKey.from_private_bytes(files.private(keyfile).read_bytes());public=key.public_key().public_bytes_raw();pubfile=directory/'signing.pub'
+    if pubfile.exists():require(files.private(pubfile).read_bytes()==public,'scorecard key identity changed')
+    else:files.write(pubfile,public)
+    envelope={'value':result,'signature':key.sign(DOMAIN+canonical(result)).hex()};path=directory/('scorecard-'+str(time.time_ns())+'.json');files.write(path,canonical(envelope))
+    return path
+
+
 def main():
+    import os
+    os.umask(0o077)
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--output',type=Path,default=runtime.ROOT/'.local/scorecards');args=parser.parse_args()
     try:
-        result=build();directory=args.output.absolute();directory.mkdir(mode=0o700,parents=True,exist_ok=True);files.private(directory,directory=True)
-        keyfile=directory/'signing.key'
-        if not keyfile.exists():files.write(keyfile,Ed25519PrivateKey.generate().private_bytes_raw())
-        key=Ed25519PrivateKey.from_private_bytes(files.private(keyfile).read_bytes());files.replace_private(directory/'signing.pub',key.public_key().public_bytes_raw())
-        envelope={'value':result,'signature':key.sign(DOMAIN+canonical(result)).hex()};name='scorecard-'+str(time.time_ns())+'.json';files.write(directory/name,canonical(envelope))
-        print(json.dumps({'report':str(directory/name),'product_acceptance':result['product_acceptance'],'release_ready':False,'gate_states':{r['id']:r['status'] for r in result['gates']}}))
+        result=build();path=write_report(result,args.output)
+        print(json.dumps({'report':str(path),'product_acceptance':result['product_acceptance'],'release_ready':False,'gate_states':{r['id']:r['status'] for r in result['gates']}}))
         return 1 # Honest incomplete acceptance is a nonzero CLI result.
     except Exception as error:
         print(json.dumps({'product_acceptance':'INCOMPLETE','release_ready':False,'error_type':type(error).__name__,'status':'INVALID_EVIDENCE'}));return 2

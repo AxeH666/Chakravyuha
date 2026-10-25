@@ -10,7 +10,7 @@ from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from chakravyuh.evidence import canonical
 from chakravyuh.scorecard import (DOMAIN, build, native_supervisor, native_benign,
-    read_artifact, signed_chain, verify_report, sha)
+    read_artifact, signed_chain, verify_report, sha, native_rotation, write_report)
 
 ROOT=Path(__file__).resolve().parents[1]
 
@@ -19,13 +19,14 @@ class ScorecardTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.supervisor=json.loads(gzip.decompress((ROOT/'docs/evidence/pr22-supervisor-v2-diagnostic.json.gz').read_bytes()))
+        cls.rotation=json.loads(gzip.decompress((ROOT/'docs/evidence/pr23-rotation.json.gz').read_bytes()))
         cls.benign=json.loads(gzip.decompress((ROOT/'docs/evidence/pr22-benign-500.json.gz').read_bytes()))
     def test_recomputed_native_results_keep_historical_failures(self):
         report=build();gates={g['id']:g for g in report['gates']}
         self.assertEqual(len(gates),20);self.assertFalse(report['release_ready'])
         self.assertEqual(gates['G14']['status'],'FAIL');self.assertEqual(gates['G16']['status'],'FAIL')
-        self.assertEqual(gates['G18']['status'],'NOT TESTED')
-        self.assertEqual([m['attempted'] for m in gates['G14']['measurements']],[500,500,43,41])
+        self.assertEqual(gates['G18']['status'],'NOT TESTED');self.assertEqual(gates['G15']['status'],'PASS')
+        self.assertEqual([m['attempted'] for m in gates['G14']['measurements']],[500,500,43,41,1000])
         self.assertEqual(gates['G15']['measurements'][0]['attempted_reads'],15)
         self.assertEqual(report['native_verification']['supervisor']['local']['successes'],100)
         self.assertEqual(report['native_verification']['supervisor']['remote']['successes'],100)
@@ -71,3 +72,31 @@ class ScorecardTests(unittest.TestCase):
         self.assertEqual(verify_report(envelope,key.public_key().public_bytes_raw()),value)
         envelope['value']['product_acceptance']='PASS'
         with self.assertRaises(InvalidSignature):verify_report(envelope,key.public_key().public_bytes_raw())
+
+    def test_rotation_signed_plan_cannot_change_trial_count(self):
+        report=copy.deepcopy(self.rotation);report['plan']['value']['planned_ids'].pop()
+        with self.assertRaises(InvalidSignature):native_rotation(report)
+    def test_rotation_request_clock_cannot_be_relabelled(self):
+        report=copy.deepcopy(self.rotation);report['rows'][0]['clock']['kind']='wall_ns'
+        with self.assertRaises(ValueError):native_rotation(report)
+    def test_rotation_success_requires_native_response_hash(self):
+        report=copy.deepcopy(self.rotation);report['rows'][0]['upstream_sha256']='0'*64
+        with self.assertRaises(ValueError):native_rotation(report)
+    def test_rotation_dropped_transport_sample_cannot_pass(self):
+        report=copy.deepcopy(self.rotation);report['rows'].pop()
+        with self.assertRaises(ValueError):native_rotation(report)
+
+    def test_first_scorecard_publication_and_stable_key(self):
+        with tempfile.TemporaryDirectory(dir=ROOT/'.local') as d:
+            result={'schema':'quantitative-scorecard-v1','product_acceptance':'INCOMPLETE'}
+            first=write_report(result,Path(d));second=write_report(result,Path(d))
+            self.assertNotEqual(first,second)
+            public=(Path(d)/'signing.pub').read_bytes()
+            for path in (first,second):self.assertEqual(verify_report(json.loads(path.read_bytes()),public),result)
+            (Path(d)/'signing.pub').write_bytes(b'x'*32)
+            with self.assertRaises(ValueError):write_report(result,Path(d))
+    def test_output_outside_private_storage_is_rejected_before_creation(self):
+        with tempfile.TemporaryDirectory() as d:
+            target=Path(d)/'must-not-be-created'
+            with self.assertRaises(ValueError):write_report({},target)
+            self.assertFalse(target.exists())

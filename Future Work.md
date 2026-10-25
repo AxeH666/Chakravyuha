@@ -478,4 +478,7 @@ versioned native producer exports/cohorts are needed for PR23/26 and full
 G01–G20 qualification. Keep arithmetic, observed thresholds and full gate status
 separate; retain historical G14/G16 failures and do not pool unlike runs. Live
 provider, standard Linux and independent custody still require PA-01/FW-01/02/03.
-A new fixed rotation cohort is implemented; its outcome is not predeclared.
+The new fixed rotation cohort passed 1,000 requests/20 rotations at `02811ab`,
+with all 20 rotations overlapping measured requests, no 5xx/transport error and
+exact follow-ups. G15 is observed PASS for that declared local cohort; remaining
+qualification gaps and all retained failures are unchanged.
