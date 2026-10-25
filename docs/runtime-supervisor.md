@@ -63,7 +63,11 @@ its PID and request heartbeat advance after revocation while each request is
 denied. The supervisor never receives that child process handle. Its later
 termination is fixture cleanup, not a defensive remote-kill outcome.
 
-Additional native faults remove the controller checkpoint temporarily, reopen
+Additional native faults remove the controller checkpoint both before dispatch
+and after real revocation immediately before the stop call. A failed stop keeps
+the instance running and the outcome unverified; checkpoint restoration alone
+cannot verify it. Explicit owner repair stops that exact fixture, after which
+fresh reconciliation succeeds. Other faults reopen
 the controller after a real stop with a missing receipt, and actually restart
 a previously stopped container. A successful quarantine uses the same finite
 registered stop path. The benign component cohort includes forged stop

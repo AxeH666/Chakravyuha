@@ -275,8 +275,9 @@ on exhaustion; no sustained-input exhaustion/retention cohort was executed.
 Reconciliation holds the broker lock during native dependency calls (Vault
 client timeout up to 30 seconds), so dependency failure can delay other work.
 The initial native verifier supports user-a/customer_a and observed handles;
-broader scopes and runtime outcomes follow in PR18. No arbitrary target or
-success assertion is accepted. Native Linux and independent custody are untested.
+PR18 adds both user scopes and registered runtime outcomes (see its evidence
+and exact tested revisions below). No arbitrary target or success assertion is
+accepted. Native Linux and independent custody remain untested.
 
 The automatic trigger is delivery of a registered decoy view to the accessing
 family, not proof of honeytoken misuse. The 500-session cohort contains business
@@ -284,9 +285,42 @@ reads and invented-evidence proposals, not the complete benign scenario mix.
 Legitimate Treasury readers and full false-decapitation cohorts remain PR22/23.
 
 DeepSeek approved `7fc4cb4` with non-blocking findings: stale approved actions
-can remain unresolved, stored approvals currently rely on private database
-integrity after initial verification, and Treasury events share the router
-decision-log signing domain. These fail closed or require trusted local state
-access; PR18 must address them before runtime automation relies on the paths.
+could remain unresolved, stored approvals relied on private database
+integrity after initial verification, and Treasury events shared the router
+decision-log signing domain. These failed closed or required trusted local state
+access; PR18 implements stale-state recording, stored-approval re-verification
+and a separate Treasury event domain/key before runtime automation. The review
+record retains the original findings; local database custody and other
+availability limits above remain unresolved.
 Continuation is accepted under EA-01, not resolution of FW-18 or a full G14/G15/
 G20 PASS. FW-19 rollback is unused and remains deferred.
+
+## PR18 — component outcome cohorts do not close full acceptance
+
+Observed at `7074bee`: 100/100 registered local stops, 100/100 remote-access
+neutralizations with a still-running separate request process, and 500/500
+exact benign business workflows. Local dispatch-to-verification p95 was
+2600.375 ms (max 2630.958 ms); local trigger p95 2848.291 ms (max 2882.324 ms);
+remote trigger p95 366.155 ms (max 464.830 ms). The measured component targets
+passed; this does not repair the earlier matched-business overhead FAIL.
+
+Unresolved scope: the benign cohort does not include the full legitimate-admin
+and Treasury-reader mix; complete false-positive/false-decapitation gates remain
+PR22/23. Runtime `get()` is a historical observation; callers must use fresh
+`reconcile()` before presenting current containment. Reconciliation invalidated
+a previously verified outcome after an actual fixture restart. Native lost-
+receipt recovery and checkpoint outages were exercised, but complete crashes
+at every dispatch/commit boundary are not verified. Finite local journals,
+lock-held dependency calls, independent custody and standard Linux remain open.
+
+Source attribution: the full cohort is retained at `7074bee`. `921ff4b` adds
+a native dispatch-checkpoint failure/owner-repair fixture. `271cc66` corrects
+service-b's fresh verification path to its allowed billing endpoint and adds
+service-identity positive controls; that branch was not part of the full user
+cohort. Focused subsequent results retain their own source hashes and reduced
+counts. Do not relabel the full run as executed at the later revision. Evidence
+and lossless report hashes: `docs/evidence/pr18-supervisor-summary.json`.
+
+EA-01 continuation preserves these bounds and all older failed samples. FW-18
+capacity/load work and FW-19 rollback remain deferred; the supervisor never
+uses rollback. Complete product acceptance remains incomplete.

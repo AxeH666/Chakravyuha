@@ -342,3 +342,14 @@ runtime automation. PR22/23 must include legitimate Treasury readers: the
 automatic trigger is decoy-view engagement, not proof of token misuse. PR20
 needs bounded input/configuration and lock/retention hardening; FW-18 remains
 DEFERRED and full acceptance incomplete. Review: docs/reviews/pr17-independent-review.md.
+
+PR18 implementation update: PR17 stale-action records, stored-approval signature
+checks and Treasury domain/key separation are implemented before runtime
+dispatch. At `7074bee`, native 100-local/100-remote/500-benign component cohorts
+passed, with local dispatch p95 2.600375 s. Later focused revisions add a real
+failed-stop checkpoint outage and service-b positive-path correction. Reports
+retain exact tested revisions; no full cohort is relabelled. Complete benign
+admin/Treasury-reader scenarios, continuous fresh-status integration, all crash
+windows, local journal capacity/routed-load validation and independent custody
+remain NOT TESTED/DEFERRED under their existing requirements (PR20/22/23/25,
+FW-02–05/08/12/18). FW-19 is unused and remains DEFERRED.
