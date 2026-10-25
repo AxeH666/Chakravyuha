@@ -42,8 +42,8 @@ still performs native checks; only identical persisted state is coalesced to
 prevent polling from needlessly consuming the signed journal.
 
 `NativeReport` verifies live collector signatures/checkpoint and response
-correlations, the broker chain, the owner runtime registry and independent
-response-byte observations. The export preserves signed source streams plus
+correlations, the broker chain, the owner runtime registry and owner-process
+parsed response-record observations. The export preserves signed source streams plus
 the selected incident’s audit chain, excluding other incidents. Native fixture
 streams are owner-assigned as a whole to one incident; per-request partitioning
 of a shared fixture is not claimed. Download verification requires separately pinned public keys
@@ -53,8 +53,10 @@ is UNKNOWN. Native per-source validators accept only redacted telemetry. No
 protected response bodies, credentials or signing private keys are included.
 HTML is escaped text with a restrictive CSP, not executable evidence markup.
 A snapshot records observations, not a complete acceptance PASS or current state.
-The observer's exposure scope is its explicitly measured requests, not every
-request ever handled by the system. Independent off-host custody remains deferred.
+The observer’s exposure scope is its explicitly measured JSON record fields,
+not wire bytes, whole-response marker scans or every request ever handled by
+the system. Zero out-of-scope record bytes is a construction observation from
+the classified responses, not an independent full-disclosure measurement. Independent off-host custody remains deferred.
 
 Reset uses the existing owner-locked stop/remove/create lifecycle, also accepting
 an already verified stopped instance. It cannot change another instance or revive
@@ -77,3 +79,14 @@ signed JSON/HTML export and native reset. A standalone operator startup and the
 scenario-launch binding follow in the dashboard/demo components; the API is
 currently embedded by owner code. Native Linux, all-layer aggregation, sustained
 journal/lock pressure, full false-positive cohorts and live DRONA remain open.
+
+Known integration limits from DeepSeek review at `b2f1cd7`: an immutable family
+registration cannot advance after that family renews its epoch. Re-registering
+that same family or reopening with its new epoch is refused; use a newly logged-
+in family until a fresh-evidence-bound owner update is implemented (FW-18).
+Two incidents must not share a broker/native fixture: whole-stream exports would
+otherwise include both incidents’ metadata. This is an owner configuration
+contract, not yet enforced by the constructor. Full Vault/network/rotation/DRONA
+export coverage is NOT TESTED. A fresh wrong-target reset is currently returned
+as unknown (without effect), while changed-target replay is 409. GET reads are
+not audited. These boundaries remain visible during dashboard integration.

@@ -2,7 +2,6 @@
   "component": "PR20",
   "component_result": "PASS",
   "product_acceptance": "INCOMPLETE",
-  "production_source": "6c29e52",
   "unit_source": "5fe96ac",
   "unit_tests": 211,
   "unit_log": ".local/pr20-operator/unit-complete.log",
@@ -321,6 +320,13 @@
     "4 measured business responses and 348 in-scope/0 out-of-scope record bytes in each operator run; no whole-system exposure claim.",
     "Missing standalone Vault/network/rotation/DRONA stream coverage remains UNKNOWN.",
     "Local custody, shared bounded audit capacity, native dependency lock duration, all crash windows and full scenario cohorts remain open.",
-    "No live DRONA provider calls or standard-Linux validation."
-  ]
+    "No live DRONA provider calls or standard-Linux validation.",
+    "Record-byte figures are owner-process construction observations from parsed JSON record fields, not independent wire/whole-response disclosure measurements. Renewed-family epoch registration and multi-incident broker sharing remain documented limitations."
+  ],
+  "current_production_source": "6c29e52",
+  "operator_native_sources": [
+    "b0fc77e",
+    "53043e1"
+  ],
+  "source_field_note": "current_production_source names latest production code, not the revision that executed an earlier operator run; per-report source_revision is authoritative."
 }

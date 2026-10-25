@@ -326,7 +326,8 @@ capacity/load work and FW-19 rollback remain deferred; the supervisor never
 uses rollback. Complete product acceptance remains incomplete.
 
 PR18 independent review (`f613108`, DeepSeek PASS with non-blocking findings)
-identified further unresolved availability/reporting bounds: a pre-dispatch
+identified availability/reporting bounds at that source (PR20 implementation
+updates below supersede the corrected behaviors; sustained cohorts remain open): a pre-dispatch
 checkpoint/runtime identity dependency outage becomes terminal `stale` even
 when approval remains valid; recovery requires fresh evidence/new proposal.
 After dispatch is attempted, rejection and uncertain effect share `executing /
@@ -421,3 +422,32 @@ the retained regression FAIL are documented in
 `docs/evidence/pr20-operator-summary.json`; no full cohort or acceptance gate is
 relabelled. The initial operator 39-check PASS is retained alongside the 41-check
 run. Full-capacity, all-layer and external prerequisites remain unresolved.
+
+PR20 designated review at `b2f1cd7` — accepted continuation findings:
+
+- Immutable broker registration cannot advance a family’s epoch after renewal;
+  re-registration/reopen with the new epoch is rejected. This is a fail-closed
+  response availability limitation, not a verified renewal-containment path.
+  A newly logged-in family works; a fresh-evidence-bound owner epoch update and
+  stale-approval tests are required before PR22/23 depend on renewed families.
+- The 348/0 figures count canonical JSON `record` fields from four classified
+  responses in the same owner probe. They are construction observations, not
+  independent wire measurements or whole-response secret-marker scans. Full
+  disclosure acceptance remains untested by this component’s export check.
+- Native exports include the whole owner-assigned broker/fixture stream. Unlike
+  the isolated operator audit chain, this scope is not constructor-enforced:
+  assigning two incidents to one broker could expose the other incident’s
+  request/state/correlation metadata. No protected payload or approval envelope
+  exposure was observed. Owner configuration must use separate incident sources;
+  enforced registration and cross-incident export tests remain follow-up work.
+- The full PR20 export coverage requirement (including Vault/network records)
+  remains NOT TESTED; missing streams stay UNKNOWN. Current record/source proof
+  does not establish all-layer telemetry or complete acceptance.
+
+A fresh wrong-target reset is rejected by the owner adapter but reported as
+HTTP200/unknown; changed-target reuse of an operation ID is 409. No wrong target
+is reset. Broad pre-dispatch exception classification can also label an internal
+defect as dependency unavailable; no effect occurs and retry revalidates all
+authority. Read requests are not audited. These reporting/availability bounds
+are accepted for PoC continuation under EA-01, with PR21/22/23 follow-up; they
+are not declared repaired or passed invariants.

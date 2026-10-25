@@ -13,8 +13,8 @@ cannot change actor/body/incident/action or replay a reset; uncertain work remai
 unknown. Reset archives evidence before exact owner-registered stop/remove/create.
 
 Read results and signed JSON/HTML exports are historical. HTML escapes all text
-and uses a restrictive CSP. Producer signatures/chains/tails, independent
-request byte observations and derived totals are independently verified; missing
+and uses a restrictive CSP. Producer signatures/chains/tails, owner-process
+parsed response-record observations and derived totals are independently verified; missing
 coverage stays UNKNOWN. Source validators reject non-redacted collector fields.
 Owner-assigned fixture streams are whole-incident scope. Self-review found the
 original global operator audit could export other incident metadata; `53043e1`
@@ -57,3 +57,8 @@ not establish canceled native work; ambiguous resets need owner reconciliation.
 Final evidence: `docs/evidence/pr20-operator-summary.json`. Every retained source
 fingerprint matches its stated commit; the initial operator exports reverify
 under the final deterministic verifier. No failed run was replaced or removed.
+
+Independent-review corrections: response-record byte counts are construction
+observations, not independent wire or whole-response disclosure measurements.
+Renewed-family registration and shared-broker incident assignment have documented
+functional/scope limits; see `pr20-independent-review.md` and LIMITATIONS.
