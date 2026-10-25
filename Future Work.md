@@ -545,3 +545,18 @@ its failed evidence is preserved and correction must pass review before live
 use. Paid cost accounting, signed frozen corpus, >=200 actual adversarial cases,
 native effect verification and qualified scorecard remain NOT TESTED. No budget
 estimate using bytes/4 is a worst-case bound. See `docs/reviews/pr28-initial-review.md`.
+
+FW-20 — PR29 IN PROGRESS; remaining qualification NOT TESTED. Correct the
+reproduced missing base dependency and restrictive-checkout EACCES, and exclude
+host Python caches. Prerequisites: committed clean/restrictive contexts, serial
+fresh builds, actual non-root import/read/write checks, exact source manifests,
+owned cleanup and independent final-head review. Existing failed traces remain.
+This is prerequisite repair for reproducible G01/G06/G20 validation and formal
+benchmarking, not a substitute for unavailable native Linux or full gate cohorts.
+
+FW-06 — PR28 merged; live completion remains NOT TESTED. Before paid calls,
+address reviewer N1 partial-known-key echoes, record N4 synthetic replay inputs,
+clarify N2 local-request/model-call labels, implement currency reservations and
+the frozen >=200 actual-provider corpus. Review details and author dispositions
+are in `docs/reviews/pr28-independent-review.md`; explicit owner approval and
+private dedicated credential already exist. G18/G19 remain incomplete.

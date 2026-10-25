@@ -2,7 +2,8 @@ services:
   transport:
     image: chakravyuh-runtime:pr02
     build:
-      context: .
+      context: ..
+      dockerfile: runtime/Dockerfile
     user: "${CHAKRA_UID:?set local non-root uid}:${CHAKRA_GID:?set local gid}"
     read_only: true
     cap_drop: [ALL]

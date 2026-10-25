@@ -4,6 +4,8 @@
 !runtime
 !runtime/requirements.txt
 !runtime/transport.py
+!runtime/probe.py
+!runtime/Dockerfile
 !runtime/evidence_server.py
 !runtime/session_server.py
 !runtime/authorization_server.py
@@ -12,3 +14,7 @@
 !runtime/data_executor.py
 !runtime/Evidence.Dockerfile
 !runtime/PQC.Dockerfile
+# Directory re-inclusion above must not admit host-generated Python caches.
+**/__pycache__
+**/*.pyc
+**/*.pyo

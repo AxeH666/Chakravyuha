@@ -752,3 +752,16 @@ recover partial bytes lost inside a killed worker, accepts no oversized response
 and marks absent/invalid usage unknown. Full signed live evaluation and currency
 accounting are still required. See `docs/drona-receipts.md`; neither approval nor
 this local correction closes G18/G19 or establishes provider authentication.
+
+## Post-PoC build correction — reproduced sibling image failures
+
+At `69c3411` a fresh base image from committed public files permits Python as
+UID 1000 but `import transport` fails: `chakravyuh.transport_budget` was never
+copied into the image. At `b8e20c7`, the same base build with mode-0600 inputs
+fails earlier with EACCES reading `/opt/chakra/transport.py`. Both diagnostics
+retain native exit/state/output, source/image hashes and verified exact cleanup
+under `.local/stabilization-20261026/base-import-d793284a/` and
+`base-restrictive-84cffc46/`. These observed failures supersede the historical
+statement that sibling failure had not yet been observed. No secret mounted,
+network disabled, unrelated workloads unchanged. FW-20 / source qualification
+remain affected; correction and clean/restrictive cold-build proof are in progress.
