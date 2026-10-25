@@ -32,36 +32,66 @@ def run():
         m,d=fixture()
         try:
             check('positive_world_before_drip',world_lab.request(m,d,'GET','/worlds/'+m['world_version'])[0]==200)
-            script="""import socket,time,os
-os.unlink('/ingress/world.sock')
-s=socket.socket(socket.AF_UNIX);s.bind('/ingress/world.sock');os.chmod('/ingress/world.sock',0o600);s.listen(1)
-open('/ingress/ready','w').close()
-c,_=s.accept();c.recv(4096);c.sendall(b'HTTP/1.0 503 Unknown\\r\\nContent-Length: 24\\r\\n\\r\\n')
-open('/ingress/sending','w').close()
-try:
- for i in range(24):c.sendall(b' ');time.sleep(.25)
-except OSError:pass
-c.close();s.close()
+            script="""import socket,time
+# Owner fault injection simulates arbitrary code in this exact decoy. It
+# tight-loops the owner listener (microsecond dial cadence vs the worker's
+# 25 ms poll) and, once accepted, answers then dribbles the body past the
+# owner's 3 s deadline (24 bytes x 0.25 s), so the owner cannot be held
+# longer. SIGSTOP to container PID 1 is not honored on this WSL2/Docker
+# Desktop dev host (see LIMITATIONS.md); PR25 re-validates signal-based
+# stop on standard Linux. The marker in writable tmpfs is positive evidence
+# that this hostile, not the legitimate worker, won the accept slot.
+deadline=time.monotonic()+60
+while time.monotonic()<deadline:
+ c=socket.socket(socket.AF_UNIX)
+ if c.connect_ex('/ingress/world.sock')==0:
+  try:
+   handle=open('/work/hostile-accepted','w');handle.write('delivered');handle.close()
+   c.settimeout(5);c.recv(4096)
+   c.settimeout(1);c.sendall(b'HTTP/1.0 503 Unknown\\r\\nContent-Length: 24\\r\\n\\r\\n')
+   for _ in range(24):c.sendall(b' ');time.sleep(.25)
+  except OSError:pass
+ c.close()
 """
             runtime.ensure_owned(m,d['container_id'])
             subprocess.run(['docker','exec','-d',d['container_id'],'python','-c',script],check=True)
-            root=Path(m['state_dir'])/'world-ingress'
-            def wait_file(name):
-                until=time.monotonic()+4
-                while not (root/name).exists():
-                    if time.monotonic()>until:raise TimeoutError('native hostile fixture readiness')
-                    time.sleep(.02)
-            wait_file('ready');began=time.monotonic();outcome={}
-            def request():
-                try:world_lab.request(m,d,'GET','/worlds/'+m['world_version']);outcome['accepted']=True
-                except Exception as error:outcome['error']=type(error).__name__
+            # Bounded race: the hostile wins its accept slot when its tight
+            # dials beat the worker's 25 ms poll. Worker-won attempts are
+            # recorded and retried; the decoy is stopped only after a hostile
+            # drip was actually delivered and the owner stayed bounded.
+            time.sleep(.3)
+            attempts=[];decisive=None
+            for n in range(1,13):
+                if n>1:time.sleep(.15)
+                began=time.monotonic();outcome={}
+                def request():
+                    try:world_lab.request(m,d,'GET','/worlds/'+m['world_version']);outcome['accepted']=True
+                    except Exception as error:outcome['error']=type(error).__name__
+                thread=threading.Thread(target=request,daemon=True);thread.start()
+                thread.join(timeout=5)
                 outcome['elapsed_ms']=(time.monotonic()-began)*1000
-            thread=threading.Thread(target=request,daemon=True);thread.start();wait_file('sending')
-            stopped=trap_lab.stop(m,'decoy',d['id']);thread.join(timeout=1)
-            report['drip']={**outcome,'stop_total_ms':(time.monotonic()-began)*1000,'stop_outcome':stopped['outcome']}
-            check('drip_cannot_extend_owner_deadline',not thread.is_alive() and not outcome.get('accepted') and outcome['elapsed_ms']<4000)
-            check('stop_progresses_while_peer_would_still_drip',stopped['outcome']=='RUNTIME_STOP_VERIFIED'
-                  and report['drip']['stop_total_ms']<6500)
+                # Only a hostile drip forces the owner to run to its absolute
+                # 3 s deadline; a legitimate worker answer or a hard failure
+                # both complete well before 2.5 s.
+                hostile=not outcome.get('accepted') and not thread.is_alive() and outcome['elapsed_ms']>=2500
+                if hostile:
+                    outcome['hostile_marker']=runtime.run('docker','exec',d['container_id'],'sh','-c',
+                        'test -f /work/hostile-accepted && echo delivered || echo absent')
+                else:
+                    outcome['hostile_marker']='skipped'
+                attempts.append(dict(outcome,attempt=n))
+                if hostile and outcome['hostile_marker']=='delivered':
+                    stopped=trap_lab.stop(m,'decoy',d['id'])
+                    outcome['stop']=stopped['outcome']
+                    outcome['stop_total_ms']=(time.monotonic()-began)*1000
+                    attempts[-1]=dict(outcome,attempt=n)
+                    decisive=outcome
+                    break
+            report['drip']={'attempts':attempts,'final':decisive}
+            check('drip_cannot_extend_owner_deadline',decisive is not None and not decisive.get('accepted')
+                  and decisive['hostile_marker']=='delivered' and decisive['elapsed_ms']<4000)
+            check('stop_progresses_while_peer_would_still_drip',decisive is not None
+                  and decisive.get('stop')=='RUNTIME_STOP_VERIFIED' and decisive['stop_total_ms']<6500)
         finally:cleanup(m,d)
         m,d=fixture()
         try:
@@ -73,10 +103,24 @@ c.close();s.close()
                 return result
             try:
                 check('foreign_peer_reachable_before',positive())
-                script="import os,sys;os.unlink('/ingress/world.sock');os.symlink(sys.argv[1],'/ingress/world.sock')"
-                subprocess.run(['docker','exec',d['container_id'],'python','-c',script,str(endpoint)],check=True)
-                try:world_lab.request(m,d,'GET','/worlds/'+m['world_version']);refused=False
-                except runtime.RuntimeFailure:refused=True
+                script="""import os,json,sys
+results={}
+for name,action in (
+ ('file',lambda:open('/ingress/tiny-test-file','wb').close()),
+ ('symlink',lambda:os.symlink(sys.argv[1],'/ingress/world.sock')),
+ ('chmod',lambda:os.chmod('/ingress',0o777))):
+ try:action();results[name]=0
+ except OSError as e:results[name]=e.errno
+with open('/work/positive-file','wb') as f:f.write(b'synthetic')
+results['tmpfs_positive']=os.path.getsize('/work/positive-file')==9
+print(json.dumps(results))
+"""
+                observed=json.loads(runtime.run('docker','exec',d['container_id'],'python','-c',script,str(endpoint)))
+                report['read_only_ingress']=observed
+                check('bounded_regular_file_symlink_and_chmod_denied',all(observed[name]==30 for name in ('file','symlink','chmod'))
+                      and observed['tmpfs_positive'])
+                check('normal_reverse_world_after_denials',world_lab.request(m,d,'GET','/worlds/'+m['world_version'])[0]==200)
+                refused=observed['symlink']==30
                 peer.settimeout(.2)
                 try:conn,_=peer.accept();conn.close();received=True
                 except TimeoutError:received=False
@@ -90,6 +134,14 @@ c.close();s.close()
             except runtime.RuntimeFailure:refused=True
             check('wrong_slot_refused_without_deleting_decoy',refused and trap_lab.observe(m,d)['State']['Running'])
             check('original_world_still_serves_after_rejection',world_lab.request(m,d,'GET','/worlds/'+m['world_version'])[0]==200)
+            # Operator-side permission fault; the decoy itself cannot chmod RO ingress.
+            (Path(m['state_dir'])/'world-ingress').chmod(0o777)
+            try:world_lab.request(m,d,'GET','/worlds/'+m['world_version']);refused=False
+            except runtime.RuntimeFailure:refused=True
+            check('unsafe_ingress_refuses_requests',refused)
+            stopped=trap_lab.stop(m,'decoy',d['id'])
+            check('owner_directory_mode_fault_cannot_block_stop',stopped['outcome']=='RUNTIME_STOP_VERIFIED')
+            (Path(m['state_dir'])/'world-ingress').chmod(0o700)
         finally:cleanup(m,d)
         check('source_inputs_unchanged',inputs()==report['source_inputs'])
         report['result']='PASS'

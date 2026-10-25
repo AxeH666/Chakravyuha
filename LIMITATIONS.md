@@ -121,3 +121,73 @@ PR22/23 cohort; FW-16 tracks the unresolved requirement. No enforcement or stric
 Historical `/tmp` reports are also retained under ignored restrictive
 `.local/pr13-availability-history/`; hashes and original paths are in
 `docs/evidence/pr13-availability-history-retention.json`.
+
+## PR14 — platform finding: in-container signals to container PID 1 are not honored on this dev host (WSL2/Docker Desktop)
+
+**Affected acceptance check:** PR14 world-fault fixture 1 originally specified
+SIGSTOP of the decoy container's PID 1 with `State: T (stopped)` polling as the
+injection/verification mechanism. That mechanism is **not executable on this
+host** and was replaced in fixture 1 by a cadence-race hostile peer with bounded
+retries (below). The replacement is a **documented bounded limitation under
+EA-01, not a chakravyuh defect** — no repository code was found to be at fault.
+
+### Observed (native, this host)
+
+- `SIGSTOP` and `SIGKILL` sent **from inside** a container to that container's
+  PID 1 are silently not honored: `kill()` succeeds, `/proc/1/status` remains
+  `State: S (sleeping)` for 2 s or more, and the container stays `running` after
+  a SIGKILL to init.
+- Reproduced on a **bare `python:3.12-slim` scratch container** with no
+  chakravyuh code inside — this exonerates chakravyuh from the finding.
+- `SIGSTOP` on **non-init** PIDs does hold (`State: T (stopped)`).
+- `libc.ptrace(16, PTRACE_ATTACH, …)` returns **EPERM** under the container
+  seccomp profile, so ptrace-based stop injection is also unavailable in-container.
+- Dialing a unix socket over a read-only bind mount **works**
+  (`RO-DIAL echo:hi`), so the replacement's dial path is unaffected.
+- Daemon-side `docker stop` works normally on this host
+  (`RUNTIME_STOP_VERIFIED`, observed repeatedly).
+
+### Replacement used in fixture 1 (checks unchanged in name and meaning)
+
+Fixture 1 now runs a hostile in-decoy process that tight-loops
+`connect_ex('/ingress/world.sock')`; on winning the accept slot it records a
+marker on a writable tmpfs (positive delivery evidence), answers `503` and
+dribbles response bytes beyond the owner's absolute deadline. The harness makes
+bounded retry attempts with the owner's absolute deadline; a hostile-won attempt
+is verified by the marker, then `trap_lab.stop` must still return
+`RUNTIME_STOP_VERIFIED` promptly. Checks `drip_cannot_extend_owner_deadline` and
+`stop_progresses_while_peer_would_still_drip` keep their original meaning: a
+slow-dripping peer must not extend the owner deadline, and runtime stop must
+progress while a peer would still drip.
+
+### Unresolved / not claimed
+
+- **Unresolved:** why PID 1 signal semantics behave this way here (Docker
+  Desktop/WSL2 init handling) — not investigated further per owner scope.
+- **Not claimed:** in-container signal-based PID-1 stop is **not** verified on
+  this host and must not be represented as working. Standard-Linux validation of
+  signal-based PID-1 stop belongs to PR25.
+- **Not claimed:** the accept race is probabilistic; false positives are ruled
+  out by the marker check, but a full sweep of worker-won attempts legitimately
+  fails the checks and is recorded as such rather than weakened.
+
+### Evidence (ignored restrictive `.local/`, umask 077)
+
+- `pr14-world-faults-final.json/.log` — retained **FAIL** run of the original
+  SIGSTOP-to-init fixture (`TimeoutError` at `world_fault_probe.py:56`, only 2
+  checks completed).
+- `pr14-world-readonly-faults.json/.log` — RO-mount fixture observations.
+- `chakravyuh-world-diag-9e2b2248/`, `chakravyuh-world-diag2-*/`,
+  `chakravyuh-world-diag3-94c20df2/` — diagnostic fixture transcripts.
+- `pr14-handoff.md` — session record including the bare
+  `python:3.12-slim` scratch-container reproduction.
+- `pr14-world-final.json/.log` — most recent full world-probe run.
+
+### Disposition
+
+- **Bounded platform limitation** under EA-01; fixture 1 was redesigned, no
+  check was weakened or removed.
+- **Re-validation:** signal-based PID-1 stop behavior on standard Linux is
+  folded into PR25 via `FW-01 — DEFERRED` in `Future Work.md` (cross-referenced
+  there). Full v1.0 acceptance remains incomplete regardless of local fixture
+  outcomes.

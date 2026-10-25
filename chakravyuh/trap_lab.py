@@ -28,7 +28,7 @@ def profile(manifest):
     worker = world_lab.WORKER
     mounts = [(str(worker), '/worker.py', False),
               (str(state / 'world.json'), '/world.json', False),
-              (str(state / 'world-ingress'), '/ingress', True)]
+              (str(state / 'world-ingress'), '/ingress', False)]
     fingerprint = registry.digest(canonical({'worker': registry.digest(worker.read_bytes()), 'world': spec}))
     return worker, mounts, fingerprint
 

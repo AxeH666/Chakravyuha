@@ -1,0 +1,11 @@
+{
+  "source_commit": "9266372e5982d5680afd0d8671d1fc5e46d1223f",
+  "project": "chakravyuh-world-mode-939a7419",
+  "wrong_slot_refused": true,
+  "original_after_wrong_slot": true,
+  "host_mode": "0o777",
+  "stop_refused": true,
+  "stop_error": "private backup path required",
+  "still_running": true,
+  "cleanup_remaining": []
+}

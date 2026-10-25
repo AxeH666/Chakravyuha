@@ -4,6 +4,7 @@ import hashlib
 import http.client
 import socket
 import stat
+import struct
 import json
 import os
 import time
@@ -35,6 +36,9 @@ class WorldConnection(http.client.HTTPConnection):
         inode = None
         raw = socket.socket(socket.AF_UNIX)
         try:
+            directory_info = os.fstat(directory)
+            if directory_info.st_uid != os.getuid() or directory_info.st_mode & 0o077:
+                raise runtime.RuntimeFailure('private ingress directory required')
             inode = os.open(path.name, os.O_PATH | os.O_NOFOLLOW, dir_fd=directory)
             info = os.fstat(inode)
             if not stat.S_ISSOCK(info.st_mode) or info.st_uid != os.getuid() or info.st_mode & 0o077:
@@ -72,6 +76,56 @@ class WorldConnection(http.client.HTTPConnection):
             self.deadline.close()
 
 
+class ReverseWorldConnection(WorldConnection):
+    """The owner accepts a connection; no untrusted socket path is followed."""
+    def connect(self):
+        path = Path(self.host)
+        directory = os.open(path.parent, os.O_DIRECTORY | os.O_NOFOLLOW)
+        listener = socket.socket(socket.AF_UNIX)
+        created = None
+        accepted = None
+        try:
+            info = os.fstat(directory)
+            if info.st_uid != os.getuid() or info.st_mode & 0o077:
+                raise runtime.RuntimeFailure('private ingress directory required')
+            self.deadline.bind(listener)
+            # Ingress is private on the host and read-only inside the decoy.
+            # Existing paths are errors, never unlinked or followed here.
+            # Scope a restrictive umask around bind so the owner-created
+            # endpoint is never briefly world-reachable (R14-05); the decoy
+            # cannot create files or sockets on this host-backed mount.
+            previous_umask = os.umask(0o077)
+            try:
+                listener.bind('/proc/self/fd/' + str(directory) + '/' + path.name)
+            finally:
+                os.umask(previous_umask)
+            created = os.stat(path.name, dir_fd=directory, follow_symlinks=False)
+            os.chmod(path.name, 0o600, dir_fd=directory, follow_symlinks=False)
+            listener.listen(1)
+            accepted, _ = listener.accept()
+            self.deadline.bind(accepted)
+            # The decoy runs as the owner account. This Linux reports peer
+            # credentials as (pid, uid, gid); verify the owning uid/gid pair
+            # without assuming the uid/gid field order, never a foreign peer.
+            credentials = struct.unpack('3i', accepted.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, 12))
+            if sorted(credentials[1:]) != sorted((os.getuid(), os.getgid())):
+                raise runtime.RuntimeFailure('unexpected world peer identity')
+            self.sock = accepted
+        except BaseException:
+            if accepted is not None:
+                accepted.close()
+            raise
+        finally:
+            listener.close()
+            if created is not None:
+                current = os.stat(path.name, dir_fd=directory, follow_symlinks=False)
+                if (current.st_dev, current.st_ino) != (created.st_dev, created.st_ino):
+                    os.close(directory)
+                    raise runtime.RuntimeFailure('owner listener inode changed')
+                os.unlink(path.name, dir_fd=directory)
+            os.close(directory)
+
+
 def state(manifest):
     return Path(manifest['state_dir'])
 
@@ -79,7 +133,6 @@ def state(manifest):
 def require(manifest):
     root = state(manifest)
     spec = engine.validate(json.loads(files.private(root / 'world.json').read_text()))
-    files.private(root / 'world-ingress', directory=True)
     if manifest.get('world_version') != spec['world_version']:
         raise runtime.RuntimeFailure('world binding disagrees with owner manifest')
     return spec
@@ -110,13 +163,9 @@ def enable(manifest, seed=None):
 
 
 def create(manifest):
+    files.private(state(manifest) / 'world-ingress', directory=True)
     descriptor = trap_lab.create(manifest, 'decoy')
     try:
-        deadline = time.monotonic() + 5
-        while not (state(manifest) / 'world-ingress/world.sock').is_socket():
-            if time.monotonic() >= deadline:
-                raise runtime.RuntimeFailure('world listener not ready')
-            time.sleep(.05)
         status, value = request(manifest, descriptor, 'GET', '/worlds/' + require(manifest)['world_version'])
         if status != 200:
             raise runtime.RuntimeFailure('world health observation failed')
@@ -141,7 +190,7 @@ def request(manifest, descriptor, method, path, body=None, *, correlation=None):
         payload = canonical(body) if body is not None else None
         if payload is not None and len(payload) > 256:
             raise ValueError('world request body bound')
-        connection = WorldConnection(state(manifest) / 'world-ingress/world.sock', timeout=3)
+        connection = ReverseWorldConnection(state(manifest) / 'world-ingress/world.sock', timeout=3)
         start = time.monotonic_ns()
         try:
             connection.request(method, path, body=payload, headers={'X-Correlation-ID': correlation, 'Content-Type': 'application/json'})

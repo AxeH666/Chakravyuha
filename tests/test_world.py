@@ -2,12 +2,13 @@ import copy
 import http.client
 import json
 import sqlite3
+import stat as stat_module
 import tempfile
 import unittest
 from pathlib import Path
 
 from runtime import world_server as world
-from chakravyuh.world_lab import WorldConnection
+from chakravyuh.world_lab import WorldConnection, ReverseWorldConnection
 from chakravyuh.business import validate_record
 from chakravyuh.sessions import Denied
 
@@ -187,3 +188,106 @@ class WorldHostPeerTests(unittest.TestCase):
                 with self.assertRaises(TimeoutError):stranger.accept()
             finally:
                 connection.close();original.close();stranger.close()
+
+
+class WorldReverseConnectionTests(unittest.TestCase):
+    """Owner-listens / decoy-dials transport: the storage-safe ingress path.
+
+    These run docker-free by playing the decoy as a same-account dialer. They
+    exercise the new ReverseWorldConnection directly (endpoint ownership, peer
+    identity, deadline bound, and host-endpoint cleanup) without a decoy.
+    """
+    def setUp(self):
+        self.root = tempfile.TemporaryDirectory()
+        self.ingress = Path(self.root.name) / 'ingress'
+        self.ingress.mkdir(mode=0o700)
+        self.sock = self.ingress / 'world.sock'
+        self.spec = spec()
+        self.dialers = []
+
+    def tearDown(self):
+        for thread in self.dialers:
+            thread.join(timeout=1)
+        self.root.cleanup()
+
+    def _decoy_dialer(self, drip=False):
+        import socket, threading, time
+        def run():
+            peer = socket.socket(socket.AF_UNIX)
+            peer.settimeout(0.05)
+            started = time.monotonic()
+            while True:
+                try:
+                    peer.connect(str(self.sock))
+                    break
+                except OSError:
+                    if time.monotonic() - started > 5:
+                        peer.close()
+                        return
+                    time.sleep(0.02)
+                    continue
+            try:
+                peer.settimeout(1)
+                data = b''
+                while b'\r\n\r\n' not in data:
+                    chunk = peer.recv(4096)
+                    if not chunk:
+                        return
+                    data += chunk
+            except OSError:
+                return
+            try:
+                if drip:
+                    peer.sendall(b'HTTP/1.0 200 OK\r\nContent-Length: 4096\r\n\r\n')
+                    peer.sendall(b'x')
+                    while True:
+                        time.sleep(0.05)
+                        try:
+                            peer.sendall(b'x')
+                        except OSError:
+                            break
+                else:
+                    body = world.canonical({'binding': self.spec, 'data': {'id': 'reverse'}})
+                    head = (b'HTTP/1.0 200 OK\r\nContent-Type: application/json\r\n'
+                            b'Content-Length: ' + str(len(body)).encode() + b'\r\n\r\n')
+                    peer.sendall(head + body)
+            finally:
+                peer.close()
+        thread = threading.Thread(target=run, daemon=True)
+        thread.start()
+        self.dialers.append(thread)
+
+    def call(self, timeout=3):
+        connection = ReverseWorldConnection(self.sock, timeout=timeout)
+        try:
+            connection.request('GET', '/worlds/reverse', headers={
+                'X-Correlation-ID': 'a' * 32, 'Content-Type': 'application/json'})
+            response = connection.getresponse()
+            raw = response.read()
+            return response.status, raw
+        finally:
+            connection.close()
+
+    def test_reverse_endpoint_exchange_and_owner_cleanup(self):
+        self._decoy_dialer()
+        status, raw = self.call(timeout=3)
+        self.assertEqual(status, 200)
+        self.assertEqual(json.loads(raw)['binding'], self.spec)
+        # The owner created this host endpoint; it must not leak onto the host.
+        self.assertFalse(any(p.name == 'world.sock' for p in self.ingress.iterdir()))
+        self.assertEqual(stat_module.S_IMODE(self.ingress.stat().st_mode), 0o700)
+
+    def test_reverse_dripping_peer_cannot_extend_owner_deadline(self):
+        import time
+        self._decoy_dialer(drip=True)
+        started = time.monotonic()
+        with self.assertRaises((OSError, ValueError, http.client.IncompleteRead)):
+            self.call(timeout=.4)
+        self.assertLess(time.monotonic() - started, 1.2)
+        self.assertFalse(any(p.name == 'world.sock' for p in self.ingress.iterdir()))
+
+    def test_reverse_refuses_nonowner_private_ingress(self):
+        import chakravyuh.runtime as runtime
+        self.ingress.chmod(0o755)  # group/other-reachable: not owner-private
+        with self.assertRaises(runtime.RuntimeFailure):
+            self.call(timeout=3)

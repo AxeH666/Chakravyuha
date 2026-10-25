@@ -8,6 +8,8 @@ import socket
 import socketserver
 import sqlite3
 import threading
+import time
+from types import SimpleNamespace
 from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 
@@ -209,13 +211,36 @@ class Server(socketserver.UnixStreamServer):
 
 
 def serve(spec):
+    os.umask(0o077)
     validate(spec)
     records = initialize(spec)
-    # Existing socket is an error; never unlink an unknown listener.
-    with Server(SOCKET, Handler) as server:
-        os.chmod(SOCKET, 0o600)
-        server.spec, server.records, server.database = spec, records, DATABASE
-        server.serve_forever(poll_interval=.1)
+    context = SimpleNamespace(spec=spec, records=records, database=DATABASE)
+    # The ingress bind is read-only. Only the owner creates a listener; this
+    # isolated worker connects back and handles one finite HTTP exchange.
+    # It cannot create files, sockets or links on the host-backed mount.
+    while True:
+        with socket.socket(socket.AF_UNIX) as connection:
+            connection.settimeout(.2)
+            try:
+                connection.connect(SOCKET)
+            except OSError:
+                time.sleep(.025)
+                continue
+            def expire(peer=connection):
+                try:
+                    peer.shutdown(socket.SHUT_RDWR)
+                except OSError:
+                    pass
+            timer = threading.Timer(2, expire)
+            timer.daemon = True
+            timer.start()
+            try:
+                connection.settimeout(1)
+                Handler(connection, '', context)
+            except OSError:
+                pass
+            finally:
+                timer.cancel()
 
 
 if __name__ == '__main__':
