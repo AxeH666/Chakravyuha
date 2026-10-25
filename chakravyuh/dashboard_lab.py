@@ -74,6 +74,8 @@ class DashboardLab:
         self.requests={}
         for name,c,action in (('local',self.local,'stop_instance'),('remote',self.remote,'revoke_family')):
             self.service.rotate(c['family'],'a')
+            status,routed=self.service.workspace(c['token'],'GET','files/0')
+            if status!=200 or routed.get('branch')!='decoy':raise ValueError('native routed request failed')
             if self.service.treasury.request(c['token'],'GET','/treasury/customers/a')[0]!=200:raise ValueError('native treasury trigger failed')
             evidence_id=self.broker.ingest(json.loads(events.path.read_text())[-1])
             self.requests[name]=self.broker.propose(dict(action=action,family=c['family'],instance=targets[c['family']]['instance'],evidence_id=evidence_id))['request_id']

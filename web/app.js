@@ -27,11 +27,12 @@ function evidenceLink(id) { const a=el('a','evidence-link',short(id)+' ↗');a.h
 function dataList(data) { const n=el('dl','data-list');for(const [k,v] of Object.entries(data)){n.append(el('dt','',k),el('dd','',v??'Unknown'));}return n; }
 async function request(path,method='GET',body=null,raw=false) {
   if(!token)throw new Error('Authentication required');
+  const requestToken=token;
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),32000);
   try {
     const response=await fetch(path,{method,credentials:'omit',cache:'no-store',redirect:'error',signal:controller.signal,
       headers:{Authorization:'Bearer '+token,'Content-Type':'application/json','X-Chakra-Request':'1'},body:body===null?null:JSON.stringify(body)});
-    if(!response.ok){if(response.status===401){token='';$('#login').hidden=false;}throw new Error(response.status===503?'Evidence or dependency unavailable':'Request refused ('+response.status+')');}
+    if(!response.ok){if(response.status===401&&token===requestToken){clearSession('Authentication expired. Reconnect to inspect evidence.');}throw new Error(response.status===503?'Evidence or dependency unavailable':'Request refused ('+response.status+')');}
     if(raw)return await response.text();
     return response.headers.get('Content-Type').startsWith('application/json')?await response.json():await response.text();
   } finally { clearTimeout(timer); }
@@ -41,6 +42,12 @@ function setConnected(connected) {
   $('#connection').textContent=connected?'Authenticated · '+role:'Disconnected / evidence unknown';
   $('#connection').className='connection '+(connected?'observed':'unknown');
   $('#login').hidden=Boolean(token);$('#refresh').disabled=busy||!token;
+}
+function clearSession(message) {
+  refreshEpoch++;busy=false;token='';view=null;actions=[];incident='';previousRoutes=null;approvalRequest=null;
+  $('#access-token').value='';$('#approval-json').value='';$('#approval-dialog').close();
+  $('#incident').replaceChildren(el('option','','No incident selected'));$('#snapshot-label').textContent='No evidence loaded';
+  setConnected(false);notice(message);render();
 }
 async function refresh() {
   if(!token)return;
@@ -157,7 +164,7 @@ function render(){
   }
 }
 $('#connect-form').addEventListener('submit',async event=>{event.preventDefault();const candidate=$('#access-token').value.trim();$('#access-token').value='';if(!/^[a-f0-9]{64}$/.test(candidate)){notice('A 64-character scoped access token is required.');return;}token=candidate;incident='';view=null;actions=[];previousRoutes=null;resetAttempted=false;notice();await refresh();});
-$('#disconnect').addEventListener('click',()=>{refreshEpoch++;busy=false;token='';view=null;actions=[];incident='';previousRoutes=null;$('#incident').replaceChildren(el('option','','No incident selected'));$('#snapshot-label').textContent='No evidence loaded';setConnected(false);notice('Disconnected. The token was removed from this tab’s memory.');render();});
+$('#disconnect').addEventListener('click',()=>clearSession('Disconnected. The token was removed from this tab’s memory.'));
 $('#refresh').addEventListener('click',()=>refresh());$('#incident').addEventListener('change',event=>{incident=event.target.value;previousRoutes=null;resetAttempted=false;refresh();});
 $('#cancel-approval').addEventListener('click',()=>$('#approval-dialog').close());$('#approval-form').addEventListener('submit',async event=>{event.preventDefault();let approval;try{approval=$('#approval-json').value;JSON.parse(approval);}catch{notice('Approval JSON is invalid.');return;}$('#approval-json').value='';$('#approval-dialog').close();await operate('approve',approvalRequest,{approval});});
 window.addEventListener('hashchange',render);setConnected(false);render();

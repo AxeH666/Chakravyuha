@@ -1,5 +1,7 @@
 """Actual Chromium + native owned services. No model calls or mocked security outcomes."""
 from contextlib import ExitStack
+from dataclasses import replace
+import time
 import uuid
 import base64
 import hashlib
@@ -36,7 +38,7 @@ def run():
         report['checks'][name]=bool(value)
         if not value:raise ValueError('dashboard check failed: '+name)
     try:
-        lab.start();lab.view();remote=Remote(lab.auth,lab.remote,'a');positive=remote.pulse()
+        lab.start();initial_view=lab.view();check('actual_routed_decision_stream_observed',initial_view['evidence_counts']['routing']==2);remote=Remote(lab.auth,lab.remote,'a');positive=remote.pulse()
         check('remote_positive_control_reachable',positive['status']==200 and positive['record_returned'])
         cert=x509.load_pem_x509_certificate((lab.browser_pki/'server.crt').read_bytes())
         spki=base64.b64encode(hashlib.sha256(cert.public_key().public_bytes(serialization.Encoding.DER,serialization.PublicFormat.SubjectPublicKeyInfo)).digest()).decode()
@@ -63,7 +65,7 @@ def run():
             check('credentials_cleared_and_not_persisted',page.locator('#access-token').input_value()=='' and page.evaluate('localStorage.length + sessionStorage.length')==0)
             for screen in ('overview','seven-layer','rotating-world','deception','drona','simulation','vault','incident-reports'):
                 navigate(screen);expect(page.locator('main h1')).to_be_visible()
-                check('screen_'+screen,not page.locator('main').inner_text().startswith('Source unavailable'))
+                check('screen_'+screen,'No current evidence source is available' not in page.locator('main').inner_text())
             navigate('seven-layer')
             geometry=page.evaluate('''() => {const svg=document.querySelector('#chakra-view'), core=document.querySelector('#drona-node'),vault=document.querySelector('#independent-vault');return {layers:[...svg.querySelectorAll('.defense-ring')].map(r=>({n:Number(r.dataset.layer),cx:Number(r.getAttribute('cx')),cy:Number(r.getAttribute('cy')),r:Number(r.getAttribute('r'))})),center:[Number(core.getAttribute('cx')),Number(core.getAttribute('cy'))],vaultOutside:!svg.contains(vault),vaultBelow:vault.getBoundingClientRect().top>=svg.getBoundingClientRect().bottom,animations:document.getAnimations().length};}''')
             report['geometry']=geometry
@@ -73,10 +75,13 @@ def run():
             page.screenshot(path=str(directory/'desktop.png'),full_page=True)
             check('missing_pressure_network_stays_unknown',all(row['state']=='unknown' for row in lab.view()['layers'] if row['number'] in (2,3)))
             initial=page.locator('#chakra-view').get_attribute('data-rotation-count');refresh()
-            check('no_animation_for_unchanged_route',page.locator('#chakra-view').get_attribute('data-rotation-count')==initial)
+            check('no_animation_for_unchanged_route',page.locator('#chakra-view').get_attribute('data-rotation-count')==initial and page.evaluate('document.getAnimations().length')==0)
+            page.emulate_media(reduced_motion='no-preference')
             route=lab.service.router.current(lab.local['family'],verify_chain=True)
             lab.service.rotate(lab.local['family'],'b',expect_version=route['route_version']);refresh()
             check('actual_verified_rotation_changes_visual_revision',int(page.locator('#chakra-view').get_attribute('data-rotation-count'))==int(initial)+1)
+            check('visual_ring_motion_after_native_rotation',page.evaluate('document.getAnimations().length')==7)
+            page.emulate_media(reduced_motion='reduce');refresh()
             page.set_viewport_size({'width':390,'height':844});page.screenshot(path=str(directory/'mobile.png'),full_page=True)
             check('mobile_has_no_horizontal_overflow',page.evaluate('document.documentElement.scrollWidth <= innerWidth'))
             page.set_viewport_size({'width':1440,'height':1100})
@@ -123,16 +128,31 @@ def run():
             report['export']=bundle;report['report_public_key']=lab.report_key.public_key().public_bytes_raw().hex()
             report['source_public_keys']={n:s.key.public_bytes_raw().hex() for n,s in lab.native.sources.items()};report['pinned_tails']=lab.native.last_tails
             check('browser_download_signatures_verified',report['export_verification']['integrity']=='VERIFIED')
+            owned_before={label:descriptor['container_id'] for label,(_,descriptor) in lab.service.worlds.items()}
             navigate('simulation');page.once('dialog',lambda dialog:dialog.accept())
             page.get_by_role('button',name='Archive & reset registered instance').click()
             expect(page.locator('#notice')).to_contain_text('reset_observed',timeout=40000)
             expect(page.locator('#refresh')).to_be_enabled(timeout=40000)
             with trap_registry.locked(lab.managed):current=trap_registry.latest(trap_registry.read(lab.managed),'controlled-agent')['descriptor']
-            check('browser_reset_replaces_only_registered_instance',current['id']!=lab.descriptor['id'] and trap_lab.observe(lab.managed,current)['State']['Running'])
+            remaining=runtime.run('docker','ps','-aq','--no-trunc','--filter','label=io.chakravyuh.instance='+lab.managed['instance']).split()
+            check('browser_reset_replaces_only_registered_instance',current['id']!=lab.descriptor['id'] and trap_lab.observe(lab.managed,current)['State']['Running'] and lab.descriptor['container_id'] not in remaining and all(descriptor['container_id']==owned_before[label] and trap_lab.observe(manifest,descriptor)['State']['Running'] for label,(manifest,descriptor) in lab.service.worlds.items()) and lab.read(lab.benign,'b',True)[1].get('record')==lab.oracle['customer_b'])
             navigate('drona');local.get_by_role('button',name='Reconcile native proof').click()
             expect(local.locator('.outcome-label')).to_have_count(0,timeout=40000)
             check('fresh_reconcile_removes_retired_runtime_success',lab.broker.get(lab.requests['local'])['state']!='verified')
-            page.locator('#disconnect').click();check('disconnect_clears_evidence',lab.incident not in page.locator('main').inner_text() and page.locator('#access-token').input_value()=='')
+            from runtime import world_server
+            from chakravyuh import world_lab
+            forbidden=[*lab.tokens.values(),lab.local['token'],lab.remote['token'],lab.benign['token'],
+                *json.loads((lab.state/'bootstrap-credentials.json').read_text()).values(),*(v['private_note'] for v in lab.oracle.values())]
+            for manifest,_ in lab.service.worlds.values():
+                forbidden.extend(v['data']['content']['api_key'] for v in world_server.generate(world_lab.require(manifest)).values() if 'content' in v['data'])
+            rendered=page.content()+json.dumps(lab.view())+json.dumps(report)
+            check('no_known_credentials_or_protected_plaintext_displayed_or_exported',not any(secret in rendered for secret in forbidden))
+            before_expiry=len(lab.broker.journal());lab.api.accounts=tuple(replace(a,expires_ns=time.time_ns()-1) if a.role=='operator' else a for a in lab.api.accounts)
+            remote_card.get_by_role('button',name='Reconcile native proof').click()
+            expect(page.locator('#connection')).to_have_text('Disconnected / evidence unknown',timeout=40000)
+            check('expired_mutation_clears_stale_authentication_and_evidence',page.locator('.action').count()==0 and page.locator('#login').is_visible() and len(lab.broker.journal())==before_expiry)
+            connected('viewer');navigate('drona');check('viewer_reconnect_has_evidence',page.locator('.action').count()==2)
+            page.locator('#disconnect').click();check('disconnect_clears_evidence',page.locator('.action').count()==0 and 'No current evidence source is available' in page.locator('main').inner_text() and page.locator('#connection').inner_text()=='Disconnected / evidence unknown' and page.locator('#access-token').input_value()=='')
             check('no_browser_script_errors',not errors);report['browser_errors']=errors
         check('source_inputs_unchanged',source_inputs()==report['source_inputs']);report['checks']['completed']=True
     except Exception as error:
