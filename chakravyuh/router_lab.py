@@ -161,6 +161,7 @@ class RoutingService:
         self.pki = pki
         self.port, self.operator_port = port, operator_port
         self.real_identity = real_identity
+        self.audit_degraded = False
         self.rotation_lock = threading.Lock()
         self.health = HealthMonitor(self.worlds)
         self._servers = []
@@ -210,11 +211,13 @@ class RoutingService:
             return 401, {"outcome": "denied", "reason": "credential denied", "correlation": correlation}
         finally:
             # Outside the session fence: the audit write must not extend the
-            # revoker's lock-hold window.
+            # revoker's lock-hold window. Audit exhaustion degrades visibly
+            # (flag on every response) instead of silently stopping recording.
             try:
                 self.decision_log.append(decision)
             except RouterFailure:
-                pass
+                self.audit_degraded = True
+                payload = dict(payload, audit_degraded=True)
 
     def real_branch(self, token, method, suffix, body):
         # Fixed real upstream: the protected authorization fixture. Client
@@ -224,7 +227,13 @@ class RoutingService:
                                                     listener="edge", identity=self.real_identity,
                                                     token=token,
                                                     body=serialize_body(body))
-        return status, json.loads(payload) if isinstance(payload, (bytes, str)) and payload else payload
+        if isinstance(payload, (bytes, str)) and payload:
+            payload = json.loads(payload)
+        if payload is not None and not isinstance(payload, dict):
+            # A non-object upstream response is an upstream fault, not a
+            # client error; never hand it back as a malformed request.
+            return 502, {"outcome": "upstream_error", "detail": "non-object upstream response"}
+        return status, payload
 
     def decoy_branch(self, route, method, suffix, correlation, body=None):
         manifest, descriptor = self.worlds[route["sandbox_label"]]

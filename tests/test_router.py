@@ -3,7 +3,6 @@
 import hashlib
 import json
 import tempfile
-import time
 import unittest
 from pathlib import Path
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
@@ -111,6 +110,30 @@ class RouterStateTests(unittest.TestCase):
             self.router.retire(self.family, expect_version="x")
         with self.assertRaises(RouterFailure):
             self.router.rollback(self.family, expect_version="x", healthy=True)
+
+    def test_missing_configured_checkpoint_fails_closed(self):
+        router = Router(self.path, self.key, checkpoint_path=self.path.with_suffix(".ckpt"),
+                        now=self.router._now)
+        try:
+            router.commit_transition(draft(self.family), healthy=True)
+            self.path.with_suffix(".ckpt").unlink()
+            with self.assertRaises(RouterFailure):
+                router.current(self.family, verify_chain=True)
+        finally:
+            router.close()
+
+    def test_history_bound_fails_closed(self):
+        import chakravyuh.router as router_module
+        original = router_module.HISTORY_BOUND
+        try:
+            router_module.HISTORY_BOUND = 1
+            self.router.commit_transition(draft(self.family), healthy=True)
+            with self.assertRaises(RouterFailure):
+                self.router.commit_transition(draft(self.family), healthy=True,
+                                              expect_version=self.router.current(self.family)["route_version"])
+        finally:
+            router_module.HISTORY_BOUND = original
+        self.assertEqual(self.router.current(self.family)["state"], "active")
 
     def test_rollback_without_prior_route_is_refused(self):
         self.router.commit_transition(draft(self.family), healthy=True)
@@ -220,6 +243,11 @@ class EligibilityTests(unittest.TestCase):
         policy = Eligibility.load(self.path, self.key.public_key())
         self.assertFalse(policy.check("f" * 32, suspicion_score=0.99))
         self.assertTrue(policy.check(self.family, suspicion_score=0.0))
+
+    def test_malformed_envelope_is_refused(self):
+        self.path.write_text(json.dumps(["not", "an", "object"]))
+        with self.assertRaises(RouterFailure):
+            Eligibility.load(self.path, self.key.public_key())
 
     def test_tampered_policy_is_refused(self):
         document = json.loads(self.path.read_text())

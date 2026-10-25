@@ -64,6 +64,40 @@ below the reviewed hash.
 `IMPLEMENTATION_PLAN.md`; the reviewed heads are `af6f092` (BLOCKED),
 `216664f` (REQUEST-CHANGES) and the final corrected head (APPROVE-MERGE).**
 
+## Round 3 — head `d09247b…`: REQUEST-CHANGES (record accuracy + failure handling)
+
+- **BL-1 (blocking):** the committed evidence JSON was the stale 37-check run
+  (no checkpoint check, empty fixtures). Fixed: evidence regenerated from the
+  probe at the final head (41 checks, fixtures populated, fingerprints match).
+- **BL-2 (blocking, record accuracy):** the review record claimed an "explicit
+  400 assertion for traversal" that did not exist. Fixed: the probe now
+  asserts 400 explicitly for the three traversal-style paths and 400/404 for
+  the decoy-404 cases.
+- **BL-3 (blocking):** the missing-checkpoint fail-closed branch had no test,
+  and the probe's checkpoint check was tautological. Fixed: unit test
+  `test_missing_configured_checkpoint_fails_closed`; the probe checks file
+  existence first and asserts the checkpoint count tracks the committed
+  transitions (≥4).
+- **MJ-1:** a failed post-COMMIT checkpoint write used to mask the real error
+  with a ROLLBACK-on-no-transaction error. Fixed: the checkpoint write is
+  outside the transaction try; failure raises a distinct "committed but
+  checkpoint update failed" error — the transition is never mis-reported as
+  refused, and the stale anchor fails every verified read closed.
+- **MJ-2:** decision-log exhaustion was silently swallowed. Fixed: the service
+  sets a visible `audit_degraded` flag on responses when the log bound is
+  reached; also documented as a bounded capacity in FW-17.
+- **MJ-3:** negative tests added: missing-configured-checkpoint fail-closed,
+  malformed eligibility envelope (JSON array) refused, HISTORY_BOUND
+  exhaustion fails closed with the pointer intact.
+- Minors fixed: unused `import time` removed, duplicate section numbering
+  fixed, checkpoint count pinned to the committed transitions (≥4), non-object
+  upstream payload returns 502 upstream_error instead of a misattributed 400.
+
+## Final verdict round
+
+The final re-review of the corrected head is recorded in the merge-commit
+ledger entry in `IMPLEMENTATION_PLAN.md`.
+
 ## Scope
 
 Component approval only. PR13's accepted availability limitation, the WSL2

@@ -135,8 +135,8 @@ select a backend. Operator mutations (rotate/rollback/current) require the
 operator client certificate on a separate listener. Decisions and decoy
 deliveries are signed, hash-chained and correlated.
 
-Validation status at the PR15 head:21 router state/decision unit checks and162
-total unit checks pass; the 40-check integration probe passes with real
+Validation status at the PR15 head:24 router state/decision unit checks and165
+total unit checks pass; the 41-check integration probe passes with real
 before(real)/after(synthetic) views, shared decision/decoy correlation IDs,
 cross-scope denials by the independent authorizer, body-carrying write
 forwarding (the read-oriented fixture gates mutation behind business_enabled,

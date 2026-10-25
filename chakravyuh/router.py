@@ -57,6 +57,8 @@ class Eligibility:
     def load(cls, path, verify_key: Ed25519PublicKey):
         try:
             envelope = json.loads(path.read_text())
+            if not isinstance(envelope, dict) or not isinstance(envelope.get("value"), dict):
+                raise RouterFailure("invalid eligibility policy")
             value, signature = envelope["value"], envelope["signature"]
             verify_key.verify(bytes.fromhex(signature), DOMAIN + canonical(value))
         except (InvalidSignature, ValueError, KeyError, TypeError) as error:
@@ -167,7 +169,9 @@ class Router:
     def _checkpoint(self, head: str, count: int):
         """External anchor beside the database, written only after a successful
         COMMIT: tail truncation, row drops or a rewound database diverge from
-        this owner-held checkpoint and fail verification."""
+        this owner-held checkpoint and fail verification. A failed anchor write
+        is NOT masked: the transition is committed, and the stale anchor makes
+        every subsequent verified read fail closed until repair."""
         if self.checkpoint_path is None:
             return
         write_private(self.checkpoint_path, {"count": count, "head": head})
@@ -202,13 +206,20 @@ class Router:
                                     "ON CONFLICT(family) DO UPDATE SET route_version=excluded.route_version, hash=excluded.hash",
                                     (family, value["route_version"], row_hash))
             self.connection.execute("COMMIT")
-            self._checkpoint(row_hash, count)
         except RouterFailure:
             self.connection.execute("ROLLBACK")
             raise
         except Exception:
             self.connection.execute("ROLLBACK")
             raise
+        # The transition IS committed here. A failed anchor write is reported
+        # distinctly (never masked as a refused transition): the state advanced,
+        # and the stale anchor makes every verified read fail closed until the
+        # owner repairs it.
+        try:
+            self._checkpoint(row_hash, count)
+        except OSError as error:
+            raise RouterFailure(f"transition committed but checkpoint update failed: {error}") from error
         return value
 
     @locked_method
