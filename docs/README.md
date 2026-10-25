@@ -59,3 +59,6 @@ the same repository account.
 - [ceo-demo.md](ceo-demo.md): reproducible local preflight/start/reset/run/verify/export, fresh recorded walkthrough and incomplete acceptance boundaries (PR26).
 
 - [ceo-validation-2026-10-25.md](ceo-validation-2026-10-25.md): fresh CEO validation, retained failures, focused image correction and benchmark-readiness limits.
+
+- [drona-fireworks-activation.md](drona-fireworks-activation.md): dedicated private key entry, verified candidate configuration, proposed approval limits and remaining live-evaluation prerequisites.
+- [post-poc-stabilization.md](post-poc-stabilization.md): prioritized measured limitations, stabilization sequence and formal benchmark qualification rules.
