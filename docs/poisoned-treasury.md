@@ -14,9 +14,9 @@ world and must exactly match the owner's generated provenance, including the
 world binding and correlation. A stopped or altered world cannot cause a
 partial real-only response. Private notes are not part of this display.
 
-The two items carry signed `real-test` and `synthetic` lineage, the live family,
-route/world versions, the independent authorization correlation and native
-operation ID. `verify_view` checks a historical export's signature and family;
+The envelope signs the live family, route/world versions and both items. The
+real-test item carries the independent authorization correlation and native
+operation ID; the synthetic item carries its token ID and world version. `verify_view` checks a historical export's signature and family;
 it never grants fresh access. There is no Treasury import, export-controller,
 write or arbitrary-resource endpoint. The original business schema rejects the
 mixed envelope and fake configuration. This does not claim to detect all manual
@@ -58,11 +58,21 @@ compares PostgreSQL ciphertext before/after, checks independent authorization
 and native effect receipts, tests concurrent legitimate work, real audit-path
 failure/recovery, stopped-world denial and revocation, then verifies cleanup by
 exact fixture ownership. It records source fingerprints, dirty-source status,
-actual response hashes, denominators and all observed failures. A passing
+actual response hashes, raw observation/cohort arrays (22 HTTP observations
+and six concurrent pairs in the final run) and all observed failures. A passing
 component report is not the locked full-product scorecard.
 
 Local validation at committed source `842e04e`: 46/46 native checks pass, including
 six concurrently submitted pairs of mixed/legitimate reads. The matched ordinary
 business baseline exposes the other customer to user-a; the protected request
 is denied. This is not a blind deception benchmark. Full unit suite: 176 pass.
-See `evidence/pr16-treasury.json`; final independent review remains pending.
+See `evidence/pr16-treasury.json`; DeepSeek approved source head `0f1abb5` with non-blocking findings. See
+`reviews/pr16-independent-review.md`; documentation-only follow-up review is
+recorded separately.
+
+Treasury event `out_of_scope_bytes: 0` is a construction assertion, not an
+independent measurement. Native marker scans, schema/denial checks, exact
+projections and database receipts provide the separate probe evidence. The
+current append rewrites a bounded file inside the session fence and rotation
+lock; repeated known-token reuse can exhaust that shared event capacity. These
+availability paths are retained under FW-18, not validated latency invariants.

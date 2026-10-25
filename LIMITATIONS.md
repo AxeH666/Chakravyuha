@@ -248,3 +248,16 @@ concurrent workflows exact. Continue component review without repeated pressure
 runs; full rotation continuity/G14/G15 and FW-18 remain incomplete. Follow-up:
 correlate native transport exceptions and run the complete PR22/23 cohort, with
 all attempts in the denominator. No authorization or isolation bypass observed.
+
+## PR16 — bounded audit capacity can deny further mixed views
+
+DeepSeek review at `0f1abb5` identified that repeated possession/reuse of a known
+synthetic token can fill the shared 8192-entry Treasury event log. The next
+append fails closed and withholds the view; there is no per-token admission
+budget yet. Mixed-view audit appends also rewrite that file inside the session
+fence and global rotation lock, extending the revoke/rotation wait. These are
+statically identified availability paths, not measured exhaustion/revoke cohorts.
+No data disclosure is claimed or observed. EA-01 permits continuation with these
+bounds explicit; FW-18 tracks admission limits and native latency/fault cohorts.
+PR17 must also handle truncated-HTTP exceptions and normalize token whitespace
+before relying on Treasury telemetry. Full G14/G15/G17 remain incomplete.

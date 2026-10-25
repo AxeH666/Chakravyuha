@@ -30,8 +30,9 @@ evidence when a deferred item becomes testable. Keep this register current.
 | FW-18 — DEFERRED | Bound decoy-branch load (per-principal rate/concurrency budgets on the routed decoy path), prove revoke-during-routed-request under sustained routed traffic, and scan probe evidence for credential text; the 8192-entry decision-log bound degrades auditing VISIBLY (audit_degraded on responses) rather than silently | PR15's decoy branch is bounded by the world's own request/storage limits but does not re-enter the PR13 authorizer budget machinery; the session fence spans the bounded decoy/Envoy round trip plus one O(history) chain verification (≤8192 rows), so a concurrent revoke can wait out one effect plus verification and no cohort proves revoke latency under continuous routed traffic; probe evidence lacks a full credential-text scan | PR 15–18, 22–23; G05/G14/G20; N/Q, BO-MACHINE-SPEED | The PR17 broker and PR18 supervisor add enforcement paths these budgets belong to; a revoke-during-routed-request cohort with raw revoke-latency denominators; an evidence credential-text scanner run in every probe |
 
 The chronological notes below retain earlier findings and superseded review
-states. Current disposition: PR01–13 merged; PR13 availability issue accepted
-for continued construction under EA-01, full gates unchanged. PR14 in progress.
+states. Current disposition: PR01–14 merged; component 15 fast-forwarded; PR16 under
+review. PR13 availability is accepted for continued construction under EA-01;
+full gates remain unchanged.
 
 PR 02 now records real TLS 1.3/mTLS, non-root/capability/seccomp/cgroup and
 network-none namespace observations in `docs/evidence/pr02-runtime.json`. These
@@ -318,3 +319,12 @@ in PR22/23 continuity/rotation denominators. A preceding Compose startup failure
 is separately retained with unresolved cause. LIMITATIONS.md links both reports.
 The Treasury's independent six-pair concurrent cohort passed; it does not close
 FW-18, G14 or G15. Status remains DEFERRED.
+
+PR16 independent-review follow-up: before PR17 consumes Treasury signals,
+handle HTTPException as an explicit unknown/503, normalize bearer whitespace
+consistently, add incident timestamps/epoch context and focused failure tests.
+FW-18 remains DEFERRED for per-token log-exhaustion protection and measured
+revoke latency with the audit append inside the global rotation/session fence.
+PR22/23 must use stable named cases and explicit cohort counts, and must not
+treat the event’s constant zero-byte construction assertion as a measurement.
+The native probe supplies separate observed evidence.

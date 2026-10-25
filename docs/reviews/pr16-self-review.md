@@ -20,7 +20,9 @@ This is author review, not independent approval.
 - Full unit suite passes 176 tests. An earlier focused run failed because the
   legacy router unit fixture constructed the object without its new optional
   Treasury field; the fixture was corrected and all tests rerun. No assertion
-  was relaxed. Native exploratory runs 1 and 2 (43 and 45 checks) remain private.
+  was relaxed. Native exploratory runs 1 and 2 passed all their implemented checks (43 and
+  45). Their raw reports remain private; `pr16-exploratory-history.json` records
+  check results, source hashes, raw hashes and the added cases between runs.
 - The initial router regression failed during Compose startup before functional
   checks; its report and cleanup observation remain under
   `.local/pr16-treasury/router-regression.json`. A same-source diagnostic rerun passed 42 named checks and cleanup, but recorded
@@ -29,7 +31,8 @@ This is author review, not independent approval.
   stdout contains one transport-handler unknown event; the extracted report
   and stdout hash/event manifest are committed. The startup failure cause
   remains unknown; no code changed between those runs.
-- The pre-existing `.openforge/` ignore addition is preserved unchanged.
+- The `.openforge/` ignore addition was present as an uncommitted working-tree
+  change at task start and is included unchanged in this PR.
   Both locked v1.0 documents are unchanged. Known-fixture credential/private
   marker and PEM scans found zero matches in the staged diff.
 
