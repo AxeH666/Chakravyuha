@@ -70,7 +70,8 @@ class DashboardLab:
         self.view=DashboardView(self.native,routing_service=self.service,families=families)
         self.tokens={role:secrets.token_hex(32) for role in ('viewer','operator')}
         accounts=[Account(role,hashlib.sha256(token.encode()).hexdigest(),role,frozenset({self.incident}),time.time_ns()+3_600_000_000_000) for role,token in self.tokens.items()]
-        directory=files.private(self.state/'dashboard',directory=True)
+        directory=self.state/'dashboard';directory.mkdir(mode=0o700)
+        files.private(directory,directory=True)
         self.api=OperatorAPI(directory,accounts=accounts,incidents=[Incident(self.incident,self.native,self.broker,frozenset(self.requests.values()),
             ResetDisposable(self.managed,self.descriptor),self.view)],audit_key=audit,certificate=self.state/'pki/session-server.crt',
             private_key=self.state/'pki/session-server.key',port=port,dashboard=True)

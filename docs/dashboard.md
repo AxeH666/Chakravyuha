@@ -62,3 +62,9 @@ PLAYWRIGHT_BROWSERS_PATH="$PWD/.local/playwright-browsers" .venv/bin/python -m p
 See the [official Playwright Python instructions](https://playwright.dev/python/docs/intro).
 Browser traces contain authenticated requests and stay under restrictive ignored
 `.local/pr21-dashboard/`; only reviewed redacted summaries may be published.
+
+Implementation choice: local JavaScript/SVG and the existing bounded Python TLS
+API replace the planning candidates React/TypeScript/FastAPI/SSE. The locked spec
+§22 identifies these as candidates, not hard requirements. Explicit refresh keeps
+historical evidence distinct from fresh authenticated reconciliation and avoids
+adding a second authorization or streaming stack. No locked gate is changed.
