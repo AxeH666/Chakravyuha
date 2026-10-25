@@ -64,3 +64,10 @@ signed journal has a 16384-entry capacity; exhaustion fails closed, and reset/
 retention under sustained untrusted traffic belongs to the operator integration.
 FW-18 audit-capacity/revoke-latency work and FW-19 rollback remain open; this
 broker does not call rollback.
+
+Initial verifier scope is user-a/customer_a and its observed handles. PR18
+generalizes it before runtime automation. The automatic trigger means delivery
+of an owner-enabled decoy view to that family, not demonstrated token misuse;
+legitimate Treasury readers belong in the full PR22/23 benign scenario mix.
+Known local capacity/locking and state-reconciliation limits are recorded in
+`LIMITATIONS.md`; the independent review is `docs/reviews/pr17-independent-review.md`.

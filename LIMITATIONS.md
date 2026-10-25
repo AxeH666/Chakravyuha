@@ -261,3 +261,32 @@ No data disclosure is claimed or observed. EA-01 permits continuation with these
 bounds explicit; FW-18 tracks admission limits and native latency/fault cohorts.
 PR17 must also handle truncated-HTTP exceptions and normalize token whitespace
 before relying on Treasury telemetry. Full G14/G15/G17 remain incomplete.
+
+## PR17 — local broker capacity and verification scope
+
+Observed at `1c3961e`: 33 native broker checks, 500/500 exact benign business
+reads and one actual revocation with Vault outage/recovery passed; evidence is
+`docs/evidence/pr17-broker-summary.json` and its lossless compressed reports.
+The diagnostic 3406.57 ms includes deliberate faults and is not a latency
+cohort. All 1018 journal signatures and the chain were independently checked.
+
+Unresolved: the local signed journal has a 16384-entry bound and fails closed
+on exhaustion; no sustained-input exhaustion/retention cohort was executed.
+Reconciliation holds the broker lock during native dependency calls (Vault
+client timeout up to 30 seconds), so dependency failure can delay other work.
+The initial native verifier supports user-a/customer_a and observed handles;
+broader scopes and runtime outcomes follow in PR18. No arbitrary target or
+success assertion is accepted. Native Linux and independent custody are untested.
+
+The automatic trigger is delivery of a registered decoy view to the accessing
+family, not proof of honeytoken misuse. The 500-session cohort contains business
+reads and invented-evidence proposals, not the complete benign scenario mix.
+Legitimate Treasury readers and full false-decapitation cohorts remain PR22/23.
+
+DeepSeek approved `7fc4cb4` with non-blocking findings: stale approved actions
+can remain unresolved, stored approvals currently rely on private database
+integrity after initial verification, and Treasury events share the router
+decision-log signing domain. These fail closed or require trusted local state
+access; PR18 must address them before runtime automation relies on the paths.
+Continuation is accepted under EA-01, not resolution of FW-18 or a full G14/G15/
+G20 PASS. FW-19 rollback is unused and remains deferred.
