@@ -88,6 +88,58 @@ class Broker:
                 raise BrokerDenied("target registration is immutable")
             self._targets[family] = dict(target)
 
+    def advance_target(self, family, *, expected_epoch, evidence_id):
+        """Owner-only epoch CAS using fresh signed evidence and the live registry.
+
+        Principal and native instance are immutable. No HTTP/model action calls
+        this method. Old requests retain their original evidence and approvals.
+        """
+        if not identifier(family) or type(expected_epoch) is not int or not 1 <= expected_epoch < 2**63:
+            raise BrokerDenied("invalid target epoch advancement")
+        with self.lock:
+            prior=self._targets.get(family)
+            if prior is None or prior["epoch"]!=expected_epoch:
+                raise BrokerDenied("target epoch moved or is unregistered")
+            event=self._stored_event(evidence_id)
+            epoch=event.get("epoch")
+            if (event.get("family")!=family or event.get("principal")!=prior["principal"]
+                    or type(epoch) is not int or not expected_epoch < epoch < 2**63):
+                raise BrokerDenied("new evidence does not advance the same target")
+            with self.registry.connect() as connection:
+                live=connection.execute("SELECT principal,epoch,state FROM sessions.families WHERE id=%s",(family,)).fetchone()
+            if not live or live["principal"]!=prior["principal"] or live["epoch"]!=epoch or live["state"]!="active":
+                raise BrokerDenied("advanced target is not live at the observed epoch")
+            advanced=dict(prior,epoch=epoch)
+            transition=hashlib.sha256(canonical({"family":family,"previous_epoch":expected_epoch,"epoch":epoch,"evidence_id":evidence_id})).hexdigest()
+            self.db.execute("BEGIN IMMEDIATE")
+            try:
+                changed=self.db.execute("UPDATE targets SET value=? WHERE family=? AND value=?",
+                    (canonical(advanced).decode(),family,canonical(prior).decode())).rowcount
+                if changed!=1:raise BrokerDenied("durable target epoch moved")
+                self._event(transition,"registered",{"action":"target_epoch_advanced","previous_epoch":expected_epoch,
+                    "epoch":epoch,"evidence_id":evidence_id,"registry_state":"active"})
+                self.db.execute("COMMIT")
+            except Exception:
+                self.db.execute("ROLLBACK");raise
+            self._targets[family]=advanced
+            return dict(advanced)
+
+    def _stored_event(self, evidence_id):
+        if not identifier(evidence_id,64):raise BrokerDenied("invalid evidence identity")
+        row=self.db.execute("SELECT value FROM evidence WHERE id=?",(evidence_id,)).fetchone()
+        if not row:raise BrokerDenied("unknown evidence")
+        try:
+            envelope=json.loads(row["value"])
+            if hashlib.sha256(canonical(envelope)).hexdigest()!=evidence_id:raise ValueError("evidence digest changed")
+            self.evidence_key.verify(bytes.fromhex(envelope["signature"]),SOURCE_DOMAIN+canonical(envelope["value"]))
+            event=envelope["value"]["decision"]
+            if (type(event.get("recorded_ns")) is not int
+                    or not 0 <= self.now_ns()-event["recorded_ns"] <= POLICY["max_evidence_age_seconds"]*1_000_000_000):
+                raise ValueError("evidence freshness")
+            return event
+        except (InvalidSignature,TypeError,KeyError,ValueError) as error:
+            raise BrokerDenied("stored evidence unverified") from error
+
     def _event(self, request_id, state, detail):
         row = self.db.execute("SELECT sequence,envelope FROM journal ORDER BY sequence DESC LIMIT 1").fetchone()
         sequence = row["sequence"] + 1 if row else 1
@@ -129,17 +181,7 @@ class Broker:
         if (target is None or set(target) != {"principal", "epoch", "instance"}
                 or payload["instance"] != target["instance"]):
             raise BrokerDenied("target not registered")
-        row = self.db.execute("SELECT value FROM evidence WHERE id=?", (payload["evidence_id"],)).fetchone()
-        if not row:
-            raise BrokerDenied("unknown evidence")
-        try:
-            envelope = json.loads(row["value"])
-            if hashlib.sha256(canonical(envelope)).hexdigest() != payload["evidence_id"]:
-                raise ValueError("evidence digest changed")
-            self.evidence_key.verify(bytes.fromhex(envelope["signature"]), SOURCE_DOMAIN + canonical(envelope["value"]))
-            event = envelope["value"]["decision"]
-        except (InvalidSignature, TypeError, KeyError, ValueError) as error:
-            raise BrokerDenied("stored evidence unverified") from error
+        event=self._stored_event(payload["evidence_id"])
         if (event.get("family") != payload["family"] or event.get("principal") != target["principal"]
                 or event.get("epoch") != target["epoch"]
                 or not 0 <= self.now_ns() - event["recorded_ns"] <= POLICY["max_evidence_age_seconds"] * 1_000_000_000):

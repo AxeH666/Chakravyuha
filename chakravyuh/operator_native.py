@@ -29,7 +29,7 @@ def broker_schema(value):
         'reason','dispatched','effect','scope','registry_revoked','protected_denied','resource_handles_fenced',
         'native_open_capabilities','vault_lookup_controls','vault_accessors_checked','protected_status',
         'runtime_stopped','container_id','sandbox_id','generation','runtime_status','runtime_pid','restart_policy',
-        'runtime_receipt_sequence','runtime_scope','outcome','remote_process'}
+        'runtime_receipt_sequence','runtime_scope','outcome','remote_process','previous_epoch','epoch','evidence_id'}
     return isinstance(value['detail'],dict) and set(value['detail'])<=allowed
 
 
