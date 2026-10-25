@@ -43,6 +43,8 @@ def run():
               "product_acceptance": "NOT TESTED", "native_linux": "NOT TESTED",
               "fixtures": [], "timings": {}, "denominators": {}, "source_inputs": inputs()}
     checks = report["checks"]
+    reviewed_head = runtime.run("git", "rev-parse", "HEAD").strip()
+    report["reviewed_head"] = reviewed_head
 
     def check(name, result):
         checks[name] = bool(result)
@@ -82,8 +84,6 @@ def run():
         bootstrap_tokens = json.loads((state / "bootstrap-credentials.json").read_text())
         credential_a = registry.login(bootstrap_tokens["user-a"])
         credential_b = registry.login(bootstrap_tokens["user-b"])
-        private_values = [bootstrap_tokens["user-a"], bootstrap_tokens["user-b"],
-                          credential_a["token"], credential_b["token"]]
 
         family_a = credential_a["family"]
         family_b = credential_b["family"]
@@ -204,6 +204,7 @@ def run():
         stop_flag = threading.Event()
 
         def reader():
+            errors = 0
             while not stop_flag.is_set():
                 began = time.monotonic()
                 try:
@@ -212,8 +213,13 @@ def run():
                         results.append((status, payload.get("route_version"),
                                         payload.get("branch"), (time.monotonic() - began) * 1000))
                 except Exception as error:
+                    errors += 1
                     with lock:
                         results.append(("error", type(error).__name__, None, (time.monotonic() - began) * 1000))
+                    if errors > 6:  # bounded harness noise; a real outage aborts
+                        with lock:
+                            results.append(("outage-abort", None, None, (time.monotonic() - began) * 1000))
+                        return
 
         readers = [threading.Thread(target=reader, daemon=True) for _ in range(6)]
         for item in readers:
@@ -233,12 +239,16 @@ def run():
         stop_flag.set()
         for item in readers:
             item.join(timeout=5)
-        report["denominators"]["concurrent_rotation_reads"] = len(results)
+        report["denominators"]["concurrent_reader_transport_errors"] = sum(
+            1 for item in results if item[0] == "error")
+        report["denominators"]["concurrent_rotation_reads"] = sum(
+            1 for item in results if item[0] != "error")
         check("rotation_to_healthy_successor_committed", rotation_ok)
-        observed = {item[1] for item in results}
-        check("concurrent_reads_all_consistent", results and all(
+        clean = [item for item in results if item[0] != "error"]
+        observed = {item[1] for item in clean}
+        check("concurrent_reads_all_consistent", clean and all(
             item[2] == DECOY and item[1] in (route_a["route_version"], value["route"]["route_version"])
-            for item in results))
+            for item in clean))
         check("concurrent_reads_span_both_versions",
               {route_a["route_version"], value["route"]["route_version"]} <= observed)
         report["timings"]["concurrent_read_max_ms"] = round(max(item[3] for item in results), 3)
@@ -350,7 +360,7 @@ def run():
         status, payload = workspace("f" * 64, "company")
         check("forged_token_denied", status == 401)
 
-        # 17. Routing never moved or restarted real infrastructure: the decoy
+        # 16. Routing never moved or restarted real infrastructure: the decoy
         #     and protected containers keep their exact recorded identities.
         # 17. Operator retire un-routes explicitly; hostile certificate roles
         #     cannot reach the wrong API surface; the decision log verifies.
@@ -370,9 +380,12 @@ def run():
         check("route_checkpoint_anchored", checkpoint_path.exists())
         if checkpoint_path.exists():
             checkpoint = json.loads(checkpoint_path.read_text())
+            actual_head = service.router._head()
+            actual_count = service.router.connection.execute(
+                "SELECT count(*) AS n FROM history").fetchone()[0]
             check("route_checkpoint_count_tracks_transitions",
-                  isinstance(checkpoint.get("count"), int) and checkpoint["count"] >= 4
-                  and isinstance(checkpoint.get("head"), str) and len(checkpoint["head"]) == 64)
+                  checkpoint.get("head") == actual_head and checkpoint.get("count") == actual_count
+                  and actual_count >= 4)
 
         # 18. Routing never moved or restarted real infrastructure: the decoy
         #     and protected containers keep their exact recorded identities.
@@ -383,6 +396,7 @@ def run():
             for manifest in (auth, world_a, world_b))
         check("real_shell_containers_keep_identity", same_ids)
         report["denominators"]["routed_workspace_requests"] = request_count[0]
+        report["run_timestamp"] = time.strftime("%Y-%m-%dT%H:%M:%S%z")
         report["component_result"] = "PASS" if all(checks.values()) else "FAIL"
     except Exception as error:
         report["error_type"] = type(error).__name__

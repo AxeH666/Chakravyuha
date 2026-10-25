@@ -178,8 +178,7 @@ class RoutingService:
         decision = {"correlation": correlation, "branch": None, "method": method,
                     "workspace_path_sha256": hashlib.sha256(suffix.encode()).hexdigest(),
                     "route_version": None, "world_version": None, "at": round(time.time(), 3)}
-        status, payload = 503, {"outcome": "denied", "reason": "decoy route unavailable",
-                                "correlation": correlation}
+        outcome = None
         try:
             with self.registry.guard(token) as subject:
                 family = subject["family"]
@@ -200,24 +199,34 @@ class RoutingService:
                         status, payload = self.real_branch(token, method, suffix, body)
                     elif branch == DECOY:
                         status, payload = self.decoy_branch(route, method, suffix, correlation, body)
+                    else:
+                        status, payload = 503, {"outcome": "denied", "reason": "decoy route unavailable",
+                                                "correlation": correlation}
                 except (runtime.RuntimeFailure, OSError, RouterFailure, TypeError,
                         ValueError, KeyError) as error:
                     status, payload = 503, {"outcome": "denied", "reason": "branch execution failed",
                                             "correlation": correlation, "detail": type(error).__name__}
                 decision["status"] = status
-                return status, dict(payload, branch=branch, correlation=correlation,
-                                    route_version=decision["route_version"])
+                outcome = (status, dict(payload, branch=branch, correlation=correlation,
+                                        route_version=decision["route_version"]))
         except Denied:
-            return 401, {"outcome": "denied", "reason": "credential denied", "correlation": correlation}
+            outcome = (401, {"outcome": "denied", "reason": "credential denied", "correlation": correlation})
         finally:
             # Outside the session fence: the audit write must not extend the
-            # revoker's lock-hold window. Audit exhaustion degrades visibly
-            # (flag on every response) instead of silently stopping recording.
+            # revoker's lock-hold window. Audit exhaustion (or any audit write
+            # fault) degrades VISIBLY — the flag rides on the response, and the
+            # attempt is never presented as recorded.
             try:
                 self.decision_log.append(decision)
-            except RouterFailure:
+            except (RouterFailure, OSError, ValueError, KeyError) as error:
                 self.audit_degraded = True
-                payload = dict(payload, audit_degraded=True)
+                decision["audit_error"] = type(error).__name__
+                if outcome is not None:
+                    outcome = (outcome[0], dict(outcome[1], audit_degraded=True))
+        status, payload = outcome
+        if self.audit_degraded:
+            payload = dict(payload, audit_degraded=True)
+        return status, payload
 
     def real_branch(self, token, method, suffix, body):
         # Fixed real upstream: the protected authorization fixture. Client

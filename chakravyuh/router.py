@@ -148,7 +148,7 @@ class Router:
                                                      "decoy_seed", "sandbox_instance_id")},
                 "route_version": route_version or secrets.token_hex(16), "ttl": ttl}
 
-    def _append(self, value: dict) -> str:
+    def _append(self, value: dict) -> tuple[str, int]:
         """Append one row inside the caller's open BEGIN IMMEDIATE transaction.
         The chain link is part of the signed value, so a reordered or spliced
         row cannot carry a valid signature. The caller updates the owner
@@ -206,11 +206,9 @@ class Router:
                                     "ON CONFLICT(family) DO UPDATE SET route_version=excluded.route_version, hash=excluded.hash",
                                     (family, value["route_version"], row_hash))
             self.connection.execute("COMMIT")
-        except RouterFailure:
-            self.connection.execute("ROLLBACK")
-            raise
         except Exception:
-            self.connection.execute("ROLLBACK")
+            if self.connection.in_transaction:
+                self.connection.execute("ROLLBACK")
             raise
         # The transition IS committed here. A failed anchor write is reported
         # distinctly (never masked as a refused transition): the state advanced,
@@ -226,7 +224,7 @@ class Router:
     def retire(self, family: str, *, expect_version: str) -> dict:
         """Retire the current route (expiry/operator removal); pointer keeps the
         retirement row so the family is explicitly unrouted, not implicitly real."""
-        current = self.current(family)
+        current = self.current(family, verify_chain=True)
         if current is None:
             raise RouterFailure("family is not routed; nothing to retire")
         if current["route_version"] != expect_version:
@@ -282,7 +280,7 @@ class Router:
         touched by a rollback (renewal/revocation are registry operations)."""
         if not healthy:
             raise RouterFailure("rollback target health check failed; pointer unchanged")
-        current = self.current(family)
+        current = self.current(family, verify_chain=True)
         if current is None:
             raise RouterFailure("family is not routed; nothing to roll back")
         if current["route_version"] != expect_version:
