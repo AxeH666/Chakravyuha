@@ -1,0 +1,66 @@
+# Deterministic response broker (component 17)
+
+The broker accepts a closed proposal containing an evidence ID, action, family
+and registered instance. It has no shell, export-key or caller-selected backend
+operation. Model text cannot register a target, replace a verification key,
+authorize an action or supply a verifier. This component is a trusted local
+controller API; its authenticated operator facade follows in PR20.
+
+Owner configuration pins the Treasury observation key, independent operator
+approval key and target principal/family/epoch/instance. Evidence signatures,
+digests, age (120 seconds maximum), target bindings and live native family
+state are checked. Stored evidence is reverified at use. Unattributed token
+reuse cannot be turned into a named victim. Only a registered, current-epoch
+`honeytoken_access` observation automatically permits a family revocation.
+Other eligible signals require a signed, request/policy-bound operator approval
+with at most 60 seconds remaining. Runtime operations always require approval.
+
+SQLite transactions and signed journal entries distinguish requested, denied,
+awaiting approval, approved, executing, executed and verified. Proposal IDs
+derive from the complete closed request and policy version; duplicate proposals
+and executions do not create a second effect. A crash after claiming execution
+or a failed dependency leaves an unresolved action. Reconciliation observes the
+real state without replaying an arbitrary effect. The registry checks the
+expected epoch under its native family lock, so a changed epoch cannot be
+revoked by a stale broker dispatch.
+
+`RevocationVerifier` independently queries session rows, open database
+capabilities and Vault accessors, with reachable positive lookup controls, then
+makes a fresh protected request. Missing/contradictory handles cannot produce
+verified status. The scope is registered-family access only. Neither exact
+decapitation outcome is claimed here. Approved stop/quarantine requests remain
+`pending_adapter`; PR18 provides the registered runtime supervisor.
+
+PR16 follow-ups included here: HTTP framing faults return unknown/503 rather
+than escaping the handler, Treasury bearer whitespace is normalized, and signed
+events carry timestamps, principal and epoch where actually attributable.
+Hermetic fault tests cover framing ambiguity, provenance, transport failure,
+audit failure, eligibility, approval forgery/expiry, evidence tampering and
+concurrent duplicate proposals. Doubles test state handling, not acceptance.
+
+Run with the existing Docker Desktop engine and pinned environment:
+
+```sh
+umask 077
+mkdir -p .local/broker-proof
+.venv/bin/python -m unittest tests.test_response_broker tests.test_treasury -v
+.venv/bin/python -m chakravyuh.response_probe > .local/broker-proof/report.json 2> .local/broker-proof/run.log
+```
+
+The native probe exercises 500 registered benign sessions with actual encrypted
+reads and forged action proposals. It then uses a genuine Treasury observation,
+checks target/approval substitution, executes real family revocation, stops the
+exact owned Vault container to make verification unavailable, recovers/unseals
+that same instance, reopens the durable broker, and verifies actual handles and
+fresh denial. It retains every cohort result and verifies owned fixture cleanup.
+The single diagnostic trigger-to-verification interval includes negative cases
+and the deliberate outage; it is not the locked 100-trial latency cohort.
+
+This 500-session component cohort does not close the full benign/false-positive
+or false-decapitation gates. Runtime automation has not been added, and the full
+scenario mix remains PR18/22/23 work. Independent off-system evidence custody,
+live DRONA, native Linux and the complete scorecard remain incomplete. The local
+signed journal has a 16384-entry capacity; exhaustion fails closed, and reset/
+retention under sustained untrusted traffic belongs to the operator integration.
+FW-18 audit-capacity/revoke-latency work and FW-19 rollback remain open; this
+broker does not call rollback.

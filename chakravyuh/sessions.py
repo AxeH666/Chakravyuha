@@ -141,9 +141,11 @@ class Registry:
             connection.execute("UPDATE sessions.operations SET closed_at=clock_timestamp() WHERE id=%s AND instance=%s",
                                (operation, self.instance))
 
-    def revoke(self, *, family=None, principal=None):
+    def revoke(self, *, family=None, principal=None, expected_epoch=None):
         if (family is None) == (principal is None):
             raise Denied("one revocation target required")
+        if expected_epoch is not None and (family is None or type(expected_epoch) is not int or expected_epoch < 1):
+            raise Denied("invalid revocation epoch")
         if principal is not None and principal not in IDENTITIES:
             raise Denied("invalid principal")
         if family is not None and (not isinstance(family, str) or not re.fullmatch(r"[a-f0-9]{32}", family)):
@@ -156,6 +158,10 @@ class Registry:
                     raise Denied("unknown family")
                 subject = row["principal"]
                 connection.execute("SELECT id FROM sessions.principals WHERE id=%s FOR SHARE", (subject,))
+                if expected_epoch is not None:
+                    current = connection.execute("SELECT epoch,state FROM sessions.families WHERE id=%s FOR UPDATE", (family,)).fetchone()
+                    if current["epoch"] != expected_epoch or current["state"] != "active":
+                        raise Denied("revocation epoch changed")
                 families = [family]
             else:
                 subject = principal

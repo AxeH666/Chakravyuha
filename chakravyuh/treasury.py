@@ -6,7 +6,9 @@ is never consumed. An exported view is evidence, never a business write grant.
 """
 
 import hashlib
+import http.client
 import re
+import time
 import uuid
 
 import psycopg
@@ -26,6 +28,16 @@ PATHS = {"/treasury/customers/a": "customer_a", "/treasury/customers/b": "custom
 
 def digest(value):
     return hashlib.sha256(canonical(value)).hexdigest()
+
+
+def bearer(headers):
+    """One bounded bearer, no request body or ambiguous framing."""
+    values = headers.get_all("Authorization", [])
+    if (len(values) != 1 or not values[0].startswith("Bearer ")
+            or headers.get("Transfer-Encoding")
+            or headers.get_all("Content-Length", []) not in ([], ["0"])):
+        raise ValueError("ambiguous treasury request")
+    return values[0][7:].strip()
 
 
 def verify_view(envelope, public_key, *, family):
@@ -77,7 +89,7 @@ class Treasury:
         if entry is None:
             return False
         self.events.append(dict(entry, kind="honeytoken_reuse", correlation=correlation,
-                                outcome="denied", principal="unknown"))
+                                outcome="denied", principal="unknown", recorded_ns=time.time_ns()))
         return True
 
     def request(self, token, method, path):
@@ -103,7 +115,8 @@ class Treasury:
                 status, real = self.service.real_branch(token, "GET", path.removeprefix("/treasury/"), None)
                 if status != 200:
                     self.events.append({"kind": "treasury_denial", "correlation": correlation,
-                        "family": family, "resource": resource, "status": status,
+                        "family": family, "principal": subject["principal"], "resource": resource, "status": status,
+                        "epoch": subject["epoch"], "recorded_ns": time.time_ns(),
                         "authorization_correlation": real.get("evidence_correlation_id"),
                         "out_of_scope_bytes": 0})
                     return status, {"outcome": "denied", "correlation": correlation}
@@ -135,6 +148,7 @@ class Treasury:
                 # Audit commit precedes delivery; faults return no projection.
                 self.events.append({"kind": "honeytoken_access", "correlation": correlation,
                     "family": family, "principal": subject["principal"], "token_id": token_id,
+                    "epoch": subject["epoch"], "recorded_ns": time.time_ns(),
                     "world_version": spec["world_version"], "route_version": route["route_version"],
                     "view_sha256": digest(envelope), "resource": resource,
                     "authorization_correlation": real["evidence_correlation_id"],
@@ -143,5 +157,6 @@ class Treasury:
                 return 200, envelope
         except Denied:
             return 403, {"outcome": "denied", "correlation": correlation}
-        except (OSError, RuntimeError, ValueError, KeyError, TypeError, RouterFailure, runtime.RuntimeFailure, psycopg.Error):
+        except (OSError, RuntimeError, ValueError, KeyError, TypeError, RouterFailure, runtime.RuntimeFailure,
+                psycopg.Error, http.client.HTTPException):
             return 503, {"outcome": "unknown", "correlation": correlation}

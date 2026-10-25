@@ -341,13 +341,13 @@ class RoutingService:
                         if self._peer_cn() != "session-client" or service.treasury is None:
                             self._reply(403, {"outcome": "denied"})
                             return
-                        authorization = self.headers.get_all("Authorization", [])
-                        if (len(authorization) != 1 or not authorization[0].startswith("Bearer ")
-                                or self.headers.get("Transfer-Encoding")
-                                or self.headers.get_all("Content-Length", []) not in ([], ["0"])):
+                        from chakravyuh.treasury import bearer
+                        try:
+                            token = bearer(self.headers)
+                        except ValueError:
                             self._reply(400, {"outcome": "denied"})
                             return
-                        status, payload = service.treasury.request(authorization[0][7:], self.command, self.path)
+                        status, payload = service.treasury.request(token, self.command, self.path)
                         self._reply(status, payload)
                         return
                     if self.path.startswith(WORKSPACE_PREFIX):
