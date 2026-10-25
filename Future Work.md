@@ -567,3 +567,19 @@ pending. The observed missing dependency, source EACCES and host-cache copying
 are corrected for base/evidence/PQC root-context images; full FW-20 quantitative
 qualification and native Linux remain NOT TESTED. Retain earlier failure history
 and whole-image reproducibility limitations.
+
+
+FW-20 — PR29 scoped corrections RESOLVED in merged `e467a2d`, following final
+DeepSeek review at `f138444`. Full quantitative, whole-image and native-Linux
+qualification remains NOT TESTED; retained history above is not erased. See
+`docs/reviews/pr29-independent-review.md` for the evidence scope.
+
+FW-06 — Live cohort still NOT TESTED. PR28 follow-ups N1/N2/N3 now have partial
+known-key withholding, separate external/local request labels and additional
+final-write failure coverage. N4 replay metadata is recorded with the runner
+proof. Currency/corpus/native runner passes reduced offline validation, pending
+final independent review and approved pilot/cohort execution. G19's full
+raw/rendered/exported encoding-aware protected-secret oracle and G20's complete
+critical-offline cohort remain NOT TESTED; literal fixture scans and five
+native cases do not close them. Prerequisites: reviewed runner, retained live
+receipts and independently valid full native regressions at a frozen revision.

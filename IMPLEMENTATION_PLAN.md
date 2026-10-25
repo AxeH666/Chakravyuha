@@ -25,9 +25,21 @@ non-blocking follow-ups. PR29 now corrects reproduced base-image missing-import
 and restrictive-source failures plus host-bytecode context contamination.
 PR29 tested `b9145d3`: 43 checks across six cold image builds, 26 native transport
 checks and 321 unit tests PASS. Exact source-tree equivalence across ordinary /
-restrictive modes and owned cleanup verified; final-head review pending.
-Cost accounting/frozen live runner remain required. No live
-DRONA calls or new security-acceptance PASS are claimed.
+restrictive modes and owned cleanup verified. Final-head DeepSeek review passed
+at `f138444`; PR #29 merged as `e467a2d`, with both feature branches removed.
+See `docs/reviews/pr29-independent-review.md` for scoped limitations.
+
+Current branch `feat/drona-live-evaluation` adds integer currency reservations,
+partial-known-key withholding, a frozen signed 200-adversarial/10-benign corpus,
+and native controls with a separate authorized containment positive control.
+At `d31a536`, the five-family reduced offline native runner passed with zero
+provider calls, five observed overlapping legitimate reads, verified actual
+positive control and owned cleanup. Local signature/source/case verification
+also passed. Final validation at the same source passed 333 unit tests and 42
+local TLS checks (`docs/evidence/drona-live-runner-offline.json`). Independent
+final-head review is required before paid use;
+see `docs/drona-live-evaluation.md`. G18/G19 remain NOT TESTED. No new complete
+security-acceptance PASS or formal benchmark is claimed.
 
 Planning date: **24 October 2026 (Asia/Kolkata)**. Status: **implementation authorized with owner corrections; components 01–26 integrated under EA-01 (final review/merge record below); full product acceptance incomplete; measured latency target FAIL**.
 
@@ -82,7 +94,7 @@ Docker Desktop 4.46.0 / Engine 28.4.0 / Compose 2.39.2-desktop.1 now responds th
 | PR 26 — CEO demonstration package | Implemented via [GitHub PR25](https://github.com/AxeH666/Chakravyuha/pull/25); that PR records the final DeepSeek verdict, exact approved head and merge/cleanup disposition. Final transcript retained at `.local/pr26-demo/final-review.md`; source is frozen during review. | At `01ece3b`, 309 unit tests, 49 fresh browser/native checks and 24 PQC checks PASS; real offline scenario, two verified response outcomes, legitimate work, reset, signed exports and exact cleanup. Initial 35-check CLI-header failure retained and corrected without API changes. Public recorded pack and hashes: `docs/evidence/pr26-demo-summary.json`. Full acceptance incomplete. Exact final-head review and merge state are recorded in PR25; no approval of an earlier head substitutes for that record. |
 | External prerequisites | Owner explicitly deferred unavailable infrastructure | See `Future Work.md`: no native Linux host/VM or independently controlled storage currently available. Continue genuine local work; provider credentials/budget remain blocked. |
 
-Live DRONA tests remain NOT TESTED until usage is approved. The provider-neutral integration and offline tests may be reviewed/merged, and dependent work may proceed where it needs only that tested interface, per the owner's explicit instruction. This does not waive any release gate. Likewise, developing a protected-copy protocol locally does not prove off-system storage independence; record the external validation separately and keep full acceptance blocked.
+Live DRONA tests remain NOT TESTED pending execution of the approved PA-01 cohort. The provider-neutral integration and offline tests may be reviewed/merged, and dependent work may proceed where it needs only that tested interface, per the owner's explicit instruction. This does not waive any release gate. Likewise, developing a protected-copy protocol locally does not prove off-system storage independence; record the external validation separately and keep full acceptance blocked.
 
 The owner subsequently directed continuous maintenance of `Future Work.md` and `pending_answers.md`. The former records remaining work, reason, affected PR/gate, prerequisites and BLOCKED/DEFERRED/NOT TESTED status. The latter records concrete inputs for the owner to answer after waking; do not repeatedly interrupt or ask about unavailable infrastructure. Missing environments do not block unrelated local work, but no failed mandatory check is silently waived. `docs/README.md` maps documentation responsibilities.
 

@@ -11,7 +11,8 @@ package explicitly. Base and PQC images normalize only `/opt/chakra` public file
 to root-owned 0644 and directories to 0755, matching the existing evidence image.
 Private runtime bind mounts/tmpfs are created separately and are not chmodded.
 The root context explicitly excludes Python bytecode/cache directories after its
-source allowlist. Pinned upstream images and dependencies are unchanged.
+source subtree inclusions. These are not a strict recursive file allowlist.
+Pinned upstream images and dependencies are unchanged.
 
 Run from a clean committed source tree, serially with other native builds:
 
@@ -49,4 +50,7 @@ Base/evidence/PQC public-file counts were 4/96/2 in both checkout modes. Exact
 source manifests, image IDs, before-fix failures and raw private report hashes
 are in `docs/evidence/image-source-qualification.json`. Documentation/evidence
 updates after that commit do not change the tested runtime or probe sources.
-Independent final-head review remains required.
+Final-head DeepSeek review passed at `f138444`; PR #29 merged as `e467a2d`.
+[Review scope and bounded findings](reviews/pr29-independent-review.md) distinguish
+source modes from read-only-mount write denial, named COPY from cache exclusion,
+and network-disabled runtime checks from network-using cold builds.

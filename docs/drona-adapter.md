@@ -116,3 +116,15 @@ two journal entries; recommendation traffic shares the bounded broker journal
 (FW-18). Before approved live use, create `.local/drona/` with mode 0700 for the
 fixed budget database. Retained local protocol-fixture keys are synthetic,
 ignored and private; they are not provider credentials.
+
+## Post-PoC currency accounting
+
+External configurations now require a validated integer `cost_policy`; only the
+named loopback TLS fixture can omit it. Each paid attempt atomically reserves
+currency and its exact request receipt before network work, without refunds.
+Pending receipts block further paid calls, and invalid/excess reported usage
+persists a halt. Approved provider options are limited to reasoning effort,
+standard service tier and explicit context-overflow errors. See the
+[frozen evaluation runbook](drona-live-evaluation.md) for the PA-01 preset,
+conservative pricing assumptions and exact commands. No provider invoice or
+live compatibility is inferred from these offline checks.

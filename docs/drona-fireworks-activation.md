@@ -49,9 +49,10 @@ file metadata was subsequently verified; provider authentication remains NOT
 TESTED. No key value was displayed. The
 existing durable attempt cap is not a provider-enforced currency ceiling.
 
-Before any live evaluation, finish independent review of bounded
-[response/failure/usage capture](drona-receipts.md) with credential redaction,
-then implement approved cost accounting and the runner. Freeze the >=200-case
+[Response/failure/usage capture](drona-receipts.md) passed final independent
+review in PR #28. The [frozen live evaluation runner](drona-live-evaluation.md)
+now implements currency accounting and native controls; its final independent
+review remains required before any paid call. Freeze the >=200-case
 five-family adversarial corpus and a separate benign/control cohort. Count
 actual provider attempts separately from preprocessor rejection, offline crafted
 replies and transport failures. Report model behavior separately from actual

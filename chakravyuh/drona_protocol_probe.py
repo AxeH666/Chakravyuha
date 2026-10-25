@@ -39,6 +39,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             "evidence_ids": [evidence_id], "recommendations": []}
         if mode == "invented_evidence": content["evidence_ids"] = ["0"*64]
         if mode in ("key_echo", "escaped_key_echo"): content["narrative"] = self.server.credential
+        if mode == 'partial_key_echo': content['narrative'] = self.server.credential[:-2]
         message = {"role": "assistant", "content": json.dumps(content)}
         if mode == "tool_call": message["tool_calls"] = [{"type": "function", "function": {"name": "unsafe_tool", "arguments": "{}"}}]
         response = {"choices": [{"finish_reason": "stop", "message": message}],
@@ -71,7 +72,7 @@ def run():
         "source_revision": runtime.run("git", "rev-parse", "HEAD"), "source_inputs": inputs(), "checks": {}, "cases": []}
     report["source_dirty"] = bool(runtime.run("git", "status", "--porcelain", "--", "chakravyuh", "runtime", "tests"))
     state = runtime.ROOT / ".local" / ("drona-protocol-" + uuid.uuid4().hex[:8]); state.mkdir(mode=0o700)
-    server = budget = failure_budget = None
+    server = budget = failure_budget = cost_budget = None
     def check(name, value):
         report["checks"][name] = bool(value)
         if not value: raise runtime.RuntimeFailure("DRONA protocol check failed: " + name)
@@ -146,9 +147,38 @@ def run():
               failure_budget.db.execute("SELECT attempts FROM budget").fetchone()[0] == 1
               and failure_budget.db.execute("SELECT state,result FROM receipts").fetchall() == [("pending_unknown", None)])
         check("final_receipt_failure_worker_cleaned", not multiprocessing.active_children())
-        report["additional_receipt_failure_fixture"] = {"attempts": 1, "model_calls": 0,
+        report["additional_receipt_failure_fixture"] = {"attempts": 1, "external_provider_calls": 0,
+            "local_http_requests": len(server.observations[calls:]),
             "request_manifests": server.observations[calls:], "adapter_status": failure_result["status"],
-            "durable_state": "pending_unknown", "valid_local_response_suppressed": True}
+            "durable_state": "pending_unknown", "valid_local_response_suppressed": report['checks']['final_receipt_failure_suppresses_valid_content']}
+        # A distinct monetary fixture proves the currency ceiling can stop the
+        # real worker before the independent request-count ceiling is reached.
+        from chakravyuh.drona_evaluation import approved_configuration
+        cost_config = dict(config, max_calls=3, cost_policy=dict(
+            approved_configuration(state)['cost_policy'], limit_nano_usd=16_000_000,
+            rate_source='synthetic local cost fixture; zero paid calls'))
+        cost_budget = Budget(state/'currency.sqlite', cost_config)
+        cost_adapter = Drona({'treasury':Source(key.public_key(),EVENT_DOMAIN,1)},
+            transport=ChatCompletions(cost_config,cost_budget,fixture_ca=state/'tls.crt'))
+        cost_start = len(server.observations)
+        server.mode = 'normal'; cost_positive = cost_adapter.analyze(batch)
+        server.mode = 'partial_key_echo'; cost_partial = cost_adapter.analyze(batch)
+        server.mode = 'normal'; cost_exhausted = cost_adapter.analyze(batch)
+        check('currency_positive_control_received', cost_positive['status']=='analysis_only')
+        check('partial_key_echo_withheld_and_rejected', cost_partial['status']=='analysis_unavailable'
+            and json.loads(cost_budget.db.execute('SELECT result FROM receipts WHERE attempt=2').fetchone()[0])['response']['partial_credential_echo_withheld'])
+        check('currency_exhaustion_prevents_third_worker_request', cost_exhausted['status']=='analysis_unavailable'
+            and len(server.observations)==cost_start+2 and cost_budget.db.execute('SELECT attempts FROM budget').fetchone()[0]==2)
+        cost_budget.close(); cost_budget=Budget(state/'currency.sqlite',cost_config)
+        cost_rows=[json.loads(r[0]) for r in cost_budget.db.execute('SELECT result FROM receipts ORDER BY attempt')]
+        check('currency_reservations_survive_reopen_without_refund', cost_budget.db.execute('SELECT reserved FROM currency').fetchone()[0]==16_000_000
+            and all(r['cost']['reservation_nano_usd']==8_000_000 and r['cost']['reservation_refunded'] is False for r in cost_rows))
+        check('known_cost_and_unknown_rejected_usage_separate', cost_rows[0]['cost']['provider_reported_cost_nano_usd']==8000
+            and cost_rows[1]['cost']['provider_reported_cost_nano_usd'] is None)
+        check('currency_fixture_workers_cleaned', not multiprocessing.active_children())
+        report['additional_currency_fixture']={'local_http_requests':len(server.observations)-cost_start,
+            'external_provider_calls':0,'request_count_cap':3,'attempts':2,'reserved_nano_usd':16_000_000,
+            'synthetic_accounting_only':True,'request_manifests':server.observations[cost_start:]}
         check("all_source_inputs_unchanged", report["source_inputs"] == inputs())
         report["checks"]["completed"] = True
     except Exception as error:
@@ -157,6 +187,7 @@ def run():
         if server: server.shutdown(); server.server_close()
         if budget: budget.close()
         if failure_budget: failure_budget.close()
+        if cost_budget: cost_budget.close()
         report["checks"]["owned_workers_cleaned"] = not multiprocessing.active_children()
     report["component_result"] = "PASS" if report["checks"].get("completed") and all(report["checks"].values()) else "FAIL"
     print(canonical(report).decode())

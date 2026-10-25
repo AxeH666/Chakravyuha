@@ -12,8 +12,10 @@ Use Python 3.12+ and the frozen development environment for the complete tests.
 
 For the owner-selected Fireworks DRONA candidate, follow
 [private key setup](docs/drona-fireworks-activation.md). Key entry makes no API
-call. PA-01 budget/data approval is recorded; cost accounting and the frozen
-live evaluation remain prerequisites before the first paid call.
+call. PA-01 budget/data approval is recorded. The
+[frozen evaluation runbook](docs/drona-live-evaluation.md) covers the currency
+ledger, pilot and native cohort; final independent review is required before
+the first paid call. No live-provider acceptance is claimed yet.
 
 ```sh
 uv sync --frozen
@@ -107,8 +109,9 @@ separate remote-access outcomes. See [runtime supervisor](docs/runtime-superviso
 for the 100-local/100-remote/500-benign reproduction command and limitations.
 
 The [DRONA adapter](docs/drona-adapter.md) supports offline signed-evidence
-analysis and an explicitly approved, bounded provider transport. PA-01 remains
-open; local TLS and crafted-response tests are not live-model acceptance.
+analysis and an explicitly approved, bounded provider transport. PA-01 spending
+and data handling are approved; local TLS and crafted-response tests are not
+live-model acceptance.
 
 The [operator API](docs/operator-api.md) exposes incident-scoped historical reports
 and bounded approval, execution, fresh reconciliation and disposable reset.
