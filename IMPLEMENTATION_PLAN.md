@@ -760,3 +760,19 @@ disabled log drivers as unavailable; scoped checks/signatures/cleanup pass.
 Both earlier failures remain. Exact provenance/delta and unresolved limitations:
 `docs/evidence/drona-prelive-qualification.json`, `docs/reviews/pr31-self-review.md`.
 Independent final-head review pending; live G18/G19 and full G20 NOT TESTED.
+
+
+PR31 closure: merged as `120af24bc54ce5854666c5fa138ffa2e3ddf895b` after designated
+DeepSeek PASS-with-non-blocking-findings at `cf1e5cafd9788fa5cb69780426030eb6c7ca8899`.
+Independent reviewer reran all 341 unit tests and checked retained TLS/native
+signatures, hashes and aggregates. Review: `docs/reviews/pr31-independent-review.md`.
+Both feature branches removed, clean main verified before actual preparation.
+
+PR32 — first pilot authentication recovery IN PROGRESS. At merged `120af24`,
+prepared the frozen 210-case plan and ran one actual approved compatibility call:
+HTTP401/UNAUTHORIZED, invalid API key. Worker cleanup verified, no native cohort,
+no automatic retry. One USD0.008 reservation retained, actual usage/billing unknown.
+Owner asked for fresh hidden-entry credential. The focused recovery preserves old
+signed files in place, unchanged ledger and approved limits, creates one signed
+new generation, and refuses interrupted native cases. Tests/review pending; no
+second paid call. Public failure evidence: `docs/evidence/drona-live-pilot-auth-failure.json`.

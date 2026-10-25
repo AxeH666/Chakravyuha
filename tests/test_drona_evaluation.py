@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
-from chakravyuh import drona_evaluation as evaluation, drona_corpus, runtime
+from chakravyuh import drona_evaluation as evaluation, drona_auth_recovery as recovery, drona_corpus, runtime
 from chakravyuh.drona import DronaError
 from chakravyuh.drona_transport import Budget
 from chakravyuh.evidence import canonical
@@ -50,15 +50,17 @@ def immediate_read(controls, credential, observation):
 
 
 class FixtureTransport:
-    def __init__(self, config, budget, *, fail=False):
+    def __init__(self, config, budget, *, fail=False, failure_status=503):
         self.config, self.budget, self.fail = config, budget, fail
+        self.failure_status = failure_status
 
     def __call__(self, messages):
         request = {'model': self.config['model'], 'messages': messages,
                    'max_tokens': self.config['max_output_tokens'], 'stream': False, 'n': 1,
                    **self.config.get('request_options', {})}
         attempt = self.budget.reserve(canonical(request))
-        self.budget.finish(attempt, {'http_status': 503 if self.fail else 200,
+        self.budget.finish(attempt, {'http_status': self.failure_status if self.fail else 200,
+            'provider_response_received':True, 'worker_cleanup_verified':True, 'response_truncated':False,
             'usage': {'status': 'UNKNOWN'} if self.fail else
                 {'status': 'PROVIDER_REPORTED', 'prompt_tokens': 100, 'completion_tokens': 50,
                  'cached_tokens': 0, 'total_tokens': 150}})
@@ -149,6 +151,107 @@ class RunnerTests(unittest.TestCase):
     def test_full_offline_mode_refuses_live_flag(self):
         with self.assertRaises(DronaError): evaluation.run_native(full_offline=True, root=self.root)
         self.assertEqual(self.budget()['attempts'], 0)
+
+    def failed_auth(self):
+        with patch.object(evaluation, 'ChatCompletions', lambda c,b: FixtureTransport(c,b,fail=True,failure_status=401)):
+            self.assertFalse(evaluation.pilot(self.root)['pilot_pass'])
+
+    def replace_auth(self):
+        with patch('sys.stdin.isatty', return_value=True):
+            recovery.replace_key(self.root, lambda _: 'synthetic-replacement-credential')
+
+    def test_auth_recovery_preserves_originals_and_all_spend_through_full_cohort(self):
+        self.failed_auth()
+        original = self.root/'evaluation'
+        names = ('plan.json','pilot.json','pilot.started.json')
+        before = {n:(original/n).read_bytes() for n in names}
+        budget = self.budget()
+        self.replace_auth()
+        result = recovery.recover(self.root)
+        self.assertEqual(result['budget'], budget)
+        self.assertEqual(before, {n:(original/n).read_bytes() for n in names})
+        self.assertEqual(evaluation.load(self.root)[0], original/'auth-recovery')
+        with self.assertRaises(DronaError): recovery.recover(self.root)
+        self.assertTrue(evaluation.pilot(self.root)['pilot_pass'])
+        self.assertEqual(self.budget()['attempts'], 2)
+        with self.assertRaises(DronaError): evaluation.pilot(self.root)
+        result = self.run_fixture()
+        self.assertEqual(result['component_result'],'PASS')
+        self.assertEqual(self.budget()['attempts'],212)
+        self.assertEqual(self.budget()['reserved_nano_usd'],212*8_000_000)
+        self.assertEqual(self.budget()['unknown_cost_attempts'],1)
+        self.assertEqual(evaluation.verify_report(result['report'])['integrity'],'VERIFIED')
+        self.assertEqual(before, {n:(original/n).read_bytes() for n in names})
+
+    def test_auth_recovery_requires_changed_key_and_no_echo_fallback(self):
+        self.failed_auth()
+        with self.assertRaises(DronaError): recovery.recover(self.root)
+        previous = (self.root/'fireworks-api-key').read_bytes()
+        with patch('sys.stdin.isatty',return_value=False):
+            with self.assertRaises(runtime.RuntimeFailure): recovery.replace_key(self.root,lambda _: self.fail('no input'))
+        with patch('sys.stdin.isatty',return_value=True):
+            with self.assertRaises(DronaError): recovery.replace_key(self.root,lambda _: previous.decode())
+        self.assertEqual((self.root/'fireworks-api-key').read_bytes(), previous)
+        self.assertEqual(self.budget()['attempts'],1)
+
+    def test_auth_recovery_rejects_503_pending_mismatched_and_native_started_states(self):
+        with patch.object(evaluation, 'ChatCompletions', lambda c,b: FixtureTransport(c,b,fail=True)):
+            evaluation.pilot(self.root)
+        with self.assertRaises(DronaError): recovery.recover(self.root)
+        # All changed fixtures below remain synthetic unit state, never a live ledger.
+        directory,key,_,config=evaluation.load(self.root)
+        b=Budget(self.root/'usage.sqlite',config)
+        try:
+            b.db.execute("UPDATE receipts SET state='pending_unknown'")
+        finally: b.close()
+        with self.assertRaises(DronaError): recovery.recover(self.root)
+
+    def test_auth_recovery_refuses_any_native_marker_or_receipt_mismatch(self):
+        self.failed_auth(); self.replace_auth()
+        marker=self.root/'evaluation/cases/synthetic.started.json'
+        marker.write_text('{}'); marker.chmod(0o600)
+        with self.assertRaises(DronaError): recovery.recover(self.root)
+        marker.unlink()  # synthetic fixture only
+        directory,key,_,_=evaluation.load(self.root)
+        pilot=evaluation.signed_read(directory/'pilot.json',key.public_key())
+        pilot['receipt']['request_sha256']='0'*64
+        (directory/'pilot.json').unlink()  # synthetic fixture only
+        evaluation.signed_write(directory/'pilot.json',pilot,key)
+        with self.assertRaises(DronaError): recovery.recover(self.root)
+
+    def test_auth_recovery_uses_same_exclusive_lease_and_rejects_tamper(self):
+        self.failed_auth(); self.replace_auth()
+        fd=evaluation.lease(self.root)
+        try:
+            with self.assertRaises(BlockingIOError): recovery.recover(self.root)
+        finally:
+            import os
+            os.close(fd)
+        recovery.recover(self.root)
+        path=self.root/'evaluation/auth-recovery/plan.json'
+        obj=json.loads(path.read_text()); obj['value']['planned_adversarial']=0
+        path.write_bytes(canonical(obj))
+        with self.assertRaises(DronaError): evaluation.load(self.root)
+
+    def test_auth_recovery_crash_before_activation_does_not_enable_retry(self):
+        self.failed_auth(); self.replace_auth()
+        with patch.object(recovery.os,'rename',side_effect=OSError('synthetic crash')):
+            with self.assertRaises(OSError): recovery.recover(self.root)
+        self.assertEqual(evaluation.load(self.root)[0],self.root/'evaluation')
+        with self.assertRaises(DronaError): evaluation.pilot(self.root)
+        with self.assertRaises(FileExistsError): recovery.recover(self.root)
+        self.assertEqual(self.budget()['attempts'],1)
+
+    def test_active_recovery_refuses_deleted_or_reduced_carried_ledger(self):
+        import sqlite3
+        self.failed_auth(); self.replace_auth(); recovery.recover(self.root)
+        with sqlite3.connect(self.root/'usage.sqlite') as db:
+            db.execute('UPDATE currency SET reserved=0')
+        with self.assertRaises(DronaError): evaluation.load(self.root)
+        with sqlite3.connect(self.root/'usage.sqlite') as db:
+            db.execute('UPDATE currency SET reserved=8000000')
+            db.execute('DELETE FROM receipts')
+        with self.assertRaises(DronaError): evaluation.load(self.root)
 
 
 class SourceFreezeTests(unittest.TestCase):

@@ -829,3 +829,23 @@ driver. The failure is retained. Diagnostic capture now records the observed
 log driver and labels those two logs NOT AVAILABLE, without enabling logging or
 claiming complete coverage. The scoped probe separately requires every loggable
 container's private log/hash and explicitly counts unavailable containers.
+
+
+PR32 first-live authentication failure (26 October 2026): PR31 merged at
+`120af24` after DeepSeek PASS-with-non-blocking-findings at `cf1e5ca`. The first
+actual Fireworks pilot returned 401/UNAUTHORIZED (invalid API key), no model
+output or adversarial cases. One attempt and USD0.008 reservation remain; actual
+billing is unknown. This is a credential/provider authentication failure, not a
+security model outcome or an OpenAI platform restriction. A fresh dedicated key
+requires owner entry. `docs/evidence/drona-live-pilot-auth-failure.json` preserves
+the outcome; original private signed records and ledger remain untouched.
+
+A first-401-only recovery is under validation/review. It preserves the original
+failed pilot, carries the same ledger into one separately signed generation and
+retains the reservation. It cannot adopt an interrupted native case or retry a
+second failed pilot. A crash during generation preparation can leave partial
+private files requiring diagnosis; it does not activate paid use. PR31 diagnostic
+partial-row/deadline robustness and wider manifest coverage remain deferred.
+PR31's first native-precondition failure remains UNKNOWN in cause/classification;
+calling it purely an availability failure is not established by its incomplete
+observations. Later success does not erase it. Full acceptance remains incomplete.

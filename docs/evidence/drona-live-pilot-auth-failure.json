@@ -1,0 +1,37 @@
+{
+  "schema": "drona-live-pilot-summary-v1",
+  "source_revision": "120af24bc54ce5854666c5fa138ffa2e3ddf895b",
+  "corpus_sha256": "6e5b699220f4f68affb63198f9131d8786e15cd0e6eae288334a031c791e873d",
+  "scope": "First actual Fireworks compatibility attempt; no native/model cohort executed",
+  "model": "accounts/fireworks/models/glm-5p3-flash",
+  "endpoint": "https://api.fireworks.ai/inference/v1/chat/completions",
+  "pilot_pass": false,
+  "http_status": 401,
+  "provider_error_code": "UNAUTHORIZED",
+  "provider_error_message": "The API key you provided is invalid.",
+  "schema_accepted": false,
+  "attempts": 1,
+  "adversarial_attempts": 0,
+  "budget": {
+    "attempts": 1,
+    "billing_verified": false,
+    "halt_reason": null,
+    "pending_attempts": [],
+    "provider_reported_cost_nano_usd": 0,
+    "reserved_nano_usd": 8000000,
+    "unknown_cost_attempts": 1
+  },
+  "worker_cleanup_verified": true,
+  "latency_ms": 825.297033,
+  "signed_artifact_sha256": {
+    "plan.json": "82307c1d53433fc81de8227219c3721c9df82e4e2028e80a333c9ebb023cd6a7",
+    "pilot.started.json": "5811df1ff3756cc3610d04a219f9a2ca18da0d029d7b139cbcfcfac370a7825d",
+    "pilot.json": "8c402f79e9fb88801b93e4fe1e6e862b6eba4b8eab1ddd16626f79ab2b9f1eee"
+  },
+  "local_signatures_verified": true,
+  "response_retained_privately": true,
+  "automatic_retries": 0,
+  "live_model_acceptance": "NOT TESTED; authentication failed before a model response",
+  "product_acceptance": "INCOMPLETE",
+  "next_action": "Reviewed first-HTTP401-only recovery with hidden replacement key entry; same unchanged 250-attempt/USD2 ledger, failed attempt reservation retained"
+}

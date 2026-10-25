@@ -603,3 +603,21 @@ disabled log drivers as unavailable; scoped checks/signatures/cleanup pass.
 Both earlier failures remain. Exact provenance/delta and unresolved limitations:
 `docs/evidence/drona-prelive-qualification.json`, `docs/reviews/pr31-self-review.md`.
 Independent final-head review pending; live G18/G19 and full G20 NOT TESTED.
+
+
+FW-06 / PR32 — BLOCKED for live completion pending a valid dedicated credential;
+recovery implementation IN PROGRESS. PR31 offline validation and independent
+review are complete; merged as `120af24`, both feature branches removed. The
+first actual pilot returned HTTP401; preserve one attempted call/USD0.008
+reservation and unknown billing. Owner must enter a fresh key through the hidden
+restrictive mechanism after review. First-401-only generation recovery carries
+the original ledger unchanged; general migration/interrupted native-case adoption
+remain DEFERRED. G18/G19 remain NOT TESTED for live model behaviour; no adversarial
+calls occurred. Evidence: `docs/evidence/drona-live-pilot-auth-failure.json`.
+
+PR31 review follow-ups — DEFERRED: retain partial failure-capture rows and an
+overall diagnostic deadline; qualify broader manifest coverage and TLS dirty-tree
+wording; bind diagnostic harness hashes inside signed reports. These affect
+future diagnostic reliability/provenance (PR31/32, FW-06/18/20), not an exemption
+from security gates. Prerequisites: focused implementation, fault regression and
+final-head review. Existing failures and unavailable logging-driver evidence stay.

@@ -128,8 +128,8 @@ Preparation and execution require the entire public worktree to be clean,
 including policy, contracts and lockfiles. The ignored private evidence remains
 writable. No live source change or new spending allocation is implicit.
 
-There is currently no supported plan migration or interrupted-case adoption
-command. If a source correction or crash interrupts a paid cohort, stop and
+There is no general plan migration or interrupted-case adoption command. The
+first-HTTP401-only recovery below is the sole bounded exception after review. If a source correction or crash interrupts a paid cohort, stop and
 preserve the ledger, signed plan, every started/result marker and native evidence.
 Even a finished provider receipt cannot prove the missing native after-state.
 Do not delete markers or move/reset the ledger to force a retry. A reviewed
@@ -147,3 +147,43 @@ retained per container) stay in restrictive private files. Hashes, byte counts,
 state and observed logging drivers are recorded. Required `none` drivers stay
 NOT AVAILABLE; no logging setting or isolation boundary is changed. These
 snapshots improve diagnosis but do not prove the root cause of an earlier failure.
+
+## First pilot authentication failure and bounded recovery
+
+The first actual pilot at `120af24bc54ce5854666c5fa138ffa2e3ddf895b` returned
+HTTP 401 / `UNAUTHORIZED`; Fireworks reported an invalid API key. The signed
+pilot/started/plan and private response remain intact. The ledger retains one
+attempt and USD 0.008 reserved; reported usage and actual billing are unknown.
+No adversarial prompt has been sent. See [retained failure](evidence/drona-live-pilot-auth-failure.json).
+
+After this recovery change passes independent review and merges, the owner can
+enter a fresh dedicated Fireworks key in the WSL terminal, with hidden input:
+
+```sh
+cd /home/axehe/chakravyuha
+.venv/bin/python -m chakravyuh.drona_setup replace-key
+```
+
+The command only accepts the original, signed, finished HTTP401 pilot with one
+ledger attempt, verified worker cleanup, unchanged approved configuration and
+corpus, no native case markers and no prior activated recovery. It locks the
+same evaluation lease, refuses echoed/nonterminal input and unchanged keys,
+records signed replacement fingerprints privately, then atomically replaces the
+private credential. It makes no provider call. Neither the key nor its hashes
+belong in public reports.
+
+The engineer then runs `drona_evaluation recover-auth` from clean merged source.
+It preserves the original files in place and writes a separate signed
+`evaluation/auth-recovery/` generation. A signed activation record is published
+only after that generation is durable; the existing ledger/configuration are
+reused without refund, reset or new allocation. Source changes are explicitly
+recorded in the new plan. Subsequent loads check the original receipt and carried
+reservation still exist. One new pilot is allowed; it must succeed before the
+cohort. Pilot plus cohort would total 212 attempts including the first failure,
+within the original 250-attempt / USD2 limits.
+
+This is not automatic retry, general migration, native-case adoption or a second
+budget. Recovery refuses a 503, timeout, pending receipt, changed corpus/config,
+any native marker, missing/altered ledger or already activated recovery. A second
+failed pilot stops again. A crash before activation may leave an incomplete
+generation; that remains closed for diagnosis, not deleted or replayed.
