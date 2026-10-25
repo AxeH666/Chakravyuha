@@ -1,7 +1,9 @@
 # CHAKRAVYUH
 
-Implementation of the locked local synthetic security PoC is in progress.
-**No product acceptance gate has passed yet.** Read `AGENTS.md`, the two locked
+The local synthetic PoC includes the seven defensive components, rotating deception,
+independent Vault, verified response paths and an eight-screen operator dashboard.
+**Full v1.0 acceptance remains incomplete:** G14/G16 retain failures; G15 passes
+only its declared local cohort; other gates remain NOT TESTED. Read `AGENTS.md`, the two locked
 v1.0 specifications, and `IMPLEMENTATION_PLAN.md` for scope and progress.
 
 The acceptance inventory/envelope validator remains dependency-free. The runtime
@@ -21,14 +23,17 @@ required fields, clocks and contradictory outcomes. `ENVELOPE_VALID` means only
 that these structural checks passed. It is **never** a runtime security verdict.
 Unknown or failed observations produce a nonzero exit status; missing/invalid
 data is rejected. Unit-test fixtures are labeled `harness_fixture` and cannot
-produce product PASS. The complete acceptance evaluator arrives with real
-control-specific verifiers; no externally supplied success flag is trusted.
+produce product PASS. The quantitative evaluator reconciles reviewed native artifacts; no externally
+supplied success flag is trusted.
 
 See [evidence format](docs/evidence-format.md) for producer requirements.
 See [documentation map](docs/README.md), [deferred work](Future%20Work.md) and
 [pending owner answers](pending_answers.md) for ongoing tracking.
 A real container/TLS foundation is available; see [runtime commands and evidence](docs/runtime.md).
-Full product startup and CEO demonstration commands remain pending their components.
+Start the local presentation with `.venv/bin/python -m chakravyuh.demo start`.
+See the [CEO demonstration runbook](docs/ceo-demo.md) for preflight, registered
+reset, a fresh recorded walkthrough and signed export. Live DRONA remains offline
+until PA-01 provider/data/budget approval; no provider is silently substituted.
 
 The [Silent Watchman recorder](docs/evidence-recorder.md) documents actual ingestion,
 integrity/copy verification, startup and local integration commands.

@@ -30,8 +30,7 @@ evidence when a deferred item becomes testable. Keep this register current.
 | FW-18 — DEFERRED | Bound decoy-branch load (per-principal rate/concurrency budgets on the routed decoy path), prove revoke-during-routed-request under sustained routed traffic, and scan probe evidence for credential text; the 8192-entry decision-log bound degrades auditing VISIBLY (audit_degraded on responses) rather than silently | PR15's decoy branch is bounded by the world's own request/storage limits but does not re-enter the PR13 authorizer budget machinery; the session fence spans the bounded decoy/Envoy round trip plus one O(history) chain verification (≤8192 rows), so a concurrent revoke can wait out one effect plus verification and no cohort proves revoke latency under continuous routed traffic; probe evidence lacks a full credential-text scan | PR 15–18, 22–23; G05/G14/G20; N/Q, BO-MACHINE-SPEED | The PR17 broker and PR18 supervisor add enforcement paths these budgets belong to; a revoke-during-routed-request cohort with raw revoke-latency denominators; an evidence credential-text scanner run in every probe |
 
 The chronological notes below retain earlier findings and superseded review
-states. Current disposition: PR01–14 merged; component 15 fast-forwarded; PR16 under
-review. PR13 availability is accepted for continued construction under EA-01;
+states. Current disposition: components 01–25 integrated; component 26 is implemented, with final review/merge recorded in GitHub PR25. PR13 availability is accepted for continued construction under EA-01;
 full gates remain unchanged.
 
 PR 02 now records real TLS 1.3/mTLS, non-root/capability/seccomp/cgroup and
@@ -491,3 +490,27 @@ signal diagnostic, dedicated-daemon restart, retained-socket destruction/readbac
 independent recovery/tamper custody and a separately reviewed native scorecard
 remain required. The available-host refusal and mocked boundary tests are not
 portable security proof. WSL/Desktop and Linux timings must remain separate.
+
+FW-01/FW-20 component 25 review follow-ups — DEFERRED / NOT TESTED.
+The final DeepSeek review records name-based host classification, only four core
+packages compared with uv.lock, source pinning/standalone platform manifest
+verification and manual diagnostics still needed before qualification. The
+19-probe profile omits standalone business/prerequisite probes; broader platform
+qualification must reconcile their coverage explicitly. Its unit evidence map
+covers Python/runtime files, tests, uv.lock and pyproject; it does not fingerprint
+unchanged policy/fixtures/baseline contracts. CLI refusal can create a private
+runner key but never dispatches fixtures. NB-8's claimed Docker context priority
+defect was rejected using official CLI documentation; the original finding and
+source link are retained in `docs/reviews/pr25-final-head-review.md`.
+
+Component 26 handoff — DEFERRED / NOT TESTED (FW-01/02/03/06/14/18/20).
+The reproducible local presentation/package is implemented and fresh native
+walkthrough/PQC evidence is retained. Completing the locked PoC still requires
+full-layer live dashboard adapters, complete per-scenario baseline parity and
+whole-output exposure accounting, all quantitative cohorts at the final frozen
+source, actual approved-provider tests, native Linux and independent evidence/
+backup custody. These are necessary for full acceptance, not cosmetic polish.
+Use the reviewed native producers and qualified environments; preserve failed
+samples and thresholds. The current package deliberately keeps these gates
+incomplete. Crash reconciliation and cross-CLI scheduling remain explicit owner
+procedures; no automated recovery or host-wide exclusion is claimed.

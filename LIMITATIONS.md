@@ -659,9 +659,30 @@ Standard-Linux PQC revalidation belongs to FW-01/component 25.
 
 ## Component 25 — validation environment unavailable
 
-The available environment is WSL2/Docker Desktop. The standard-Linux profile
+At `29a49b8` (`docs/evidence/pr25-verification.json`, preflight/run-refusal
+artifacts), the available environment is WSL2/Docker Desktop. G06/G20 and full
+platform qualification remain affected. The standard-Linux profile
 refuses it before fixture dispatch; no native Linux suite was executed. The fixed
 profile and preflight tests establish tooling behavior only. External/manual
 requirements in `docs/linux-validation.md` remain NOT TESTED, with FW-01/05/13/20
 tracking completion. Continue the local demonstration package under EA-01; full
 portable Linux and product acceptance remain incomplete.
+
+## Component 26 — demonstration and acceptance coverage remain separate
+
+At `01ece3b`, the local recorded walkthrough passed 49 native/browser checks and
+24 supported-endpoint PQC checks (`docs/evidence/pr26-demo-summary.json`), with
+exact fixture cleanup and signature/hash verification. It does not execute all
+locked acceptance cohorts. The included scorecard is historical and preserves
+G14/G16 FAIL, G15's scoped local PASS and 17 NOT TESTED gates; it is not a fresh
+complete scorecard for the demonstration revision.
+
+Pressure/Escape dashboard streams and complete Vault telemetry remain UNKNOWN;
+component probes exist separately. No actual provider was called. Standard Linux,
+independent custody, whole-output accounting and complete scenario baseline parity
+remain untested/incomplete. Pack verification establishes hashes and native chain
+signatures, not physical effects anew, current state or independent custody.
+The CLI demo lease coordinates its own start/run commands; unrelated direct
+native CLIs still require owner serialization. Interrupted runs retain markers;
+complete automated crash recovery is not implemented. These bounded integration
+limits continue under EA-01 with FW-01/02/03/06/14/18/20, not a full acceptance PASS.
