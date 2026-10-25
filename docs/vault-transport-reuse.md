@@ -111,3 +111,24 @@ cleanup behavior above fixes it; prior source/evidence and failed reviewer
 samples remain retained. Tests now cover completed-response cleanup, finite
 admission, unexpected idle data, in-flight shutdown, and actual idle/age expiry.
 Subsequent native qualification and final-head review are required before merge.
+
+Cleanup correction qualification at `4d31a99`: 360 unit and 18 focused TLS tests
+PASS; 82 native resource and 23 native fault checks PASS. All 100 in-flight
+revocations passed (p95 99.124094 ms, maximum 114.653124 ms), along with 100 tamper
+trials and the same-connection native Vault proof. All owned cleanup and source
+hash checks passed. [Corrected-source evidence](evidence/vault-transport-cleanup-qualification.json)
+retains the failed cleanup regression and the new combined test-log hashes.
+
+Each timing cohort below contains 180 baseline and 180 protected exact measured
+responses, plus 36 separately retained warmups. They were run at different times
+under existing demo load; do not combine samples or infer a controlled speedup.
+
+| Revision and scope | Baseline p95 (ms) | Protected p95 (ms) |
+|---|---:|---:|
+| `b950fdd`, before pooling | 8.995672 | 184.926745 |
+| `58cde5f`, pooled before cleanup fix | 10.135789 | 163.637712 |
+| `4d31a99`, corrected cleanup | 8.981101 | 176.487258 |
+
+The last reduced cohort has 1865.096% overhead: **G16 remains FAIL**. The cleanup
+fix prevents a reproduced post-response exception; it is not proof of a uniform
+performance improvement. Final pushed-head independent review remains pending.

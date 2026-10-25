@@ -903,3 +903,13 @@ already capped at three. Full G16 and sustained-load qualification remain open.
 All pre-change timing samples and bounded profiling receipts are now published
 in `docs/evidence/vault-transport-prechange-diagnostics.json` without combining
 cohorts or changing any previous result.
+
+PR33 cleanup correction at `4d31a99` passes 360 unit, 18 focused TLS, 82 native
+resource and 23 native fault checks. It resolves the reproduced completed-response
+timeout with a failing-before/passing-after regression; all owned cleanup verified.
+The new 360/360 exact matched diagnostic gives p95 176.487258/8.981101ms protected/
+baseline, 1865.096% overhead. This differs from the earlier reduced cohorts and
+does not establish a uniform speedup. G16 remains FAIL, full acceptance incomplete.
+The startup failure remains UNKNOWN; finite admission, peer-byte arrival races,
+lazy idle disposal and sustained-load validation remain as documented. Source
+changed after initial review, so final-head review is required before merge.

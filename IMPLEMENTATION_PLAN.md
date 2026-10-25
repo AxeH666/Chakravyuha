@@ -820,3 +820,12 @@ and 18/18 focused TLS tests PASS (44.107s). Combined logs retain the summary,
 unlike the earlier separate empty stdout/nonempty stderr capture. Known-secret
 scan across 354 actual dedicated/fixture values found zero matches. Native reruns
 and final pushed-head review remain pending.
+
+PR33 corrected-source native qualification at `4d31a99`: 82 resource and 23 fault
+checks PASS, all cleanup/source checks verified. One hundred in-flight revocations
+passed (p95 99.124094ms, maximum 114.653124ms); all 100 tamper trials passed. The
+separate matched cohort returned 360/360 exact measured responses plus 36 warmups;
+p95 protected/baseline 176.487258/8.981101ms. G16 remains FAIL (1865.096% overhead).
+Earlier cohorts and failures remain separate. Evidence:
+`docs/evidence/vault-transport-cleanup-qualification.json`. Full acceptance remains
+incomplete; final-head review/merge pending, no new DRONA calls.

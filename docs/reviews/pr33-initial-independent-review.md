@@ -2,6 +2,29 @@
 
 Designated OpenCode DeepSeek V4.1 Flash 1017 reviewer; exact head `46ab0ee9439d304a05333b38796d6080ad6506a4`. This initial approval is superseded for merge by subsequent source changes and requires a new final-head review. The reviewer independently ran local tests and probes; native Docker results were author-provided, hash-bound evidence.
 
+Author disposition after the initial review (not an independent approval):
+
+- NB1 corrected at `4d31a99`: an expired cleanup returns the completed response
+  and disposes the socket. A new actual TLS regression failed before the fix
+  and passed after it; the independent review's 9/900 failed samples are retained.
+- NB2/NB3: narrow the documented idle-byte guarantee and state the 11-borrower
+  capacity ceiling explicitly. A twelfth borrower fails before send; no retry.
+- NB4: add regressions for completed-response expiry, admission capacity,
+  in-flight shutdown, delayed surplus idle bytes and real 2s/30s expiry.
+  Shared certificate-fixture setup remains a documented maintenance follow-up.
+- NB5/OBS2: publish all 396 pre-change timing rows and the separate profiling
+  failures/corrected receipts in `vault-transport-prechange-diagnostics.json`.
+- OBS1: new unit/TLS evidence uses combined logs; prior empty stdout hashes
+  remain accurate. OBS3: PR32's review record is now in the document map.
+- OBS4/OBS5: retain the current-oracle coupling and explicitly bounded lazy idle
+  disposal. Native reruns pass; these observations do not justify cached authority.
+
+Corrected runtime source passes 360 unit/18 TLS, 82 native resource and 23 native
+fault checks. New reduced timing evidence remains separate and still fails G16.
+Final pushed-head independent review is required before merge. Initial review
+and this disposition were recorded in the PR conversation; the implementation
+account is not represented as a separate human reviewer.
+
 ## Verdict
 
 **PASS-with-non-blocking-findings** — ready to merge at the reviewed head, with the follow-ups below. This is a component verdict only: **G16 remains FAIL**, full G01–G20/A–T/BO acceptance remains **INCOMPLETE**, and the startup failure remains **UNKNOWN**.

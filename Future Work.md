@@ -661,3 +661,12 @@ being corrected before merge, with failed and corrected local TLS evidence
 retained. Native regression and final-head independent review are prerequisites.
 The peer-data arrival race and bounded admission ceiling remain documented
 availability limits; no automatic replay or cached permission is introduced.
+
+PR33 cleanup defect — **resolved locally at `4d31a99`, final review pending**:
+360 unit/18 focused TLS and 82+23 native checks pass, with retained failed proof.
+FW-09/G16 stays **DEFERRED** for full latency qualification: the new reduced
+cohort is 176.487258ms protected versus 8.981101ms baseline (1865.096% overhead).
+Further measured database/Vault/evidence and load work is required. The shared
+TestCase certificate-setup helper remains a **DEFERRED** test-maintenance issue
+(PR33 NB4), without a known functional or security defect; extraction requires
+maintaining the actual TLS coverage rather than replacing it with doubles.
