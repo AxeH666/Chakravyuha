@@ -328,3 +328,9 @@ revoke latency with the audit append inside the global rotation/session fence.
 PR22/23 must use stable named cases and explicit cohort counts, and must not
 treat the event’s constant zero-byte construction assertion as a measurement.
 The native probe supplies separate observed evidence.
+
+PR17 observation update: signed Treasury timestamps/epochs and transport/framing
+fault tests are implemented; 500/500 registered benign encrypted reads and 33
+broker checks passed, including actual Vault outage/recovery. Runtime execution
+and complete 100-trial outcome cohorts remain PR18; FW-18 capacity/routed-load
+and FW-19 rollback remain DEFERRED. No full G14/G15/G20 or Linux claim.
