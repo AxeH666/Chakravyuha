@@ -216,7 +216,7 @@ class Router:
         # owner repairs it.
         try:
             self._checkpoint(row_hash, count)
-        except OSError as error:
+        except Exception as error:
             raise RouterFailure(f"transition committed but checkpoint update failed: {error}") from error
         return value
 
@@ -241,10 +241,14 @@ class Router:
                                     "ON CONFLICT(family) DO UPDATE SET route_version=excluded.route_version, hash=excluded.hash",
                                     (family, value["route_version"], row_hash))
             self.connection.execute("COMMIT")
-            self._checkpoint(row_hash, count)
         except Exception:
-            self.connection.execute("ROLLBACK")
+            if self.connection.in_transaction:
+                self.connection.execute("ROLLBACK")
             raise
+        try:
+            self._checkpoint(row_hash, count)
+        except Exception as error:
+            raise RouterFailure(f"retire committed but checkpoint update failed: {error}") from error
         return value
 
     @locked_method
@@ -301,10 +305,14 @@ class Router:
                                     "ON CONFLICT(family) DO UPDATE SET route_version=excluded.route_version, hash=excluded.hash",
                                     (family, restored["route_version"], row_hash))
             self.connection.execute("COMMIT")
-            self._checkpoint(row_hash, count)
         except Exception:
-            self.connection.execute("ROLLBACK")
+            if self.connection.in_transaction:
+                self.connection.execute("ROLLBACK")
             raise
+        try:
+            self._checkpoint(row_hash, count)
+        except Exception as error:
+            raise RouterFailure(f"rollback committed but checkpoint update failed: {error}") from error
         return restored
 
     @locked_method
@@ -349,6 +357,11 @@ class Router:
                 count += 1
                 if walk_hash == row_hash:
                     reached_target = True
+                elif not reached_target and envelope["value"].get("family") == family \
+                        and envelope["value"].get("kind") == "route":
+                    # A NEWER row exists for this family: the pointer is stale
+                    # (a downgrade or partial restore). Fail closed.
+                    raise RouterFailure("pointer is stale; a newer transition exists for this family")
             if not reached_target or expected_hash != "0" * 64:
                 raise RouterFailure("pointer row missing from history walk")
             if self.checkpoint_path is None or not Path(self.checkpoint_path).exists():
@@ -360,6 +373,10 @@ class Router:
         value = envelope["value"]
         if value.get("route_version") != route_version:
             raise RouterFailure("pointer and route row disagree")
+        if value.get("family") != family:
+            # A pointer repointed at another family's (valid) row is a family
+            # isolation break: the row may verify, but it is not this family.
+            raise RouterFailure("pointer references another family's route")
         return value
 
     # -- decision logic ----------------------------------------------------

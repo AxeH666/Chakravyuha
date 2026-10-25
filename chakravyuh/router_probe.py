@@ -358,9 +358,9 @@ def run():
         status, payload = workspace("f" * 64, "company")
         check("forged_token_denied", status == 401)
 
-        # 16. Routing never moved or restarted real infrastructure: the decoy
+        # 17. Routing never moved or restarted real infrastructure: the decoy
         #     and protected containers keep their exact recorded identities.
-        # 17. Operator retire un-routes explicitly; hostile certificate roles
+        # 18. Operator retire un-routes explicitly; hostile certificate roles
         #     cannot reach the wrong API surface; the decision log verifies.
         status, payload = operator("POST", "/router/routes/retire",
                                    {"family": family_a, "expect_version": current["route_version"]})

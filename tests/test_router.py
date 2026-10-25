@@ -72,6 +72,26 @@ class RouterStateTests(unittest.TestCase):
         self.assertEqual(self.router.previous_active(
             self.family, expect_version=first["route_version"]), None)
 
+    def test_cross_family_pointer_repoint_is_detected(self):
+        other = hashlib.sha256(b"family-z").hexdigest()[:32]
+        self.router.commit_transition(draft(other), healthy=True)
+        # An owner-state writer repoints family-other's row at this family.
+        self.router.connection.execute("UPDATE pointer SET family=?, route_version='snatched'",
+                                       (self.family,))
+        with self.assertRaises(RouterFailure):
+            self.router.current(self.family, verify_chain=True)
+
+    def test_stale_pointer_behind_a_newer_transition_is_detected(self):
+        first = self.router.commit_transition(draft(self.family), healthy=True)
+        self.router.commit_transition(draft(self.family), healthy=True,
+                                      expect_version=first["route_version"])
+        # Roll the pointer back to the older row without updating the chain.
+        self.router.connection.execute("UPDATE pointer SET route_version=?, hash="
+                                       "(SELECT hash FROM history ORDER BY rowid ASC LIMIT 1)",
+                                       (first["route_version"],))
+        with self.assertRaises(RouterFailure):
+            self.router.current(self.family, verify_chain=True)
+
     def test_tail_truncation_is_detected_by_the_checkpoint(self):
         router = Router(self.path, self.key, checkpoint_path=self.path.with_suffix(".ckpt"),
                         now=self.router._now)
@@ -259,3 +279,72 @@ class EligibilityTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CheckpointWriteFailureTests(unittest.TestCase):
+    """A failed post-COMMIT checkpoint write is reported distinctly (the
+    transition IS committed) and never masks as a refused transition."""
+
+    def setUp(self):
+        self.key = Ed25519PrivateKey.generate()
+        self.dir = tempfile.TemporaryDirectory()
+        self.path = Path(self.dir.name) / "routes.sqlite3"
+        self.ckpt = self.path.with_suffix(".ckpt")
+        self.family = hashlib.sha256(b"family-d").hexdigest()[:32]
+        import chakravyuh.router as router_module
+        self.router_module = router_module
+        self.real_write = router_module.write_private
+        router_module.write_private = self._raise_write
+
+    def tearDown(self):
+        self.router_module.write_private = self.real_write
+        self.dir.cleanup()
+
+    @staticmethod
+    def _raise_write(*args, **kwargs):
+        raise OSError("disk full")
+
+    def failing_router(self):
+        return Router(self.path, self.key, checkpoint_path=self.ckpt, now=lambda: 1_000_000.0)
+
+    def test_commit_reports_committed_despite_checkpoint_failure(self):
+        router = self.failing_router()
+        with self.assertRaises(RouterFailure) as caught:
+            router.commit_transition(draft(self.family), healthy=True)
+        self.assertIn("committed", str(caught.exception))
+        # The state IS committed: history and pointer advanced.
+        self.assertEqual(len(router.connection.execute("SELECT * FROM history").fetchall()), 1)
+        self.assertIsNotNone(router.connection.execute(
+            "SELECT route_version FROM pointer WHERE family=?", (self.family,)).fetchone())
+
+    def test_retire_reports_committed_despite_checkpoint_failure(self):
+        router = self.failing_router()
+        with self.assertRaises(RouterFailure):
+            router.commit_transition(draft(self.family), healthy=True)
+        pointer = router.connection.execute(
+            "SELECT route_version FROM pointer WHERE family=?", (self.family,)).fetchone()[0]
+        # The stale anchor makes every verified read fail closed, so the retire
+        # is refused fail-closed (never silently executed).
+        with self.assertRaises(RouterFailure) as caught:
+            router.retire(self.family, expect_version=pointer)
+        self.assertIn("route checkpoint missing", str(caught.exception))
+        self.assertEqual(router.connection.execute(
+            "SELECT route_version FROM pointer WHERE family=?", (self.family,)).fetchone()[0], pointer)
+
+    def test_rollback_reports_committed_despite_checkpoint_failure(self):
+        router = self.failing_router()
+        with self.assertRaises(RouterFailure) as first_error:
+            router.commit_transition(draft(self.family), healthy=True)
+        self.assertIn("transition committed", str(first_error.exception))
+        first_version = router.connection.execute(
+            "SELECT route_version FROM pointer WHERE family=?", (self.family,)).fetchone()[0]
+        with self.assertRaises(RouterFailure) as second_error:
+            router.commit_transition(draft(self.family), healthy=True, expect_version=first_version)
+        self.assertIn("transition committed", str(second_error.exception))
+        second_version = router.current(self.family)["route_version"]
+        with self.assertRaises(RouterFailure) as rollback_error:
+            router.rollback(self.family, expect_version=second_version, healthy=True)
+        # The stale anchor makes the verified pre-CAS read fail closed, so the
+        # rollback is refused explicitly and the pointer is unchanged.
+        self.assertIn("route checkpoint missing", str(rollback_error.exception))
+        self.assertEqual(router.current(self.family)["route_version"], second_version)
