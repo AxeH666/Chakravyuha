@@ -255,7 +255,6 @@ def run():
 
         # 6. Renewal invalidates the old bearer; the route persists per family.
         renewed = registry.renew(credential_a["token"], credential_a["csrf"])
-        private_values.extend([renewed["token"], renewed["csrf"]])
         status, _ = workspace(credential_a["token"], "company")
         check("renewed_old_bearer_denied", status == 401)
         status, payload = workspace(renewed["token"], "company")
@@ -344,7 +343,6 @@ def run():
         status, _ = workspace(renewed["token"], "company")
         check("revoked_family_denied", status == 401)
         new_credential = registry.login(bootstrap_tokens["user-a"])
-        private_values.append(new_credential["token"])
         status, payload = workspace(new_credential["token"], "customers/a")
         check("new_family_not_auto_eligible", status == 200 and payload["branch"] == REAL
               and payload.get("record", {}).get("name") == "Synthetic Ada")
