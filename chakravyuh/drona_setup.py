@@ -20,11 +20,7 @@ def directory():
     return files.private(root, directory=True)
 
 
-def store_key(read_secret=getpass.getpass):
-    root = directory()
-    target = root / "fireworks-api-key"
-    if target.exists() or target.is_symlink():
-        raise runtime.RuntimeFailure("credential already exists; refusing overwrite")
+def read_key(read_secret=getpass.getpass):
     # Refuse getpass's fallback to echoed stdin, including noninteractive use.
     if not sys.stdin.isatty():
         raise runtime.RuntimeFailure("interactive terminal required")
@@ -33,9 +29,18 @@ def store_key(read_secret=getpass.getpass):
         key = read_secret("Paste the dedicated DRONA Fireworks key (hidden): ").strip()
     if not re.fullmatch(r"[A-Za-z0-9_.~+/-]{16,510}={0,2}", key):
         raise runtime.RuntimeFailure("invalid credential format")
+    return key.encode("ascii")
+
+
+def store_key(read_secret=getpass.getpass):
+    root = directory()
+    target = root / "fireworks-api-key"
+    if target.exists() or target.is_symlink():
+        raise runtime.RuntimeFailure("credential already exists; refusing overwrite")
+    key = read_key(read_secret)
     fd = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
     with os.fdopen(fd, "wb") as stream:
-        stream.write(key.encode("ascii"))
+        stream.write(key)
         stream.flush()
         os.fsync(stream.fileno())
     files.sync_directory(root)
@@ -44,11 +49,15 @@ def store_key(read_secret=getpass.getpass):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=["store-key", "check"])
+    parser.add_argument("command", choices=["store-key", "replace-key", "check"])
     args = parser.parse_args()
     try:
-        if args.command == "store-key":
-            target = store_key()
+        if args.command in ("store-key", "replace-key"):
+            if args.command == "replace-key":
+                from chakravyuh.drona_auth_recovery import replace_key
+                target = replace_key(directory())
+            else:
+                target = store_key()
             print(f"Dedicated DRONA key stored privately at {target}. No provider call made.")
         else:
             target = directory() / "fireworks-api-key"

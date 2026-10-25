@@ -89,3 +89,11 @@ offline native cases pass at `d31a536`, with concurrent exact legitimate reads,
 real separately approved containment and verified cleanup. No paid DRONA calls
 have occurred. Final tests/review precede the already approved pilot and live
 cohort. The earlier execution notes above describe their historical revisions.
+
+
+PR30 and PR31 subsequently merged (`91e035c`, `120af24`). Full offline native
+rehearsal completed 210 cases; initial unknown precondition failure retained.
+First real Fireworks pilot at `120af24` returned HTTP401 for an invalid key.
+One attempt/USD0.008 reservation retained with unknown billing; zero live
+adversarial cases. PR32 adds reviewed bounded credential recovery before another
+pilot. This updates the earlier historical zero-call status without erasing it.

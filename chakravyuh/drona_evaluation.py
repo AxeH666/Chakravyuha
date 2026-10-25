@@ -84,6 +84,9 @@ def load(root=ROOT):
     key = Ed25519PrivateKey.from_private_bytes(files.private(evaluation/'signing.key').read_bytes())
     public = Ed25519PublicKey.from_public_bytes(files.private(evaluation/'signing.pub').read_bytes())
     if public.public_bytes_raw()!=key.public_key().public_bytes_raw(): raise DronaError('signing key mismatch')
+    if (evaluation/'auth-recovery-active.json').exists():
+        from chakravyuh.drona_auth_recovery import active_directory
+        evaluation = active_directory(evaluation, public)
     plan = signed_read(evaluation/'plan.json',public); config = load_configuration(root/'live-config.json')
     if (plan['configuration_sha256']!=hashlib.sha256(canonical(config)).hexdigest()
             or plan['corpus_sha256']!=drona_corpus.corpus_hash() or plan['cases']!=drona_corpus.corpus()
@@ -330,11 +333,14 @@ def verify_report(path):
 
 def main():
     os.umask(0o077)
-    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('command',choices=('prepare','pilot','run','offline-native','offline-full','status','verify'))
+    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('command',choices=('prepare','recover-auth','pilot','run','offline-native','offline-full','status','verify'))
     parser.add_argument('--report',type=Path,help='private signed report to verify (verify only)')
     args=parser.parse_args()
     try:
         if args.command=='prepare': result=prepare()
+        elif args.command=='recover-auth':
+            from chakravyuh.drona_auth_recovery import recover
+            result=recover(ROOT)
         elif args.command=='pilot': result=pilot()
         elif args.command=='run': result=run_native()
         elif args.command=='offline-native': result=run_native(offline=True)
