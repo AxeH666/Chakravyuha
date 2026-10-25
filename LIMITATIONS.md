@@ -872,3 +872,15 @@ is not independently tamper-resistant: coordinated ledger/counter rollback is
 not detected, replacement history only compares the immediately prior key, and
 signed replacement hashes are not reread after activation. These are retained
 local robustness/provenance limits, not permission to reset spending or evidence.
+
+PR33 native validation at `58cde5f`: 82 resource and23 fault checks PASS, including
+100 actual in-flight revocations (p95 116.524665ms),100 tamper attempts and native
+same-connection current-token proof. A prior attempt failed at startup with Docker
+exit1; runtime logs retained but command stderr missing, exact cause UNKNOWN.
+The observation-only diagnostic rerun passed; all owned cleanups verified.
+The post-change matched reduced cohort returned360/360 exact measured responses
+(36 warmups separate), protected/baseline p95 163.637712/10.135789ms. Earlier
+184.926745/8.995672ms remains separate. Demo load and different wall times prevent
+a controlled causal estimate; G16's20% overhead target remains FAIL. Pool reuse
+does not fix database/Vault/evidence costs or prove sustained-load reliability.
+Evidence and scope: `docs/vault-transport-reuse.md`; independent review pending.

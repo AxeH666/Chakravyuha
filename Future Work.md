@@ -646,3 +646,11 @@ of retained replacement records and clearer test naming. Needed for stronger
 local tamper/provenance assurance; require focused tests and reviewed migration
 without touching/resetting actual spend. Current recovery remains one fresh-key
 replacement and one pilot within the original allocation.
+PR33 validation follow-up — FW-09/G16 remains **DEFERRED** for the full latency
+target and formal cohort. At `58cde5f`, bounded Vault connection reuse passes
+355 unit,82 native resource and23 native fault checks. Reduced matched protected
+p95 is163.637712ms versus10.135789ms baseline, still above the20% overhead limit.
+Next prerequisites: measured database/Vault/evidence attribution, frozen load
+conditions and original full denominators. Initial startup Docker exit1 remains
+**NOT TESTED** for root cause: preserve private logs and capture command stderr
+on any recurrence. Native Linux and independent custody prerequisites are unchanged.

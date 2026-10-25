@@ -795,3 +795,13 @@ Seven new real localTLS tests pass together with six existing deadline tests.
 Fresh native regression at pre-change `b950fdd` passed all23 forged/substituted/
 held-transaction checks and exact cleanup. Native post-change verification and
 matched diagnostic remain pending. No gate or boundary has been weakened.
+
+PR33 validation update at `58cde5f`: 355 unit, 13 focused TLS, 82 native resource
+and 23 native fault checks PASS. The native resource suite includes 100 in-flight
+revocations and 100 tamper trials. Same-connection native Vault audit proof passes.
+Initial startup Docker exit1 remains UNKNOWN and retained; diagnostic rerun and
+all fixture cleanups verified. Separate matched 180+180 exact requests yield
+p95 163.637712/10.135789 ms protected/baseline, versus earlier184.926745/8.995672 ms.
+Both are reduced diagnostic cohorts under demo load; G16 remains FAIL. See
+`docs/vault-transport-reuse.md` and its qualification artifact. Final pushed-head
+independent review/merge pending; full acceptance incomplete, no new DRONA calls.

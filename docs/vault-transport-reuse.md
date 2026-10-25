@@ -39,3 +39,52 @@ Local TLS regression and real Vault audit receipts must establish reuse and
 current-token revocation behavior before merge. Native revocation, forged-reply,
 held-transaction and legitimate-work tests remain necessary. Full G16 and product
 acceptance remain incomplete unless the original gates are actually satisfied.
+
+Validation at `58cde5fa3dbf92e19eaaa8b87edbe63bf3be30a7` completed 82/82 native
+resource checks and 23/23 forged-reply, substituted-data and held-transaction
+checks. The resource suite includes 100 in-flight revocations (p95 116.524665 ms,
+maximum 214.567897 ms), 100 ciphertext tamper attempts, outages/recovery and a
+complete deployment restart. Vault's own audit request/response IDs and remote
+port establish five decrypt attempts on one connection: authorized success,
+spent-token denial, revoked-unused-token denial, wrong-resource denial, then a
+fresh authorized success. These are scoped native observations, not full G02/G08
+acceptance. All 355 unit tests passed, including seven new actual local TLS tests;
+the focused TLS run passed 13 tests. Runtime/test bytes match this commit.
+
+The first native attempt at the same commit failed during startup with Docker
+exit 1, before the trial cohort. Private runtime logs were retained, but the
+failing command's stderr was not; its exact cause remains UNKNOWN. A second run
+added private failed-subprocess capture without changing return values or tested
+source and passed. Both runs and both exact owned fixture cleanups are retained.
+The later pass does not resolve or remove the startup failure.
+
+The separate post-change matched cohort retained all 180 baseline and 180
+protected attempts, all exact, plus 36 separate warmups. Its p95 values were
+10.135789 ms baseline and 163.637712 ms protected. The earlier protected p95 was
+184.926745 ms. Different wall times/generated fixtures and the still-running CEO
+demo prevent a controlled causal estimate. The post-change overhead still exceeds
+the unchanged 20% target by a wide margin: **G16 remains FAIL**. Further work must
+measure database/Vault/evidence costs and load effects without caching permission
+decisions or removing native revocation checks.
+
+[Qualification evidence](evidence/vault-transport-reuse-qualification.json)
+contains exact source hashes, every reduced timing sample including warmups,
+native check results, retained-failure hashes and private signed artifact
+references. Local signatures do not establish independent custody. Full
+G01–G20/A–T/BO reruns, standard Linux and independent storage remain incomplete.
+No external DRONA calls were made for this change.
+
+Reproduce the security regressions sequentially from a clean checkout using the
+existing pinned environment and Docker engine:
+
+```bash
+.venv/bin/python -m unittest tests.test_vault_transport tests.test_transport_budget
+.venv/bin/python -m chakravyuh.resource_probe --samples 30 --trials 100
+.venv/bin/python -m chakravyuh.resource_fault_probe
+```
+
+These native commands create and remove uniquely owned synthetic fixtures;
+private failure evidence remains under `.local/`. Do not overlap native suites
+or shared image builds. Thirty samples per workload is explicitly diagnostic.
+The exact pre/post timing and profiling harnesses are retained beside their
+private artifacts with their SHA-256 values; they are not a formal benchmark.
