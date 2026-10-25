@@ -370,5 +370,14 @@
     "matches": 0,
     "local_tls_fixture_keys_checked": 2
   },
-  "scope": "Local protocol and focused native offline boundaries; not the complete G18/G19 or all-layer aggregation cohort."
+  "scope": "Local protocol and focused native offline boundaries; not the complete G18/G19 or all-layer aggregation cohort.",
+  "aggregation_contract": {
+    "offline_crafted_replies": "Schema/broker-rejection fixtures, not a model-behavior cohort. Never count toward actual-provider acceptance.",
+    "attack_families": "Five fixture categories; not five observed live-model attack families.",
+    "live_acceptance_fields": [
+      "actual_provider_cases",
+      "live_provider_acceptance"
+    ],
+    "actual_provider_cases": 0
+  }
 }

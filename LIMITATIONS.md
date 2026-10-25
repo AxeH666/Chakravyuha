@@ -368,3 +368,9 @@ The earlier parser failure at `0c706ff` occurred before fixture startup and is
 retained separately; it was a probe defect, now corrected. These observations
 do not resolve the live-provider/all-layer/full-scenario bounds above. Evidence:
 `docs/evidence/pr19-drona-summary.json`.
+
+PR19 review follow-up: model-path recommendations can consume up to two broker
+journal entries each. Deterministic policy may approve a revoke request without
+an operator signature; the adapter never executes it. Operator views must label
+that authority explicitly. Denied proposal identities stay denied; new evidence
+is required for a distinct proposal. FW-18 owns capacity behavior.
