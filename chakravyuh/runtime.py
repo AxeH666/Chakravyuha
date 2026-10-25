@@ -307,7 +307,9 @@ def verify() -> dict:
             parked.rename(key)
         report["source_inputs"] = {str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest()
                                    for path in [COMPOSE, ROOT / "runtime/Dockerfile", ROOT / "runtime/transport.py",
-                                                ROOT / "runtime/probe.py", Path(__file__)]}
+                                                ROOT / "runtime/probe.py", ROOT / ".dockerignore",
+                                                ROOT / "chakravyuh/__init__.py",
+                                                ROOT / "chakravyuh/transport_budget.py", Path(__file__)]}
         report["component_result"] = "PASS" if all(checks.values()) else "FAIL"
     finally:
         cleanup_errors = []

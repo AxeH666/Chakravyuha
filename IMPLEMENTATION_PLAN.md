@@ -18,6 +18,14 @@ encoded-credential leaks. Remediation at `a6842ac` passes 321 unit / 36 local TL
 checks, including a real final-write failure fixture. Before-fix failures and
 corrected evidence are retained separately. Final pushed-head review remains
 pending; see `docs/reviews/pr28-initial-review.md`.
+PR #28 subsequently passed final-head DeepSeek review at `b8e20c7`, including
+independent 321-unit / 36-TLS reruns, and merged as `16530f7`; both feature
+branches are deleted. See `docs/reviews/pr28-independent-review.md` for retained
+non-blocking follow-ups. PR29 now corrects reproduced base-image missing-import
+and restrictive-source failures plus host-bytecode context contamination.
+PR29 tested `b9145d3`: 43 checks across six cold image builds, 26 native transport
+checks and 321 unit tests PASS. Exact source-tree equivalence across ordinary /
+restrictive modes and owned cleanup verified; final-head review pending.
 Cost accounting/frozen live runner remain required. No live
 DRONA calls or new security-acceptance PASS are claimed.
 

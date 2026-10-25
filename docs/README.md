@@ -26,6 +26,7 @@
 | `docs/escape-barrier.md` | Network boundary, exact allowed flows, quarantine, native counters and protocol/path evidence; keep unsupported checks explicit |
 | `docs/trap-chamber.md` | Immutable sandbox identities, actual lifecycle, filesystem/privilege boundaries, failure handling and reset evidence |
 | `docs/runtime.md` | Actual Docker/TLS commands and runtime observations |
+| `docs/image-source-qualification.md` | Serial committed-source cold builds, checkout-mode/cache regressions and source/image comparison limits |
 | `docs/evidence-format.md` | Actual producer/validator contract and limitations; update with schema changes |
 | `docs/reviews/` | Self-review and independent-review provenance; identify tested commit and scope accurately |
 | `tools/independent_review.py` | Assembles and dispatches independent PR reviews with DeepSeek V4.1 Flash 1017 (Fireworks) per PA-04; requests retained under ignored `.local/review-requests/` |

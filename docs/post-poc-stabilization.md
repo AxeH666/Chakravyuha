@@ -72,3 +72,11 @@ at `1ac0a25` preserved the same gate states and verified the new local signature
 execution. Evidence remains in `.local/stabilization-20261026/historical-scorecard/`.
 The public endpoint also negotiated verified TLS 1.3 without credentials or an
 HTTP/model request; this proves connectivity, not authenticated compatibility.
+
+PR #28 merged as `16530f7` after exact-head DeepSeek approval at `b8e20c7`;
+reviewer independently reran 321 unit / 36 local TLS checks. The next focused
+build correction at `b9145d3` passes six cold-build source comparisons (43 checks),
+26 native transport checks and 321 unit tests. It repairs two reproduced base
+image failures and excludes host caches; see `image-source-qualification.md`.
+Final build PR review remains pending. Native Linux and full gate qualification
+remain untested. Cost/corpus work and PR28 non-blocking pre-live follow-ups follow.

@@ -4,5 +4,8 @@ WORKDIR /opt/chakra
 COPY runtime/requirements.txt ./requirements.txt
 RUN pip install --no-cache-dir --require-hashes -r requirements.txt
 COPY chakravyuh/pqc_endpoint.py ./pqc_endpoint.py
+# Only public source is present here; private endpoint state is created later.
+RUN find /opt/chakra -type d -exec chmod 0755 {} + \
+    && find /opt/chakra -type f -exec chmod 0644 {} +
 USER 1000:1000
 CMD ["python", "pqc_endpoint.py", "hold"]

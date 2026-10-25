@@ -12,7 +12,8 @@ Use Python 3.12+ and the frozen development environment for the complete tests.
 
 For the owner-selected Fireworks DRONA candidate, follow
 [private key setup](docs/drona-fireworks-activation.md). Key entry makes no API
-call; live evaluation requires the explicit PA-01 budget/data approval.
+call. PA-01 budget/data approval is recorded; cost accounting and the frozen
+live evaluation remain prerequisites before the first paid call.
 
 ```sh
 uv sync --frozen
@@ -34,10 +35,12 @@ See [evidence format](docs/evidence-format.md) for producer requirements.
 See [documentation map](docs/README.md), [deferred work](Future%20Work.md) and
 [pending owner answers](pending_answers.md) for ongoing tracking.
 A real container/TLS foundation is available; see [runtime commands and evidence](docs/runtime.md).
+Fresh image source validation is described in [cold-build qualification](docs/image-source-qualification.md).
 Start the local presentation with `.venv/bin/python -m chakravyuh.demo start`.
 See the [CEO demonstration runbook](docs/ceo-demo.md) for preflight, registered
 reset, a fresh recorded walkthrough and signed export. Live DRONA remains offline
-until PA-01 provider/data/budget approval; no provider is silently substituted.
+while the approved provider's accounting and evaluation prerequisites are completed;
+no provider is silently substituted.
 
 The [Silent Watchman recorder](docs/evidence-recorder.md) documents actual ingestion,
 integrity/copy verification, startup and local integration commands.
