@@ -68,7 +68,9 @@ pushed head fa930120de8 (source fingerprints in the report match that head),
 including100/100 coherent trials,10/10 legitimate reads and510 signed owner
 observations. See `evidence/pr14-final-world.json` (exact-head; earlier runs
 pr14-world-self and pr14-world-corrected record intermediate source states).
-Independent review at the exact head returned PASS-with-non-blocking-findings
+Independent review at de0f8a5 returned PASS-with-non-blocking-findings; the
+delta re-review at fa93012 returned REQUEST-CHANGES (evidence traceability
+only) and its corrections landed at fc14365
 (docs/reviews/pr14-independent-final-head-review.md). EA-01 permits continued
 construction with the PR13 availability limitation; no full product scorecard
 PASS is claimed.

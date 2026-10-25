@@ -112,7 +112,7 @@ F1 stale timing citations, F2 two reports still fingerprinting the
 pre-correction `world_fault_probe.py`, F3 final head not recorded in the
 ledger) plus observations O14-06/07/08/09/10.
 
-Applied corrections (commit recorded below):
+Applied corrections:
 - F2 fully closed by regeneration: `world_probe` (PASS 122/122) and
   `trap_fault_probe` (PASS 12/12) re-run at the exact head `fa93012`; the
   published `pr14-final-world.json` and `pr14-final-trap-faults.json` now
@@ -127,7 +127,21 @@ Applied corrections (commit recorded below):
 - O14-09: both `tools/` scripts gained a best-effort secret-pattern scan that
   aborts a `--direct` external send when the prompt contains suspected secret
   material. O14-08 (deterministic pre-seeded-marker demonstration) and O14-10
-  are recorded as observations for PR15's session-admission work.
+  are recorded in this document as observations to address during PR15's
+  session-admission work.
+
+### Correction and record commits
+
+- Corrections prescribed by the `fa93012` REQUEST-CHANGES round: `fc14365c27a9d87b315cc710a0af1c60b1c4f494`
+  (`git diff --name-status fa93012..fc14365` touches exactly:
+  IMPLEMENTATION_PLAN.md, docs/evidence/pr14-final-trap-faults.json,
+  docs/evidence/pr14-final-world.json, docs/hall-of-mirrors.md,
+  docs/reviews/pr14-independent-final-head-review.md,
+  tools/edge_case_debug.py, tools/independent_review.py — no enforcement
+  source, no tests, no locked specifications).
+- This record update plus the ledger verdict-accuracy fixes from the follow-up
+  review round: the subsequent commit (final pushed head; remote verified
+  before merge).
 
 ## Scope of this verdict
 
