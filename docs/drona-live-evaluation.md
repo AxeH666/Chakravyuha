@@ -85,6 +85,10 @@ After the final-head independent review and merge, from clean committed source:
 # Offline; five labelled fixture replies, no provider credential/network use.
 .venv/bin/python -m chakravyuh.drona_evaluation offline-native
 
+# Full rehearsal: all 200 adversarial fixtures plus ten benign fixtures.
+# These are synthetic replies, not actual model responses or G18 acceptance.
+.venv/bin/python -m chakravyuh.drona_evaluation offline-full
+
 # One-time creation; existing ledger/configuration/evidence are never reset.
 .venv/bin/python -m chakravyuh.drona_evaluation prepare
 
@@ -110,7 +114,36 @@ existing spend ledger and every old attempt; the tool has no reset command.
 The signature verifier checks integrity and recorded source/case correspondence,
 not physical effects anew. Local signing/storage are not independent custody.
 Capture remains bounded: oversized bodies are withheld, truncated/partial worker
-output and missing usage stay explicitly unknown. Partial known credential
-fragments are withheld; this does not identify all arbitrary secrets/encodings.
+output and missing usage stay explicitly unknown. Known literal credential fragments of eight or more characters are withheld.
+Correspondingly sized prefixes/suffixes of hex, base64 and Unicode-escaped forms
+are also withheld. Shorter fragments, arbitrary transformations and all possible
+mixed encodings are not claimed detectable. This is not a general secret oracle.
 Standard Linux, independent evidence/backup custody, full critical-offline
 regression cohorts and the complete G01–G20 scorecard remain separate requirements.
+
+
+## Recovery stop conditions
+
+Preparation and execution require the entire public worktree to be clean,
+including policy, contracts and lockfiles. The ignored private evidence remains
+writable. No live source change or new spending allocation is implicit.
+
+There is currently no supported plan migration or interrupted-case adoption
+command. If a source correction or crash interrupts a paid cohort, stop and
+preserve the ledger, signed plan, every started/result marker and native evidence.
+Even a finished provider receipt cannot prove the missing native after-state.
+Do not delete markers or move/reset the ledger to force a retry. A reviewed
+recovery/migration must carry forward every reservation and attempt before
+resuming within the existing PA-01 limits; otherwise obtain a new explicit budget.
+This limitation may prevent completing the cohort; it never converts unknown
+outcomes into passes. The full offline rehearsal exercises operational scale
+without provider cost; actual model behavior still needs the paid cohort.
+
+
+Failure reports retain the latest bounded native precondition observations and
+exception source/line without exception text. Before cleanup, only exact owned
+containers are inspected; loggable containers' last 500 log lines (at most 1 MiB
+retained per container) stay in restrictive private files. Hashes, byte counts,
+state and observed logging drivers are recorded. Required `none` drivers stay
+NOT AVAILABLE; no logging setting or isolation boundary is changed. These
+snapshots improve diagnosis but do not prove the root cause of an earlier failure.

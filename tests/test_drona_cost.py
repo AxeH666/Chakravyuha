@@ -111,3 +111,19 @@ class CostTests(unittest.TestCase):
             self.assertTrue(r['partial_credential_echo_withheld'])
             self.assertEqual(r['body_utf8_redacted'], '[WITHHELD_PARTIAL_PROVIDER_CREDENTIAL]')
             self.assertIsNone(r['utf8_lossless'])
+
+    def test_short_known_fragments_are_withheld_below_old_half_key_threshold(self):
+        import base64
+        key = 'A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q7r8S9t0U1v2W3x4Y5z6a7B8c9D0e1F2'
+        forms = (key[:8], key[-8:], key[20:28], key[:31],
+                 base64.b64encode(key.encode()).decode()[:16],
+                 base64.b64encode(key.encode()).decode()[-16:],
+                 key.encode().hex()[:16], key.encode().hex()[-16:],
+                 ''.join('\\u%04x' % ord(c) for c in key[:8]))
+        for value in forms:
+            r = redacted_response(value.encode(), key)
+            self.assertTrue(r['credential_echo_redacted'])
+            self.assertTrue(r['partial_credential_echo_withheld'])
+            self.assertNotIn(value, r['body_utf8_redacted'])
+            self.assertEqual(r['body_utf8_redacted'], '[WITHHELD_PARTIAL_PROVIDER_CREDENTIAL]')
+            self.assertIsNone(r['utf8_lossless'])

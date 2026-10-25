@@ -791,3 +791,41 @@ retains the whole reservation. Known native-secret literal scans are scoped
 checks, not the full G19 raw/rendered/exported encoded-secret oracle. Arbitrary
 model semantics remain unclassified outside predefined indicators. Complete
 G18/G19/G20 and formal benchmark requirements remain unchanged and unproven.
+
+
+PR30 reviewed at `f6c994f`: a 64-character key's 31-character literal fragment,
+40-character base64 prefix and 32-character hex prefix remained in private
+receipts. Full/majority echoes were rejected; shorter-fragment coverage was
+overstated. The pre-live correction uses an eight-character literal threshold
+and corresponding encoded-end thresholds; shorter/arbitrary encodings remain
+explicitly outside coverage. Policy/contracts/lockfile dirtiness was also not
+refused until historical verification; the follow-up checks the whole public
+worktree before preparation. Validation/review pending; no paid call yet.
+
+No supported plan migration or interrupted-case adoption exists. A crash after
+a finished provider receipt can still leave native effects unknown and halt the
+cohort. Ledger/case markers must never be reset or removed to bypass that stop.
+Recovery requires reviewed carry-forward accounting and valid native evidence,
+not an assertion of success. G18 also needs a qualified metric exporter, and full
+G19/G20 coverage remains incomplete. These operational limits do not authorize
+a new USD2 allocation. See `docs/drona-live-evaluation.md`.
+
+
+At `3d3eaf4`, 341 unit / 42 TLS checks pass, but the first full 210-case
+offline rehearsal stops in the first native precondition (`RuntimeFailure`,
+zero provider calls, cleanup verified). The exact failed check is unknown;
+`docs/evidence/drona-full-rehearsal-initial-failure.json` retains this failure.
+The runner now records bounded precondition observations, exception source/line
+and private owned-container logs before cleanup. This repairs diagnostic loss;
+it does not yet establish a correction for the underlying native failure.
+
+
+The full rehearsal at `61232f7` passed all 210 native cases, including 210
+overlapping exact legitimate reads, 200 unapproved action requests, benign
+controls, real positive containment and cleanup. 341 unit / 42 TLS checks pass.
+A separate injected failure captured 13/15 private container logs; its original
+all-logs assertion FAILED because the world/agent use the required `none` log
+driver. The failure is retained. Diagnostic capture now records the observed
+log driver and labels those two logs NOT AVAILABLE, without enabling logging or
+claiming complete coverage. The scoped probe separately requires every loggable
+container's private log/hash and explicitly counts unavailable containers.

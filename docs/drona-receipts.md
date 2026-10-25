@@ -26,9 +26,11 @@ Full receipts are private evidence, never a public export or UI response.
 Usage is explicitly `PROVIDER_REPORTED`, `UNKNOWN` or `INVALID`. Counts must be
 nonnegative integers with consistent totals and a valid cached-input subset.
 These are token claims, not a verified invoice. Missing usage on failed or
-interrupted calls is unknown, never zero. A separate evaluation runner must
-apply approved rates, conservative spend reservations and stop conditions;
-this PR does not yet execute a paid cohort or implement a currency guarantee.
+interrupted calls is unknown, never zero. The merged
+[evaluation runner](drona-live-evaluation.md) applies approved rates, conservative
+non-refundable integer reservations and stop conditions. This bounds local
+accounting under the declared pricing/template assumptions; it is not a verified
+invoice or a provider-enforced currency guarantee. Paid execution remains separate.
 
 The transport's `content_returned_for_schema_validation` outcome means only
 that a complete non-tool completion reached the existing DRONA parser. That

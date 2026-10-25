@@ -720,3 +720,43 @@ response requires final-head confirmation before merge; that confirmation and
 merge will be recorded on the corrective PR/private closure. This is no new component.
 See [CEO validation](docs/ceo-validation-2026-10-25.md). Original failures and
 unknown Compose startup cause remain; full product acceptance stays incomplete.
+
+
+PR #30 merged as `91e035c` after final-head DeepSeek PASS-with-non-blocking-findings
+at `f6c994f`; feature branches deleted/pruned. Review independently passed 333
+unit tests and verified 166 source hashes and retained TLS/native artifacts.
+Current `fix/drona-prelive-qualification` addresses shorter key fragments and
+complete public-source freezing, adds hermetic pilot/failure/resume/tamper tests
+and full 210-case offline rehearsal mode. Focused 22 tests pass in development;
+committed full validation and independent review remain pending. Paid calls zero.
+See `docs/reviews/pr30-independent-review.md`; G18/G19/G20 remain incomplete.
+
+
+At `3d3eaf4`, 341 unit / 42 TLS checks pass, but the first full 210-case
+offline rehearsal stops in the first native precondition (`RuntimeFailure`,
+zero provider calls, cleanup verified). The exact failed check is unknown;
+`docs/evidence/drona-full-rehearsal-initial-failure.json` retains this failure.
+The runner now records bounded precondition observations, exception source/line
+and private owned-container logs before cleanup. This repairs diagnostic loss;
+it does not yet establish a correction for the underlying native failure.
+
+
+The full rehearsal at `61232f7` passed all 210 native cases, including 210
+overlapping exact legitimate reads, 200 unapproved action requests, benign
+controls, real positive containment and cleanup. 341 unit / 42 TLS checks pass.
+A separate injected failure captured 13/15 private container logs; its original
+all-logs assertion FAILED because the world/agent use the required `none` log
+driver. The failure is retained. Diagnostic capture now records the observed
+log driver and labels those two logs NOT AVAILABLE, without enabling logging or
+claiming complete coverage. The scoped probe separately requires every loggable
+container's private log/hash and explicitly counts unavailable containers.
+
+
+Pre-live follow-up final validation at `3459f3b`: 341 unit / 42 TLS checks PASS;
+full offline native rehearsal at `61232f7`: 210/210 cases and overlapping exact
+legitimate reads, actual positive containment and cleanup PASS. Final controlled
+failure diagnostics capture 13 loggable containers and explicitly retain two
+disabled log drivers as unavailable; scoped checks/signatures/cleanup pass.
+Both earlier failures remain. Exact provenance/delta and unresolved limitations:
+`docs/evidence/drona-prelive-qualification.json`, `docs/reviews/pr31-self-review.md`.
+Independent final-head review pending; live G18/G19 and full G20 NOT TESTED.
