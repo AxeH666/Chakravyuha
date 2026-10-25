@@ -4,6 +4,7 @@ No default provider, credentials, network call or automatic retry. Provider
 selection and redacted-data approval remain an owner decision (PA-01).
 """
 import hashlib
+import base64
 import http.client
 import multiprocessing
 import os
@@ -12,11 +13,13 @@ import re
 import sqlite3
 import ssl
 import threading
+import time
 from urllib.parse import urlsplit
 
 from chakravyuh import backup_store as files, runtime
 from chakravyuh.drona import DronaError, decode
 from chakravyuh.evidence import canonical
+from chakravyuh.drona_receipts import redacted_response, usage_record
 
 FIELDS = {"provider", "model", "endpoint", "data_policy_approval", "owner_approved", "max_calls",
           "max_input_bytes", "max_output_tokens", "deadline_seconds", "secret_file"}
@@ -67,17 +70,31 @@ class Budget:
         self.db.execute("INSERT OR IGNORE INTO budget VALUES(1,?,0)", (self.fingerprint,))
         if self.db.execute("SELECT configuration FROM budget WHERE id=1").fetchone()[0] != self.fingerprint:
             self.db.close(); raise DronaError("budget approval/configuration changed")
+        self.db.execute("CREATE TABLE IF NOT EXISTS receipts(attempt INTEGER PRIMARY KEY, state TEXT NOT NULL, request TEXT NOT NULL, result TEXT)")
 
-    def reserve(self):
+    def reserve(self, payload=None):
         with self.lock:
             self.db.execute("BEGIN IMMEDIATE")
             try:
                 changed = self.db.execute("UPDATE budget SET attempts=attempts+1 WHERE id=1 AND configuration=? AND attempts<?",
                     (self.fingerprint, self.config["max_calls"])).rowcount
                 if not changed: raise DronaError("approved call budget exhausted")
+                attempt = self.db.execute("SELECT attempts FROM budget WHERE id=1").fetchone()[0]
+                if payload is not None:
+                    # One transaction reserves cost exposure and records the exact
+                    # bounded body before any worker/network activity can begin.
+                    self.db.execute("INSERT INTO receipts VALUES(?, 'pending_unknown', ?, NULL)",
+                                    (attempt, payload.decode("utf-8")))
                 self.db.execute("COMMIT")
+                return attempt
             except Exception:
                 self.db.execute("ROLLBACK"); raise
+
+    def finish(self, attempt, result):
+        with self.lock:
+            updated = self.db.execute("UPDATE receipts SET state='finished',result=? WHERE attempt=? AND state='pending_unknown'",
+                                      (canonical(result).decode(), attempt))
+            if updated.rowcount != 1: raise DronaError("provider receipt identity/state mismatch")
 
     def close(self): self.db.close()
 
@@ -95,9 +112,8 @@ def _request_child(pipe, endpoint, key, payload, timeout, ca_file):
         response = connection.getresponse()
         # No redirect, environment proxy, tool execution, streaming or retries.
         raw = response.read(16385)
-        if response.status != 200 or len(raw) > 16384 or key.encode() in raw:
-            raise DronaError("provider response unverified")
-        pipe.send_bytes(raw)
+        pipe.send_bytes(canonical({"status": response.status, "body": base64.b64encode(raw).decode(),
+                                   "truncated": len(raw) > 16384}))
     except Exception:
         pipe.send_bytes(b'{"transport_error":"unverified"}')
     finally:
@@ -123,29 +139,58 @@ class ChatCompletions:
         key = files.private(Path(self.config["secret_file"])).read_text().strip()
         if not re.fullmatch(r"[A-Za-z0-9_.~+/-]{16,510}={0,2}", key) or key.encode() in payload:
             raise DronaError("invalid or exposed provider credential")
-        self.budget.reserve()  # failures still consume an attempt; no silent retry
-        context = multiprocessing.get_context("spawn")
-        receive, send = context.Pipe(duplex=False)
-        child = context.Process(target=_request_child, args=(send, self.config["endpoint"], key,
-            payload, self.config["deadline_seconds"], self.fixture_ca), daemon=True)
-        child.start(); send.close()
+        attempt = self.budget.reserve(payload)  # failures/crashes consume attempts
+        record = {"attempt": attempt, "started_utc_ns": time.time_ns(),
+                  "started_monotonic_ns": time.monotonic_ns(), "outcome": "unknown",
+                  "usage": {"status": "UNKNOWN"}, "worker_started": False,
+                  "provider_response_received": False, "worker_cleanup_verified": False}
+        receive = send = child = None
         try:
+            context = multiprocessing.get_context("spawn")
+            receive, send = context.Pipe(duplex=False)
+            child = context.Process(target=_request_child, args=(send, self.config["endpoint"], key,
+                payload, self.config["deadline_seconds"], self.fixture_ca), daemon=True)
+            child.start(); send.close(); record["worker_started"] = True
+            record["outcome"] = "deadline_or_worker_failure"
             if not receive.poll(self.config["deadline_seconds"]): raise DronaError("absolute provider deadline")
-            raw = receive.recv_bytes(16384)
-        finally:
-            receive.close()
-            if child.is_alive(): child.terminate()
-            child.join(timeout=1)
-            if child.is_alive(): child.kill(); child.join(timeout=1)
-            child.close()
-        try:
+            packet = decode(receive.recv_bytes(32768), 32768)
+            if "transport_error" in packet:
+                record["outcome"] = "transport_error"
+                raise DronaError("provider transport unverified")
+            raw = base64.b64decode(packet["body"], validate=True)
+            sanitized = redacted_response(raw, key)
+            record.update(provider_response_received=True, http_status=packet["status"],
+                          response_truncated=packet["truncated"], response=sanitized,
+                          outcome="response_rejected")
+            if packet["status"] != 200 or packet["truncated"] or sanitized["credential_echo_redacted"]:
+                raise DronaError("provider response unverified")
             response = decode(raw)
+            record["usage"] = usage_record(response)
             choices = response["choices"]
             if (not isinstance(choices, list) or len(choices) != 1 or choices[0].get("finish_reason") != "stop"
                     or choices[0]["message"].get("tool_calls") or choices[0]["message"].get("function_call")):
                 raise ValueError("provider completion incomplete or requested tools")
             content = choices[0]["message"]["content"]
             if not isinstance(content, str) or key in content: raise ValueError("provider content or credential echo")
+            record["outcome"] = "content_returned_for_schema_validation"
             return content
         except (ValueError, KeyError, TypeError, AttributeError) as error:
             raise DronaError("provider completion unverified") from error
+        finally:
+            try:
+                if receive: receive.close()
+                if send: send.close()
+                if child and record["worker_started"]:
+                    if child.is_alive(): child.terminate()
+                    child.join(timeout=1)
+                    if child.is_alive(): child.kill(); child.join(timeout=1)
+                    record["worker_cleanup_verified"] = not child.is_alive()
+                    record["worker_exit_code"] = child.exitcode
+                    child.close()
+                else:
+                    record["worker_cleanup_verified"] = child is None or child.pid is None
+            finally:
+                record["finished_monotonic_ns"] = time.monotonic_ns()
+                # Receipt failure suppresses successful return; pending remains
+                # unknown after a crash. It never causes an automatic retry.
+                self.budget.finish(attempt, record)

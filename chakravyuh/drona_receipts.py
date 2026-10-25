@@ -1,0 +1,52 @@
+"""Bounded provider receipt hygiene; no provider credentials are persisted."""
+import base64
+import hashlib
+import json
+import re
+
+
+def redacted_response(raw, key):
+    """Retain bounded text, redacting known literal/JSON/encoded key echoes.
+
+    This does not claim to identify arbitrary secrets or adversarial encodings.
+    Full response text stays in restrictive local custody, never public reports.
+    """
+    text = raw.decode("utf-8", errors="replace")
+    forms = {key, base64.b64encode(key.encode()).decode(), key.encode().hex()}
+    for _ in range(3):
+        forms.update(json.dumps(v)[1:-1] for v in tuple(forms))
+    found = False
+    for value in sorted(forms, key=len, reverse=True):
+        if value in text:
+            found = True
+            text = text.replace(value, "[REDACTED_PROVIDER_CREDENTIAL]")
+    # Mixed literal and Unicode-escaped characters, including JSON nested in JSON.
+    alternatives = []
+    for char in key:
+        escaped = r"\\+u" + f"{ord(char):04x}"
+        values = [re.escape(char), escaped]
+        if char == "/": values.append(r"\\+/")
+        alternatives.append("(?:" + "|".join(values) + ")")
+    text, count = re.subn("".join(alternatives), "[REDACTED_PROVIDER_CREDENTIAL]", text, flags=re.IGNORECASE)
+    return {"body_utf8_redacted": text, "credential_echo_redacted": found or bool(count),
+            "raw_body_sha256": hashlib.sha256(raw).hexdigest(), "received_body_bytes": len(raw),
+            "utf8_lossless": text.encode() == raw if not found and not count else None}
+
+
+def usage_record(response):
+    """Provider-reported token usage, not verified billing; absent stays unknown."""
+    value = response.get("usage") if isinstance(response, dict) else None
+    if not isinstance(value, dict): return {"status": "UNKNOWN"}
+    result = {}
+    for name in ("prompt_tokens", "completion_tokens", "total_tokens"):
+        token_count = value.get(name)
+        if type(token_count) is not int or not 0 <= token_count <= 10**9:
+            return {"status": "INVALID"}
+        result[name] = token_count
+    if result["total_tokens"] != result["prompt_tokens"] + result["completion_tokens"]:
+        return {"status": "INVALID"}
+    details = value.get("prompt_tokens_details")
+    cached = details.get("cached_tokens", 0) if isinstance(details, dict) else 0
+    if type(cached) is not int or not 0 <= cached <= result["prompt_tokens"]:
+        return {"status": "INVALID"}
+    return dict(result, cached_tokens=cached, status="PROVIDER_REPORTED", billing_verified=False)

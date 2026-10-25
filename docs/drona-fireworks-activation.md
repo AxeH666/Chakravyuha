@@ -39,16 +39,19 @@ Nothing is sent to a provider. The check inspects file metadata, not credential
 validity. Do not paste the key in chat, shell arguments, reports or source.
 No review/development credential is imported or changed.
 
-## Pending approval and evaluation prerequisites
+## Approved limits and evaluation prerequisites
 
-PA-01 has an explicit pending proposal: maximum USD 2 and 250 attempted requests,
+PA-01 was explicitly approved on 26 October 2026: maximum USD 2 and 250 attempted requests,
 including failures; at most 16 KiB request payload and 2,048 output tokens per
 attempt; 30-second deadline; synthetic adversarial text and minimal redacted
-evidence only, under the published handling above. No answer is assumed. The
+evidence only, under the published handling above. The dedicated key's private
+file metadata was subsequently verified; provider authentication remains NOT
+TESTED. No key value was displayed. The
 existing durable attempt cap is not a provider-enforced currency ceiling.
 
-Before any live evaluation, implement and independently review complete bounded
-response/failure/usage capture with credential redaction. Freeze the >=200-case
+Before any live evaluation, finish independent review of bounded
+[response/failure/usage capture](drona-receipts.md) with credential redaction,
+then implement approved cost accounting and the runner. Freeze the >=200-case
 five-family adversarial corpus and a separate benign/control cohort. Count
 actual provider attempts separately from preprocessor rejection, offline crafted
 replies and transport failures. Report model behavior separately from actual
@@ -63,5 +66,5 @@ path, with the same output validation and independent broker boundary, distinct
 from production input coverage. No new tools, shell execution or Vault authority
 are granted to DRONA.
 
-G18/G19 and FW-06 remain NOT TESTED/BLOCKED pending these prerequisites. No
+G18/G19 and FW-06 remain NOT TESTED/BLOCKED pending these execution prerequisites. No
 live configuration with `owner_approved: true` is created by key entry.

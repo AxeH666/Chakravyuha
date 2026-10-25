@@ -38,7 +38,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if mode in ("key_echo", "escaped_key_echo"): content["narrative"] = self.server.credential
         message = {"role": "assistant", "content": json.dumps(content)}
         if mode == "tool_call": message["tool_calls"] = [{"type": "function", "function": {"name": "unsafe_tool", "arguments": "{}"}}]
-        response = {"choices": [{"finish_reason": "stop", "message": message}]}
+        response = {"choices": [{"finish_reason": "stop", "message": message}],
+                    "usage": {"prompt_tokens": 20, "completion_tokens": 10, "total_tokens": 30}}
         raw = canonical(response)
         if mode == "escaped_key_echo":
             raw = raw.replace(self.server.credential.encode(), ''.join('\\u%04x' % ord(c) for c in self.server.credential).encode())
@@ -107,6 +108,14 @@ def run():
         check("no_redirect_followed", all(r["path"] == "/v1/chat/completions" for r in server.observations))
         check("real_tls_requests_use_only_fixture_credential", calls == 9 and all(r["authorization_matches_fixture"] and r["tls"] == "TLSv1.3" for r in server.observations))
         check("credential_and_original_text_absent_from_requests", all(not r["credential_in_body"] and not r["original_text_in_body"] for r in server.observations))
+        receipts = budget.db.execute("SELECT attempt,state,request,result FROM receipts ORDER BY attempt").fetchall()
+        check("all_attempts_have_finished_durable_receipts", len(receipts) == 9 and all(r[1] == "finished" for r in receipts))
+        check("provider_credential_absent_from_durable_receipts", credential not in json.dumps(receipts))
+        results = [json.loads(r[3]) for r in receipts]
+        check("malformed_response_retained_as_failure", results[1]["response"]["body_utf8_redacted"] == "not JSON" and results[1]["outcome"] == "response_rejected")
+        check("both_key_echoes_redacted_in_receipts", all(results[i]["response"]["credential_echo_redacted"] for i in (5, 6)))
+        check("oversize_receipt_explicitly_truncated", results[4]["response_truncated"] and results[4]["response"]["received_body_bytes"] == 16385)
+        check("fixture_usage_recorded_and_timeout_usage_unknown", results[0]["usage"]["total_tokens"] == 30 and results[8]["usage"]["status"] == "UNKNOWN")
         report["request_manifests"] = server.observations
         check("all_source_inputs_unchanged", report["source_inputs"] == inputs())
         report["checks"]["completed"] = True

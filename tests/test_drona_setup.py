@@ -1,8 +1,10 @@
 import contextlib
 import io
+import getpass
 from pathlib import Path
 import tempfile
 import unittest
+import warnings
 from unittest.mock import patch
 
 from chakravyuh import drona_setup, runtime
@@ -58,6 +60,29 @@ class DronaSetupTests(unittest.TestCase):
             with self.assertRaises(runtime.RuntimeFailure):
                 drona_setup.store_key(lambda _: "bad\ncredential")
         self.assertFalse(target.exists())
+
+    def test_echo_warning_prevents_secret_capture_and_creation(self):
+        def fallback(_):
+            warnings.warn("fixture fallback", getpass.GetPassWarning)
+            self.fail("echoed input must never be read")
+        with patch("sys.stdin.isatty", return_value=True):
+            with self.assertRaises(getpass.GetPassWarning):
+                drona_setup.store_key(fallback)
+        self.assertFalse((self.root / '.local/drona/fireworks-api-key').exists())
+
+    def test_metadata_check_does_not_read_key_or_claim_authentication(self):
+        root = drona_setup.directory()
+        target = root / 'fireworks-api-key'
+        target.write_text('synthetic-fixture-key-12345')
+        target.chmod(0o600)
+        output = io.StringIO()
+        with patch('sys.argv', ['drona_setup', 'check']), patch.object(Path, 'read_text', side_effect=AssertionError('key read')), contextlib.redirect_stdout(output):
+            self.assertEqual(drona_setup.main(), 0)
+        self.assertIn('provider validity NOT TESTED', output.getvalue())
+        self.assertNotIn('synthetic-fixture-key-12345', output.getvalue())
+        target.chmod(0o644)
+        with patch('sys.argv', ['drona_setup', 'check']), contextlib.redirect_stderr(output):
+            self.assertEqual(drona_setup.main(), 1)
 
 
 if __name__ == "__main__":

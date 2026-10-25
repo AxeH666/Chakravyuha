@@ -48,6 +48,11 @@ bounded request/output size, not a promise about a provider's billing. The owner
 must approve an appropriate budget under PA-01; no paid call is authorized by this component's implementation, and it does not
 supply approval on the owner's behalf.
 
+Post-PoC update: [per-attempt receipts](drona-receipts.md) now retain the bounded
+request, redacted response/failure and provider-reported token counts alongside
+the durable budget. A crash leaves a pending/unknown receipt. This does not
+grant broker authority or establish live evaluation/verified billing.
+
 Offline analysis is the default. A timeout, exhausted budget or invalid reply
 returns analysis unavailable with no accepted recommendation; independent
 authorization and deterministic broker containment keep operating. This does
@@ -87,8 +92,9 @@ with real producer signatures. Then run:
 .venv/bin/python -m chakravyuh.drona_cli --sources .local/drona/sources.json --observations .local/drona/observations.json
 ```
 
-It stays offline. `--live-config` is an explicit future opt-in only after PA-01
-is answered. That private JSON must contain exactly `provider`, `model`,
+It stays offline. `--live-config` is an explicit opt-in; PA-01 budget/data approval
+was received on 26 October 2026, while reviewed evaluation/accounting remains
+required before the paid cohort. That private JSON must contain exactly `provider`, `model`,
 `endpoint`, `data_policy_approval`, `owner_approved`, `max_calls`,
 `max_input_bytes`, `max_output_tokens`, `deadline_seconds`, and absolute
 `secret_file`. No approved live configuration or credential is created here.
