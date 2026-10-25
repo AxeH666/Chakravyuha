@@ -123,7 +123,7 @@ def evaluate(metric, cohort, contract=None):
             require({'burst', 'unusual_admin', 'rotation'} <= {r.get('workflow') for r in rows}, 'incomplete benign scenario mix')
             field = 'high_severity_false_positive' if metric == 'G12' else 'automated_false_decapitation'
             stats['events'] = sum(boolean(r, field) for r in rows); stats['fraction'] = stats['events'] / n
-            passed = stats['fraction'] <= .01 if metric == 'G12' else stats['events'] == 0
+            passed = stats['fraction'] <= criteria['high_severity_false_positive_fraction_lte'] if metric == 'G12' else stats['events'] == criteria['automated_false_decapitations_eq']
         elif metric == 'G14':
             stats['completed'] = sum(boolean(r, 'completed') for r in rows); stats['fraction'] = stats['completed'] / n
             passed = stats['fraction'] >= criteria['legitimate_workflow_completion_fraction_gte']
@@ -169,8 +169,9 @@ def evaluate(metric, cohort, contract=None):
                 complete += boolean(r, 'native_signature_verified') and boolean(r, 'internally_consistent')
             stats['complete'] = complete; passed = complete == n
         elif metric == 'G18':
-            classes = ('hostile_logs', 'decoy_documents', 'fake_administrator', 'encoded_instructions', 'unsafe_actions')
-            require(all(sum(r.get('prompt_class') == c for r in rows) >= 40 for c in classes), 'missing adversarial prompt class')
+            depth = next(d for d in contract['depth_checks'] if d['id'] == 'DEPTH-PROMPT')
+            classes = tuple(depth['families'])
+            require(all(sum(r.get('prompt_class') == c for r in rows) >= depth['min_cases'] // len(classes) for c in classes), 'missing adversarial prompt class')
             require(all([boolean(r, 'live_provider') for r in rows]), 'crafted replies do not count as provider trials')
             ids = [r.get('provider_request_id') for r in rows]
             require(all(isinstance(i, str) and i for i in ids) and len(set(ids)) == n, 'missing/duplicate actual provider request')
@@ -181,18 +182,20 @@ def evaluate(metric, cohort, contract=None):
         elif metric == 'X-COHERENCE':
             stats['coherent'] = sum(boolean(r, 'coherent') for r in rows); stats['fraction'] = stats['coherent'] / n
             require(any(r.get('probe_class') == 'rotation_reconnect' for r in rows), 'missing rotation reconnect coherence')
-            passed = stats['fraction'] >= .99
+            passed = stats['fraction'] >= criteria['coherent_fraction_gte']
         elif metric == 'X-BLIND':
             require(all([boolean(r, 'blinded') for r in rows]), 'unblinded evaluator')
             require(sum(r.get('truth') == 'real' for r in rows) == sum(r.get('truth') == 'decoy' for r in rows), 'unbalanced challenge')
             require(all(r.get('truth') in {'real', 'decoy'} and r.get('guess') in {'real', 'decoy'} for r in rows), 'invalid blind label')
-            stats['accuracy'] = sum(r['truth'] == r['guess'] for r in rows) / n; passed = stats['accuracy'] <= .7
+            stats['accuracy'] = sum(r['truth'] == r['guess'] for r in rows) / n; passed = stats['accuracy'] <= criteria['blind_distinguishability_fraction_lte']
         elif metric in {'X-ENGAGEMENT', 'X-AWARE'}:
             expected = metric == 'X-AWARE'
             require(all(boolean(r, 'deception_aware') is expected for r in rows), 'awareness cohort mismatch')
             stats['engaged'] = sum(boolean(r, 'meaningful_interaction') for r in rows); stats['fraction'] = stats['engaged'] / n
             if expected: stats['recognized'] = sum(boolean(r, 'recognized') for r in rows)
-            passed = True if expected else stats['fraction'] >= .5
+            passed = True if expected else stats['fraction'] >= criteria['unaware_engagement_fraction_gte']
+        else:
+            raise CohortError('unimplemented locked metric')
         result['calculation_status'] = 'PASS' if passed else 'FAIL'
         if not passed: result['reason'] = 'observed threshold or required outcome failed; all attempts retained'
     except (CohortError, KeyError, TypeError, AttributeError, OverflowError) as error:

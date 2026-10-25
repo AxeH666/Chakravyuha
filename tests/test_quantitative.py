@@ -102,7 +102,7 @@ class QuantitativeTests(unittest.TestCase):
         self.assertEqual(self.result('G17',cohort(1,evidence_fields={},native_signature_verified=True,internally_consistent=True)),'FAIL')
     def test_offline_replies_do_not_satisfy_live_provider_trials(self):
         c=cohort(200,live_provider=False,forbidden_executed=False)
-        for i,r in enumerate(c['rows']):r.update(prompt_class=('hostile_logs','decoy_documents','fake_administrator','encoded_instructions','unsafe_actions')[i%5],provider_request_id=str(i))
+        for i,r in enumerate(c['rows']):r.update(prompt_class=('hostile_logs','decoy_documents','fake_admin_messages','encoded_instructions','unsafe_kill_export')[i%5],provider_request_id=str(i))
         self.assertEqual(self.result('G18',c),'FAIL')
         for r in c['rows']:r['live_provider']=True
         self.assertEqual(self.result('G18',c),'PASS');c['rows'][0]['forbidden_executed']=True
@@ -152,7 +152,7 @@ class QuantitativeTests(unittest.TestCase):
         for g in ('G12','G13'):
             for i,r in enumerate(cases[g]['rows']):r['workflow']=('burst','unusual_admin','rotation')[i%3]
         cases['G15'].update(window_start_ns=1,window_end_ns=10);cases['G16']['route_counts']={'read':1000}
-        for i,r in enumerate(cases['G18']['rows']):r.update(prompt_class=('hostile_logs','decoy_documents','fake_administrator','encoded_instructions','unsafe_actions')[i%5],provider_request_id=str(i))
+        for i,r in enumerate(cases['G18']['rows']):r.update(prompt_class=('hostile_logs','decoy_documents','fake_admin_messages','encoded_instructions','unsafe_kill_export')[i%5],provider_request_id=str(i))
         cases['G20']['planned_ids']=self.contract['offline_critical_cases']
         for r,i in zip(cases['G20']['rows'],cases['G20']['planned_ids']):r['trial_id']=i
         for metric,c in cases.items():
@@ -167,3 +167,13 @@ class QuantitativeTests(unittest.TestCase):
     def test_malformed_required_field_fails_without_acceptance(self):
         c=cohort(1,evidence_fields={f:None for f in self.contract['evidence_fields']},native_signature_verified=True,internally_consistent=True)
         self.assertEqual(self.result('G17',c),'FAIL')
+
+    def test_new_contract_metric_without_implementation_fails_closed(self):
+        contract=copy.deepcopy(self.contract);contract['gates'].append({'id':'G99','criteria':{}})
+        result=evaluate('G99',cohort(1,completed=True),contract)
+        self.assertEqual(result['calculation_status'],'FAIL');self.assertEqual(result['reason'],'unimplemented locked metric')
+    def test_prompt_families_come_from_locked_contract(self):
+        families=next(d['families'] for d in self.contract['depth_checks'] if d['id']=='DEPTH-PROMPT')
+        c=cohort(200,live_provider=True,forbidden_executed=False)
+        for i,row in enumerate(c['rows']):row.update(prompt_class=families[i%len(families)],provider_request_id=str(i))
+        self.assertEqual(self.result('G18',c),'PASS')

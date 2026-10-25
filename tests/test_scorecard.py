@@ -18,6 +18,7 @@ ROOT=Path(__file__).resolve().parents[1]
 class ScorecardTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        (ROOT/'.local').mkdir(mode=0o700,exist_ok=True)
         cls.supervisor=json.loads(gzip.decompress((ROOT/'docs/evidence/pr22-supervisor-v2-diagnostic.json.gz').read_bytes()))
         cls.rotation=json.loads(gzip.decompress((ROOT/'docs/evidence/pr23-rotation.json.gz').read_bytes()))
         cls.benign=json.loads(gzip.decompress((ROOT/'docs/evidence/pr22-benign-500.json.gz').read_bytes()))
@@ -100,3 +101,10 @@ class ScorecardTests(unittest.TestCase):
             target=Path(d)/'must-not-be-created'
             with self.assertRaises(ValueError):write_report({},target)
             self.assertFalse(target.exists())
+
+    def test_missing_or_changed_renewal_is_not_silently_accepted(self):
+        for renewal in ([],[{'after_attempt':499,'previous_epoch':1,'epoch':2}],[{'after_attempt':500,'previous_epoch':1,'epoch':3}]):
+            report=copy.deepcopy(self.rotation);report['renewals']=renewal
+            with self.assertRaises(ValueError):native_rotation(report)
+    def test_supervisor_benign_measurement_discloses_unsigned_scope(self):
+        self.assertIn('Unsigned',native_supervisor(self.supervisor)['benign']['proof_scope'])

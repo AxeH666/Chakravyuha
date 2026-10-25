@@ -36,3 +36,14 @@ custody and standard Linux remain explicit gaps (FW-20 and existing entries).
 No locked document, threshold, enforcement boundary or failed sample changed.
 The CLI returns 1 for incomplete acceptance and 2 for invalid evidence; signed
 report creation is not a successful product gate. Independent review is pending.
+
+
+DeepSeek approved `1361904` with no blockers and four non-blocking follow-ups.
+They are corrected before final merge: G18 reads the locked prompt families;
+unimplemented future metrics explicitly fail closed; supervisor benign rows
+carry their unsigned-owner-observation scope; the rotation adapter checks the
+single renewal's planned position/epoch and matching signed user-b renewal event.
+Other literal thresholds now read the locked criteria, evaluator dirtiness covers
+runtime/policy/tooling, and new publication tests create their private inventory
+parent. Fifty focused tests pass. Native rotation execution source is unchanged;
+G15 arithmetic is unchanged. Full final verification/review will follow.

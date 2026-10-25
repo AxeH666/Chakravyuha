@@ -114,7 +114,7 @@ def native_supervisor(report):
         timings[label] = quantiles(values)
     return dict(journal=journal, runtime_registry=registry,
         local=measurement('pr22-native-local',report['local'],sum(local)), remote=measurement('pr22-native-remote',report['remote'],sum(remote)),
-        benign=measurement('pr22-supervisor-read-only-benign',report['benign'],sum(r.get('status')==200 and r.get('exact') is True and r.get('state')=='denied' for r in report['benign'])),
+        benign=measurement('pr22-supervisor-read-only-benign',report['benign'],sum(r.get('status')==200 and r.get('exact') is True and r.get('state')=='denied' for r in report['benign']),proof_scope='Unsigned native owner observations; supervisor artifact has no collector entries linking these 500 benign correlations. Not independently authenticated request outcomes.'),
         timings_ms=timings, clock_basis='Native source uses time.monotonic_ns; raw absolute clock endpoints and full hardware manifest were not exported. No endpoints reconstructed.')
 
 
@@ -155,6 +155,9 @@ def native_rotation(report):
     plan=report['plan']['value'];key.verify(bytes.fromhex(report['plan']['signature']),PLAN_DOMAIN+canonical(plan))
     require(plan['planned_ids']==[str(i) for i in range(1000)] and plan['planned_rotations']==20 and plan['rotation_after_started']==[i*50 for i in range(20)],'changed rotation cohort')
     require(plan['source']==report['source_revision'] and plan['environment']==sha(canonical(report['environment'])),'rotation source/environment binding')
+    require(plan.get('renewal_after_completed')==500 and plan.get('legitimate_business_followup_every')==50,'changed renewal/followup plan')
+    renewals=report.get('renewals');require(isinstance(renewals,list) and len(renewals)==1,'missing/duplicate renewal observation')
+    renewal=renewals[0];require(renewal.get('after_attempt')==500 and type(renewal.get('previous_epoch')) is int and type(renewal.get('epoch')) is int and renewal['epoch']==renewal['previous_epoch']+1,'renewal epoch/position observation')
     key.verify(bytes.fromhex(report['export']['signature']),incident_report.DOMAIN+canonical(report['export']['value']))
     domains={'collector':evidence.DOMAIN,'broker':BROKER_DOMAIN,'runtime':RUNTIME_DOMAIN,'exposure':incident_report.OBSERVATION_DOMAIN,
         'operator':operator_api.AUDIT_DOMAIN,'routing':router_lab.DOMAIN,'treasury':treasury.EVENT_DOMAIN,'world_a':world_lab.DOMAIN,'world_b':world_lab.DOMAIN}
@@ -162,6 +165,8 @@ def native_rotation(report):
     for name,artifact in artifacts.items():
         require(artifact['tail']==report['pinned_tails'][name],'rotation source tail')
         incident_report.verify_stream(artifact['entries'],Ed25519PublicKey.from_public_bytes(bytes.fromhex(report['source_public_keys'][name])),domains[name],artifact['tail'])
+    renew_events=[e['value'] for e in artifacts['collector']['entries'] if e['value'].get('action')=='renew' and e['value'].get('subject')=='user-b']
+    require(len(renew_events)==1 and renew_events[0]['status']==200 and renew_events[0]['outcome']=='allowed','native renewal event missing or contradictory')
     decisions={e['value']['decision']['correlation']:e['value']['decision'] for e in artifacts['routing']['entries']}
     world={e['value']['correlation']:e['value'] for n,a in artifacts.items() if n.startswith('world_') for e in a['entries']}
     rows=report['rows'];require(len({r.get('correlation') for r in rows if r.get('status')==200})==sum(r.get('status')==200 for r in rows),'duplicate successful correlation')
@@ -190,7 +195,7 @@ def native_rotation(report):
     require(all(r['clock']['start']==r['started_ns'] and r['clock']['end']>=r['started_ns'] for r in rows),'request clock ordering')
     return dict(cohort='pr23-native-rotation-1000',attempted=len(rows),exact=sum(r.get('exact') is True for r in rows),
         rotations=20,overlapping_rotations=overlaps,calculation=metric,signed_source_records=sum(len(a['entries']) for a in artifacts.values()),
-        environment_sha256=plan['environment'],source_revision=plan['source'],scope='This declared local HTTPS/mTLS cohort; historical transport failures remain separate. Standard Linux and full product acceptance incomplete.')
+        renewal={'owner_observation':renewal,'native_correlation':renew_events[0]['correlation_id'],'scope':'Single native renewal event plus owner position/epoch observation; collector does not export epoch.'},environment_sha256=plan['environment'],source_revision=plan['source'],scope='This declared local HTTPS/mTLS cohort; historical transport failures remain separate. Standard Linux and full product acceptance incomplete.')
 
 
 def historical_benchmark(report):
@@ -250,7 +255,7 @@ def reconcile(catalog, reports, contract=None):
     gates['G20']['reason']='Complete frozen critical suite with forcibly unavailable provider has not been reconciled.'
     return dict(schema='quantitative-scorecard-v1',product_acceptance='INCOMPLETE',release_ready=False,
         contract_sha256=sha((runtime.ROOT/'contracts/acceptance-v1.json').read_bytes()),
-        source_revision=runtime.run('git','rev-parse','HEAD'),source_dirty=bool(runtime.run('git','status','--porcelain','--','chakravyuh','contracts','tests')),catalog_sha256=sha(canonical(catalog)),gates=list(gates.values()),
+        source_revision=runtime.run('git','rev-parse','HEAD'),source_dirty=bool(runtime.run('git','status','--porcelain','--','chakravyuh','runtime','policy','contracts','tests','web','uv.lock','pyproject.toml')),catalog_sha256=sha(canonical(catalog)),gates=list(gates.values()),
         extra_measurements=[dict(id=x['id'],status='NOT TESTED',reason='No complete frozen blind/coherence/engagement cohort; owner previews are not attacker engagement.') for x in contract['extra_measurements']],
         native_verification={'supervisor':supervisor,'benign':benign,'pressure':pressure,'historical_performance':performance,'rotation':rotation},
         retained_failures=history,retained_startup_failure={'artifact':'supervisor_startup_fail','component_result':reports['supervisor_startup_fail']['component_result'],'attempted_local':len(reports['supervisor_startup_fail']['local']),'cleanup_verified':reports['supervisor_startup_fail']['checks'].get('owned_fixtures_cleaned')},
