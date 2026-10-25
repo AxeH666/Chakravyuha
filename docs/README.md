@@ -57,3 +57,5 @@ the same repository account.
 - [linux-validation.md](linux-validation.md): fixed standard-Linux collection, environment refusal and unexecuted external/manual qualification prerequisites (PR25).
 
 - [ceo-demo.md](ceo-demo.md): reproducible local preflight/start/reset/run/verify/export, fresh recorded walkthrough and incomplete acceptance boundaries (PR26).
+
+- [ceo-validation-2026-10-25.md](ceo-validation-2026-10-25.md): fresh CEO validation, retained failures, focused image correction and benchmark-readiness limits.

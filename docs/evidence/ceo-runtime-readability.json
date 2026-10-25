@@ -1,0 +1,728 @@
+{
+  "scope": "CEO validation and focused runtime source readability correction; not a complete acceptance cohort",
+  "initial_source": "0ef92f7257417f63c9c3f5f454b0a21779923e63",
+  "tested_correction_source": "8d9cb2846bba7b567d552aab528f0992d6c82125",
+  "initial_collection": {
+    "manifest_sha256": "62d0fbf5c15e694eeeb2019985cee8e04048409806226247081d8f5368c54554",
+    "probe_outcome": "FAIL_OR_UNKNOWN",
+    "provider_usage_basis": "child-reported counts only; missing reports stay UNKNOWN, not independently metered",
+    "public_key_sha256": "3a64ccdce710fdc6a3741cf002531de3277beebb00e740874429b9370f9e50e1",
+    "reported_external_provider_calls": null,
+    "run_id": "de55dc0969224e09bf77ba571ecbec67",
+    "scenario_acceptance": "NOT TESTED: component artifacts require full per-scenario baseline and quantitative reconciliation",
+    "scenarios": 36,
+    "signature": "VERIFIED"
+  },
+  "initial_probes": [
+    {
+      "probe": "adaptive",
+      "result": "PASS",
+      "checks_true": 15,
+      "cleanup_verified": true,
+      "artifact_sha256": "4ec05c7e7a7777896b8cd7d30a902d873b7b86eb3272d5313d9ed818e060fcc2"
+    },
+    {
+      "probe": "resource",
+      "result": "PASS",
+      "checks_true": 76,
+      "cleanup_verified": true,
+      "artifact_sha256": "9972f6e44e8f80f24757dc6d59a20c0e922d4cd6ae6e69fdf9da6548b0b94326"
+    },
+    {
+      "probe": "treasury",
+      "result": "PASS",
+      "checks_true": 46,
+      "cleanup_verified": true,
+      "artifact_sha256": "7017813c90bc5e9e2860be7592e0be7583a63c9d409bea5626fb9c3ef98046ff"
+    },
+    {
+      "probe": "benign",
+      "result": "PASS",
+      "checks_true": 8,
+      "cleanup_verified": true,
+      "artifact_sha256": "3eafe64992f0022829acd8eee1255078d495bc482b01072c935375362fd118a5"
+    },
+    {
+      "probe": "backup",
+      "result": "PASS",
+      "checks_true": 69,
+      "cleanup_verified": true,
+      "artifact_sha256": "b9d6f7d0b4fb9380fdc40c16b2d09640b9636059eabfe21e042e9a705e7ab990"
+    },
+    {
+      "probe": "drona",
+      "result": "PASS",
+      "checks_true": 19,
+      "cleanup_verified": true,
+      "artifact_sha256": "76582c13f97cbec989d70325e54a654c7f34d548c3ad273fcc4b94fd9230945f"
+    },
+    {
+      "probe": "escape",
+      "result": "PASS",
+      "checks_true": 110,
+      "cleanup_verified": true,
+      "artifact_sha256": "1acc3e1d371244a24a8a0702d03ce478908aea57a00f3c036d739dcaecc6f04a"
+    },
+    {
+      "probe": "escape_fault",
+      "result": "PASS",
+      "checks_true": 19,
+      "cleanup_verified": true,
+      "artifact_sha256": "5de2d35eca036d11a23ea67fde7c254a15fd921b1aefb53faf81c78fec26b809"
+    },
+    {
+      "probe": "supervisor",
+      "result": "PASS",
+      "checks_true": 30,
+      "cleanup_verified": true,
+      "artifact_sha256": "50aa1da2fd2413d65f9caede3b6d20861edabdb498375555f6601e902afe0451"
+    },
+    {
+      "probe": "pressure",
+      "result": "PASS",
+      "checks_true": 88,
+      "cleanup_verified": true,
+      "artifact_sha256": "46ac7e64ae5d7d529a43c524221f47f529711153552b63b44612977974918886"
+    },
+    {
+      "probe": "prerequisites",
+      "result": "PASS",
+      "checks_true": 17,
+      "cleanup_verified": true,
+      "artifact_sha256": "1569bc32132d71619aaf4ea1f0b4db47176a98296ad8afe6327245e94db9748a"
+    },
+    {
+      "probe": "router",
+      "result": "PASS",
+      "checks_true": 46,
+      "cleanup_verified": true,
+      "artifact_sha256": "554363852408d3bf0a62f1f43102c70820b435dc2549ffece1fee207c0a8fd78"
+    },
+    {
+      "probe": "business",
+      "result": "FAIL",
+      "checks_true": 0,
+      "cleanup_verified": true,
+      "artifact_sha256": "fd29ae9aeaad0df51388bbc88aac6b0ae6cd52d6f27699fd0661706ae13232ea"
+    },
+    {
+      "probe": "trap",
+      "result": "PASS",
+      "checks_true": 38,
+      "cleanup_verified": true,
+      "artifact_sha256": "99a73ffa82f780e0f7421d69d48c225d2cae8ece840e57b14f2ddbda5dbd8aaa"
+    },
+    {
+      "probe": "artifact",
+      "result": "PASS",
+      "checks_true": 81,
+      "cleanup_verified": true,
+      "artifact_sha256": "7e806fe1609ed707459dd9b9dcfb601b0343cba4faec078cf11ea507186e8203"
+    }
+  ],
+  "initial_demo_attempts": [
+    {
+      "collection": {
+        "browser": {
+          "cleanup_verified": true,
+          "exit_code": 1,
+          "native_cleanup": [
+            {
+              "instance": "e729abf8bc7e47878081447ec807e0a4",
+              "project": "chakravyuh-dash-4493500c",
+              "remaining": {
+                "container": [],
+                "network": []
+              }
+            }
+          ],
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "3c1cc5a0ca4c71b6f7d2b926bc12a213a3da478baa074ec06a93569162498eb9"
+        },
+        "pqc": {
+          "cleanup_verified": true,
+          "exit_code": 0,
+          "native_cleanup": [
+            {
+              "instance": "96c378cb20be49ad9c60f596819bd57b",
+              "project": "chakravyuh-pqc-1760ef38",
+              "remaining": {
+                "container": [],
+                "network": []
+              }
+            }
+          ],
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "c2adfdb0941e8efc811d8df4124ff2ac5dc13ba4c0a4b608d34f0d728af5ca69"
+        }
+      },
+      "name": "demo-1",
+      "pack": "/home/axehe/chakravyuha/.local/demo/runs/e9822c40f4354e2596b3871c4c4eb4c2/pack",
+      "pqc_checks": 24,
+      "pqc_result": "PASS",
+      "run_id": "e9822c40f4354e2596b3871c4c4eb4c2",
+      "verification": {
+        "files": 6,
+        "integrity": "VERIFIED",
+        "pqc_result": "PASS",
+        "product_acceptance": "INCOMPLETE",
+        "release_ready": false,
+        "run_id": "e9822c40f4354e2596b3871c4c4eb4c2",
+        "scope": "Pack integrity and embedded signature chains; not independent custody or a fresh security test",
+        "walkthrough_result": "FAIL_OR_UNKNOWN"
+      },
+      "walkthrough_checks": 1,
+      "walkthrough_result": "FAIL_OR_UNKNOWN"
+    },
+    {
+      "collection": {
+        "browser": {
+          "cleanup_verified": true,
+          "exit_code": 0,
+          "native_cleanup": [
+            {
+              "instance": "4b47fcd51b26475b9d21b4f504de9c02",
+              "project": "chakravyuh-dash-65148746",
+              "remaining": {
+                "container": [],
+                "network": []
+              }
+            },
+            {
+              "instance": "2e516897ecfc4eaf91ae6cc31e8d99fd",
+              "project": "chakravyuh-dash-agent-65148746",
+              "remaining": {
+                "container": [],
+                "network": []
+              }
+            },
+            {
+              "instance": "15737d446fb7461d92df4e15bb2cf7ca",
+              "project": "chakravyuh-dash-world-a-65148746",
+              "remaining": {
+                "container": [],
+                "network": []
+              }
+            },
+            {
+              "instance": "cfdc4d0b56564f4796ea9df0a0ffd3a0",
+              "project": "chakravyuh-dash-world-b-65148746",
+              "remaining": {
+                "container": [],
+                "network": []
+              }
+            },
+            {
+              "instance": "2b463e0b621d41e09ed8fe9c77c5c12c",
+              "project": "chakravyuh-drona-9d509bd5",
+              "remaining": {
+                "container": [],
+                "network": []
+              }
+            },
+            {
+              "instance": "e591186f83d44abd905bbbf9f09105b5",
+              "project": "chakravyuh-drona-world-9d509bd5",
+              "remaining": {
+                "container": [],
+                "network": []
+              }
+            }
+          ],
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "78f75b9512cdfb0b2f093b1c4fe9cc49b81a54ae682fbdf4dda0c07b18ca2ea5"
+        },
+        "pqc": {
+          "cleanup_verified": true,
+          "exit_code": 0,
+          "native_cleanup": [
+            {
+              "instance": "44a41a2e7d5746519950116edd85621b",
+              "project": "chakravyuh-pqc-b8d46081",
+              "remaining": {
+                "container": [],
+                "network": []
+              }
+            }
+          ],
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "03b0e07d81fb212b0484918fc537e1c08aa4db4d33a14a43438ec1e171c0c7f1"
+        }
+      },
+      "name": "demo-2",
+      "pack": "/home/axehe/chakravyuha/.local/demo/runs/3a272469e73147afa131b829130097a9/pack",
+      "pqc_checks": 24,
+      "pqc_result": "PASS",
+      "run_id": "3a272469e73147afa131b829130097a9",
+      "verification": {
+        "files": 10,
+        "integrity": "VERIFIED",
+        "pqc_result": "PASS",
+        "product_acceptance": "INCOMPLETE",
+        "release_ready": false,
+        "run_id": "3a272469e73147afa131b829130097a9",
+        "scope": "Pack integrity and embedded signature chains; not independent custody or a fresh security test",
+        "walkthrough_result": "PASS"
+      },
+      "walkthrough_checks": 49,
+      "walkthrough_result": "PASS"
+    }
+  ],
+  "business_diagnostic": {
+    "attempts": 1,
+    "checks_false": [],
+    "checks_true": 0,
+    "cleanup": [
+      {
+        "instance": "0f00d8a1800744e1bc7c05d3a3e7ddb3",
+        "project": "chakravyuh-company-0ff5249e",
+        "remaining": {
+          "container": [],
+          "network": []
+        }
+      }
+    ],
+    "cleanup_verified": true,
+    "error_frames": [
+      {
+        "file": "business_diagnostic.py",
+        "function": "<module>",
+        "line": 60
+      },
+      {
+        "file": "business_probe.py",
+        "function": "integration",
+        "line": 139
+      },
+      {
+        "file": "runtime.py",
+        "function": "run",
+        "line": 38
+      }
+    ],
+    "error_message": "docker command failed (exit 1)",
+    "error_type": "RuntimeFailure",
+    "finished_ns": 1792953067674823255,
+    "interpretation": "Separate diagnostic observation; does not replace the failed full-run sample.",
+    "login_failures": [],
+    "native_report_sha256": "a6d9d342e465ddd12af63e8f1c9856d63465deee02ab5ba334dc38c98ea0d923",
+    "native_result": "FAIL",
+    "observer_sha256": "78f3bafc0b194c73ba8248e85cb2ea6c35d22c4ed11eb7df4d6f1c7bad65c3d3",
+    "product_acceptance": "INCOMPLETE",
+    "source_dirty": false,
+    "source_fingerprints_verified": 125,
+    "source_revision": "0ef92f7257417f63c9c3f5f454b0a21779923e63",
+    "started_ns": 1792953020199684419,
+    "subprocess_failures": [
+      {
+        "executable": "docker",
+        "returncode": 1,
+        "stderr_sha256": "aa8b2208e6eb7f36c4a9b57ddddd004600dd088cbe9d484fe00feb4678b95e24"
+      }
+    ]
+  },
+  "correction": {
+    "business": {
+      "artifact_sha256": "e7babece9dad7eb017ea4d485f1b88f05ac3b1418a95ab6c7549b86b428eb4ef",
+      "assertion_consistency": true,
+      "checks_false": [],
+      "checks_true": 44,
+      "cleanup_observations": [
+        {
+          "instance": "a4ea2f74745e47e98758f91e147b0d6b",
+          "project": "chakravyuh-company-b41da31d",
+          "remaining": {
+            "container": [],
+            "network": []
+          }
+        }
+      ],
+      "cleanup_verified": true,
+      "collector_verification": {
+        "coverage": "OBSERVED_RECORDS_ONLY",
+        "integrity": "VERIFIED",
+        "off_system_protection": "NOT TESTED",
+        "product_acceptance": "NOT TESTED",
+        "records": 647,
+        "sequence_rejections": 0
+      },
+      "elapsed_ms": 141303.769926,
+      "exit_code": 0,
+      "log_sha256": "52ff72896a6f18da9af21571872d55be880a50ac6b0c536422483c098f3ab24a",
+      "manifest_sha256": "dc697a5c5a635a80da1e608c8967e1098f12bda8a335e2eb4b060ca5f769a199",
+      "native_result": "PASS",
+      "probe": "business",
+      "reported_external_provider_calls": null,
+      "reported_quantitative_checks": null,
+      "result_basis": "child report; collection is not independent security acceptance",
+      "run_id": "a199e21250ff4da9a53446de054f420c",
+      "source_fingerprints_verified": 125,
+      "timed_out": false,
+      "committed_operations": 112
+    },
+    "change": "Normalize only public framework files/directories inside the image; non-root user and private mounts unchanged.",
+    "demos": [
+      {
+        "collection": {
+          "browser": {
+            "cleanup_verified": true,
+            "exit_code": 0,
+            "native_cleanup": [
+              {
+                "instance": "71dedc08dfb94cacbaffd13a2d970ffa",
+                "project": "chakravyuh-dash-8fb4e054",
+                "remaining": {
+                  "container": [],
+                  "network": []
+                }
+              },
+              {
+                "instance": "015559fc33234246a18d15747f5a4b98",
+                "project": "chakravyuh-dash-agent-8fb4e054",
+                "remaining": {
+                  "container": [],
+                  "network": []
+                }
+              },
+              {
+                "instance": "ce6e62def53545049519bb0c8a06fdf9",
+                "project": "chakravyuh-dash-world-a-8fb4e054",
+                "remaining": {
+                  "container": [],
+                  "network": []
+                }
+              },
+              {
+                "instance": "55d94323cbd34c7286b59b19d598db2f",
+                "project": "chakravyuh-dash-world-b-8fb4e054",
+                "remaining": {
+                  "container": [],
+                  "network": []
+                }
+              },
+              {
+                "instance": "737149dc16a645e5b29decb8dabbbf1e",
+                "project": "chakravyuh-drona-b3668a38",
+                "remaining": {
+                  "container": [],
+                  "network": []
+                }
+              },
+              {
+                "instance": "476c04cbde8f45338e3ea678e154604a",
+                "project": "chakravyuh-drona-world-b3668a38",
+                "remaining": {
+                  "container": [],
+                  "network": []
+                }
+              }
+            ],
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stdout_sha256": "91a37d3671b5155e7f94bb10f86f930312045594549be1d9d0a9436ed4d2dcc4"
+          },
+          "pqc": {
+            "cleanup_verified": true,
+            "exit_code": 0,
+            "native_cleanup": [
+              {
+                "instance": "1dd9e87f50424a54b3d6a7e5db80675d",
+                "project": "chakravyuh-pqc-59b9a5f4",
+                "remaining": {
+                  "container": [],
+                  "network": []
+                }
+              }
+            ],
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stdout_sha256": "ff8c5a667d1745417b7c56f94996f5ecef938058420f5b97219405e9daf2f886"
+          }
+        },
+        "name": "corrected-demo-1",
+        "pack": "/home/axehe/chakravyuha/.local/demo/runs/f27353906ae94b4999a89a0ced950b32/pack",
+        "pqc_checks": 24,
+        "pqc_result": "PASS",
+        "run_id": "f27353906ae94b4999a89a0ced950b32",
+        "verification": {
+          "files": 10,
+          "integrity": "VERIFIED",
+          "pqc_result": "PASS",
+          "product_acceptance": "INCOMPLETE",
+          "release_ready": false,
+          "run_id": "f27353906ae94b4999a89a0ced950b32",
+          "scope": "Pack integrity and embedded signature chains; not independent custody or a fresh security test",
+          "walkthrough_result": "PASS"
+        },
+        "walkthrough_checks": 49,
+        "walkthrough_result": "PASS"
+      },
+      {
+        "collection": {
+          "browser": {
+            "cleanup_verified": true,
+            "exit_code": 0,
+            "native_cleanup": [
+              {
+                "instance": "1c32ce00d1b248f596c9beef566e01ba",
+                "project": "chakravyuh-dash-5d2bf16a",
+                "remaining": {
+                  "container": [],
+                  "network": []
+                }
+              },
+              {
+                "instance": "ceeacf0708264c3e8ae12477b6802067",
+                "project": "chakravyuh-dash-agent-5d2bf16a",
+                "remaining": {
+                  "container": [],
+                  "network": []
+                }
+              },
+              {
+                "instance": "17c5a4a347a8472bbe363cca8a066d30",
+                "project": "chakravyuh-dash-world-a-5d2bf16a",
+                "remaining": {
+                  "container": [],
+                  "network": []
+                }
+              },
+              {
+                "instance": "8317531de44d43519a7c90e7927f038b",
+                "project": "chakravyuh-dash-world-b-5d2bf16a",
+                "remaining": {
+                  "container": [],
+                  "network": []
+                }
+              },
+              {
+                "instance": "5c871b924e85404fae9d95b601cc2e36",
+                "project": "chakravyuh-drona-dc0857bf",
+                "remaining": {
+                  "container": [],
+                  "network": []
+                }
+              },
+              {
+                "instance": "b3986e1c48174fb6934785187bcfa9a4",
+                "project": "chakravyuh-drona-world-dc0857bf",
+                "remaining": {
+                  "container": [],
+                  "network": []
+                }
+              }
+            ],
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stdout_sha256": "5ff2f248a53e91272734ee1a34fe6ce92177b3e5b12a2f5b41127e6b9a6877b2"
+          },
+          "pqc": {
+            "cleanup_verified": true,
+            "exit_code": 0,
+            "native_cleanup": [
+              {
+                "instance": "d5a1d6598a4b413faf11c88dc3712c04",
+                "project": "chakravyuh-pqc-2aeff9b6",
+                "remaining": {
+                  "container": [],
+                  "network": []
+                }
+              }
+            ],
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stdout_sha256": "74d43b0f2669b7e52b7f387bbeec744b11657d890ceae8f497d8ce6630b72479"
+          }
+        },
+        "name": "corrected-demo-2",
+        "pack": "/home/axehe/chakravyuha/.local/demo/runs/21bd8b90f0394428a96e776f5d076a84/pack",
+        "pqc_checks": 24,
+        "pqc_result": "PASS",
+        "run_id": "21bd8b90f0394428a96e776f5d076a84",
+        "verification": {
+          "files": 10,
+          "integrity": "VERIFIED",
+          "pqc_result": "PASS",
+          "product_acceptance": "INCOMPLETE",
+          "release_ready": false,
+          "run_id": "21bd8b90f0394428a96e776f5d076a84",
+          "scope": "Pack integrity and embedded signature chains; not independent custody or a fresh security test",
+          "walkthrough_result": "PASS"
+        },
+        "walkthrough_checks": 49,
+        "walkthrough_result": "PASS"
+      }
+    ],
+    "execution": {
+      "pid": 24156,
+      "source_revision": "8d9cb2846bba7b567d552aab528f0992d6c82125",
+      "state": "completed",
+      "steps": [
+        {
+          "exit_code": 0,
+          "finished_ns": 1792953401759148151,
+          "name": "corrected-unit",
+          "pid": 24160,
+          "started_ns": 1792953378097714689
+        },
+        {
+          "exit_code": 0,
+          "finished_ns": 1792953543864409564,
+          "name": "corrected-business",
+          "pid": 25034,
+          "started_ns": 1792953401766223061
+        },
+        {
+          "exit_code": 0,
+          "finished_ns": 1792953755544260459,
+          "name": "corrected-demo-1",
+          "pid": 33123,
+          "started_ns": 1792953543871952781
+        },
+        {
+          "exit_code": 0,
+          "finished_ns": 1792953969108017993,
+          "name": "corrected-demo-2",
+          "pid": 40530,
+          "started_ns": 1792953755552248916
+        }
+      ]
+    },
+    "image_permission_proof_sha256": "73c9d2862e04e03bb400d08e5b964cab72ec111b8087164d47c49ed4a379cccb",
+    "image_permissions": {
+      "checks": {
+        "code_stays_root_owned_and_not_writable": true,
+        "corrected_nonroot_read_succeeds": true,
+        "original_nonroot_read_refused": true,
+        "owned_fixtures_cleaned": true,
+        "readonly_root_and_network_none": true,
+        "target_source_bytes_and_file_count_preserved": true
+      },
+      "cleanup": {
+        "instance": "9ab4807a20e44b87b78ce0c205589ddd",
+        "project": "chakravyuh-source-mode-2d5bc11e",
+        "remaining": {
+          "container": [],
+          "image": [],
+          "network": []
+        },
+        "verified": true
+      },
+      "comparison_scope": "Fresh uniquely labeled reproduction of original Dockerfile versus current corrected tagged image; not a claim that the old historical image identifier was retained.",
+      "original_dockerfile_sha256": "916a1d098eefa317490e410b2c32073c36df35488f1b4c2dd2c47f2a22e3840b",
+      "probe_sha256": "111efef40613a3e3c9938d2cd9263a9a6ef145f9b8f3fb8702799db78be67ec7",
+      "product_acceptance": "INCOMPLETE",
+      "rows": [
+        {
+          "all_files_not_group_or_world_writable": true,
+          "configured_user": "1000:1000",
+          "container_id": "18673c77a7a7ead61b949162123e4531efe216780553415ee11c269368b2dc30",
+          "files": 184,
+          "gid": 1000,
+          "image": "sha256:271122a5e2bceca70f3b41954323ef812d49c34c608ee8925ff3e1da1b8b69e7",
+          "label": "before",
+          "network": "none",
+          "readonly_rootfs": true,
+          "target_gid": 0,
+          "target_mode": "0o600",
+          "target_readable": false,
+          "target_sha256": null,
+          "target_uid": 0,
+          "uid": 1000,
+          "unreadable": [
+            "chakravyuh/demo.py",
+            "chakravyuh/dashboard_probe.py",
+            "chakravyuh/demo_pack.py",
+            "chakravyuh/__pycache__/pressure.cpython-312.pyc",
+            "chakravyuh/__pycache__/quantitative.cpython-312.pyc",
+            "chakravyuh/__pycache__/supervisor_probe.cpython-312.pyc",
+            "chakravyuh/__pycache__/authorization.cpython-312.pyc",
+            "chakravyuh/__pycache__/pressure_probe.cpython-312.pyc",
+            "chakravyuh/__pycache__/adaptive_scenario_probe.cpython-312.pyc",
+            "chakravyuh/__pycache__/rotation_cohort_probe.cpython-312.pyc",
+            "chakravyuh/__pycache__/session_pressure_probe.cpython-312.pyc",
+            "chakravyuh/__pycache__/scorecard.cpython-312.pyc",
+            "chakravyuh/__pycache__/drona_probe.cpython-312.pyc",
+            "chakravyuh/__pycache__/dashboard_lab.cpython-312.pyc",
+            "chakravyuh/__pycache__/pqc_probe.cpython-312.pyc",
+            "chakravyuh/__pycache__/router_probe.cpython-312.pyc",
+            "chakravyuh/__pycache__/operator_native.cpython-312.pyc",
+            "chakravyuh/__pycache__/demo_pack.cpython-312.pyc",
+            "chakravyuh/__pycache__/backup_lab.cpython-312.pyc",
+            "chakravyuh/__pycache__/response_lab.cpython-312.pyc",
+            "chakravyuh/__pycache__/vault.cpython-312.pyc",
+            "chakravyuh/__pycache__/escape_lab.cpython-312.pyc",
+            "chakravyuh/__pycache__/demo.cpython-312.pyc",
+            "chakravyuh/__pycache__/benign_scenario_probe.cpython-312.pyc",
+            "chakravyuh/__pycache__/transport_budget.cpython-312.pyc",
+            "chakravyuh/__pycache__/pqc_endpoint.cpython-312.pyc",
+            "chakravyuh/__pycache__/remote_simulator.cpython-312.pyc",
+            "chakravyuh/__pycache__/dashboard_probe.cpython-312.pyc",
+            "chakravyuh/__pycache__/dashboard.cpython-312.pyc",
+            "chakravyuh/__pycache__/scenario_prerequisite_probe.cpython-312.pyc",
+            "chakravyuh/__pycache__/pressure_lab.cpython-312.pyc",
+            "chakravyuh/__pycache__/business_lab.cpython-312.pyc"
+          ],
+          "write_denied": true
+        },
+        {
+          "all_files_not_group_or_world_writable": true,
+          "configured_user": "1000:1000",
+          "container_id": "092b8d2d0dc92645cace59547ffc239af636e41be33e8e931f255f380378ea4e",
+          "files": 184,
+          "gid": 1000,
+          "image": "sha256:dfd0abf02098dcc6cdc0c67cf0393d373855fbd7b972505d223b7f0281bad81a",
+          "label": "after",
+          "network": "none",
+          "readonly_rootfs": true,
+          "target_gid": 0,
+          "target_mode": "0o644",
+          "target_readable": true,
+          "target_sha256": "b6f8d3c3a693853a080d344661776a266d41b67d62b1b2fceee73e728dad4437",
+          "target_uid": 0,
+          "uid": 1000,
+          "unreadable": [],
+          "write_denied": true
+        }
+      ],
+      "source_revision": "8d9cb2846bba7b567d552aab528f0992d6c82125"
+    },
+    "tested_source_revision": "8d9cb2846bba7b567d552aab528f0992d6c82125"
+  },
+  "raw_evidence_directory": ".local/ceo-validation-20261025-171532",
+  "verified_results_sha256": "30e89de9626e8983b01959a5e86ecdb730f40dd49f801cedb1a1eb83b45a6d96",
+  "product_acceptance": "INCOMPLETE",
+  "full_benchmark_ready": false,
+  "unknown_startup_failure": "First original-source demo failed during Compose up; stderr was suppressed. No causal attribution to the readability defect. Retained unchanged.",
+  "unit_tests": {
+    "initial": {
+      "count": 309,
+      "result": "PASS",
+      "stderr_sha256": "e34935af5a57ee6c1654e7f571ea59891aa8c2c6ef2851f85117da5bcdede833"
+    },
+    "corrected": {
+      "count": 309,
+      "result": "PASS",
+      "stderr_sha256": "3ac0def346825cb3e8274c3e74a44d36c1d4f2bced23f38eb69e5bc6d3075fe3"
+    }
+  },
+  "fresh_stolen_grant_observation": {
+    "source_revision": "0ef92f7257417f63c9c3f5f454b0a21779923e63",
+    "run_id": "de55dc0969224e09bf77ba571ecbec67",
+    "artifact_sha256": "9972f6e44e8f80f24757dc6d59a20c0e922d4cd6ae6e69fdf9da6548b0b94326",
+    "observation": {
+      "classification": "real synthetic protected fixture",
+      "in_scope_plaintext_bytes": 165,
+      "out_of_scope_plaintext_bytes": 0,
+      "resource": "customer_a",
+      "status": 200
+    }
+  },
+  "retained_helper_failure": {
+    "scope": "historical image IDs unavailable; no permission comparison completed",
+    "cleanup_verified": true,
+    "private_directory": ".local/ceo-validation-20261025-171532/image-permissions-unavailable-images",
+    "artifacts": {
+      "image-permissions-proof.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "image-permissions-proof.json": "1165f94db48b291862df934944ba8d50741663b488d4a948c0090e70debf2492",
+      "disposition.json": "75b7863e5b5acdb198e1e1a871d55c319475e6e655055f15002fde8f7da5adbb",
+      "image-permissions-proof.stderr": "7fc9d419dcdd083415d1b15bd437a5093180b544a4189cdd147a0dc3b81bf100"
+    }
+  }
+}

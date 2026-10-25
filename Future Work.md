@@ -514,3 +514,24 @@ Use the reviewed native producers and qualified environments; preserve failed
 samples and thresholds. The current package deliberately keeps these gates
 incomplete. Crash reconciliation and cross-CLI scheduling remain explicit owner
 procedures; no automated recovery or host-wide exclusion is claimed.
+
+FW-18/FW-20 CEO validation follow-up — DEFERRED. Retain and investigate the
+`0ef92f7` Compose startup failure with native command diagnostics on future
+failures; the cause is unknown. The public-source mode defect has a focused
+correction at `8d9cb28`, but two corrected walkthrough passes do not establish
+startup reliability. Before formal benchmarking, freeze the merged runtime and
+execute the full matched final-source scenario/latency and availability cohorts,
+counting every attempt. This is necessary for G14/G16 and reproducible PR26
+demonstrations. Prerequisites: retained diagnostics, controlled serialized native
+fixtures and benchmark environment; native Linux and independent custody remain
+separately NOT TESTED. No extra PR13 pressure runs are requested by this entry.
+
+FW-20 — DEFERRED, CEO independent-review build findings. Exclude nested host
+bytecode from build contexts, normalize/check public source modes in the sibling
+base/PQC images, and validate clean/restrictive checkouts with source/image
+fingerprints. Necessary for PR24/26 replay and formal benchmark reproducibility;
+current same-host passes do not prove clean-clone image equivalence. Requires a
+focused reviewed build correction and serialized native rebuild checks, while
+preserving UID1000, read-only runtime roots and private mounts. Review at `4739ae8`
+classified both findings non-blocking for this local demonstration; neither is
+claimed resolved.
