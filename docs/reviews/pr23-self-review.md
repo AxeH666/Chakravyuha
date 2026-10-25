@@ -47,3 +47,10 @@ Other literal thresholds now read the locked criteria, evaluator dirtiness cover
 runtime/policy/tooling, and new publication tests create their private inventory
 parent. Fifty focused tests pass. Native rotation execution source is unchanged;
 G15 arithmetic is unchanged. Full final verification/review will follow.
+
+Final correction source `fd371db` passed all 288 unit tests and produced a fresh
+signature-verified scorecard with expected incomplete-acceptance exit 1. The
+initial 284-test report and earlier signed scorecard are retained unchanged.
+Current proof: `pr23-unit-final-verification.json` and
+`pr23-scorecard-final-summary.json`; every source/test fingerprint matches the
+committed source. Final pushed-head DeepSeek re-review remains required.

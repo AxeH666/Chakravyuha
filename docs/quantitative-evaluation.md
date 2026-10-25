@@ -79,3 +79,8 @@ The evaluator verifies historical source with `git show`, so a shallow clone
 missing the catalogue's pinned revisions cannot verify the evidence. Fetch the
 required historical commits before evaluation; an unavailable revision is
 INVALID_EVIDENCE, not a weaker verification mode.
+
+After review corrections, `fd371db` passed 288 unit tests and regenerated the
+report without changing the gate states. The latest retained artifact is
+`docs/evidence/pr23-scorecard-final.json`, with its hash/key in the matching
+summary. The earlier signed report remains unchanged.
