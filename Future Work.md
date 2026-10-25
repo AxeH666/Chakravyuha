@@ -369,3 +369,15 @@ TESTED pending PA-01 provider/model/endpoint, data handling and budget. Local
 TLS response fixtures and 200 crafted offline replies cannot close G18/G19.
 Full all-layer live aggregation and DRONA-offline critical suite remain PR20/22/23;
 independent custody and standard Linux remain deferred. No requirement removed.
+
+PR20 follow-up (FW-18, DEFERRED for remaining cohorts): validated immutable
+owner target registration, distinct pre-dispatch dependency/rejection/unknown
+results, and coalescing identical reconciliations are implemented. Reconciliation
+still executes native proof each time. Sustained-input retention, lock hold time
+under Vault outage and total operator journal capacity remain unmeasured; the
+new operator journal is bounded at 8192 entries and fails closed. Historical
+GET status is explicitly labelled; fresh reconciliation is an authenticated
+operator action, not an automatic browser polling loop. The operator API adds
+per-incident audit chains; native fixture source streams belong to the entire
+owner-assigned incident. Full cross-layer aggregation and a scoped scenario
+launch adapter remain PR21/22/26; no arbitrary CLI execution endpoint is added.

@@ -43,3 +43,5 @@ the same repository account.
 - `runtime-supervisor.md`: registered runtime authority, fresh outcome verification, fixed cohorts and fault reproduction (PR18).
 
 - `drona-adapter.md`: minimal evidence, provider transport/budgets, read-only CLI and offline/native validation boundaries (PR19).
+
+- `operator-api.md`: incident grants, finite controls, historical signed exports and native verification (PR20).

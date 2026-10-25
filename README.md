@@ -88,7 +88,7 @@ the component document; full product acceptance remains incomplete.
 
 The [response broker](docs/response-broker.md) adds evidence-bound proposals,
 operator approvals, durable execution states and native revocation verification.
-Runtime stop/quarantine integration remains the next component.
+Runtime stop/quarantine is connected through the separately registered supervisor.
 
 Component18 connects the evidence-bound broker to registered native stops and
 separate remote-access outcomes. See [runtime supervisor](docs/runtime-supervisor.md)
@@ -97,3 +97,8 @@ for the 100-local/100-remote/500-benign reproduction command and limitations.
 The [DRONA adapter](docs/drona-adapter.md) supports offline signed-evidence
 analysis and an explicitly approved, bounded provider transport. PA-01 remains
 open; local TLS and crafted-response tests are not live-model acceptance.
+
+The [operator API](docs/operator-api.md) exposes incident-scoped historical reports
+and bounded approval, execution, fresh reconciliation and disposable reset.
+The native reproduction command uses real owned fixtures; product acceptance
+and unavailable evidence remain explicitly incomplete/unknown.

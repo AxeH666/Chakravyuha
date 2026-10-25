@@ -374,3 +374,50 @@ journal entries each. Deterministic policy may approve a revoke request without
 an operator signature; the adapter never executes it. Operator views must label
 that authority explicitly. Denied proposal identities stay denied; new evidence
 is required for a distinct proposal. FW-18 owns capacity behavior.
+
+## PR20 — operator reporting and local capacity bounds
+
+Initial native observation at `b0fc77e`: 39 checks passed, with actual operator-
+authorized revocation/stop, 4 measured business requests, 348 in-scope record
+bytes and 0 out-of-scope record bytes, verified reset and all owned fixtures
+cleaned. This is a focused component run, not the full scenario/exposure cohort.
+Report coverage marks missing standalone Vault, network, rotation and DRONA
+streams UNKNOWN; native broker records still contain the checked Vault-handle
+fence facts. No missing telemetry is converted to a zero or a PASS.
+
+PR18 follow-up is implemented: transient pre-dispatch dependency failure keeps
+approval pending revalidation; native pre-fence rejection and unknown dispatch
+effects differ; identical fresh reconciliation results coalesce; owner target
+registration is validated and immutable. The initial native checkpoint outage
+and three repeated reconciliations exercised these paths. Sustained polling,
+retention/exhaustion, lock-held native outages and all crash windows remain
+unmeasured (FW-18). Operator audit has an 8192-entry shared capacity and fails
+closed; per-incident chains prevent cross-incident audit export. Export archives
+remain local owner custody, and full native fixture streams are assigned to one
+incident, not partitioned per individual business request.
+
+HTTP timeout or lost reset result is UNKNOWN. Authorized native work may finish
+after its connection closes; durable broker state and reset operation identity
+prevent claiming an observed success without proof. Ambiguous reset must be
+inspected/reconciled by the owner; it is not blindly retried. Read models expose
+historical state explicitly. Live all-layer aggregation/scenario launch and the
+complete acceptance cohorts remain PR21/22/23/26; native Linux and independent
+custody remain deferred. EA-01 continuation does not waive those gates.
+
+PR20 regression history: the first reduced supervisor run at `53043e1`
+failed after 17 named checks, before completion, when validation of an already
+retired container attempted a Docker lookup and raised the new dependency
+exception. The FAIL and cleanup are retained in
+`docs/evidence/pr20-supervisor-retained-fail.json.gz`. At `6c29e52`, validation
+checks the signed lifecycle state before runtime lookup, so a known retired
+identity is rejected as stale. The original no-reuse assertion remains intact;
+the fresh reduced supervisor rerun passed all 30 checks (1 local / 1 remote /
+3 benign) with verified cleanup. This source also rejects multiple byte
+observer streams instead of allowing a second stream to replace UNKNOWN.
+
+PR20 final local verification: 41 native operator checks at `53043e1`, 30 reduced
+supervisor checks at `6c29e52`, and 211 unit tests at `5fe96ac`. Source deltas and
+the retained regression FAIL are documented in
+`docs/evidence/pr20-operator-summary.json`; no full cohort or acceptance gate is
+relabelled. The initial operator 39-check PASS is retained alongside the 41-check
+run. Full-capacity, all-layer and external prerequisites remain unresolved.
