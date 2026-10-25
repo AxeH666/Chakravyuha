@@ -14,7 +14,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from chakravyuh.evidence import canonical
 from chakravyuh import runtime
-from chakravyuh.treasury import DOMAIN, Treasury, bearer, verify_view
+from chakravyuh.treasury import DOMAIN, Treasury, TreasuryEvents, bearer, verify_view
 from chakravyuh.router_lab import DecisionLog
 from chakravyuh.router import Router, Eligibility
 from runtime import world_server
@@ -76,7 +76,7 @@ class TreasuryFailureTests(unittest.TestCase):
             real_branch=lambda *args: (200, {"resource": "customer_a", "operation_id": "d" * 32,
                 "evidence_correlation_id": "e" * 32, "record": {"customer_id": "a", "name": "Ada",
                 "contact": "ada@example.invalid", "private_note": "private-" + "1" * 48}}))
-        self.log = DecisionLog(self.root / "events.json", self.key)
+        self.log = TreasuryEvents(self.root / "events.json", self.key)
         self.treasury = Treasury(self.service, self.key, self.log)
         def world_request(manifest, descriptor, method, path, **kwargs):
             return 200, dict(world_server.generate(spec)[path], binding=spec, correlation_id=kwargs["correlation"])

@@ -12,7 +12,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from chakravyuh import runtime
 from chakravyuh.evidence import canonical
 from chakravyuh.response_broker import Broker, BrokerDenied, APPROVAL_DOMAIN, POLICY_ID
-from chakravyuh.router_lab import DOMAIN
+from chakravyuh.treasury import EVENT_DOMAIN as DOMAIN
 
 
 class RegistryDouble:
@@ -100,7 +100,7 @@ class BrokerPolicyTests(unittest.TestCase):
         self.assertEqual(result["runtime"], "pending_adapter")
         self.assertEqual(self.registry.calls, 0)
         self.now += 11_000_000_000
-        with self.assertRaises(BrokerDenied): self.broker.execute(request["request_id"])
+        self.assertEqual(self.broker.execute(request["request_id"])["state"], "stale")
 
     def test_old_epoch_and_unattributed_reuse_cannot_revoke(self):
         for evidence in (self.event(epoch=2), self.event(kind="honeytoken_reuse", principal="unknown")):

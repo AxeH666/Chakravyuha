@@ -19,11 +19,18 @@ from chakravyuh import runtime, world_lab
 from chakravyuh.business import validate_record
 from chakravyuh.evidence import canonical
 from chakravyuh.router import RouterFailure, DECOY
+from chakravyuh.router_lab import DecisionLog
 from chakravyuh.sessions import Denied
 from runtime import world_server
 
 DOMAIN = b"CHAKRAVYUH-TREASURY-V1\0"
+EVENT_DOMAIN = b"CHAKRAVYUH-TREASURY-EVENTS-v1\0"
 PATHS = {"/treasury/customers/a": "customer_a", "/treasury/customers/b": "customer_b"}
+
+
+class TreasuryEvents(DecisionLog):
+    """Dedicated observation domain, with an owner-held key separate from routing."""
+    domain = EVENT_DOMAIN
 
 
 def digest(value):
@@ -64,6 +71,8 @@ class Treasury:
     """
 
     def __init__(self, service, key, events):
+        if events.domain != EVENT_DOMAIN:
+            raise ValueError("dedicated Treasury observation domain required")
         self.service, self.key, self.events = service, key, events
         self.tokens = {}
         for manifest, _ in service.worlds.values():

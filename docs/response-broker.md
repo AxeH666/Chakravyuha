@@ -16,7 +16,7 @@ Other eligible signals require a signed, request/policy-bound operator approval
 with at most 60 seconds remaining. Runtime operations always require approval.
 
 SQLite transactions and signed journal entries distinguish requested, denied,
-awaiting approval, approved, executing, executed and verified. Proposal IDs
+awaiting approval, approved, stale, executing, executed and verified. Proposal IDs
 derive from the complete closed request and policy version; duplicate proposals
 and executions do not create a second effect. A crash after claiming execution
 or a failed dependency leaves an unresolved action. Reconciliation observes the

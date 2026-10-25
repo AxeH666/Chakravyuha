@@ -51,6 +51,8 @@ class DecisionLog:
     """Signed hash-chained decision log in owner-private storage. Appends are
     lock-serialized and atomically replaced; the log is bounded and verifiable."""
 
+    domain = DOMAIN
+
     def __init__(self, path: Path, key: Ed25519PrivateKey):
         self.path, self.key = path, key
         self.lock = threading.Lock()
@@ -65,7 +67,7 @@ class DecisionLog:
             event = {"sequence": len(events) + 1,
                      "previous": hashlib.sha256(canonical(events[-1])).hexdigest() if events else "0" * 64,
                      "decision": decision}
-            entry = {"value": event, "signature": self.key.sign(DOMAIN + canonical(event)).hex()}
+            entry = {"value": event, "signature": self.key.sign(self.domain + canonical(event)).hex()}
             write_private(self.path, events + [entry])
             return entry
 
@@ -78,7 +80,7 @@ class DecisionLog:
             if event["sequence"] != index + 1 or event["previous"] != expected:
                 return False
             try:
-                verify_key.verify(bytes.fromhex(entry["signature"]), DOMAIN + canonical(event))
+                verify_key.verify(bytes.fromhex(entry["signature"]), self.domain + canonical(event))
             except Exception:
                 return False
             expected = hashlib.sha256(canonical(entry)).hexdigest()
