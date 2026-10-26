@@ -136,6 +136,7 @@ if __name__ == "__main__":
     server.context = tls_context("/run/keys", "business", server=True)
     server.crypto_context = tls_context("/run/keys", "business")
     server.policy = Policy(server.crypto_context, server.revision)
+    atexit.register(server.policy.close)
     if not server.pressure:
         server.pool = ConnectionPool(kwargs={"host": "/run/business-pg", "dbname": "company", "user": config["db_role"],
             "password": Path("/run/keys/business.password").read_text().strip(), "connect_timeout": 2,

@@ -82,8 +82,11 @@ changed. Historical measurement extracts and scripts remain intact; the evidence
 now labels the earlier publication receipt explicitly and its guide hash is updated. New coordinator
 and worker are versioned separately; no fast-denial improvement claim or
 acceptance verdict is generated. LP-07 offered-load and full qualification
-remain required. Only the coordinator provenance hash/test/docs changed after
-the native smoke; the tested worker and product inputs are unchanged.
+remain required. After the `a57046c` smoke, the worker, coordinator, tests and
+records were corrected; the final paired exercise then ran at `4d954ad` with
+those exact bytes (Git blob identity and SHA-256 recorded in its proof). Only
+the seven documentation/record paths listed in the proof changed after that
+run; no product input changed at any point.
 
 ## Independent review and corrections
 
