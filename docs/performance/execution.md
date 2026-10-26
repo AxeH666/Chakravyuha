@@ -190,17 +190,13 @@ head differed from the measured revision only in records/documents):
 - Cross-scope reads denied 403×5 per side; OPA stopped mid-run: 503×3
   fail-closed per side; recovery to 200 on both sides.
 
-Measurement: complete six-step paired run at count=100 executed at exact
-executable revision `c637b887ac63e8859d77f72274aec793268232f0` (worker
-`66ebe57d…`, driver `9008f6ec…`, both stated in the tool-generated record):
-7,200/7,200 measured
-requests verified, zero measured failures, zero non-measured failures, sources
-frozen, exact owned cleanup. Paired block deltas are mixed in both directions;
-protected-variant p50 stayed ~99–109 ms on both sides (baseline variant ~6 ms).
-**No end-to-end latency improvement is demonstrated** — matching the plan's
-prediction that only part of the policy-call envelope is recoverable. LP-01 is
-transport-correctness and connection-efficiency work. G16 is unchanged and
-still FAIL on the original full benchmark; no acceptance verdict is produced.
+Measurement (SUPERSEDED — see the correction below): this run was later found
+INVALID as product-delta evidence because the comparison worker of that
+revision rebuilt only services with compose `build` sections, so both sides ran
+the shared pinned product image. The corrected re-run (frozen `5e1822e` vs
+`5e68e03`, per-side builds) is the valid LP-01 record and shows protected p50
+improving in all paired blocks; the original 7,200/7,200 execution, zero
+failures and exact cleanup statements remain true of that run.
 
 LP-00 review follow-ups N-1/N-3/N-4/N-6/M-1/L-1 were fixed in this component
 before any cohort was accepted: retained first/warmup counts, block counts and
@@ -215,7 +211,8 @@ Zavi/DRONA, and unmounting the orphaned VM mounts with owner approval). Both
 failed runs are retained privately; owner decisions are recorded in
 `pending_answers.md`. The leak accumulates ~100 mounts per fixture run and will
 require periodic owner-run `wsl --terminate docker-desktop` (recorded in
-`Future Work.md`). One preservation miss is recorded: the private synthetic
+`Future Work.md` — FAILED gate / DEFERRED for the LP-02 pool-margin root
+cause). One preservation miss is recorded: the private synthetic
 fixture state of the removed LP-01 worktree (8 project directories) was not
 archived before worktree removal; the signed captures, published evidence and
 scanner coverage for all retained runs are unaffected (the scanner reports the

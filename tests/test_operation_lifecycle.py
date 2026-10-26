@@ -5,6 +5,7 @@ from the journal); they are not native security evidence.
 """
 import json
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 from chakravyuh import resource_access as module
@@ -189,6 +190,87 @@ class LifecycleTests(unittest.TestCase):
             returned = access.close('op-1', proof)   # server passes proof from the failed attempt
         self.assertEqual(fence_calls, [])
         self.assertIs(returned, proof)
+
+
+class BeginOperationAndFenceTests(unittest.TestCase):
+    """Focused regression tests for the exact native-caught defects."""
+
+    def test_begin_operation_inserts_context_atomically(self):
+        # Registry.begin_operation must serialize the context into the same
+        # INSERT as the registration row, and never insert an explicit NULL.
+        from chakravyuh.sessions import Registry
+        registry = object.__new__(Registry)
+        registry.instance = 'inst-1'
+        seen = {}
+        class FakePool:
+            def connection(self):
+                return self
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+            def execute(self, query, params=()):
+                seen['query'] = query; seen['params'] = params
+                class R:
+                    rowcount = 1
+                return R()
+        registry.pool = FakePool()
+        with patch.object(Registry, '_locked', return_value={'family': 'f1', 'epoch': 1}):
+            operation = registry.begin_operation('token-x',
+                {'target': 'customer_a', 'action': 'read', 'phase': 'preparing'})
+        self.assertIn('resources', seen['query'])
+        self.assertIn('preparing', seen['params'][-1])
+        # no-context path must omit the column entirely (default applies)
+        seen.clear()
+        with patch.object(Registry, '_locked', return_value={'family': 'f1', 'epoch': 1}):
+            registry.begin_operation('token-y')
+        self.assertNotIn('resources', seen['query'])
+
+    def test_fence_builds_proof_from_positional_row(self):
+        # fence reads a positional tuple row and must construct the proof by index.
+        access = object.__new__(module.ResourceAccess)
+        state = {'used': False, 'receipt': ('customer_a', 'read', 200, 'digest-1')}
+        class Cursor:
+            def __init__(self, key): self.key = key
+            def fetchone(self):
+                if self.key == 'fence_update':
+                    class Row:
+                        def __getitem__(self, i): return True   # used
+                    return Row()
+                return state['receipt']
+        class Conn:
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+            def execute(self, query, params=()):
+                return Cursor('fence_update' if 'UPDATE' in query else 'receipt')
+        access.pool = type('P', (), {'connection': lambda self: Conn()})()
+        proof = access.fence('op-9')
+        self.assertEqual(proof, module.FenceProof('op-9', 'customer_a', 'read', 200, 'digest-1'))
+
+    def test_worker_override_preserves_non_evidence_builds(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location('worker_v1',
+            '/home/axehe/chakravyuha-lp02/docs/performance/comparison/worker_v1.py')
+        # worker_v1 executes module-level native setup; test the pure function
+        # by executing only its definition.
+        source = Path('/home/axehe/chakravyuha-lp02/docs/performance/comparison/worker_v1.py').read_text()
+        start = source.index('def build_overrides')
+        end = source.index('def db_configs')
+        namespace = {}
+        exec(source[start:end], namespace)
+        original = {'services': {
+            'authorizer': {'image': 'chakravyuh-evidence:pr03'},
+            'business-a': {'image': 'chakravyuh-evidence:pr03'},
+            'guard': {'image': 'chakravyuh-network-guard:pr12', 'build': {'context': '.', 'dockerfile': 'Guard.Dockerfile'}},
+            'policy': {'image': 'openpolicyagent/opa:1.21.4@sha256:abc'},
+        }}
+        overrides, planned = namespace['build_overrides'](original, 'a' * 40, 'compare-run1')
+        # the original build definition stays in the base compose; the override
+        # only replaces the tag, so it must NOT inject an Evidence build
+        self.assertNotIn('build', overrides['services']['guard'])
+        self.assertEqual(overrides['services']['guard']['image'], 'chakravyuh-network-guard:lp-' + 'a' * 16 + '-run1')
+        self.assertEqual(overrides['services']['authorizer']['build'], {'context': '..', 'dockerfile': 'runtime/Evidence.Dockerfile'})
+        self.assertNotIn('policy', overrides['services'])
+        self.assertEqual(planned, {'chakravyuh-evidence:lp-' + 'a' * 16 + '-run1',
+                                   'chakravyuh-network-guard:lp-' + 'a' * 16 + '-run1'})
 
 
 if __name__ == '__main__':

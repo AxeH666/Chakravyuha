@@ -83,6 +83,28 @@ def invoke(w,variant,label,concurrency,index):
             with (RUN/'requests.jsonl').open('a') as f:f.write(json.dumps(row,separators=(',',':'))+'\n')
     return row
 
+def build_overrides(original, revision, run_id):
+    """Per-side image overrides for every buildable service.
+
+    Buildable means the service already has a build section (guard, lab-dns,
+    transport: keep THEIR build, override only the tag) or is pinned to the
+    owned product image (authorizer/business/fixture/baseline: without a
+    per-side build they would silently run whatever checkout last refreshed
+    the shared tag, invalidating the comparison — inject the Evidence build).
+    """
+    overrides={'services':{}}; planned=set()
+    for name,service in original['services'].items():
+        owned = service.get('image','').startswith('chakravyuh-evidence:')
+        if 'build' in service or owned:
+            image=service['image'].rsplit(':',1)[0]+':lp-'+revision[:16]+'-'+run_id.removeprefix('compare-')
+            planned.add(image)
+            override={'image':image}
+            if 'build' not in service:
+                override['build']={'context':'..','dockerfile':'runtime/Evidence.Dockerfile'}
+            overrides['services'][name]=override
+    return overrides, planned
+
+
 def db_configs():
     s=Path(m['state_dir'])
     return {'control':dict(host=str(s/'pgsocket'),dbname='chakra',user='postgres',password=(s/'admin.password').read_text().strip()),
@@ -174,16 +196,8 @@ try:
         backup_store.write(custody/'unseal-shares.json',{'keys_base64':json.loads((s/'operator-custody.json').read_text())['keys_base64']})
     # Counters only. Durability and all role/lock/timeout limits stay unchanged.
     original=json.loads(old_compose(m,'config','--format','json'))
-    overrides={'services':{}}
-    for name,service in original['services'].items():
-        # Buildable services include those pinned to the owned product image:
-        # without a per-side build they would silently run whatever checkout
-        # last refreshed the shared tag, invalidating the comparison.
-        if 'build' in service or service.get('image','').startswith('chakravyuh-evidence:'):
-            image=service['image'].rsplit(':',1)[0]+':lp-'+revision[:16]+'-'+RUN.name.removeprefix('compare-')
-            planned_build_tags.add(image)
-            overrides['services'][name]={'image':image,
-                'build':{'context':'..','dockerfile':'runtime/Evidence.Dockerfile'}}
+    overrides, planned_tags = build_overrides(original, revision, RUN.name)
+    planned_build_tags.update(planned_tags)
     for name in ('evidence-db','protected-db','baseline-db'):
         overrides['services'].setdefault(name,{}).update({'command':original['services'][name]['command']+['-c','track_io_timing=on','-c','track_wal_io_timing=on']})
     wrapper=(WRAPPER).read_text()

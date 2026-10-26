@@ -104,12 +104,16 @@ class ResourceAccess:
 
     def close(self, operation, proof=None):
         context = None
+        fence_failure = None
         try:
             if proof is None or proof.operation != operation:
                 # Any error path, unknown proof or foreign operation fences
                 # natively here; a successfully committed fence result is
                 # reused only on the same operation's successful path.
-                proof = self.fence(operation)
+                try:
+                    proof = self.fence(operation)
+                except RuntimeFailure as failure:
+                    fence_failure = failure
         finally:
             # Re-read only after the preparation/effect fence: a previous read
             # could miss the credential journaled while preparation held it.
@@ -122,6 +126,18 @@ class ResourceAccess:
             accessor = context.get("vault_accessor") or context.get("parent_accessor")
             if accessor and not context.get("vault_closed"):
                 self.issuer.revoke(accessor)
+        if proof is None and fence_failure is not None:
+            # Crash-table row 1: registration committed but no capability row
+            # was ever created ("capability state unknown") and no accessor was
+            # journaled — no authority and no effect can exist. Complete the
+            # lifecycle so the revocation drain terminates, then report the
+            # failure to the caller. Any other fence failure (contradiction,
+            # vanished capability after issuance) stays unknown and never
+            # closes.
+            if (str(fence_failure) != "database capability state unknown"
+                    or context.get("phase") != "preparing"
+                    or context.get("vault_accessor") or context.get("parent_accessor")):
+                raise fence_failure
         context["phase"], context["vault_closed"] = "closed", True
         # LP-02 candidate 3: one checked atomic terminal update sets the
         # closed journal state and closed_at together; revocation drains never

@@ -977,3 +977,18 @@ peer-FIN stale-socket case, short-body wording, --self-test without a private
 directory, verifier output counters, shared TLS fixture helper. Status
 **DEFERRED** with owner-approved progress rule; no acceptance or latency claim
 follows.
+
+LP-02 resource_probe pool margin — **FAILED gate / DEFERRED** (26 October 2026,
+second designated review). `resource_probe --samples 1000 --trials 100` fails
+three of three runs on the LP-02 head while passing on `main` two of two: a
+single 503 (a 0.5-second psycopg_pool margin breach) inside ~12,477
+observations cascades through the probe's all-or-nothing check semantics.
+What remains: instrument the pool wait to identify which pool's margin is
+breached under sustained benchmark load, and root-cause why the LP-02 timing
+shift tips it. Why necessary: before any LP-07 cohort acceptance (the plan's
+LP-02 "native regressions" gate is explicitly FAILED on this head). Affected
+requirements: plan §5 LP-02 native regressions; LP-07. Prerequisites: the
+instrumented probe run and root cause; consider the LP-06 measured CPU-quota
+work. All failed runs retained privately with signed reports. The other
+mandatory native probes (resource_fault_probe, session_probe, response_probe)
+PASS at the head.

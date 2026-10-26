@@ -110,6 +110,25 @@ def integration():
                 raise runtime.RuntimeFailure('restored app unavailable')
             time.sleep(0.1)
         checks['legitimate_work_recovers_with_exact_data'] = value['record'] == json.loads((state / 'plaintext-oracle.json').read_text())['customer_a']
+        # Crash-table row 1: registration committed (phase=preparing, initial
+        # context) with no capability and no journaled authority, then the
+        # executor died. Reconciliation must complete the lifecycle so the
+        # revocation drain terminates — never wedge the family in 'revoking'.
+        row1_registry = session_lab.registry(m)
+        row1_auth = session_lab.request(m, 'POST', '/login', body={'bootstrap_token': bootstraps['service-a']})[1]
+        row1_operation = row1_registry.begin_operation(row1_auth['token'],
+            {'target': 'customer_a', 'action': 'read', 'phase': 'preparing'})
+        row1_access = ResourceAccess(row1_registry, dict(business.db_config(m), user='resource_controller',
+            password=(state / 'resource-controller.password').read_text()), lab.issuer(m))
+        try:
+            row1_receipt = row1_access.close(row1_operation)
+        finally:
+            row1_access.pool.close()
+        row1_revoked = session_lab.request(m, 'POST', '/revoke', body={'family': row1_auth['family']}, identity='operator')[1]
+        checks['row1_crash_without_capability_completes_lifecycle'] = (
+            row1_receipt is None and row1_revoked['registry_state'] == 'revoked'
+            and row1_revoked['active_operations'] == 0)
+        checks['row1_recovery_emits_no_receipt'] = not row1_receipt
         checks['sources_unchanged_during_run'] = all((hashlib.sha256((runtime.ROOT / name).read_bytes()).hexdigest() == digest for name, digest in source_inputs.items()))
         report['phase'] = 'complete'
         report['result'] = 'PASS' if all(checks.values()) else 'FAIL'
