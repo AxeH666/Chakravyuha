@@ -961,3 +961,19 @@ engine healthy; Zavi/DRONA containers, images and volumes untouched). The leak
 will refill; periodic owner-run `wsl --terminate docker-desktop` is the durable
 fix (a full WSL restart also works but interrupts more). Not a repository
 defect; no acceptance impact beyond paused native work.
+
+LP-01 review follow-ups — 26 October 2026 (second designated review). Required
+before any LP-07 cohort is accepted, not blocking LP-01 merge per the reviewer:
+(N2) add certificate-mismatch and invalid/truncated-JSON transport tests, prove
+concurrent current-versus-revoked credentials at native level, and run the
+plan §7 concurrency-2/4 contention diagnostic for the pooled policy transport;
+(N9) document and test the invariant that the policy pool size must exceed
+per-principal concurrency (3 > 2) so saturation degrades to fail-closed 503
+rather than starvation; (N1) make the verifier --self-test unsafe-name case
+actually reach the name guard (recompute the recorded manifest digest) and add
+artifact-name/bad-signature cases; (N3/N4/N5/N7/N8/N10) test-fixture and
+wording hygiene: header-leakage assertion with an actual per-call header,
+peer-FIN stale-socket case, short-body wording, --self-test without a private
+directory, verifier output counters, shared TLS fixture helper. Status
+**DEFERRED** with owner-approved progress rule; no acceptance or latency claim
+follows.

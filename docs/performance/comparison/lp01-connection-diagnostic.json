@@ -53,5 +53,10 @@
     "cleanup_verified": true
   },
   "product_acceptance": "INCOMPLETE",
-  "limits": "Small-N native diagnostic of the authorization fixture path; not G16, not a security acceptance pass, not a benchmark. Raw transcripts retained privately."
+  "limits": "Small-N native diagnostic of the authorization fixture path; not G16, not a security acceptance pass, not a benchmark. Raw transcripts retained privately.",
+  "source_revisions": {
+    "before": "d9ce8f2dcc1cedc8ec1e9d604037af5eabf7c057",
+    "after_measured": "c637b887ac63e8859d77f72274aec793268232f0",
+    "note": "The publishing head differs from the measured revision only in documentation/record files; product, test and tooling files are blob-identical (see the head proof)."
+  }
 }

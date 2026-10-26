@@ -180,16 +180,22 @@ connection-close handling, stale-socket discard, surplus/short/oversized
 bodies and headers, deadline-bounded pool wait, concurrent independence and
 closed-pool rejection. Full repository suite: 447 tests PASS.
 
-Native evidence (real authorization fixture, both sides):
+Native evidence (real authorization fixture, both sides; before measured at
+`d9ce8f2`, after measured at `c637b887` — the head differs only in the
+records/documents listed in its proof, with every product, test and tooling
+file blob-identical to the measured revision):
 - 30 sequential authorized protected reads per side: all 200 with exact data.
 - Authorizer→OPA accepted connections: 90 (3.0/request) before, 2 (0.067/request)
   after — transport reuse confirmed at kernel-counter level.
 - Cross-scope reads denied 403×5 per side; OPA stopped mid-run: 503×3
   fail-closed per side; recovery to 200 on both sides.
 
-Measurement: complete six-step paired run at count=100 (7,200/7,200 measured
+Measurement: complete six-step paired run at count=100 executed at exact
+executable revision `c637b887ac63e8859d77f72274aec793268232f0` (worker
+`66ebe57d…`, driver `9008f6ec…`, both stated in the tool-generated record):
+7,200/7,200 measured
 requests verified, zero measured failures, zero non-measured failures, sources
-frozen, exact owned cleanup). Paired block deltas are mixed in both directions;
+frozen, exact owned cleanup. Paired block deltas are mixed in both directions;
 protected-variant p50 stayed ~99–109 ms on both sides (baseline variant ~6 ms).
 **No end-to-end latency improvement is demonstrated** — matching the plan's
 prediction that only part of the policy-call envelope is recoverable. LP-01 is

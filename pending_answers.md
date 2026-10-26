@@ -93,3 +93,26 @@ the daemon, prune images/containers/volumes of other projects, or exceed this
 approval. Native LP-01 measurement resumes after the owner confirms completion
 and post-restart state is reverified (mount count, engine up, no owned
 leftovers).
+
+PA-08 supplement — ANSWERED, 26 October 2026 (~17:05 Asia/Kolkata). After the
+mount-table diagnosis, the owner granted explicit permission to stop and remove
+unnecessary Docker containers and resources of OTHER projects to resolve the
+exhaustion, with exceptions: Zavi and DRONA must be protected (no deletion,
+reset or damage to their containers, volumes, databases, networks, data or
+dependencies); identify first whether they depend on the local Docker
+Desktop/WSL environment; no broad destructive prune commands; verify the
+cleanup actually reduces the leaked mount count; stop and report before any
+docker-desktop WSL termination that would interrupt Zavi or DRONA. Actions
+taken under this approval: removed 33 exited + 2 leftover "Created" containers
+belonging to other projects (supabase campaignit stack, orcus, theo, barbarik,
+docker-bus, misc) with their volumes preserved; unmounted 99,876 orphaned
+docker-desktop-bind-mounts mounts inside the docker-desktop VM (no containers
+were running; these are plumbing mounts of the Ubuntu distro disk, not data)
+and verified 99,961 → 97 total mounts; builder prune (14.29GB) under the prior
+approval. Zavi (42 containers incl. stopped, images, volumes) and DRONA
+(18 containers) were identified as depending on this Docker environment and
+were not touched. The 12 residual mounts are held by the running daemon;
+empty scaffolding dirs are daemon-managed. Native work resumed after verified
+engine health. The earlier "will not prune images/containers/volumes of other
+projects" sentence in the first PA-08 entry described the pre-approval state
+and is superseded by this supplement.
