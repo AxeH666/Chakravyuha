@@ -1287,8 +1287,10 @@ cleaned. Its prior review-pending notes are historical. Physical root cause, bro
 reliability, portable Linux and independent custody limitations remain unchanged.
 
 LP-02 bounded limitation — 26 October 2026 (~20:45 Asia/Kolkata). `resource_probe
---samples 1000 --trials 100` fails on the LP-02 head three of three runs while
-passing on `main` two of two: each failure is a single 503 (a 0.5-second
+--samples 1000 --trials 100` fails on the LP-02 head four of four runs; `main`
+passed twice earlier in the day, failed its latest run with the identical
+all-or-nothing semantics, and one earlier main run's result is unverifiable
+due to log truncation: each failure is a single 503 (a 0.5-second
 psycopg_pool timeout margin breach) inside ~12,477 observations, cascading to
 the probe's all-or-nothing check semantics (`record_present`,
 `zero_protected_out_of_scope_bytes`, benchmark exact-record). The failing

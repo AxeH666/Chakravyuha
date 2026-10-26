@@ -234,8 +234,8 @@ evidence-before-output and the held execution guard are unchanged.
 Native verification caught two real defects in the first implementation
 (a `NameError`/`NotNullViolation` pair in `begin_operation` that silently
 killed execution handlers, and a positional/string index error building the
-proof) — both fixed and covered by focused lifecycle tests (twelve lifecycle
-tests total). Full repository suite: 459 tests PASS.
+proof) — both fixed and covered by focused lifecycle tests (thirteen
+lifecycle tests total). Full repository suite: 460 tests PASS.
 
 Native probes at this head: `resource_fault_probe` PASS (forged result, held
 effect transaction, double reconciliation, concurrent revocation, capability

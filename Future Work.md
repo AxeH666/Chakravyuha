@@ -980,8 +980,9 @@ follows.
 
 LP-02 resource_probe pool margin — **FAILED gate / DEFERRED** (26 October 2026,
 second designated review). `resource_probe --samples 1000 --trials 100` fails
-on the LP-02 head (four of four runs) and now also on `main` (one of three
-runs, after passing twice earlier in the day): a single 503 (a 0.5-second
+four of four runs on the LP-02 head; `main` passed twice earlier in the day,
+failed its latest run with the identical all-or-nothing semantics, and one
+earlier main run's result is unverifiable due to log truncation: a single 503 (a 0.5-second
 psycopg_pool margin breach — an Envoy connection-reset body, or a probe-side
 `PoolTimeout` at the `lost_grant_reply` scenario) inside ~12,477 observations
 cascades through the probe's all-or-nothing check semantics
