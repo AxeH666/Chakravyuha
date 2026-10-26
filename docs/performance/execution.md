@@ -210,9 +210,8 @@ owner-authorized cleanup (builder prune, stopped-container removal outside
 Zavi/DRONA, and unmounting the orphaned VM mounts with owner approval). Both
 failed runs are retained privately; owner decisions are recorded in
 `pending_answers.md`. The leak accumulates ~100 mounts per fixture run and will
-require periodic owner-run `wsl --terminate docker-desktop` (recorded in
-`Future Work.md` — FAILED gate / DEFERRED for the LP-02 pool-margin root
-cause). One preservation miss is recorded: the private synthetic
+require periodic owner-run `wsl --terminate docker-desktop` (see
+`Future Work.md`). One preservation miss is recorded: the private synthetic
 fixture state of the removed LP-01 worktree (8 project directories) was not
 archived before worktree removal; the signed captures, published evidence and
 scanner coverage for all retained runs are unaffected (the scanner reports the
@@ -235,17 +234,31 @@ evidence-before-output and the held execution guard are unchanged.
 Native verification caught two real defects in the first implementation
 (a `NameError`/`NotNullViolation` pair in `begin_operation` that silently
 killed execution handlers, and a positional/string index error building the
-proof) — both fixed and covered by five new lifecycle tests. Full repository
-suite: 452 tests PASS.
+proof) — both fixed and covered by focused lifecycle tests (twelve lifecycle
+tests total). Full repository suite: 459 tests PASS.
 
 Native probes at this head: `resource_fault_probe` PASS (forged result, held
 effect transaction, double reconciliation, concurrent revocation, capability
-reuse denial), `session_probe` PASS, `response_probe` PASS. `resource_probe`
-at full scale (1,000 samples × 100 trials) FAILED three of three runs on this
-head while passing on `main` (two runs): each failure is a single 503 (a
-0.5-second pool-timeout margin breach) inside ~12,477 observations, cascading
-to the probe's all-or-nothing check semantics; all failed runs are retained
-privately with their signed reports. The deterministic-on-this-head behavior
+reuse denial, and the new row-1 crash recovery scenario:
+`row1_crash_without_capability_completes_lifecycle`=TRUE,
+`row1_recovery_emits_no_receipt`=TRUE), `session_probe` PASS,
+`response_probe` PASS. The restart/recovery and lost-reply lineage checks
+from the completed full-scale runs (executable state bound to `78e06a0` via
+their recorded `source_inputs` hashes, phase complete) are all TRUE:
+`trusted_executor_actually_restarted`,
+`pending_handles_survive_executor_restart`,
+`unresolved_dependency_operations_keep_revocation_pending`,
+`dependency_recovery_confirms_only_actual_fenced_handles`,
+`restart_never_revives_revoked_family`,
+`restart_preserves_mutations_and_legitimate_decryption`, and all lost-reply
+lineage checks. `resource_probe`
+at full scale (1,000 samples × 100 trials) FAILED four of four runs on this
+head; `main` passed twice earlier in the day and failed its latest run with
+the identical all-or-nothing semantics (one run's result is unverifiable due
+to log truncation): each failure is a single 503 (a 0.5-second pool-timeout
+margin breach) inside ~12,477 observations, cascading to the probe's
+all-or-nothing check semantics; all failed runs are retained privately with
+their signed reports. The deterministic-on-this-head behavior
 is recorded as a bounded limitation — it does not affect the paired
 measurement's zero-failure result at concurrency one, and the pool sizes and
 timeouts (locked runtime budgets) were not touched. Follow-up: root-cause the

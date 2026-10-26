@@ -1158,11 +1158,12 @@ connection diagnostic shows authorizer→OPA connections falling from
 its original paired record was invalid (shared pinned image on both sides) and
 is superseded by a corrected re-run showing protected p50 −0.5 to −9.4 ms in
 all paired blocks. LP-02 (operation lifecycle) is implemented on
-`perf/lp02-operation-lifecycle`: 452 tests PASS, crash table before edits,
+`perf/lp02-operation-lifecycle`: 459 tests PASS (twelve lifecycle tests), crash table before edits,
 native probes: resource_fault_probe/session_probe/response_probe PASS;
 resource_probe at full scale fails on this head (single 0.5s pool-margin
-timeout per ~12.5k observations, three of three runs; recorded as a bounded
-limitation in LIMITATIONS.md), corrected paired measurement 7,200/7,200 verified
+timeout per ~12.5k observations, four of four runs; main also failed its
+latest run with the identical semantics; recorded as a bounded limitation
+in LIMITATIONS.md), corrected paired measurement 7,200/7,200 verified
 at the reviewed head with protected p50 −4.0 to −7.0 ms and p95 −0.7 to
 −12.0 ms improving in all paired blocks, and native `xact_commit` reductions
 of ~2,400 per step (≈3 fewer commits per protected request). No G16 or acceptance claim; deltas

@@ -1001,3 +1001,13 @@ cause; consider the LP-06 measured CPU-quota work. All failed runs retained
 privately with signed reports. The other mandatory native probes
 (resource_fault_probe including the new row-1 crash recovery scenario,
 session_probe, response_probe) PASS at the head.
+
+LP-02 review round-three low findings — 26 October 2026. (L7)
+`resource_lab.reconcile` still labels a row-1 no-authority recovery
+`resource_authority: "fenced"`; a distinct `closed-no-authority` label would
+be more accurate for that evidence path. (L3, pre-existing) a `prepare`
+failure in the authorizer leaves the operation open until explicit
+reconciliation — conservative for unknown authority; a follow-up could close
+definite no-authority prepare failures. (L10/N10) shared TLS fixture helper
+for the transport tests. Status **DEFERRED**; not blocking; no acceptance
+claim.

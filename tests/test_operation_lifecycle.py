@@ -178,6 +178,20 @@ class LifecycleTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeFailure, 'capability state unknown'):
             access.close('op-1')
 
+    def test_row1_registration_without_capability_completes_lifecycle(self):
+        # Crash-table row 1 positive branch: preparing, no capability row, no
+        # journaled accessor -> lifecycle completes with no proof.
+        access, registry = self.build()
+        registry.store['fetchone_capabilities'] = None
+        registry.store['fetchone_operations'] = FakeRow(resources={
+            'target': 'customer_a', 'action': 'read', 'phase': 'preparing'})
+        result = access.close('op-1')
+        self.assertIsNone(result)
+        self.assertEqual(access.issuer.revoked, [])
+        terminal = [e for e in registry.log if e[0] == 'execute' and 'closed_at=clock_timestamp()' in e[1]]
+        self.assertEqual(len(terminal), 1)
+        self.assertIn('"phase": "closed"', terminal[0][2][0])
+
     def test_proof_reuse_survives_post_fence_validation_failure(self):
         # The fence committed; a LATER validation failure (forged reply shape,
         # ciphertext mismatch) must still reuse the committed proof in close.
@@ -251,7 +265,8 @@ class BeginOperationAndFenceTests(unittest.TestCase):
             '/home/axehe/chakravyuha-lp02/docs/performance/comparison/worker_v1.py')
         # worker_v1 executes module-level native setup; test the pure function
         # by executing only its definition.
-        source = Path('/home/axehe/chakravyuha-lp02/docs/performance/comparison/worker_v1.py').read_text()
+        source = (Path(__file__).resolve().parents[1] /
+                  'docs/performance/comparison/worker_v1.py').read_text()
         start = source.index('def build_overrides')
         end = source.index('def db_configs')
         namespace = {}

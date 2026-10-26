@@ -291,5 +291,6 @@
     "One-use Vault tokens, lock order, post-wait expiry, evidence-before-output and the held execution guard are unchanged."
   ],
   "product_acceptance": "INCOMPLETE",
-  "limits": "Private raw captures retained; publish only this redacted summary. No G16, security or complete-acceptance verdict is produced."
+  "limits": "Private raw captures retained; publish only this redacted summary. No G16, security or complete-acceptance verdict is produced.",
+  "supersedes": "The first LP-02 paired run (invalid: the then-current worker rebuilt only services with compose build sections, so both sides ran the shared pinned product image) is superseded; it is retained privately. The publishing head differs from the measured revision 7831daf only in documentation/record paths."
 }
