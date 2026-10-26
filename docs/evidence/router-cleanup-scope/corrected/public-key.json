@@ -1,0 +1,4 @@
+{
+  "ed25519_public_key_hex": "26fa213762572f6d99c5fe439edcb3a80d68c0a992b26d6bacbd786234934aee",
+  "custody": "Local embedded producer key; no independent custody"
+}

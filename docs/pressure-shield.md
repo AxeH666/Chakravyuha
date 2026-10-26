@@ -117,6 +117,12 @@ startup and recovery also passed. Build-history VCSRevision is the branch base f
 uncommitted work; test reports retain actual source hashes. See
 `evidence/pr13-native-buildkit-error.json`.
 
+Current startup correction (26 October 2026): PR42 gives the temporary helper
+64 MiB after later measured startup failures. See `desktop-port-helper-headroom.md`
+for separate failed/passing cohorts. The following PR13 observation, including
+`reviews/pr13-self-review.md`, remains historical and does not describe current
+helper limits.
+
 Further validation findings: a16MiB temporary port-publication probe failed OCI
 initialization with a runtime-reported OOM. A32MiB probe successfully published all
 13 ports and was removed. This changes only startup tooling; application, database

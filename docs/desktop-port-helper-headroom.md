@@ -47,8 +47,9 @@ original three-probe collection exits 1 because its trap result failed; that is
 not replaced by the separate corrected trap PASS. Artifact/pressure results stay
 at `ca6db40`, not relabeled as executed at `e3d26dd`. The only intervening executable
 change is the trap positive-control helper. Full hermetic regression at `e3d26dd`
-passed 436 tests without overlapping a native suite. Independent final-head review
-is still required before merge.
+passed 436 tests without overlapping a native suite. Independent review approved
+final head `73af3ef`; PR42 merged as `f4a2d56`, with exact tree/parent verification
+and branch/worktree cleanup. See `reviews/pr42-final-independent-review.md`.
 
 Evidence is under `docs/evidence/desktop-port-helper-headroom/`: `normal-bootstrap/`,
 `first-regressions/`, `trap-correction/`, `unit-validation.json` and source-file

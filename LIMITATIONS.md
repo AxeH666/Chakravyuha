@@ -1270,3 +1270,18 @@ all runs; original failures remain. Local correction is validated but final-head
 independent review remains pending. Unique physical cause, standard Linux behavior
 and broad reliability remain unresolved; this does not clear G20/full acceptance.
 Details: `docs/desktop-port-helper-headroom.md`.
+
+
+Router cleanup scope — confirmed probe defect, local correction validated at
+49108a1; final independent review pending. The original ab8ec0f run counted16
+unrelated same-owner containers despite its3 run instances being empty. Exact
+instance container AND network enumeration now passes47 routerchecks plus9 native
+controls, including real leftover detection and unchanged separate same-owner
+container/network presence. First wrapper return-contract failure remains
+INCOMPLETE; corrected version passed56 with all5 fixture cleanups verified.
+No unrelated existing workload was inspected or removed. PR15/G20/full acceptance
+remain broader than this correction. See `docs/router-cleanup-scope.md`.
+
+PR42 startup follow-up is now independently approved at73af3ef, mergedf4a2d56 and
+cleaned. Its prior review-pending notes are historical. Physical root cause, broad
+reliability, portable Linux and independent custody limitations remain unchanged.

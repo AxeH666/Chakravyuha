@@ -1,0 +1,23 @@
+{
+  "source_revision": "49108a19a43e983ce164692a046fdf24dd79bbb2",
+  "command": [
+    "/home/axehe/chakravyuha/.venv/bin/python",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tests",
+    "-p",
+    "test_router.py",
+    "-v"
+  ],
+  "started_ns": 1792993644593894097,
+  "scope": "Author focused router unit regressions; native proof separately retained",
+  "exit_code": 0,
+  "finished_ns": 1792993645780034967,
+  "logs": {
+    "pr43-router-tests.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pr43-router-tests.stderr": "6a283c57133983cc5db852f0cc5439e8c202235d9f7d63d51f9eacdb4381786e"
+  },
+  "source_unchanged": true
+}

@@ -39,6 +39,25 @@ def free_ports(count):
             item.close()
 
 
+def cleanup_observations(manifests):
+    """Enumerate only this run's instances; an unavailable scan must raise."""
+    observations = []
+    for manifest in manifests:
+        if manifest is None:
+            continue
+        instance = manifest['instance']
+        if (not isinstance(instance, str) or len(instance) != 32
+                or any(c not in '0123456789abcdef' for c in instance)):
+            raise runtime.RuntimeFailure('invalid cleanup instance')
+        remaining = {kind: runtime.run('docker', kind, 'ls',
+            '-aq' if kind == 'container' else '-q', '--no-trunc', '--filter',
+            'label=io.chakravyuh.instance=' + instance).split()
+            for kind in ('container', 'network')}
+        observations.append({'project': manifest['project'], 'instance': instance,
+                             'remaining': remaining})
+    return observations
+
+
 def run():
     report = {"component": "rotating-world-router", "component_result": "FAIL", "checks": {},
               "product_acceptance": "NOT TESTED", "native_linux": "NOT TESTED",
@@ -55,34 +74,32 @@ def run():
     fixtures = []
 
     def cleanup():
-        # Conservative scan: ANY leftover container carrying the chakravyuh
-        # owner label fails the report, even if it belongs to an unrelated
-        # project (the shared daemon makes over-claiming cleanup the greater
-        # risk).
+        # The shared daemon can contain other projects with the same owner.
+        # Their presence is not a leak from this run and grants no cleanup rights.
         report["fixtures"] = fixtures
-        remaining = runtime.run("docker", "ps", "-aq", "--filter",
-                                "label=io.chakravyuh.owner").split()
-        for manifest in (auth, world_a, world_b):
-            if manifest is not None:
-                remaining += runtime.run("docker", "ps", "-aq", "--filter",
-                                         "label=io.chakravyuh.instance=" + manifest["instance"]).split()
-        remaining = sorted(set(remaining))
+        observations = cleanup_observations((auth, world_a, world_b))
+        report["cleanup_observations"] = observations
+        remaining = sorted({cid for row in observations for cid in row['remaining']['container']})
+        networks = sorted({nid for row in observations for nid in row['remaining']['network']})
         report["cleanup_remaining"] = remaining
+        report["cleanup_networks_remaining"] = networks
         report["checks"]["cleanup_no_owned_containers_left"] = not remaining
+        report["checks"]["cleanup_no_owned_networks_left"] = not networks
 
     auth = world_a = world_b = service = None
     try:
         # -- fixtures ------------------------------------------------------
         label = uuid.uuid4().hex[:8]
         auth = authorization_lab.bootstrap("chakravyuh-router-" + label)
-        fixtures.append({"project": auth["project"]})
+        fixtures.append({"project": auth["project"], "instance": auth["instance"]})
         authorization_lab.start(auth)
         registry = session_lab.registry(auth)
         state = Path(auth["state_dir"])
 
         world_a = world_lab.bootstrap("chakravyuh-world-a-" + label)
         world_b = world_lab.bootstrap("chakravyuh-world-b-" + label)
-        fixtures.extend([{"project": world_a["project"]}, {"project": world_b["project"]}])
+        fixtures.extend([{"project": m["project"], "instance": m["instance"]}
+                         for m in (world_a, world_b)])
         descriptor_a = world_lab.create(world_a)
         descriptor_b = world_lab.create(world_b)
         fixture_containers = {world_a["instance"]: set(runtime.run(
@@ -449,9 +466,12 @@ def run():
             cleanup()
         except Exception:
             report["cleanup_remaining"] = "cleanup scan failed"
+            report["cleanup_networks_remaining"] = "cleanup scan failed"
             report["checks"]["cleanup_no_owned_containers_left"] = False
+            report["checks"]["cleanup_no_owned_networks_left"] = False
     complete = report["checks"].get("checks_completed", False) and \
-        report["checks"].get("cleanup_no_owned_containers_left", False)
+        report["checks"].get("cleanup_no_owned_containers_left", False) and \
+        report["checks"].get("cleanup_no_owned_networks_left", False)
     report["component_result"] = "PASS" if complete and not report.get("error_type") else "FAIL"
     print(canonical(report).decode())
     return 0 if report["component_result"] == "PASS" else 1

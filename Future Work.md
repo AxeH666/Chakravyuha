@@ -917,3 +917,15 @@ Prerequisites: review the final pushed helper change; later repeat relevant nati
 checks on an approved standard-Linux host. Broader reliability remains unproven.
 Both original port-helper failures and the intervening trap-positive-helper
 init-OOM failure remain in `docs/desktop-port-helper-headroom.md`.
+
+
+Port-helper final review follow-up: PR42 approved73af3ef, mergedf4a2d56 and cleaned;
+local review/execution prerequisites resolved with retained history. Standard-Linux
+startup/isolation qualification remains **NOT TESTED**, requiring the unavailable
+approved host. No broad reliability or full G20 acceptance follows.
+
+Router cleanup follow-up — **NOT TESTED** final independent review/merge of the
+49108a1 correction. Needed for trustworthy PR15/G20 cleanup evidence on the shared
+daemon. Native47+9 controls and36 focused tests passed; initial harness failure
+retained. Prerequisite: final pushed-head review, then sequential merge/cleanup.
+Full acceptance and unexecuted remaining scenarios stay incomplete.

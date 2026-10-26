@@ -1120,7 +1120,7 @@ PR41 code0fb8986:49focused/436full author tests PASS,14new recovery tests; retai
 
 ## Port-helper startup correction — local preparation
 
-PR41 reviewed cb4014c merged0452be4; matching tree and cleanup verified. Three-pilot aggregate USD0.024 reserved; JSON compatibility passed. The live210-case cohort is running on frozen0452be4. Port-helper correction changes only32to64MiB after signed interleaved trials32MiB0/3,64MiB3/3,128MiB3/3 at0f98b2c; actual function/native qualification and final review remain pending. See `docs/desktop-port-helper-headroom.md`.
+Historical pre-qualification snapshot, superseded by the completed outcomes below: PR41 reviewed cb4014c merged0452be4; matching tree and cleanup verified. Three-pilot aggregate USD0.024 reserved; JSON compatibility passed. The live210-case cohort is running on frozen0452be4. Port-helper correction changes only32to64MiB after signed interleaved trials32MiB0/3,64MiB3/3,128MiB3/3 at0f98b2c; actual function/native qualification and final review remain pending. See `docs/desktop-port-helper-headroom.md`.
 
 
 Temporary validation helper qualification — 26 October 2026. The earlier pending
@@ -1129,6 +1129,17 @@ artifact passed 81 checks and pressure passed 88. Trap initially failed after
 17 checks in a separate trusted 32 MiB Vault reachability helper (init OOM). At
 e3d26dd, that helper alone received 64 MiB and the unchanged trap suite passed
 38 checks; full hermetic regression passed 436 tests. Original failures, source
-revisions and exact cleanup are retained. This component remains LOCAL, NOT PUSHED
-OR INDEPENDENTLY REVIEWED; no full acceptance claim. See
+revisions and exact cleanup are retained. At the pre-push publication snapshot this component was LOCAL, NOT PUSHED
+OR INDEPENDENTLY REVIEWED. PR42 is now independently approved at 73af3ef, merged
+as f4a2d56 and cleaned; no full acceptance claim. See
 `docs/desktop-port-helper-headroom.md` and its evidence directories.
+
+
+Router cleanup correction — 26 October 2026: source49108a1 passed47
+router checks (unchanged functional assertions plus container/network cleanup)
+plus9 native controls;
+all5 exact fixture instances cleaned. The initial wrapper failed after underlying
+router47PASS because it misread the printed-report/exit-code contract. That run
+is retained INCOMPLETE; a versioned harness reran the whole suite and passed56.
+Focused router unit tests36PASS. Review of this component remains pending;
+`docs/router-cleanup-scope.md` records source-bound evidence and PR42 closure.
