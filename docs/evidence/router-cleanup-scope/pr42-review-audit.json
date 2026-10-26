@@ -1,0 +1,27 @@
+{
+  "session": "ses_e894ac067ffeXkmpbVfTGShi53",
+  "exact_head": "73af3efb68c691944c174f0f20d48b004850ccd3",
+  "assistant_messages": 62,
+  "model": {
+    "id": "accounts/fireworks/routers/deepseek-v4p1-flash-1017-spot",
+    "providerID": "fireworks-ai",
+    "variant": "default"
+  },
+  "tool_calls": 122,
+  "tools": [
+    "glob",
+    "grep",
+    "read"
+  ],
+  "private_paths": [
+    "/home/axehe/chakravyuha-pr42/.local/pr42-head-proof.json",
+    "/home/axehe/chakravyuha-pr42/.local/pr42-reviewed.diff"
+  ],
+  "child_sessions": [],
+  "child_session_basis": "No delegation tool calls in actual exported messages",
+  "export_sha256": "0b1e58abba0e571ae838c4960d4d63a9eec543199e0c35b057541d4186b5791b",
+  "verdict_sha256": "d1593bcb13ca058970ffc8292248ec4e5bc24378dfc1d0cc89303b91949f80dc",
+  "status": "DESIGNATED_MODEL_AND_READ_ONLY_TOOLS_VERIFIED",
+  "scope": "Approved DeepSeek messages and read/grep/glob only; no reviewer-executed tests or shell.",
+  "recorded_ns": 1792993248716010110
+}

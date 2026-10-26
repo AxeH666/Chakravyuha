@@ -1,0 +1,45 @@
+test_audit_failure_is_visible_and_success_is_clean (test_router.AuditDegradedResponseTests.test_audit_failure_is_visible_and_success_is_clean) ... ok
+test_bodies_are_serialized_not_passed_as_dicts (test_router.BodySerializationTests.test_bodies_are_serialized_not_passed_as_dicts) ... ok
+test_commit_checkpoint_failure_reports_committed (test_router.CheckpointWriteFailureTests.test_commit_checkpoint_failure_reports_committed) ... ok
+test_retire_checkpoint_failure_reports_committed (test_router.CheckpointWriteFailureTests.test_retire_checkpoint_failure_reports_committed) ... ok
+test_rollback_checkpoint_failure_reports_committed (test_router.CheckpointWriteFailureTests.test_rollback_checkpoint_failure_reports_committed) ... ok
+test_decision_log_byte_bound_fails_visibly (test_router.DecisionLogBoundTests.test_decision_log_byte_bound_fails_visibly) ... ok
+test_log_chain_and_signature_verification (test_router.DecisionLogBoundTests.test_log_chain_and_signature_verification) ... /usr/lib/python3.12/tempfile.py:1075: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/tmp/tmp8gkzcxf9'>
+  _warnings.warn(warn_message, ResourceWarning)
+ok
+test_active_healthy_route_goes_to_decoy (test_router.DecisionTests.test_active_healthy_route_goes_to_decoy) ... ok
+test_eligible_without_route_takes_real_branch (test_router.DecisionTests.test_eligible_without_route_takes_real_branch) ... ok
+test_expired_route_denies_instead_of_real_fallback (test_router.DecisionTests.test_expired_route_denies_instead_of_real_fallback) ... ok
+test_ineligible_family_always_takes_real_branch (test_router.DecisionTests.test_ineligible_family_always_takes_real_branch) ... ok
+test_retired_route_denies (test_router.DecisionTests.test_retired_route_denies) ... ok
+test_unreachable_world_denies_instead_of_real_fallback (test_router.DecisionTests.test_unreachable_world_denies_instead_of_real_fallback) ... ok
+test_malformed_envelope_is_refused (test_router.EligibilityTests.test_malformed_envelope_is_refused) ... ok
+test_membership_is_eligibility (test_router.EligibilityTests.test_membership_is_eligibility) ... ok
+test_suspicion_score_cannot_create_eligibility (test_router.EligibilityTests.test_suspicion_score_cannot_create_eligibility) ... ok
+test_tampered_policy_is_refused (test_router.EligibilityTests.test_tampered_policy_is_refused) ... ok
+test_committed_transition_identity_cannot_be_reused (test_router.RollbackRegressionTests.test_committed_transition_identity_cannot_be_reused) ... ok
+test_repeated_rollback_consumes_ancestry_without_forward_toggle (test_router.RollbackRegressionTests.test_repeated_rollback_consumes_ancestry_without_forward_toggle) ... ok
+test_rollback_does_not_revalidate_stale_aba_expectation (test_router.RollbackRegressionTests.test_rollback_does_not_revalidate_stale_aba_expectation) ... ok
+test_rollback_restores_the_target_rows_own_lifetime (test_router.RollbackTTLTests.test_rollback_restores_the_target_rows_own_lifetime) ... /usr/lib/python3.12/tempfile.py:1075: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/tmp/tmpcd1fr0c0'>
+  _warnings.warn(warn_message, ResourceWarning)
+ok
+test_cas_rejection_leaves_no_stranded_history_row (test_router.RouterStateTests.test_cas_rejection_leaves_no_stranded_history_row) ... ok
+test_cross_family_pointer_repoint_is_detected (test_router.RouterStateTests.test_cross_family_pointer_repoint_is_detected) ... ok
+test_forged_or_mismatched_pointer_is_detected (test_router.RouterStateTests.test_forged_or_mismatched_pointer_is_detected) ... ok
+test_history_bound_fails_closed (test_router.RouterStateTests.test_history_bound_fails_closed) ... ok
+test_history_chain_and_signatures_verify (test_router.RouterStateTests.test_history_chain_and_signatures_verify) ... ok
+test_missing_configured_checkpoint_fails_closed (test_router.RouterStateTests.test_missing_configured_checkpoint_fails_closed) ... ok
+test_plan_requires_operator_approval_and_full_binding (test_router.RouterStateTests.test_plan_requires_operator_approval_and_full_binding) ... ok
+test_pointer_moves_only_by_cas (test_router.RouterStateTests.test_pointer_moves_only_by_cas) ... ok
+test_retire_makes_family_explicitly_unrouted (test_router.RouterStateTests.test_retire_makes_family_explicitly_unrouted) ... ok
+test_retire_or_rollback_on_unrouted_family_is_refused (test_router.RouterStateTests.test_retire_or_rollback_on_unrouted_family_is_refused) ... ok
+test_rollback_returns_to_prior_active_route_and_is_cas_guarded (test_router.RouterStateTests.test_rollback_returns_to_prior_active_route_and_is_cas_guarded) ... ok
+test_rollback_without_prior_route_is_refused (test_router.RouterStateTests.test_rollback_without_prior_route_is_refused) ... ok
+test_stale_pointer_behind_a_newer_transition_is_detected (test_router.RouterStateTests.test_stale_pointer_behind_a_newer_transition_is_detected) ... ok
+test_tail_truncation_is_detected_by_the_checkpoint (test_router.RouterStateTests.test_tail_truncation_is_detected_by_the_checkpoint) ... ok
+test_unhealthy_successor_is_rejected_and_pointer_unchanged (test_router.RouterStateTests.test_unhealthy_successor_is_rejected_and_pointer_unchanged) ... ok
+
+----------------------------------------------------------------------
+Ran 36 tests in 0.860s
+
+OK

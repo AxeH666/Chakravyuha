@@ -1,0 +1,108 @@
+{
+  "reviewed_head": "73af3efb68c691944c174f0f20d48b004850ccd3",
+  "tested_revision": "e3d26ddc62ab1b978205760da5e0ffd9fb384ecb",
+  "actual_remote_head": "73af3efb68c691944c174f0f20d48b004850ccd3",
+  "all_commands_pass": true,
+  "rows": [
+    {
+      "command": [
+        "git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "exit_code": 0,
+      "stdout": "73af3efb68c691944c174f0f20d48b004850ccd3\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "rev-parse",
+        "refs/remotes/origin/fix/desktop-port-helper-headroom"
+      ],
+      "exit_code": 0,
+      "stdout": "73af3efb68c691944c174f0f20d48b004850ccd3\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "status",
+        "--porcelain"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--stat",
+        "e3d26ddc62ab1b978205760da5e0ffd9fb384ecb..73af3efb68c691944c174f0f20d48b004850ccd3"
+      ],
+      "exit_code": 0,
+      "stdout": " Future Work.md                                     |  11 +\n IMPLEMENTATION_PLAN.md                             |  11 +\n LIMITATIONS.md                                     |  12 +\n docs/README.md                                     |   4 +\n docs/desktop-port-helper-headroom.md               |  55 ++-\n .../first-regressions/artifact_probe-images.jsonl  |   2 +\n .../first-regressions/artifact_probe.json          |   1 +\n .../first-regressions/manifest.json                |   1 +\n .../first-regressions/plan.json                    |   1 +\n .../first-regressions/pressure-observations.json   |  57 +++\n .../first-regressions/pressure_probe-images.jsonl  |   2 +\n .../first-regressions/pressure_probe.json          |   1 +\n .../first-regressions/public-key.json              |   4 +\n .../first-regressions/trap_probe-images.jsonl      |   1 +\n .../first-regressions/trap_probe.json              |   1 +\n .../verification-reproducible.json                 |   1 +\n .../normal-bootstrap/plan.json                     |   1 +\n .../normal-bootstrap/public-key.json               |   4 +\n .../normal-bootstrap/report.json                   |   1 +\n .../normal-bootstrap/verification.json             |   1 +\n .../observed-helper-regression.py                  |  50 +++\n .../desktop-port-helper-headroom/pr42-full.stderr  | 449 +++++++++++++++++++++\n .../desktop-port-helper-headroom/pr42-full.stdout  |   0\n .../qualify-port-helper.py                         |  70 ++++\n .../run-first-regressions.py                       |  65 +++\n .../run-normal-bootstrap.py                        |  53 +++\n .../run-trap-correction.py                         |  65 +++\n .../tested-source-files.json                       |  12 +\n .../trap-correction/manifest.json                  |   1 +\n .../trap-correction/native-observations.json       | 279 +++++++++++++\n .../trap-correction/plan.json                      |   1 +\n .../trap-correction/public-key.json                |   4 +\n .../trap-correction/trap_probe-images.jsonl        |   1 +\n .../trap-correction/trap_probe.json                |   1 +\n .../trap-correction/verification-reproducible.json |   1 +\n .../trap-original-failure.json                     |  27 ++\n .../unit-validation.json                           |  21 +\n .../verify-private-collection.py                   |  60 +++\n pending_answers.md                                 |  10 +\n 39 files changed, 1335 insertions(+), 7 deletions(-)\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--name-status",
+        "e3d26dd..73af3ef"
+      ],
+      "exit_code": 0,
+      "stdout": "M\tFuture Work.md\nM\tIMPLEMENTATION_PLAN.md\nM\tLIMITATIONS.md\nM\tdocs/README.md\nM\tdocs/desktop-port-helper-headroom.md\nA\tdocs/evidence/desktop-port-helper-headroom/first-regressions/artifact_probe-images.jsonl\nA\tdocs/evidence/desktop-port-helper-headroom/first-regressions/artifact_probe.json\nA\tdocs/evidence/desktop-port-helper-headroom/first-regressions/manifest.json\nA\tdocs/evidence/desktop-port-helper-headroom/first-regressions/plan.json\nA\tdocs/evidence/desktop-port-helper-headroom/first-regressions/pressure-observations.json\nA\tdocs/evidence/desktop-port-helper-headroom/first-regressions/pressure_probe-images.jsonl\nA\tdocs/evidence/desktop-port-helper-headroom/first-regressions/pressure_probe.json\nA\tdocs/evidence/desktop-port-helper-headroom/first-regressions/public-key.json\nA\tdocs/evidence/desktop-port-helper-headroom/first-regressions/trap_probe-images.jsonl\nA\tdocs/evidence/desktop-port-helper-headroom/first-regressions/trap_probe.json\nA\tdocs/evidence/desktop-port-helper-headroom/first-regressions/verification-reproducible.json\nA\tdocs/evidence/desktop-port-helper-headroom/normal-bootstrap/plan.json\nA\tdocs/evidence/desktop-port-helper-headroom/normal-bootstrap/public-key.json\nA\tdocs/evidence/desktop-port-helper-headroom/normal-bootstrap/report.json\nA\tdocs/evidence/desktop-port-helper-headroom/normal-bootstrap/verification.json\nA\tdocs/evidence/desktop-port-helper-headroom/observed-helper-regression.py\nA\tdocs/evidence/desktop-port-helper-headroom/pr42-full.stderr\nA\tdocs/evidence/desktop-port-helper-headroom/pr42-full.stdout\nA\tdocs/evidence/desktop-port-helper-headroom/qualify-port-helper.py\nA\tdocs/evidence/desktop-port-helper-headroom/run-first-regressions.py\nA\tdocs/evidence/desktop-port-helper-headroom/run-normal-bootstrap.py\nA\tdocs/evidence/desktop-port-helper-headroom/run-trap-correction.py\nA\tdocs/evidence/desktop-port-helper-headroom/tested-source-files.json\nA\tdocs/evidence/desktop-port-helper-headroom/trap-correction/manifest.json\nA\tdocs/evidence/desktop-port-helper-headroom/trap-correction/native-observations.json\nA\tdocs/evidence/desktop-port-helper-headroom/trap-correction/plan.json\nA\tdocs/evidence/desktop-port-helper-headroom/trap-correction/public-key.json\nA\tdocs/evidence/desktop-port-helper-headroom/trap-correction/trap_probe-images.jsonl\nA\tdocs/evidence/desktop-port-helper-headroom/trap-correction/trap_probe.json\nA\tdocs/evidence/desktop-port-helper-headroom/trap-correction/verification-reproducible.json\nA\tdocs/evidence/desktop-port-helper-headroom/trap-original-failure.json\nA\tdocs/evidence/desktop-port-helper-headroom/unit-validation.json\nA\tdocs/evidence/desktop-port-helper-headroom/verify-private-collection.py\nM\tpending_answers.md\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--exit-code",
+        "e3d26dd..73af3ef",
+        "--",
+        "chakravyuh",
+        "tests",
+        "contracts",
+        "policy"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "sha256sum",
+        "chakravyuh/backup_lab.py",
+        "chakravyuh/trap_probe.py"
+      ],
+      "exit_code": 0,
+      "stdout": "b6f08c7e853a60c1f653c58e76a0efd04fc6b661ae6f273fc34a45c2574bf008  chakravyuh/backup_lab.py\n0519aacb0c2a3c20fb75983a7cdeac5c7d7ea59df927880193d352f6d95c896e  chakravyuh/trap_probe.py\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "bash",
+        "-c",
+        "git show e3d26dd:chakravyuh/backup_lab.py | sha256sum"
+      ],
+      "exit_code": 0,
+      "stdout": "b6f08c7e853a60c1f653c58e76a0efd04fc6b661ae6f273fc34a45c2574bf008  -\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "bash",
+        "-c",
+        "git show e3d26dd:chakravyuh/trap_probe.py | sha256sum"
+      ],
+      "exit_code": 0,
+      "stdout": "0519aacb0c2a3c20fb75983a7cdeac5c7d7ea59df927880193d352f6d95c896e  -\n",
+      "stderr": ""
+    }
+  ],
+  "checked_ns": 1792993276451220513,
+  "scope": "Primary execution of reviewer supplied optional commands; not independent reviewer runtime execution"
+}
