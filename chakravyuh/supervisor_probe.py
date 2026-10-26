@@ -73,6 +73,7 @@ def run(trials=100, benign_count=500):
         "test_inputs": {str(p.relative_to(runtime.ROOT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in (runtime.ROOT / "tests").glob("test_*.py")},
         "source_dirty": bool(runtime.run("git", "status", "--porcelain", "--", "chakravyuh", "runtime", "tests")),
         "product_acceptance": "INCOMPLETE", "native_linux": "NOT TESTED", "independent_custody": "NOT TESTED",
+        "G01_qualification": "NOT TESTED; policy v3 requires operator approval. Fixture signing time is not human decision latency or an unattended qualifying trigger.",
         "cohort": {"local_stops": trials, "remote_neutralizations": trials, "benign_sessions": benign_count,
                    "scope": "full component counts" if trials == 100 and benign_count == 500 else "reduced exploratory"},
         "local": [], "remote": [], "benign": []}
@@ -125,11 +126,10 @@ def run(trials=100, benign_count=500):
             if action=="revoke_family":evidence_id,_=denial_trigger(service,broker,credential)
             request = broker.propose({"action": action, "family": credential["family"],
                 "instance": targets[credential["family"]]["instance"], "evidence_id": evidence_id})
-            if action != "revoke_family":
-                if request["state"] != "awaiting_approval": raise runtime.RuntimeFailure("runtime approval bypass")
-                value = {"request_id": request["request_id"], "policy": POLICY_ID, "expires_ns": time.time_ns() + 30_000_000_000}
-                broker.approve(request["request_id"], {"value": value,
-                    "signature": operator.sign(APPROVAL_DOMAIN + canonical(value)).hex()})
+            if request["state"] != "awaiting_approval": raise runtime.RuntimeFailure("operator approval bypass")
+            value = {"request_id": request["request_id"], "policy": POLICY_ID, "expires_ns": time.time_ns() + 30_000_000_000}
+            broker.approve(request["request_id"], {"value": value,
+                "signature": operator.sign(APPROVAL_DOMAIN + canonical(value)).hex()})
             return request, started
 
         # Runtime adapter is present during this benign cohort. No bogus model

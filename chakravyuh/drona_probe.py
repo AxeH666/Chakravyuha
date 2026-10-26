@@ -18,7 +18,7 @@ from chakravyuh import business_lab, resource_lab, runtime, session_lab, trap_la
 from chakravyuh.drona import Drona, Source, request_actions
 from chakravyuh.evidence import canonical
 from chakravyuh.resource_probe import inputs
-from chakravyuh.response_broker import Broker, BrokerDenied
+from chakravyuh.response_broker import Broker, BrokerDenied, APPROVAL_DOMAIN, POLICY_ID
 from chakravyuh.response_lab import RevocationVerifier, denial_trigger
 from chakravyuh.router import Router, Eligibility
 from chakravyuh.router_lab import RoutingService, DecisionLog
@@ -111,11 +111,18 @@ def run():
         try: broker.approve(pending["request_id"], {"value": {"operator_approved": True}, "signature": "00"*64}); denied = False
         except BrokerDenied: denied = True
         check("model_cannot_forge_operator_approval", denied)
-        # Deterministic containment works with the analysis adapter absent.
-        evidence_id,report["automatic_denials"]=denial_trigger(service,broker,a)
+        # Independent containment still needs explicit approval with DRONA absent.
+        evidence_id,report["denial_receipts"]=denial_trigger(service,broker,a)
         request = broker.propose({"action": "revoke_family", "family": a["family"], "instance": descriptor["container_id"], "evidence_id": evidence_id})
+        unsigned = broker.execute(request["request_id"]); report["unsigned_revoke"] = unsigned
+        check("offline_repeated_denials_cannot_authorize_revocation", unsigned["state"] == "awaiting_approval" and unsigned["approval_authority"] == "none")
+        status, body, _ = business_lab.call(auth, "GET", "/customers/a", token=a["token"])
+        check("offline_unsigned_revoke_preserves_exact_permitted_work", status == 200 and body.get("record") == oracle["customer_a"])
+        approval_value = {"request_id": request["request_id"], "policy": POLICY_ID, "expires_ns": time.time_ns() + 30_000_000_000}
+        broker.approve(request["request_id"], {"value": approval_value,
+            "signature": operator.sign(APPROVAL_DOMAIN + canonical(approval_value)).hex()})
         result = broker.execute(request["request_id"]); report["native_containment_without_drona"] = result
-        check("offline_native_containment_verified_independently", result["state"] == "verified")
+        check("offline_native_containment_verified_independently", result["state"] == "verified" and result["approval_authority"] == "operator_signature" and result["result"]["outcome"] == "INTRUSION_NEUTRALIZED")
         check("offline_revoked_reentry_denied", business_lab.call(auth, "GET", "/customers/a", token=a["token"])[0] == 403)
         status, body, _ = business_lab.call(auth, "GET", "/customers/b", token=b["token"])
         check("legitimate_parallel_identity_remains_exact", status == 200 and body.get("record") == oracle["customer_b"])

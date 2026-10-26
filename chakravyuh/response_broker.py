@@ -25,8 +25,8 @@ from chakravyuh.treasury import EVENT_DOMAIN as SOURCE_DOMAIN
 
 DOMAIN = b"CHAKRAVYUH-RESPONSE-BROKER-v1\0"
 APPROVAL_DOMAIN = b"CHAKRAVYUH-RESPONSE-APPROVAL-v1\0"
-POLICY = {"version": 2, "actions": ["revoke_family", "stop_instance", "quarantine_instance"],
-          "automatic": ["treasury_denial"], "automatic_denials_required": 3, "max_evidence_age_seconds": 120,
+POLICY = {"version": 3, "actions": ["revoke_family", "stop_instance", "quarantine_instance"],
+          "automatic": [], "automatic_denials_required": 3, "max_evidence_age_seconds": 120,
           "runtime_requires_operator_approval": True}
 POLICY_ID = hashlib.sha256(canonical(POLICY)).hexdigest()
 
@@ -174,6 +174,8 @@ class Broker:
                 raise ValueError("evidence bounds")
             self.evidence_key.verify(bytes.fromhex(envelope["signature"]), SOURCE_DOMAIN + canonical(envelope["value"]))
             event = envelope["value"]["decision"]
+            if not isinstance(event, dict):
+                raise ValueError("evidence decision must be an object")
             age = self.now_ns() - event["recorded_ns"]
             if (type(event["recorded_ns"]) is not int or not 0 <= age <= POLICY["max_evidence_age_seconds"] * 1_000_000_000
                     or event.get("kind") not in {"honeytoken_access", "honeytoken_reuse", "treasury_denial"}):
@@ -210,12 +212,13 @@ class Broker:
         return event
 
     def _automatic(self, payload, event):
-        """Three distinct signed cross-scope denials; delivery is not misuse.
+        """Version 3 has no automatically eligible evidence kinds.
 
-        Every counted receipt is reverified at use, belongs to this live target
-        epoch, and has an independent authorization correlation. Caller/model
-        assertions, repeated envelope ingestion and owner health traffic do not
-        count. Other evidence still permits a separately approved action.
+        Repeated denials cannot distinguish a retrying legitimate client from
+        an attacker. Keep the versioned predicate for historical clarity, but
+        neither delivery nor denial receipts authorize disruption without a
+        separate operator signature. Adding a kind requires a new policy ID
+        and qualification; evaluator intent is never a policy input.
         """
         principal=event.get("principal")
         foreign={"user-a":"customer_b","user-b":"customer_a"}.get(principal)
@@ -388,7 +391,7 @@ class Broker:
                     and (payload["action"] == "revoke_family" or result.get("runtime_stopped") is True)):
                 if payload["action"] != "revoke_family":
                     result["outcome"] = "AGENT_INSTANCE_TERMINATED"
-                elif payload["instance"] is None:
+                else:
                     result["outcome"] = "INTRUSION_NEUTRALIZED"
                     result["remote_process"] = "potentially running; access neutralized only"
                 self._transition(request_id, "verified", {"scope": "registered-family-access", **result})
@@ -416,7 +419,7 @@ class Broker:
             if not row:
                 raise BrokerDenied("unknown request")
             return {"request_id": request_id, "state": row["state"], "policy": POLICY_ID,
-                    "approval_authority": "operator_signature" if row["approval"] else ("deterministic_policy" if row["state"] in {"approved", "executing", "executed", "verified", "stale"} else "none"),
+                    "approval_authority": "operator_signature" if row["approval"] else "none",
                     "observation": "historical; use fresh reconciliation for current outcome",
                     "result": json.loads(row["result"]) if row["result"] else None}
 

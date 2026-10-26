@@ -18,7 +18,7 @@ evidence when a deferred item becomes testable. Keep this register current.
 | FW-03 — DEFERRED | Provide separately controlled encrypted backup destination and recovery-key custody | Compromised application/decoy credentials must not read, destroy or use backups to decrypt unrelated data | PR 09; D06, spec §§7.1, 17.1–17.2; BO-BACKUP, BO-NEW-KEY-IN-BACKUP | Independent destination/credentials; protected recovery material; manifests and explicit allowed backup/restore identity matrix |
 | FW-04 — NOT TESTED | Independently verify backup protection, exact recovery and tamper resistance on that destination | Local functional restores alone cannot prove independent backup protection; restored tokens may revive access | PR 09 and PR 25; G11 (3/3 restores), G07–G10; S, BO-BACKUP, BO-NEW-KEY-IN-BACKUP | FW-03 plus three isolated exact restores, corruption/lost-key tests, denied backup reads/deletes, old/new credential reuse probes and integrity evidence |
 | FW-05 — NOT TESTED | Identify and validate security behavior that cannot be reliably exercised on WSL/Desktop | Desktop daemon namespace, AppArmor/LSM differences, host gateway/DNS/IPv6 and resource behavior need observation | PRs 02, 11–13, 18, 25; G01–G06/G20; G, N, I, BO-LATERAL | Actual project-scoped runtime probes first; append each observed unsupported/failing control with evidence. Native Linux or an explicitly approved smallest alternative if needed. No global firewall changes or second engine without approval |
-| FW-06 — BLOCKED on execution prerequisites | Run actual-provider DRONA evaluation and live narrative demonstration | Provider-neutral/offline parsing tests cannot establish live-model outcomes or ≥200 adversarial-prompt results | PR 19, PRs 22–23/26; G18/G19; H/R, BO-DRONA-COMPROMISED | Fireworks GLM-5.3 Flash and USD 2 / 250 attempts/data handling approved on 26 October; dedicated private-key metadata verified. Still needs independently reviewed response/usage evidence, cost accounting and frozen live cohort; see PA-01 and `docs/drona-fireworks-activation.md` |
+| FW-06 — BLOCKED on execution prerequisites | Run actual-provider DRONA evaluation and live narrative demonstration | Provider-neutral/offline parsing tests cannot establish live-model outcomes or ≥200 adversarial-prompt results | PR 19, PRs 22–23/26; G18/G19; H/R, BO-DRONA-COMPROMISED | Fireworks GLM-5.3 Flash and USD 2 / 250 attempts/data handling approved on 26 October; dedicated private-key metadata verified. PR27–32 supplied reviewed receipts, cost accounting, frozen cohort and first-401 recovery. The retained first pilot failed HTTP401/invalid key; needs hidden replacement-key entry, bounded recovery pilot and the actual ≥200 adversarial cases under the unchanged aggregate budget; see PA-01 and `docs/drona-fireworks-activation.md` |
 | FW-07 — NOT TESTED | Complete full acceptance and CEO reproduction after local and deferred checks | Complete v1.0 acceptance requires every mandatory gate, scenario, platform check and evidence prerequisite | PRs 22–26; D11; all 20 gates; all A–T/BO scenarios | All implementation components and meaningful local tests, resolution of relevant FW items, independent reviews and reproducible signed evidence pack |
 | FW-08 — NOT TESTED | Integrate end-to-end credential lineage, independently verify effects/completion and reconcile unexpected service exit | Registry fences and closed HTTP streams do not prove Vault-token, business-DB, queued-work or runtime handles are revoked; application responses and the standalone PR06 fixture’s app-writable receipts can be forged (PR08’s integrated native receipts address that boundary); a crash without independently verified completion must remain pending | PRs 04, 06–08, 18, 22–23; G02/G03, BO-ROTATED-CREDENTIAL, BO-REENTRY; restart adverse cases | Implement dependent handle adapters and trusted transaction/effect/runtime observation; test a hostile service forging completion and receipt insertion (a read-only lookup alone is insufficient); repeat 100-trial revocation/termination cohorts, active-operation races and restart recovery without inferring exit from a new process |
 | FW-09 — NOT TESTED | Meet and independently validate the unchanged full business-request latency gate; investigate the observed fixture overhead failure | The first real authorization fixture measured p95 232.934 ms protected vs 30.163 ms baseline (672.252% overhead), exceeding 20%; fixture results do not establish the future business gate | PRs 05–06, 08, 13, 23; G16 | Remove transport setup/reconnection overhead without caching authorization or weakening controls; retain all failed runs, freeze genuine matched business workflows, repeat raw p95 measurements and obtain independent review |
@@ -27,7 +27,7 @@ evidence when a deferred item becomes testable. Keep this register current.
 | FW-12 — NOT TESTED | Bound and validate dependency-outage cancellation and benign impact across the complete request lifecycle | PR08 observed a stopped Vault producing a gateway504 at about2s and an immediate revocation503/unknown; executor restart and explicit reconciliation recovered, but socket timeouts alone do not bound all resolution/transport work. Unknown-parent reconciliation also invalidates other children of that issuer | PRs 08, 13, 17–18, 22–23; G02/G14/G20; key-service outage and delayed-revocation adverse cases | Implement/verify bounded dependency execution and supervisor recovery; measure actual cancellation, stale-grant rejection and simultaneous benign traffic under repeated faults. Preserve unknown/pending until native handles and runtime state are proved |
 | FW-13 — NOT TESTED | Validate native TCP socket destruction on standard Linux and compare with the explicit exact-workload stop fallback | Actual WSL trials show `ss -K` returning success while sockets remain; the published matching WSL kernel disables INET_DIAG_DESTROY. Quarantine must not claim closed sockets from that exit code. Local fallback requires an explicitly named owned workload, real stop/PID-zero and empty-socket verification, with service downtime recorded | PR 12 and PR 25; active-connection and G02/G06/G20 validation | Standard Linux kernel/runtime with socket-destruction support; retained-connection positive controls; native readback plus client denial; repeat guarded restart/recovery and benign sibling continuity. No host/kernel reconfiguration is authorized locally |
 | FW-14 — NOT TESTED | Reduce and validate end-to-end network/controller response time in integrated containment | PR12 frozen-source quarantine took 9,711.099 ms in one actual WSL trial including signed authorization, native policy change, explicit workload stop, socket/runtime verification and receipt. This exceeds the 5-second containment p95 target as an individual observation; no 100-trial p95 or complete containment result is inferred | PRs 12, 17–18, 22–23; G01–G03 | Profile repeated Docker/Compose observation overhead; implement bounded trusted control without removing native verification or durable authorization; repeat 100-trial full containment/revocation/termination cohorts with benign continuity and all raw timings |
-| FW-18 — DEFERRED | Bound decoy-branch load (per-principal rate/concurrency budgets on the routed decoy path), prove revoke-during-routed-request under sustained routed traffic, and scan probe evidence for credential text; the 8192-entry decision-log bound degrades auditing VISIBLY (audit_degraded on responses) rather than silently | PR15's decoy branch is bounded by the world's own request/storage limits but does not re-enter the PR13 authorizer budget machinery; the session fence spans the bounded decoy/Envoy round trip plus one O(history) chain verification (≤8192 rows), so a concurrent revoke can wait out one effect plus verification and no cohort proves revoke latency under continuous routed traffic; probe evidence lacks a full credential-text scan | PR 15–18, 22–23; G05/G14/G20; N/Q, BO-MACHINE-SPEED | The PR17 broker and PR18 supervisor add enforcement paths these budgets belong to; a revoke-during-routed-request cohort with raw revoke-latency denominators; an evidence credential-text scanner run in every probe |
+| FW-18 — DEFERRED | Bound decoy-branch load (per-principal rate/concurrency budgets on the routed decoy path), prove revoke-during-routed-request under sustained routed traffic, and scan probe evidence for credential text; the transactional8MiB decision-history bound degrades auditing VISIBLY (audit_degraded on responses) rather than silently | PR15's decoy branch is bounded by the world's own request/storage limits but does not re-enter the PR13 authorizer budget machinery; PR35 corrected the prior per-request O(history) journal cost, but the session fence still includes durable audit writes and a concurrent revoke can wait on an effect or journal contention; no cohort proves revoke latency under continuous routed traffic; probe evidence lacks a full credential-text scan | PR 15–18, 22–23; G05/G14/G20; N/Q, BO-MACHINE-SPEED | The PR17 broker and PR18 supervisor add enforcement paths these budgets belong to; a revoke-during-routed-request cohort with raw revoke-latency denominators; an evidence credential-text scanner run in every probe |
 
 The chronological notes below retain earlier findings and superseded review
 states. Current disposition: components 01–25 integrated; component 26 is implemented, with final review/merge recorded in GitHub PR25. PR13 availability is accepted for continued construction under EA-01;
@@ -457,7 +457,7 @@ PASS. Provider counts in old runner manifests are declared constants, not metere
 usage; the corrected collector aggregates only explicit child reports and leaves
 missing usage UNKNOWN. Current source/provider acceptance is not inferred from
 an older manifest's zero. The supervisor startup FAIL remains retained; the single diagnostic retry passed
-100 local/100 remote/500 benign trials, without establishing the old cause. Every historical failure keeps its own cohort
+100 local / 100 remote / 500 benign trials, without establishing the old cause. Every historical failure keeps its own cohort
 and denominator in the quantitative evaluator, without pooling unlike trials.
 
 
@@ -728,3 +728,55 @@ affects audit availability and G14/G17 qualification, not a new pass. Prerequisi
 independent final-head review of the bounded disposition, controlled contention
 measurements and a correction that preserves finite waits, all history and no
 uncertain-operation replay. Original concurrency assertion stays enabled.
+
+
+Response-policy stabilization / FW-18, G01/G12/G13/G17 — **IN PROGRESS** locally;
+full acceptance remains **NOT TESTED**. A fresh policy-v2 diagnostic at `9a47c9a`
+confirmed that three benign-intent navigation mistakes followed by unsigned
+execute revoked permitted access. Policy-v3 signed approval, exact access-only
+outcome labels and administrator multi-service verification are being fixed
+in the current sequential component. Prerequisites: discriminating tests,
+actual native recommendation/execute and signed positive controls, full affected
+regressions, final-head independent review/merge/cleanup. No old failed cohort
+is removed or pooled with the passing permitted-work samples.
+
+FW-18 / G01 unattended deterministic-trigger qualification — **DEFERRED**,
+not removed. Removing denial-only automation leaves no qualified automatic
+trigger. The original100-run/p95<=5s/max<=15s target still applies. A future
+signal needs independently justified attribution and a separately scoped,
+reviewed implementation; current honeytoken possession does not identify the
+legitimate family. Operator fixture signatures cannot stand in for human
+response time. No new honeytoken feature or scope waiver is introduced here.
+
+FW-08/18 / native handle proof — **NOT TESTED** for delete-only or partially
+prepared operations without a retained grant accessor and all required session
+variants. Administrator read/update handles across both resource services are
+being qualified; unknown context must remain unverified. Complete revocation
+acceptance requires the missing native cases and independent receipts.
+
+FW-12/18 / resource attempt retention — **IN PROGRESS** diagnosis, correction
+**DEFERRED** to the next focused component. One actual paused-edge timeout at
+`9a47c9a` was missing from resource observations while before/after reads were
+exact. The owner diagnostic retains all three. Prior Compose startup FAIL is
+retained separately. Required: attach failed/partial attempts before I/O,
+retain benchmark denominators, distinguish unknown exposure from zero, native
+fault regression and final-head review before full resource measurements.
+
+PR35 review closure: merged `9a47c9a`; earlier pending-review notes are historical.
+FW-12/18 contention remains **DEFERRED**: quantify in-fence revoke delay, sticky
+router degradation and dashboard snapshot contention before broader availability
+claims. Legacy import cannot exceed8MiB logical history despite its64MiB input
+read bound. Finite retention/independent custody remain mandatory follow-ups.
+
+
+Policy-v3 scoped native qualification is complete locally: prerequisite 24,
+broker 34, operator 41, offline DRONA 21, browser 49 and supervisor 30 checks, with
+all 100 local / 100 remote / 500 benign supervisor observations retained. Independent
+final-head PR review/merge is pending. See `docs/response-approval-policy-v3.md`
+and its lossless archive for the two failed runs and corrected verification.
+FW-08's broad in-flight/recovery obligations, the missing qualified unattended
+G01 trigger, delete-only/missing-accessor verification, broader false-positive
+populations and FW-06 live-model evaluation remain **NOT TESTED/BLOCKED** as
+applicable. Prerequisites are justified fresh automatic attribution or explicit
+approval qualification, complete native handle evidence/cohorts, and a valid
+replacement dedicated key. No locked requirement or failed sample is removed.

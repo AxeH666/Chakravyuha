@@ -62,12 +62,18 @@ class BrokerPolicyTests(unittest.TestCase):
         return {"value": value, "signature": self.source.sign(DOMAIN + canonical(value)).hex()}
 
     def proposal(self, **changes):
-        # Fault-isolation fixtures for the version-2 three-denial policy.
+        # Preserve the formerly automatic three-denial shape as a regression.
         for _ in range(2):self.broker.ingest(self.event())
         value = {"action": "revoke_family", "family": self.family, "instance": "d" * 64,
                  "evidence_id": self.broker.ingest(self.event())}
         value.update(changes)
         return value
+
+    def approve(self, request):
+        value = {"request_id": request["request_id"], "policy": POLICY_ID,
+                 "expires_ns": self.now + 10_000_000_000}
+        self.broker.approve(request['request_id'], {"value": value,
+            "signature": self.operator.sign(APPROVAL_DOMAIN + canonical(value)).hex()})
 
     def test_forged_stale_and_future_evidence_rejected(self):
         forged = self.event(); forged["value"]["decision"]["family"] = "f" * 32
@@ -85,6 +91,7 @@ class BrokerPolicyTests(unittest.TestCase):
     def test_idempotence_and_pending_verification(self):
         payload = self.proposal()
         request = self.broker.propose(payload)
+        self.approve(request)
         self.broker.verify_revocation = lambda family: {"registry_revoked": True, "protected_denied": True, "resource_handles_fenced": False}
         self.assertEqual(self.broker.execute(request["request_id"])["state"], "executed")
         self.assertEqual(self.broker.propose(payload)["request_id"], request["request_id"])
@@ -122,6 +129,7 @@ class BrokerPolicyTests(unittest.TestCase):
 
     def test_concurrent_duplicate_proposals_do_not_multiply_effects(self):
         payload = self.proposal()
+        self.approve(self.broker.propose(payload))
         with ThreadPoolExecutor(max_workers=8) as pool:
             requests = list(pool.map(self.broker.propose, [payload] * 16))
             list(pool.map(lambda r: self.broker.execute(r["request_id"]), requests))

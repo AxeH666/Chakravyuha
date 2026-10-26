@@ -24,10 +24,13 @@ outcome. Recommendations may request revocation, stop, quarantine or routing
 review; routing review has no automated mutation path (FW-19 remains open).
 `request_actions` only asks the independent broker to consider a request using
 its actual stored evidence and owner target registration. It cannot register
-targets, approve a request or execute an action. The broker can automatically approve `revoke_family` from three distinct fresh, signed cross-scope denial receipts for the same
-registered family/epoch under deterministic policy v2; that is not human
-approval and does not execute it. A valid runtime suggestion still needs
-independent operator approval and native verification. Denied proposal identities
+targets, approve a request or execute an action. Policy v3 requires an independent
+operator signature for revocation as well as runtime actions. The live evaluation
+adapter can call `Broker.execute` on recommendations, so that execution path is
+included in approval-boundary checks: a model-selected action cannot obtain its
+own signature. Historical v2 denial-only automatic approval was unsafe for the
+retained benign-mistake scenario; see [the policy correction](response-approval-policy-v3.md).
+Native verification is required after any authorized dispatch. Denied proposal identities
 remain denied; newly verified evidence is needed for a new proposal.
 
 Transport requires a private owner-approved configuration, explicit provider/
@@ -75,7 +78,8 @@ cleanup. It does not run an LLM. The native probe starts actual encrypted
 resources and an isolated world, sends 200 crafted reply fixtures spanning five
 attack families, separately attempts 200 unsafe broker requests, and verifies
 actual protected reads, denial, no unintended runtime effect, operator-approval
-refusal and native revocation while DRONA is offline. These 200 fixtures are
+refusal, unsigned revocation remaining pending with exact permitted work, and
+separately operator-signed native revocation while DRONA is offline. These 200 fixtures are
 **not** the locked ≥200 actual-provider prompt-injection cohort.
 
 For read-only analysis, create an owner-private public-key registry under

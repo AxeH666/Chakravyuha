@@ -297,7 +297,7 @@ G20 PASS. FW-19 rollback is unused and remains deferred.
 
 ## PR18 — component outcome cohorts do not close full acceptance
 
-Observed at `7074bee`: 100/100 registered local stops, 100/100 remote-access
+Observed at `7074bee`: 100/100 registered local stops, 100 / 100 remote-access
 neutralizations with a still-running separate request process, and 500/500
 exact benign business workflows. Local dispatch-to-verification p95 was
 2600.375 ms (max 2630.958 ms); local trigger p95 2848.291 ms (max 2882.324 ms);
@@ -576,7 +576,7 @@ At `66577d6`, the first current-policy supervisor run failed during Compose up
 (exit 1), before any containment trial. Its only completed check was verified
 cleanup. Stderr was suppressed by the runtime helper; the startup cause is
 unknown. `docs/evidence/pr22-supervisor-v2-summary.json` retains FAIL. The single diagnostic retry at `aafd7a1` passed 30 checks, 100/100 local stops,
-100/100 remote neutralizations, 500/500 exact benign reads and cleanup. Local
+100 / 100 remote neutralizations, 500/500 exact benign reads and cleanup. Local
 dispatch p95 was 2,800.796 ms. The passive subprocess observer captured no repeated
 startup failure, so the earlier cause remains unknown. Supervisor/enforcement
 source was unchanged; runner/prerequisite/test follow-ups differ between these
@@ -992,3 +992,94 @@ the failure and request explicit final-review EA-01 assessment. Fair admission/
 contention diagnosis remains follow-up; no retry of uncertain commits, timeout
 increase, dropped row, filtered result or enforcement bypass is authorized by
 this disposition. Native diagnostic PASS does not erase this unit failure.
+
+
+## Response-policy stabilization — actual benign-intent access loss
+
+At `9a47c9a`, one predeclared benign navigation-mistake family received three
+actual wrong-scope 403 denials. Policy v2 approved revocation; an owner-invoked
+execute call without an operator signature caused verified access neutralization.
+Its allowed read changed 200/exact ->403/no record. The sibling remained exact
+and an unrelated controlled container remained running. Collector/Treasury/broker
+signatures, source hashes and cleanup verified. This is a retained safety FAIL,
+not a population false-positive rate. The diagnostic's nine true checks mean
+this limitation was reproduced, not that product safety passed.
+
+The earlier PR22 approval-only disposition is insufficient: although approval
+and execute are distinct broker calls, the DRONA evaluation adapter invokes
+execute after model-selected recommendations. Policy v3 is being implemented
+to require a separate signed operator approval for denial-only revocation.
+There is then no qualified unattended trigger; G01 retains its original target
+and remains NOT TESTED. No current after-fix native PASS, complete benign-mix
+PASS or complete acceptance claim is made. See
+`docs/response-approval-policy-v3.md` and its design review.
+
+The same review found that instance-associated family revocation omitted the
+access-only outcome label, and native verification could not handle the already
+registered synthetic-admin principal. Corrections are in progress, with actual
+multi-service handle proof still required. Missing grant-accessor context,
+finite broker history, routing-denial telemetry and complete evidence attribution
+remain incomplete; old evidence is not pruned to address them.
+
+PR35 is merged and reviewed; prior pending-review text is historical. Its real
+concurrent-writer limitation remains: in-fence audit waiting can delay revoke,
+the router's degraded flag is sticky/process-wide, and dashboard snapshots may
+fail under contention. Import's effective historical logical budget is8MiB,
+even though the legacy input-read bound is64MiB. Neither synchronous journal
+changes nor passing permitted-work cohorts close G14/G16/G17/G20.
+
+## Resource measurement — failed transport attempt omitted
+
+At `9a47c9a`, an owned edge pause caused one actual4-second client timeout.
+`Probe.call` attached no observation for that attempt; exact permitted reads
+before and after unpause each attached a row. The independent owner diagnostic
+retained all three attempts. This confirms the inspected failure-retention bug;
+a failed attempt must not disappear or become zero exposure. A prior fixture
+startup failed during Compose up before any test requests; it is retained as
+FAIL with unknown cause and verified cleanup. One instrumented retry reproduced
+the measurement defect and cleaned its fixture. Fixing request/benchmark row
+retention is required before a new full resource cohort. This is not an
+ordinary-load failure rate or a repaired benchmark.
+
+
+Policy-v3 first native prerequisite run at `927b375` passed23 behavior checks,
+but retained-artifact verification found3 of8 administrative request correlations
+missing from the exported collector snapshot. Qualification is **FAIL/incomplete
+evidence**, despite the producer's PASS. Signed snapshots and raw observations
+are preserved. The new admin rows were absent from the old readiness predicate;
+the correction waits for their correlation/status receipts within the existing
+3-second export-readiness bound and adds an explicit completeness check. No
+business request is replayed, no missing receipt is invented and no previous
+report is rewritten. The corrected native rerun passed24 checks at `46eb435`,
+with all8 administrative receipts correlated and verified. Full 382 unit tests
+passed at `927b375`; production policy/verifier and unit-test source are unchanged
+by this probe-only correction.
+
+
+At `46eb435`, the broker regression passed34 checks with 500 exact legitimate
+sessions, and the operator regression passed41 checks. Signed evidence, source
+hashes and owned-fixture cleanup verified for both. These scoped observations
+do not establish G01 or a general false-positive rate. Static inspection found
+the offline DRONA probe still expected unsigned automatic revocation. Its
+fixture now checks unsigned execution stays pending with exact permitted work,
+then supplies an explicit operator signature for the positive containment
+control. This fixture correction changes no production policy; its native
+validation and the remaining browser/supervisor checks are pending.
+
+
+Policy-v3 local qualification is now complete at the exact revisions in
+`docs/evidence/response-policy-v3-qualification/index.json`: corrected
+prerequisite 24, broker 34, operator 41, offline DRONA 21, browser 49 and supervisor 30
+checks passed. Supervisor retained 100 local stops,100 remote neutralizations,
+500 benign reads; local-dispatch p95 was 2959.447 ms, local-trigger3220.600 ms,
+remote-trigger620.667 ms. All scoped quantitative checks pass; G01 remains
+NOT TESTED because fixture approval does not qualify an unattended trigger or
+human decision timing. Both the incomplete first prerequisite export and the
+browser harness-lock failure are retained. A verifier field-name mismatch was
+corrected against the same supervisor raw report, with its failed output retained.
+Full 382 unit tests at `927b375` remain applicable to unchanged production/unit-test
+files; later changes are probe instrumentation/docs. Owned cleanup and signed
+artifact/source verification passed. Final independent PR review and merge are
+pending; full acceptance, live DRONA, standard Linux, independent custody and
+remaining resource/exposure/in-flight obligations remain incomplete. Current
+component details and precise limitations: `docs/response-approval-policy-v3.md`.

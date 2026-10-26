@@ -116,3 +116,16 @@ positive controls passed. Preserve those deliberately faulted runs separately
 from ordinary-load evidence. Provider activation still awaits a replacement
 dedicated key; no new DRONA calls were made. Journal-capacity/routed-load,
 remaining latency attribution and complete gate reruns are subsequent work.
+
+
+PR34 and PR35 are now merged (`6d93ee4`, `9a47c9a`) and feature branches cleaned.
+PR35 removes measured history-rewrite cost with a bounded transactional journal;
+empty-history writes are slower and the retained concurrent lock failure remains.
+Full post-journal local cohorts at `9a47c9a` passed permitted-work, supervisor and
+rotation checks. A separate actual benign-mistake dispatch exposed a safety
+failure, now driving a versioned response-policy correction. All cohorts remain
+separate; no full benchmark or complete acceptance is claimed. See
+[response approval and retained evidence](response-approval-policy-v3.md).
+The full resource rerun is preceded by a separately reproduced failure-row
+retention defect. Live DRONA still awaits a replacement key after the retained
+401 pilot; no new DRONA provider calls were made.

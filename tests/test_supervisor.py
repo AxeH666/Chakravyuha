@@ -21,6 +21,7 @@ class RuntimeBrokerTests(unittest.TestCase):
     def test_stale_second_signal_has_terminal_record_without_second_effect(self):
         first = self.broker.propose(self.proposal())
         second = self.broker.propose(self.proposal(evidence_id=self.broker.ingest(self.event(recorded_ns=self.now - 1))))
+        self.approve(first); self.approve(second)
         self.broker.execute(first["request_id"])
         self.assertEqual(self.broker.execute(second["request_id"])["state"], "stale")
         self.assertFalse(self.broker.get(second["request_id"])["result"]["dispatched"])
@@ -70,6 +71,7 @@ class RuntimeBrokerTests(unittest.TestCase):
             now_ns=lambda: self.now)
         self.addCleanup(self.broker.db.close)
         request = self.broker.propose(self.proposal(instance=None))
+        self.approve(request)
         result = self.broker.execute(request["request_id"])
         self.assertEqual(result["result"]["outcome"], "INTRUSION_NEUTRALIZED")
         self.assertNotIn("runtime_stopped", result["result"])

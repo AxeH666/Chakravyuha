@@ -18,8 +18,10 @@ For the owner-selected Fireworks DRONA candidate, follow
 [private key setup](docs/drona-fireworks-activation.md). Key entry makes no API
 call. PA-01 budget/data approval is recorded. The
 [frozen evaluation runbook](docs/drona-live-evaluation.md) covers the currency
-ledger, pilot and native cohort; final independent review is required before
-the first paid call. No live-provider acceptance is claimed yet.
+ledger, pilot and native cohort. The reviewed first pilot returned HTTP401 for
+an invalid key; its attempt and cost reservation are retained. Hidden replacement
+entry uses `.venv/bin/python -m chakravyuh.drona_setup replace-key`. The live cohort
+has not run, and no live-provider acceptance is claimed.
 
 ```sh
 uv sync --frozen
@@ -45,8 +47,8 @@ Fresh image source validation is described in [cold-build qualification](docs/im
 Start the local presentation with `.venv/bin/python -m chakravyuh.demo start`.
 See the [CEO demonstration runbook](docs/ceo-demo.md) for preflight, registered
 reset, a fresh recorded walkthrough and signed export. Live DRONA remains offline
-while the approved provider's accounting and evaluation prerequisites are completed;
-no provider is silently substituted.
+pending a valid replacement key and the approved live evaluation; no provider
+is silently substituted.
 
 The [Silent Watchman recorder](docs/evidence-recorder.md) documents actual ingestion,
 integrity/copy verification, startup and local integration commands.
@@ -137,3 +139,11 @@ signing key; they are preserved. Fresh demo startup creates new owned journals.
 See [journal operation and qualification](docs/decision-journal.md) before
 reopening old storage. Full storage still causes visible audit degradation or
 Treasury refusal; full acceptance and independent retention remain incomplete.
+
+Response policy v3 requires a separately signed operator approval for family
+revocation as well as controlled stop/quarantine. Repeated denied reads alone
+do not authorize disruption. Fresh demos show these requests awaiting approval;
+use the existing owner approval command for each requested action. Old policy
+databases require an explicit preserved-history cutover, not automatic replay.
+See [approval policy, migration and qualification](docs/response-approval-policy-v3.md).
+The unattended-trigger G01 target remains unchanged and NOT TESTED.

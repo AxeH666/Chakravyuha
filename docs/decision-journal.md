@@ -47,8 +47,9 @@ fails. This is finite storage, not an unlimited retention guarantee.
 
 Connections use rollback-journal DELETE mode and synchronous EXTRA. SQLite
 documents the additional directory synchronization provided by EXTRA in DELETE
-mode. The implementation checks the returned pragmas instead of assuming an
-unknown pragma worked. [SQLite synchronous documentation](https://www.sqlite.org/pragma.html#pragma_synchronous)
+mode. The implementation checks journal mode, synchronous level and the
+returned maximum page count. `trusted_schema` and `temp_store` are set without
+readback. [SQLite synchronous documentation](https://www.sqlite.org/pragma.html#pragma_synchronous)
 The database-page cap is a second bound; a rollback journal and preserved legacy
 file also occupy storage. A one-second SQLite busy timeout bounds lock waiting,
 not every possible filesystem stall. No performance claim relies on disabling
@@ -61,7 +62,8 @@ An existing JSON history is never overwritten or automatically imported. An
 owner holding the original signing key may stop its old writer and invoke
 `DecisionLog.import_legacy(path, key)` (or `TreasuryEvents.import_legacy`). Import
 validates every signature, sequence, domain and size, builds a private temporary
-database, then publishes without replacing an existing destination. The original
+database, then publishes without replacing an existing destination. The history must fit the 8MiB logical budget; 64MiB is only
+the input-read bound, not an import allowance. The original
 JSON bytes remain; their digest is signed into the tip. Reopening through the
 original path rejects a changed preserved source. There is no live dual-writer
 migration or automatic key substitution. Lost signing keys remain an explicit

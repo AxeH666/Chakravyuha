@@ -31,7 +31,10 @@ record precedes dispatch. Reusing an operation ID returns its original result;
 a lost result remains unknown rather than replaying effects. Reuse with changed
 body, actor, incident or action is rejected. Replayed responses are historical;
 use a new reconcile operation to obtain a fresh point-in-time observation.
-`approval_authority` distinguishes deterministic policy from an operator signature.
+Under policy v3, `approval_authority` is `operator_signature` when a separate
+approval is stored and `none` otherwise. No current evidence kind automatically
+authorizes disruption; prior deterministic-policy results retain their historical
+policy and must not be relabelled.
 A denied proposal remains denied; new evidence is needed for a distinct proposal.
 
 Broker target registration is validated, immutable across reopen, and unavailable
