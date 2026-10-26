@@ -1,0 +1,22 @@
+{
+  "head": "050e0d3a23946379e722d532ad634c668f481231",
+  "source_hashes": {
+    "chakravyuh/drona_auth_recovery.py": "1f5a1bbe441ea0f95b618d2947a4c24200679f1cd8bcf4b8e6815fc17e4eef58",
+    "chakravyuh/drona_setup.py": "d928b95c8d33b1ea318f246a82f169e673058c1d872f3846dfd5eb8098cd8340",
+    "tests/test_drona_evaluation.py": "c86586f74fb05e655c0c8d3a77a4a39b464ed915bfadf97f0f2b52fb98260b0c",
+    "tests/test_drona_setup.py": "41d0ca5151866b4b7cf5101a6838616d08f8c7f144b31e477d4946ddf4d3e90f"
+  },
+  "started_ns": 1792988649675056503,
+  "scope": "Author full suite after F1 remediation, clean committed worktree; no native suite concurrently running.",
+  "exit_code": 0,
+  "finished_ns": 1792988738957737487,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_sha256": "8cffc03d484a26f599997da71f0f8c839b2f17dd50140f3b18aaabb777a53ee6",
+  "source_unchanged": true,
+  "results": {
+    "full_tests": 422,
+    "evaluation_tests_in_full": 22,
+    "setup_tests_in_full": 7
+  },
+  "evidence_scope": "Author execution on exact clean code commit050e0d3; ensuing commit changes docs/evidence only, verified source hashes unchanged. Full stdout/stderr retained; not native or live provider acceptance."
+}

@@ -1243,3 +1243,10 @@ file at removal, not independently proven to be the key used in the old pilot.
 Legacy replacement activations still do not re-verify their referenced receipt
 files on each load (pre-existing PR32 provenance limitation); the delete-first
 path does. Same-host signatures do not establish independent custody.
+
+PR40 reviewer-model audit: initial parentDeepSeek delegated Git-metadata reading
+to an unapproved default model. No shell execution or private-credential read was
+identified; an unnecessary localhost:1 capability probe failedECONNREFUSED. The
+initial review is retained but not accepted as designated signoff. Approved-model
+pinning and no-delegation restrictions are now verified for a fresh review.
+F1corrected code050e0d3 passed422full tests; final review remains pending.

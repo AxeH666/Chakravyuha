@@ -42,8 +42,9 @@ The exact tested file hashes and console-capture scope are in
 executed unchanged on2b689eb:20+7focused and420full tests passed, with matching
 source hashes. Original logs/program are retained under `initial-review/`; the
 program ends with grep exit1 for no pattern matches. F1remediation now prevents
-legacy replacement records from skipping deletion binding. New-source validation
-and final-head review remain pending. These hermetic tests overlapped later probes of the
+legacy replacement records from skipping deletion binding. Remediated code050e0d3 passed422full tests, including22evaluation/recovery
+and7setup tests; complete console and source hashes are in `remediation/`.
+Fresh final-head designated review remains pending. These hermetic tests overlapped later probes of the
 diagnostic native collection in an isolated worktree; no timing from those
 overlapping probes is presented as an uncontaminated benchmark.
 
@@ -65,3 +66,9 @@ availability failure is not an automatic retry path. Existing legacy replacement
 activations still do not re-verify their replacement-receipt files on each load;
 that pre-existing provenance limitation is deferred separately. Local signatures
 do not establish independent custody or protection against the repository owner.
+
+The initial review is not eligible for designated signoff: its parent was
+FireworksDeepSeek but a helper used an unapproved default model. The original
+report and audited model record are retained. The reviewer definition now pins
+the approved model and denies delegation/execute/browser, preserving its prior
+shell/edit denials. A fresh review is required; no earlier approval is reused.

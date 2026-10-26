@@ -1104,3 +1104,10 @@ clean main and branch deletion/pruning were verified at closure. Verbatim review
 `docs/reviews/pr39-final-independent-review.md`; historical closure record:
 `docs/evidence/drona-delete-first-recovery/pr39-closure.json`. Its33 focused tests
 were reviewer-executed;413 full tests and private native replay were author-run.
+
+PR40 remediation at050e0d3:422full tests PASS, including29focused cases; final
+source hashes and complete console retained under
+`docs/evidence/drona-delete-first-recovery/remediation/`. Initial2b689eb
+review was evidence-BLOCKED and is ineligible for designated signoff because its
+helper used an unapproved default model. Reviewer configuration corrected to
+approvedDeepSeek with delegation disabled; fresh final-head review is pending.
