@@ -1228,3 +1228,18 @@ validated removal receipt plus a changed key, without resetting usage or
 changing the approved corpus.27 hermetic checks passed; independent review and
 actual-provider authentication remain pending. See
 `docs/drona-delete-first-recovery.md`. This does not close G18/G19.
+
+PR40 first review at2b689eb retained as BLOCKED for execution evidence. The
+unchanged reviewer program subsequently passed20+7focused and420full tests; its
+final no-match grep returned1, which is retained. F1 identified a mixed
+remove/store/replace sequence that could skip deletion binding. The correction
+refuses replace-key after deletion and requires the deletion receipt even when
+a legacy replacement receipt exists; new-source review remains pending.
+
+Bounded deletion recovery states: a durable receipt plus failed unlink or a crash
+before directory sync may leave the old key; unchanged-key recovery and repeated
+deletion fail closed pending explicit diagnosis. The fingerprint is the local
+file at removal, not independently proven to be the key used in the old pilot.
+Legacy replacement activations still do not re-verify their referenced receipt
+files on each load (pre-existing PR32 provenance limitation); the delete-first
+path does. Same-host signatures do not establish independent custody.

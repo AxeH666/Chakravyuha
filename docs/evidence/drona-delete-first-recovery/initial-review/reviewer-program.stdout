@@ -1,0 +1,32 @@
+2b689eb1ed6092cb5db70f91f18811a3d03b97a1
+ Future Work.md                                     |  9 +++
+ IMPLEMENTATION_PLAN.md                             | 17 ++++
+ LIMITATIONS.md                                     |  9 +++
+ chakravyuh/drona_auth_recovery.py                  | 53 ++++++++++++-
+ chakravyuh/drona_setup.py                          |  8 +-
+ docs/README.md                                     |  3 +
+ docs/drona-delete-first-recovery.md                | 52 +++++++++++++
+ .../drona-delete-first-recovery/pr39-closure.json  | 22 ++++++
+ .../drona-delete-first-recovery/validation.json    | 28 +++++++
+ docs/reviews/pr39-final-independent-review.md      | 62 +++++++++++++++
+ pending_answers.md                                 | 13 ++++
+ tests/test_drona_evaluation.py                     | 90 +++++++++++++++++++++-
+ tests/test_drona_setup.py                          | 11 +++
+ 13 files changed, 373 insertions(+), 4 deletions(-)
+M	Future Work.md
+M	IMPLEMENTATION_PLAN.md
+M	LIMITATIONS.md
+M	chakravyuh/drona_auth_recovery.py
+M	chakravyuh/drona_setup.py
+M	docs/README.md
+A	docs/drona-delete-first-recovery.md
+A	docs/evidence/drona-delete-first-recovery/pr39-closure.json
+A	docs/evidence/drona-delete-first-recovery/validation.json
+A	docs/reviews/pr39-final-independent-review.md
+M	pending_answers.md
+M	tests/test_drona_evaluation.py
+M	tests/test_drona_setup.py
+755ac4a47e6c9f332c65bd1e3a5ea19b07e5ae6aae80fc681329b4b3db4be82f  chakravyuh/drona_auth_recovery.py
+d928b95c8d33b1ea318f246a82f169e673058c1d872f3846dfd5eb8098cd8340  chakravyuh/drona_setup.py
+4784090b917ceda16057a60d08ccf52a7d35a78367e45bf86fefed987567b3e1  tests/test_drona_evaluation.py
+41d0ca5151866b4b7cf5101a6838616d08f8c7f144b31e477d4946ddf4d3e90f  tests/test_drona_setup.py

@@ -66,6 +66,8 @@ def replace_key(root, read_secret=None):
     fd = ev.lease(root)
     try:
         directory, key, _, _ = initial_failure(root)
+        if any(directory.glob('key-removal-*.json')):
+            raise DronaError('signed deletion requires store-key followed by recovery')
         path = files.private(root/'fireworks-api-key')
         previous = digest(path)
         value = drona_setup.read_key() if read_secret is None else drona_setup.read_key(read_secret)
@@ -170,11 +172,15 @@ def recover(root):
                     and record.get('failed_pilot_sha256') == digest(directory/'pilot.json')):
                 replacements.append(digest(path))
         removal = None
-        if not replacements:
-            removals = list(directory.glob('key-removal-*.json'))
+        removals = list(directory.glob('key-removal-*.json'))
+        if removals:
             if len(removals) != 1:
-                raise DronaError('recorded local replacement or single signed key removal required')
+                raise DronaError('single signed key removal required')
+            # Even a pre-existing replacement receipt must not bypass deletion
+            # provenance or its persistent binding to the replacement credential.
             removal = removal_evidence(removals[0], key.public_key(), snapshot, current)
+        elif not replacements:
+            raise DronaError('recorded local replacement or signed key removal required')
         target = directory/'auth-recovery'
         # Exclusive directory: failed preparation is preserved, never reset.
         # Before activation load() still sees the old failed pilot. A crash here

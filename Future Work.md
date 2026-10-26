@@ -894,3 +894,11 @@ bytes/results preserved. Late-dispatch ordering correction and inverse-policy
 regression are added. Full qualification stays **NOT TESTED** pending the requirements
 above; independent review of corrected source is still required. No native controls
 or accepted thresholds changed. `docs/scorecard-policy-binding.md` records supersession.
+
+FW-06 / PR32–40 — DEFERRED: legacy replacement activations retain signed receipt
+hashes but do not re-verify those receipt files on every load. This affects audit
+provenance for G18/G19, not the preserved attempt/currency ceilings. A focused
+compatibility change and old/new activation tests are prerequisites. The current
+delete-first path re-verifies its removal receipt and new-key binding. Keep
+crash-after-receipt/before-durable-delete states for explicit diagnosis; do not
+reset the ledger or silently discard transition history.

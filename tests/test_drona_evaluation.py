@@ -341,6 +341,43 @@ class RunnerTests(unittest.TestCase):
         receipt.unlink()  # synthetic missing-evidence fixture
         with self.assertRaises((OSError, runtime.RuntimeFailure)): evaluation.load(self.root)
 
+    def test_replace_key_refuses_after_signed_deletion_before_prompt(self):
+        self.failed_auth()
+        recovery.remove_rejected_key(self.root)
+        self.store_after_removal()
+        before = (self.root/'fireworks-api-key').read_bytes()
+        with patch('sys.stdin.isatty', return_value=True):
+            with self.assertRaises(DronaError):
+                recovery.replace_key(self.root, lambda _: self.fail('must not read another key'))
+        self.assertEqual((self.root/'fireworks-api-key').read_bytes(), before)
+        self.assertFalse(list((self.root/'evaluation').glob('key-replacement-*.json')))
+        self.assertEqual(self.budget()['attempts'], 1)
+
+    def test_legacy_replacement_record_cannot_bypass_signed_removal_binding(self):
+        self.failed_auth()
+        directory, key, _, _ = evaluation.load(self.root)
+        removal = recovery.remove_rejected_key(self.root)
+        original = removal.read_bytes()
+        self.store_after_removal()
+        # Reproduce the first-review mixed-state route using an authentic legacy
+        # replacement receipt. No provider or native evidence is synthesized.
+        evaluation.signed_write(directory/'key-replacement-fixture.json', {
+            'schema':'drona-key-replacement-v1', 'old_sha256':'0'*64,
+            'new_sha256':recovery.digest(self.root/'fireworks-api-key'),
+            'failed_pilot_sha256':recovery.digest(directory/'pilot.json')}, key)
+        value = json.loads(original)['value']; value['failed_pilot_sha256'] = '0'*64
+        removal.unlink()  # synthetic corruption fixture
+        evaluation.signed_write(removal, value, key)
+        with self.assertRaises(DronaError): recovery.recover(self.root)
+        self.assertFalse((directory/'auth-recovery').exists())
+        removal.write_bytes(original)
+        recovery.recover(self.root)
+        activation = evaluation.signed_read(directory/'auth-recovery-active.json', key.public_key())
+        self.assertEqual(activation['key_removal_receipt']['sha256'], recovery.digest(removal))
+        self.assertEqual(len(activation['replacement_records_sha256']), 1)
+        (self.root/'fireworks-api-key').write_text('synthetic-post-activation-change')
+        with self.assertRaises(DronaError): evaluation.load(self.root)
+
 
 class SourceFreezeTests(unittest.TestCase):
     def test_dirty_public_worktree_refused_without_path_exclusions(self):
