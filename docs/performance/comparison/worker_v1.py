@@ -176,10 +176,14 @@ try:
     original=json.loads(old_compose(m,'config','--format','json'))
     overrides={'services':{}}
     for name,service in original['services'].items():
-        if 'build' in service:
+        # Buildable services include those pinned to the owned product image:
+        # without a per-side build they would silently run whatever checkout
+        # last refreshed the shared tag, invalidating the comparison.
+        if 'build' in service or service.get('image','').startswith('chakravyuh-evidence:'):
             image=service['image'].rsplit(':',1)[0]+':lp-'+revision[:16]+'-'+RUN.name.removeprefix('compare-')
             planned_build_tags.add(image)
-            overrides['services'][name]={'image':image}
+            overrides['services'][name]={'image':image,
+                'build':{'context':'..','dockerfile':'runtime/Evidence.Dockerfile'}}
     for name in ('evidence-db','protected-db','baseline-db'):
         overrides['services'].setdefault(name,{}).update({'command':original['services'][name]['command']+['-c','track_io_timing=on','-c','track_wal_io_timing=on']})
     wrapper=(WRAPPER).read_text()
