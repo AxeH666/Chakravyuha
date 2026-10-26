@@ -34,9 +34,34 @@
       "logs": ".local/latency-program-20261026/lp00-unit-corrected.stderr"
     },
     "comparison_accounting": {
-      "tests": 7,
+      "tests": 10,
       "result": "PASS"
     }
+  },
+  "paired_coordinator_smoke": {
+    "record": "lp00-paired-smoke.json",
+    "before_revision": "5e1822e36a76afd64a23b5e3c56ebfafec1796ae",
+    "after_revision": "731e27a48d7ff2c43071d4e8089c6a67bdfab793",
+    "steps_planned": 6,
+    "steps_verified": 6,
+    "planned_measured": 144,
+    "executed_verified": 144,
+    "failed_verified": 0,
+    "unexecuted_verified": 0,
+    "unknown": 0,
+    "not_started": 0,
+    "all_observations_exact_complete": 576,
+    "cleanup_verified": true,
+    "source_unchanged": true,
+    "product_source_changed": false,
+    "latency_claim": "none"
+  },
+  "cleanup_reconciliation": {
+    "observation": "The pre-fix single-worker smoke left its unique build tag behind; the corrected worker removed all six run tags.",
+    "stale_owned_tag": "chakravyuh-evidence:lp-a57046c843990754",
+    "stale_tag_image_id_verified": "sha256:6220095509ad317a2cf571e57596af0e3e29538496a12c376816b44c1e9c8b27",
+    "stale_tag_removed": true,
+    "remaining_owned_containers_networks_tags": 0
   },
   "research_verification": {
     "public": "PASS",

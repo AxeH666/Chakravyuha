@@ -1149,7 +1149,10 @@ Focused router unit tests36PASS. Review of this component remains pending;
 Owner authorization PA-06 starts LP-00 evidence/comparison infrastructure from
 `5e1822e36a76afd64a23b5e3c56ebfafec1796ae`. Existing performance research and the
 document map were archived with byte-for-byte hash verification before transfer
-to branch `perf/lp00-comparison`. LP-00 implementation/review in progress; no
-latency improvement claimed. LP-01–07 have not started. LP-04 adoption requires
-PA-07. Historical G16 remains FAIL; full acceptance INCOMPLETE. Current evidence,
-checks and limitations belong in `docs/performance/execution.md`.
+to branch `perf/lp00-comparison`. LP-00 harness is implemented and validated at
+`731e27a48d7ff2c43071d4e8089c6a67bdfab793`: six verified paired steps, 144/144
+measured requests, exact cleanup, ten focused tests and 436 repository tests
+passed. Final-head independent review and merge remain; no latency improvement
+claimed. LP-01–07 have not started. LP-04 adoption requires PA-07. Historical G16
+remains FAIL; full acceptance INCOMPLETE. Current evidence, checks and limitations
+belong in `docs/performance/execution.md`.

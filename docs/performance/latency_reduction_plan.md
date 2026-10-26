@@ -1,6 +1,6 @@
 # CHAKRAVYUH latency reduction plan
 
-**26 October 2026 — implementation authorized; LP-00 in progress.**
+**26 October 2026 — implementation authorized; LP-00 harness validated, LP-01 next.**
 
 Owner approval supersedes the draft’s general planning-only/stop language. LP-00–03 and protocol-preserving LP-05–07 are authorized. LP-04 research/design/isolated prototype are authorized; adoption still requires explicit owner approval of the concrete security trade-off and the designated reviewer’s assessment. See [execution record](execution.md). Original proposal text below is retained as the decision basis.
 

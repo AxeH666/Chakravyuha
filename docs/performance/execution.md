@@ -1,6 +1,6 @@
 # Latency program execution record
 
-26 October 2026 (Asia/Kolkata). **LP-00 in progress; no optimization measured.**
+26 October 2026 (Asia/Kolkata). **LP-00 harness validated; no optimization measured.**
 
 Owner approved the program in PA-06. LP-04 prototype is authorized, adoption is
 not (PA-07). Designated reviewer: Fireworks DeepSeek through OpenCode, model
@@ -41,9 +41,27 @@ above. No credential/schema migration is involved.
 smoke at `a57046c84399075480e6551e0a2c53971cdb29ec`, 24/24 measured requests and
 96/96 total observations exact and complete; signed capture verified, source
 unchanged, owned containers/networks removed and absence independently rechecked.
-This small count is tooling validation, not latency or security qualification.
-The full repository suite passed 436 tests; seven comparison tests passed,
-including failure/denominator accounting and signature/artifact tamper rejection.
+That earlier smoke preceded the build-tag cleanup correction and left its unique
+tag behind; the tag was verified as an owned synthetic fixture and removed during
+reconciliation (`chakravyuh-evidence:lp-a57046c843990754`, exact image ID
+recorded privately).
+
+[Redacted paired smoke](comparison/lp00-paired-smoke.json): the reduced-count
+coordinator exercise at `731e27a48d7ff2c43071d4e8089c6a67bdfab793` measured
+`main` `5e1822e36a76afd64a23b5e3c56ebfafec1796ae` against the tooling head in
+six alternating steps. All 6/6 steps verified, 144/144 planned measured requests
+executed with zero failures, unexecuted, unknown or not-started attempts, and
+576/576 total observations including first/warmups were exact and complete.
+Every signed capture matched its planned source, side, block, revision, seed and
+workload contract; sources stayed frozen and all six run-unique build tags,
+containers and networks were removed.
+
+Both revisions carry identical product source, so the observed step p95 spread of
+146.614–240.407 ms is block variance at two requests per route/variant, not a
+speedup or regression. This is harness validation: no latency, G16, security or
+acceptance verdict exists. The full repository suite passed 436 tests; ten
+comparison tests passed, including failure/denominator accounting, step binding
+and signature/artifact tamper rejection.
 
 Retained first unit attempt: 97 errors among 436 tests because the primary
 engineer initially linked the worktree `.local` directory. Existing private-path
@@ -81,5 +99,7 @@ L5/L6/L7: document absolute shared capture paths, reject self-comparisons, bound
 coordinator step lifetime and preserve unknown state after a timeout.
 
 Ten accounting/report/verification tests and the strengthened public/private
-research verifier pass. A reduced-count complete six-step coordinator exercise
-is next; it will validate pairing and aggregate reports, not claim a speedup.
+research verifier pass. The complete six-step coordinator exercise passed with
+all six signed steps verified and exact cleanup, validating pairing and aggregate
+reports only; it does not claim a speedup. Final-head independent review of the
+corrected head is required before merge.
