@@ -76,3 +76,20 @@ Concrete stolen-token replay exposure, prototype measurements and native
 recovery/rollback proof are prerequisites to asking the owner. LP-00–03 and
 LP-05–07 remain authorized while this adoption decision is pending. No approval
 is inferred from silence; current one-use semantics remain the default.
+
+PA-08 — ANSWERED, 26 October 2026 (~15:50 Asia/Kolkata). Shared Docker Desktop
+VM could not start any container: mount-table exhaustion (~99,800 leaked
+docker-desktop-bind-mounts/Ubuntu ext4 entries), not disk space (data disk
+759.8G free, inodes 3% used). This failed the first LP-01 paired smoke at
+d0add563 (step before/block-1 compose up; capture compare-f7b80c451ef341a68727ec6fef1ebeb5
+retained INCOMPLETE with 72 verified, 24 unknown, 48 not-started; owned image
+tag lp-d9ce8f2dcc1cedc8-f7b80c451ef341a68727ec6fef1ebeb5 removed by exact ID;
+zero owned containers/networks; marker cleared only after verified cleanup).
+Owner approved: (1) `docker builder prune -f` reclaimed 14.29GB (insufficient
+alone; mount leak is the root cause); (2) the OWNER will restart Docker Desktop
+personally to clear the VM mount state, accepting a brief interruption of the 11
+running unrelated containers (supabase campaignit, orcus). I will not restart
+the daemon, prune images/containers/volumes of other projects, or exceed this
+approval. Native LP-01 measurement resumes after the owner confirms completion
+and post-restart state is reverified (mount count, engine up, no owned
+leftovers).
