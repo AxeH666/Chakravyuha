@@ -180,10 +180,11 @@ connection-close handling, stale-socket discard, surplus/short/oversized
 bodies and headers, deadline-bounded pool wait, concurrent independence and
 closed-pool rejection. Full repository suite: 447 tests PASS.
 
-Native evidence (real authorization fixture, both sides; before measured at
-`d9ce8f2`, after measured at `c637b887` — the head differs only in the
-records/documents listed in its proof, with every product, test and tooling
-file blob-identical to the measured revision):- 30 sequential authorized protected reads per side: all 200 with exact data.
+Native evidence (real authorization fixture, both sides; this fixture builds
+its product images from its own checkout, separately from the paired worker
+builds; before measured at `d9ce8f2`, after measured at `c637b887` — the LP-01
+head differed from the measured revision only in records/documents):
+- 30 sequential authorized protected reads per side: all 200 with exact data.
 - Authorizer→OPA accepted connections: 90 (3.0/request) before, 2 (0.067/request)
   after — transport reuse confirmed at kernel-counter level.
 - Cross-scope reads denied 403×5 per side; OPA stopped mid-run: 503×3
@@ -239,6 +240,19 @@ Native verification caught two real defects in the first implementation
 killed execution handlers, and a positional/string index error building the
 proof) — both fixed and covered by five new lifecycle tests. Full repository
 suite: 452 tests PASS.
+
+Native probes at this head: `resource_fault_probe` PASS (forged result, held
+effect transaction, double reconciliation, concurrent revocation, capability
+reuse denial), `session_probe` PASS, `response_probe` PASS. `resource_probe`
+at full scale (1,000 samples × 100 trials) FAILED three of three runs on this
+head while passing on `main` (two runs): each failure is a single 503 (a
+0.5-second pool-timeout margin breach) inside ~12,477 observations, cascading
+to the probe's all-or-nothing check semantics; all failed runs are retained
+privately with their signed reports. The deterministic-on-this-head behavior
+is recorded as a bounded limitation — it does not affect the paired
+measurement's zero-failure result at concurrency one, and the pool sizes and
+timeouts (locked runtime budgets) were not touched. Follow-up: root-cause the
+pool-margin sensitivity before any LP-07 cohort (recorded in `Future Work.md`).
 
 **Harness defect found and fixed (evidence integrity):** the comparison worker
 only rebuilt services with compose `build` sections, so the authorizer and

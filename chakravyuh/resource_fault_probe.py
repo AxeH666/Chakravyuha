@@ -77,7 +77,8 @@ def integration():
                 try:
                     receipt = access.close(captured['operation'])
                     registry.finish_operation(captured['operation'])
-                    checks['independent_reconciliation_matches_actual_receipt'] = receipt[:3] == ('customer_a', 'read', 200)
+                    checks['independent_reconciliation_matches_actual_receipt'] = bool(receipt) and (
+                        receipt.resource, receipt.action, receipt.status) == ('customer_a', 'read', 200)
                 finally:
                     access.pool.close()
                 revoked = session_lab.request(m, 'POST', '/revoke', body={'family': auth['family']}, identity='operator')[1]

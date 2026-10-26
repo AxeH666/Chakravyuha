@@ -34,12 +34,17 @@ the operation row (candidate 1).
 2. The receipt (native effect proof) is committed before any protected output.
 3. A fence result reused by `close` must be an immutable executor-internal
    object created only after the fence transaction committed, bound to the
-   same operation, used only on the same successful path; ANY error (forged
-   reply, mismatched proof, exception) forces a fresh native fence in `close`.
-4. Recovery after restart always re-reads/fences native state; no in-memory
+   same operation. Reuse applies once the fence has committed — including when
+   a LATER validation step (forged reply shape, ciphertext mismatch) fails —
+   because the fence's native closure is already durable; any failure BEFORE
+   the fence commit (including the fence itself) forces a fresh native fence
+   in `close`. A fence that finds an unused capability and no receipt returns
+   no proof (no protected effect occurred); the caller reports the failure and
+   the lifecycle still completes so the revocation drain never wedges.
+   Recovery after restart always re-reads/fences native state; no in-memory
    authority is trusted.
-5. `closed_at` may be set only when no live authority remains (drain loop
+4. `closed_at` may be set only when no live authority remains (drain loop
    counts `closed_at IS NULL`); the terminal update is one atomic checked
    transition, and it is idempotent under concurrency and crash retry.
-6. Principal→family lock order, post-wait database-time expiry and the held
+5. Principal→family lock order, post-wait database-time expiry and the held
    execution guard are untouched.

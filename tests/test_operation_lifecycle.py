@@ -34,7 +34,8 @@ class FakeConnection:
         self.store, self.log = store, log
     def execute(self, query, params=()):
         self.log.append(('execute', query, params))
-        key = 'operations' if 'sessions.operations' in query else 'capabilities'
+        key = ('operations' if 'sessions.operations' in query
+               else 'receipts' if 'business.receipts' in query else 'capabilities')
         return FakeResult(self.store, key, query, params)
     def __enter__(self):
         return self
@@ -142,6 +143,52 @@ class LifecycleTests(unittest.TestCase):
         terminal = [e for e in registry.log if e[0] == 'execute' and 'closed_at=clock_timestamp()' in e[1]]
         self.assertEqual(len(terminal), 1)
         self.assertIn('"phase": "closed"', terminal[0][2][0])
+
+    def test_unused_capability_without_receipt_completes_lifecycle_without_proof(self):
+        # A forged/denied/lost business effect leaves used=false and no receipt:
+        # a legitimate state. The lifecycle must complete (no revocation wedge)
+        # with no proof, and the caller reports the failure.
+        access, registry = self.build()
+        registry.store['fetchone_capabilities'] = FakeRow(closed=False)   # fence: unused
+        registry.store['fetchone_receipts'] = None                        # no receipt
+        registry.store['fetchone_operations'] = FakeRow(resources={
+            'target': 'customer_a', 'action': 'read', 'phase': 'issued',
+            'vault_accessor': 'child-accessor'})
+        result = access.close('op-1')
+        self.assertIsNone(result)
+        self.assertEqual(access.issuer.revoked, ['child-accessor'])
+        terminal = [e for e in registry.log if e[0] == 'execute' and 'closed_at=clock_timestamp()' in e[1]]
+        self.assertEqual(len(terminal), 1)
+
+    def test_contradictory_capability_state_still_raises(self):
+        access, registry = self.build()
+        registry.store['fetchone_capabilities'] = FakeRow(closed=True)    # used
+        registry.store['fetchone_receipts'] = None                        # but no receipt
+        registry.store['fetchone_operations'] = FakeRow(resources={
+            'target': 'customer_a', 'action': 'read', 'phase': 'prepared'})
+        with self.assertRaisesRegex(RuntimeFailure, 'completion proof contradictory'):
+            access.close('op-1')
+
+    def test_missing_capability_is_unknown_and_never_closes(self):
+        access, registry = self.build()
+        registry.store['fetchone_capabilities'] = None
+        registry.store['fetchone_operations'] = FakeRow(resources={
+            'target': 'customer_a', 'action': 'read', 'phase': 'prepared'})
+        with self.assertRaisesRegex(RuntimeFailure, 'capability state unknown'):
+            access.close('op-1')
+
+    def test_proof_reuse_survives_post_fence_validation_failure(self):
+        # The fence committed; a LATER validation failure (forged reply shape,
+        # ciphertext mismatch) must still reuse the committed proof in close.
+        access, registry = self.build()
+        registry.store['fetchone_operations'] = FakeRow(
+            resources={'target': 'customer_a', 'action': 'read', 'phase': 'prepared'})
+        proof = module.FenceProof('op-1', 'customer_a', 'read', 200, 'digest')
+        fence_calls = []
+        with patch.object(access, 'fence', side_effect=lambda op: fence_calls.append(op)):
+            returned = access.close('op-1', proof)   # server passes proof from the failed attempt
+        self.assertEqual(fence_calls, [])
+        self.assertIs(returned, proof)
 
 
 if __name__ == '__main__':

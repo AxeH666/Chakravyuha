@@ -83,7 +83,12 @@ class ResourceAccess:
         return headers, payload, crypto_token
 
     def fence(self, operation):
-        """Native capability fence; returns an immutable operation-bound proof."""
+        """Native capability fence; returns an immutable operation-bound proof.
+
+        None means the capability was never used and no receipt exists: no
+        protected effect was committed. A contradiction between the used flag
+        and the receipt is always an error.
+        """
         with self.pool.connection() as db:
             row = db.execute("UPDATE business.capabilities SET closed=true WHERE operation=%s RETURNING used",
                 (operation,)).fetchone()
@@ -93,6 +98,8 @@ class ResourceAccess:
                 (operation,)).fetchone()
             if bool(receipt) != row[0]:
                 raise RuntimeFailure("database completion proof contradictory")
+        if receipt is None:
+            return None
         return FenceProof(operation, receipt[0], receipt[1], receipt[2], receipt[3])
 
     def close(self, operation, proof=None):

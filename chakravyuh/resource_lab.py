@@ -105,7 +105,7 @@ def reconcile(manifest, operation):
         receipt = access.close(operation)
         registry.finish_operation(operation)
         return {"operation": operation, "resource_authority": "fenced", "receipt_present": receipt is not None,
-            "effect_status": receipt[2] if receipt else None, "product_acceptance": "NOT TESTED"}
+            "effect_status": receipt.status if receipt else None, "product_acceptance": "NOT TESTED"}
     finally:
         access.pool.close()
 

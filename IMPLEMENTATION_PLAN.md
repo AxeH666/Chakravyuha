@@ -1159,7 +1159,10 @@ its original paired record was invalid (shared pinned image on both sides) and
 is superseded by a corrected re-run showing protected p50 −0.5 to −9.4 ms in
 all paired blocks. LP-02 (operation lifecycle) is implemented on
 `perf/lp02-operation-lifecycle`: 452 tests PASS, crash table before edits,
-native fault suites pass, corrected paired measurement 7,200/7,200 verified
+native probes: resource_fault_probe/session_probe/response_probe PASS;
+resource_probe at full scale fails on this head (single 0.5s pool-margin
+timeout per ~12.5k observations, three of three runs; recorded as a bounded
+limitation in LIMITATIONS.md), corrected paired measurement 7,200/7,200 verified
 with protected p50 −0.6 to −6.3 ms and native `xact_commit` reductions of
 ~2,000–2,200 per step (≈3 fewer commits per protected request). No G16 or
 acceptance claim; block dispersion is of the same magnitude as the deltas.
