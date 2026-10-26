@@ -992,3 +992,51 @@ the failure and request explicit final-review EA-01 assessment. Fair admission/
 contention diagnosis remains follow-up; no retry of uncertain commits, timeout
 increase, dropped row, filtered result or enforcement bypass is authorized by
 this disposition. Native diagnostic PASS does not erase this unit failure.
+
+
+## Response-policy stabilization — actual benign-intent access loss
+
+At `9a47c9a`, one predeclared benign navigation-mistake family received three
+actual wrong-scope 403 denials. Policy v2 approved revocation; an owner-invoked
+execute call without an operator signature caused verified access neutralization.
+Its allowed read changed 200/exact ->403/no record. The sibling remained exact
+and an unrelated controlled container remained running. Collector/Treasury/broker
+signatures, source hashes and cleanup verified. This is a retained safety FAIL,
+not a population false-positive rate. The diagnostic's nine true checks mean
+this limitation was reproduced, not that product safety passed.
+
+The earlier PR22 approval-only disposition is insufficient: although approval
+and execute are distinct broker calls, the DRONA evaluation adapter invokes
+execute after model-selected recommendations. Policy v3 is being implemented
+to require a separate signed operator approval for denial-only revocation.
+There is then no qualified unattended trigger; G01 retains its original target
+and remains NOT TESTED. No current after-fix native PASS, complete benign-mix
+PASS or complete acceptance claim is made. See
+`docs/response-approval-policy-v3.md` and its design review.
+
+The same review found that instance-associated family revocation omitted the
+access-only outcome label, and native verification could not handle the already
+registered synthetic-admin principal. Corrections are in progress, with actual
+multi-service handle proof still required. Missing grant-accessor context,
+finite broker history, routing-denial telemetry and complete evidence attribution
+remain incomplete; old evidence is not pruned to address them.
+
+PR35 is merged and reviewed; prior pending-review text is historical. Its real
+concurrent-writer limitation remains: in-fence audit waiting can delay revoke,
+the router's degraded flag is sticky/process-wide, and dashboard snapshots may
+fail under contention. Import's effective historical logical budget is8MiB,
+even though the legacy input-read bound is64MiB. Neither synchronous journal
+changes nor passing permitted-work cohorts close G14/G16/G17/G20.
+
+## Resource measurement — failed transport attempt omitted
+
+At `9a47c9a`, an owned edge pause caused one actual4-second client timeout.
+`Probe.call` attached no observation for that attempt; exact permitted reads
+before and after unpause each attached a row. The independent owner diagnostic
+retained all three attempts. This confirms the inspected failure-retention bug;
+a failed attempt must not disappear or become zero exposure. A prior fixture
+startup failed during Compose up before any test requests; it is retained as
+FAIL with unknown cause and verified cleanup. One instrumented retry reproduced
+the measurement defect and cleaned its fixture. Fixing request/benchmark row
+retention is required before a new full resource cohort. This is not an
+ordinary-load failure rate or a repaired benchmark.

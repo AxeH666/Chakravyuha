@@ -31,8 +31,9 @@ broker. That integration belongs to PR17/FW-10. Token IDs identify a world asset
 not a unique reader. The catalog is built from owner-registered worlds, and
 Treasury must be recreated when the owner registers a new world set.
 
-Audit commit must succeed before a mixed view is delivered. The 8192-event
-local log bound fails closed for this view. Evidence is held locally and lacks
+Audit commit must succeed before a mixed view is delivered. The transactional
+8MiB logical-history bound fails closed for this view (also8KiB per entry and
+32MiB of database pages; see [journal limits](decision-journal.md)). Evidence is held locally and lacks
 independent custody (FW-02); a hash chain alone cannot prove that its entire
 tail was retained. Router decisions outside Treasury still have the documented
 `audit_degraded` behavior. Sessions are fenced during composition, so the

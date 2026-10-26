@@ -118,7 +118,12 @@ def run():
             refresh()
             local.get_by_role('button',name='Execute registered action').click();expect(local.locator('.outcome-label')).to_have_text('AGENT_INSTANCE_TERMINATED',timeout=40000)
             check('browser_local_stop_independently_verified',lab.broker.reconcile(lab.requests['local'])['state']=='verified' and lab.read(lab.local,'a',False)[0]==403)
-            remote_card=page.locator('[data-request-id="'+lab.requests['remote']+'"]');remote_card.get_by_role('button',name='Execute registered action').click()
+            remote_card=page.locator('[data-request-id="'+lab.requests['remote']+'"]')
+            remote_card.get_by_role('button',name='Submit signed approval').click()
+            page.locator('#approval-json').fill(json.dumps(lab.approval(lab.requests['remote'])))
+            page.get_by_role('button',name='Submit approval',exact=True).click()
+            expect(remote_card.get_by_role('button',name='Execute registered action')).to_be_visible(timeout=40000)
+            remote_card.get_by_role('button',name='Execute registered action').click()
             expect(remote_card.locator('.outcome-label')).to_have_text('INTRUSION_NEUTRALIZED',timeout=40000)
             pulses=[remote.pulse() for _ in range(3)];report['remote_pulses']=pulses
             check('remote_revocation_not_process_kill',all(p['status']==403 and not p['record_returned'] and p['pid']==positive['pid'] for p in pulses) and remote.process.poll() is None)

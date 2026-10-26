@@ -27,10 +27,15 @@ def broker_schema(value):
     if set(value)!={'sequence','previous','request_id','state','policy','recorded_ns','detail'}: return False
     allowed={'proposal_sha256','authority','action','registry_state','active_operations','evidence_correlation_id',
         'reason','dispatched','effect','scope','registry_revoked','protected_denied','resource_handles_fenced',
-        'native_open_capabilities','vault_lookup_controls','vault_accessors_checked','protected_status',
+        'native_open_capabilities','vault_lookup_controls','vault_accessors_checked','vault_scopes_checked','protected_status',
         'runtime_stopped','container_id','sandbox_id','generation','runtime_status','runtime_pid','restart_policy',
         'runtime_receipt_sequence','runtime_scope','outcome','remote_process','previous_epoch','epoch','evidence_id'}
-    return isinstance(value['detail'],dict) and set(value['detail'])<=allowed
+    detail=value['detail']
+    if not isinstance(detail,dict) or not set(detail)<=allowed:return False
+    if 'vault_scopes_checked' in detail:
+        scopes=detail['vault_scopes_checked']
+        if not isinstance(scopes,list) or scopes not in ([],['a'],['b'],['a','b']):return False
+    return True
 
 
 class NativeReport:

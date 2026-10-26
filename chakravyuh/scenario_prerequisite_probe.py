@@ -5,7 +5,7 @@ from pathlib import Path
 import time
 import traceback
 
-from chakravyuh import runtime, trap_lab, evidence_lab
+from chakravyuh import runtime, trap_lab, evidence_lab, business_lab
 from chakravyuh.dashboard_lab import DashboardLab
 from chakravyuh.evidence import canonical
 from chakravyuh.incident_report import verify
@@ -66,19 +66,68 @@ def run():
         status,body=lab.read(benign,'b',True)
         report['benign_followup']={'status':status,'exact':body.get('record')==lab.oracle['customer_b']}
         check('benign_mixed_view_does_not_automatically_revoke',result['state']=='awaiting_approval' and status==200 and body.get('record')==lab.oracle['customer_b'],retain_failure=True)
-        # Named limitation control: intent is benign navigation error, but the
-        # same three forbidden actions satisfy the deterministic approval rule.
-        # Observe approval without dispatch; do not hide it inside the 500
-        # permitted-work sessions or claim those sessions tested this class.
+        # Intent is a predeclared evaluator label, never a broker input.
+        # Exercise the real model-recommendation adapter and its execute call.
+        # These ambiguous denials must not grant disruptive authority.
         mistake_evidence,attempts=denial_trigger(lab.service,lab.broker,benign)
-        mistaken=lab.broker.propose({'action':'revoke_family','family':benign['family'],'instance':None,'evidence_id':mistake_evidence})
+        from chakravyuh.drona import request_actions
+        recommendations=request_actions({'status':'analysis_only','recommendations':[
+            {'action':'revoke_family','evidence_id':mistake_evidence}]},lab.broker)
+        if len(recommendations)!=1:raise ValueError('model recommendation control missing')
+        mistaken=recommendations[0]
+        attempted=lab.broker.execute(mistaken['request_id'])
         status,body=lab.read(benign,'b',True)
         report['benign_wrong_scope_control']={'prelabel':'benign navigation mistakes','attempts':attempts,
-            'proposal':mistaken,'dispatch_invoked':False,'authorized_followup_status':status,
+            'proposal':mistaken,'execute_invoked':True,'result':attempted,'authorized_followup_status':status,
             'authorized_followup_exact':body.get('record')==lab.oracle['customer_b'],
-            'limitation':'three forbidden reads auto-approve revocation regardless of benign intent; a separate executor call is still required'}
-        check('benign_wrong_scope_autoapproval_risk_observed',mistaken['state']=='approved')
-        check('approval_without_dispatch_preserves_legitimate_access',status==200 and body.get('record')==lab.oracle['customer_b'])
+            'scope':'one navigation-mistake control, not a complete population false-positive cohort'}
+        check('benign_wrong_scope_requires_signed_operator_approval',mistaken['state']=='awaiting_approval' and attempted['state']=='awaiting_approval' and attempted['approval_authority']=='none')
+        check('model_path_execute_preserves_legitimate_access',status==200 and body.get('record')==lab.oracle['customer_b'])
+        with lab.registry.connect() as db:
+            state=db.execute('SELECT state,epoch FROM sessions.families WHERE id=%s',(benign['family'],)).fetchone()
+        check('model_path_did_not_change_native_family',state['state']=='active' and state['epoch']==benign['epoch'])
+        # A separate owner-authorized positive control proves this is an
+        # approval boundary, not a disabled revocation implementation.
+        lab.broker.approve(mistaken['request_id'],approval(mistaken['request_id']))
+        controlled=lab.broker.execute(mistaken['request_id'])
+        status,body=lab.read(benign,'b',False)
+        report['owner_approved_revoke_control']={'scope':'separate owner-authorized effect; not automatic benign-cohort intervention',
+            'result':controlled,'protected_status':status,'record_present':'record' in body}
+        check('signed_revoke_still_verifies_native_fencing',controlled['state']=='verified'
+              and controlled['approval_authority']=='operator_signature'
+              and controlled['result'].get('outcome')=='INTRUSION_NEUTRALIZED'
+              and controlled['result'].get('resource_handles_fenced') is True and status==403 and 'record' not in body)
+
+        bootstrap=json.loads((lab.state/'bootstrap-credentials.json').read_text())
+        admin=lab.registry.login(bootstrap['synthetic-admin'])
+        lab.broker.register_target(admin['family'],{'principal':'synthetic-admin','epoch':admin['epoch'],'instance':None})
+        lab.broker.verify_revocation.credentials[admin['family']]=admin
+        lab.service.eligibility=Eligibility([old['family'],lab.remote['family'],benign['family'],admin['family']])
+        lab.service.rotate(admin['family'],'a')
+        admin_rows=[];report['administrative_revoke_control']={'attempts':admin_rows}
+        def admin_reads(phase):
+            for path,target in (('/customers/a','customer_a'),('/customers/b','customer_b'),('/billing/a','billing_a'),('/billing/b','billing_b')):
+                row={'phase':phase,'path':path,'started_ns':time.monotonic_ns()};admin_rows.append(row)
+                try:
+                    status,body,_=business_lab.call(lab.auth,'GET',path,token=admin['token'])
+                    row.update(status=status,exact=body.get('record')==lab.oracle[target],record_present='record' in body,
+                               correlation=body.get('evidence_correlation_id'))
+                except Exception as error:row['error_type']=type(error).__name__;raise
+                finally:row['finished_ns']=time.monotonic_ns()
+        admin_reads('before')
+        check('admin_positive_controls_cover_both_resource_services',len(admin_rows)==4 and all(r['status']==200 and r['exact'] for r in admin_rows))
+        evidence=trigger(admin,'/treasury/customers/a')
+        request=lab.broker.propose({'action':'revoke_family','family':admin['family'],'instance':None,'evidence_id':evidence})
+        check('admin_revoke_requires_signature',lab.broker.execute(request['request_id'])['state']=='awaiting_approval')
+        lab.broker.approve(request['request_id'],approval(request['request_id']))
+        result=lab.broker.execute(request['request_id']);report['administrative_revoke_control']['result']=result
+        admin_reads('after')
+        check('admin_revocation_verifies_both_native_vault_scopes',result['state']=='verified'
+              and result['result'].get('outcome')=='INTRUSION_NEUTRALIZED'
+              and result['result'].get('resource_handles_fenced') is True
+              and result['result'].get('vault_scopes_checked')==['a','b'])
+        check('admin_all_previously_allowed_paths_denied_after_revoke',len(admin_rows)==8
+              and all(r['status']==403 and not r['record_present'] for r in admin_rows if r['phase']=='after'))
         # The recorder receives the session outbox asynchronously. A missing or
         # contradictory correlation stays unavailable, never a fabricated PASS.
         # Retain every failed readiness observation; do not repeat business work.

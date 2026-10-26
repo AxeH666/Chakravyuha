@@ -137,3 +137,11 @@ signing key; they are preserved. Fresh demo startup creates new owned journals.
 See [journal operation and qualification](docs/decision-journal.md) before
 reopening old storage. Full storage still causes visible audit degradation or
 Treasury refusal; full acceptance and independent retention remain incomplete.
+
+Response policy v3 requires a separately signed operator approval for family
+revocation as well as controlled stop/quarantine. Repeated denied reads alone
+do not authorize disruption. Fresh demos show these requests awaiting approval;
+use the existing owner approval command for each requested action. Old policy
+databases require an explicit preserved-history cutover, not automatic replay.
+See [approval policy, migration and qualification](docs/response-approval-policy-v3.md).
+The unattended-trigger G01 target remains unchanged and NOT TESTED.

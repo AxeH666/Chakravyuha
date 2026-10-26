@@ -10,9 +10,11 @@ class TargetEpochTests(unittest.TestCase):
     setUp=fixtures.BrokerPolicyTests.setUp
     event=fixtures.BrokerPolicyTests.event
     proposal=fixtures.BrokerPolicyTests.proposal
+    approve=fixtures.BrokerPolicyTests.approve
 
     def test_fresh_owner_advance_invalidates_old_request_and_survives_reopen(self):
         old=self.broker.propose(self.proposal())
+        self.approve(old)
         self.registry.value['epoch']=2
         evidence=self.broker.ingest(self.event(epoch=2))
         advanced=self.broker.advance_target(self.family,expected_epoch=1,evidence_id=evidence)

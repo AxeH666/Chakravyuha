@@ -899,3 +899,29 @@ passed. No code, timeout or assertion changes; causality remains unproven.
 The failed run and all rechecks are retained in
 `docs/evidence/decision-journal-unit-results.json`. Final review must explicitly
 assess this bounded availability disposition; no merge yet.
+
+
+PR35 closure: merged as `9a47c9a60a3ab67e176610aa63983bdce227612f` after
+DeepSeek PASS-with-non-blocking-findings at `d00a4c38e4d95269e1fdaa74524cb63d09165ada`.
+The reviewer independently ran 374 tests; both feature branches were removed.
+The retained full-run lock error remains a bounded availability limitation.
+`docs/reviews/pr35-final-independent-review.md` contains the full review and
+author precision corrections; earlier pending-review wording is historical.
+
+Next response-policy component IN PROGRESS on `fix/explicit-revocation-approval`.
+At merged `9a47c9a`, fresh full cohorts verified 500 permitted workflows/2,300
+exact requests; 100 local stops/100 remote neutralizations/500 benign reads;
+and 1,000 exact rotation requests/20 rotations. A separate prelabelled benign
+navigation-mistake diagnostic then confirmed actual policy-approved access
+loss after three wrong-scope denials. Preserve that safety FAIL separately.
+Read-only DeepSeek design advice supports explicit signed approval for ambiguous
+revocation, correct access-only labels and administrator verification. Local
+implementation and focused tests are in progress; no PR review/merge or native
+after-fix PASS is claimed. See `docs/response-approval-policy-v3.md`.
+
+A separate native paused-gateway diagnostic confirmed that a timed-out resource
+request is omitted from `Probe.call` observations. One prior Compose startup
+failure before any attempts is retained; cause unknown, cleanup verified.
+The instrumented retry observed exact 200 reads before/after an actual timeout
+whose observation count was zero. The resource measurement correction is the
+next separate component, before full resource qualification.

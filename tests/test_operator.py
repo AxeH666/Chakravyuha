@@ -15,6 +15,7 @@ class BrokerFacadeTests(unittest.TestCase):
     setUp=fixtures.BrokerPolicyTests.setUp
     event=fixtures.BrokerPolicyTests.event
     proposal=fixtures.BrokerPolicyTests.proposal
+    approve=fixtures.BrokerPolicyTests.approve
 
     def test_registration_cannot_be_mutated_or_rebound(self):
         with self.assertRaises(TypeError): self.broker.targets[self.family]['instance']=None
@@ -23,7 +24,7 @@ class BrokerFacadeTests(unittest.TestCase):
         self.assertEqual(self.broker.targets[self.family]['principal'],'user-a')
 
     def test_polling_rechecks_native_proof_without_journal_growth(self):
-        request=self.broker.propose(self.proposal()); self.broker.execute(request['request_id'])
+        request=self.broker.propose(self.proposal()); self.approve(request); self.broker.execute(request['request_id'])
         count=len(self.broker.journal())
         with patch.object(self.broker,'verify_revocation',wraps=self.broker.verify_revocation) as check:
             for _ in range(100): self.assertEqual(self.broker.reconcile(request['request_id'])['state'],'verified')
@@ -35,6 +36,7 @@ class BrokerFacadeTests(unittest.TestCase):
 
     def test_dependency_retry_does_not_bypass_context_or_approval(self):
         request=self.broker.propose(self.proposal())
+        self.approve(request)
         with patch.object(self.broker,'_context',side_effect=SupervisorUnavailable()):
             result=self.broker.execute(request['request_id'])
         self.assertEqual(result['state'],'approved');self.assertFalse(result['result']['dispatched'])
@@ -56,12 +58,14 @@ class BrokerFacadeTests(unittest.TestCase):
     def test_native_rejection_and_lost_result_are_distinct(self):
         from chakravyuh.sessions import Denied
         request=self.broker.propose(self.proposal())
+        self.approve(request)
         with patch.object(self.registry,'revoke',side_effect=Denied()): result=self.broker.execute(request['request_id'])
         self.assertEqual(result['result']['effect'],'rejected_before_revocation')
         request=self.broker.propose(self.proposal(evidence_id=self.broker.ingest(self.event(recorded_ns=self.now-1))))
+        self.approve(request)
         with patch.object(self.registry,'revoke',side_effect=OSError()): result=self.broker.execute(request['request_id'])
         self.assertEqual(result['result']['effect'],'unknown');self.assertEqual(result['state'],'executing')
-        self.assertEqual(result['approval_authority'],'deterministic_policy')
+        self.assertEqual(result['approval_authority'],'operator_signature')
 
 
 class ReportTests(unittest.TestCase):
@@ -103,6 +107,15 @@ class ReportTests(unittest.TestCase):
     def test_export_html_cannot_execute_hostile_text(self):
         raw=reports.html_report({'value':'</pre><script>alert(1)</script><img src=x onerror=alert(1)>'})
         self.assertNotIn(b'<script>',raw);self.assertNotIn(b'<img',raw);self.assertIn(b'&lt;script&gt;',raw)
+
+    def test_native_export_vault_scope_field_has_closed_values(self):
+        from chakravyuh.operator_native import broker_schema
+        value=dict(sequence=1,previous='0'*64,request_id='a'*64,state='verified',policy='b'*64,recorded_ns=1,
+                   detail={'vault_scopes_checked':['a','b']})
+        self.assertTrue(broker_schema(value))
+        for scopes in (['unexpected-private-text'],{'a':'unexpected'},['a','a'],['b','a'],'a'):
+            value['detail']['vault_scopes_checked']=scopes
+            self.assertFalse(broker_schema(value))
 
 
 class AuditIsolationTests(unittest.TestCase):

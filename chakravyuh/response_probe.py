@@ -112,10 +112,15 @@ def run():
         check("approved_runtime_action_is_still_pending", broker.execute(stop["request_id"])["runtime"] == "pending_adapter")
         check("pending_stop_is_not_a_fake_stop", trap_lab.observe(world, descriptor)["State"]["Running"])
 
-        evidence_id,report["automatic_denials"]=denial_trigger(service,broker,a)
+        evidence_id,report["denial_receipts"]=denial_trigger(service,broker,a)
         proposal=dict(proposal,evidence_id=evidence_id)
         request = broker.propose(proposal)
-        check("registered_high_confidence_revoke_approved", request["state"] == "approved")
+        check("repeated_denials_still_require_operator", request["state"] == "awaiting_approval")
+        check("unapproved_repeated_denials_cannot_execute", broker.execute(request['request_id'])['state'] == 'awaiting_approval')
+        approval_value = {"request_id": request["request_id"], "policy": POLICY_ID, "expires_ns": time.time_ns() + 30_000_000_000}
+        broker.approve(request['request_id'], {'value':approval_value,
+            'signature':operator.sign(APPROVAL_DOMAIN+canonical(approval_value)).hex()})
+        report['G01_qualification'] = 'NOT TESTED; operator signing fixture is not human decision time or an unattended qualifying trigger'
         original_verify = broker.verify_revocation
         vault_id = business_lab.compose(auth, "ps", "-q", "vault").strip()
         runtime.ensure_owned(auth, vault_id)
@@ -172,10 +177,13 @@ def run():
             previous = hashlib.sha256(canonical(entry)).hexdigest()
         report["journal"] = journal
         report["journal_public_key"] = key.public_key().public_bytes_raw().hex()
-        report["denominators"] = {"benign_sessions": 500, "deterministic_revocations": 1,
+        report["denominators"] = {"benign_sessions": 500, "operator_approved_revocations": 1,
                                   "runtime_stops": 0, "local_scope_only": True}
-        check("no_termination_or_remote_outcome_fabricated", not any(name in json.dumps(journal) for name in
-              ("AGENT_INSTANCE_TERMINATED", "INTRUSION_NEUTRALIZED")))
+        check("access_only_outcome_never_claims_process_termination",
+              result['result'].get('outcome') == 'INTRUSION_NEUTRALIZED'
+              and result['approval_authority'] == 'operator_signature'
+              and 'AGENT_INSTANCE_TERMINATED' not in json.dumps(journal)
+              and trap_lab.observe(world, descriptor)['State']['Running'])
         check("journal_no_secret_material", not any(secret in json.dumps(journal) for secret in
               [a["token"], benign["token"], *bootstraps.values(), *(r["private_note"] for r in oracle.values())]))
         report["checks"]["completed"] = True
