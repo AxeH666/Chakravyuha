@@ -1151,12 +1151,19 @@ Owner authorization PA-06 starts LP-00 evidence/comparison infrastructure from
 document map were archived with byte-for-byte hash verification before transfer
 to branch `perf/lp00-comparison`. LP-00 merged as PR45 (merge `d9ce8f2`) after a
 three-round designated final-head review; final verdict PASS-with-non-blocking-
-findings at `ff3be9a`. LP-01 (OPA connection reuse) is implemented on
-`perf/lp01-opa-pool`: 447 tests PASS, native connection diagnostic shows
-authorizer→OPA connections falling from 3.0/request to 0.067/request with
-fail-closed outage/denial behavior preserved, and the complete 7,200-request
-paired measurement shows **no end-to-end latency change** (protected p50 ~99–109
-ms both sides). No latency improvement claimed. LP-02 next; LP-04 adoption
-requires PA-07. Historical G16 remains FAIL; full acceptance INCOMPLETE.
+findings at `ff3be9a`. LP-01 (OPA connection reuse) merged as PR46 (`5e68e03`) after a two-round
+designated review (final PASS-with-non-blocking-findings at `7e54f03`): native
+connection diagnostic shows authorizer→OPA connections falling from
+3.0/request to 0.067/request with fail-closed outage/denial behavior preserved;
+its original paired record was invalid (shared pinned image on both sides) and
+is superseded by a corrected re-run showing protected p50 −0.5 to −9.4 ms in
+all paired blocks. LP-02 (operation lifecycle) is implemented on
+`perf/lp02-operation-lifecycle`: 452 tests PASS, crash table before edits,
+native fault suites pass, corrected paired measurement 7,200/7,200 verified
+with protected p50 −0.6 to −6.3 ms and native `xact_commit` reductions of
+~2,000–2,200 per step (≈3 fewer commits per protected request). No G16 or
+acceptance claim; block dispersion is of the same magnitude as the deltas.
+LP-03 next; LP-04 adoption requires PA-07. Historical G16 remains FAIL; full
+acceptance INCOMPLETE.
 Current evidence, checks and limitations belong in
 `docs/performance/execution.md`.

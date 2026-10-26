@@ -183,8 +183,7 @@ closed-pool rejection. Full repository suite: 447 tests PASS.
 Native evidence (real authorization fixture, both sides; before measured at
 `d9ce8f2`, after measured at `c637b887` — the head differs only in the
 records/documents listed in its proof, with every product, test and tooling
-file blob-identical to the measured revision):
-- 30 sequential authorized protected reads per side: all 200 with exact data.
+file blob-identical to the measured revision):- 30 sequential authorized protected reads per side: all 200 with exact data.
 - Authorizer→OPA accepted connections: 90 (3.0/request) before, 2 (0.067/request)
   after — transport reuse confirmed at kernel-counter level.
 - Cross-scope reads denied 403×5 per side; OPA stopped mid-run: 503×3
@@ -215,4 +214,55 @@ Zavi/DRONA, and unmounting the orphaned VM mounts with owner approval). Both
 failed runs are retained privately; owner decisions are recorded in
 `pending_answers.md`. The leak accumulates ~100 mounts per fixture run and will
 require periodic owner-run `wsl --terminate docker-desktop` (recorded in
-`Future Work.md`).
+`Future Work.md`). One preservation miss is recorded: the private synthetic
+fixture state of the removed LP-01 worktree (8 project directories) was not
+archived before worktree removal; the signed captures, published evidence and
+scanner coverage for all retained runs are unaffected (the scanner reports the
+8 lost fixtures explicitly).
+
+## LP-02 — operation lifecycle (atomic registration, fence-proof reuse, one terminal update)
+
+Owner PA-06 authorization; crash table built before edits
+([crash-table-lp02.md](crash-table-lp02.md)); [paired measurement](comparison/lp02-comparison.json).
+
+Implementation (all three plan candidates): registration inserts the initial
+operation context atomically before any downstream authority exists;
+`fence()` returns an immutable operation-bound `FenceProof` that `close()`
+reuses only on the same operation's successful path (errors, unknown or
+foreign proofs force a fresh native fence); the terminal journal state and
+`closed_at` are one checked atomic transition, idempotent under crash retry
+and concurrent close. Vault one-use tokens, lock order, post-wait expiry,
+evidence-before-output and the held execution guard are unchanged.
+
+Native verification caught two real defects in the first implementation
+(a `NameError`/`NotNullViolation` pair in `begin_operation` that silently
+killed execution handlers, and a positional/string index error building the
+proof) — both fixed and covered by five new lifecycle tests. Full repository
+suite: 452 tests PASS.
+
+**Harness defect found and fixed (evidence integrity):** the comparison worker
+only rebuilt services with compose `build` sections, so the authorizer and
+business services ran the shared pinned `chakravyuh-evidence` image on BOTH
+sides — the first LP-01 and LP-02 paired runs were invalid as product-delta
+evidence (retained privately; the published LP-01 record is superseded by a
+corrected re-run). The worker now builds every service pinned to the owned
+product image per side, tagged `lp-<revision>-<run>`, removed by recorded ID.
+
+Corrected measurements at exact executable revisions:
+- LP-01 delta (frozen `5e1822e` no-pooling vs `5e68e03` pooling),
+  [record](comparison/lp01-comparison.json): 7,200/7,200 verified, zero
+  failures; protected p50 improved in all three paired blocks (−0.5 to
+  −9.4 ms); p95 within block noise. Native connection diagnostic unchanged
+  and valid: authorizer→OPA connections 3.0/request → 0.067/request with
+  denials, OPA-outage fail-closed and recovery preserved.
+- LP-02 delta (`5e68e03` vs `6eeb0db3`),
+  [record](comparison/lp02-comparison.json): 7,200/7,200 verified, zero
+  failures, sources frozen, exact owned cleanup; protected p50 improved in
+  all three paired blocks (−0.6 to −6.3 ms); native `xact_commit` deltas
+  fell by ~2,000–2,200 per step (≈3 fewer commits per protected request,
+  matching the plan's "up to three fewer commit calls").
+
+Still honest: these are fixture measurements with block dispersion of the
+same magnitude as the deltas; no G16, security or acceptance verdict exists.
+G16 remains FAIL on the frozen original full benchmark. LP-07 offered-load
+qualification and the concurrency-2/4 contention diagnostics remain required.
