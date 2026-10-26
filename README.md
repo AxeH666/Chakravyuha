@@ -19,9 +19,14 @@ For the owner-selected Fireworks DRONA candidate, follow
 call. PA-01 budget/data approval is recorded. The
 [frozen evaluation runbook](docs/drona-live-evaluation.md) covers the currency
 ledger, pilot and native cohort. The reviewed first pilot returned HTTP401 for
-an invalid key; its attempt and cost reservation are retained. Hidden replacement
-entry uses `.venv/bin/python -m chakravyuh.drona_setup replace-key`. The live cohort
-has not run, and no live-provider acceptance is claimed.
+an invalid key; its attempt and cost reservation are retained. A different
+credential is now privately stored after explicit deletion of the old file.
+[Delete-first recovery](docs/drona-delete-first-recovery.md) preserves that
+provenance and budget; the engineer activates it only after final review/merge.
+No further key entry is currently needed. For future first401 recovery, use
+`replace-key` only while the original file remains; the guarded
+`remove-rejected-key` then `store-key` flow covers explicit deletion. The live
+cohort has not run, and no live-provider acceptance is claimed.
 
 ```sh
 uv sync --frozen

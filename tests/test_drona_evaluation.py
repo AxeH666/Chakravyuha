@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
-from chakravyuh import drona_evaluation as evaluation, drona_auth_recovery as recovery, drona_corpus, runtime
+from chakravyuh import drona_evaluation as evaluation, drona_auth_recovery as recovery, drona_corpus, drona_setup, runtime
 from chakravyuh.drona import DronaError
 from chakravyuh.drona_transport import Budget
 from chakravyuh.evidence import canonical
@@ -251,6 +251,131 @@ class RunnerTests(unittest.TestCase):
         with sqlite3.connect(self.root/'usage.sqlite') as db:
             db.execute('UPDATE currency SET reserved=8000000')
             db.execute('DELETE FROM receipts')
+        with self.assertRaises(DronaError): evaluation.load(self.root)
+
+    def store_after_removal(self, value='synthetic-new-key-after-deletion'):
+        with patch.object(drona_setup, 'directory', return_value=self.root), patch('sys.stdin.isatty', return_value=True):
+            drona_setup.store_key(lambda _: value)
+
+    def test_delete_first_recovery_preserves_failure_and_spend_and_pins_new_key(self):
+        self.failed_auth()
+        directory, key, _, _ = evaluation.load(self.root)
+        originals = {n:(directory/n).read_bytes() for n in ('pilot.json','pilot.started.json','plan.json')}
+        budget = self.budget()
+        receipt = recovery.remove_rejected_key(self.root)
+        self.assertFalse((self.root/'fireworks-api-key').exists())
+        self.assertEqual(receipt.stat().st_mode & 0o777, 0o600)
+        with self.assertRaises((OSError, runtime.RuntimeFailure)): recovery.recover(self.root)
+        self.store_after_removal()
+        self.assertEqual(recovery.recover(self.root)['budget'], budget)
+        activation = evaluation.signed_read(directory/'auth-recovery-active.json', key.public_key())
+        self.assertEqual(activation['key_removal_receipt']['sha256'], recovery.digest(receipt))
+        self.assertEqual(activation['replacement_records_sha256'], [])
+        self.assertTrue(evaluation.pilot(self.root)['pilot_pass'])
+        self.assertEqual(self.budget()['attempts'], 2)
+        self.assertEqual(self.budget()['reserved_nano_usd'], 16_000_000)
+        self.assertEqual(originals, {n:(directory/n).read_bytes() for n in originals})
+        with self.assertRaises(DronaError): evaluation.pilot(self.root)
+        (self.root/'fireworks-api-key').write_text('synthetic-different-post-activation-key')
+        with self.assertRaises(DronaError): evaluation.load(self.root)
+
+    def test_unrecorded_deletion_or_same_rejected_key_cannot_enable_recovery(self):
+        self.failed_auth()
+        path = self.root/'fireworks-api-key'
+        old = path.read_text()
+        path.unlink()  # synthetic unrecorded deletion
+        self.store_after_removal()
+        with self.assertRaises(DronaError): recovery.recover(self.root)
+        path.write_text(old)
+        recovery.remove_rejected_key(self.root)
+        self.store_after_removal(old)
+        with self.assertRaises(DronaError): recovery.recover(self.root)
+        self.assertEqual(self.budget()['attempts'], 1)
+
+    def test_removal_receipt_tamper_wrong_pilot_or_budget_rejected(self):
+        self.failed_auth()
+        directory, key, _, _ = evaluation.load(self.root)
+        receipt = recovery.remove_rejected_key(self.root)
+        original = receipt.read_bytes()
+        self.store_after_removal()
+        value = json.loads(original)
+        value['value']['old_sha256'] = '0'*64
+        receipt.write_bytes(canonical(value))
+        with self.assertRaises(InvalidSignature): recovery.recover(self.root)
+        for field, invalid in [('failed_pilot_sha256','0'*64), ('budget',{}), ('old_sha256','bad')]:
+            record = json.loads(original)['value']; record[field] = invalid
+            receipt.unlink()  # synthetic signed-corruption fixture
+            evaluation.signed_write(receipt, record, key)
+            with self.assertRaises(DronaError): recovery.recover(self.root)
+        self.assertFalse((directory/'auth-recovery').exists())
+        self.assertEqual(self.budget()['attempts'], 1)
+
+    def test_failed_unlink_keeps_key_and_cannot_enable_new_pilot(self):
+        self.failed_auth()
+        old = (self.root/'fireworks-api-key').read_bytes()
+        with patch.object(Path, 'unlink', side_effect=OSError('synthetic deletion failure')):
+            with self.assertRaises(OSError): recovery.remove_rejected_key(self.root)
+        self.assertEqual((self.root/'fireworks-api-key').read_bytes(), old)
+        with self.assertRaises(DronaError): recovery.recover(self.root)
+        with self.assertRaises(DronaError): recovery.remove_rejected_key(self.root)
+        self.assertEqual(self.budget()['attempts'], 1)
+
+    def test_removal_obeys_evaluation_lease_and_first401_guard(self):
+        import os
+        with self.assertRaises((OSError, DronaError, runtime.RuntimeFailure)):
+            recovery.remove_rejected_key(self.root)
+        self.failed_auth()
+        fd = evaluation.lease(self.root)
+        try:
+            with self.assertRaises(BlockingIOError): recovery.remove_rejected_key(self.root)
+        finally: os.close(fd)
+        self.assertTrue((self.root/'fireworks-api-key').exists())
+        self.replace_auth()
+        with self.assertRaises(DronaError): recovery.remove_rejected_key(self.root)
+
+    def test_active_delete_first_recovery_requires_original_removal_receipt(self):
+        self.failed_auth()
+        receipt = recovery.remove_rejected_key(self.root)
+        self.store_after_removal()
+        recovery.recover(self.root)
+        receipt.unlink()  # synthetic missing-evidence fixture
+        with self.assertRaises((OSError, runtime.RuntimeFailure)): evaluation.load(self.root)
+
+    def test_replace_key_refuses_after_signed_deletion_before_prompt(self):
+        self.failed_auth()
+        recovery.remove_rejected_key(self.root)
+        self.store_after_removal()
+        before = (self.root/'fireworks-api-key').read_bytes()
+        with patch('sys.stdin.isatty', return_value=True):
+            with self.assertRaises(DronaError):
+                recovery.replace_key(self.root, lambda _: self.fail('must not read another key'))
+        self.assertEqual((self.root/'fireworks-api-key').read_bytes(), before)
+        self.assertFalse(list((self.root/'evaluation').glob('key-replacement-*.json')))
+        self.assertEqual(self.budget()['attempts'], 1)
+
+    def test_legacy_replacement_record_cannot_bypass_signed_removal_binding(self):
+        self.failed_auth()
+        directory, key, _, _ = evaluation.load(self.root)
+        removal = recovery.remove_rejected_key(self.root)
+        original = removal.read_bytes()
+        self.store_after_removal()
+        # Reproduce the first-review mixed-state route using an authentic legacy
+        # replacement receipt. No provider or native evidence is synthesized.
+        evaluation.signed_write(directory/'key-replacement-fixture.json', {
+            'schema':'drona-key-replacement-v1', 'old_sha256':'0'*64,
+            'new_sha256':recovery.digest(self.root/'fireworks-api-key'),
+            'failed_pilot_sha256':recovery.digest(directory/'pilot.json')}, key)
+        value = json.loads(original)['value']; value['failed_pilot_sha256'] = '0'*64
+        removal.unlink()  # synthetic corruption fixture
+        evaluation.signed_write(removal, value, key)
+        with self.assertRaises(DronaError): recovery.recover(self.root)
+        self.assertFalse((directory/'auth-recovery').exists())
+        removal.write_bytes(original)
+        recovery.recover(self.root)
+        activation = evaluation.signed_read(directory/'auth-recovery-active.json', key.public_key())
+        self.assertEqual(activation['key_removal_receipt']['sha256'], recovery.digest(removal))
+        self.assertEqual(len(activation['replacement_records_sha256']), 1)
+        (self.root/'fireworks-api-key').write_text('synthetic-post-activation-change')
         with self.assertRaises(DronaError): evaluation.load(self.root)
 
 

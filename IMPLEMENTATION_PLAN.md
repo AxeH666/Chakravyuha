@@ -1,5 +1,15 @@
 # CHAKRAVYUH complete local PoC — implementation plan
 
+26 October2026 current work: local branch `fix/drona-delete-first-recovery`
+adds recovery after the owner's explicit removal of the rejected credential.
+The new credential is privately stored and differs from the removed key; format
+validation is not provider authentication. Preserve the original401 and usage
+ledger. All27 focused hermetic tests passed; independent final-head review and merge
+are pending.
+Implementation is isolated in a separate worktree so the continuing native
+collection at clean main `ab8ec0f` retains its frozen source. No new paid call has
+been made. See `docs/drona-delete-first-recovery.md`.
+
 Post-PoC stabilization started **26 October 2026 (Asia/Kolkata)** under the
 owner's goal objective. Initial baseline is merged main `d501a96`. See
 [prioritized stabilization plan](docs/post-poc-stabilization.md) and
@@ -1087,3 +1097,17 @@ probe now99/100 with one retained failure, public differential PASS and all20
 historical gate records unchanged. New source hashes/results are versioned in
 `docs/evidence/scorecard-policy-binding/remediation/index.json`. Final pushed-head
 review remains pending; no new native enforcement run is claimed.
+
+PR39 final closure carried forward: DeepSeek approved exact `ab5712c` with
+nonblocking findings, merged as `ab8ec0f`. Live remote head, merge parents/tree,
+clean main and branch deletion/pruning were verified at closure. Verbatim review:
+`docs/reviews/pr39-final-independent-review.md`; historical closure record:
+`docs/evidence/drona-delete-first-recovery/pr39-closure.json`. Its33 focused tests
+were reviewer-executed;413 full tests and private native replay were author-run.
+
+PR40 remediation at050e0d3:422full tests PASS, including29focused cases; final
+source hashes and complete console retained under
+`docs/evidence/drona-delete-first-recovery/remediation/`. Initial2b689eb
+review was evidence-BLOCKED and is ineligible for designated signoff because its
+helper used an unapproved default model. Reviewer configuration corrected to
+approvedDeepSeek with delegation disabled; fresh final-head review is pending.

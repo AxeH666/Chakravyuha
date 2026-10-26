@@ -102,3 +102,6 @@ the same repository account.
 - [Scorecard policy evidence](evidence/scorecard-policy-binding/index.json): read-only before/after program, results and unit evidence; no new native acceptance run.
 - [PR39 initial review](reviews/pr39-first-independent-review.md): retained BLOCKED caller-compatibility finding and ordering edge case.
 - [Policy-binding remediation evidence](evidence/scorecard-policy-binding/remediation/index.json): preserved old/new verifier hashes, actual retained-fixture branch regression and corrected differential/tests.
+
+- `drona-delete-first-recovery.md`: guarded local key deletion/re-entry, signed
+  provenance and preservation of the existing failed-pilot usage ledger.

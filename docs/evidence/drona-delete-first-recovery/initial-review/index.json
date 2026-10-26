@@ -1,0 +1,20 @@
+{
+  "reviewed_head": "2b689eb1ed6092cb5db70f91f18811a3d03b97a1",
+  "verdict": "BLOCKED evidence-only merge hold; source nonblocking findings require disposition",
+  "execution": "Reviewer-authored exact program executed unchanged by primary; not independent shell execution",
+  "results": {
+    "focused_evaluation": 20,
+    "focused_setup": 7,
+    "full_suite": 420,
+    "all_tests": "PASS",
+    "head_hashes_match_original_validation": true,
+    "shell_exit": 1,
+    "exit_reason": "Final original grep found no secret-pattern matches; exit1 is retained, not relabeled0."
+  },
+  "artifacts": {
+    "reviewer-program.sh": "c02f402f50401316795933be4cc7dff2a87a61d7ac4143d70df1fcc5d8d72a40",
+    "reviewer-program.stderr": "9a641ecf0853e3a883d85f776ba98317d9a18b77e04517b99306745bc369cb79",
+    "reviewer-program.stdout": "c2a66b5b96cba31e122be7bb1ae5f3ded109f7c575cf1aa09fde3d5846bf1126"
+  },
+  "scope": "Initial source2b689eb; subsequent F1code correction requires new tests and final-head review."
+}

@@ -1,0 +1,29 @@
+{
+  "status": "NOT_ELIGIBLE_AS_DESIGNATED_REVIEW",
+  "sessions": [
+    {
+      "session": "ses_e8993d423ffeeaKRCFb9O5qC2d",
+      "model": {
+        "id": "accounts/fireworks/routers/deepseek-v4p1-flash-1017-spot",
+        "providerID": "fireworks-ai",
+        "variant": "default"
+      },
+      "export_sha256": "c2abb0832d6e9e5e226a78b1fd64471af513305d99dfa81af5197c954baf2102",
+      "messages": 42
+    },
+    {
+      "session": "ses_e89934f93ffewKVH0xq1uy2T5u",
+      "model": {
+        "id": "glm-5.3-flash-free",
+        "providerID": "opencode",
+        "variant": "default"
+      },
+      "export_sha256": "16413824412d05aa2ea1fdf0ee93aefe01df39c3ff11a5ed31d9da213d7e7fcb",
+      "messages": 12
+    }
+  ],
+  "reason": "Parent used approved FireworksDeepSeek; delegated helper used unapproved opencode/glm-5.3-flash-free. Report retained, no merge approval accepted. Fresh review required.",
+  "tools": "Parent/helper read public source/Git metadata. Parent also made an unnecessary localhost:1 request that failedECONNREFUSED; no provider request or secret read identified in tool audit. Helper had no shell; no shell command was executed.",
+  "correction": "Only designated reviewer definition updated to approved model; prior definition privately retained. Existing shell/edit restrictions preserved; subagent,execute,browser denied. Resolved effective configuration verified. No installation, provider-credential change or server restart.",
+  "local_scope": "Primary exact reviewer-program execution remains author evidence, including420passed tests; first review remainsBLOCKED and ineligible for designated signoff."
+}

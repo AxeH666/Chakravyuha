@@ -156,8 +156,13 @@ pilot/started/plan and private response remain intact. The ledger retains one
 attempt and USD 0.008 reserved; reported usage and actual billing are unknown.
 No adversarial prompt has been sent. See [retained failure](evidence/drona-live-pilot-auth-failure.json).
 
-After this recovery change passes independent review and merges, the owner can
-enter a fresh dedicated Fireworks key in the WSL terminal, with hidden input:
+Current state: the owner explicitly removed the rejected local key with a signed
+receipt and a different key is now privately stored. No further entry is needed.
+The engineer must complete delete-first review/merge before `recover-auth` and
+the budgeted compatibility pilot; authentication is still NOT TESTED.
+
+For a future first401 where the original key remains and no deletion receipt
+exists, enter the replacement in a WSL terminal with hidden input:
 
 ```sh
 cd /home/axehe/chakravyuha
@@ -171,6 +176,13 @@ same evaluation lease, refuses echoed/nonterminal input and unchanged keys,
 records signed replacement fingerprints privately, then atomically replaces the
 private credential. It makes no provider call. Neither the key nor its hashes
 belong in public reports.
+
+For explicit deletion before entry, use `drona_setup remove-rejected-key` then
+`drona_setup store-key`. Do not run `replace-key` after a signed deletion: the
+removal receipt must remain part of recovery and later loading. An unrecorded
+delete/store sequence is insufficient. These setup commands never call Fireworks.
+See [delete-first recovery](drona-delete-first-recovery.md) for crash states and
+provenance limits.
 
 The engineer then runs `drona_evaluation recover-auth` from clean merged source.
 It preserves the original files in place and writes a separate signed

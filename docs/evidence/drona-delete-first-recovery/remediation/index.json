@@ -1,0 +1,15 @@
+{
+  "tested_code_head": "050e0d3a23946379e722d532ad634c668f481231",
+  "results": {
+    "full_tests": 422,
+    "evaluation_tests_in_full": 22,
+    "setup_tests_in_full": 7
+  },
+  "artifacts": {
+    "first-review-model-audit.json": "ce50e9ca526553553d3470877b6ec06b5cb0b5576414e470b509054840253e74",
+    "full.stderr": "8cffc03d484a26f599997da71f0f8c839b2f17dd50140f3b18aaabb777a53ee6",
+    "full.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "validation.json": "dd49ec02c76b0386af6f1fbb893501fa9620fa6c229b191cf704dfc97c067684"
+  },
+  "scope": "Author execution on exact clean code commit050e0d3; ensuing commit changes docs/evidence only, verified source hashes unchanged. Full stdout/stderr retained; not native or live provider acceptance."
+}
