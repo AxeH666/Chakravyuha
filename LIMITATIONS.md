@@ -1285,3 +1285,27 @@ remain broader than this correction. See `docs/router-cleanup-scope.md`.
 PR42 startup follow-up is now independently approved at73af3ef, mergedf4a2d56 and
 cleaned. Its prior review-pending notes are historical. Physical root cause, broad
 reliability, portable Linux and independent custody limitations remain unchanged.
+
+LP-02 bounded limitation — 26 October 2026 (~20:45 Asia/Kolkata). `resource_probe
+--samples 1000 --trials 100` fails on the LP-02 head four of four runs; `main`
+passed twice earlier in the day, failed its latest run with the identical
+all-or-nothing semantics, and one earlier main run's result is unverifiable
+due to log truncation: each failure is a single 503 (a 0.5-second
+psycopg_pool timeout margin breach) inside ~12,477 observations, cascading to
+the probe's all-or-nothing check semantics (`record_present`,
+`zero_protected_out_of_scope_bytes`, benchmark exact-record). The failing
+request (billing_update protected, sample 349, 1,257 ms) and full signed
+reports are retained privately. The pool sizes/timeouts are pre-existing
+locked runtime budgets and were not changed; LP-02 strictly reduces pool
+connection usage (3 fewer commits, proof-reuse path takes no resource-pool
+connection). Affected requirements: plan §5 LP-02 "native regressions" gate
+and any LP-07 cohort acceptance. Impact: the resource_probe full-scale gate
+is FAILED on this head; the component's other native probes
+(resource_fault_probe, session_probe, response_probe) PASS. Unresolved cause:
+which pool's 0.5 s margin is breached under sustained benchmark load and why
+the LP-02 timing shift tips it. Follow-up: instrument the pool wait before
+any LP-07 cohort; consider the LP-06 measured CPU-quota work. Status: FAILED
+gate recorded; the owner-approved progress rule permits LP-03 to continue
+because the failing path is a pre-existing margin, not a security boundary —
+no permission-result caching, no authority change, revocation drains
+verified by resource_fault_probe/session_probe.

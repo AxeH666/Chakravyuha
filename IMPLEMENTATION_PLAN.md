@@ -1151,12 +1151,23 @@ Owner authorization PA-06 starts LP-00 evidence/comparison infrastructure from
 document map were archived with byte-for-byte hash verification before transfer
 to branch `perf/lp00-comparison`. LP-00 merged as PR45 (merge `d9ce8f2`) after a
 three-round designated final-head review; final verdict PASS-with-non-blocking-
-findings at `ff3be9a`. LP-01 (OPA connection reuse) is implemented on
-`perf/lp01-opa-pool`: 447 tests PASS, native connection diagnostic shows
-authorizer→OPA connections falling from 3.0/request to 0.067/request with
-fail-closed outage/denial behavior preserved, and the complete 7,200-request
-paired measurement shows **no end-to-end latency change** (protected p50 ~99–109
-ms both sides). No latency improvement claimed. LP-02 next; LP-04 adoption
-requires PA-07. Historical G16 remains FAIL; full acceptance INCOMPLETE.
+findings at `ff3be9a`. LP-01 (OPA connection reuse) merged as PR46 (`5e68e03`) after a two-round
+designated review (final PASS-with-non-blocking-findings at `7e54f03`): native
+connection diagnostic shows authorizer→OPA connections falling from
+3.0/request to 0.067/request with fail-closed outage/denial behavior preserved;
+its original paired record was invalid (shared pinned image on both sides) and
+is superseded by a corrected re-run showing protected p50 −0.5 to −9.4 ms in
+all paired blocks. LP-02 (operation lifecycle) is implemented on
+`perf/lp02-operation-lifecycle`: 460 tests PASS (thirteen lifecycle tests), crash table before edits,
+native probes: resource_fault_probe/session_probe/response_probe PASS;
+resource_probe at full scale fails on this head (single 0.5s pool-margin
+timeout per ~12.5k observations, four of four runs; main also failed its
+latest run with the identical semantics; recorded as a bounded limitation
+in LIMITATIONS.md), corrected paired measurement 7,200/7,200 verified
+at the reviewed head with protected p50 −4.0 to −7.0 ms and p95 −0.7 to
+−12.0 ms improving in all paired blocks, and native `xact_commit` reductions
+of ~2,400 per step (≈3 fewer commits per protected request). No G16 or acceptance claim; deltas
+are small against fixture dispersion. LP-03 next; LP-04 adoption requires
+PA-07. Historical G16 remains FAIL; full acceptance INCOMPLETE.
 Current evidence, checks and limitations belong in
 `docs/performance/execution.md`.

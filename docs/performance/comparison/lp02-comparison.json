@@ -1,0 +1,296 @@
+{
+  "schema": "lp02-comparison-v1",
+  "purpose": "LP-02 operation-lifecycle paired measurement; component evidence only",
+  "sources": {
+    "after": {
+      "revision": "7831dafd12e4d432d2480eec07e87ca18bf864e4",
+      "workload_contract_sha256": "396a30eafe4883296103b42216dba87f0fa1a12fdfdc3f2cec02650ef9a979cc"
+    },
+    "before": {
+      "revision": "5e68e03a8e55fd2e1fa7eca0727c30ddfb893871",
+      "workload_contract_sha256": "396a30eafe4883296103b42216dba87f0fa1a12fdfdc3f2cec02650ef9a979cc"
+    }
+  },
+  "topology": "resource",
+  "count_per_route_variant": 100,
+  "concurrency": [
+    1
+  ],
+  "seed": 20261026,
+  "planned_measured": 7200,
+  "driver_sha256": "9008f6ecee329ecdb9650cc25a3d08b3e940e9e18d4a635f99c48d29771ca7e8",
+  "worker_sha256": "60d0aedc02f241e2b0e78444bd7f53169a93ace22fa719a8f3a384d5e7ce014e",
+  "aggregate_counts": {
+    "executed_verified": 7200,
+    "failed_non_measured": 0,
+    "failed_verified": 0,
+    "not_started": 0,
+    "planned": 7200,
+    "successful_verified": 7200,
+    "unexecuted_verified": 0,
+    "unknown": 0
+  },
+  "paired_block_deltas": [
+    {
+      "block": 0,
+      "before_protected_p50": 93.3321,
+      "after_protected_p50": 86.314775,
+      "protected_p50_delta_ms": -7.017325,
+      "protected_p95_delta_ms": -0.679034,
+      "xact_commit_delta_before": 28423,
+      "xact_commit_delta_after": 25980
+    },
+    {
+      "block": 1,
+      "before_protected_p50": 92.747861,
+      "after_protected_p50": 88.772579,
+      "protected_p50_delta_ms": -3.975282,
+      "protected_p95_delta_ms": -11.963135,
+      "xact_commit_delta_before": 28354,
+      "xact_commit_delta_after": 26169
+    },
+    {
+      "block": 2,
+      "before_protected_p50": 92.884621,
+      "after_protected_p50": 87.572529,
+      "protected_p50_delta_ms": -5.312092,
+      "protected_p95_delta_ms": -10.788473,
+      "xact_commit_delta_before": 28420,
+      "xact_commit_delta_after": 26008
+    }
+  ],
+  "steps": [
+    {
+      "side": "before",
+      "block": 0,
+      "capture": ".local/latency-program-20261026/compare-f09cbd4487de4a829629e2d00cfed730",
+      "manifest_sha256": "aa81a7720503f368f78f20c986e49a2e96e12d838c47d966c17a1cea43bf4dea",
+      "planned": 1200,
+      "executed": 1200,
+      "unexecuted": 0,
+      "successful": 1200,
+      "failed": 0,
+      "non_measured_failures": 0,
+      "complete": true,
+      "cleanup_verified": true,
+      "source_unchanged": true,
+      "successful_latency_ms": {
+        "max": 141.735648,
+        "p50": 14.487708,
+        "p95": 112.59946,
+        "p99": 128.603646
+      },
+      "protected_latency_ms": {
+        "p50": 93.3321,
+        "p95": 119.426555,
+        "p99": 132.423874,
+        "max": 141.735648
+      },
+      "baseline_latency_ms": {
+        "p50": 6.191906,
+        "p95": 7.666033,
+        "p99": 12.479385,
+        "max": 14.487708
+      },
+      "xact_commit_start": 3165,
+      "xact_commit_end": 31588,
+      "xact_commit_delta": 28423,
+      "xact_commit_delta_per_measured_request": 23.6858
+    },
+    {
+      "side": "after",
+      "block": 0,
+      "capture": ".local/latency-program-20261026/compare-67cf802ee1b14ee2a64ad0ca2358ed51",
+      "manifest_sha256": "287d6d4235550a51c4d0cf1e5aa96e92e13f70fa06c4570bd4e0f85315fe2c3a",
+      "planned": 1200,
+      "executed": 1200,
+      "unexecuted": 0,
+      "successful": 1200,
+      "failed": 0,
+      "non_measured_failures": 0,
+      "complete": true,
+      "cleanup_verified": true,
+      "source_unchanged": true,
+      "successful_latency_ms": {
+        "max": 152.252379,
+        "p50": 16.00937,
+        "p95": 104.089526,
+        "p99": 127.052269
+      },
+      "protected_latency_ms": {
+        "p50": 86.314775,
+        "p95": 118.747521,
+        "p99": 130.453074,
+        "max": 152.252379
+      },
+      "baseline_latency_ms": {
+        "p50": 6.462769,
+        "p95": 9.519342,
+        "p99": 13.40448,
+        "max": 16.00937
+      },
+      "xact_commit_start": 3289,
+      "xact_commit_end": 29269,
+      "xact_commit_delta": 25980,
+      "xact_commit_delta_per_measured_request": 21.65
+    },
+    {
+      "side": "after",
+      "block": 1,
+      "capture": ".local/latency-program-20261026/compare-1de0c37516a84c3f9a0b3e5d504aba6d",
+      "manifest_sha256": "34944d0f7aab61ea0c7bb0669455dabd05fcb734e131d9df82259e9bcfb2d118",
+      "planned": 1200,
+      "executed": 1200,
+      "unexecuted": 0,
+      "successful": 1200,
+      "failed": 0,
+      "non_measured_failures": 0,
+      "complete": true,
+      "cleanup_verified": true,
+      "source_unchanged": true,
+      "successful_latency_ms": {
+        "max": 160.953831,
+        "p50": 16.625022,
+        "p95": 107.566452,
+        "p99": 127.879662
+      },
+      "protected_latency_ms": {
+        "p50": 88.772579,
+        "p95": 116.495958,
+        "p99": 137.20895,
+        "max": 160.953831
+      },
+      "baseline_latency_ms": {
+        "p50": 6.243168,
+        "p95": 7.995634,
+        "p99": 10.562424,
+        "max": 16.625022
+      },
+      "xact_commit_start": 3207,
+      "xact_commit_end": 29376,
+      "xact_commit_delta": 26169,
+      "xact_commit_delta_per_measured_request": 21.8075
+    },
+    {
+      "side": "before",
+      "block": 1,
+      "capture": ".local/latency-program-20261026/compare-3fe6673ca04d40b5a5cf86d472f8ecd1",
+      "manifest_sha256": "9cfeafaa042b6852b348d9cec89ec155de273d0f8170ebedffa6031fd7865c7e",
+      "planned": 1200,
+      "executed": 1200,
+      "unexecuted": 0,
+      "successful": 1200,
+      "failed": 0,
+      "non_measured_failures": 0,
+      "complete": true,
+      "cleanup_verified": true,
+      "source_unchanged": true,
+      "successful_latency_ms": {
+        "max": 314.592615,
+        "p50": 16.90492,
+        "p95": 110.746203,
+        "p99": 144.184843
+      },
+      "protected_latency_ms": {
+        "p50": 92.747861,
+        "p95": 128.459093,
+        "p99": 164.611089,
+        "max": 314.592615
+      },
+      "baseline_latency_ms": {
+        "p50": 6.239969,
+        "p95": 7.822509,
+        "p99": 9.876476,
+        "max": 16.90492
+      },
+      "xact_commit_start": 3195,
+      "xact_commit_end": 31549,
+      "xact_commit_delta": 28354,
+      "xact_commit_delta_per_measured_request": 23.6283
+    },
+    {
+      "side": "before",
+      "block": 2,
+      "capture": ".local/latency-program-20261026/compare-a96b9bddf95c42c8816d51f7d7888728",
+      "manifest_sha256": "6aefc6def4aea1549b2934e05ed7cb19d8fc0e0b12fc1349c2fa5cadd4fbd665",
+      "planned": 1200,
+      "executed": 1200,
+      "unexecuted": 0,
+      "successful": 1200,
+      "failed": 0,
+      "non_measured_failures": 0,
+      "complete": true,
+      "cleanup_verified": true,
+      "source_unchanged": true,
+      "successful_latency_ms": {
+        "max": 220.766046,
+        "p50": 13.773778,
+        "p95": 109.231563,
+        "p99": 136.484033
+      },
+      "protected_latency_ms": {
+        "p50": 92.884621,
+        "p95": 127.000769,
+        "p99": 148.177616,
+        "max": 220.766046
+      },
+      "baseline_latency_ms": {
+        "p50": 5.956257,
+        "p95": 8.102363,
+        "p99": 9.905967,
+        "max": 13.773778
+      },
+      "xact_commit_start": 3201,
+      "xact_commit_end": 31621,
+      "xact_commit_delta": 28420,
+      "xact_commit_delta_per_measured_request": 23.6833
+    },
+    {
+      "side": "after",
+      "block": 2,
+      "capture": ".local/latency-program-20261026/compare-2b01557a9ace484d80dcb6afab408a72",
+      "manifest_sha256": "3e5d4c24411e42a9773b6c10e6fc2f18912944ebba995150b9c858253579cf75",
+      "planned": 1200,
+      "executed": 1200,
+      "unexecuted": 0,
+      "successful": 1200,
+      "failed": 0,
+      "non_measured_failures": 0,
+      "complete": true,
+      "cleanup_verified": true,
+      "source_unchanged": true,
+      "successful_latency_ms": {
+        "max": 289.728546,
+        "p50": 24.15568,
+        "p95": 109.293462,
+        "p99": 128.137852
+      },
+      "protected_latency_ms": {
+        "p50": 87.572529,
+        "p95": 116.212296,
+        "p99": 137.807434,
+        "max": 289.728546
+      },
+      "baseline_latency_ms": {
+        "p50": 5.98201,
+        "p95": 9.007011,
+        "p99": 15.309388,
+        "max": 24.15568
+      },
+      "xact_commit_start": 3279,
+      "xact_commit_end": 29287,
+      "xact_commit_delta": 26008,
+      "xact_commit_delta_per_measured_request": 21.6733
+    }
+  ],
+  "failures": [],
+  "observations": [
+    "Both sides run the complete unchanged security protocol; only the operation-lifecycle commit structure differs.",
+    "G16 is judged only by the frozen original full benchmark, not by this comparison.",
+    "xact_commit deltas cover all databases in the fixture between the step counter snapshots, including warmup and setup activity; they are supporting evidence, not a per-request exact count.",
+    "One-use Vault tokens, lock order, post-wait expiry, evidence-before-output and the held execution guard are unchanged."
+  ],
+  "product_acceptance": "INCOMPLETE",
+  "limits": "Private raw captures retained; publish only this redacted summary. No G16, security or complete-acceptance verdict is produced.",
+  "supersedes": "The first LP-02 paired run (invalid: the then-current worker rebuilt only services with compose build sections, so both sides ran the shared pinned product image) is superseded; it is retained privately. The publishing head differs from the measured revision 7831daf only in documentation/record paths."
+}

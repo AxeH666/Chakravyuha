@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import json
 import re
 import secrets
 import time
@@ -128,15 +129,28 @@ class Registry:
             correlation = self.audit(connection, identity["principal"], "allowed", 200, "renew")
         return dict(replacement, principal=identity["principal"], role=identity["role"], evidence_correlation_id=correlation)
 
-    def begin_operation(self, token):
+    def begin_operation(self, token, context=None):
+        # LP-02 candidate 1: with an initial context, registration and the
+        # durable preparing state are one atomic INSERT before any downstream
+        # authority exists. Without one, the column default applies.
         with self.connect() as connection:
             identity = self._locked(connection, token)
             operation = uuid.uuid4().hex
-            connection.execute("INSERT INTO sessions.operations (id,family,epoch,instance) VALUES (%s,%s,%s,%s)",
-                               (operation, identity["family"], identity["epoch"], self.instance))
+            if context is None:
+                connection.execute("INSERT INTO sessions.operations (id,family,epoch,instance) "
+                                   "VALUES (%s,%s,%s,%s)",
+                                   (operation, identity["family"], identity["epoch"], self.instance))
+            else:
+                connection.execute("INSERT INTO sessions.operations (id,family,epoch,instance,resources) "
+                                   "VALUES (%s,%s,%s,%s,%s::jsonb)",
+                                   (operation, identity["family"], identity["epoch"], self.instance,
+                                    json.dumps(context)))
         return operation
 
     def finish_operation(self, operation):
+        # Standalone terminal update for operations with no resource lifecycle.
+        # The resource path uses ResourceAccess.close, which sets the terminal
+        # journal state and closed_at in one checked atomic transition.
         with self.connect() as connection:
             connection.execute("UPDATE sessions.operations SET closed_at=clock_timestamp() WHERE id=%s AND instance=%s",
                                (operation, self.instance))

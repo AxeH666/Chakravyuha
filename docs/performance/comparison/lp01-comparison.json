@@ -1,13 +1,14 @@
 {
-  "schema": "lp01-comparison-v1",
-  "purpose": "LP-01 OPA connection-reuse paired measurement; component evidence only",
+  "schema": "lp01-comparison-v2",
+  "purpose": "LP-01 OPA connection-reuse paired measurement (corrected per-side product builds); component evidence only",
+  "supersedes": "lp01-comparison.json (the original run was invalid: the worker only rebuilt services with compose build sections, so both sides ran the shared pinned product image; retained privately)",
   "sources": {
     "after": {
-      "revision": "c637b887ac63e8859d77f72274aec793268232f0",
+      "revision": "5e68e03a8e55fd2e1fa7eca0727c30ddfb893871",
       "workload_contract_sha256": "396a30eafe4883296103b42216dba87f0fa1a12fdfdc3f2cec02650ef9a979cc"
     },
     "before": {
-      "revision": "d9ce8f2dcc1cedc8ec1e9d604037af5eabf7c057",
+      "revision": "5e1822e36a76afd64a23b5e3c56ebfafec1796ae",
       "workload_contract_sha256": "396a30eafe4883296103b42216dba87f0fa1a12fdfdc3f2cec02650ef9a979cc"
     }
   },
@@ -19,7 +20,7 @@
   "seed": 20261026,
   "planned_measured": 7200,
   "driver_sha256": "9008f6ecee329ecdb9650cc25a3d08b3e940e9e18d4a635f99c48d29771ca7e8",
-  "worker_sha256": "66ebe57d08aedd3debeb698bc501afbabaa78cf0215045c107d83ffc8095d961",
+  "worker_sha256": "1464f8de6314ea04269d5bcda76eb40ad04205e307d65013719301915c7929db",
   "aggregate_counts": {
     "executed_verified": 7200,
     "failed_non_measured": 0,
@@ -30,41 +31,35 @@
     "unexecuted_verified": 0,
     "unknown": 0
   },
-  "paired_block_deltas_ms": [
+  "paired_block_deltas": [
     {
       "block": 0,
-      "before_p50": 14.390762,
-      "after_p50": 12.360415,
-      "before_p95": 122.56047,
-      "after_p95": 121.661726,
-      "p50_delta_ms": -2.030347,
-      "p95_delta_ms": -0.898744
+      "before_protected_p50": 115.657976,
+      "after_protected_p50": 108.961525,
+      "protected_p50_delta_ms": -6.696451,
+      "protected_p95_delta_ms": -6.041406
     },
     {
       "block": 1,
-      "before_p50": 9.355469,
-      "after_p50": 12.043085,
-      "before_p95": 113.638147,
-      "after_p95": 135.829824,
-      "p50_delta_ms": 2.687616,
-      "p95_delta_ms": 22.191677
+      "before_protected_p50": 99.053665,
+      "after_protected_p50": 98.519579,
+      "protected_p50_delta_ms": -0.534086,
+      "protected_p95_delta_ms": 0.975581
     },
     {
       "block": 2,
-      "before_p50": 10.182033,
-      "after_p50": 29.006194,
-      "before_p95": 117.956438,
-      "after_p95": 147.315427,
-      "p50_delta_ms": 18.824161,
-      "p95_delta_ms": 29.358989
+      "before_protected_p50": 99.634734,
+      "after_protected_p50": 90.269453,
+      "protected_p50_delta_ms": -9.365281,
+      "protected_p95_delta_ms": -4.270927
     }
   ],
   "steps": [
     {
       "side": "before",
       "block": 0,
-      "capture": ".local/latency-program-20261026/compare-a482e794d7824599a093f39db0f55f83",
-      "manifest_sha256": "2372264e1da8c07abeb4686e15b241a7f2b55381e59fe662f5b47b22fa479e60",
+      "capture": ".local/latency-program-20261026/compare-a3384d689e49437ab56cd003d7889fdc",
+      "manifest_sha256": "5a2e09ce633d3890f25c9b7562ab7dc60524ad235b6bff638c36546e2e99a41d",
       "planned": 1200,
       "executed": 1200,
       "unexecuted": 0,
@@ -74,30 +69,36 @@
       "complete": true,
       "cleanup_verified": true,
       "source_unchanged": true,
-      "successful_latency_ms": {
-        "max": 166.127089,
-        "p50": 14.390762,
-        "p95": 122.56047,
-        "p99": 142.783178
-      },
       "protected_latency_ms": {
-        "p50": 102.067003,
-        "p95": 132.015958,
-        "p99": 148.897317,
-        "max": 166.127089
+        "p50": 115.657976,
+        "p95": 149.531407,
+        "p99": 178.68403,
+        "max": 242.665071
       },
       "baseline_latency_ms": {
-        "p50": 6.082238,
-        "p95": 7.604147,
-        "p99": 9.427864,
-        "max": 14.390762
+        "p50": 7.496055,
+        "p95": 10.266607,
+        "p99": 11.897409,
+        "max": 13.862161
+      },
+      "successful_latency_ms": {
+        "p50": 13.862161,
+        "p95": 136.051367,
+        "p99": 168.277508,
+        "max": 242.665071
+      },
+      "protected_successful_latency_ms": {
+        "p50": 115.657976,
+        "p95": 149.531407,
+        "p99": 178.68403,
+        "max": 242.665071
       }
     },
     {
       "side": "after",
       "block": 0,
-      "capture": ".local/latency-program-20261026/compare-298ffb72ff2f49209c9eaa0d35870c76",
-      "manifest_sha256": "9251b1b51f88b5dab9e4863e155a97811b2dc496cbe962eae27bce4637d58e25",
+      "capture": ".local/latency-program-20261026/compare-703eede2bd3c4e3baf26c21899eefa73",
+      "manifest_sha256": "93a1f43f499c74ccdbeb6677b142e1c0067711067fa112dccb16d756932d944a",
       "planned": 1200,
       "executed": 1200,
       "unexecuted": 0,
@@ -107,30 +108,36 @@
       "complete": true,
       "cleanup_verified": true,
       "source_unchanged": true,
-      "successful_latency_ms": {
-        "max": 182.337394,
-        "p50": 12.360415,
-        "p95": 121.661726,
-        "p99": 147.424469
-      },
       "protected_latency_ms": {
-        "p50": 100.507154,
-        "p95": 132.940728,
-        "p99": 154.498556,
-        "max": 182.337394
+        "p50": 108.961525,
+        "p95": 143.490001,
+        "p99": 172.031387,
+        "max": 188.23559
       },
       "baseline_latency_ms": {
-        "p50": 6.264738,
-        "p95": 8.732127,
-        "p99": 10.997562,
-        "max": 12.360415
+        "p50": 7.351046,
+        "p95": 8.972554,
+        "p99": 9.743217,
+        "max": 11.771753
+      },
+      "successful_latency_ms": {
+        "p50": 11.771753,
+        "p95": 130.30774,
+        "p99": 157.22678,
+        "max": 188.23559
+      },
+      "protected_successful_latency_ms": {
+        "p50": 108.961525,
+        "p95": 143.490001,
+        "p99": 172.031387,
+        "max": 188.23559
       }
     },
     {
       "side": "after",
       "block": 1,
-      "capture": ".local/latency-program-20261026/compare-7cceebc881c945858646cee5d56a88cb",
-      "manifest_sha256": "2012483ece61a96218c10604c91e957589c66c3c802a23f2d1a7fd2322760758",
+      "capture": ".local/latency-program-20261026/compare-bbb2e2cc3a484462b5018e3eb5b86725",
+      "manifest_sha256": "98b1cbe4806a730e69f634f04a0a4eb6b67d134a36758c43b4b430a3fe15ccf3",
       "planned": 1200,
       "executed": 1200,
       "unexecuted": 0,
@@ -140,30 +147,36 @@
       "complete": true,
       "cleanup_verified": true,
       "source_unchanged": true,
-      "successful_latency_ms": {
-        "max": 226.596287,
-        "p50": 12.043085,
-        "p95": 135.829824,
-        "p99": 171.730942
-      },
       "protected_latency_ms": {
-        "p50": 108.808131,
-        "p95": 153.360299,
-        "p99": 186.073231,
-        "max": 226.596287
+        "p50": 98.519579,
+        "p95": 134.796411,
+        "p99": 156.075174,
+        "max": 588.460832
       },
       "baseline_latency_ms": {
-        "p50": 6.659803,
-        "p95": 8.716603,
-        "p99": 10.129615,
-        "max": 12.043085
+        "p50": 6.659603,
+        "p95": 10.333449,
+        "p99": 17.554844,
+        "max": 29.086976
+      },
+      "successful_latency_ms": {
+        "p50": 29.086976,
+        "p95": 119.356888,
+        "p99": 153.455763,
+        "max": 588.460832
+      },
+      "protected_successful_latency_ms": {
+        "p50": 98.519579,
+        "p95": 134.796411,
+        "p99": 156.075174,
+        "max": 588.460832
       }
     },
     {
       "side": "before",
       "block": 1,
-      "capture": ".local/latency-program-20261026/compare-dd1bb640a7a446d1aa643335cfbcdc44",
-      "manifest_sha256": "ceac06ac8eb761e3d4a739ce614c4032499820910980ce3fb18dde6fbde4a8a5",
+      "capture": ".local/latency-program-20261026/compare-e96bb1a7d5b848c0a20b33a60ecbb695",
+      "manifest_sha256": "8f58fb930a3aa9280eec03d4a0ecb9e979e98a129c70dd42c184ae7b2aca15d3",
       "planned": 1200,
       "executed": 1200,
       "unexecuted": 0,
@@ -173,30 +186,36 @@
       "complete": true,
       "cleanup_verified": true,
       "source_unchanged": true,
-      "successful_latency_ms": {
-        "max": 708.635223,
-        "p50": 9.355469,
-        "p95": 113.638147,
-        "p99": 147.911513
-      },
       "protected_latency_ms": {
-        "p50": 98.995098,
-        "p95": 132.118739,
-        "p99": 165.240415,
-        "max": 708.635223
+        "p50": 99.053665,
+        "p95": 133.82083,
+        "p99": 151.634985,
+        "max": 286.741216
       },
       "baseline_latency_ms": {
-        "p50": 6.048845,
-        "p95": 7.017548,
-        "p99": 7.475989,
-        "max": 9.355469
+        "p50": 6.114121,
+        "p95": 7.804874,
+        "p99": 9.379574,
+        "max": 12.119854
+      },
+      "successful_latency_ms": {
+        "p50": 12.119854,
+        "p95": 121.844741,
+        "p99": 145.860234,
+        "max": 286.741216
+      },
+      "protected_successful_latency_ms": {
+        "p50": 99.053665,
+        "p95": 133.82083,
+        "p99": 151.634985,
+        "max": 286.741216
       }
     },
     {
       "side": "before",
       "block": 2,
-      "capture": ".local/latency-program-20261026/compare-9d76e20969e14d0db0df09d848d66882",
-      "manifest_sha256": "b905ca89f34a5729abd5f93634cab99d9db32f11227417051c9edcbb44dc1ec7",
+      "capture": ".local/latency-program-20261026/compare-5165080011a34628ab61e604011c8bea",
+      "manifest_sha256": "6990c854a573725e58a22ac21ea9e93e08c511fad02f2f66bbe2addca6347715",
       "planned": 1200,
       "executed": 1200,
       "unexecuted": 0,
@@ -206,30 +225,36 @@
       "complete": true,
       "cleanup_verified": true,
       "source_unchanged": true,
-      "successful_latency_ms": {
-        "max": 346.250372,
-        "p50": 10.182033,
-        "p95": 117.956438,
-        "p99": 149.284769
-      },
       "protected_latency_ms": {
-        "p50": 101.279649,
-        "p95": 136.342938,
-        "p99": 162.747878,
-        "max": 346.250372
+        "p50": 99.634734,
+        "p95": 130.122876,
+        "p99": 146.007921,
+        "max": 166.69396
       },
       "baseline_latency_ms": {
-        "p50": 6.150403,
-        "p95": 7.590521,
-        "p99": 9.17389,
-        "max": 10.182033
+        "p50": 6.091823,
+        "p95": 8.302382,
+        "p99": 9.804446,
+        "max": 14.552566
+      },
+      "successful_latency_ms": {
+        "p50": 14.552566,
+        "p95": 116.143102,
+        "p99": 140.57499,
+        "max": 166.69396
+      },
+      "protected_successful_latency_ms": {
+        "p50": 99.634734,
+        "p95": 130.122876,
+        "p99": 146.007921,
+        "max": 166.69396
       }
     },
     {
       "side": "after",
       "block": 2,
-      "capture": ".local/latency-program-20261026/compare-a3588d56b94f4670ae1bc74ae3ce39d8",
-      "manifest_sha256": "7c6d27a3bc0a60eafef68965d8bf7e6a890af90b612fa786cb042efed1a37a2a",
+      "capture": ".local/latency-program-20261026/compare-b6df38c63f0f4e978a93a06c5b0964de",
+      "manifest_sha256": "03ee6c5d3ac5776a526e1ac2d51c951e101a82aad97b13c010c7b96a35309c09",
       "planned": 1200,
       "executed": 1200,
       "unexecuted": 0,
@@ -239,34 +264,39 @@
       "complete": true,
       "cleanup_verified": true,
       "source_unchanged": true,
-      "successful_latency_ms": {
-        "max": 445.060775,
-        "p50": 29.006194,
-        "p95": 147.315427,
-        "p99": 219.436896
-      },
       "protected_latency_ms": {
-        "p50": 100.956276,
-        "p95": 166.332079,
-        "p99": 281.084066,
-        "max": 445.060775
+        "p50": 90.269453,
+        "p95": 125.851949,
+        "p99": 155.998267,
+        "max": 392.243691
       },
       "baseline_latency_ms": {
-        "p50": 6.378776,
-        "p95": 11.723623,
-        "p99": 17.560842,
-        "max": 29.006194
+        "p50": 5.94954,
+        "p95": 7.719385,
+        "p99": 10.01167,
+        "max": 14.776704
+      },
+      "successful_latency_ms": {
+        "p50": 14.776704,
+        "p95": 112.371615,
+        "p99": 149.56627,
+        "max": 392.243691
+      },
+      "protected_successful_latency_ms": {
+        "p50": 90.269453,
+        "p95": 125.851949,
+        "p99": 155.998267,
+        "max": 392.243691
       }
     }
   ],
   "failures": [],
   "observations": [
-    "Both sides run the complete unchanged security protocol; only the OPA client transport differs.",
-    "G16 is judged only by the frozen original full benchmark, not by this comparison.",
-    "Per-step latency is not pooled across source revisions or blocks; per-step summaries pool both business variants and are dominated by fast baseline cells, so protected-variant-only and baseline-variant-only percentiles are reported separately per step.",
-    "Native connection diagnostic on the authorization fixture: authorizer->OPA accepted connections fell from 90 (3.0 per request) on the before side to 2 for 30 authorized reads on the after side, while cross-scope reads stayed denied (403x5), a stopped OPA stayed fail-closed (503x3) and recovery returned to 200 on both sides.",
-    "No end-to-end protected latency improvement is demonstrated: protected p50 stayed ~99-124 ms on both sides and paired block deltas are mixed in both directions. This matches the plan prediction that only part of the policy-call envelope is recoverable. The component is transport-correctness and connection-efficiency work, not a demonstrated speedup."
+    "Before side is the frozen pre-LP-01 revision 5e1822e (no pooling); after side is main at LP-01 (pooling). Product images were built per side by the corrected worker.",
+    "Native connection diagnostic (separate record): authorizer-to-OPA accepted connections 3.0/request before, 0.067/request after, with denials, OPA-outage fail-closed behavior and recovery unchanged.",
+    "Protected p50 improved in all three paired blocks (deltas -0.5 to -9.4 ms); protected p95 deltas (-6.0 to +1.0 ms) are within block noise. No G16 claim: G16 is judged only by the frozen original full benchmark and remains FAIL.",
+    "One-use Vault tokens, lock order, post-wait expiry, evidence-before-output and the held execution guard are unchanged."
   ],
   "product_acceptance": "INCOMPLETE",
-  "limits": "Private raw captures retained; publish only this redacted summary. No G16, security or complete-acceptance verdict is produced."
+  "limits": "Private raw captures retained; publish only this redacted summary. No security or complete-acceptance verdict is produced."
 }

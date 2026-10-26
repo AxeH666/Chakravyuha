@@ -180,27 +180,23 @@ connection-close handling, stale-socket discard, surplus/short/oversized
 bodies and headers, deadline-bounded pool wait, concurrent independence and
 closed-pool rejection. Full repository suite: 447 tests PASS.
 
-Native evidence (real authorization fixture, both sides; before measured at
-`d9ce8f2`, after measured at `c637b887` — the head differs only in the
-records/documents listed in its proof, with every product, test and tooling
-file blob-identical to the measured revision):
+Native evidence (real authorization fixture, both sides; this fixture builds
+its product images from its own checkout, separately from the paired worker
+builds; before measured at `d9ce8f2`, after measured at `c637b887` — the LP-01
+head differed from the measured revision only in records/documents):
 - 30 sequential authorized protected reads per side: all 200 with exact data.
 - Authorizer→OPA accepted connections: 90 (3.0/request) before, 2 (0.067/request)
   after — transport reuse confirmed at kernel-counter level.
 - Cross-scope reads denied 403×5 per side; OPA stopped mid-run: 503×3
   fail-closed per side; recovery to 200 on both sides.
 
-Measurement: complete six-step paired run at count=100 executed at exact
-executable revision `c637b887ac63e8859d77f72274aec793268232f0` (worker
-`66ebe57d…`, driver `9008f6ec…`, both stated in the tool-generated record):
-7,200/7,200 measured
-requests verified, zero measured failures, zero non-measured failures, sources
-frozen, exact owned cleanup. Paired block deltas are mixed in both directions;
-protected-variant p50 stayed ~99–109 ms on both sides (baseline variant ~6 ms).
-**No end-to-end latency improvement is demonstrated** — matching the plan's
-prediction that only part of the policy-call envelope is recoverable. LP-01 is
-transport-correctness and connection-efficiency work. G16 is unchanged and
-still FAIL on the original full benchmark; no acceptance verdict is produced.
+Measurement (SUPERSEDED — see the correction below): this run was later found
+INVALID as product-delta evidence because the comparison worker of that
+revision rebuilt only services with compose `build` sections, so both sides ran
+the shared pinned product image. The corrected re-run (frozen `5e1822e` vs
+`5e68e03`, per-side builds) is the valid LP-01 record and shows protected p50
+improving in all paired blocks; the original 7,200/7,200 execution, zero
+failures and exact cleanup statements remain true of that run.
 
 LP-00 review follow-ups N-1/N-3/N-4/N-6/M-1/L-1 were fixed in this component
 before any cohort was accepted: retained first/warmup counts, block counts and
@@ -214,5 +210,85 @@ owner-authorized cleanup (builder prune, stopped-container removal outside
 Zavi/DRONA, and unmounting the orphaned VM mounts with owner approval). Both
 failed runs are retained privately; owner decisions are recorded in
 `pending_answers.md`. The leak accumulates ~100 mounts per fixture run and will
-require periodic owner-run `wsl --terminate docker-desktop` (recorded in
-`Future Work.md`).
+require periodic owner-run `wsl --terminate docker-desktop` (see
+`Future Work.md`). One preservation miss is recorded: the private synthetic
+fixture state of the removed LP-01 worktree (8 project directories) was not
+archived before worktree removal; the signed captures, published evidence and
+scanner coverage for all retained runs are unaffected (the scanner reports the
+8 lost fixtures explicitly).
+
+## LP-02 — operation lifecycle (atomic registration, fence-proof reuse, one terminal update)
+
+Owner PA-06 authorization; crash table built before edits
+([crash-table-lp02.md](crash-table-lp02.md)); [paired measurement](comparison/lp02-comparison.json).
+
+Implementation (all three plan candidates): registration inserts the initial
+operation context atomically before any downstream authority exists;
+`fence()` returns an immutable operation-bound `FenceProof` that `close()`
+reuses only on the same operation's successful path (errors, unknown or
+foreign proofs force a fresh native fence); the terminal journal state and
+`closed_at` are one checked atomic transition, idempotent under crash retry
+and concurrent close. Vault one-use tokens, lock order, post-wait expiry,
+evidence-before-output and the held execution guard are unchanged.
+
+Native verification caught two real defects in the first implementation
+(a `NameError`/`NotNullViolation` pair in `begin_operation` that silently
+killed execution handlers, and a positional/string index error building the
+proof) — both fixed and covered by focused lifecycle tests (thirteen
+lifecycle tests total). Full repository suite: 460 tests PASS.
+
+Native probes at this head: `resource_fault_probe` PASS (forged result, held
+effect transaction, double reconciliation, concurrent revocation, capability
+reuse denial, and the new row-1 crash recovery scenario:
+`row1_crash_without_capability_completes_lifecycle`=TRUE,
+`row1_recovery_emits_no_receipt`=TRUE), `session_probe` PASS,
+`response_probe` PASS. The restart/recovery and lost-reply lineage checks
+from the completed full-scale runs (executable state bound to `78e06a0` via
+their recorded `source_inputs` hashes, phase complete) are all TRUE:
+`trusted_executor_actually_restarted`,
+`pending_handles_survive_executor_restart`,
+`unresolved_dependency_operations_keep_revocation_pending`,
+`dependency_recovery_confirms_only_actual_fenced_handles`,
+`restart_never_revives_revoked_family`,
+`restart_preserves_mutations_and_legitimate_decryption`, and all lost-reply
+lineage checks. `resource_probe`
+at full scale (1,000 samples × 100 trials) FAILED four of four runs on this
+head; `main` passed twice earlier in the day and failed its latest run with
+the identical all-or-nothing semantics (one run's result is unverifiable due
+to log truncation): each failure is a single 503 (a 0.5-second pool-timeout
+margin breach) inside ~12,477 observations, cascading to the probe's
+all-or-nothing check semantics; all failed runs are retained privately with
+their signed reports. The deterministic-on-this-head behavior
+is recorded as a bounded limitation — it does not affect the paired
+measurement's zero-failure result at concurrency one, and the pool sizes and
+timeouts (locked runtime budgets) were not touched. Follow-up: root-cause the
+pool-margin sensitivity before any LP-07 cohort (recorded in `Future Work.md`).
+
+**Harness defect found and fixed (evidence integrity):** the comparison worker
+only rebuilt services with compose `build` sections, so the authorizer and
+business services ran the shared pinned `chakravyuh-evidence` image on BOTH
+sides — the first LP-01 and LP-02 paired runs were invalid as product-delta
+evidence (retained privately; the published LP-01 record is superseded by a
+corrected re-run). The worker now builds every service pinned to the owned
+product image per side, tagged `lp-<revision>-<run>`, removed by recorded ID.
+
+Corrected measurements at exact executable revisions:
+- LP-01 delta (frozen `5e1822e` no-pooling vs `5e68e03` pooling),
+  [record](comparison/lp01-comparison.json): 7,200/7,200 verified, zero
+  failures; protected p50 improved in all three paired blocks (−0.5 to
+  −9.4 ms); p95 within block noise. Native connection diagnostic unchanged
+  and valid: authorizer→OPA connections 3.0/request → 0.067/request with
+  denials, OPA-outage fail-closed and recovery preserved.
+- LP-02 delta (`5e68e03` vs `7831dafd12e4d432d2480eec07e87ca18bf864e4`,
+  re-run after the review fixes so the measured bytes are the reviewed bytes;
+  [record](comparison/lp02-comparison.json)): 7,200/7,200 verified, zero
+  failures, sources frozen, exact owned cleanup; protected p50 improved in
+  all three paired blocks (−4.0 to −7.0 ms) AND protected p95 improved in
+  all three (−0.7 to −12.0 ms), with tight per-block variance; native
+  `xact_commit` deltas fell by ~2,400 per step (≈3 fewer commits per
+  protected request, matching the plan's "up to three fewer commit calls").
+
+Still honest: these are small fixture deltas with real block dispersion, not
+a qualified result; no G16, security or acceptance verdict exists. G16 remains
+FAIL on the frozen original full benchmark. LP-07 offered-load qualification
+and the concurrency-2/4 contention diagnostics remain required.

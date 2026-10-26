@@ -84,25 +84,31 @@ class Handler(BaseHTTPRequestHandler):
                     return 200, {"admission": "allowed", "evidence_correlation_id": correlation}, correlation
                 # This second live guard spans the bounded real backend read and
                 # response. The earlier ext_authz result is never a cached grant.
-                operation = self.server.registry.begin_operation(values[0][7:]) if business else None
+                # LP-02 candidate 1: registration inserts the initial operation
+                # context atomically, before any downstream authority exists.
+                operation = self.server.registry.begin_operation(values[0][7:],
+                    {'target': target, 'action': action, 'phase': 'preparing'}) if business else None
                 outgoing = {
                     "X-Chakra-Subject": subject, "X-Chakra-Workload": workload,
                     "X-Chakra-Admission": correlation}
+                sent_body = body
+                if self.server.resources:
+                    extra, sent_body, crypto_token = self.server.resources.prepare(
+                        identity, operation, target, action, body)
+                    outgoing.update(extra)
                 if operation:
                     outgoing["X-Chakra-Operation"] = operation
                 if body is not None:
                     outgoing["Content-Type"] = "application/json"
-                sent_body = body
-                if self.server.resources:
-                    extra, sent_body, crypto_token = self.server.resources.prepare(identity, operation, target, action, body)
-                    outgoing.update(extra)
+                proof = None
                 try:
                     status, value, _ = request(self.server.outbound, self.server.backends[target] if business else "fixture",
                         self.command if business else "GET", path, headers=outgoing,
                         body=json.dumps(sent_body) if sent_body is not None else None)
                     if self.server.resources:
                         proof = self.server.resources.fence(operation)
-                        if proof is None or tuple(proof[:3]) != (target, action, status):
+                        if proof is None or proof.operation != operation \
+                                or (proof.resource, proof.action, proof.status) != (target, action, status):
                             raise ValueError("backend result disagrees with independent effect proof")
                         if (value.get("policy_revision") != self.server.policy.revision
                                 or value.get("operation_id") != operation):
@@ -111,7 +117,7 @@ class Handler(BaseHTTPRequestHandler):
                         if action == "read" and status == 200:
                             ciphertext = value.get("ciphertext")
                             if (not isinstance(ciphertext, str) or len(ciphertext) > 16384
-                                    or hashlib.sha256(ciphertext.encode()).hexdigest() != proof[3]):
+                                    or hashlib.sha256(ciphertext.encode()).hexdigest() != proof.payload_digest):
                                 raise ValueError("backend ciphertext disagrees with native receipt")
                             encoded = self.server.resources.issuer.client(crypto_token).require("POST",
                                 "transit/decrypt/" + target, {"ciphertext": ciphertext})["data"]["plaintext"]
@@ -126,10 +132,11 @@ class Handler(BaseHTTPRequestHandler):
                             value["record"] = plaintext
                 finally:
                     if self.server.resources:
-                        proof = self.server.resources.close(operation)
-                        # Close only after native DB fencing and verified Vault
-                        # credential invalidation, including on a forged reply.
-                        self.server.registry.finish_operation(operation)
+                        # A committed fence proof is reused only on this same
+                        # operation's successful path; if the fence itself never
+                        # completed, proof is None and close fences natively.
+                        # close() performs the single atomic terminal update.
+                        self.server.resources.close(operation, proof)
                 if (status not in (200, 404) or value.get("policy_revision") != self.server.policy.revision
                         or (business and value.get("operation_id") != operation)):
                     raise ValueError("backend did not verify authorization")

@@ -3,12 +3,22 @@
 import base64
 import json
 import secrets
+from typing import NamedTuple
 
 from psycopg_pool import ConnectionPool
 
 from chakravyuh.business import SCOPES
 from chakravyuh.runtime import RuntimeFailure
 from chakravyuh.sessions import fingerprint
+
+
+class FenceProof(NamedTuple):
+    """Immutable executor-internal proof created only after the fence commit."""
+    operation: str
+    resource: str
+    action: str
+    status: int
+    payload_digest: str
 
 
 class ResourceAccess:
@@ -33,7 +43,6 @@ class ResourceAccess:
             raise RuntimeFailure("invalid resource operation")
         cap = secrets.token_hex(32)
         context = {"target": target, "action": action, "phase": "preparing"}
-        self.journal(operation, context)
         # The durable row exists before any downstream credential is minted.
         # Its lock serializes preparation/effects with cancellation; absence of
         # a receipt or a backend assertion never means that lock has drained.
@@ -41,7 +50,7 @@ class ResourceAccess:
             db.execute("INSERT INTO business.capabilities(operation,digest,family,app_role,resource,action,expires_at) "
                 "VALUES(%s,%s,%s,%s,%s,%s,clock_timestamp()+interval '30 seconds')",
                 (operation, fingerprint(cap), identity["family"], "app_" + scope, target, action))
-        token, payload = None, None
+        crypto_token, payload = None, None
         with self.pool.connection() as db:
             row = db.execute("SELECT closed FROM business.capabilities WHERE operation=%s FOR UPDATE", (operation,)).fetchone()
             if row is None or row[0]:
@@ -55,7 +64,7 @@ class ResourceAccess:
                 context.update(vault_accessor=auth["accessor"], phase="issued")
                 self.journal(operation, context)
                 if action == "read":
-                    token = auth["client_token"]
+                    crypto_token = auth["client_token"]
                 else:
                     encoded = base64.b64encode(json.dumps(body, sort_keys=True, separators=(",", ":")).encode()).decode()
                     ciphertext = self.issuer.client(auth["client_token"]).require("POST", "transit/encrypt/" + target,
@@ -71,9 +80,15 @@ class ResourceAccess:
         headers = {"X-Chakra-Data-Capability": cap}
         # Keep the decryption credential inside the trusted executor. The app
         # returns ciphertext; a native receipt digest binds what was really read.
-        return headers, payload, token
+        return headers, payload, crypto_token
 
     def fence(self, operation):
+        """Native capability fence; returns an immutable operation-bound proof.
+
+        None means the capability was never used and no receipt exists: no
+        protected effect was committed. A contradiction between the used flag
+        and the receipt is always an error.
+        """
         with self.pool.connection() as db:
             row = db.execute("UPDATE business.capabilities SET closed=true WHERE operation=%s RETURNING used",
                 (operation,)).fetchone()
@@ -83,14 +98,22 @@ class ResourceAccess:
                 (operation,)).fetchone()
             if bool(receipt) != row[0]:
                 raise RuntimeFailure("database completion proof contradictory")
-        return receipt
+        if receipt is None:
+            return None
+        return FenceProof(operation, receipt[0], receipt[1], receipt[2], receipt[3])
 
-    def close(self, operation):
+    def close(self, operation, proof=None):
         context = None
+        fence_failure = None
         try:
-            # The row lock waits for actual preparation/effects, including work
-            # hidden behind a forged application response. It is idempotent.
-            receipt = self.fence(operation)
+            if proof is None or proof.operation != operation:
+                # Any error path, unknown proof or foreign operation fences
+                # natively here; a successfully committed fence result is
+                # reused only on the same operation's successful path.
+                try:
+                    proof = self.fence(operation)
+                except RuntimeFailure as failure:
+                    fence_failure = failure
         finally:
             # Re-read only after the preparation/effect fence: a previous read
             # could miss the credential journaled while preparation held it.
@@ -103,6 +126,32 @@ class ResourceAccess:
             accessor = context.get("vault_accessor") or context.get("parent_accessor")
             if accessor and not context.get("vault_closed"):
                 self.issuer.revoke(accessor)
+        if proof is None and fence_failure is not None:
+            # Crash-table row 1: registration committed but no capability row
+            # was ever created ("capability state unknown") and no accessor was
+            # journaled — no authority and no effect can exist. Complete the
+            # lifecycle so the revocation drain terminates, then report the
+            # failure to the caller. Any other fence failure (contradiction,
+            # vanished capability after issuance) stays unknown and never
+            # closes.
+            if (str(fence_failure) != "database capability state unknown"
+                    or context.get("phase") != "preparing"
+                    or context.get("vault_accessor") or context.get("parent_accessor")):
+                raise fence_failure
         context["phase"], context["vault_closed"] = "closed", True
-        self.journal(operation, context)
-        return receipt
+        # LP-02 candidate 3: one checked atomic terminal update sets the
+        # closed journal state and closed_at together; revocation drains never
+        # see a closed journal with an open drain window.
+        with self.registry.connect() as db:
+            updated = db.execute("UPDATE sessions.operations SET resources=%s::jsonb, closed_at=clock_timestamp() "
+                "WHERE id=%s AND instance=%s AND closed_at IS NULL",
+                (json.dumps(context), operation, self.registry.instance))
+            if updated.rowcount != 1:
+                row = db.execute("SELECT closed_at, resources FROM sessions.operations WHERE id=%s AND instance=%s",
+                    (operation, self.registry.instance)).fetchone()
+                if row is None:
+                    raise RuntimeFailure("resource operation unknown")
+                if not row["closed_at"] or (row["resources"] or {}).get("phase") != "closed":
+                    raise RuntimeFailure("resource terminal state contradictory")
+                # Already terminal (concurrent close or crash-retry): idempotent.
+        return proof

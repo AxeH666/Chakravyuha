@@ -977,3 +977,38 @@ peer-FIN stale-socket case, short-body wording, --self-test without a private
 directory, verifier output counters, shared TLS fixture helper. Status
 **DEFERRED** with owner-approved progress rule; no acceptance or latency claim
 follows.
+
+LP-02 resource_probe pool margin — **FAILED gate / DEFERRED** (26 October 2026,
+second designated review). `resource_probe --samples 1000 --trials 100` fails
+four of four runs on the LP-02 head; `main` passed twice earlier in the day,
+failed its latest run with the identical all-or-nothing semantics, and one
+earlier main run's result is unverifiable due to log truncation: a single 503 (a 0.5-second
+psycopg_pool margin breach — an Envoy connection-reset body, or a probe-side
+`PoolTimeout` at the `lost_grant_reply` scenario) inside ~12,477 observations
+cascades through the probe's all-or-nothing check semantics
+(`zero_protected_out_of_scope_bytes` is false whenever any protected response
+is unparseable/incomplete — `out_of_scope_record_bytes=None` — which is the
+check's own intended "unknown exposure prevents exposure PASS" semantics).
+What remains: instrument the pool wait to identify which pool's margin is
+breached under sustained benchmark load; the failure is load-dependent on both
+revisions, so this is a pre-existing fragile margin, not an LP-02 security
+regression (no authority, caching or revocation change is involved; the
+security checks — out-of-scope disclosure, ciphertext scoping, restart/lost
+reply/reconciliation — pass whenever the stack is healthy). Why necessary:
+before any LP-07 cohort acceptance (the plan's LP-02 "native regressions" gate
+is explicitly FAILED on this head). Affected requirements: plan §5 LP-02
+native regressions; LP-07. Prerequisites: the instrumented probe run and root
+cause; consider the LP-06 measured CPU-quota work. All failed runs retained
+privately with signed reports. The other mandatory native probes
+(resource_fault_probe including the new row-1 crash recovery scenario,
+session_probe, response_probe) PASS at the head.
+
+LP-02 review round-three low findings — 26 October 2026. (L7)
+`resource_lab.reconcile` still labels a row-1 no-authority recovery
+`resource_authority: "fenced"`; a distinct `closed-no-authority` label would
+be more accurate for that evidence path. (L3, pre-existing) a `prepare`
+failure in the authorizer leaves the operation open until explicit
+reconciliation — conservative for unknown authority; a follow-up could close
+definite no-authority prepare failures. (L10/N10) shared TLS fixture helper
+for the transport tests. Status **DEFERRED**; not blocking; no acceptance
+claim.
