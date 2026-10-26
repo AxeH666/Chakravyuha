@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import json
 import re
 import secrets
 import time
@@ -129,15 +130,21 @@ class Registry:
         return dict(replacement, principal=identity["principal"], role=identity["role"], evidence_correlation_id=correlation)
 
     def begin_operation(self, token, context=None):
-        # LP-02 candidate 1: the initial operation context is inserted
-        # atomically with registration, before any downstream authority exists.
+        # LP-02 candidate 1: with an initial context, registration and the
+        # durable preparing state are one atomic INSERT before any downstream
+        # authority exists. Without one, the column default applies.
         with self.connect() as connection:
             identity = self._locked(connection, token)
             operation = uuid.uuid4().hex
-            connection.execute("INSERT INTO sessions.operations (id,family,epoch,instance,resources) "
-                               "VALUES (%s,%s,%s,%s,%s::jsonb)",
-                               (operation, identity["family"], identity["epoch"], self.instance,
-                                json.dumps(context) if context is not None else None))
+            if context is None:
+                connection.execute("INSERT INTO sessions.operations (id,family,epoch,instance) "
+                                   "VALUES (%s,%s,%s,%s)",
+                                   (operation, identity["family"], identity["epoch"], self.instance))
+            else:
+                connection.execute("INSERT INTO sessions.operations (id,family,epoch,instance,resources) "
+                                   "VALUES (%s,%s,%s,%s,%s::jsonb)",
+                                   (operation, identity["family"], identity["epoch"], self.instance,
+                                    json.dumps(context)))
         return operation
 
     def finish_operation(self, operation):

@@ -37,16 +37,12 @@ class ResourceAccess:
             if updated.rowcount != 1:
                 raise RuntimeFailure("resource operation no longer active")
 
-    def prepare(self, identity, token, target, action, body):
+    def prepare(self, identity, operation, target, action, body):
         scope = next((scope for scope, keys in SCOPES.items() if target in keys), None)
         if scope is None or action not in ("read", "update", "delete"):
             raise RuntimeFailure("invalid resource operation")
         cap = secrets.token_hex(32)
         context = {"target": target, "action": action, "phase": "preparing"}
-        # LP-02 candidate 1: the durable operation row exists with its initial
-        # context before any downstream credential is minted — one atomic
-        # registration transaction instead of insert-then-update.
-        operation = self.registry.begin_operation(token, context)
         # The durable row exists before any downstream credential is minted.
         # Its lock serializes preparation/effects with cancellation; absence of
         # a receipt or a backend assertion never means that lock has drained.
@@ -81,10 +77,10 @@ class ResourceAccess:
                 (json.dumps(payload) if payload is not None else None, operation))
         context["phase"] = "prepared"
         self.journal(operation, context)
-        headers = {"X-Chakra-Data-Capability": cap, "X-Chakra-Operation": operation}
+        headers = {"X-Chakra-Data-Capability": cap}
         # Keep the decryption credential inside the trusted executor. The app
         # returns ciphertext; a native receipt digest binds what was really read.
-        return operation, headers, payload, crypto_token
+        return headers, payload, crypto_token
 
     def fence(self, operation):
         """Native capability fence; returns an immutable operation-bound proof."""
@@ -97,8 +93,7 @@ class ResourceAccess:
                 (operation,)).fetchone()
             if bool(receipt) != row[0]:
                 raise RuntimeFailure("database completion proof contradictory")
-        return FenceProof(operation, receipt["resource"], receipt["action"],
-                          receipt["status"], receipt["payload_digest"])
+        return FenceProof(operation, receipt[0], receipt[1], receipt[2], receipt[3])
 
     def close(self, operation, proof=None):
         context = None

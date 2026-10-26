@@ -84,18 +84,18 @@ class Handler(BaseHTTPRequestHandler):
                     return 200, {"admission": "allowed", "evidence_correlation_id": correlation}, correlation
                 # This second live guard spans the bounded real backend read and
                 # response. The earlier ext_authz result is never a cached grant.
+                # LP-02 candidate 1: registration inserts the initial operation
+                # context atomically, before any downstream authority exists.
+                operation = self.server.registry.begin_operation(values[0][7:],
+                    {'target': target, 'action': action, 'phase': 'preparing'}) if business else None
                 outgoing = {
                     "X-Chakra-Subject": subject, "X-Chakra-Workload": workload,
                     "X-Chakra-Admission": correlation}
                 sent_body = body
                 if self.server.resources:
-                    # Registration and the initial operation context are one
-                    # atomic transaction inside prepare, before any credential.
-                    operation, extra, sent_body, crypto_token = self.server.resources.prepare(
-                        identity, values[0][7:], target, action, body)
+                    extra, sent_body, crypto_token = self.server.resources.prepare(
+                        identity, operation, target, action, body)
                     outgoing.update(extra)
-                else:
-                    operation = self.server.registry.begin_operation(values[0][7:])
                 if operation:
                     outgoing["X-Chakra-Operation"] = operation
                 if body is not None:
