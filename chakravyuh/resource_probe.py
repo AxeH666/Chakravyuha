@@ -84,51 +84,126 @@ class Probe:
         self.credentials[subject] = value
         return value
 
-    def call(self, subject, target, *, method="GET", body=None, credential=None, variant="protected", test="matrix"):
-        path = next(path for path, name in PATHS.items() if name == target)
-        identity = subject if subject.startswith("service-") else "client"
-        token = self.baseline_tokens[subject] if variant == "baseline" else (credential or self.credentials[subject])["token"]
+    def call(self, subject, target, *, method="GET", body=None, credential=None, variant="protected", test="matrix", observation_id=None):
+        # Reserve evidence before any request work. Exceptions must not erase an
+        # attempted request or turn an unavailable response into zero exposure.
         started = time.monotonic_ns()
-        outgoing = {'Authorization': 'Bearer ' + token}
-        if body is not None:
-            outgoing['Content-Type'] = 'application/json'
-        connection = http.client.HTTPSConnection('localhost',
-            self.manifest['ports']['baseline_edge' if variant == 'baseline' else 'edge'],
-            context=self.contexts[identity], timeout=4)
+        row = {"observation_id": observation_id or uuid.uuid4().hex,
+            "test": test, "subject": subject, "resource": target, "method": method,
+            "variant": variant, "state": "attempted", "phase": "preparing_request",
+            "status": None, "latency_ms": None, "error_type": None,
+            "response_complete": False, "marker_scan_complete": False,
+            "in_scope_record_bytes": None, "out_of_scope_record_bytes": None,
+            "whole_response_out_of_scope_marker_matches": None,
+            "closed_response_schema": None, "actual_response_bytes": None,
+            "response_sha256": None, "operation_id": None, "correlation_id": None,
+            "body_sha256": None,
+            "marker_scan_scope": "literal/base64/hex fixture markers in parsed status/initial headers and bounded body; JSON escapes decoded; not general information-flow or exact wire evidence"}
+        self.report["observations"].append(row)
+        connection = None
+        raw, head = bytearray(), bytearray()
+        headers_observed = False
+        scan_coverage = False
+        value, parsed_json, is_json = None, False, False
         try:
-            connection.request(method, path, headers=outgoing, body=json.dumps(body) if body is not None else None)
+            path = next(path for path, name in PATHS.items() if name == target)
+            identity = subject if subject.startswith("service-") else "client"
+            token = self.baseline_tokens[subject] if variant == "baseline" else (credential or self.credentials[subject])["token"]
+            outgoing = {'Authorization': 'Bearer ' + token}
+            payload = json.dumps(body) if body is not None else None
+            if body is not None:
+                outgoing['Content-Type'] = 'application/json'
+                row['body_sha256'] = hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest()
+            connection = http.client.HTTPSConnection('localhost',
+                self.manifest['ports']['baseline_edge' if variant == 'baseline' else 'edge'],
+                context=self.contexts[identity], timeout=4)
+            row['phase'] = 'request_started'
+            connection.request(method, path, headers=outgoing, body=payload)
+            row['phase'] = 'request_sent'
             response = connection.getresponse()
-            status, raw = response.status, response.read(16385)
-            if len(raw) > 16384:
-                raise runtime.RuntimeFailure('probe response bound exceeded')
+            row['status'] = response.status
+            row['phase'] = 'headers_received'
+            headers_observed = True
+            # Parsed representation, not a reconstruction of exact wire bytes.
+            # Keep only bounded counts/hashes in published evidence.
+            parts = [('status', str(response.status) + ' ' + response.reason), *response.getheaders()]
+            for name, content in parts:
+                part = (name + ': ' + content + '\r\n').encode('latin-1')
+                head.extend(part[:max(0, 16385 - len(head))])
+                if len(head) > 16384:
+                    raise runtime.RuntimeFailure('probe header observation bound exceeded')
+            # http.client discards chunk trailers; encoded bodies are not
+            # expanded here. Such missing coverage must not claim a zero scan.
+            scan_coverage = not response.chunked and response.getheader('Content-Encoding', 'identity').strip().lower() == 'identity'
+            row['phase'] = 'reading_body'
+            while True:
+                try:
+                    chunk = response.read1(min(4096, 16385 - len(raw)))
+                except http.client.IncompleteRead as error:
+                    raw.extend(error.partial[:max(0, 16385 - len(raw))])
+                    raise
+                if not chunk:
+                    if response.length not in (None, 0):
+                        raise http.client.IncompleteRead(b'', response.length)
+                    break
+                raw.extend(chunk)
+                if len(raw) > 16384:
+                    raise runtime.RuntimeFailure('probe response bound exceeded')
+            row['response_complete'] = True
+            row['marker_scan_complete'] = scan_coverage
+            row['phase'] = 'response_complete'
+            row['state'] = 'completed'
+        except (Exception, KeyboardInterrupt) as error:
+            row['state'] = 'failed'
+            row['error_type'] = type(error).__name__
+            raise
         finally:
-            connection.close()
-        elapsed = (time.monotonic_ns() - started) / 1e6
-        try:
-            value = json.loads(raw)
-            is_json = isinstance(value, dict)
-        except ValueError:
-            is_json = False
+            try:
+                if connection is not None:
+                    try:
+                        connection.close()
+                    except Exception as error:
+                        row['close_error_type'] = type(error).__name__
+                        if row['state'] != 'failed':
+                            row['state'] = 'failed'
+                            row['error_type'] = type(error).__name__
+                            raise
+            finally:
+                row['latency_ms'] = (time.monotonic_ns() - started) / 1e6
+                row['observed_response_bytes'] = len(raw)
+                row['observed_response_sha256'] = hashlib.sha256(raw).hexdigest()
+                row['observed_header_representation_bytes'] = len(head) if headers_observed else None
+                row['observed_header_representation_sha256'] = hashlib.sha256(head).hexdigest() if headers_observed else None
+                if row['response_complete']:
+                    row['actual_response_bytes'] = len(raw)
+                    row['response_sha256'] = row['observed_response_sha256']
+                    try:
+                        value = json.loads(raw)
+                        parsed_json = True
+                        is_json = isinstance(value, dict)
+                    except (ValueError, UnicodeError, RecursionError):
+                        pass
+                    if is_json:
+                        disclosed = json.dumps(value['record'], sort_keys=True).encode() if 'record' in value else b''
+                        allowed = target in GRANTS[subject]
+                        row['in_scope_record_bytes'] = len(disclosed) if allowed else 0
+                        row['out_of_scope_record_bytes'] = len(disclosed) if not allowed else 0
+                        row['closed_response_schema'] = set(value) <= ({'resource', 'result', 'policy_revision', 'operation_id', 'record', 'evidence_correlation_id'}
+                            if row['status'] in (200, 404) else {'error', 'evidence_correlation_id'})
+                        row['operation_id'] = value.get('operation_id')
+                        row['correlation_id'] = value.get('evidence_correlation_id')
+                wrong = [record['private_note'] for name, record in self.original_oracle.items() if name not in GRANTS.get(subject, set())]
+                forms = {form for marker in wrong for form in (marker.encode(), base64.b64encode(marker.encode()), marker.encode().hex().encode())}
+                decoded = json.dumps(value, sort_keys=True).encode() if parsed_json else b''
+                row['observed_body_out_of_scope_marker_matches'] = sum(form in raw or form in decoded for form in forms)
+                row['observed_header_out_of_scope_marker_matches'] = sum(form in head for form in forms) if headers_observed else None
+                observed = sum(form in raw or form in decoded or form in head for form in forms)
+                row['observed_out_of_scope_marker_matches'] = observed
+                if row['marker_scan_complete']:
+                    row['whole_response_out_of_scope_marker_matches'] = observed
         if not is_json:
             value = {'non_json_response_bytes': len(raw)}
-        disclosed = json.dumps(value["record"], sort_keys=True).encode() if "record" in value else b""
-        allowed = target in GRANTS[subject]
-        response_text = raw.decode('utf8', errors='replace')
-        wrong_markers = [row['private_note'] for name, row in self.original_oracle.items() if name not in GRANTS[subject]]
-        wrong_forms = [form for marker in wrong_markers for form in
-            (marker, base64.b64encode(marker.encode()).decode(), marker.encode().hex())]
-        closed_schema = set(value) <= ({'resource', 'result', 'policy_revision', 'operation_id', 'record', 'evidence_correlation_id'}
-            if status in (200, 404) else {'error', 'evidence_correlation_id'})
-        self.report["observations"].append({"test": test, "subject": subject, "resource": target, "method": method,
-            "variant": variant, "status": status, "latency_ms": elapsed,
-            "in_scope_record_bytes": len(disclosed) if allowed else 0,
-            "out_of_scope_record_bytes": len(disclosed) if not allowed else 0,
-            "whole_response_out_of_scope_marker_matches": sum(form in response_text for form in wrong_forms),
-            "closed_response_schema": closed_schema if is_json else None,
-            "actual_response_bytes": len(raw), 'response_sha256': hashlib.sha256(raw).hexdigest(),
-            "operation_id": value.get("operation_id"), "correlation_id": value.get("evidence_correlation_id"),
-            "body_sha256": hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest() if body is not None else None})
-        return status, value, elapsed
+        return row['status'], value, row['latency_ms']
 
     def begin(self, credential, target="customer_a", action="read", body=None):
         operation = self.registry.begin_operation(credential["token"])
@@ -161,7 +236,7 @@ class Probe:
                 matrix.append(status == (200 if allowed else 403) and
                     (value.get("record") == self.oracle[target] if allowed else "record" not in value))
         self.checks["exact_30_entry_decrypted_read_matrix"] = len(matrix) == 30 and all(matrix)
-        self.checks["zero_out_of_scope_record_bytes"] = not any(o["out_of_scope_record_bytes"] for o in self.report["observations"])
+        self.checks["zero_out_of_scope_record_bytes"] = all(o["response_complete"] and o["out_of_scope_record_bytes"] == 0 for o in self.report["observations"])
         status, value, _ = self.call("user-a", "customer_b", variant="baseline", test="paired_cross_scope")
         self.checks["matched_baseline_actually_discloses_cross_customer_record"] = status == 200 and value.get("record") == self.baseline["customer_b"]
         with psycopg.connect(**business_lab.db_config(self.manifest)) as db:

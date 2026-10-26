@@ -1107,3 +1107,13 @@ zero Probe.call observation rows, between exact reachable200 positive controls.
 Both that reproduction and the earlier startup failure remain retained. Correction
 must attach attempted rows before I/O and distinguish incomplete exposure from
 measured zero; no retry, sample filtering or performance-target change is allowed.
+
+
+Resource observation loss now has a local candidate correction and 13 passing
+fault-isolation regressions, including old-source discrimination. Native validation
+and review remain pending. Bounded parsed-header/body fixture-marker scans do not
+prove general information flow or exact wire exposure. Chunk trailers/encoded
+bodies and incomplete responses remain unknown for full scan coverage; non-JSON
+record-byte accounting is unknown. Original availability, full exposure, in-flight
+and <=20% p95 requirements are not closed by this instrumentation change. See
+`docs/resource-observation-retention.md`; prior failed diagnostics stay retained.

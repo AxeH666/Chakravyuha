@@ -982,3 +982,13 @@ Next component IN PROGRESS on `fix/resource-observation-retention`: correct the
 confirmed Probe.call/benchmark omission of failed attempts, retain partial and
 unknown exposure distinctly, then verify real fault retention before full resource
 qualification. No new product feature, quantitative waiver or paid DRONA call.
+
+
+Resource-observation correction implemented locally: reserved attempt/sample IDs,
+partial status/count/hash evidence, unknown incomplete exposure, original failure
+propagation and retained planned denominators. Thirteen parser/accounting tests
+PASS; old-source discrimination confirms timeout observations 0→1 and benchmark
+rows 1→2 for two attempts. Initial test ordering mistake retained and corrected;
+frozen workload order unchanged. Full unit suite PASS: 395 tests in76.200s; native paused-edge
+qualification and independent review/merge pending. Scope and limits:
+`docs/resource-observation-retention.md`. No new live DRONA calls.

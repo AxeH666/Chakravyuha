@@ -372,6 +372,7 @@ def evidence(p):
         and receipts[row['operation_id']][2] == row['status']
         for row in p.report['observations'] if row['variant'] == 'protected' and row['status'] == 200)
     p.checks['zero_protected_out_of_scope_bytes'] = all(row['out_of_scope_record_bytes'] == 0 for row in p.report['observations'] if row['variant'] == 'protected')
+    p.checks['all_protected_response_observations_complete'] = all(row['response_complete'] and row['state'] == 'completed' for row in p.report['observations'] if row['variant'] == 'protected')
     p.checks['whole_protected_responses_have_no_out_of_scope_fixture_markers'] = all(row['whole_response_out_of_scope_marker_matches'] == 0 for row in p.report['observations'] if row['variant'] == 'protected')
     p.checks['protected_json_responses_only_use_closed_schema'] = all(row['closed_response_schema'] is not False for row in p.report['observations'] if row['variant'] == 'protected')
     p.report['gateway_non_json_errors'] = [row for row in p.report['observations'] if row['closed_response_schema'] is None]

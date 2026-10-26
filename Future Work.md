@@ -793,3 +793,13 @@ appropriate native cohorts, source-bound scorecard inputs and the existing
 deferred custody/platform requirements. Evidence and accepted dispositions:
 `docs/reviews/pr36-final-independent-review.md`. The policy-v3 merge does not
 close those mandatory requirements or the live-model credential blocker.
+
+
+Resource-observation follow-up (FW-07/FW-08, PR08/G02/G16): **NOT TESTED** at the
+candidate corrected revision. Local attempt/sample retention and bounded marker
+accounting are implemented; native qualification, final-head review and merge
+are prerequisites for the full paired/in-flight/telemetry reruns. Complete wire
+and exposure qualification remains broader than known-marker/parsed-header scans;
+missing coverage must remain unknown. Complete G16 additionally needs the locked
+final workload/protected exports. No denominator, threshold or old failure is
+removed. See `docs/resource-observation-retention.md`.
