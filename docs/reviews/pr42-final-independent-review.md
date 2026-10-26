@@ -1,7 +1,7 @@
 ## Exact reviewed revision and method
 
-**Reviewed commit:** `73af3efb68c691944c174f0f20d48b004850ccd3`  
-**Base:** `0452be4e3453d125c0e6f14e5ca292ccdf51b8d3`  
+**Reviewed commit:** `73af3efb68c691944c174f0f20d48b004850ccd3`
+**Base:** `0452be4e3453d125c0e6f14e5ca292ccdf51b8d3`
 **Branch:** `fix/desktop-port-helper-headroom`
 
 Git metadata checked directly:
