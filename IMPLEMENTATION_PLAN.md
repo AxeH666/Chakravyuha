@@ -935,6 +935,18 @@ are preserved. The new admin rows were absent from the old readiness predicate;
 the correction waits for their correlation/status receipts within the existing
 3-second export-readiness bound and adds an explicit completeness check. No
 business request is replayed, no missing receipt is invented and no previous
-report is rewritten. The corrected native rerun is pending. Full382 unit tests
+report is rewritten. The corrected native rerun passed24 checks at `46eb435`,
+with all8 administrative receipts correlated and verified. Full382 unit tests
 passed at `927b375`; production policy/verifier and unit-test source are unchanged
 by this probe-only correction.
+
+
+At `46eb435`, the broker regression passed34 checks with500 exact legitimate
+sessions, and the operator regression passed41 checks. Signed evidence, source
+hashes and owned-fixture cleanup verified for both. These scoped observations
+do not establish G01 or a general false-positive rate. Static inspection found
+the offline DRONA probe still expected unsigned automatic revocation. Its
+fixture now checks unsigned execution stays pending with exact permitted work,
+then supplies an explicit operator signature for the positive containment
+control. This fixture correction changes no production policy; its native
+validation and the remaining browser/supervisor checks are pending.
