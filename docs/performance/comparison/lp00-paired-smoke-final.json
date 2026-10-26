@@ -162,7 +162,7 @@
   "failures": [],
   "observations": [
     "Both revisions contain identical product source; the after side adds documentation and measurement tooling only. Step latencies are not a product improvement or regression.",
-    "A 12-request-per-step smoke cannot support an improvement conclusion or test LP-07 offered load, G16 or any security gate.",
+    "A 24-measured-request-per-step smoke (12 route/variant cells, two requests each) cannot support an improvement conclusion or test LP-07 offered load, G16 or any security gate.",
     "All six signed captures match their planned side, block, revision, seed, topology, concurrency and workload contract, and all six run-unique build tags, containers and networks were removed.",
     "The earlier reduced-count exercise at 731e27a remains private and is superseded for exact-head evidence by this run; its published summary is retained."
   ],

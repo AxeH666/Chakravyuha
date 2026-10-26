@@ -135,3 +135,25 @@ zero-row worker result cannot be `COLLECTED`; images are removed by recorded ID 
 rechecked absent; and `verify_research.py` accepts a frozen `--source-root` for
 future historical checks. A `Future Work.md` entry records the frozen-checkout
 prerequisite. Test count is now thirteen.
+
+## Round-two review outcome
+
+The second final-head review verified the B1 test coverage and the B3 private
+plan-link checks, but returned BLOCKED because the supplied proof still carried
+the earlier run's worker/driver hashes next to the final `4d954ad` revision. The
+published final summary and the smoke's signed plan always recorded the correct
+new hashes; only the private proof was stale. The proof is corrected to the
+actual bytes (`worker 66ebe57d…`, `driver 0c781ddb…`), with Git blob identity
+between the measured revision and the head for every executable file.
+
+Remaining non-blocking follow-ups, recorded rather than silently dropped:
+N-1 `verify_step` does not yet assert the expected retained first/warmup
+observation count or per-cohort block count; N-3 no negative tests yet for the
+private plan-link/name guards; N-4 `raw_directory` lacks the same path guard and
+`safe()` uses `assert`; N-6 capture-level diagnostic errors are not surfaced in
+step/aggregate summaries. N-2 per-step wording and N-5 provenance wording are
+fixed in this commit. N-1/N-3/N-4/N-6 are comparison-tooling work that belongs
+with LP-01, whose measurements depend on the stronger retained-observation and
+capture-error accounting; they are tracked in `Future Work.md` and must be fixed
+before any LP-01 cohort is accepted. They do not affect the LP-00 harness
+validation result.

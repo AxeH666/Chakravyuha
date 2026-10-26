@@ -157,7 +157,7 @@
     "With two requests per route/variant, successful p95 ranged 146.614-240.407 ms across the six steps in both directions, so these blocks cannot support an improvement or regression conclusion.",
     "All 144 measured requests and all 576 total observations completed exactly; each capture is signed, source-frozen and successfully bound to its planned side, block, revision and workload contract.",
     "The pre-fix single-worker smoke at a57046c843990754 left build tag chakravyuh-evidence:lp-a57046c843990754 behind; it was verified as an owned synthetic fixture and removed during this reconciliation. The current worker removed all six run-unique tags.",
-    "A 12-request-per-step smoke cannot test LP-07 offered load, G16 or any security gate."
+    "A 24-measured-request-per-step smoke (12 route/variant cells, two requests each) cannot test LP-07 offered load, G16 or any security gate."
   ],
   "product_acceptance": "INCOMPLETE",
   "limits": "Private raw captures retained; publish only this redacted summary. No latency, security, G16 or acceptance verdict is produced."

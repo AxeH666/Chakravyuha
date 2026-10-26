@@ -49,7 +49,10 @@ counts and seed. The separate coordinator plan records the driver hash but is
 unsigned; it is not an independent custody receipt. The worker signature is
 self-signed with a key created inside the same capture: it detects accidental or
 unresigned modification, not an actor able to rewrite and re-sign the capture.
-The coordinator's pinned `worker_sha256` recheck is the stronger anchor. The signed manifest preserves request rows, runtime image IDs/limits,
+The coordinator's pinned `worker_sha256` recheck detects an honest worker/capture
+mismatch; it cannot defeat a deliberate forger who also forges the recorded
+harness hash. True custody requires custody transport outside the capture, which
+this tooling does not claim. The signed manifest preserves request rows, runtime image IDs/limits,
 counter snapshots, source-freeze result, failure diagnostics, artifact hashes
 and exact owned container/network cleanup. Nonexecuted measured attempts stay
 in the denominator; an incomplete step also leaves the remaining planned steps
