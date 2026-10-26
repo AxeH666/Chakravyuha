@@ -8,7 +8,7 @@ import unittest
 from contextlib import contextmanager
 from unittest.mock import patch
 
-from chakravyuh import resource_benchmark, resource_probe, runtime
+from chakravyuh import resource_benchmark, resource_probe, resource_validation, runtime
 
 
 def probe():
@@ -35,7 +35,7 @@ def message(body, extra=b'', length=None):
 def response_fixture(wire, *, eof=True, close_error=False):
     """Real stdlib parser over socketpair; only HTTPS connection setup is doubled."""
     client, server = socket.socketpair()
-    client.settimeout(.03)
+    client.settimeout(.15)
     if wire:
         server.sendall(wire)
     if eof:
@@ -214,6 +214,57 @@ class ResourceObservationTests(unittest.TestCase):
             self.assertEqual(row['latency_ms'], observations[row['observation_id']]['latency_ms'])
         self.assertEqual(report['workloads']['customer_read']['protected'], [])
         self.assertEqual(report['summaries'], {})
+
+    def test_close_delimited_json_cannot_prove_complete_marker_coverage(self):
+        p = probe()
+        with response_fixture(b'HTTP/1.1 200 OK\r\n\r\n{}'):
+            p.call('user-a', 'customer_a')
+        row = p.report['observations'][0]
+        self.assertTrue(row['response_complete'])  # HTTP EOF, not a declared length.
+        self.assertEqual(row['response_framing'], 'close_delimited')
+        self.assertFalse(row['marker_scan_complete'])
+        self.assertIsNone(row['whole_response_out_of_scope_marker_matches'])
+        checks = resource_validation.protected_response_checks(p.report['observations'])
+        self.assertFalse(checks['whole_protected_responses_have_no_out_of_scope_fixture_markers'])
+
+    def test_readiness_recovery_never_erases_unknown_exposure_or_passes_full_gates(self):
+        # Exercise the actual retry helper with a real parser timeout followed by
+        # success. This is fault-isolation, not native recovery qualification.
+        for kind in ('restart_readiness', 'deployment_restart_readiness', 'benchmark_measured'):
+            with self.subTest(kind=kind):
+                p = probe()
+                attempts = []
+
+                def attempt():
+                    attempts.append(kind)
+                    first = len(attempts) == 1
+                    with response_fixture(b'' if first else message(b'{}'), eof=not first):
+                        return p.call('user-a', 'customer_a', test=kind)[0] == 200
+
+                if kind == 'benchmark_measured':
+                    # Benchmark faults propagate; there is no benchmark retry.
+                    with self.assertRaises(TimeoutError):
+                        attempt()
+                else:
+                    resource_validation.wait_for(attempt, timeout=2)
+                    self.assertEqual(len(attempts), 2)
+                    self.assertEqual(p.report['observations'][1]['state'], 'completed')
+                self.assertEqual(p.report['observations'][0]['state'], 'failed')
+                checks = resource_validation.protected_response_checks(p.report['observations'])
+                for name in ('zero_protected_out_of_scope_bytes',
+                             'all_protected_response_observations_complete',
+                             'whole_protected_responses_have_no_out_of_scope_fixture_markers'):
+                    self.assertFalse(checks[name], name)
+
+    def test_complete_response_passes_but_non_json_record_exposure_stays_unknown(self):
+        for body, expected in ((b'{}', True), (b'gateway error', False)):
+            with self.subTest(body=body):
+                p = probe()
+                with response_fixture(message(body)):
+                    p.call('user-a', 'customer_a')
+                checks = resource_validation.protected_response_checks(p.report['observations'])
+                self.assertTrue(checks['all_protected_response_observations_complete'])
+                self.assertEqual(checks['zero_protected_out_of_scope_bytes'], expected)
 
 
 if __name__ == '__main__':

@@ -811,3 +811,13 @@ Final independent review/merge remains pending; full paired resource/in-flight/
 telemetry qualification stays **NOT TESTED** at the correction. Prior failures,
 FW-07/FW-08, PR08/G02/G16 and external platform/custody prerequisites remain as
 above. Evidence: `docs/evidence/resource-observation-retention/index.json`.
+
+
+PR37 review follow-up (FW-08/FW-12/FW-18, PR08/G02/G16): **NOT TESTED** full
+acceptance at remediated source. A readiness retry may recover while earlier
+response exposure remains unknown, so full exposure checks must stay failed;
+filtering such attempts is not an acceptable prerequisite fix. Required next
+steps are fresh source-bound native qualification, final independent acceptance
+of the explicit limitation, merge, then original full cohorts. N4's unavailable
+standalone initial raw unit output remains a provenance limitation; a supplemental
+differential does not erase that history.

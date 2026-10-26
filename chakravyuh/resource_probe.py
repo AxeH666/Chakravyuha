@@ -134,7 +134,12 @@ class Probe:
                     raise runtime.RuntimeFailure('probe header observation bound exceeded')
             # http.client discards chunk trailers; encoded bodies are not
             # expanded here. Such missing coverage must not claim a zero scan.
-            scan_coverage = not response.chunked and response.getheader('Content-Encoding', 'identity').strip().lower() == 'identity'
+            row['response_framing'] = ('chunked' if response.chunked else
+                'content_length' if response.length is not None else 'close_delimited')
+            # EOF terminates close-delimited HTTP, but gives no declared body
+            # length against which to detect a prematurely closed response.
+            scan_coverage = (not response.chunked and response.length is not None
+                and response.getheader('Content-Encoding', 'identity').strip().lower() == 'identity')
             row['phase'] = 'reading_body'
             while True:
                 try:

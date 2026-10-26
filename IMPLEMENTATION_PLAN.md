@@ -1004,3 +1004,13 @@ failure and original missing-timeout reproduction. Known-value scan:1926 values,
 zero matches across candidate diff and decompressed response/control artifacts;
 bounded producer scan, not a universal guarantee. Independent review/merge pending;
 full resource/G02/G16 and broader acceptance remain incomplete.
+
+
+PR37 first independent review BLOCKED at `b49647d`; verbatim report retained in
+`docs/reviews/pr37-first-independent-review.md`. Its unchanged reviewer-designed
+program passed200/200 checks when executed by the primary agent; independent
+assessment remains pending. B1 readiness failures remain in all-protected gates:
+no exclusion or denominator narrowing. Direct retry/aggregation regressions,
+close-delimited marker-coverage correction and150ms socket timeout implemented;
+16 focused/398 full tests PASS; fresh native rerun pending. Source changed after the
+first review; no approval or native source equivalence is carried forward.

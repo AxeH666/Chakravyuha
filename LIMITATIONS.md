@@ -1130,3 +1130,15 @@ Three original/corrected cohorts remain separate in
 `docs/evidence/resource-observation-retention/index.json`. The new signed plan
 binds child instrumentation; historical child hashes remain unsigned supplemental
 observations. All signatures are local, not independent custody.
+
+
+PR37 review B1 makes the readiness interaction explicit: induced restart
+readiness failures now remain observable and can make full exposure/completeness
+checks FAIL even after recovery succeeds. This is truthful unknown exposure, not
+a reason to filter samples. All four aggregate predicates/check names are retained
+in a shared helper; direct tests demonstrate no failure disappears. Complete
+non-JSON replies also cannot prove zero record exposure. Close-delimited HTTP
+EOF lacks a declared length; marker coverage is now unknown. Full G02/G16 and
+component acceptance remain incomplete; the proposed bounded disposition needs
+final independent review. Original missing raw unit-failure capture is documented
+without inventing a replacement trace. See `docs/resource-observation-retention.md`.
