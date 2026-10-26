@@ -41,6 +41,6 @@
   "initial_evidence_head": "923418d8cc5a864f4cab1d8b52db4c5da2286bdc",
   "remediation_index": {
     "path": "docs/evidence/scorecard-policy-binding/remediation/index.json",
-    "sha256": "9785cf1850b18a4fd33eabc98d15f7ac3daf6100d175db3a7bc95d93c0d11832"
+    "sha256": "e1dad30774cc52b5e35765fb51f90bd5a9a85e56d78f9f87e03d9c674b995beb"
   }
 }

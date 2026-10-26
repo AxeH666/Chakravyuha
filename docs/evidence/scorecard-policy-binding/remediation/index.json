@@ -29,8 +29,8 @@
     },
     {
       "path": "docs/evidence/scorecard-policy-binding/remediation/reviewer-order-before.stdout",
-      "bytes": 817,
-      "sha256": "50839d59e5786e465e0c05917fe194bd17792c3f84fcd2e7e7544551af1d0a89"
+      "bytes": 816,
+      "sha256": "56d23a167849608b739b536b40463d1b2787c50db6f3c6b8bbf07d558b5d2701"
     },
     {
       "path": "docs/evidence/scorecard-policy-binding/remediation/reviewer-order-probe.py",
