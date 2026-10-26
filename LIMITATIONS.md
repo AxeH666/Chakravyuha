@@ -1219,3 +1219,12 @@ matching verification, with a retained-failure regression. Original BLOCKED revi
 and pre-correction outputs are retained; final-head review remains pending.
 See `docs/scorecard-policy-binding.md`. These are reconciliation corrections,
 not new native security qualification or independent operator-signature proof.
+
+Delete-first credential recovery,26 October2026: the owner requested removal of
+the failed credential before replacement. The former `replace-key` command
+required the old file. A signed removal receipt preserved the failed401/budget;
+a different key is now privately stored. The focused correction accepts only a
+validated removal receipt plus a changed key, without resetting usage or
+changing the approved corpus.27 hermetic checks passed; independent review and
+actual-provider authentication remain pending. See
+`docs/drona-delete-first-recovery.md`. This does not close G18/G19.

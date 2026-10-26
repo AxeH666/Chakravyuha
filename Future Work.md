@@ -1,5 +1,14 @@
 # CHAKRAVYUH v1.0 — deferred requirements and external prerequisites
 
+FW-06 current prerequisite update,26 October2026: replacement credential received
+and stored privately after the owner requested deletion of the rejected key.
+Delete-first recovery is being implemented on a local feature branch; validation
+and independent review are pending. Actual-provider pilot and>=200 adversarial
+cases remain NOT TESTED. The unchangedUSD2/250 aggregate limits include the
+retained first401/one-attempt/USD0.008 reservation. No new key request is needed
+unless actual authentication fails. This update supersedes earlier statements
+that replacement entry is still pending; it does not close G18/G19 or FW-06.
+
 Updated: 26 October 2026 (Asia/Kolkata). Owner direction: continue all genuine
 local implementation and verification using existing WSL2 Ubuntu/Docker Desktop.
 No native Linux validation host or independently controlled storage is currently

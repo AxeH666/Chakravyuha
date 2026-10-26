@@ -1,5 +1,18 @@
 # Pending owner answers
 
+26 October2026 PA-01 follow-up: the owner requested deletion of the rejected
+local key before replacement entry. A signed private deletion receipt retains
+its hash and the original401/one-attempt/USD0.008 reservation. The owner then
+explicitly chose a plain chat field after a visibility/retention notice. A
+different credential was received and stored through the existing hidden local
+prompt with0600 permissions; no value is recorded here. Format passed; provider
+authentication remains NOT TESTED. The former replacement-key input blocker is
+resolved. Delete-first recovery implementation/review, a budgeted compatibility
+pilot and the actual>=200 adversarial cases remain. See
+`docs/drona-delete-first-recovery.md`; do not request another key unless the
+new credential fails actual validation. Earlier PA-01 entries below are retained
+history and do not mean a further replacement is currently pending.
+
 Updated: 26 October 2026 (Asia/Kolkata). Record required input here instead of interrupting development or asking
 the same deferred-infrastructure question again. Never put secrets in this file,
 Git history, chat transcripts, PRs or evidence bundles.

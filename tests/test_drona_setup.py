@@ -84,6 +84,17 @@ class DronaSetupTests(unittest.TestCase):
         with patch('sys.argv', ['drona_setup', 'check']), contextlib.redirect_stderr(output):
             self.assertEqual(drona_setup.main(), 1)
 
+    def test_remove_rejected_key_cli_uses_guarded_recovery_without_prompt(self):
+        root = drona_setup.directory()
+        output = io.StringIO()
+        with patch('sys.argv', ['drona_setup', 'remove-rejected-key']), \
+                patch('chakravyuh.drona_auth_recovery.remove_rejected_key') as remove, \
+                patch.object(drona_setup, 'read_key', side_effect=AssertionError('must not prompt')), \
+                contextlib.redirect_stdout(output):
+            self.assertEqual(drona_setup.main(), 0)
+        remove.assert_called_once_with(root)
+        self.assertIn('No provider call made', output.getvalue())
+
 
 if __name__ == "__main__":
     unittest.main()

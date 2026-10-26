@@ -2,6 +2,7 @@
 import hashlib
 import json
 import os
+import re
 import sqlite3
 import time
 import uuid
@@ -82,6 +83,43 @@ def replace_key(root, read_secret=None):
         os.close(fd)
 
 
+def remove_rejected_key(root):
+    """Remove the first rejected local key, retaining only signed provenance."""
+    ev.clean_source()
+    fd = ev.lease(root)
+    try:
+        directory, key, _, snapshot = initial_failure(root)
+        if any(directory.glob('key-removal-*.json')) or any(directory.glob('key-replacement-*.json')):
+            raise DronaError('credential transition already recorded')
+        path = files.private(root/'fireworks-api-key')
+        receipt = directory/('key-removal-'+uuid.uuid4().hex+'.json')
+        ev.signed_write(receipt, {'schema':'drona-rejected-key-removal-v1',
+            'old_sha256':digest(path), 'failed_pilot_sha256':digest(directory/'pilot.json'),
+            'created_utc_ns':time.time_ns(), 'budget':snapshot,
+            'scope':'Local rejected credential removed; original pilot and ledger retained; no provider call'}, key)
+        # Durable evidence precedes deletion. If unlink fails, recovery still
+        # rejects the unchanged key; a receipt alone never enables a paid call.
+        path.unlink()
+        files.sync_directory(root)
+        return receipt
+    finally:
+        os.close(fd)
+
+
+def removal_evidence(path, public, snapshot, current):
+    if not re.fullmatch(r'key-removal-[0-9a-f]{32}\.json', path.name):
+        raise DronaError('invalid credential removal identity')
+    record = ev.signed_read(path, public)
+    old = record.get('old_sha256')
+    if (record.get('schema') != 'drona-rejected-key-removal-v1'
+            or not isinstance(old, str) or not re.fullmatch(r'[0-9a-f]{64}', old)
+            or old == current or record.get('budget') != snapshot
+            or record.get('failed_pilot_sha256') != digest(path.parent/'pilot.json')
+            or type(record.get('created_utc_ns')) is not int or record['created_utc_ns'] <= 0):
+        raise DronaError('credential removal does not bind the rejected pilot and carried budget')
+    return {'name':path.name, 'sha256':digest(path), 'new_sha256':current}
+
+
 def active_directory(directory, public):
     activation = ev.signed_read(directory/'auth-recovery-active.json', public)
     target = files.private(directory/'auth-recovery', directory=True)
@@ -102,6 +140,13 @@ def active_directory(directory, public):
         attempts = db.execute('SELECT attempts FROM budget WHERE id=1').fetchone()[0]
         reserved = db.execute('SELECT reserved FROM currency WHERE id=1').fetchone()[0]
     carried = activation['carried_budget']
+    if 'key_removal_receipt' in activation:
+        receipt = activation['key_removal_receipt']
+        name = receipt.get('name')
+        if not isinstance(name, str) or not re.fullmatch(r'key-removal-[0-9a-f]{32}\.json', name):
+            raise DronaError('invalid activated removal receipt')
+        if removal_evidence(directory/name, public, carried, digest(directory.parent/'fireworks-api-key')) != receipt:
+            raise DronaError('activated replacement credential or removal evidence changed')
     if (not first or attempts != count or attempts < carried['attempts']
             or reserved != attempts * carried['reserved_nano_usd']
             or pilot['receipt'] != {'attempt':first[0], 'state':first[1],
@@ -124,8 +169,12 @@ def recover(root):
                     and record.get('new_sha256') == current and record.get('old_sha256') != current
                     and record.get('failed_pilot_sha256') == digest(directory/'pilot.json')):
                 replacements.append(digest(path))
+        removal = None
         if not replacements:
-            raise DronaError('hidden local replacement of rejected credential required')
+            removals = list(directory.glob('key-removal-*.json'))
+            if len(removals) != 1:
+                raise DronaError('recorded local replacement or single signed key removal required')
+            removal = removal_evidence(removals[0], key.public_key(), snapshot, current)
         target = directory/'auth-recovery'
         # Exclusive directory: failed preparation is preserved, never reset.
         # Before activation load() still sees the old failed pilot. A crash here
@@ -141,6 +190,8 @@ def recover(root):
             'failed_started_sha256':digest(directory/'pilot.started.json'), 'plan_sha256':digest(target/'plan.json'),
             'replacement_records_sha256':sorted(replacements), 'carried_budget':snapshot,
             'scope':'one new pilot permitted; no case adoption, no refund/reset, original evidence untouched'}
+        if removal is not None:
+            activation['key_removal_receipt'] = removal
         # Publish activation only after the complete generation is durable.
         files.sync_directory(target/'cases'); files.sync_directory(target); files.sync_directory(directory)
         temporary = directory/'auth-recovery-active.pending.json'

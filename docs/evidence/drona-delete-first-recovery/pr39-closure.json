@@ -1,0 +1,22 @@
+{
+  "pr": 39,
+  "reviewed_head": "ab5712c6f13a05f4bd3673784770a0ec47f91aac",
+  "merge": "ab8ec0f91f8f9e6b61b05794ef2114c366f42b09",
+  "base_parent": "b61d9188859869ea8bf0cf72d56ea4cddc0cebc6",
+  "tree_equal": true,
+  "main_clean": true,
+  "local_branches": [
+    "main"
+  ],
+  "remote_feature_deleted": true,
+  "tracking_pruned": true,
+  "review": "PASS-with-non-blocking-findings; explicit merge approval",
+  "review_link": "https://github.com/AxeH666/Chakravyuha/pull/39#issuecomment-6407384374",
+  "initial_blocked_link": "https://github.com/AxeH666/Chakravyuha/pull/39#issuecomment-6407337337",
+  "author_full_tests": 413,
+  "reviewer_focused_tests": 33,
+  "native_tests": "No new native execution in PR39; retained evidence replay only",
+  "limitations": "Private verifier replay author-run, operator signatures not independently reverified, full acceptance incomplete",
+  "recorded_ns": 1792984424560508336,
+  "scope": "Historical closure observation at merge time, not current branch inventory"
+}

@@ -49,10 +49,14 @@ def store_key(read_secret=getpass.getpass):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=["store-key", "replace-key", "check"])
+    parser.add_argument("command", choices=["store-key", "replace-key", "remove-rejected-key", "check"])
     args = parser.parse_args()
     try:
-        if args.command in ("store-key", "replace-key"):
+        if args.command == "remove-rejected-key":
+            from chakravyuh.drona_auth_recovery import remove_rejected_key
+            remove_rejected_key(directory())
+            print("Rejected local key removed; signed failure and budget retained. No provider call made.")
+        elif args.command in ("store-key", "replace-key"):
             if args.command == "replace-key":
                 from chakravyuh.drona_auth_recovery import replace_key
                 target = replace_key(directory())

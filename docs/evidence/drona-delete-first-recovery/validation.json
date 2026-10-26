@@ -1,0 +1,28 @@
+{
+  "base": "ab8ec0f91f8f9e6b61b05794ef2114c366f42b09",
+  "checks": [
+    {
+      "command": "/home/axehe/chakravyuha/.venv/bin/python -m unittest discover -s tests -p test_drona_evaluation.py -v",
+      "count": 20,
+      "elapsed_seconds": 21.86,
+      "exit": 0
+    },
+    {
+      "command": "/home/axehe/chakravyuha/.venv/bin/python -m unittest discover -s tests -p test_drona_setup.py -v",
+      "count": 7,
+      "elapsed_seconds": 0.076,
+      "exit": 0
+    }
+  ],
+  "concurrency": "Ran while existing diagnostic native collection advanced through prerequisite/router/business probes; no shared fixture/image state or source changes. The completed supervisor timing cohort predates these tests. Do not claim unqualified benchmark timings for overlapping later probes.",
+  "scope": "Synthetic hermetic tests in isolated worktree; no native fixture or provider call. Full console only in original tool results; partial evaluation tail retained separately. Not independent review or native/provider acceptance.",
+  "source_hashes": {
+    "chakravyuh/drona_auth_recovery.py": "755ac4a47e6c9f332c65bd1e3a5ea19b07e5ae6aae80fc681329b4b3db4be82f",
+    "chakravyuh/drona_setup.py": "d928b95c8d33b1ea318f246a82f169e673058c1d872f3846dfd5eb8098cd8340",
+    "tests/test_drona_evaluation.py": "4784090b917ceda16057a60d08ccf52a7d35a78367e45bf86fefed987567b3e1",
+    "tests/test_drona_setup.py": "41d0ca5151866b4b7cf5101a6838616d08f8c7f144b31e477d4946ddf4d3e90f"
+  },
+  "status": "AUTHOR_FOCUSED_TESTS_PASS",
+  "source_state": "Feature worktree, uncommitted source at validation; hashes bind exact tested files. Documentation changed afterward.",
+  "transcript_scope": "Author observations from tool console; complete console not archived as a public artifact. Independent reviewer must execute focused tests."
+}
