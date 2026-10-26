@@ -290,7 +290,9 @@ try:
     for t in sampler_threads:t.join(25)
     if any(t.is_alive() for t in sampler_threads):raise RuntimeError('sampler failed to finish')
     snapshot('after')
-    report['result']='COLLECTED' if all(r['status']==200 and r['exact'] and r['response_complete'] for r in report['rows']) else 'COLLECTED_WITH_FAILURES'
+    measured_rows=[r for r in report['rows'] if r['label']=='measured']
+    complete=(len(report['rows'])>0 and len(measured_rows)==plan['planned_measured'])
+    report['result']=('COLLECTED' if complete and all(r['status']==200 and r['exact'] and r['response_complete'] for r in report['rows']) else 'COLLECTED_WITH_FAILURES') if complete else 'INCOMPLETE'
 except BaseException as e:
     report['result']='INCOMPLETE';report['error_type']=type(e).__name__;save('failure.private.txt',traceback.format_exc().encode())
 finally:
@@ -322,7 +324,12 @@ finally:
                 for tag,image_id in owned_image_tags.items():
                     if runtime.run('docker','image','inspect',tag,'--format','{{.Id}}')!=image_id:
                         raise RuntimeError('owned build tag changed; refusing image cleanup')
-                    runtime.run('docker','image','rm',tag)
+                    # Remove the exact recorded image ID, not a tag that could be
+                    # retagged between inspection and removal.
+                    runtime.run('docker','image','rm',image_id)
+                    try:still=runtime.run('docker','image','inspect',tag,'--format','{{.Id}}')
+                    except Exception:still=None
+                    if still is not None:raise RuntimeError('owned build tag still present')
                     report['removed_build_tags'].append(tag)
         except Exception as e:report['cleanup_error_type']=type(e).__name__
     report['build_tags_cleanup_verified']=set(report.get('removed_build_tags',[]))==planned_build_tags

@@ -426,6 +426,10 @@
     }
   },
   "retained_non_measured": 72,
+  "cleanup_reconciliation": {
+    "status": "SUPERSEDED_BY_RECONCILIATION",
+    "note": "This pre-fix run's container/network cleanup was verified, but it left its unique build tag chakravyuh-evidence:lp-a57046c843990754 behind. The owned image was later verified by exact ID and removed; the corrected worker removes all run tags. See lp00-validation.json cleanup_reconciliation and execution.md."
+  },
   "product_acceptance": "INCOMPLETE",
   "limits": "Mixed is equal-count routes only when complete; closed-loop throughput excludes setup. Report blocks separately; no full qualification, security or improvement verdict."
 }

@@ -1,6 +1,6 @@
 # Evidence guide
 
-All measurements refer to product source `5e1822e36a76afd64a23b5e3c56ebfafec1796ae` on26 October 2026. These are diagnostics, not replacement acceptance cohorts.
+All measurements refer to product source `5e1822e36a76afd64a23b5e3c56ebfafec1796ae` on 26 October 2026. These are diagnostics, not replacement acceptance cohorts.
 
 | File | Contents |
 |---|---|

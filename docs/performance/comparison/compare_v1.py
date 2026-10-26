@@ -67,6 +67,26 @@ def percentiles(values):
             for name, q in [('p50', .5), ('p95', .95), ('p99', .99), ('max', 1)]}
 
 
+ROUTES = ['customer_read', 'billing_read', 'config_read',
+          'customer_update', 'billing_update', 'config_update']
+
+
+def plan_identities(arguments):
+    return {(route, variant, concurrency, index)
+            for route in ROUTES for variant in ['protected', 'baseline']
+            for concurrency in arguments['concurrency'] for index in range(arguments['count'])}
+
+
+def measured_rows(rows, arguments):
+    measured = [r for r in rows if r['label'] == 'measured']
+    identities = [(r['workload'], r['variant'], r['concurrency'], r['index']) for r in measured]
+    if len(set(identities)) != len(identities):
+        raise ValueError('duplicate measured attempts')
+    if not set(identities) <= plan_identities(arguments):
+        raise ValueError('measured schedule outside signed plan')
+    return measured
+
+
 def summarize(rows, planned):
     if len(rows) > planned or any(not math.isfinite(r['latency_ms']) or r['latency_ms'] < 0 for r in rows):
         raise ValueError('invalid denominator or latency')
@@ -104,29 +124,25 @@ def verified_capture(directory):
 
 def report(directory):
     p, m = verified_capture(directory)
-    measured = [r for r in m['rows'] if r['label'] == 'measured']
-    identities = {(r['workload'], r['variant'], r['concurrency'], r['index']) for r in measured}
-    if len(identities) != len(measured):
-        raise ValueError('duplicate measured attempts')
+    arguments = p['arguments']
+    measured = measured_rows(m['rows'], arguments)
     groups = {}
-    for concurrency in p['arguments']['concurrency']:
+    for concurrency in arguments['concurrency']:
         for variant in ['baseline', 'protected']:
-            for route in ['customer_read', 'billing_read', 'config_read',
-                          'customer_update', 'billing_update', 'config_update', 'mixed']:
+            for route in [*ROUTES, 'mixed']:
                 selected = [r for r in measured if r['variant'] == variant and
                             r['concurrency'] == concurrency and (route == 'mixed' or r['workload'] == route)]
-                denominator = p['arguments']['count'] * (6 if route == 'mixed' else 1)
+                denominator = arguments['count'] * (6 if route == 'mixed' else 1)
                 summary = summarize(selected, denominator)
                 summary['equal_weight_mixed_valid'] = (route == 'mixed' and
-                    all(sum(r['workload'] == name for r in selected) == p['arguments']['count']
-                        for name in ['customer_read', 'billing_read', 'config_read',
-                                     'customer_update', 'billing_update', 'config_update']))
+                    all(sum(r['workload'] == name for r in selected) == arguments['count']
+                        for name in ROUTES))
                 blocks = [b for b in m['blocks'] if b['variant'] == variant and
                           b['concurrency'] == concurrency and (route == 'mixed' or b['workload'] == route)]
                 seconds = sum((b['end_ns'] - b['start_ns']) / 1e9 for b in blocks)
                 summary['successful_throughput_per_second'] = summary['successful'] / seconds if seconds else None
                 groups[f'{concurrency}/{variant}/{route}'] = summary
-    return {'source_revision': p['revision'], 'arguments': p['arguments'],
+    return {'source_revision': p['revision'], 'arguments': arguments,
             'run_result': m['result'], 'cleanup_verified': m['cleanup_verified'],
             'source_unchanged': m['source_unchanged'], 'groups': groups,
             'retained_non_measured': len(m['rows']) - len(measured),
@@ -147,38 +163,37 @@ def verify_step(step, capture):
     expected['concurrency'] = list(map(int, argv[argv.index('--concurrency') + 1:]))
     if p['arguments'] != expected or p['revision'] != step['revision']:
         raise ValueError('capture does not match planned step')
-    if p['source_inputs']['contracts/business-baseline-v1.json'] != step['workload_contract_sha256']:
+    if p['source_inputs'].get('contracts/business-baseline-v1.json') != step['workload_contract_sha256']:
         raise ValueError('capture workload contract mismatch')
     n = 12 * expected['count'] * len(expected['concurrency'])
-    measured = [r for r in m['rows'] if r['label'] == 'measured']
     if p['planned_measured'] != n or m['planned_measured'] != n:
         raise ValueError('capture planned denominator mismatch')
-    allowed = {(route, variant, c, i)
-               for route in ['customer_read', 'billing_read', 'config_read',
-                             'customer_update', 'billing_update', 'config_update']
-               for variant in ['protected', 'baseline'] for c in expected['concurrency']
-               for i in range(expected['count'])}
-    identities = [(r['workload'], r['variant'], r['concurrency'], r['index']) for r in measured]
-    if len(set(identities)) != len(identities) or not set(identities) <= allowed:
-        raise ValueError('capture measured schedule mismatch')
+    if m['result'] not in ('COLLECTED', 'COLLECTED_WITH_FAILURES'):
+        raise ValueError('capture did not complete')
+    measured = measured_rows(m['rows'], expected)
     summary = summarize(measured, n)
     if m['executed_measured'] != summary['executed'] or m['unexecuted_measured'] != summary['unexecuted']:
         raise ValueError('capture executed denominator mismatch')
+    retained = [r for r in m['rows'] if r['label'] != 'measured']
+    non_measured_failures = sum(not (r['status'] == 200 and r['exact'] and r['response_complete'])
+                                for r in retained)
     return {'capture': str(capture), 'manifest_sha256': hashlib.sha256((capture / 'manifest.json').read_bytes()).hexdigest(),
             'result': m['result'], 'source_unchanged': m['source_unchanged'],
-            'cleanup_verified': m['cleanup_verified'], **summary}
+            'cleanup_verified': m['cleanup_verified'], 'non_measured_failures': non_measured_failures, **summary}
 
 
 def aggregate(value, states):
     n = value['planned_measured'] // len(value['steps'])
     result = dict(planned=value['planned_measured'], executed_verified=0, unexecuted_verified=0,
-                  unknown=0, not_started=0, successful_verified=0, failed_verified=0)
+                  unknown=0, not_started=0, successful_verified=0, failed_verified=0,
+                  failed_non_measured=0)
     for state in states:
         if state['state'] == 'verified':
             s = state['summary']
             for key, name in [('executed_verified', 'executed'), ('unexecuted_verified', 'unexecuted'),
                               ('successful_verified', 'successful'), ('failed_verified', 'failed')]:
                 result[key] += s[name]
+            result['failed_non_measured'] += s.get('non_measured_failures', 0)
         else:
             result['not_started' if state['state'] == 'not_started' else 'unknown'] += n
     if sum(result[k] for k in ['executed_verified', 'unexecuted_verified', 'unknown', 'not_started']) != result['planned']:
@@ -186,7 +201,46 @@ def aggregate(value, states):
     return {'schema': 'latency-comparison-aggregate-v1', 'counts': result, 'steps': states,
             'product_acceptance': 'INCOMPLETE',
             'limits': 'Unknown means a started step lacks a verified capture; never call it unexecuted. '
+                      'Non-measured failures are retained separately and are unknown for unverified steps. '
                       'Aggregate latency is intentionally not pooled across source revisions/blocks.'}
+
+
+def run_one(step, output, index, states, save, worker_sha256, timeout=1800):
+    """Run one planned step; a timeout/error preserves unknown state and marker."""
+    states[index]['state'] = 'started_unverified'
+    save()
+    stdout = output / f'step-{index}.stdout'
+    try:
+        with stdout.open('xb') as out, (output / f'step-{index}.stderr').open('xb') as err:
+            # A timeout preserves the marker/state for exact owned recovery. No next step.
+            result = subprocess.run(step['argv'], cwd=step['directory'], stdout=out, stderr=err, timeout=timeout)
+        states[index]['exit_code'] = result.returncode
+        events = []
+        for line in stdout.read_text().splitlines():
+            try:
+                event = json.loads(line)
+            except ValueError:
+                continue
+            if isinstance(event, dict):
+                events.append(event)
+        runs = {e['run'] for e in events if 'run' in e}
+        if len(runs) != 1:
+            raise ValueError('missing or ambiguous capture path')
+        capture = Path(runs.pop())
+        shared = Path(git(Path(step['directory']), 'rev-parse', '--path-format=absolute', '--git-common-dir')).parent
+        if capture.parent != shared / '.local/latency-program-20261026' or not capture.name.startswith('compare-'):
+            raise ValueError('unexpected capture path')
+        summary = verify_step(step, capture)
+        if verified_capture(capture)[0]['harness_sha256'] != worker_sha256:
+            raise ValueError('worker hash mismatch')
+        states[index].update(state='verified', summary=summary)
+        save()
+        if result.returncode or not summary['cleanup_verified'] or not summary['source_unchanged'] or not summary['complete']:
+            raise RuntimeError('incomplete step; comparison stopped')
+    except BaseException as error:
+        states[index]['error_type'] = type(error).__name__
+        save()
+        raise
 
 
 def main():
@@ -226,33 +280,7 @@ def main():
     for index, step in enumerate(value['steps']):
         if hashlib.sha256((HERE / 'worker_v1.py').read_bytes()).hexdigest() != value['worker_sha256']:
             raise RuntimeError('comparison worker changed')
-        states[index]['state'] = 'started_unverified'
-        save_aggregate()
-        stdout = args.output / f'step-{index}.stdout'
-        try:
-            with stdout.open('xb') as out, (args.output / f'step-{index}.stderr').open('xb') as err:
-                # A timeout preserves the marker/state for exact owned recovery. No next step.
-                result = subprocess.run(step['argv'], cwd=step['directory'], stdout=out, stderr=err, timeout=1800)
-            states[index]['exit_code'] = result.returncode
-            events = [json.loads(line) for line in stdout.read_text().splitlines()]
-            runs = {e['run'] for e in events if 'run' in e}
-            if len(runs) != 1:
-                raise ValueError('missing or ambiguous capture path')
-            capture = Path(runs.pop())
-            shared = Path(git(Path(step['directory']), 'rev-parse', '--path-format=absolute', '--git-common-dir')).parent
-            if capture.parent != shared / '.local/latency-program-20261026' or not capture.name.startswith('compare-'):
-                raise ValueError('unexpected capture path')
-            summary = verify_step(step, capture)
-            if verified_capture(capture)[0]['harness_sha256'] != value['worker_sha256']:
-                raise ValueError('worker hash mismatch')
-            states[index].update(state='verified', summary=summary)
-            save_aggregate()
-            if result.returncode or not summary['cleanup_verified'] or not summary['source_unchanged'] or not summary['complete']:
-                raise RuntimeError('incomplete step; comparison stopped')
-        except BaseException as error:
-            states[index]['error_type'] = type(error).__name__
-            save_aggregate()
-            raise
+        run_one(step, args.output, index, states, save_aggregate, value['worker_sha256'])
 
 
 if __name__ == '__main__':

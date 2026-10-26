@@ -1,4 +1,6 @@
 """Measurement accounting tests; doubles are not native security evidence."""
+import subprocess
+import sys
 import tempfile
 import unittest
 import hashlib
@@ -24,11 +26,42 @@ class AccountingTests(unittest.TestCase):
                         artifact_sha256={})
         write('manifest.json', manifest, b'CHAKRA-DEEP-LATENCY-RUN-v1\0')
 
+    def step_fixture(self, **overrides):
+        rows = [dict(workload=route, variant=variant, concurrency=1, index=0,
+                     status=200, exact=True, response_complete=True, latency_ms=1 + len(route),
+                     label='measured')
+                for route in comparison.ROUTES for variant in ['protected', 'baseline']]
+        rows.append(dict(workload='customer_read', variant='protected', concurrency=1, index=0,
+                         status=200, exact=True, response_complete=True, latency_ms=1, label='warmup'))
+        arguments = dict(revision='a' * 40, side='before', block=0, mode='ordinary', internal=False,
+                         cold_cycles=0, count=1, seed=7, topology='resource', concurrency=[1])
+        plan = dict(revision='a' * 40,
+                    source_inputs={'contracts/business-baseline-v1.json': 'c' * 64},
+                    arguments=arguments, planned_measured=12)
+        manifest = dict(rows=rows, blocks=[], result='COLLECTED', cleanup_verified=True,
+                        source_unchanged=True, planned_measured=12, executed_measured=12,
+                        unexecuted_measured=0)
+        argv_values = dict(mode='ordinary', revision='a' * 40, side='before', block=0, seed=7,
+                           topology='resource', count=1, concurrency='1')
+        argv = ['worker_v1.py']
+        for name in ['mode', 'revision', 'side', 'block', 'seed', 'topology', 'count', 'concurrency']:
+            argv.extend(['--' + name, str(argv_values[name])])
+        plan.update(overrides.pop('plan', {}))
+        manifest.update(overrides.pop('manifest', {}))
+        argv_values.update(overrides.pop('argv', {}))
+        step = dict(revision='a' * 40, side='before', block=0, workload_contract_sha256='c' * 64)
+        step.update(overrides.pop('step', {}))
+        argv = ['worker_v1.py']
+        for name in ['mode', 'revision', 'side', 'block', 'seed', 'topology', 'count', 'concurrency']:
+            argv.extend(['--' + name, str(argv_values[name])])
+        step['argv'] = argv
+        assert not overrides
+        return plan, manifest, step
+
     def test_report_complete_incomplete_and_duplicate_signed_rows(self):
         rows = [dict(workload=route, variant=variant, concurrency=1, index=i,
                      status=200, exact=True, response_complete=True, latency_ms=i + 1, label='measured')
-                for route in ['customer_read', 'billing_read', 'config_read',
-                              'customer_update', 'billing_update', 'config_update']
+                for route in comparison.ROUTES
                 for variant in ['protected', 'baseline'] for i in range(2)]
         plan = dict(revision='a' * 40, source_inputs={}, arguments=dict(concurrency=[1], count=2))
         manifest = dict(rows=rows, blocks=[], result='COLLECTED', cleanup_verified=True, source_unchanged=True)
@@ -50,6 +83,87 @@ class AccountingTests(unittest.TestCase):
             self.capture(root, plan, manifest)
             with self.assertRaisesRegex(ValueError, 'duplicate measured attempts'):
                 comparison.report(root)
+            rows.pop()
+            rows[0] = dict(rows[0], index=2)
+            self.capture(root, plan, manifest)
+            with self.assertRaisesRegex(ValueError, 'measured schedule outside signed plan'):
+                comparison.report(root)
+
+    def test_verify_step_accepts_only_its_own_signed_schedule(self):
+        plan, manifest, step = self.step_fixture()
+        with tempfile.TemporaryDirectory() as name:
+            root = Path(name)
+            self.capture(root, plan, manifest)
+            summary = comparison.verify_step(step, root)
+            self.assertTrue(summary['complete'])
+            self.assertEqual(summary['executed'], 12)
+            self.assertEqual(summary['non_measured_failures'], 0)
+            for label, mutation in [
+                    ('side', {'step': dict(side='after')}),
+                    ('block', {'step': dict(block=1)}),
+                    ('revision', {'step': dict(revision='b' * 40)}),
+                    ('seed', {'argv': dict(seed=8)}),
+                    ('count', {'argv': dict(count=2)}),
+                    ('topology', {'argv': dict(topology='pressure')}),
+                    ('concurrency', {'argv': dict(concurrency='2')}),
+            ]:
+                with self.subTest(label):
+                    _, manifest_bad, step_bad = self.step_fixture(**mutation)
+                    self.capture(root, plan, manifest_bad)
+                    with self.assertRaisesRegex(ValueError, 'capture does not match planned step'):
+                        comparison.verify_step(step_bad, root)
+            for label, mutation, message in [
+                    ('contract', {'step': dict(workload_contract_sha256='d' * 64)},
+                     'capture workload contract mismatch'),
+                    ('result', {'manifest': dict(result='INCOMPLETE')}, 'capture did not complete'),
+                    ('planned', {'plan': dict(planned_measured=13),
+                                 'manifest': dict(planned_measured=13)}, 'capture planned denominator mismatch'),
+                    ('executed', {'manifest': dict(executed_measured=11)},
+                     'capture executed denominator mismatch'),
+            ]:
+                with self.subTest(label):
+                    plan_bad, manifest_bad, step_bad = self.step_fixture(**mutation)
+                    self.capture(root, plan_bad, manifest_bad)
+                    with self.assertRaisesRegex(ValueError, message):
+                        comparison.verify_step(step_bad, root)
+            duplicate = dict(manifest['rows'][0])
+            manifest_bad = dict(manifest, rows=[*manifest['rows'], duplicate])
+            self.capture(root, plan, manifest_bad)
+            with self.assertRaisesRegex(ValueError, 'duplicate measured attempts'):
+                comparison.verify_step(step, root)
+            outside = [dict(row, index=1) for row in manifest['rows']]
+            self.capture(root, plan, dict(manifest, rows=outside))
+            with self.assertRaisesRegex(ValueError, 'measured schedule outside signed plan'):
+                comparison.verify_step(step, root)
+
+    def test_non_measured_failures_are_counted_separately(self):
+        plan, manifest, step = self.step_fixture()
+        manifest['rows'][-1].update(status=429, exact=False)
+        with tempfile.TemporaryDirectory() as name:
+            root = Path(name)
+            self.capture(root, plan, manifest)
+            summary = comparison.verify_step(step, root)
+            self.assertEqual(summary['non_measured_failures'], 1)
+            value = dict(planned_measured=12, steps=[{}])
+            counts = comparison.aggregate(value, [dict(state='verified', summary=summary)])['counts']
+            self.assertEqual(counts['failed_verified'], 0)
+            self.assertEqual(counts['failed_non_measured'], 1)
+
+    def test_timeout_preserves_unknown_state(self):
+        value = dict(planned_measured=12, steps=[{}])
+        states = [dict(state='not_started')]
+        saves = []
+        with tempfile.TemporaryDirectory() as name:
+            step = dict(argv=[sys.executable, '-c', 'import time; time.sleep(5)'], directory=name)
+            with self.assertRaises(subprocess.TimeoutExpired):
+                comparison.run_one(step, Path(name), 0, states, lambda: saves.append(1),
+                                   'a' * 64, timeout=.05)
+        self.assertEqual(states[0]['state'], 'started_unverified')
+        self.assertEqual(states[0]['error_type'], 'TimeoutExpired')
+        self.assertTrue(saves)
+        counts = comparison.aggregate(value, states)['counts']
+        self.assertEqual(counts['unknown'], 12)
+        self.assertEqual(counts['not_started'], 0)
 
     def test_aggregate_keeps_unknown_and_not_started_separate(self):
         value = dict(planned_measured=60, steps=[{}] * 6)
@@ -57,7 +171,7 @@ class AccountingTests(unittest.TestCase):
                   dict(state='verified', summary=dict(executed=7, unexecuted=3, successful=6, failed=1))]
         self.assertEqual(comparison.aggregate(value, states)['counts'],
             dict(planned=60, executed_verified=7, unexecuted_verified=3, unknown=10,
-                 not_started=40, successful_verified=6, failed_verified=1))
+                 not_started=40, successful_verified=6, failed_verified=1, failed_non_measured=0))
 
     def test_capture_signature_and_artifact_tampering(self):
         with tempfile.TemporaryDirectory() as name:

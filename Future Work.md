@@ -929,3 +929,15 @@ Router cleanup follow-up — **NOT TESTED** final independent review/merge of th
 daemon. Native47+9 controls and36 focused tests passed; initial harness failure
 retained. Prerequisite: final pushed-head review, then sequential merge/cleanup.
 Full acceptance and unexecuted remaining scenarios stay incomplete.
+
+LP-00 comparison follow-up — 26 October 2026. The paired comparison harness is
+evidence tooling only; full benchmark, G16 and offered-load qualification remain
+LP-07 work. Historical private research re-verification compares recorded
+`source_inputs` against the current product checkout, so it will naturally fail
+once LP-01 changes product source. `verify_research.py --source-root PATH` now
+accepts a frozen checkout, but no separate frozen `5e1822e` copy is retained by
+default. **DEFERRED:** retain or reconstruct a frozen `5e1822e` product tree for
+historical private re-verification after product changes. Prerequisites: a
+trusted local copy or Git worktree at the recorded revision; independent custody
+and standard-Linux evidence remain unavailable as already recorded. No acceptance
+or latency result follows from LP-00 smoke counts.

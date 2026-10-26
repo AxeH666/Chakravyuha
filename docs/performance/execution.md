@@ -98,8 +98,34 @@ ID-checked removal and require complete responses in block success counts.
 L5/L6/L7: document absolute shared capture paths, reject self-comparisons, bound
 coordinator step lifetime and preserve unknown state after a timeout.
 
-Ten accounting/report/verification tests and the strengthened public/private
+Thirteen accounting/report/verification tests and the strengthened public/private
 research verifier pass. The complete six-step coordinator exercise passed with
 all six signed steps verified and exact cleanup, validating pairing and aggregate
 reports only; it does not claim a speedup. Final-head independent review of the
 corrected head is required before merge.
+
+## Final-head review corrections (round two)
+
+The first final-head review returned BLOCKED on three evidence-integrity findings;
+no product-source or fixture-control defect was found. B1: the record claimed
+signed-step-binding test coverage that did not exercise `verify_step`; direct
+acceptance and rejection tests now cover side, block, revision, seed, count,
+topology, concurrency, workload contract, planned/executed denominators, duplicate
+and out-of-range schedules, and non-completed results, plus a real subprocess
+timeout that preserves unknown state. B2: the proof relabeled native evidence to a
+records-only head; the paired smoke is re-run at the final executable revision and
+the proof states that revision exactly. B3: private research verification did not
+link the signed plan to the manifest; it now checks the recorded plan hash, plan
+revision/source inputs and manifest plan hash, and unsafe artifact/source path
+names are rejected.
+
+Non-blocking corrections: retained non-measured failures are reported separately
+(`failed_non_measured`) instead of disappearing from aggregate failures; standalone
+`report` rechecks measured identities against its signed schedule while remaining
+distinct from coordinator step binding; the README states that worker signatures
+are self-signed rather than independent custody; the historical smoke report links
+its stale-tag reconciliation; the coordinator tolerates non-event stdout lines; a
+zero-row worker result cannot be `COLLECTED`; images are removed by recorded ID and
+rechecked absent; and `verify_research.py` accepts a frozen `--source-root` for
+future historical checks. A `Future Work.md` entry records the frozen-checkout
+prerequisite. Test count is now thirteen.

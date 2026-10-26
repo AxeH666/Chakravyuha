@@ -34,7 +34,7 @@
       "logs": ".local/latency-program-20261026/lp00-unit-corrected.stderr"
     },
     "comparison_accounting": {
-      "tests": 10,
+      "tests": 13,
       "result": "PASS"
     }
   },
