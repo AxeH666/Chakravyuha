@@ -1208,3 +1208,14 @@ separate; failed synthetic rows remain in their denominators. The original opera
 approval envelopes are unavailable, so signed broker assertions do not independently
 re-verify operator signatures. Current correction/review is IN PROGRESS; broader
 updated scorecard and acceptance remain incomplete. See `docs/scorecard-policy-binding.md`.
+
+PR39 initial review BLOCKED exact `923418d`: F1 found the archived policy-v3
+verification caller now rejects its cohort under the historical default. Corrected
+version explicitly selects v3; original program/index/results remain unchanged.
+Actual full supervisor-verifier branch re-execution on its original private fixture
+returned VERIFIED (173 source inputs,100local/100remote/500benign). F2 late dispatch
+followed by repeat verification is corrected by requiring dispatch before the first
+matching verification, with a retained-failure regression. Original BLOCKED review
+and pre-correction outputs are retained; final-head review remains pending.
+See `docs/scorecard-policy-binding.md`. These are reconciliation corrections,
+not new native security qualification or independent operator-signature proof.

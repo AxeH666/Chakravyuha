@@ -877,3 +877,11 @@ signature re-verification claim would require those envelopes and trusted approv
 key bindings. Historical policy-v2 results must remain historical, and no missing
 native evidence may be filled with synthetic unit mutations. Details and retained
 before/after observations: `docs/scorecard-policy-binding.md`.
+
+FW-07 / PR39 review correction: initial `923418d` BLOCKED on the archived v3 caller.
+A versioned explicit-v3 verifier now completes its actual supervisor branch with
+173 original source hashes and unchanged100/100/500 observations; original archived
+bytes/results preserved. Late-dispatch ordering correction and inverse-policy
+regression are added. Full qualification stays **NOT TESTED** pending the requirements
+above; independent review of corrected source is still required. No native controls
+or accepted thresholds changed. `docs/scorecard-policy-binding.md` records supersession.

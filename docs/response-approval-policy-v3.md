@@ -216,3 +216,12 @@ suite ran at a later documentation commit. Native runs used WSL2/Docker Desktop,
 with the existing CEO demonstration unchanged. The archive/raw-report scan
 checked 1, 877 known dedicated/owned-fixture secret values with zero matches;
 this is a bounded scan, not a universal secret detector.
+
+PR39 verifier compatibility: the archived provenance verifier's supervisor branch
+used the scorecard's historical-default policy. It is preserved unchanged; current
+reconciliation must use the explicitly selected v3 policy in the
+[versioned verifier](evidence/scorecard-policy-binding/remediation/verify-policy-v3-native-v2.py).
+Its [regression/index](evidence/scorecard-policy-binding/remediation/index.json)
+retains the old/new hashes and actual re-verification against the original private
+fixture. This supersedes the caller for current evaluator use, not the historical
+native observations or their pinned source. No new native acceptance is claimed.

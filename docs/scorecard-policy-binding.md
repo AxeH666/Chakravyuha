@@ -61,8 +61,40 @@ G01 needs qualifying trigger/approval-context evidence; local operator-fixture
 latency cannot establish unattended containment. No thresholds, failed samples,
 locked documents or native enforcement controls change in this component.
 
-The author ran 31 focused and 411 full unit tests successfully; exact commands,
+At the first reviewed head, the author ran 31 focused and 411 full unit tests successfully; exact commands,
 raw outputs and source hashes are indexed with the differential. These are not
 native acceptance checks. Final pushed-head independent review is required before merge. Full acceptance
 remains INCOMPLETE. The live-model credential replacement, standard Linux and
 independent custody prerequisites remain unresolved.
+
+## Initial review and corrections
+
+The [first independent review](reviews/pr39-first-independent-review.md) BLOCKED
+head `923418d` on a missed caller: the preserved PR36 policy-v3 verifier still used
+the historical-default API. It now fails closed under the new evaluator. The old
+verifier and its pinned index/results remain unchanged historical artifacts.
+Use the [versioned verifier](evidence/scorecard-policy-binding/remediation/verify-policy-v3-native-v2.py)
+for the retained policy-v3 private fixture. It explicitly selects policy v3 and
+writes a new exclusive output name, preserving every original result. Its only
+changes from the archived program are the explicit policy import/call and output
+filename. The [remediation index](evidence/scorecard-policy-binding/remediation/index.json)
+binds both program hashes and the actual author-run `supervisor_probe` regression:
+173 producer inputs, signed plan/artifact/journal checks, 100 local and 100 remote
+outcomes, and 500 benign rows reverified. This requires the original restrictive
+private layout; the public differential above remains the portable replay.
+The `remote_operator_signatures` field inherited from the old verifier counts
+reported broker approval authorities, not independent operator-signature checks.
+
+The reviewer also demonstrated that a late dispatch followed by repeat verification
+could pass the first implementation's use of the last verification. Dispatch must
+now precede the **first matching verification**; legitimate later reconciliation
+remains valid. A re-signed regression retains one failure for the late-dispatch
+case. Another regression refuses a historical v2 cohort under an expected v3 policy.
+The initial evidence/results remain at their original paths; corrected source
+hashes, differential and test outputs are versioned in the remediation directory.
+Fresh final-head review remains required; the initial BLOCKED verdict is retained.
+
+Corrected source passes all413 unit tests (including33 scorecard tests). The
+unchanged reviewer ordering probe now reports99/100 with one failure. Exact source
+hashes, raw outputs and the versioned-verifier regression are retained in the
+remediation index. The read-only differential still preserves all20 historical gates.

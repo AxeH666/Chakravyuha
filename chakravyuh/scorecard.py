@@ -119,7 +119,7 @@ def native_supervisor(report, *, expected_policy=SUPERVISOR_POLICY_V2):
         verified_sequences = [e['sequence'] for e in events if e['state'] == 'verified'
                               and sha(canonical(e['detail'])) == digest]
         approved_at = min(e['sequence'] for e in approvals)
-        verified_at = max(verified_sequences, default=0)
+        verified_at = min(verified_sequences, default=0)
         return any(approved_at < e['sequence'] < verified_at for e in executions)
     for group, count in (('local', 100), ('remote', 100), ('benign', 500)):
         rows = report[group]

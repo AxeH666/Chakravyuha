@@ -1,0 +1,61 @@
+{
+  "schema": "scorecard-policy-remediation-index-v1",
+  "scope": "Versioned correction; original first-head artifacts retained; no native rerun",
+  "artifacts": [
+    {
+      "path": "docs/evidence/scorecard-policy-binding/remediation/full.stderr",
+      "bytes": 62365,
+      "sha256": "d965f80074f748aa81188d9b13322872d1f7c3907aa19fe32f8b16da94e72714"
+    },
+    {
+      "path": "docs/evidence/scorecard-policy-binding/remediation/full.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/evidence/scorecard-policy-binding/remediation/qualification-verification-policy-binding.json",
+      "bytes": 4715,
+      "sha256": "d4b7b7e35cf283dcb065d208fcca290e162c9da1d392fb950c4f5d90a97ff4bb"
+    },
+    {
+      "path": "docs/evidence/scorecard-policy-binding/remediation/result.json",
+      "bytes": 14760,
+      "sha256": "96a142a881ff694bef9167571d173e4f7e514e2edb1fa49371c7c7f13b681d8c"
+    },
+    {
+      "path": "docs/evidence/scorecard-policy-binding/remediation/reviewer-order-after.stdout",
+      "bytes": 808,
+      "sha256": "0de3a8de09bbded333ecc4f1144c9a7d796d9fe600b2bcb0a620cbad9a72cec4"
+    },
+    {
+      "path": "docs/evidence/scorecard-policy-binding/remediation/reviewer-order-before.stdout",
+      "bytes": 817,
+      "sha256": "50839d59e5786e465e0c05917fe194bd17792c3f84fcd2e7e7544551af1d0a89"
+    },
+    {
+      "path": "docs/evidence/scorecard-policy-binding/remediation/reviewer-order-probe.py",
+      "bytes": 2453,
+      "sha256": "37372931ed1e35a1366d1f27be59200d0803c2872b8d7563d19f3ac717d72af7"
+    },
+    {
+      "path": "docs/evidence/scorecard-policy-binding/remediation/validation.json",
+      "bytes": 2128,
+      "sha256": "03eb90299ba90bd1649b6f562de25ddac486efc758fe27c46e56dac8a3d651fa"
+    },
+    {
+      "path": "docs/evidence/scorecard-policy-binding/remediation/verify-policy-v3-native-v2.py",
+      "bytes": 13072,
+      "sha256": "92d87c20024fd60cbc83c63b38d0eeb2a08672af1967eea706a09bd15dbf8f32"
+    },
+    {
+      "path": "docs/evidence/scorecard-policy-binding/remediation/versioned-verifier.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/evidence/scorecard-policy-binding/remediation/versioned-verifier.stdout",
+      "bytes": 3280,
+      "sha256": "210949c7955ed82c637c77d6852d62357d484ce778c0c35e8bd1457a5fd7860b"
+    }
+  ]
+}

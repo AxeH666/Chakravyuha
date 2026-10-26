@@ -1072,3 +1072,18 @@ Focused31 and full411 unit tests PASS (full suite includes focused checks at the
 final code hashes). Final pushed-head independent review pending.
 See `docs/scorecard-policy-binding.md`. Broader scorecard, original applicable
 G01–G20/A–T/BO, live DRONA and final benchmark/CEO deliverables remain open.
+
+PR39 first DeepSeek review BLOCKED exact `923418d` on the preserved v3 verifier's
+implicit historical-policy call; independent31-test replay passed but does not
+resolve that compatibility failure. Versioned verifier now explicitly selects v3
+and writes a new output, preserving old program/results. Actual supervisor-branch
+re-verification PASS (173 original source inputs,100/100/500). A second correction
+requires dispatch before first matching verification; two new regressions cover
+late dispatch/repeat verification and v2-under-v3 rejection. Original review/evidence
+retained. Updated suite and final-head review follow; full acceptance stays incomplete.
+
+PR39 corrected source validation:413 full unit tests PASS, unchanged reviewer F2
+probe now99/100 with one retained failure, public differential PASS and all20
+historical gate records unchanged. New source hashes/results are versioned in
+`docs/evidence/scorecard-policy-binding/remediation/index.json`. Final pushed-head
+review remains pending; no new native enforcement run is claimed.

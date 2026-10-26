@@ -59,6 +59,10 @@ class SupervisorPolicyTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             native_supervisor(self.current)
 
+    def test_historical_cohort_cannot_claim_current_policy(self):
+        with self.assertRaises(ValueError):
+            self.current_result(self.legacy)
+
     def test_unknown_expected_policy_never_falls_back(self):
         for policy in ('f' * 64, None, []):
             with self.subTest(policy=policy), self.assertRaises(ValueError):
@@ -117,6 +121,20 @@ class SupervisorPolicyTests(unittest.TestCase):
     def test_signed_dispatch_requires_the_cohort_action(self):
         report = copy.deepcopy(self.current)
         self.first_events(report, 'executing')[0]['detail']['action'] = 'stop_instance'
+        self.resign(report)
+        self.assertEqual(self.current_result(report)['remote']['successes'], 99)
+
+    def test_signed_dispatch_after_verification_does_not_authorize_it(self):
+        report = copy.deepcopy(self.current)
+        request = report['remote'][0]['request_id']
+        dispatch = next(e for e in report['journal'] if
+                        e['value']['request_id'] == request and e['value']['state'] == 'executing')
+        verified = next(e for e in report['journal'] if
+                        e['value']['request_id'] == request and e['value']['state'] == 'verified')
+        report['journal'].remove(dispatch)
+        index = report['journal'].index(verified)
+        report['journal'].insert(index + 1, dispatch)
+        report['journal'].insert(index + 2, copy.deepcopy(verified))
         self.resign(report)
         self.assertEqual(self.current_result(report)['remote']['successes'], 99)
 
