@@ -129,3 +129,15 @@ separate; no full benchmark or complete acceptance is claimed. See
 The full resource rerun is preceded by a separately reproduced failure-row
 retention defect. Live DRONA still awaits a replacement key after the retained
 401 pilot; no new DRONA provider calls were made.
+
+
+Full resource qualification at merged `70abdbd` is now complete as a component:
+83 checks,12000 measured requests,100revocations and100tamper trials. The overhead
+target stillFAILS (152.273248/8.784702ms p95;1633.391%). Original startup/capture/
+verifier failures and separate current-source profiles remain preserved; no
+formal benchmark/fullG16 claimed. [Report and evidence](full-resource-qualification.md)
+records exact counts, post-run receipt limitations, source/cleanup, measured
+latency attribution and remaining prerequisites. PR37 is merged and cleaned;
+its [final independent review](reviews/pr37-final-independent-review.md) supersedes
+prior pending wording. Continue remaining qualification under EA-01 without
+removing failed targets. No new DRONA calls; replacement dedicated key still pending.
