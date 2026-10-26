@@ -269,14 +269,16 @@ Corrected measurements at exact executable revisions:
   −9.4 ms); p95 within block noise. Native connection diagnostic unchanged
   and valid: authorizer→OPA connections 3.0/request → 0.067/request with
   denials, OPA-outage fail-closed and recovery preserved.
-- LP-02 delta (`5e68e03` vs `6eeb0db3`),
-  [record](comparison/lp02-comparison.json): 7,200/7,200 verified, zero
+- LP-02 delta (`5e68e03` vs `78e06a08aa5ac23fe392f1acb1cd275d1ce67eb2`,
+  re-run after the B1/B2 fixes so the measured bytes are the reviewed bytes;
+  [record](comparison/lp02-comparison.json)): 7,200/7,200 verified, zero
   failures, sources frozen, exact owned cleanup; protected p50 improved in
-  all three paired blocks (−0.6 to −6.3 ms); native `xact_commit` deltas
-  fell by ~2,000–2,200 per step (≈3 fewer commits per protected request,
-  matching the plan's "up to three fewer commit calls").
+  all three paired blocks (−3.2 to −6.2 ms) AND protected p95 improved in
+  all three (−3.9 to −5.0 ms), with tight per-block variance; native
+  `xact_commit` deltas fell by ~2,000–2,200 per step (≈3 fewer commits per
+  protected request, matching the plan's "up to three fewer commit calls").
 
-Still honest: these are fixture measurements with block dispersion of the
-same magnitude as the deltas; no G16, security or acceptance verdict exists.
-G16 remains FAIL on the frozen original full benchmark. LP-07 offered-load
-qualification and the concurrency-2/4 contention diagnostics remain required.
+Still honest: these are small fixture deltas with real block dispersion, not
+a qualified result; no G16, security or acceptance verdict exists. G16 remains
+FAIL on the frozen original full benchmark. LP-07 offered-load qualification
+and the concurrency-2/4 contention diagnostics remain required.
