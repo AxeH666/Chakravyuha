@@ -1163,9 +1163,9 @@ native probes: resource_fault_probe/session_probe/response_probe PASS;
 resource_probe at full scale fails on this head (single 0.5s pool-margin
 timeout per ~12.5k observations, three of three runs; recorded as a bounded
 limitation in LIMITATIONS.md), corrected paired measurement 7,200/7,200 verified
-with protected p50 −3.2 to −6.2 ms and p95 −3.9 to −5.0 ms improving in all
-paired blocks, and native `xact_commit` reductions of ~2,000–2,200 per step
-(≈3 fewer commits per protected request). No G16 or acceptance claim; deltas
+at the reviewed head with protected p50 −4.0 to −7.0 ms and p95 −0.7 to
+−12.0 ms improving in all paired blocks, and native `xact_commit` reductions
+of ~2,400 per step (≈3 fewer commits per protected request). No G16 or acceptance claim; deltas
 are small against fixture dispersion. LP-03 next; LP-04 adoption requires
 PA-07. Historical G16 remains FAIL; full acceptance INCOMPLETE.
 Current evidence, checks and limitations belong in
