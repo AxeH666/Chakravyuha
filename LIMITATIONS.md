@@ -1180,3 +1180,12 @@ normal workload latency is not corrected. Under EA-01 continue remaining valid
 qualification rather than weaken security to satisfy overhead. Follow-up: retained
 root causes, data, exact scopes and prerequisites in `docs/full-resource-qualification.md`
 and `docs/evidence/full-resource-qualification/index.json`; publication review pending.
+
+
+PR38 first review at `470723a` BLOCKED on verification, no confirmed blocking
+content defect. Exact reviewer program272/274PASS; two failed scan-equality
+predicates compare different input scopes. Both failures/scans retained, precise
+invocation provenance and reproducible profile totals now added. Collector
+checkpoint comes from the same bundle: consistency is not whole-tail rollback
+resistance. Initial payload staging diff was not retained and is not a committed-
+head proof. Fresh exact-head review remains required; no acceptance status changes.

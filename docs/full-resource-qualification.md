@@ -15,7 +15,9 @@ give compressed and uncompressed hashes. Run
 verify published signatures, original Git source hashes, all measured metrics,
 sample/receipt/collector links and preserved failures. It starts no containers
 and reads no private fixtures. Its PASS means evidence consistency; it still
-reports latency FAIL and explicitly excludes private raw-audit/database proof. Raw Vault audit, database files, host
+reports latency FAIL and explicitly excludes private raw-audit/database proof.
+Use the repository's pinned `.venv` with its application dependencies; this is
+not a dependency-free standalone program. Raw Vault audit, database files, host
 observations, credentials and private diagnostic logs remain in restrictive
 ignored storage. The index explicitly identifies this publication boundary.
 
@@ -93,6 +95,19 @@ sample and audit-pair checks. This is one author verification program, not 53,42
 independent security tests. Its exact snapshot requires the private historical
 directory layout. All signatures are same-host signatures, not independent custody.
 
+The collector verification uses the checkpoint supplied by the same bundle.
+Together with its Git-bound hash this establishes internal artifact consistency,
+not independent authorship or resistance to coordinated whole-tail rollback.
+
+The historical payload scan and final staged-diff scan cover different bytes.
+`scan-invocations.json` retains exact commands, input order, both hashes and their
+limits. The initial payload scan includes 47 raw inputs and an earlier staging
+diff that was not separately retained; it is not claimed to bind a committed
+head. The separate final-diff hash matches committed head `470723a` exactly,
+as recomputed by the reviewer's unchanged program. Both producer scans found
+zero matches among 2,163 known values. A new head needs its own final scan;
+these records do not claim universal secret absence or independent execution.
+
 ## Startup failures and separate profiling
 
 The first full attempt failed before application requests: Docker Desktop could
@@ -128,6 +143,11 @@ they do not demonstrate a causal speedup or authorize removing grant revocation,
 positive authority controls, transaction fences or durable audit/journal writes.
 Prior pressure-topology profiles and reduced cohorts remain separate.
 
+The public verifier reproduces each reported total from the retained function
+entries, selects execution profiles by `resource_access.prepare`, and prints
+the totals and native handshake count. It checks the exact reported values;
+it does not sum nested costs into an invented request latency.
+
 ## Disposition and remaining work
 
 PR37 is merged and cleaned after final-head DeepSeek approval; the
@@ -135,6 +155,12 @@ PR37 is merged and cleaned after final-head DeepSeek approval; the
 earlier pending-review wording. This evidence/report component has no production,
 test, threshold, workload-contract or enforcement change. Independent review of
 its publication and bounded dispositions remains pending.
+
+The [first PR38 review](reviews/pr38-first-independent-review.md) requested
+additional verification. The unchanged reviewer program passed272/274 predicates;
+only its two scan-equality checks failed because their byte scopes differ.
+That original result remains. The invocation records, executable profile
+derivation and checkpoint clarification are remediation, awaiting fresh review.
 
 Under EA-01, continue independently valid acceptance and recovery work while
 retaining FW-09/G16 latency FAIL, FW-12 startup reliability, FW-10 telemetry

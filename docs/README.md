@@ -93,3 +93,5 @@ the same repository account.
 - [Full resource qualification](full-resource-qualification.md): original full-count CRUD/revocation/tamper cohort, retained failures, post-run receipt provenance, measured latency FAIL and separate current-source profiles.
 - [Full resource evidence index](evidence/full-resource-qualification/index.json): source-bound public artifacts and explicit private-surface omissions for five separate runs.
 - [PR37 final independent review and closure](reviews/pr37-final-independent-review.md): final exact-head approval, primary-executed reviewer checks, merge/cleanup and retained limitations.
+
+- [PR38 first review and remediation](reviews/pr38-first-independent-review.md): original verification block, unchanged reviewer program and two retained scan-scope failures; final-head review remains pending.

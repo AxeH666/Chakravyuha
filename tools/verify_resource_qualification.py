@@ -170,14 +170,49 @@ def main():
     profile = manifests[PROFILES[1]]
     require(profile['only_command_changed'] and len(profile['profiled_rows']) == 18 and all(r.get('status') == 200 and r['exact'] for r in profile['profiled_rows']), 'separate instrumented profile outcomes')
     require(len(profile['profiles']) == 38 and len(profile['readiness_rows']) == 1, 'profile accounting')
+    execution_profiles = [p for p in profile['profiles'] if any(
+        '/resource_access.py:' in r['function'] and r['function'].endswith(':prepare')
+        for r in p['retained_functions'])]
+    require(len(execution_profiles) == 19, 'profile execution subset including readiness')
+    profile_totals = {}
+    for label, fragment, ending in (
+            ('vault_call', '/chakravyuh/vault.py:', ':call'),
+            ('database_wait', '/psycopg/connection.py:', ':wait'),
+            ('resource_prepare', '/resource_access.py:', ':prepare'),
+            ('native_tls_handshake', "<method 'do_handshake' of '_ssl._SSLSocket' objects>", '')):
+        rows = [r for p in execution_profiles for r in p['retained_functions']
+                if fragment in r['function'] and r['function'].endswith(ending)]
+        profile_totals[label] = {'cumulative_ms': round(sum(r['cumulative_seconds'] * 1000 for r in rows), 3),
+                                 'calls': sum(r['calls'] for r in rows)}
+    require({k:v['cumulative_ms'] for k,v in profile_totals.items()} == {
+        'vault_call': 1008.246, 'database_wait': 539.763, 'resource_prepare': 978.392,
+        'native_tls_handshake': 112.895}, 'reported profile cumulative totals')
+    require(profile_totals['native_tls_handshake']['calls'] == 61, 'reported native handshake count')
+    # These producer-side scans deliberately covered different byte sequences.
+    # The initial payload scan predates the final staging snapshot; only the
+    # final diff scan has the exact historical committed-diff binding below.
+    scan = document('scan-invocations.json')
+    payload_scan = document('known-value-payload-scan.json')
+    diff_scan = document('known-value-first-head-diff-scan.json')
+    recorded_diff = subprocess.check_output(['git', 'diff', '--binary',
+        SOURCE + '..' + scan['final_diff_scan']['head']], cwd=ROOT)
+    require(sha(recorded_diff) == diff_scan['candidate_diff_sha256'] == scan['final_diff_scan']['candidate_diff_sha256'], 'first reviewed head diff scan binding')
+    require(payload_scan['candidate_diff_sha256'] == scan['initial_payload_scan']['candidate_diff_sha256'], 'distinct initial payload scan record')
+    require(payload_scan['candidate_diff_sha256'] != diff_scan['candidate_diff_sha256'], 'scan scopes remain distinct')
+    require(all(s['known_value_count'] == 2163 and s['known_secret_hits'] == 0 for s in (payload_scan, diff_scan)), 'producer scan counts')
+    require(sha(payloads['known-value-scanner-snapshot.py']) == scan['scanner_sha256'], 'producer scanner snapshot')
     return {'verification': 'PASS: published evidence consistent; not acceptance', 'source': SOURCE,
             'measured_requests': len(seen), 'mix': mix, 'revocation_trials': len(trials),
             'revocation_p95_ms': p95([t['revoke_wall_ms'] for t in trials]), 'tamper_trials': len(tamper),
             'post_run_receipts': len(receipts), 'signed_collector_correlations': len(correlations),
             'published_native_audit_pairs': len(pairs), 'private_manifest_artifacts_not_reproduced': private_omissions,
+            'profile_derivation': {'execution_profiles': len(execution_profiles), 'totals': profile_totals,
+                'scope': 'Top120 retained function entries per profile; cumulative times overlap, include readiness and instrumentation overhead; not additive or acceptance latency.'},
             'limits': ['Private raw audit and original database bytes not independently checked by this public verifier.',
                        'Plaintext exactness and native effect fields are retained producer observations, not recreated execution.',
                        'Post-run receipts do not replace failed in-run snapshots; all custody remains same-host.',
+                       'Collector checkpoint is supplied by the same bundle; verification proves consistency with the Git-bound artifact, not independent authorship or whole-tail rollback resistance.',
+                       'Known-value scans are producer observations; initial payload scan is not bound to a committed head. First reviewed head diff scan has an explicit separate binding.',
                        'Full G02/G16, full acceptance and formal benchmark remain incomplete.']}
 
 

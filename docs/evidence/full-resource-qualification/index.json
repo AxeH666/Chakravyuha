@@ -250,9 +250,33 @@
       "sha256": "45f9e3e96f74ef558dad4233596ce5df74c2f4227786a1cd34f40e04691ea92e",
       "uncompressed_sha256": "45f9e3e96f74ef558dad4233596ce5df74c2f4227786a1cd34f40e04691ea92e",
       "uncompressed_bytes": 308
+    },
+    "known-value-scanner-snapshot.py": {
+      "sha256": "a94a21c3d3516949c7045c9d81ee9109e0e47687fdac0b83cd564ebae495a5de",
+      "uncompressed_sha256": "a94a21c3d3516949c7045c9d81ee9109e0e47687fdac0b83cd564ebae495a5de",
+      "uncompressed_bytes": 3075
+    },
+    "known-value-first-head-diff-scan.json": {
+      "sha256": "d4b4f6c127179a0fb205d8f044231ad79738b87a3edac655d7bc287226e97752",
+      "uncompressed_sha256": "d4b4f6c127179a0fb205d8f044231ad79738b87a3edac655d7bc287226e97752",
+      "uncompressed_bytes": 290
+    },
+    "scan-invocations.json": {
+      "sha256": "a16394f617eaf73b87974ab26fb8ecc47727320b150aea6588e588aacf3cc8a5",
+      "uncompressed_sha256": "a16394f617eaf73b87974ab26fb8ecc47727320b150aea6588e588aacf3cc8a5",
+      "uncompressed_bytes": 7961
+    },
+    "public-verification-remediated.json": {
+      "sha256": "bfca5535b39534b6c9f19af0df23f5ba408f7b14cc828836efbc5f7fbdc0afee",
+      "uncompressed_sha256": "bfca5535b39534b6c9f19af0df23f5ba408f7b14cc828836efbc5f7fbdc0afee",
+      "uncompressed_bytes": 2542
     }
   },
   "omitted_private_surfaces": "Original Vault audit, database files, credential/config files, host/PID observations, command stderr and runtime logs remain private. Their hashes may be bound in the retained signed manifests; public index does not claim to include every private surface.",
   "author_verifier_layout": "Exact author program snapshot needs the private historical run/fixture layout; it does not independently reconstruct plaintext exactness or native handles from public hashes.",
-  "public_verifier": ".venv/bin/python tools/verify_resource_qualification.py; verifies published hashes/signatures, exact historical Git source, sample/receipt/correlation links and metrics; explicitly excludes private raw audit/database reproduction."
+  "public_verifier": ".venv/bin/python tools/verify_resource_qualification.py; verifies published hashes/signatures, exact historical Git source, sample/receipt/correlation links and metrics; explicitly excludes private raw audit/database reproduction.",
+  "verification_history": {
+    "public-verification.json": "Initial tool output before first review; retained unchanged",
+    "public-verification-remediated.json": "After scan-scope/profile/checkpoint remediation; author execution, not final independent review"
+  }
 }

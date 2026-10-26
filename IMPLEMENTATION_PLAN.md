@@ -1043,3 +1043,11 @@ remain separate; the daemon-port-preflight attempt completed18 exact instrumente
 requests. This component changes documentation/evidence only; independent publication
 review pending. FullG02/G16, G01–G20/A–T/BO completion, live DRONA and final reports
 remain open. Evidence and bounded dispositions: `docs/full-resource-qualification.md`.
+
+
+PR38 review remediation: first exact-head DeepSeek review at `470723a` requested
+verification; unchanged author-executed reviewer program272/274PASS, only two
+scan-scope equality predicates failed. Original BLOCKED report/program/results
+retained. Added explicit differing scan invocations, public profile derivation
+and same-bundle checkpoint limitation. Production/test/contract bytes unchanged.
+Fresh final-head independent review pending; do not merge on the first verdict.
