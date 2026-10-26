@@ -10,10 +10,13 @@ Owner configuration pins the Treasury observation key, independent operator
 approval key and target principal/family/epoch/instance. Evidence signatures,
 digests, age (120 seconds maximum), target bindings and live native family
 state are checked. Stored evidence is reverified at use. Unattributed token
-reuse cannot be turned into a named victim. Policy v2 requires three distinct signed native cross-scope denials for the
-registered current family/epoch before automatically approving revocation.
-Other eligible signals require a signed, request/policy-bound operator approval
-with at most 60 seconds remaining. Runtime operations always require approval.
+reuse cannot be turned into a named victim. Policy v3 requires a separately
+signed, request/policy-bound operator approval for every disruptive action,
+including family revocation, with at most 60 seconds remaining. Three denials
+cannot distinguish an attacker from a mistaken legitimate client. There are
+currently no automatically eligible evidence kinds. See
+[the correction, evidence and G01 qualification gap](response-approval-policy-v3.md).
+Historical v2 behavior is documented below; it is not the current policy.
 
 SQLite transactions and signed journal entries distinguish requested, denied,
 awaiting approval, approved, stale, executing, executed and verified. Proposal IDs
@@ -65,13 +68,15 @@ FW-18 audit-capacity/revoke-latency work and FW-19 rollback remain open; this
 broker does not call rollback.
 
 The initial PR17 verifier covered user-a/customer_a; PR18 added registered
-user/service-a/b scopes. Policy v1 treated decoy delivery as an automatic trigger.
+user/service-a/b scopes. The policy-v3 correction also verifies the existing
+synthetic-admin principal across both resource-service scopes; missing handle
+context still remains unverified. Policy v1 treated decoy delivery as an automatic trigger.
 That behavior failed the PR22 legitimate-reader control and is replaced by v2
 below; historical reports retain the policy they actually exercised.
 Known local capacity/locking and state-reconciliation limits are recorded in
 `LIMITATIONS.md`; the independent review is `docs/reviews/pr17-independent-review.md`.
 
-## Policy v2 (component 22)
+## Historical policy v2 (component 22)
 
 A native authorized-Treasury-reader control at `972ca40` failed under policy v1:
 view delivery plus a proposal automatically revoked the legitimate family. That
@@ -100,8 +105,12 @@ signature verification and cleanup. The prior false-positive run at `972ca40`
 is retained. The earlier collector mismatch did not recur; no causal explanation
 or general repair of that mismatch is claimed.
 
-Policy upgrades now refuse a persisted controller whose journal/database policy
-binding differs. Historical v1 evidence must be archived and targets explicitly
+Policy upgrades refuse a persisted controller whose journal/database policy
+binding differs. For v2-to-v3 cutover, reconcile old intents with the old source
+and original keys, archive the original database and journal, and initialize a
+separately named v3 controller only after the old controller is safely closed.
+Unresolved executing intents remain blockers; a fresh database is not recovery
+proof. The existing demonstration is not migrated by this source change. Historical v1 evidence must be archived and targets explicitly
 registered in a fresh controller; history is not relabelled as v2. Approved
 payloads are rebound to their request digest before approval, execution and
 reconciliation. Two hermetic pre-fix regressions at `53aa3d7` showed old-policy

@@ -1,0 +1,13 @@
+...............................................................................................................................................................................................{"phase": "native_cgroups_with_benign_work", "checks": 0}
+{"phase": "native_cgroups_with_benign_work", "checks": 0}
+{"phase": "compromised_business_cgroup_pressure", "checks": 0}
+{"phase": "compromised_business_cgroup_pressure", "checks": 0}
+........................................................../usr/lib/python3.12/tempfile.py:1075: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/tmp/tmpszkb_235'>
+  _warnings.warn(warn_message, ResourceWarning)
+............../usr/lib/python3.12/tempfile.py:1075: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/tmp/tmpu_v9yyt6'>
+  _warnings.warn(warn_message, ResourceWarning)
+.......................................................................................................................
+----------------------------------------------------------------------
+Ran 382 tests in 75.773s
+
+OK

@@ -297,7 +297,7 @@ G20 PASS. FW-19 rollback is unused and remains deferred.
 
 ## PR18 — component outcome cohorts do not close full acceptance
 
-Observed at `7074bee`: 100/100 registered local stops, 100/100 remote-access
+Observed at `7074bee`: 100/100 registered local stops, 100 / 100 remote-access
 neutralizations with a still-running separate request process, and 500/500
 exact benign business workflows. Local dispatch-to-verification p95 was
 2600.375 ms (max 2630.958 ms); local trigger p95 2848.291 ms (max 2882.324 ms);
@@ -576,7 +576,7 @@ At `66577d6`, the first current-policy supervisor run failed during Compose up
 (exit 1), before any containment trial. Its only completed check was verified
 cleanup. Stderr was suppressed by the runtime helper; the startup cause is
 unknown. `docs/evidence/pr22-supervisor-v2-summary.json` retains FAIL. The single diagnostic retry at `aafd7a1` passed 30 checks, 100/100 local stops,
-100/100 remote neutralizations, 500/500 exact benign reads and cleanup. Local
+100 / 100 remote neutralizations, 500/500 exact benign reads and cleanup. Local
 dispatch p95 was 2,800.796 ms. The passive subprocess observer captured no repeated
 startup failure, so the earlier cause remains unknown. Supervisor/enforcement
 source was unchanged; runner/prerequisite/test follow-ups differ between these
@@ -1051,12 +1051,12 @@ the correction waits for their correlation/status receipts within the existing
 3-second export-readiness bound and adds an explicit completeness check. No
 business request is replayed, no missing receipt is invented and no previous
 report is rewritten. The corrected native rerun passed24 checks at `46eb435`,
-with all8 administrative receipts correlated and verified. Full382 unit tests
+with all8 administrative receipts correlated and verified. Full 382 unit tests
 passed at `927b375`; production policy/verifier and unit-test source are unchanged
 by this probe-only correction.
 
 
-At `46eb435`, the broker regression passed34 checks with500 exact legitimate
+At `46eb435`, the broker regression passed34 checks with 500 exact legitimate
 sessions, and the operator regression passed41 checks. Signed evidence, source
 hashes and owned-fixture cleanup verified for both. These scoped observations
 do not establish G01 or a general false-positive rate. Static inspection found
@@ -1065,3 +1065,21 @@ fixture now checks unsigned execution stays pending with exact permitted work,
 then supplies an explicit operator signature for the positive containment
 control. This fixture correction changes no production policy; its native
 validation and the remaining browser/supervisor checks are pending.
+
+
+Policy-v3 local qualification is now complete at the exact revisions in
+`docs/evidence/response-policy-v3-qualification/index.json`: corrected
+prerequisite 24, broker 34, operator 41, offline DRONA 21, browser 49 and supervisor 30
+checks passed. Supervisor retained 100 local stops,100 remote neutralizations,
+500 benign reads; local-dispatch p95 was 2959.447 ms, local-trigger3220.600 ms,
+remote-trigger620.667 ms. All scoped quantitative checks pass; G01 remains
+NOT TESTED because fixture approval does not qualify an unattended trigger or
+human decision timing. Both the incomplete first prerequisite export and the
+browser harness-lock failure are retained. A verifier field-name mismatch was
+corrected against the same supervisor raw report, with its failed output retained.
+Full 382 unit tests at `927b375` remain applicable to unchanged production/unit-test
+files; later changes are probe instrumentation/docs. Owned cleanup and signed
+artifact/source verification passed. Final independent PR review and merge are
+pending; full acceptance, live DRONA, standard Linux, independent custody and
+remaining resource/exposure/in-flight obligations remain incomplete. Current
+component details and precise limitations: `docs/response-approval-policy-v3.md`.

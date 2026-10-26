@@ -1,7 +1,8 @@
 # Explicit approval for ambiguous revocation evidence
 
-Implementation is in progress on `fix/explicit-revocation-approval`. Native
-after-fix qualification and final-head independent PR review are pending.
+Implementation and scoped native qualification are complete locally on
+`fix/explicit-revocation-approval`. Final-head independent PR review and merge
+are pending.
 This document does not claim complete v1.0 acceptance.
 
 ## Observed failure
@@ -104,7 +105,7 @@ pending; native execution is not independently reproduced.
 | Cohort | Observation | Bound |
 | --- | --- | --- |
 | Five permitted workflows | 500/500 sessions; 2,300 exact requests; zero transport errors or automatic interventions | Does not include bursts, navigation mistakes or provider high-severity verdicts |
-| Supervisor | 100/100 actual local stops, 100/100 remote access neutralizations, 500/500 benign reads; 30 checks | Benign rows lack collector linkage; absolute clock stages are not exported |
+| Supervisor | 100/100 actual local stops, 100 / 100 remote access neutralizations, 500 / 500 benign reads; 30 checks | Benign rows lack collector linkage; absolute clock stages are not exported |
 | Rotation | 1,000/1,000 exact HTTP 200 responses; zero transport errors; 20 rotations, one renewal and 20 exact business follow-ups | Scoped G15 exercise, not complete product acceptance |
 | Navigation mistakes | Three 403 denials; subsequent automatic policy approval and actual loss of permitted access | Safety FAIL; diagnostic assertions passing means the failure was reproduced |
 
@@ -152,17 +153,66 @@ the correction waits for their correlation/status receipts within the existing
 3-second export-readiness bound and adds an explicit completeness check. No
 business request is replayed, no missing receipt is invented and no previous
 report is rewritten. The corrected native rerun passed24 checks at `46eb435`,
-with all8 administrative receipts correlated and verified. Full382 unit tests
+with all8 administrative receipts correlated and verified. Full 382 unit tests
 passed at `927b375`; production policy/verifier and unit-test source are unchanged
 by this probe-only correction.
 
 
-At `46eb435`, the broker regression passed34 checks with500 exact legitimate
+At `46eb435`, the broker regression passed34 checks with 500 exact legitimate
 sessions, and the operator regression passed41 checks. Signed evidence, source
 hashes and owned-fixture cleanup verified for both. These scoped observations
 do not establish G01 or a general false-positive rate. Static inspection found
 the offline DRONA probe still expected unsigned automatic revocation. Its
 fixture now checks unsigned execution stays pending with exact permitted work,
 then supplies an explicit operator signature for the positive containment
-control. This fixture correction changes no production policy; its native
-validation and the remaining browser/supervisor checks are pending.
+control. This fixture correction changes no production policy. Subsequent native
+results are recorded below; the earlier pending statements are historical.
+
+
+## Completed local qualification, pending independent PR review
+
+The [lossless evidence archive](evidence/response-policy-v3-qualification/index.json)
+retains all eight runs, exact plans/drivers/instrumentation, signed manifests,
+public producer keys, source maps, image observations and raw reports. Its
+index records exact hashes and revisions. Author verification is complete;
+independent review/reproduction and off-system custody are not implied.
+
+| Run | Revision | Result |
+| --- | --- | --- |
+| First prerequisite export | `927b375` | Producer 23 checks PASS, qualification incomplete: 3 of 8 administrative correlations absent |
+| Corrected prerequisite | `46eb435` | 24 checks PASS; 8 of 8 administrative requests correlated; unsigned model path preserved permitted access; signed positive control fenced access |
+| Broker | `46eb435` | 34 checks PASS; 500 exact benign reads, 500 invented-evidence requests denied; actual Vault outage/recovery and controller reopen |
+| Operator | `46eb435` | 41 checks PASS; actual approved stop, access fencing, dependency outage and reset replay |
+| Offline DRONA | `be7f2de` | 21 checks PASS; 200 crafted replies and 200 direct unsafe broker requests denied; unsigned revoke pending, separately signed revoke verified |
+| First browser wrapper | `be7f2de` | FAIL after 38 checks: outer harness lease prevented embedded scenario runner launch; original launch reply not retained |
+| Corrected browser wrapper | `be7f2de` | 49 checks PASS; existing approval flows, actual local/remote effects, scenario H and signed nested DRONA evidence verified |
+| Supervisor | `be7f2de` | 30 functional checks and all five scoped quantitative checks PASS; 100 local stops, 100 remote neutralizations, 500 exact benign reads |
+
+The corrected browser wrapper preflights the shared lease and leaves acquisition
+to the real embedded scenario runner. The orchestrator serializes the parent
+fixture with all other suites. It does not establish whole-parent cross-process
+exclusivity or benchmark isolation. No production lock is bypassed or changed.
+Both browser runs and the harness diagnosis remain in the archive.
+
+Supervisor local-dispatch p95 was 2959.447 ms (maximum 3069.110 ms); local-trigger
+p95 was 3220.600 ms (maximum 3377.737 ms); remote-trigger p95 was 620.667 ms
+(maximum 882.431 ms). All 100 timings in each group were recomputed, without
+filtering. All 100 remote actions carried operator approval. These are fixture-
+approved timings, not human decision time or unattended-trigger qualification:
+**G01 remains NOT TESTED**. Broker/supervisor benign rows lack exported collector
+linkage and do not establish a population false-positive rate.
+
+The first author-verifier attempt used the wrong field names for the existing
+quantile helper and stopped with KeyError after chain/source verification and
+native cohort recomputation. Its output is preserved. A corrected field mapping
+verified the identical raw report in `supervisor/qualification-verification-v2.json`;
+no native rerun, altered sample, threshold or source was involved.
+
+All owned fixtures were cleaned and all tested source hashes remained unchanged.
+Full 382 unit tests passed at `927b375` in 75.773 s. Later source changes affect
+only prerequisite/DRONA probe instrumentation and documentation; production and
+unit-test files match that unit-tested revision. This is not a claim that every
+suite ran at a later documentation commit. Native runs used WSL2/Docker Desktop,
+with the existing CEO demonstration unchanged. The archive/raw-report scan
+checked 1, 877 known dedicated/owned-fixture secret values with zero matches;
+this is a bounded scan, not a universal secret detector.

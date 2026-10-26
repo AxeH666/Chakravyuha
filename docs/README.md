@@ -80,3 +80,5 @@ the same repository account.
 - [response-approval-policy-v3.md](response-approval-policy-v3.md): retained benign-mistake failure, explicit approval correction, policy-store cutover and unchanged acceptance obligations.
 - [reviews/response-policy-v3-design-review.md](reviews/response-policy-v3-design-review.md): independent design advice; not final implementation approval.
 - [reviews/pr35-final-independent-review.md](reviews/pr35-final-independent-review.md): final journal review, author corrections and merge/cleanup closure.
+
+- [response-policy-v3 qualification](evidence/response-policy-v3-qualification/index.json): exact source-bound native reports, both retained failed runs, corrected verification and unit results; independent PR review pending.
