@@ -1117,3 +1117,16 @@ bodies and incomplete responses remain unknown for full scan coverage; non-JSON
 record-byte accounting is unknown. Original availability, full exposure, in-flight
 and <=20% p95 requirements are not closed by this instrumentation change. See
 `docs/resource-observation-retention.md`; prior failed diagnostics stay retained.
+
+
+Resource-observation correction now passes its15-check actual owned-edge timeout
+regression at `a77ea4f`; both exact reachable positives have independently checked
+signed collector/native business receipts. All three attempts survive and failed
+exposure stays unknown. Full source/artifact verification and owned cleanup pass.
+This closes the reproduced omission in that scoped fixture, pending independent
+review/merge; it does not close transport availability, full exposure/G02/G16,
+in-flight or performance gates. Earlier paragraphs describe pre-validation state.
+Three original/corrected cohorts remain separate in
+`docs/evidence/resource-observation-retention/index.json`. The new signed plan
+binds child instrumentation; historical child hashes remain unsigned supplemental
+observations. All signatures are local, not independent custody.

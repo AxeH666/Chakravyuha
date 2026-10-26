@@ -1,7 +1,7 @@
 # Resource failure observations — stabilization component
 
-Status: implementation and fault-isolation checks complete; native qualification,
-independent review and merge pending. This corrects measurement, not request
+Status: implementation, fault-isolation checks and scoped native qualification
+complete; independent review and merge pending. This corrects measurement, not request
 availability or the complete exposure/performance gates.
 
 The original owned paused-edge diagnostic at `9a47c9a` retained three outer
@@ -47,9 +47,17 @@ unchanged baseline-first schedule.
 
 Full pinned unit suite: 395 tests PASS in76.200s before native qualification.
 
-Native qualification will repeat exactly three reads around one actual owned-edge
-pause, verify positive controls against signed collector and native business
-receipts, preserve the timeout and verify owned cleanup. The full six-workload
+Native qualification at `a77ea4f0e68d01aa82c23c68123ae2b49390c6f6` passed15 checks:
+exactly three reads around one actual owned-edge pause, signed collector and
+native business receipts for both positive controls, retained timeout/unknown
+exposure, and verified owned cleanup. Signatures, raw hashes and174 source-file
+hashes verified against Git. The original startup failure and timeout-omission
+reproduction are published separately with their original results.
+[Evidence index](evidence/resource-observation-retention/index.json) contains
+three runs and41 payload files, including exact instrumentation snapshots. Old
+child-instrumentation hashes are supplemental unsigned observations; the new
+signed plan binds both instrumentation scripts. These local signatures do not
+establish independent custody. The author verifier is not independent reproduction. The full six-workload
 1,000-pairs-per-route resource suite, 100 in-flight trials, G02/G16, telemetry and
 remaining acceptance cohorts stay NOT TESTED at this new revision until executed.
 Original G16's <=20% p95 target and all original failures remain binding. Protected

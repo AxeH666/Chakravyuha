@@ -803,3 +803,11 @@ and exposure qualification remains broader than known-marker/parsed-header scans
 missing coverage must remain unknown. Complete G16 additionally needs the locked
 final workload/protected exports. No denominator, threshold or old failure is
 removed. See `docs/resource-observation-retention.md`.
+
+
+Resource retention follow-up update: native three-attempt qualification is now
+PASS (15 checks at `a77ea4f`), with verified receipts/signatures/source/cleanup.
+Final independent review/merge remains pending; full paired resource/in-flight/
+telemetry qualification stays **NOT TESTED** at the correction. Prior failures,
+FW-07/FW-08, PR08/G02/G16 and external platform/custody prerequisites remain as
+above. Evidence: `docs/evidence/resource-observation-retention/index.json`.

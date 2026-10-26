@@ -86,3 +86,4 @@ the same repository account.
 - [PR36 independent review and closure](reviews/pr36-final-independent-review.md): retained initial BLOCKED, reviewer-designed verification executed by the author, final exact-head approval and remaining limitations.
 
 - [resource-observation-retention.md](resource-observation-retention.md): failed-attempt/sample retention, bounded exposure observations, regression evidence and remaining qualification limits.
+- [resource-observation-retention/index.json](evidence/resource-observation-retention/index.json): original startup/omission failures and corrected three-attempt native proof, signed plans/manifests, exact source/instrumentation and scoped unit evidence.

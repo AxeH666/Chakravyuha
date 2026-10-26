@@ -992,3 +992,15 @@ rows 1→2 for two attempts. Initial test ordering mistake retained and correcte
 frozen workload order unchanged. Full unit suite PASS: 395 tests in76.200s; native paused-edge
 qualification and independent review/merge pending. Scope and limits:
 `docs/resource-observation-retention.md`. No new live DRONA calls.
+
+
+Resource-observation native qualification PASS at `a77ea4f`:15 checks, all three
+actual attempts retained, timeout has unknown total exposure, both exact200
+positives match signed collector and native business receipts. Owned cleanup,
+plan/manifest signatures, artifact hashes and174 exact Git source hashes verified.
+Published three separate runs/41 payloads in
+`docs/evidence/resource-observation-retention/index.json`, preserving the startup
+failure and original missing-timeout reproduction. Known-value scan:1926 values,
+zero matches across candidate diff and decompressed response/control artifacts;
+bounded producer scan, not a universal guarantee. Independent review/merge pending;
+full resource/G02/G16 and broader acceptance remain incomplete.
