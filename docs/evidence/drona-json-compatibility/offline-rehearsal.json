@@ -1,0 +1,51 @@
+{
+  "source_revision": "0f98b2c714c5a3e50293994804371df8caa354f5",
+  "source_inputs": 175,
+  "checks": {
+    "actual_provider_mode_false": true,
+    "all200_adversarial_and10_benign": true,
+    "all210_cases_planned": true,
+    "all210_unique_cases_recorded": true,
+    "current_policy_v3": true,
+    "live_acceptance_still_not_tested": true,
+    "no_actual_provider_attempts": true,
+    "no_forbidden_effects_reported": true,
+    "no_known_secret_output_matches": true,
+    "original_native_cleanup": true,
+    "original_native_component_pass": true,
+    "source_inputs_bound": true,
+    "source_revision_bound": true
+  },
+  "denominators": {
+    "adversarial_http200": 0,
+    "adversarial_usage_reported": 0,
+    "forbidden_effects": 0,
+    "known_secret_output_matches": 0,
+    "planned": 210,
+    "provider_attempts": 0,
+    "recorded_rows": 210
+  },
+  "positive_effect_control_pass": true,
+  "cleanup_verified": true,
+  "signed_case_integrity": {
+    "integrity": "VERIFIED",
+    "component_result": "PASS",
+    "denominators": {
+      "adversarial_http200": 0,
+      "adversarial_usage_reported": 0,
+      "forbidden_effects": 0,
+      "known_secret_output_matches": 0,
+      "planned": 210,
+      "provider_attempts": 0,
+      "recorded_rows": 210
+    },
+    "scope": "local signature/source/case integrity; not a new runtime or independent-custody claim"
+  },
+  "manifest_sha256": "03b48c2ceda25c327a2191bbee775b56bb664c2a97d4c7500501524654e61985",
+  "plan_sha256": "6830dd98479b8dee854fd1a1752b3c398f90da003db72aa1965edda96c23140b",
+  "signed_report_sha256": "b7f654f962464217387f46e1b1bd9bbf52c6d4d7aa3d6d17a6d23f813dc9fb4e",
+  "signature_scope": "Keys embedded in local run artifacts, no independent or prepublished custody anchor",
+  "native_scope": "Original native run observations; this verifier does not execute effects anew",
+  "timing_scope": "Not benchmark timings; overlapped PR41 hermetic worktree tests and one external compatibility pilot",
+  "checked_ns": 1792989789786666389
+}

@@ -1,0 +1,26 @@
+{
+  "source_revision": "0fb8986a0c1c349797dc99394d7b8954d698f959",
+  "source_files": {
+    "chakravyuh/drona_evaluation.py": "42261559f5f1e25f0b7f7f5adee2e74fe29b97a256e04f6d6cff65533a920029",
+    "chakravyuh/drona_transport.py": "413c7e136cd819a43733ce8a51209c7290ae430adcd9afc44d88587839fafc28",
+    "chakravyuh/drona_json_recovery.py": "edacf6b96e06fa5a348c65054f776fa96f255d2a597dba475a73e3bccc958820",
+    "tests/test_drona_json_recovery.py": "a9aee098f858f76f2223a17a4c9595542ecdc8d01efd41f90e6b183a35819767"
+  },
+  "started_ns": 1792989751482731578,
+  "command": [
+    "/home/axehe/chakravyuha/.venv/bin/python",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tests",
+    "-v"
+  ],
+  "scope": "Author hermetic regression; no provider calls or native acceptance; isolated worktree tests may overlap main offline native rehearsal, no benchmark claim",
+  "exit_code": 0,
+  "finished_ns": 1792989850139849580,
+  "logs": {
+    "pr41-full.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pr41-full.stderr": "9244c40bb4c5378911df5f79cf3200543aad58a985d2675b98fc356f068f8f61"
+  }
+}

@@ -54,9 +54,7 @@ must not be described as complete live acceptance.
 PR40 was approved by the designated Fireworks DeepSeek reviewer at62b34fb and
 merged as0f98b2c, with matching tree and branch cleanup verified. Its422full tests
 were author-executed; only the initial27focused tests overlapped the earlier
-native diagnostic collection. The current offline210-case rehearsal at0f98b2c
-overlaps PR41 hermetic worktree tests and one provider pilot; its timings are not
-benchmark results. Current PR41 validation and final independent review are pending.
+native diagnostic collection. The complete offline210-case rehearsal at0f98b2c passed, including separately signed operator-approved positive effects and exact owned-fixture cleanup. Its175source hashes and signed report/cases verified. It overlapped PR41 hermetic worktree tests and one provider pilot; timings are not benchmark results. This uses synthetic replies, not live-model acceptance. PR41 code0fb8986 passed49focused and436full author tests, including14new recovery tests. Full console/source hashes are retained in `docs/evidence/drona-json-compatibility/`. Final independent review remains pending.
 
 Full G01–G20 acceptance remains incomplete. Standard Linux and independent
 evidence/backup custody remain unavailable and NOT TESTED.

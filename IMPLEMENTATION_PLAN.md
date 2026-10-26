@@ -1115,3 +1115,5 @@ approvedDeepSeek with delegation disabled; fresh final-head review is pending.
 ## Stabilization PR40 closure and PR41 JSON compatibility
 
 PR40 final62b34fb was independently approved by the designated Fireworks DeepSeek session ses_e89883408ffeLMANiSH3DsKd4t, audited25assistant messages/55read-only tool calls with no delegation. Merged0f98b2c has the reviewed tree; remote/local feature branches and worktree removed after private evidence archive.422author tests passed; all original native failures remain. Final review: `docs/reviews/pr40-final-independent-review.md`. PR41 is local implementation: recovered pilot authenticated200 but strict JSON parsing failed; two attempts/USD0.016 retained. JSON-mode migration and regression evidence are in progress, final review pending.
+
+PR41 code0fb8986:49focused/436full author tests PASS,14new recovery tests; retained logs and source hashes in `docs/evidence/drona-json-compatibility/`. Main0f98b2c offline210case rehearsal PASS,175source hashes/signatures/cleanup verified, no provider calls. These are separate cohorts and do not close live G18/G19.
