@@ -128,15 +128,22 @@ class Registry:
             correlation = self.audit(connection, identity["principal"], "allowed", 200, "renew")
         return dict(replacement, principal=identity["principal"], role=identity["role"], evidence_correlation_id=correlation)
 
-    def begin_operation(self, token):
+    def begin_operation(self, token, context=None):
+        # LP-02 candidate 1: the initial operation context is inserted
+        # atomically with registration, before any downstream authority exists.
         with self.connect() as connection:
             identity = self._locked(connection, token)
             operation = uuid.uuid4().hex
-            connection.execute("INSERT INTO sessions.operations (id,family,epoch,instance) VALUES (%s,%s,%s,%s)",
-                               (operation, identity["family"], identity["epoch"], self.instance))
+            connection.execute("INSERT INTO sessions.operations (id,family,epoch,instance,resources) "
+                               "VALUES (%s,%s,%s,%s,%s::jsonb)",
+                               (operation, identity["family"], identity["epoch"], self.instance,
+                                json.dumps(context) if context is not None else None))
         return operation
 
     def finish_operation(self, operation):
+        # Standalone terminal update for operations with no resource lifecycle.
+        # The resource path uses ResourceAccess.close, which sets the terminal
+        # journal state and closed_at in one checked atomic transition.
         with self.connect() as connection:
             connection.execute("UPDATE sessions.operations SET closed_at=clock_timestamp() WHERE id=%s AND instance=%s",
                                (operation, self.instance))
