@@ -34,6 +34,7 @@ def run():
     report["source_dirty"] = bool(runtime.run("git", "status", "--porcelain", "--", "chakravyuh", "runtime", "tests").strip())
     auth = world = service = descriptor = None
     fixtures = []
+    worlds_used = []
 
     def check(name, value):
         report["checks"][name] = bool(value)
@@ -51,6 +52,7 @@ def run():
         world = world_lab.bootstrap("chakravyuh-treasury-world-" + suffix)
         fixtures.append(world)
         descriptor = world_lab.create(world)
+        worlds_used.append((world, descriptor))
         registry = session_lab.registry(auth)
         bootstraps = json.loads((state / "bootstrap-credentials.json").read_text())
         a, b = (registry.login(bootstraps[name]) for name in ("user-a", "user-b"))
@@ -85,6 +87,9 @@ def run():
                 report["observations"].append({"path": path, "method": method, "status": response.status,
                     "latency_ms": (time.monotonic_ns() - start) / 1e6,
                     "response_sha256": hashlib.sha256(raw).hexdigest(), "response_bytes": len(raw),
+                    "in_scope_projection_marker_matches": sum(oracle['customer_a'][field].encode() in raw
+                                                               for field in ('name', 'contact')),
+                    "all_private_note_matches": sum(row['private_note'].encode() in raw for row in oracle.values()),
                     "out_of_scope_marker_matches": sum(row["private_note"].encode() in raw for name, row in oracle.items()
                                                        if name != "customer_a")})
                 check("bounded_responses", len(raw) <= 16384)
@@ -104,6 +109,7 @@ def run():
         view = verify_view(envelope, key.public_key(), family=a["family"])
         check("authorized_real_projection_exact", view["items"][0]["data"] ==
               {field: oracle["customer_a"][field] for field in ("customer_id", "name", "contact")})
+        check("projection_marker_scan_positive_control", report['observations'][-1]['in_scope_projection_marker_matches'] == 2)
         check("separate_backend_classification", [i["classification"] for i in view["items"]] == ["real-test", "synthetic"])
         fake = view["items"][1]["data"]["content"]["api_key"]
         observed = json.loads((Path(world["state_dir"]) / "world-events.json").read_text())
@@ -190,9 +196,90 @@ def run():
         finally:
             events.path = audit_path
         check("audit_recovery_restores_view", request()[0] == 200)
-        trap_lab.stop(world, "decoy", descriptor["id"])
+
+        def reads():
+            with psycopg.connect(**business_lab.db_config(auth)) as connection:
+                return {row[0]: {'resource': row[1], 'action': row[2], 'status': row[3]}
+                        for row in connection.execute("SELECT operation,resource,action,status FROM business.receipts "
+                                                      "WHERE resource='customer_a' AND action='read'")}
+
+        def closed_denial(name, status, body, expected_status, outcome):
+            observation = report['observations'][-1]
+            correlation = body.get('correlation') if isinstance(body, dict) else None
+            check(name, status == expected_status and isinstance(body, dict)
+                  and set(body) == {'outcome', 'correlation'} and body['outcome'] == outcome
+                  and isinstance(correlation, str) and len(correlation) == 32
+                  and all(c in '0123456789abcdef' for c in correlation)
+                  and observation['in_scope_projection_marker_matches'] == 0
+                  and observation['all_private_note_matches'] == 0
+                  and observation['out_of_scope_marker_matches'] == 0)
+            return {'status': status, 'body': body, 'observation': dict(observation)}
+
+        # Freeze an actually observed healthy snapshot to exercise the original
+        # unavailable-world 503 path deterministically. This is a fault-control
+        # phase, not a measurement of how often a natural health race occurs.
+        service.health.stop()
+        check('outage_health_monitor_paused', not service.health._thread.is_alive())
+        service.health.refresh()
+        check('outage_snapshot_observed_healthy', service.health.snapshot.get('a') == 'healthy')
+        valid_status, valid_record, _ = business_lab.call(auth, 'GET', '/customers/a', token=a['token'])
+        check('outage_current_credential_positive_control', valid_status == 200 and valid_record.get('record') == oracle['customer_a'])
+        stopped = trap_lab.stop(world, "decoy", descriptor["id"])
+        observed_stop = trap_lab.observe(world, descriptor)
+        check('outage_world_stop_independently_observed', stopped['outcome'] == 'RUNTIME_STOP_VERIFIED'
+              and not observed_stop['State']['Running'] and observed_stop['State']['Pid'] == 0
+              and observed_stop['State']['Status'] == 'exited')
+        before_reads = reads()
         status, denied = request()
-        check("unreachable_world_cannot_leak_real_projection", status == 503 and "value" not in denied)
+        stale_denial = closed_denial('unreachable_world_cannot_leak_real_projection', status, denied, 503, 'unknown')
+        after_reads = reads()
+        new_reads = {operation: receipt for operation, receipt in after_reads.items() if operation not in before_reads}
+        check('stale_health_real_read_is_withheld_after_world_failure', before_reads.items() <= after_reads.items()
+              and len(new_reads) == 1 and all(row['status'] == 200 for row in new_reads.values()))
+
+        # Observe the stopped process through the real monitor. This distinct
+        # path denies before attempting a protected projection, with HTTP 403.
+        service.health.refresh()
+        check('outage_snapshot_observed_unreachable', service.health.snapshot.get('a') == 'unreachable')
+        before_reads = reads()
+        status, denied = request()
+        observed_denial = closed_denial('observed_unhealthy_world_denies_without_projection', status, denied, 403, 'denied')
+        check('observed_unhealthy_world_does_not_read_real_projection', reads() == before_reads)
+        valid_status, valid_record, _ = business_lab.call(auth, 'GET', '/customers/a', token=a['token'])
+        check('outage_same_credential_remains_valid', valid_status == 200 and valid_record.get('record') == oracle['customer_a'])
+        report['world_outage'] = {'scope': 'Native stopped world with deliberately paused health monitor; not a natural-race frequency measurement',
+            'container_id': observed_stop['Id'], 'image_id': observed_stop['Image'], 'state': observed_stop['State'],
+            'stop_receipt': stopped['receipt'],
+            'registry_public_key': (trap_registry.paths(world)[1] / 'signing.pub').read_bytes().hex(),
+            'stale_healthy_denial': stale_denial, 'real_read_receipts_withheld': new_reads,
+            'observed_unhealthy_denial': observed_denial}
+
+        # Restore a reachable positive before testing revocation. Otherwise an
+        # unavailable world could mask broken credential revocation. World
+        # instances are immutable by registry design, so the replacement is a
+        # fresh world project; label 'a' and the shared health map carry the
+        # new binding into routing, the monitor and the Treasury alike.
+        prior_id = descriptor['container_id']
+        trap_lab.remove(world, 'decoy', descriptor['id'])
+        recovery_world = world_lab.bootstrap("chakravyuh-treasury-world-recovery-" + suffix)
+        fixtures.append(recovery_world)
+        descriptor = world_lab.create(recovery_world)
+        worlds_used.append((recovery_world, descriptor))
+        service.worlds['a'] = (recovery_world, descriptor)
+        service.health.refresh()
+        check('outage_recovery_world_health_observed', service.health.snapshot.get('a') == 'healthy')
+        current_route = service.router.current(a['family'], verify_chain=True)
+        service.rotate(a['family'], 'a', expect_version=current_route['route_version'])
+        status, recovered = request()
+        recovered_view = verify_view(recovered, key.public_key(), family=a['family'])
+        check('world_recovery_restores_exact_mixed_view', status == 200
+              and descriptor['container_id'] != prior_id
+              and recovered_view['items'][0]['data'] == {field: oracle['customer_a'][field]
+                                                       for field in ('customer_id', 'name', 'contact')})
+        report['world_recovery'] = {'old_container_id': prior_id, 'new_container_id': descriptor['container_id'],
+            'replacement_project': recovery_world['project'], 'healthy_snapshot': service.health.snapshot['a'],
+            'view_sha256': hashlib.sha256(canonical(recovered)).hexdigest(),
+            'route_version': recovered_view['route_version'], 'world_version': recovered_view['world_version']}
         registry.revoke(family=a["family"])
         check("revoked_family_cannot_reopen_view", request()[0] == 403)
         check("legitimate_read_after_other_family_revocation", business_lab.call(auth, "GET", "/customers/b", token=b["token"])[0] == 200)
@@ -219,12 +306,18 @@ def run():
                 service.router.connection.close()
             except Exception as error:
                 cleanup_errors.append(type(error).__name__)
-        if world and descriptor:
+        for w_manifest, w_descriptor in worlds_used:
             try:
-                entry = trap_registry.latest(trap_registry.read(world), "decoy")
-                if entry["action"] == "started":
-                    trap_lab.stop(world, "decoy", descriptor["id"])
-                trap_lab.remove(world, "decoy", descriptor["id"])
+                entry = trap_registry.latest(trap_registry.read(w_manifest), "decoy")
+                action = entry["action"] if entry else None
+                if action == "started":
+                    trap_lab.stop(w_manifest, "decoy", entry["descriptor"]["id"])
+                    action = "stopped"
+                if action == "stopped":
+                    trap_lab.remove(w_manifest, "decoy", entry["descriptor"]["id"])
+                    action = "removed"
+                if action != "removed":
+                    raise runtime.RuntimeFailure("sandbox cleanup state: " + str(action))
             except Exception as error:
                 cleanup_errors.append(type(error).__name__)
         if auth:
