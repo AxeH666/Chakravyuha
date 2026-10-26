@@ -968,3 +968,60 @@ artifact/source verification passed. Final independent PR review and merge are
 pending; full acceptance, live DRONA, standard Linux, independent custody and
 remaining resource/exposure/in-flight obligations remain incomplete. Current
 component details and precise limitations: `docs/response-approval-policy-v3.md`.
+
+
+PR36 merged and cleaned: `211f544a9b0f2837bdc2c2268f8fb3edf738bab0`, reviewed head
+`f68c5e6077ea9a4b989134a4f4156fcf515288b4`. Final designated DeepSeek verdict is
+PASS-with-non-blocking-findings after374 reviewer-designed, author-executed artifact
+checks and382 exact-command unit tests. Initial BLOCKED and all subsequent
+assessments, provenance and remaining limitations are archived in
+`docs/reviews/pr36-final-independent-review.md`; no reviewer execution permission
+was changed. Source-equivalent merge and both branch deletions verified.
+
+Next component IN PROGRESS on `fix/resource-observation-retention`: correct the
+confirmed Probe.call/benchmark omission of failed attempts, retain partial and
+unknown exposure distinctly, then verify real fault retention before full resource
+qualification. No new product feature, quantitative waiver or paid DRONA call.
+
+
+Resource-observation correction implemented locally: reserved attempt/sample IDs,
+partial status/count/hash evidence, unknown incomplete exposure, original failure
+propagation and retained planned denominators. Thirteen parser/accounting tests
+PASS; old-source discrimination confirms timeout observations 0→1 and benchmark
+rows 1→2 for two attempts. Initial test ordering mistake retained and corrected;
+frozen workload order unchanged. Full unit suite PASS: 395 tests in76.200s; native paused-edge
+qualification and independent review/merge pending. Scope and limits:
+`docs/resource-observation-retention.md`. No new live DRONA calls.
+
+
+Resource-observation native qualification PASS at `a77ea4f`:15 checks, all three
+actual attempts retained, timeout has unknown total exposure, both exact200
+positives match signed collector and native business receipts. Owned cleanup,
+plan/manifest signatures, artifact hashes and174 exact Git source hashes verified.
+Published three separate runs/41 payloads in
+`docs/evidence/resource-observation-retention/index.json`, preserving the startup
+failure and original missing-timeout reproduction. Known-value scan:1926 values,
+zero matches across candidate diff and decompressed response/control artifacts;
+bounded producer scan, not a universal guarantee. Independent review/merge pending;
+full resource/G02/G16 and broader acceptance remain incomplete.
+
+
+PR37 first independent review BLOCKED at `b49647d`; verbatim report retained in
+`docs/reviews/pr37-first-independent-review.md`. Its unchanged reviewer-designed
+program passed200/200 checks when executed by the primary agent; independent
+assessment remains pending. B1 readiness failures remain in all-protected gates:
+no exclusion or denominator narrowing. Direct retry/aggregation regressions,
+close-delimited marker-coverage correction and150ms socket timeout implemented;
+16 focused/398 full tests PASS; fresh native rerun pending. Source changed after the
+first review; no approval or native source equivalence is carried forward.
+
+
+PR37 remediation native rerun PASS at `470d40e`:15 checks, three actual retained
+attempts, exact Content-Length positives, unknown timeout exposure, matching signed
+collector/native business receipts, source stability and verified cleanup.
+Author verification checked all174 source hashes and artifact signatures.
+Sixteen focused/398 full unit tests PASS; supplemental executable differential
+reproduces old/current loss0→1 observations and1→2 rows. Original review and all
+prior runs preserved; fresh20-file evidence index:
+`docs/evidence/resource-observation-retention-v2/index.json`. Final independent
+review of the pushed head, including B1's explicit no-filter disposition, pending.

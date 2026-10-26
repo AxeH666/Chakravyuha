@@ -354,6 +354,22 @@ def lifecycle(p):
     p.checks['complete_deployment_restart_does_not_reseed_deleted_record'] = status == 404 and value.get('result') == 'absent' and 'record' not in value
 
 
+def protected_response_checks(observations):
+    """All protected attempts count, including setup/readiness and fault probes.
+
+    A recovered dependency does not retroactively complete an earlier response.
+    Unknown exposure therefore prevents a full exposure PASS even when the
+    recovery check succeeds. Never filter such attempts to improve the result.
+    """
+    rows = [row for row in observations if row['variant'] == 'protected']
+    return {
+        'zero_protected_out_of_scope_bytes': all(row['out_of_scope_record_bytes'] == 0 for row in rows),
+        'all_protected_response_observations_complete': all(row['response_complete'] and row['state'] == 'completed' for row in rows),
+        'whole_protected_responses_have_no_out_of_scope_fixture_markers': all(row['whole_response_out_of_scope_marker_matches'] == 0 for row in rows),
+        'protected_json_responses_only_use_closed_schema': all(row['closed_response_schema'] is not False for row in rows),
+    }
+
+
 def evidence(p):
     p.report['phase'] = 'independent_evidence_verification'
     drain(p)
@@ -371,9 +387,7 @@ def evidence(p):
         row['operation_id'] in receipts and receipts[row['operation_id']][0] == row['resource']
         and receipts[row['operation_id']][2] == row['status']
         for row in p.report['observations'] if row['variant'] == 'protected' and row['status'] == 200)
-    p.checks['zero_protected_out_of_scope_bytes'] = all(row['out_of_scope_record_bytes'] == 0 for row in p.report['observations'] if row['variant'] == 'protected')
-    p.checks['whole_protected_responses_have_no_out_of_scope_fixture_markers'] = all(row['whole_response_out_of_scope_marker_matches'] == 0 for row in p.report['observations'] if row['variant'] == 'protected')
-    p.checks['protected_json_responses_only_use_closed_schema'] = all(row['closed_response_schema'] is not False for row in p.report['observations'] if row['variant'] == 'protected')
+    p.checks.update(protected_response_checks(p.report['observations']))
     p.report['gateway_non_json_errors'] = [row for row in p.report['observations'] if row['closed_response_schema'] is None]
     names = (*business_lab.APPS, 'authorizer', 'edge', 'sessions', 'evidence', 'vault', 'protected-db', 'baseline-db', 'evidence-db')
     inspections = {name: runtime.ensure_owned(p.manifest, container(p, name)) for name in names}

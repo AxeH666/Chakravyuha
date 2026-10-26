@@ -1,0 +1,242 @@
+{
+  "schema": "resource-observation-retention-evidence-v1",
+  "full_acceptance": "INCOMPLETE",
+  "scope": "Three separate diagnostic runs, unchanged failures; not pooled into a benchmark",
+  "provenance": "Author native execution and artifact verification, pending independent review. Locally generated signatures bind content, not independent custody. Index is bound by Git, not self-hashed.",
+  "prior_instrumentation_limit": "Old manifests bind outer wrapper and source; child launcher hashes are unsigned supplemental observations. Corrected signed plan additionally binds both instrumentation scripts.",
+  "runs": [
+    {
+      "checks": 0,
+      "child_instrumentation": "resource-observation-failure-native.py",
+      "child_instrumentation_plan_bound": false,
+      "cleanup_verified": true,
+      "directory": "resource-observation-failure-6beedba82c284603969cea0098aa0bc1",
+      "producer_result": "FAIL",
+      "qualification": "FAIL startup; no completed application attempts",
+      "signatures_and_hashes_verified": true,
+      "source_files_verified": 172,
+      "source_revision": "9a47c9a60a3ab67e176610aa63983bdce227612f",
+      "wrapper": "run-resource-observation-failure.py"
+    },
+    {
+      "checks": 8,
+      "child_instrumentation": "resource-observation-failure-native-v2.py",
+      "child_instrumentation_plan_bound": false,
+      "cleanup_verified": true,
+      "directory": "resource-observation-failure-e0976b9b5f4b4ac6a13545b1849e5241",
+      "producer_result": "PASS",
+      "qualification": "FAIL measurement integrity; diagnostic PASS means omission reproduced",
+      "signatures_and_hashes_verified": true,
+      "source_files_verified": 172,
+      "source_revision": "9a47c9a60a3ab67e176610aa63983bdce227612f",
+      "wrapper": "run-resource-observation-failure-v2.py"
+    },
+    {
+      "checks": 15,
+      "child_instrumentation": "resource-observation-retention-native.py",
+      "child_instrumentation_plan_bound": true,
+      "cleanup_verified": true,
+      "directory": "resource-observation-retention-dd58321ae6504f70a43a4a3e2c3fa390",
+      "producer_result": "PASS",
+      "qualification": "PASS scoped timeout-retention regression; full product/availability/exposure acceptance incomplete",
+      "signatures_and_hashes_verified": true,
+      "source_files_verified": 174,
+      "source_revision": "a77ea4f0e68d01aa82c23c68123ae2b49390c6f6",
+      "wrapper": "run-resource-observation-retention.py"
+    }
+  ],
+  "files": {
+    "resource-observation-failure-6beedba82c284603969cea0098aa0bc1/manifest.json": {
+      "sha256": "6a874f5f16d1302f4f5cb218733d0c285841054ada7c57540d0fa14b458a6253",
+      "uncompressed_sha256": "6a874f5f16d1302f4f5cb218733d0c285841054ada7c57540d0fa14b458a6253",
+      "uncompressed_bytes": 17802
+    },
+    "resource-observation-failure-6beedba82c284603969cea0098aa0bc1/signing.pub": {
+      "sha256": "7bd1dbb029a3f3b72aa8cd77e8a063ea834548bc85232682ca2049b393c87760",
+      "uncompressed_sha256": "7bd1dbb029a3f3b72aa8cd77e8a063ea834548bc85232682ca2049b393c87760",
+      "uncompressed_bytes": 32
+    },
+    "resource-observation-failure-6beedba82c284603969cea0098aa0bc1/plan.json": {
+      "sha256": "6fecb69a9ba728a2ec90f8e2dea883c70e44bfface5c65f269c2ff4dd65d7785",
+      "uncompressed_sha256": "6fecb69a9ba728a2ec90f8e2dea883c70e44bfface5c65f269c2ff4dd65d7785",
+      "uncompressed_bytes": 17350
+    },
+    "resource-observation-failure-6beedba82c284603969cea0098aa0bc1/plan.pub": {
+      "sha256": "7bd1dbb029a3f3b72aa8cd77e8a063ea834548bc85232682ca2049b393c87760",
+      "uncompressed_sha256": "7bd1dbb029a3f3b72aa8cd77e8a063ea834548bc85232682ca2049b393c87760",
+      "uncompressed_bytes": 32
+    },
+    "resource-observation-failure-6beedba82c284603969cea0098aa0bc1/child.json.gz": {
+      "sha256": "595667e8f388a405576424d6ec282d8356967f33f14192d5f6c17efed9387843",
+      "uncompressed_sha256": "08a961b22495f1d3a3387f6832f5a62415a85085a526fb2860720f46a4c699e4",
+      "uncompressed_bytes": 17984
+    },
+    "resource-observation-failure-6beedba82c284603969cea0098aa0bc1/child.stderr": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "uncompressed_bytes": 0
+    },
+    "resource-observation-failure-6beedba82c284603969cea0098aa0bc1/owned-runtime-images.jsonl": {
+      "sha256": "c951228c2d51a1a5a80f8b8b7ed539731fac3335b5494d82bf368519642d66b7",
+      "uncompressed_sha256": "c951228c2d51a1a5a80f8b8b7ed539731fac3335b5494d82bf368519642d66b7",
+      "uncompressed_bytes": 3281
+    },
+    "resource-observation-failure-6beedba82c284603969cea0098aa0bc1/diagnostic-launcher.sha256": {
+      "sha256": "b632055b7b52c9aa419764b68fd147913bbab97619cb3d0678fb3f0e0185afb4",
+      "uncompressed_sha256": "b632055b7b52c9aa419764b68fd147913bbab97619cb3d0678fb3f0e0185afb4",
+      "uncompressed_bytes": 64
+    },
+    "resource-observation-failure-6beedba82c284603969cea0098aa0bc1/run-resource-observation-failure.py": {
+      "sha256": "6b758c1915bedf39871b2eca009d3a8b0358d5a73f8ad85f18c4c197733862ec",
+      "role": "Exact instrumentation snapshot; original private paths/fixture restrictions preserved"
+    },
+    "resource-observation-failure-6beedba82c284603969cea0098aa0bc1/resource-observation-failure-native.py": {
+      "sha256": "2e336cb77959db400a999619c5f6362a263868edc1116bf5e0a69bfe69c0b963",
+      "role": "Exact instrumentation snapshot; original private paths/fixture restrictions preserved"
+    },
+    "resource-observation-failure-e0976b9b5f4b4ac6a13545b1849e5241/manifest.json": {
+      "sha256": "207b820a749d0e6b2c71a3be8c86466795c77ba643b2a90091c3734240998fab",
+      "uncompressed_sha256": "207b820a749d0e6b2c71a3be8c86466795c77ba643b2a90091c3734240998fab",
+      "uncompressed_bytes": 18084
+    },
+    "resource-observation-failure-e0976b9b5f4b4ac6a13545b1849e5241/signing.pub": {
+      "sha256": "80202661f8edb9774cffee76fd47de87959535c7bb57351009a2d0f589fcce6b",
+      "uncompressed_sha256": "80202661f8edb9774cffee76fd47de87959535c7bb57351009a2d0f589fcce6b",
+      "uncompressed_bytes": 32
+    },
+    "resource-observation-failure-e0976b9b5f4b4ac6a13545b1849e5241/plan.json": {
+      "sha256": "4a845bba150a5a2c55956ddf527deceec181baf16f6626363410265cf673372c",
+      "uncompressed_sha256": "4a845bba150a5a2c55956ddf527deceec181baf16f6626363410265cf673372c",
+      "uncompressed_bytes": 17522
+    },
+    "resource-observation-failure-e0976b9b5f4b4ac6a13545b1849e5241/plan.pub": {
+      "sha256": "80202661f8edb9774cffee76fd47de87959535c7bb57351009a2d0f589fcce6b",
+      "uncompressed_sha256": "80202661f8edb9774cffee76fd47de87959535c7bb57351009a2d0f589fcce6b",
+      "uncompressed_bytes": 32
+    },
+    "resource-observation-failure-e0976b9b5f4b4ac6a13545b1849e5241/child.json.gz": {
+      "sha256": "d3888a98b53701faa28214c4686043634b6e063caef8cba6f2e232ac1c79404d",
+      "uncompressed_sha256": "ac7efbed592197cd4d06e7e168f1a4d8fc8c95ce253e8520903ba569c50e1037",
+      "uncompressed_bytes": 20619
+    },
+    "resource-observation-failure-e0976b9b5f4b4ac6a13545b1849e5241/child.stderr": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "uncompressed_bytes": 0
+    },
+    "resource-observation-failure-e0976b9b5f4b4ac6a13545b1849e5241/owned-runtime-images.jsonl": {
+      "sha256": "4e7caec0cbee66794de20a646b7e2e70cc0956396f4ece89ba35b3f90e907737",
+      "uncompressed_sha256": "4e7caec0cbee66794de20a646b7e2e70cc0956396f4ece89ba35b3f90e907737",
+      "uncompressed_bytes": 3281
+    },
+    "resource-observation-failure-e0976b9b5f4b4ac6a13545b1849e5241/diagnostic-launcher.sha256": {
+      "sha256": "ad3942c89022b6a1e2931b982b96a7926defb10f50836dea110358a64cc40efb",
+      "uncompressed_sha256": "ad3942c89022b6a1e2931b982b96a7926defb10f50836dea110358a64cc40efb",
+      "uncompressed_bytes": 64
+    },
+    "resource-observation-failure-e0976b9b5f4b4ac6a13545b1849e5241/run-resource-observation-failure-v2.py": {
+      "sha256": "14c81afea571ad856216fcf6e9a56393b8f037daf74251b12f5460f36002c5fc",
+      "role": "Exact instrumentation snapshot; original private paths/fixture restrictions preserved"
+    },
+    "resource-observation-failure-e0976b9b5f4b4ac6a13545b1849e5241/resource-observation-failure-native-v2.py": {
+      "sha256": "02d37896b87645eeed747a653f960dc9f53f163b6f36ff4d294a326f093c9ef3",
+      "role": "Exact instrumentation snapshot; original private paths/fixture restrictions preserved"
+    },
+    "resource-observation-retention-dd58321ae6504f70a43a4a3e2c3fa390/manifest.json": {
+      "sha256": "e452576e7614ffbc5375ef9079de2dec93594d87594a1b3be6602680805883df",
+      "uncompressed_sha256": "e452576e7614ffbc5375ef9079de2dec93594d87594a1b3be6602680805883df",
+      "uncompressed_bytes": 18947
+    },
+    "resource-observation-retention-dd58321ae6504f70a43a4a3e2c3fa390/signing.pub": {
+      "sha256": "f3ebd5d1e1bf29a76d51b49b08ab3f60891d90c4dbbfd85d21b5e3ca9b5055cc",
+      "uncompressed_sha256": "f3ebd5d1e1bf29a76d51b49b08ab3f60891d90c4dbbfd85d21b5e3ca9b5055cc",
+      "uncompressed_bytes": 32
+    },
+    "resource-observation-retention-dd58321ae6504f70a43a4a3e2c3fa390/plan.json": {
+      "sha256": "af48372eaf775d22a7f3cb1c58017d3f0a4a63b404a7cc4c91d581df91ffa4c3",
+      "uncompressed_sha256": "af48372eaf775d22a7f3cb1c58017d3f0a4a63b404a7cc4c91d581df91ffa4c3",
+      "uncompressed_bytes": 17977
+    },
+    "resource-observation-retention-dd58321ae6504f70a43a4a3e2c3fa390/plan.pub": {
+      "sha256": "f3ebd5d1e1bf29a76d51b49b08ab3f60891d90c4dbbfd85d21b5e3ca9b5055cc",
+      "uncompressed_sha256": "f3ebd5d1e1bf29a76d51b49b08ab3f60891d90c4dbbfd85d21b5e3ca9b5055cc",
+      "uncompressed_bytes": 32
+    },
+    "resource-observation-retention-dd58321ae6504f70a43a4a3e2c3fa390/child.json.gz": {
+      "sha256": "e783527a9831cad46cd44c26458056ad89b57c9852931e9c726a235ee39b2b30",
+      "uncompressed_sha256": "531a3148c53d7c9988367d382958fd4a2bc23026c3cb6b14278c3e9df4b85524",
+      "uncompressed_bytes": 24371
+    },
+    "resource-observation-retention-dd58321ae6504f70a43a4a3e2c3fa390/child.stderr": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "uncompressed_bytes": 0
+    },
+    "resource-observation-retention-dd58321ae6504f70a43a4a3e2c3fa390/owned-runtime-images.jsonl": {
+      "sha256": "8cb0aeaf56156f8edd54c9dbf7c8e189fd16723d7ef51b223f3659bf0c8b6db0",
+      "uncompressed_sha256": "8cb0aeaf56156f8edd54c9dbf7c8e189fd16723d7ef51b223f3659bf0c8b6db0",
+      "uncompressed_bytes": 3281
+    },
+    "resource-observation-retention-dd58321ae6504f70a43a4a3e2c3fa390/diagnostic-launcher.sha256": {
+      "sha256": "1cee50e2099edd071456c879ab7d5cec35cae281f44939810c43eeb823b7a0ec",
+      "uncompressed_sha256": "1cee50e2099edd071456c879ab7d5cec35cae281f44939810c43eeb823b7a0ec",
+      "uncompressed_bytes": 64
+    },
+    "resource-observation-retention-dd58321ae6504f70a43a4a3e2c3fa390/control-evidence.json.gz": {
+      "sha256": "9bc28b380a1107501740dc4f185f75db788b04f898ef817ab27f4744665c2043",
+      "uncompressed_sha256": "04439d6c513ed6f9281fb457303589b1448b27c55b51ccdfb3abf7105eb7cb12",
+      "uncompressed_bytes": 7248
+    },
+    "resource-observation-retention-dd58321ae6504f70a43a4a3e2c3fa390/control-signing.pub": {
+      "sha256": "95d5bbf63e5890bd577890faee8ec3a39e0e2da7e1d37ff6479098c16019930a",
+      "uncompressed_sha256": "95d5bbf63e5890bd577890faee8ec3a39e0e2da7e1d37ff6479098c16019930a",
+      "uncompressed_bytes": 32
+    },
+    "resource-observation-retention-dd58321ae6504f70a43a4a3e2c3fa390/native-business-receipts.json": {
+      "sha256": "1e1286a2b1f218b31cf83147aaea3feab26147c65397e4d1a9cda872a8ae8a7e",
+      "uncompressed_sha256": "1e1286a2b1f218b31cf83147aaea3feab26147c65397e4d1a9cda872a8ae8a7e",
+      "uncompressed_bytes": 257
+    },
+    "resource-observation-retention-dd58321ae6504f70a43a4a3e2c3fa390/run-resource-observation-retention.py": {
+      "sha256": "e89a35a23618c4473622e43c1b02b4c682b40ce5f46ada7829fe1c7bc567e8bc",
+      "role": "Exact instrumentation snapshot; original private paths/fixture restrictions preserved"
+    },
+    "resource-observation-retention-dd58321ae6504f70a43a4a3e2c3fa390/resource-observation-retention-native.py": {
+      "sha256": "aef701c7558f35d091efc50c4a6570e2650d197cee75bfcad808e72a9c95a4cd",
+      "role": "Exact instrumentation snapshot; original private paths/fixture restrictions preserved"
+    },
+    "resource-observation-artifact-verification.json": {
+      "sha256": "cee262902f9b8e20a9b2391b909332a023e97985025ab22c840785862f940fb8",
+      "role": "Author verification result/program snapshot; not independently executed"
+    },
+    "verify-resource-observation-retention.py": {
+      "sha256": "daafff2e2c12b0f62b14353475a495c908e2c3a45cd16cec82cd0289d29d494d",
+      "role": "Author verification result/program snapshot; not independently executed"
+    },
+    "unit-development/initial-test-failure.json": {
+      "sha256": "dcf3c5d5d439374f8957e195738ac97b6ed46ddbf184d018c9e5b7f8eb41e5af",
+      "role": "Author fault-isolation/unit development evidence; not native acceptance"
+    },
+    "unit-development/old-source-discrimination.json": {
+      "sha256": "5dffa613e866b526ec26550343e093f1ba1228463bac19ca92df0c5d53a7f18b",
+      "role": "Author fault-isolation/unit development evidence; not native acceptance"
+    },
+    "unit-development/focused-result.json": {
+      "sha256": "6b36e7d4883bfc685c7392e8bc7a11b54b0e3ee6c488bcd8e7d2b9d77c5b8fea",
+      "role": "Author fault-isolation/unit development evidence; not native acceptance"
+    },
+    "unit-development/full-unit-result.json": {
+      "sha256": "034b80e8b98a4a085a9ab53828214e8955914f1464a0f0e7ec1e88fbacb22de5",
+      "role": "Author fault-isolation/unit development evidence; not native acceptance"
+    },
+    "unit-development/focused.stderr": {
+      "sha256": "17736ef7d87bd857d45194913f627d2c36a9455de7a49eed316f16edd3bf6414",
+      "role": "Author fault-isolation/unit development evidence; not native acceptance"
+    },
+    "unit-development/full-unit.stderr": {
+      "sha256": "bdd852c2ff67afd55e72b01f1a510614d65ca465d1d44460be8b5485f6410e88",
+      "role": "Author fault-isolation/unit development evidence; not native acceptance"
+    }
+  },
+  "author_verifier_layout": "The author verifier is a snapshot requiring .local/stabilization-20261026 private layout; not a public-tree reproducer. See ../resource-observation-review/first-head-reviewer-verifier.py for the independent reviewer-designed, primary-executed public-tree check at b49647d."
+}

@@ -780,3 +780,52 @@ populations and FW-06 live-model evaluation remain **NOT TESTED/BLOCKED** as
 applicable. Prerequisites are justified fresh automatic attribution or explicit
 approval qualification, complete native handle evidence/cohorts, and a valid
 replacement dedicated key. No locked requirement or failed sample is removed.
+
+
+PR36 is merged/reviewed and branches cleaned. Follow-ups remain **NOT TESTED**:
+FW-08 must reconcile observed operations with trusted issuance/handle inventory,
+including delete-only, missing-accessor and in-flight/crash cases (N1); FW-07's
+future scorecard integration must preserve approval-context/G01 qualification
+and policy-aware remote approval predicates (N2/N3). F3/F4 retain the difference
+between author historical-context/known-value verification and the independent
+reviewer's bounded public checks. Prerequisites are complete trusted inventory,
+appropriate native cohorts, source-bound scorecard inputs and the existing
+deferred custody/platform requirements. Evidence and accepted dispositions:
+`docs/reviews/pr36-final-independent-review.md`. The policy-v3 merge does not
+close those mandatory requirements or the live-model credential blocker.
+
+
+Resource-observation follow-up (FW-07/FW-08, PR08/G02/G16): **NOT TESTED** at the
+candidate corrected revision. Local attempt/sample retention and bounded marker
+accounting are implemented; native qualification, final-head review and merge
+are prerequisites for the full paired/in-flight/telemetry reruns. Complete wire
+and exposure qualification remains broader than known-marker/parsed-header scans;
+missing coverage must remain unknown. Complete G16 additionally needs the locked
+final workload/protected exports. No denominator, threshold or old failure is
+removed. See `docs/resource-observation-retention.md`.
+
+
+Resource retention follow-up update: native three-attempt qualification is now
+PASS (15 checks at `a77ea4f`), with verified receipts/signatures/source/cleanup.
+Final independent review/merge remains pending; full paired resource/in-flight/
+telemetry qualification stays **NOT TESTED** at the correction. Prior failures,
+FW-07/FW-08, PR08/G02/G16 and external platform/custody prerequisites remain as
+above. Evidence: `docs/evidence/resource-observation-retention/index.json`.
+
+
+PR37 review follow-up (FW-08/FW-12/FW-18, PR08/G02/G16): **NOT TESTED** full
+acceptance at remediated source. A readiness retry may recover while earlier
+response exposure remains unknown, so full exposure checks must stay failed;
+filtering such attempts is not an acceptable prerequisite fix. Required next
+steps are fresh source-bound native qualification, final independent acceptance
+of the explicit limitation, merge, then original full cohorts. N4's unavailable
+standalone initial raw unit output remains a provenance limitation; a supplemental
+differential does not erase that history.
+
+
+PR37 scoped remediation qualification is now PASS at `470d40e` (398 unit,
+15 native checks). Final independent review/merge remains pending. The original
+full resource/in-flight/telemetry cohorts and full G02/G16 remain **NOT TESTED**
+at this source; readiness-related unknown exposure is retained as a failed/unknown
+acceptance measurement, never filtered. Fresh source-bound evidence is in
+`docs/evidence/resource-observation-retention-v2/index.json`.

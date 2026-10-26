@@ -1,0 +1,1 @@
+{"base_revision":"211f544a9b0f2837bdc2c2268f8fb3edf738bab0","benchmark":{"current":{"attempted_measured":2,"retained_rows":2},"old":{"attempted_measured":2,"retained_rows":1}},"kind":"fault-isolation; same controlled stdlib HTTP parser, no native/TLS claim","timeout":{"current":{"observations":1},"old":{"observations":0}}}

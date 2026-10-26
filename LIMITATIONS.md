@@ -1005,6 +1005,8 @@ signatures, source hashes and cleanup verified. This is a retained safety FAIL,
 not a population false-positive rate. The diagnostic's nine true checks mean
 this limitation was reproduced, not that product safety passed.
 
+**Historical diagnosis and implementation note, superseded by PR36 closure below.**
+
 The earlier PR22 approval-only disposition is insufficient: although approval
 and execute are distinct broker calls, the DRONA evaluation adapter invokes
 execute after model-selected recommendations. Policy v3 is being implemented
@@ -1083,3 +1085,68 @@ artifact/source verification passed. Final independent PR review and merge are
 pending; full acceptance, live DRONA, standard Linux, independent custody and
 remaining resource/exposure/in-flight obligations remain incomplete. Current
 component details and precise limitations: `docs/response-approval-policy-v3.md`.
+
+
+PR36 closure: policy-v3 correction merged as `211f544` after designated DeepSeek
+PASS-with-non-blocking-findings at `f68c5e6`. Initial review blocked on unavailable
+reviewer execution tools; its shell prohibition stayed intact. The reviewer
+specified a verification program and assessed exact author-executed results:
+382 unit tests and374 artifact checks passed. F1/F2 closure checks also passed.
+This is independent review/design/assessment, not independent native reproduction.
+All initial failures and bounded limitations remain in
+`docs/reviews/pr36-final-independent-review.md`. Observed-handle coverage (N1),
+future G01 approval-context qualification (N2), policy-aware producer/scorecard
+approval predicates (N3), paired cohort scope (N4), post-journal context-only
+verification (F3), and producer-side secret scanning (F4) remain explicit.
+Earlier present-tense implementation notes are historical, not current blockers.
+The full scorecard is still incomplete; the existing CEO demo was not migrated.
+
+The next measured defect is resource-observation loss on transport failure.
+The owned paused-gateway diagnostic retained a timeout in its outer trace but
+zero Probe.call observation rows, between exact reachable200 positive controls.
+Both that reproduction and the earlier startup failure remain retained. Correction
+must attach attempted rows before I/O and distinguish incomplete exposure from
+measured zero; no retry, sample filtering or performance-target change is allowed.
+
+
+Resource observation loss now has a local candidate correction and 13 passing
+fault-isolation regressions, including old-source discrimination. Native validation
+and review remain pending. Bounded parsed-header/body fixture-marker scans do not
+prove general information flow or exact wire exposure. Chunk trailers/encoded
+bodies and incomplete responses remain unknown for full scan coverage; non-JSON
+record-byte accounting is unknown. Original availability, full exposure, in-flight
+and <=20% p95 requirements are not closed by this instrumentation change. See
+`docs/resource-observation-retention.md`; prior failed diagnostics stay retained.
+
+
+Resource-observation correction now passes its15-check actual owned-edge timeout
+regression at `a77ea4f`; both exact reachable positives have independently checked
+signed collector/native business receipts. All three attempts survive and failed
+exposure stays unknown. Full source/artifact verification and owned cleanup pass.
+This closes the reproduced omission in that scoped fixture, pending independent
+review/merge; it does not close transport availability, full exposure/G02/G16,
+in-flight or performance gates. Earlier paragraphs describe pre-validation state.
+Three original/corrected cohorts remain separate in
+`docs/evidence/resource-observation-retention/index.json`. The new signed plan
+binds child instrumentation; historical child hashes remain unsigned supplemental
+observations. All signatures are local, not independent custody.
+
+
+PR37 review B1 makes the readiness interaction explicit: induced restart
+readiness failures now remain observable and can make full exposure/completeness
+checks FAIL even after recovery succeeds. This is truthful unknown exposure, not
+a reason to filter samples. All four aggregate predicates/check names are retained
+in a shared helper; direct tests demonstrate no failure disappears. Complete
+non-JSON replies also cannot prove zero record exposure. Close-delimited HTTP
+EOF lacks a declared length; marker coverage is now unknown. Full G02/G16 and
+component acceptance remain incomplete; the proposed bounded disposition needs
+final independent review. Original missing raw unit-failure capture is documented
+without inventing a replacement trace. See `docs/resource-observation-retention.md`.
+
+
+PR37's remediated source at `470d40e` passes15 scoped native checks and398 unit
+tests. B1's readiness/recovery exposure limitation remains intentionally visible:
+recovery can pass while global exposure checks fail; no readiness/setup filtering.
+Final reviewer assessment is pending. New native framing/receipt/source proof is
+separate from `a77ea4f`; original startup/omission failures and BLOCKED review remain.
+Current evidence: `docs/evidence/resource-observation-retention-v2/index.json`.

@@ -82,3 +82,10 @@ the same repository account.
 - [reviews/pr35-final-independent-review.md](reviews/pr35-final-independent-review.md): final journal review, author corrections and merge/cleanup closure.
 
 - [response-policy-v3 qualification](evidence/response-policy-v3-qualification/index.json): exact source-bound native reports, both retained failed runs, corrected verification and unit results; independent PR review pending.
+
+- [PR36 independent review and closure](reviews/pr36-final-independent-review.md): retained initial BLOCKED, reviewer-designed verification executed by the author, final exact-head approval and remaining limitations.
+
+- [resource-observation-retention.md](resource-observation-retention.md): failed-attempt/sample retention, bounded exposure observations, regression evidence and remaining qualification limits.
+- [resource-observation-retention/index.json](evidence/resource-observation-retention/index.json): original startup/omission failures and corrected three-attempt native proof, signed plans/manifests, exact source/instrumentation and scoped unit evidence.
+- [PR37 first review](reviews/pr37-first-independent-review.md): retained BLOCKED review, exact reviewer-designed primary-executed verification and no-filter readiness disposition.
+- [Resource observation remediation](evidence/resource-observation-retention-v2/index.json): fresh source-bound native proof, supplemental differential and bounded scanner provenance after review corrections.

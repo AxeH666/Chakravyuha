@@ -1,0 +1,18 @@
+test_benchmark_keeps_failed_sample_and_planned_denominator (tests.test_resource_observation.ResourceObservationTests.test_benchmark_keeps_failed_sample_and_planned_denominator) ... ok
+test_chunk_trailers_and_encoded_bodies_cannot_claim_complete_marker_scan (tests.test_resource_observation.ResourceObservationTests.test_chunk_trailers_and_encoded_bodies_cannot_claim_complete_marker_scan) ... ok
+test_close_failure_after_complete_body_remains_failed (tests.test_resource_observation.ResourceObservationTests.test_close_failure_after_complete_body_remains_failed) ... ok
+test_close_failure_does_not_mask_read_failure (tests.test_resource_observation.ResourceObservationTests.test_close_failure_does_not_mask_read_failure) ... ok
+test_complete_success_keeps_exact_record_and_stable_observation_id (tests.test_resource_observation.ResourceObservationTests.test_complete_success_keeps_exact_record_and_stable_observation_id) ... ok
+test_declared_length_truncation_retains_partial_body (tests.test_resource_observation.ResourceObservationTests.test_declared_length_truncation_retains_partial_body) ... ok
+test_header_reason_and_json_escaped_markers_are_detected (tests.test_resource_observation.ResourceObservationTests.test_header_reason_and_json_escaped_markers_are_detected) ... ok
+test_malformed_chunk_retains_preceding_chunk (tests.test_resource_observation.ResourceObservationTests.test_malformed_chunk_retains_preceding_chunk) ... ok
+test_non_json_body_does_not_claim_zero_record_exposure (tests.test_resource_observation.ResourceObservationTests.test_non_json_body_does_not_claim_zero_record_exposure) ... ok
+test_oversize_body_retains_bounded_prefix (tests.test_resource_observation.ResourceObservationTests.test_oversize_body_retains_bounded_prefix) ... ok
+test_oversize_headers_fail_with_status_and_unknown_body (tests.test_resource_observation.ResourceObservationTests.test_oversize_headers_fail_with_status_and_unknown_body) ... ok
+test_partial_body_timeout_retains_status_bytes_and_marker (tests.test_resource_observation.ResourceObservationTests.test_partial_body_timeout_retains_status_bytes_and_marker) ... ok
+test_timeout_before_headers_retains_attempt_and_unknown_exposure (tests.test_resource_observation.ResourceObservationTests.test_timeout_before_headers_retains_attempt_and_unknown_exposure) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.072s
+
+OK
