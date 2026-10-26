@@ -110,3 +110,7 @@ the same repository account.
 - `drona-json-compatibility.md`: retained HTTP200/schema-failed pilot, unchanged aggregate ledger, guarded JSON output configuration correction and crash disposition.
 
 - `desktop-port-helper-headroom.md`: measured temporary-helper memory sensitivity, original startup failures, bounded correction and native qualification.
+
+- `desktop-port-helper-headroom.md`: measured startup correction for two temporary
+  validation helpers, retained failed runs, three actual bootstraps, distinct
+  artifact/pressure/trap native cohorts and unchanged security limits.

@@ -1258,3 +1258,15 @@ At0f98b2c Fireworks returned200 with valid usage (204input/349output tokens), bu
 ## Port-publication helper init failures
 
 Three native probe startups failed after three helper start attempts with Docker init-OOM reports/exit128. Nine interleaved trials at0f98b2c established32MiB0/3 starts,64MiB3/3,128MiB3/3 with identical pinned image and other limits; all exact cleanup verified. The local correction gives only the temporary helper64MiB. Actual bootstrap/affected probes still require validation. This does not resolve physical root cause, standardLinux behavior or full acceptance. Original failures remain. See `docs/desktop-port-helper-headroom.md`.
+
+
+Temporary-helper startup follow-up — 26 October 2026. The 64 MiB port helper
+passed 3/3 actual bootstraps and the artifact/pressure modules passed 81/88 checks
+at ca6db40. A distinct 32 MiB Vault-network positive control then failed with an
+init-OOM diagnostic after 17 trap checks. Giving only that trusted helper 64 MiB
+yielded 38/38 trap checks at e3d26dd, including reachable-positive/denied-negative
+Vault TCP observations and unchanged actual sandbox limits. Cleanup verified for
+all runs; original failures remain. Local correction is validated but final-head
+independent review remains pending. Unique physical cause, standard Linux behavior
+and broad reliability remain unresolved; this does not clear G20/full acceptance.
+Details: `docs/desktop-port-helper-headroom.md`.

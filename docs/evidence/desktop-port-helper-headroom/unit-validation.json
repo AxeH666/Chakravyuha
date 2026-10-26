@@ -1,0 +1,21 @@
+{
+  "source_revision": "e3d26ddc62ab1b978205760da5e0ffd9fb384ecb",
+  "started_ns": 1792992741707110835,
+  "command": [
+    "/home/axehe/chakravyuha/.venv/bin/python",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tests",
+    "-v"
+  ],
+  "scope": "Author full hermetic regression; no provider calls or native acceptance; no native suite overlap",
+  "exit_code": 0,
+  "finished_ns": 1792992836297012066,
+  "source_unchanged": true,
+  "logs": {
+    "pr42-full.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pr42-full.stderr": "c097a725944ea7962f4af1d3b0ea6448776e27c5db1408e8dc65caf36624838f"
+  }
+}

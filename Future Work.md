@@ -906,3 +906,14 @@ crash-after-receipt/before-durable-delete states for explicit diagnosis; do not
 reset the ledger or silently discard transition history.
 
 Port-helper follow-up — NOT TESTED at corrected source: qualify the64MiB temporary helper through normal bootstrap and affected pressure/trap/artifact suites, then exact-head review. Necessary for PR09/11–13 startup availability and G20; native suite lease must be free. Original32MiB failures retained; independentLinux qualification still unavailable.
+
+
+Port-helper follow-up status — 26 October 2026. Local normal-bootstrap qualification
+is now verified (3/3 at ca6db40), as are artifact81/pressure88 and the separate
+corrected trap38 at e3d26dd. The earlier NOT TESTED local execution item is resolved
+by these retained runs, not removed. **NOT TESTED:** independent final-head review
+and standard-Linux qualification for PR09/11–13 startup availability and G20.
+Prerequisites: review the final pushed helper change; later repeat relevant native
+checks on an approved standard-Linux host. Broader reliability remains unproven.
+Both original port-helper failures and the intervening trap-positive-helper
+init-OOM failure remain in `docs/desktop-port-helper-headroom.md`.
