@@ -943,12 +943,21 @@ and standard-Linux evidence remain unavailable as already recorded. No acceptanc
 or latency result follows from LP-00 smoke counts.
 
 LP-00 round-two review follow-ups — 26 October 2026. Non-blocking findings
-N-1/N-3/N-4/N-6 from the designated review of `e2acbba` must be fixed with the
-LP-01 comparison tooling before any LP-01 cohort is accepted: assert the
-expected retained first/warmup observation count and per-cohort block count in
-`verify_step`; add negative tests for the private research plan-link and unsafe
-name guards; guard `raw_directory` path construction and replace `assert`-based
-`safe()` checks with explicit raises; surface capture-level diagnostic errors in
-step/aggregate summaries. **DEFERRED** to LP-01 (its measurements depend on the
-stronger retained-observation and capture-error accounting); the LP-00 harness
-validation result is unaffected and no acceptance or latency claim follows.
+N-1/N-3/N-4/N-6 from the designated review of `e2acbba` were REQUIRED before any
+LP-01 cohort acceptance and are now **RESOLVED** in the LP-01 component
+(`perf/lp01-opa-pool`): `verify_step` asserts the expected retained first/warmup
+observation count, per-cohort block count and capture diagnostic errors; the
+coordinator marks a step verified only after all checks; private research
+verification raises explicitly, guards `raw_directory` and carries a
+`--self-test` tamper-rejection mode. Original review history retained above.
+
+Docker Desktop VM mount leak — **ENVIRONMENT, ONGOING**. The shared Docker
+Desktop WSL VM accumulates leaked `docker-desktop-bind-mounts` mounts (~100 per
+fixture run; kernel `mount_max` = 100,000). On 26 October 2026 the table filled
+(99,961) and no container could start. With owner approval (PA-08), build cache
+was pruned (14.29GB), 33+2 stopped unrelated containers removed, and ~99.9k
+orphaned mounts were unmounted inside the VM (verified: 99,961 → 97 mounts;
+engine healthy; Zavi/DRONA containers, images and volumes untouched). The leak
+will refill; periodic owner-run `wsl --terminate docker-desktop` is the durable
+fix (a full WSL restart also works but interrupts more). Not a repository
+defect; no acceptance impact beyond paused native work.

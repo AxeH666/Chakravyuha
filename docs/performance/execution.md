@@ -160,3 +160,53 @@ with LP-01, whose measurements depend on the stronger retained-observation and
 capture-error accounting; they are tracked in `Future Work.md` and must be fixed
 before any LP-01 cohort is accepted. They do not affect the LP-00 harness
 validation result.
+
+## LP-01 — OPA connection reuse
+
+Owner PA-06 authorization; [paired measurement](comparison/lp01-comparison.json)
+and [native connection diagnostic](comparison/lp01-connection-diagnostic.json).
+LP-00 closed: PR45 merged at `d9ce8f2` after a three-round designated review
+(final verdict PASS-with-non-blocking-findings at `ff3be9a`).
+
+Implementation: `Policy` owns an endpoint/certificate-bound `HTTPSPool` (the
+established Vault pool abstraction); every `decide` still sends the complete
+input, requires a complete bounded response and revalidates the exact policy
+revision inside the lease, so any failure closes the connection instead of
+reusing it; pool waiting consumes the same absolute deadline as I/O; explicit
+`close()` is registered in both servers and the fixture. No decision caching,
+no metrics exception, no automatic replay. Eleven new transport unit tests
+cover reuse with fresh inputs, revision/shape rejection without reuse,
+connection-close handling, stale-socket discard, surplus/short/oversized
+bodies and headers, deadline-bounded pool wait, concurrent independence and
+closed-pool rejection. Full repository suite: 447 tests PASS.
+
+Native evidence (real authorization fixture, both sides):
+- 30 sequential authorized protected reads per side: all 200 with exact data.
+- Authorizer→OPA accepted connections: 90 (3.0/request) before, 2 (0.067/request)
+  after — transport reuse confirmed at kernel-counter level.
+- Cross-scope reads denied 403×5 per side; OPA stopped mid-run: 503×3
+  fail-closed per side; recovery to 200 on both sides.
+
+Measurement: complete six-step paired run at count=100 (7,200/7,200 measured
+requests verified, zero measured failures, zero non-measured failures, sources
+frozen, exact owned cleanup). Paired block deltas are mixed in both directions;
+protected-variant p50 stayed ~99–109 ms on both sides (baseline variant ~6 ms).
+**No end-to-end latency improvement is demonstrated** — matching the plan's
+prediction that only part of the policy-call envelope is recoverable. LP-01 is
+transport-correctness and connection-efficiency work. G16 is unchanged and
+still FAIL on the original full benchmark; no acceptance verdict is produced.
+
+LP-00 review follow-ups N-1/N-3/N-4/N-6/M-1/L-1 were fixed in this component
+before any cohort was accepted: retained first/warmup counts, block counts and
+capture diagnostics are enforced by `verify_step`; the coordinator marks a step
+verified only after all checks; `verify_research.py` raises explicitly, guards
+`raw_directory` and carries a `--self-test` tamper-rejection mode.
+
+Environment event PA-08: the shared Docker VM hit kernel mount-table exhaustion
+(~99.9k leaked bind-mounts); two native attempts failed before the
+owner-authorized cleanup (builder prune, stopped-container removal outside
+Zavi/DRONA, and unmounting the orphaned VM mounts with owner approval). Both
+failed runs are retained privately; owner decisions are recorded in
+`pending_answers.md`. The leak accumulates ~100 mounts per fixture run and will
+require periodic owner-run `wsl --terminate docker-desktop` (recorded in
+`Future Work.md`).

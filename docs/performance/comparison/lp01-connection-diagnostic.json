@@ -1,0 +1,57 @@
+{
+  "schema": "lp01-connection-diagnostic-v1",
+  "purpose": "Native authorizer->OPA connection-count and live-decision evidence; component diagnostic only",
+  "method": "Real authorization fixture per side; 30 sequential authorized protected reads via the edge; kernel Tcp PassiveOpens delta on the policy container network namespace (its only client is the authorizer); cross-scope denial alternation; docker stop of OPA for fail-closed proof, then recovery",
+  "before": {
+    "side": "before-final",
+    "authorized_reads": {
+      "200": 30
+    },
+    "opa_accepted_connections_delta": 90,
+    "connections_per_request": 3.0,
+    "cross_scope_denied_statuses": [
+      403,
+      403,
+      403,
+      403,
+      403
+    ],
+    "during_policy_outage_statuses": [
+      503,
+      503,
+      503
+    ],
+    "after_policy_recovery_statuses": [
+      503,
+      200
+    ],
+    "cleanup_verified": true
+  },
+  "after": {
+    "side": "after-final",
+    "authorized_reads": {
+      "200": 30
+    },
+    "opa_accepted_connections_delta": 2,
+    "connections_per_request": 0.0667,
+    "cross_scope_denied_statuses": [
+      403,
+      403,
+      403,
+      403,
+      403
+    ],
+    "during_policy_outage_statuses": [
+      503,
+      503,
+      503
+    ],
+    "after_policy_recovery_statuses": [
+      503,
+      200
+    ],
+    "cleanup_verified": true
+  },
+  "product_acceptance": "INCOMPLETE",
+  "limits": "Small-N native diagnostic of the authorization fixture path; not G16, not a security acceptance pass, not a benchmark. Raw transcripts retained privately."
+}
