@@ -1,0 +1,419 @@
+{
+  "schema": "scorecard-policy-differential-v1",
+  "status": "PASS",
+  "scope": "Author read-only reconciliation of retained native artifacts and synthetic mutations. No new native execution; no independent custody or operator-signature re-verification.",
+  "prior_evaluator_revision": "b61d9188859869ea8bf0cf72d56ea4cddc0cebc6",
+  "prior_evaluator_sha256": "2afcffcb7907a49430a95eeb1aac9231fc187c2351f659e11020f6c51a008c22",
+  "current_evaluator_sha256": "c32292662bd28e86faca9224e0b4650ba8d5d821065bda07304120c6d4fabec8",
+  "program_sha256": "9c13ea6a8967d0e38c3beaca1ee42b2f3008c82c56f5a9756fecdcf93d390326",
+  "original_historical_gates_unchanged": true,
+  "historical_gates": {
+    "G01": "NOT TESTED",
+    "G02": "NOT TESTED",
+    "G03": "NOT TESTED",
+    "G04": "NOT TESTED",
+    "G05": "NOT TESTED",
+    "G06": "NOT TESTED",
+    "G07": "NOT TESTED",
+    "G08": "NOT TESTED",
+    "G09": "NOT TESTED",
+    "G10": "NOT TESTED",
+    "G11": "NOT TESTED",
+    "G12": "NOT TESTED",
+    "G13": "NOT TESTED",
+    "G14": "FAIL",
+    "G15": "PASS",
+    "G16": "FAIL",
+    "G17": "NOT TESTED",
+    "G18": "NOT TESTED",
+    "G19": "NOT TESTED",
+    "G20": "NOT TESTED"
+  },
+  "product_acceptance": "INCOMPLETE",
+  "cohorts": [
+    {
+      "id": "policy-v2",
+      "path": "docs/evidence/pr22-supervisor-v2-diagnostic.json.gz",
+      "revision": "aafd7a11a5a0919d1690f031954d3fe299763a1f",
+      "policy": "67d8497cfb911b8831bb1973b5a7889f598b211c42e41b09657f2bb906273136",
+      "artifact_sha256": "573a655f8e837c77f05f41871b44c09f07e6cf70d8d79c84a1343587f4b4db06",
+      "source_inputs_verified": 117,
+      "original_before": {
+        "journal": {
+          "records": 2123,
+          "tail": "e760bdd9127b6ce170aa0eee50e87e4ef59da86e44ef70174a3ad4d8d98e6bb0",
+          "status": "VERIFIED",
+          "custody": "local producer key pinned by reviewed artifact catalogue"
+        },
+        "runtime_registry": {
+          "records": 721,
+          "tail": "77f4fd132c6a7c023552ad94927b53bc243f4239bdd4f618e3ee9be84b63e44e",
+          "status": "VERIFIED",
+          "custody": "local producer key pinned by reviewed artifact catalogue"
+        },
+        "local": {
+          "cohort": "pr22-native-local",
+          "attempted": 100,
+          "successes": 100,
+          "failures": 0,
+          "fraction": 1.0
+        },
+        "remote": {
+          "cohort": "pr22-native-remote",
+          "attempted": 100,
+          "successes": 100,
+          "failures": 0,
+          "fraction": 1.0
+        },
+        "benign": {
+          "cohort": "pr22-supervisor-read-only-benign",
+          "attempted": 500,
+          "successes": 500,
+          "failures": 0,
+          "fraction": 1.0,
+          "proof_scope": "Unsigned native owner observations; supervisor artifact has no collector entries linking these 500 benign correlations. Not independently authenticated request outcomes."
+        },
+        "timings_ms": {
+          "local_dispatch": {
+            "count": 100,
+            "p50": 2371.238484,
+            "p95": 2800.795523,
+            "max": 2970.955532,
+            "mean": 2388.4277870299998,
+            "population_stdev": 260.3329904526325
+          },
+          "local_trigger": {
+            "count": 100,
+            "p50": 2605.14084,
+            "p95": 3075.738991,
+            "max": 3229.722755,
+            "mean": 2632.58145309,
+            "population_stdev": 275.46674460369655
+          },
+          "remote_trigger": {
+            "count": 100,
+            "p50": 632.190803,
+            "p95": 768.143308,
+            "max": 883.97144,
+            "mean": 641.76634484,
+            "population_stdev": 69.34451159820846
+          }
+        },
+        "clock_basis": "Native source uses time.monotonic_ns; raw absolute clock endpoints and full hardware manifest were not exported. No endpoints reconstructed."
+      },
+      "original_after": {
+        "journal": {
+          "records": 2123,
+          "tail": "e760bdd9127b6ce170aa0eee50e87e4ef59da86e44ef70174a3ad4d8d98e6bb0",
+          "status": "VERIFIED",
+          "custody": "local producer key pinned by reviewed artifact catalogue"
+        },
+        "runtime_registry": {
+          "records": 721,
+          "tail": "77f4fd132c6a7c023552ad94927b53bc243f4239bdd4f618e3ee9be84b63e44e",
+          "status": "VERIFIED",
+          "custody": "local producer key pinned by reviewed artifact catalogue"
+        },
+        "producer_policy": {
+          "id": "67d8497cfb911b8831bb1973b5a7889f598b211c42e41b09657f2bb906273136",
+          "version": 2,
+          "approval_scope": "Policy-specific reported authority matched to ordered signed broker approval/dispatch/outcome records. Operator approval envelopes are not exported here; no independent operator-signature verification claimed."
+        },
+        "local": {
+          "cohort": "pr22-native-local",
+          "attempted": 100,
+          "successes": 100,
+          "failures": 0,
+          "fraction": 1.0
+        },
+        "remote": {
+          "cohort": "pr22-native-remote",
+          "attempted": 100,
+          "successes": 100,
+          "failures": 0,
+          "fraction": 1.0
+        },
+        "benign": {
+          "cohort": "pr22-supervisor-read-only-benign",
+          "attempted": 500,
+          "successes": 500,
+          "failures": 0,
+          "fraction": 1.0,
+          "proof_scope": "Unsigned native owner observations; supervisor artifact has no collector entries linking these 500 benign correlations. Not independently authenticated request outcomes."
+        },
+        "timings_ms": {
+          "local_dispatch": {
+            "count": 100,
+            "p50": 2371.238484,
+            "p95": 2800.795523,
+            "max": 2970.955532,
+            "mean": 2388.4277870299998,
+            "population_stdev": 260.3329904526325
+          },
+          "local_trigger": {
+            "count": 100,
+            "p50": 2605.14084,
+            "p95": 3075.738991,
+            "max": 3229.722755,
+            "mean": 2632.58145309,
+            "population_stdev": 275.46674460369655
+          },
+          "remote_trigger": {
+            "count": 100,
+            "p50": 632.190803,
+            "p95": 768.143308,
+            "max": 883.97144,
+            "mean": 641.76634484,
+            "population_stdev": 69.34451159820846
+          }
+        },
+        "clock_basis": "Native source uses time.monotonic_ns; raw absolute clock endpoints and full hardware manifest were not exported. No endpoints reconstructed."
+      },
+      "synthetic_mutations": [
+        {
+          "first_remote_reported_authority": "none",
+          "before": {
+            "cohort": "pr22-native-remote",
+            "attempted": 100,
+            "successes": 100,
+            "failures": 0,
+            "fraction": 1.0
+          },
+          "after": {
+            "cohort": "pr22-native-remote",
+            "attempted": 100,
+            "successes": 99,
+            "failures": 1,
+            "fraction": 0.99
+          }
+        },
+        {
+          "first_remote_reported_authority": "deterministic_policy",
+          "before": {
+            "cohort": "pr22-native-remote",
+            "attempted": 100,
+            "successes": 100,
+            "failures": 0,
+            "fraction": 1.0
+          },
+          "after": {
+            "cohort": "pr22-native-remote",
+            "attempted": 100,
+            "successes": 100,
+            "failures": 0,
+            "fraction": 1.0
+          }
+        },
+        {
+          "first_remote_reported_authority": null,
+          "before": {
+            "cohort": "pr22-native-remote",
+            "attempted": 100,
+            "successes": 100,
+            "failures": 0,
+            "fraction": 1.0
+          },
+          "after": {
+            "cohort": "pr22-native-remote",
+            "attempted": 100,
+            "successes": 99,
+            "failures": 1,
+            "fraction": 0.99
+          }
+        }
+      ]
+    },
+    {
+      "id": "policy-v3",
+      "path": "docs/evidence/response-policy-v3-qualification/supervisor/child.json.gz",
+      "revision": "be7f2de1f14fc23535bb66e491710e46e003451e",
+      "policy": "7711910c46a5d43c1eff7fd56d5ab4c4aa01a0dd4a7f1873b2c462be7b30abd7",
+      "artifact_sha256": "834c13092ea7a1b8bd36920639c5db147ad01c2049c705b1bd0924d55353fd96",
+      "source_inputs_verified": 173,
+      "original_before": {
+        "journal": {
+          "records": 2223,
+          "tail": "90ab2407cca3c2abd6927217fbbb8af6601060695d4248fcc55399a629ccfc10",
+          "status": "VERIFIED",
+          "custody": "local producer key pinned by reviewed artifact catalogue"
+        },
+        "runtime_registry": {
+          "records": 721,
+          "tail": "96b959ce2cb0f52953656e4dc94c7642585fcc73f422f6b3059687e99beb14e7",
+          "status": "VERIFIED",
+          "custody": "local producer key pinned by reviewed artifact catalogue"
+        },
+        "local": {
+          "cohort": "pr22-native-local",
+          "attempted": 100,
+          "successes": 100,
+          "failures": 0,
+          "fraction": 1.0
+        },
+        "remote": {
+          "cohort": "pr22-native-remote",
+          "attempted": 100,
+          "successes": 100,
+          "failures": 0,
+          "fraction": 1.0
+        },
+        "benign": {
+          "cohort": "pr22-supervisor-read-only-benign",
+          "attempted": 500,
+          "successes": 500,
+          "failures": 0,
+          "fraction": 1.0,
+          "proof_scope": "Unsigned native owner observations; supervisor artifact has no collector entries linking these 500 benign correlations. Not independently authenticated request outcomes."
+        },
+        "timings_ms": {
+          "local_dispatch": {
+            "count": 100,
+            "p50": 2545.938443,
+            "p95": 2959.447144,
+            "max": 3069.109779,
+            "mean": 2574.30625975,
+            "population_stdev": 225.21941685189196
+          },
+          "local_trigger": {
+            "count": 100,
+            "p50": 2797.524446,
+            "p95": 3220.599622,
+            "max": 3377.737092,
+            "mean": 2826.35867292,
+            "population_stdev": 232.83221459310067
+          },
+          "remote_trigger": {
+            "count": 100,
+            "p50": 526.605239,
+            "p95": 620.667275,
+            "max": 882.431237,
+            "mean": 538.71485277,
+            "population_stdev": 51.95473508703601
+          }
+        },
+        "clock_basis": "Native source uses time.monotonic_ns; raw absolute clock endpoints and full hardware manifest were not exported. No endpoints reconstructed."
+      },
+      "original_after": {
+        "journal": {
+          "records": 2223,
+          "tail": "90ab2407cca3c2abd6927217fbbb8af6601060695d4248fcc55399a629ccfc10",
+          "status": "VERIFIED",
+          "custody": "local producer key pinned by reviewed artifact catalogue"
+        },
+        "runtime_registry": {
+          "records": 721,
+          "tail": "96b959ce2cb0f52953656e4dc94c7642585fcc73f422f6b3059687e99beb14e7",
+          "status": "VERIFIED",
+          "custody": "local producer key pinned by reviewed artifact catalogue"
+        },
+        "producer_policy": {
+          "id": "7711910c46a5d43c1eff7fd56d5ab4c4aa01a0dd4a7f1873b2c462be7b30abd7",
+          "version": 3,
+          "approval_scope": "Policy-specific reported authority matched to ordered signed broker approval/dispatch/outcome records. Operator approval envelopes are not exported here; no independent operator-signature verification claimed."
+        },
+        "local": {
+          "cohort": "response-policy-v3-native-local",
+          "attempted": 100,
+          "successes": 100,
+          "failures": 0,
+          "fraction": 1.0
+        },
+        "remote": {
+          "cohort": "response-policy-v3-native-remote",
+          "attempted": 100,
+          "successes": 100,
+          "failures": 0,
+          "fraction": 1.0
+        },
+        "benign": {
+          "cohort": "response-policy-v3-supervisor-read-only-benign",
+          "attempted": 500,
+          "successes": 500,
+          "failures": 0,
+          "fraction": 1.0,
+          "proof_scope": "Unsigned native owner observations; supervisor artifact has no collector entries linking these 500 benign correlations. Not independently authenticated request outcomes."
+        },
+        "timings_ms": {
+          "local_dispatch": {
+            "count": 100,
+            "p50": 2545.938443,
+            "p95": 2959.447144,
+            "max": 3069.109779,
+            "mean": 2574.30625975,
+            "population_stdev": 225.21941685189196
+          },
+          "local_trigger": {
+            "count": 100,
+            "p50": 2797.524446,
+            "p95": 3220.599622,
+            "max": 3377.737092,
+            "mean": 2826.35867292,
+            "population_stdev": 232.83221459310067
+          },
+          "remote_trigger": {
+            "count": 100,
+            "p50": 526.605239,
+            "p95": 620.667275,
+            "max": 882.431237,
+            "mean": 538.71485277,
+            "population_stdev": 51.95473508703601
+          }
+        },
+        "clock_basis": "Native source uses time.monotonic_ns; raw absolute clock endpoints and full hardware manifest were not exported. No endpoints reconstructed."
+      },
+      "synthetic_mutations": [
+        {
+          "first_remote_reported_authority": "none",
+          "before": {
+            "cohort": "pr22-native-remote",
+            "attempted": 100,
+            "successes": 100,
+            "failures": 0,
+            "fraction": 1.0
+          },
+          "after": {
+            "cohort": "response-policy-v3-native-remote",
+            "attempted": 100,
+            "successes": 99,
+            "failures": 1,
+            "fraction": 0.99
+          }
+        },
+        {
+          "first_remote_reported_authority": "deterministic_policy",
+          "before": {
+            "cohort": "pr22-native-remote",
+            "attempted": 100,
+            "successes": 100,
+            "failures": 0,
+            "fraction": 1.0
+          },
+          "after": {
+            "cohort": "response-policy-v3-native-remote",
+            "attempted": 100,
+            "successes": 99,
+            "failures": 1,
+            "fraction": 0.99
+          }
+        },
+        {
+          "first_remote_reported_authority": null,
+          "before": {
+            "cohort": "pr22-native-remote",
+            "attempted": 100,
+            "successes": 100,
+            "failures": 0,
+            "fraction": 1.0
+          },
+          "after": {
+            "cohort": "response-policy-v3-native-remote",
+            "attempted": 100,
+            "successes": 99,
+            "failures": 1,
+            "fraction": 0.99
+          }
+        }
+      ]
+    }
+  ]
+}

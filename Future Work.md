@@ -860,3 +860,20 @@ wrong action-name verifier FAIL is retained alongside corrected comparison. Futu
 cohorts must use the corrected capture kwargs and verify actual in-run export;
 compilation of the private v2 launcher is not execution. See
 `docs/full-resource-qualification.md` for exact provenance, source and evidence.
+
+
+PR38 publication is MERGED/CLEANED at `b61d918`, reviewed exact `f2b8f1b`.
+All original failed reviewer predicate outputs remain; final reviewer adjudication
+is in `docs/reviews/pr38-final-independent-review.md`. This resolves publication
+review, not FW-09 latency, FW-12 startup or FW-10/FW-20 custody/telemetry requirements.
+
+FW-07 / PR23 / G01/G04/G05 — **NOT TESTED** full current-policy scorecard acceptance.
+The policy-specific supervisor reconciliation defect has a local correction and
+read-only differential; independent final-head review is pending. Completion needs
+reviewed source-bound current cohort integration, original full gate/scenario
+reconciliation and qualifying G01 trigger/approval context. Operator approval
+envelopes were not exported in these retained cohorts; a separate independent
+signature re-verification claim would require those envelopes and trusted approval
+key bindings. Historical policy-v2 results must remain historical, and no missing
+native evidence may be filled with synthetic unit mutations. Details and retained
+before/after observations: `docs/scorecard-policy-binding.md`.

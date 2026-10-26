@@ -1,0 +1,13 @@
+{
+  "reviewed_head": "f2b8f1be01c182ca437056491e53c1b1056299b6",
+  "checks_total": 22,
+  "checks_failed": [
+    "limitations_states_blocked_review"
+  ],
+  "info": {
+    "working_tree": [],
+    "removed_lines/LIMITATIONS.md": [],
+    "removed_lines/IMPLEMENTATION_PLAN.md": [],
+    "source_inputs_mismatch": []
+  }
+}

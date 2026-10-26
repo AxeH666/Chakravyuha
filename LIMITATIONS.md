@@ -1189,3 +1189,22 @@ invocation provenance and reproducible profile totals now added. Collector
 checkpoint comes from the same bundle: consistency is not whole-tail rollback
 resistance. Initial payload staging diff was not retained and is not a committed-
 head proof. Fresh exact-head review remains required; no acceptance status changes.
+
+
+PR38 closure: exact `f2b8f1b` received final DeepSeek PASS-with-non-blocking-findings,
+merged `b61d918`, branches deleted/pruned. Previous pending-review text is historical.
+Reviewer programs actually returned272/274,325/328,21/22 (all exit1); the reviewer
+adjudicated its scope/format predicates as verifier errors and explicitly approved
+without another run. All failures remain verbatim in
+`docs/reviews/pr38-final-independent-review.md` and its evidence index. No acceptance
+status changed; measured latency and independent-custody limitations remain.
+
+Scorecard policy binding / FW-07, G01/G04/G05: confirmed evaluator defect reproduced
+at `b61d918`. A policy-v3 remote result relabeled with no approval still counted as
+success. Local correction binds expected producer policy, reported authority and
+same-request ordered signed approval/dispatch/outcome. This is a measurement defect,
+not a demonstrated native approval bypass. Original valid v2/v3 cohorts remain
+separate; failed synthetic rows remain in their denominators. The original operator
+approval envelopes are unavailable, so signed broker assertions do not independently
+re-verify operator signatures. Current correction/review is IN PROGRESS; broader
+updated scorecard and acceptance remain incomplete. See `docs/scorecard-policy-binding.md`.
