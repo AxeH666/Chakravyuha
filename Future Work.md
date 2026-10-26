@@ -780,3 +780,16 @@ populations and FW-06 live-model evaluation remain **NOT TESTED/BLOCKED** as
 applicable. Prerequisites are justified fresh automatic attribution or explicit
 approval qualification, complete native handle evidence/cohorts, and a valid
 replacement dedicated key. No locked requirement or failed sample is removed.
+
+
+PR36 is merged/reviewed and branches cleaned. Follow-ups remain **NOT TESTED**:
+FW-08 must reconcile observed operations with trusted issuance/handle inventory,
+including delete-only, missing-accessor and in-flight/crash cases (N1); FW-07's
+future scorecard integration must preserve approval-context/G01 qualification
+and policy-aware remote approval predicates (N2/N3). F3/F4 retain the difference
+between author historical-context/known-value verification and the independent
+reviewer's bounded public checks. Prerequisites are complete trusted inventory,
+appropriate native cohorts, source-bound scorecard inputs and the existing
+deferred custody/platform requirements. Evidence and accepted dispositions:
+`docs/reviews/pr36-final-independent-review.md`. The policy-v3 merge does not
+close those mandatory requirements or the live-model credential blocker.

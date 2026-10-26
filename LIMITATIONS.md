@@ -1005,6 +1005,8 @@ signatures, source hashes and cleanup verified. This is a retained safety FAIL,
 not a population false-positive rate. The diagnostic's nine true checks mean
 this limitation was reproduced, not that product safety passed.
 
+**Historical diagnosis and implementation note, superseded by PR36 closure below.**
+
 The earlier PR22 approval-only disposition is insufficient: although approval
 and execute are distinct broker calls, the DRONA evaluation adapter invokes
 execute after model-selected recommendations. Policy v3 is being implemented
@@ -1083,3 +1085,25 @@ artifact/source verification passed. Final independent PR review and merge are
 pending; full acceptance, live DRONA, standard Linux, independent custody and
 remaining resource/exposure/in-flight obligations remain incomplete. Current
 component details and precise limitations: `docs/response-approval-policy-v3.md`.
+
+
+PR36 closure: policy-v3 correction merged as `211f544` after designated DeepSeek
+PASS-with-non-blocking-findings at `f68c5e6`. Initial review blocked on unavailable
+reviewer execution tools; its shell prohibition stayed intact. The reviewer
+specified a verification program and assessed exact author-executed results:
+382 unit tests and374 artifact checks passed. F1/F2 closure checks also passed.
+This is independent review/design/assessment, not independent native reproduction.
+All initial failures and bounded limitations remain in
+`docs/reviews/pr36-final-independent-review.md`. Observed-handle coverage (N1),
+future G01 approval-context qualification (N2), policy-aware producer/scorecard
+approval predicates (N3), paired cohort scope (N4), post-journal context-only
+verification (F3), and producer-side secret scanning (F4) remain explicit.
+Earlier present-tense implementation notes are historical, not current blockers.
+The full scorecard is still incomplete; the existing CEO demo was not migrated.
+
+The next measured defect is resource-observation loss on transport failure.
+The owned paused-gateway diagnostic retained a timeout in its outer trace but
+zero Probe.call observation rows, between exact reachable200 positive controls.
+Both that reproduction and the earlier startup failure remain retained. Correction
+must attach attempted rows before I/O and distinguish incomplete exposure from
+measured zero; no retry, sample filtering or performance-target change is allowed.

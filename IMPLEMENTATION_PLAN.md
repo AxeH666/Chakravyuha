@@ -968,3 +968,17 @@ artifact/source verification passed. Final independent PR review and merge are
 pending; full acceptance, live DRONA, standard Linux, independent custody and
 remaining resource/exposure/in-flight obligations remain incomplete. Current
 component details and precise limitations: `docs/response-approval-policy-v3.md`.
+
+
+PR36 merged and cleaned: `211f544a9b0f2837bdc2c2268f8fb3edf738bab0`, reviewed head
+`f68c5e6077ea9a4b989134a4f4156fcf515288b4`. Final designated DeepSeek verdict is
+PASS-with-non-blocking-findings after374 reviewer-designed, author-executed artifact
+checks and382 exact-command unit tests. Initial BLOCKED and all subsequent
+assessments, provenance and remaining limitations are archived in
+`docs/reviews/pr36-final-independent-review.md`; no reviewer execution permission
+was changed. Source-equivalent merge and both branch deletions verified.
+
+Next component IN PROGRESS on `fix/resource-observation-retention`: correct the
+confirmed Probe.call/benchmark omission of failed attempts, retain partial and
+unknown exposure distinctly, then verify real fault retention before full resource
+qualification. No new product feature, quantitative waiver or paid DRONA call.
