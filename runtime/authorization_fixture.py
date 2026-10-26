@@ -1,6 +1,7 @@
 """Real bounded synthetic reads for authorization tests; PR 06 adds business DBs."""
 
 import http.client
+import atexit
 import json
 import re
 from http.server import BaseHTTPRequestHandler
@@ -59,5 +60,6 @@ if __name__ == "__main__":
     cert = "baseline" if server.baseline else "fixture"
     server.context = tls_context("/run/keys", cert, server=True)
     server.policy = Policy(tls_context("/run/keys", cert), config["policy_revision"])
+    atexit.register(server.policy.close)
     server.records = json.loads(Path("/run/keys/records.json").read_text())
     server.serve_forever()

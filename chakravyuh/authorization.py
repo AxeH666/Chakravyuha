@@ -8,7 +8,7 @@ import socket
 from pathlib import Path
 
 from chakravyuh.sessions import Denied
-from chakravyuh.transport_budget import HTTPSConnection
+from chakravyuh.transport_budget import HTTPSConnection, HTTPSPool
 
 PATHS = {"/customers/a": "customer_a", "/customers/b": "customer_b",
          "/billing/a": "billing_a", "/billing/b": "billing_b",
@@ -74,15 +74,39 @@ def request(context, host, method, path, *, port=8443, headers=None, body=None, 
 
 
 class Policy:
-    def __init__(self, context, revision):
+    def __init__(self, context, revision, *, host="policy", port=8443, max_size=3):
+        # Endpoint/certificate-bound pool reusing the established Vault pool.
+        # Connection reuse never caches a decision: every call sends the full
+        # input, demands a complete bounded response and revalidates the exact
+        # policy revision. Waiting consumes the same absolute deadline as I/O.
         self.context, self.revision = context, revision
+        self.host, self.port = host, port
+        self.pool = HTTPSPool(host, port, context, max_size=max_size)
+
+    def close(self):
+        # Closing idle transport is not authority revocation; active requests
+        # finish within their existing deadline.
+        self.pool.close()
 
     def decide(self, subject, workload, target, action):
-        status, value, _ = request(self.context, "policy", "POST", "/v1/data/chakra/decision",
-            body=json.dumps({"input": {"subject": subject, "workload": workload, "resource": target, "action": action}}),
-            headers={"Content-Type": "application/json"})
-        result = value.get("result")
-        if (status != 200 or not isinstance(result, dict) or set(result) != {"allow", "revision"}
-                or type(result["allow"]) is not bool or result["revision"] != self.revision):
-            raise ValueError("unverified policy result")
-        return result["allow"]
+        body = json.dumps({"input": {"subject": subject, "workload": workload, "resource": target, "action": action}})
+        # Validation happens inside the lease: any decide failure closes the
+        # connection instead of returning it to the idle pool.
+        with self.pool.connection(timeout=.8) as connection:
+            connection.request("POST", "/v1/data/chakra/decision", body=body,
+                headers={"Content-Type": "application/json"})
+            response = connection.getresponse()
+            payload = response.read(16385)
+            if len(payload) > 16384:
+                raise ValueError("bounded response exceeded")
+            try:
+                value = json.loads(payload)
+            except ValueError:
+                raise ValueError("invalid policy response")
+            if not isinstance(value, dict):
+                raise ValueError("invalid response shape")
+            result = value.get("result")
+            if (response.status != 200 or not isinstance(result, dict) or set(result) != {"allow", "revision"}
+                    or type(result["allow"]) is not bool or result["revision"] != self.revision):
+                raise ValueError("unverified policy result")
+            return result["allow"]

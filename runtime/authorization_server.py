@@ -214,6 +214,7 @@ if __name__ == "__main__":
     server.context = tls_context("/run/keys", "authorizer", server=True)
     server.outbound = tls_context("/run/keys", "authorizer")
     server.policy = Policy(server.outbound, config["policy_revision"])
+    atexit.register(server.policy.close)
     server.backends = config.get("business_backends")
     server.registry = Registry({"host": "/run/pg", "dbname": "chakra", "user": "session_service",
         "password": Path("/run/keys/session.password").read_text().strip()}, config["instance"], pool_size=8)

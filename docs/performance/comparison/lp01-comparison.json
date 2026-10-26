@@ -1,0 +1,272 @@
+{
+  "schema": "lp01-comparison-v1",
+  "purpose": "LP-01 OPA connection-reuse paired measurement; component evidence only",
+  "sources": {
+    "after": {
+      "revision": "c637b887ac63e8859d77f72274aec793268232f0",
+      "workload_contract_sha256": "396a30eafe4883296103b42216dba87f0fa1a12fdfdc3f2cec02650ef9a979cc"
+    },
+    "before": {
+      "revision": "d9ce8f2dcc1cedc8ec1e9d604037af5eabf7c057",
+      "workload_contract_sha256": "396a30eafe4883296103b42216dba87f0fa1a12fdfdc3f2cec02650ef9a979cc"
+    }
+  },
+  "topology": "resource",
+  "count_per_route_variant": 100,
+  "concurrency": [
+    1
+  ],
+  "seed": 20261026,
+  "planned_measured": 7200,
+  "driver_sha256": "9008f6ecee329ecdb9650cc25a3d08b3e940e9e18d4a635f99c48d29771ca7e8",
+  "worker_sha256": "66ebe57d08aedd3debeb698bc501afbabaa78cf0215045c107d83ffc8095d961",
+  "aggregate_counts": {
+    "executed_verified": 7200,
+    "failed_non_measured": 0,
+    "failed_verified": 0,
+    "not_started": 0,
+    "planned": 7200,
+    "successful_verified": 7200,
+    "unexecuted_verified": 0,
+    "unknown": 0
+  },
+  "paired_block_deltas_ms": [
+    {
+      "block": 0,
+      "before_p50": 14.390762,
+      "after_p50": 12.360415,
+      "before_p95": 122.56047,
+      "after_p95": 121.661726,
+      "p50_delta_ms": -2.030347,
+      "p95_delta_ms": -0.898744
+    },
+    {
+      "block": 1,
+      "before_p50": 9.355469,
+      "after_p50": 12.043085,
+      "before_p95": 113.638147,
+      "after_p95": 135.829824,
+      "p50_delta_ms": 2.687616,
+      "p95_delta_ms": 22.191677
+    },
+    {
+      "block": 2,
+      "before_p50": 10.182033,
+      "after_p50": 29.006194,
+      "before_p95": 117.956438,
+      "after_p95": 147.315427,
+      "p50_delta_ms": 18.824161,
+      "p95_delta_ms": 29.358989
+    }
+  ],
+  "steps": [
+    {
+      "side": "before",
+      "block": 0,
+      "capture": ".local/latency-program-20261026/compare-a482e794d7824599a093f39db0f55f83",
+      "manifest_sha256": "2372264e1da8c07abeb4686e15b241a7f2b55381e59fe662f5b47b22fa479e60",
+      "planned": 1200,
+      "executed": 1200,
+      "unexecuted": 0,
+      "successful": 1200,
+      "failed": 0,
+      "non_measured_failures": 0,
+      "complete": true,
+      "cleanup_verified": true,
+      "source_unchanged": true,
+      "successful_latency_ms": {
+        "max": 166.127089,
+        "p50": 14.390762,
+        "p95": 122.56047,
+        "p99": 142.783178
+      },
+      "protected_latency_ms": {
+        "p50": 102.067003,
+        "p95": 132.015958,
+        "p99": 148.897317,
+        "max": 166.127089
+      },
+      "baseline_latency_ms": {
+        "p50": 6.082238,
+        "p95": 7.604147,
+        "p99": 9.427864,
+        "max": 14.390762
+      }
+    },
+    {
+      "side": "after",
+      "block": 0,
+      "capture": ".local/latency-program-20261026/compare-298ffb72ff2f49209c9eaa0d35870c76",
+      "manifest_sha256": "9251b1b51f88b5dab9e4863e155a97811b2dc496cbe962eae27bce4637d58e25",
+      "planned": 1200,
+      "executed": 1200,
+      "unexecuted": 0,
+      "successful": 1200,
+      "failed": 0,
+      "non_measured_failures": 0,
+      "complete": true,
+      "cleanup_verified": true,
+      "source_unchanged": true,
+      "successful_latency_ms": {
+        "max": 182.337394,
+        "p50": 12.360415,
+        "p95": 121.661726,
+        "p99": 147.424469
+      },
+      "protected_latency_ms": {
+        "p50": 100.507154,
+        "p95": 132.940728,
+        "p99": 154.498556,
+        "max": 182.337394
+      },
+      "baseline_latency_ms": {
+        "p50": 6.264738,
+        "p95": 8.732127,
+        "p99": 10.997562,
+        "max": 12.360415
+      }
+    },
+    {
+      "side": "after",
+      "block": 1,
+      "capture": ".local/latency-program-20261026/compare-7cceebc881c945858646cee5d56a88cb",
+      "manifest_sha256": "2012483ece61a96218c10604c91e957589c66c3c802a23f2d1a7fd2322760758",
+      "planned": 1200,
+      "executed": 1200,
+      "unexecuted": 0,
+      "successful": 1200,
+      "failed": 0,
+      "non_measured_failures": 0,
+      "complete": true,
+      "cleanup_verified": true,
+      "source_unchanged": true,
+      "successful_latency_ms": {
+        "max": 226.596287,
+        "p50": 12.043085,
+        "p95": 135.829824,
+        "p99": 171.730942
+      },
+      "protected_latency_ms": {
+        "p50": 108.808131,
+        "p95": 153.360299,
+        "p99": 186.073231,
+        "max": 226.596287
+      },
+      "baseline_latency_ms": {
+        "p50": 6.659803,
+        "p95": 8.716603,
+        "p99": 10.129615,
+        "max": 12.043085
+      }
+    },
+    {
+      "side": "before",
+      "block": 1,
+      "capture": ".local/latency-program-20261026/compare-dd1bb640a7a446d1aa643335cfbcdc44",
+      "manifest_sha256": "ceac06ac8eb761e3d4a739ce614c4032499820910980ce3fb18dde6fbde4a8a5",
+      "planned": 1200,
+      "executed": 1200,
+      "unexecuted": 0,
+      "successful": 1200,
+      "failed": 0,
+      "non_measured_failures": 0,
+      "complete": true,
+      "cleanup_verified": true,
+      "source_unchanged": true,
+      "successful_latency_ms": {
+        "max": 708.635223,
+        "p50": 9.355469,
+        "p95": 113.638147,
+        "p99": 147.911513
+      },
+      "protected_latency_ms": {
+        "p50": 98.995098,
+        "p95": 132.118739,
+        "p99": 165.240415,
+        "max": 708.635223
+      },
+      "baseline_latency_ms": {
+        "p50": 6.048845,
+        "p95": 7.017548,
+        "p99": 7.475989,
+        "max": 9.355469
+      }
+    },
+    {
+      "side": "before",
+      "block": 2,
+      "capture": ".local/latency-program-20261026/compare-9d76e20969e14d0db0df09d848d66882",
+      "manifest_sha256": "b905ca89f34a5729abd5f93634cab99d9db32f11227417051c9edcbb44dc1ec7",
+      "planned": 1200,
+      "executed": 1200,
+      "unexecuted": 0,
+      "successful": 1200,
+      "failed": 0,
+      "non_measured_failures": 0,
+      "complete": true,
+      "cleanup_verified": true,
+      "source_unchanged": true,
+      "successful_latency_ms": {
+        "max": 346.250372,
+        "p50": 10.182033,
+        "p95": 117.956438,
+        "p99": 149.284769
+      },
+      "protected_latency_ms": {
+        "p50": 101.279649,
+        "p95": 136.342938,
+        "p99": 162.747878,
+        "max": 346.250372
+      },
+      "baseline_latency_ms": {
+        "p50": 6.150403,
+        "p95": 7.590521,
+        "p99": 9.17389,
+        "max": 10.182033
+      }
+    },
+    {
+      "side": "after",
+      "block": 2,
+      "capture": ".local/latency-program-20261026/compare-a3588d56b94f4670ae1bc74ae3ce39d8",
+      "manifest_sha256": "7c6d27a3bc0a60eafef68965d8bf7e6a890af90b612fa786cb042efed1a37a2a",
+      "planned": 1200,
+      "executed": 1200,
+      "unexecuted": 0,
+      "successful": 1200,
+      "failed": 0,
+      "non_measured_failures": 0,
+      "complete": true,
+      "cleanup_verified": true,
+      "source_unchanged": true,
+      "successful_latency_ms": {
+        "max": 445.060775,
+        "p50": 29.006194,
+        "p95": 147.315427,
+        "p99": 219.436896
+      },
+      "protected_latency_ms": {
+        "p50": 100.956276,
+        "p95": 166.332079,
+        "p99": 281.084066,
+        "max": 445.060775
+      },
+      "baseline_latency_ms": {
+        "p50": 6.378776,
+        "p95": 11.723623,
+        "p99": 17.560842,
+        "max": 29.006194
+      }
+    }
+  ],
+  "failures": [],
+  "observations": [
+    "Both sides run the complete unchanged security protocol; only the OPA client transport differs.",
+    "G16 is judged only by the frozen original full benchmark, not by this comparison.",
+    "Per-step latency is not pooled across source revisions or blocks; per-step summaries pool both business variants and are dominated by fast baseline cells, so protected-variant-only and baseline-variant-only percentiles are reported separately per step.",
+    "Native connection diagnostic on the authorization fixture: authorizer->OPA accepted connections fell from 90 (3.0 per request) on the before side to 2 for 30 authorized reads on the after side, while cross-scope reads stayed denied (403x5), a stopped OPA stayed fail-closed (503x3) and recovery returned to 200 on both sides.",
+    "No end-to-end protected latency improvement is demonstrated: protected p50 stayed ~99-124 ms on both sides and paired block deltas are mixed in both directions. This matches the plan prediction that only part of the policy-call envelope is recoverable. The component is transport-correctness and connection-efficiency work, not a demonstrated speedup."
+  ],
+  "product_acceptance": "INCOMPLETE",
+  "limits": "Private raw captures retained; publish only this redacted summary. No G16, security or complete-acceptance verdict is produced."
+}

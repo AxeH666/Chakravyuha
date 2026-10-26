@@ -171,10 +171,22 @@ def verify_step(step, capture):
     if m['result'] not in ('COLLECTED', 'COLLECTED_WITH_FAILURES'):
         raise ValueError('capture did not complete')
     measured = measured_rows(m['rows'], expected)
+    # Retained first/warmup observations are part of the signed protocol; a
+    # worker regression that drops or duplicates them must fail verification.
+    retained = [r for r in m['rows'] if r['label'] != 'measured']
+    require_retained = 72 * len(expected['concurrency'])
+    if len(retained) != require_retained or not all(r['label'] in ('first_route', 'warmup') for r in retained):
+        raise ValueError('capture retained observation count mismatch')
+    if len(m['blocks']) != 12 * len(expected['concurrency']):
+        raise ValueError('capture block count mismatch')
+    # Missing logs/metrics or discovery failures make the capture incomplete
+    # even when every request row succeeded.
+    for key in ('capture_errors', 'discovery_error_type', 'error_type'):
+        if m.get(key):
+            raise ValueError('capture diagnostics incomplete: ' + key)
     summary = summarize(measured, n)
     if m['executed_measured'] != summary['executed'] or m['unexecuted_measured'] != summary['unexecuted']:
         raise ValueError('capture executed denominator mismatch')
-    retained = [r for r in m['rows'] if r['label'] != 'measured']
     non_measured_failures = sum(not (r['status'] == 200 and r['exact'] and r['response_complete'])
                                 for r in retained)
     return {'capture': str(capture), 'manifest_sha256': hashlib.sha256((capture / 'manifest.json').read_bytes()).hexdigest(),
@@ -233,10 +245,11 @@ def run_one(step, output, index, states, save, worker_sha256, timeout=1800):
         summary = verify_step(step, capture)
         if verified_capture(capture)[0]['harness_sha256'] != worker_sha256:
             raise ValueError('worker hash mismatch')
+        if result.returncode or not summary['cleanup_verified'] or not summary['source_unchanged'] or not summary['complete']:
+            # Stay started_unverified/unknown; never label a rejected step verified.
+            raise RuntimeError('incomplete step; comparison stopped')
         states[index].update(state='verified', summary=summary)
         save()
-        if result.returncode or not summary['cleanup_verified'] or not summary['source_unchanged'] or not summary['complete']:
-            raise RuntimeError('incomplete step; comparison stopped')
     except BaseException as error:
         states[index]['error_type'] = type(error).__name__
         save()

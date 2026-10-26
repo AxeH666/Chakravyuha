@@ -27,18 +27,26 @@ class AccountingTests(unittest.TestCase):
         write('manifest.json', manifest, b'CHAKRA-DEEP-LATENCY-RUN-v1\0')
 
     def step_fixture(self, **overrides):
-        rows = [dict(workload=route, variant=variant, concurrency=1, index=0,
-                     status=200, exact=True, response_complete=True, latency_ms=1 + len(route),
-                     label='measured')
-                for route in comparison.ROUTES for variant in ['protected', 'baseline']]
-        rows.append(dict(workload='customer_read', variant='protected', concurrency=1, index=0,
-                         status=200, exact=True, response_complete=True, latency_ms=1, label='warmup'))
+        rows, blocks = [], []
+        for route in comparison.ROUTES:
+            for variant in ['protected', 'baseline']:
+                rows.append(dict(workload=route, variant=variant, concurrency=1, index=0,
+                                 status=200, exact=True, response_complete=True,
+                                 latency_ms=1 + len(route), label='first_route'))
+                rows.extend(dict(workload=route, variant=variant, concurrency=1, index=0,
+                                 status=200, exact=True, response_complete=True,
+                                 latency_ms=1, label='warmup') for _ in range(5))
+                rows.append(dict(workload=route, variant=variant, concurrency=1, index=0,
+                                 status=200, exact=True, response_complete=True,
+                                 latency_ms=1 + len(route), label='measured'))
+                blocks.append(dict(workload=route, variant=variant, concurrency=1,
+                                   start_ns=1, end_ns=2))
         arguments = dict(revision='a' * 40, side='before', block=0, mode='ordinary', internal=False,
                          cold_cycles=0, count=1, seed=7, topology='resource', concurrency=[1])
         plan = dict(revision='a' * 40,
                     source_inputs={'contracts/business-baseline-v1.json': 'c' * 64},
                     arguments=arguments, planned_measured=12)
-        manifest = dict(rows=rows, blocks=[], result='COLLECTED', cleanup_verified=True,
+        manifest = dict(rows=rows, blocks=blocks, result='COLLECTED', cleanup_verified=True,
                         source_unchanged=True, planned_measured=12, executed_measured=12,
                         unexecuted_measured=0)
         argv_values = dict(mode='ordinary', revision='a' * 40, side='before', block=0, seed=7,
@@ -126,7 +134,7 @@ class AccountingTests(unittest.TestCase):
                     self.capture(root, plan_bad, manifest_bad)
                     with self.assertRaisesRegex(ValueError, message):
                         comparison.verify_step(step_bad, root)
-            duplicate = dict(manifest['rows'][0])
+            duplicate = dict(next(r for r in manifest['rows'] if r['label'] == 'measured'))
             manifest_bad = dict(manifest, rows=[*manifest['rows'], duplicate])
             self.capture(root, plan, manifest_bad)
             with self.assertRaisesRegex(ValueError, 'duplicate measured attempts'):
@@ -138,7 +146,8 @@ class AccountingTests(unittest.TestCase):
 
     def test_non_measured_failures_are_counted_separately(self):
         plan, manifest, step = self.step_fixture()
-        manifest['rows'][-1].update(status=429, exact=False)
+        warmups = [r for r in manifest['rows'] if r['label'] == 'warmup']
+        warmups[-1].update(status=429, exact=False)
         with tempfile.TemporaryDirectory() as name:
             root = Path(name)
             self.capture(root, plan, manifest)
@@ -148,6 +157,21 @@ class AccountingTests(unittest.TestCase):
             counts = comparison.aggregate(value, [dict(state='verified', summary=summary)])['counts']
             self.assertEqual(counts['failed_verified'], 0)
             self.assertEqual(counts['failed_non_measured'], 1)
+
+    def test_retained_counts_blocks_and_diagnostics_are_enforced(self):
+        plan, manifest, step = self.step_fixture()
+        with tempfile.TemporaryDirectory() as name:
+            root = Path(name)
+            missing = [r for r in manifest['rows'] if r['label'] != 'first_route']
+            self.capture(root, plan, dict(manifest, rows=missing))
+            with self.assertRaisesRegex(ValueError, 'retained observation count mismatch'):
+                comparison.verify_step(step, root)
+            self.capture(root, plan, dict(manifest, blocks=manifest['blocks'][:11]))
+            with self.assertRaisesRegex(ValueError, 'block count mismatch'):
+                comparison.verify_step(step, root)
+            self.capture(root, plan, dict(manifest, capture_errors=[['edge', 'RuntimeFailure']]))
+            with self.assertRaisesRegex(ValueError, 'capture diagnostics incomplete'):
+                comparison.verify_step(step, root)
 
     def test_timeout_preserves_unknown_state(self):
         value = dict(planned_measured=12, steps=[{}])
