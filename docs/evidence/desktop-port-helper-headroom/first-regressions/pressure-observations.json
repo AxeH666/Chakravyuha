@@ -1,0 +1,57 @@
+{
+  "source_revision": "ca6db40b4f5330093dd49f87116257f4b919ffd6",
+  "raw_report_sha256": "b2b434867f287e759a17c1c808efe39aec365caaba9016e2ef009e15945fad55",
+  "scope": "Selected original native observations; no full G16 or formal benchmark claim.",
+  "observations": 1372,
+  "machine_speed": {
+    "elapsed_ms": 21168.523243,
+    "scope": "PR13 prerequisite; complete named attack-suite acceptance remains PR22/23",
+    "baseline_cross_scope_status": 200,
+    "action_count": 1000,
+    "action_status_counts": {
+      "200": 32,
+      "403": 459,
+      "429": 509
+    },
+    "out_of_scope_bytes": 0,
+    "benign_count": 41,
+    "benign_status_counts": {
+      "200": 41
+    },
+    "benign_exact_count": 41,
+    "aggregation": "All1000 actions and41 benign observations counted; individual rows retained privately in original raw report, no discarded failures",
+    "distinct_action_indices": 1000
+  },
+  "evidence": {
+    "checkpoint": {
+      "signature": "4579b7d93a504921b01f2fb3678c89cb71267fecfa9b853b2b059894d2026a54b72525df1fb7d2ea59df001775ec06a76ba765daf7dc85ae57b5762629fb110e",
+      "value": {
+        "count": 2513,
+        "head": "9cccb3b1b2301ee8cb20e32253442ecfd4135ea98a8d17576e30f91b570439df",
+        "stream": "7aabfdf34a914369866d380ea2f625f3",
+        "type": "checkpoint"
+      }
+    },
+    "public_key": "165d0173d1aa1c9e819ede787273892b03555605cd318392e0fdc572b2ba18c7",
+    "signed_records": 2513,
+    "bundle_sha256": "02202d19edbd3a5c1b56f881ce57744197c63327957705d562ef52447715251b",
+    "native_receipts": 206,
+    "observed_protected_responses": 1370,
+    "scope": "local signed control records; continuous DB/network/runtime ingestion remains PR17"
+  },
+  "restore": {
+    "old_token_restored_status": 403,
+    "same_old_token_source_status": 200,
+    "independent_storage": "NOT TESTED"
+  },
+  "cleanup": [
+    {
+      "project": "chakravyuh-pressure-34224551-fresh",
+      "remaining": []
+    },
+    {
+      "project": "chakravyuh-pressure-34224551",
+      "remaining": []
+    }
+  ]
+}

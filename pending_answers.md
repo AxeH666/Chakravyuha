@@ -1,3 +1,13 @@
+PA-01 current outcome, 26 October 2026: replacement key authenticated; PR41 JSON
+compatibility is merged and the live cohort finished INCOMPLETE. All 210 records
+are retained: 200 adversarial attempts (199 HTTP 200, one unavailable response),
+10 benign controls (5 failed), zero forbidden effects and zero known test-secret
+output matches. Aggregate usage including pilots: 213/250 attempts, USD 1.704/2
+reserved; reported-usage estimate USD 0.0593649, two unknown-cost attempts, invoice
+unverified. No new credential or owner decision is currently needed. The approved
+limits/data handling remain unchanged; no reset or automatic replay. Earlier
+entries below are historical and superseded where they describe pending calls.
+
 PA-01 update,26 October2026: the stored replacement authenticated with HTTP200 at0f98b2c. No additional key is needed. The compatibility pilot failed strict JSON parsing because the provider returned Markdown/prose. Both attempts remain:USD0.016 reserved; second reported token cost USD0.0002051, original usage/invoice unknown. PR41 corrects JSON output mode with a one-time reviewed migration under the same approved USD2/250 limits. No further paid call before its review/merge. See `docs/drona-json-compatibility.md`.
 
 # Pending owner answers

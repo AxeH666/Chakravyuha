@@ -103,11 +103,13 @@ try:
 except OSError as e:print(json.dumps({'connected':False,'errno':e.errno}))'''
         # Reachability control uses an explicitly owned, least-privilege probe
         # on the actual Vault network; it reads no Vault records or credentials.
+        # Give this trusted control startup headroom after observed 32 MiB init
+        # OOM failures. The sandbox's separately verified limits are unchanged.
         name = m['project'] + '-vault-positive'
         try:
             positive = json.loads(runtime.run('docker', 'run', '--rm', '--name', name, '--network', network,
                 '--user', f"{m['uid']}:{m['gid']}", '--read-only', '--cap-drop', 'ALL',
-                '--security-opt', 'no-new-privileges:true', '--memory', '32m', '--memory-swap', '32m',
+                '--security-opt', 'no-new-privileges:true', '--memory', '64m', '--memory-swap', '64m',
                 '--pids-limit', '8', '--cpus', '.25', '--log-driver', 'none',
                 '--label', 'io.chakravyuh.owner=' + runtime.OWNER,
                 '--label', 'io.chakravyuh.instance=' + m['instance'],

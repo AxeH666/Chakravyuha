@@ -1,0 +1,27 @@
+{
+  "schema": "trap-positive-helper-startup-failure-v1",
+  "source_revision": "ca6db40b4f5330093dd49f87116257f4b919ffd6",
+  "module": "trap_probe",
+  "phase": "sandbox",
+  "checks_true": 17,
+  "checks_false": [],
+  "error_type": "RuntimeFailure",
+  "command_exit": 125,
+  "helper": "owned Vault-network reachability positive control, not attacker sandbox",
+  "configured_memory_mib": 32,
+  "observed_init_oom": true,
+  "native_application_security_limits_changed": false,
+  "original_bootstrap_failure": "Not reproduced after64MiB port-helper correction; later distinct positive-control helper failed",
+  "cleanup": {
+    "remaining": [],
+    "emergency_trap_removals": 2
+  },
+  "artifacts": {
+    "stdout": "eddd8012fa5f10fd1e8f47156ab30e6daa216e414e0d8b9b8595af3fa54caa03",
+    "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "failed-commands-private.jsonl": "61ae49276c0c25e93be4b0295fd61b5cb2c02b7a2d999188add8ec2e008eee29",
+    "owned-runtime-images.jsonl": "b834620c53fb7cc230f5976dec6ffa4b8650d5283d5f2d100146366731af65f6"
+  },
+  "next": "After current serial3probe collection ends, measure startup/connectivity of this separate owned Python positive-control helper at fixed memory settings; do not loosen actual sandbox limits or infer negative reachability from this failure.",
+  "recorded_ns": 1792992017629725851
+}
