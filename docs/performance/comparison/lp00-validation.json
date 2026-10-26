@@ -39,9 +39,9 @@
     }
   },
   "paired_coordinator_smoke": {
-    "record": "lp00-paired-smoke.json",
+    "record": "lp00-paired-smoke-final.json",
     "before_revision": "5e1822e36a76afd64a23b5e3c56ebfafec1796ae",
-    "after_revision": "731e27a48d7ff2c43071d4e8089c6a67bdfab793",
+    "after_revision": "4d954ad8aa8162e151ec06fce91682c4d102315c",
     "steps_planned": 6,
     "steps_verified": 6,
     "planned_measured": 144,
@@ -54,7 +54,9 @@
     "cleanup_verified": true,
     "source_unchanged": true,
     "product_source_changed": false,
-    "latency_claim": "none"
+    "latency_claim": "none",
+    "failed_non_measured": 0,
+    "note": "Exact executable revision after review corrections; earlier 731e27a exercise retained privately and summarized in lp00-paired-smoke.json."
   },
   "cleanup_reconciliation": {
     "observation": "The pre-fix single-worker smoke left its unique build tag behind; the corrected worker removed all six run tags.",
@@ -70,5 +72,13 @@
     "retained_failures": 126
   },
   "independent_review": "PENDING",
-  "product_acceptance": "INCOMPLETE"
+  "product_acceptance": "INCOMPLETE",
+  "paired_coordinator_smoke_earlier": {
+    "record": "lp00-paired-smoke.json",
+    "after_revision": "731e27a48d7ff2c43071d4e8089c6a67bdfab793",
+    "steps_verified": 6,
+    "executed_verified": 144,
+    "failed_verified": 0,
+    "note": "Superseded for exact-head evidence by the final run; retained history."
+  }
 }

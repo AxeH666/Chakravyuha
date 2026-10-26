@@ -46,22 +46,28 @@ tag behind; the tag was verified as an owned synthetic fixture and removed durin
 reconciliation (`chakravyuh-evidence:lp-a57046c843990754`, exact image ID
 recorded privately).
 
-[Redacted paired smoke](comparison/lp00-paired-smoke.json): the reduced-count
-coordinator exercise at `731e27a48d7ff2c43071d4e8089c6a67bdfab793` measured
-`main` `5e1822e36a76afd64a23b5e3c56ebfafec1796ae` against the tooling head in
-six alternating steps. All 6/6 steps verified, 144/144 planned measured requests
-executed with zero failures, unexecuted, unknown or not-started attempts, and
-576/576 total observations including first/warmups were exact and complete.
-Every signed capture matched its planned source, side, block, revision, seed and
-workload contract; sources stayed frozen and all six run-unique build tags,
-containers and networks were removed.
+[Earlier paired smoke](comparison/lp00-paired-smoke.json) and the
+[final-head paired smoke](comparison/lp00-paired-smoke-final.json): two
+reduced-count coordinator exercises measured `main`
+`5e1822e36a76afd64a23b5e3c56ebfafec1796ae` against the tooling head in six
+alternating steps. The earlier exercise ran at
+`731e27a48d7ff2c43071d4e8089c6a67bdfab793`; after the review corrections the
+final exercise ran at the exact executable revision
+`4d954ad8aa8162e151ec06fce91682c4d102315c`. Both verified 6/6 steps, 144/144
+planned measured requests with zero failures, unexecuted, unknown or not-started
+attempts, and 576/576 total observations including first/warmups exact and
+complete. Every signed capture matched its planned source, side, block, revision,
+seed, topology, concurrency and workload contract; sources stayed frozen and all
+run-unique build tags, containers and networks were removed. The final-update
+record commit after the smoke changes documentation and the published summary
+only; the worker and driver bytes remain the ones exercised.
 
-Both revisions carry identical product source, so the observed step p95 spread of
-146.614–240.407 ms is block variance at two requests per route/variant, not a
-speedup or regression. This is harness validation: no latency, G16, security or
-acceptance verdict exists. The full repository suite passed 436 tests; ten
-comparison tests passed, including failure/denominator accounting, step binding
-and signature/artifact tamper rejection.
+Both revisions carry identical product source, so the observed step dispersion is
+block variance at two requests per route/variant, not a speedup or regression.
+This is harness validation: no latency, G16, security or acceptance verdict
+exists. The full repository suite passed 436 tests; thirteen comparison tests
+passed, including direct signed-step acceptance/rejection, timeout unknown-state
+handling and signature/artifact tamper rejection.
 
 Retained first unit attempt: 97 errors among 436 tests because the primary
 engineer initially linked the worktree `.local` directory. Existing private-path
