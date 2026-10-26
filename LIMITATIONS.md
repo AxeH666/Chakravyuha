@@ -1040,3 +1040,16 @@ FAIL with unknown cause and verified cleanup. One instrumented retry reproduced
 the measurement defect and cleaned its fixture. Fixing request/benchmark row
 retention is required before a new full resource cohort. This is not an
 ordinary-load failure rate or a repaired benchmark.
+
+
+Policy-v3 first native prerequisite run at `927b375` passed23 behavior checks,
+but retained-artifact verification found3 of8 administrative request correlations
+missing from the exported collector snapshot. Qualification is **FAIL/incomplete
+evidence**, despite the producer's PASS. Signed snapshots and raw observations
+are preserved. The new admin rows were absent from the old readiness predicate;
+the correction waits for their correlation/status receipts within the existing
+3-second export-readiness bound and adds an explicit completeness check. No
+business request is replayed, no missing receipt is invented and no previous
+report is rewritten. The corrected native rerun is pending. Full382 unit tests
+passed at `927b375`; production policy/verifier and unit-test source are unchanged
+by this probe-only correction.

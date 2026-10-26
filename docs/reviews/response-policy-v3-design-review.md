@@ -119,3 +119,13 @@ Final report and complete review export passed a scan against 1,379 actual
 known dedicated-key/owned-fixture secret values plus literal/base64/URL forms,
 with zero matches. This is not a universal secret detector. The source changes,
 tests and native evidence still require final pushed-head independent review.
+
+Review-process precision: exported tool calls show two repository-root `*.py`
+greps, contrary to the explicit tracked-file-list restriction. Returned outputs
+contain no `.local/` paths, but the export does not prove the tool's internal
+search scope. All explicit reads were tracked source/docs/tests. A dummy MCP
+resource lookup for server `x`, URI `y` failed with “MCP server not found”; no
+resource was read. No delegation or test execution occurred. The secret scan
+above covered the complete export. Findings rest on cited tracked source and
+author-run native evidence. Final PR review must prohibit root-wide grep and
+unneeded resource discovery explicitly.

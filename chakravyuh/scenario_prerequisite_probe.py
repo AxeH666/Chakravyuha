@@ -133,7 +133,12 @@ def run():
         # Retain every failed readiness observation; do not repeat business work.
         deadline=time.monotonic()+3;report['snapshot_readiness_failures']=[]
         while True:
-            try:bundle=lab.native();break
+            try:
+                bundle=lab.native()
+                indexed={e['value']['correlation_id']:e['value'] for e in bundle['value']['artifacts']['collector']['entries']}
+                if any(row['correlation'] not in indexed or indexed[row['correlation']]['status']!=row['status'] for row in admin_rows):
+                    raise ValueError('administrative control evidence not yet complete')
+                break
             except ValueError as error:
                 status,snapshot=evidence_lab.request(lab.auth,'GET','/bundle',identity='operator')
                 mismatch=[]
@@ -142,6 +147,10 @@ def run():
                         expected=observation['value'];matches=[e['value'] for e in snapshot['entries'] if e['value'].get('correlation_id')==expected['correlation']]
                         if not matches or matches[-1].get('status')!=expected['status']:
                             mismatch.append({'correlation':expected['correlation'],'expected_status':expected['status'],'observed':matches})
+                    for row in admin_rows:
+                        matches=[e['value'] for e in snapshot['entries'] if e['value'].get('correlation_id')==row['correlation']]
+                        if not matches or matches[-1].get('status')!=row['status']:
+                            mismatch.append({'correlation':row['correlation'],'expected_status':row['status'],'observed':matches})
                 report['snapshot_readiness_failures'].append({'type':type(error).__name__,'mismatches':mismatch})
                 if time.monotonic()>=deadline:raise
                 time.sleep(.1)
@@ -149,6 +158,8 @@ def run():
         report['export_verification']=verify(bundle,lab.report_key.public_key(),lab.native.sources,lab.native.last_tails)
         report['report_public_key']=lab.report_key.public_key().public_bytes_raw().hex()
         report['source_public_keys']={n:s.key.public_bytes_raw().hex() for n,s in lab.native.sources.items()};report['pinned_tails']=lab.native.last_tails
+        check('admin_control_responses_all_have_signed_collector_receipts',all(
+            row['correlation'] in indexed and indexed[row['correlation']]['status']==row['status'] for row in admin_rows))
         check('native_export_signatures_verified',report['export_verification']['integrity']=='VERIFIED')
         check('source_inputs_unchanged',inputs()==report['source_inputs']);report['checks']['completed']=True
     except Exception as error:
