@@ -1,0 +1,49 @@
+{
+  "schema": "lp00-validation-v1",
+  "source_revision": "a57046c84399075480e6551e0a2c53971cdb29ec",
+  "purpose": "Harness smoke only, not latency or security qualification",
+  "raw_directory": ".local/latency-program-20261026/compare-466ac0a3401c4a7b9d2bdfc6d3c79c7c",
+  "manifest_sha256": "82118a623289e4964980302c1f78205fe5612d8e9e5008be9d08aa1adeaa6af6",
+  "plan_sha256": "cb647971178e5e93cc0426dcb83566acb552d08f1341072ba3e8a94a63f297cc",
+  "worker_sha256": "2aaabf9b54f3f6c714649a0caef566b8dcc5028c6264ff68e793e49fad71b839",
+  "counts": {
+    "planned_measured": 24,
+    "executed_measured": 24,
+    "unexecuted_measured": 0,
+    "all_observations": 96,
+    "successful_exact_complete": 96
+  },
+  "result": "COLLECTED",
+  "source_unchanged": true,
+  "cleanup_verified": true,
+  "cleanup_recheck": {
+    "container": [],
+    "network": []
+  },
+  "unit_tests": {
+    "initial": {
+      "tests": 436,
+      "errors": 97,
+      "cause": "Primary used a symlink at worktree .local, correctly rejected by private-path checks",
+      "logs": ".local/latency-program-20261026/lp00-unit.stderr"
+    },
+    "corrected": {
+      "tests": 436,
+      "result": "PASS",
+      "seconds": 94.591,
+      "logs": ".local/latency-program-20261026/lp00-unit-corrected.stderr"
+    },
+    "comparison_accounting": {
+      "tests": 7,
+      "result": "PASS"
+    }
+  },
+  "research_verification": {
+    "public": "PASS",
+    "private_runs_verified": 9,
+    "observations": 8260,
+    "retained_failures": 126
+  },
+  "independent_review": "PENDING",
+  "product_acceptance": "INCOMPLETE"
+}

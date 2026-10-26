@@ -50,6 +50,7 @@ def plan(before, after, topology, count, concurrency, seed):
     return {'schema': 'latency-paired-comparison-v1', 'sources': sources,
             'topology': topology, 'count_per_route_variant': count, 'concurrency': concurrency,
             'seed': seed, 'planned_measured': 3 * 2 * 6 * 2 * count * len(concurrency),
+            'driver_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
             'worker_sha256': hashlib.sha256((HERE / 'worker_v1.py').read_bytes()).hexdigest(),
             'steps': steps, 'product_acceptance': 'INCOMPLETE'}
 

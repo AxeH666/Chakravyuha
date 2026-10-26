@@ -18,8 +18,8 @@ investigation conclusions are retained.
 
 Public research consistency verification: PASS, 8,260 observations, 126 retained
 failures, 3,600 partitions and 395 native wait links. This is consistency evidence,
-not native security acceptance or independent custody. Private verification,
-comparison harness checks and final-head review are pending.
+not native security acceptance or independent custody. Private verification also passed for all nine historical signed runs.
+Final-head independent review is pending.
 
 ## Outcome boundaries
 
@@ -34,3 +34,28 @@ LP-00 changes only documentation and measurement tooling. Stop any owned running
 measurement, preserve its private failure evidence and verify exact fixture
 cleanup before reverting. Previous deployable product source is the revision
 above. No credential/schema migration is involved.
+
+## LP-00 validation
+
+[Redacted validation record](comparison/lp00-validation.json): native harness
+smoke at `a57046c84399075480e6551e0a2c53971cdb29ec`, 24/24 measured requests and
+96/96 total observations exact and complete; signed capture verified, source
+unchanged, owned containers/networks removed and absence independently rechecked.
+This small count is tooling validation, not latency or security qualification.
+The full repository suite passed 436 tests; seven comparison tests passed,
+including failure/denominator accounting and signature/artifact tamper rejection.
+
+Retained first unit attempt: 97 errors among 436 tests because the primary
+engineer initially linked the worktree `.local` directory. Existing private-path
+checks correctly refused that layout. Replaced it with a real private directory;
+no product code/assertions changed. Corrected complete suite passed in 94.591 s.
+Both outputs remain private. Known-secret scan covers staged text and decompressed
+gzip against actual owned fixture credentials/private markers and DRONA key.
+No known matches found; final scan repeats before push.
+
+Self-review: no product source, policies, database schema or runtime budgets
+changed. Historical extract hashes and scripts remain intact. New coordinator
+and worker are versioned separately; no fast-denial improvement claim or
+acceptance verdict is generated. LP-07 offered-load and full qualification
+remain required. Only the coordinator provenance hash/test/docs changed after
+the native smoke; the tested worker and product inputs are unchanged.
