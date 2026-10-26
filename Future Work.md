@@ -829,3 +829,34 @@ full resource/in-flight/telemetry cohorts and full G02/G16 remain **NOT TESTED**
 at this source; readiness-related unknown exposure is retained as a failed/unknown
 acceptance measurement, never filtered. Fresh source-bound evidence is in
 `docs/evidence/resource-observation-retention-v2/index.json`.
+
+
+PR37 closure: merged `70abdbd` after final-head `458e88f` DeepSeek PASS-with-
+non-blocking-findings and232/232 reviewer-designed primary-executed checks. Both
+feature branches cleaned. Prior pending-review wording is historical. The no-filter
+readiness limitation remains: later recovery cannot erase earlier unknown exposure.
+
+FW-09/G16 — **DEFERRED**, measured CRUD overhead still **FAIL**. Full original
+resource counts at `70abdbd`:12000 requests,100 revocations,100 tamper trials,
+83 producer checksPASS; mixed overhead1633.391% against20%. Current resource-topology
+profiling identifies substantial Vault/database waits; no additional optimization
+or causal speedup established. Completion needs measured corrections preserving
+all native grants/fences/positive controls/durable journals, original full counts,
+protected exports and a frozen final contract, then independent final-head review.
+Earlier performance cohorts and failures remain separate.
+
+FW-12 — **DEFERRED** general resource startup reliability. Two separate attempts
+failed before requests when Desktop rejected WSL-selected ports50203/57169.
+The existing backup fixture daemon-publication helper enabled a separate18-request
+profile; it is not installed in normal resource bootstrap and cannot reserve a
+port permanently. Completion needs a focused reviewed shared allocation integration,
+controlled conflict regression, actual owned publication/cleanup and standard-Linux
+qualification when available. Do not stop unrelated services or change global ports.
+
+FW-10/FW-20 — **NOT TESTED** continuous signed native telemetry and independent
+custody; retained local audit41184pairs verified. Two missing supplemental in-run
+receipt exports are preserved. Post-run clone receipts are supplemental and its
+wrong action-name verifier FAIL is retained alongside corrected comparison. Future
+cohorts must use the corrected capture kwargs and verify actual in-run export;
+compilation of the private v2 launcher is not execution. See
+`docs/full-resource-qualification.md` for exact provenance, source and evidence.

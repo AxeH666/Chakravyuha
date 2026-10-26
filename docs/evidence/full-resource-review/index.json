@@ -1,0 +1,11 @@
+{
+  "schema": "pr38-first-review-execution-v1",
+  "reviewed_head": "470723a75304e54375e755b2785d23377d939691",
+  "provenance": "Reviewer-designed unchanged program, primary execution;272/274pass, two scan-scope equality failures retained. Not independent native execution/custody.",
+  "files": {
+    "pr38_verify.py": "8d178f92fa68ee07994e05904d6f78ff3f7a820321519ac7748ed3a450576bca",
+    "stdout.json": "633cfe205cdefb7aa48d030e9cc1d3bb3f11121171ade35b97b0ec0a4abfe51f",
+    "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result.json": "fa1d329e7f79ea739d69b8201d15b43ae9c7173e5eda7d30a92e70bada013324"
+  }
+}

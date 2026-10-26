@@ -1,0 +1,1 @@
+{"observations":[{"attempt":1,"container_id":"a2002a64077c15d438ec295617ca0ca8b230871e1efed6e4c8313d665c199c24","containment_test":false,"host_ports":[49364,49367,49359,49356,49368,49360,49361,49358,49363,49365,49357,49362,49366],"image_id":"sha256:136600b6ff6843d61d355f7f71f460a166429f35de6fd11b568fece3c9a4d510","permanent_reservation":false,"status":"bound"}]}

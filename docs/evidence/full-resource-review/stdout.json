@@ -1,0 +1,115 @@
+{
+  "reviewed_head": "470723a75304e54375e755b2785d23377d939691",
+  "base": "70abdbd0da04df3151273915ed63a7542c2ba8ca",
+  "checks_total": 274,
+  "checks_failed": [
+    "scan_binds_head_or_reconciled",
+    "scan_consistent_with_self_review"
+  ],
+  "info": {
+    "diff_paths": [
+      "Future Work.md",
+      "IMPLEMENTATION_PLAN.md",
+      "LIMITATIONS.md",
+      "docs/README.md",
+      "docs/evidence/full-resource-qualification/full-resource-qualification-a643f570ec1346b4b1264ff4c3b44f3e/child.json.gz",
+      "docs/evidence/full-resource-qualification/full-resource-qualification-a643f570ec1346b4b1264ff4c3b44f3e/diagnostic-launcher.sha256",
+      "docs/evidence/full-resource-qualification/full-resource-qualification-a643f570ec1346b4b1264ff4c3b44f3e/manifest.json",
+      "docs/evidence/full-resource-qualification/full-resource-qualification-a643f570ec1346b4b1264ff4c3b44f3e/owned-runtime-images.jsonl",
+      "docs/evidence/full-resource-qualification/full-resource-qualification-a643f570ec1346b4b1264ff4c3b44f3e/plan.json",
+      "docs/evidence/full-resource-qualification/full-resource-qualification-a643f570ec1346b4b1264ff4c3b44f3e/plan.pub",
+      "docs/evidence/full-resource-qualification/full-resource-qualification-a643f570ec1346b4b1264ff4c3b44f3e/receipt-capture-failure-1.json",
+      "docs/evidence/full-resource-qualification/full-resource-qualification-a643f570ec1346b4b1264ff4c3b44f3e/signing.pub",
+      "docs/evidence/full-resource-qualification/full-resource-qualification-eab6e26b7ab949deb601f8c607eaad79/child.json.gz",
+      "docs/evidence/full-resource-qualification/full-resource-qualification-eab6e26b7ab949deb601f8c607eaad79/control-export-1.json.gz",
+      "docs/evidence/full-resource-qualification/full-resource-qualification-eab6e26b7ab949deb601f8c607eaad79/control-export-1.pub",
+      "docs/evidence/full-resource-qualification/full-resource-qualification-eab6e26b7ab949deb601f8c607eaad79/diagnostic-launcher.sha256",
+      "docs/evidence/full-resource-qualification/full-resource-qualification-eab6e26b7ab949deb601f8c607eaad79/manifest.json",
+      "docs/evidence/full-resource-qualification/full-resource-qualification-eab6e26b7ab949deb601f8c607eaad79/owned-runtime-images.jsonl",
+      "docs/evidence/full-resource-qualification/full-resource-qualification-eab6e26b7ab949deb601f8c607eaad79/plan.json",
+      "docs/evidence/full-resource-qualification/full-resource-qualification-eab6e26b7ab949deb601f8c607eaad79/plan.pub",
+      "docs/evidence/full-resource-qualification/full-resource-qualification-eab6e26b7ab949deb601f8c607eaad79/receipt-capture-failure-1.json",
+      "docs/evidence/full-resource-qualification/full-resource-qualification-eab6e26b7ab949deb601f8c607eaad79/receipt-capture-failure-2.json",
+      "docs/evidence/full-resource-qualification/full-resource-qualification-eab6e26b7ab949deb601f8c607eaad79/signing.pub",
+      "docs/evidence/full-resource-qualification/full-resource-qualification-native-v2.py",
+      "docs/evidence/full-resource-qualification/full-resource-qualification-native.py",
+      "docs/evidence/full-resource-qualification/full-resource-retained-verification-1792981132230121127.json",
+      "docs/evidence/full-resource-qualification/full-resource-startup-limitation.json",
+      "docs/evidence/full-resource-qualification/index.json",
+      "docs/evidence/full-resource-qualification/known-value-payload-scan.json",
+      "docs/evidence/full-resource-qualification/profile-resource-stages-v4.py",
+      "docs/evidence/full-resource-qualification/profile-resource-stages-v5.py",
+      "docs/evidence/full-resource-qualification/public-verification.json",
+      "docs/evidence/full-resource-qualification/recover-full-resource-receipts.py",
+      "docs/evidence/full-resource-qualification/request-stage-diagnostic-28b71dc9c4d541d1bb1c59a6282d6a05/desktop-port-check.json",
+      "docs/evidence/full-resource-qualification/request-stage-diagnostic-28b71dc9c4d541d1bb1c59a6282d6a05/manifest.json.gz",
+      "docs/evidence/full-resource-qualification/request-stage-diagnostic-28b71dc9c4d541d1bb1c59a6282d6a05/plan.json",
+      "docs/evidence/full-resource-qualification/request-stage-diagnostic-28b71dc9c4d541d1bb1c59a6282d6a05/plan.pub",
+      "docs/evidence/full-resource-qualification/request-stage-diagnostic-28b71dc9c4d541d1bb1c59a6282d6a05/profile-wrapper.py",
+      "docs/evidence/full-resource-qualification/request-stage-diagnostic-28b71dc9c4d541d1bb1c59a6282d6a05/signing.pub",
+      "docs/evidence/full-resource-qualification/request-stage-diagnostic-37a050b89016470abe19b1d7bd3bdbbb/manifest.json.gz",
+      "docs/evidence/full-resource-qualification/request-stage-diagnostic-37a050b89016470abe19b1d7bd3bdbbb/plan.json",
+      "docs/evidence/full-resource-qualification/request-stage-diagnostic-37a050b89016470abe19b1d7bd3bdbbb/plan.pub",
+      "docs/evidence/full-resource-qualification/request-stage-diagnostic-37a050b89016470abe19b1d7bd3bdbbb/profile-wrapper.py",
+      "docs/evidence/full-resource-qualification/request-stage-diagnostic-37a050b89016470abe19b1d7bd3bdbbb/signing.pub",
+      "docs/evidence/full-resource-qualification/resource-profile-verification.json",
+      "docs/evidence/full-resource-qualification/resource-receipt-recovery-f0358ba5264d45c7a815e0a917514326/manifest.json",
+      "docs/evidence/full-resource-qualification/resource-receipt-recovery-f0358ba5264d45c7a815e0a917514326/original-file-inventory.json.gz",
+      "docs/evidence/full-resource-qualification/resource-receipt-recovery-f0358ba5264d45c7a815e0a917514326/plan.json",
+      "docs/evidence/full-resource-qualification/resource-receipt-recovery-f0358ba5264d45c7a815e0a917514326/post-run-native-business-receipts.json.gz",
+      "docs/evidence/full-resource-qualification/resource-receipt-recovery-f0358ba5264d45c7a815e0a917514326/signing.pub",
+      "docs/evidence/full-resource-qualification/resource-vault-pairs.json.gz",
+      "docs/evidence/full-resource-qualification/run-full-resource-qualification-v2.py",
+      "docs/evidence/full-resource-qualification/run-full-resource-qualification.py",
+      "docs/evidence/full-resource-qualification/verify-full-resource-retained.py",
+      "docs/full-resource-qualification.md",
+      "docs/post-poc-stabilization.md",
+      "docs/reviews/pr37-final-independent-review.md",
+      "tools/verify_resource_qualification.py"
+    ],
+    "forbidden_diff_paths": [],
+    "diff_binary_sha256": "adc04a4b0e0dac76babbe5cdd948b1d72babf01b4f9d1162c2a6b072976f0c0a",
+    "private_omitted/full-resource-qualification-a643f570ec1346b4b1264ff4c3b44f3e": [
+      "child.stderr",
+      "failed-commands-private.jsonl"
+    ],
+    "private_omitted/full-resource-qualification-eab6e26b7ab949deb601f8c607eaad79": [
+      "child.stderr"
+    ],
+    "private_omitted/resource-receipt-recovery-f0358ba5264d45c7a815e0a917514326": [
+      "runtime-private.log"
+    ],
+    "private_omitted/request-stage-diagnostic-37a050b89016470abe19b1d7bd3bdbbb": [
+      "failed-commands-private.jsonl",
+      "private-error.txt"
+    ],
+    "private_omitted/request-stage-diagnostic-28b71dc9c4d541d1bb1c59a6282d6a05": [
+      "authorizer-profile.log"
+    ],
+    "source_inputs_count": 174,
+    "source_inputs_mismatch": [],
+    "source_check_names": 83,
+    "checks_extra": [],
+    "checks_missing": [],
+    "retained_result": "VERIFIED retained component evidence; latency target FAIL; full acceptance incomplete",
+    "retained_check_count": 53422,
+    "profile_totals_in_signed_manifest": {
+      "1008.246": false,
+      "539.763": false,
+      "112.895": false,
+      "978.392": false
+    },
+    "secret_shaped_hits": {
+      "-----BEGIN [A-Z ]{0,20}PRIVATE KEY-----": 0,
+      "\\bfw_[A-Za-z0-9_-]{20,}": 0,
+      "\\bsk-[A-Za-z0-9]{20,}": 0,
+      "\\bhvs\\.[A-Za-z0-9]{20,}": 0,
+      "\\bghp_[A-Za-z0-9]{36}": 0,
+      "AKIA[0-9A-Z]{16}": 0
+    },
+    "local_absolute_path_in_artifacts": true,
+    "scan_recorded": "68be708faab005450147ff8d0f4cb8e82595347449c98d18dbcee1cd8e0308a7",
+    "scan_matches_head_diff": false,
+    "scan_matches_self_review": false
+  }
+}

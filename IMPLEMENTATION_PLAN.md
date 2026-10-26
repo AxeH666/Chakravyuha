@@ -1025,3 +1025,29 @@ reproduces old/current loss0→1 observations and1→2 rows. Original review and
 prior runs preserved; fresh20-file evidence index:
 `docs/evidence/resource-observation-retention-v2/index.json`. Final independent
 review of the pushed head, including B1's explicit no-filter disposition, pending.
+
+
+PR37 MERGED/CLEANED: final pushed `458e88f` approved by designated DeepSeek;
+merge `70abdbd` tree equality verified, both feature branches deleted/pruned.
+Independent reviewer designed/assessed232 checks executed by primary;16 focused/
+398 full testsPASS. Original BLOCKED review and accepted B1 EA-01 no-filter
+limitation retained. `docs/reviews/pr37-final-independent-review.md` supersedes
+prior pending-review wording.
+
+Current evidence component: original full resource qualification at clean merged
+`70abdbd` completed83 checks,12000 measured requests,100revocations/100tamper trials.
+All raw measured links/metrics verify; mixed overhead1633.391% remains FAIL. Two
+startup failures, two missing supplemental receipt captures and post-run recovery
+verifier FAIL are preserved with corrected author verification. Two profile attempts
+remain separate; the daemon-port-preflight attempt completed18 exact instrumented
+requests. This component changes documentation/evidence only; independent publication
+review pending. FullG02/G16, G01–G20/A–T/BO completion, live DRONA and final reports
+remain open. Evidence and bounded dispositions: `docs/full-resource-qualification.md`.
+
+
+PR38 review remediation: first exact-head DeepSeek review at `470723a` requested
+verification; unchanged author-executed reviewer program272/274PASS, only two
+scan-scope equality predicates failed. Original BLOCKED report/program/results
+retained. Added explicit differing scan invocations, public profile derivation
+and same-bundle checkpoint limitation. Production/test/contract bytes unchanged.
+Fresh final-head independent review pending; do not merge on the first verdict.

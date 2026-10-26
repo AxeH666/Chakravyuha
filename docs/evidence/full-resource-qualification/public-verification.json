@@ -1,0 +1,44 @@
+{
+  "verification": "PASS: published evidence consistent; not acceptance",
+  "source": "70abdbd0da04df3151273915ed63a7542c2ba8ca",
+  "measured_requests": 12000,
+  "mix": {
+    "p95_ms": {
+      "protected": 152.273248,
+      "baseline": 8.784702
+    },
+    "overhead_percent": 1633.3911611344358,
+    "target_result": "FAIL"
+  },
+  "revocation_trials": 100,
+  "revocation_p95_ms": 102.986037,
+  "tamper_trials": 100,
+  "post_run_receipts": 6288,
+  "signed_collector_correlations": 6408,
+  "published_native_audit_pairs": 41184,
+  "private_manifest_artifacts_not_reproduced": {
+    "full-resource-qualification-a643f570ec1346b4b1264ff4c3b44f3e": [
+      "child.stderr",
+      "failed-commands-private.jsonl"
+    ],
+    "full-resource-qualification-eab6e26b7ab949deb601f8c607eaad79": [
+      "child.stderr"
+    ],
+    "resource-receipt-recovery-f0358ba5264d45c7a815e0a917514326": [
+      "runtime-private.log"
+    ],
+    "request-stage-diagnostic-37a050b89016470abe19b1d7bd3bdbbb": [
+      "failed-commands-private.jsonl",
+      "private-error.txt"
+    ],
+    "request-stage-diagnostic-28b71dc9c4d541d1bb1c59a6282d6a05": [
+      "authorizer-profile.log"
+    ]
+  },
+  "limits": [
+    "Private raw audit and original database bytes not independently checked by this public verifier.",
+    "Plaintext exactness and native effect fields are retained producer observations, not recreated execution.",
+    "Post-run receipts do not replace failed in-run snapshots; all custody remains same-host.",
+    "Full G02/G16, full acceptance and formal benchmark remain incomplete."
+  ]
+}

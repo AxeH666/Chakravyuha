@@ -1,0 +1,6 @@
+{
+  "candidate_diff_sha256": "68be708faab005450147ff8d0f4cb8e82595347449c98d18dbcee1cd8e0308a7",
+  "known_value_count": 2163,
+  "known_secret_hits": 0,
+  "scope": "Actual dedicated DRONA key plus owned current fixture credentials/private markers; literal/base64/URL forms; not a universal secret detector"
+}

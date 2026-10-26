@@ -1150,3 +1150,42 @@ recovery can pass while global exposure checks fail; no readiness/setup filterin
 Final reviewer assessment is pending. New native framing/receipt/source proof is
 separate from `a77ea4f`; original startup/omission failures and BLOCKED review remain.
 Current evidence: `docs/evidence/resource-observation-retention-v2/index.json`.
+
+
+PR37 closure and full resource qualification, 26 October: final DeepSeek review
+passed at `458e88f`, merged `70abdbd`, both feature branches deleted; the prior
+pending-review wording is historical. B1 remains an accepted EA-01 no-filter
+limitation, not an exposure waiver. Final review: `docs/reviews/pr37-final-independent-review.md`.
+
+At clean merged `70abdbd`, all83 original resource checks passed with12000/12000
+measured200/exact responses,100 in-flight revocations and100 tamper trials. The
+unchanged20% overhead target FAILS: mixed p95 152.273248ms protected/8.784702ms
+baseline,1633.391% overhead. This is component qualification, not fullG02/G16 or
+formal benchmark. All12469 observations and failed earlier runs remain.
+
+Two supplemental receipt captures failed due to duplicate connect_timeout;
+post-run isolated-clone recovery retained6288 native rows and original DB bytes.
+Its original verifier FAIL (3082 PUT action-name mismatches) is preserved; corrected
+read-only verification matches6284 successful protected observations. All6408
+collector correlations and41184 native audit pairs verify. These are author
+observations, not independent custody or replacement in-run exports. FW-10
+continuous signed native ingestion remains NOT TESTED.
+
+Separate first full and first profiling attempts failed at Desktop port publication,
+with zero application requests. A subsequent profile used the existing daemon port
+preflight and completed18 exact diagnostic requests. Current profiles show material
+Vault/database waits; timings overlap and include instrumentation overhead. General
+resource startup still lacks this preflight, later bind races remain possible, and
+normal workload latency is not corrected. Under EA-01 continue remaining valid
+qualification rather than weaken security to satisfy overhead. Follow-up: retained
+root causes, data, exact scopes and prerequisites in `docs/full-resource-qualification.md`
+and `docs/evidence/full-resource-qualification/index.json`; publication review pending.
+
+
+PR38 first review at `470723a` BLOCKED on verification, no confirmed blocking
+content defect. Exact reviewer program272/274PASS; two failed scan-equality
+predicates compare different input scopes. Both failures/scans retained, precise
+invocation provenance and reproducible profile totals now added. Collector
+checkpoint comes from the same bundle: consistency is not whole-tail rollback
+resistance. Initial payload staging diff was not retained and is not a committed-
+head proof. Fresh exact-head review remains required; no acceptance status changes.
