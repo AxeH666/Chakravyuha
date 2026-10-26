@@ -87,3 +87,5 @@ the same repository account.
 
 - [resource-observation-retention.md](resource-observation-retention.md): failed-attempt/sample retention, bounded exposure observations, regression evidence and remaining qualification limits.
 - [resource-observation-retention/index.json](evidence/resource-observation-retention/index.json): original startup/omission failures and corrected three-attempt native proof, signed plans/manifests, exact source/instrumentation and scoped unit evidence.
+- [PR37 first review](reviews/pr37-first-independent-review.md): retained BLOCKED review, exact reviewer-designed primary-executed verification and no-filter readiness disposition.
+- [Resource observation remediation](evidence/resource-observation-retention-v2/index.json): fresh source-bound native proof, supplemental differential and bounded scanner provenance after review corrections.

@@ -237,5 +237,6 @@
       "sha256": "bdd852c2ff67afd55e72b01f1a510614d65ca465d1d44460be8b5485f6410e88",
       "role": "Author fault-isolation/unit development evidence; not native acceptance"
     }
-  }
+  },
+  "author_verifier_layout": "The author verifier is a snapshot requiring .local/stabilization-20261026 private layout; not a public-tree reproducer. See ../resource-observation-review/first-head-reviewer-verifier.py for the independent reviewer-designed, primary-executed public-tree check at b49647d."
 }

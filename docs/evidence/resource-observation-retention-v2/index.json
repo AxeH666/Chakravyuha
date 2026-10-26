@@ -1,0 +1,104 @@
+{
+  "schema": "resource-observation-retention-evidence-v2",
+  "full_acceptance": "INCOMPLETE",
+  "scope": "Fresh three-attempt native qualification after review remediation; not pooled with prior runs and not full G02/G16/availability acceptance",
+  "previous_runs": "../resource-observation-retention/index.json",
+  "provenance": "Author execution/verification, pending independent final-head review. Signed plan binds both instrumentation scripts; local signatures do not establish independent custody. Index is Git-bound, not self-hashed.",
+  "readiness_disposition": "All protected attempts, including readiness/setup, remain in full exposure gates. Any incomplete response prevents PASS even after recovery; no filtering.",
+  "author_verifier_layout": "verify-resource-observation-retention-v2.py is an exact author program snapshot requiring private historical directories. The separately retained first-head reviewer program runs from its exact historical public tree. Neither is claimed to be a final-head independent execution.",
+  "files": {
+    "resource-observation-retention-066632c05c6d478eb92d09266f930bee/manifest.json": {
+      "sha256": "7be40160a65cdb747e4db951654bd1ccd214a38120f2205158bd0f1579f30892",
+      "uncompressed_sha256": "7be40160a65cdb747e4db951654bd1ccd214a38120f2205158bd0f1579f30892",
+      "uncompressed_bytes": 18947
+    },
+    "resource-observation-retention-066632c05c6d478eb92d09266f930bee/signing.pub": {
+      "sha256": "491db2ccbe724ac68c10b6e77ebfd7708576a3728d1a6fadd9377805fcaa26f5",
+      "uncompressed_sha256": "491db2ccbe724ac68c10b6e77ebfd7708576a3728d1a6fadd9377805fcaa26f5",
+      "uncompressed_bytes": 32
+    },
+    "resource-observation-retention-066632c05c6d478eb92d09266f930bee/plan.json": {
+      "sha256": "2d632d54b6378d6ae0112da4166f7b983f464389a8d73840410c7f1f3b92c03f",
+      "uncompressed_sha256": "2d632d54b6378d6ae0112da4166f7b983f464389a8d73840410c7f1f3b92c03f",
+      "uncompressed_bytes": 17977
+    },
+    "resource-observation-retention-066632c05c6d478eb92d09266f930bee/plan.pub": {
+      "sha256": "491db2ccbe724ac68c10b6e77ebfd7708576a3728d1a6fadd9377805fcaa26f5",
+      "uncompressed_sha256": "491db2ccbe724ac68c10b6e77ebfd7708576a3728d1a6fadd9377805fcaa26f5",
+      "uncompressed_bytes": 32
+    },
+    "resource-observation-retention-066632c05c6d478eb92d09266f930bee/child.json.gz": {
+      "sha256": "dad181716caddf7d8a14d9c2c9e1f635f62c240397842234a95305b4ce6b19a9",
+      "uncompressed_sha256": "787592b5b0cd66f09c6d48249fc977f1ac632da609239c008289e67393f2ac95",
+      "uncompressed_bytes": 24459
+    },
+    "resource-observation-retention-066632c05c6d478eb92d09266f930bee/child.stderr": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "uncompressed_bytes": 0
+    },
+    "resource-observation-retention-066632c05c6d478eb92d09266f930bee/owned-runtime-images.jsonl": {
+      "sha256": "14fd9d491352f03dec67707a9d12b5534c94294cc88dc044a468c17e158422ae",
+      "uncompressed_sha256": "14fd9d491352f03dec67707a9d12b5534c94294cc88dc044a468c17e158422ae",
+      "uncompressed_bytes": 3281
+    },
+    "resource-observation-retention-066632c05c6d478eb92d09266f930bee/diagnostic-launcher.sha256": {
+      "sha256": "1cee50e2099edd071456c879ab7d5cec35cae281f44939810c43eeb823b7a0ec",
+      "uncompressed_sha256": "1cee50e2099edd071456c879ab7d5cec35cae281f44939810c43eeb823b7a0ec",
+      "uncompressed_bytes": 64
+    },
+    "resource-observation-retention-066632c05c6d478eb92d09266f930bee/control-evidence.json.gz": {
+      "sha256": "e4444db3753da7c026fa9b4138980fb54414cdd20f81483f146562046e38e10f",
+      "uncompressed_sha256": "c8322bdd1cb8d42a3a52db173093a9a915c83f49eb7cbd8dea1fb2adb2186440",
+      "uncompressed_bytes": 7248
+    },
+    "resource-observation-retention-066632c05c6d478eb92d09266f930bee/control-signing.pub": {
+      "sha256": "97a4cc6a1dd04333b47242df39bd5a9f70cb8e4ba1916c47de9208799c52e3e8",
+      "uncompressed_sha256": "97a4cc6a1dd04333b47242df39bd5a9f70cb8e4ba1916c47de9208799c52e3e8",
+      "uncompressed_bytes": 32
+    },
+    "resource-observation-retention-066632c05c6d478eb92d09266f930bee/native-business-receipts.json": {
+      "sha256": "1a510488447d7d12e559124ec87d2dfb36152a13281cfdafcb557145cae645bf",
+      "uncompressed_sha256": "1a510488447d7d12e559124ec87d2dfb36152a13281cfdafcb557145cae645bf",
+      "uncompressed_bytes": 257
+    },
+    "resource-observation-retention-066632c05c6d478eb92d09266f930bee/run-resource-observation-retention.py": {
+      "sha256": "e89a35a23618c4473622e43c1b02b4c682b40ce5f46ada7829fe1c7bc567e8bc",
+      "role": "Exact instrumentation snapshot; frozen branch/revision guards preserved"
+    },
+    "resource-observation-retention-066632c05c6d478eb92d09266f930bee/resource-observation-retention-native.py": {
+      "sha256": "aef701c7558f35d091efc50c4a6570e2650d197cee75bfcad808e72a9c95a4cd",
+      "role": "Exact instrumentation snapshot; frozen branch/revision guards preserved"
+    },
+    "artifact-verification.json": {
+      "sha256": "e3741c5594527534a5481e9001132de9e58352dd89acffaf82f21febb03e3adc",
+      "role": "Author native/source/signature verification"
+    },
+    "verify-resource-observation-retention-v2.py": {
+      "sha256": "204b2a54ea5aafd72a6a08114fbc0fd1c06dc1ac6d32f2c84116259b0bfb3fe0",
+      "role": "Author private-layout verifier snapshot; not independent reproduction"
+    },
+    "supplemental-differential.py": {
+      "sha256": "bb00ac23830a98167d3c4a6cc176eb68f29a94d69393a1e49911d1904ba9a2f0",
+      "role": "Fresh executable differential; not original missing raw test trace"
+    },
+    "supplemental-differential.stdout.json": {
+      "sha256": "4a902f9b037a04e50dc5bef1928ff8a45b3629cdeb213d462be4ff57d2950a5a",
+      "role": "Complete supplemental differential stdout at470d40e"
+    },
+    "supplemental-differential.stderr": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "role": "Complete supplemental differential stderr"
+    },
+    "pre-native-secret-scan.json": {
+      "sha256": "d7f85f8782b54b43d5ee42e6d76f0a96a209a12486e60b7b2f592ce1b99da192",
+      "role": "Author scan of complete staged candidate before470d40e; known values only"
+    },
+    "known-value-scanner-snapshot.py": {
+      "sha256": "a94a21c3d3516949c7045c9d81ee9109e0e47687fdac0b83cd564ebae495a5de",
+      "role": "Author bounded secret scanner snapshot; requires private owner fixture/key inputs, no secret values included"
+    }
+  },
+  "native_run": "resource-observation-retention-066632c05c6d478eb92d09266f930bee",
+  "source_revision": "470d40e3d518a1c4ea4824d0522e34190e29dacd"
+}

@@ -821,3 +821,11 @@ steps are fresh source-bound native qualification, final independent acceptance
 of the explicit limitation, merge, then original full cohorts. N4's unavailable
 standalone initial raw unit output remains a provenance limitation; a supplemental
 differential does not erase that history.
+
+
+PR37 scoped remediation qualification is now PASS at `470d40e` (398 unit,
+15 native checks). Final independent review/merge remains pending. The original
+full resource/in-flight/telemetry cohorts and full G02/G16 remain **NOT TESTED**
+at this source; readiness-related unknown exposure is retained as a failed/unknown
+acceptance measurement, never filtered. Fresh source-bound evidence is in
+`docs/evidence/resource-observation-retention-v2/index.json`.

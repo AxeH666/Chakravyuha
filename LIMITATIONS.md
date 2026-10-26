@@ -1142,3 +1142,11 @@ EOF lacks a declared length; marker coverage is now unknown. Full G02/G16 and
 component acceptance remain incomplete; the proposed bounded disposition needs
 final independent review. Original missing raw unit-failure capture is documented
 without inventing a replacement trace. See `docs/resource-observation-retention.md`.
+
+
+PR37's remediated source at `470d40e` passes15 scoped native checks and398 unit
+tests. B1's readiness/recovery exposure limitation remains intentionally visible:
+recovery can pass while global exposure checks fail; no readiness/setup filtering.
+Final reviewer assessment is pending. New native framing/receipt/source proof is
+separate from `a77ea4f`; original startup/omission failures and BLOCKED review remain.
+Current evidence: `docs/evidence/resource-observation-retention-v2/index.json`.

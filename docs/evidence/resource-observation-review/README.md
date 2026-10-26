@@ -11,3 +11,8 @@ public evidence tree. It intentionally refuses mismatched/new source; it is not
 a final-head validator. The original author's verifier in the prior41-file
 package is a snapshot requiring private layout. Original unit-failure/differential
 summaries are not raw execution traces. Supplemental reproduction follows.
+
+The remediated candidate scan records1975 known private values and zero matches
+in the full staged candidate plus decompressed old/new native/control reports.
+The scan metadata was added afterward; this is bounded author-side evidence,
+not a universal secret detector or independent reproduction.

@@ -1,8 +1,8 @@
 # Resource failure observations — stabilization component
 
-Status: first independent review BLOCKED at `b49647d`; review remediation in
-progress. The original scoped native proof remains valid for `a77ea4f`; fresh
-qualification of the remediated source and final-head review/merge are pending. This corrects measurement, not request
+Status: first independent review BLOCKED at `b49647d`; remediation and fresh
+scoped native qualification are complete at `470d40e`. Final pushed-head
+independent reassessment and merge are pending. This corrects measurement, not request
 availability or the complete exposure/performance gates.
 
 The original owned paused-edge diagnostic at `9a47c9a` retained three outer
@@ -92,7 +92,8 @@ The framing correction treats close-delimited EOF as HTTP completion while
 leaving whole-marker coverage unknown; it cannot satisfy the whole-response
 marker gate. The complete Content-Length success path remains a positive control.
 The controlled socket timeout is now150ms. Sixteen focused tests and398 full unit tests pass (77.468s unittest time);
-fresh native qualification and final-head review remain pending. The first review and unchanged
+fresh native qualification also passes15 checks at `470d40e`; final-head review
+remains pending. The first review and unchanged
 200-check primary-executed verifier result remain separate from final approval:
 [retained first review](reviews/pr37-first-independent-review.md).
 
@@ -101,3 +102,22 @@ but was not captured as a standalone raw artifact. Its committed summary is not
 claimed to be that raw trace. A fresh archived differential is supplemental.
 The 41-file original package includes a snapshot of the author's verifier that
 requires its original private directory layout; it is not a public-tree runner.
+
+
+## Fresh source-bound qualification
+
+At `470d40e3d518a1c4ea4824d0522e34190e29dacd`, the rerun retained all three actual
+requests and passed15 scoped checks, with exact positive controls, signed collector
+and native business receipts, source stability and verified owned cleanup. The
+artifact verifier additionally confirms declared Content-Length framing and
+complete marker coverage for both successful responses, and unknown total exposure
+for the timeout. All174 source-input hashes match that Git revision. The earlier
+`a77ea4f` run is preserved, not relabeled as validation of changed source.
+
+[Fresh evidence](evidence/resource-observation-retention-v2/index.json) indexes20
+files:13 native-run artifacts plus seven supplemental verification/scan/differential
+files. The archived differential is a new complete execution at `470d40e`, showing
+old/current timeout observations0/1 and retained benchmark rows1/2 for two attempts.
+It is not the missing original raw test failure. Known-value scanner metadata and
+program snapshots are published without private inputs; their producer-side,
+bounded nature remains explicit. Full cohorts and final review remain outstanding.

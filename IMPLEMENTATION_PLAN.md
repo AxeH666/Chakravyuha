@@ -1014,3 +1014,14 @@ no exclusion or denominator narrowing. Direct retry/aggregation regressions,
 close-delimited marker-coverage correction and150ms socket timeout implemented;
 16 focused/398 full tests PASS; fresh native rerun pending. Source changed after the
 first review; no approval or native source equivalence is carried forward.
+
+
+PR37 remediation native rerun PASS at `470d40e`:15 checks, three actual retained
+attempts, exact Content-Length positives, unknown timeout exposure, matching signed
+collector/native business receipts, source stability and verified cleanup.
+Author verification checked all174 source hashes and artifact signatures.
+Sixteen focused/398 full unit tests PASS; supplemental executable differential
+reproduces old/current loss0→1 observations and1→2 rows. Original review and all
+prior runs preserved; fresh20-file evidence index:
+`docs/evidence/resource-observation-retention-v2/index.json`. Final independent
+review of the pushed head, including B1's explicit no-filter disposition, pending.

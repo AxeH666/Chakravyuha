@@ -1,0 +1,23 @@
+{
+  "base_revision": "211f544a9b0f2837bdc2c2268f8fb3edf738bab0",
+  "current_revision": "470d40e3d518a1c4ea4824d0522e34190e29dacd",
+  "scope": "Supplemental parser/fault-isolation reproduction; no TLS/native acceptance",
+  "timeout": {
+    "old": {
+      "observations": 0
+    },
+    "current": {
+      "observations": 1
+    }
+  },
+  "benchmark": {
+    "old": {
+      "attempted_measured": 2,
+      "retained_rows": 1
+    },
+    "current": {
+      "attempted_measured": 2,
+      "retained_rows": 2
+    }
+  }
+}
