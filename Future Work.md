@@ -1,3 +1,5 @@
+FW-06 update,26 October2026 — BLOCKED on compatibility execution: replacement authentication now succeeds (HTTP200); the JSON-only contract failed. Preserve original401 and recovered200,2attempts/USD0.016 reserved. PR41 adds a bounded JSON-mode migration; successful reviewed pilot and>=200live adversarial cases remain required. G18/G19 are NOT TESTED; no new key input is needed. The migration crash window stays fail-closed and requires explicit diagnosis; no automatic state repair or generic migration exists.
+
 # CHAKRAVYUH v1.0 — deferred requirements and external prerequisites
 
 FW-06 current prerequisite update,26 October2026: replacement credential received

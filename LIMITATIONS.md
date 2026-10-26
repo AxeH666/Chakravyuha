@@ -1250,3 +1250,7 @@ identified; an unnecessary localhost:1 capability probe failedECONNREFUSED. The
 initial review is retained but not accepted as designated signoff. Approved-model
 pinning and no-delegation restrictions are now verified for a fresh review.
 F1corrected code050e0d3 passed422full tests; final review remains pending.
+
+## Recovered DRONA pilot — authenticated but invalid output format
+
+At0f98b2c Fireworks returned200 with valid usage (204input/349output tokens), but Markdown fences and trailing prose failed the strict JSON-only contract. This confirms credential authentication, not live acceptance. Two attempts/USD0.016 reserved remain in one ledger; second provider-reported token cost USD0.0002051, first usage/actual invoice unknown. PR41 requests JSON-object syntax without constraining action semantics, changing prompts or relaxing validation. Model compatibility and200live adversarial cases remain NOT TESTED. A migration interrupted after ledger fingerprint transition fails closed and requires explicit diagnosis; EA-01 permits continuation, not a PASS. See `docs/drona-json-compatibility.md` and its retained redacted pilot evidence.

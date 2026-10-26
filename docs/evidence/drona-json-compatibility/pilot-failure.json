@@ -1,0 +1,44 @@
+{
+  "schema": "drona-json-compatibility-pilot-failure-v1",
+  "source_revision": "0f98b2c714c5a3e50293994804371df8caa354f5",
+  "authentication": "HTTP200_CONFIRMED",
+  "compatibility": "FAIL",
+  "schema_accepted": false,
+  "http_status": 200,
+  "usage": {
+    "billing_verified": false,
+    "cached_tokens": 0,
+    "completion_tokens": 349,
+    "prompt_tokens": 204,
+    "status": "PROVIDER_REPORTED",
+    "total_tokens": 553
+  },
+  "budget": {
+    "attempts": 2,
+    "billing_verified": false,
+    "halt_reason": null,
+    "pending_attempts": [],
+    "provider_reported_cost_nano_usd": 205100,
+    "reserved_nano_usd": 16000000,
+    "unknown_cost_attempts": 1
+  },
+  "worker_cleanup_verified": true,
+  "response_truncated": false,
+  "observations": {
+    "starts_with_markdown_fence": true,
+    "has_text_after_closing_fence": true
+  },
+  "cause_scope": "Observed content was not a single JSON object; strict parser rejected it. No inference about all future model replies.",
+  "hashes": {
+    "plan.json": "3770da409df8e9b37ccc38a8e2582a48be74aa3ace08355a6ff446e5cb99c5d6",
+    "pilot.json": "d1650839ad91ead6c3410431f5c6dda18c606a5c8617cd34272108d8a7ca2085",
+    "pilot.started.json": "c7cb8a7f9285398240759e5aff1ca47478405fdb683cba78e240ba0da57a6718"
+  },
+  "provider_body_sha256": "48adf260d56174680ccc283d9ae98423805edf18ecd9df09fbb1bdd27070986c",
+  "live_adversarial_cases": 0,
+  "local_signature_verified": true,
+  "independent_custody": "NOT TESTED",
+  "native_security_acceptance": "NOT TESTED",
+  "retained_prior_failure": "First pilot HTTP401,1attempt/USD0.008 retained in same ledger",
+  "checked_ns": 1792989671178230509
+}

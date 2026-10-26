@@ -1,3 +1,5 @@
+PA-01 update,26 October2026: the stored replacement authenticated with HTTP200 at0f98b2c. No additional key is needed. The compatibility pilot failed strict JSON parsing because the provider returned Markdown/prose. Both attempts remain:USD0.016 reserved; second reported token cost USD0.0002051, original usage/invoice unknown. PR41 corrects JSON output mode with a one-time reviewed migration under the same approved USD2/250 limits. No further paid call before its review/merge. See `docs/drona-json-compatibility.md`.
+
 # Pending owner answers
 
 26 October2026 PA-01 follow-up: the owner requested deletion of the rejected

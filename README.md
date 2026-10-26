@@ -152,3 +152,6 @@ use the existing owner approval command for each requested action. Old policy
 databases require an explicit preserved-history cutover, not automatic replay.
 See [approval policy, migration and qualification](docs/response-approval-policy-v3.md).
 The unattended-trigger G01 target remains unchanged and NOT TESTED.
+
+
+DRONA replacement authentication is confirmed; its recovered compatibility pilot failed the JSON-only contract. See [JSON compatibility correction](docs/drona-json-compatibility.md) before further live evaluation. The existing approved budget and both failed pilot records are retained.

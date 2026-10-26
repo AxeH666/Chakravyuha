@@ -105,3 +105,6 @@ the same repository account.
 
 - `drona-delete-first-recovery.md`: guarded local key deletion/re-entry, signed
   provenance and preservation of the existing failed-pilot usage ledger.
+
+
+- `drona-json-compatibility.md`: retained HTTP200/schema-failed pilot, unchanged aggregate ledger, guarded JSON output configuration correction and crash disposition.
