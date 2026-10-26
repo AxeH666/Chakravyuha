@@ -1,0 +1,73 @@
+{
+  "schema": "pr38-final-review-record-v1",
+  "reviewed_head": "f2b8f1be01c182ca437056491e53c1b1056299b6",
+  "merge": "b61d9188859869ea8bf0cf72d56ea4cddc0cebc6",
+  "scope": "Post-review publication; programs and results preserved verbatim. Reviewer logic, primary execution; not independent native reproduction. Attestation binds prior frozen head, cannot be self-included in that head. Private known-value hit count remains producer-only.",
+  "artifacts": [
+    {
+      "path": "docs/evidence/full-resource-review/final/closure.json",
+      "bytes": 1287,
+      "sha256": "358e0032aea5cafb413220080decaaa3df8d7a911f5013ddb3ea921781dda02c"
+    },
+    {
+      "path": "docs/evidence/full-resource-review/final/conditional-assessment.md",
+      "bytes": 13736,
+      "sha256": "ea4bf1aba399bfe95c64dd3d12d4e19b3bfcd148c2a0fd635176a1e7ebae90b0"
+    },
+    {
+      "path": "docs/evidence/full-resource-review/final/final-verdict.md",
+      "bytes": 5712,
+      "sha256": "0b579e0637b3af94ec8e87e7a0e0ed2a97f8ed07487273059affeec59c8f4c0d"
+    },
+    {
+      "path": "docs/evidence/full-resource-review/final/remediation-review.md",
+      "bytes": 31022,
+      "sha256": "d33f1c8a522655f0859361193798d0d7e6b481a64a0d53955f245434452fd116"
+    },
+    {
+      "path": "docs/evidence/full-resource-review/final/scan-attestation.json",
+      "bytes": 12291,
+      "sha256": "09e7275ed314134612d8ffdf14736a01812f52413f6c963bbb8f20b407e713e3"
+    },
+    {
+      "path": "docs/evidence/full-resource-review/final/v2/pr38_final_verify.py",
+      "bytes": 22345,
+      "sha256": "7490db6932fd9d63425fdc1d37ad482144355af448d26837158e4ea959fea38b"
+    },
+    {
+      "path": "docs/evidence/full-resource-review/final/v2/result.json",
+      "bytes": 383,
+      "sha256": "e841880e650502acd5ed39d803d1adc04ff208cf521c2caa0e0245da337eee86"
+    },
+    {
+      "path": "docs/evidence/full-resource-review/final/v2/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/evidence/full-resource-review/final/v2/stdout.json",
+      "bytes": 10575,
+      "sha256": "d6fde66ecebcd378ced6b4ccced0d828351da324dffc879a8d5df8b5c60d7e5c"
+    },
+    {
+      "path": "docs/evidence/full-resource-review/final/v3/pr38_delta.py",
+      "bytes": 5608,
+      "sha256": "e4d0fd7756178cf3c55999feb452be0d767c68239e9bebc79eae95645a3ede18"
+    },
+    {
+      "path": "docs/evidence/full-resource-review/final/v3/result.json",
+      "bytes": 617,
+      "sha256": "37b4c852cb2d1319012bdde347a498a06ad898c48e2ad6708bff859771070a32"
+    },
+    {
+      "path": "docs/evidence/full-resource-review/final/v3/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/evidence/full-resource-review/final/v3/stdout.json",
+      "bytes": 316,
+      "sha256": "19414dec405a68222c4d6640b841402554e8eac3ece56dd8f941c75853df9b46"
+    }
+  ]
+}

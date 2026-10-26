@@ -1,0 +1,6 @@
+STATES: [(1602, 1603, 'requested', ['proposal_sha256']), (1603, 1604, 'awaiting_approval', ['authority']), (1604, 1605, 'approved', ['authority']), (1605, 1606, 'executing', ['action']), (1606, 1607, 'executed', ['active_operations', 'evidence_correlation_id', 'registry_state']), (1607, 1608, 'verified', ['native_open_capabilities', 'outcome', 'protected_denied', 'protected_status', 'registry_revoked', 'remote_process', 'resource_handles_fenced', 'scope', 'vault_accessors_checked', 'vault_lookup_controls', 'vault_scopes_checked'])]
+VERIFIED_COUNT: 1
+MUTATED_ORDER: [(1603, 'requested'), (1604, 'awaiting_approval'), (1605, 'approved'), (1606, 'executed'), (1607, 'verified'), (1608, 'executing'), (2224, 'verified')]
+CURRENT_CODE_REMOTE_SUCCESSES: 100 failures: 0
+STRICT_MIN_VERIFIED_WOULD_ALLOW: False
+EXIT:0

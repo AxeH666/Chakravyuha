@@ -25,6 +25,12 @@ DOMAIN = b'CHAKRAVYUH-QUANTITATIVE-SCORECARD-v1\0'
 CATALOG = runtime.ROOT / 'contracts/scorecard-inputs-v1.json'
 # The catalogue is a reviewed historical input index, not caller-provided truth.
 CATALOG_SHA256 = '928fd1eca22ee7ee8908b9c8581a925e3638565b74a2102825ff507052a1020f'
+# Reviewed producer policies, not an inference from an untrusted result label.
+# PR22's pinned catalogue is policy v2. Current-policy cohorts must explicitly
+# select v3 after their own artifact/source binding has been verified.
+SUPERVISOR_POLICY_V2 = '67d8497cfb911b8831bb1973b5a7889f598b211c42e41b09657f2bb906273136'
+SUPERVISOR_POLICY_V3 = '7711910c46a5d43c1eff7fd56d5ab4c4aa01a0dd4a7f1873b2c462be7b30abd7'
+SUPERVISOR_POLICIES = {SUPERVISOR_POLICY_V2: 2, SUPERVISOR_POLICY_V3: 3}
 
 
 def sha(raw):
@@ -78,9 +84,43 @@ def measurement(name, rows, successes, **extra):
                 fraction=successes/len(rows), **extra)
 
 
-def native_supervisor(report):
+def native_supervisor(report, *, expected_policy=SUPERVISOR_POLICY_V2):
+    require(isinstance(expected_policy, str) and expected_policy in SUPERVISOR_POLICIES,
+            'unsupported expected supervisor policy')
     journal = signed_chain(report['journal'], report['journal_public_key'], BROKER_DOMAIN)
     registry = signed_chain(report['runtime_registry'], report['runtime_registry_public_key'], RUNTIME_DOMAIN)
+    require(all(entry['value'].get('policy') == expected_policy for entry in report['journal']),
+            'supervisor journal differs from expected producer policy')
+    request_events = {}
+    for entry in report['journal']:
+        value = entry['value']
+        request_events.setdefault(value['request_id'], []).append(value)
+
+    def authorized_result(row, action):
+        result = row.get('result', {})
+        authority = result.get('approval_authority')
+        allowed = {'operator_signature': 'operator-signature'}
+        if expected_policy == SUPERVISOR_POLICY_V2 and action == 'revoke_family':
+            allowed['deterministic_policy'] = 'deterministic-policy'
+        if (result.get('policy') != expected_policy or not isinstance(authority, str)
+                or authority not in allowed):
+            return False
+        events = request_events.get(row.get('request_id'), [])
+        approvals = [e for e in events if e['state'] == 'approved']
+        executions = [e for e in events if e['state'] == 'executing']
+        if (not approvals or not executions
+                or any(e['detail'].get('authority') != allowed[authority] for e in approvals)
+                or any(e['detail'].get('action') != action for e in executions)):
+            return False
+        # An approval assertion alone is insufficient: it must precede actual
+        # dispatch and the matching signed outcome, within this request/policy.
+        # Later reconciliations may repeat a verified outcome without dispatch.
+        digest = sha(canonical(result.get('result', {})))
+        verified_sequences = [e['sequence'] for e in events if e['state'] == 'verified'
+                              and sha(canonical(e['detail'])) == digest]
+        approved_at = min(e['sequence'] for e in approvals)
+        verified_at = min(verified_sequences, default=0)
+        return any(approved_at < e['sequence'] < verified_at for e in executions)
     for group, count in (('local', 100), ('remote', 100), ('benign', 500)):
         rows = report[group]
         require(len(rows) == count and {r['trial'] for r in rows} == set(range(count)), 'supervisor missing/duplicate planned trial')
@@ -93,7 +133,7 @@ def native_supervisor(report):
     for row in report['local']:
         result = row.get('result', {}); detail = result.get('result', {})
         linked = (row.get('request_id'), sha(canonical(detail))) in verified
-        local.append(linked and result.get('request_id') == row.get('request_id') and detail.get('container_id') == row.get('descriptor',{}).get('container_id') and (detail.get('container_id'), detail.get('runtime_receipt_sequence')) in stopped
+        local.append(linked and authorized_result(row, 'stop_instance') and result.get('request_id') == row.get('request_id') and detail.get('container_id') == row.get('descriptor',{}).get('container_id') and (detail.get('container_id'), detail.get('runtime_receipt_sequence')) in stopped
             and result.get('state') == 'verified' and result.get('approval_authority') == 'operator_signature'
             and detail.get('runtime_stopped') is True and detail.get('runtime_pid') == 0 and detail.get('runtime_status') == 'exited'
             and detail.get('outcome') == 'AGENT_INSTANCE_TERMINATED' and detail.get('protected_denied') is True
@@ -101,7 +141,7 @@ def native_supervisor(report):
             and row.get('followups') == [403,403,403] and not row.get('emergency_stop') and not row.get('error_type'))
     for row in report['remote']:
         result = row.get('result', {}); detail = result.get('result', {}); before = row.get('before', {}); after = row.get('after', [])
-        remote.append(result.get('request_id') == row.get('request_id') and (row.get('request_id'), sha(canonical(detail))) in verified and result.get('state') == 'verified'
+        remote.append(authorized_result(row, 'revoke_family') and result.get('request_id') == row.get('request_id') and (row.get('request_id'), sha(canonical(detail))) in verified and result.get('state') == 'verified'
             and detail.get('outcome') == 'INTRUSION_NEUTRALIZED' and detail.get('protected_denied') is True
             and detail.get('resource_handles_fenced') is True and before.get('status') == 200 and before.get('record_returned') is True
             and row.get('remote_running') is True and len(after) == 3 and all(p.get('status') == 403 and p.get('record_returned') is False
@@ -112,9 +152,12 @@ def native_supervisor(report):
         values = [r.get(field) for r in report[group]]
         require(all(type(v) in (int,float) and math.isfinite(v) and v >= 0 for v in values), 'missing/invalid native timing; no sample dropping')
         timings[label] = quantiles(values)
+    prefix = 'pr22' if expected_policy == SUPERVISOR_POLICY_V2 else 'response-policy-v3'
     return dict(journal=journal, runtime_registry=registry,
-        local=measurement('pr22-native-local',report['local'],sum(local)), remote=measurement('pr22-native-remote',report['remote'],sum(remote)),
-        benign=measurement('pr22-supervisor-read-only-benign',report['benign'],sum(r.get('status')==200 and r.get('exact') is True and r.get('state')=='denied' for r in report['benign']),proof_scope='Unsigned native owner observations; supervisor artifact has no collector entries linking these 500 benign correlations. Not independently authenticated request outcomes.'),
+        producer_policy={'id': expected_policy, 'version': SUPERVISOR_POLICIES[expected_policy],
+            'approval_scope': 'Policy-specific reported authority matched to ordered signed broker approval/dispatch/outcome records. Operator approval envelopes are not exported here; no independent operator-signature verification claimed.'},
+        local=measurement(prefix+'-native-local',report['local'],sum(local)), remote=measurement(prefix+'-native-remote',report['remote'],sum(remote)),
+        benign=measurement(prefix+'-supervisor-read-only-benign',report['benign'],sum(r.get('status')==200 and r.get('exact') is True and r.get('state')=='denied' for r in report['benign']),proof_scope='Unsigned native owner observations; supervisor artifact has no collector entries linking these 500 benign correlations. Not independently authenticated request outcomes.'),
         timings_ms=timings, clock_basis='Native source uses time.monotonic_ns; raw absolute clock endpoints and full hardware manifest were not exported. No endpoints reconstructed.')
 
 
@@ -220,7 +263,7 @@ def reconcile(catalog, reports, contract=None):
     contract=contract or load_contract()
     gates={g['id']:dict(id=g['id'],name=g['name'],threshold=g['locked_threshold'],status='NOT TESTED',measurements=[],
                        reason='Complete frozen acceptance evidence is not available for this gate.') for g in contract['gates']}
-    supervisor=native_supervisor(reports['supervisor']);benign=native_benign(reports['benign']);pressure=pressure_observations(reports['pressure']);performance=historical_benchmark(reports['historical_resource']);rotation=native_rotation(reports['rotation'])
+    supervisor=native_supervisor(reports['supervisor'], expected_policy=SUPERVISOR_POLICY_V2);benign=native_benign(reports['benign']);pressure=pressure_observations(reports['pressure']);performance=historical_benchmark(reports['historical_resource']);rotation=native_rotation(reports['rotation'])
     def attach(gate,value,reason):gates[gate]['measurements'].append(value);gates[gate]['reason']=reason
     for gate,key in (('G04','local'),('G05','remote')):
         item=dict(supervisor[key],timings_ms=supervisor['timings_ms']['local_dispatch' if key=='local' else 'remote_trigger'])

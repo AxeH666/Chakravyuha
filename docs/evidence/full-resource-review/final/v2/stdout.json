@@ -1,0 +1,170 @@
+{
+  "reviewed_head": "f2b8f1be01c182ca437056491e53c1b1056299b6",
+  "base": "70abdbd0da04df3151273915ed63a7542c2ba8ca",
+  "checks_total": 328,
+  "checks_failed": [
+    "doc_scan_scope_text",
+    "scan_initial_limits",
+    "second_commit_docs_tool_only"
+  ],
+  "info": {
+    "diff_paths": [
+      "Future Work.md",
+      "IMPLEMENTATION_PLAN.md",
+      "LIMITATIONS.md",
+      "docs/README.md",
+      "docs/evidence/full-resource-qualification/full-resource-qualification-a643f570ec1346b4b1264ff4c3b44f3e/child.json.gz",
+      "docs/evidence/full-resource-qualification/full-resource-qualification-a643f570ec1346b4b1264ff4c3b44f3e/diagnostic-launcher.sha256",
+      "docs/evidence/full-resource-qualification/full-resource-qualification-a643f570ec1346b4b1264ff4c3b44f3e/manifest.json",
+      "docs/evidence/full-resource-qualification/full-resource-qualification-a643f570ec1346b4b1264ff4c3b44f3e/owned-runtime-images.jsonl",
+      "docs/evidence/full-resource-qualification/full-resource-qualification-a643f570ec1346b4b1264ff4c3b44f3e/plan.json",
+      "docs/evidence/full-resource-qualification/full-resource-qualification-a643f570ec1346b4b1264ff4c3b44f3e/plan.pub",
+      "docs/evidence/full-resource-qualification/full-resource-qualification-a643f570ec1346b4b1264ff4c3b44f3e/receipt-capture-failure-1.json",
+      "docs/evidence/full-resource-qualification/full-resource-qualification-a643f570ec1346b4b1264ff4c3b44f3e/signing.pub",
+      "docs/evidence/full-resource-qualification/full-resource-qualification-eab6e26b7ab949deb601f8c607eaad79/child.json.gz",
+      "docs/evidence/full-resource-qualification/full-resource-qualification-eab6e26b7ab949deb601f8c607eaad79/control-export-1.json.gz",
+      "docs/evidence/full-resource-qualification/full-resource-qualification-eab6e26b7ab949deb601f8c607eaad79/control-export-1.pub",
+      "docs/evidence/full-resource-qualification/full-resource-qualification-eab6e26b7ab949deb601f8c607eaad79/diagnostic-launcher.sha256",
+      "docs/evidence/full-resource-qualification/full-resource-qualification-eab6e26b7ab949deb601f8c607eaad79/manifest.json",
+      "docs/evidence/full-resource-qualification/full-resource-qualification-eab6e26b7ab949deb601f8c607eaad79/owned-runtime-images.jsonl",
+      "docs/evidence/full-resource-qualification/full-resource-qualification-eab6e26b7ab949deb601f8c607eaad79/plan.json",
+      "docs/evidence/full-resource-qualification/full-resource-qualification-eab6e26b7ab949deb601f8c607eaad79/plan.pub",
+      "docs/evidence/full-resource-qualification/full-resource-qualification-eab6e26b7ab949deb601f8c607eaad79/receipt-capture-failure-1.json",
+      "docs/evidence/full-resource-qualification/full-resource-qualification-eab6e26b7ab949deb601f8c607eaad79/receipt-capture-failure-2.json",
+      "docs/evidence/full-resource-qualification/full-resource-qualification-eab6e26b7ab949deb601f8c607eaad79/signing.pub",
+      "docs/evidence/full-resource-qualification/full-resource-qualification-native-v2.py",
+      "docs/evidence/full-resource-qualification/full-resource-qualification-native.py",
+      "docs/evidence/full-resource-qualification/full-resource-retained-verification-1792981132230121127.json",
+      "docs/evidence/full-resource-qualification/full-resource-startup-limitation.json",
+      "docs/evidence/full-resource-qualification/index.json",
+      "docs/evidence/full-resource-qualification/known-value-first-head-diff-scan.json",
+      "docs/evidence/full-resource-qualification/known-value-payload-scan.json",
+      "docs/evidence/full-resource-qualification/known-value-scanner-snapshot.py",
+      "docs/evidence/full-resource-qualification/profile-resource-stages-v4.py",
+      "docs/evidence/full-resource-qualification/profile-resource-stages-v5.py",
+      "docs/evidence/full-resource-qualification/public-verification-remediated.json",
+      "docs/evidence/full-resource-qualification/public-verification.json",
+      "docs/evidence/full-resource-qualification/recover-full-resource-receipts.py",
+      "docs/evidence/full-resource-qualification/request-stage-diagnostic-28b71dc9c4d541d1bb1c59a6282d6a05/desktop-port-check.json",
+      "docs/evidence/full-resource-qualification/request-stage-diagnostic-28b71dc9c4d541d1bb1c59a6282d6a05/manifest.json.gz",
+      "docs/evidence/full-resource-qualification/request-stage-diagnostic-28b71dc9c4d541d1bb1c59a6282d6a05/plan.json",
+      "docs/evidence/full-resource-qualification/request-stage-diagnostic-28b71dc9c4d541d1bb1c59a6282d6a05/plan.pub",
+      "docs/evidence/full-resource-qualification/request-stage-diagnostic-28b71dc9c4d541d1bb1c59a6282d6a05/profile-wrapper.py",
+      "docs/evidence/full-resource-qualification/request-stage-diagnostic-28b71dc9c4d541d1bb1c59a6282d6a05/signing.pub",
+      "docs/evidence/full-resource-qualification/request-stage-diagnostic-37a050b89016470abe19b1d7bd3bdbbb/manifest.json.gz",
+      "docs/evidence/full-resource-qualification/request-stage-diagnostic-37a050b89016470abe19b1d7bd3bdbbb/plan.json",
+      "docs/evidence/full-resource-qualification/request-stage-diagnostic-37a050b89016470abe19b1d7bd3bdbbb/plan.pub",
+      "docs/evidence/full-resource-qualification/request-stage-diagnostic-37a050b89016470abe19b1d7bd3bdbbb/profile-wrapper.py",
+      "docs/evidence/full-resource-qualification/request-stage-diagnostic-37a050b89016470abe19b1d7bd3bdbbb/signing.pub",
+      "docs/evidence/full-resource-qualification/resource-profile-verification.json",
+      "docs/evidence/full-resource-qualification/resource-receipt-recovery-f0358ba5264d45c7a815e0a917514326/manifest.json",
+      "docs/evidence/full-resource-qualification/resource-receipt-recovery-f0358ba5264d45c7a815e0a917514326/original-file-inventory.json.gz",
+      "docs/evidence/full-resource-qualification/resource-receipt-recovery-f0358ba5264d45c7a815e0a917514326/plan.json",
+      "docs/evidence/full-resource-qualification/resource-receipt-recovery-f0358ba5264d45c7a815e0a917514326/post-run-native-business-receipts.json.gz",
+      "docs/evidence/full-resource-qualification/resource-receipt-recovery-f0358ba5264d45c7a815e0a917514326/signing.pub",
+      "docs/evidence/full-resource-qualification/resource-vault-pairs.json.gz",
+      "docs/evidence/full-resource-qualification/run-full-resource-qualification-v2.py",
+      "docs/evidence/full-resource-qualification/run-full-resource-qualification.py",
+      "docs/evidence/full-resource-qualification/scan-invocations.json",
+      "docs/evidence/full-resource-qualification/verify-full-resource-retained.py",
+      "docs/evidence/full-resource-review/index.json",
+      "docs/evidence/full-resource-review/pr38_verify.py",
+      "docs/evidence/full-resource-review/result.json",
+      "docs/evidence/full-resource-review/stderr.txt",
+      "docs/evidence/full-resource-review/stdout.json",
+      "docs/full-resource-qualification.md",
+      "docs/post-poc-stabilization.md",
+      "docs/reviews/pr37-final-independent-review.md",
+      "docs/reviews/pr38-first-independent-review.md",
+      "tools/verify_resource_qualification.py"
+    ],
+    "forbidden_diff_paths": [],
+    "second_commit_paths": [
+      "IMPLEMENTATION_PLAN.md",
+      "LIMITATIONS.md",
+      "docs/README.md",
+      "docs/evidence/full-resource-qualification/index.json",
+      "docs/evidence/full-resource-qualification/known-value-first-head-diff-scan.json",
+      "docs/evidence/full-resource-qualification/known-value-scanner-snapshot.py",
+      "docs/evidence/full-resource-qualification/public-verification-remediated.json",
+      "docs/evidence/full-resource-qualification/scan-invocations.json",
+      "docs/evidence/full-resource-review/index.json",
+      "docs/evidence/full-resource-review/pr38_verify.py",
+      "docs/evidence/full-resource-review/result.json",
+      "docs/evidence/full-resource-review/stderr.txt",
+      "docs/evidence/full-resource-review/stdout.json",
+      "docs/full-resource-qualification.md",
+      "docs/reviews/pr38-first-independent-review.md",
+      "tools/verify_resource_qualification.py"
+    ],
+    "diff_binary_sha256": "0daeb698cf739e904d01fb48875eb200188c7eb3a0d078ad46ca63007d0f2bc9",
+    "index_file_count": 53,
+    "private_omitted/full-resource-qualification-a643f570ec1346b4b1264ff4c3b44f3e": [
+      "child.stderr",
+      "failed-commands-private.jsonl"
+    ],
+    "private_omitted/full-resource-qualification-eab6e26b7ab949deb601f8c607eaad79": [
+      "child.stderr"
+    ],
+    "private_omitted/resource-receipt-recovery-f0358ba5264d45c7a815e0a917514326": [
+      "runtime-private.log"
+    ],
+    "private_omitted/request-stage-diagnostic-37a050b89016470abe19b1d7bd3bdbbb": [
+      "failed-commands-private.jsonl",
+      "private-error.txt"
+    ],
+    "private_omitted/request-stage-diagnostic-28b71dc9c4d541d1bb1c59a6282d6a05": [
+      "authorizer-profile.log"
+    ],
+    "first_head_artifacts_changed": [],
+    "source_inputs_count": 174,
+    "source_inputs_mismatch": [],
+    "tool_requires_added": [
+      "distinct initial payload scan record",
+      "first reviewed head diff scan binding",
+      "producer scan counts",
+      "producer scanner snapshot",
+      "profile execution subset including readiness",
+      "reported native handshake count",
+      "reported profile cumulative totals",
+      "scan scopes remain distinct"
+    ],
+    "tool_requires_removed": [],
+    "source_check_names": 83,
+    "checks_extra": [],
+    "checks_missing": [],
+    "retained_result": "VERIFIED retained component evidence; latency target FAIL; full acceptance incomplete",
+    "retained_check_count": 53422,
+    "profile_totals_derived": {
+      "vault_call": {
+        "cumulative_ms": 1008.246,
+        "calls": 121
+      },
+      "database_wait": {
+        "cumulative_ms": 539.763,
+        "calls": 835
+      },
+      "resource_prepare": {
+        "cumulative_ms": 978.392,
+        "calls": 19
+      },
+      "native_tls_handshake": {
+        "cumulative_ms": 112.895,
+        "calls": 61
+      }
+    },
+    "first_head_diff_sha256": "adc04a4b0e0dac76babbe5cdd948b1d72babf01b4f9d1162c2a6b072976f0c0a",
+    "attestation_path": "/tmp/opencode/pr38-remediation-scan-attestation.json",
+    "attestation_combined_replay": "5f59f9d1e33d66f1e1611e2ada0da8b43976659c0098ad1b61d39a11838a0c5c",
+    "secret_shaped_hits": {
+      "-----BEGIN [A-Z ]{0,20}PRIVATE KEY-----": 0,
+      "\\bfw_[A-Za-z0-9_-]{20,}": 0,
+      "\\bsk-[A-Za-z0-9]{20,}": 0,
+      "\\bhvs\\.[A-Za-z0-9]{20,}": 0,
+      "\\bghp_[A-Za-z0-9]{36}": 0,
+      "AKIA[0-9A-Z]{16}": 0
+    },
+    "local_absolute_path_in_artifacts": true,
+    "head": "f2b8f1be01c182ca437056491e53c1b1056299b6"
+  }
+}

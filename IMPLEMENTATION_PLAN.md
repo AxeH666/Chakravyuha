@@ -1051,3 +1051,39 @@ scan-scope equality predicates failed. Original BLOCKED report/program/results
 retained. Added explicit differing scan invocations, public profile derivation
 and same-bundle checkpoint limitation. Production/test/contract bytes unchanged.
 Fresh final-head independent review pending; do not merge on the first verdict.
+
+
+PR38 MERGED/CLEANED: reviewed exact `f2b8f1b`, merge `b61d918`; tree/parents and
+clean main verified, local/remote feature branches deleted and tracking pruned.
+Designated DeepSeek final PASS-with-non-blocking-findings explicitly adjudicates
+its verifier errors; actual272/274,325/328,21/22 exit1 results remain unchanged.
+Final review/closure: `docs/reviews/pr38-final-independent-review.md`.
+
+Next component IN PROGRESS on `fix/scorecard-policy-binding`: correct the generic
+supervisor evaluator's missing remote approval-policy binding before current-policy
+scorecard integration. Expected policy, signed approval authority, dispatch action
+and matching verified outcome must agree in order within the request. Pinned
+historical v2 input remains v2; current v3 selection is explicit. Read-only retained
+artifact differential PASS, valid100/100/500 outcomes unchanged for each separate
+producer, all20 historical gate records unchanged. Synthetic authority mutations
+now retain one failure instead of100/100 success. This is evidence reconciliation,
+not a new native qualification or independent operator-signature verification.
+Focused31 and full411 unit tests PASS (full suite includes focused checks at the
+final code hashes). Final pushed-head independent review pending.
+See `docs/scorecard-policy-binding.md`. Broader scorecard, original applicable
+G01–G20/A–T/BO, live DRONA and final benchmark/CEO deliverables remain open.
+
+PR39 first DeepSeek review BLOCKED exact `923418d` on the preserved v3 verifier's
+implicit historical-policy call; independent31-test replay passed but does not
+resolve that compatibility failure. Versioned verifier now explicitly selects v3
+and writes a new output, preserving old program/results. Actual supervisor-branch
+re-verification PASS (173 original source inputs,100/100/500). A second correction
+requires dispatch before first matching verification; two new regressions cover
+late dispatch/repeat verification and v2-under-v3 rejection. Original review/evidence
+retained. Updated suite and final-head review follow; full acceptance stays incomplete.
+
+PR39 corrected source validation:413 full unit tests PASS, unchanged reviewer F2
+probe now99/100 with one retained failure, public differential PASS and all20
+historical gate records unchanged. New source hashes/results are versioned in
+`docs/evidence/scorecard-policy-binding/remediation/index.json`. Final pushed-head
+review remains pending; no new native enforcement run is claimed.

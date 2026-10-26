@@ -1,0 +1,21 @@
+{
+  "schema": "scorecard-policy-unit-results-v1",
+  "scope": "Author-run unit/fault-isolation checks, no native execution. Full suite includes all focused tests at current source hashes. Standalone focused run preceded explicit unchanged-v2 reconcile call-site selection.",
+  "full": {
+    "command": ".venv/bin/python -m unittest discover -s tests -v",
+    "tests": 411,
+    "exit_code": 0,
+    "seconds": 87.129,
+    "source_files": {
+      "chakravyuh/scorecard.py": "c32292662bd28e86faca9224e0b4650ba8d5d821065bda07304120c6d4fabec8",
+      "tests/test_scorecard.py": "35744571e98ab273aa110f168d10a8007b7545954eb8b691b8a88a9931ac9ff3",
+      "tests/test_scorecard_policy.py": "d7d139cfc0639aae42250edd7db2026781e6d602def491da9eb687bc06b54722"
+    }
+  },
+  "focused": {
+    "command": ".venv/bin/python -m unittest discover -s tests -p 'test_scorecard*.py' -v",
+    "tests": 31,
+    "exit_code": 0,
+    "seconds": 18.639
+  }
+}

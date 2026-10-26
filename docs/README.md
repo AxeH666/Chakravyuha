@@ -95,3 +95,10 @@ the same repository account.
 - [PR37 final independent review and closure](reviews/pr37-final-independent-review.md): final exact-head approval, primary-executed reviewer checks, merge/cleanup and retained limitations.
 
 - [PR38 first review and remediation](reviews/pr38-first-independent-review.md): original verification block, unchanged reviewer program and two retained scan-scope failures; final-head review remains pending.
+
+- [PR38 final review and closure](reviews/pr38-final-independent-review.md): exact-head approval, retained failed verifier predicates and reviewer adjudication, merge and cleanup.
+- [PR38 review evidence](evidence/full-resource-review/index.json) and [final rounds](evidence/full-resource-review/final/index.json): unchanged programs/results and scoped scan attestation published after the reviewed head.
+- [Scorecard policy binding](scorecard-policy-binding.md): confirmed approval-reconciliation defect, separate v2/v3 producer policies, retained differential and approval-proof limits.
+- [Scorecard policy evidence](evidence/scorecard-policy-binding/index.json): read-only before/after program, results and unit evidence; no new native acceptance run.
+- [PR39 initial review](reviews/pr39-first-independent-review.md): retained BLOCKED caller-compatibility finding and ordering edge case.
+- [Policy-binding remediation evidence](evidence/scorecard-policy-binding/remediation/index.json): preserved old/new verifier hashes, actual retained-fixture branch regression and corrected differential/tests.

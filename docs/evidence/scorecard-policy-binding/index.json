@@ -1,0 +1,46 @@
+{
+  "schema": "scorecard-policy-evidence-v1",
+  "scope": "Read-only artifact reconciliation and unit fault isolation, not new native acceptance. Separate producer revisions; historical failures unchanged.",
+  "artifacts": [
+    {
+      "path": "docs/evidence/scorecard-policy-binding/focused.stderr",
+      "bytes": 4857,
+      "sha256": "0c4bc0cfaa4dbac43db8a8d01492ae345f5dfaeda693f2825334fce3498727d3"
+    },
+    {
+      "path": "docs/evidence/scorecard-policy-binding/focused.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/evidence/scorecard-policy-binding/full.stderr",
+      "bytes": 62033,
+      "sha256": "8952c2e730f77ec3660880cea5077c62ccf8344f43b85c9654b6afc62f880d95"
+    },
+    {
+      "path": "docs/evidence/scorecard-policy-binding/full.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/evidence/scorecard-policy-binding/reconcile.py",
+      "bytes": 3379,
+      "sha256": "9c13ea6a8967d0e38c3beaca1ee42b2f3008c82c56f5a9756fecdcf93d390326"
+    },
+    {
+      "path": "docs/evidence/scorecard-policy-binding/result.json",
+      "bytes": 14760,
+      "sha256": "faebbbe7faefd8713bc08d7c0eb438e30d9acc59fb7cd4e4c52c037146ca06ee"
+    },
+    {
+      "path": "docs/evidence/scorecard-policy-binding/unit-results.json",
+      "bytes": 929,
+      "sha256": "ab75c1fc8e516abcb2f95a7dc658e3c945320fdea5a6303e874317a13bd5a77e"
+    }
+  ],
+  "initial_evidence_head": "923418d8cc5a864f4cab1d8b52db4c5da2286bdc",
+  "remediation_index": {
+    "path": "docs/evidence/scorecard-policy-binding/remediation/index.json",
+    "sha256": "e1dad30774cc52b5e35765fb51f90bd5a9a85e56d78f9f87e03d9c674b995beb"
+  }
+}

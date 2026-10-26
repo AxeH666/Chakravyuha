@@ -1,0 +1,37 @@
+{
+  "schema": "scorecard-policy-remediation-v1",
+  "initial_reviewed_head": "923418d8cc5a864f4cab1d8b52db4c5da2286bdc",
+  "initial_verdict": "BLOCKED",
+  "full_unit_suite": {
+    "command": ".venv/bin/python -m unittest discover -s tests -v",
+    "tests": 413,
+    "exit_code": 0,
+    "seconds": 87.421,
+    "source_files": {
+      "chakravyuh/scorecard.py": "7dc68640171078aba771df91d14a38eaf1ec17a33ebcbc85ee8200ecad24a681",
+      "tests/test_scorecard.py": "35744571e98ab273aa110f168d10a8007b7545954eb8b691b8a88a9931ac9ff3",
+      "tests/test_scorecard_policy.py": "f6d12e519b55ce777ce1288b6e482983929dd394384bfe06e061d7c8df29a731"
+    }
+  },
+  "F1": {
+    "old_verifier_path": "docs/evidence/response-policy-v3-qualification/provenance/verify-policy-v3-native.py",
+    "old_verifier_sha256": "ca7afdab6b3cefd895f19132499898f2ba1332f786dcbba032b8065cf699c62b",
+    "old_verifier_preserved": true,
+    "new_verifier_sha256": "92d87c20024fd60cbc83c63b38d0eeb2a08672af1967eea706a09bd15dbf8f32",
+    "regression_command": "PYTHONPATH=. .venv/bin/python docs/evidence/scorecard-policy-binding/remediation/verify-policy-v3-native-v2.py policy-v3-supervisor_probe-613934f5e337406393f8f7c74c18b4e2",
+    "exit_code": 0,
+    "producer_verification_status": "VERIFIED",
+    "scope": "Author replay of original private fixture; source/artifact signatures and actual supervisor branch, not new native execution. Original verifier/program/index/results unchanged; new fixed exclusive output name.",
+    "producer_source_revision": "be7f2de1f14fc23535bb66e491710e46e003451e",
+    "producer_source_inputs": 173
+  },
+  "F2": {
+    "program_sha256": "37372931ed1e35a1366d1f27be59200d0803c2872b8d7563d19f3ac717d72af7",
+    "before": "Reviewer independent offline synthetic probe at923418d: invalid dispatch-after-verification counted100/100",
+    "after": "Primary executed unchanged reviewer program with corrected evaluator:99/100,1failure",
+    "after_exit_code": 0
+  },
+  "acceptance": "INCOMPLETE",
+  "custody": "LOCAL, not independent",
+  "operator_approval_proof": "Signed broker assertion, not independent signature re-verification"
+}
