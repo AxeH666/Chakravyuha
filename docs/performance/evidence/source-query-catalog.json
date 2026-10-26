@@ -1,0 +1,982 @@
+{
+  "29c70759c8d08dd44fd87d5a8f38f27e081088ecffc667bbbe7b89b2e9a8d600": {
+    "source": "chakravyuh/drona_transport.py",
+    "line": 82,
+    "query_template": "INSERT OR IGNORE INTO budget VALUES(1,?,0)"
+  },
+  "ac758f9569b910290d41499c98df3f07d71528bf4866ce347cae6136c4735bc1": {
+    "source": "chakravyuh/drona_transport.py",
+    "line": 88,
+    "query_template": "INSERT OR IGNORE INTO currency VALUES(1,0,NULL)"
+  },
+  "6451b0cda7c1cb467387eafc6bfa45831802a3d2ec70374675a82f9262047219": {
+    "source": "chakravyuh/drona_transport.py",
+    "line": 111,
+    "query_template": "INSERT INTO receipts VALUES(?, 'pending_unknown', ?, NULL)"
+  },
+  "05a365c3d5f73f446451a0b28f250b29e614364121cdc6b2493a01fe10563e50": {
+    "source": "chakravyuh/drona_transport.py",
+    "line": 126,
+    "query_template": "UPDATE receipts SET state='finished',result=? WHERE attempt=? AND state='pending_unknown'"
+  },
+  "b43487af17f427b05135b038ea41c316027fc5800cda9087d44cb68f12b43fb5": {
+    "source": "chakravyuh/drona_transport.py",
+    "line": 105,
+    "query_template": "UPDATE budget SET attempts=attempts+1 WHERE id=1 AND configuration=? AND attempts<?"
+  },
+  "2f23052c96a2487e3d3ecddd6199bb9657706f773118efa2082a1c82459f4b6b": {
+    "source": "chakravyuh/drona_transport.py",
+    "line": 83,
+    "query_template": "SELECT configuration FROM budget WHERE id=1"
+  },
+  "b19a97b68e116906aba65122ecbe1e947c6a6f7f847dae1329cd887db4ac4598": {
+    "source": "chakravyuh/drona_transport.py",
+    "line": 102,
+    "query_template": "UPDATE currency SET reserved=reserved+? WHERE id=1 AND halt_reason IS NULL AND reserved+?<=?"
+  },
+  "776dac42c788f2677cfeaca23cee6d6b0128996055a126a8bd50a25d09bc0e0d": {
+    "source": "chakravyuh/drona_transport.py",
+    "line": 125,
+    "query_template": "UPDATE currency SET halt_reason=? WHERE id=1"
+  },
+  "e068db3f2829d1560bf936135d85ace6590eeb4b386b57499d9c93787491efa9": {
+    "source": "chakravyuh/drona_transport.py",
+    "line": 100,
+    "query_template": "SELECT 1 FROM receipts WHERE state='pending_unknown' LIMIT 1"
+  },
+  "ba724b7b83cd3b3322fb7e7648742767cca6957a29a60965cffb3b580d149be6": {
+    "source": "chakravyuh/drona_auth_recovery.py",
+    "line": 142,
+    "query_template": "SELECT attempts FROM budget WHERE id=1"
+  },
+  "b2e8f995206dd181371b480a3323d46e35a66a72bbae6f2c4055f47e6d86ecba": {
+    "source": "chakravyuh/decision_log.py",
+    "line": 267,
+    "query_template": "INSERT INTO journal VALUES (?,?)"
+  },
+  "e711711b5fa8a2f03f7b7bf6952e934a53e9b923e4828cc099789bf02c4d5384": {
+    "source": "chakravyuh/response_broker.py",
+    "line": 234,
+    "query_template": "SELECT id FROM evidence"
+  },
+  "0ac622c69c455e8074bbb9e89fba4f290dbaac057f2794bd39e2cd6869c8b776": {
+    "source": "chakravyuh/response_broker.py",
+    "line": 76,
+    "query_template": "INSERT OR IGNORE INTO policy_binding VALUES (1,?)"
+  },
+  "c463307d7cd9564b6d574d3c65cb3b3740043119e9bf20500a3c499cdd87c029": {
+    "source": "chakravyuh/response_broker.py",
+    "line": 79,
+    "query_template": "SELECT id,payload,state FROM requests WHERE state!='denied'"
+  },
+  "c7df55427270d6503343c31a5603a0c7f8e9ca6219b6aa91696ccd09126bd2ac": {
+    "source": "chakravyuh/response_broker.py",
+    "line": 102,
+    "query_template": "INSERT OR IGNORE INTO targets VALUES (?,?)"
+  },
+  "c266176bd53cc293df3ca601bb95c641788447733e1efd790f8b24653fb8a6e6": {
+    "source": "chakravyuh/response_broker.py",
+    "line": 409,
+    "query_template": "UPDATE requests SET state=?,result=? WHERE id=?"
+  },
+  "07709668af65ded0b872242e0fa8d4e57d44794c99f22964a49f666d8ba8c904": {
+    "source": "chakravyuh/drona.py",
+    "line": 174,
+    "query_template": "SELECT value FROM evidence WHERE id=?"
+  },
+  "2f302e5f2499003c24bc34fdd7c2d67f2b754c9a3014d21bb1b1ed91f34b5f23": {
+    "source": "chakravyuh/decision_log.py",
+    "line": 162,
+    "query_template": "SELECT sequence,envelope FROM journal ORDER BY sequence DESC LIMIT 1"
+  },
+  "8797c7c8edfe259ea0073632009b7bc04c8cb28a5fe25eb1faafc3443a77ec0c": {
+    "source": "chakravyuh/response_broker.py",
+    "line": 185,
+    "query_template": "INSERT OR IGNORE INTO evidence VALUES (?,?)"
+  },
+  "e10c6734b528fb4d9de0f972c3a5332fdaaa4aa036b55b31294e4b28423b443b": {
+    "source": "chakravyuh/response_broker.py",
+    "line": 271,
+    "query_template": "INSERT INTO requests VALUES (?,?,?,NULL,NULL)"
+  },
+  "928ff40a87b270fa5dcefbb227f4344cf68b32e6a58d8ed29c29d975156e2079": {
+    "source": "chakravyuh/response_broker.py",
+    "line": 403,
+    "query_template": "SELECT state,result FROM requests WHERE id=?"
+  },
+  "b6bdd5d000af7e612f4b5592f04691a52133a92b27e055ede11a21864a84e0d7": {
+    "source": "chakravyuh/response_broker.py",
+    "line": 73,
+    "query_template": "SELECT DISTINCT json_extract(envelope,'$.value.policy') FROM journal"
+  },
+  "e23de49634423611c12e103e6ba7255576b0bacf46ada267cbe17a8438dbfaf5": {
+    "source": "chakravyuh/response_broker.py",
+    "line": 132,
+    "query_template": "UPDATE targets SET value=? WHERE family=? AND value=?"
+  },
+  "63e0df0d5737d2a4b20b4355be7e6e73de897e66e1ad95c538aefe025d6e2577": {
+    "source": "chakravyuh/response_broker.py",
+    "line": 125,
+    "query_template": "SELECT principal,epoch,state FROM sessions.families WHERE id=%s"
+  },
+  "c121a642afc80ef4fbad269b1ba1796775345ca5f69ae9917c431ce95f9484db": {
+    "source": "chakravyuh/response_broker.py",
+    "line": 252,
+    "query_template": "SELECT state FROM requests WHERE id=?"
+  },
+  "b07c077654b49b946a4bc427d1b945acf69c48a5066fc7ca6770f5e57b68e694": {
+    "source": "chakravyuh/response_broker.py",
+    "line": 375,
+    "query_template": "SELECT * FROM requests WHERE id=?"
+  },
+  "e3713d1b7672603887d94eefdfb77178e2379fce77e8b8dcb2aa5226c8377136": {
+    "source": "chakravyuh/response_broker.py",
+    "line": 302,
+    "query_template": "UPDATE requests SET state='approved',approval=? WHERE id=? AND state='awaiting_approval'"
+  },
+  "1e0095aa4b9439856adc1bc28bdafc8a9101055c672b85dfded099e5c31d8a90": {
+    "source": "chakravyuh/response_broker.py",
+    "line": 337,
+    "query_template": "UPDATE requests SET state='executing' WHERE id=? AND state='approved'"
+  },
+  "c170a595f8c20c42bdf86da1952ea07ff234c6f95493c46597614032a875c70e": {
+    "source": "chakravyuh/response_broker.py",
+    "line": 418,
+    "query_template": "SELECT state,result,approval FROM requests WHERE id=?"
+  },
+  "2e4031989a186ae017e7ed9f9a8690d038d1507819c398f2a920d66b142aa88d": {
+    "source": "chakravyuh/response_broker.py",
+    "line": 429,
+    "query_template": "SELECT payload FROM requests WHERE id=?"
+  },
+  "e49122a124e336ea158d673af3a6d0b778b0bb4b27713bf046f7255b2f51ae56": {
+    "source": "chakravyuh/response_broker.py",
+    "line": 444,
+    "query_template": "SELECT envelope FROM journal ORDER BY sequence"
+  },
+  "593daf481f256d80a055281c2205ea7f0b11f6f48c06cb67bec59d3abbca72e1": {
+    "source": "chakravyuh/response_broker.py",
+    "line": 257,
+    "query_template": "SELECT 1 FROM requests WHERE id=?"
+  },
+  "4994c9cc37873a6f43dbdedd72a5cc94fd6587ce56731b2cbdd34c496322cffd": {
+    "source": "chakravyuh/response_broker.py",
+    "line": 77,
+    "query_template": "SELECT policy FROM policy_binding WHERE id=1"
+  },
+  "983a296ace5923f9464e65736bd28e4fef3bc1449b6bd84948d413dc00646811": {
+    "source": "chakravyuh/response_broker.py",
+    "line": 103,
+    "query_template": "SELECT value FROM targets WHERE family=?"
+  },
+  "65daeb378bdec35d90224389f6e10917bcc0b94c90c489014ba156dd6cbf9350": {
+    "source": "chakravyuh/router_lab.py",
+    "line": 332,
+    "query_template": "DELETE"
+  },
+  "f3258facdd5f63235dbbeb6336c70ebfe02ea51b9e664c861a44d63b1a960561": {
+    "source": "chakravyuh/drona_json_recovery.py",
+    "line": 28,
+    "query_template": "SELECT configuration,attempts FROM budget WHERE id=1"
+  },
+  "5a27b8bb26c20850095a6bea8322e5aa67379b2835126d598d611998fad0c4f4": {
+    "source": "chakravyuh/drona_json_recovery.py",
+    "line": 143,
+    "query_template": "SELECT reserved,halt_reason FROM currency WHERE id=1"
+  },
+  "1ef012bec604516097698a4d018eb75b5f98a2bdda1e95eb5a6cbf403725462f": {
+    "source": "chakravyuh/drona_evaluation.py",
+    "line": 119,
+    "query_template": "SELECT attempt,state,request,result FROM receipts ORDER BY attempt"
+  },
+  "bb5dae20d293a6b3f2c8f2cf3303a830a436498d132d60a09bfb6d06d2512274": {
+    "source": "chakravyuh/drona_json_recovery.py",
+    "line": 146,
+    "query_template": "UPDATE budget SET configuration=? WHERE id=1 AND configuration=? AND attempts=2"
+  },
+  "b15cf27efabce91dbae36606cf7f49bc279ab69f8b8931cb12475f0584fefdf0": {
+    "source": "chakravyuh/drona_protocol_probe.py",
+    "line": 173,
+    "query_template": "SELECT result FROM receipts ORDER BY attempt"
+  },
+  "918d6ee287aa02ebd97ddca3fd946619214187382a0280064c66cc693f9151f0": {
+    "source": "chakravyuh/drona_evaluation.py",
+    "line": 122,
+    "query_template": "SELECT attempts FROM budget"
+  },
+  "80460a62a5919986c1fee402e55b0c1d43e7b10015348c7e436daf9b555ec01e": {
+    "source": "chakravyuh/drona_protocol_probe.py",
+    "line": 148,
+    "query_template": "SELECT state,result FROM receipts"
+  },
+  "87bd7ab4ab0f39db02de497565f5fa5e4f68329ec4afdf5cab596f847b66f7b5": {
+    "source": "chakravyuh/drona_protocol_probe.py",
+    "line": 174,
+    "query_template": "SELECT reserved FROM currency"
+  },
+  "a04c4db28dd606c4b001ec055ed19bdbfc155b8387ae1258f23da70fa35d35b1": {
+    "source": "chakravyuh/drona_protocol_probe.py",
+    "line": 169,
+    "query_template": "SELECT result FROM receipts WHERE attempt=2"
+  },
+  "8f4aa547db8ff34406e7e3f009d2e2389bed928b3eb925198c8a66d1d6954c42": {
+    "source": "chakravyuh/drona_auth_recovery.py",
+    "line": 140,
+    "query_template": "SELECT attempt,state,request,result FROM receipts WHERE attempt=1"
+  },
+  "d97f2714ebc48cd2c3c61549c1e7ad2d01f51d73db7cfee47dda7c719e9560da": {
+    "source": "chakravyuh/drona_auth_recovery.py",
+    "line": 141,
+    "query_template": "SELECT COUNT(*) FROM receipts"
+  },
+  "a9251448cffcd729daa59f5f7ebc3c6895aca3eb0d0195a4f8fb8e0567b69da5": {
+    "source": "chakravyuh/drona_auth_recovery.py",
+    "line": 143,
+    "query_template": "SELECT reserved FROM currency WHERE id=1"
+  },
+  "d49daeb62c4daab0da508db68025b25378db7ab5724cf61a87faef765cde5342": {
+    "source": "chakravyuh/evidence_lab.py",
+    "line": 171,
+    "query_template": "UPDATE evidence.records SET body='tampered'"
+  },
+  "4dd13dba50d44046c85aa5487b85a8e1ed3eeae69482f49709d7e39436576d03": {
+    "source": "chakravyuh/evidence_lab.py",
+    "line": 171,
+    "query_template": "DELETE FROM evidence.records"
+  },
+  "f5fd87f30cd1e9ee2b04a3074b1f517b9a4041861a3956bd8bbb3759705948df": {
+    "source": "chakravyuh/business_lab.py",
+    "line": 212,
+    "query_template": "SELECT resource,payload FROM business.records LIMIT 0"
+  },
+  "d2fce21c86b31ab83fb8a0f3e126dea4d82bb97408b9f148ab5712e1b2da63d0": {
+    "source": "chakravyuh/backup_lab.py",
+    "line": 164,
+    "query_template": "SELECT 1 FROM pg_roles WHERE rolname='backup_reader'"
+  },
+  "7ea9d7f6923abede81acb708a1cc159d720df85218f186abfa95d75097bb9314": {
+    "source": "chakravyuh/session_pressure_probe.py",
+    "line": 83,
+    "query_template": "SELECT count(*) AS n FROM sessions.operations WHERE closed_at IS NULL"
+  },
+  "6d43a830e93c49a6172a2106eaab02e6a8a66e47d5f3e4f4b01f85b5994698d4": {
+    "source": "chakravyuh/business_probe.py",
+    "line": 92,
+    "query_template": "SELECT resource,payload FROM business.records ORDER BY resource"
+  },
+  "d48da02c677c7e3056d7f8e54f2fe6d8377f75d2a63c2e10c140753e41b2538e": {
+    "source": "chakravyuh/treasury_probe.py",
+    "line": 120,
+    "query_template": "SELECT resource,action,status FROM business.receipts WHERE operation=%s"
+  },
+  "feed15d291c5461de7e102435436887c2b49a470a71dbd84dde660c25fcd76da": {
+    "source": "chakravyuh/treasury_probe.py",
+    "line": 124,
+    "query_template": "SELECT subject,status FROM sessions.audit WHERE correlation_id=%s"
+  },
+  "748878751b58fef84692ef8c566c79d38dbe5b77492505e5b5e0f29d9189fa15": {
+    "source": "chakravyuh/treasury_probe.py",
+    "line": 203,
+    "query_template": "SELECT operation,resource,action,status FROM business.receipts WHERE resource='customer_a' AND action='read'"
+  },
+  "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5": {
+    "source": "chakravyuh/treasury_probe.py",
+    "line": 168,
+    "query_template": "SELECT 1"
+  },
+  "6e4bd07e37c79c2b2686f700949bd6f53188eeb7a212ebefad2bb5f7dc6b8042": {
+    "source": "chakravyuh/dashboard.py",
+    "line": 97,
+    "query_template": "SELECT state FROM sessions.families WHERE id=%s"
+  },
+  "91d01a5a1eb315ffed81d2fa4848e30938c19ca0e563c06fe3829d8d727e0076": {
+    "source": "chakravyuh/decision_log.py",
+    "line": 149,
+    "query_template": "INSERT OR REPLACE INTO tip VALUES (1,?)"
+  },
+  "b830803aec73169dc308fc86f8e4ae8e15321fc931a84fbe1f23f7a56731606e": {
+    "source": "chakravyuh/decision_log.py",
+    "line": 152,
+    "query_template": "SELECT envelope FROM tip WHERE id=1"
+  },
+  "2dd43fe9595aa16cd87dfe8759cca59a4c4f34ce04b062b7e0c2cf4f1bc92e4a": {
+    "source": "chakravyuh/decision_log.py",
+    "line": 100,
+    "query_template": "SELECT name FROM sqlite_master WHERE type='table'"
+  },
+  "63a8965fd1aae05ef0ec254eb514b86bfff6f203c6d44b363120f0ec57887471": {
+    "source": "chakravyuh/decision_log.py",
+    "line": 201,
+    "query_template": "SELECT envelope FROM journal WHERE sequence=?"
+  },
+  "4212d1ef457a516806799f190c8af2f089630ca9d77928da080b50fe51c13196": {
+    "source": "chakravyuh/decision_log.py",
+    "line": 218,
+    "query_template": "SELECT sequence,envelope FROM journal ORDER BY sequence"
+  },
+  "4a74858675eada2607faa9b0aed0fc5c7ac1104da3e4acee782cd8e30f680368": {
+    "source": "chakravyuh/resource_fault_probe.py",
+    "line": 89,
+    "query_template": "SELECT * FROM business.perform(%s,%s,NULL)"
+  },
+  "97bfa47da69687d73553aaeb47125c9f62cf8dc65a649d1704047e8dfdca66ac": {
+    "source": "chakravyuh/session_lab.py",
+    "line": 262,
+    "query_template": "SELECT * FROM sessions.credentials"
+  },
+  "14d5a585b8c5b5117deac2b6d33d09bbf866ea980f2a7df7e7518c0935bd4593": {
+    "source": "chakravyuh/session_lab.py",
+    "line": 263,
+    "query_template": "SELECT * FROM sessions.principals"
+  },
+  "805e4e810cff1b61560aab0cf287ee8acc74e1a7376d85a2ab7d06d4ff803e08": {
+    "source": "chakravyuh/session_lab.py",
+    "line": 267,
+    "query_template": "SELECT count(*) AS n FROM sessions.audit"
+  },
+  "c124b75c6df7e84d564242e28b904e0ffb756a678dc935e48b1224c147d7b010": {
+    "source": "chakravyuh/session_lab.py",
+    "line": 96,
+    "query_template": "SELECT count(*) AS n FROM sessions.principals"
+  },
+  "833bb89ab77dcf2fe0273f57dcc998a1a658ce9de8e5bbf4f794b095fd52c197": {
+    "source": "chakravyuh/supervisor_probe.py",
+    "line": 150,
+    "query_template": "SELECT count(*) AS n FROM sessions.families WHERE principal='user-b' AND state<>'active'"
+  },
+  "1a7e2621c8ebd758ea2af892ea2933f5851251cfbb372b7bf1d10f3174002702": {
+    "source": "chakravyuh/response_probe.py",
+    "line": 163,
+    "query_template": "SELECT epoch FROM sessions.families WHERE id=%s"
+  },
+  "229f6d98cdd199004dbf6fa4938e8f173b1b22ffef91c7542f5a454d7cd11a30": {
+    "source": "chakravyuh/drona_native.py",
+    "line": 136,
+    "query_template": "SELECT state,epoch FROM sessions.families WHERE id=%s"
+  },
+  "7857b5a696c8c134680d8f654c809fcd23c07ed17764b014d46fa6614acd10dd": {
+    "source": "chakravyuh/resource_probe.py",
+    "line": 254,
+    "query_template": "SELECT resource,payload FROM business.records"
+  },
+  "7d2e08723a5aa3da410acef33a139e48e2f2d7c4bc0d3f8e6f6965a6f1b05934": {
+    "source": "chakravyuh/resource_validation.py",
+    "line": 282,
+    "query_template": "SELECT id FROM sessions.operations WHERE family=%s AND closed_at IS NULL"
+  },
+  "443c460dc1fff9b3cec70ad2a0105e833d8d8211d8257e04db567415f6a96bca": {
+    "source": "chakravyuh/resource_validation.py",
+    "line": 384,
+    "query_template": "SELECT operation,resource,action,status,payload_digest FROM business.receipts"
+  },
+  "1b34b79f90d96de364747dfc6bc768ba457513587c6fb042b5fbd0064a2c126b": {
+    "source": "chakravyuh/pressure_probe.py",
+    "line": 170,
+    "query_template": "SELECT resource FROM business.records WHERE resource='customer_a' FOR UPDATE"
+  },
+  "626db42696ae13ddb32d0bca27115a9ca918820cf49eeea4346b03c0c7b14aa8": {
+    "source": "chakravyuh/resource_validation.py",
+    "line": 161,
+    "query_template": "SELECT payload->>'ciphertext' FROM business.records WHERE resource='customer_a'"
+  },
+  "68ac0ff2681bb7ade2f0df5d165003491447ab1a57bb9bf58387fe6d03024f79": {
+    "source": "chakravyuh/resource_validation.py",
+    "line": 311,
+    "query_template": "SELECT count(*) FROM business.records WHERE resource='customer_b'"
+  },
+  "a79df9b11e1e23b717af685c9e840bee487d656958d16dcaa80834f4d26d6b48": {
+    "source": "chakravyuh/resource_validation.py",
+    "line": 118,
+    "query_template": "SELECT pg_stat_clear_snapshot()"
+  },
+  "7e927bf359670435d07577410cfd329e61ce4563ae281fb213786a7eb4045ae2": {
+    "source": "chakravyuh/pressure_probe.py",
+    "line": 174,
+    "query_template": "SELECT used,closed FROM business.capabilities WHERE operation=%s"
+  },
+  "d05308c3c9fec5958653d16b29ecf35a386ec4ce0509fd420460379aa7b43b34": {
+    "source": "chakravyuh/resource_validation.py",
+    "line": 136,
+    "query_template": "SELECT closed_at IS NOT NULL,resources FROM sessions.operations WHERE id=%s"
+  },
+  "0484bce638f518d27734c8c48d8dddde7da4f8ffb14c4d84f55effa4fe0018a7": {
+    "source": "chakravyuh/resource_validation.py",
+    "line": 119,
+    "query_template": "SELECT EXISTS(SELECT 1 FROM pg_stat_activity WHERE usename='app_a' AND wait_event_type='Lock' AND query LIKE 'SELECT * FROM business.perform%')"
+  },
+  "5c98d701ef067376123672538e44a1242832d1b28adefae72d883c68000844b9": {
+    "source": "chakravyuh/resource_validation.py",
+    "line": 124,
+    "query_template": "SELECT EXISTS(SELECT 1 FROM pg_stat_activity WHERE usename='session_service' AND wait_event_type='Lock' AND query LIKE 'UPDATE sessions.families SET state=%')"
+  },
+  "dd87b4adac3a5995ea56d85d808cbbe51207b86672b8634140f240136b35aa7e": {
+    "source": "chakravyuh/backup_probe.py",
+    "line": 109,
+    "query_template": "UPDATE business.records SET payload='{}'"
+  },
+  "4c105eaaff85c1d078675dcb200e2ccd95cf3ebffdbbf7c57dbddf2023446e44": {
+    "source": "chakravyuh/resource_probe.py",
+    "line": 259,
+    "query_template": "DELETE FROM business.records"
+  },
+  "648bdec1e391c336be841a7e9cd8e1d236bfcc306e36a2e050f4b7573b2fd23b": {
+    "source": "chakravyuh/resource_probe.py",
+    "line": 261,
+    "query_template": "SELECT * FROM business.capabilities"
+  },
+  "37bbf0ad15b5c17623b78bc8da91061c26a981681d531afeb77b966aacc27ee4": {
+    "source": "chakravyuh/backup_probe.py",
+    "line": 110,
+    "query_template": "SELECT * FROM business.receipts"
+  },
+  "65214ad806b5b1babd69b191232777419e9e41323bd08e99fdeb32300921c4aa": {
+    "source": "chakravyuh/backup_probe.py",
+    "line": 173,
+    "query_template": "SELECT count(*) FROM business.records"
+  },
+  "e3e4c413fce8753db132b245d90630657bd9eedd390b945007e41120e12fd5d9": {
+    "source": "chakravyuh/backup_probe.py",
+    "line": 225,
+    "query_template": "SELECT current_user"
+  },
+  "68c5d928141929777c1462efb80b359c1b8fb44e98b0af199bfdc600cfbf9ca4": {
+    "source": "runtime/session_server.py",
+    "line": 105,
+    "query_template": "SELECT count(*) AS n FROM sessions.audit WHERE receipt IS NULL"
+  },
+  "3b70af475c3838d3e8690b9f9f1220f472ab635133fb9a23f85028e0d2ae848b": {
+    "source": "chakravyuh/business_probe.py",
+    "line": 101,
+    "query_template": "INSERT INTO business.records VALUES (%s,%s::jsonb)"
+  },
+  "f1021d3703bb74671aff029d461a83b464a91a682018b9ff6cd60410d4098d9c": {
+    "source": "chakravyuh/business_probe.py",
+    "line": 227,
+    "query_template": "UPDATE business.records SET payload='{}' WHERE resource=%s"
+  },
+  "59627c6d0fd4e2142ca5c1d120c976e89cef5db35e0c1bed19aa8ea502767bc8": {
+    "source": "chakravyuh/business_probe.py",
+    "line": 227,
+    "query_template": "DELETE FROM business.records WHERE resource=%s"
+  },
+  "8a1aafd701c0927a349e00a41826382c022381c1d6c8bebc62de49bb6de2f9b4": {
+    "source": "chakravyuh/business_probe.py",
+    "line": 233,
+    "query_template": "UPDATE business.records SET resource='config_b' WHERE resource='config_a'"
+  },
+  "2a47c2ec04a3ebc399ac056c32e8bec40acfffc26a2ecb31119930c119f5873d": {
+    "source": "chakravyuh/business_probe.py",
+    "line": 234,
+    "query_template": "INSERT INTO business.records VALUES ('injected','{}')"
+  },
+  "936a61c5ece425c82deaae7e1d1921ce990b2e96e1e8d75ff1ae8b275ba5f1ac": {
+    "source": "chakravyuh/business_probe.py",
+    "line": 234,
+    "query_template": "SELECT pg_read_file('/run/keys/admin.password')"
+  },
+  "3ffc47e55a66c023a92ee09eeecfc8da85e29c970b2b66d6048b5eed0fa201f7": {
+    "source": "chakravyuh/business_probe.py",
+    "line": 235,
+    "query_template": "DELETE FROM business.receipts"
+  },
+  "38dc09662a87153d9690795e2bf016d368d488b2e025cb4e9483c9a0e6753942": {
+    "source": "chakravyuh/business_probe.py",
+    "line": 249,
+    "query_template": "SELECT * FROM business.records"
+  },
+  "6b7ba356bdfeb716cd3ba60c3c6e68a4939287e6e5d8234148d2a2be0a0a1f68": {
+    "source": "chakravyuh/business_probe.py",
+    "line": 253,
+    "query_template": "SELECT rolname,rolsuper,rolcreaterole,rolcreatedb,rolreplication,rolbypassrls FROM pg_roles WHERE rolname IN ('app_a','app_b') ORDER BY rolname"
+  },
+  "fb0d5e46f930863d9793b465df81c60fce7e3d8e625237ecf181c70e5056fb89": {
+    "source": "chakravyuh/business_probe.py",
+    "line": 254,
+    "query_template": "SELECT relname,relowner::regrole::text,relrowsecurity,relforcerowsecurity FROM pg_class WHERE relnamespace='business'::regnamespace ORDER BY relname"
+  },
+  "ecaa005e59c0dc016c0eb1d1190e12ebc7fd321a75425d50f4d485208150134a": {
+    "source": "chakravyuh/pressure_probe.py",
+    "line": 407,
+    "query_template": "SELECT operation,resource,action,status FROM business.receipts"
+  },
+  "d11c05658f5c76d2f9b33875e774cdf613af79333fbd4370539cd65649676dd8": {
+    "source": "chakravyuh/business_probe.py",
+    "line": 348,
+    "query_template": "SELECT 1 FROM pg_stat_activity WHERE usename='app_a' AND wait_event='PgSleep'"
+  },
+  "ee2cd4f2d3cbb0c6a662f3620c1c918fa9f6affdab4b25fb56711677405cabf8": {
+    "source": "chakravyuh/router.py",
+    "line": 177,
+    "query_template": "INSERT INTO history (hash, previous, value, signature) VALUES (?,?,?,?)"
+  },
+  "badf3d42d4e1213e2a2690959a5b20361bec0874ee0c33fd15b9c58efac9714e": {
+    "source": "chakravyuh/router.py",
+    "line": 315,
+    "query_template": "INSERT INTO pointer (family, route_version, hash) VALUES (?,?,?) ON CONFLICT(family) DO UPDATE SET route_version=excluded.route_version, hash=excluded.hash"
+  },
+  "a5c02bed57785c7c1c06de69e2fd8be555942ee607cd639b252a81c8a037eb62": {
+    "source": "chakravyuh/router.py",
+    "line": 354,
+    "query_template": "SELECT hash, value, signature, previous FROM history ORDER BY rowid DESC"
+  },
+  "df371a342351cd57d4706efabf6e5a923f2c9a0b563d387949851af25dd2d308": {
+    "source": "chakravyuh/router.py",
+    "line": 192,
+    "query_template": "SELECT hash FROM history ORDER BY rowid DESC LIMIT 1"
+  },
+  "56678bd0c8c8539083e0cefacf36a98c161717564d8e605946b358ec2e7b1687": {
+    "source": "chakravyuh/router.py",
+    "line": 283,
+    "query_template": "SELECT value FROM history WHERE json_extract(value,'$.value.route_version')=?"
+  },
+  "c4231c2e047b92532dccaea848d7ebc70c8c6c0ff29219fc0beb0ef47d100657": {
+    "source": "chakravyuh/router.py",
+    "line": 335,
+    "query_template": "SELECT route_version, hash FROM pointer WHERE family=?"
+  },
+  "aac85ad0ea9cab49fb737beaf3721e9d0c37d914dcd85b6d4e4bb46977b9c4a8": {
+    "source": "chakravyuh/router.py",
+    "line": 340,
+    "query_template": "SELECT value, signature, previous FROM history WHERE hash=?"
+  },
+  "a9afab2f3ee4a5ed9628065686326681e3e74b852d0b0f78c41c95bd6328d335": {
+    "source": "chakravyuh/router_probe.py",
+    "line": 421,
+    "query_template": "SELECT count(*) AS n FROM history"
+  },
+  "a96cb45aa60e38c87e6b6ff2c1d630815329b5a7c18e5bc0211d7870aae4794f": {
+    "source": "chakravyuh/router.py",
+    "line": 169,
+    "query_template": "SELECT 1 FROM history WHERE json_extract(value,'$.value.route_version')=?"
+  },
+  "03f7a27c153ae27396268385ece8e6970abed2d345570cae97e6cd80d60c2b25": {
+    "source": "chakravyuh/router.py",
+    "line": 310,
+    "query_template": "SELECT route_version FROM pointer WHERE family=?"
+  },
+  "0404bd4f181a11a22d59709c1c4a9ee21a37c72f31a7633304dad05ae88c842f": {
+    "source": "chakravyuh/session_pressure_probe.py",
+    "line": 163,
+    "query_template": "SELECT count(*) FROM sessions.audit WHERE status=429"
+  },
+  "3fe3f3e4c6ab4244d8ad0555975c7094ff0ed1e8ceba0e5770228a1cf09324f8": {
+    "source": "chakravyuh/session_pressure_probe.py",
+    "line": 81,
+    "query_template": "SELECT count(*) AS n FROM sessions.operations WHERE family=%s AND closed_at IS NULL"
+  },
+  "3c5ec57831bb236d11826c2efff8d57243e64873bb16566a58a800ed9a8c56dd": {
+    "source": "chakravyuh/session_probe.py",
+    "line": 199,
+    "query_template": "UPDATE sessions.audit SET receipt=NULL WHERE sequence=%s"
+  },
+  "a76fe7347f41d6f9e36c3d3cfea3eb035e84d4645644f581ff13ef648205fb3d": {
+    "source": "chakravyuh/session_probe.py",
+    "line": 200,
+    "query_template": "UPDATE sessions.delivery SET next_sequence=next_sequence-1 WHERE singleton=true"
+  },
+  "817762d90808d8ae7f9d77e0c3196e688c2e3b92852ea6a46b044f378890f33e": {
+    "source": "chakravyuh/session_probe.py",
+    "line": 198,
+    "query_template": "SELECT sequence,correlation_id FROM sessions.audit ORDER BY sequence DESC LIMIT 1"
+  },
+  "bffe7ef7da2c38d09fa89a52bad1f73b04292f1ed9e6fb89855e007a37d55447": {
+    "source": "chakravyuh/session_probe.py",
+    "line": 98,
+    "query_template": "SELECT count(*) FROM sessions.audit WHERE subject='service-b' AND action='admit'"
+  },
+  "af3f26d0d58516f12a2d911f05281802bfbacc09d316db5b8cdd3df84f25dae2": {
+    "source": "chakravyuh/sessions.py",
+    "line": 51,
+    "query_template": "INSERT INTO sessions.audit (subject, outcome, status, action, correlation_id) VALUES (%s,%s,%s,%s,%s)"
+  },
+  "c116ed4a8725e53d8245f98218a246a45a7f5cadbca6ac907cc113b1d87891e4": {
+    "source": "chakravyuh/sessions.py",
+    "line": 58,
+    "query_template": "INSERT INTO sessions.credentials (digest, csrf_digest, id, family, epoch, expires_at, parent) VALUES (%s,%s,%s,%s,%s,clock_timestamp() + %s * interval '1 second',%s)"
+  },
+  "b432fc9865d8c1289f437c204d78e2c947d38907075da08bd915cad7b34c6fb1": {
+    "source": "chakravyuh/sessions.py",
+    "line": 73,
+    "query_template": "INSERT INTO sessions.families (id, principal, principal_epoch, epoch, state, expires_at) VALUES (%s,%s,%s,1,'active',clock_timestamp()+interval '1 hour')"
+  },
+  "0aba972f263fff6a9175a3fe5ead593641be030977c3fa70b9d75c817056178d": {
+    "source": "chakravyuh/sessions.py",
+    "line": 125,
+    "query_template": "UPDATE sessions.families SET epoch=%s WHERE id=%s"
+  },
+  "fe2ed455b6be3fd1ab717035db5a51d9814f360c9d377f81a49e9bb758acb14c": {
+    "source": "chakravyuh/sessions.py",
+    "line": 126,
+    "query_template": "UPDATE sessions.credentials SET revoked=true WHERE family=%s"
+  },
+  "6244debbf6cfe9a760788eea5f690805c3935dbd69bb319e78ab0bcc8509adde": {
+    "source": "chakravyuh/sessions.py",
+    "line": 135,
+    "query_template": "INSERT INTO sessions.operations (id,family,epoch,instance) VALUES (%s,%s,%s,%s)"
+  },
+  "9c6357579cf52005e2d54b9a258335c744f5f47271110e539e6ee44e383cac78": {
+    "source": "chakravyuh/sessions.py",
+    "line": 141,
+    "query_template": "UPDATE sessions.operations SET closed_at=clock_timestamp() WHERE id=%s AND instance=%s"
+  },
+  "a3c8aa79f80d3a8c60c6031411b73012a6e3b0f29a7b2f2a355ade440bef6a0f": {
+    "source": "chakravyuh/sessions.py",
+    "line": 82,
+    "query_template": "SELECT c.family,f.principal FROM sessions.credentials c JOIN sessions.families f ON f.id=c.family WHERE c.digest=%s"
+  },
+  "8b8e88e81bcf9e6fd2947ecdbf0d75b3662d25f3f4e9bb1ca962f032f3c1143a": {
+    "source": "chakravyuh/sessions.py",
+    "line": 87,
+    "query_template": "SELECT * FROM sessions.principals WHERE id=%s FOR SHARE"
+  },
+  "220652b1ad015fe986270021693e27887e39d4f99dd51fb71ea367b566f70b48": {
+    "source": "chakravyuh/sessions.py",
+    "line": 91,
+    "query_template": "SELECT *,expires_at>clock_timestamp() AS unexpired FROM sessions.credentials WHERE digest=%s"
+  },
+  "7b30173612e79e96c02adc5eb3e0ea3a69e249f21f930722769ba3c99898a627": {
+    "source": "chakravyuh/sessions.py",
+    "line": 160,
+    "query_template": "SELECT id FROM sessions.principals WHERE id=%s FOR SHARE"
+  },
+  "a2a9099cd6063a645754fa2c5a1117f3925b1212617af9c881c18668c4de6471": {
+    "source": "chakravyuh/sessions.py",
+    "line": 168,
+    "query_template": "UPDATE sessions.principals SET enabled=false,epoch=epoch+1 WHERE id=%s"
+  },
+  "2c4b46e366923464bda57385c02c0de1d115004aed74a402114e69df19a31b7c": {
+    "source": "chakravyuh/sessions.py",
+    "line": 172,
+    "query_template": "UPDATE sessions.families SET state='revoking',epoch=epoch+1 WHERE id=%s"
+  },
+  "5b9e4ac57ff529f36b5717748069c31da9b960b5b71e2c48b373f31a1721de12": {
+    "source": "chakravyuh/sessions.py",
+    "line": 69,
+    "query_template": "SELECT * FROM sessions.principals WHERE bootstrap_digest=%s FOR SHARE"
+  },
+  "c3030c5463aba81e2becceac3d5385fa8efd5fddd396e099e9a76681f47bcad9": {
+    "source": "chakravyuh/sessions.py",
+    "line": 89,
+    "query_template": "SELECT *,expires_at>clock_timestamp() AS unexpired FROM sessions.families WHERE id=%s "
+  },
+  "c1ab7b5b3bf1b8d1610b26e6aba130f0cc3a234e7ca127a34c4f89ee72bd3673": {
+    "source": "chakravyuh/sessions.py",
+    "line": 92,
+    "query_template": "SELECT %s > clock_timestamp() AS valid"
+  },
+  "c10b4149cd7f8b0b659db3c5b1dbd57066036ec031d8c09b7021562e85f92621": {
+    "source": "chakravyuh/sessions.py",
+    "line": 182,
+    "query_template": "UPDATE sessions.families SET state='revoked' WHERE id=ANY(%s)"
+  },
+  "9e19fb7835a756b92a61f0d48b240eeffd722d1637be3b09e7784d85d15aa7a6": {
+    "source": "chakravyuh/sessions.py",
+    "line": 156,
+    "query_template": "SELECT principal FROM sessions.families WHERE id=%s"
+  },
+  "3bf32d3acd4a4f860b5e941622626831caa7237204dd03e693a725ac5dc652e9": {
+    "source": "chakravyuh/sessions.py",
+    "line": 170,
+    "query_template": "SELECT id FROM sessions.families WHERE principal=%s ORDER BY id"
+  },
+  "cb854729f81bae082dc0730d75e9a0c4c2cafac46882850fd8764cb250407dba": {
+    "source": "chakravyuh/sessions.py",
+    "line": 162,
+    "query_template": "SELECT epoch,state FROM sessions.families WHERE id=%s FOR UPDATE"
+  },
+  "0db1fd071d41bcd982f021c695e67cf6c42eb621bcd61be1042e91f0cba6eaf0": {
+    "source": "chakravyuh/sessions.py",
+    "line": 180,
+    "query_template": "SELECT count(*) AS n FROM sessions.operations WHERE family=ANY(%s) AND closed_at IS NULL"
+  },
+  "a01c39f9446a54f96f2883f6560c0c852eb6acacb3da506b9f9f9bf3003de76a": {
+    "source": "chakravyuh/business_lab.py",
+    "line": 213,
+    "query_template": "SELECT operation,resource,action,status FROM business.receipts LIMIT 0"
+  },
+  "5a43062471bb532038fd6df3fadf9c447883093b172c9a715cd8333f1c7ee38f": {
+    "source": "chakravyuh/evidence.py",
+    "line": 116,
+    "query_template": "SELECT pg_advisory_xact_lock(72103001)"
+  },
+  "464eb652102486db15fdea2503ea4060b7cd0f099feeeacea216edf1b395c161": {
+    "source": "chakravyuh/evidence.py",
+    "line": 133,
+    "query_template": "INSERT INTO evidence.records (ordinal, body, digest, signature) VALUES (%s,%s,%s,%s)"
+  },
+  "fa126f4d6d577eb2f0fc3c3ef8c1264753c3044ed4112a36eb2d1da0e5cf565f": {
+    "source": "chakravyuh/evidence.py",
+    "line": 161,
+    "query_template": "SELECT body, signature FROM evidence.records ORDER BY ordinal"
+  },
+  "15f23693deda500f084b173e282af5ba1cdb4e75b7e3d75f6ead835f0567db63": {
+    "source": "chakravyuh/evidence.py",
+    "line": 117,
+    "query_template": "SELECT ordinal, digest FROM evidence.records ORDER BY ordinal DESC LIMIT 1"
+  },
+  "661b24004eee37a28d076f7fdba6e28577bdecfa2cd53ab529ce183859f5ca70": {
+    "source": "chakravyuh/evidence.py",
+    "line": 122,
+    "query_template": "SELECT body FROM evidence.records WHERE (body::jsonb)->>'producer' = %s AND (body::jsonb)->>'kind' <> 'sequence_rejected' ORDER BY ordinal DESC LIMIT 1"
+  },
+  "f2c2456fe2cca3976f0f7994384b127a098a529427f920ccaab35727a6523583": {
+    "source": "chakravyuh/evidence.py",
+    "line": 146,
+    "query_template": "SELECT ordinal,body,digest,signature FROM evidence.records WHERE (body::jsonb)->>'producer'=%s AND (body::jsonb)->>'correlation_id'=%s AND (body::jsonb)->>'kind'<>'sequence_rejected' ORDER BY ordinal DESC LIMIT 1"
+  },
+  "aa3f7925bd7597ddcc77928682c9d997197afb4010afc005b0dd9cbd59c5c583": {
+    "source": "chakravyuh/evidence.py",
+    "line": 140,
+    "query_template": "SELECT count(*) FROM evidence.records"
+  },
+  "31d402fe4de63eb1ac628c015c43deace8cbd3f0c4d28474614efe42c63c6bdb": {
+    "source": "chakravyuh/response_lab.py",
+    "line": 20,
+    "query_template": "SELECT state,principal FROM sessions.families WHERE id=%s"
+  },
+  "97edf9f6d87d40a226156bff6121fd7ee5af3c177c2c7795a32d91379acb8567": {
+    "source": "chakravyuh/response_lab.py",
+    "line": 21,
+    "query_template": "SELECT closed_at,resources FROM sessions.operations WHERE family=%s"
+  },
+  "bfffd6c8edd9bcade4941427cbf2377d6329cafc74538d04b925b3dfe5ff0d5e": {
+    "source": "chakravyuh/response_lab.py",
+    "line": 25,
+    "query_template": "SELECT count(*) FROM business.capabilities WHERE family=%s AND NOT closed"
+  },
+  "ca61f9dd6e32c4ad2d9ca527fafc9717be9eaa1473c498b7434b4671a469dbe6": {
+    "source": "chakravyuh/pressure_probe.py",
+    "line": 141,
+    "query_template": "SELECT octet_length(repeat('x',160*1024*1024)||repeat('y',160*1024*1024))"
+  },
+  "72fcd566d062e98ebbb38475cd404d13104819fa790f3201a53e7023e3ed8c23": {
+    "source": "chakravyuh/pressure_probe.py",
+    "line": 408,
+    "query_template": "SELECT count(*) FROM business.capabilities WHERE NOT closed"
+  },
+  "99d18dd1c352af7cb2134822750caf48de3bdffb21ac813e234fcb68f96a69e8": {
+    "source": "chakravyuh/pressure_probe.py",
+    "line": 150,
+    "query_template": "SELECT payload FROM business.records"
+  },
+  "0861a82b9129fb179faf15b29c8a31d2a03cc9f64bd1eea0ba89846e2dbf32f6": {
+    "source": "chakravyuh/pressure_probe.py",
+    "line": 149,
+    "query_template": "SELECT count(*) FROM business.receipts"
+  },
+  "d895c4c2b741b3fcdc63ed734812e9f3862153f4c3ef7dbdec53509c0ca2ec88": {
+    "source": "chakravyuh/pressure_probe.py",
+    "line": 175,
+    "query_template": "SELECT count(*) FROM business.receipts WHERE operation=%s"
+  },
+  "4aa5fc4632be98239b8eac4783344378a0387ae010a9a907f0fea7e9c41f4755": {
+    "source": "chakravyuh/pressure_probe.py",
+    "line": 176,
+    "query_template": "SELECT count(*) FROM pg_stat_activity WHERE usename='app_a' AND state<>'idle'"
+  },
+  "121e1820f01ba476dbbdcc7e1adb5aed32d32484a6fbf7fdc5213e6d53cc164b": {
+    "source": "chakravyuh/resource_probe.py",
+    "line": 259,
+    "query_template": "UPDATE business.records SET payload=payload"
+  },
+  "dfd2cacba83154f1a55c8154b8412dfa93eeced9d4b4247dacc7db1f429e2653": {
+    "source": "chakravyuh/resource_probe.py",
+    "line": 260,
+    "query_template": "INSERT INTO business.receipts(operation,resource,action,status) VALUES('forged','customer_a','read',200)"
+  },
+  "f7512b0120bc1c9bcc43d3a296ac21792c8ebd879f8a3f315297e9bde817902e": {
+    "source": "runtime/data_executor.py",
+    "line": 50,
+    "query_template": "SELECT * FROM business.perform(%s,%s,%s::jsonb)"
+  },
+  "0c462d898b6c6a89cf1642e14094ea35f756229eb8ae32d840f844e388ed0446": {
+    "source": "chakravyuh/resource_probe.py",
+    "line": 391,
+    "query_template": "SELECT payload FROM business.records WHERE resource='customer_a'"
+  },
+  "8dc2205b1caf488ab41cd2424138bd7a6cfb49816cd40948d43059b8be7c90fa": {
+    "source": "chakravyuh/resource_probe.py",
+    "line": 302,
+    "query_template": "SELECT payload FROM business.records WHERE resource='billing_a'"
+  },
+  "948be26896c6520ed0aaff7b34a7fb5976ee5fb332cb9b955ebf5c13959f3053": {
+    "source": "chakravyuh/resource_probe.py",
+    "line": 379,
+    "query_template": "SELECT resources FROM sessions.operations WHERE id=%s"
+  },
+  "1ae4f6e265d180bda86eab91dd2e81c757d26d83d38391a785ca213a72a1e7ae": {
+    "source": "chakravyuh/resource_probe.py",
+    "line": 401,
+    "query_template": "SELECT payload FROM business.records WHERE resource='customer_b'"
+  },
+  "1c478c46522fe7c03b1591f7e2653e7e58144813cf6000f57a6217d2ea97517b": {
+    "source": "chakravyuh/drona_evaluation.py",
+    "line": 121,
+    "query_template": "SELECT reserved,halt_reason FROM currency"
+  },
+  "e11109e2255e6aeee26c1f06f3c5e24d9bf4c628b35a7dd60401e4d23a176213": {
+    "source": "chakravyuh/drona_evaluation.py",
+    "line": 138,
+    "query_template": "SELECT state,request,result FROM receipts WHERE attempt=?"
+  },
+  "4f7be9b066fc90fcec014295265ad09674e97107dc4a2327f90d4e40869b2071": {
+    "source": "chakravyuh/operator_api.py",
+    "line": 184,
+    "query_template": "INSERT INTO journal VALUES (?,?,?)"
+  },
+  "68443d3445fc18f8c4f490f2f30ee2f30b41b2eecf261cd93ad6fbfa581adbe4": {
+    "source": "chakravyuh/operator_api.py",
+    "line": 164,
+    "query_template": "SELECT envelope FROM journal ORDER BY incident,sequence"
+  },
+  "fc61151822a71c1c3114b84aa91a671280db360da1ce0aa2ec40302717006a54": {
+    "source": "chakravyuh/operator_api.py",
+    "line": 166,
+    "query_template": "SELECT envelope FROM journal WHERE incident=? ORDER BY sequence"
+  },
+  "e5e66f4ca39d72b8e9c7581ecea130c3ef7d5996d9ae02870e9be9af12e1250f": {
+    "source": "chakravyuh/operator_api.py",
+    "line": 178,
+    "query_template": "SELECT sequence,envelope FROM journal WHERE incident=? ORDER BY sequence DESC LIMIT 1"
+  },
+  "243edb2dd5b92bcc915456d83bfdd12d0bd07ab6c2e55eac9d71a0a1a7f57042": {
+    "source": "chakravyuh/operator_api.py",
+    "line": 257,
+    "query_template": "INSERT INTO mutations VALUES (?,?,?,?,?,NULL)"
+  },
+  "172898f456236696bd8dbdaed5e7a6e0f7812a1374f2b39b0f1fb3745da7feea": {
+    "source": "chakravyuh/operator_api.py",
+    "line": 275,
+    "query_template": "UPDATE mutations SET result=? WHERE id=?"
+  },
+  "8d3afc5075c25a8052e604c6a9970012e92d00a7bcda1c0d450718612ee78d62": {
+    "source": "chakravyuh/operator_api.py",
+    "line": 247,
+    "query_template": "SELECT * FROM mutations WHERE id=?"
+  },
+  "5259dde842f5a80607379c1eea6190aa9cb5264480c87f24e09048d319831d2a": {
+    "source": "chakravyuh/operator_api.py",
+    "line": 253,
+    "query_template": "SELECT count(*) FROM journal"
+  },
+  "d96cabfc2c8f5a9cb92b4bf8cbf3ff4e91ea0786242d404d8c4ba5e95fc13dd7": {
+    "source": "chakravyuh/resource_access.py",
+    "line": 23,
+    "query_template": "UPDATE sessions.operations SET resources=%s::jsonb WHERE id=%s AND instance=%s AND closed_at IS NULL AND (COALESCE(resources->>'phase','')<>'closed' OR %s='closed')"
+  },
+  "3645c74b6866ca5cca4276b4502bb771762e31f56c839c5df2aadd0505839f44": {
+    "source": "chakravyuh/resource_access.py",
+    "line": 41,
+    "query_template": "INSERT INTO business.capabilities(operation,digest,family,app_role,resource,action,expires_at) VALUES(%s,%s,%s,%s,%s,%s,clock_timestamp()+interval '30 seconds')"
+  },
+  "e801d54bdd80771802da36ac64381fed88f870da2f5f703d752eb6c586fb860e": {
+    "source": "chakravyuh/resource_access.py",
+    "line": 67,
+    "query_template": "UPDATE business.capabilities SET payload=%s::jsonb WHERE operation=%s"
+  },
+  "cff5b0e377a633745c931863cad96ab7fdb3c276507f239927e26f7ba3b4deb9": {
+    "source": "chakravyuh/resource_access.py",
+    "line": 46,
+    "query_template": "SELECT closed FROM business.capabilities WHERE operation=%s FOR UPDATE"
+  },
+  "fcd7c44a64ddc3ab6f690029fb498a09f89aeafd4598837599e46b8454ad83b5": {
+    "source": "chakravyuh/resource_access.py",
+    "line": 78,
+    "query_template": "UPDATE business.capabilities SET closed=true WHERE operation=%s RETURNING used"
+  },
+  "2e06ffdf100124a4580835a05a425842904cf808bb48454e53858799af6b3095": {
+    "source": "chakravyuh/resource_access.py",
+    "line": 82,
+    "query_template": "SELECT resource,action,status,payload_digest FROM business.receipts WHERE operation=%s"
+  },
+  "dca8896da86d9d43a235e209184ee2ca8413b987ca645bb4e3927b0aa005a2b8": {
+    "source": "chakravyuh/resource_access.py",
+    "line": 98,
+    "query_template": "SELECT resources FROM sessions.operations WHERE id=%s AND instance=%s"
+  },
+  "3c1f56cd8a3704fbbfba50e200e15c6310b28bace9fc014b34c53030bf109816": {
+    "source": "runtime/authorization_server.py",
+    "line": 52,
+    "query_template": "UPDATE sessions.audit SET context=%s::jsonb WHERE correlation_id=%s"
+  },
+  "8ccecf3a5c83253c76fe6472f0f4b6f2c4e58e15cf2e1362fae95ce5573ff710": {
+    "source": "runtime/authorization_server.py",
+    "line": 188,
+    "query_template": "SELECT f.principal FROM sessions.credentials c JOIN sessions.families f ON f.id=c.family JOIN sessions.principals p ON p.id=f.principal WHERE c.digest=%s AND NOT c.revoked AND c.expires_at>clock_timestamp() AND f.state='active' AND f.expires_at>clock_timestamp() AND c.epoch=f.epoch AND f.principal_epoch=p.epoch AND p.enabled"
+  },
+  "e85cbad254e9c25ac54e135160c43e2e9a55203176893d5223778b5d0e6aa0e1": {
+    "source": "runtime/world_server.py",
+    "line": 100,
+    "query_template": "INSERT INTO tickets VALUES(?,?,?)"
+  },
+  "be7b19a368e65dac64e70d5f0438509991757e479eecce7ed0b6020d12b69116": {
+    "source": "runtime/world_server.py",
+    "line": 103,
+    "query_template": "INSERT INTO budget VALUES(1,0)"
+  },
+  "50ff7537656549c9f0541fdcb8fd89d3c3cf50453b9bee18bcea1a2afa1b8ee0": {
+    "source": "runtime/world_server.py",
+    "line": 169,
+    "query_template": "UPDATE tickets SET status=?,revision=revision+1 WHERE path=? AND revision=?"
+  },
+  "5eb36c962c5f30cf064debf2594778992d1585af5e1c7944e10c3072727148d5": {
+    "source": "runtime/world_server.py",
+    "line": 174,
+    "query_template": "UPDATE budget SET writes=writes+1 WHERE id=1"
+  },
+  "09ef9fbb8bed0e1a720baf7ff527575017a6db1d13ffa4d8eacda1fb311be405": {
+    "source": "runtime/world_server.py",
+    "line": 142,
+    "query_template": "SELECT status,revision FROM tickets WHERE path=?"
+  },
+  "c66514ae3dacdd01f1cc9726df862a0e5ba980be0572ecd3e109ca1f2fcdd031": {
+    "source": "runtime/world_server.py",
+    "line": 165,
+    "query_template": "SELECT writes FROM budget WHERE id=1"
+  },
+  "32a53fa4b979a751db65cbf78534eb0a0a186c310b9134abeab00e56bf02424c": {
+    "source": "runtime/business_server.py",
+    "line": 74,
+    "query_template": "INSERT INTO business.receipts (operation,resource,action,status) VALUES (%s,%s,%s,%s)"
+  },
+  "b1b4c476227766e99045a241070390d454b5d63ca5a7b4a801faad038f8b6537": {
+    "source": "runtime/business_server.py",
+    "line": 58,
+    "query_template": "SELECT payload FROM business.records WHERE resource=%s"
+  },
+  "25ab78a35416f9e9c5858ae2db035faedcede804967b32f808571908fce563c6": {
+    "source": "runtime/business_server.py",
+    "line": 60,
+    "query_template": "UPDATE business.records SET payload=%s::jsonb WHERE resource=%s RETURNING payload"
+  },
+  "53a7c5385cf6601596285edbd71e7900f855bdf4743f199c323bf81aeb1d0cd6": {
+    "source": "runtime/business_server.py",
+    "line": 63,
+    "query_template": "DELETE FROM business.records WHERE resource=%s RETURNING payload"
+  },
+  "5ea69841c84e7a266f07220a20cca1ec6958833ee76587604b3c2270cfb28294": {
+    "source": "runtime/session_server.py",
+    "line": 232,
+    "query_template": "SELECT pg_advisory_xact_lock(72104001)"
+  },
+  "a29a01f616fb9af1fd1ef139e2f75efb0ae16c57419d17b3ea2138ef77cd7545": {
+    "source": "runtime/session_server.py",
+    "line": 258,
+    "query_template": "UPDATE sessions.audit SET receipt=%s::jsonb WHERE sequence=%s"
+  },
+  "ce51ecb1bf6b7da759253388db69ce428dc36a1cff25a0556a299f1f764e28ad": {
+    "source": "runtime/session_server.py",
+    "line": 260,
+    "query_template": "UPDATE sessions.delivery SET next_sequence=next_sequence+1 WHERE singleton=true"
+  },
+  "b957ca2e32c219f384543d3171e29fd8ef60ea3627c11b1b4c3547cee8d8d13b": {
+    "source": "runtime/session_server.py",
+    "line": 233,
+    "query_template": "SELECT * FROM sessions.audit WHERE receipt IS NULL ORDER BY sequence LIMIT 1"
+  },
+  "b77bc0756901ef1efb6596b8ca2d3990730bde59f3898e2dae6f81c387ea62df": {
+    "source": "runtime/session_server.py",
+    "line": 236,
+    "query_template": "SELECT next_sequence FROM sessions.delivery WHERE singleton=true FOR UPDATE"
+  }
+}

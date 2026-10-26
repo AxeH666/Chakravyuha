@@ -1,0 +1,22 @@
+# Performance research decision record
+
+| Date | Direction / decision | Authority | Effect |
+|---|---|---|---|
+| 26 October 2026 | Investigate the current merged source and finish detailed latency measurements; do not repeat the completed general inspection. | Owner instruction in this session | Bounded diagnostic work and evidence analysis authorized. |
+| 26 October 2026 | Preserve authorization, isolation, credential revocation, encryption, durable evidence and verified containment. | Owner instruction; locked v1.0 | No weakening or threshold changes; failures remain failures. |
+| 26 October 2026 | Maintain permanent research documentation in `docs/performance/`, including measurements, sources, timelines, candidate risks and future decisions. | Owner instruction in this session | This directory and redacted research extracts created. Private raw evidence retained separately. |
+| 26 October 2026 | Stop after findings; review evidence, perform targeted research, compare architectures and approve direction before implementation. No new PRs. | Owner instruction in this session | No architecture selected, no production changes or PRs. Documentation is delivered for review. |
+
+**Architecture approvals: none. Optimization implementation approvals from this investigation: none.**
+
+Future decisions should identify the exact evidence revision, selected/rejected options, preserved security guarantees, affected locked requirements, experiments required for validation, owner approval and date. Append decisions; do not rewrite historical failures or imply that discussion constitutes approval.
+
+## 26 October 2026 — implementation authorization (supersedes inspection-only direction)
+
+Owner explicitly approved LP-00–03, protocol-preserving LP-05/06 and LP-07,
+including sequential branches, tests, final-head designated reviews, PRs, merges
+and cleanup. LP-04 research/design/isolated prototype are authorized; adoption
+requires a concrete owner risk decision and designated independent assessment.
+PA-06 records the answer; PA-07 records that remaining decision. Original
+investigation/failed samples remain historical evidence. No target or security
+boundary was relaxed. See [execution record](execution.md).

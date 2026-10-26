@@ -1,0 +1,65 @@
+# Research, candidate approaches and unresolved experiments
+
+Date: 26 October 2026. Source inspected/measured:`5e1822e36a76afd64a23b5e3c56ebfafec1796ae`.
+
+**No option below is approved or implemented.** The owner requested findings first, followed by targeted research, comparison and an explicit engineering decision. The locked G16≤20% p95 overhead threshold remains unchanged, together with authorization, revocation, isolation, confidentiality, durable evidence and verified-containment obligations.
+
+## Primary technical sources versus local observations
+
+These sources explain mechanisms. They are not external benchmarks of CHAKRAVYUH. Documentation accessed 26 October 2026 may describe a broader/newer product version; the pinned image and native measurements define the local result.
+
+| Primary source | Documented mechanism | CHAKRAVYUH observation / limit |
+|---|---|---|
+| [Vault token semantics](https://docs.hashicorp.com/vault/docs/concepts/tokens) | Service tokens support accessors and manual revocation; batch tokens do not provide those same features. Service-token creation involves storage writes. | Native grant creation and closure are expensive here. A batch-token substitution is not a drop-in equivalent to the current accessor-based, one-use protocol. |
+| [Vault token telemetry](https://developer.hashicorp.com/vault/docs/internals/telemetry/metrics/authn) | Token-create/store/revoke timers describe lifecycle work. | Native create mean 13.359 ms in T1/C1; this timer is nested inside the larger client call. |
+| [Vault storage telemetry](https://developer.hashicorp.com/vault/docs/internals/telemetry/metrics/storage) and [Raft metrics](https://developer.hashicorp.com/vault/docs/internals/telemetry/metrics/all) | Storage/Raft timers expose internal persistence activity. | Thousands of persistence operations were observed. Aggregate timers overlap and include background revocation; they are not a per-request additive breakdown. |
+| [Vault audit telemetry](https://developer.hashicorp.com/vault/docs/internals/telemetry/metrics/audit) | Audit request/response timing is separately observable. | T1/C1 averages 0.254/0.284 ms. Removing audit logging is neither supported by the evidence nor permitted by the security requirements. |
+| [Vault CPU profiling endpoint](https://developer.hashicorp.com/vault/api-docs/system/pprof) | The server exposes bounded profiling endpoints. | Ten-second CPU profiles identify sampled active stacks, not all blocked wall time. An absent CPU stack is not proof of zero wait. |
+| [PostgreSQL 17 statistics](https://www.postgresql.org/docs/17/monitoring-stats.html) | `pg_stat_activity`, WAL and I/O counters expose waits and cumulative activity; statistics have timing limitations. | PID/time-linked native samples support WAL-wait attribution. Ten-ms sampling is incomplete; observer queries add transactions. |
+| [PostgreSQL 17 WAL settings](https://www.postgresql.org/docs/17/runtime-config-wal.html) and [WAL introduction](https://www.postgresql.org/docs/17/wal-intro.html) | Commit durability depends on WAL behavior; a flush can serve multiple transactions. | We preserved synchronous durability.18–19 commit calls do not prove 18–19 independent flushes. Disabling synchronous commit would change the guarantee. |
+| [OPA decision logs](https://www.openpolicyagent.org/docs/management-decision-logs), [REST timers](https://www.openpolicyagent.org/docs/rest-api) | Decision IDs can correlate responses/logs; handler/query timers have defined units and scope. | Native OPA evaluation is small relative to the caller's transport span. The source API policy disallows query parameters, so no `metrics=true` exception was introduced. |
+| [Linux6.6 cgroup v2](https://www.kernel.org/doc/html/v6.6/admin-guide/cgroup-v2.html) | CPU quotas and throttle counters constrain execution. | The0.5-CPU authorizer throttles under concurrent load. Counter totals do not directly assign delay to individual requests. |
+| [Envoy access-log fields](https://www.envoyproxy.io/docs/envoy/latest/configuration/observability/access_log/usage) | Access logs expose response flags and request timing. | Gateway503/UF observations identify upstream connection failure, not its exact original cause. Envoy duration is not interchangeable with complete client latency including TLS. |
+
+## Candidate directions and trade-offs
+
+All benefit statements below are **HYPOTHESIS** unless expressly labeled as a measured cost envelope. A removable cost envelope is an upper bound, not a promised speedup. Mean observations cannot predict a p95 improvement by subtraction.
+
+| Candidate | Supported opportunity | Security/correctness risks and required proof |
+|---|---|---|
+| **A. Reuse authenticated policy/business transports** | **CONFIRMED envelope:** T1 three OPA calls consume about 15.866 ms/request while native handler totals about 0.444 ms. Much of the difference is transport/caller work. Vault already reuses about 98% of sockets. | Preserve endpoint/certificate binding, absolute deadlines, exclusive leases, bounded waiters, body completeness and no ambiguous replay. HTTP server/client semantics must both support reuse. Test stale/half-closed sockets, revocation during an in-flight request, saturation and lost replies. Do not cache permission decisions. |
+| **B. Reduce SQL round trips while retaining fresh checks and lock order** | **CONFIRMED envelope:** T2 authorizer SQL-call mean 14.271 ms, in addition to commits. Source repeats live identity reads and many journal statements. | Combining statements can change principal→family lock order, snapshot freshness, error handling or race behavior. An equivalent statement count is not the proof: actual revoked/stolen-credential, cancellation and concurrent legitimate-user tests are required. |
+| **C. Consolidate selected durable transaction boundaries** | **CONFIRMED envelope:** T2 authorizer commit-call mean 20.981 ms before output. Journal phases and evidence records account for many commits. | The current sequence makes issued authority discoverable after a crash and serializes preparation with containment. Merging commits across Vault/DB effects can create an unrecorded grant, acknowledge uncommitted evidence, or permit late issuance after revocation. First map every crash point and recovery obligation. Never replace durable admission with a volatile queue. |
+| **D. Compare a different credential lifecycle / trusted cryptographic executor** | **CONFIRMED envelope:** T2 Vault calls total 54.865 ms/request; actual Transit backend work is much smaller. This is the largest candidate design area. | A longer-lived service credential or another authority store changes compromise blast radius and the meaning of revocation. A separate cryptographic executor would become an additional security boundary, not an automatic improvement. It must prove per-operation authorization, absence of reusable authority in compromised apps, crash reconciliation and externally verified closure. No protocol is selected here. |
+| **E. Isolate evidence-processing contention** | **HYPOTHESIS:** the asynchronous collector shares the control DB and disk with request authorization. Native WAL work includes both. | Moving components or changing batching can alter ordering, crash recovery, evidence completeness, retention and custody. Keep durable outbox-before-output semantics. First measure event-to-signed-receipt lag and resource contention without suppressing required events. No speed estimate is justified yet. |
+| **F. Revisit execution scheduling/resource allocation** | **CONFIRMED:** concurrent runs throttle the authorizer and queue at its three-slot limit. | Raising quotas or limits changes the resource-defense contract and may move the bottleneck to database pools or legitimate peers. Any future budget comparison requires explicit design disposition, matched baseline resources and abuse/legitimate-work containment checks. These quotas were not changed in this investigation. |
+| **G. Compare storage/platform deployments** | **CONFIRMED:** native WAL/storage waits exist on WSL2/Docker Desktop. **UNKNOWN:** the platform penalty relative to standard Linux. | Moving storage must retain durability, independent Vault isolation and custody/recovery requirements. A faster filesystem result cannot substitute for crash/tamper proof. No different host or storage destination was available. |
+
+There is no evidence-backed end-to-end speedup estimate for any candidate. Transport changes could address a comparatively bounded part of the cost; the larger opportunities affect security protocols and require design-level proof.
+
+### Substitutions that are not equivalent optimizations
+
+* **Cache authorization decisions:** changes live revocation/fencing behavior; not authorized.
+* **Disable `fsync`/synchronous commit, remove admission records or acknowledge before durable closure:** changes crash/evidence guarantees; not authorized.
+* **Replace scoped one-use grants with batch tokens or reusable broad decrypt credentials:** vendor token features and current source semantics differ. Treat as a new protocol requiring proof, not a parameter toggle.
+* **Treat arbitrary 403 as successful revocation, remove reachable positive controls, or trust a business HTTP response as a native receipt:** weakens evidence of closure.
+* **Remove native fences, pad the baseline, omit failed responses, or call fast 429s successful throughput:** invalidates the security or measurement claim.
+
+## Experiments needed before an architecture decision
+
+| ID | Question and proposed bounded experiment | Status / prerequisite | Requirements affected |
+|---|---|---|---|
+| E1 | Repeat longer, randomized within-fixture trace-on/off blocks; correlate per-process CPU and quota intervals. Can observer overhead be bounded tightly enough for tail attribution? | **UNKNOWN; proposed, not executed beyond the retained off/on/on/off calibration.** Approve a finite cohort and method; preserve all samples. | G16; measurement validity |
+| E2 | Map each journal/fence/credential phase to its crash, lost-reply and cancellation outcome before proposing fewer commits. Which barriers can be combined with identical externally observable closure? | **HYPOTHESIS; design/research required.** Use current source and retained recovery tests as the obligation inventory; no shortcut is approved. | G02, G17; authorization, recovery and containment |
+| E3 | Compare protocol-equivalent transport reuse in an explicitly approved prototype, with stale sockets, overload and adversarial revocation tests. | **HYPOTHESIS; no prototype approved or implemented.** Freeze both variants and the fault suite first. | G16; authorization/revocation and availability |
+| E4 | Trace event admission→collector receipt and examine WAL/CPU competition at fixed legitimate arrival rates, without disabling evidence. | **UNKNOWN; proposed.** Define finite samples and safe observation overhead. | G16, G17; durable evidence |
+| E5 | Extend beyond homogeneous route bursts to mixed principals, independent reads/updates and a declared arrival process. Determine successful throughput and fairness with the current budgets. | **UNKNOWN; proposed.** Owner-approved workload population/arrival contract is needed before a formal load benchmark; existingC1/C2/C4 tests remain valid bounded diagnostics. | G16; legitimate operations/Pressure Shield |
+| E6 | Repeat the same frozen workload and storage/CPU observations on standard Linux; collect permitted host/storage instrumentation to distinguish VM and disk costs. | **UNKNOWN / environment unavailable.** Existing PR25/Future Work prerequisite remains; do not repeatedly ask for the unavailable host. | Portable Linux validation, G16 |
+| E7 | Obtain per-request Vault backend/storage wall-time attribution beyond aggregate native timers and sampled CPU, if supported safely by the pinned server. | **UNKNOWN; proposed.** Use documented observation facilities without changing token semantics, root access in workloads, or safeguards. | G16; credible attribution |
+| E8 | Quantify startup path readiness from process launch through gateway reachability, retaining failed first requests and native observations. | **UNKNOWN causal split.** Existing two cold cohorts bound the issue; a future approved test should isolate listener, DNS and connection recovery separately. | Reliability and benchmark warm/cold contract |
+
+Standard-Linux validation and independent evidence/backup custody remain in their existing root `Future Work.md` records. This research does not delete, complete or reclassify those requirements. The experiments above are proposals, not a new prerequisite chain or an automatic stabilization campaign.
+
+## Decision boundary
+
+Review the measured costs and security obligations, perform targeted research, compare candidate architectures, then explicitly approve an engineering direction. Until that decision, **no architecture, production code, resource policy, security protocol or acceptance threshold change is authorized by this research record**.

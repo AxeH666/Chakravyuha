@@ -22,6 +22,7 @@
 | `docs/poisoned-treasury.md` | Authorized mixed projections, synthetic provenance, exact-token monitoring, native proof and remaining integration limits |
 | `docs/response-broker.md` | Evidence-bound finite response policy, signed approval, durable states and independent native revocation verification |
 | `docs/benchmark-reference-map.md` | Explicit NIST/MITRE/OWASP mapping, measured local benchmark scope and untested external coverage |
+| `docs/performance/README.md` | Permanent latency research, correlated measurements, retained failures, primary-source research, candidate security trade-offs and owner decisions; no implementation approval implied |
 | `docs/pressure-shield.md` | Principal/transport/resource budgets, finite database boundary, native saturation/cancellation evidence and remaining validation |
 | `docs/escape-barrier.md` | Network boundary, exact allowed flows, quarantine, native counters and protocol/path evidence; keep unsupported checks explicit |
 | `docs/trap-chamber.md` | Immutable sandbox identities, actual lifecycle, filesystem/privilege boundaries, failure handling and reset evidence |

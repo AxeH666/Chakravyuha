@@ -1,0 +1,2480 @@
+[
+  {
+    "exclusive_timeline": [
+      {
+        "category": "Envoy_client_network_residual",
+        "end_ms": 0.002816,
+        "start_ms": 0.0
+      },
+      {
+        "category": "client_TCP_TLS",
+        "end_ms": 3.073877,
+        "start_ms": 0.002816
+      },
+      {
+        "category": "Envoy_client_network_residual",
+        "end_ms": 4.272613,
+        "start_ms": 3.073877
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 4.607682,
+        "start_ms": 4.272613
+      },
+      {
+        "category": "inbound_TLS",
+        "end_ms": 5.985537,
+        "start_ms": 4.607682
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 6.413439,
+        "start_ms": 5.985537
+      },
+      {
+        "category": "admission_wait",
+        "end_ms": 6.419973,
+        "start_ms": 6.413439
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 6.440534,
+        "start_ms": 6.419973
+      },
+      {
+        "category": "authorizer.db.pool_acquire",
+        "end_ms": 6.457739,
+        "start_ms": 6.440534
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 6.495139,
+        "start_ms": 6.457739
+      },
+      {
+        "category": "authorizer.db.execute",
+        "end_ms": 7.001246,
+        "start_ms": 6.495139
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 7.043915,
+        "start_ms": 7.001246
+      },
+      {
+        "category": "authorizer.db.execute",
+        "end_ms": 7.283759,
+        "start_ms": 7.043915
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 7.347998,
+        "start_ms": 7.283759
+      },
+      {
+        "category": "authorizer.db.execute",
+        "end_ms": 7.544445,
+        "start_ms": 7.347998
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 7.58662,
+        "start_ms": 7.544445
+      },
+      {
+        "category": "authorizer.db.execute",
+        "end_ms": 7.739773,
+        "start_ms": 7.58662
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 7.768017,
+        "start_ms": 7.739773
+      },
+      {
+        "category": "authorizer.db.execute",
+        "end_ms": 7.970931,
+        "start_ms": 7.768017
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 8.001573,
+        "start_ms": 7.970931
+      },
+      {
+        "category": "authorizer.db.pool_acquire",
+        "end_ms": 8.019983,
+        "start_ms": 8.001573
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 8.064159,
+        "start_ms": 8.019983
+      },
+      {
+        "category": "authorizer.db.execute",
+        "end_ms": 8.469698,
+        "start_ms": 8.064159
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 8.512641,
+        "start_ms": 8.469698
+      },
+      {
+        "category": "authorizer.db.commit",
+        "end_ms": 9.717596,
+        "start_ms": 8.512641
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 9.78326,
+        "start_ms": 9.717596
+      },
+      {
+        "category": "OPA.call",
+        "end_ms": 14.916388,
+        "start_ms": 9.78326
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 14.95131,
+        "start_ms": 14.916388
+      },
+      {
+        "category": "authorizer.db.pool_acquire",
+        "end_ms": 14.970087,
+        "start_ms": 14.95131
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 15.046804,
+        "start_ms": 14.970087
+      },
+      {
+        "category": "authorizer.db.execute",
+        "end_ms": 15.521106,
+        "start_ms": 15.046804
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 15.582534,
+        "start_ms": 15.521106
+      },
+      {
+        "category": "authorizer.db.execute",
+        "end_ms": 15.959755,
+        "start_ms": 15.582534
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 15.979924,
+        "start_ms": 15.959755
+      },
+      {
+        "category": "authorizer.db.commit",
+        "end_ms": 17.369436,
+        "start_ms": 15.979924
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 17.499332,
+        "start_ms": 17.369436
+      },
+      {
+        "category": "authorizer.db.commit",
+        "end_ms": 18.888085,
+        "start_ms": 17.499332
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 19.281401,
+        "start_ms": 18.888085
+      },
+      {
+        "category": "Envoy_client_network_residual",
+        "end_ms": 20.316334,
+        "start_ms": 19.281401
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 20.422787,
+        "start_ms": 20.316334
+      },
+      {
+        "category": "inbound_TLS",
+        "end_ms": 21.959054,
+        "start_ms": 20.422787
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 22.266096,
+        "start_ms": 21.959054
+      },
+      {
+        "category": "admission_wait",
+        "end_ms": 22.271487,
+        "start_ms": 22.266096
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 22.291648,
+        "start_ms": 22.271487
+      },
+      {
+        "category": "authorizer.db.pool_acquire",
+        "end_ms": 22.308209,
+        "start_ms": 22.291648
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 22.343223,
+        "start_ms": 22.308209
+      },
+      {
+        "category": "authorizer.db.execute",
+        "end_ms": 23.007853,
+        "start_ms": 22.343223
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 23.093347,
+        "start_ms": 23.007853
+      },
+      {
+        "category": "authorizer.db.execute",
+        "end_ms": 23.441761,
+        "start_ms": 23.093347
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 23.484207,
+        "start_ms": 23.441761
+      },
+      {
+        "category": "authorizer.db.execute",
+        "end_ms": 23.735745,
+        "start_ms": 23.484207
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 23.783813,
+        "start_ms": 23.735745
+      },
+      {
+        "category": "authorizer.db.execute",
+        "end_ms": 23.952177,
+        "start_ms": 23.783813
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 23.98561,
+        "start_ms": 23.952177
+      },
+      {
+        "category": "authorizer.db.execute",
+        "end_ms": 24.393374,
+        "start_ms": 23.98561
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 24.427074,
+        "start_ms": 24.393374
+      },
+      {
+        "category": "authorizer.db.pool_acquire",
+        "end_ms": 24.446876,
+        "start_ms": 24.427074
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 24.494765,
+        "start_ms": 24.446876
+      },
+      {
+        "category": "authorizer.db.execute",
+        "end_ms": 25.030637,
+        "start_ms": 24.494765
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 25.055949,
+        "start_ms": 25.030637
+      },
+      {
+        "category": "authorizer.db.commit",
+        "end_ms": 26.414058,
+        "start_ms": 25.055949
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 26.487756,
+        "start_ms": 26.414058
+      },
+      {
+        "category": "OPA.call",
+        "end_ms": 31.982192,
+        "start_ms": 26.487756
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 32.018044,
+        "start_ms": 31.982192
+      },
+      {
+        "category": "authorizer.db.pool_acquire",
+        "end_ms": 32.038689,
+        "start_ms": 32.018044
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 32.114505,
+        "start_ms": 32.038689
+      },
+      {
+        "category": "authorizer.db.execute",
+        "end_ms": 32.61482,
+        "start_ms": 32.114505
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 32.673715,
+        "start_ms": 32.61482
+      },
+      {
+        "category": "authorizer.db.execute",
+        "end_ms": 33.000864,
+        "start_ms": 32.673715
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 33.022263,
+        "start_ms": 33.000864
+      },
+      {
+        "category": "authorizer.db.commit",
+        "end_ms": 34.087006,
+        "start_ms": 33.022263
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 34.136335,
+        "start_ms": 34.087006
+      },
+      {
+        "category": "authorizer.db.pool_acquire",
+        "end_ms": 34.147522,
+        "start_ms": 34.136335
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 34.188435,
+        "start_ms": 34.147522
+      },
+      {
+        "category": "authorizer.db.execute",
+        "end_ms": 34.620369,
+        "start_ms": 34.188435
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 34.659827,
+        "start_ms": 34.620369
+      },
+      {
+        "category": "authorizer.db.execute",
+        "end_ms": 35.087121,
+        "start_ms": 34.659827
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 35.126504,
+        "start_ms": 35.087121
+      },
+      {
+        "category": "authorizer.db.execute",
+        "end_ms": 35.352994,
+        "start_ms": 35.126504
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 35.399021,
+        "start_ms": 35.352994
+      },
+      {
+        "category": "authorizer.db.execute",
+        "end_ms": 35.715724,
+        "start_ms": 35.399021
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 35.760917,
+        "start_ms": 35.715724
+      },
+      {
+        "category": "authorizer.db.execute",
+        "end_ms": 35.923759,
+        "start_ms": 35.760917
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 35.975529,
+        "start_ms": 35.923759
+      },
+      {
+        "category": "authorizer.db.execute",
+        "end_ms": 36.291819,
+        "start_ms": 35.975529
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 36.308047,
+        "start_ms": 36.291819
+      },
+      {
+        "category": "authorizer.db.commit",
+        "end_ms": 37.23822,
+        "start_ms": 36.308047
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 37.308175,
+        "start_ms": 37.23822
+      },
+      {
+        "category": "authorizer.db.pool_acquire",
+        "end_ms": 37.320001,
+        "start_ms": 37.308175
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 37.359824,
+        "start_ms": 37.320001
+      },
+      {
+        "category": "authorizer.db.execute",
+        "end_ms": 37.80149,
+        "start_ms": 37.359824
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 37.831654,
+        "start_ms": 37.80149
+      },
+      {
+        "category": "authorizer.db.commit",
+        "end_ms": 38.969934,
+        "start_ms": 37.831654
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 39.030573,
+        "start_ms": 38.969934
+      },
+      {
+        "category": "authorizer.db.pool_acquire",
+        "end_ms": 39.041925,
+        "start_ms": 39.030573
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 39.07218,
+        "start_ms": 39.041925
+      },
+      {
+        "category": "authorizer.db.execute",
+        "end_ms": 39.568076,
+        "start_ms": 39.07218
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 39.585313,
+        "start_ms": 39.568076
+      },
+      {
+        "category": "authorizer.db.commit",
+        "end_ms": 40.746773,
+        "start_ms": 39.585313
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 40.781355,
+        "start_ms": 40.746773
+      },
+      {
+        "category": "authorizer.db.pool_acquire",
+        "end_ms": 40.790421,
+        "start_ms": 40.781355
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 40.813966,
+        "start_ms": 40.790421
+      },
+      {
+        "category": "authorizer.db.execute",
+        "end_ms": 41.380196,
+        "start_ms": 40.813966
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 41.488756,
+        "start_ms": 41.380196
+      },
+      {
+        "category": "authorizer.db.pool_acquire",
+        "end_ms": 41.509238,
+        "start_ms": 41.488756
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 41.574638,
+        "start_ms": 41.509238
+      },
+      {
+        "category": "authorizer.db.execute",
+        "end_ms": 42.125288,
+        "start_ms": 41.574638
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 42.155442,
+        "start_ms": 42.125288
+      },
+      {
+        "category": "authorizer.db.commit",
+        "end_ms": 43.575032,
+        "start_ms": 42.155442
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 43.652509,
+        "start_ms": 43.575032
+      },
+      {
+        "category": "Vault.grant",
+        "end_ms": 71.81511,
+        "start_ms": 43.652509
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 71.84104,
+        "start_ms": 71.81511
+      },
+      {
+        "category": "authorizer.db.pool_acquire",
+        "end_ms": 71.85961,
+        "start_ms": 71.84104
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 71.907036,
+        "start_ms": 71.85961
+      },
+      {
+        "category": "authorizer.db.execute",
+        "end_ms": 72.421459,
+        "start_ms": 71.907036
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 72.447775,
+        "start_ms": 72.421459
+      },
+      {
+        "category": "authorizer.db.commit",
+        "end_ms": 73.680443,
+        "start_ms": 72.447775
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 73.755277,
+        "start_ms": 73.680443
+      },
+      {
+        "category": "authorizer.db.execute",
+        "end_ms": 74.143095,
+        "start_ms": 73.755277
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 74.182988,
+        "start_ms": 74.143095
+      },
+      {
+        "category": "authorizer.db.commit",
+        "end_ms": 75.334391,
+        "start_ms": 74.182988
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 75.378905,
+        "start_ms": 75.334391
+      },
+      {
+        "category": "authorizer.db.pool_acquire",
+        "end_ms": 75.390105,
+        "start_ms": 75.378905
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 75.434237,
+        "start_ms": 75.390105
+      },
+      {
+        "category": "authorizer.db.execute",
+        "end_ms": 76.045524,
+        "start_ms": 75.434237
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 76.065806,
+        "start_ms": 76.045524
+      },
+      {
+        "category": "authorizer.db.commit",
+        "end_ms": 77.994503,
+        "start_ms": 76.065806
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 78.097775,
+        "start_ms": 77.994503
+      },
+      {
+        "category": "business_transport",
+        "end_ms": 79.788133,
+        "start_ms": 78.097775
+      },
+      {
+        "category": "business.other",
+        "end_ms": 80.091215,
+        "start_ms": 79.788133
+      },
+      {
+        "category": "inbound_TLS",
+        "end_ms": 83.156826,
+        "start_ms": 80.091215
+      },
+      {
+        "category": "business.other",
+        "end_ms": 83.495783,
+        "start_ms": 83.156826
+      },
+      {
+        "category": "OPA.call",
+        "end_ms": 87.794092,
+        "start_ms": 83.495783
+      },
+      {
+        "category": "business.other",
+        "end_ms": 87.837916,
+        "start_ms": 87.794092
+      },
+      {
+        "category": "business.db.pool_acquire",
+        "end_ms": 87.857299,
+        "start_ms": 87.837916
+      },
+      {
+        "category": "business.other",
+        "end_ms": 87.888687,
+        "start_ms": 87.857299
+      },
+      {
+        "category": "business.db.execute",
+        "end_ms": 88.710178,
+        "start_ms": 87.888687
+      },
+      {
+        "category": "business.other",
+        "end_ms": 88.760694,
+        "start_ms": 88.710178
+      },
+      {
+        "category": "business.db.commit",
+        "end_ms": 90.443489,
+        "start_ms": 88.760694
+      },
+      {
+        "category": "business.other",
+        "end_ms": 90.691561,
+        "start_ms": 90.443489
+      },
+      {
+        "category": "business_transport",
+        "end_ms": 91.276908,
+        "start_ms": 90.691561
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 91.308536,
+        "start_ms": 91.276908
+      },
+      {
+        "category": "authorizer.db.pool_acquire",
+        "end_ms": 91.327637,
+        "start_ms": 91.308536
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 91.361973,
+        "start_ms": 91.327637
+      },
+      {
+        "category": "authorizer.db.execute",
+        "end_ms": 91.905774,
+        "start_ms": 91.361973
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 91.968903,
+        "start_ms": 91.905774
+      },
+      {
+        "category": "authorizer.db.execute",
+        "end_ms": 92.268591,
+        "start_ms": 91.968903
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 92.302148,
+        "start_ms": 92.268591
+      },
+      {
+        "category": "authorizer.db.commit",
+        "end_ms": 93.549813,
+        "start_ms": 92.302148
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 93.640449,
+        "start_ms": 93.549813
+      },
+      {
+        "category": "Vault.transit",
+        "end_ms": 105.381131,
+        "start_ms": 93.640449
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 105.435225,
+        "start_ms": 105.381131
+      },
+      {
+        "category": "authorizer.db.pool_acquire",
+        "end_ms": 105.470563,
+        "start_ms": 105.435225
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 105.510174,
+        "start_ms": 105.470563
+      },
+      {
+        "category": "authorizer.db.execute",
+        "end_ms": 106.015324,
+        "start_ms": 105.510174
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 106.062504,
+        "start_ms": 106.015324
+      },
+      {
+        "category": "authorizer.db.execute",
+        "end_ms": 106.34501,
+        "start_ms": 106.062504
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 106.372955,
+        "start_ms": 106.34501
+      },
+      {
+        "category": "authorizer.db.commit",
+        "end_ms": 107.6405,
+        "start_ms": 106.372955
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 107.688422,
+        "start_ms": 107.6405
+      },
+      {
+        "category": "authorizer.db.pool_acquire",
+        "end_ms": 107.701162,
+        "start_ms": 107.688422
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 107.727039,
+        "start_ms": 107.701162
+      },
+      {
+        "category": "authorizer.db.execute",
+        "end_ms": 108.247684,
+        "start_ms": 107.727039
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 108.300533,
+        "start_ms": 108.247684
+      },
+      {
+        "category": "authorizer.db.commit",
+        "end_ms": 108.449423,
+        "start_ms": 108.300533
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 108.524041,
+        "start_ms": 108.449423
+      },
+      {
+        "category": "Vault.revocation_verification",
+        "end_ms": 110.693148,
+        "start_ms": 108.524041
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 110.707207,
+        "start_ms": 110.693148
+      },
+      {
+        "category": "Vault.revocation_verification",
+        "end_ms": 112.195899,
+        "start_ms": 110.707207
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 112.203423,
+        "start_ms": 112.195899
+      },
+      {
+        "category": "Vault.revocation_verification",
+        "end_ms": 127.012967,
+        "start_ms": 112.203423
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 127.026681,
+        "start_ms": 127.012967
+      },
+      {
+        "category": "Vault.revocation_verification",
+        "end_ms": 128.728531,
+        "start_ms": 127.026681
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 128.749497,
+        "start_ms": 128.728531
+      },
+      {
+        "category": "authorizer.db.pool_acquire",
+        "end_ms": 128.766783,
+        "start_ms": 128.749497
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 128.813963,
+        "start_ms": 128.766783
+      },
+      {
+        "category": "authorizer.db.execute",
+        "end_ms": 129.239778,
+        "start_ms": 128.813963
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 129.2563,
+        "start_ms": 129.239778
+      },
+      {
+        "category": "authorizer.db.commit",
+        "end_ms": 130.575374,
+        "start_ms": 129.2563
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 130.656454,
+        "start_ms": 130.575374
+      },
+      {
+        "category": "authorizer.db.pool_acquire",
+        "end_ms": 130.666936,
+        "start_ms": 130.656454
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 130.695011,
+        "start_ms": 130.666936
+      },
+      {
+        "category": "authorizer.db.execute",
+        "end_ms": 131.17846,
+        "start_ms": 130.695011
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 131.202015,
+        "start_ms": 131.17846
+      },
+      {
+        "category": "authorizer.db.commit",
+        "end_ms": 132.385852,
+        "start_ms": 131.202015
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 132.64656,
+        "start_ms": 132.385852
+      },
+      {
+        "category": "Envoy_client_network_residual",
+        "end_ms": 133.509849,
+        "start_ms": 132.64656
+      }
+    ],
+    "latency_ms": 133.509849,
+    "nested_spans": [
+      {
+        "end_ms": 19.293218,
+        "inclusive_ms": 13.136569,
+        "name": "http.handler",
+        "path": null,
+        "peer": null,
+        "service": "authorizer",
+        "stage": "edge",
+        "start_ms": 6.156649
+      },
+      {
+        "end_ms": 7.989611,
+        "inclusive_ms": 1.526931,
+        "name": "Registry._locked",
+        "path": null,
+        "peer": null,
+        "service": "authorizer",
+        "stage": "edge",
+        "start_ms": 6.46268
+      },
+      {
+        "end_ms": 14.916388,
+        "inclusive_ms": 5.133128,
+        "name": "http.outbound",
+        "path": "/v1/data/chakra/decision",
+        "peer": "policy",
+        "service": "authorizer",
+        "stage": "edge",
+        "start_ms": 9.78326
+      },
+      {
+        "end_ms": 17.448423,
+        "inclusive_ms": 2.509874,
+        "name": "runtime.authorization_server.record",
+        "path": null,
+        "peer": null,
+        "service": "authorizer",
+        "stage": "edge",
+        "start_ms": 14.938549
+      },
+      {
+        "end_ms": 19.281401,
+        "inclusive_ms": 0.307905,
+        "name": "runtime.authorization_server.respond",
+        "path": null,
+        "peer": null,
+        "service": "authorizer",
+        "stage": "edge",
+        "start_ms": 18.973496
+      },
+      {
+        "end_ms": 133.772948,
+        "inclusive_ms": 111.738576,
+        "name": "http.handler",
+        "path": null,
+        "peer": null,
+        "service": "authorizer",
+        "stage": "execution",
+        "start_ms": 22.034372
+      },
+      {
+        "end_ms": 24.413664,
+        "inclusive_ms": 2.100307,
+        "name": "Registry._locked",
+        "path": null,
+        "peer": null,
+        "service": "authorizer",
+        "stage": "execution",
+        "start_ms": 22.313357
+      },
+      {
+        "end_ms": 31.982192,
+        "inclusive_ms": 5.494436,
+        "name": "http.outbound",
+        "path": "/v1/data/chakra/decision",
+        "peer": "policy",
+        "service": "authorizer",
+        "stage": "execution",
+        "start_ms": 26.487756
+      },
+      {
+        "end_ms": 34.122404,
+        "inclusive_ms": 2.117231,
+        "name": "runtime.authorization_server.record",
+        "path": null,
+        "peer": null,
+        "service": "authorizer",
+        "stage": "execution",
+        "start_ms": 32.005173
+      },
+      {
+        "end_ms": 37.273545,
+        "inclusive_ms": 3.144026,
+        "name": "Registry.begin_operation",
+        "path": null,
+        "peer": null,
+        "service": "authorizer",
+        "stage": "execution",
+        "start_ms": 34.129519
+      },
+      {
+        "end_ms": 35.937757,
+        "inclusive_ms": 1.786099,
+        "name": "Registry._locked",
+        "path": null,
+        "peer": null,
+        "service": "authorizer",
+        "stage": "execution",
+        "start_ms": 34.151658
+      },
+      {
+        "end_ms": 78.07775,
+        "inclusive_ms": 40.794499,
+        "name": "ResourceAccess.prepare",
+        "path": null,
+        "peer": null,
+        "service": "authorizer",
+        "stage": "execution",
+        "start_ms": 37.283251
+      },
+      {
+        "end_ms": 71.81511,
+        "inclusive_ms": 28.162601,
+        "name": "vault.call",
+        "path": "auth/token/create/one-decrypt-customer_a",
+        "peer": null,
+        "service": "authorizer",
+        "stage": "execution",
+        "start_ms": 43.652509
+      },
+      {
+        "end_ms": 91.276908,
+        "inclusive_ms": 13.179133,
+        "name": "http.outbound",
+        "path": "/customers/a",
+        "peer": "business-a",
+        "service": "authorizer",
+        "stage": "execution",
+        "start_ms": 78.097775
+      },
+      {
+        "end_ms": 90.698326,
+        "inclusive_ms": 7.458876,
+        "name": "http.handler",
+        "path": null,
+        "peer": null,
+        "service": "business-a",
+        "stage": "execution",
+        "start_ms": 83.23945
+      },
+      {
+        "end_ms": 87.794092,
+        "inclusive_ms": 4.298309,
+        "name": "http.outbound",
+        "path": "/v1/data/chakra/decision",
+        "peer": "policy",
+        "service": "business-a",
+        "stage": "execution",
+        "start_ms": 83.495783
+      },
+      {
+        "end_ms": 93.597172,
+        "inclusive_ms": 2.298003,
+        "name": "ResourceAccess.fence",
+        "path": null,
+        "peer": null,
+        "service": "authorizer",
+        "stage": "execution",
+        "start_ms": 91.299169
+      },
+      {
+        "end_ms": 105.381131,
+        "inclusive_ms": 11.740682,
+        "name": "vault.call",
+        "path": "transit/decrypt/customer_a",
+        "peer": null,
+        "service": "authorizer",
+        "stage": "execution",
+        "start_ms": 93.640449
+      },
+      {
+        "end_ms": 130.642624,
+        "inclusive_ms": 25.218513,
+        "name": "ResourceAccess.close",
+        "path": null,
+        "peer": null,
+        "service": "authorizer",
+        "stage": "execution",
+        "start_ms": 105.424111
+      },
+      {
+        "end_ms": 107.679392,
+        "inclusive_ms": 2.250933,
+        "name": "ResourceAccess.fence",
+        "path": null,
+        "peer": null,
+        "service": "authorizer",
+        "stage": "execution",
+        "start_ms": 105.428459
+      },
+      {
+        "end_ms": 110.693148,
+        "inclusive_ms": 2.169107,
+        "name": "vault.call",
+        "path": "auth/token/lookup-accessor",
+        "peer": null,
+        "service": "authorizer",
+        "stage": "execution",
+        "start_ms": 108.524041
+      },
+      {
+        "end_ms": 112.195899,
+        "inclusive_ms": 1.488692,
+        "name": "vault.call",
+        "path": "auth/token/revoke-accessor",
+        "peer": null,
+        "service": "authorizer",
+        "stage": "execution",
+        "start_ms": 110.707207
+      },
+      {
+        "end_ms": 127.012967,
+        "inclusive_ms": 14.809544,
+        "name": "vault.call",
+        "path": "auth/token/lookup-accessor",
+        "peer": null,
+        "service": "authorizer",
+        "stage": "execution",
+        "start_ms": 112.203423
+      },
+      {
+        "end_ms": 128.728531,
+        "inclusive_ms": 1.70185,
+        "name": "vault.call",
+        "path": "auth/token/lookup-accessor",
+        "peer": null,
+        "service": "authorizer",
+        "stage": "execution",
+        "start_ms": 127.026681
+      },
+      {
+        "end_ms": 132.415034,
+        "inclusive_ms": 1.765297,
+        "name": "Registry.finish_operation",
+        "path": null,
+        "peer": null,
+        "service": "authorizer",
+        "stage": "execution",
+        "start_ms": 130.649737
+      },
+      {
+        "end_ms": 132.64656,
+        "inclusive_ms": 0.219097,
+        "name": "runtime.authorization_server.respond",
+        "path": null,
+        "peer": null,
+        "service": "authorizer",
+        "stage": "execution",
+        "start_ms": 132.427463
+      }
+    ],
+    "partition_ms": {
+      "Envoy_client_network_residual": 3.099774,
+      "OPA.call": 14.925873,
+      "Vault.grant": 28.162601,
+      "Vault.revocation_verification": 20.169193,
+      "Vault.transit": 11.740682,
+      "admission_wait": 0.011925,
+      "authorizer.db.commit": 20.535354,
+      "authorizer.db.execute": 14.27015,
+      "authorizer.db.pool_acquire": 0.30003,
+      "authorizer.other": 5.42826,
+      "business.db.commit": 1.682795,
+      "business.db.execute": 0.821491,
+      "business.db.pool_acquire": 0.019383,
+      "business.other": 1.015839,
+      "business_transport": 2.275705,
+      "client_TCP_TLS": 3.071061,
+      "inbound_TLS": 5.979733
+    },
+    "run": "T2-traced-locks",
+    "trace_id": "5c46990f5c1b442ebbba003153acb1de",
+    "workload": "customer_read"
+  },
+  {
+    "exclusive_timeline": [
+      {
+        "category": "Envoy_client_network_residual",
+        "end_ms": 0.002726,
+        "start_ms": 0.0
+      },
+      {
+        "category": "client_TCP_TLS",
+        "end_ms": 1.720583,
+        "start_ms": 0.002726
+      },
+      {
+        "category": "Envoy_client_network_residual",
+        "end_ms": 2.816962,
+        "start_ms": 1.720583
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 3.042188,
+        "start_ms": 2.816962
+      },
+      {
+        "category": "inbound_TLS",
+        "end_ms": 4.366383,
+        "start_ms": 3.042188
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 4.748912,
+        "start_ms": 4.366383
+      },
+      {
+        "category": "admission_wait",
+        "end_ms": 4.755449,
+        "start_ms": 4.748912
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 4.773099,
+        "start_ms": 4.755449
+      },
+      {
+        "category": "authorizer.db.pool_acquire",
+        "end_ms": 4.78601,
+        "start_ms": 4.773099
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 4.815818,
+        "start_ms": 4.78601
+      },
+      {
+        "category": "authorizer.db.execute",
+        "end_ms": 5.268973,
+        "start_ms": 4.815818
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 5.303766,
+        "start_ms": 5.268973
+      },
+      {
+        "category": "authorizer.db.execute",
+        "end_ms": 5.486046,
+        "start_ms": 5.303766
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 5.524604,
+        "start_ms": 5.486046
+      },
+      {
+        "category": "authorizer.db.execute",
+        "end_ms": 5.67643,
+        "start_ms": 5.524604
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 5.726563,
+        "start_ms": 5.67643
+      },
+      {
+        "category": "authorizer.db.execute",
+        "end_ms": 5.862638,
+        "start_ms": 5.726563
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 5.904586,
+        "start_ms": 5.862638
+      },
+      {
+        "category": "authorizer.db.execute",
+        "end_ms": 6.088082,
+        "start_ms": 5.904586
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 6.115286,
+        "start_ms": 6.088082
+      },
+      {
+        "category": "authorizer.db.pool_acquire",
+        "end_ms": 6.128799,
+        "start_ms": 6.115286
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 6.168313,
+        "start_ms": 6.128799
+      },
+      {
+        "category": "authorizer.db.execute",
+        "end_ms": 6.474102,
+        "start_ms": 6.168313
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 6.497624,
+        "start_ms": 6.474102
+      },
+      {
+        "category": "authorizer.db.commit",
+        "end_ms": 8.239143,
+        "start_ms": 6.497624
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 8.301319,
+        "start_ms": 8.239143
+      },
+      {
+        "category": "OPA.call",
+        "end_ms": 13.137561,
+        "start_ms": 8.301319
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 13.17033,
+        "start_ms": 13.137561
+      },
+      {
+        "category": "authorizer.db.pool_acquire",
+        "end_ms": 13.186842,
+        "start_ms": 13.17033
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 13.278661,
+        "start_ms": 13.186842
+      },
+      {
+        "category": "authorizer.db.execute",
+        "end_ms": 13.758872,
+        "start_ms": 13.278661
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 13.820459,
+        "start_ms": 13.758872
+      },
+      {
+        "category": "authorizer.db.execute",
+        "end_ms": 14.277685,
+        "start_ms": 13.820459
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 14.302391,
+        "start_ms": 14.277685
+      },
+      {
+        "category": "authorizer.db.commit",
+        "end_ms": 15.421729,
+        "start_ms": 14.302391
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 15.475317,
+        "start_ms": 15.421729
+      },
+      {
+        "category": "authorizer.db.commit",
+        "end_ms": 16.416722,
+        "start_ms": 15.475317
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 16.665628,
+        "start_ms": 16.416722
+      },
+      {
+        "category": "Envoy_client_network_residual",
+        "end_ms": 17.716209,
+        "start_ms": 16.665628
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 18.219468,
+        "start_ms": 17.716209
+      },
+      {
+        "category": "inbound_TLS",
+        "end_ms": 19.512701,
+        "start_ms": 18.219468
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 19.942952,
+        "start_ms": 19.512701
+      },
+      {
+        "category": "admission_wait",
+        "end_ms": 19.94877,
+        "start_ms": 19.942952
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 19.967563,
+        "start_ms": 19.94877
+      },
+      {
+        "category": "authorizer.db.pool_acquire",
+        "end_ms": 19.981464,
+        "start_ms": 19.967563
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 20.011091,
+        "start_ms": 19.981464
+      },
+      {
+        "category": "authorizer.db.execute",
+        "end_ms": 20.387701,
+        "start_ms": 20.011091
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 20.422855,
+        "start_ms": 20.387701
+      },
+      {
+        "category": "authorizer.db.execute",
+        "end_ms": 20.66698,
+        "start_ms": 20.422855
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 20.694263,
+        "start_ms": 20.66698
+      },
+      {
+        "category": "authorizer.db.execute",
+        "end_ms": 20.901545,
+        "start_ms": 20.694263
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 20.936773,
+        "start_ms": 20.901545
+      },
+      {
+        "category": "authorizer.db.execute",
+        "end_ms": 21.167925,
+        "start_ms": 20.936773
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 21.201506,
+        "start_ms": 21.167925
+      },
+      {
+        "category": "authorizer.db.execute",
+        "end_ms": 21.410344,
+        "start_ms": 21.201506
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 21.43931,
+        "start_ms": 21.410344
+      },
+      {
+        "category": "authorizer.db.pool_acquire",
+        "end_ms": 21.454616,
+        "start_ms": 21.43931
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 21.49744,
+        "start_ms": 21.454616
+      },
+      {
+        "category": "authorizer.db.execute",
+        "end_ms": 21.869668,
+        "start_ms": 21.49744
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 21.895162,
+        "start_ms": 21.869668
+      },
+      {
+        "category": "authorizer.db.commit",
+        "end_ms": 22.817493,
+        "start_ms": 21.895162
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 22.88134,
+        "start_ms": 22.817493
+      },
+      {
+        "category": "OPA.call",
+        "end_ms": 27.271944,
+        "start_ms": 22.88134
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 27.303888,
+        "start_ms": 27.271944
+      },
+      {
+        "category": "authorizer.db.pool_acquire",
+        "end_ms": 27.321457,
+        "start_ms": 27.303888
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 27.393444,
+        "start_ms": 27.321457
+      },
+      {
+        "category": "authorizer.db.execute",
+        "end_ms": 27.85079,
+        "start_ms": 27.393444
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 27.904427,
+        "start_ms": 27.85079
+      },
+      {
+        "category": "authorizer.db.execute",
+        "end_ms": 28.27933,
+        "start_ms": 27.904427
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 28.302792,
+        "start_ms": 28.27933
+      },
+      {
+        "category": "authorizer.db.commit",
+        "end_ms": 29.347024,
+        "start_ms": 28.302792
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 29.393121,
+        "start_ms": 29.347024
+      },
+      {
+        "category": "authorizer.db.pool_acquire",
+        "end_ms": 29.403769,
+        "start_ms": 29.393121
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 29.441171,
+        "start_ms": 29.403769
+      },
+      {
+        "category": "authorizer.db.execute",
+        "end_ms": 29.777576,
+        "start_ms": 29.441171
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 29.814759,
+        "start_ms": 29.777576
+      },
+      {
+        "category": "authorizer.db.execute",
+        "end_ms": 30.036521,
+        "start_ms": 29.814759
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 30.062662,
+        "start_ms": 30.036521
+      },
+      {
+        "category": "authorizer.db.execute",
+        "end_ms": 30.218135,
+        "start_ms": 30.062662
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 30.250584,
+        "start_ms": 30.218135
+      },
+      {
+        "category": "authorizer.db.execute",
+        "end_ms": 30.457749,
+        "start_ms": 30.250584
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 30.499576,
+        "start_ms": 30.457749
+      },
+      {
+        "category": "authorizer.db.execute",
+        "end_ms": 30.699904,
+        "start_ms": 30.499576
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 30.754844,
+        "start_ms": 30.699904
+      },
+      {
+        "category": "authorizer.db.execute",
+        "end_ms": 30.974355,
+        "start_ms": 30.754844
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 30.993146,
+        "start_ms": 30.974355
+      },
+      {
+        "category": "authorizer.db.commit",
+        "end_ms": 31.979464,
+        "start_ms": 30.993146
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 32.03698,
+        "start_ms": 31.979464
+      },
+      {
+        "category": "authorizer.db.pool_acquire",
+        "end_ms": 32.046323,
+        "start_ms": 32.03698
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 32.07957,
+        "start_ms": 32.046323
+      },
+      {
+        "category": "authorizer.db.execute",
+        "end_ms": 32.418124,
+        "start_ms": 32.07957
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 32.432553,
+        "start_ms": 32.418124
+      },
+      {
+        "category": "authorizer.db.commit",
+        "end_ms": 33.379214,
+        "start_ms": 32.432553
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 33.415249,
+        "start_ms": 33.379214
+      },
+      {
+        "category": "authorizer.db.pool_acquire",
+        "end_ms": 33.424596,
+        "start_ms": 33.415249
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 33.451672,
+        "start_ms": 33.424596
+      },
+      {
+        "category": "authorizer.db.execute",
+        "end_ms": 33.889678,
+        "start_ms": 33.451672
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 33.914795,
+        "start_ms": 33.889678
+      },
+      {
+        "category": "authorizer.db.commit",
+        "end_ms": 34.869032,
+        "start_ms": 33.914795
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 34.898496,
+        "start_ms": 34.869032
+      },
+      {
+        "category": "authorizer.db.pool_acquire",
+        "end_ms": 34.905802,
+        "start_ms": 34.898496
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 34.926886,
+        "start_ms": 34.905802
+      },
+      {
+        "category": "authorizer.db.execute",
+        "end_ms": 35.221045,
+        "start_ms": 34.926886
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 35.278463,
+        "start_ms": 35.221045
+      },
+      {
+        "category": "authorizer.db.pool_acquire",
+        "end_ms": 35.289451,
+        "start_ms": 35.278463
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 35.324161,
+        "start_ms": 35.289451
+      },
+      {
+        "category": "authorizer.db.execute",
+        "end_ms": 35.677995,
+        "start_ms": 35.324161
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 35.6924,
+        "start_ms": 35.677995
+      },
+      {
+        "category": "authorizer.db.commit",
+        "end_ms": 36.597806,
+        "start_ms": 35.6924
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 36.638069,
+        "start_ms": 36.597806
+      },
+      {
+        "category": "Vault.grant",
+        "end_ms": 53.900088,
+        "start_ms": 36.638069
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 53.927414,
+        "start_ms": 53.900088
+      },
+      {
+        "category": "authorizer.db.pool_acquire",
+        "end_ms": 53.947938,
+        "start_ms": 53.927414
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 54.030448,
+        "start_ms": 53.947938
+      },
+      {
+        "category": "authorizer.db.execute",
+        "end_ms": 54.547862,
+        "start_ms": 54.030448
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 54.575928,
+        "start_ms": 54.547862
+      },
+      {
+        "category": "authorizer.db.commit",
+        "end_ms": 55.830869,
+        "start_ms": 54.575928
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 55.921364,
+        "start_ms": 55.830869
+      },
+      {
+        "category": "Vault.transit",
+        "end_ms": 70.378758,
+        "start_ms": 55.921364
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 70.419101,
+        "start_ms": 70.378758
+      },
+      {
+        "category": "Vault.revocation_verification",
+        "end_ms": 71.991096,
+        "start_ms": 70.419101
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 72.000061,
+        "start_ms": 71.991096
+      },
+      {
+        "category": "Vault.revocation_verification",
+        "end_ms": 73.145727,
+        "start_ms": 72.000061
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 73.152588,
+        "start_ms": 73.145727
+      },
+      {
+        "category": "Vault.revocation_verification",
+        "end_ms": 85.450657,
+        "start_ms": 73.152588
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 85.458473,
+        "start_ms": 85.450657
+      },
+      {
+        "category": "Vault.revocation_verification",
+        "end_ms": 87.146419,
+        "start_ms": 85.458473
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 87.171267,
+        "start_ms": 87.146419
+      },
+      {
+        "category": "authorizer.db.pool_acquire",
+        "end_ms": 87.191146,
+        "start_ms": 87.171267
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 87.244976,
+        "start_ms": 87.191146
+      },
+      {
+        "category": "authorizer.db.execute",
+        "end_ms": 87.785392,
+        "start_ms": 87.244976
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 87.807925,
+        "start_ms": 87.785392
+      },
+      {
+        "category": "authorizer.db.commit",
+        "end_ms": 88.77615,
+        "start_ms": 87.807925
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 88.860166,
+        "start_ms": 88.77615
+      },
+      {
+        "category": "authorizer.db.execute",
+        "end_ms": 89.264329,
+        "start_ms": 88.860166
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 89.284569,
+        "start_ms": 89.264329
+      },
+      {
+        "category": "authorizer.db.commit",
+        "end_ms": 90.186861,
+        "start_ms": 89.284569
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 90.227634,
+        "start_ms": 90.186861
+      },
+      {
+        "category": "authorizer.db.pool_acquire",
+        "end_ms": 90.239096,
+        "start_ms": 90.227634
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 90.279211,
+        "start_ms": 90.239096
+      },
+      {
+        "category": "authorizer.db.execute",
+        "end_ms": 90.715962,
+        "start_ms": 90.279211
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 90.732641,
+        "start_ms": 90.715962
+      },
+      {
+        "category": "authorizer.db.commit",
+        "end_ms": 91.871516,
+        "start_ms": 90.732641
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 91.935423,
+        "start_ms": 91.871516
+      },
+      {
+        "category": "business_transport",
+        "end_ms": 93.291441,
+        "start_ms": 91.935423
+      },
+      {
+        "category": "business.other",
+        "end_ms": 93.546626,
+        "start_ms": 93.291441
+      },
+      {
+        "category": "inbound_TLS",
+        "end_ms": 96.367796,
+        "start_ms": 93.546626
+      },
+      {
+        "category": "business.other",
+        "end_ms": 96.779305,
+        "start_ms": 96.367796
+      },
+      {
+        "category": "OPA.call",
+        "end_ms": 100.830225,
+        "start_ms": 96.779305
+      },
+      {
+        "category": "business.other",
+        "end_ms": 100.871784,
+        "start_ms": 100.830225
+      },
+      {
+        "category": "business.db.pool_acquire",
+        "end_ms": 100.888728,
+        "start_ms": 100.871784
+      },
+      {
+        "category": "business.other",
+        "end_ms": 100.92962,
+        "start_ms": 100.888728
+      },
+      {
+        "category": "business.db.execute",
+        "end_ms": 101.668621,
+        "start_ms": 100.92962
+      },
+      {
+        "category": "business.other",
+        "end_ms": 101.710386,
+        "start_ms": 101.668621
+      },
+      {
+        "category": "business.db.commit",
+        "end_ms": 103.157199,
+        "start_ms": 101.710386
+      },
+      {
+        "category": "business.other",
+        "end_ms": 103.361384,
+        "start_ms": 103.157199
+      },
+      {
+        "category": "business_transport",
+        "end_ms": 103.745183,
+        "start_ms": 103.361384
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 103.772646,
+        "start_ms": 103.745183
+      },
+      {
+        "category": "authorizer.db.pool_acquire",
+        "end_ms": 103.789807,
+        "start_ms": 103.772646
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 103.818822,
+        "start_ms": 103.789807
+      },
+      {
+        "category": "authorizer.db.execute",
+        "end_ms": 104.393207,
+        "start_ms": 103.818822
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 104.431364,
+        "start_ms": 104.393207
+      },
+      {
+        "category": "authorizer.db.execute",
+        "end_ms": 104.673688,
+        "start_ms": 104.431364
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 104.699877,
+        "start_ms": 104.673688
+      },
+      {
+        "category": "authorizer.db.commit",
+        "end_ms": 105.649174,
+        "start_ms": 104.699877
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 105.705075,
+        "start_ms": 105.649174
+      },
+      {
+        "category": "authorizer.db.pool_acquire",
+        "end_ms": 105.714977,
+        "start_ms": 105.705075
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 105.736237,
+        "start_ms": 105.714977
+      },
+      {
+        "category": "authorizer.db.execute",
+        "end_ms": 106.113194,
+        "start_ms": 105.736237
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 106.143628,
+        "start_ms": 106.113194
+      },
+      {
+        "category": "authorizer.db.execute",
+        "end_ms": 106.350004,
+        "start_ms": 106.143628
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 106.375438,
+        "start_ms": 106.350004
+      },
+      {
+        "category": "authorizer.db.commit",
+        "end_ms": 107.291789,
+        "start_ms": 106.375438
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 107.328617,
+        "start_ms": 107.291789
+      },
+      {
+        "category": "authorizer.db.pool_acquire",
+        "end_ms": 107.338912,
+        "start_ms": 107.328617
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 107.360856,
+        "start_ms": 107.338912
+      },
+      {
+        "category": "authorizer.db.execute",
+        "end_ms": 107.679667,
+        "start_ms": 107.360856
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 107.725587,
+        "start_ms": 107.679667
+      },
+      {
+        "category": "authorizer.db.commit",
+        "end_ms": 107.913016,
+        "start_ms": 107.725587
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 108.008975,
+        "start_ms": 107.913016
+      },
+      {
+        "category": "authorizer.db.pool_acquire",
+        "end_ms": 108.024774,
+        "start_ms": 108.008975
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 108.070305,
+        "start_ms": 108.024774
+      },
+      {
+        "category": "authorizer.db.execute",
+        "end_ms": 108.508332,
+        "start_ms": 108.070305
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 108.52233,
+        "start_ms": 108.508332
+      },
+      {
+        "category": "authorizer.db.commit",
+        "end_ms": 109.560581,
+        "start_ms": 108.52233
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 109.606026,
+        "start_ms": 109.560581
+      },
+      {
+        "category": "authorizer.db.pool_acquire",
+        "end_ms": 109.613518,
+        "start_ms": 109.606026
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 109.634611,
+        "start_ms": 109.613518
+      },
+      {
+        "category": "authorizer.db.execute",
+        "end_ms": 109.990425,
+        "start_ms": 109.634611
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 110.010705,
+        "start_ms": 109.990425
+      },
+      {
+        "category": "authorizer.db.commit",
+        "end_ms": 110.990823,
+        "start_ms": 110.010705
+      },
+      {
+        "category": "authorizer.other",
+        "end_ms": 111.280208,
+        "start_ms": 110.990823
+      },
+      {
+        "category": "Envoy_client_network_residual",
+        "end_ms": 112.062645,
+        "start_ms": 111.280208
+      }
+    ],
+    "latency_ms": 112.062645,
+    "nested_spans": [
+      {
+        "end_ms": 16.672872,
+        "inclusive_ms": 12.236991,
+        "name": "http.handler",
+        "path": null,
+        "peer": null,
+        "service": "authorizer",
+        "stage": "edge",
+        "start_ms": 4.435881
+      },
+      {
+        "end_ms": 6.104774,
+        "inclusive_ms": 1.313923,
+        "name": "Registry._locked",
+        "path": null,
+        "peer": null,
+        "service": "authorizer",
+        "stage": "edge",
+        "start_ms": 4.790851
+      },
+      {
+        "end_ms": 13.137561,
+        "inclusive_ms": 4.836242,
+        "name": "http.outbound",
+        "path": "/v1/data/chakra/decision",
+        "peer": "policy",
+        "service": "authorizer",
+        "stage": "edge",
+        "start_ms": 8.301319
+      },
+      {
+        "end_ms": 15.453804,
+        "inclusive_ms": 2.294836,
+        "name": "runtime.authorization_server.record",
+        "path": null,
+        "peer": null,
+        "service": "authorizer",
+        "stage": "edge",
+        "start_ms": 13.158968
+      },
+      {
+        "end_ms": 16.665628,
+        "inclusive_ms": 0.197161,
+        "name": "runtime.authorization_server.respond",
+        "path": null,
+        "peer": null,
+        "service": "authorizer",
+        "stage": "edge",
+        "start_ms": 16.468467
+      },
+      {
+        "end_ms": 112.22193,
+        "inclusive_ms": 92.625891,
+        "name": "http.handler",
+        "path": null,
+        "peer": null,
+        "service": "authorizer",
+        "stage": "execution",
+        "start_ms": 19.596039
+      },
+      {
+        "end_ms": 21.427718,
+        "inclusive_ms": 1.441635,
+        "name": "Registry._locked",
+        "path": null,
+        "peer": null,
+        "service": "authorizer",
+        "stage": "execution",
+        "start_ms": 19.986083
+      },
+      {
+        "end_ms": 27.271944,
+        "inclusive_ms": 4.390604,
+        "name": "http.outbound",
+        "path": "/v1/data/chakra/decision",
+        "peer": "policy",
+        "service": "authorizer",
+        "stage": "execution",
+        "start_ms": 22.88134
+      },
+      {
+        "end_ms": 29.379947,
+        "inclusive_ms": 2.08725,
+        "name": "runtime.authorization_server.record",
+        "path": null,
+        "peer": null,
+        "service": "authorizer",
+        "stage": "execution",
+        "start_ms": 27.292697
+      },
+      {
+        "end_ms": 32.007432,
+        "inclusive_ms": 2.620658,
+        "name": "Registry.begin_operation",
+        "path": null,
+        "peer": null,
+        "service": "authorizer",
+        "stage": "execution",
+        "start_ms": 29.386774
+      },
+      {
+        "end_ms": 30.714703,
+        "inclusive_ms": 1.306732,
+        "name": "Registry._locked",
+        "path": null,
+        "peer": null,
+        "service": "authorizer",
+        "stage": "execution",
+        "start_ms": 29.407971
+      },
+      {
+        "end_ms": 91.911031,
+        "inclusive_ms": 59.895332,
+        "name": "ResourceAccess.prepare",
+        "path": null,
+        "peer": null,
+        "service": "authorizer",
+        "stage": "execution",
+        "start_ms": 32.015699
+      },
+      {
+        "end_ms": 53.900088,
+        "inclusive_ms": 17.262019,
+        "name": "vault.call",
+        "path": "auth/token/create/one-encrypt-customer_a",
+        "peer": null,
+        "service": "authorizer",
+        "stage": "execution",
+        "start_ms": 36.638069
+      },
+      {
+        "end_ms": 70.378758,
+        "inclusive_ms": 14.457394,
+        "name": "vault.call",
+        "path": "transit/encrypt/customer_a",
+        "peer": null,
+        "service": "authorizer",
+        "stage": "execution",
+        "start_ms": 55.921364
+      },
+      {
+        "end_ms": 71.991096,
+        "inclusive_ms": 1.571995,
+        "name": "vault.call",
+        "path": "auth/token/lookup-accessor",
+        "peer": null,
+        "service": "authorizer",
+        "stage": "execution",
+        "start_ms": 70.419101
+      },
+      {
+        "end_ms": 73.145727,
+        "inclusive_ms": 1.145666,
+        "name": "vault.call",
+        "path": "auth/token/revoke-accessor",
+        "peer": null,
+        "service": "authorizer",
+        "stage": "execution",
+        "start_ms": 72.000061
+      },
+      {
+        "end_ms": 85.450657,
+        "inclusive_ms": 12.298069,
+        "name": "vault.call",
+        "path": "auth/token/lookup-accessor",
+        "peer": null,
+        "service": "authorizer",
+        "stage": "execution",
+        "start_ms": 73.152588
+      },
+      {
+        "end_ms": 87.146419,
+        "inclusive_ms": 1.687946,
+        "name": "vault.call",
+        "path": "auth/token/lookup-accessor",
+        "peer": null,
+        "service": "authorizer",
+        "stage": "execution",
+        "start_ms": 85.458473
+      },
+      {
+        "end_ms": 103.745183,
+        "inclusive_ms": 11.80976,
+        "name": "http.outbound",
+        "path": "/customers/a",
+        "peer": "business-a",
+        "service": "authorizer",
+        "stage": "execution",
+        "start_ms": 91.935423
+      },
+      {
+        "end_ms": 103.36806,
+        "inclusive_ms": 6.922171,
+        "name": "http.handler",
+        "path": null,
+        "peer": null,
+        "service": "business-a",
+        "stage": "execution",
+        "start_ms": 96.445889
+      },
+      {
+        "end_ms": 100.830225,
+        "inclusive_ms": 4.05092,
+        "name": "http.outbound",
+        "path": "/v1/data/chakra/decision",
+        "peer": "policy",
+        "service": "business-a",
+        "stage": "execution",
+        "start_ms": 96.779305
+      },
+      {
+        "end_ms": 105.682472,
+        "inclusive_ms": 1.918983,
+        "name": "ResourceAccess.fence",
+        "path": null,
+        "peer": null,
+        "service": "authorizer",
+        "stage": "execution",
+        "start_ms": 103.763489
+      },
+      {
+        "end_ms": 109.594716,
+        "inclusive_ms": 3.898584,
+        "name": "ResourceAccess.close",
+        "path": null,
+        "peer": null,
+        "service": "authorizer",
+        "stage": "execution",
+        "start_ms": 105.696132
+      },
+      {
+        "end_ms": 107.321378,
+        "inclusive_ms": 1.621532,
+        "name": "ResourceAccess.fence",
+        "path": null,
+        "peer": null,
+        "service": "authorizer",
+        "stage": "execution",
+        "start_ms": 105.699846
+      },
+      {
+        "end_ms": 111.015411,
+        "inclusive_ms": 1.415229,
+        "name": "Registry.finish_operation",
+        "path": null,
+        "peer": null,
+        "service": "authorizer",
+        "stage": "execution",
+        "start_ms": 109.600182
+      },
+      {
+        "end_ms": 111.280208,
+        "inclusive_ms": 0.252137,
+        "name": "runtime.authorization_server.respond",
+        "path": null,
+        "peer": null,
+        "service": "authorizer",
+        "stage": "execution",
+        "start_ms": 111.028071
+      }
+    ],
+    "partition_ms": {
+      "Envoy_client_network_residual": 2.932123,
+      "OPA.call": 13.277766,
+      "Vault.grant": 17.262019,
+      "Vault.revocation_verification": 16.703676,
+      "Vault.transit": 14.457394,
+      "admission_wait": 0.012355,
+      "authorizer.db.commit": 17.897226,
+      "authorizer.db.execute": 11.999177,
+      "authorizer.db.pool_acquire": 0.249858,
+      "authorizer.other": 5.176926,
+      "business.db.commit": 1.446813,
+      "business.db.execute": 0.739001,
+      "business.db.pool_acquire": 0.016944,
+      "business.other": 0.995095,
+      "business_transport": 1.739817,
+      "client_TCP_TLS": 1.717857,
+      "inbound_TLS": 5.438598
+    },
+    "run": "T2-traced-locks",
+    "trace_id": "bd846e5947fe4e979eefc5924748dc8e",
+    "workload": "customer_update"
+  }
+]
