@@ -15,7 +15,7 @@
   "diagnostics/trace_wrapper_v2.py": "a271636a81a745178f5d7a8c963ef427bae071e0e303d7298a63a1a3dc53f3e8",
   "diagnostics/trace_wrapper_v3.py": "9f16a3896eb1d401318619a51b7976002ed7fbcf0b51788586dc1cd690cdad40",
   "diagnostics/trace_wrapper_v4.py": "fcff235d246fa0943e8fcbbb0d7717782cd52b92b38354ccfb60a3d41d97e3e3",
-  "evidence/README.md": "056d6b8ccd549bb5b0ee4a056efdb60da8602f51fad7734718343027cb3fc4bc",
+  "evidence/README.md": "9656bb93d1f7f4d516b8187ad6960ef13910d63d698ca71deb56c4057f279205",
   "evidence/cleanup-verification.json": "4e4fec3440eb875777483a4dd5e3784da79d3387f3f1ccf7e2a3f868e4f4866d",
   "evidence/critical-path.jsonl.gz": "177431e87a92f5db0c59d5e57b970eb7ff1d7e80d0d984e918cb48f4ce48ed19",
   "evidence/measurements.json": "7721e00c4f4981fe37091ba905998c1fe02ccb19e0d10d363c8ca600919d8e41",

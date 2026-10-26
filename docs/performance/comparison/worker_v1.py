@@ -46,7 +46,7 @@ save('plan.json',{'value':plan,'signature':key.sign(b'CHAKRA-DEEP-LATENCY-PLAN-v
 marker.write_bytes(canonical(dict(run_id=RUN.name,pid=os.getpid(),directory=str(RUN),kind='deep-latency')));marker.chmod(0o600)
 report=dict(source_revision=revision,source_inputs=source,plan_sha256=sha(RUN/'plan.json'),phase='startup',rows=[],blocks=[],cleanup_verified=False,
  external_provider_calls=0,product_acceptance='INCOMPLETE',environment=dict(host=platform.uname()._asdict()))
-m=None;old_compose=business_lab.compose;old_run=subprocess.run;owned={};ctx={};credentials={};write_lock=threading.Lock()
+m=None;old_compose=business_lab.compose;old_run=subprocess.run;owned={};owned_image_tags={};planned_build_tags=set();ctx={};credentials={};write_lock=threading.Lock()
 sampler_stop=threading.Event();sampler_threads=[]
 def captured(*a,**kw):
     r=old_run(*a,**kw)
@@ -160,7 +160,9 @@ try:
             from chakravyuh import backup_vault,artifact_vault
             backup_vault.configure(fixture,root);artifact_vault.configure(fixture,root)
         root.require('PUT','sys/config/auditing/request-headers/X-Chakra-Diag-Span',{'hmac':False})
-        root.require('PUT','sys/policies/acl/latency-observer',{'policy':json.dumps({'path':{'sys/metrics':{'capabilities':['read']},'sys/pprof/profile':{'capabilities':['read','sudo']},'sys/pprof/trace':{'capabilities':['read','sudo']}}})})
+        paths={'sys/metrics':{'capabilities':['read']}}
+        if args.internal:paths['sys/pprof/profile']={'capabilities':['read','sudo']}
+        root.require('PUT','sys/policies/acl/latency-observer',{'policy':json.dumps({'path':paths})})
         # Bootstrap root is revoked after provisioning; this narrowly scoped
         # observer must survive that revocation without inheriting root authority.
         auth=root.require('POST','auth/token/create-orphan',{'policies':['latency-observer'],'no_default_policy':True,'ttl':'3600s','renewable':False})['auth']
@@ -175,7 +177,8 @@ try:
     overrides={'services':{}}
     for name,service in original['services'].items():
         if 'build' in service:
-            image=service['image'].rsplit(':',1)[0]+':lp-'+revision[:16]
+            image=service['image'].rsplit(':',1)[0]+':lp-'+revision[:16]+'-'+RUN.name.removeprefix('compare-')
+            planned_build_tags.add(image)
             overrides['services'][name]={'image':image}
     for name in ('evidence-db','protected-db','baseline-db'):
         overrides['services'].setdefault(name,{}).update({'command':original['services'][name]['command']+['-c','track_io_timing=on','-c','track_wal_io_timing=on']})
@@ -213,6 +216,7 @@ try:
         if not cid:continue
         info=runtime.ensure_owned(m,cid);owned[name]=cid
         report.setdefault('owned_images',{})[name]={'id':cid,'image_id':info['Image'],'state':info['State'],'memory':info['HostConfig']['Memory'],'nano_cpus':info['HostConfig']['NanoCpus']}
+        if 'build' in conf['services'][name]:owned_image_tags[conf['services'][name]['image']]=info['Image']
     oracle=json.loads((s/'plaintext-oracle.json').read_text());baseline=json.loads((s/'baseline-records.json').read_text())
     baseline_tokens=json.loads((s/'baseline-credentials.json').read_text());boots=json.loads((s/'bootstrap-credentials.json').read_text())
     ctx={n:tls_context(s/'pki',n) for n in ('client','service-a','service-b')}
@@ -244,7 +248,7 @@ try:
                 block=dict(workload=w['name'],variant=variant,concurrency=concurrency,start_ns=time.monotonic_ns(),wall_ns=time.time_ns())
                 with concurrent.futures.ThreadPoolExecutor(max_workers=concurrency) as pool:
                     rows=list(pool.map(lambda i:invoke(w,variant,'measured',concurrency,i),range(args.count)))
-                block.update(end_ns=time.monotonic_ns(),attempts=len(rows),exact=sum(r['exact'] and r['status']==200 for r in rows))
+                block.update(end_ns=time.monotonic_ns(),attempts=len(rows),exact=sum(r['exact'] and r['status']==200 and r['response_complete'] for r in rows))
                 report['blocks'].append(block);event('block',**{k:block[k] for k in ('workload','variant','concurrency','attempts','exact')})
         snapshot('c'+str(concurrency)+'-after')
     if args.cold_cycles:
@@ -312,7 +316,17 @@ finally:
             business_lab.stop(m)
             remaining={kind:runtime.run('docker',kind,'ls','-aq' if kind=='container' else '-q','--filter','label=io.chakravyuh.instance='+m['instance']).split() for kind in ('container','network')}
             report['cleanup_verified']=not any(remaining.values());report['remaining']=remaining
+            report['owned_build_tags']=owned_image_tags
+            report['removed_build_tags']=[]
+            if report['cleanup_verified']:
+                for tag,image_id in owned_image_tags.items():
+                    if runtime.run('docker','image','inspect',tag,'--format','{{.Id}}')!=image_id:
+                        raise RuntimeError('owned build tag changed; refusing image cleanup')
+                    runtime.run('docker','image','rm',tag)
+                    report['removed_build_tags'].append(tag)
         except Exception as e:report['cleanup_error_type']=type(e).__name__
+    report['build_tags_cleanup_verified']=set(report.get('removed_build_tags',[]))==planned_build_tags
+    report['cleanup_verified']=report['cleanup_verified'] and report['build_tags_cleanup_verified']
     business_lab.compose=old_compose
     report['source_unchanged']=source==inputs() and revision==runtime.run('git','rev-parse','HEAD') and not runtime.run('git','status','--porcelain')
     report['planned_measured']=plan['planned_measured']

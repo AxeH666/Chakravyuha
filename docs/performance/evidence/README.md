@@ -33,3 +33,14 @@ The producer compared returned records to its synthetic oracle; response hashes 
 * C1 calibration completed 544 exact observations but did not establish a stable positive wall-time overhead estimate. Negative observed differences are not subtracted from request latency.
 
 The historical 12,000-request 152.273248/8.784702 ms qualification, earlier availability failures and live-provider shortfall remain separate and unchanged. See [`docs/full-resource-qualification.md`](../../full-resource-qualification.md) and [`LIMITATIONS.md`](../../../LIMITATIONS.md).
+
+## 26 October 2026 — LP-00 provenance clarification
+
+`publication-checks.json` is the **historical investigation publication scan**
+at base `5e1822e36a76afd64a23b5e3c56ebfafec1796ae`, before LP-00. Its 35-file
+count and `no_pr_or_commit_created=true` describe that earlier task, **not the
+LP-00 final scan or current repository state**. The original receipt is retained
+unchanged. LP-00 publication checks and review disposition are recorded in
+[the execution record](../execution.md) and PR45. This dated guide clarification
+is included in the current file inventory; the original guide is privately
+archived with its original hash. No historical measurement or failure changed.

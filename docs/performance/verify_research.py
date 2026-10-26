@@ -14,7 +14,11 @@ assert len(set((x['run'],x['trace_id']) for x in rows))==len(rows)
 by={(x['run'],x['trace_id']):x for x in rows}
 failure=[x for x in rows if not(x['status']==200 and x['exact'] and x['response_complete'])]
 assert len(failure)==len(meta['all_failures'])==126
+assert {(x['run'],x['trace_id']) for x in failure}=={(x['run'],x['trace_id']) for x in meta['all_failures']}
+for x in meta['all_failures']:
+    assert all(by[x['run'],x['trace_id']].get(k)==v for k,v in x.items()),x['trace_id']
 assert collections.Counter(x['status'] for x in failure)=={429:114,503:12}
+coverage=collections.Counter()
 for cohort in meta['cohorts']:
     selected=[x for x in rows if x['run']==cohort['run'] and x['variant']==cohort['variant'] and x['concurrency']==cohort['concurrency'] and x['label']==cohort['label'] and x.get('calibration_mode')==cohort.get('calibration_mode')]
     values=sorted(x['latency_ms'] for x in selected);n=len(values)
@@ -22,13 +26,20 @@ for cohort in meta['cohorts']:
     assert math.isclose(sum(values)/n,cohort['latency_ms']['mean'],abs_tol=1e-9)
     assert values[math.ceil(n*.95)-1]==cohort['latency_ms']['p95']
     assert dict(collections.Counter(str(x['status']) for x in selected))==cohort['statuses']
+    coverage.update((x['run'],x['trace_id']) for x in selected)
+assert set(coverage)==set(by) and set(coverage.values())=={1}
+for run in meta['runs']:assert sum(x['run']==run['alias'] for x in rows)==run['rows']
 assert len(parts)==3600
 for part in parts:
     original=by[part['run'],part['trace_id']]
     assert original['label']=='measured' and original['status']==part['status']
     assert math.isclose(sum(part['partition_ms'].values()),original['latency_ms'],abs_tol=1e-8)
 assert len(waits)==395 and len(set(x['trace_id'] for x in waits))==237
-for x in waits:assert x['span_start_ns']<=x['poll_start_ns']<=x['poll_end_ns']<=x['span_end_ns']
+for x in waits:
+    assert x['span_start_ns']<=x['poll_start_ns']<=x['poll_end_ns']<=x['span_end_ns']
+    linked=by[x['run'],x['trace_id']]
+    assert x['run']=='P1-pressure' and linked['label']=='measured'
+    assert linked['workload']==x['workload'] and linked['concurrency']==x['concurrency']
 private_verified=0
 if a.private:
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey

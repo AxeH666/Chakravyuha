@@ -54,8 +54,32 @@ gzip against actual owned fixture credentials/private markers and DRONA key.
 No known matches found; final scan repeats before push.
 
 Self-review: no product source, policies, database schema or runtime budgets
-changed. Historical extract hashes and scripts remain intact. New coordinator
+changed. Historical measurement extracts and scripts remain intact; the evidence guide
+now labels the earlier publication receipt explicitly and its guide hash is updated. New coordinator
 and worker are versioned separately; no fast-denial improvement claim or
 acceptance verdict is generated. LP-07 offered-load and full qualification
 remain required. Only the coordinator provenance hash/test/docs changed after
 the native smoke; the tested worker and product inputs are unchanged.
+
+## Independent review and corrections
+
+PR45 review at `8ea0b70e2b5c7288467353b1819220571b0520ff`: designated Fireworks
+DeepSeek through OpenCode, **PASS-with-non-blocking-findings**, 45 assistant
+messages, 67 tools (read/grep/glob only). Export SHA-256:
+`ea04ee8924473f2f7ace5d2e0bf090207be345d6531cf523f12ed696b59c8424`.
+Exact final-head review remains required after these corrections.
+
+M1/M2: label the immutable historical publication receipt and distinguish the
+unsigned coordinator hash from signed worker provenance. M3/M4: require matching
+workload contracts/distinct revisions, bind every signed capture to its planned
+step and retain aggregate verified/unexecuted/not-started/unknown denominators.
+M5/L1: directly test report generation and mark incomplete mixed summaries.
+L2: strengthen public failure identity, cohort coverage and wait-link checks.
+L3/L4/L8: remove unused observer privileges, use run-unique build tags with exact
+ID-checked removal and require complete responses in block success counts.
+L5/L6/L7: document absolute shared capture paths, reject self-comparisons, bound
+coordinator step lifetime and preserve unknown state after a timeout.
+
+Ten accounting/report/verification tests and the strengthened public/private
+research verifier pass. A reduced-count complete six-step coordinator exercise
+is next; it will validate pairing and aggregate reports, not claim a speedup.

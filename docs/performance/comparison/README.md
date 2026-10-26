@@ -12,7 +12,8 @@ may live in the tooling checkout while measuring an earlier product checkout.
 The worker derives the shared lease/marker from Git's common directory, rather
 than accidentally giving each worktree its own lock. Never run native suites
 outside that lease during measurements. Builds and suites are serialized;
-buildable runtime images receive `lp-<source-prefix>` tags. Pinned upstream
+buildable runtime images receive `lp-<source-prefix>-<run-id>` tags, removed
+by exact tag/recorded image ID after runtime cleanup. Pinned upstream
 image digests remain unchanged. Do not edit any source during a run.
 
 Example (replace the two paths with the actual frozen source checkouts):
@@ -26,7 +27,8 @@ Example (replace the two paths with the actual frozen source checkouts):
 all six steps sequentially, stopping on incomplete capture/cleanup. Default:
 100 measured requests per six routes × two business variants × three blocks
 × two source revisions = **7,200 measured attempts** at concurrency one.
-Both before and after contain their own matched baseline; before/after source
+The coordinator rejects identical revisions/paths and different workload-contract
+hashes. Both before and after contain their own matched baseline; before/after source
 and protected/baseline variant are different dimensions. Use concurrency two
 and four only as separately labeled diagnostics. The fixed seed shuffles route
 order identically in each paired block. Credentials and synthetic secret values
@@ -42,25 +44,35 @@ close; response validation still determines success. Observation configuration
 both sides. Ordinary means no detailed Python spans, not zero observer cost.
 Resource and Pressure topologies must be reported separately.
 
-The signed plan pins source inputs, driver/wrapper hashes, topology, counts and
-seed. The signed manifest preserves request rows, runtime image IDs/limits,
+Each signed worker plan pins source inputs, worker/wrapper hashes, topology,
+counts and seed. The separate coordinator plan records the driver hash but is
+unsigned; it is not an independent custody receipt. The signed manifest preserves request rows, runtime image IDs/limits,
 counter snapshots, source-freeze result, failure diagnostics, artifact hashes
 and exact owned container/network cleanup. Nonexecuted measured attempts stay
 in the denominator; an incomplete step also leaves the remaining planned steps
-unexecuted. Setup, login and readiness calls remain in private native logs and
+unexecuted. After each step the coordinator verifies the signed capture against
+its exact source, side, block, seed, contract and cohort dimensions, then writes
+`comparison-aggregate.json`. Counts distinguish verified attempts, verified
+unexecuted attempts, not-started steps and unknown attempts from started steps
+without a verifiable capture. A worker has a 1,800-second coordinator deadline;
+timeout stops the comparison and leaves its marker/state for exact owned
+recovery, without a cleanup claim or automatic retry. Setup, login and readiness calls remain in private native logs and
 are not included in the client measurement denominator. Raw state/logs may
 contain synthetic secrets: keep all captures in ignored restrictive storage.
-Export only scanned redacted summaries, never the whole raw directory.
+Export only scanned redacted summaries, never the whole raw directory. Captures
+live under the main checkout’s common Git-directory parent, regardless of which
+worktree invoked the driver; use the absolute run path printed by the worker.
 
 ```sh
-/home/axehe/chakravyuha/.venv/bin/python docs/performance/comparison/compare_v1.py report .local/latency-program-20261026/compare-RUN_ID
+/home/axehe/chakravyuha/.venv/bin/python docs/performance/comparison/compare_v1.py report /home/axehe/chakravyuha/.local/latency-program-20261026/compare-RUN_ID
 /home/axehe/chakravyuha/.venv/bin/python -m unittest discover -s docs/performance/comparison -p 'test_*.py' -v
 ```
 
 Report each block/route's p50/p95/p99/max, success/failure distributions and
 planned completion denominator. Closed-loop throughput uses complete block
 elapsed time and successful responses only; it is not offered-load capacity.
-The mixed summary is equal-count routes only for complete captures. Publish
+The mixed summary is equal-count routes only for complete captures; each group
+includes explicit completeness and mixed-validity flags. Publish
 block dispersion before judging improvement. Fast denials cannot establish a
 latency pass. No statistical significance or latency/security PASS is generated
 by this tooling. Check runtime counters and failure samples before disposition.
