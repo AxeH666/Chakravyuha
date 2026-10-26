@@ -27,8 +27,8 @@ DOMAIN = b'CHAKRAVYUH-DRONA-EVALUATION-v1\0'
 ROOT = runtime.ROOT / '.local' / 'drona'
 
 
-def approved_configuration(root=ROOT):
-    return {'provider':'fireworks','model':'accounts/fireworks/models/glm-5p3-flash',
+def approved_configuration(root=ROOT, *, json_output=False):
+    config = {'provider':'fireworks','model':'accounts/fireworks/models/glm-5p3-flash',
         'endpoint':'https://api.fireworks.ai/inference/v1/chat/completions', 'owner_approved':True,
         'data_policy_approval':'PA-01 owner explicitly approved USD2/250 attempts; synthetic/redacted data; default no persistent prompt/output retention, metadata retention and volatile caching.',
         'max_calls':250,'max_input_bytes':16384,'max_output_tokens':2048,'deadline_seconds':30,
@@ -37,6 +37,8 @@ def approved_configuration(root=ROOT):
         'cost_policy':{'limit_nano_usd':2_000_000_000,'reservation_nano_usd':8_000_000,
             'input_token_ceiling':32768,'input_nano_usd_per_token':150,'cached_nano_usd_per_token':30,
             'output_nano_usd_per_token':500,'rate_source':'https://fireworks.ai/models/fireworks/glm-5p3-flash verified 2026-10-25; standard USD 0.15/0.03/0.50 per million input/cached/output'}}
+    if json_output: config['request_options']['response_format'] = {'type':'json_object'}
+    return config
 
 
 def signed_write(path, value, key):
@@ -87,10 +89,17 @@ def load(root=ROOT):
     if (evaluation/'auth-recovery-active.json').exists():
         from chakravyuh.drona_auth_recovery import active_directory
         evaluation = active_directory(evaluation, public)
-    plan = signed_read(evaluation/'plan.json',public); config = load_configuration(root/'live-config.json')
+    json_output = (evaluation/'json-recovery-active.json').exists()
+    if not json_output and (evaluation/'json-recovery').exists():
+        raise DronaError('interrupted JSON recovery retained; no automatic retry')
+    if json_output:
+        from chakravyuh.drona_json_recovery import active_directory
+        evaluation = active_directory(root, evaluation, public)
+    plan = signed_read(evaluation/'plan.json',public)
+    config = load_configuration(evaluation/'live-config.json' if json_output else root/'live-config.json')
     if (plan['configuration_sha256']!=hashlib.sha256(canonical(config)).hexdigest()
             or plan['corpus_sha256']!=drona_corpus.corpus_hash() or plan['cases']!=drona_corpus.corpus()
-            or config!=approved_configuration(root) or plan['source_inputs']!=inputs()):
+            or config!=approved_configuration(root, json_output=json_output) or plan['source_inputs']!=inputs()):
         raise DronaError('frozen source/corpus/configuration changed')
     return evaluation,key,plan,config
 
@@ -333,13 +342,16 @@ def verify_report(path):
 
 def main():
     os.umask(0o077)
-    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('command',choices=('prepare','recover-auth','pilot','run','offline-native','offline-full','status','verify'))
+    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('command',choices=('prepare','recover-auth','recover-json','pilot','run','offline-native','offline-full','status','verify'))
     parser.add_argument('--report',type=Path,help='private signed report to verify (verify only)')
     args=parser.parse_args()
     try:
         if args.command=='prepare': result=prepare()
         elif args.command=='recover-auth':
             from chakravyuh.drona_auth_recovery import recover
+            result=recover(ROOT)
+        elif args.command=='recover-json':
+            from chakravyuh.drona_json_recovery import recover
             result=recover(ROOT)
         elif args.command=='pilot': result=pilot()
         elif args.command=='run': result=run_native()

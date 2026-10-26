@@ -50,10 +50,11 @@ def configuration(value):
     if not secret.is_absolute() or ".." in secret.parts or not secret.is_relative_to(runtime.ROOT / ".local"):
         raise DronaError("ignored local secret mechanism required")
     options = value.get('request_options', {})
-    if (not isinstance(options, dict) or set(options) - {'reasoning_effort', 'service_tier', 'context_length_exceeded_behavior'}
+    if (not isinstance(options, dict) or set(options) - {'reasoning_effort', 'service_tier', 'context_length_exceeded_behavior', 'response_format'}
             or ('reasoning_effort' in options and options['reasoning_effort'] not in ('low', 'high', 'max', 'none'))
             or ('service_tier' in options and options['service_tier'] != 'default')
-            or ('context_length_exceeded_behavior' in options and options['context_length_exceeded_behavior'] != 'error')):
+            or ('context_length_exceeded_behavior' in options and options['context_length_exceeded_behavior'] != 'error')
+            or ('response_format' in options and options['response_format'] != {'type':'json_object'})):
         raise DronaError('unsupported bounded request options')
     if 'cost_policy' in value: drona_cost.validate(value['cost_policy'], value)
     elif value['provider'] != 'local-protocol-fixture' or endpoint.hostname not in {'localhost', '127.0.0.1'}:
