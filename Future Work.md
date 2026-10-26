@@ -929,3 +929,26 @@ Router cleanup follow-up — **NOT TESTED** final independent review/merge of th
 daemon. Native47+9 controls and36 focused tests passed; initial harness failure
 retained. Prerequisite: final pushed-head review, then sequential merge/cleanup.
 Full acceptance and unexecuted remaining scenarios stay incomplete.
+
+LP-00 comparison follow-up — 26 October 2026. The paired comparison harness is
+evidence tooling only; full benchmark, G16 and offered-load qualification remain
+LP-07 work. Historical private research re-verification compares recorded
+`source_inputs` against the current product checkout, so it will naturally fail
+once LP-01 changes product source. `verify_research.py --source-root PATH` now
+accepts a frozen checkout, but no separate frozen `5e1822e` copy is retained by
+default. **DEFERRED:** retain or reconstruct a frozen `5e1822e` product tree for
+historical private re-verification after product changes. Prerequisites: a
+trusted local copy or Git worktree at the recorded revision; independent custody
+and standard-Linux evidence remain unavailable as already recorded. No acceptance
+or latency result follows from LP-00 smoke counts.
+
+LP-00 round-two review follow-ups — 26 October 2026. Non-blocking findings
+N-1/N-3/N-4/N-6 from the designated review of `e2acbba` must be fixed with the
+LP-01 comparison tooling before any LP-01 cohort is accepted: assert the
+expected retained first/warmup observation count and per-cohort block count in
+`verify_step`; add negative tests for the private research plan-link and unsafe
+name guards; guard `raw_directory` path construction and replace `assert`-based
+`safe()` checks with explicit raises; surface capture-level diagnostic errors in
+step/aggregate summaries. **DEFERRED** to LP-01 (its measurements depend on the
+stronger retained-observation and capture-error accounting); the LP-00 harness
+validation result is unaffected and no acceptance or latency claim follows.

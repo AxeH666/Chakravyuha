@@ -1,0 +1,171 @@
+{
+  "schema": "lp00-paired-smoke-v1",
+  "round": "final executable revision after review corrections",
+  "purpose": "Reduced-count coordinator harness smoke only; not latency or security qualification and not a speedup claim",
+  "sources": {
+    "after": {
+      "revision": "4d954ad8aa8162e151ec06fce91682c4d102315c",
+      "workload_contract_sha256": "396a30eafe4883296103b42216dba87f0fa1a12fdfdc3f2cec02650ef9a979cc"
+    },
+    "before": {
+      "revision": "5e1822e36a76afd64a23b5e3c56ebfafec1796ae",
+      "workload_contract_sha256": "396a30eafe4883296103b42216dba87f0fa1a12fdfdc3f2cec02650ef9a979cc"
+    }
+  },
+  "topology": "resource",
+  "count_per_route_variant": 2,
+  "concurrency": [
+    1
+  ],
+  "seed": 20261026,
+  "planned_measured": 144,
+  "driver_sha256": "0c781ddbc3a3c94ccd28f8ac26685e71834e3b704f3a436c966e591972432314",
+  "worker_sha256": "66ebe57d08aedd3debeb698bc501afbabaa78cf0215045c107d83ffc8095d961",
+  "aggregate_counts": {
+    "executed_verified": 144,
+    "failed_non_measured": 0,
+    "failed_verified": 0,
+    "not_started": 0,
+    "planned": 144,
+    "successful_verified": 144,
+    "unexecuted_verified": 0,
+    "unknown": 0
+  },
+  "steps": [
+    {
+      "side": "before",
+      "block": 0,
+      "capture": ".local/latency-program-20261026/compare-3f0e0fd9c5f041828d70dadab2c99581",
+      "manifest_sha256": "8a131766db75dc5f6b2ad38965fc6db1bf568c4ddaa03e111a833805bac9a054",
+      "planned": 24,
+      "executed": 24,
+      "unexecuted": 0,
+      "successful": 24,
+      "failed": 0,
+      "non_measured_failures": 0,
+      "complete": true,
+      "cleanup_verified": true,
+      "source_unchanged": true,
+      "successful_latency_ms": {
+        "max": 144.573315,
+        "p50": 15.288341,
+        "p95": 135.889542,
+        "p99": 144.573315
+      }
+    },
+    {
+      "side": "after",
+      "block": 0,
+      "capture": ".local/latency-program-20261026/compare-3fda19981fc747258a8e499efe67a8f1",
+      "manifest_sha256": "a4a1b6de8111e5ceb3cfe62b167920066965f435f00d7714ddc12b1a8b724ed4",
+      "planned": 24,
+      "executed": 24,
+      "unexecuted": 0,
+      "successful": 24,
+      "failed": 0,
+      "non_measured_failures": 0,
+      "complete": true,
+      "cleanup_verified": true,
+      "source_unchanged": true,
+      "successful_latency_ms": {
+        "max": 200.15317,
+        "p50": 9.874361,
+        "p95": 151.273695,
+        "p99": 200.15317
+      }
+    },
+    {
+      "side": "after",
+      "block": 1,
+      "capture": ".local/latency-program-20261026/compare-cd777ec386ee46458988b99a3476186e",
+      "manifest_sha256": "d08f8f3071899a0172ec70d12454f78b7d4166812939470d07ca742940a63d12",
+      "planned": 24,
+      "executed": 24,
+      "unexecuted": 0,
+      "successful": 24,
+      "failed": 0,
+      "non_measured_failures": 0,
+      "complete": true,
+      "cleanup_verified": true,
+      "source_unchanged": true,
+      "successful_latency_ms": {
+        "max": 244.378898,
+        "p50": 14.573037,
+        "p95": 221.906761,
+        "p99": 244.378898
+      }
+    },
+    {
+      "side": "before",
+      "block": 1,
+      "capture": ".local/latency-program-20261026/compare-bd25026bb47142d092840998839677ab",
+      "manifest_sha256": "a5fddab42e07e621188758b89620f470d47f790141a28f69cecc3fda91155043",
+      "planned": 24,
+      "executed": 24,
+      "unexecuted": 0,
+      "successful": 24,
+      "failed": 0,
+      "non_measured_failures": 0,
+      "complete": true,
+      "cleanup_verified": true,
+      "source_unchanged": true,
+      "successful_latency_ms": {
+        "max": 196.292842,
+        "p50": 10.520612,
+        "p95": 194.589513,
+        "p99": 196.292842
+      }
+    },
+    {
+      "side": "before",
+      "block": 2,
+      "capture": ".local/latency-program-20261026/compare-bf4d6ea71f4e41a6b72e02bbe741a425",
+      "manifest_sha256": "ec662ddaaf0041d00867a39d0c7848bd61615c6b41c360bd18d5633e9d00a0f8",
+      "planned": 24,
+      "executed": 24,
+      "unexecuted": 0,
+      "successful": 24,
+      "failed": 0,
+      "non_measured_failures": 0,
+      "complete": true,
+      "cleanup_verified": true,
+      "source_unchanged": true,
+      "successful_latency_ms": {
+        "max": 288.842599,
+        "p50": 18.577623,
+        "p95": 255.212183,
+        "p99": 288.842599
+      }
+    },
+    {
+      "side": "after",
+      "block": 2,
+      "capture": ".local/latency-program-20261026/compare-da8ecce1a1594231bced2fbb9860806b",
+      "manifest_sha256": "2eea6419bb540384c4e6acc59f536c053f8ccdc670e912c517eb6dc536468f2d",
+      "planned": 24,
+      "executed": 24,
+      "unexecuted": 0,
+      "successful": 24,
+      "failed": 0,
+      "non_measured_failures": 0,
+      "complete": true,
+      "cleanup_verified": true,
+      "source_unchanged": true,
+      "successful_latency_ms": {
+        "max": 227.753574,
+        "p50": 25.59582,
+        "p95": 220.648225,
+        "p99": 227.753574
+      }
+    }
+  ],
+  "failures": [],
+  "observations": [
+    "Both revisions contain identical product source; the after side adds documentation and measurement tooling only. Step latencies are not a product improvement or regression.",
+    "A 24-measured-request-per-step smoke (12 route/variant cells, two requests each) cannot support an improvement conclusion or test LP-07 offered load, G16 or any security gate.",
+    "All six signed captures match their planned side, block, revision, seed, topology, concurrency and workload contract, and all six run-unique build tags, containers and networks were removed.",
+    "The earlier reduced-count exercise at 731e27a remains private and is superseded for exact-head evidence by this run; its published summary is retained."
+  ],
+  "product_acceptance": "INCOMPLETE",
+  "limits": "Private raw captures retained; publish only this redacted summary. No latency, security, G16 or acceptance verdict is produced."
+}

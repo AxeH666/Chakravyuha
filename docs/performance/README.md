@@ -1,0 +1,26 @@
+# CHAKRAVYUH performance research
+
+Research date: **26 October 2026**. Measured product source: **`5e1822e36a76afd64a23b5e3c56ebfafec1796ae`**.
+
+This directory records the investigation requested by the owner. It does not authorize implementation, revise the locked specification, or turn diagnostic results into acceptance passes. No architecture has been selected.
+
+| Record | Purpose |
+|---|---|
+| [Latency investigation](latency-investigation-2026-10-26.md) | Findings, measurements, uncertainty, failure accounting and benchmark implications |
+| [CEO explanation](ceo-explanation-2026-10-26.md) | Plain-English explanation and decisions that remain |
+| [Request timelines](request-timelines.md) | Actual correlated read/update examples and component dependencies |
+| [Research and options](research-and-options.md) | Primary sources, candidate approaches, security risks and proposed experiments |
+| [Decision record](decisions.md) | Owner direction and future approved decisions; no redesign approval recorded |
+| [Evidence guide](evidence/README.md) | Public research extracts, private raw references, provenance and limits |
+| [Diagnostic sources](diagnostics/README.md) | Frozen observation harnesses and reproduction commands |
+
+Use **CONFIRMED** for an observation supported by the identified source/evidence, **HYPOTHESIS** for a proposed explanation or untested improvement, and **UNKNOWN** for an unresolved measurement or missing counterfactual. A confirmed observation in this fixture is not a universal product guarantee.
+
+Preserve historical records and failed samples. Add dated follow-ups rather than rewriting a failed result as success. Put any future architecture approval in the decision record before implementation; continue to use the repository's independent review and acceptance workflow for engineering changes.
+
+## Approved latency program
+
+The owner authorized implementation on 26 October 2026 after the investigation.
+See the [approved plan](latency_reduction_plan.md), [execution record](execution.md)
+and [comparison contract](comparison/README.md). Investigation-era approval
+statements above are historical. LP-04 adoption remains separately gated.

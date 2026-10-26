@@ -59,3 +59,20 @@ The configured Fireworks/OpenCode route was available and completed the componen
 15 prerequisite review. Continue using that route for final pushed-head reviews;
 no alternate reviewer model was substituted. This does not authorize live DRONA
 calls or change PA-01.
+
+PA-06 — ANSWERED, 26 October 2026 (Asia/Kolkata). Owner approved the latency
+reduction plan: sequential LP-00–03, protocol-preserving LP-05/06 and LP-07,
+including local implementation, synthetic tests, designated Fireworks DeepSeek
+reviews through OpenCode, PRs, merges and cleanup. Earlier inspection-only and
+plan-draft stop language is superseded. No coding subagents or alternate reviewer.
+LP-04 research, design and isolated prototype are authorized; adopting reusable
+credentials needs a separate explicit owner decision after measured benefits,
+native security/recovery results, rollback details and designated review are
+available. Safe transport/SQL work can proceed independently. G16 is unchanged.
+No new DRONA spending, unrelated paid services or live deployment authorized.
+
+PA-07 — OPEN, decision not yet ready. LP-04 reusable credential adoption only.
+Concrete stolen-token replay exposure, prototype measurements and native
+recovery/rollback proof are prerequisites to asking the owner. LP-00–03 and
+LP-05–07 remain authorized while this adoption decision is pending. No approval
+is inferred from silence; current one-use semantics remain the default.

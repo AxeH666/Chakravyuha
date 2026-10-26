@@ -1,0 +1,159 @@
+# Latency program execution record
+
+26 October 2026 (Asia/Kolkata). **LP-00 harness validated; no optimization measured.**
+
+Owner approved the program in PA-06. LP-04 prototype is authorized, adoption is
+not (PA-07). Designated reviewer: Fireworks DeepSeek through OpenCode, model
+`fireworks-ai/accounts/fireworks/routers/deepseek-v4p1-flash-1017-spot`.
+
+## Preservation and provenance
+
+Initial main: `5e1822e36a76afd64a23b5e3c56ebfafec1796ae`, one worktree and no
+feature branch. Thirty-eight research/document-map files were copied to ignored
+restrictive `.local/latency-program-20261026/pre-lp00-archive/` with a SHA-256
+inventory, then verified again in the LP-00 worktree before restoring main.
+Original diagnostic sources, extracts, ZIP and raw capture directories remain
+unchanged. The approved plan receives a dated authorization banner; historical
+investigation conclusions are retained.
+
+Public research consistency verification: PASS, 8,260 observations, 126 retained
+failures, 3,600 partitions and 395 native wait links. This is consistency evidence,
+not native security acceptance or independent custody. Private verification also passed for all nine historical signed runs.
+Final-head independent review is pending.
+
+## Outcome boundaries
+
+Historical full qualification remains 12,000 requests, protected/baseline p95
+152.273248/8.784702 ms, G16 FAIL. No new latency result exists yet. Standard Linux
+and independent storage remain unavailable as already recorded in Future Work.
+No production source, locked requirements or thresholds change in LP-00.
+
+## Rollback
+
+LP-00 changes only documentation and measurement tooling. Stop any owned running
+measurement, preserve its private failure evidence and verify exact fixture
+cleanup before reverting. Previous deployable product source is the revision
+above. No credential/schema migration is involved.
+
+## LP-00 validation
+
+[Redacted validation record](comparison/lp00-validation.json): native harness
+smoke at `a57046c84399075480e6551e0a2c53971cdb29ec`, 24/24 measured requests and
+96/96 total observations exact and complete; signed capture verified, source
+unchanged, owned containers/networks removed and absence independently rechecked.
+That earlier smoke preceded the build-tag cleanup correction and left its unique
+tag behind; the tag was verified as an owned synthetic fixture and removed during
+reconciliation (`chakravyuh-evidence:lp-a57046c843990754`, exact image ID
+recorded privately).
+
+[Earlier paired smoke](comparison/lp00-paired-smoke.json) and the
+[final-head paired smoke](comparison/lp00-paired-smoke-final.json): two
+reduced-count coordinator exercises measured `main`
+`5e1822e36a76afd64a23b5e3c56ebfafec1796ae` against the tooling head in six
+alternating steps. The earlier exercise ran at
+`731e27a48d7ff2c43071d4e8089c6a67bdfab793`; after the review corrections the
+final exercise ran at the exact executable revision
+`4d954ad8aa8162e151ec06fce91682c4d102315c`. Both verified 6/6 steps, 144/144
+planned measured requests with zero failures, unexecuted, unknown or not-started
+attempts, and 576/576 total observations including first/warmups exact and
+complete. Every signed capture matched its planned source, side, block, revision,
+seed, topology, concurrency and workload contract; sources stayed frozen and all
+run-unique build tags, containers and networks were removed. The final-update
+record commit after the smoke changes documentation and the published summary
+only; the worker and driver bytes remain the ones exercised.
+
+Both revisions carry identical product source, so the observed step dispersion is
+block variance at two requests per route/variant, not a speedup or regression.
+This is harness validation: no latency, G16, security or acceptance verdict
+exists. The full repository suite passed 436 tests; thirteen comparison tests
+passed, including direct signed-step acceptance/rejection, timeout unknown-state
+handling and signature/artifact tamper rejection.
+
+Retained first unit attempt: 97 errors among 436 tests because the primary
+engineer initially linked the worktree `.local` directory. Existing private-path
+checks correctly refused that layout. Replaced it with a real private directory;
+no product code/assertions changed. Corrected complete suite passed in 94.591 s.
+Both outputs remain private. Known-secret scan covers staged text and decompressed
+gzip against actual owned fixture credentials/private markers and DRONA key.
+No known matches found; final scan repeats before push.
+
+Self-review: no product source, policies, database schema or runtime budgets
+changed. Historical measurement extracts and scripts remain intact; the evidence guide
+now labels the earlier publication receipt explicitly and its guide hash is updated. New coordinator
+and worker are versioned separately; no fast-denial improvement claim or
+acceptance verdict is generated. LP-07 offered-load and full qualification
+remain required. Only the coordinator provenance hash/test/docs changed after
+the native smoke; the tested worker and product inputs are unchanged.
+
+## Independent review and corrections
+
+PR45 review at `8ea0b70e2b5c7288467353b1819220571b0520ff`: designated Fireworks
+DeepSeek through OpenCode, **PASS-with-non-blocking-findings**, 45 assistant
+messages, 67 tools (read/grep/glob only). Export SHA-256:
+`ea04ee8924473f2f7ace5d2e0bf090207be345d6531cf523f12ed696b59c8424`.
+Exact final-head review remains required after these corrections.
+
+M1/M2: label the immutable historical publication receipt and distinguish the
+unsigned coordinator hash from signed worker provenance. M3/M4: require matching
+workload contracts/distinct revisions, bind every signed capture to its planned
+step and retain aggregate verified/unexecuted/not-started/unknown denominators.
+M5/L1: directly test report generation and mark incomplete mixed summaries.
+L2: strengthen public failure identity, cohort coverage and wait-link checks.
+L3/L4/L8: remove unused observer privileges, use run-unique build tags with exact
+ID-checked removal and require complete responses in block success counts.
+L5/L6/L7: document absolute shared capture paths, reject self-comparisons, bound
+coordinator step lifetime and preserve unknown state after a timeout.
+
+Thirteen accounting/report/verification tests and the strengthened public/private
+research verifier pass. The complete six-step coordinator exercise passed with
+all six signed steps verified and exact cleanup, validating pairing and aggregate
+reports only; it does not claim a speedup. Final-head independent review of the
+corrected head is required before merge.
+
+## Final-head review corrections (round two)
+
+The first final-head review returned BLOCKED on three evidence-integrity findings;
+no product-source or fixture-control defect was found. B1: the record claimed
+signed-step-binding test coverage that did not exercise `verify_step`; direct
+acceptance and rejection tests now cover side, block, revision, seed, count,
+topology, concurrency, workload contract, planned/executed denominators, duplicate
+and out-of-range schedules, and non-completed results, plus a real subprocess
+timeout that preserves unknown state. B2: the proof relabeled native evidence to a
+records-only head; the paired smoke is re-run at the final executable revision and
+the proof states that revision exactly. B3: private research verification did not
+link the signed plan to the manifest; it now checks the recorded plan hash, plan
+revision/source inputs and manifest plan hash, and unsafe artifact/source path
+names are rejected.
+
+Non-blocking corrections: retained non-measured failures are reported separately
+(`failed_non_measured`) instead of disappearing from aggregate failures; standalone
+`report` rechecks measured identities against its signed schedule while remaining
+distinct from coordinator step binding; the README states that worker signatures
+are self-signed rather than independent custody; the historical smoke report links
+its stale-tag reconciliation; the coordinator tolerates non-event stdout lines; a
+zero-row worker result cannot be `COLLECTED`; images are removed by recorded ID and
+rechecked absent; and `verify_research.py` accepts a frozen `--source-root` for
+future historical checks. A `Future Work.md` entry records the frozen-checkout
+prerequisite. Test count is now thirteen.
+
+## Round-two review outcome
+
+The second final-head review verified the B1 test coverage and the B3 private
+plan-link checks, but returned BLOCKED because the supplied proof still carried
+the earlier run's worker/driver hashes next to the final `4d954ad` revision. The
+published final summary and the smoke's signed plan always recorded the correct
+new hashes; only the private proof was stale. The proof is corrected to the
+actual bytes (`worker 66ebe57d…`, `driver 0c781ddb…`), with Git blob identity
+between the measured revision and the head for every executable file.
+
+Remaining non-blocking follow-ups, recorded rather than silently dropped:
+N-1 `verify_step` does not yet assert the expected retained first/warmup
+observation count or per-cohort block count; N-3 no negative tests yet for the
+private plan-link/name guards; N-4 `raw_directory` lacks the same path guard and
+`safe()` uses `assert`; N-6 capture-level diagnostic errors are not surfaced in
+step/aggregate summaries. N-2 per-step wording and N-5 provenance wording are
+fixed in this commit. N-1/N-3/N-4/N-6 are comparison-tooling work that belongs
+with LP-01, whose measurements depend on the stronger retained-observation and
+capture-error accounting; they are tracked in `Future Work.md` and must be fixed
+before any LP-01 cohort is accepted. They do not affect the LP-00 harness
+validation result.

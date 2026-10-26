@@ -1,0 +1,84 @@
+{
+  "schema": "lp00-validation-v1",
+  "source_revision": "a57046c84399075480e6551e0a2c53971cdb29ec",
+  "purpose": "Harness smoke only, not latency or security qualification",
+  "raw_directory": ".local/latency-program-20261026/compare-466ac0a3401c4a7b9d2bdfc6d3c79c7c",
+  "manifest_sha256": "82118a623289e4964980302c1f78205fe5612d8e9e5008be9d08aa1adeaa6af6",
+  "plan_sha256": "cb647971178e5e93cc0426dcb83566acb552d08f1341072ba3e8a94a63f297cc",
+  "worker_sha256": "2aaabf9b54f3f6c714649a0caef566b8dcc5028c6264ff68e793e49fad71b839",
+  "counts": {
+    "planned_measured": 24,
+    "executed_measured": 24,
+    "unexecuted_measured": 0,
+    "all_observations": 96,
+    "successful_exact_complete": 96
+  },
+  "result": "COLLECTED",
+  "source_unchanged": true,
+  "cleanup_verified": true,
+  "cleanup_recheck": {
+    "container": [],
+    "network": []
+  },
+  "unit_tests": {
+    "initial": {
+      "tests": 436,
+      "errors": 97,
+      "cause": "Primary used a symlink at worktree .local, correctly rejected by private-path checks",
+      "logs": ".local/latency-program-20261026/lp00-unit.stderr"
+    },
+    "corrected": {
+      "tests": 436,
+      "result": "PASS",
+      "seconds": 94.591,
+      "logs": ".local/latency-program-20261026/lp00-unit-corrected.stderr"
+    },
+    "comparison_accounting": {
+      "tests": 13,
+      "result": "PASS"
+    }
+  },
+  "paired_coordinator_smoke": {
+    "record": "lp00-paired-smoke-final.json",
+    "before_revision": "5e1822e36a76afd64a23b5e3c56ebfafec1796ae",
+    "after_revision": "4d954ad8aa8162e151ec06fce91682c4d102315c",
+    "steps_planned": 6,
+    "steps_verified": 6,
+    "planned_measured": 144,
+    "executed_verified": 144,
+    "failed_verified": 0,
+    "unexecuted_verified": 0,
+    "unknown": 0,
+    "not_started": 0,
+    "all_observations_exact_complete": 576,
+    "cleanup_verified": true,
+    "source_unchanged": true,
+    "product_source_changed": false,
+    "latency_claim": "none",
+    "failed_non_measured": 0,
+    "note": "Exact executable revision after review corrections; earlier 731e27a exercise retained privately and summarized in lp00-paired-smoke.json."
+  },
+  "cleanup_reconciliation": {
+    "observation": "The pre-fix single-worker smoke left its unique build tag behind; the corrected worker removed all six run tags.",
+    "stale_owned_tag": "chakravyuh-evidence:lp-a57046c843990754",
+    "stale_tag_image_id_verified": "sha256:6220095509ad317a2cf571e57596af0e3e29538496a12c376816b44c1e9c8b27",
+    "stale_tag_removed": true,
+    "remaining_owned_containers_networks_tags": 0
+  },
+  "research_verification": {
+    "public": "PASS",
+    "private_runs_verified": 9,
+    "observations": 8260,
+    "retained_failures": 126
+  },
+  "independent_review": "PENDING",
+  "product_acceptance": "INCOMPLETE",
+  "paired_coordinator_smoke_earlier": {
+    "record": "lp00-paired-smoke.json",
+    "after_revision": "731e27a48d7ff2c43071d4e8089c6a67bdfab793",
+    "steps_verified": 6,
+    "executed_verified": 144,
+    "failed_verified": 0,
+    "note": "Superseded for exact-head evidence by the final run; retained history."
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "lease_available": true,
+  "native_marker_absent": true,
+  "production_git_clean_before_documentation": true,
+  "revision": "5e1822e36a76afd64a23b5e3c56ebfafec1796ae",
+  "runs": [
+    {
+      "current_exact_instance_cleanup_verified": true,
+      "manifest_sha256": "11d8df0a6c8acf1a758a1cb242f54a44074a39d63aa03222586b7b3527198cd8",
+      "result": "COLLECTED_WITH_FAILURES",
+      "rows": 1680,
+      "run": "run-0dda64bec2a043f8b6e64b44a548ee17",
+      "signature_and_artifacts_verified": true,
+      "source_unchanged_at_run_end": true
+    },
+    {
+      "current_exact_instance_cleanup_verified": true,
+      "manifest_sha256": "07eec1da11dd8ff048c5ae418c40d695d381b0776fbcc89d57185c2394e86e36",
+      "result": "COLLECTED",
+      "rows": 1656,
+      "run": "run-21b6042956ec411b9c26c6f5e5a20ac5",
+      "signature_and_artifacts_verified": true,
+      "source_unchanged_at_run_end": true
+    },
+    {
+      "current_exact_instance_cleanup_verified": true,
+      "manifest_sha256": "5a777aac7d11d5b52009e28bfd62278e0da60172282ded6a9e331dbcf9ae6588",
+      "result": "COLLECTED",
+      "rows": 1656,
+      "run": "run-3416e2e7b1d74d278bb39c905d028190",
+      "signature_and_artifacts_verified": true,
+      "source_unchanged_at_run_end": true
+    },
+    {
+      "current_exact_instance_cleanup_verified": true,
+      "manifest_sha256": "ebd9369610f3c82c56cf65850fbb0630c0280ff2d936d244fe55c0522f22d737",
+      "result": "INCOMPLETE",
+      "rows": 0,
+      "run": "run-34626cf95e1c4e93b2535f0c5a15e999",
+      "signature_and_artifacts_verified": true,
+      "source_unchanged_at_run_end": true
+    },
+    {
+      "current_exact_instance_cleanup_verified": true,
+      "manifest_sha256": "37a9a4bf99a8f4e32bb7ae23823b6d1565719b059b6d2831ba6eadeb3e11178b",
+      "result": "COLLECTED_WITH_FAILURES",
+      "rows": 1680,
+      "run": "run-4e5c363dd6d34e50bad6c64bb9df5960",
+      "signature_and_artifacts_verified": true,
+      "source_unchanged_at_run_end": true
+    },
+    {
+      "current_exact_instance_cleanup_verified": true,
+      "manifest_sha256": "67d2d705d2ba0d3c1f6e6a6981b5ae41b418ef79e1f52bec7a2ed5b24c40ecb4",
+      "result": "COLLECTED",
+      "rows": 544,
+      "run": "run-5477e4fb75174b4c81a2693afe6af2de",
+      "signature_and_artifacts_verified": true,
+      "source_unchanged_at_run_end": true
+    },
+    {
+      "current_exact_instance_cleanup_verified": true,
+      "manifest_sha256": "e10ae9bf11437f9dab9b42b2d9a1c62447b34b615b6fd5d35578ebe665dbefd3",
+      "result": "COLLECTED",
+      "rows": 108,
+      "run": "run-7724dfc0e4d94085879b052bbc297a51",
+      "signature_and_artifacts_verified": true,
+      "source_unchanged_at_run_end": true
+    },
+    {
+      "current_exact_instance_cleanup_verified": true,
+      "manifest_sha256": "675f7c6523dca2feb242b4e8c59d17c52304c98c16d400bbad00e0c4db374ff1",
+      "result": "INCOMPLETE",
+      "rows": 0,
+      "run": "run-85470121403f489a9b42aca685ee9e0e",
+      "signature_and_artifacts_verified": true,
+      "source_unchanged_at_run_end": true
+    },
+    {
+      "current_exact_instance_cleanup_verified": true,
+      "manifest_sha256": "0b4d7123ee401e8411cb9653a3026fee37b1cd7c43509795a9c1d3cb69f4e0be",
+      "result": "COLLECTED_WITH_FAILURES",
+      "rows": 936,
+      "run": "run-9aae2ef67ab84204bcdb9bf9cce05cba",
+      "signature_and_artifacts_verified": true,
+      "source_unchanged_at_run_end": true
+    }
+  ],
+  "total_client_rows": 8260
+}

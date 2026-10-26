@@ -1,0 +1,435 @@
+{
+  "source_revision": "a57046c84399075480e6551e0a2c53971cdb29ec",
+  "arguments": {
+    "block": 0,
+    "cold_cycles": 0,
+    "concurrency": [
+      1
+    ],
+    "count": 2,
+    "internal": false,
+    "mode": "ordinary",
+    "revision": "a57046c84399075480e6551e0a2c53971cdb29ec",
+    "seed": 20261026,
+    "side": "smoke",
+    "topology": "resource"
+  },
+  "run_result": "COLLECTED",
+  "cleanup_verified": true,
+  "source_unchanged": true,
+  "groups": {
+    "1/baseline/customer_read": {
+      "planned": 2,
+      "executed": 2,
+      "unexecuted": 0,
+      "complete": true,
+      "successful": 2,
+      "failed": 0,
+      "completion_fraction": 1.0,
+      "all_latency_ms": {
+        "p50": 6.081024,
+        "p95": 7.630324,
+        "p99": 7.630324,
+        "max": 7.630324
+      },
+      "successful_latency_ms": {
+        "p50": 6.081024,
+        "p95": 7.630324,
+        "p99": 7.630324,
+        "max": 7.630324
+      },
+      "failed_latency_ms": {
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null
+      },
+      "equal_weight_mixed_valid": false,
+      "successful_throughput_per_second": 133.88192792118318
+    },
+    "1/baseline/billing_read": {
+      "planned": 2,
+      "executed": 2,
+      "unexecuted": 0,
+      "complete": true,
+      "successful": 2,
+      "failed": 0,
+      "completion_fraction": 1.0,
+      "all_latency_ms": {
+        "p50": 8.729163,
+        "p95": 15.266087,
+        "p99": 15.266087,
+        "max": 15.266087
+      },
+      "successful_latency_ms": {
+        "p50": 8.729163,
+        "p95": 15.266087,
+        "p99": 15.266087,
+        "max": 15.266087
+      },
+      "failed_latency_ms": {
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null
+      },
+      "equal_weight_mixed_valid": false,
+      "successful_throughput_per_second": 78.78962433619249
+    },
+    "1/baseline/config_read": {
+      "planned": 2,
+      "executed": 2,
+      "unexecuted": 0,
+      "complete": true,
+      "successful": 2,
+      "failed": 0,
+      "completion_fraction": 1.0,
+      "all_latency_ms": {
+        "p50": 7.009202,
+        "p95": 7.557823,
+        "p99": 7.557823,
+        "max": 7.557823
+      },
+      "successful_latency_ms": {
+        "p50": 7.009202,
+        "p95": 7.557823,
+        "p99": 7.557823,
+        "max": 7.557823
+      },
+      "failed_latency_ms": {
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null
+      },
+      "equal_weight_mixed_valid": false,
+      "successful_throughput_per_second": 125.30247233681656
+    },
+    "1/baseline/customer_update": {
+      "planned": 2,
+      "executed": 2,
+      "unexecuted": 0,
+      "complete": true,
+      "successful": 2,
+      "failed": 0,
+      "completion_fraction": 1.0,
+      "all_latency_ms": {
+        "p50": 11.791125,
+        "p95": 11.837032,
+        "p99": 11.837032,
+        "max": 11.837032
+      },
+      "successful_latency_ms": {
+        "p50": 11.791125,
+        "p95": 11.837032,
+        "p99": 11.837032,
+        "max": 11.837032
+      },
+      "failed_latency_ms": {
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null
+      },
+      "equal_weight_mixed_valid": false,
+      "successful_throughput_per_second": 78.82695091875374
+    },
+    "1/baseline/billing_update": {
+      "planned": 2,
+      "executed": 2,
+      "unexecuted": 0,
+      "complete": true,
+      "successful": 2,
+      "failed": 0,
+      "completion_fraction": 1.0,
+      "all_latency_ms": {
+        "p50": 8.781721,
+        "p95": 9.439406,
+        "p99": 9.439406,
+        "max": 9.439406
+      },
+      "successful_latency_ms": {
+        "p50": 8.781721,
+        "p95": 9.439406,
+        "p99": 9.439406,
+        "max": 9.439406
+      },
+      "failed_latency_ms": {
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null
+      },
+      "equal_weight_mixed_valid": false,
+      "successful_throughput_per_second": 102.01695685049985
+    },
+    "1/baseline/config_update": {
+      "planned": 2,
+      "executed": 2,
+      "unexecuted": 0,
+      "complete": true,
+      "successful": 2,
+      "failed": 0,
+      "completion_fraction": 1.0,
+      "all_latency_ms": {
+        "p50": 8.97656,
+        "p95": 10.112098,
+        "p99": 10.112098,
+        "max": 10.112098
+      },
+      "successful_latency_ms": {
+        "p50": 8.97656,
+        "p95": 10.112098,
+        "p99": 10.112098,
+        "max": 10.112098
+      },
+      "failed_latency_ms": {
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null
+      },
+      "equal_weight_mixed_valid": false,
+      "successful_throughput_per_second": 93.92905078541828
+    },
+    "1/baseline/mixed": {
+      "planned": 12,
+      "executed": 12,
+      "unexecuted": 0,
+      "complete": true,
+      "successful": 12,
+      "failed": 0,
+      "completion_fraction": 1.0,
+      "all_latency_ms": {
+        "p50": 8.781721,
+        "p95": 15.266087,
+        "p99": 15.266087,
+        "max": 15.266087
+      },
+      "successful_latency_ms": {
+        "p50": 8.781721,
+        "p95": 15.266087,
+        "p99": 15.266087,
+        "max": 15.266087
+      },
+      "failed_latency_ms": {
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null
+      },
+      "equal_weight_mixed_valid": true,
+      "successful_throughput_per_second": 97.91661991828042
+    },
+    "1/protected/customer_read": {
+      "planned": 2,
+      "executed": 2,
+      "unexecuted": 0,
+      "complete": true,
+      "successful": 2,
+      "failed": 0,
+      "completion_fraction": 1.0,
+      "all_latency_ms": {
+        "p50": 114.6433,
+        "p95": 116.503951,
+        "p99": 116.503951,
+        "max": 116.503951
+      },
+      "successful_latency_ms": {
+        "p50": 114.6433,
+        "p95": 116.503951,
+        "p99": 116.503951,
+        "max": 116.503951
+      },
+      "failed_latency_ms": {
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null
+      },
+      "equal_weight_mixed_valid": false,
+      "successful_throughput_per_second": 8.59806732470714
+    },
+    "1/protected/billing_read": {
+      "planned": 2,
+      "executed": 2,
+      "unexecuted": 0,
+      "complete": true,
+      "successful": 2,
+      "failed": 0,
+      "completion_fraction": 1.0,
+      "all_latency_ms": {
+        "p50": 157.569821,
+        "p95": 188.276973,
+        "p99": 188.276973,
+        "max": 188.276973
+      },
+      "successful_latency_ms": {
+        "p50": 157.569821,
+        "p95": 188.276973,
+        "p99": 188.276973,
+        "max": 188.276973
+      },
+      "failed_latency_ms": {
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null
+      },
+      "equal_weight_mixed_valid": false,
+      "successful_throughput_per_second": 5.748816539285396
+    },
+    "1/protected/config_read": {
+      "planned": 2,
+      "executed": 2,
+      "unexecuted": 0,
+      "complete": true,
+      "successful": 2,
+      "failed": 0,
+      "completion_fraction": 1.0,
+      "all_latency_ms": {
+        "p50": 163.313875,
+        "p95": 188.011368,
+        "p99": 188.011368,
+        "max": 188.011368
+      },
+      "successful_latency_ms": {
+        "p50": 163.313875,
+        "p95": 188.011368,
+        "p99": 188.011368,
+        "max": 188.011368
+      },
+      "failed_latency_ms": {
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null
+      },
+      "equal_weight_mixed_valid": false,
+      "successful_throughput_per_second": 5.638141517679106
+    },
+    "1/protected/customer_update": {
+      "planned": 2,
+      "executed": 2,
+      "unexecuted": 0,
+      "complete": true,
+      "successful": 2,
+      "failed": 0,
+      "completion_fraction": 1.0,
+      "all_latency_ms": {
+        "p50": 147.894712,
+        "p95": 155.394211,
+        "p99": 155.394211,
+        "max": 155.394211
+      },
+      "successful_latency_ms": {
+        "p50": 147.894712,
+        "p95": 155.394211,
+        "p99": 155.394211,
+        "max": 155.394211
+      },
+      "failed_latency_ms": {
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null
+      },
+      "equal_weight_mixed_valid": false,
+      "successful_throughput_per_second": 6.5673445125035865
+    },
+    "1/protected/billing_update": {
+      "planned": 2,
+      "executed": 2,
+      "unexecuted": 0,
+      "complete": true,
+      "successful": 2,
+      "failed": 0,
+      "completion_fraction": 1.0,
+      "all_latency_ms": {
+        "p50": 117.309631,
+        "p95": 138.307453,
+        "p99": 138.307453,
+        "max": 138.307453
+      },
+      "successful_latency_ms": {
+        "p50": 117.309631,
+        "p95": 138.307453,
+        "p99": 138.307453,
+        "max": 138.307453
+      },
+      "failed_latency_ms": {
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null
+      },
+      "equal_weight_mixed_valid": false,
+      "successful_throughput_per_second": 7.78476279891976
+    },
+    "1/protected/config_update": {
+      "planned": 2,
+      "executed": 2,
+      "unexecuted": 0,
+      "complete": true,
+      "successful": 2,
+      "failed": 0,
+      "completion_fraction": 1.0,
+      "all_latency_ms": {
+        "p50": 182.049563,
+        "p95": 283.986173,
+        "p99": 283.986173,
+        "max": 283.986173
+      },
+      "successful_latency_ms": {
+        "p50": 182.049563,
+        "p95": 283.986173,
+        "p99": 283.986173,
+        "max": 283.986173
+      },
+      "failed_latency_ms": {
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null
+      },
+      "equal_weight_mixed_valid": false,
+      "successful_throughput_per_second": 4.277661996439352
+    },
+    "1/protected/mixed": {
+      "planned": 12,
+      "executed": 12,
+      "unexecuted": 0,
+      "complete": true,
+      "successful": 12,
+      "failed": 0,
+      "completion_fraction": 1.0,
+      "all_latency_ms": {
+        "p50": 155.394211,
+        "p95": 283.986173,
+        "p99": 283.986173,
+        "max": 283.986173
+      },
+      "successful_latency_ms": {
+        "p50": 155.394211,
+        "p95": 283.986173,
+        "p99": 283.986173,
+        "max": 283.986173
+      },
+      "failed_latency_ms": {
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null
+      },
+      "equal_weight_mixed_valid": true,
+      "successful_throughput_per_second": 6.109266466749339
+    }
+  },
+  "retained_non_measured": 72,
+  "cleanup_reconciliation": {
+    "status": "SUPERSEDED_BY_RECONCILIATION",
+    "note": "This pre-fix run's container/network cleanup was verified, but it left its unique build tag chakravyuh-evidence:lp-a57046c843990754 behind. The owned image was later verified by exact ID and removed; the corrected worker removes all run tags. See lp00-validation.json cleanup_reconciliation and execution.md."
+  },
+  "product_acceptance": "INCOMPLETE",
+  "limits": "Mixed is equal-count routes only when complete; closed-loop throughput excludes setup. Report blocks separately; no full qualification, security or improvement verdict."
+}

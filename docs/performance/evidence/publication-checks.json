@@ -1,0 +1,16 @@
+{
+  "checked_files": 35,
+  "known_sensitive_values_checked": 671,
+  "known_secret_matches": 0,
+  "markdown_links_valid": true,
+  "diagnostic_python_syntax_valid": true,
+  "native_marker_absent": true,
+  "native_lease_available": true,
+  "product_revision_unchanged": true,
+  "tracked_changes": [
+    "docs/README.md"
+  ],
+  "new_research_directory": "docs/performance/",
+  "no_pr_or_commit_created": true,
+  "acceptance": "INCOMPLETE"
+}
