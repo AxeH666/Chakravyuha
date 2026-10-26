@@ -904,3 +904,5 @@ compatibility change and old/new activation tests are prerequisites. The current
 delete-first path re-verifies its removal receipt and new-key binding. Keep
 crash-after-receipt/before-durable-delete states for explicit diagnosis; do not
 reset the ledger or silently discard transition history.
+
+Port-helper follow-up — NOT TESTED at corrected source: qualify the64MiB temporary helper through normal bootstrap and affected pressure/trap/artifact suites, then exact-head review. Necessary for PR09/11–13 startup availability and G20; native suite lease must be free. Original32MiB failures retained; independentLinux qualification still unavailable.

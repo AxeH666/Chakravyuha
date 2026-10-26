@@ -1254,3 +1254,7 @@ F1corrected code050e0d3 passed422full tests; final review remains pending.
 ## Recovered DRONA pilot — authenticated but invalid output format
 
 At0f98b2c Fireworks returned200 with valid usage (204input/349output tokens), but Markdown fences and trailing prose failed the strict JSON-only contract. This confirms credential authentication, not live acceptance. Two attempts/USD0.016 reserved remain in one ledger; second provider-reported token cost USD0.0002051, first usage/actual invoice unknown. PR41 requests JSON-object syntax without constraining action semantics, changing prompts or relaxing validation. Model compatibility and200live adversarial cases remain NOT TESTED. A migration interrupted after ledger fingerprint transition fails closed and requires explicit diagnosis; EA-01 permits continuation, not a PASS. See `docs/drona-json-compatibility.md` and its retained redacted pilot evidence.
+
+## Port-publication helper init failures
+
+Three native probe startups failed after three helper start attempts with Docker init-OOM reports/exit128. Nine interleaved trials at0f98b2c established32MiB0/3 starts,64MiB3/3,128MiB3/3 with identical pinned image and other limits; all exact cleanup verified. The local correction gives only the temporary helper64MiB. Actual bootstrap/affected probes still require validation. This does not resolve physical root cause, standardLinux behavior or full acceptance. Original failures remain. See `docs/desktop-port-helper-headroom.md`.

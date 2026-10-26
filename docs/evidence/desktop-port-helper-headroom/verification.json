@@ -1,0 +1,47 @@
+{
+  "schema": "port-helper-memory-verification-v1",
+  "source": "0f98b2c714c5a3e50293994804371df8caa354f5",
+  "report_sha256": "e439a5ac448a6b040d2f7479fe06828d1d2f02a3d5da9bc223055bec4df02e02",
+  "plan_sha256": "a0546069b5320b15c0b358f01977817806fab1f0088e6f98af387904cf4892fe",
+  "signature_scope": "local embedded key, no independent custody",
+  "trials": [
+    {
+      "memory_mib": 32,
+      "trials": 3,
+      "bound": 0,
+      "runtime_reported_init_oom": 3,
+      "exit_codes": [
+        128,
+        128,
+        128
+      ]
+    },
+    {
+      "memory_mib": 64,
+      "trials": 3,
+      "bound": 3,
+      "runtime_reported_init_oom": 0,
+      "exit_codes": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "memory_mib": 128,
+      "trials": 3,
+      "bound": 3,
+      "runtime_reported_init_oom": 0,
+      "exit_codes": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "cleanup_verified": true,
+  "source_unchanged": true,
+  "cause_scope": "Observed resource-setting sensitivity of the same pinned startup helper, not unique physical root cause or application memory-isolation proof",
+  "followup": "Use smallest successful tested helper limit64MiB in a separately reviewed focused change; rerun affected native startup path. Preserve original32MiB failures and all9trials.",
+  "checked_ns": 1792989943529527365
+}

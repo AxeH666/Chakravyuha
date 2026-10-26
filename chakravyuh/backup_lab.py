@@ -81,7 +81,10 @@ def choose_desktop_ports(manifest):
         try:
             command = ['docker', 'create', '--network', 'bridge', '--read-only', '--cap-drop', 'ALL',
                 '--security-opt', 'no-new-privileges:true', '--user', f"{os.getuid()}:{os.getgid()}",
-                '--pids-limit', '8', '--memory', '32m', '--memory-swap', '32m', '--cpus', '0.1',
+                # The pinned image's init failed in 3/3 local 32 MiB trials;
+                # 64 MiB was the smallest tested limit that started in 3/3.
+                # This limit belongs only to the short-lived port checker.
+                '--pids-limit', '8', '--memory', '64m', '--memory-swap', '64m', '--cpus', '0.1',
                 '--label', 'io.chakravyuh.owner=' + runtime.OWNER,
                 '--label', 'io.chakravyuh.instance=' + manifest['instance'], '--entrypoint', '/bin/sh']
             for index in range(len(names)):
