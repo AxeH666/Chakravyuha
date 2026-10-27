@@ -197,7 +197,7 @@ try:
     envoy_path=s/'envoy.json';envoy=json.loads(envoy_path.read_text())
     for listener in envoy['static_resources']['listeners']:
         h=listener['filter_chains'][0]['filters'][0]['typed_config']
-            log=h['access_log'][0]['typed_config']['log_format']['json_format']
+        log=h['access_log'][0]['typed_config']['log_format']['json_format']
         log.update(trace_id='%REQ(X-CHAKRA-DIAG-ID)%',start='%START_TIME(%s.%9f)%',upstream_ms='%RESP(X-ENVOY-UPSTREAM-SERVICE-TIME)%',response_flags='%RESPONSE_FLAGS%',request_duration_ms='%REQUEST_DURATION%',response_duration_ms='%RESPONSE_DURATION%')
         log.update(upstream_host='%UPSTREAM_HOST%',upstream_transport_failure='%UPSTREAM_TRANSPORT_FAILURE_REASON%',response_details='%RESPONSE_CODE_DETAILS%')
     envoy_path.write_bytes(canonical(envoy));save('diagnostic-envoy.json',envoy)
