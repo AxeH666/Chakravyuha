@@ -174,6 +174,7 @@ def integration():
                 finally:
                     admin.execute("RESET ROLE")
             finally:
+                admin.execute("REVOKE USAGE ON SCHEMA sessions FROM lock_probe_no_execute")
                 admin.execute("DROP ROLE lock_probe_no_execute")
         # Exercise COMMIT failures through the actual pooled HTTP execution path.
         with psycopg.connect(**evidence_lab.db_config(manifest, "postgres"), autocommit=True) as admin:
