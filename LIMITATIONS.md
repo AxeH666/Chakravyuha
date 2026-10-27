@@ -1439,8 +1439,10 @@ Bounded or unresolved limits carried into adoption:
    The response is a bounded (30 s) startup-only retry of recovery on transient
    operational/pool-timeout errors; it discards partial local pools, never
    serves before recovery completes, and still fails closed after the bound.
-   Sealed Vault remains an immediate fail-closed startup failure. A persistent
-   database outage during startup is therefore expected to fail readiness.
+   A sealed Vault during recovery of a non-empty inventory fails startup closed
+   immediately; with an empty inventory recovery makes no Vault call, so startup
+   can complete while protected requests still fail closed with 503. A
+   persistent database outage during startup is expected to fail readiness.
    Direct exercise of the retry path itself was NOT TESTED: no later run hit the
    race, so the mitigation is a code-reviewed defence, not a captured proof.
 6. **Explicit token maximum verification cost.** The Vault create reply omits
@@ -1450,3 +1452,38 @@ Bounded or unresolved limits carried into adoption:
 7. Reduced native cohorts (`--samples 2`) are explicitly labelled
    `exploratory_reduced_counts`. The 100-trial revocation/tamper cohort proves
    containment, not LP-07 latency qualification. G16 remains FAIL.
+
+### LP-04 first independent-review corrections (27 October 2026)
+
+The designated review at `1050bf2` returned BLOCKED on two findings; both now
+have corrective code and separate native proof at `11ce263`
+(`lp04-native-701a89cf4091440fb6c801be22ea94d3`, cleanup/source freeze verified).
+
+- **Controller loss (was blocking).** A definitive 403 from the Vault mint now
+  refreshes the executor's controller exactly once and retries exactly once; a
+  definitive refusal no longer latches the executor unavailable for unrelated
+  families. Ambiguous/lost replies are still never retried and still latch
+  readiness. Native proof revokes the captured controller accessor through the
+  independent revoker: old controller lookup 400, positive control 200, the
+  next two family reads 200. Parent-tree closure invalidates every existing
+  child leaf in that issuer scope (the collaterally affected leaf returned 403);
+  that scope-wide blast radius is an availability effect, not a containment
+  failure, and is recorded here rather than hidden.
+- **Renewal/disable closure (was blocking).** `/renew` now has native proof:
+  the old epoch's live handle closed (row closed, copied bearer 403), the new
+  epoch read 200. `/disable` of a principal with live handles returned
+  `revoked`, closed both handles, and denied the old bearer. No lock-timeout 503
+  occurred in either path.
+- **Rejected-admission coupling (medium, deferred).** A failure after operation
+  registration but before the handler's close/finally (for example a lost mint
+  reply or capacity refusal) leaves the operation open; because revocation waits
+  for a zero drain, that family can remain `revoking` until an executor restart.
+  The root cause predates this work; it is now coupled to credential closure.
+  Recorded in Future Work; not silently worked around.
+- **History bound (high, bounded).** The 4,096-row check is a global, permanent
+  issuance dead-end: rows are never archived and restart does not lower the
+  count. Once reached, every family eventually refuses new issuance. LP-07's
+  full cohort is a plausible trigger; archival design remains DEFERRED.
+- **Verifier labelling (medium, corrected).** The response verifier now requires
+  at least one positive accessor lookup whenever inventory rows exist; the
+  previous protocol-wide exemption is narrowed to delete-only/no-handle families.
