@@ -55,6 +55,49 @@ with positive controls, verify no open rows, stop only exact owned containers
 and preserve the journal/audit evidence. If closure is unknown, retain evidence
 and report incomplete closure even if containers have been stopped.
 
+## Running and interpreting this experiment
+
+From a clean committed worktree, using the existing pinned environment:
+
+```sh
+/home/axehe/chakravyuha/.venv/bin/python -m unittest discover -s docs/performance/lp04 -p 'test_*.py' -v
+/home/axehe/chakravyuha/.venv/bin/python docs/performance/lp04/probe.py --samples 30 --lifetimes 6
+/home/axehe/chakravyuha/.venv/bin/python docs/performance/lp04/verify.py PRIVATE_CAPTURE_DIRECTORY --output PRIVATE_SUMMARY_FILE
+```
+
+The probe requires the shared native-suite lease and refuses an existing marker
+or dirty source. It builds no images and starts only the three pinned native
+dependencies. It preserves failures, the complete planned denominator, raw
+observations, source revision, same-custody signed plan/capture and exact owned
+cleanup. Native records remain private. Publication requires a known-secret
+scan, including the retained `known-bearers.private.json` file. Signatures and
+artifact hashes detect changes; they do not establish independent custody.
+
+Three alternating paired blocks measure encryption and decryption. Six low-rate
+observations spaced 31 seconds apart span five complete 30-second lifetimes.
+Ten new-family requests include their initial issuance; login is outside the
+protected-operation timer. Every returned ciphertext is decrypted with a
+separate scoped native verifier after the timed call. Its recorded observer
+cost applies to both variants and means these are closed-loop component timings,
+not throughput or an uncontended full-product benchmark.
+
+`latency_ms` includes registry, fresh OPA, durable evidence and credential work.
+For reuse, `credential_and_transit_ms` includes inventory SQL/retirement as well
+as Vault calls; it is deliberately not labelled exclusive Vault time. For
+one-use, `vault_lifecycle_ms` includes issuance, Transit and verified closure.
+Do not add these nested figures to total latency. Warm, first/refresh and
+new-family groups remain distinct. Terminal retirement and lifecycle event
+costs are reported separately; they have not disappeared into warmup.
+
+The fault hooks interrupt actual native issuance after the Vault response,
+before inventory commit, or after native revocation before terminal commit.
+They model these crash boundaries without claiming an actual OS process kill
+or a network packet loss. Restart tests discard the manager's token memory and
+reconstruct it against the existing journal. Native `pg_blocking_pids` proves
+the registry waits in the issuance, pre-Transit and result-consumption scopes;
+the pre-Transit hold is not an observation of a blocked Vault RPC in flight.
+Actual executor crash/kill and full in-flight RPC races remain integration work.
+
 ## External mechanism references
 
 Checked 27 October 2026: [Vault token API](https://developer.hashicorp.com/vault/api-docs/auth/token)
