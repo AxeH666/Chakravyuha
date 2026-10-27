@@ -188,11 +188,12 @@ independently verify all inventory, then switch source/configuration. Preserve
 the additive schema and historical evidence. Any unknown closure keeps the
 fixture unavailable; Git revert alone is not credential revocation.
 
-**Engineering recommendation:** retain the one-use default while the designated
-reviewer assesses this dossier. Reuse materially reduces repeated credential
-work, but adoption is a distinct security decision and the integration checks
-above remain mandatory. Safe LP-05/06 and final honest LP-07 qualification may
-continue without adopting it. G16 remains FAIL; full PoC acceptance INCOMPLETE.
+**Engineering recommendation (historical):** the one-use default was retained
+until the owner reversed the decision; the integrated reusable path later merged
+as PR52. Conditions 2 (backup/restore inventory closure) and 5 (matched
+full-request first/refresh/churn measurement at the original counts) remain
+**NOT COMPLETE**, as does LP-07. G16 remains FAIL; full PoC acceptance
+INCOMPLETE.
 
 ## Provenance and retained attempts
 

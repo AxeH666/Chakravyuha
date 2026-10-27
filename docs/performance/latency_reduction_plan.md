@@ -3,8 +3,8 @@
 **27 October 2026 — LP-00–03, LP-04 research and LP-05 merged. The owner reversed
 PA-07 rejection and authorized pursuing 30-second scoped Vault token reuse.
 The [v1.2 amendment](../../CHAKRAVYUH_Credential_Reuse_Amendment_v1.2.md) records
-the specific risk exception; designated scope review and integrated-code proof
-remain pending. LP-06 is set aside for this priority, then LP-06/07 continue.**
+the specific risk exception; scope review and LP-04 integration are merged
+(PR51/PR52). LP-06's finite quota comparison is complete; LP-07 continues.**
 
 Owner approval supersedes the draft's general planning-only/stop language.
 LP-04's changed protocol still requires the amendment's explicit evidence and

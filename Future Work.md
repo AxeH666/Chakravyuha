@@ -1057,21 +1057,14 @@ changes the measured source hashes, so it must be re-measured with its own
 paired cohort. Status **DEFERRED** — non-blocking, no acceptance or latency
 claim affected.
 
-LP-04 product adoption and integrated proof — **NOT TESTED**, 27 October 2026.
-The isolated prototype has measured credential benefits and native mechanism
-proof; it is not wired into the normal runtime. Remaining work: the explicit
-PA-07 stolen-token replay decision and designated assessment; versioned scope
-decision if required; integration of family inventory with session renewal/
-disable/revoke, ResourceAccess, receipts/output, reconciliation, response broker
-and backup; versioned evidence; native process-crash/network races and deployed
-app/decoy isolation; original containment trial counts; full six-route and
-mixed-family latency/resource qualification. These are necessary for LP-04
-adoption, LP-07 and locked D06/D07/§22/G02/G16 outcomes. Prerequisites: reviewed
-[decision dossier](docs/performance/lp04/decision.md), owner risk disposition,
-then isolated integration and focused native proofs before normal-path merge.
-LP-05/06/07 may continue while PA-07 is pending; current one-use mode stays in
-place. The unavailable standard-Linux host and independent custody remain
-their existing deferred items.
+LP-04 product adoption — merged as PR52 (`dd5062d`), 27 October 2026.
+The integrated reusable path is the product default when encrypted resources are
+configured. Item 7 (designated review of the final pushed head) was met at
+`1aa6192`; items 3 (backup/restore inventory closure) and 6 (matched full-request
+one-use vs reuse across first/refresh/churn and LP-07 counts) remain
+**NOT COMPLETE**. Those, plus the bounded limits in LIMITATIONS, are required for
+full acceptance, not the component merge. Standard-Linux and independent custody
+remain deferred.
 
 LP-03 N5 follow-up for the LP-04 dependency — native evidence now obtained in
 the separate LP-04 probe: `pg_blocking_pids` plus server-side query-start,
@@ -1136,9 +1129,10 @@ a new constrained final-head review before merge.
 
 
 27 October 2026 updated owner disposition: initial PA-07 rejection was reversed;
-owner now prioritizes the 30-second scoped token reuse. **NOT TESTED:** integrated
-inventory, rotation/revocation, broker evidence, actual process recovery, native
-containment counts and full-request speed under the amended contract. Necessary
+owner now prioritizes the 30-second scoped token reuse. **Superseded for component
+merge:** integrated inventory, rotation/revocation, recovery and native
+containment counts are now evidenced in integration.md; matched full-request
+one-use vs reuse speed remains **NOT COMPLETE** (item 6). Necessary
 to adopt without silently broadening the accepted replay risk; affected LP-04,
 §17/22–25/D06/D07 and final LP-07. Prerequisites: designated review of the v1.2
 scope amendment, then implementation and required integrated proof at final head.
@@ -1151,9 +1145,10 @@ Earlier final-review-pending text is historical. LP-06/07 own mixed-load
 saturation measurements. The other low LP-05 framing/error/client-limit findings
 remain **DEFERRED** to a focused transport-hardening change, triggered by edits
 or concrete failures in those paths; they are not mandatory unrelated LP-04
-work. LP-06 native smoke Engine-counter identity compatibility is **DEFERRED**
-until capacity resumes; no measured request occurred. Its unmerged branch and
-private evidence are intentionally retained, not deleted or treated as merged.
+work. LP-06 native smoke Engine-counter identity compatibility was **RESOLVED**
+in PR53 (Engine one-shot stats omit id/name; exact identity remains proved by
+ensure_owned) and the nine-fixture quota comparison is complete. The branch is an
+active PR, not deferred or unmerged history.
 
 
 Current LP-04 gate supersession,27 October2026: PR51 scope review passed and
@@ -1213,3 +1208,21 @@ verified. Earlier review-required wording is historical. LP-06/07 own mixed-load
 worker-saturation measurements. The other three low LP-05 items belong to a
 future focused transport-hardening change, triggered by changes to those paths
 or concrete failures; they are not additional LP-06 product changes by default.
+
+- LP-06 quota adoption and LP-07 revalidation: **DEFERRED**. The comparison
+  recommends 1 CPU (smallest throttle-free allocation) but does not change the
+  product default. Before adoption: rerun the relevant native
+  authorization/resource regressions at the chosen quota, revalidate on the
+  merged v1.2 reusable credential path (cold mint/lookup cost changes Vault
+  latency), and confirm at all three LP-07 offered rates. Affected: LP-06,
+  LP-07, G16, §22/§24/D06/D07. Evidence: `docs/performance/lp06.md`.
+- LP-04 amendment item 6 (matched full-request one-use vs reuse): **NOT
+  COMPLETE**. Requires repeated matched full-request measurements with first use,
+  every 30-second expiry/refresh, low-rate traffic, new-family churn, warm
+  behavior and closure cost, at least five lifetimes, no warm-only claim and no
+  erased failures, plus LP-07's original counts. Prerequisites: frozen LP-07
+  harness and the merged reusable path. Owning record:
+  `docs/performance/lp04/integration.md`.
+- LP-04 amendment item 3 backup/restore clause: **NOT COMPLETE**. See the
+  backup/restore reusable-inventory entry above; the component is merged but this
+  clause is not met and remains required for full acceptance.

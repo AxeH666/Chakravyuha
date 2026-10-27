@@ -72,5 +72,6 @@ Private worktree state was archived and SHA-256 verified: 51,723 regular files,
 Exact owned container/network absence was checked. Main is clean; the merged
 remote/local feature branch and worktree were removed. LP-06 begins from that
 merge to assess finite trusted CPU allocations against mixed-principal demand.
-No quota change or capacity result is claimed yet. G16 remains FAIL, full
+The finite quota comparison is now complete (PR53); no product quota change is
+claimed. G16 remains FAIL, full
 acceptance INCOMPLETE, and LP-02 pool-margin/LP-07 qualification remain open.

@@ -38,7 +38,8 @@ before closure are exposure observations; after confirmed closure they are
 failures, never accepted as the 30-second exception. Renewal reports completion
 only after old-epoch authority is closed.
 L4/L6: historical pending-decision/review entries remain history; current owner
-choice is reuse under v1.2, scope review passed, integration review pending.
+choice is reuse under v1.2; integration merged as PR52 after designated review
+of `1aa6192`.
 L5: prior LP-05 final export hash is
 `43def37279e5321d2d0c81e0538d962fab0b14d7c9b4796af375fc1ef0556689`;
 primary audited 42 assistant messages, 37 read/25 grep and no scope deviations.

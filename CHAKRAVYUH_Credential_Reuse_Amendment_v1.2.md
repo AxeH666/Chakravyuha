@@ -9,7 +9,12 @@ implementation proof pending. Product still uses one-use credentials.**
 > and is not changed requirement text; adoption evidence, bounded limits and the
 > exact reviewed head are in `docs/performance/lp04/integration.md` and
 > `LIMITATIONS.md`. Full v1.0 acceptance remains INCOMPLETE. This note also
-> covers the "Current evidence and authority boundary" block later in this file.
+> covers the "Current evidence and authority boundary" block later in this file,
+> including ``Product integration is NOT TESTED``, and the item list below. In
+> that list item 3's backup/restore clause and item 6's matched full-request
+> measurement are **NOT COMPLETE**; the reusable path is nevertheless the merged
+> product default, and both remain required before quota adoption and full
+> acceptance.
 
 Record: AMEND-LP04-20261027. This is a narrow scope amendment to the locked
 v1.0 specification and decision register, alongside execution amendment v1.1.
