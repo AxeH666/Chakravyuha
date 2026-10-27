@@ -4,7 +4,6 @@ import atexit
 import http.client
 import json
 import re
-from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 
 import psycopg
@@ -15,10 +14,11 @@ from chakravyuh.business import ACTIONS, SCOPES, baseline_allowed, read_body
 from chakravyuh.evidence import canonical
 from chakravyuh.sessions import Denied, IDENTITIES, fingerprint
 from chakravyuh.runtime import RuntimeFailure
-from runtime.transport import TLSServer
+from chakravyuh.transport_budget import HTTPSPool
+from runtime.transport import TLSServer, PersistentHandler
 
 
-class Handler(BaseHTTPRequestHandler):
+class Handler(PersistentHandler):
     timeout = 2
 
     def handle_call(self):
@@ -93,7 +93,8 @@ class Handler(BaseHTTPRequestHandler):
         if self.server.pressure:
             status, value, _ = request(self.server.crypto_context, 'authorizer', 'POST', '/perform',
                 body=json.dumps({'operation': operation, 'capability': capabilities[0], 'payload': body}),
-                headers={'Content-Type': 'application/json'}, unix_path='/run/data-rpc/executor.sock')
+                headers={'Content-Type': 'application/json'}, unix_path='/run/data-rpc/executor.sock',
+                pool=self.server.executor_pool)
             if status != 200 or set(value) != {'effect'}:
                 raise ValueError('data executor denied or unknown')
             row = value['effect']
@@ -137,6 +138,11 @@ if __name__ == "__main__":
     server.crypto_context = tls_context("/run/keys", "business")
     server.policy = Policy(server.crypto_context, server.revision)
     atexit.register(server.policy.close)
+    if server.pressure:
+        server.executor_pool = HTTPSPool('authorizer', 8443, server.crypto_context,
+            unix_path='/run/data-rpc/executor.sock', max_size=2,
+            idle_seconds=.3, max_age=20, max_uses=32)
+        atexit.register(server.executor_pool.close)
     if not server.pressure:
         server.pool = ConnectionPool(kwargs={"host": "/run/business-pg", "dbname": "company", "user": config["db_role"],
             "password": Path("/run/keys/business.password").read_text().strip(), "connect_timeout": 2,

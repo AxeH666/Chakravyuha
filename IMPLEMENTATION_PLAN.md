@@ -1235,3 +1235,22 @@ observation and total versus live rows; prototype availability/history and
 evidence follow-ups are explicitly deferred in Future Work. Final pushed-head
 review of these documentation changes is required before merge. PA-07 owner
 disposition was presented; no answer or scope amendment is inferred.
+
+### LP-04 research merged; LP-05 started — 27 October 2026
+
+PR49 merged as `07b1637694213b4511da7dbfb742033ce49dd699`. Final designated
+OpenRouter review: PASS-with-non-blocking-findings at
+`102d1a7b17a12b6ed0cb348521bf0d7424d52893`; 13 assistant messages, 14 read /
+13 grep / 2 glob calls, no scope deviations or delegation. Full prior corrected
+review at `37fdd56` and final documentation review are preserved. The public
+[review record](https://github.com/AxeH666/Chakravyuha/pull/49#issuecomment-6441088794)
+distinguishes research merge from DO NOT ADOPT under current scope.
+Eight private fixture directories and review proof were archived with 11,700
+entries / 729,482,924 bytes and verified SHA-256 inventory. Owned resources
+were absent, main verified, and merged remote/local branch/worktree removed.
+PA-07 decision has been presented; no owner answer inferred.
+
+LP-05 now starts from that merged main on `perf/lp05-internal-http`, with
+protocol-preserving bounded internal HTTP reuse. Active work; no native
+regression, performance improvement or merge-readiness claim yet. See
+[LP-05 transport contract](docs/performance/lp05.md).

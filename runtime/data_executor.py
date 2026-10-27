@@ -7,7 +7,6 @@ resource and payload inside the actual effect transaction.
 
 import json
 import re
-from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 
 import psycopg
@@ -15,10 +14,10 @@ from psycopg_pool import ConnectionPool
 
 from chakravyuh.authorization import peer
 from chakravyuh.evidence import canonical
-from runtime.transport import UnixTLSServer
+from runtime.transport import UnixTLSServer, PersistentHandler
 
 
-class Handler(BaseHTTPRequestHandler):
+class Handler(PersistentHandler):
     timeout = 1
 
     def do_POST(self):
@@ -68,6 +67,7 @@ class Handler(BaseHTTPRequestHandler):
 
 class Server(UnixTLSServer):
     max_workers = 2
+    max_connections = 4
 
 
 def create(context, scope):

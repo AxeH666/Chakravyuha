@@ -209,17 +209,24 @@ class HTTPSPool:
     deadline as DNS/TLS/body I/O. Idle connections have no live request deadline.
     Connection reuse never establishes that a database/Vault effect was fenced.
     """
-    def __init__(self, host, port, context, *, max_size=3):
+    def __init__(self, host, port, context, *, max_size=3, unix_path=None,
+                 idle_seconds=2, max_age=30, max_uses=64):
         if type(max_size) is not int or not 1 <= max_size <= 3:
             raise ValueError('bounded pool size required')
+        if not (0 < idle_seconds <= 2 and 0 < max_age <= 30
+                and type(max_uses) is int and 1 <= max_uses <= 64):
+            raise ValueError('bounded connection lifetime required')
         self.host, self.port, self.context = host, port, context
+        self.unix_path = unix_path
+        self.idle_seconds, self.max_age, self.max_uses = idle_seconds, max_age, max_uses
         self.slots = threading.BoundedSemaphore(max_size)
         self.admission = threading.BoundedSemaphore(max_size + 8)
         self.lock = threading.Lock()
         self.idle, self.closed = [], False
 
-    def matches(self, host, port, context):
-        return (host, port) == (self.host, self.port) and context is self.context
+    def matches(self, host, port, context, unix_path=None):
+        return ((host, port, unix_path) == (self.host, self.port, self.unix_path)
+                and context is self.context)
 
     @contextmanager
     def connection(self, timeout):
@@ -239,7 +246,7 @@ class HTTPSPool:
                     candidate = self.idle.pop()
                     conn, born, returned, uses = candidate
                     try:
-                        ready = (now - born < 30 and now - returned < 2 and uses < 64
+                        ready = (now - born < self.max_age and now - returned < self.idle_seconds and uses < self.max_uses
                             and conn.sock is not None and not conn.sock.pending()
                             and not select.select([conn.sock], [], [], 0)[0])
                     except (OSError, ValueError): ready = False
@@ -249,7 +256,8 @@ class HTTPSPool:
                     conn.close()
             if connection is None:
                 connection = HTTPSConnection(self.host, self.port, context=self.context,
-                    timeout=deadline.remaining(), family=socket.AF_INET, deadline=deadline)
+                    timeout=deadline.remaining(), family=socket.AF_INET, deadline=deadline,
+                    unix_path=self.unix_path)
                 entry = (connection, time.monotonic(), 0, 0)
             else:
                 connection.deadline = deadline

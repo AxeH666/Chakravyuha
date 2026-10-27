@@ -5,6 +5,7 @@ import json
 import re
 import ssl
 import socket
+from contextlib import closing
 from pathlib import Path
 
 from chakravyuh.sessions import Denied
@@ -49,16 +50,26 @@ def peer(connection):
     return dict(item for group in connection.getpeercert().get("subject", ()) for item in group).get("commonName")
 
 
-def request(context, host, method, path, *, port=8443, headers=None, body=None, strict_json=True, timeout=.8, unix_path=None):
+def request(context, host, method, path, *, port=8443, headers=None, body=None,
+            strict_json=True, timeout=.8, unix_path=None, pool=None):
     # The actual local Python/OPA upstream listeners are IPv4, including when
     # the owned network has IPv6 for prohibited-path tests. Select their real
     # listener family instead of spending the whole deadline on a dead AAAA.
-    connection = HTTPSConnection(host, port, context=context, timeout=timeout, unix_path=unix_path, family=socket.AF_INET)
-    try:
+    if pool is not None and not pool.matches(host, port, context, unix_path):
+        raise ValueError('pooled endpoint identity mismatch')
+    lease = (pool.connection(timeout) if pool is not None else
+             closing(HTTPSConnection(host, port, context=context, timeout=timeout,
+                                     unix_path=unix_path, family=socket.AF_INET)))
+    with lease as connection:
         connection.request(method, path, body=body, headers=headers or {})
         response = connection.getresponse()
+        lengths = response.headers.get_all('Content-Length', [])
+        if pool is not None and (len(lengths) != 1 or not re.fullmatch(r'[0-9]{1,5}', lengths[0])
+                or int(lengths[0]) > 16384 or response.headers.get_all('Transfer-Encoding')
+                or response.headers.get_all('Trailer')):
+            raise ValueError('ambiguous pooled response framing')
         payload = response.read(16385)
-        if len(payload) > 16384:
+        if len(payload) > 16384 or (pool is not None and len(payload) != int(lengths[0])):
             raise ValueError("bounded response exceeded")
         try:
             value = json.loads(payload)
@@ -69,8 +80,6 @@ def request(context, host, method, path, *, port=8443, headers=None, body=None, 
         if not isinstance(value, dict):
             raise ValueError("invalid response shape")
         return response.status, value, dict(response.getheaders())
-    finally:
-        connection.close()
 
 
 class Policy:
