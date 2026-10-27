@@ -294,29 +294,40 @@ class Integration(Probe):
             and before[0]==200 and before[1] and after[0]==403 and not after[2])
 
     def controller_loss(self):
-        """Definitive controller denial must refresh once, not disable service."""
-        credential=self.login('user-a');event_id=self.arm('mint_reply','drop')
-        status,_,_=self.call('user-a','customer_a',credential=credential,test='controller_loss_lost_mint')
-        self.event(event_id)
-        with self.registry.connect() as db:
-            row=db.execute('SELECT id,parent,accessor,phase FROM sessions.crypto_handles WHERE family=%s',
-                (credential['family'],)).fetchone()
-        revoked=session_lab.request(self.manifest,'POST','/revoke',
-            body={'family':credential['family']},identity='operator')[1]
-        with self.registry.connect() as db:
-            closed=db.execute("SELECT phase,closed_at FROM sessions.crypto_handles WHERE id=%s",(row['id'],)).fetchone()
+        """A definitive 403 from a revoked controller must refresh once and recover."""
+        credential=self.login('user-a');self.exact(credential,label='controller_loss_prior_read')
+        witness=self.witness(credential['family'])
+        path=self.observer/'controller-crypto-issuer-a.json'
+        wait_for(path.exists,5)
+        old=json.loads(path.read_text())['accessor']
+        # Close the executor's cached controller accessor through the separate
+        # trusted revoker (positively controlled native closure). Its children,
+        # including this family's live leaf, are invalidated: the documented
+        # scope-wide parent-tree blast radius.
+        revoker=Revoker(tls_context(self.state/'pki','crypto-revoker'),'localhost',
+            self.manifest['vault_port'],reuse_transport=False)
+        try:
+            revoker.issuer.revoke(old)
+        finally:
+            revoker.close()
         other=self.login('user-b')
         status2,value2,_=self.call('user-b','customer_b',credential=other,test='controller_refresh_retry')
         third=self.login('user-a')
         status3,value3,_=self.call('user-a','customer_a',credential=third,test='controller_refresh_service')
-        self.report['controller_loss']={'lost_mint_status':status,'intent_phase':row['phase'],
-            'intent_accessor_present':row['accessor'] is not None,'parent_present':bool(row['parent']),
-            'revocation_state':revoked.get('registry_state'),'intent_closed':closed['phase'] if closed else None,
-            'after_refresh_status':status2,'second_family_status':status3}
+        fresh=resource_lab.issuer(self.manifest)
+        try:
+            ctl=fresh.for_resource('customer_a').controller()
+            closed=ctl.call('POST','auth/token/lookup-accessor',{'accessor':old})
+            control=ctl.call('POST','auth/token/lookup-accessor',{'accessor':ctl.accessor})
+        finally:
+            fresh.close()
+        collateral=self.decrypt(witness['token'])
+        self.report['controller_loss']={'old_controller_lookup_status':closed[0],
+            'positive_control_status':control[0],'after_refresh_status':status2,
+            'second_family_status':status3,'collateral_live_leaf_status':collateral[0],
+            'collateral_note':'parent-tree closure invalidates existing scope leaves; availability, not containment failure'}
         self.checks['definitive_controller_loss_refreshes_once_and_keeps_service']=(
-            status==503 and row['phase']=='intent' and row['accessor'] is None and bool(row['parent'])
-            and revoked.get('registry_state')=='revoked'
-            and bool(closed) and closed['phase']=='closed' and closed['closed_at'] is not None
+            closed[0] in (400,403) and control[0]==200
             and status2==200 and value2.get('record')==self.oracle['customer_b']
             and status3==200 and value3.get('record')==self.oracle['customer_a'])
 

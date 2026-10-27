@@ -78,6 +78,21 @@ def call(self, method, path, *args, **kwargs):
     return result
 
 
+original_login = Client.login
+
+
+def login(self, actor):
+    value = original_login(self, actor)
+    if actor.startswith('crypto-issuer-'):
+        # Private witness: the executor's current controller accessor, used to
+        # prove definitive-controller-loss recovery. Never public evidence.
+        write(ROOT, 'controller-' + actor + '.json',
+              {'accessor': value['accessor'], 'policies': value.get('policies')})
+    return value
+
+
+Client.login = login
+
 original_acquire = CredentialManager.acquire
 
 
