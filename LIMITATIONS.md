@@ -1309,3 +1309,24 @@ gate recorded; the owner-approved progress rule permits LP-03 to continue
 because the failing path is a pre-existing margin, not a security boundary —
 no permission-result caching, no authority change, revocation drains
 verified by resource_fault_probe/session_probe.
+
+LP-03 SQL round-trip scope — 27 October 2026. LP-03 removes SQL round trips
+inside existing transactions; it does not remove transactions, so commit
+counts, durable evidence and the revocation fence are unchanged by design
+(`db.commit` stayed at 15.5 commits per protected client request in the traced
+cohort). The
+published LP-03 record is a **fixture-only paired measurement**
+(`resource` topology, concurrency 1, count 100 per route variant), and its
+SQL-call figures come from the owner's diagnostic wrapper spans, not from
+independent custody. Limits carried forward: the LP-02 full-scale
+`resource_probe` pool-margin gate remains **FAILED** and was not
+re-adjudicated by LP-03 (the changed path is covered by `session_lab
+core-verify`, `authorization_probe`, `resource_fault_probe` and
+`session_probe`, all PASS at `f3f4e9d`); the authorization fixture's own
+overhead target still reports FAIL in its fixture-only scope, unchanged from
+before this component. Affected requirements: plan §5 LP-03 "native
+regressions" (met by the session/authorization/resource probes) and any LP-07
+cohort acceptance (still blocked by the pool-margin root cause). Impact: no
+qualified latency claim, no G16 result and no acceptance verdict follows from
+LP-03. Status: component tests and probes PASS; LP-07 and independent custody
+remain NOT TESTED.

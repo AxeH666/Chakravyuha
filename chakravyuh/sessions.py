@@ -46,11 +46,22 @@ class Registry:
         return self.pool.connection() if self.pool else psycopg.connect(**self._connection_options())
 
     @staticmethod
-    def audit(connection, principal, outcome, status, action):
+    def audit(connection, principal, outcome, status, action, context=None):
         # This durable outbox contains no credential, cookie, CSRF token or body.
         correlation = uuid.uuid4().hex
-        connection.execute("INSERT INTO sessions.audit (subject, outcome, status, action, correlation_id) VALUES (%s,%s,%s,%s,%s)",
-                           (principal if principal in IDENTITIES else "negative_probe", outcome, status, action, correlation))
+        subject = principal if principal in IDENTITIES else "negative_probe"
+        if context is None:
+            # Session fixtures without the optional authorization metadata keep
+            # their original schema and statement (no migration required).
+            connection.execute("INSERT INTO sessions.audit (subject, outcome, status, action, correlation_id) VALUES (%s,%s,%s,%s,%s)",
+                               (subject, outcome, status, action, correlation))
+        else:
+            # Closed decision context is written by the same INSERT as the
+            # decision row, so there is no committed row whose context is still
+            # missing.
+            connection.execute("INSERT INTO sessions.audit (subject, outcome, status, action, correlation_id, context) "
+                               "VALUES (%s,%s,%s,%s,%s,%s::jsonb)",
+                               (subject, outcome, status, action, correlation, json.dumps(context)))
         return correlation
 
     @staticmethod
@@ -80,25 +91,22 @@ class Registry:
 
     def _locked(self, connection, token, *, exclusive=False, csrf=None):
         hashed = fingerprint(token)
-        identity = connection.execute("SELECT c.family,f.principal FROM sessions.credentials c "
-                                      "JOIN sessions.families f ON f.id=c.family WHERE c.digest=%s", (hashed,)).fetchone()
-        if not identity:
+        # One server-side function performs the same live principal -> family
+        # lock order, re-reads and post-wait expiry checks in the caller's own
+        # transaction. It is SECURITY INVOKER, so it adds no privilege; a
+        # deniable credential state is its only 28000 error and database
+        # failures still propagate as unavailable (fail closed).
+        try:
+            row = connection.execute("SELECT * FROM sessions.lock_identity(%s,%s)",
+                                     (hashed, exclusive)).fetchone()
+        except psycopg.errors.InvalidAuthorizationSpecification:
+            raise Denied("credential denied") from None
+        if row is None:
             raise Denied("credential denied")
-        # All operations use principal -> family lock order, including disable.
-        principal = connection.execute("SELECT * FROM sessions.principals WHERE id=%s FOR SHARE", (identity["principal"],)).fetchone()
-        lock = "FOR UPDATE" if exclusive else "FOR SHARE"
-        family = connection.execute("SELECT *,expires_at>clock_timestamp() AS unexpired FROM sessions.families WHERE id=%s " + lock,
-                                    (identity["family"],)).fetchone()
-        credential = connection.execute("SELECT *,expires_at>clock_timestamp() AS unexpired FROM sessions.credentials WHERE digest=%s", (hashed,)).fetchone()
-        family_unexpired = connection.execute("SELECT %s > clock_timestamp() AS valid", (family["expires_at"],)).fetchone()["valid"]
-        if (not principal["enabled"] or principal["epoch"] != family["principal_epoch"]
-                or family["state"] != "active" or not family_unexpired or not credential["unexpired"]
-                or credential["revoked"] or credential["epoch"] != family["epoch"]):
-            raise Denied("credential denied")
-        if csrf is not None and not hmac.compare_digest(fingerprint(csrf), credential["csrf_digest"]):
+        if csrf is not None and not hmac.compare_digest(fingerprint(csrf), row["csrf_digest"]):
             raise Denied("CSRF denied")
-        return {"principal": principal["id"], "role": principal["role"], "session_id": credential["id"],
-                "family": family["id"], "epoch": family["epoch"]}
+        return {"principal": row["principal"], "role": row["role"], "session_id": row["session"],
+                "family": row["family"], "epoch": row["epoch"]}
 
     @contextmanager
     def guard(self, token, csrf=None):

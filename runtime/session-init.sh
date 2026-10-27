@@ -28,6 +28,7 @@ CREATE TABLE sessions.operations (
 CREATE TABLE sessions.audit (
   sequence bigserial PRIMARY KEY, subject text NOT NULL, outcome text NOT NULL,
   status integer NOT NULL, action text NOT NULL, correlation_id text NOT NULL,
+  context jsonb NOT NULL DEFAULT '{}',
   created_at timestamptz NOT NULL DEFAULT clock_timestamp(), receipt jsonb
 );
 CREATE TABLE sessions.delivery (singleton boolean PRIMARY KEY DEFAULT true CHECK(singleton), next_sequence bigint NOT NULL);
@@ -38,4 +39,81 @@ SELECT key,value->>'digest',value->>'role' FROM jsonb_each(:'fixture'::jsonb);
 GRANT USAGE ON SCHEMA sessions TO session_service;
 GRANT SELECT,INSERT,UPDATE ON ALL TABLES IN SCHEMA sessions TO session_service;
 GRANT USAGE,SELECT ON ALL SEQUENCES IN SCHEMA sessions TO session_service;
+-- LP-03: one finite live-lock read replaces four client round trips in the
+-- guarded path. It runs as the caller (SECURITY INVOKER), so it adds no
+-- privilege; it keeps the principal -> family lock order, judges expiry with
+-- database time after the family lock wait, and raises SQLSTATE 28000 only
+-- for a deniable credential state. CSRF binding stays in the caller.
+CREATE FUNCTION sessions.lock_identity(p_digest text, p_exclusive boolean)
+RETURNS TABLE (principal text, role text, session text, family text, epoch bigint, csrf_digest text)
+LANGUAGE plpgsql
+SECURITY INVOKER
+SET search_path = pg_catalog
+AS $function$
+DECLARE
+  v_principal text;
+  v_family text;
+  v_role text;
+  v_enabled boolean;
+  v_principal_epoch bigint;
+  v_family_epoch bigint;
+  v_family_principal_epoch bigint;
+  v_family_state text;
+  v_family_expires timestamptz;
+  v_session text;
+  v_credential_epoch bigint;
+  v_credential_expires timestamptz;
+  v_revoked boolean;
+  v_csrf_digest text;
+BEGIN
+  SELECT c.family, f.principal INTO v_family, v_principal
+    FROM sessions.credentials c
+    JOIN sessions.families f ON f.id = c.family
+   WHERE c.digest = p_digest;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'credential denied' USING ERRCODE = '28000';
+  END IF;
+  SELECT p.enabled, p.role, p.epoch INTO v_enabled, v_role, v_principal_epoch
+    FROM sessions.principals p
+   WHERE p.id = v_principal
+     FOR SHARE;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'credential denied' USING ERRCODE = '28000';
+  END IF;
+  IF p_exclusive THEN
+    SELECT f.epoch, f.principal_epoch, f.state, f.expires_at
+      INTO v_family_epoch, v_family_principal_epoch, v_family_state, v_family_expires
+      FROM sessions.families f
+     WHERE f.id = v_family
+       FOR UPDATE;
+  ELSE
+    SELECT f.epoch, f.principal_epoch, f.state, f.expires_at
+      INTO v_family_epoch, v_family_principal_epoch, v_family_state, v_family_expires
+      FROM sessions.families f
+     WHERE f.id = v_family
+       FOR SHARE;
+  END IF;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'credential denied' USING ERRCODE = '28000';
+  END IF;
+  SELECT c.id, c.epoch, c.expires_at, c.revoked, c.csrf_digest
+    INTO v_session, v_credential_epoch, v_credential_expires, v_revoked, v_csrf_digest
+    FROM sessions.credentials c
+   WHERE c.digest = p_digest;
+  IF NOT FOUND
+     OR NOT v_enabled
+     OR v_principal_epoch <> v_family_principal_epoch
+     OR v_family_state <> 'active'
+     OR v_family_expires <= clock_timestamp()
+     OR v_credential_expires <= clock_timestamp()
+     OR v_revoked
+     OR v_credential_epoch <> v_family_epoch THEN
+    RAISE EXCEPTION 'credential denied' USING ERRCODE = '28000';
+  END IF;
+  RETURN QUERY SELECT v_principal, v_role, v_session, v_family, v_family_epoch, v_csrf_digest;
+END
+$function$;
+ALTER FUNCTION sessions.lock_identity(text, boolean) OWNER TO session_service;
+REVOKE ALL ON FUNCTION sessions.lock_identity(text, boolean) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION sessions.lock_identity(text, boolean) TO session_service;
 SQL

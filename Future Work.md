@@ -1012,3 +1012,47 @@ reconciliation — conservative for unknown authority; a follow-up could close
 definite no-authority prepare failures. (L10/N10) shared TLS fixture helper
 for the transport tests. Status **DEFERRED**; not blocking; no acceptance
 claim.
+
+LP-03 designated independent review — **BLOCKED** (27 October 2026, external
+access restriction). LP-03 (SQL round trips) is implemented, tested and
+measured at `2785f7c`, pushed as PR48 at `18300f4`, and deliberately
+**unmerged**. The mandatory designated reviewer
+`fireworks-ai/accounts/fireworks/routers/deepseek-v4p1-flash-1017-spot`
+returns `Account mohaddis-ysm7-fwmtni is suspended, possibly due to reaching
+the monthly spending limit or failure to pay past invoices` on two attempts;
+no review content was produced. What remains: obtain the designated review of
+the exact final pushed head (and re-generate the head proof if the head moves),
+then resolve any blocking finding and rerun the checks relevant to the change.
+Why necessary: repository rules require independent review before merge and
+specifically forbid self-review or an undeclared substitute reviewer; LP-04
+adoption additionally requires this reviewer's assessment (PA-07).
+Affected requirements: plan §5 LP-03 gate; LP-04 adoption gate; any later
+component in this program. Prerequisites: owner action in PA-09 (restore the
+Fireworks account, or explicitly designate and record a replacement
+independent reviewer). Status **RESOLVED-BY-OWNER, review rerun** (PA-09 answer, 27 October 2026):
+the owner moved the designated reviewer to the equivalent OpenRouter route
+`openrouter/deepseek/deepseek-v4.1-flash-1017` (same DeepSeek V4.1 Flash 1017
+model) instead of restoring Fireworks billing. The review is re-run at the
+exact final pushed head under the unchanged independence basis (separate
+session, read-only tools, shared GitHub account not treated as a human
+reviewer). The blocked attempt and its two empty reviewer sessions remain
+recorded above and privately; the earlier "no substitute model" statement is
+superseded only in the sense that the same designated model is now reached
+through a different provider. No latency, G16 or acceptance claim follows.
+
+LP-03 residual low findings — **DEFERRED** (27 October 2026, second designated
+review). (N5) The native "credential expiry during a family lock wait" check
+proves a real family lock, a real expiry and a post-commit re-read, but does
+not assert `pg_locks`/`pg_blocking_pids` evidence that the guarded call was
+blocked for the whole hold, and its 0.2 s hold sits close to the 500 ms
+`lock_timeout` under load. What remains: assert an ungranted waiter lock from
+the holder's transaction (or measure blocked time) and widen the hold margin.
+(N6) The crash table's programmer/schema-error row is correct by construction
+(`psycopg.ProgrammingError` is not caught by the narrow `28000` handler) but
+has no unit pin. Why necessary: turns the F2 proof from "strong probability"
+into a deterministic native observation before LP-04 relies on the guarded
+path. Affected requirements: plan §5 LP-03 native regressions (met in
+substance); LP-04. Prerequisites: the next probe/test change, which also
+changes the measured source hashes, so it must be re-measured with its own
+paired cohort. Status **DEFERRED** — non-blocking, no acceptance or latency
+claim affected.

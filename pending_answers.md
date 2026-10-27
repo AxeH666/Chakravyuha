@@ -116,3 +116,35 @@ empty scaffolding dirs are daemon-managed. Native work resumed after verified
 engine health. The earlier "will not prune images/containers/volumes of other
 projects" sentence in the first PA-08 entry described the pre-approval state
 and is superseded by this supplement.
+
+PA-09 — OPEN, 27 October 2026. LP-03 (SQL round trips) is implemented, tested
+and measured at `2785f7c`, docs recorded at `18300f4`, and pushed as PR48
+(`perf/lp03-sql-round-trips`, base `241ee9a`). The mandatory independent
+designated review cannot run: the designated reviewer model
+`fireworks-ai/accounts/fireworks/routers/deepseek-v4p1-flash-1017-spot`
+returns `Account mohaddis-ysm7-fwmtni is suspended, possibly due to reaching
+the monthly spending limit or failure to pay past invoices` on two attempts
+(OpenCode subagent sessions `ses_e84233b03ffedTt2FPuvjbswq3` and
+`ses_e84231cd2ffeKBX645i8u5rtuN`, empty content). Answer needed: restore
+billing/access for that Fireworks account, or explicitly designate a
+replacement independent reviewer/model and confirm how its independence is
+recorded. Why it matters: repository rules require independent review of the
+exact final pushed head before merge, and LP-04 adoption separately requires
+the designated reviewer's assessment (PA-07). What can proceed safely: nothing
+further is being merged — PR48 stays open and unmerged, the branch and
+worktree are retained, and no substitute model has been used or will be used
+without this answer. Do not record credentials here.
+
+PA-09 — ANSWERED, 27 October 2026 (owner message). The owner reports the
+Fireworks account is out of credit and directs that the designated reviewer
+be changed to the equivalent OpenRouter model, using OpenRouter credits:
+`openrouter/deepseek/deepseek-v4.1-flash-1017`. This is the same DeepSeek V4.1
+Flash 1017 model the suspended Fireworks spot router served, so the designated
+model is unchanged in substance and only the provider route changes.
+Independence basis is unchanged and re-recorded: a separate reviewer session
+with read-only tools (read/grep/glob only, no shell/execute/edit/delegation),
+reviewing the exact final pushed head, with the shared GitHub account
+explicitly not treated as a human reviewer identity. No credentials are
+recorded here or in the repository; OpenRouter credits are used only through
+the local OpenCode configuration. Scope: the LP-03 review (and later LP-04
+assessment under PA-07) now use this route.
