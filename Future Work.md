@@ -1212,7 +1212,8 @@ Historical disposition: the pre-reversal PA-07 rejection was superseded by the
 owner's explicit reversal and merged amendment v1.2 (PR51); LP-04 integration
 merged as PR52. The LP-04 follow-ups above remain bounded limitations of the
 merged component, not items that reopen the rejected decision. LP-06 capacity
-numbers were measured on the one-use path before integration.
+numbers were measured on the merged reusable
+(`family-transit-v1`) path; cold mint/lookup is included.
 PR50 final review passed at `5896121`; merged `6ed6d8e`, archive and cleanup
 verified. Earlier review-required wording is historical. LP-06/07 own mixed-load
 worker-saturation measurements. The other three low LP-05 items belong to a
