@@ -292,17 +292,32 @@ def failures(p):
     runtime.run('docker', 'restart', authorizer)
     after = runtime.ensure_owned(p.manifest, authorizer)['State']['StartedAt']
     p.checks['trusted_executor_actually_restarted'] = before != after
-    with p.registry.connect() as db:
-        pending_pre = [r['id'] for r in db.execute('SELECT id FROM sessions.operations WHERE family=%s AND closed_at IS NULL', (credential['family'],))]
-    # This immediate sample can precede startup recovery. It is a journal
-    # observation, never evidence that authority survived.
-    p.checks['pre_fencing_journal_rows_visible_after_restart_start'] = set(pending_pre) == set(pending_before)
-    def fenced():
+    def open_operations():
         with p.registry.connect() as db:
-            return db.execute('SELECT count(*) AS n FROM sessions.operations '
-                'WHERE family=%s AND closed_at IS NULL', (credential['family'],)).fetchone()['n'] == 0
+            return [r['id'] for r in db.execute('SELECT id FROM sessions.operations '
+                'WHERE family=%s AND closed_at IS NULL', (credential['family'],))]
+    def running():
+        return runtime.ensure_owned(p.manifest, authorizer)['State']['Running']
+    # With sealed Vault, a non-empty reusable inventory prevents verified
+    # startup recovery, so the executor must exit closed; an empty inventory
+    # lets it fence old operations without Vault. Both are acceptable; serving
+    # with unresolved authority is not.
     try:
-        wait_for(fenced, 20)
+        wait_for(lambda: not running() or not open_operations(), 20)
+    except runtime.RuntimeFailure:
+        pass
+    sealed_running = running()
+    p.report['sealed_executor_restart'] = {'executor_running': sealed_running,
+        'open_operations': len(open_operations())}
+    p.checks['sealed_restart_fences_or_fails_closed_without_output'] = (
+        (not sealed_running) or not open_operations())
+    vault_lab.unseal(p.manifest)
+    if not sealed_running:
+        # Explicit owner recovery, never automatic unseal or service before
+        # inventory closure.
+        runtime.run('docker', 'restart', authorizer)
+    try:
+        wait_for(lambda: running() and not open_operations(), 20)
     except runtime.RuntimeFailure:
         pass
     with p.registry.connect() as db:
@@ -314,7 +329,6 @@ def failures(p):
     p.checks['dependency_state_never_claims_containment_before_closure'] = (
         (revoked.get('registry_state') == 'revoking' and revoked.get('active_operations') == len(pending))
         or (revoked.get('registry_state') == 'revoked' and not pending and live_handles == 0))
-    vault_lab.unseal(p.manifest)
     from chakravyuh import resource_lab
     for operation in pending:
         resource_lab.reconcile(p.manifest, operation)
