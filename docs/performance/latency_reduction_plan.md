@@ -7,10 +7,11 @@ the specific risk exception; scope review and LP-04 integration are merged
 (PR51/PR52). LP-06's finite quota comparison is complete; LP-07 continues.**
 
 Owner approval supersedes the draft's general planning-only/stop language.
-LP-04's changed protocol still requires the amendment's explicit evidence and
-review gates before normal-path adoption. The original proposal below is
-retained as the decision basis; it is not a claim that scope review, integration
-or qualification is complete. See the [execution record](execution.md).
+At this draft stage LP-04's changed protocol still required the amendment's
+explicit evidence and review gates. It was later reviewed and merged (PR51/PR52)
+under the owner's PA-10(a) decision; the original proposal below remains the
+decision basis. Full acceptance and LP-07 qualification remain incomplete. See
+the [execution record](execution.md).
 
 Source inspected: `5e1822e36a76afd64a23b5e3c56ebfafec1796ae` on `main`. There is one worktree and no active feature branch. Existing performance research and the documentation-map edit remain uncommitted. This planning task writes only this document; it does not alter the historical reports, exported ZIP, source, tests, configuration or acceptance criteria.
 

@@ -2,7 +2,8 @@
 
 Research date: **26 October 2026**. Measured product source: **`5e1822e36a76afd64a23b5e3c56ebfafec1796ae`**.
 
-This directory records the investigation requested by the owner. It does not authorize implementation, revise the locked specification, or turn diagnostic results into acceptance passes. No architecture has been selected.
+This directory records the investigation requested by the owner. It does not authorize implementation, revise the locked specification, or turn diagnostic results into acceptance passes. This is a research-era snapshot; later sections record the approved latency
+program and merged components.
 
 | Record | Purpose |
 |---|---|

@@ -207,7 +207,8 @@ and adoption gates. The designated reviewer must assess the amended contract
 and final integrated implementation. No review or native integration PASS is
 implied by the owner's direction. Ordinary development continues without asking
 again for this same risk preference. Any additional material scope change needs
-its own explicit decision. LP-06 is set aside while this change is prioritized.
+its own explicit decision. LP-06 was later refreshed onto merged main and is
+PR53; the earlier set-aside statement is historical.
 
 ## PA-10 — LP-04 adoption-gate disposition vs merged reusable default
 
