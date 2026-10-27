@@ -1,5 +1,14 @@
 # Latency program execution record
 
+> **Historical narrative notice, 27 October 2026.** Later sections that
+> describe PA-07 as open or pending, the product as one-use, or LP-04
+> integration as unmerged are historical stages. The owner reversed PA-07;
+> amendment v1.2 merged (PR51) and LP-04 integration merged (PR52,
+> `dd5062d`) under execution amendment v1.1 (EA-01), which permits component
+> merge with bounded documented failures while keeping them failed. Current
+> status and evidence: `docs/performance/lp04/integration.md`. Full v1.0
+> acceptance remains INCOMPLETE.
+
 26 October 2026 (Asia/Kolkata). **LP-00 harness validated; no optimization measured.**
 
 Owner approved the program in PA-06. LP-04 prototype is authorized, adoption is

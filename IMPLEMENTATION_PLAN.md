@@ -1,5 +1,14 @@
 # CHAKRAVYUH complete local PoC — implementation plan
 
+> **Historical narrative notice, 27 October 2026.** Later sections that
+> describe PA-07 as open or pending, the product as one-use, or LP-04
+> integration as unmerged are historical stages. The owner reversed PA-07;
+> amendment v1.2 merged (PR51) and LP-04 integration merged (PR52,
+> `dd5062d`) under execution amendment v1.1 (EA-01), which permits component
+> merge with bounded documented failures while keeping them failed. Current
+> status and evidence: `docs/performance/lp04/integration.md`. Full v1.0
+> acceptance remains INCOMPLETE.
+
 26 October2026 current work: local branch `fix/drona-delete-first-recovery`
 adds recovery after the owner's explicit removal of the rejected credential.
 The new credential is privately stored and differs from the removed key; format

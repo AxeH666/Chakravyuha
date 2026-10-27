@@ -15,6 +15,16 @@ implementation proof pending. Product still uses one-use credentials.**
 > measurement are **NOT COMPLETE**; the reusable path is nevertheless the merged
 > product default, and both remain required before quota adoption and full
 > acceptance.
+>
+> **Authority for component merge with open items:** execution amendment v1.1
+> (EA-01, 25 October 2026, explicitly owner-authorized) supersedes the rule that
+> unresolved component failures prevent dependent implementation/merge and
+> permits proceeding with bounded documented limitations while preserving each
+> failed result and follow-up. LP-04 component merge relied on EA-01, not on a
+> claim that any v1.2 adoption item passed. If the owner intends v1.2's "all
+> seven items" to bar component merge, that requires an explicit superseding
+> decision; this note does not assert otherwise. Full acceptance stays
+> INCOMPLETE.
 
 Record: AMEND-LP04-20261027. This is a narrow scope amendment to the locked
 v1.0 specification and decision register, alongside execution amendment v1.1.
