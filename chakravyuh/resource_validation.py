@@ -128,6 +128,15 @@ def repeated_revocations(p, trials):
                         barrier.execute('COMMIT')
                     status, value, _ = effect.result(timeout=5)
                     revoked = revoke.result(timeout=5)[1]
+                    registry_reply_ms = (time.monotonic_ns() - started) / 1e6
+                    closure_proof = None
+                    if p.manifest.get('credential_protocol'):
+                        from chakravyuh.response_lab import RevocationVerifier
+                        verifier = RevocationVerifier(p.manifest, p.registry, {credential['family']:credential})
+                        try:
+                            closure_proof = verifier(credential['family'])
+                        finally:
+                            verifier.issuers.close()
                     elapsed = (time.monotonic_ns() - started) / 1e6
                     good_status, good_value, _ = legitimate.result(timeout=5)
                     denied, denied_value, _ = p.call('user-a', 'customer_a', credential=credential, test='post_revocation')
@@ -137,18 +146,20 @@ def repeated_revocations(p, trials):
                     rows.append({'trial': trial, 'method': method, 'actual_effect_wait_observed': True, 'actual_revoke_wait_observed': True,
                         'effect_status': status, 'effect_exact': value.get('record') == p.oracle['customer_a'],
                         'registry_state': revoked['registry_state'], 'active_operations': revoked['active_operations'],
-                        'revoke_wall_ms': elapsed, 'post_revoke_status': denied, 'post_revoke_record_present': 'record' in denied_value,
+                        'registry_reply_ms': registry_reply_ms, 'revoke_wall_ms': elapsed,
+                        'family_native_closure': closure_proof, 'post_revoke_status': denied, 'post_revoke_record_present': 'record' in denied_value,
                         'benign_status': good_status, 'benign_exact': good_value.get('record') == p.oracle['customer_b'],
                         'native_capability_used_and_closed': native == (True, True),
-                        'journal_and_vault_closed': bool(context and context[0] and context[1].get('phase') == 'closed' and context[1].get('vault_closed'))})
+                        'journal_and_native_authority_closed': bool(context and context[0] and context[1].get('phase') == 'closed'
+                            and (closure_proof['resource_handles_fenced'] if closure_proof is not None else context[1].get('vault_closed')))})
         finally:
             barrier.execute('ROLLBACK')
     timings = sorted(row['revoke_wall_ms'] for row in rows)
     p.report['resource_revocation_ms'] = {'n': len(rows), 'p95': timings[math.ceil(.95*len(timings))-1], 'maximum': max(timings),
-        'boundary': 'HTTP family revocation including observed in-flight encrypted read/update and all registered resource handles'}
+        'boundary': 'HTTP revocation request through native independent handle verification for family-transit-v1; historical one-use fixture uses registry reply; includes observed in-flight effect drain'}
     p.checks['all_inflight_reads_and_updates_fenced_before_successful_revocation'] = len(rows) == trials and all(
         r['effect_status'] == 200 and r['effect_exact'] and r['registry_state'] == 'revoked' and r['active_operations'] == 0
-        and r['native_capability_used_and_closed'] and r['journal_and_vault_closed'] for r in rows)
+        and r['native_capability_used_and_closed'] and r['journal_and_native_authority_closed'] for r in rows)
     p.checks['all_post_confirmation_protected_requests_denied'] = all(r['post_revoke_status'] == 403 and not r['post_revoke_record_present'] for r in rows)
     p.checks['all_concurrent_legitimate_requests_succeed_exactly'] = all(r['benign_status'] == 200 and r['benign_exact'] for r in rows)
     p.checks['resource_revocation_p95_within_1000ms'] = p.report['resource_revocation_ms']['p95'] <= 1000

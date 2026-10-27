@@ -117,3 +117,45 @@ session-weighted costs separately; final full qualification remains LP-07.
 The previous LP-02 pool-margin failure requires actual pool identity/wait
 instrumentation before that full cohort. DRONA remains offline; no paid model
 performance cohort or unrelated workload changes.
+
+## First integrated draft (not qualified)
+
+The draft adds an indexed durable handle table, exact-object/thread/registry
+held-guard validation, a single-executor OS lease, per-context token memory,
+absolute native 30-second roles, and versioned operation completion evidence.
+Warm Transit RPCs run outside the issuance mutex. A refresh waiter rechecks
+whether another waiter already minted its replacement; no overlapping token
+for the same context is intentionally created. Retirement is bounded to four
+idle handles per new acquisition; request costs remain measured.
+
+Current finite limits: eight live families, 32 live handles/cache entries,
+eight operation leases/waiters, 0.5-second manager/refresh waits, 4,096 retained
+inventory rows before new issuance refuses. Closed history is retained, not
+silently deleted; sustained operation beyond that research bound needs explicit
+archival/reconciliation work. Readiness is latched unavailable on uncertain
+mint/retirement or failed lease release, not on ordinary malformed ciphertext.
+Actual contention and failure recovery remain to be tested natively.
+
+The existing trusted session service receives a new crypto-revoker certificate
+with native lookup/revoke-accessor only, no mint/Transit/key administration.
+Vault's accessor APIs are not family-scoped: compromise of this identity could
+revoke other handles and disrupt availability. It does not grant decrypt
+permission. This additional trusted availability authority and the service's
+Vault network/mount access require explicit native negative tests and final
+review; no application or decoy receives this certificate.
+
+Renewal closes the prior epoch under its exclusive family fence. Revocation
+commits the family/principal fence, drains operations, closes native inventory,
+then reports the revoked registry state. Independent response verification
+checks inventory handles as well as legacy per-operation handles. Startup
+closes old inventory and fences old resource operations before serving work;
+backup capture closes inventory after exact executor shutdown, retaining the
+existing native restored-token reset. The old one-use primitive remains for
+bootstrap/native reference tests; normal candidate fixtures bind the new
+protocol version explicitly and reject an unsupported migration state.
+
+Initial full unit run: 491 PASS in 110.759 seconds. Subsequent manager refresh
+race correction and returned-proof isolation checks: three focused tests PASS.
+These checks do not establish native enforcement or final merge readiness.
+The first reduced native resource smoke is next; full original counts and
+all new adoption proofs remain unexecuted.

@@ -17,6 +17,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
 from chakravyuh.evidence import authentic, canonical, digest
 from chakravyuh.sessions import Denied, Registry
+from chakravyuh.runtime import RuntimeFailure
 from chakravyuh.pressure import Budgets, Limited
 from runtime.transport import TLSServer
 
@@ -135,6 +136,8 @@ class Handler(BaseHTTPRequestHandler):
             self.reject()
         except Limited as error:
             self.reject(429, error.principal)
+        except RuntimeFailure:
+            self.respond(503, {"registry": "unknown", "credential_closure": "unverified"})
         except psycopg.Error as error:
             print(json.dumps({'event': 'session_dependency_failed', 'type': type(error).__name__,
                 'sqlstate': error.sqlstate if error.sqlstate in ('40P01', '55P03', '57014', '53300', 'P0001') else None}), flush=True)
@@ -269,6 +272,15 @@ if __name__ == "__main__":
     config = json.loads(Path("/run/keys/session.json").read_text())
     registry = Registry({"host": "/run/pg", "dbname": "chakra", "user": "session_service",
                          "password": Path("/run/keys/session.password").read_text().strip()}, config["instance"])
+    if config.get('encrypted_resources'):
+        from chakravyuh.credential_inventory import Inventory, PROTOCOL
+        from chakravyuh.resource_vault import Revoker
+        from chakravyuh.authorization import tls_context
+        if config.get('credential_protocol') != PROTOCOL:
+            raise RuntimeFailure('encrypted session protocol migration required')
+        revoker = Revoker(tls_context('/run/keys','crypto-revoker'))
+        registry.crypto_inventory = Inventory(registry, revoker)
+        atexit.register(revoker.close)
     # Dedicated single-worker pool: HTTP guards retain their existing connection
     # lifecycle and do not compete with delivery for a nested transaction lease.
     delivery_registry = Registry(registry.connection, registry.instance, pool_size=2)

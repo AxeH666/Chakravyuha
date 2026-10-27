@@ -10,6 +10,7 @@ from psycopg_pool import ConnectionPool
 from chakravyuh.business import SCOPES
 from chakravyuh.runtime import RuntimeFailure
 from chakravyuh.sessions import fingerprint
+from chakravyuh.credential_inventory import PROTOCOL
 
 
 class FenceProof(NamedTuple):
@@ -22,8 +23,9 @@ class FenceProof(NamedTuple):
 
 
 class ResourceAccess:
-    def __init__(self, registry, database, issuer):
+    def __init__(self, registry, database, issuer, *, credentials=None):
         self.registry, self.issuer = registry, issuer
+        self.credentials = credentials
         self.pool = ConnectionPool(kwargs=dict(database, connect_timeout=2,
             options="-c statement_timeout=1000 -c lock_timeout=500"),
             min_size=1, max_size=4, timeout=.5, max_waiting=16, open=True)
@@ -37,12 +39,26 @@ class ResourceAccess:
             if updated.rowcount != 1:
                 raise RuntimeFailure("resource operation no longer active")
 
+    def initial_context(self, target, action):
+        context = {"target":target,"action":action,"phase":"preparing"}
+        if getattr(self, 'credentials', None) is not None:
+            context['credential_protocol'] = PROTOCOL
+        return context
+
     def prepare(self, identity, operation, target, action, body):
+        try:
+            return self._prepare(identity, operation, target, action, body)
+        except BaseException:
+            if getattr(self, 'credentials', None) is not None:
+                self.credentials.release(operation)
+            raise
+
+    def _prepare(self, identity, operation, target, action, body):
         scope = next((scope for scope, keys in SCOPES.items() if target in keys), None)
         if scope is None or action not in ("read", "update", "delete"):
             raise RuntimeFailure("invalid resource operation")
         cap = secrets.token_hex(32)
-        context = {"target": target, "action": action, "phase": "preparing"}
+        context = self.initial_context(target, action)
         # The durable row exists before any downstream credential is minted.
         # Its lock serializes preparation/effects with cancellation; absence of
         # a receipt or a backend assertion never means that lock has drained.
@@ -56,23 +72,35 @@ class ResourceAccess:
             if row is None or row[0]:
                 raise RuntimeFailure("resource preparation fenced")
             if action != "delete":
-                def remember_parent(accessor):
-                    context.update(parent_accessor=accessor, phase="issuing")
+                crypto_action = "decrypt" if action == "read" else "encrypt"
+                if getattr(self, 'credentials', None) is not None:
+                    crypto_token, handle = self.credentials.acquire(identity, operation, target, crypto_action)
+                    context.update(credential_handle=handle, phase="issued")
                     self.journal(operation, context)
-                auth = self.issuer.issue(target, "decrypt" if action == "read" else "encrypt", operation,
-                    before_issue=remember_parent)
-                context.update(vault_accessor=auth["accessor"], phase="issued")
-                self.journal(operation, context)
-                if action == "read":
-                    crypto_token = auth["client_token"]
+                    if action == "update":
+                        encoded = base64.b64encode(json.dumps(body, sort_keys=True, separators=(",", ":")).encode()).decode()
+                        ciphertext = self.credentials.transit(identity, operation, target, "encrypt",
+                            {"plaintext":encoded})["ciphertext"]
+                        payload = {"ciphertext":ciphertext}
+                        crypto_token = None
                 else:
-                    encoded = base64.b64encode(json.dumps(body, sort_keys=True, separators=(",", ":")).encode()).decode()
-                    ciphertext = self.issuer.client(auth["client_token"]).require("POST", "transit/encrypt/" + target,
-                        {"plaintext": encoded})["data"]["ciphertext"]
-                    payload = {"ciphertext": ciphertext}
-                    self.issuer.revoke(auth["accessor"])
-                    context["vault_closed"] = True
+                    def remember_parent(accessor):
+                        context.update(parent_accessor=accessor, phase="issuing")
+                        self.journal(operation, context)
+                    auth = self.issuer.issue(target, "decrypt" if action == "read" else "encrypt", operation,
+                        before_issue=remember_parent)
+                    context.update(vault_accessor=auth["accessor"], phase="issued")
                     self.journal(operation, context)
+                    if action == "read":
+                        crypto_token = auth["client_token"]
+                    else:
+                        encoded = base64.b64encode(json.dumps(body, sort_keys=True, separators=(",", ":")).encode()).decode()
+                        ciphertext = self.issuer.client(auth["client_token"]).require("POST", "transit/encrypt/" + target,
+                            {"plaintext": encoded})["data"]["ciphertext"]
+                        payload = {"ciphertext": ciphertext}
+                        self.issuer.revoke(auth["accessor"])
+                        context["vault_closed"] = True
+                        self.journal(operation, context)
             db.execute("UPDATE business.capabilities SET payload=%s::jsonb WHERE operation=%s",
                 (json.dumps(payload) if payload is not None else None, operation))
         context["phase"] = "prepared"
@@ -103,6 +131,20 @@ class ResourceAccess:
         return FenceProof(operation, receipt[0], receipt[1], receipt[2], receipt[3])
 
     def close(self, operation, proof=None):
+        try:
+            return self._close(operation, proof)
+        finally:
+            if getattr(self, 'credentials', None) is not None:
+                self.credentials.release(operation)
+
+    def decrypt(self, identity, operation, target, ciphertext, token):
+        if getattr(self, 'credentials', None) is not None:
+            return self.credentials.transit(identity, operation, target, 'decrypt',
+                                            {'ciphertext':ciphertext})['plaintext']
+        return self.issuer.client(token).require('POST','transit/decrypt/'+target,
+                                                {'ciphertext':ciphertext})['data']['plaintext']
+
+    def _close(self, operation, proof=None):
         context = None
         fence_failure = None
         try:
@@ -123,6 +165,11 @@ class ResourceAccess:
             if row is None or not row["resources"]:
                 raise RuntimeFailure("resource handles unknown")
             context = row["resources"]
+            protocol = context.get('credential_protocol')
+            if protocol not in (None, PROTOCOL):
+                raise RuntimeFailure('unknown credential evidence schema')
+            if protocol == PROTOCOL and any(k in context for k in ('vault_accessor','parent_accessor','vault_closed')):
+                raise RuntimeFailure('credential evidence schemas mixed')
             accessor = context.get("vault_accessor") or context.get("parent_accessor")
             if accessor and not context.get("vault_closed"):
                 self.issuer.revoke(accessor)
@@ -138,7 +185,12 @@ class ResourceAccess:
                     or context.get("phase") != "preparing"
                     or context.get("vault_accessor") or context.get("parent_accessor")):
                 raise fence_failure
-        context["phase"], context["vault_closed"] = "closed", True
+        context['phase'] = 'closed'
+        if context.get('credential_protocol') == PROTOCOL:
+            context['operation_complete'] = True
+            context['credential_state'] = 'inventory_managed'
+        else:
+            context['vault_closed'] = True
         # LP-02 candidate 3: one checked atomic terminal update sets the
         # closed journal state and closed_at together; revocation drains never
         # see a closed journal with an open drain window.

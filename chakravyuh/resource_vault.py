@@ -41,6 +41,35 @@ def configure(manifest, root):
                 "token_type": "service"})
             scope = next(scope for scope, resources in SCOPES.items() if resource in resources)
             issuers[scope]["auth/token/create/" + name] = {"capabilities": ["update"]}
+    # Versioned reusable roles are separate from one-use bootstrap/reference
+    # grants. Vault enforces absolute lifetime and exact resource/action scope.
+    for resource in KEYS:
+        scope = next(scope for scope, resources in SCOPES.items() if resource in resources)
+        for action in ("encrypt", "decrypt"):
+            name = f"family-v1-{action}-{resource}"
+            policy = {"path": {f"transit/{action}/{resource}": {
+                "capabilities": ["update"], "allowed_parameters": {
+                    "plaintext" if action == "encrypt" else "ciphertext": []}}}}
+            root.require("PUT", "sys/policies/acl/" + name, {"policy": json.dumps(policy)})
+            policy_inventory[name] = policy
+            root.require("POST", "auth/token/roles/" + name, {
+                "allowed_policies": [name], "disallowed_policies": ["root", "default"],
+                "orphan": False, "renewable": False, "token_explicit_max_ttl": 30,
+                "token_num_uses": 0, "token_no_default_policy": True, "token_type": "service"})
+            issuers[scope]["auth/token/create/" + name] = {"capabilities": ["update"]}
+    # The existing trusted session service receives closure authority only.
+    # Native accessor APIs are not family-scoped: this identity can cause
+    # availability loss by revoking other handles, but cannot mint or decrypt.
+    name = "crypto-revoker"
+    policy = {"path": {path: {"capabilities": ["update"]} for path in
+                      ("auth/token/revoke-accessor", "auth/token/lookup-accessor")}}
+    root.require("PUT", "sys/policies/acl/" + name, {"policy": json.dumps(policy)})
+    policy_inventory[name] = policy
+    root.require("POST", "auth/cert/certs/" + name, {
+        "certificate": (state / "pki/ca.crt").read_text(), "allowed_common_names": [name],
+        "allowed_dns_sans": [name], "token_policies": [name], "token_no_default_policy": True,
+        "token_ttl": "300s", "token_max_ttl": "300s", "token_explicit_max_ttl": "300s",
+        "token_type": "service"})
     for scope, policy in issuers.items():
         name = 'crypto-issuer-' + scope
         root.require('PUT', 'sys/policies/acl/' + name, {'policy': json.dumps({'path': policy})})
@@ -56,8 +85,7 @@ def configure(manifest, root):
 
 def certificate(manifest):
     pki = Path(manifest["state_dir"]) / "pki"
-    for scope in SCOPES:
-        name = 'crypto-issuer-' + scope
+    for name in [*('crypto-issuer-' + scope for scope in SCOPES), 'crypto-revoker']:
         runtime.run("openssl", "req", "-new", "-newkey", "ed25519", "-nodes", "-subj", f"/CN={name}",
             "-keyout", str(pki / f"{name}.key"), "-out", str(pki / f"{name}.csr"))
         (pki / f"{name}.ext").write_text(f"basicConstraints=critical,CA:FALSE\nkeyUsage=critical,digitalSignature\nextendedKeyUsage=clientAuth\nsubjectAltName=DNS:{name}\n")
@@ -202,3 +230,17 @@ class Issuers:
     def revoke(self, accessor):
         issuer = next((issuer for issuer in self.scopes.values() if issuer.accessor == accessor), self.scopes['a'])
         issuer.revoke(accessor)
+
+
+class Revoker:
+    """Trusted session closure client; native policy denies mint/Transit/admin."""
+    def __init__(self, context, host='vault', port=8200, *, reuse_transport=True):
+        self.issuer = Issuer(context, host, port, name='crypto-revoker', reuse_transport=reuse_transport)
+
+    def for_resource(self, resource):
+        if resource not in KEYS:
+            raise runtime.RuntimeFailure('invalid closure resource')
+        return self.issuer
+
+    def close(self):
+        self.issuer.close()
