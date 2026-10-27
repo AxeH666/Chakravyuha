@@ -1317,3 +1317,10 @@ container/network/build-tag cleanup passed; marker absent. Capture
 This is a harness failure, not a capacity measurement or product regression.
 LP-06 must be refreshed after LP-04 integration; LP-07 remains unexecuted.
 G16 FAIL, LP-02 pool-margin FAILED and full v1.0 acceptance INCOMPLETE remain.
+
+
+27 October2026: scope amendment PR51 merged as `9e7a6a6` after designated review
+of `5c9af96`; three private proof files archived/hash-verified and merged branch/
+worktree removed. Active `perf/lp04-credential-integration` starts from merged main.
+The [pre-edit integration contract/crash table](docs/performance/lp04/integration.md) carries
+all scope-review conditions. Normal product still one-use; no integrated result yet.

@@ -1399,3 +1399,11 @@ incomplete. Details and bounded dispositions are in the
 [review record](docs/performance/lp05-review.md) and Future Work. The export's
 read-only/model audit passed, but its strict path audit found unsuccessful
 outside-worktree searches; final constrained review is still required.
+
+
+27 October2026 LP-04 authority update: owner reversed the initial rejection;
+PA-07 authorizes the narrow 30-second scoped service-token reuse under
+`CHAKRAVYUH_Credential_Reuse_Amendment_v1.2.md`, reviewed/merged in PR51. Earlier
+references to an unanswered PA-07 are historical. Implementation and native
+proof remain NOT TESTED; original v1.0 failures and accepted exposure stay
+visible. Scope approval is not integrated-code approval or a latency result.

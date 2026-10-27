@@ -1153,3 +1153,10 @@ or concrete failures in those paths; they are not mandatory unrelated LP-04
 work. LP-06 native smoke Engine-counter identity compatibility is **DEFERRED**
 until capacity resumes; no measured request occurred. Its unmerged branch and
 private evidence are intentionally retained, not deleted or treated as merged.
+
+
+Current LP-04 gate supersession,27 October2026: PR51 scope review passed and
+merged9e7a6a6. PA-07 replay preference is answered; only implementation/native
+proof/final-code review remain. Earlier PA-07-pending adoption entries are
+historical. Scope-review M1–M3/L1–L3 are required implementation proofs in
+`docs/performance/lp04/integration.md`, not waived nonblocking code findings.

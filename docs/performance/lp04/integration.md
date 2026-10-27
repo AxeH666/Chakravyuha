@@ -1,0 +1,119 @@
+# LP-04 integration — pre-edit contract and crash table
+
+27 October 2026. Active implementation from `9e7a6a6` (PR51 scope amendment).
+No integrated reuse, security regression or latency result is claimed yet.
+
+[Scope approval](https://github.com/AxeH666/Chakravyuha/pull/51#issuecomment-6443606964)
+applies to the exact token-reuse exception in amendment v1.2. Designated reviewer
+approved documentation head `5c9af96`, with 19 assistant messages, 24 read/10
+grep calls and no scope deviations/delegation in the primary export audit.
+Export SHA-256: `e31c092634a23fdb07fd17d46e02049ef970badcaaa17c50de43277d4a032f4a`.
+The reviewer confirmed that the owner's reversal is sufficient; no second
+owner decision is needed for the same narrow interpretation. Final integrated
+code and proof still require designated review. LP-06 remains preserved,
+unmerged, and set aside as an engineering scheduling choice, not a separate
+owner risk instruction.
+
+## Additional scope-review conditions carried into adoption
+
+M1: prove deployed application/decoy network isolation from Vault. A copied
+bearer on an intentionally reachable test endpoint is a distinct threat test.
+M2: copied encrypt tokens can generate attacker-selected ciphertext under the
+permitted key. Native effect/receipt binding must reject forged ciphertext
+injection; direct encryption ability must not authorize a protected DB update.
+Replay rate/volume is limited by reachable network/Vault capacity, not by the
+application's request counter. Record potential Vault availability impact.
+M3: natively prove explicit max TTL ≤30 seconds, non-renewal/denied renew-self,
+no default policy, no child minting/export/admin and exact ACL scope.
+
+L1/L2: a “leaf token” means the reusable Vault service token, not a TLS
+certificate or encryption key. Multiple bounded slots can coexist; theft of
+multiple tokens exposes the union of their resource/action scopes for their
+remaining lifetimes. Report actual live-token counts and limits.
+L3: measure revocation request to independently verified native closure,
+including guard/effect drain and inventory revocation. The locked p95 ≤1s and
+100/100 denied post-confirmation requests remain. Successful copied-token uses
+before closure are exposure observations; after confirmed closure they are
+failures, never accepted as the 30-second exception. Renewal reports completion
+only after old-epoch authority is closed.
+L4/L6: historical pending-decision/review entries remain history; current owner
+choice is reuse under v1.2, scope review passed, integration review pending.
+L5: prior LP-05 final export hash is
+`43def37279e5321d2d0c81e0538d962fab0b14d7c9b4796af375fc1ef0556689`;
+primary audited 42 assistant messages, 37 read/25 grep and no scope deviations.
+
+## Design constraints before code edits
+
+Retain the existing executor, Vault, registry and native DB effect boundary.
+Introduce versioned reusable-token roles and a durable handle inventory, with
+bearers only in executor memory. Keep existing one-use bootstrap/test grants
+for native reference proofs; normal candidate HTTP behavior uses the new
+protocol only when its complete configuration and schema are bound.
+
+Warm reuse must remain inside a currently held live guard. An arbitrary Python
+identity dictionary, operation ID or caller boolean is not sufficient authority.
+Initial intent and accessor transitions remain committed before eligibility.
+Bound families, slots, concurrent issuance and waiters; do not hold a global
+operation lock through independent warm Transit calls or output. Capacity
+refusal must preserve service to already admitted families.
+
+Session renewal/revocation/disable need an explicit native closure adapter;
+registry state alone cannot represent complete containment. Any added trusted
+revocation identity must have only lookup/revoke authority, no mint/Transit/key
+administration, and its mounts/network access must be tested. Keep principal→
+family ordering. A process losing its registry connection must not leave a
+second executor eligible to use the same inventory concurrently.
+
+Version operation evidence separately from family credential closure. Keep old
+schema interpretation. Reconciliation fences operations independently; it must
+also discover all family handles, including handles no longer attached to a
+currently open operation. Ambiguous creation requires parent-tree recovery.
+
+Backup capture currently stops exact owned application containers and checks
+no open operation; extend this to native reusable-handle closure. Existing
+Vault restore disables old certificate auth, enumerates and revokes restored
+tokens, verifies only the temporary recovery root remains, then reprovisions
+and revokes that root before apps start. Preserve and test that mechanism.
+
+## Before/after crash table (before product edits)
+
+| Boundary | Current one-use durable/native state | Candidate state and required recovery | Permitted external outcome |
+|---|---|---|---|
+| Before operation registration | No operation or new capability | Same; no new inventory intent | No protected result |
+| After registration, before DB capability | Preparing operation, no cap | Same; no token minted yet | Reconcile absent cap without inventing effect |
+| After capability insert / while preparation lock held | Native cap exists; lock fences cancellation | Same; family guard plus cap lock retained | Revocation waits or remains pending |
+| After issuance intent, before mint | Parent journal on operation | Separate inventory intent binds family/epoch/resource/action/known parent | Recover parent tree if child state unknown; no output |
+| Mint reply lost | Parent known, possible child | Same ambiguity; no automatic retry or cache eligibility | Unresolved until verified parent/descendant closure |
+| Reply received, before accessor commit | Child only in executor memory | Same; intent durable but cache ineligible | Restart revokes known parent; retain collateral availability effects |
+| Accessor committed, before use | Operation contains accessor | Inventory active plus operation-to-handle reference; no secret persisted | Startup closes old inventory before admission |
+| Warm reuse / simultaneous refresh | No reusable leaf in old path | Live guard and exact epoch/scope; bounded local eligibility; retiring handles discoverable | No stale-epoch use or eviction of unknown live authority |
+| Business commit, response lost | Effect/receipt committed; cap still fenceable | Same; credential may remain valid independently | Fence/verify effect; no automatic update replay |
+| After DB fence commit | Immutable operation-bound receipt | Same | Only receipt-bound ciphertext can reach decrypt |
+| Transit reply lost or malformed | Grant close attempted; result unknown | Inventory remains discoverable; no blind Transit replay | No successful output; record exact uncertainty |
+| After operation terminal update, before output | DB fenced and per-operation grant closed | DB fenced; operation complete, credential may remain active | Held live guard through last output byte; never claim vault_closed |
+| Family/epoch fence before handle revocation | No new guarded work; operations drain | Same plus all affected inventory must close | Registry-only/pending status, not complete containment |
+| Native revoke before inventory terminal commit | Native closure can be reverified | Retiring row survives; repeat positive-controlled lookup then terminal update | No unverified closure claim |
+| Renewal/disable during issuance or output | Principal/family locks order work | Same locks plus old epoch/all affected handle closure | No replacement/containment success before required old closure |
+| Actual executor SIGKILL/restart | Operation journal drives reconciliation | No memory bearers; durable inventory plus exclusive executor ownership | Close old authority and fence operations before readiness |
+| Controller refresh/loss or ambiguous parent closure | Parent journal discoverable | All affected handles retained; parent revocation can disrupt siblings | Report collateral failures, never silently retry unknown mint |
+| Vault/registry unavailable | Fail closed, journal remains | Inventory remains pending, bounded unavailable state | No output or containment success based on TTL alone |
+| Backup snapshot/restore | Quiesced ops; restore native token reset | Inventory reconciled before capture; restored native store independently reset | No resurrection of prior reusable handles |
+| Rollback | Previous one-use revision available | Stop candidate admission, drain/fence, revoke/verify all inventory then switch | Unknown closure means incomplete rollback, fixture unavailable |
+
+## Required validation and measurement
+
+Unit tests supplement native authority proofs. Native tests must cover all
+conditions above plus forged handle/guard inputs, full resource/action scope
+matrix, app/decoy credential theft/reachability, current versus revoked sessions
+on reused HTTP, actual SIGKILL, lost replies, post-wait expiry, simultaneous
+families, failed capacity admission, repeated reconciliation, native effect and
+receipt consistency, signed evidence schema/consumers, rollback and restores.
+
+Keep the original quantitative containment/revocation/tamper trial counts and
+all failed samples. Test at least five token lifetimes with low-rate, first-use,
+refresh, churn and concurrent legitimate work. Compare matched one-use/reuse
+full HTTP requests, not just component Transit cost. Report warm and inclusive
+session-weighted costs separately; final full qualification remains LP-07.
+The previous LP-02 pool-margin failure requires actual pool identity/wait
+instrumentation before that full cohort. DRONA remains offline; no paid model
+performance cohort or unrelated workload changes.
