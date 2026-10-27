@@ -1313,7 +1313,7 @@ verified by resource_fault_probe/session_probe.
 LP-03 SQL round-trip scope — 27 October 2026. LP-03 removes SQL round trips
 inside existing transactions; it does not remove transactions, so commit
 counts, durable evidence and the revocation fence are unchanged by design
-(`db.commit` per protected request stayed at 7.75 in the traced cohort). The
+(`db.commit` stayed at 15.5 commits per protected client request in the traced cohort). The
 published LP-03 record is a **fixture-only paired measurement**
 (`resource` topology, concurrency 1, count 100 per route variant), and its
 SQL-call figures come from the owner's diagnostic wrapper spans, not from

@@ -1,6 +1,6 @@
 # CHAKRAVYUH latency reduction plan
 
-**27 October 2026 — implementation authorized; LP-00/LP-01/LP-02 merged; LP-03 measured (−7.0 SQL calls per protected request, small p50/p95 gain); LP-04 not started (PA-07 pending).**
+**27 October 2026 — implementation authorized; LP-00/LP-01/LP-02 merged; LP-03 measured (32.5 → 18.5 SQL calls per protected request, small p50/p95 gain); LP-04 not started (PA-07 pending).**
 
 Owner approval supersedes the draft’s general planning-only/stop language. LP-00–03 and protocol-preserving LP-05–07 are authorized. LP-04 research/design/isolated prototype are authorized; adoption still requires explicit owner approval of the concrete security trade-off and the designated reviewer’s assessment. See [execution record](execution.md). Original proposal text below is retained as the decision basis.
 

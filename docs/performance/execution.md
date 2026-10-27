@@ -335,38 +335,77 @@ pipelined ahead of a permission result, and LP-03 adds no durable state.
 
 **Local checks.** Full repository suite 470 tests PASS (ten focused
 SQL-round-trip tests: single audit INSERT with/without context, one guarded
-call, exclusive-vs-shared flag, missing row, `28000`→`Denied`, other database
-errors not converted to denials, constant-time CSRF match/mismatch). Native
-probes at the measured head `2785f7c`: `session_lab core-verify` PASS (16
-checks: credential expiry, held-guard revocation, renew/revoke race, disable,
-restart, outage), `authorization_probe` PASS (43 checks, including nine new
-`lock_identity` privilege-escape checks: `prosecdef=false`, owner
-`session_service`, pinned search path, execute granted only to the service and
-not to `PUBLIC`, live positive control, `28000` denial, and
+call, exclusive-vs-shared flag, missing row, `28000`→`Denied`, an accepted and
+a rejected CSRF digest, and `OperationalError`/`LockNotAvailable`/
+`QueryCanceled` *not* converted to denials). Native probes at the measured
+head `f3f4e9d`: `session_lab core-verify` PASS (17 checks: credential expiry,
+credential expiring **during a family lock wait** denied after the wait,
+held-guard revocation, renew/revoke race, disable, restart, outage),
+`authorization_probe` PASS (44 checks, including ten `lock_identity`
+privilege-escape checks: `prosecdef=false`, owner `session_service`, pinned
+search path, execute granted only to the service, an explicit non-null ACL
+with no `PUBLIC` entry, a temporary schema-USAGE-only role denied at function
+level with `42501`, a live positive control, and the `28000` denial), and
 `evidence_writer` denied with `42501`), `resource_fault_probe` PASS,
 `session_probe` PASS. The authorization fixture's own G16-style overhead
 target still reports FAIL (fixture-only scope, unchanged from before this
 component). The LP-02 full-scale `resource_probe` pool-margin gate remains
 FAILED and was not re-adjudicated here.
 
-**Measured (paired, `241ee9a` before vs `2785f7c` after).** Six serialized
+**Measured (paired, `241ee9a` before vs `f3f4e9d` after).** Six serialized
 steps, 7,200/7,200 requests verified, zero failures, zero unexecuted,
 sources unchanged and exact owned cleanup verified. Protected p50 improved in
-all three paired blocks (−10.5, −4.2, −5.1 ms) and protected p95 improved in
-all three (−14.2, −3.7, −10.7 ms), while the matched baseline p50 stayed
-flat (−0.6, −0.1, +0.03 ms). Native `xact_commit` deltas moved only ≈500 per
-step, as expected: LP-03 removes round trips inside existing transactions, not
-transactions.
+all three paired blocks (−11.5, −3.3, −2.7 ms) and protected p95 improved in
+all three (−15.2, −13.0, −0.9 ms), while the matched baseline p50 moved by
+−0.6, −0.1 and −0.2 ms. Aggregate `xact_commit` deltas fell by roughly
+320–450 per step in both the protected and control fixtures; LP-03 removes
+statements inside existing transactions, so that aggregate shift is not
+interpreted as LP-03's own effect.
 
 **Traced SQL cohort** (same revisions, 108-request traced captures,
-diagnostic wrapper spans — not independent custody): `db.execute` per
-protected request 16.25 → 9.25 (−7.00, −43.1%); `client SQL ms` per request
-mean 7.34 → 4.91 (−2.43, −33.1%), p95 9.69 → 7.57 ms. `db.commit` per request
-unchanged at 7.75. The counted change matches the edit: the four `_locked`
-statements (54 identity-join, 54 principal `FOR SHARE`, 54 family lock, 54
-credential/expiry) become 54 function calls, the standalone expiry query and
-the audit `UPDATE` disappear, and authorization audit rows move from the
-five-column INSERT plus `UPDATE` to one six-column INSERT.
+diagnostic wrapper spans — not independent custody). Each measured protected
+request aggregates its two handler spans (edge + execution), so the figures
+below are per protected client request: `db.execute` 32.5 → 18.5 (−14.0,
+−43.1%); median 32 → 18; p95 33 → 19. Client SQL time per request mean
+14.69 → 10.43 ms (−4.26, −29.0%), p95 19.38 → 18.63 ms. `db.commit` per
+request unchanged at 15.5. The counted change matches the edit: the four
+`_locked` statements (54 identity-join, 54 principal `FOR SHARE`, 54 family
+lock, 54 credential/expiry) become 54 function calls, the standalone expiry
+query and the audit `UPDATE` disappear, and authorization audit rows move from
+the five-column INSERT plus `UPDATE` to one six-column INSERT.
+
+**First review round (designated DeepSeek V4.1 Flash 1017 via OpenRouter,
+`899c56f`).** Verdict PASS-with-non-blocking-findings; no authority, caching,
+lock-order, post-wait-expiry, revocation-drain or evidence-before-output
+weakness found. Its findings were addressed at `f3f4e9d` and this record:
+the per-request denominator above was corrected (the earlier "16.25 → 9.25
+per protected request" divided by 36 handler traces instead of 18 requests;
+ratios were unchanged, absolute figures were understated two-fold); the
+plan's missing native "credential expiry while blocked" regression was added
+to `session_lab core-verify`; the crash table's before-edit columns and the
+principal-missing classification were corrected; the function-level denial
+check and the non-vacuous PUBLIC-ACL assertion were added to
+`authorization_probe`; the test pins `OperationalError`, `LockNotAvailable` and
+`QueryCanceled` as non-denials; and the discarded runs are recorded below.
+
+**Publication scan.** 15 files, 4,181 known owned values, 129 owned fixtures
+(23 lost with removed worktrees, recorded), zero *new* matches. One literal
+match is the public role label `business-admin`, already published on `main`;
+the scan now separates "already on the base branch" from new material instead
+of failing on a pre-existing label.
+
+**Discarded or superseded runs (retained privately, no result used).** (a) An
+interrupted first LP-03 paired attempt stopped during fixture startup at
+`6a96059` (setup-window failure, cleanup verified, zero owned
+containers/networks). (b) A probe invocation was launched without its working
+directory, so it executed `main`'s probe at `241ee9a` instead of the branch
+head; its output is labelled WRONG-CWD and no check of it is cited. (c) A
+code-revision step (`eef3c3f`) was measured first (7,200/7,200 verified), then
+superseded and re-measured at the final code revision so that the published
+numbers match the reviewed bytes. (d) One `authorization_probe` run at
+`410d790` failed on a probe-side cleanup bug (`DROP ROLE` before revoking the
+schema privilege); the probe was corrected and re-run, and the graded result
+comes only from the corrected head.
 
 Still honest: this is a fixture-only paired delta, not a qualified end-to-end
 result, and no G16, security or acceptance verdict follows. G16 remains FAIL
@@ -375,7 +414,7 @@ LP-07 offered-load qualification and the concurrency-2/4 contention
 diagnostics are still required.
 
 Provenance of the measured bytes: the probes and both measurement cohorts run
-at `2785f7c`. Later commits in this component touch only `docs/`,
-`IMPLEMENTATION_PLAN.md` and `LIMITATIONS.md`; verify with
-`git diff 2785f7c <head> -- chakravyuh runtime policy .dockerignore uv.lock`,
-which must be empty.
+at `f3f4e9d`. Later commits in this component must touch only `docs/`,
+`IMPLEMENTATION_PLAN.md`, `LIMITATIONS.md`, `pending_answers.md` and
+`Future Work.md`; verify with `git diff f3f4e9d <head> -- chakravyuh runtime
+policy tests .dockerignore uv.lock`, which must be empty.
