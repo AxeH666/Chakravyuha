@@ -187,6 +187,27 @@ class ResourceAccess:
                 raise fence_failure
         context['phase'] = 'closed'
         if context.get('credential_protocol') == PROTOCOL:
+            # Operator reconciliation has no live CredentialManager. The
+            # referenced handle must still be closed and verified through the
+            # registry's inventory authority before claiming inventory_managed.
+            if getattr(self, 'credentials', None) is None:
+                handle = context.get('credential_handle')
+                if handle:
+                    inventory = getattr(self.registry, 'crypto_inventory', None)
+                    if inventory is None:
+                        raise RuntimeFailure('credential inventory authority unavailable')
+                    with self.registry.connect() as check:
+                        row = check.execute('SELECT * FROM sessions.crypto_handles WHERE id=%s',
+                                            (handle,)).fetchone()
+                    if row is None:
+                        raise RuntimeFailure('credential handle unknown')
+                    if row['phase'] != 'closed':
+                        inventory.retire(row)
+                    with self.registry.connect() as check:
+                        final = check.execute('SELECT phase,closed_at FROM sessions.crypto_handles WHERE id=%s',
+                                              (handle,)).fetchone()
+                    if final is None or final['phase'] != 'closed' or not final['closed_at']:
+                        raise RuntimeFailure('credential handle closure unverified')
             context['operation_complete'] = True
             context['credential_state'] = 'inventory_managed'
         else:

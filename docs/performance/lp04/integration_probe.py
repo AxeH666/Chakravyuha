@@ -303,6 +303,41 @@ class Integration(Probe):
         self.checks['ambiguous_mint_reply_loss_latches_readiness_before_restart']=(
             second_status==503 and second_rows==0)
 
+    def reconcile(self):
+        """Operator reconciliation must close a live reusable handle, not relabel it."""
+        credential=self.login('user-a')
+        event_id=self.arm('accessor_committed','drop')
+        status,_,_=self.call('user-a','customer_a',credential=credential,test='reconcile_uncertain_live_handle')
+        self.event(event_id)
+        auth=json.loads((self.observer/'mint-witness.json').read_text())
+        with self.registry.connect() as db:
+            op=db.execute('SELECT id FROM sessions.operations WHERE family=%s AND closed_at IS NULL '
+                'ORDER BY opened_at DESC LIMIT 1',(credential['family'],)).fetchone()
+            row=db.execute('SELECT id,phase,accessor FROM sessions.crypto_handles WHERE family=%s '
+                'ORDER BY created_at DESC LIMIT 1',(credential['family'],)).fetchone()
+        before=self.decrypt(auth['client_token'])
+        result=resource_lab.reconcile(self.manifest, op['id'])
+        after=self.decrypt(auth['client_token'])
+        with self.registry.connect() as db:
+            final=db.execute('SELECT phase,closed_at FROM sessions.crypto_handles WHERE id=%s',
+                (row['id'],)).fetchone()
+            ctx=db.execute('SELECT resources FROM sessions.operations WHERE id=%s',
+                (op['id'],)).fetchone()['resources']
+        fresh=self.login('user-a')
+        status2,value2,_=self.call('user-a','customer_a',credential=fresh,test='reconcile_service_recovered')
+        self.report['operator_reconciliation']={'request_status':status,'handle_phase_before':row['phase'],
+            'accessor_present':bool(row['accessor']),'resource_authority':result.get('resource_authority'),
+            'receipt_present':result.get('receipt_present'),'handle_phase_after':final['phase'] if final else None,
+            'credential_state':(ctx or {}).get('credential_state'),'copied_before_status':before[0],
+            'copied_after_status':after[0],'recovered_status':status2}
+        self.checks['operator_reconciliation_closes_live_reusable_handle']=(
+            status==503 and row['phase']=='active' and bool(row['accessor'])
+            and result.get('resource_authority')=='fenced'
+            and final is not None and final['phase']=='closed' and final['closed_at'] is not None
+            and (ctx or {}).get('credential_state')=='inventory_managed'
+            and before[0]==200 and before[1] and after[0]==403 and not after[2]
+            and status2==200 and value2.get('record')==self.oracle['customer_a'])
+
     def transit_loss(self):
         """A genuinely lost Transit reply yields no output; closure is verified."""
         credential=self.login('user-a');self.exact(credential,label='transit_loss_prior_read')
@@ -568,8 +603,8 @@ class Integration(Probe):
             and rows[-1]['actual_offset_s']>=155 and all(r['handle_changed'] and r['warm_handle_reused'] for r in rows))
         self.report['low_rate_terminal_closure']=self.revoke(credential)
 
-    PHASES = ('scopes','crashes','lost_reply','transit_loss','controller_loss','transit_race',
-              'renewal','renewal_race','capacity','handle_capacity','expiry')
+    PHASES = ('scopes','crashes','lost_reply','reconcile','transit_loss','controller_loss',
+              'transit_race','renewal','renewal_race','capacity','handle_capacity','expiry')
 
     def execute(self, phases=None):
         try:

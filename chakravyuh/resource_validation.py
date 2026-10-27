@@ -293,10 +293,27 @@ def failures(p):
     after = runtime.ensure_owned(p.manifest, authorizer)['State']['StartedAt']
     p.checks['trusted_executor_actually_restarted'] = before != after
     with p.registry.connect() as db:
+        pending_pre = [r['id'] for r in db.execute('SELECT id FROM sessions.operations WHERE family=%s AND closed_at IS NULL', (credential['family'],))]
+    # This immediate sample can precede startup recovery. It is a journal
+    # observation, never evidence that authority survived.
+    p.checks['pre_fencing_journal_rows_visible_after_restart_start'] = set(pending_pre) == set(pending_before)
+    def fenced():
+        with p.registry.connect() as db:
+            return db.execute('SELECT count(*) AS n FROM sessions.operations '
+                'WHERE family=%s AND closed_at IS NULL', (credential['family'],)).fetchone()['n'] == 0
+    try:
+        wait_for(fenced, 20)
+    except runtime.RuntimeFailure:
+        pass
+    with p.registry.connect() as db:
         pending = [r['id'] for r in db.execute('SELECT id FROM sessions.operations WHERE family=%s AND closed_at IS NULL', (credential['family'],))]
-    p.checks['pending_handles_survive_executor_restart'] = bool(pending) and set(pending) == set(pending_before)
+        live_handles = db.execute("SELECT count(*) AS n FROM sessions.crypto_handles "
+            "WHERE family=%s AND phase<>'closed'", (credential['family'],)).fetchone()['n']
+    p.checks['startup_recovery_fences_old_operations_before_service'] = not pending
     revoked = session_lab.request(p.manifest, 'POST', '/revoke', body={'family': credential['family']}, identity='operator')[1]
-    p.checks['unresolved_dependency_operations_keep_revocation_pending'] = revoked.get('registry_state') == 'revoking' and revoked.get('active_operations') == len(pending)
+    p.checks['dependency_state_never_claims_containment_before_closure'] = (
+        (revoked.get('registry_state') == 'revoking' and revoked.get('active_operations') == len(pending))
+        or (revoked.get('registry_state') == 'revoked' and not pending and live_handles == 0))
     vault_lab.unseal(p.manifest)
     from chakravyuh import resource_lab
     for operation in pending:
