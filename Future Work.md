@@ -1029,7 +1029,13 @@ adoption additionally requires this reviewer's assessment (PA-07).
 Affected requirements: plan §5 LP-03 gate; LP-04 adoption gate; any later
 component in this program. Prerequisites: owner action in PA-09 (restore the
 Fireworks account, or explicitly designate and record a replacement
-independent reviewer). Status **BLOCKED** — LP-03 evidence and code are
-complete and preserved, nothing was merged, and the branch/worktree are
-retained. No substitute model was used and no latency, G16 or acceptance claim
-follows.
+independent reviewer). Status **RESOLVED-BY-OWNER, review rerun** (PA-09 answer, 27 October 2026):
+the owner moved the designated reviewer to the equivalent OpenRouter route
+`openrouter/deepseek/deepseek-v4.1-flash-1017` (same DeepSeek V4.1 Flash 1017
+model) instead of restoring Fireworks billing. The review is re-run at the
+exact final pushed head under the unchanged independence basis (separate
+session, read-only tools, shared GitHub account not treated as a human
+reviewer). The blocked attempt and its two empty reviewer sessions remain
+recorded above and privately; the earlier "no substitute model" statement is
+superseded only in the sense that the same designated model is now reached
+through a different provider. No latency, G16 or acceptance claim follows.

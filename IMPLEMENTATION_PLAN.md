@@ -1183,13 +1183,14 @@ Python constant-time CSRF comparison, is owned by `session_service`, pins
 traced SQL cohort `db.execute` per protected request 16.25 → 9.25 and client
 SQL ms per request 7.34 → 4.91 with commits unchanged. The LP-02 full-scale
 `resource_probe` pool-margin gate remains FAILED and was not re-adjudicated.
-No G16 or acceptance claim follows. PR48 is pushed at `18300f4` with the
-measured executable bytes frozen at `2785f7c`, and is **OPEN/UNMERGED: the
-mandatory designated independent review is BLOCKED** because the Fireworks
-DeepSeek account returns "suspended" on two attempts (PA-09). No substitute
-reviewer was used, nothing was merged, and the branch/worktree are retained
-pending that answer; the review must be obtained at the exact final head.
-LP-04 adoption requires PA-07.
+No G16 or acceptance claim follows. The measured executable bytes are frozen
+at `2785f7c`. The mandatory designated independent review first failed because
+the Fireworks account was suspended (two attempts, no content produced); the
+owner then answered PA-09 by moving the designated reviewer to the equivalent
+OpenRouter route `openrouter/deepseek/deepseek-v4.1-flash-1017` (same DeepSeek
+V4.1 Flash 1017 model), and the review is run at the exact final pushed head
+with the same read-only, separate-session independence basis. LP-04 adoption
+requires PA-07 and the same reviewer's assessment.
 Historical G16 remains FAIL; full acceptance INCOMPLETE.
 Current evidence, checks and limitations belong in
 `docs/performance/execution.md`.

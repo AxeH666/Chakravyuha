@@ -134,3 +134,17 @@ the designated reviewer's assessment (PA-07). What can proceed safely: nothing
 further is being merged — PR48 stays open and unmerged, the branch and
 worktree are retained, and no substitute model has been used or will be used
 without this answer. Do not record credentials here.
+
+PA-09 — ANSWERED, 27 October 2026 (owner message). The owner reports the
+Fireworks account is out of credit and directs that the designated reviewer
+be changed to the equivalent OpenRouter model, using OpenRouter credits:
+`openrouter/deepseek/deepseek-v4.1-flash-1017`. This is the same DeepSeek V4.1
+Flash 1017 model the suspended Fireworks spot router served, so the designated
+model is unchanged in substance and only the provider route changes.
+Independence basis is unchanged and re-recorded: a separate reviewer session
+with read-only tools (read/grep/glob only, no shell/execute/edit/delegation),
+reviewing the exact final pushed head, with the shared GitHub account
+explicitly not treated as a human reviewer identity. No credentials are
+recorded here or in the repository; OpenRouter credits are used only through
+the local OpenCode configuration. Scope: the LP-03 review (and later LP-04
+assessment under PA-07) now use this route.
