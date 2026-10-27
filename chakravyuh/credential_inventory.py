@@ -16,8 +16,11 @@ from chakravyuh.sessions import Denied
 from chakravyuh.vault import KEYS
 
 PROTOCOL = 'family-transit-v1'
-MAX_FAMILIES = 8
-MAX_HANDLES = 32
+# The isolated prototype's eight-family inventory was too small for the
+# integrated five-principal regression workload with overlapping sessions.
+# These are finite retained-context limits, distinct from eight active leases.
+MAX_FAMILIES = 32
+MAX_HANDLES = 128
 MAX_HISTORY = 4096
 MAX_WAITERS = 8
 REMAINING_BUDGET = 3.2

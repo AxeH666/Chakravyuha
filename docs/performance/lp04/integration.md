@@ -128,7 +128,7 @@ whether another waiter already minted its replacement; no overlapping token
 for the same context is intentionally created. Retirement is bounded to four
 idle handles per new acquisition; request costs remain measured.
 
-Current finite limits: eight live families, 32 live handles/cache entries,
+Initial draft finite limits: eight live families, 32 live handles/cache entries,
 eight operation leases/waiters, 0.5-second manager/refresh waits, 4,096 retained
 inventory rows before new issuance refuses. Closed history is retained, not
 silently deleted; sustained operation beyond that research bound needs explicit
@@ -181,3 +181,17 @@ three original fixture manifests remain byte-for-byte intact with a private
 old/new path mapping. Both signed captures, artifact hashes, frozen source
 and exact owned container/network cleanup were verified. The next fresh run
 uses the shorter path. No failed startup is removed from the evidence.
+
+The first run with a valid socket path (`ebef4fa`) executed 120 observations
+and reached the benchmark phase. Fifty-seven of 58 checks passed, including
+two native in-flight revocations (independently verified closure in 246.2 and
+248.5 ms). One concurrent legitimate request returned 503 and a benchmark
+warmup returned 503; these are retained failures, not latency wins. The
+eight-family prototype inventory bound was reached by the integrated suite's
+multiple live sessions across five principals. The integration draft now uses
+32 live families / 128 live handles, while retaining eight operation leases,
+bounded issuance/retirement and 4,096 total rows. This changes the disclosed
+aggregate token exposure bound; it does not broaden any token's ACL or TTL.
+No new capacity claim is made until native testing. No failed request is retried
+or omitted from the original capture `12f0c441501047848a07f455bd4dec3e`.
+The subsequent fresh cohort tests this revised finite inventory.
