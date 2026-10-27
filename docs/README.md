@@ -117,3 +117,7 @@ the same repository account.
   artifact/pressure/trap native cohorts and unchanged security limits.
 
 - `router-cleanup-scope.md`: exact run ownership for native cleanup, actual leftover and separate-fixture controls, retained failed harness and PR42 closure.
+
+[LP-05 review record](performance/lp05-review.md) owns independent findings/provenance.
+[Credential reuse amendment v1.2](../CHAKRAVYUH_Credential_Reuse_Amendment_v1.2.md) records the owner’s revised
+LP-04 direction and narrow risk exception; integration and qualification remain pending.

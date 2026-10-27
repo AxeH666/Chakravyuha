@@ -1,6 +1,8 @@
 # LP-04 isolated credential experiment
 
-27 October 2026. Implementation/research authorized; PA-07 adoption OPEN.
+27 October 2026. Research merged; owner reversed rejection and authorized
+pursuing bounded reuse under the [v1.2 amendment](../../../CHAKRAVYUH_Credential_Reuse_Amendment_v1.2.md).
+Designated scope review and integrated implementation proof remain pending.
 This directory is never imported by product runtime. Existing one-use roles,
 operation evidence and containment assertions remain unchanged.
 

@@ -1289,3 +1289,31 @@ standard-library globs returned no files and one mistyped read failed; strict
 path audit therefore failed. Source remains unchanged; this documentation
 update requires a new constrained review of the final pushed head. Final
 exact-head review/merge provenance will be recorded in the PR conversation.
+
+
+## 27 October 2026 — owner reverses LP-04 disposition
+
+PA-07's initial rejection was explicitly reversed: prioritize speed and pursue
+the discussed 30-second scoped Vault service-token reuse. Keys remain in Vault.
+The [v1.2 scope amendment](CHAKRAVYUH_Credential_Reuse_Amendment_v1.2.md) records
+the precise stolen-bearer replay exception, original-gate conflicts and required
+integration proof. Product semantics are unchanged in this documentation PR;
+independent amended-contract review and final integrated-code review remain.
+
+LP-05 PR50 merged as `6ed6d8e` after final-head approval of `5896121`.
+[Final review/audit](https://github.com/AxeH666/Chakravyuha/pull/50#issuecomment-6443152888):
+42 assistant messages, 37 read/25 grep, no glob, shell, edit, delegation or scope
+violations. Primary executed checks; reviewer assessed supplied proof. Private
+worktree archive verified 51,723 files / 2,447,549,941 bytes, one symlink and
+metadata for 18 inert sockets. Merged branch/worktree removed, main verified.
+
+LP-06 branch `perf/lp06-capacity` is intentionally preserved UNMERGED at
+`35ec657`, without a PR, while LP-04 resumes from merged main (no stacked PR).
+Its 19 focused harness tests passed. Reduced smoke at `9b72a59` failed before
+any workload request because an Engine stats identity assertion rejected the
+response: 0/40 planned, INCOMPLETE. Signed capture/source freeze and exact owned
+container/network/build-tag cleanup passed; marker absent. Capture
+`capacity-36637ef7ec444c649bc6c7f884fc6d92` and private fixture state are retained.
+This is a harness failure, not a capacity measurement or product regression.
+LP-06 must be refreshed after LP-04 integration; LP-07 remains unexecuted.
+G16 FAIL, LP-02 pool-margin FAILED and full v1.0 acceptance INCOMPLETE remain.
