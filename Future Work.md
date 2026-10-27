@@ -1012,3 +1012,24 @@ reconciliation — conservative for unknown authority; a follow-up could close
 definite no-authority prepare failures. (L10/N10) shared TLS fixture helper
 for the transport tests. Status **DEFERRED**; not blocking; no acceptance
 claim.
+
+LP-03 designated independent review — **BLOCKED** (27 October 2026, external
+access restriction). LP-03 (SQL round trips) is implemented, tested and
+measured at `2785f7c`, pushed as PR48 at `18300f4`, and deliberately
+**unmerged**. The mandatory designated reviewer
+`fireworks-ai/accounts/fireworks/routers/deepseek-v4p1-flash-1017-spot`
+returns `Account mohaddis-ysm7-fwmtni is suspended, possibly due to reaching
+the monthly spending limit or failure to pay past invoices` on two attempts;
+no review content was produced. What remains: obtain the designated review of
+the exact final pushed head (and re-generate the head proof if the head moves),
+then resolve any blocking finding and rerun the checks relevant to the change.
+Why necessary: repository rules require independent review before merge and
+specifically forbid self-review or an undeclared substitute reviewer; LP-04
+adoption additionally requires this reviewer's assessment (PA-07).
+Affected requirements: plan §5 LP-03 gate; LP-04 adoption gate; any later
+component in this program. Prerequisites: owner action in PA-09 (restore the
+Fireworks account, or explicitly designate and record a replacement
+independent reviewer). Status **BLOCKED** — LP-03 evidence and code are
+complete and preserved, nothing was merged, and the branch/worktree are
+retained. No substitute model was used and no latency, G16 or acceptance claim
+follows.
