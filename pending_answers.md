@@ -71,7 +71,8 @@ native security/recovery results, rollback details and designated review are
 available. Safe transport/SQL work can proceed independently. G16 is unchanged.
 No new DRONA spending, unrelated paid services or live deployment authorized.
 
-PA-07 — OPEN, decision not yet ready. LP-04 reusable credential adoption only.
+PA-07 — ANSWERED AND REVISED, 27 October 2026. Current decision is below.
+Original request (historical): LP-04 reusable credential adoption only.
 Concrete stolen-token replay exposure, prototype measurements and native
 recovery/rollback proof are prerequisites to asking the owner. LP-00–03 and
 LP-05–07 remain authorized while this adoption decision is pending. No approval
@@ -179,3 +180,22 @@ and [dossier](docs/performance/lp04/decision.md) were presented with the choice
 to retain one-use credentials or prepare an explicit versioned scope amendment.
 No answer has been received; no adoption approval or scope amendment is inferred.
 The earlier review-pending entries above are historical. Safe LP-05–07 continue.
+
+
+PA-07 — OWNER DECISION AND REVERSAL, 27 October 2026. The owner first answered
+“Retain one-use credentials; reject LP-04 adoption under the current scope”.
+After clarification that the isolated credential cost is 47.721→3.558 ms but
+implemented end-to-end protected p95 remains about 118–121 ms, the owner said:
+“reverting the decision, i want speed over security rn. use the same key for
+30 seconds, can ypu do that?” The previous rejection is superseded.
+
+This authorizes the discussed 30-second exact family/epoch/resource/action
+Vault service-token reuse and its selective stolen-token replay risk. Encryption
+keys remain in Vault; no local plaintext key cache is inferred. The concrete
+versioned [scope amendment](CHAKRAVYUH_Credential_Reuse_Amendment_v1.2.md) records
+accepted exposure, affected original requirements, preserved controls, evidence
+and adoption gates. The designated reviewer must assess the amended contract
+and final integrated implementation. No review or native integration PASS is
+implied by the owner's direction. Ordinary development continues without asking
+again for this same risk preference. Any additional material scope change needs
+its own explicit decision. LP-06 is set aside while this change is prioritized.

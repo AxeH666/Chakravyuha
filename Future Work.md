@@ -1120,7 +1120,8 @@ failed/unexecuted gates and independent custody/standard Linux deferrals stay.
 
 LP-05 review follow-ups — **DEFERRED**, 27 October 2026, PR50 review of
 `1cf77d8`; all four findings are low and nonblocking for the component.
-(1) Measure worker-saturation 503s under legitimate mixed load in LP-06/07;
+(1) Measure worker-saturation EOF/RemoteDisconnected/connection closes and
+upstream 503s under legitimate mixed load in LP-06/07;
 nonblocking slot acquisition can close a pending reused connection without a
 response, and must never trigger automatic replay. (2) On the next handler
 hardening change, guard error responses after output starts and test explicit
@@ -1132,3 +1133,23 @@ and evidence completeness; prerequisites are a focused regression/change and
 designated review. No current security bypass was found or accepted. See the
 [review record](docs/performance/lp05-review.md); path-audit deviations require
 a new constrained final-head review before merge.
+
+
+27 October 2026 updated owner disposition: initial PA-07 rejection was reversed;
+owner now prioritizes the 30-second scoped token reuse. **NOT TESTED:** integrated
+inventory, rotation/revocation, broker evidence, actual process recovery, native
+containment counts and full-request speed under the amended contract. Necessary
+to adopt without silently broadening the accepted replay risk; affected LP-04,
+§17/22–25/D06/D07 and final LP-07. Prerequisites: designated review of the v1.2
+scope amendment, then implementation and required integrated proof at final head.
+Original review concerns remain evidence; the amendment does not turn them into
+original-v1.0 passes. Normal path stays one-use until adoption gate is met.
+
+LP-05 final review at `5896121` passed; merged `6ed6d8e`, archive/cleanup verified.
+Earlier final-review-pending text is historical. LP-06/07 own mixed-load
+saturation measurements. The other low LP-05 framing/error/client-limit findings
+remain **DEFERRED** to a focused transport-hardening change, triggered by edits
+or concrete failures in those paths; they are not mandatory unrelated LP-04
+work. LP-06 native smoke Engine-counter identity compatibility is **DEFERRED**
+until capacity resumes; no measured request occurred. Its unmerged branch and
+private evidence are intentionally retained, not deleted or treated as merged.

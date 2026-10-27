@@ -1,8 +1,16 @@
 # CHAKRAVYUH latency reduction plan
 
-**27 October 2026 — LP-00–03 merged; LP-04 isolated prototype measured, adoption pending PA-07 and designated review; LP-05–07 remain authorized. See the [LP-04 dossier](lp04/decision.md).**
+**27 October 2026 — LP-00–03, LP-04 research and LP-05 merged. The owner reversed
+PA-07 rejection and authorized pursuing 30-second scoped Vault token reuse.
+The [v1.2 amendment](../../CHAKRAVYUH_Credential_Reuse_Amendment_v1.2.md) records
+the specific risk exception; designated scope review and integrated-code proof
+remain pending. LP-06 is set aside for this priority, then LP-06/07 continue.**
 
-Owner approval supersedes the draft’s general planning-only/stop language. LP-00–03 and protocol-preserving LP-05–07 are authorized. LP-04 research/design/isolated prototype are authorized; adoption still requires explicit owner approval of the concrete security trade-off and the designated reviewer’s assessment. See [execution record](execution.md). Original proposal text below is retained as the decision basis.
+Owner approval supersedes the draft's general planning-only/stop language.
+LP-04's changed protocol still requires the amendment's explicit evidence and
+review gates before normal-path adoption. The original proposal below is
+retained as the decision basis; it is not a claim that scope review, integration
+or qualification is complete. See the [execution record](execution.md).
 
 Source inspected: `5e1822e36a76afd64a23b5e3c56ebfafec1796ae` on `main`. There is one worktree and no active feature branch. Existing performance research and the documentation-map edit remain uncommitted. This planning task writes only this document; it does not alter the historical reports, exported ZIP, source, tests, configuration or acceptance criteria.
 

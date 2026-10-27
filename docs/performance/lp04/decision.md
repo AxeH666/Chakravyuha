@@ -1,10 +1,14 @@
 # LP-04 credential decision dossier — 27 October 2026
 
-**Disposition: measured component experiment; corrected native proof complete; final review pending;
-normal-path adoption NOT APPROVED.**
-PA-07 remains OPEN. This document supplies a concrete trade-off for designated
-review and owner decision; it does not change the locked specification.
-The product continues to use one-use Vault grants. LP-05–07 remain authorized.
+**Current disposition, 27 October 2026: research merged; owner reversed the
+initial rejection and authorized pursuing the measured 30-second scoped token
+reuse. Versioned scope review and integrated implementation proof are pending.**
+
+The [v1.2 amendment](../../../CHAKRAVYUH_Credential_Reuse_Amendment_v1.2.md)
+records the narrow stolen-bearer exception. Keys remain in Vault. The product
+still uses one-use grants until the integration gate is met. Original research,
+review recommendations under v1.0 and pending-stage descriptions below remain
+historical evidence; they are not the current owner preference.
 
 ## What the experiment establishes
 
@@ -265,3 +269,10 @@ under current locked scope. PR49 merged as `07b1637`; the
 [final review/audit record](https://github.com/AxeH666/Chakravyuha/pull/49#issuecomment-6441088794)
 is public. The owner decision has been presented and remains unanswered.
 No prototype or product behavior changed in this provenance update.
+
+
+Owner reversal after the initial rejection, 27 October 2026: prioritize speed
+and pursue the discussed 30-second scoped service-token reuse. PA-07 and the
+v1.2 amendment now own that decision. The original DO NOT ADOPT recommendation
+under unamended v1.0 remains valid history; it is not approval of the new scope
+or code. No integrated request latency is established by this experiment.
