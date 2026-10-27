@@ -1324,3 +1324,32 @@ of `5c9af96`; three private proof files archived/hash-verified and merged branch
 worktree removed. Active `perf/lp04-credential-integration` starts from merged main.
 The [pre-edit integration contract/crash table](docs/performance/lp04/integration.md) carries
 all scope-review conditions. Normal product still one-use; no integrated result yet.
+
+## LP-04 integrated credential reuse — native proof and pending review
+
+27 October 2026. Branch `perf/lp04-credential-integration` continues from merged
+main `9e7a6a6` (PR51). Units at `1491b81`/later: 492 PASS. Native resource
+regressions at `009f765` passed 83/83 checks twice: a reduced 2/2 smoke and an
+explicitly reduced-benchmark 100-trial cohort (100/100 in-flight revocations
+with independent native closure, p95 227.69 ms, maximum 260.87 ms; 100/100
+post-confirmation denials; 100 tamper denials; 493 observations, 420 protected;
+`exploratory_reduced_counts`). Both retained the expected sealed-Vault cold
+readiness failure, unsealed explicitly, restarted the exact owned executor, and
+verified data/revoked-family results. Cleanup and source freeze verified.
+
+The fault-only adoption harness at `94296ee` passed all six phases natively:
+twelve real 30-second non-renewable executor tokens with exact policy and
+verified `explicit_max_ttl=30`; full resource/action and admin denials; copied
+replay exposure followed by post-closure denial; `crypto-revoker` lookup-only
+negatives; real `SIGKILL` exit 137 at mint/accessor boundaries; lost mint reply
+with one durable intent and no replay; held Transit reply blocking revocation;
+32-family overflow preserving existing families; and six timepoints across five
+lifetimes. Two startup `AdminShutdown` failures are retained; a bounded 30 s
+startup-only recovery retry was added and still fails closed. The mint now also
+requests and natively verifies the 30-second absolute maximum because Vault did
+not materialise the role value.
+
+These are component-level native proofs, not full acceptance. G16 remains FAIL,
+LP-02's pool-margin gate FAILED, LP-07 NOT STARTED, and independent review of the
+final pushed head is still required before any merge. Accepted 30-second replay
+exposure remains under v1.2; no original-v1 prevention claim is made.
