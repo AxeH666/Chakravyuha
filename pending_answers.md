@@ -225,6 +225,11 @@ dated, versioned decision: (a) authorize the merged reusable default with items
 3/6 open and keep them failed for full acceptance, or (b) require one-use until
 they are completed (which would reopen the merged LP-04 disposition).
 
+**Answer, 27 October 2026: option (a).** The owner authorized the merged
+reusable default with v1.2 items 3 and 6 open. Both remain FAILED/NOT COMPLETE
+for full acceptance; no gate is waived, the product quota is unchanged, and
+LP-07 remains NOT STARTED.
+
 **Safe to proceed meanwhile:** LP-06 measurement/code, LP-07 harness design,
 documentation, and any work that does not claim the gate passed. No credentials
 belong here. No new provider spending is requested.

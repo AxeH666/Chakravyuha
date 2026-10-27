@@ -1316,8 +1316,8 @@ violations. Primary executed checks; reviewer assessed supplied proof. Private
 worktree archive verified 51,723 files / 2,447,549,941 bytes, one symlink and
 metadata for 18 inert sockets. Merged branch/worktree removed, main verified.
 
-LP-06 branch `perf/lp06-capacity` is intentionally preserved UNMERGED at
-`35ec657`, without a PR, while LP-04 resumes from merged main (no stacked PR).
+LP-06 was later refreshed onto merged main and is PR53; the preserved-unmerged
+statement below is historical.
 Its 19 focused harness tests passed. Reduced smoke at `9b72a59` failed before
 any workload request because an Engine stats identity assertion rejected the
 response: 0/40 planned, INCOMPLETE. Signed capture/source freeze and exact owned
@@ -1400,11 +1400,11 @@ An unrelated transient one-use PoolTimeout failure is retained.
 
 Historical note: the pre-reversal PA-07 rejection recorded in this branch was
 superseded by the owner's explicit reversal and the merged v1.2 amendment
-(PR51). LP-04 integration merged as PR52 (`dd5062d`). LP-06 capacity measurements
-were taken on the one-use credential path in effect before that integration; the
-merged reusable path adds cold mint/lookup cost, so the 1-CPU recommendation is
-scoped to that measured path and must be revalidated before applying it to the
-reusable path. The earlier rejection text below is historical, not current.
+(PR51). LP-04 integration merged as PR52 (`dd5062d`). The LP-06 capacity measurements
+ran on the merged reusable (`family-transit-v1`) path, so cold mint/lookup cost
+is already included; the 1-CPU recommendation is scoped to that path and still
+requires the relevant regressions before quota adoption. The earlier rejection
+text below is historical, not current.
 
 PR50 merged as `6ed6d8ee5a4f46af4b8f023425360634083d5eb7` after designated
 final-head approval of `5896121aeb33f2003faa659b0c28b2c5734992b1`.
@@ -1429,10 +1429,11 @@ assertion was fixed and tested. Fresh 2 s/10 rps smoke at `e1e984a`
 20/20 protected, 0 drops, no additional throttling at 0.5 CPU. Harness only;
 no capacity/latency/G16 claim. Earlier startup-timeout INCOMPLETE retained.
 
-LP-06 finite quota comparison completed at `25320eb`: nine fixtures, 25 rps/60 s,
-both profiles, quotas 0.5/1/2 in three alternating blocks. 0.5 CPU throttled
-(9–253 periods; contended p95 median 124.0 ms, 4.04% refusals); 1 CPU was
-essentially throttle-free (median 66.8 ms, 0.36%); 2 CPU gave no clear gain
-(76.1 ms, 0.22%). Recommendation: 1 CPU for LP-07; product quota not changed
-and adoption requires the relevant native regressions. Baseline unaffected
-(9.7–15.9 ms, zero failures). No G16/LP-07 claim.
+LP-06 finite quota comparison completed at `25320eb` on the merged reusable
+path: nine fixtures, 25 rps/60 s, both profiles, quotas 0.5/1/2 in three
+alternating blocks. 0.5 CPU throttled (99/253/9 periods by block; contended p95
+median 124.0 ms, 4.04% refusals); 1 CPU showed no sustained throttling (median
+66.8 ms, 0.36%); 2 CPU gave no clear gain (76.1 ms, 0.22%). Recommendation: 1 CPU
+for LP-07; product quota not changed and adoption requires the relevant native
+regressions. Baseline unaffected (7.98–15.86 ms, zero failures). No G16/LP-07
+claim.

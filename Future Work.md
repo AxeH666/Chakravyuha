@@ -1221,9 +1221,9 @@ or concrete failures; they are not additional LP-06 product changes by default.
 - LP-06 quota adoption and LP-07 revalidation: **DEFERRED**. The comparison
   recommends 1 CPU (smallest throttle-free allocation) but does not change the
   product default. Before adoption: rerun the relevant native
-  authorization/resource regressions at the chosen quota, revalidate on the
-  merged v1.2 reusable credential path (cold mint/lookup cost changes Vault
-  latency), and confirm at all three LP-07 offered rates. Affected: LP-06,
+  authorization/resource regressions at the chosen quota, confirm on the already-measured
+  merged v1.2 reusable path (cold mint/lookup was included) and at all three
+  LP-07 offered rates. Affected: LP-06,
   LP-07, G16, §22/§24/D06/D07. Evidence: `docs/performance/lp06.md`.
 - LP-04 amendment item 6 (matched full-request one-use vs reuse): **NOT
   COMPLETE**. Requires repeated matched full-request measurements with first use,

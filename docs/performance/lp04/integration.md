@@ -451,6 +451,8 @@ owner-approved rule. Full acceptance, G16, LP-02 and LP-07 remain unchanged.
   inventory closure NOT TESTED, startup-retry path NOT TESTED, rejected-admission
   operation coupling, availability-only accessor-revocation scope, local-only
   lease, accepted 30-second replay exposure.
+- Owner decision PA-10 (27 October 2026, option a) authorized the merged reusable
+  default with items 3/6 open; they remain failed for full acceptance.
 - Amendment v1.2 item 7 is met by this review. Item 6 (matched full-request
   one-use vs reuse measurements across first/refresh/churn, five lifetimes and
   LP-07 counts) is **NOT COMPLETE**: the integration smoke was an exploratory

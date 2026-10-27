@@ -1540,22 +1540,22 @@ failed in the unrelated one-use `lost_grant_reply` path with a protected-DB
 
 ## LP-06 finite CPU comparison — bounded limits (27 October 2026)
 
-Measured on the **one-use** credential path before LP-04 integration, at 25
+Measured on the **merged v1.2 reusable** (`family-transit-v1`) path, at 25
 requests/s for 60 s per cohort, on this single WSL2/Docker host. Nine fixtures,
 three alternating blocks. Results:
 
-- 0.5 CPU throttled (9/253/99 authorizer throttled periods in the three blocks;
+- 0.5 CPU throttled (99/253/9 authorizer throttled periods in blocks 0/1/2;
   contended protected p95 median 124.0 ms, 4.04% refusal).
 - 1 CPU was essentially throttle-free (one isolated period; median 66.8 ms,
   0.36% refusal).
 - 2 CPU showed no clear gain (median 76.1 ms, 0.22%); remaining refusals are
   admission/budget, not CPU.
-- Baseline p95 9.7–15.9 ms with zero failures at every quota.
+- Baseline p95 7.98–15.86 ms with zero failures at every quota.
 
 Disposition: **1 CPU is the recommended LP-07 planning allocation; the product
 quota is unchanged.** Bounded limits: block-to-block host variance is material
 and the medians/ranges are reported rather than a single point; the merged v1.2
-reusable path adds cold mint/lookup cost and requires revalidation before any
-quota adoption; this is not LP-07, G16, or full acceptance. Two INCOMPLETE
+reusable path was the measured path (cold mint/lookup already included), and any
+quota adoption still requires the relevant regressions; this is not LP-07, G16, or full acceptance. Two INCOMPLETE
 smokes are retained (Engine-identity incompatibility and a host-load readiness
 timeout). Private captures remain in the owner-controlled directory.
