@@ -235,13 +235,19 @@ class CredentialManager(Inventory):
                 # remains discoverable via the committed known parent.
                 name = 'family-v1-'+action+'-'+resource
                 started = time.monotonic()
+                # The role caps the token, but Vault did not materialise the
+                # role's explicit maximum on this server. Request the absolute
+                # bound explicitly as well and verify the native reply, so the
+                # reusable token cannot outlive 30 seconds even if renewed.
                 auth = controller.require('POST','auth/token/create/'+name,{
-                    'policies':[name],'num_uses':0,'ttl':'30s','renewable':False,
-                    'no_default_policy':True,'meta':{'family':key[0],'epoch':str(key[1]),'inventory':handle}})['auth']
+                    'policies':[name],'num_uses':0,'ttl':'30s','explicit_max_ttl':'30s',
+                    'renewable':False,'no_default_policy':True,
+                    'meta':{'family':key[0],'epoch':str(key[1]),'inventory':handle}})['auth']
                 if (auth.get('policies') != [name] or auth.get('token_policies') != [name]
                         or auth.get('orphan') is not False or auth.get('token_type') != 'service'
                         or auth.get('num_uses') != 0 or auth.get('renewable') is not False
                         or type(auth.get('lease_duration')) is not int or not 0 < auth['lease_duration'] <= 30
+                        or type(auth.get('explicit_max_ttl')) is not int or auth['explicit_max_ttl'] != 30
                         or not isinstance(auth.get('accessor'),str) or not auth['accessor']
                         or not isinstance(auth.get('client_token'),str) or not auth['client_token']):
                     raise RuntimeFailure('unexpected reusable credential')

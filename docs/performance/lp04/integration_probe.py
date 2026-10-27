@@ -155,9 +155,15 @@ class Integration(Probe):
                     row = db.execute('SELECT accessor FROM sessions.crypto_handles WHERE id=%s', (leaf['handle'],)).fetchone()
                 status, value, _ = ctl.call('POST', 'auth/token/lookup-accessor', {'accessor': row['accessor']})
                 data = value.get('data', {}); name = 'family-v1-' + leaf['action'] + '-' + leaf['resource']
-                metadata.append(status == 200 and data.get('policies') == [name]
+                bounded = (status == 200 and data.get('policies') == [name]
                     and data.get('num_uses') == 0 and data.get('renewable') is False
                     and data.get('explicit_max_ttl') == 30 and 0 < data.get('ttl', 0) <= 30)
+                metadata.append(bounded)
+                self.report.setdefault('token_metadata', []).append({'resource': leaf['resource'],
+                    'action': leaf['action'], 'status': status, 'bounded': bounded,
+                    'policies': data.get('policies'), 'num_uses': data.get('num_uses'),
+                    'renewable': data.get('renewable'), 'explicit_max_ttl': data.get('explicit_max_ttl'),
+                    'ttl': data.get('ttl')})
                 for target in KEYS:
                     for action in ('encrypt', 'decrypt'):
                         if action == 'encrypt':
