@@ -1415,3 +1415,11 @@ assertion was fixed and tested. Fresh 2 s/10 rps smoke at `e1e984a`
 (`capacity-4eb8a1489f3f4b579de7b612323a5195`) is COLLECTED: 20/20 baseline and
 20/20 protected, 0 drops, no additional throttling at 0.5 CPU. Harness only;
 no capacity/latency/G16 claim. Earlier startup-timeout INCOMPLETE retained.
+
+LP-06 finite quota comparison completed at `25320eb`: nine fixtures, 25 rps/60 s,
+both profiles, quotas 0.5/1/2 in three alternating blocks. 0.5 CPU throttled
+(9–253 periods; contended p95 median 124.0 ms, 4.04% refusals); 1 CPU was
+essentially throttle-free (median 66.8 ms, 0.36%); 2 CPU gave no clear gain
+(76.1 ms, 0.22%). Recommendation: 1 CPU for LP-07; product quota not changed
+and adoption requires the relevant native regressions. Baseline unaffected
+(9.7–15.9 ms, zero failures). No G16/LP-07 claim.
