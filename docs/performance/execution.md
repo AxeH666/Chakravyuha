@@ -543,9 +543,9 @@ G16 FAIL, LP-02 pool-margin FAILED and full v1.0 acceptance INCOMPLETE remain.
 
 27 October2026: scope amendment PR51 merged as `9e7a6a6` after designated review
 of `5c9af96`; three private proof files archived/hash-verified and merged branch/
-worktree removed. Active `perf/lp04-credential-integration` starts from merged main.
-The [pre-edit integration contract/crash table](lp04/integration.md) carries
-all scope-review conditions. Normal product still one-use; no integrated result yet.
+worktree removed. The integrated reusable path then merged as PR52 (`dd5062d`);
+the [integration record](lp04/integration.md) carries the scope conditions and
+final evidence. Full v1.0 acceptance remains INCOMPLETE.
 ## 27 October 2026 — LP-04 decision closed; LP-05 merged; LP-06 active
 
 Historical note: this pre-reversal PA-07 rejection is superseded by the owner's

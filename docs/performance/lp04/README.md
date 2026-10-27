@@ -1,17 +1,17 @@
 # LP-04 isolated credential experiment
 
-> **Status, 27 October 2026:** scope review merged (PR51). The integrated
-> implementation, its native proofs and the final-code review now live in
-> [integration.md](integration.md), which supersedes this file's "pending"
-> statements and the prototype limits below. Integrated caps are 32 families /
-> 128 handles; the worktree is `/home/axehe/chakravyuha-lp04i` and the pinned
-> interpreter is `/home/axehe/chakravyuha/.venv/bin/python`. This file remains
-> the historical isolated-experiment record.
+> **Status, 27 October 2026:** scope review (PR51) and the integrated reusable
+> implementation (PR52, `dd5062d`) are merged. Native proofs, final review and
+> bounded limits live in [integration.md](integration.md), which supersedes this
+> file's "pending" statements and prototype limits. Integrated caps are 32
+> families / 128 handles; the integration worktree was removed after merge. This
+> file remains the historical isolated-experiment record.
 
 27 October 2026. Research merged; owner reversed rejection and authorized
 pursuing bounded reuse under the [v1.2 amendment](../../../CHAKRAVYUH_Credential_Reuse_Amendment_v1.2.md).
-Designated scope review and integrated implementation proof remain pending.
-This directory is never imported by product runtime. Existing one-use roles,
+Designated scope and integrated-code review are complete; the reusable path is
+merged (PR52), while full v1.0 acceptance remains INCOMPLETE. This directory is
+never imported by product runtime. Existing one-use roles,
 operation evidence and containment assertions remain unchanged.
 
 ## Question and boundary

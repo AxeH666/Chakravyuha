@@ -1,14 +1,15 @@
 # LP-04 credential decision dossier — 27 October 2026
 
-**Current disposition, 27 October 2026: research merged; owner reversed the
-initial rejection and authorized pursuing the measured 30-second scoped token
-reuse. Versioned scope review and integrated implementation proof are pending.**
+**Current status, 27 October 2026: research merged (PR49); the owner reversed
+the initial rejection and amendment v1.2 merged (PR51); the integrated reusable
+path merged as PR52 (`dd5062d`). The product uses the bounded 30-second reusable
+path; full v1.0 acceptance remains INCOMPLETE (G16 FAIL, LP-02 pool-margin
+FAILED, LP-07 NOT TESTED).**
 
 The [v1.2 amendment](../../../CHAKRAVYUH_Credential_Reuse_Amendment_v1.2.md)
-records the narrow stolen-bearer exception. Keys remain in Vault. The product
-still uses one-use grants until the integration gate is met. Original research,
-review recommendations under v1.0 and pending-stage descriptions below remain
-historical evidence; they are not the current owner preference.
+records the narrow stolen-bearer exception. Keys remain in Vault. Original
+research, review recommendations under v1.0, rejection text and pending-stage
+descriptions below are historical evidence; they are not the current status.
 
 ## What the experiment establishes
 

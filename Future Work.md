@@ -1143,7 +1143,8 @@ to adopt without silently broadening the accepted replay risk; affected LP-04,
 §17/22–25/D06/D07 and final LP-07. Prerequisites: designated review of the v1.2
 scope amendment, then implementation and required integrated proof at final head.
 Original review concerns remain evidence; the amendment does not turn them into
-original-v1.0 passes. Normal path stays one-use until adoption gate is met.
+original-v1.0 passes. The integrated reusable path merged as PR52; the adoption
+and full-acceptance gates remain open, not the component merge.
 
 LP-05 final review at `5896121` passed; merged `6ed6d8e`, archive/cleanup verified.
 Earlier final-review-pending text is historical. LP-06/07 own mixed-load
@@ -1156,8 +1157,8 @@ private evidence are intentionally retained, not deleted or treated as merged.
 
 
 Current LP-04 gate supersession,27 October2026: PR51 scope review passed and
-merged9e7a6a6. PA-07 replay preference is answered; only implementation/native
-proof/final-code review remain. Earlier PA-07-pending adoption entries are
+merged9e7a6a6. PA-07 replay preference is answered; integration merged as PR52
+(`dd5062d`) after designated review. Full acceptance items remain open. Earlier PA-07-pending adoption entries are
 historical. Scope-review M1–M3/L1–L3 are required implementation proofs in
 `docs/performance/lp04/integration.md`, not waived nonblocking code findings.
 

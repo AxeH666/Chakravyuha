@@ -3,6 +3,13 @@
 **27 October 2026 — owner direction recorded; designated review and integrated
 implementation proof pending. Product still uses one-use credentials.**
 
+> **Status note, 27 October 2026 (historical status block above):** the scope
+> amendment was reviewed and merged in PR51, and the integrated reusable path
+> merged in PR52 (`dd5062d`). The "pending / one-use" wording above is historical
+> and is not changed requirement text; adoption evidence, bounded limits and the
+> exact reviewed head are in `docs/performance/lp04/integration.md` and
+> `LIMITATIONS.md`. Full v1.0 acceptance remains INCOMPLETE.
+
 Record: AMEND-LP04-20261027. This is a narrow scope amendment to the locked
 v1.0 specification and decision register, alongside execution amendment v1.1.
 The original documents, targets, failed samples and historical verdicts remain
