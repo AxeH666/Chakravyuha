@@ -105,7 +105,20 @@ def main():
         resource_lab.prepare(fixture, configure_extra=configure)
         # Only pinned native dependencies: no shared product image builds.
         business_lab.compose(fixture, 'up', '-d', '--no-build', '--no-deps', 'evidence-db', 'policy')
-        session_lab.wait_ready(fixture)
+        # This component deliberately has no session HTTP server. Readiness
+        # means the real registry schema is queryable through its scoped role.
+        deadline = time.monotonic() + 30
+        while True:
+            try:
+                with session_lab.registry(fixture).connect() as db:
+                    if db.execute('SELECT count(*) AS n FROM sessions.principals').fetchone()['n'] == 5:
+                        break
+            except (psycopg.Error, OSError):
+                if time.monotonic() >= deadline:
+                    raise
+            if time.monotonic() >= deadline:
+                raise RuntimeError('native registry readiness failed')
+            time.sleep(.1)
         for name in ('vault', 'evidence-db', 'policy'):
             cid = business_lab.compose(fixture, 'ps', '-q', name)
             info = runtime.ensure_owned(fixture, cid)
