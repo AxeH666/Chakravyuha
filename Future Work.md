@@ -1181,3 +1181,14 @@ owner-approved progress rule.
   confirm it without weakening fail-closed readiness.
 - LP-07 full qualification, LP-02 pool-margin instrumentation and standard
   Linux/independent-storage validation remain as previously recorded.
+
+- Rejected-admission operation closure: **DEFERRED**. A failure between operation
+  registration and the handler's close/finally (lost mint reply, capacity
+  refusal) leaves the operation open, so that family can stay `revoking` until
+  an executor restart. Root cause predates LP-04; the new coupling is to
+  credential closure. Needs one checked close-on-any-post-registration-failure
+  path and a native negative test; do not paper over it in the harness.
+- Controller/parent-tree revocation blast radius: **DEFERRED as an availability
+  limitation.** Closing an intent row's parent accessor invalidates every child
+  leaf in that issuer scope, not just siblings. Native proof records the
+  collateral denial. A finer-grained recovery design is future work.

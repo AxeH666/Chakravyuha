@@ -328,3 +328,29 @@ post-closure copied-token denials, five independently verified family closures
 without inventory growth, and six timepoints across five lifetimes to 155.18 s.
 This remains a fault cohort: its observer timings are not headline latency and
 it does not clear G16, LP-02's pool margin, LP-07 or full acceptance.
+
+## First independent review and corrections — 27 October 2026
+
+The designated review of `1050bf2` returned **BLOCKED** on two findings, both
+accepted and corrected:
+
+1. A definitive 403 from the mint latched the executor unavailable permanently,
+   and controller loss on the reusable path had no native proof. The mint now
+   refreshes the controller exactly once on a definitive 403 and retries exactly
+   once; ambiguous/lost replies still latch. Native proof at `11ce263`
+   (`lp04-native-701a89cf4091440fb6c801be22ea94d3`) closes the executor's
+   captured controller accessor through the independent revoker: old controller
+   lookup 400, positive control 200, next two family reads 200. The collaterally
+   affected leaf returned 403, recording the scope-wide parent-tree blast radius.
+2. Renewal and principal disable implemented native closure but had no executed
+   coverage. Native proof now shows `/renew` closing the old epoch's handle
+   (row closed, copied bearer 403) before the new epoch read 200, and `/disable`
+   returning revoked with both live handles closed and the old bearer denied; no
+   lock-timeout 503 occurred.
+
+The review's medium/high findings are recorded in `LIMITATIONS.md` and
+`Future Work.md`: rejected-admission operations can stay open until an executor
+restart, the 4,096-row bound is a permanent global issuance dead-end, and the
+verifier's accessor-lookup requirement was narrowed for delete-only families.
+All eight native phases and the full unit suite are rerun at the final head
+before a second designated review.

@@ -1480,7 +1480,7 @@ have corrective code and separate native proof at `11ce263`
   for a zero drain, that family can remain `revoking` until an executor restart.
   The root cause predates this work; it is now coupled to credential closure.
   Recorded in Future Work; not silently worked around.
-- **History bound (high, bounded).** The 4,096-row check is a global, permanent
+- **History bound (high).** The 4,096-row check is a global, permanent
   issuance dead-end: rows are never archived and restart does not lower the
   count. Once reached, every family eventually refuses new issuance. LP-07's
   full cohort is a plausible trigger; archival design remains DEFERRED.

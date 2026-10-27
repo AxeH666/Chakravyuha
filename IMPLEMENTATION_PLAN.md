@@ -1357,3 +1357,10 @@ exposure remains under v1.2; no original-v1 prevention claim is made.
 Final LP-04 fault cohort at `f3e05eb`: one run, all phases, six lifetimes and
 100 trials, capture `lp04-native-04e3cf42d1da43ecb5f701281ff06ad3`, 16/16 checks
 PASS, 903 protected fault-cohort attempts, cleanup/source freeze verified.
+
+First designated LP-04 integration review at `1050bf2` returned BLOCKED on two
+findings (permanent latching on a definitive mint denial with no reusable-path
+controller-loss proof; unexecuted renewal/disable native closure). Corrected at
+`11ce263` with refresh-once/retry-once and new native proofs; medium/high
+findings recorded in LIMITATIONS/Future Work. Final full cohort, unit suite and
+second designated review of the new head are required before merge.
