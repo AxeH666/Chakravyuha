@@ -28,6 +28,7 @@ CREATE TABLE sessions.operations (
 CREATE TABLE sessions.audit (
   sequence bigserial PRIMARY KEY, subject text NOT NULL, outcome text NOT NULL,
   status integer NOT NULL, action text NOT NULL, correlation_id text NOT NULL,
+  context jsonb NOT NULL DEFAULT '{}',
   created_at timestamptz NOT NULL DEFAULT clock_timestamp(), receipt jsonb
 );
 CREATE TABLE sessions.delivery (singleton boolean PRIMARY KEY DEFAULT true CHECK(singleton), next_sequence bigint NOT NULL);

@@ -46,10 +46,11 @@ class Handler(BaseHTTPRequestHandler):
         with registry.connect() as connection:
             # An authorized lookup after a legitimate deletion can return 404;
             # missing business data is not an authorization violation.
-            correlation = registry.audit(connection, subject, "allowed" if status in (200, 404) else "unknown" if status == 503 else "denied", status, action)
             context = {"kind": "authorization", "resource": target, "stage": stage,
                        "workload": workload, "policy_revision": self.server.policy.revision}
-            connection.execute("UPDATE sessions.audit SET context=%s::jsonb WHERE correlation_id=%s", (json.dumps(context), correlation))
+            correlation = registry.audit(connection, subject,
+                "allowed" if status in (200, 404) else "unknown" if status == 503 else "denied",
+                status, action, context)
         return correlation
 
     def handle_call(self):

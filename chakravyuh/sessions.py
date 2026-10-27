@@ -46,11 +46,22 @@ class Registry:
         return self.pool.connection() if self.pool else psycopg.connect(**self._connection_options())
 
     @staticmethod
-    def audit(connection, principal, outcome, status, action):
+    def audit(connection, principal, outcome, status, action, context=None):
         # This durable outbox contains no credential, cookie, CSRF token or body.
         correlation = uuid.uuid4().hex
-        connection.execute("INSERT INTO sessions.audit (subject, outcome, status, action, correlation_id) VALUES (%s,%s,%s,%s,%s)",
-                           (principal if principal in IDENTITIES else "negative_probe", outcome, status, action, correlation))
+        subject = principal if principal in IDENTITIES else "negative_probe"
+        if context is None:
+            # Session fixtures without the optional authorization metadata keep
+            # their original schema and statement (no migration required).
+            connection.execute("INSERT INTO sessions.audit (subject, outcome, status, action, correlation_id) VALUES (%s,%s,%s,%s,%s)",
+                               (subject, outcome, status, action, correlation))
+        else:
+            # Closed decision context is written by the same INSERT as the
+            # decision row, so there is no committed row whose context is still
+            # missing.
+            connection.execute("INSERT INTO sessions.audit (subject, outcome, status, action, correlation_id, context) "
+                               "VALUES (%s,%s,%s,%s,%s,%s::jsonb)",
+                               (subject, outcome, status, action, correlation, json.dumps(context)))
         return correlation
 
     @staticmethod
@@ -87,12 +98,18 @@ class Registry:
         # All operations use principal -> family lock order, including disable.
         principal = connection.execute("SELECT * FROM sessions.principals WHERE id=%s FOR SHARE", (identity["principal"],)).fetchone()
         lock = "FOR UPDATE" if exclusive else "FOR SHARE"
-        family = connection.execute("SELECT *,expires_at>clock_timestamp() AS unexpired FROM sessions.families WHERE id=%s " + lock,
+        family = connection.execute("SELECT * FROM sessions.families WHERE id=%s " + lock,
                                     (identity["family"],)).fetchone()
-        credential = connection.execute("SELECT *,expires_at>clock_timestamp() AS unexpired FROM sessions.credentials WHERE digest=%s", (hashed,)).fetchone()
-        family_unexpired = connection.execute("SELECT %s > clock_timestamp() AS valid", (family["expires_at"],)).fetchone()["valid"]
+        # The final family-expiry re-check rides in the credential statement so
+        # both expiries are judged with database time after the family lock
+        # wait, without a separate round trip.
+        credential = connection.execute(
+            "SELECT *, expires_at>clock_timestamp() AS unexpired, "
+            "%s::timestamptz>clock_timestamp() AS family_unexpired "
+            "FROM sessions.credentials WHERE digest=%s",
+            (family["expires_at"], hashed)).fetchone()
         if (not principal["enabled"] or principal["epoch"] != family["principal_epoch"]
-                or family["state"] != "active" or not family_unexpired or not credential["unexpired"]
+                or family["state"] != "active" or not credential["family_unexpired"] or not credential["unexpired"]
                 or credential["revoked"] or credential["epoch"] != family["epoch"]):
             raise Denied("credential denied")
         if csrf is not None and not hmac.compare_digest(fingerprint(csrf), credential["csrf_digest"]):
