@@ -192,10 +192,10 @@ class ResourceAccess:
             # registry's inventory authority before claiming inventory_managed.
             if getattr(self, 'credentials', None) is None:
                 handle = context.get('credential_handle')
+                inventory = getattr(self.registry, 'crypto_inventory', None)
+                if inventory is None:
+                    raise RuntimeFailure('credential inventory authority unavailable')
                 if handle:
-                    inventory = getattr(self.registry, 'crypto_inventory', None)
-                    if inventory is None:
-                        raise RuntimeFailure('credential inventory authority unavailable')
                     with self.registry.connect() as check:
                         row = check.execute('SELECT * FROM sessions.crypto_handles WHERE id=%s',
                                             (handle,)).fetchone()
@@ -208,6 +208,17 @@ class ResourceAccess:
                                               (handle,)).fetchone()
                     if final is None or final['phase'] != 'closed' or not final['closed_at']:
                         raise RuntimeFailure('credential handle closure unverified')
+                else:
+                    # A crash before the handle was journaled leaves discoverable
+                    # inventory for this family/epoch. Close and verify the whole
+                    # epoch; this is the conservative operator action.
+                    with self.registry.connect() as check:
+                        op = check.execute('SELECT family,epoch FROM sessions.operations '
+                            'WHERE id=%s AND instance=%s',
+                            (operation, self.registry.instance)).fetchone()
+                    if op is None:
+                        raise RuntimeFailure('credential operation unknown')
+                    inventory.close_family(op['family'], op['epoch'])
             context['operation_complete'] = True
             context['credential_state'] = 'inventory_managed'
         else:
