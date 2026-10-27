@@ -52,10 +52,12 @@ def claim(point):
 def fault(point, fields):
     command = claim(point)
     if command is None:
-        return
+        return None
     write(ROOT, 'event.json', dict(fields, id=command['id'], point=point))
     if command['action'] == 'drop':
         raise http.client.RemoteDisconnected('isolated native reply-loss injection')
+    if command['action'] == 'malform':
+        return 'malform'
     deadline = time.monotonic() + 10
     while not (ROOT / 'release').exists():
         if time.monotonic() >= deadline:
@@ -74,7 +76,9 @@ def call(self, method, path, *args, **kwargs):
         write(ROOT, 'mint-witness.json', value['auth'])
         fault('mint_reply', {'accessor': value['auth']['accessor']})
     elif path.startswith('transit/') and status == 200:
-        fault('transit_reply', {'path': path})
+        if fault('transit_reply', {'path': path}) == 'malform':
+            # Real Vault decryption already happened; return unusable plaintext.
+            return status, {'data': {'plaintext': 'not-valid-base64'}}, 0.0
     return result
 
 

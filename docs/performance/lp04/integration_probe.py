@@ -322,6 +322,19 @@ class Integration(Probe):
         self.checks['lost_transit_reply_has_no_output_and_verified_closure']=(
             status==503 and 'record' not in value and len(rows)==1
             and rows[0]['phase']=='active' and after[0]==403 and not after[2])
+        # Malformed reply: real native decryption occurred, but the executor must
+        # reject the unusable plaintext and emit no record.
+        credential2=self.login('user-a');self.exact(credential2,label='transit_malformed_prior_read')
+        witness2=self.witness(credential2['family'])
+        event2=self.arm('transit_reply','malform')
+        status2,value2,_=self.call('user-a','customer_a',credential=credential2,test='malformed_transit_reply')
+        self.event(event2)
+        self.revoke(credential2)
+        after2=self.decrypt(witness2['token'])
+        self.report['malformed_transit_reply']={'status':status2,'record_present':'record' in value2,
+            'copied_after_status':after2[0]}
+        self.checks['malformed_transit_reply_is_rejected_without_output']=(
+            status2==503 and 'record' not in value2 and after2[0]==403 and not after2[2])
 
     def controller_loss(self):
         """A definitive 403 from a revoked controller must refresh once and recover."""
