@@ -170,3 +170,14 @@ pool initialization waits before startup recovery, not longer per-request
 limits or prewarming of authenticated work. Readiness now requires database
 pools plus native credential/operation recovery before serving HTTP. Cold
 readiness time and failures remain separate measured availability outcomes.
+
+The second (`e99d7e8`) and diagnostic third (`7bcee40`) startup attempts also
+failed before workload requests. The third records protected PostgreSQL as
+running, followed by OperationalError. Focused diagnosis confirmed that the
+long integration worktree produced a 109-byte Unix socket path; libpq permits
+at most 107 bytes. This is a host-side fixture path failure, not a measured
+credential-reuse failure. The worktree was moved to `chakravyuha-lp04i`; the
+three original fixture manifests remain byte-for-byte intact with a private
+old/new path mapping. Both signed captures, artifact hashes, frozen source
+and exact owned container/network cleanup were verified. The next fresh run
+uses the shorter path. No failed startup is removed from the evidence.
