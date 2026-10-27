@@ -1388,3 +1388,14 @@ require designated review before merging, and continue LP-06/07 without
 relaxing any locked gate. LP-02's full resource pool-margin failure remains
 FAILED pending instrumented full qualification; reduced 83-check resource
 PASS does not clear it. Evidence and source references: [LP-05](docs/performance/lp05.md).
+
+LP-05 designated review at `1cf77d8` accepts the historical limitation
+package for component merge and finds no blocking security/correctness defect.
+It identifies four low follow-ups, including immediate closure of a pending
+reused connection when active workers are full; LP-06/07 must retain resulting
+503s and measure legitimate capacity. The generic post-response ValueError
+case is latent in future handlers, and client-limit/framing coverage is
+incomplete. Details and bounded dispositions are in the
+[review record](docs/performance/lp05-review.md) and Future Work. The export's
+read-only/model audit passed, but its strict path audit found unsuccessful
+outside-worktree searches; final constrained review is still required.

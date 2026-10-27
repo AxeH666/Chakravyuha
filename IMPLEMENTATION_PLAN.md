@@ -1279,3 +1279,13 @@ limitation assessment; no review or merge is claimed by these measurements.
 LP-06 will assess mixed-principal capacity with finite quotas because C4
 throttling persists; per-principal limits stay unchanged. LP-07 qualification,
 G16 FAIL, LP-02 pool-margin FAILED and full acceptance INCOMPLETE remain.
+
+LP-05 PR50 first review of `1cf77d8`: PASS-with-non-blocking-findings,
+no blocking defect; documented limitations explicitly accepted for component
+merge. Four low follow-ups are recorded in Future Work/LIMITATIONS and the
+[review record](docs/performance/lp05-review.md). Export: designated model,
+47 assistant messages, read/grep/glob only, no delegation. Four outside-worktree
+standard-library globs returned no files and one mistyped read failed; strict
+path audit therefore failed. Source remains unchanged; this documentation
+update requires a new constrained review of the final pushed head. Final
+exact-head review/merge provenance will be recorded in the PR conversation.

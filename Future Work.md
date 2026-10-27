@@ -1117,3 +1117,18 @@ obtain engine-side counters before claiming total measured CPU. Affected:
 LP-05/06/07, G16 and legitimate completion; prerequisites: merged reviewed
 LP-05, frozen finite fixtures, exact failure accounting. Other mandatory
 failed/unexecuted gates and independent custody/standard Linux deferrals stay.
+
+LP-05 review follow-ups — **DEFERRED**, 27 October 2026, PR50 review of
+`1cf77d8`; all four findings are low and nonblocking for the component.
+(1) Measure worker-saturation 503s under legitimate mixed load in LP-06/07;
+nonblocking slot acquisition can close a pending reused connection without a
+response, and must never trigger automatic replay. (2) On the next handler
+hardening change, guard error responses after output starts and test explicit
+send_error non-reuse/duplicate close headers. (3) Audit ambiguous framing in
+pre-existing Policy/Vault clients; complete valid chunked responses alone are
+not proof of a vulnerability. (4) Add direct client max_age/max_uses coverage
+when those limits next change. These affect transport availability, framing
+and evidence completeness; prerequisites are a focused regression/change and
+designated review. No current security bypass was found or accepted. See the
+[review record](docs/performance/lp05-review.md); path-audit deviations require
+a new constrained final-head review before merge.
