@@ -247,10 +247,18 @@ class CredentialManager(Inventory):
                         or auth.get('orphan') is not False or auth.get('token_type') != 'service'
                         or auth.get('num_uses') != 0 or auth.get('renewable') is not False
                         or type(auth.get('lease_duration')) is not int or not 0 < auth['lease_duration'] <= 30
-                        or type(auth.get('explicit_max_ttl')) is not int or auth['explicit_max_ttl'] != 30
                         or not isinstance(auth.get('accessor'),str) or not auth['accessor']
                         or not isinstance(auth.get('client_token'),str) or not auth['client_token']):
                     raise RuntimeFailure('unexpected reusable credential')
+                # The create reply omits explicit_max_ttl, so prove the minted
+                # absolute bound and exact policy natively before eligibility.
+                looked, metadata, _ = controller.call('POST','auth/token/lookup-accessor',
+                    {'accessor':auth['accessor']})
+                data = metadata.get('data') or {}
+                if (looked != 200 or data.get('policies') != [name] or data.get('num_uses') != 0
+                        or data.get('renewable') is not False or data.get('explicit_max_ttl') != 30
+                        or not 0 < data.get('ttl', 0) <= 30):
+                    raise RuntimeFailure('unexpected reusable credential metadata')
                 with self.registry.connect() as db:
                     row = db.execute("UPDATE sessions.crypto_handles SET accessor=%s,phase='active' "
                         "WHERE id=%s AND phase='intent' RETURNING *", (auth['accessor'],handle)).fetchone()
