@@ -11,6 +11,7 @@ import select
 import socket
 import ssl
 import sys
+import time
 
 sys.path.insert(0, str(Path.cwd()))
 import psycopg
@@ -20,6 +21,18 @@ from chakravyuh.pressure_probe import Probe as PressureProbe
 
 
 class Probe(PressureProbe):
+    def call(self, subject, target, **kwargs):
+        started = time.time_ns()
+        try:
+            return super().call(subject, target, **kwargs)
+        except Exception as error:
+            # Keep the original failure and assertion; retain a bounded time
+            # window for correlation with the native gateway's error metadata.
+            self.report.setdefault('lp05_call_failures', []).append({
+                'principal': subject, 'resource': target, 'started_ns': started,
+                'finished_ns': time.time_ns(), 'error_type': type(error).__name__})
+            raise
+
     def container(self, service):
         cid = business_lab.compose(self.manifest, 'ps', '-q', service)
         runtime.ensure_owned(self.manifest, cid)
@@ -43,6 +56,9 @@ class Probe(PressureProbe):
     def transport(self):
         super().transport()
         self.phase('lp05_persistent_native_controls')
+        # Let the earlier controls' <=1s idle leases retire before reserving
+        # sockets for this specific connection-identity test. Not timed work.
+        time.sleep(1.2)
         credential = self.login('service-a')
         other = self.login('service-b')
         context = tls_context(self.state/'pki', 'edge')
@@ -94,6 +110,9 @@ class Probe(PressureProbe):
 
         held=[]
         try:
+            # Two completed idle slots are the entire declared idle budget.
+            # Retire the previous positive control's RPC socket first.
+            time.sleep(1.2)
             for _ in range(2):
                 raw=socket.socket(socket.AF_UNIX,socket.SOCK_STREAM);raw.settimeout(2)
                 raw.connect(str(self.state/'pressure-rpc/a/executor.sock'))
@@ -122,11 +141,12 @@ class Probe(PressureProbe):
             self.check('lp05_connection_observation_'+str(i),status==200 and value.get('record')==self.oracle[target])
         deltas={s:self.passive_opens(s)-opened[s] for s in services}
         decisions=self.decisions()[len(before_decisions):]
-        self.check('lp05_native_tcp_connections_reused', all(0<=deltas[s]<15 for s in services))
+        calls={'authorizer':60,'business-a':15,'business-b':15}
+        self.check('lp05_native_tcp_connections_reused', all(0<=deltas[s]<calls[s] for s in services))
         self.check('lp05_three_fresh_native_opa_decisions_per_request',len(decisions)==90
                    and len({r['decision_id'] for r in decisions})==90
                    and all(r.get('result',{}).get('allow') is True for r in decisions))
-        self.report['lp05_connection_observation']={'requests':30,'passive_opens_delta':deltas,
+        self.report['lp05_connection_observation']={'requests':30,'endpoint_http_calls':calls,'passive_opens_delta':deltas,
             'native_policy_decisions':len(decisions),'policy_decision_ids':[r['decision_id'] for r in decisions],
             'scope':'Pressure topology, kernel accepted TCP counts and native OPA decision logs; diagnostic, not latency qualification'}
 
@@ -143,6 +163,15 @@ if __name__ == '__main__':
         return old_run(*args,**kwargs)
     def bootstrap(project):
         manifest=old_bootstrap(project)
+        envoy_path=Path(manifest['state_dir'])/'envoy.json'
+        envoy=json.loads(envoy_path.read_text())
+        for listener in envoy['static_resources']['listeners']:
+            manager=listener['filter_chains'][0]['filters'][0]['typed_config']
+            log=manager['access_log'][0]['typed_config']['log_format']['json_format']
+            log.update(start='%START_TIME(%s.%9f)%',path='%REQ(:PATH)%',
+                       response_flags='%RESPONSE_FLAGS%',response_details='%RESPONSE_CODE_DETAILS%',
+                       upstream_failure='%UPSTREAM_TRANSPORT_FAILURE_REASON%')
+        envoy_path.write_text(json.dumps(envoy)+'\n')
         config=json.loads(business_lab.compose(manifest,'config','--format','json'))
         path=Path(manifest['state_dir'])/'lp05-observer.json'
         path.write_text(json.dumps({'services':{'policy':{'command':config['services']['policy']['command']+

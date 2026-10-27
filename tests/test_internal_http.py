@@ -111,6 +111,17 @@ class InternalHTTPTests(unittest.TestCase):
         finally:
             for c in clients: c.close()
 
+    def test_completed_idle_connections_leave_admission_capacity(self):
+        clients=[http.client.HTTPSConnection('localhost',self.server.server_port,
+                 context=self.client_context,timeout=1) for _ in range(4)]
+        try:
+            for c in clients:
+                c.request('GET','/');self.assertEqual(c.getresponse().read(),b'{"token": null}')
+            self.assertLessEqual(sum(c.sock is not None for c in clients),2)
+            self.assertEqual(self.call()[0],200)
+        finally:
+            for c in clients:c.close()
+
     def test_early_denial_closes_unconsumed_body(self):
         self.assertEqual(self.call('/deny', body=b'GET / HTTP/1.1\r\nHost: localhost\r\n\r\n')[0],403)
         self.assertFalse(self.pool.idle)
@@ -185,6 +196,17 @@ class InternalHTTPTests(unittest.TestCase):
             response=http.client.HTTPResponse(sock);response.begin();response.read()
             self.assertEqual(sock.recv(1),b'')
             self.assertLess(time.monotonic()-start,.7)
+
+    def test_last_admitted_request_keeps_its_full_deadline(self):
+        self.server.connection_seconds=.15
+        self.server.request_seconds=.6
+        with self.raw() as sock:
+            sock.sendall(b'POST / HTTP/1.1\r\nHost: localhost\r\nContent-Length: 2\r\n\r\na')
+            time.sleep(.2)
+            sock.sendall(b'b')
+            response=http.client.HTTPResponse(sock);response.begin()
+            self.assertEqual(response.status,200);response.read()
+            self.assertTrue(response.will_close)
 
     def test_open_connection_capacity_is_finite(self):
         sockets=[self.raw() for _ in range(4)]

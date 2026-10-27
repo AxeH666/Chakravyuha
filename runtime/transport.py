@@ -39,45 +39,55 @@ class PersistentHandler(BaseHTTPRequestHandler):
     persistent = True
     protocol_version = 'HTTP/1.1'
 
+    def release_idle(self):
+        if self.idle_reserved:
+            self.server.idles.release()
+            self.idle_reserved = False
+
     def handle(self):
         server = self.server
         deadline = server.deadlines[self.connection]
         self.connection_started = time.monotonic()
         self.request_count = 0
-        self.close_connection = False
-        while not self.close_connection and self.request_count < server.max_requests:
-            age_left = server.connection_seconds - (time.monotonic() - self.connection_started)
-            if age_left <= 0:
-                break
-            # Idle TLS sockets occupy bounded connection capacity, not an
-            # active request worker. peek also sees already buffered bytes.
-            deadline.rearm(min(server.idle_seconds, age_left))
-            self.connection.settimeout(deadline.remaining())
-            if not self.rfile.peek(1):
-                break
-            if not server.slots.acquire(blocking=False):
-                break
-            try:
+        self.close_connection = self.idle_reserved = False
+        try:
+            while not self.close_connection and self.request_count < server.max_requests:
                 age_left = server.connection_seconds - (time.monotonic() - self.connection_started)
                 if age_left <= 0:
                     break
-                deadline.rearm(min(server.request_seconds, age_left))
-                self.connection.settimeout(min(self.timeout or server.request_seconds, deadline.remaining()))
-                self.rfile.reset()
-                self.request_count += 1
-                self.headers = None
-                self._headers_buffer = []
-                self.path = ''
-                self.command, self.requestline, self.request_version = None, '', self.default_request_version
+                # Idle sockets hold bounded idle/connection capacity, never an
+                # active worker. Excess completed connections signal close.
+                deadline.rearm(min(server.idle_seconds, age_left))
+                self.connection.settimeout(deadline.remaining())
+                if not self.rfile.peek(1):
+                    break
+                self.release_idle()
+                if not server.slots.acquire(blocking=False):
+                    break
                 try:
-                    self.handle_one_request()
-                except ValueError:
-                    self.close_connection = True
-                    self.send_error(400, 'Invalid request framing')
-                if self.rfile.remaining:
-                    self.close_connection = True
-            finally:
-                server.slots.release()
+                    if time.monotonic() - self.connection_started >= server.connection_seconds:
+                        break
+                    # Retirement never truncates an already admitted request's
+                    # budget. Total lifetime is bounded by age + request budget.
+                    deadline.rearm(server.request_seconds)
+                    self.connection.settimeout(min(self.timeout or server.request_seconds, deadline.remaining()))
+                    self.rfile.reset()
+                    self.request_count += 1
+                    self.headers = None
+                    self._headers_buffer = []
+                    self.path = ''
+                    self.command, self.requestline, self.request_version = None, '', self.default_request_version
+                    try:
+                        self.handle_one_request()
+                    except ValueError:
+                        self.close_connection = True
+                        self.send_error(400, 'Invalid request framing')
+                    if self.rfile.remaining:
+                        self.close_connection = True
+                finally:
+                    server.slots.release()
+        finally:
+            self.release_idle()
 
     def parse_request(self):
         if not re.fullmatch(rb'[A-Z]+ /[^\x00-\x20\x7f]* HTTP/1\.[01]\r\n', self.raw_requestline):
@@ -109,9 +119,14 @@ class PersistentHandler(BaseHTTPRequestHandler):
 
     def end_headers(self):
         if (self.rfile.remaining or self.request_count >= self.server.max_requests
-                or time.monotonic() - self.connection_started >= self.server.connection_seconds):
+                or time.monotonic() - self.connection_started >= self.server.connection_seconds - self.server.request_seconds):
             self.close_connection = True
+        if not self.close_connection and not self.idle_reserved:
+            self.idle_reserved = self.server.idles.acquire(blocking=False)
+            if not self.idle_reserved:
+                self.close_connection = True
         if self.close_connection:
+            self.release_idle()
             self.send_header('Connection', 'close')
         super().end_headers()
 
@@ -141,6 +156,7 @@ class TLSServer(ThreadingHTTPServer):
     max_workers = 8
     request_seconds = 3
     max_connections = None
+    max_idle_connections = 2
     idle_seconds = 1
     connection_seconds = 30
     max_requests = 64
@@ -151,6 +167,8 @@ class TLSServer(ThreadingHTTPServer):
         self.deadline_lock = threading.Lock()
         address, handler, *rest = args
         self.persistent = bool(getattr(handler, 'persistent', False))
+        self.idles = threading.BoundedSemaphore(min(self.max_idle_connections,
+            max(0, (self.max_connections or self.max_workers) - 1)))
         self.connections = (threading.BoundedSemaphore(self.max_connections or self.max_workers)
                             if self.persistent else self.slots)
         class BoundedHandler(handler):
