@@ -1350,3 +1350,14 @@ capacity refusal and expiry-test deficiencies were corrected and are retained
 in [the dossier](docs/performance/lp04/decision.md). Existing product source and
 one-use protocol remain unchanged. Continue authorized safe LP-05–07 work;
 G16, the LP-02 pool-margin failure and full acceptance retain their old status.
+
+LP-04 first designated review at `c66b2e3` was BLOCKED. Corrected native proof
+at `bc96b68` adds stolen decrypt scope/replay controls, exact capacity refusal
+with unchanged native mint/inventory counts, durable denial, registered-operation
+drain and stricter capture checks. All 37 checks and 382 measurements passed;
+a new final-pushed-head review is pending. The reviewer assesses high residual
+risk conflicting with locked §17.1, §22.2/4–5, §23, §24
+BO-DECRYPT-PATH/BO-ROTATED-CREDENTIAL, §25 and D06/D07. Ordinary PA-07 approval
+is insufficient: reject reuse under the present scope or obtain an explicit
+versioned scope decision naming the accepted exposure and affected outcomes.
+The one-use default remains. See the [dossier](docs/performance/lp04/decision.md).

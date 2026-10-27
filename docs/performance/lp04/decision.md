@@ -1,6 +1,6 @@
 # LP-04 credential decision dossier — 27 October 2026
 
-**Disposition: measured component experiment; review corrections in progress;
+**Disposition: measured component experiment; corrected native proof complete; final review pending;
 normal-path adoption NOT APPROVED.**
 PA-07 remains OPEN. This document supplies a concrete trade-off for designated
 review and owner decision; it does not change the locked specification.
@@ -8,10 +8,10 @@ The product continues to use one-use Vault grants. LP-05–07 remain authorized.
 
 ## What the experiment establishes
 
-CONFIRMED at executable revision `7101c86ab6183d986b12e1a17f01d41d0e78a388`:
-33 native component checks and **382/382 scheduled measurements succeeded**,
+CONFIRMED at executable revision `bc96b685af3cd229407f6c2e8903bac71537cf40`:
+37 native component checks and **382/382 scheduled measurements succeeded**,
 with zero failures or unexecuted attempts. Six time points spaced 31 seconds
-apart, each with encrypt/decrypt measurements (12 total), spanned **155.286
+apart, each with encrypt/decrypt measurements (12 total), spanned **155.314
 seconds**, crossing five complete credential lifetimes.
 All inventoried candidate handles were natively closed; the three exact owned
 containers and their networks were removed. Source remained frozen.
@@ -25,7 +25,7 @@ had no additional CPU quota. This is the WSL2/Docker Desktop environment,
 not a standard-Linux counterfactual or equal-resource full-product comparison.
 PostgreSQL reported `fsync`, `synchronous_commit` and `full_page_writes` on.
 Vault used the pinned non-dev Raft fixture with audit logging. A separately
-labelled post-run extraction retained **6,340 audit entries** and its SHA-256;
+labelled post-run extraction retained **6,374 audit entries** and its SHA-256;
 the audit file was not part of the original signed capture.
 
 ## Measured benefit and cold costs
@@ -39,20 +39,25 @@ component timings, not the original six-route benchmark or G16.
 
 | Component operation | Block | One-use total p95, ms | Reuse total p95, ms |
 |---|---:|---:|---:|
-| Encrypt | 1 | 114.22 | 46.84 |
-| Decrypt | 1 | 100.11 | 85.49 |
-| Encrypt | 2 | 110.65 | 61.63 |
-| Decrypt | 2 | 106.36 | 79.27 |
-| Encrypt | 3 | 114.01 | 50.78 |
-| Decrypt | 3 | 129.01 | 94.36 |
+| Encrypt | 1 | 152.26 | 88.55 |
+| Decrypt | 1 | 167.26 | 115.76 |
+| Encrypt | 2 | 113.62 | 83.62 |
+| Decrypt | 2 | 350.29 | 297.24 |
+| Encrypt | 3 | 207.15 | 52.53 |
+| Decrypt | 3 | 106.84 | 112.78 |
 
-Mean one-use Vault lifecycle cost was **47.748 ms**. Reuse credential work plus
-Transit averaged **2.453 ms**, including the two initial issuances encountered
+Total timings varied substantially across blocks; in block 3 the reusable
+decrypt p95 was higher than the reference. The block-1 reusable encryption
+maximum was 352.00 ms. No sample was discarded and no general tail-latency
+improvement is inferred from the lifecycle-category reduction.
+
+Mean one-use Vault lifecycle cost was **47.721 ms**. Reuse credential work plus
+Transit averaged **3.056 ms**, including the two initial issuances encountered
 in the paired cohort (178 warm requests, two first uses). That reuse category
 also includes inventory SQL, so it is not labelled exclusive Vault time.
-The paired cohort's terminal retirement cost was **107.720 ms**; allocating it
-across its 180 candidate requests raises the lifecycle mean to **3.051 ms**,
-about **93.6% below this component's one-use reference**. This supports the
+The paired cohort's terminal retirement cost was **90.296 ms**; allocating it
+across its 180 candidate requests raises the lifecycle mean to **3.558 ms**,
+about **92.5% below this component's one-use reference**. This supports the
 proposed halving experiment criterion for repeated use. It is not a subtraction
 from historical p95 or a forecast of application latency.
 
@@ -60,15 +65,15 @@ The lifecycle cost is substantial when reuse is scarce:
 
 | Candidate cohort | Count | Total mean, ms | Total p95/max, ms |
 |---|---:|---:|---:|
-| Low-rate encrypt, each after expiry | 6 | 150.59 | 212.72 |
-| Low-rate decrypt, each after expiry | 6 | 89.47 | 100.30 |
-| First encrypt of a new family | 10 | 92.80 | 139.35 |
+| Low-rate encrypt, each after expiry | 6 | 160.39 | 204.18 |
+| Low-rate decrypt, each after expiry | 6 | 92.49 | 112.05 |
+| First encrypt of a new family | 10 | 102.72 | 115.51 |
 
 The first operation of each low-rate cycle retires both expired action slots,
 so encryption pays that shared retirement in this fixed order. New-family
-login averaged **10.656 ms** separately; verified family revocation/retirement
-averaged another **86.254 ms** after the first protected call. Final low-rate
-inventory retirement took **125.179 ms**. None of these costs disappeared into
+login averaged **11.624 ms** separately; verified family revocation/retirement
+averaged another **87.320 ms** after the first protected call. Final low-rate
+inventory retirement took **109.007 ms**. None of these costs disappeared into
 warmup. Exact ciphertext verification runs after each timed encryption in both
 variants, with its observer cost recorded separately. These closed-loop timings
 do not establish throughput. A 20% new-family product workload is NOT TESTED.
@@ -79,8 +84,8 @@ contention and the other product categories require the actual integrated run.
 
 ## Concrete threat delta
 
-CONFIRMED: a copied one-use encryption token performed one operation and then
-received 403 on replay. A copied reusable token performed repeated operations.
+CONFIRMED: copied one-use encryption and decryption tokens each performed one
+operation and then received 403 on replay. A copied reusable token performed repeated operations.
 Using the copied decrypt token with either an application or decoy TLS
 certificate on the reachable owner test endpoint returned the exact synthetic
 plaintext on **three consecutive calls per certificate**. The corresponding
@@ -122,8 +127,8 @@ Their execution is serialized; overlapping execution is NOT TESTED. Actual
 `pg_blocking_pids` observations establish that family revocation waits while
 the issuance, pre-Transit and caller output scopes hold the guard. Credential
 expiry is denied after an observed family-lock wait. The final capture records
-query start `1793099306.094553`, future expiry `1793099306.281817`, and release
-`1793099306.286521` in PostgreSQL epoch seconds: expiry genuinely crossed the
+query start `1793100718.675039`, future expiry `1793100718.864521`, and release
+`1793100718.864919` in PostgreSQL epoch seconds: expiry genuinely crossed the
 wait. Earlier captures changed expiry to the past and did not prove that
 statement-start time would be insufficient.
 
@@ -139,7 +144,13 @@ Self-review found that the original capacity rejection incorrectly latched
 global unavailability. This was fixed before the final cohort: a ninth family
 is refused while all eight existing families remain usable with their warm
 credentials. Earlier successful captures did not assert that continuity and
-are not cited as proof of the corrected capacity behavior.
+are not cited as proof of the corrected capacity behavior. The corrected review
+cohort observed exact `CapacityExceeded`, 23 inventory rows before/after, 35
+native Vault mint requests before/after, a durable `capacity-denied`/503 audit
+outcome and all eight existing families still warm. Decrypt scope negatives
+used valid same-issuer and other-issuer ciphertext with exact-scope positive
+controls. A registered open operation separately prevented containment from
+being reported until its marker closed; that is not a business-effect proof.
 
 ## Remaining adoption conditions and rollback
 
@@ -187,7 +198,9 @@ Signatures establish same-custody integrity, not independent custody.
 | `ef8c98cb349d459e993be2968448399c` | `7e277ad` | Exploratory component schedule: 33 checks, 382/382, zero failures; capacity continuity not asserted |
 | `55af530a1cb44f0080013bcaf16b2624` | `7268763` | Repeated component schedule: 33 checks, 382/382, zero failures; decrypt theft and retirement accounting added; capacity continuity not asserted |
 | `5537ae6e5d954f0eabfdb1e7f3164221` | `af2b255` | Component schedule after capacity fix: 33 checks, 382/382, zero failures, complete cleanup; expiry clock proof subsequently strengthened |
-| `4134e046e43246e6b74b5f60f3e914ec` | `7101c86` | Final component schedule: 33 strengthened checks, 382/382, zero failures, complete cleanup; numbers above use this capture only |
+| `4134e046e43246e6b74b5f60f3e914ec` | `7101c86` | Pre-review component schedule: 33 checks, 382/382, zero failures, complete cleanup; missing decrypt negatives and exact capacity refusal proof |
+| `52508458514442bf8e313ed0f9d2b64c` | `bc96b68` | Review-fix smoke: 37 checks, 50/50, zero failures, complete cleanup |
+| `a59e8504fea64982abac11e7d51c3005` | `bc96b68` | Corrected full component schedule: 37 checks, 382/382, zero failures, complete cleanup; figures above use this capture |
 
 All prior captures remain private and verifiable. The last two prior cohorts
 support repeatability of the mechanism, not qualification of final product
@@ -197,7 +210,7 @@ corrections. Public
 summary generation and this dossier followed the frozen native run; no product
 runtime source, tests, configuration or locked requirements were changed.
 
-## First designated review — blocked; corrections pending native rerun
+## First designated review — blocked; corrections measured, final review pending
 
 At pushed head `c66b2e3`, the designated OpenRouter DeepSeek reviewer blocked
 research merge because decrypt-token cross-resource/action denial and a one-use
@@ -207,8 +220,9 @@ exact `CapacityExceeded` handling with no new journal row or native Vault mint,
 and an explicit durable capacity-denial outcome. The review also prompted a
 registered-operation marker drain test, specific revocation-UPDATE/guard wait
 matching, narrower two-family wording, stricter capture validation and the
-12-measurement low-rate clarification. The historical figures above remain tied
-to `7101c86` until the corrected frozen cohort replaces them.
+12-measurement low-rate clarification. The corrected frozen cohort at `bc96b68` passed all 37 checks and 382 scheduled
+measurements; its signed capture supplies the figures above. A new exact-head
+review is required; the earlier blocked head is not merge approval.
 
 The reviewer assessed the stolen-bearer delta as **high residual risk conflicting
 with locked §17.1, §22.2/4–5, §23's zero-forbidden-decrypt criterion, §24

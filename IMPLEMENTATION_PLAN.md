@@ -1206,7 +1206,7 @@ measured on `perf/lp04-vault-prototype`; product adoption remains PA-07 OPEN.
 The experiment and pre-edit crash table are in `docs/performance/lp04/`.
 No product credential semantics, locked requirements or containment assertions
 have changed. Existing repository suite: 470 PASS; focused experiment/verifier
-suite: 13 PASS. Final native cohort at `7101c86`: 33 checks and 382/382
+suite: 15 PASS. Final native cohort at `bc96b68`: 37 checks and 382/382
 measurements PASS, zero failures/unexecuted, five complete credential lifetimes,
 source frozen, inventoried handles closed and exact owned cleanup verified.
 The [decision dossier](docs/performance/lp04/decision.md) records the measured
@@ -1215,3 +1215,14 @@ The designated OpenRouter exact-final-pushed-head review is required before
 merging this research component; its final provenance belongs in the PR
 conversation so recording the reviewed hash does not modify that hash.
 Full request/revocation/evidence integration and adoption are NOT TESTED.
+
+LP-04 first designated review at `c66b2e3` was BLOCKED. Corrected native proof
+at `bc96b68` adds stolen decrypt scope/replay controls, exact capacity refusal
+with unchanged native mint/inventory counts, durable denial, registered-operation
+drain and stricter capture checks. All 37 checks and 382 measurements passed;
+a new final-pushed-head review is pending. The reviewer assesses high residual
+risk conflicting with locked §17.1, §22.2/4–5, §23, §24
+BO-DECRYPT-PATH/BO-ROTATED-CREDENTIAL, §25 and D06/D07. Ordinary PA-07 approval
+is insufficient: reject reuse under the present scope or obtain an explicit
+versioned scope decision naming the accepted exposure and affected outcomes.
+The one-use default remains. See the [dossier](docs/performance/lp04/decision.md).
