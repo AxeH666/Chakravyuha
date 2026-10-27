@@ -124,14 +124,17 @@ class Integration(Probe):
         return {'elapsed_ms':(time.monotonic_ns()-started)/1e6,'native':native}
 
     def scopes(self):
-        # Two accepted executor families cover all six resources: service-a's
-        # three resources and service-b's three. synthetic-admin is not a
-        # grantor for config_a/config_b, so it cannot witness all twelve leaves.
+        # Native policy grants update per (subject, resource). Use one accepted
+        # executor family per resource so all twelve real leaves can be minted
+        # without inventing a broader grant.
+        plan = {'user-a': ('customer_a',), 'user-b': ('customer_b',),
+                'synthetic-admin': ('billing_a', 'billing_b'),
+                'service-a': ('config_a',), 'service-b': ('config_b',)}
         credentials = {}
         copied = []
-        for principal in ('service-a', 'service-b'):
+        for principal, targets in plan.items():
             credential = credentials[principal] = self.login(principal)
-            for target in sorted(SCOPES[principal[-1]]):
+            for target in targets:
                 self.exact(credential, target, label='native_scope_read_' + principal)
                 self.exact(credential, target, 'PUT', 'native_scope_update_' + principal)
                 for action in ('encrypt', 'decrypt'):
@@ -177,7 +180,7 @@ class Integration(Probe):
                 row['status'] == (200 if row['expected_allowed'] else 403)
                 and (row['expected_allowed'] or not row['data_present']) for row in rows)
             replay_leaf = next(r for r in copied if (r['family'], r['resource'], r['action'])
-                == (credentials['service-a']['family'], 'customer_a', 'decrypt'))
+                == (credentials['user-a']['family'], 'customer_a', 'decrypt'))
             token = replay_leaf['token']
             replay = [self.decrypt(token) for _ in range(3)]
             self.report['accepted_stolen_leaf_replay'] = {'statuses': [r[0] for r in replay],
@@ -186,13 +189,12 @@ class Integration(Probe):
             self.checks['accepted_repeated_decrypt_exposure_demonstrated'] = all(r[0] == 200 and r[1] for r in replay)
             self.report['scope_matrix'] = rows
             self.report['revoker_permission_negatives'] = self.revoker_negatives()
-            self.report['family_closure'] = self.revoke(credentials['service-a'])
+            self.report['family_closures'] = {principal: self.revoke(credential)
+                for principal, credential in credentials.items()}
             denied = [self.decrypt(token) for _ in range(self.trials)]
             self.checks['all_copied_leaf_uses_denied_after_verified_closure'] = len(denied) == self.trials and all(r[0] == 403 and not r[2] for r in denied)
             self.report['post_closure_copied_leaf'] = {'planned': self.trials, 'executed': len(denied),
                 'statuses': [r[0] for r in denied]}
-            # Close the second family too; it must not remain live authority.
-            self.report['second_family_closure'] = self.revoke(credentials['service-b'])
         finally:
             issuers.close()
 
