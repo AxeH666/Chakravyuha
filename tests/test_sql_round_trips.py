@@ -135,10 +135,16 @@ class LockedReadTests(unittest.TestCase):
                 Registry._locked(None, connection, TOKEN)
 
     def test_other_database_errors_are_not_turned_into_denials(self):
-        registry = FakeRegistry(function_error=psycopg.OperationalError("outage"))
-        with registry.connect() as connection:
-            with self.assertRaises(psycopg.OperationalError):
-                Registry._locked(None, connection, TOKEN)
+        # Connection/auth failures and lock/statement timeouts are availability
+        # errors: they must stay fail-closed (503), not become 401 denials.
+        for error in (psycopg.OperationalError("outage"),
+                      psycopg.errors.LockNotAvailable("lock timeout"),
+                      psycopg.errors.QueryCanceled("statement timeout")):
+            with self.subTest(error=type(error).__name__):
+                registry = FakeRegistry(function_error=error)
+                with registry.connect() as connection:
+                    with self.assertRaises(type(error)):
+                        Registry._locked(None, connection, TOKEN)
 
     def test_csrf_is_still_compared_in_python(self):
         registry = FakeRegistry(function_row=identity_row())

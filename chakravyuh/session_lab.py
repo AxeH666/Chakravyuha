@@ -225,6 +225,32 @@ def core_integration():
         timings = sorted(row["revoke_and_fresh_probe_ms"] for row in measurements)
         report["registry_latency_ms"] = {"p95": timings[math.ceil(.95 * len(timings)) - 1], "maximum": max(timings), "n": len(timings)}
         checks["registry_only_revocation_p95_within_target"] = report["registry_latency_ms"]["p95"] <= 1000
+        # LP-03: expiry must be judged after the family lock wait, not from a
+        # statement-start timestamp. A separate transaction holds the family
+        # row, expires the credential and commits while the guarded call is
+        # blocked on that lock; the post-wait re-read must deny it.
+        waiting = remember(service.login(bootstrap_tokens["user-a"]))
+        started, finished = threading.Event(), threading.Event()
+        def hold_then_expire():
+            with service.connect() as holder:
+                holder.execute("SELECT id FROM sessions.families WHERE id=%s FOR UPDATE", (waiting["family"],))
+                started.set()
+                time.sleep(.2)
+                holder.execute("UPDATE sessions.credentials SET expires_at=clock_timestamp()-interval '1 second' "
+                               "WHERE family=%s", (waiting["family"],))
+            finished.set()
+        denied_during_wait = False
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            task = pool.submit(hold_then_expire)
+            if not started.wait(2):
+                raise runtime.RuntimeFailure("family lock holder did not start")
+            try:
+                with service.guard(waiting["token"]):
+                    pass
+            except Denied:
+                denied_during_wait = True
+            task.result()
+        checks["credential_expiring_during_lock_wait_denied_after_wait"] = denied_during_wait and finished.is_set()
         race = remember(service.login(bootstrap_tokens["user-a"]))
         barrier = threading.Barrier(2)
         def renewal():

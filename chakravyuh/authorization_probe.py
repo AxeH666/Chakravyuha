@@ -136,8 +136,10 @@ def integration():
                 "SELECT has_function_privilege('session_service','sessions.lock_identity(text,boolean)','EXECUTE'), "
                 "has_function_privilege('evidence_writer','sessions.lock_identity(text,boolean)','EXECUTE')").fetchone()
             checks["lock_identity_execute_granted_only_to_service"] = privileges == (True, False)
-            checks["lock_identity_execute_is_not_public"] = function is not None and all(
-                not entry.startswith("=") for entry in (function[3] or []))
+            # An explicit ACL is required: a NULL proacl would mean the default
+            # PUBLIC EXECUTE grant survived, i.e. the REVOKE never ran.
+            checks["lock_identity_execute_is_not_public"] = function is not None and function[3] is not None and all(
+                not entry.startswith("=") for entry in function[3])
         registry = session_lab.registry(manifest)
         digest = fingerprint(token)
         with registry.connect() as connection:
@@ -156,6 +158,23 @@ def integration():
                 checks["evidence_writer_cannot_call_lock_identity"] = False
             except psycopg.Error as exc:
                 checks["evidence_writer_cannot_call_lock_identity"] = exc.sqlstate == "42501"
+        # Function-level denial, not schema/database denial: a temporary role that
+        # holds session-schema USAGE but has no EXECUTE grant. SET ROLE runs it with
+        # exactly that role's privileges. The role is dropped afterwards.
+        with psycopg.connect(**evidence_lab.db_config(manifest, "postgres"), autocommit=True) as admin:
+            admin.execute("CREATE ROLE lock_probe_no_execute NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE")
+            admin.execute("GRANT USAGE ON SCHEMA sessions TO lock_probe_no_execute")
+            try:
+                admin.execute("SET ROLE lock_probe_no_execute")
+                try:
+                    admin.execute("SELECT * FROM sessions.lock_identity(%s,false)", ("f" * 64,))
+                    checks["lock_identity_execute_denied_at_function_level"] = False
+                except psycopg.Error as exc:
+                    checks["lock_identity_execute_denied_at_function_level"] = exc.sqlstate == "42501"
+                finally:
+                    admin.execute("RESET ROLE")
+            finally:
+                admin.execute("DROP ROLE lock_probe_no_execute")
         # Exercise COMMIT failures through the actual pooled HTTP execution path.
         with psycopg.connect(**evidence_lab.db_config(manifest, "postgres"), autocommit=True) as admin:
             admin.execute("""CREATE FUNCTION sessions.reject_guard_commit() RETURNS trigger LANGUAGE plpgsql AS $$
