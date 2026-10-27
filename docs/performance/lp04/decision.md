@@ -4,8 +4,8 @@
 > describe PA-07 as open or pending, the product as one-use, or LP-04
 > integration as unmerged are historical stages. The owner reversed PA-07;
 > amendment v1.2 merged (PR51) and LP-04 integration merged (PR52,
-> `dd5062d`) under execution amendment v1.1 (EA-01), which permits component
-> merge with bounded documented failures while keeping them failed. Current
+> `dd5062d`) under the owner's PA-10(a) decision. Execution amendment v1.1
+> (EA-01) remains the general progress rule, not authority for the LP-04 default. Current
 > status and evidence: `docs/performance/lp04/integration.md`. Full v1.0
 > acceptance remains INCOMPLETE.
 
@@ -171,8 +171,8 @@ being reported until its marker closed; that is not a business-effect proof.
 ## Adoption conditions under the merged v1.2 amendment
 
 The owner reversed the earlier rejection and merged amendment v1.2 (PR51); the
-LP-04 integration merged as PR52 (`dd5062d`). These conditions are mandatory for
-component adoption and full acceptance. The earlier rejection is historical and
+LP-04 integration merged as PR52 (`dd5062d`). These conditions are mandatory for full adoption/acceptance; the component is
+merged and is the product default, with conditions 2/5 still open. The earlier rejection is historical and
 does not relax any gate:
 
 1. Owner decision on the specific replay exposure, designated reviewer

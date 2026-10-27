@@ -6,8 +6,8 @@ FW-06 update,26 October2026 — BLOCKED on compatibility execution: replacement 
 > describe PA-07 as open or pending, the product as one-use, or LP-04
 > integration as unmerged are historical stages. The owner reversed PA-07;
 > amendment v1.2 merged (PR51) and LP-04 integration merged (PR52,
-> `dd5062d`) under execution amendment v1.1 (EA-01), which permits component
-> merge with bounded documented failures while keeping them failed. Current
+> `dd5062d`) under the owner's PA-10(a) decision. Execution amendment v1.1
+> (EA-01) remains the general progress rule, not authority for the LP-04 default. Current
 > status and evidence: `docs/performance/lp04/integration.md`. Full v1.0
 > acceptance remains INCOMPLETE.
 
@@ -1066,7 +1066,8 @@ changes the measured source hashes, so it must be re-measured with its own
 paired cohort. Status **DEFERRED** — non-blocking, no acceptance or latency
 claim affected.
 
-LP-04 product adoption — merged as PR52 (`dd5062d`), 27 October 2026.
+LP-04 component — merged as PR52 (`dd5062d`) and is the product default; full
+adoption/acceptance gates remain open, 27 October 2026.
 The integrated reusable path is the product default when encrypted resources are
 configured. Item 7 (designated review of the final pushed head) was met at
 `1aa6192`; items 3 (backup/restore inventory closure) and 6 (matched full-request
@@ -1219,7 +1220,7 @@ future focused transport-hardening change, triggered by changes to those paths
 or concrete failures; they are not additional LP-06 product changes by default.
 
 - LP-06 quota adoption and LP-07 revalidation: **DEFERRED**. The comparison
-  recommends 1 CPU (smallest throttle-free allocation) but does not change the
+  recommends 1 CPU (smallest allocation with no sustained throttling) but does not change the
   product default. Before adoption: rerun the relevant native
   authorization/resource regressions at the chosen quota, confirm on the already-measured
   merged v1.2 reusable path (cold mint/lookup was included) and at all three

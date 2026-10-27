@@ -20,7 +20,10 @@ implementation proof pending. Product still uses one-use credentials.**
 > authorized the merged reusable default with v1.2 items 3 and 6 **open**. Those
 > items remain **FAILED/NOT COMPLETE** and are required for full acceptance; no
 > gate is waived. This is the dated disposition for the reusable default and it
-> changes no requirement text.
+> changes no requirement text. For the component default only, PA-10 supersedes
+> the activation sentence that one-use "stays active until the integration meets
+> its gate"; all seven items and the failure status of items 3/6 remain in force
+> for full acceptance.
 
 Record: AMEND-LP04-20261027. This is a narrow scope amendment to the locked
 v1.0 specification and decision register, alongside execution amendment v1.1.

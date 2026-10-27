@@ -4,8 +4,8 @@
 > describe PA-07 as open or pending, the product as one-use, or LP-04
 > integration as unmerged are historical stages. The owner reversed PA-07;
 > amendment v1.2 merged (PR51) and LP-04 integration merged (PR52,
-> `dd5062d`) under execution amendment v1.1 (EA-01), which permits component
-> merge with bounded documented failures while keeping them failed. Current
+> `dd5062d`) under the owner's PA-10(a) decision. Execution amendment v1.1
+> (EA-01) remains the general progress rule, not authority for the LP-04 default. Current
 > status and evidence: `docs/performance/lp04/integration.md`. Full v1.0
 > acceptance remains INCOMPLETE.
 
@@ -548,7 +548,7 @@ response: 0/40 planned, INCOMPLETE. Signed capture/source freeze and exact owned
 container/network/build-tag cleanup passed; marker absent. Capture
 `capacity-36637ef7ec444c649bc6c7f884fc6d92` and private fixture state are retained.
 This is a harness failure, not a capacity measurement or product regression.
-LP-06 must be refreshed after LP-04 integration; LP-07 remains unexecuted.
+LP-06 was later refreshed and is PR53; LP-07 remains unexecuted.
 G16 FAIL, LP-02 pool-margin FAILED and full v1.0 acceptance INCOMPLETE remain.
 
 
