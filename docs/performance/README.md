@@ -37,3 +37,5 @@ retained failures. It distinguishes component gains from full qualification.
 [LP-05 review record](lp05-review.md) owns independent findings/provenance.
 [Credential reuse amendment v1.2](../../CHAKRAVYUH_Credential_Reuse_Amendment_v1.2.md) records the owner’s revised
 LP-04 direction and narrow risk exception; integration and qualification remain pending.
+[LP-05 independent review record](lp05-review.md) owns the reviewer findings and final
+provenance; primary execution evidence is in the LP-05 transport report.

@@ -158,9 +158,11 @@ used valid same-issuer and other-issuer ciphertext with exact-scope positive
 controls. A registered open operation separately prevented containment from
 being reported until its marker closed; that is not a business-effect proof.
 
-## Remaining adoption conditions and rollback
+## Historical conditions for adoption if separately reopened
 
-Before enabling reuse in the normal path, complete all of the following:
+Adoption is rejected. These unexecuted integration conditions are retained for
+any separately authorized future scope change, not prerequisites to finish the
+current latency program:
 
 1. Owner decision on the specific replay exposure, designated reviewer
    assessment, and a versioned scope decision if required by the locked scope.

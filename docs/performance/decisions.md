@@ -85,3 +85,25 @@ container/network/build-tag cleanup passed; marker absent. Capture
 This is a harness failure, not a capacity measurement or product regression.
 LP-06 must be refreshed after LP-04 integration; LP-07 remains unexecuted.
 G16 FAIL, LP-02 pool-margin FAILED and full v1.0 acceptance INCOMPLETE remain.
+## 27 October 2026 — LP-04 decision closed; LP-05 merged; LP-06 active
+
+The owner answered PA-07: retain one-use credentials and reject LP-04 adoption
+under the current scope. No scope amendment is requested. Prototype integration
+is not part of this program; its unexecuted research limitations remain recorded.
+
+PR50 merged as `6ed6d8ee5a4f46af4b8f023425360634083d5eb7` after designated
+final-head approval of `5896121aeb33f2003faa659b0c28b2c5734992b1`.
+The [final review and audit](https://github.com/AxeH666/Chakravyuha/pull/50#issuecomment-6443152888)
+record 42 assistant messages on the PA-09 model, 37 read/25 grep calls, no glob,
+shell, edit, delegation or scope violations. The primary executed verification;
+the reviewer assessed supplied evidence and accepted the bounded limitations.
+The clarified V1–V4 conditions were satisfied with separate product `2c590a1`
+and comparison-harness `00370e9` anchors. Earlier pending-review text is history.
+
+Private worktree state was archived and SHA-256 verified: 51,723 regular files,
+2,447,549,941 bytes, one preserved symlink and metadata for 18 inert Unix sockets.
+Exact owned container/network absence was checked. Main is clean; the merged
+remote/local feature branch and worktree were removed. LP-06 begins from that
+merge to assess finite trusted CPU allocations against mixed-principal demand.
+No quota change or capacity result is claimed yet. G16 remains FAIL, full
+acceptance INCOMPLETE, and LP-02 pool-margin/LP-07 qualification remain open.
