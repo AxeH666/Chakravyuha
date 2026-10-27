@@ -1387,11 +1387,15 @@ outage-phase sampling race. Fixed at `2cf0a98`: reconciliation closes and
 verifies live handles; the outage phase proves fail-closed-or-fenced then
 recovery. Final head evidence: fault 27/27 (`lp04-native-7215841dedc8418e8816dca8eeb81abb`) and 100-trial 84/84 (p95 266.79 ms, max 382.30 ms; `lp04-integration-resource-aa3c7f03e9d94883b84c830860e515f2`).
 An unrelated transient one-use PoolTimeout failure is retained.
-## 27 October 2026 — LP-04 decision closed; LP-05 merged; LP-06 active
+## 27 October 2026 — LP-05 merged; LP-06 active
 
-The owner answered PA-07: retain one-use credentials and reject LP-04 adoption
-under the current scope. No scope amendment is requested. Prototype integration
-is not part of this program; its unexecuted research limitations remain recorded.
+Historical note: the pre-reversal PA-07 rejection recorded in this branch was
+superseded by the owner's explicit reversal and the merged v1.2 amendment
+(PR51). LP-04 integration merged as PR52 (`dd5062d`). LP-06 capacity measurements
+were taken on the one-use credential path in effect before that integration; the
+merged reusable path adds cold mint/lookup cost, so the 1-CPU recommendation is
+scoped to that measured path and must be revalidated before applying it to the
+reusable path. The earlier rejection text below is historical, not current.
 
 PR50 merged as `6ed6d8ee5a4f46af4b8f023425360634083d5eb7` after designated
 final-head approval of `5896121aeb33f2003faa659b0c28b2c5734992b1`.

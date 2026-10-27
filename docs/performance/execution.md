@@ -548,9 +548,9 @@ The [pre-edit integration contract/crash table](lp04/integration.md) carries
 all scope-review conditions. Normal product still one-use; no integrated result yet.
 ## 27 October 2026 — LP-04 decision closed; LP-05 merged; LP-06 active
 
-The owner answered PA-07: retain one-use credentials and reject LP-04 adoption
-under the current scope. No scope amendment is requested. Prototype integration
-is not part of this program; its unexecuted research limitations remain recorded.
+Historical note: this pre-reversal PA-07 rejection is superseded by the owner's
+explicit reversal and merged amendment v1.2 (PR51). LP-04 integration merged as
+PR52. The former rejection text is retained only as history.
 
 PR50 merged as `6ed6d8ee5a4f46af4b8f023425360634083d5eb7` after designated
 final-head approval of `5896121aeb33f2003faa659b0c28b2c5734992b1`.

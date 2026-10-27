@@ -1202,9 +1202,11 @@ owner-approved progress rule.
 - LP-04 renewal/disable and lost-Transit races are now natively exercised in the
   fault harness; the 128-handle bound is exercised separately from the 32-family
   bound. Full acceptance still requires the LP-07 qualification cohort.
-27 October 2026 disposition: PA-07 is ANSWERED; owner rejects reuse under the
-current scope. LP-04 optional integration follow-ups above remain DEFERRED and
-require a new explicit scope decision; they do not block this program's finish.
+Historical disposition: the pre-reversal PA-07 rejection was superseded by the
+owner's explicit reversal and merged amendment v1.2 (PR51); LP-04 integration
+merged as PR52. The LP-04 follow-ups above remain bounded limitations of the
+merged component, not items that reopen the rejected decision. LP-06 capacity
+numbers were measured on the one-use path before integration.
 PR50 final review passed at `5896121`; merged `6ed6d8e`, archive and cleanup
 verified. Earlier review-required wording is historical. LP-06/07 own mixed-load
 worker-saturation measurements. The other three low LP-05 items belong to a

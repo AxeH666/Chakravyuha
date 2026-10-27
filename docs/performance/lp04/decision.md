@@ -158,11 +158,12 @@ used valid same-issuer and other-issuer ciphertext with exact-scope positive
 controls. A registered open operation separately prevented containment from
 being reported until its marker closed; that is not a business-effect proof.
 
-## Historical conditions for adoption if separately reopened
+## Adoption conditions under the merged v1.2 amendment
 
-Adoption is rejected. These unexecuted integration conditions are retained for
-any separately authorized future scope change, not prerequisites to finish the
-current latency program:
+The owner reversed the earlier rejection and merged amendment v1.2 (PR51); the
+LP-04 integration merged as PR52 (`dd5062d`). These conditions are mandatory for
+component adoption and full acceptance. The earlier rejection is historical and
+does not relax any gate:
 
 1. Owner decision on the specific replay exposure, designated reviewer
    assessment, and a versioned scope decision if required by the locked scope.
