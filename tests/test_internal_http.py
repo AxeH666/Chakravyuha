@@ -156,6 +156,16 @@ class InternalHTTPTests(unittest.TestCase):
             self.assertEqual(sock.recv(1),b'')
         self.assertEqual(self.call()[0],200)
 
+    def test_handler_inactivity_timeout_remains_stricter_than_absolute_budget(self):
+        self.server.RequestHandlerClass.timeout=.12
+        self.server.request_seconds=1
+        with self.raw() as sock:
+            start=time.monotonic()
+            sock.sendall(b'POST / HTTP/1.1\r\nHost: localhost\r\nContent-Length: 4\r\n\r\nx')
+            self.assertEqual(sock.recv(1),b'')
+            self.assertLess(time.monotonic()-start,.6)
+        self.assertEqual(self.call()[0],200)
+
     def test_idle_deadline_closes_without_dispatch(self):
         self.server.idle_seconds=.15
         with self.raw() as sock:

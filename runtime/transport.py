@@ -62,7 +62,7 @@ class PersistentHandler(BaseHTTPRequestHandler):
                 if age_left <= 0:
                     break
                 deadline.rearm(min(server.request_seconds, age_left))
-                self.connection.settimeout(deadline.remaining())
+                self.connection.settimeout(min(self.timeout or server.request_seconds, deadline.remaining()))
                 self.rfile.reset()
                 self.request_count += 1
                 self.headers = None
