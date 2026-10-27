@@ -354,3 +354,16 @@ restart, the 4,096-row bound is a permanent global issuance dead-end, and the
 verifier's accessor-lookup requirement was narrowed for delete-only families.
 All eight native phases and the full unit suite are rerun at the final head
 before a second designated review.
+
+## Final full cohort after review corrections — `48ad9f3`
+
+All eight phases in one run (`--lifetimes 6 --trials 100`), capture
+`lp04-native-fd1b4f7a069f4b17a02e10dc896e325c`: 20/20 checks true, 978 protected
+fault-cohort attempts, cleanup verified and source freeze unchanged. It includes
+the corrected controller-loss refresh (old controller 400, positive control 200,
+two later families 200, collaterally affected leaf 403), renewal (epoch 2, old
+handle closed, copied bearer 403, new read 200) and principal disable (revoked,
+both handles closed, old bearer 403). All twelve copied leaves were denied after
+verified closure, capacity still held 32 families with the 33rd refused without
+inventory growth, both SIGKILL recoveries succeeded, and six timepoints spanned
+five lifetimes to 155.18 s. Fault-cohort timings remain non-headline.

@@ -1364,3 +1364,7 @@ controller-loss proof; unexecuted renewal/disable native closure). Corrected at
 `11ce263` with refresh-once/retry-once and new native proofs; medium/high
 findings recorded in LIMITATIONS/Future Work. Final full cohort, unit suite and
 second designated review of the new head are required before merge.
+
+Post-correction final LP-04 fault cohort at `48ad9f3` (all eight phases, six
+lifetimes, 100 trials) is 20/20 checks PASS, capture
+`lp04-native-fd1b4f7a069f4b17a02e10dc896e325c`, cleanup/source freeze verified.
