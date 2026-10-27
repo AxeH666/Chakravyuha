@@ -288,10 +288,40 @@ class Integration(Probe):
         with self.registry.connect() as db:
             rows=db.execute('SELECT phase,accessor FROM sessions.crypto_handles WHERE family=%s',
                 (credential['family'],)).fetchall()
+        # Ambiguity must actually latch readiness: a second admitted family is
+        # refused before restart and creates no new durable handle.
+        latched=self.login('user-a')
+        second_status,_,_=self.call('user-a','customer_a',credential=latched,test='lost_reply_readiness_latched')
+        with self.registry.connect() as db:
+            second_rows=db.execute('SELECT count(*) AS n FROM sessions.crypto_handles WHERE family=%s',
+                (latched['family'],)).fetchone()['n']
+        self.report['lost_reply_latch']={'second_family_status':second_status,'second_family_handles':second_rows}
         self.restart();after=self.decrypt(auth['client_token'])
         self.checks['native_mint_reply_loss_has_one_durable_intent_and_no_replay']=(status==503
             and len(rows)==1 and rows[0]['phase']=='intent' and rows[0]['accessor'] is None
             and before[0]==200 and before[1] and after[0]==403 and not after[2])
+        self.checks['ambiguous_mint_reply_loss_latches_readiness_before_restart']=(
+            second_status==503 and second_rows==0)
+
+    def transit_loss(self):
+        """A genuinely lost Transit reply yields no output; closure is verified."""
+        credential=self.login('user-a');self.exact(credential,label='transit_loss_prior_read')
+        witness=self.witness(credential['family'])
+        event_id=self.arm('transit_reply','drop')
+        status,value,_=self.call('user-a','customer_a',credential=credential,test='lost_transit_reply')
+        self.event(event_id)
+        with self.registry.connect() as db:
+            rows=db.execute('SELECT phase,accessor FROM sessions.crypto_handles WHERE family=%s',
+                (credential['family'],)).fetchall()
+        closure=self.revoke(credential)
+        after=self.decrypt(witness['token'])
+        self.report['lost_transit_reply']={'status':status,'record_present':'record' in value,
+            'live_phase':rows[0]['phase'] if rows else None,'rows':len(rows),
+            'closure_state':closure['native'].get('registry_revoked'),
+            'copied_after_status':after[0]}
+        self.checks['lost_transit_reply_has_no_output_and_verified_closure']=(
+            status==503 and 'record' not in value and len(rows)==1
+            and rows[0]['phase']=='active' and after[0]==403 and not after[2])
 
     def controller_loss(self):
         """A definitive 403 from a revoked controller must refresh once and recover."""
@@ -390,6 +420,96 @@ class Integration(Probe):
             and response[1].get('record')==self.oracle['customer_a'] and closure[0]==200
             and closure[1].get('registry_state')=='revoked' and after[0]==403 and not after[2])
 
+    def _wait_blocked(self, pattern, timeout=3):
+        with self.registry.connect() as db:
+            def blocked():
+                db.execute('SELECT pg_stat_clear_snapshot()')
+                return db.execute("SELECT EXISTS(SELECT 1 FROM pg_stat_activity "
+                    "WHERE query LIKE %s AND cardinality(pg_blocking_pids(pid))>0) AS b",
+                    (pattern,)).fetchone()['b']
+            wait_for(blocked, timeout)
+
+    def renewal_race(self):
+        """Renewal/disable during held output must wait, then close native handles."""
+        credential=self.login('user-a');self.exact(credential,label='renewal_race_prior_read')
+        witness=self.witness(credential['family'])
+        event_id=self.arm('transit_reply')
+        with ThreadPoolExecutor(max_workers=2) as worker:
+            request=worker.submit(self.call,'user-a','customer_a',credential=credential,
+                test='renewal_race_held_output')
+            self.event(event_id)
+            renew=worker.submit(session_lab.request,self.manifest,'POST','/renew',body={},
+                token=credential['token'],identity='client')
+            self._wait_blocked('%lock_identity%')
+            blocked=not renew.done()
+            (self.observer/'release').touch(mode=0o600)
+            response=request.result(timeout=5);renewed=renew.result(timeout=5)
+        old=self.decrypt(witness['token'])
+        newcred=dict(renewed[1]) if renewed[0]==200 else {}
+        status2,value2,_=self.call('user-a','customer_a',credential=newcred,test='renewal_race_new_epoch')
+        with self.registry.connect() as db:
+            rows=db.execute('SELECT phase,closed_at FROM sessions.crypto_handles WHERE family=%s',
+                (credential['family'],)).fetchall()
+        self.report['renewal_race']={'blocked':blocked,'held_output_status':response[0],
+            'renew_status':renewed[0],'epoch':newcred.get('epoch'),'old_token_status':old[0],
+            'all_closed':bool(rows) and all(r['phase']=='closed' and r['closed_at'] for r in rows),
+            'new_read_status':status2}
+        self.checks['renewal_waits_for_held_output_then_closes_old_epoch']=(
+            blocked and response[0]==200 and renewed[0]==200 and newcred.get('epoch')==2
+            and old[0]==403 and not old[2] and bool(rows)
+            and all(r['phase']=='closed' and r['closed_at'] for r in rows)
+            and status2==200 and value2.get('record')==self.oracle['customer_a'])
+        victim=self.login('user-b');self.exact(victim,'customer_b',label='disable_race_prior_read')
+        token=self.witness(victim['family'],'customer_b')['token']
+        event2=self.arm('transit_reply')
+        with ThreadPoolExecutor(max_workers=2) as worker:
+            request=worker.submit(self.call,'user-b','customer_b',credential=victim,
+                test='disable_race_held_output')
+            self.event(event2)
+            disable=worker.submit(session_lab.request,self.manifest,'POST','/disable',
+                body={'principal':'user-b'},identity='operator')
+            self._wait_blocked('%UPDATE sessions.families SET state=%')
+            blocked2=not disable.done()
+            (self.observer/'release').touch(mode=0o600)
+            response2=request.result(timeout=5);disabled=disable.result(timeout=5)
+        after=self.decrypt(token,target='customer_b')
+        with self.registry.connect() as db:
+            rows2=db.execute('SELECT phase,closed_at FROM sessions.crypto_handles WHERE family=%s',
+                (victim['family'],)).fetchall()
+        self.report['disable_race']={'blocked':blocked2,'held_output_status':response2[0],
+            'disable_status':disabled[0],'state':disabled[1].get('registry_state'),
+            'old_token_status':after[0],
+            'all_closed':bool(rows2) and all(r['phase']=='closed' and r['closed_at'] for r in rows2)}
+        self.checks['disable_waits_for_held_output_then_closes_live_handles']=(
+            blocked2 and response2[0]==200 and disabled[0]==200
+            and disabled[1].get('registry_state')=='revoked' and after[0]==403 and not after[2]
+            and bool(rows2) and all(r['phase']=='closed' and r['closed_at'] for r in rows2))
+
+    def handle_capacity(self):
+        """Reach the 128-handle bound; the 129th is refused without eviction."""
+        ready=self.restart();self.revoke(ready)
+        families=[self.login('synthetic-admin') for _ in range(16)]
+        contexts=[(resource,method) for resource in
+                  ('customer_a','customer_b','billing_a','billing_b') for method in ('GET','PUT')]
+        for c in families:
+            for resource,method in contexts:
+                self.exact(c,resource,method,label='handle_capacity')
+        query=("SELECT count(*) AS handles,count(DISTINCT family) AS families "
+               "FROM sessions.crypto_handles WHERE phase<>'closed'")
+        with self.registry.connect() as db:
+            before=db.execute(query).fetchone()
+        denied=self.login('synthetic-admin')
+        status,_,_=self.call('synthetic-admin','customer_a',credential=denied,test='handle_limit_overflow')
+        with self.registry.connect() as db:
+            after=db.execute(query).fetchone()
+        self.exact(families[0],'customer_a',label='handle_limit_existing_family')
+        self.report['handle_capacity']={'handle_limit':MAX_HANDLES,'family_limit':MAX_FAMILIES,
+            'live_before':before,'live_after':after,'overflow_status':status}
+        self.checks['handle_limit_refuses_129th_without_evicting_live_families']=(
+            status==503 and before['handles']==MAX_HANDLES and after['handles']==MAX_HANDLES
+            and before['families']==after['families']==16)
+        self.restart()
+
     def capacity(self):
         ready = self.restart()  # Native closure of previous inventory, no silent eviction.
         self.revoke(ready)
@@ -431,7 +551,8 @@ class Integration(Probe):
             and rows[-1]['actual_offset_s']>=155 and all(r['handle_changed'] and r['warm_handle_reused'] for r in rows))
         self.report['low_rate_terminal_closure']=self.revoke(credential)
 
-    PHASES = ('scopes','crashes','lost_reply','controller_loss','transit_race','renewal','capacity','expiry')
+    PHASES = ('scopes','crashes','lost_reply','transit_loss','controller_loss','transit_race',
+              'renewal','renewal_race','capacity','handle_capacity','expiry')
 
     def execute(self, phases=None):
         try:

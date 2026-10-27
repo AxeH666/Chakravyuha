@@ -1368,3 +1368,9 @@ second designated review of the new head are required before merge.
 Post-correction final LP-04 fault cohort at `48ad9f3` (all eight phases, six
 lifetimes, 100 trials) is 20/20 checks PASS, capture
 `lp04-native-fd1b4f7a069f4b17a02e10dc896e325c`, cleanup/source freeze verified.
+
+Second designated review at `15e7b2a` accepted the B1/B2 code corrections but
+BLOCKED on evidence completeness. Added native latch, lost-Transit, renewal/
+disable race and 128-handle proofs; the locked 100-trial cohort is rerun at the
+final product head. Backup/restore reusable-inventory closure is recorded NOT
+TESTED with prerequisites.

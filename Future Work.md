@@ -1192,3 +1192,13 @@ owner-approved progress rule.
   limitation.** Closing an intent row's parent accessor invalidates every child
   leaf in that issuer scope, not just siblings. Native proof records the
   collateral denial. A finer-grained recovery design is future work.
+
+- LP-04 backup/restore reusable-inventory proof: **NOT TESTED**. The freeze path
+  closes inventory via `CredentialManager.recover()` and restore already revokes
+  restored tokens, but no native three-restore/previous-token-denial cohort was
+  run for the reusable protocol. Needs a real backup capture, restore, native
+  handle lookup denial and restored-family negative test before that gate can
+  be claimed.
+- LP-04 renewal/disable and lost-Transit races are now natively exercised in the
+  fault harness; the 128-handle bound is exercised separately from the 32-family
+  bound. Full acceptance still requires the LP-07 qualification cohort.

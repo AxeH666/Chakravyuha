@@ -1487,3 +1487,11 @@ have corrective code and separate native proof at `11ce263`
 - **Verifier labelling (medium, corrected).** The response verifier now requires
   at least one positive accessor lookup whenever inventory rows exist; the
   previous protocol-wide exemption is narrowed to delete-only/no-handle families.
+- **Backup/restore reusable-inventory closure: NOT TESTED.** `backup_lab.freeze`
+  constructs a `CredentialManager` after the exact executor stop, so
+  `recover()` closes live rows before the snapshot, and the existing restore
+  path already revokes restored tokens before applications start. No LP-04
+  native backup/restore cohort was executed in this component. Under the
+  owner-approved progress rule this is retained as an explicit NOT TESTED item
+  with its prerequisites in Future Work; it is not evidence of restore-time
+  non-resurrection.

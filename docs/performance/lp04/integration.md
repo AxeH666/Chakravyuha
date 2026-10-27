@@ -367,3 +367,18 @@ both handles closed, old bearer 403). All twelve copied leaves were denied after
 verified closure, capacity still held 32 families with the 33rd refused without
 inventory growth, both SIGKILL recoveries succeeded, and six timepoints spanned
 five lifetimes to 155.18 s. Fault-cohort timings remain non-headline.
+
+## Second review corrections — final evidence set
+
+The designated review of `15e7b2a` accepted the B1/B2 code corrections but was
+BLOCKED on evidence completeness. The harness now additionally proves, in the
+same run: an ambiguous lost mint reply actually latches readiness (a second
+family is refused with no new durable handle before restart), a genuinely lost
+Transit reply produces no output while the live handle remains discoverable and
+is then closed with the copied bearer denied, renewal and principal disable both
+wait for a held output and only then close native handles, and the 128-handle
+bound refuses a 129th handle without evicting the 16 live families. The locked
+100-trial revocation/tamper cohort is rerun at the final product head. Native
+backup/restore inventory closure remains explicitly NOT TESTED with its
+prerequisites in `Future Work.md`; the fault cohorts are not a complete
+adoption proof and do not clear LP-07 or G16.
