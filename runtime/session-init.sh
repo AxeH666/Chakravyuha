@@ -25,6 +25,21 @@ CREATE TABLE sessions.operations (
   epoch bigint NOT NULL, instance text NOT NULL, opened_at timestamptz NOT NULL DEFAULT clock_timestamp(),
   closed_at timestamptz, resources jsonb NOT NULL DEFAULT '{}'
 );
+-- LP-04 v1.2: durable authority inventory; bearer tokens are never stored.
+CREATE TABLE sessions.crypto_handles (
+  id text PRIMARY KEY CHECK (id ~ '^[a-f0-9]{32}$'),
+  family text NOT NULL REFERENCES sessions.families(id), epoch bigint NOT NULL CHECK(epoch > 0),
+  resource text NOT NULL CHECK(resource IN ('customer_a','customer_b','billing_a','billing_b','config_a','config_b')),
+  action text NOT NULL CHECK(action IN ('encrypt','decrypt')),
+  parent text NOT NULL CHECK(length(parent) BETWEEN 1 AND 256),
+  accessor text CHECK(length(accessor) BETWEEN 1 AND 256),
+  phase text NOT NULL CHECK(phase IN ('intent','active','retiring','closed')),
+  created_at timestamptz NOT NULL DEFAULT clock_timestamp(), closed_at timestamptz,
+  CHECK ((phase='closed') = (closed_at IS NOT NULL)),
+  CHECK (phase <> 'active' OR accessor IS NOT NULL)
+);
+CREATE INDEX crypto_handles_live_family ON sessions.crypto_handles(family,epoch,id) WHERE phase<>'closed';
+CREATE INDEX crypto_handles_live_phase ON sessions.crypto_handles(phase,id) WHERE phase<>'closed';
 CREATE TABLE sessions.audit (
   sequence bigserial PRIMARY KEY, subject text NOT NULL, outcome text NOT NULL,
   status integer NOT NULL, action text NOT NULL, correlation_id text NOT NULL,

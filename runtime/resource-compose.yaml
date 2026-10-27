@@ -12,3 +12,9 @@ services:
       - ${CHAKRA_STATE_DIR}/pki/crypto-issuer-b.key:/run/keys/crypto-issuer-b.key:ro
       - ${CHAKRA_STATE_DIR}/resource-controller.password:/run/keys/resource-controller.password:ro
       - ${CHAKRA_STATE_DIR}/protected-pgsocket:/run/resource-pg:ro
+      - ${CHAKRA_STATE_DIR}/credential-runtime:/run/credential-runtime
+  sessions:
+    networks: [vault_ingress]
+    volumes:
+      - ${CHAKRA_STATE_DIR}/pki/crypto-revoker.crt:/run/keys/crypto-revoker.crt:ro
+      - ${CHAKRA_STATE_DIR}/pki/crypto-revoker.key:/run/keys/crypto-revoker.key:ro

@@ -8,12 +8,14 @@ import json
 import re
 import secrets
 import time
+import threading
 import uuid
 from contextlib import contextmanager
 
 import psycopg
 from psycopg.rows import dict_row
 from psycopg_pool import ConnectionPool
+from chakravyuh.runtime import RuntimeFailure
 
 TOKEN = re.compile(r"[a-f0-9]{64}\Z")
 IDENTITIES = {"user-a", "user-b", "service-a", "service-b", "synthetic-admin"}
@@ -32,6 +34,8 @@ def fingerprint(token):
 class Registry:
     def __init__(self, connection: dict, instance: str, *, pool_size=0):
         self.connection, self.instance = connection, instance
+        self._held_guards = threading.local()
+        self.crypto_inventory = None
         self.pool = ConnectionPool(kwargs=self._connection_options(), min_size=2, max_size=pool_size,
                                    timeout=.5, max_waiting=16, max_lifetime=120, max_idle=30,
                                    reconnect_timeout=5, open=True) if pool_size else None
@@ -120,16 +124,53 @@ class Registry:
             with self.connect() as audit_connection:
                 correlation = self.audit(audit_connection, identity["principal"], "allowed", 200, "admit")
             identity["evidence_correlation_id"] = correlation
-            yield identity
+            # Executor-internal proof of this exact, still-held native guard.
+            # A copied/mutated dictionary or another thread cannot reuse it.
+            held = getattr(self._held_guards, "values", None)
+            if held is None:
+                held = self._held_guards.values = []
+            record = (identity, dict(identity))
+            held.append(record)
+            try:
+                yield identity
+            finally:
+                held[:] = [item for item in held if item is not record]
+
+    def require_guard(self, identity):
+        """Validate an internal active guard, never a caller-supplied assertion."""
+        for current, snapshot in getattr(self._held_guards, "values", ()):
+            if current is identity and current == snapshot:
+                return dict(snapshot)
+        raise Denied("active native guard required")
 
     def budget_principal(self, token):
         """Live quota attribution only; never a grant to perform or emit work."""
         with self.connect() as connection:
             return self._locked(connection, token)["principal"]
 
+    def _close_crypto(self, family, epoch=None):
+        """No complete rotation/revocation while discoverable authority remains."""
+        if self.crypto_inventory is not None:
+            count = self.crypto_inventory.close_family(family, epoch)
+        else:
+            count = 0
+        with self.connect() as db:
+            # Historical standalone fixtures cannot contain this new inventory.
+            exists = db.execute("SELECT to_regclass('sessions.crypto_handles') AS relation").fetchone()
+            if exists['relation'] is not None:
+                pending = db.execute("SELECT count(*) AS n FROM sessions.crypto_handles "
+                    "WHERE family=%s AND phase<>'closed' AND (%s::bigint IS NULL OR epoch=%s)",
+                    (family, epoch, epoch)).fetchone()['n']
+                if pending:
+                    raise RuntimeFailure('family crypto authority remains pending')
+        return count
+
     def renew(self, token, csrf=None):
         with self.connect() as connection:
             identity = self._locked(connection, token, exclusive=True, csrf=csrf)
+            # Exclusive family lock has drained active guarded output. Close
+            # old crypto authority before publishing a replacement epoch.
+            self._close_crypto(identity["family"], identity["epoch"])
             epoch = identity["epoch"] + 1
             connection.execute("UPDATE sessions.families SET epoch=%s WHERE id=%s", (epoch, identity["family"]))
             connection.execute("UPDATE sessions.credentials SET revoked=true WHERE family=%s", (identity["family"],))
@@ -201,12 +242,19 @@ class Registry:
             with self.connect() as connection:
                 pending = connection.execute("SELECT count(*) AS n FROM sessions.operations WHERE family=ANY(%s) AND closed_at IS NULL", (families,)).fetchone()["n"]
                 if pending == 0:
-                    connection.execute("UPDATE sessions.families SET state='revoked' WHERE id=ANY(%s)", (families,))
                     break
             if time.monotonic() >= deadline:
                 break
             time.sleep(.01)
-        return {"registry_state": "revoking" if pending else "revoked", "active_operations": pending,
+        crypto_closed = 0
+        if not pending:
+            # The committed family fence prevents new issuance while closing.
+            for target in families:
+                crypto_closed += self._close_crypto(target)
+            with self.connect() as connection:
+                connection.execute("UPDATE sessions.families SET state='revoked' WHERE id=ANY(%s)", (families,))
+        return {"registry_state": "revoking" if pending else "revoked",
+                "crypto_handles_closed": crypto_closed, "active_operations": pending,
                 "families": families, "fence_and_drain_ms": (time.monotonic_ns() - started) / 1e6,
                 "fence_committed_ns": fence_committed_ns,
                 "evidence_correlation_id": correlation,

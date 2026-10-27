@@ -1153,3 +1153,52 @@ or concrete failures in those paths; they are not mandatory unrelated LP-04
 work. LP-06 native smoke Engine-counter identity compatibility is **DEFERRED**
 until capacity resumes; no measured request occurred. Its unmerged branch and
 private evidence are intentionally retained, not deleted or treated as merged.
+
+
+Current LP-04 gate supersession,27 October2026: PR51 scope review passed and
+merged9e7a6a6. PA-07 replay preference is answered; only implementation/native
+proof/final-code review remain. Earlier PA-07-pending adoption entries are
+historical. Scope-review M1–M3/L1–L3 are required implementation proofs in
+`docs/performance/lp04/integration.md`, not waived nonblocking code findings.
+
+LP-04 integrated-adoption deferred/bounded items,27 October2026. None is waived
+from locked v1.0; all remain visible while the component proceeds under the
+owner-approved progress rule.
+
+- Family-scoped accessor revocation: **BLOCKED** on a native Vault API. The
+  trusted `crypto-revoker` can look up/revoke any accessor, so its compromise
+  could disrupt unrelated handle availability (not confidentiality/decrypt).
+  Required before any broader deployment; native negatives show no mint,
+  decrypt or admin authority. Owning proof: `docs/performance/lp04/integration.md`.
+- Inventory history archival: **DEFERRED**. At 4,096 retained rows new issuance
+  refuses instead of archiving; sustained service beyond the bound is NOT TESTED.
+  Needs a checked archival/reconciliation design and owner scope decision.
+- Multi-host executor lease/failover: **DEFERRED**. The OS flock is local only;
+  multi-host contention is NOT TESTED.
+- Startup transient-restart retry exercise: **NOT TESTED**. Two real
+  `AdminShutdown` startup failures are retained; the bounded retry added in
+  response was not itself hit by a later run. A targeted fault injection would
+  confirm it without weakening fail-closed readiness.
+- LP-07 full qualification, LP-02 pool-margin instrumentation and standard
+  Linux/independent-storage validation remain as previously recorded.
+
+- Rejected-admission operation closure: **DEFERRED**. A failure between operation
+  registration and the handler's close/finally (lost mint reply, capacity
+  refusal) leaves the operation open, so that family can stay `revoking` until
+  an executor restart. Root cause predates LP-04; the new coupling is to
+  credential closure. Needs one checked close-on-any-post-registration-failure
+  path and a native negative test; do not paper over it in the harness.
+- Controller/parent-tree revocation blast radius: **DEFERRED as an availability
+  limitation.** Closing an intent row's parent accessor invalidates every child
+  leaf in that issuer scope, not just siblings. Native proof records the
+  collateral denial. A finer-grained recovery design is future work.
+
+- LP-04 backup/restore reusable-inventory proof: **NOT TESTED**. The freeze path
+  closes inventory via `CredentialManager.recover()` and restore already revokes
+  restored tokens, but no native three-restore/previous-token-denial cohort was
+  run for the reusable protocol. Needs a real backup capture, restore, native
+  handle lookup denial and restored-family negative test before that gate can
+  be claimed.
+- LP-04 renewal/disable and lost-Transit races are now natively exercised in the
+  fault harness; the 128-handle bound is exercised separately from the 32-family
+  bound. Full acceptance still requires the LP-07 qualification cohort.

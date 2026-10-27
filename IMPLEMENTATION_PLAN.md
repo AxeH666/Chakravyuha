@@ -1317,3 +1317,73 @@ container/network/build-tag cleanup passed; marker absent. Capture
 This is a harness failure, not a capacity measurement or product regression.
 LP-06 must be refreshed after LP-04 integration; LP-07 remains unexecuted.
 G16 FAIL, LP-02 pool-margin FAILED and full v1.0 acceptance INCOMPLETE remain.
+
+
+27 October2026: scope amendment PR51 merged as `9e7a6a6` after designated review
+of `5c9af96`; three private proof files archived/hash-verified and merged branch/
+worktree removed. Active `perf/lp04-credential-integration` starts from merged main.
+The [pre-edit integration contract/crash table](docs/performance/lp04/integration.md) carries
+all scope-review conditions. Normal product still one-use; no integrated result yet.
+
+## LP-04 integrated credential reuse — native proof and pending review
+
+27 October 2026. Branch `perf/lp04-credential-integration` continues from merged
+main `9e7a6a6` (PR51). Units at `1491b81`/later: 492 PASS. Native resource
+regressions at `009f765` passed 83/83 checks twice: a reduced 2/2 smoke and an
+explicitly reduced-benchmark 100-trial cohort (100/100 in-flight revocations
+with independent native closure, p95 227.69 ms, maximum 260.87 ms; 100/100
+post-confirmation denials; 100 tamper denials; 493 observations, 420 protected;
+`exploratory_reduced_counts`). Both retained the expected sealed-Vault cold
+readiness failure, unsealed explicitly, restarted the exact owned executor, and
+verified data/revoked-family results. Cleanup and source freeze verified.
+
+The fault-only adoption harness at `94296ee` passed all six phases natively:
+twelve real 30-second non-renewable executor tokens with exact policy and
+verified `explicit_max_ttl=30`; full resource/action and admin denials; copied
+replay exposure followed by post-closure denial; `crypto-revoker` lookup-only
+negatives; real `SIGKILL` exit 137 at mint/accessor boundaries; lost mint reply
+with one durable intent and no replay; held Transit reply blocking revocation;
+32-family overflow preserving existing families; and six timepoints across five
+lifetimes. Two startup `AdminShutdown` failures are retained; a bounded 30 s
+startup-only recovery retry was added and still fails closed. The mint now also
+requests and natively verifies the 30-second absolute maximum because Vault did
+not materialise the role value.
+
+These are component-level native proofs, not full acceptance. G16 remains FAIL,
+LP-02's pool-margin gate FAILED, LP-07 NOT STARTED, and independent review of the
+final pushed head is still required before any merge. Accepted 30-second replay
+exposure remains under v1.2; no original-v1 prevention claim is made.
+
+Final LP-04 fault cohort at `f3e05eb`: one run, all phases, six lifetimes and
+100 trials, capture `lp04-native-04e3cf42d1da43ecb5f701281ff06ad3`, 16/16 checks
+PASS, 903 protected fault-cohort attempts, cleanup/source freeze verified.
+
+First designated LP-04 integration review at `1050bf2` returned BLOCKED on two
+findings (permanent latching on a definitive mint denial with no reusable-path
+controller-loss proof; unexecuted renewal/disable native closure). Corrected at
+`11ce263` with refresh-once/retry-once and new native proofs; medium/high
+findings recorded in LIMITATIONS/Future Work. Final full cohort, unit suite and
+second designated review of the new head are required before merge.
+
+Post-correction final LP-04 fault cohort at `48ad9f3` (all eight phases, six
+lifetimes, 100 trials) is 20/20 checks PASS, capture
+`lp04-native-fd1b4f7a069f4b17a02e10dc896e325c`, cleanup/source freeze verified.
+
+Second designated review at `15e7b2a` accepted the B1/B2 code corrections but
+BLOCKED on evidence completeness. Added native latch, lost-Transit, renewal/
+disable race and 128-handle proofs; the locked 100-trial cohort is rerun at the
+final product head. Backup/restore reusable-inventory closure is recorded NOT
+TESTED with prerequisites.
+
+Final post-second-review product head `42cc6a8`: fault cohort 26/26 checks
+(capture `lp04-native-5bd025b0cf8d4bdc999a4b02c38843fc`) and the locked
+100-trial containment cohort 83/83 at the same head (p95 258.30 ms, max 588.73 ms,
+100/100 revocations/denials/tamper; capture
+`lp04-integration-resource-9e698d94a10549a7a1c65e6ae55fd96e`). Backup/restore
+inventory closure remains NOT TESTED with recorded prerequisites.
+
+Third designated review at `641aef3` blocked on operator reconciliation and an
+outage-phase sampling race. Fixed at `2cf0a98`: reconciliation closes and
+verifies live handles; the outage phase proves fail-closed-or-fenced then
+recovery. Final head evidence: fault 27/27 (`lp04-native-7215841dedc8418e8816dca8eeb81abb`) and 100-trial 84/84 (p95 266.79 ms, max 382.30 ms; `lp04-integration-resource-aa3c7f03e9d94883b84c830860e515f2`).
+An unrelated transient one-use PoolTimeout failure is retained.

@@ -68,8 +68,17 @@ def bootstrap(project, port=19443, session_port=19444):
 
 def registry(manifest):
     state = Path(manifest["state_dir"])
-    return Registry({"host": str(state / "pgsocket"), "dbname": "chakra", "user": "session_service",
+    registry = Registry({"host": str(state / "pgsocket"), "dbname": "chakra", "user": "session_service",
                      "password": (state / "session.password").read_text()}, manifest["instance"])
+    if manifest.get('credential_protocol'):
+        from chakravyuh.credential_inventory import Inventory, PROTOCOL
+        from chakravyuh.resource_vault import Revoker
+        from chakravyuh.authorization import tls_context
+        if manifest['credential_protocol'] != PROTOCOL:
+            raise runtime.RuntimeFailure('unsupported credential protocol')
+        registry.crypto_inventory = Inventory(registry,
+            Revoker(tls_context(state/'pki','crypto-revoker'),'localhost',manifest['vault_port'],reuse_transport=False))
+    return registry
 
 
 def start(manifest):

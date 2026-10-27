@@ -6,6 +6,7 @@ import hashlib
 import atexit
 import json
 import re
+import time
 import traceback
 import threading
 from contextlib import contextmanager, ExitStack
@@ -18,8 +19,9 @@ from chakravyuh.business import ACTIONS, SCOPES, read_body, validate_record
 from chakravyuh.evidence import canonical
 from chakravyuh.sessions import Denied, Registry
 from chakravyuh.sessions import fingerprint
-from psycopg_pool import ConnectionPool
+from psycopg_pool import ConnectionPool, PoolTimeout
 from chakravyuh.resource_access import ResourceAccess
+from chakravyuh.credential_inventory import CredentialManager, PROTOCOL
 from chakravyuh.resource_vault import Issuers
 from chakravyuh.runtime import RuntimeFailure
 from chakravyuh.pressure import Budgets, Limited
@@ -88,6 +90,7 @@ class Handler(PersistentHandler):
                 # LP-02 candidate 1: registration inserts the initial operation
                 # context atomically, before any downstream authority exists.
                 operation = self.server.registry.begin_operation(values[0][7:],
+                    self.server.resources.initial_context(target, action) if self.server.resources else
                     {'target': target, 'action': action, 'phase': 'preparing'}) if business else None
                 outgoing = {
                     "X-Chakra-Subject": subject, "X-Chakra-Workload": workload,
@@ -122,8 +125,7 @@ class Handler(PersistentHandler):
                             if (not isinstance(ciphertext, str) or len(ciphertext) > 16384
                                     or hashlib.sha256(ciphertext.encode()).hexdigest() != proof.payload_digest):
                                 raise ValueError("backend ciphertext disagrees with native receipt")
-                            encoded = self.server.resources.issuer.client(crypto_token).require("POST",
-                                "transit/decrypt/" + target, {"ciphertext": ciphertext})["data"]["plaintext"]
+                            encoded = self.server.resources.decrypt(identity, operation, target, ciphertext, crypto_token)
                             raw = base64.b64decode(encoded, validate=True)
                             if len(raw) > 2048:
                                 raise ValueError("plaintext bound exceeded")
@@ -240,11 +242,52 @@ if __name__ == "__main__":
         atexit.register(server.hints.close)
     server.resources = None
     if config.get("encrypted_resources"):
-        server.resources = ResourceAccess(server.registry, {"host": "/run/resource-pg", "dbname": "company",
-            "user": "resource_controller", "password": Path("/run/keys/resource-controller.password").read_text().strip()},
-            Issuers({scope: tls_context("/run/keys", "crypto-issuer-" + scope) for scope in SCOPES}, reuse_transport=True))
+        if config.get('credential_protocol') != PROTOCOL:
+            raise RuntimeFailure('encrypted executor protocol migration required')
+        issuers = Issuers({scope: tls_context("/run/keys", "crypto-issuer-" + scope) for scope in SCOPES}, reuse_transport=True)
+        # Recovery now queries the registry before the HTTP loop starts. The
+        # previous lazy startup did not need this pool readiness barrier. This
+        # bounded startup wait does not extend any request's .5s pool deadline.
+        #
+        # A first-init PostgreSQL container briefly serves, shuts down and
+        # restarts during fixture creation. The executor may therefore connect
+        # to the temporary instance and receive AdminShutdown. Retry recovery
+        # for a bounded period, discarding only partially built local pools;
+        # no listener serves work until recovery has completed, and a genuine
+        # outage still fails closed after the deadline.
+        deadline = time.monotonic() + 30
+        credentials = None
+        while True:
+            try:
+                server.registry.pool.wait(timeout=30)
+                credentials = CredentialManager(server.registry, issuers, '/run/credential-runtime/executor.lock')
+                server.resources = ResourceAccess(server.registry, {"host": "/run/resource-pg", "dbname": "company",
+                    "user": "resource_controller", "password": Path("/run/keys/resource-controller.password").read_text().strip()},
+                    issuers, credentials=credentials)
+                server.resources.pool.wait(timeout=30)
+                # The previous executor may have died after an effect or before
+                # output. Fence every old registered resource operation before
+                # this listener serves work. Session streams belong to the
+                # separate session process.
+                with server.registry.connect() as db:
+                    old = db.execute("SELECT id FROM sessions.operations WHERE instance=%s AND closed_at IS NULL "
+                        "AND resources ? 'target' ORDER BY opened_at,id LIMIT 65", (server.registry.instance,)).fetchall()
+                if len(old) > 64:
+                    raise RuntimeFailure('startup operation recovery bound exceeded')
+                for row in old:
+                    server.resources.close(row['id'])
+                break
+            except (psycopg.OperationalError, PoolTimeout):
+                if server.resources is not None:
+                    server.resources.pool.close(); server.resources = None
+                if credentials is not None:
+                    credentials.close(); credentials = None
+                if time.monotonic() >= deadline:
+                    raise
+                time.sleep(.25)
         atexit.register(server.resources.pool.close)
-        atexit.register(server.resources.issuer.close)
+        atexit.register(issuers.close)
+        atexit.register(credentials.close)
     if server.pressure:
         from runtime.data_executor import create
         for scope in ('a','b'):

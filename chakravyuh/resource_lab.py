@@ -21,14 +21,17 @@ def bootstrap(project):
     try:
         vault_lab.configure(manifest)
         resource_vault.certificate(manifest)
-        manifest.update(component="encrypted-resource-access", encrypted_resources=True)
+        from chakravyuh.credential_inventory import PROTOCOL
+        manifest.update(component="encrypted-resource-access", encrypted_resources=True, credential_protocol=PROTOCOL)
         state = Path(manifest["state_dir"])
         (state / "manifest.json").write_text(json.dumps(manifest))
         (state / "resource-controller.password").write_text(secrets.token_hex(32))
         (state / "protected.variant").write_text("protected-encrypted")
-        for name in ("authorization", "business-a", "business-b"):
+        (state / "credential-runtime").mkdir(mode=0o700)
+        for name in ("authorization", "business-a", "business-b", "session"):
             path = state / f"{name}.json"
             config = json.loads(path.read_text()); config["encrypted_resources"] = True
+            config["credential_protocol"] = PROTOCOL
             path.write_text(json.dumps(config))
         (state / "plaintext-oracle.json").write_bytes((state / "records.json").read_bytes())
     finally:
@@ -100,7 +103,7 @@ def reconcile(manifest, operation):
     state = Path(manifest["state_dir"])
     registry = session_lab.registry(manifest)
     access = ResourceAccess(registry, dict(business_lab.db_config(manifest), user="resource_controller",
-        password=(state / "resource-controller.password").read_text()), issuer(manifest))
+        password=(state / "resource-controller.password").read_text()), issuer(manifest), timeout=2)
     try:
         receipt = access.close(operation)
         registry.finish_operation(operation)

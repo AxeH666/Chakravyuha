@@ -219,6 +219,25 @@ def freeze(manifest):
     with session_lab.registry(manifest).connect() as db:
         if db.execute('SELECT count(*) AS n FROM sessions.operations WHERE closed_at IS NULL').fetchone()['n']:
             raise runtime.RuntimeFailure('pending operations require independent reconciliation before backup')
+    if manifest.get('credential_protocol'):
+        from chakravyuh.credential_inventory import CredentialManager, PROTOCOL
+        if manifest['credential_protocol'] != PROTOCOL:
+            raise runtime.RuntimeFailure('unsupported credential backup protocol')
+        # Exact executor was stopped above; the same OS lease also rejects any
+        # unexpected surviving manager. Construction runs recover(), which is
+        # the control that closes live rows; this re-read only confirms none
+        # survived before the snapshot.
+        issuers = resource_lab.issuer(manifest)
+        manager = None
+        try:
+            manager = CredentialManager(session_lab.registry(manifest), issuers,
+                                        state/'credential-runtime/executor.lock')
+            if manager.live():
+                raise runtime.RuntimeFailure('credential inventory not closed before backup')
+        finally:
+            if manager is not None:
+                manager.close()
+            issuers.close()
     return ids
 
 

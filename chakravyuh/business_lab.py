@@ -199,32 +199,45 @@ def start(manifest):
             raise
     session_lab.wait_ready(manifest)
     deadline = time.monotonic() + 35
+    observation = {}
     while time.monotonic() < deadline:
+        observation = {}
         try:
             ready = True
             for variant in ("protected", "baseline"):
                 cid = compose(manifest, "ps", "-q", f"{variant}-db")
                 runtime.ensure_owned(manifest, cid)
-                ready &= runtime.run("docker", "exec", cid, "cat", "/proc/1/comm") == "postgres"
+                observation[variant + '_postgres'] = runtime.run("docker", "exec", cid, "cat", "/proc/1/comm") == "postgres"
+                ready &= observation[variant + '_postgres']
                 with psycopg.connect(**db_config(manifest, variant)) as db:
                     # Business rows are mutable, including legitimate deletion.
                     # Readiness checks the persisted schema, never seed contents.
                     db.execute("SELECT resource,payload FROM business.records LIMIT 0")
                     db.execute("SELECT operation,resource,action,status FROM business.receipts LIMIT 0")
-            ready &= all((directory / ".s.PGSQL.5432").is_socket()
+            observation['sockets'] = all((directory / ".s.PGSQL.5432").is_socket()
                 and stat.S_IMODE((directory / ".s.PGSQL.5432").stat().st_mode) == 0o700
                 for directory in socket_dirs)
-            ready &= call(manifest, "GET", "/customers/a", token="f" * 64)[0] == 403
+            ready &= observation['sockets']
+            observation['invalid_credential_status'] = call(manifest, "GET", "/customers/a", token="f" * 64)[0]
+            ready &= observation['invalid_credential_status'] == 403
             tokens = json.loads((Path(manifest["state_dir"]) / "baseline-credentials.json").read_text())
             baseline_status, baseline_value, _ = call(manifest, "GET", "/customers/a", listener="baseline_edge", token=tokens["user-a"])
             ready &= (baseline_status in (200, 404) and baseline_value.get("resource") == "customer_a"
                       and baseline_value.get("result") == ("found" if baseline_status == 200 else "absent"))
-            ready &= all(call(manifest, "GET", "/customers/a" if name.endswith("a") else "/billing/a", listener=name)[0] == 403 for name in APPS[:2])
+            observation['baseline_status'] = baseline_status
+            observation['baseline_schema'] = (baseline_value.get('resource') == 'customer_a'
+                and baseline_value.get('result') == ('found' if baseline_status == 200 else 'absent'))
+            observation['direct_app_statuses'] = [call(manifest, "GET", "/customers/a" if name.endswith("a") else "/billing/a", listener=name)[0] for name in APPS[:2]]
+            ready &= all(status == 403 for status in observation['direct_app_statuses'])
             if ready:
                 return
-        except (OSError, psycopg.Error, ValueError, http.client.HTTPException, runtime.RuntimeFailure):
-            pass
+        except (OSError, psycopg.Error, ValueError, http.client.HTTPException, runtime.RuntimeFailure) as exc:
+            observation['error_type'] = type(exc).__name__
         time.sleep(.1)
+    # Closed diagnostic fields only; never response bodies, tokens or SQL data.
+    diagnostic = Path(manifest['state_dir']) / 'business-readiness-failure.json'
+    diagnostic.write_text(json.dumps(observation, sort_keys=True) + '\n')
+    diagnostic.chmod(0o600)
     raise runtime.RuntimeFailure("company deployment did not become ready")
 
 

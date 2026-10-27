@@ -1399,3 +1399,130 @@ incomplete. Details and bounded dispositions are in the
 [review record](docs/performance/lp05-review.md) and Future Work. The export's
 read-only/model audit passed, but its strict path audit found unsuccessful
 outside-worktree searches; final constrained review is still required.
+
+
+27 October2026 LP-04 authority update: owner reversed the initial rejection;
+PA-07 authorizes the narrow 30-second scoped service-token reuse under
+`CHAKRAVYUH_Credential_Reuse_Amendment_v1.2.md`, reviewed/merged in PR51. Earlier
+references to an unanswered PA-07 are historical. Implementation and native
+proof remain NOT TESTED; original v1.0 failures and accepted exposure stay
+visible. Scope approval is not integrated-code approval or a latency result.
+
+## LP-04 integrated credential reuse — observed limits (27 October 2026)
+
+Native integration proofs now run through two harnesses: the established
+reduced/full resource probe (containment, revocation, tamper, outage, restart,
+evidence) and a fault-only adoption harness (`docs/performance/lp04/
+integration_probe.py` with `runtime_observer.py`). The observer overlay injects
+reply pauses/drops and captures synthetic bearers into a private 0700 witness
+directory; its instrumented timings are never headline latency.
+
+Bounded or unresolved limits carried into adoption:
+
+1. **Aggregate token exposure.** Up to 32 live families and 128 live handles may
+   coexist; each is a 30-second non-renewable service token with one exact
+   resource/action policy. A copied bearer can repeat its exact action until
+   expiry or verified closure. This is the accepted v1.2 exposure, not
+   prevention. The isolation proof demonstrates replay and post-closure denial.
+2. **Accessor revocation is not family-scoped.** The trusted `crypto-revoker`
+   identity can look up/revoke any accessor; compromise could disrupt unrelated
+   handles' availability (not confidentiality). Native negatives show it cannot
+   mint, decrypt, or administer. No family-scoped native API is available.
+3. **History bound.** At 4,096 retained inventory rows new issuance refuses
+   rather than archiving. Sustained service beyond that bound is NOT TESTED.
+4. **Local executor lease only.** The single-executor OS flock is local; this is
+   not a multi-host failover protocol. Multi-host contention is NOT TESTED.
+5. **Fixture first-init startup race.** PostgreSQL's temporary initdb server can
+   shut down while the executor starts, producing `AdminShutdown`. Two signed,
+   cleanup-verified startup failures were retained (`lp04-native-
+   72c1770227ce4f13b743d2ecaa71f963`, `lp04-native-71e94f7885d04b4583a47886176e1ca2`).
+   The response is a bounded (30 s) startup-only retry of recovery on transient
+   operational/pool-timeout errors; it discards partial local pools, never
+   serves before recovery completes, and still fails closed after the bound.
+   A sealed Vault during recovery of a non-empty inventory fails startup closed
+   immediately; with an empty inventory recovery makes no Vault call, so startup
+   can complete while protected requests still fail closed with 503. A
+   persistent database outage during startup is expected to fail readiness.
+   Direct exercise of the retry path itself was NOT TESTED: no later run hit the
+   race, so the mitigation is a code-reviewed defence, not a captured proof.
+6. **Explicit token maximum verification cost.** The Vault create reply omits
+   `explicit_max_ttl`, so each mint performs one native `lookup-accessor` before
+   the token becomes eligible. This is cold-path cost per lifetime/refresh, not
+   per request, and is included in measured inclusive costs.
+7. Reduced native cohorts (`--samples 2`) are explicitly labelled
+   `exploratory_reduced_counts`. The 100-trial revocation/tamper cohort proves
+   containment, not LP-07 latency qualification. G16 remains FAIL.
+
+### LP-04 first independent-review corrections (27 October 2026)
+
+The designated review at `1050bf2` returned BLOCKED on two findings; both now
+have corrective code and separate native proof at `11ce263`
+(`lp04-native-701a89cf4091440fb6c801be22ea94d3`, cleanup/source freeze verified).
+
+- **Controller loss (was blocking).** A definitive 403 from the Vault mint now
+  refreshes the executor's controller exactly once and retries exactly once; a
+  definitive refusal no longer latches the executor unavailable for unrelated
+  families. Ambiguous/lost replies are still never retried and still latch
+  readiness. Native proof revokes the captured controller accessor through the
+  independent revoker: old controller lookup 400, positive control 200, the
+  next two family reads 200. Parent-tree closure invalidates every existing
+  child leaf in that issuer scope (the collaterally affected leaf returned 403);
+  that scope-wide blast radius is an availability effect, not a containment
+  failure, and is recorded here rather than hidden.
+- **Renewal/disable closure (was blocking).** `/renew` now has native proof:
+  the old epoch's live handle closed (row closed, copied bearer 403), the new
+  epoch read 200. `/disable` of a principal with live handles returned
+  `revoked`, closed both handles, and denied the old bearer. No lock-timeout 503
+  occurred in either path.
+- **Rejected-admission coupling (medium, deferred).** A failure after operation
+  registration but before the handler's close/finally (for example a lost mint
+  reply or capacity refusal) leaves the operation open; because revocation waits
+  for a zero drain, that family can remain `revoking` until an executor restart.
+  The root cause predates this work; it is now coupled to credential closure.
+  Recorded in Future Work; not silently worked around.
+- **History bound (high).** The 4,096-row check is a global, permanent
+  issuance dead-end: rows are never archived and restart does not lower the
+  count. Once reached, every family eventually refuses new issuance. LP-07's
+  full cohort is a plausible trigger; archival design remains DEFERRED.
+- **Verifier labelling (medium, corrected).** The response verifier now requires
+  at least one positive accessor lookup whenever inventory rows exist; the
+  previous protocol-wide exemption is narrowed to delete-only/no-handle families.
+- **Backup/restore reusable-inventory closure: NOT TESTED.** `backup_lab.freeze`
+  constructs a `CredentialManager` after the exact executor stop, so
+  `recover()` closes live rows before the snapshot, and the existing restore
+  path already revokes restored tokens before applications start. No LP-04
+  native backup/restore cohort was executed in this component. Under the
+  owner-approved progress rule this is retained as an explicit NOT TESTED item
+  with its prerequisites in Future Work; it is not evidence of restore-time
+  non-resurrection.
+
+### LP-04 third-review corrections (27 October 2026)
+
+The designated review at `641aef3` blocked on (B1) operator reconciliation
+marking a reusable operation `inventory_managed` without closing its live
+handle, and (B2) a timing-dependent `failures`-phase result that sampled open
+operations before startup recovery and then claimed they survived. Both are
+fixed:
+
+- `ResourceAccess.close` now closes and verifies the operation's journaled
+  handle, or, when a crash left the handle unjournaled, closes and verifies the
+  whole operation family/epoch through the registry inventory authority before
+  setting `inventory_managed`. Offline reconciliation gets a 2 s bounded pool
+  deadline (request-path deadlines unchanged). Native proof: an active handle
+  with a live bearer (200) is reconciled to `closed`, the copied bearer becomes
+  403, the operation reports `fenced`/`inventory_managed`, and service recovers.
+- The `failures` phase no longer claims authority survival. It records the
+  immediate pre-fencing journal sample, then accepts exactly one of: startup
+  fences old operations without Vault (empty inventory), or the executor exits
+  closed because sealed Vault prevents verified recovery. It then explicitly
+  unseals/restarts and requires zero open operations before service. The
+  final-head run observed the fail-closed branch with two open operations and
+  two handles, then fencing after recovery.
+
+Final product head `2cf0a98`: fault cohort 27/27 checks (capture
+`lp04-native-7215841dedc8418e8816dca8eeb81abb`, 1,406 attempts); 100-trial
+containment cohort 84/84 at the same head (capture
+`lp04-integration-resource-aa3c7f03e9d94883b84c830860e515f2`, p95 266.79 ms,
+max 382.30 ms, 100/100 revocations/denials/tamper). An earlier 100-trial attempt
+failed in the unrelated one-use `lost_grant_reply` path with a protected-DB
+`PoolTimeout`; that signed failure is retained.

@@ -7,6 +7,7 @@ from chakravyuh.response_broker import POLICY
 from chakravyuh import business_lab, resource_lab
 from chakravyuh.business import SCOPES
 from chakravyuh.sessions import IDENTITIES
+from chakravyuh.credential_inventory import PROTOCOL, MAX_HISTORY
 
 
 class RevocationVerifier:
@@ -18,7 +19,15 @@ class RevocationVerifier:
         credential = self.credentials[family]
         with self.registry.connect() as connection:
             state = connection.execute("SELECT state,principal FROM sessions.families WHERE id=%s", (family,)).fetchone()
-            operations = connection.execute("SELECT closed_at,resources FROM sessions.operations WHERE family=%s", (family,)).fetchall()
+            operations = connection.execute("SELECT epoch,closed_at,resources FROM sessions.operations WHERE family=%s", (family,)).fetchall()
+            inventory = []
+            if self.manifest.get('credential_protocol'):
+                if self.manifest['credential_protocol'] != PROTOCOL:
+                    raise ValueError('unsupported native credential protocol')
+                inventory = connection.execute('SELECT * FROM sessions.crypto_handles WHERE family=%s ORDER BY created_at,id LIMIT %s',
+                                               (family, MAX_HISTORY+1)).fetchall()
+                if len(inventory) > MAX_HISTORY:
+                    raise ValueError('inventory verification bound exceeded')
         if not state or state["principal"] not in IDENTITIES or credential['principal'] != state['principal']:
             raise ValueError("unsupported native verification scope")
         with psycopg.connect(**business_lab.db_config(self.manifest)) as connection:
@@ -37,16 +46,40 @@ class RevocationVerifier:
             return status == 200 and value.get("data", {}).get("accessor") == controller.accessor
         controls = bool(controllers) and all([positive(controller) for controller in controllers.values()])
         lookups = []
+        handles = []
         for row in operations:
-            accessor = row["resources"].get("vault_accessor")
-            scope = next((scope for scope, resources in SCOPES.items()
-                          if row['resources'].get('target') in resources), None)
+            context = row['resources']
+            protocol = context.get('credential_protocol')
+            if protocol == PROTOCOL:
+                if (context.get('operation_complete') is not True
+                        or context.get('credential_state') != 'inventory_managed'
+                        or any(k in context for k in ('vault_closed','vault_accessor','parent_accessor'))):
+                    known = False
+                handle = context.get('credential_handle')
+                if handle and not any(item['id'] == handle and item['epoch'] == row['epoch'] and item['resource'] == context.get('target')
+                                      and item['action'] == ('decrypt' if context.get('action') == 'read' else 'encrypt')
+                                      for item in inventory):
+                    known = False
+            elif protocol is None:
+                accessor = context.get('vault_accessor') or context.get('parent_accessor')
+                if accessor:
+                    handles.append((accessor,context.get('target')))
+                elif context.get('action') != 'delete':
+                    known = False
+            else:
+                known = False
+        for row in inventory:
+            if row['phase'] != 'closed' or not row['closed_at']:
+                known = False
+            handles.append((row['accessor'] or row['parent'],row['resource']))
+        for accessor, target in handles:
+            scope = next((scope for scope, resources in SCOPES.items() if target in resources), None)
             if not accessor or scope not in controllers:
                 known = False
                 continue
             controller = controllers[scope]
-            status, value, _ = controller.call("POST", "auth/token/lookup-accessor", {"accessor": accessor})
-            lookups.append(status in (400, 403) and not value.get("data"))
+            status, value, _ = controller.call("POST", "auth/token/lookup-accessor", {"accessor":accessor})
+            lookups.append(status in (400,403) and not value.get('data'))
         controls = all([positive(controller) for controller in controllers.values()]) and controls
         path = ("/billing/b" if state["principal"] == "service-b" else
                 "/customers/a" if state["principal"] == "synthetic-admin" else "/customers/" + state['principal'][-1])
@@ -54,9 +87,12 @@ class RevocationVerifier:
             identity=state["principal"] if state["principal"].startswith("service-") else "client", token=credential["token"])
         return {"registry_revoked": bool(state and state["state"] == "revoked"),
                 "protected_denied": status == 403 and "record" not in body,
-                "resource_handles_fenced": known and open_caps == 0 and controls and bool(lookups) and all(lookups),
+                "resource_handles_fenced": known and open_caps == 0 and controls
+                    and (bool(lookups) or (self.manifest.get('credential_protocol') == PROTOCOL and not inventory))
+                    and all(lookups),
                 "native_open_capabilities": open_caps, "vault_lookup_controls": controls,
-                "vault_accessors_checked": len(lookups), "vault_scopes_checked": sorted(controllers), "protected_status": status,
+                "credential_protocol": self.manifest.get("credential_protocol", "one-use"),
+                "inventory_rows_checked": len(inventory), "vault_accessors_checked": len(lookups), "vault_scopes_checked": sorted(controllers), "protected_status": status,
                 "scope": "registered family, observed database and Vault handles; no runtime-stop claim"}
 
 

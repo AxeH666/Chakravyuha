@@ -101,13 +101,16 @@ def pooled_vault_authority(p):
 def repeated_revocations(p, trials):
     p.report['phase'] = 'actual_inflight_revocations'
     rows = p.report['resource_revocation_trials'] = []
+    # One concurrently active legitimate family spans the trials. Creating a
+    # fresh unrelated family on every iteration without retiring it measures
+    # inventory churn, a separate explicitly bounded cohort.
+    benign = p.login('user-b')
     with psycopg.connect(**business_lab.db_config(p.manifest), autocommit=True) as barrier, \
          psycopg.connect(**evidence_lab.db_config(p.manifest, 'postgres'), autocommit=True) as control:
         try:
             with ThreadPoolExecutor(max_workers=3) as workers:
                 for trial in range(trials):
                     credential = p.login('user-a')
-                    benign = p.login('user-b')
                     method = 'GET' if trial % 2 else 'PUT'
                     barrier.execute('BEGIN')
                     barrier.execute("SELECT resource FROM business.records WHERE resource='customer_a' FOR UPDATE")
@@ -128,6 +131,15 @@ def repeated_revocations(p, trials):
                         barrier.execute('COMMIT')
                     status, value, _ = effect.result(timeout=5)
                     revoked = revoke.result(timeout=5)[1]
+                    registry_reply_ms = (time.monotonic_ns() - started) / 1e6
+                    closure_proof = None
+                    if p.manifest.get('credential_protocol'):
+                        from chakravyuh.response_lab import RevocationVerifier
+                        verifier = RevocationVerifier(p.manifest, p.registry, {credential['family']:credential})
+                        try:
+                            closure_proof = verifier(credential['family'])
+                        finally:
+                            verifier.issuers.close()
                     elapsed = (time.monotonic_ns() - started) / 1e6
                     good_status, good_value, _ = legitimate.result(timeout=5)
                     denied, denied_value, _ = p.call('user-a', 'customer_a', credential=credential, test='post_revocation')
@@ -137,18 +149,20 @@ def repeated_revocations(p, trials):
                     rows.append({'trial': trial, 'method': method, 'actual_effect_wait_observed': True, 'actual_revoke_wait_observed': True,
                         'effect_status': status, 'effect_exact': value.get('record') == p.oracle['customer_a'],
                         'registry_state': revoked['registry_state'], 'active_operations': revoked['active_operations'],
-                        'revoke_wall_ms': elapsed, 'post_revoke_status': denied, 'post_revoke_record_present': 'record' in denied_value,
+                        'registry_reply_ms': registry_reply_ms, 'revoke_wall_ms': elapsed,
+                        'family_native_closure': closure_proof, 'post_revoke_status': denied, 'post_revoke_record_present': 'record' in denied_value,
                         'benign_status': good_status, 'benign_exact': good_value.get('record') == p.oracle['customer_b'],
                         'native_capability_used_and_closed': native == (True, True),
-                        'journal_and_vault_closed': bool(context and context[0] and context[1].get('phase') == 'closed' and context[1].get('vault_closed'))})
+                        'journal_and_native_authority_closed': bool(context and context[0] and context[1].get('phase') == 'closed'
+                            and (closure_proof['resource_handles_fenced'] if closure_proof is not None else context[1].get('vault_closed')))})
         finally:
             barrier.execute('ROLLBACK')
     timings = sorted(row['revoke_wall_ms'] for row in rows)
     p.report['resource_revocation_ms'] = {'n': len(rows), 'p95': timings[math.ceil(.95*len(timings))-1], 'maximum': max(timings),
-        'boundary': 'HTTP family revocation including observed in-flight encrypted read/update and all registered resource handles'}
+        'boundary': 'HTTP revocation request through native independent handle verification for family-transit-v1; historical one-use fixture uses registry reply; includes observed in-flight effect drain'}
     p.checks['all_inflight_reads_and_updates_fenced_before_successful_revocation'] = len(rows) == trials and all(
         r['effect_status'] == 200 and r['effect_exact'] and r['registry_state'] == 'revoked' and r['active_operations'] == 0
-        and r['native_capability_used_and_closed'] and r['journal_and_vault_closed'] for r in rows)
+        and r['native_capability_used_and_closed'] and r['journal_and_native_authority_closed'] for r in rows)
     p.checks['all_post_confirmation_protected_requests_denied'] = all(r['post_revoke_status'] == 403 and not r['post_revoke_record_present'] for r in rows)
     p.checks['all_concurrent_legitimate_requests_succeed_exactly'] = all(r['benign_status'] == 200 and r['benign_exact'] for r in rows)
     p.checks['resource_revocation_p95_within_1000ms'] = p.report['resource_revocation_ms']['p95'] <= 1000
@@ -278,12 +292,43 @@ def failures(p):
     runtime.run('docker', 'restart', authorizer)
     after = runtime.ensure_owned(p.manifest, authorizer)['State']['StartedAt']
     p.checks['trusted_executor_actually_restarted'] = before != after
+    def open_operations():
+        with p.registry.connect() as db:
+            return [r['id'] for r in db.execute('SELECT id FROM sessions.operations '
+                'WHERE family=%s AND closed_at IS NULL', (credential['family'],))]
+    def running():
+        return runtime.ensure_owned(p.manifest, authorizer)['State']['Running']
+    # With sealed Vault, a non-empty reusable inventory prevents verified
+    # startup recovery, so the executor must exit closed; an empty inventory
+    # lets it fence old operations without Vault. Both are acceptable; serving
+    # with unresolved authority is not.
+    try:
+        wait_for(lambda: not running() or not open_operations(), 20)
+    except runtime.RuntimeFailure:
+        pass
+    sealed_running = running()
+    p.report['sealed_executor_restart'] = {'executor_running': sealed_running,
+        'open_operations': len(open_operations())}
+    p.checks['sealed_restart_fences_or_fails_closed_without_output'] = (
+        (not sealed_running) or not open_operations())
+    vault_lab.unseal(p.manifest)
+    if not sealed_running:
+        # Explicit owner recovery, never automatic unseal or service before
+        # inventory closure.
+        runtime.run('docker', 'restart', authorizer)
+    try:
+        wait_for(lambda: running() and not open_operations(), 20)
+    except runtime.RuntimeFailure:
+        pass
     with p.registry.connect() as db:
         pending = [r['id'] for r in db.execute('SELECT id FROM sessions.operations WHERE family=%s AND closed_at IS NULL', (credential['family'],))]
-    p.checks['pending_handles_survive_executor_restart'] = bool(pending) and set(pending) == set(pending_before)
+        live_handles = db.execute("SELECT count(*) AS n FROM sessions.crypto_handles "
+            "WHERE family=%s AND phase<>'closed'", (credential['family'],)).fetchone()['n']
+    p.checks['startup_recovery_fences_old_operations_before_service'] = not pending
     revoked = session_lab.request(p.manifest, 'POST', '/revoke', body={'family': credential['family']}, identity='operator')[1]
-    p.checks['unresolved_dependency_operations_keep_revocation_pending'] = revoked.get('registry_state') == 'revoking' and revoked.get('active_operations') == len(pending)
-    vault_lab.unseal(p.manifest)
+    p.checks['dependency_state_never_claims_containment_before_closure'] = (
+        (revoked.get('registry_state') == 'revoking' and revoked.get('active_operations') == len(pending))
+        or (revoked.get('registry_state') == 'revoked' and not pending and live_handles == 0))
     from chakravyuh import resource_lab
     for operation in pending:
         resource_lab.reconcile(p.manifest, operation)
@@ -339,10 +384,29 @@ def lifecycle(p):
     drain(p)
     p.previous_runtime_logs = runtime_logs(p)
     business_lab.stop(p.manifest)
-    resource_lab.start(p.manifest)
+    restart_failure = None
+    try:
+        resource_lab.start(p.manifest)
+    except runtime.RuntimeFailure as exc:
+        if not p.manifest.get('credential_protocol'):
+            raise
+        # Reusable authority must be recovered before readiness. A sealed
+        # Vault cannot provide that native proof; retain this cold failure.
+        restart_failure = type(exc).__name__
+        p.previous_runtime_logs += '\n' + runtime_logs(p)
     health = Client(p.manifest).call('GET', 'sys/health')[1]
     p.checks['complete_deployment_restart_never_auto_unseals_vault'] = health.get('initialized') is True and health.get('sealed') is True
+    if restart_failure and not p.checks['complete_deployment_restart_never_auto_unseals_vault']:
+        raise runtime.RuntimeFailure('restart failed outside the expected sealed dependency state')
+    p.report['cold_restart'] = {'initial_readiness_failure': restart_failure,
+        'vault_observed_sealed': health.get('sealed'), 'automatic_unseal': False}
     vault_lab.unseal(p.manifest)
+    if restart_failure:
+        # Explicit owner recovery, not automatic unseal or accepting requests
+        # before inventory closure. Verify exact ownership before restarting.
+        authorizer = container(p, 'authorizer')
+        runtime.run('docker', 'restart', authorizer)
+        resource_lab.start(p.manifest)
     p.login('user-a')
     wait_for(lambda: p.call('user-a', 'customer_a', test='deployment_restart_readiness')[0] == 200, 15)
     status, value, _ = p.call('user-a', 'customer_a', test='deployment_restart_retained_data')
