@@ -1,0 +1,210 @@
+{
+  "schema": "lp05-native-validation-v1",
+  "product_revision": "2c590a1a11316c65841f77d2250ef5a64aa07021",
+  "measurement_revision": "00370e91eb47385246291d583854a50bb8b5890f",
+  "native_captures": [
+    {
+      "capture": "lp05-authorization-9c467307575741eb840ccba213fb1126",
+      "capture_sha256": "cadab34bb1f53cbcc1c586e51613111ea2eac8ea3f750e722a36519e800485b8",
+      "revision": "2c590a1a11316c65841f77d2250ef5a64aa07021",
+      "kind": "authorization",
+      "exit_code": 0,
+      "result": "PASS",
+      "checks": 44,
+      "failed_checks": [],
+      "phase": null,
+      "cleanup": true,
+      "source_unchanged": true,
+      "signatures_and_artifacts_verified": true
+    },
+    {
+      "capture": "lp05-authorization-d9571410645a48edb8d31f0fc1b85e5b",
+      "capture_sha256": "b45275cf42ebad067fd1383eb79be2c89d613f92644a020119bf9bf8bd345eae",
+      "revision": "c37236151e10451d34340e2395bac33d3832d228",
+      "kind": "authorization",
+      "exit_code": 0,
+      "result": "PASS",
+      "checks": 44,
+      "failed_checks": [],
+      "phase": null,
+      "cleanup": true,
+      "source_unchanged": true,
+      "signatures_and_artifacts_verified": true
+    },
+    {
+      "capture": "lp05-internal_http-0ccfb3afd5c4440eb799932494627741",
+      "capture_sha256": "bfbe3b58e69e1c198177f94e051c7436b68ffaeb5cbf5b6052ae567d257d9b60",
+      "revision": "d6007a8546ce9d93fcf866107245ddaa8986686a",
+      "kind": "internal_http",
+      "exit_code": 1,
+      "result": "FAIL",
+      "checks": 0,
+      "failed_checks": [],
+      "phase": "bootstrap",
+      "cleanup": true,
+      "source_unchanged": true,
+      "signatures_and_artifacts_verified": true
+    },
+    {
+      "capture": "lp05-internal_http-7924bfc2dd4b47d1b21241b3baefadbf",
+      "capture_sha256": "41e8eb52b601923ce097715252284495c33f9cdf3f2b01af32fc47de6669882e",
+      "revision": "e8e0272b72a4aae140a9ac9a8424e4834817e67d",
+      "kind": "internal_http",
+      "exit_code": 1,
+      "result": "FAIL",
+      "checks": 115,
+      "failed_checks": [
+        "machine_speed_legitimate_parallel_work_exact"
+      ],
+      "phase": "1000_actual_actions_with_benign_work",
+      "cleanup": true,
+      "source_unchanged": true,
+      "signatures_and_artifacts_verified": true
+    },
+    {
+      "capture": "lp05-internal_http-d1e795eba28e4c599495793c478c3004",
+      "capture_sha256": "6948ad74ea9fbe0c8933de90301b3abeb586429f757fd796f757aa0d7111f9e4",
+      "revision": "2c590a1a11316c65841f77d2250ef5a64aa07021",
+      "kind": "internal_http",
+      "exit_code": 0,
+      "result": "PASS",
+      "checks": 132,
+      "failed_checks": [],
+      "phase": "pressure_backup_restore",
+      "cleanup": true,
+      "source_unchanged": true,
+      "signatures_and_artifacts_verified": true
+    },
+    {
+      "capture": "lp05-resource-b6a6d80281904619a39edaf2fc16370c",
+      "capture_sha256": "6126189803d22bf5a4eb818d1c911e75d31da780da3a50b987f7fdd96c7b9440",
+      "revision": "2c590a1a11316c65841f77d2250ef5a64aa07021",
+      "kind": "resource",
+      "exit_code": 0,
+      "result": "PASS",
+      "checks": 83,
+      "failed_checks": [],
+      "phase": "complete",
+      "cleanup": true,
+      "source_unchanged": true,
+      "signatures_and_artifacts_verified": true
+    },
+    {
+      "capture": "lp05-resource_fault-30d0cb875f0f4966a9b77037afae2aa0",
+      "capture_sha256": "d542c8c4a6813ca985e81f2db8ee23bb36b053cbe5f57fb1ca792d49e91e9013",
+      "revision": "d64e98a3bda5ce601423f4d324cc00950be41a0e",
+      "kind": "resource_fault",
+      "exit_code": 0,
+      "result": "PASS",
+      "checks": 25,
+      "failed_checks": [],
+      "phase": "complete",
+      "cleanup": true,
+      "source_unchanged": true,
+      "signatures_and_artifacts_verified": true
+    },
+    {
+      "capture": "lp05-resource_fault-e3ebdeb54cba4fd7ab842d5b4cef21f0",
+      "capture_sha256": "cb9915e6ed1e392fd16957609e341aa956a4953a9c94c808e0748b63bcb3dea8",
+      "revision": "2c590a1a11316c65841f77d2250ef5a64aa07021",
+      "kind": "resource_fault",
+      "exit_code": 0,
+      "result": "PASS",
+      "checks": 25,
+      "failed_checks": [],
+      "phase": "complete",
+      "cleanup": true,
+      "source_unchanged": true,
+      "signatures_and_artifacts_verified": true
+    }
+  ],
+  "final_pressure": {
+    "revision": "2c590a1a11316c65841f77d2250ef5a64aa07021",
+    "result": "PASS",
+    "checks": 132,
+    "failed": [],
+    "cleanup": true,
+    "source_unchanged": true,
+    "connection_observation": {
+      "requests": 30,
+      "endpoint_http_calls": {
+        "authorizer": 60,
+        "business-a": 15,
+        "business-b": 15
+      },
+      "passive_opens_delta": {
+        "authorizer": 30,
+        "business-a": 1,
+        "business-b": 1
+      },
+      "native_policy_decisions": 90,
+      "scope": "Pressure topology, kernel accepted TCP counts and native OPA decision logs; diagnostic, not latency qualification"
+    },
+    "benign_count": 34,
+    "benign_status": {
+      "200": 34
+    },
+    "attack_count": 1000,
+    "attack_status": {
+      "429": 457,
+      "403": 507,
+      "200": 36
+    },
+    "attack_ms": 12462.754651,
+    "new_call_failures": [],
+    "executor_limits": {
+      "pids_limit": 32,
+      "memory": 134217728,
+      "swap": 134217728
+    },
+    "fixtures": 2
+  },
+  "unit_suite": {
+    "passed": 489,
+    "seconds": 112.27,
+    "stderr_sha256": "31db185a871dfc82ef777ebfb0c2485a43d35236e7535c12a04cad42ff937726"
+  },
+  "comparison_unit_suite": {
+    "passed": 14,
+    "stderr_sha256": "193fdabcc10835973adc69ec2921bf38e6994fa738226bc928f189e1530c6cc8"
+  },
+  "resource_counts": {
+    "samples_per_route_variant": 30,
+    "revocation_trials": 5,
+    "full_G02": "NOT TESTED",
+    "full_G16": "NOT TESTED"
+  },
+  "product_acceptance": "INCOMPLETE",
+  "limits": "Native suite results do not establish full PoC acceptance or LP07 qualification. Earlier failed captures remain retained. Wrapper signatures are self-signed local integrity receipts, not independent custody.",
+  "publication_scan": {
+    "files": 24,
+    "known_values": 28448,
+    "needles": 57835,
+    "owned_fixtures": 1000,
+    "retained_fixture_mappings": 992,
+    "private_key_files": 20131,
+    "private_key_forms": 79840,
+    "key_hits": [],
+    "hits": [
+      {
+        "file": "docs/performance/execution.md",
+        "matches": 1,
+        "already_published_on_main": 1,
+        "new_matches": 0
+      }
+    ],
+    "missing_historical_fixture_paths": 8,
+    "basis": "Scan of staged publication before this receipt field; final staged scan and exact hash inventory retained privately before push. Historical missing fixture secrets cannot be scanned; no universal detection claim."
+  },
+  "historical_research_reverification": {
+    "research_extract_consistency": "PASS",
+    "client_rows": 8260,
+    "retained_failures": 126,
+    "partitions": 3600,
+    "native_wait_links": 395,
+    "private_runs_verified": 9,
+    "product_acceptance": "INCOMPLETE",
+    "limits": "This verifies evidence consistency, not independent custody, full benchmark or native security acceptance.",
+    "initial_attempt": "Failed to resolve private raw-directory alias in new worktree; retained initial stderr. Added evidence-only symlink to existing shared raw directory; no evidence bytes changed. Worktree .local remains a real directory."
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "schema": "lp05-incomplete-comparison-v1",
+  "capture": "compare-7b4d59d95ff447be98ace63c833195aa",
+  "manifest_sha256": "2241309eb933f93b6cf32f1f493c970dadf0c0401f6d7d388d8cfadfd7fe6144",
+  "source_revision": "07b1637694213b4511da7dbfb742033ce49dd699",
+  "phase_at_finish": "startup",
+  "worker_result": "INCOMPLETE",
+  "worker_planned_measured": 1200,
+  "worker_executed_measured": 0,
+  "worker_unexecuted_measured": 1200,
+  "coordinator_counts": {
+    "executed_verified": 0,
+    "failed_non_measured": 0,
+    "failed_verified": 0,
+    "not_started": 6000,
+    "planned": 7200,
+    "successful_verified": 0,
+    "unexecuted_verified": 0,
+    "unknown": 1200
+  },
+  "source_unchanged": true,
+  "original_cleanup_verified": false,
+  "reason": "Exact guard image check rejected unique benchmark tag; no measured requests. Deliberately disabled logs and early build-tag discovery were not handled by comparison harness.",
+  "later_cleanup": {
+    "record": "lp05-pressure-first-cleanup.json",
+    "sha256": "555649a7f1073748d641cdaedb639efcba70823b510f53ab1cf827890405d2fb",
+    "exact_container_network_image_absence": true
+  },
+  "product_acceptance": "INCOMPLETE"
+}

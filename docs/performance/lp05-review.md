@@ -1,0 +1,43 @@
+# LP-05 independent review record
+
+27 October 2026. PR50 review of pushed
+`1cf77d86abaa4d1c403f5b8df41886508f6a2f2b` against main `07b1637`:
+**PASS-WITH-NON-BLOCKING-FINDINGS**, component merge-ready after recording
+findings and rechecking the exact remote head. No blocking security/correctness
+defect was found. The reviewer explicitly accepted the documented historical
+availability/measurement limitations under the owner-approved progress rule,
+without clearing LP-02, G16, LP-07 or full acceptance.
+
+Designated model: `openrouter/deepseek/deepseek-v4.1-flash-1017` (PA-09),
+separate read-only session `ses_e82838e1affeU3jtUgWnrLjv2Y`. Actual export:
+47 assistant messages on that model; 39 read, 25 grep and 5 glob calls;
+no shell, edit, browser or delegation. Shared GitHub publishing identity is
+not an independent human reviewer. The primary supplied executed test evidence;
+the reviewer did not rerun tests or independently recompute signatures/hashes.
+Export SHA-256:
+`9535c0e8f86449146b5ce192d649ddd67bf5746299f9fa2afa3758234fd0bbb8`.
+
+The strict path audit **did not pass**: four standard-library globs outside the
+allowed worktree (`/usr` and `/opt`) each returned zero files; one mistyped
+repository path read returned file-not-found. No outside file contents were
+returned. These attempts remain recorded as scope deviations, not described
+as a fully path-constrained review. A new final-head review is required after
+this documentation update, with explicit worktree/Git/proof paths and no
+standard-library or ancestor-directory searches. Its audited exact head and
+verdict will be recorded in the PR conversation before merge.
+
+## Nonblocking findings and disposition
+
+| Finding | Disposition and follow-up |
+|---|---|
+| A pending request on a reused connection closes immediately if active workers are full. This can produce a 503 without replay. | Retain the finite fail-closed behavior. LP-06/07 must report worker-saturation 503s alongside 429s and legitimate completion. Consider bounded waiting/explicit response only if evidence warrants a focused change. |
+| The generic ValueError catch could emit a second response if a future handler raised after starting output; send_error also duplicates Connection: close. | Current handlers finish computations before response output; no reachable current bypass found. Defer a response-start guard and focused error-path test to transport hardening. |
+| The new request helper enforces stricter framing than pre-existing Policy/Vault clients. | Defer a focused audit/test of ambiguous response framing in those clients. Valid, completely decoded chunked framing alone is not a demonstrated vulnerability; no current exploit or regression was established by this review. Preserve existing bounds, fresh decisions, no replay and independent checks. |
+| New tests do not directly exercise client pool max_age/max_uses or explicit send_error non-reuse. | Defer these focused coverage additions to the next pool/handler change. Server limits and native authority/revocation controls are already exercised; this is not substituted for those proofs. |
+
+The earlier unexplained Pressure JSONDecodeError, old-main C2 429, incomplete
+comparison startup, OPA counter gap and reduced resource counts remain visible.
+The reviewer confirmed the 7,200 C1 successes, all 800 diagnostic 429s, five
+route/block p95 increases and baseline improvements. None of this establishes
+10–30 ms latency, complete G16 or full product acceptance. LP-04 remains
+DO NOT ADOPT under the locked scope.

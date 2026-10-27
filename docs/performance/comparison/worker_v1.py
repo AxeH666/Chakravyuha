@@ -198,6 +198,15 @@ try:
     original=json.loads(old_compose(m,'config','--format','json'))
     overrides, planned_tags = build_overrides(original, revision, RUN.name)
     planned_build_tags.update(planned_tags)
+    if args.topology=='pressure':
+        from chakravyuh import escape_lab
+        # The native guard verifier pins the exact image name. Bind it to this
+        # fixture's source-specific build tag; retain every confinement/rules
+        # assertion and capture the actual immutable image ID below.
+        guard_tag=overrides['services']['escape-a']['image']
+        assert overrides['services']['escape-b']['image']==guard_tag
+        report['guard_image_binding']={'original':escape_lab.GUARD_IMAGE,'expected':guard_tag}
+        escape_lab.GUARD_IMAGE=guard_tag
     for name in ('evidence-db','protected-db','baseline-db'):
         overrides['services'].setdefault(name,{}).update({'command':original['services'][name]['command']+['-c','track_io_timing=on','-c','track_wal_io_timing=on']})
     wrapper=(WRAPPER).read_text()
@@ -325,7 +334,14 @@ finally:
             except Exception as e:report['discovery_error_type']=type(e).__name__
         for name,cid in owned.items():
             try:
-                runtime.ensure_owned(m,cid)
+                info=runtime.ensure_owned(m,cid)
+                # Startup can fail before the ordinary inventory loop. Retain
+                # image ownership then too, so exact cleanup remains possible.
+                tag=info['Config']['Image']
+                if tag in planned_build_tags:owned_image_tags[tag]=info['Image']
+                if info['HostConfig']['LogConfig']['Type']=='none':
+                    report.setdefault('logging_disabled',[]).append(name)
+                    continue
                 raw=runtime.run('docker','logs',cid,include_stderr=True,timeout=15).encode();save(name+'-log.private.txt',raw)
             except Exception as e:report.setdefault('capture_errors',[]).append([name,type(e).__name__])
         s=Path(m['state_dir'])

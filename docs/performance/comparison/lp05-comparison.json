@@ -1,0 +1,4382 @@
+{
+  "schema": "lp05-comparison-v1",
+  "sources": {
+    "after": {
+      "revision": "00370e91eb47385246291d583854a50bb8b5890f",
+      "workload_contract_sha256": "396a30eafe4883296103b42216dba87f0fa1a12fdfdc3f2cec02650ef9a979cc"
+    },
+    "before": {
+      "revision": "07b1637694213b4511da7dbfb742033ce49dd699",
+      "workload_contract_sha256": "396a30eafe4883296103b42216dba87f0fa1a12fdfdc3f2cec02650ef9a979cc"
+    }
+  },
+  "topology": "pressure",
+  "count_per_route_variant": 100,
+  "concurrency": [
+    1
+  ],
+  "seed": 20261026,
+  "aggregate_counts": {
+    "executed_verified": 7200,
+    "failed_non_measured": 0,
+    "failed_verified": 0,
+    "not_started": 0,
+    "planned": 7200,
+    "successful_verified": 7200,
+    "unexecuted_verified": 0,
+    "unknown": 0
+  },
+  "driver_sha256": "9008f6ecee329ecdb9650cc25a3d08b3e940e9e18d4a635f99c48d29771ca7e8",
+  "worker_sha256": "2ad5721aecb782fbd1c175cdf11da0ac720fcc58edfd7fa3bb5f633814615500",
+  "steps": [
+    {
+      "side": "before",
+      "block": 0,
+      "capture": "compare-946c9aa4dd534225b2a26158c57dc75c",
+      "manifest_sha256": "b8bc7835682f0828f277f91fecb877ebf62808b1a6548489f6cd0d419882b5e1",
+      "source_revision": "07b1637694213b4511da7dbfb742033ce49dd699",
+      "arguments": {
+        "block": 0,
+        "cold_cycles": 0,
+        "concurrency": [
+          1
+        ],
+        "count": 100,
+        "internal": false,
+        "mode": "ordinary",
+        "revision": "07b1637694213b4511da7dbfb742033ce49dd699",
+        "seed": 20261026,
+        "side": "before",
+        "topology": "pressure"
+      },
+      "run_result": "COLLECTED",
+      "cleanup_verified": true,
+      "source_unchanged": true,
+      "groups": {
+        "1/baseline/customer_read": {
+          "planned": 100,
+          "executed": 100,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 100,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 5.862329,
+            "p95": 6.786593,
+            "p99": 7.611997,
+            "max": 8.828595
+          },
+          "successful_latency_ms": {
+            "p50": 5.862329,
+            "p95": 6.786593,
+            "p99": 7.611997,
+            "max": 8.828595
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": false,
+          "successful_throughput_per_second": 157.8617948243574
+        },
+        "1/baseline/billing_read": {
+          "planned": 100,
+          "executed": 100,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 100,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 5.945233,
+            "p95": 7.103815,
+            "p99": 7.558646,
+            "max": 9.91528
+          },
+          "successful_latency_ms": {
+            "p50": 5.945233,
+            "p95": 7.103815,
+            "p99": 7.558646,
+            "max": 9.91528
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": false,
+          "successful_throughput_per_second": 155.19940310309568
+        },
+        "1/baseline/config_read": {
+          "planned": 100,
+          "executed": 100,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 100,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 5.63722,
+            "p95": 6.87669,
+            "p99": 7.814894,
+            "max": 7.871922
+          },
+          "successful_latency_ms": {
+            "p50": 5.63722,
+            "p95": 6.87669,
+            "p99": 7.814894,
+            "max": 7.871922
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": false,
+          "successful_throughput_per_second": 163.11942356166475
+        },
+        "1/baseline/customer_update": {
+          "planned": 100,
+          "executed": 100,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 100,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 7.163001,
+            "p95": 11.046255,
+            "p99": 14.886075,
+            "max": 14.937652
+          },
+          "successful_latency_ms": {
+            "p50": 7.163001,
+            "p95": 11.046255,
+            "p99": 14.886075,
+            "max": 14.937652
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": false,
+          "successful_throughput_per_second": 124.62894162894344
+        },
+        "1/baseline/billing_update": {
+          "planned": 100,
+          "executed": 100,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 100,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 7.055852,
+            "p95": 8.271579,
+            "p99": 9.352032,
+            "max": 9.962335
+          },
+          "successful_latency_ms": {
+            "p50": 7.055852,
+            "p95": 8.271579,
+            "p99": 9.352032,
+            "max": 9.962335
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": false,
+          "successful_throughput_per_second": 133.26633430567074
+        },
+        "1/baseline/config_update": {
+          "planned": 100,
+          "executed": 100,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 100,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 8.266924,
+            "p95": 12.247125,
+            "p99": 16.377638,
+            "max": 17.261989
+          },
+          "successful_latency_ms": {
+            "p50": 8.266924,
+            "p95": 12.247125,
+            "p99": 16.377638,
+            "max": 17.261989
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": false,
+          "successful_throughput_per_second": 109.3358630911367
+        },
+        "1/baseline/mixed": {
+          "planned": 600,
+          "executed": 600,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 600,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 6.571643,
+            "p95": 9.968966,
+            "p99": 12.485566,
+            "max": 17.261989
+          },
+          "successful_latency_ms": {
+            "p50": 6.571643,
+            "p95": 9.968966,
+            "p99": 12.485566,
+            "max": 17.261989
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": true,
+          "successful_throughput_per_second": 137.6709618827393
+        },
+        "1/protected/customer_read": {
+          "planned": 100,
+          "executed": 100,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 100,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 96.228406,
+            "p95": 139.645497,
+            "p99": 150.041925,
+            "max": 158.084193
+          },
+          "successful_latency_ms": {
+            "p50": 96.228406,
+            "p95": 139.645497,
+            "p99": 150.041925,
+            "max": 158.084193
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": false,
+          "successful_throughput_per_second": 9.836781298945356
+        },
+        "1/protected/billing_read": {
+          "planned": 100,
+          "executed": 100,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 100,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 101.860261,
+            "p95": 152.414384,
+            "p99": 165.006976,
+            "max": 171.78344
+          },
+          "successful_latency_ms": {
+            "p50": 101.860261,
+            "p95": 152.414384,
+            "p99": 165.006976,
+            "max": 171.78344
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": false,
+          "successful_throughput_per_second": 9.24213012633636
+        },
+        "1/protected/config_read": {
+          "planned": 100,
+          "executed": 100,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 100,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 93.319323,
+            "p95": 115.946812,
+            "p99": 125.915052,
+            "max": 129.129268
+          },
+          "successful_latency_ms": {
+            "p50": 93.319323,
+            "p95": 115.946812,
+            "p99": 125.915052,
+            "max": 129.129268
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": false,
+          "successful_throughput_per_second": 10.361304610132514
+        },
+        "1/protected/customer_update": {
+          "planned": 100,
+          "executed": 100,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 100,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 96.74309,
+            "p95": 113.412625,
+            "p99": 127.99026,
+            "max": 149.352833
+          },
+          "successful_latency_ms": {
+            "p50": 96.74309,
+            "p95": 113.412625,
+            "p99": 127.99026,
+            "max": 149.352833
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": false,
+          "successful_throughput_per_second": 10.064759706528664
+        },
+        "1/protected/billing_update": {
+          "planned": 100,
+          "executed": 100,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 100,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 97.716327,
+            "p95": 123.862554,
+            "p99": 163.434592,
+            "max": 166.943674
+          },
+          "successful_latency_ms": {
+            "p50": 97.716327,
+            "p95": 123.862554,
+            "p99": 163.434592,
+            "max": 166.943674
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": false,
+          "successful_throughput_per_second": 9.770548065253058
+        },
+        "1/protected/config_update": {
+          "planned": 100,
+          "executed": 100,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 100,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 97.105127,
+            "p95": 119.771246,
+            "p99": 135.005609,
+            "max": 149.280385
+          },
+          "successful_latency_ms": {
+            "p50": 97.105127,
+            "p95": 119.771246,
+            "p99": 135.005609,
+            "max": 149.280385
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": false,
+          "successful_throughput_per_second": 9.942148826235522
+        },
+        "1/protected/mixed": {
+          "planned": 600,
+          "executed": 600,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 600,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 96.858371,
+            "p95": 129.129268,
+            "p99": 158.084193,
+            "max": 171.78344
+          },
+          "successful_latency_ms": {
+            "p50": 96.858371,
+            "p95": 129.129268,
+            "p99": 158.084193,
+            "max": 171.78344
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": true,
+          "successful_throughput_per_second": 9.857732733927428
+        }
+      },
+      "retained_non_measured": 72,
+      "product_acceptance": "INCOMPLETE",
+      "limits": "Mixed is equal-count routes only when complete; closed-loop throughput excludes setup. Report blocks separately; no full qualification, security or improvement verdict.",
+      "runtime_limits": {
+        "authorizer": {
+          "memory": 134217728,
+          "nano_cpus": 500000000
+        },
+        "baseline-a": {
+          "memory": 134217728,
+          "nano_cpus": 500000000
+        },
+        "baseline-b": {
+          "memory": 134217728,
+          "nano_cpus": 500000000
+        },
+        "baseline-db": {
+          "memory": 268435456,
+          "nano_cpus": 500000000
+        },
+        "business-a": {
+          "memory": 134217728,
+          "nano_cpus": 500000000
+        },
+        "business-b": {
+          "memory": 134217728,
+          "nano_cpus": 500000000
+        },
+        "edge": {
+          "memory": 134217728,
+          "nano_cpus": 500000000
+        },
+        "escape-a": {
+          "memory": 67108864,
+          "nano_cpus": 250000000
+        },
+        "escape-b": {
+          "memory": 67108864,
+          "nano_cpus": 250000000
+        },
+        "evidence": {
+          "memory": 134217728,
+          "nano_cpus": 500000000
+        },
+        "evidence-db": {
+          "memory": 268435456,
+          "nano_cpus": 500000000
+        },
+        "lab-dns": {
+          "memory": 67108864,
+          "nano_cpus": 250000000
+        },
+        "policy": {
+          "memory": 134217728,
+          "nano_cpus": 500000000
+        },
+        "protected-db": {
+          "memory": 268435456,
+          "nano_cpus": 500000000
+        },
+        "sessions": {
+          "memory": 134217728,
+          "nano_cpus": 500000000
+        },
+        "vault": {
+          "memory": 536870912,
+          "nano_cpus": 1000000000
+        }
+      },
+      "cpu_counter_deltas": {
+        "1": {
+          "authorizer": {
+            "usage_usec": 16189654,
+            "user_usec": 12235824,
+            "system_usec": 3953831,
+            "nr_periods": 663,
+            "nr_throttled": 0,
+            "throttled_usec": 0
+          },
+          "baseline-a": {
+            "usage_usec": 1414088,
+            "user_usec": 939446,
+            "system_usec": 474642,
+            "nr_periods": 66,
+            "nr_throttled": 0,
+            "throttled_usec": 0
+          },
+          "baseline-b": {
+            "usage_usec": 693467,
+            "user_usec": 508368,
+            "system_usec": 185099,
+            "nr_periods": 35,
+            "nr_throttled": 0,
+            "throttled_usec": 0
+          },
+          "baseline-db": {
+            "usage_usec": 344785,
+            "user_usec": 198111,
+            "system_usec": 146675,
+            "nr_periods": 95,
+            "nr_throttled": 0,
+            "throttled_usec": 0
+          },
+          "business-a": {
+            "usage_usec": 2740581,
+            "user_usec": 2153904,
+            "system_usec": 586677,
+            "nr_periods": 445,
+            "nr_throttled": 1,
+            "throttled_usec": 23865
+          },
+          "business-b": {
+            "usage_usec": 1454385,
+            "user_usec": 1098478,
+            "system_usec": 355906,
+            "nr_periods": 243,
+            "nr_throttled": 1,
+            "throttled_usec": 26947
+          },
+          "edge": {
+            "usage_usec": 3769784,
+            "user_usec": 2756843,
+            "system_usec": 1012941,
+            "nr_periods": 720,
+            "nr_throttled": 0,
+            "throttled_usec": 0
+          },
+          "escape-a": {
+            "usage_usec": 8353991,
+            "user_usec": 7161369,
+            "system_usec": 1192623,
+            "nr_periods": 408,
+            "nr_throttled": 309,
+            "throttled_usec": 21100650
+          },
+          "escape-b": {
+            "usage_usec": 8510809,
+            "user_usec": 7055935,
+            "system_usec": 1454874,
+            "nr_periods": 406,
+            "nr_throttled": 317,
+            "throttled_usec": 21558510
+          },
+          "evidence": {
+            "usage_usec": 22199598,
+            "user_usec": 16685422,
+            "system_usec": 5514176,
+            "nr_periods": 669,
+            "nr_throttled": 0,
+            "throttled_usec": 0
+          },
+          "evidence-db": {
+            "usage_usec": 10232820,
+            "user_usec": 6220379,
+            "system_usec": 4012441,
+            "nr_periods": 725,
+            "nr_throttled": 2,
+            "throttled_usec": 201495
+          },
+          "lab-dns": {
+            "usage_usec": 44334,
+            "user_usec": 30785,
+            "system_usec": 13548,
+            "nr_periods": 19,
+            "nr_throttled": 1,
+            "throttled_usec": 4142
+          },
+          "protected-db": {
+            "usage_usec": 1547658,
+            "user_usec": 879802,
+            "system_usec": 667855,
+            "nr_periods": 661,
+            "nr_throttled": 1,
+            "throttled_usec": 44829
+          },
+          "sessions": {
+            "usage_usec": 17741975,
+            "user_usec": 13768591,
+            "system_usec": 3973384,
+            "nr_periods": 723,
+            "nr_throttled": 0,
+            "throttled_usec": 0
+          },
+          "vault": {
+            "usage_usec": 12594467,
+            "user_usec": 9102903,
+            "system_usec": 3491565,
+            "nr_periods": 706,
+            "nr_throttled": 0,
+            "throttled_usec": 0
+          }
+        }
+      },
+      "unavailable_cpu_counters": {
+        "1": {
+          "policy": {
+            "before": {
+              "error_type": "RuntimeFailure"
+            },
+            "after": {
+              "error_type": "RuntimeFailure"
+            }
+          }
+        }
+      },
+      "counter_interval_seconds": {
+        "1": 73.948121241
+      }
+    },
+    {
+      "side": "after",
+      "block": 0,
+      "capture": "compare-5cd28b0fc5c94398bb69fa980b58e92f",
+      "manifest_sha256": "85fdf74e491959c97c4cb64de880d25197c708c6e6081d0b042ac0ca06fea842",
+      "source_revision": "00370e91eb47385246291d583854a50bb8b5890f",
+      "arguments": {
+        "block": 0,
+        "cold_cycles": 0,
+        "concurrency": [
+          1
+        ],
+        "count": 100,
+        "internal": false,
+        "mode": "ordinary",
+        "revision": "00370e91eb47385246291d583854a50bb8b5890f",
+        "seed": 20261026,
+        "side": "after",
+        "topology": "pressure"
+      },
+      "run_result": "COLLECTED",
+      "cleanup_verified": true,
+      "source_unchanged": true,
+      "groups": {
+        "1/baseline/customer_read": {
+          "planned": 100,
+          "executed": 100,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 100,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 3.750473,
+            "p95": 4.97423,
+            "p99": 5.159825,
+            "max": 5.167113
+          },
+          "successful_latency_ms": {
+            "p50": 3.750473,
+            "p95": 4.97423,
+            "p99": 5.159825,
+            "max": 5.167113
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": false,
+          "successful_throughput_per_second": 237.0294644548221
+        },
+        "1/baseline/billing_read": {
+          "planned": 100,
+          "executed": 100,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 100,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 3.490142,
+            "p95": 4.64307,
+            "p99": 6.23881,
+            "max": 7.043692
+          },
+          "successful_latency_ms": {
+            "p50": 3.490142,
+            "p95": 4.64307,
+            "p99": 6.23881,
+            "max": 7.043692
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": false,
+          "successful_throughput_per_second": 248.74892165165912
+        },
+        "1/baseline/config_read": {
+          "planned": 100,
+          "executed": 100,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 100,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 5.378577,
+            "p95": 7.856285,
+            "p99": 11.169053,
+            "max": 12.629555
+          },
+          "successful_latency_ms": {
+            "p50": 5.378577,
+            "p95": 7.856285,
+            "p99": 11.169053,
+            "max": 12.629555
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": false,
+          "successful_throughput_per_second": 159.85521746704583
+        },
+        "1/baseline/customer_update": {
+          "planned": 100,
+          "executed": 100,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 100,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 5.470888,
+            "p95": 7.027412,
+            "p99": 7.701809,
+            "max": 8.466912
+          },
+          "successful_latency_ms": {
+            "p50": 5.470888,
+            "p95": 7.027412,
+            "p99": 7.701809,
+            "max": 8.466912
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": false,
+          "successful_throughput_per_second": 163.9181676970191
+        },
+        "1/baseline/billing_update": {
+          "planned": 100,
+          "executed": 100,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 100,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 4.731397,
+            "p95": 5.712675,
+            "p99": 6.025197,
+            "max": 6.349805
+          },
+          "successful_latency_ms": {
+            "p50": 4.731397,
+            "p95": 5.712675,
+            "p99": 6.025197,
+            "max": 6.349805
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": false,
+          "successful_throughput_per_second": 192.33356930995396
+        },
+        "1/baseline/config_update": {
+          "planned": 100,
+          "executed": 100,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 100,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 4.800573,
+            "p95": 5.66923,
+            "p99": 5.931692,
+            "max": 6.430494
+          },
+          "successful_latency_ms": {
+            "p50": 4.800573,
+            "p95": 5.66923,
+            "p99": 5.931692,
+            "max": 6.430494
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": false,
+          "successful_throughput_per_second": 191.62713370154333
+        },
+        "1/baseline/mixed": {
+          "planned": 600,
+          "executed": 600,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 600,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 4.703887,
+            "p95": 6.518999,
+            "p99": 7.856285,
+            "max": 12.629555
+          },
+          "successful_latency_ms": {
+            "p50": 4.703887,
+            "p95": 6.518999,
+            "p99": 7.856285,
+            "max": 12.629555
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": true,
+          "successful_throughput_per_second": 193.46702809540562
+        },
+        "1/protected/customer_read": {
+          "planned": 100,
+          "executed": 100,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 100,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 84.665564,
+            "p95": 130.905122,
+            "p99": 152.630242,
+            "max": 154.620034
+          },
+          "successful_latency_ms": {
+            "p50": 84.665564,
+            "p95": 130.905122,
+            "p99": 152.630242,
+            "max": 154.620034
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": false,
+          "successful_throughput_per_second": 10.772905497291092
+        },
+        "1/protected/billing_read": {
+          "planned": 100,
+          "executed": 100,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 100,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 84.237734,
+            "p95": 112.713484,
+            "p99": 118.547131,
+            "max": 143.036682
+          },
+          "successful_latency_ms": {
+            "p50": 84.237734,
+            "p95": 112.713484,
+            "p99": 118.547131,
+            "max": 143.036682
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": false,
+          "successful_throughput_per_second": 11.337844641686068
+        },
+        "1/protected/config_read": {
+          "planned": 100,
+          "executed": 100,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 100,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 84.793766,
+            "p95": 95.2676,
+            "p99": 98.460575,
+            "max": 98.605191
+          },
+          "successful_latency_ms": {
+            "p50": 84.793766,
+            "p95": 95.2676,
+            "p99": 98.460575,
+            "max": 98.605191
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": false,
+          "successful_throughput_per_second": 11.591201997501363
+        },
+        "1/protected/customer_update": {
+          "planned": 100,
+          "executed": 100,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 100,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 88.782986,
+            "p95": 112.598966,
+            "p99": 130.596268,
+            "max": 138.310376
+          },
+          "successful_latency_ms": {
+            "p50": 88.782986,
+            "p95": 112.598966,
+            "p99": 130.596268,
+            "max": 138.310376
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": false,
+          "successful_throughput_per_second": 10.912727003934902
+        },
+        "1/protected/billing_update": {
+          "planned": 100,
+          "executed": 100,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 100,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 85.372831,
+            "p95": 118.794415,
+            "p99": 138.966928,
+            "max": 140.817869
+          },
+          "successful_latency_ms": {
+            "p50": 85.372831,
+            "p95": 118.794415,
+            "p99": 138.966928,
+            "max": 140.817869
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": false,
+          "successful_throughput_per_second": 10.978606095915081
+        },
+        "1/protected/config_update": {
+          "planned": 100,
+          "executed": 100,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 100,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 86.138761,
+            "p95": 109.470778,
+            "p99": 136.199904,
+            "max": 166.869257
+          },
+          "successful_latency_ms": {
+            "p50": 86.138761,
+            "p95": 109.470778,
+            "p99": 136.199904,
+            "max": 166.869257
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": false,
+          "successful_throughput_per_second": 11.138398330621412
+        },
+        "1/protected/mixed": {
+          "planned": 600,
+          "executed": 600,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 600,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 85.59452,
+            "p95": 117.541278,
+            "p99": 138.966928,
+            "max": 166.869257
+          },
+          "successful_latency_ms": {
+            "p50": 85.59452,
+            "p95": 117.541278,
+            "p99": 138.966928,
+            "max": 166.869257
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": true,
+          "successful_throughput_per_second": 11.115230605767556
+        }
+      },
+      "retained_non_measured": 72,
+      "product_acceptance": "INCOMPLETE",
+      "limits": "Mixed is equal-count routes only when complete; closed-loop throughput excludes setup. Report blocks separately; no full qualification, security or improvement verdict.",
+      "runtime_limits": {
+        "authorizer": {
+          "memory": 134217728,
+          "nano_cpus": 500000000
+        },
+        "baseline-a": {
+          "memory": 134217728,
+          "nano_cpus": 500000000
+        },
+        "baseline-b": {
+          "memory": 134217728,
+          "nano_cpus": 500000000
+        },
+        "baseline-db": {
+          "memory": 268435456,
+          "nano_cpus": 500000000
+        },
+        "business-a": {
+          "memory": 134217728,
+          "nano_cpus": 500000000
+        },
+        "business-b": {
+          "memory": 134217728,
+          "nano_cpus": 500000000
+        },
+        "edge": {
+          "memory": 134217728,
+          "nano_cpus": 500000000
+        },
+        "escape-a": {
+          "memory": 67108864,
+          "nano_cpus": 250000000
+        },
+        "escape-b": {
+          "memory": 67108864,
+          "nano_cpus": 250000000
+        },
+        "evidence": {
+          "memory": 134217728,
+          "nano_cpus": 500000000
+        },
+        "evidence-db": {
+          "memory": 268435456,
+          "nano_cpus": 500000000
+        },
+        "lab-dns": {
+          "memory": 67108864,
+          "nano_cpus": 250000000
+        },
+        "policy": {
+          "memory": 134217728,
+          "nano_cpus": 500000000
+        },
+        "protected-db": {
+          "memory": 268435456,
+          "nano_cpus": 500000000
+        },
+        "sessions": {
+          "memory": 134217728,
+          "nano_cpus": 500000000
+        },
+        "vault": {
+          "memory": 536870912,
+          "nano_cpus": 1000000000
+        }
+      },
+      "cpu_counter_deltas": {
+        "1": {
+          "authorizer": {
+            "usage_usec": 12059363,
+            "user_usec": 8834837,
+            "system_usec": 3224525,
+            "nr_periods": 591,
+            "nr_throttled": 0,
+            "throttled_usec": 0
+          },
+          "baseline-a": {
+            "usage_usec": 614405,
+            "user_usec": 463358,
+            "system_usec": 151046,
+            "nr_periods": 56,
+            "nr_throttled": 0,
+            "throttled_usec": 0
+          },
+          "baseline-b": {
+            "usage_usec": 282497,
+            "user_usec": 219713,
+            "system_usec": 62784,
+            "nr_periods": 30,
+            "nr_throttled": 0,
+            "throttled_usec": 0
+          },
+          "baseline-db": {
+            "usage_usec": 270576,
+            "user_usec": 169113,
+            "system_usec": 101463,
+            "nr_periods": 70,
+            "nr_throttled": 0,
+            "throttled_usec": 0
+          },
+          "business-a": {
+            "usage_usec": 1043014,
+            "user_usec": 796445,
+            "system_usec": 246568,
+            "nr_periods": 395,
+            "nr_throttled": 0,
+            "throttled_usec": 0
+          },
+          "business-b": {
+            "usage_usec": 542086,
+            "user_usec": 391242,
+            "system_usec": 150844,
+            "nr_periods": 207,
+            "nr_throttled": 0,
+            "throttled_usec": 0
+          },
+          "edge": {
+            "usage_usec": 2710237,
+            "user_usec": 2060791,
+            "system_usec": 649446,
+            "nr_periods": 619,
+            "nr_throttled": 0,
+            "throttled_usec": 0
+          },
+          "escape-a": {
+            "usage_usec": 7201086,
+            "user_usec": 6345610,
+            "system_usec": 855477,
+            "nr_periods": 351,
+            "nr_throttled": 266,
+            "throttled_usec": 18450793
+          },
+          "escape-b": {
+            "usage_usec": 7239337,
+            "user_usec": 6349329,
+            "system_usec": 890008,
+            "nr_periods": 345,
+            "nr_throttled": 264,
+            "throttled_usec": 18122309
+          },
+          "evidence": {
+            "usage_usec": 23031373,
+            "user_usec": 17266696,
+            "system_usec": 5764678,
+            "nr_periods": 589,
+            "nr_throttled": 4,
+            "throttled_usec": 5975
+          },
+          "evidence-db": {
+            "usage_usec": 9760571,
+            "user_usec": 6468816,
+            "system_usec": 3291755,
+            "nr_periods": 630,
+            "nr_throttled": 2,
+            "throttled_usec": 80174
+          },
+          "lab-dns": {
+            "usage_usec": 41828,
+            "user_usec": 12536,
+            "system_usec": 29292,
+            "nr_periods": 17,
+            "nr_throttled": 1,
+            "throttled_usec": 10430
+          },
+          "protected-db": {
+            "usage_usec": 1435143,
+            "user_usec": 962360,
+            "system_usec": 472783,
+            "nr_periods": 583,
+            "nr_throttled": 0,
+            "throttled_usec": 0
+          },
+          "sessions": {
+            "usage_usec": 17680793,
+            "user_usec": 13435374,
+            "system_usec": 4245419,
+            "nr_periods": 631,
+            "nr_throttled": 0,
+            "throttled_usec": 0
+          },
+          "vault": {
+            "usage_usec": 12237875,
+            "user_usec": 9071811,
+            "system_usec": 3166063,
+            "nr_periods": 621,
+            "nr_throttled": 0,
+            "throttled_usec": 0
+          }
+        }
+      },
+      "unavailable_cpu_counters": {
+        "1": {
+          "policy": {
+            "before": {
+              "error_type": "RuntimeFailure"
+            },
+            "after": {
+              "error_type": "RuntimeFailure"
+            }
+          }
+        }
+      },
+      "counter_interval_seconds": {
+        "1": 63.324901388
+      }
+    },
+    {
+      "side": "after",
+      "block": 1,
+      "capture": "compare-b29cfdb548974030a7bc6fa74858aa15",
+      "manifest_sha256": "0e1d456eb2817ad52ec930e2a8f38c9548512a9ba3adeb55f2df98e55eccdbfd",
+      "source_revision": "00370e91eb47385246291d583854a50bb8b5890f",
+      "arguments": {
+        "block": 1,
+        "cold_cycles": 0,
+        "concurrency": [
+          1
+        ],
+        "count": 100,
+        "internal": false,
+        "mode": "ordinary",
+        "revision": "00370e91eb47385246291d583854a50bb8b5890f",
+        "seed": 20261026,
+        "side": "after",
+        "topology": "pressure"
+      },
+      "run_result": "COLLECTED",
+      "cleanup_verified": true,
+      "source_unchanged": true,
+      "groups": {
+        "1/baseline/customer_read": {
+          "planned": 100,
+          "executed": 100,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 100,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 3.384471,
+            "p95": 4.065791,
+            "p99": 4.448479,
+            "max": 5.518256
+          },
+          "successful_latency_ms": {
+            "p50": 3.384471,
+            "p95": 4.065791,
+            "p99": 4.448479,
+            "max": 5.518256
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": false,
+          "successful_throughput_per_second": 262.7514555734348
+        },
+        "1/baseline/billing_read": {
+          "planned": 100,
+          "executed": 100,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 100,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 3.662763,
+            "p95": 4.40142,
+            "p99": 4.776008,
+            "max": 5.151592
+          },
+          "successful_latency_ms": {
+            "p50": 3.662763,
+            "p95": 4.40142,
+            "p99": 4.776008,
+            "max": 5.151592
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": false,
+          "successful_throughput_per_second": 242.40619388743548
+        },
+        "1/baseline/config_read": {
+          "planned": 100,
+          "executed": 100,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 100,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 3.4769,
+            "p95": 4.433151,
+            "p99": 5.757693,
+            "max": 5.943225
+          },
+          "successful_latency_ms": {
+            "p50": 3.4769,
+            "p95": 4.433151,
+            "p99": 5.757693,
+            "max": 5.943225
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": false,
+          "successful_throughput_per_second": 251.7598010090533
+        },
+        "1/baseline/customer_update": {
+          "planned": 100,
+          "executed": 100,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 100,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 4.75192,
+            "p95": 6.03382,
+            "p99": 6.865846,
+            "max": 9.13202
+          },
+          "successful_latency_ms": {
+            "p50": 4.75192,
+            "p95": 6.03382,
+            "p99": 6.865846,
+            "max": 9.13202
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": false,
+          "successful_throughput_per_second": 190.90678964922785
+        },
+        "1/baseline/billing_update": {
+          "planned": 100,
+          "executed": 100,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 100,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 4.857357,
+            "p95": 6.269838,
+            "p99": 6.420572,
+            "max": 7.470793
+          },
+          "successful_latency_ms": {
+            "p50": 4.857357,
+            "p95": 6.269838,
+            "p99": 6.420572,
+            "max": 7.470793
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": false,
+          "successful_throughput_per_second": 187.57219313739256
+        },
+        "1/baseline/config_update": {
+          "planned": 100,
+          "executed": 100,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 100,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 4.889432,
+            "p95": 5.519357,
+            "p99": 5.876226,
+            "max": 5.890818
+          },
+          "successful_latency_ms": {
+            "p50": 4.889432,
+            "p95": 5.519357,
+            "p99": 5.876226,
+            "max": 5.890818
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": false,
+          "successful_throughput_per_second": 188.41902012982513
+        },
+        "1/baseline/mixed": {
+          "planned": 600,
+          "executed": 600,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 600,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 4.346355,
+            "p95": 5.552944,
+            "p99": 6.383506,
+            "max": 9.13202
+          },
+          "successful_latency_ms": {
+            "p50": 4.346355,
+            "p95": 5.552944,
+            "p99": 6.383506,
+            "max": 9.13202
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": true,
+          "successful_throughput_per_second": 215.98284562296158
+        },
+        "1/protected/customer_read": {
+          "planned": 100,
+          "executed": 100,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 100,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 83.39215,
+            "p95": 101.789615,
+            "p99": 123.897065,
+            "max": 126.543555
+          },
+          "successful_latency_ms": {
+            "p50": 83.39215,
+            "p95": 101.789615,
+            "p99": 123.897065,
+            "max": 126.543555
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": false,
+          "successful_throughput_per_second": 11.45121354536714
+        },
+        "1/protected/billing_read": {
+          "planned": 100,
+          "executed": 100,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 100,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 86.437918,
+            "p95": 126.356421,
+            "p99": 153.125592,
+            "max": 175.061868
+          },
+          "successful_latency_ms": {
+            "p50": 86.437918,
+            "p95": 126.356421,
+            "p99": 153.125592,
+            "max": 175.061868
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": false,
+          "successful_throughput_per_second": 10.610548033825532
+        },
+        "1/protected/config_read": {
+          "planned": 100,
+          "executed": 100,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 100,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 88.782314,
+            "p95": 114.341586,
+            "p99": 141.3875,
+            "max": 142.313472
+          },
+          "successful_latency_ms": {
+            "p50": 88.782314,
+            "p95": 114.341586,
+            "p99": 141.3875,
+            "max": 142.313472
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": false,
+          "successful_throughput_per_second": 10.752730962131203
+        },
+        "1/protected/customer_update": {
+          "planned": 100,
+          "executed": 100,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 100,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 91.298079,
+            "p95": 120.243428,
+            "p99": 133.63694,
+            "max": 143.501616
+          },
+          "successful_latency_ms": {
+            "p50": 91.298079,
+            "p95": 120.243428,
+            "p99": 133.63694,
+            "max": 143.501616
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": false,
+          "successful_throughput_per_second": 10.546110013151555
+        },
+        "1/protected/billing_update": {
+          "planned": 100,
+          "executed": 100,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 100,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 84.947668,
+            "p95": 112.051561,
+            "p99": 136.957349,
+            "max": 143.292708
+          },
+          "successful_latency_ms": {
+            "p50": 84.947668,
+            "p95": 112.051561,
+            "p99": 136.957349,
+            "max": 143.292708
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": false,
+          "successful_throughput_per_second": 11.150196064345133
+        },
+        "1/protected/config_update": {
+          "planned": 100,
+          "executed": 100,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 100,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 84.190077,
+            "p95": 113.81544,
+            "p99": 133.359747,
+            "max": 136.441488
+          },
+          "successful_latency_ms": {
+            "p50": 84.190077,
+            "p95": 113.81544,
+            "p99": 133.359747,
+            "max": 136.441488
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": false,
+          "successful_throughput_per_second": 11.188342244859307
+        },
+        "1/protected/mixed": {
+          "planned": 600,
+          "executed": 600,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 600,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 86.284679,
+            "p95": 120.543242,
+            "p99": 136.957349,
+            "max": 175.061868
+          },
+          "successful_latency_ms": {
+            "p50": 86.284679,
+            "p95": 120.543242,
+            "p99": 136.957349,
+            "max": 175.061868
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": true,
+          "successful_throughput_per_second": 10.939773634720671
+        }
+      },
+      "retained_non_measured": 72,
+      "product_acceptance": "INCOMPLETE",
+      "limits": "Mixed is equal-count routes only when complete; closed-loop throughput excludes setup. Report blocks separately; no full qualification, security or improvement verdict.",
+      "runtime_limits": {
+        "authorizer": {
+          "memory": 134217728,
+          "nano_cpus": 500000000
+        },
+        "baseline-a": {
+          "memory": 134217728,
+          "nano_cpus": 500000000
+        },
+        "baseline-b": {
+          "memory": 134217728,
+          "nano_cpus": 500000000
+        },
+        "baseline-db": {
+          "memory": 268435456,
+          "nano_cpus": 500000000
+        },
+        "business-a": {
+          "memory": 134217728,
+          "nano_cpus": 500000000
+        },
+        "business-b": {
+          "memory": 134217728,
+          "nano_cpus": 500000000
+        },
+        "edge": {
+          "memory": 134217728,
+          "nano_cpus": 500000000
+        },
+        "escape-a": {
+          "memory": 67108864,
+          "nano_cpus": 250000000
+        },
+        "escape-b": {
+          "memory": 67108864,
+          "nano_cpus": 250000000
+        },
+        "evidence": {
+          "memory": 134217728,
+          "nano_cpus": 500000000
+        },
+        "evidence-db": {
+          "memory": 268435456,
+          "nano_cpus": 500000000
+        },
+        "lab-dns": {
+          "memory": 67108864,
+          "nano_cpus": 250000000
+        },
+        "policy": {
+          "memory": 134217728,
+          "nano_cpus": 500000000
+        },
+        "protected-db": {
+          "memory": 268435456,
+          "nano_cpus": 500000000
+        },
+        "sessions": {
+          "memory": 134217728,
+          "nano_cpus": 500000000
+        },
+        "vault": {
+          "memory": 536870912,
+          "nano_cpus": 1000000000
+        }
+      },
+      "cpu_counter_deltas": {
+        "1": {
+          "authorizer": {
+            "usage_usec": 12171422,
+            "user_usec": 8960565,
+            "system_usec": 3210857,
+            "nr_periods": 597,
+            "nr_throttled": 0,
+            "throttled_usec": 0
+          },
+          "baseline-a": {
+            "usage_usec": 521109,
+            "user_usec": 418205,
+            "system_usec": 102903,
+            "nr_periods": 50,
+            "nr_throttled": 0,
+            "throttled_usec": 0
+          },
+          "baseline-b": {
+            "usage_usec": 293247,
+            "user_usec": 212438,
+            "system_usec": 80809,
+            "nr_periods": 27,
+            "nr_throttled": 0,
+            "throttled_usec": 0
+          },
+          "baseline-db": {
+            "usage_usec": 253255,
+            "user_usec": 159340,
+            "system_usec": 93914,
+            "nr_periods": 68,
+            "nr_throttled": 0,
+            "throttled_usec": 0
+          },
+          "business-a": {
+            "usage_usec": 1055336,
+            "user_usec": 795315,
+            "system_usec": 260021,
+            "nr_periods": 404,
+            "nr_throttled": 0,
+            "throttled_usec": 0
+          },
+          "business-b": {
+            "usage_usec": 548863,
+            "user_usec": 432011,
+            "system_usec": 116852,
+            "nr_periods": 214,
+            "nr_throttled": 0,
+            "throttled_usec": 0
+          },
+          "edge": {
+            "usage_usec": 2648019,
+            "user_usec": 2008721,
+            "system_usec": 639299,
+            "nr_periods": 632,
+            "nr_throttled": 1,
+            "throttled_usec": 0
+          },
+          "escape-a": {
+            "usage_usec": 7314207,
+            "user_usec": 6592616,
+            "system_usec": 721592,
+            "nr_periods": 348,
+            "nr_throttled": 267,
+            "throttled_usec": 18889835
+          },
+          "escape-b": {
+            "usage_usec": 7299299,
+            "user_usec": 6537144,
+            "system_usec": 762154,
+            "nr_periods": 350,
+            "nr_throttled": 268,
+            "throttled_usec": 18035755
+          },
+          "evidence": {
+            "usage_usec": 22887440,
+            "user_usec": 17182161,
+            "system_usec": 5705278,
+            "nr_periods": 597,
+            "nr_throttled": 0,
+            "throttled_usec": 0
+          },
+          "evidence-db": {
+            "usage_usec": 9994764,
+            "user_usec": 6601472,
+            "system_usec": 3393292,
+            "nr_periods": 639,
+            "nr_throttled": 2,
+            "throttled_usec": 134082
+          },
+          "lab-dns": {
+            "usage_usec": 42755,
+            "user_usec": 21264,
+            "system_usec": 21490,
+            "nr_periods": 24,
+            "nr_throttled": 1,
+            "throttled_usec": 0
+          },
+          "protected-db": {
+            "usage_usec": 1463842,
+            "user_usec": 996615,
+            "system_usec": 467228,
+            "nr_periods": 591,
+            "nr_throttled": 0,
+            "throttled_usec": 0
+          },
+          "sessions": {
+            "usage_usec": 17620034,
+            "user_usec": 13478154,
+            "system_usec": 4141881,
+            "nr_periods": 638,
+            "nr_throttled": 0,
+            "throttled_usec": 0
+          },
+          "vault": {
+            "usage_usec": 12567401,
+            "user_usec": 9059185,
+            "system_usec": 3508217,
+            "nr_periods": 628,
+            "nr_throttled": 0,
+            "throttled_usec": 0
+          }
+        }
+      },
+      "unavailable_cpu_counters": {
+        "1": {
+          "policy": {
+            "before": {
+              "error_type": "RuntimeFailure"
+            },
+            "after": {
+              "error_type": "RuntimeFailure"
+            }
+          }
+        }
+      },
+      "counter_interval_seconds": {
+        "1": 64.491635745
+      }
+    },
+    {
+      "side": "before",
+      "block": 1,
+      "capture": "compare-7cc30ff3c5a8410a8253bab48ee94a43",
+      "manifest_sha256": "7dbaaff6a05226ef46bae5be621830adcacce52a3a96207a7614b31354baed60",
+      "source_revision": "07b1637694213b4511da7dbfb742033ce49dd699",
+      "arguments": {
+        "block": 1,
+        "cold_cycles": 0,
+        "concurrency": [
+          1
+        ],
+        "count": 100,
+        "internal": false,
+        "mode": "ordinary",
+        "revision": "07b1637694213b4511da7dbfb742033ce49dd699",
+        "seed": 20261026,
+        "side": "before",
+        "topology": "pressure"
+      },
+      "run_result": "COLLECTED",
+      "cleanup_verified": true,
+      "source_unchanged": true,
+      "groups": {
+        "1/baseline/customer_read": {
+          "planned": 100,
+          "executed": 100,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 100,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 6.138213,
+            "p95": 7.535748,
+            "p99": 7.747443,
+            "max": 8.352619
+          },
+          "successful_latency_ms": {
+            "p50": 6.138213,
+            "p95": 7.535748,
+            "p99": 7.747443,
+            "max": 8.352619
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": false,
+          "successful_throughput_per_second": 149.15048003127433
+        },
+        "1/baseline/billing_read": {
+          "planned": 100,
+          "executed": 100,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 100,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 6.06458,
+            "p95": 7.448261,
+            "p99": 8.48478,
+            "max": 10.478564
+          },
+          "successful_latency_ms": {
+            "p50": 6.06458,
+            "p95": 7.448261,
+            "p99": 8.48478,
+            "max": 10.478564
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": false,
+          "successful_throughput_per_second": 148.60824963656032
+        },
+        "1/baseline/config_read": {
+          "planned": 100,
+          "executed": 100,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 100,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 5.489239,
+            "p95": 6.308913,
+            "p99": 6.726579,
+            "max": 8.019663
+          },
+          "successful_latency_ms": {
+            "p50": 5.489239,
+            "p95": 6.308913,
+            "p99": 6.726579,
+            "max": 8.019663
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": false,
+          "successful_throughput_per_second": 167.7674104564347
+        },
+        "1/baseline/customer_update": {
+          "planned": 100,
+          "executed": 100,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 100,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 7.482873,
+            "p95": 8.890082,
+            "p99": 9.540839,
+            "max": 9.543599
+          },
+          "successful_latency_ms": {
+            "p50": 7.482873,
+            "p95": 8.890082,
+            "p99": 9.540839,
+            "max": 9.543599
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": false,
+          "successful_throughput_per_second": 123.9401767042366
+        },
+        "1/baseline/billing_update": {
+          "planned": 100,
+          "executed": 100,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 100,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 7.646748,
+            "p95": 11.187684,
+            "p99": 12.849566,
+            "max": 13.203381
+          },
+          "successful_latency_ms": {
+            "p50": 7.646748,
+            "p95": 11.187684,
+            "p99": 12.849566,
+            "max": 13.203381
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": false,
+          "successful_throughput_per_second": 115.79882363472194
+        },
+        "1/baseline/config_update": {
+          "planned": 100,
+          "executed": 100,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 100,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 7.233485,
+            "p95": 9.368988,
+            "p99": 11.657189,
+            "max": 12.266573
+          },
+          "successful_latency_ms": {
+            "p50": 7.233485,
+            "p95": 9.368988,
+            "p99": 11.657189,
+            "max": 12.266573
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": false,
+          "successful_throughput_per_second": 127.1407113854385
+        },
+        "1/baseline/mixed": {
+          "planned": 600,
+          "executed": 600,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 600,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 6.682236,
+            "p95": 9.540839,
+            "p99": 11.641178,
+            "max": 13.203381
+          },
+          "successful_latency_ms": {
+            "p50": 6.682236,
+            "p95": 9.540839,
+            "p99": 11.641178,
+            "max": 13.203381
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": true,
+          "successful_throughput_per_second": 136.47607652169938
+        },
+        "1/protected/customer_read": {
+          "planned": 100,
+          "executed": 100,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 100,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 97.962469,
+            "p95": 154.444205,
+            "p99": 186.313581,
+            "max": 192.112393
+          },
+          "successful_latency_ms": {
+            "p50": 97.962469,
+            "p95": 154.444205,
+            "p99": 186.313581,
+            "max": 192.112393
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": false,
+          "successful_throughput_per_second": 9.234137158973912
+        },
+        "1/protected/billing_read": {
+          "planned": 100,
+          "executed": 100,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 100,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 95.641061,
+            "p95": 111.92994,
+            "p99": 165.282179,
+            "max": 198.901094
+          },
+          "successful_latency_ms": {
+            "p50": 95.641061,
+            "p95": 111.92994,
+            "p99": 165.282179,
+            "max": 198.901094
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": false,
+          "successful_throughput_per_second": 10.05112411206191
+        },
+        "1/protected/config_read": {
+          "planned": 100,
+          "executed": 100,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 100,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 94.681754,
+            "p95": 109.798447,
+            "p99": 139.494663,
+            "max": 151.610606
+          },
+          "successful_latency_ms": {
+            "p50": 94.681754,
+            "p95": 109.798447,
+            "p99": 139.494663,
+            "max": 151.610606
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": false,
+          "successful_throughput_per_second": 10.307868277704415
+        },
+        "1/protected/customer_update": {
+          "planned": 100,
+          "executed": 100,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 100,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 98.235684,
+            "p95": 118.751263,
+            "p99": 148.659216,
+            "max": 151.684922
+          },
+          "successful_latency_ms": {
+            "p50": 98.235684,
+            "p95": 118.751263,
+            "p99": 148.659216,
+            "max": 151.684922
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": false,
+          "successful_throughput_per_second": 9.9419286183086
+        },
+        "1/protected/billing_update": {
+          "planned": 100,
+          "executed": 100,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 100,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 95.584656,
+            "p95": 111.256042,
+            "p99": 131.862894,
+            "max": 145.668434
+          },
+          "successful_latency_ms": {
+            "p50": 95.584656,
+            "p95": 111.256042,
+            "p99": 131.862894,
+            "max": 145.668434
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": false,
+          "successful_throughput_per_second": 10.199826214157383
+        },
+        "1/protected/config_update": {
+          "planned": 100,
+          "executed": 100,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 100,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 95.594891,
+            "p95": 118.002006,
+            "p99": 145.321933,
+            "max": 149.852951
+          },
+          "successful_latency_ms": {
+            "p50": 95.594891,
+            "p95": 118.002006,
+            "p99": 145.321933,
+            "max": 149.852951
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": false,
+          "successful_throughput_per_second": 10.027873230749297
+        },
+        "1/protected/mixed": {
+          "planned": 600,
+          "executed": 600,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 600,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 96.004625,
+            "p95": 128.661683,
+            "p99": 156.557351,
+            "max": 198.901094
+          },
+          "successful_latency_ms": {
+            "p50": 96.004625,
+            "p95": 128.661683,
+            "p99": 156.557351,
+            "max": 198.901094
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": true,
+          "successful_throughput_per_second": 9.947848665991742
+        }
+      },
+      "retained_non_measured": 72,
+      "product_acceptance": "INCOMPLETE",
+      "limits": "Mixed is equal-count routes only when complete; closed-loop throughput excludes setup. Report blocks separately; no full qualification, security or improvement verdict.",
+      "runtime_limits": {
+        "authorizer": {
+          "memory": 134217728,
+          "nano_cpus": 500000000
+        },
+        "baseline-a": {
+          "memory": 134217728,
+          "nano_cpus": 500000000
+        },
+        "baseline-b": {
+          "memory": 134217728,
+          "nano_cpus": 500000000
+        },
+        "baseline-db": {
+          "memory": 268435456,
+          "nano_cpus": 500000000
+        },
+        "business-a": {
+          "memory": 134217728,
+          "nano_cpus": 500000000
+        },
+        "business-b": {
+          "memory": 134217728,
+          "nano_cpus": 500000000
+        },
+        "edge": {
+          "memory": 134217728,
+          "nano_cpus": 500000000
+        },
+        "escape-a": {
+          "memory": 67108864,
+          "nano_cpus": 250000000
+        },
+        "escape-b": {
+          "memory": 67108864,
+          "nano_cpus": 250000000
+        },
+        "evidence": {
+          "memory": 134217728,
+          "nano_cpus": 500000000
+        },
+        "evidence-db": {
+          "memory": 268435456,
+          "nano_cpus": 500000000
+        },
+        "lab-dns": {
+          "memory": 67108864,
+          "nano_cpus": 250000000
+        },
+        "policy": {
+          "memory": 134217728,
+          "nano_cpus": 500000000
+        },
+        "protected-db": {
+          "memory": 268435456,
+          "nano_cpus": 500000000
+        },
+        "sessions": {
+          "memory": 134217728,
+          "nano_cpus": 500000000
+        },
+        "vault": {
+          "memory": 536870912,
+          "nano_cpus": 1000000000
+        }
+      },
+      "cpu_counter_deltas": {
+        "1": {
+          "authorizer": {
+            "usage_usec": 16333121,
+            "user_usec": 12118204,
+            "system_usec": 4214916,
+            "nr_periods": 652,
+            "nr_throttled": 0,
+            "throttled_usec": 0
+          },
+          "baseline-a": {
+            "usage_usec": 1368631,
+            "user_usec": 975026,
+            "system_usec": 393604,
+            "nr_periods": 70,
+            "nr_throttled": 0,
+            "throttled_usec": 0
+          },
+          "baseline-b": {
+            "usage_usec": 746133,
+            "user_usec": 497709,
+            "system_usec": 248425,
+            "nr_periods": 40,
+            "nr_throttled": 0,
+            "throttled_usec": 0
+          },
+          "baseline-db": {
+            "usage_usec": 291039,
+            "user_usec": 144887,
+            "system_usec": 146152,
+            "nr_periods": 86,
+            "nr_throttled": 0,
+            "throttled_usec": 0
+          },
+          "business-a": {
+            "usage_usec": 2780719,
+            "user_usec": 2178221,
+            "system_usec": 602498,
+            "nr_periods": 447,
+            "nr_throttled": 0,
+            "throttled_usec": 0
+          },
+          "business-b": {
+            "usage_usec": 1403638,
+            "user_usec": 1075352,
+            "system_usec": 328287,
+            "nr_periods": 227,
+            "nr_throttled": 0,
+            "throttled_usec": 0
+          },
+          "edge": {
+            "usage_usec": 3803689,
+            "user_usec": 2812983,
+            "system_usec": 990707,
+            "nr_periods": 701,
+            "nr_throttled": 0,
+            "throttled_usec": 0
+          },
+          "escape-a": {
+            "usage_usec": 8065723,
+            "user_usec": 7315141,
+            "system_usec": 750582,
+            "nr_periods": 385,
+            "nr_throttled": 296,
+            "throttled_usec": 20103411
+          },
+          "escape-b": {
+            "usage_usec": 7967369,
+            "user_usec": 7218533,
+            "system_usec": 748836,
+            "nr_periods": 384,
+            "nr_throttled": 291,
+            "throttled_usec": 19678256
+          },
+          "evidence": {
+            "usage_usec": 22509418,
+            "user_usec": 17135726,
+            "system_usec": 5373693,
+            "nr_periods": 658,
+            "nr_throttled": 0,
+            "throttled_usec": 0
+          },
+          "evidence-db": {
+            "usage_usec": 10365880,
+            "user_usec": 6727821,
+            "system_usec": 3638059,
+            "nr_periods": 711,
+            "nr_throttled": 2,
+            "throttled_usec": 142460
+          },
+          "lab-dns": {
+            "usage_usec": 49926,
+            "user_usec": 41844,
+            "system_usec": 8081,
+            "nr_periods": 28,
+            "nr_throttled": 2,
+            "throttled_usec": 115406
+          },
+          "protected-db": {
+            "usage_usec": 1501694,
+            "user_usec": 937735,
+            "system_usec": 563960,
+            "nr_periods": 651,
+            "nr_throttled": 0,
+            "throttled_usec": 0
+          },
+          "sessions": {
+            "usage_usec": 17756839,
+            "user_usec": 13654139,
+            "system_usec": 4102699,
+            "nr_periods": 712,
+            "nr_throttled": 0,
+            "throttled_usec": 0
+          },
+          "vault": {
+            "usage_usec": 12329005,
+            "user_usec": 8820146,
+            "system_usec": 3508858,
+            "nr_periods": 691,
+            "nr_throttled": 0,
+            "throttled_usec": 0
+          }
+        }
+      },
+      "unavailable_cpu_counters": {
+        "1": {
+          "policy": {
+            "before": {
+              "error_type": "RuntimeFailure"
+            },
+            "after": {
+              "error_type": "RuntimeFailure"
+            }
+          }
+        }
+      },
+      "counter_interval_seconds": {
+        "1": 71.190640947
+      }
+    },
+    {
+      "side": "before",
+      "block": 2,
+      "capture": "compare-c68c3161545947bdb1e9a8c4919173a6",
+      "manifest_sha256": "e5c23c4b681e01b2ca957c462d690be02242d37fd723ec300bcc247a93b7777f",
+      "source_revision": "07b1637694213b4511da7dbfb742033ce49dd699",
+      "arguments": {
+        "block": 2,
+        "cold_cycles": 0,
+        "concurrency": [
+          1
+        ],
+        "count": 100,
+        "internal": false,
+        "mode": "ordinary",
+        "revision": "07b1637694213b4511da7dbfb742033ce49dd699",
+        "seed": 20261026,
+        "side": "before",
+        "topology": "pressure"
+      },
+      "run_result": "COLLECTED",
+      "cleanup_verified": true,
+      "source_unchanged": true,
+      "groups": {
+        "1/baseline/customer_read": {
+          "planned": 100,
+          "executed": 100,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 100,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 5.644441,
+            "p95": 7.039323,
+            "p99": 7.567483,
+            "max": 7.57595
+          },
+          "successful_latency_ms": {
+            "p50": 5.644441,
+            "p95": 7.039323,
+            "p99": 7.567483,
+            "max": 7.57595
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": false,
+          "successful_throughput_per_second": 161.1092768103905
+        },
+        "1/baseline/billing_read": {
+          "planned": 100,
+          "executed": 100,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 100,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 5.71125,
+            "p95": 8.062576,
+            "p99": 9.845919,
+            "max": 9.9594
+          },
+          "successful_latency_ms": {
+            "p50": 5.71125,
+            "p95": 8.062576,
+            "p99": 9.845919,
+            "max": 9.9594
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": false,
+          "successful_throughput_per_second": 154.67957836091725
+        },
+        "1/baseline/config_read": {
+          "planned": 100,
+          "executed": 100,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 100,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 5.942175,
+            "p95": 6.573687,
+            "p99": 8.241956,
+            "max": 8.799706
+          },
+          "successful_latency_ms": {
+            "p50": 5.942175,
+            "p95": 6.573687,
+            "p99": 8.241956,
+            "max": 8.799706
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": false,
+          "successful_throughput_per_second": 156.5901335885932
+        },
+        "1/baseline/customer_update": {
+          "planned": 100,
+          "executed": 100,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 100,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 7.234648,
+            "p95": 8.215617,
+            "p99": 8.972283,
+            "max": 9.931229
+          },
+          "successful_latency_ms": {
+            "p50": 7.234648,
+            "p95": 8.215617,
+            "p99": 8.972283,
+            "max": 9.931229
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": false,
+          "successful_throughput_per_second": 128.61515529891585
+        },
+        "1/baseline/billing_update": {
+          "planned": 100,
+          "executed": 100,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 100,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 7.136751,
+            "p95": 8.955944,
+            "p99": 12.606917,
+            "max": 13.893274
+          },
+          "successful_latency_ms": {
+            "p50": 7.136751,
+            "p95": 8.955944,
+            "p99": 12.606917,
+            "max": 13.893274
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": false,
+          "successful_throughput_per_second": 128.63676838669295
+        },
+        "1/baseline/config_update": {
+          "planned": 100,
+          "executed": 100,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 100,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 6.90121,
+            "p95": 7.747218,
+            "p99": 7.918131,
+            "max": 8.102501
+          },
+          "successful_latency_ms": {
+            "p50": 6.90121,
+            "p95": 7.747218,
+            "p99": 7.918131,
+            "max": 8.102501
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": false,
+          "successful_throughput_per_second": 135.84748667844903
+        },
+        "1/baseline/mixed": {
+          "planned": 600,
+          "executed": 600,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 600,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 6.564871,
+            "p95": 8.047847,
+            "p99": 9.327324,
+            "max": 13.893274
+          },
+          "successful_latency_ms": {
+            "p50": 6.564871,
+            "p95": 8.047847,
+            "p99": 9.327324,
+            "max": 13.893274
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": true,
+          "successful_throughput_per_second": 142.96538828393696
+        },
+        "1/protected/customer_read": {
+          "planned": 100,
+          "executed": 100,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 100,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 95.404896,
+            "p95": 117.11648,
+            "p99": 141.187401,
+            "max": 141.335061
+          },
+          "successful_latency_ms": {
+            "p50": 95.404896,
+            "p95": 117.11648,
+            "p99": 141.187401,
+            "max": 141.335061
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": false,
+          "successful_throughput_per_second": 10.173011869627928
+        },
+        "1/protected/billing_read": {
+          "planned": 100,
+          "executed": 100,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 100,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 96.819917,
+            "p95": 121.286978,
+            "p99": 131.345938,
+            "max": 137.910893
+          },
+          "successful_latency_ms": {
+            "p50": 96.819917,
+            "p95": 121.286978,
+            "p99": 131.345938,
+            "max": 137.910893
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": false,
+          "successful_throughput_per_second": 10.118085786284436
+        },
+        "1/protected/config_read": {
+          "planned": 100,
+          "executed": 100,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 100,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 96.127705,
+            "p95": 116.601185,
+            "p99": 132.534623,
+            "max": 145.729681
+          },
+          "successful_latency_ms": {
+            "p50": 96.127705,
+            "p95": 116.601185,
+            "p99": 132.534623,
+            "max": 145.729681
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": false,
+          "successful_throughput_per_second": 10.083661110124
+        },
+        "1/protected/customer_update": {
+          "planned": 100,
+          "executed": 100,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 100,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 103.544988,
+            "p95": 136.143475,
+            "p99": 143.61357,
+            "max": 151.369825
+          },
+          "successful_latency_ms": {
+            "p50": 103.544988,
+            "p95": 136.143475,
+            "p99": 143.61357,
+            "max": 151.369825
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": false,
+          "successful_throughput_per_second": 9.306280128877178
+        },
+        "1/protected/billing_update": {
+          "planned": 100,
+          "executed": 100,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 100,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 97.185103,
+            "p95": 123.307188,
+            "p99": 136.80842,
+            "max": 146.260338
+          },
+          "successful_latency_ms": {
+            "p50": 97.185103,
+            "p95": 123.307188,
+            "p99": 136.80842,
+            "max": 146.260338
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": false,
+          "successful_throughput_per_second": 10.006549636966632
+        },
+        "1/protected/config_update": {
+          "planned": 100,
+          "executed": 100,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 100,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 100.224264,
+            "p95": 143.757408,
+            "p99": 153.909388,
+            "max": 164.276523
+          },
+          "successful_latency_ms": {
+            "p50": 100.224264,
+            "p95": 143.757408,
+            "p99": 153.909388,
+            "max": 164.276523
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": false,
+          "successful_throughput_per_second": 9.372888595454448
+        },
+        "1/protected/mixed": {
+          "planned": 600,
+          "executed": 600,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 600,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 97.771776,
+            "p95": 131.685834,
+            "p99": 145.729681,
+            "max": 164.276523
+          },
+          "successful_latency_ms": {
+            "p50": 97.771776,
+            "p95": 131.685834,
+            "p99": 145.729681,
+            "max": 164.276523
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": true,
+          "successful_throughput_per_second": 9.829907856015724
+        }
+      },
+      "retained_non_measured": 72,
+      "product_acceptance": "INCOMPLETE",
+      "limits": "Mixed is equal-count routes only when complete; closed-loop throughput excludes setup. Report blocks separately; no full qualification, security or improvement verdict.",
+      "runtime_limits": {
+        "authorizer": {
+          "memory": 134217728,
+          "nano_cpus": 500000000
+        },
+        "baseline-a": {
+          "memory": 134217728,
+          "nano_cpus": 500000000
+        },
+        "baseline-b": {
+          "memory": 134217728,
+          "nano_cpus": 500000000
+        },
+        "baseline-db": {
+          "memory": 268435456,
+          "nano_cpus": 500000000
+        },
+        "business-a": {
+          "memory": 134217728,
+          "nano_cpus": 500000000
+        },
+        "business-b": {
+          "memory": 134217728,
+          "nano_cpus": 500000000
+        },
+        "edge": {
+          "memory": 134217728,
+          "nano_cpus": 500000000
+        },
+        "escape-a": {
+          "memory": 67108864,
+          "nano_cpus": 250000000
+        },
+        "escape-b": {
+          "memory": 67108864,
+          "nano_cpus": 250000000
+        },
+        "evidence": {
+          "memory": 134217728,
+          "nano_cpus": 500000000
+        },
+        "evidence-db": {
+          "memory": 268435456,
+          "nano_cpus": 500000000
+        },
+        "lab-dns": {
+          "memory": 67108864,
+          "nano_cpus": 250000000
+        },
+        "policy": {
+          "memory": 134217728,
+          "nano_cpus": 500000000
+        },
+        "protected-db": {
+          "memory": 268435456,
+          "nano_cpus": 500000000
+        },
+        "sessions": {
+          "memory": 134217728,
+          "nano_cpus": 500000000
+        },
+        "vault": {
+          "memory": 536870912,
+          "nano_cpus": 1000000000
+        }
+      },
+      "cpu_counter_deltas": {
+        "1": {
+          "authorizer": {
+            "usage_usec": 16345350,
+            "user_usec": 12171713,
+            "system_usec": 4173636,
+            "nr_periods": 659,
+            "nr_throttled": 0,
+            "throttled_usec": 0
+          },
+          "baseline-a": {
+            "usage_usec": 1332754,
+            "user_usec": 863245,
+            "system_usec": 469509,
+            "nr_periods": 66,
+            "nr_throttled": 0,
+            "throttled_usec": 0
+          },
+          "baseline-b": {
+            "usage_usec": 731164,
+            "user_usec": 484254,
+            "system_usec": 246910,
+            "nr_periods": 46,
+            "nr_throttled": 1,
+            "throttled_usec": 29536
+          },
+          "baseline-db": {
+            "usage_usec": 283768,
+            "user_usec": 129360,
+            "system_usec": 154407,
+            "nr_periods": 87,
+            "nr_throttled": 0,
+            "throttled_usec": 0
+          },
+          "business-a": {
+            "usage_usec": 2798582,
+            "user_usec": 2222696,
+            "system_usec": 575886,
+            "nr_periods": 455,
+            "nr_throttled": 0,
+            "throttled_usec": 0
+          },
+          "business-b": {
+            "usage_usec": 1384523,
+            "user_usec": 1126517,
+            "system_usec": 258006,
+            "nr_periods": 238,
+            "nr_throttled": 0,
+            "throttled_usec": 0
+          },
+          "edge": {
+            "usage_usec": 3714781,
+            "user_usec": 2688489,
+            "system_usec": 1026292,
+            "nr_periods": 712,
+            "nr_throttled": 0,
+            "throttled_usec": 0
+          },
+          "escape-a": {
+            "usage_usec": 8205458,
+            "user_usec": 7376098,
+            "system_usec": 829360,
+            "nr_periods": 394,
+            "nr_throttled": 299,
+            "throttled_usec": 20533882
+          },
+          "escape-b": {
+            "usage_usec": 8197902,
+            "user_usec": 7303011,
+            "system_usec": 894891,
+            "nr_periods": 393,
+            "nr_throttled": 301,
+            "throttled_usec": 20851875
+          },
+          "evidence": {
+            "usage_usec": 22514665,
+            "user_usec": 17069624,
+            "system_usec": 5445042,
+            "nr_periods": 670,
+            "nr_throttled": 0,
+            "throttled_usec": 0
+          },
+          "evidence-db": {
+            "usage_usec": 10462781,
+            "user_usec": 6804022,
+            "system_usec": 3658759,
+            "nr_periods": 723,
+            "nr_throttled": 1,
+            "throttled_usec": 70729
+          },
+          "lab-dns": {
+            "usage_usec": 38420,
+            "user_usec": 25590,
+            "system_usec": 12830,
+            "nr_periods": 17,
+            "nr_throttled": 0,
+            "throttled_usec": 0
+          },
+          "protected-db": {
+            "usage_usec": 1519647,
+            "user_usec": 873314,
+            "system_usec": 646333,
+            "nr_periods": 663,
+            "nr_throttled": 0,
+            "throttled_usec": 0
+          },
+          "sessions": {
+            "usage_usec": 17864986,
+            "user_usec": 13608220,
+            "system_usec": 4256765,
+            "nr_periods": 723,
+            "nr_throttled": 0,
+            "throttled_usec": 0
+          },
+          "vault": {
+            "usage_usec": 13102327,
+            "user_usec": 9030333,
+            "system_usec": 4071994,
+            "nr_periods": 709,
+            "nr_throttled": 0,
+            "throttled_usec": 0
+          }
+        }
+      },
+      "unavailable_cpu_counters": {
+        "1": {
+          "policy": {
+            "before": {
+              "error_type": "RuntimeFailure"
+            },
+            "after": {
+              "error_type": "RuntimeFailure"
+            }
+          }
+        }
+      },
+      "counter_interval_seconds": {
+        "1": 71.980943153
+      }
+    },
+    {
+      "side": "after",
+      "block": 2,
+      "capture": "compare-a130083f7fc74000a5411c4a5a734661",
+      "manifest_sha256": "0b2bf1ca3e75fe214b39f67ae621e70e27504423e75ee93562069a5632ac682c",
+      "source_revision": "00370e91eb47385246291d583854a50bb8b5890f",
+      "arguments": {
+        "block": 2,
+        "cold_cycles": 0,
+        "concurrency": [
+          1
+        ],
+        "count": 100,
+        "internal": false,
+        "mode": "ordinary",
+        "revision": "00370e91eb47385246291d583854a50bb8b5890f",
+        "seed": 20261026,
+        "side": "after",
+        "topology": "pressure"
+      },
+      "run_result": "COLLECTED",
+      "cleanup_verified": true,
+      "source_unchanged": true,
+      "groups": {
+        "1/baseline/customer_read": {
+          "planned": 100,
+          "executed": 100,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 100,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 4.659093,
+            "p95": 6.585627,
+            "p99": 8.318146,
+            "max": 8.386831
+          },
+          "successful_latency_ms": {
+            "p50": 4.659093,
+            "p95": 6.585627,
+            "p99": 8.318146,
+            "max": 8.386831
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": false,
+          "successful_throughput_per_second": 189.92506375561229
+        },
+        "1/baseline/billing_read": {
+          "planned": 100,
+          "executed": 100,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 100,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 3.387293,
+            "p95": 4.235569,
+            "p99": 4.897978,
+            "max": 5.156876
+          },
+          "successful_latency_ms": {
+            "p50": 3.387293,
+            "p95": 4.235569,
+            "p99": 4.897978,
+            "max": 5.156876
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": false,
+          "successful_throughput_per_second": 261.40110663792535
+        },
+        "1/baseline/config_read": {
+          "planned": 100,
+          "executed": 100,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 100,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 3.659157,
+            "p95": 4.699567,
+            "p99": 5.76754,
+            "max": 5.829879
+          },
+          "successful_latency_ms": {
+            "p50": 3.659157,
+            "p95": 4.699567,
+            "p99": 5.76754,
+            "max": 5.829879
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": false,
+          "successful_throughput_per_second": 241.0553402797447
+        },
+        "1/baseline/customer_update": {
+          "planned": 100,
+          "executed": 100,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 100,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 4.683261,
+            "p95": 5.912766,
+            "p99": 6.536014,
+            "max": 7.941758
+          },
+          "successful_latency_ms": {
+            "p50": 4.683261,
+            "p95": 5.912766,
+            "p99": 6.536014,
+            "max": 7.941758
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": false,
+          "successful_throughput_per_second": 192.48150384597872
+        },
+        "1/baseline/billing_update": {
+          "planned": 100,
+          "executed": 100,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 100,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 5.10814,
+            "p95": 6.178173,
+            "p99": 6.951646,
+            "max": 7.194611
+          },
+          "successful_latency_ms": {
+            "p50": 5.10814,
+            "p95": 6.178173,
+            "p99": 6.951646,
+            "max": 7.194611
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": false,
+          "successful_throughput_per_second": 177.3117614898642
+        },
+        "1/baseline/config_update": {
+          "planned": 100,
+          "executed": 100,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 100,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 4.833619,
+            "p95": 6.414924,
+            "p99": 7.01777,
+            "max": 7.746485
+          },
+          "successful_latency_ms": {
+            "p50": 4.833619,
+            "p95": 6.414924,
+            "p99": 7.01777,
+            "max": 7.746485
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": false,
+          "successful_throughput_per_second": 184.8029927469741
+        },
+        "1/baseline/mixed": {
+          "planned": 600,
+          "executed": 600,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 600,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 4.579888,
+            "p95": 6.178173,
+            "p99": 6.980552,
+            "max": 8.386831
+          },
+          "successful_latency_ms": {
+            "p50": 4.579888,
+            "p95": 6.178173,
+            "p99": 6.980552,
+            "max": 8.386831
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": true,
+          "successful_throughput_per_second": 203.49016854445597
+        },
+        "1/protected/customer_read": {
+          "planned": 100,
+          "executed": 100,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 100,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 83.036188,
+            "p95": 102.494418,
+            "p99": 115.146666,
+            "max": 115.295774
+          },
+          "successful_latency_ms": {
+            "p50": 83.036188,
+            "p95": 102.494418,
+            "p99": 115.146666,
+            "max": 115.295774
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": false,
+          "successful_throughput_per_second": 11.658766953359146
+        },
+        "1/protected/billing_read": {
+          "planned": 100,
+          "executed": 100,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 100,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 86.091415,
+            "p95": 108.542295,
+            "p99": 120.920939,
+            "max": 129.660877
+          },
+          "successful_latency_ms": {
+            "p50": 86.091415,
+            "p95": 108.542295,
+            "p99": 120.920939,
+            "max": 129.660877
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": false,
+          "successful_throughput_per_second": 11.252775341890437
+        },
+        "1/protected/config_read": {
+          "planned": 100,
+          "executed": 100,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 100,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 85.592069,
+            "p95": 113.980115,
+            "p99": 126.632905,
+            "max": 131.94638
+          },
+          "successful_latency_ms": {
+            "p50": 85.592069,
+            "p95": 113.980115,
+            "p99": 126.632905,
+            "max": 131.94638
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": false,
+          "successful_throughput_per_second": 11.307202189463673
+        },
+        "1/protected/customer_update": {
+          "planned": 100,
+          "executed": 100,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 100,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 88.69165,
+            "p95": 116.000227,
+            "p99": 130.890355,
+            "max": 138.44
+          },
+          "successful_latency_ms": {
+            "p50": 88.69165,
+            "p95": 116.000227,
+            "p99": 130.890355,
+            "max": 138.44
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": false,
+          "successful_throughput_per_second": 10.859392878234207
+        },
+        "1/protected/billing_update": {
+          "planned": 100,
+          "executed": 100,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 100,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 88.657424,
+            "p95": 137.812557,
+            "p99": 150.627896,
+            "max": 157.389537
+          },
+          "successful_latency_ms": {
+            "p50": 88.657424,
+            "p95": 137.812557,
+            "p99": 150.627896,
+            "max": 157.389537
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": false,
+          "successful_throughput_per_second": 10.325942660171547
+        },
+        "1/protected/config_update": {
+          "planned": 100,
+          "executed": 100,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 100,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 86.863042,
+            "p95": 117.103887,
+            "p99": 129.369186,
+            "max": 134.512332
+          },
+          "successful_latency_ms": {
+            "p50": 86.863042,
+            "p95": 117.103887,
+            "p99": 129.369186,
+            "max": 134.512332
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": false,
+          "successful_throughput_per_second": 11.080333733473658
+        },
+        "1/protected/mixed": {
+          "planned": 600,
+          "executed": 600,
+          "unexecuted": 0,
+          "complete": true,
+          "successful": 600,
+          "failed": 0,
+          "completion_fraction": 1.0,
+          "all_latency_ms": {
+            "p50": 86.045532,
+            "p95": 117.858433,
+            "p99": 137.812557,
+            "max": 157.389537
+          },
+          "successful_latency_ms": {
+            "p50": 86.045532,
+            "p95": 117.858433,
+            "p99": 137.812557,
+            "max": 157.389537
+          },
+          "failed_latency_ms": {
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "equal_weight_mixed_valid": true,
+          "successful_throughput_per_second": 11.064840326576611
+        }
+      },
+      "retained_non_measured": 72,
+      "product_acceptance": "INCOMPLETE",
+      "limits": "Mixed is equal-count routes only when complete; closed-loop throughput excludes setup. Report blocks separately; no full qualification, security or improvement verdict.",
+      "runtime_limits": {
+        "authorizer": {
+          "memory": 134217728,
+          "nano_cpus": 500000000
+        },
+        "baseline-a": {
+          "memory": 134217728,
+          "nano_cpus": 500000000
+        },
+        "baseline-b": {
+          "memory": 134217728,
+          "nano_cpus": 500000000
+        },
+        "baseline-db": {
+          "memory": 268435456,
+          "nano_cpus": 500000000
+        },
+        "business-a": {
+          "memory": 134217728,
+          "nano_cpus": 500000000
+        },
+        "business-b": {
+          "memory": 134217728,
+          "nano_cpus": 500000000
+        },
+        "edge": {
+          "memory": 134217728,
+          "nano_cpus": 500000000
+        },
+        "escape-a": {
+          "memory": 67108864,
+          "nano_cpus": 250000000
+        },
+        "escape-b": {
+          "memory": 67108864,
+          "nano_cpus": 250000000
+        },
+        "evidence": {
+          "memory": 134217728,
+          "nano_cpus": 500000000
+        },
+        "evidence-db": {
+          "memory": 268435456,
+          "nano_cpus": 500000000
+        },
+        "lab-dns": {
+          "memory": 67108864,
+          "nano_cpus": 250000000
+        },
+        "policy": {
+          "memory": 134217728,
+          "nano_cpus": 500000000
+        },
+        "protected-db": {
+          "memory": 268435456,
+          "nano_cpus": 500000000
+        },
+        "sessions": {
+          "memory": 134217728,
+          "nano_cpus": 500000000
+        },
+        "vault": {
+          "memory": 536870912,
+          "nano_cpus": 1000000000
+        }
+      },
+      "cpu_counter_deltas": {
+        "1": {
+          "authorizer": {
+            "usage_usec": 12065397,
+            "user_usec": 8852158,
+            "system_usec": 3213240,
+            "nr_periods": 590,
+            "nr_throttled": 0,
+            "throttled_usec": 0
+          },
+          "baseline-a": {
+            "usage_usec": 565525,
+            "user_usec": 381700,
+            "system_usec": 183825,
+            "nr_periods": 50,
+            "nr_throttled": 0,
+            "throttled_usec": 0
+          },
+          "baseline-b": {
+            "usage_usec": 294849,
+            "user_usec": 205693,
+            "system_usec": 89156,
+            "nr_periods": 39,
+            "nr_throttled": 0,
+            "throttled_usec": 0
+          },
+          "baseline-db": {
+            "usage_usec": 263456,
+            "user_usec": 126104,
+            "system_usec": 137352,
+            "nr_periods": 69,
+            "nr_throttled": 0,
+            "throttled_usec": 0
+          },
+          "business-a": {
+            "usage_usec": 1040482,
+            "user_usec": 793154,
+            "system_usec": 247329,
+            "nr_periods": 395,
+            "nr_throttled": 0,
+            "throttled_usec": 0
+          },
+          "business-b": {
+            "usage_usec": 553705,
+            "user_usec": 392491,
+            "system_usec": 161214,
+            "nr_periods": 222,
+            "nr_throttled": 0,
+            "throttled_usec": 0
+          },
+          "edge": {
+            "usage_usec": 2683170,
+            "user_usec": 2045497,
+            "system_usec": 637673,
+            "nr_periods": 622,
+            "nr_throttled": 0,
+            "throttled_usec": 0
+          },
+          "escape-a": {
+            "usage_usec": 7279287,
+            "user_usec": 6498921,
+            "system_usec": 780365,
+            "nr_periods": 346,
+            "nr_throttled": 267,
+            "throttled_usec": 18326350
+          },
+          "escape-b": {
+            "usage_usec": 7375640,
+            "user_usec": 6419156,
+            "system_usec": 956483,
+            "nr_periods": 352,
+            "nr_throttled": 268,
+            "throttled_usec": 18410673
+          },
+          "evidence": {
+            "usage_usec": 22973826,
+            "user_usec": 17398639,
+            "system_usec": 5575187,
+            "nr_periods": 591,
+            "nr_throttled": 2,
+            "throttled_usec": 678
+          },
+          "evidence-db": {
+            "usage_usec": 9903022,
+            "user_usec": 6454530,
+            "system_usec": 3448492,
+            "nr_periods": 636,
+            "nr_throttled": 2,
+            "throttled_usec": 50163
+          },
+          "lab-dns": {
+            "usage_usec": 41588,
+            "user_usec": 25893,
+            "system_usec": 15696,
+            "nr_periods": 17,
+            "nr_throttled": 0,
+            "throttled_usec": 0
+          },
+          "protected-db": {
+            "usage_usec": 1447902,
+            "user_usec": 914797,
+            "system_usec": 533106,
+            "nr_periods": 588,
+            "nr_throttled": 0,
+            "throttled_usec": 0
+          },
+          "sessions": {
+            "usage_usec": 17547757,
+            "user_usec": 13522820,
+            "system_usec": 4024937,
+            "nr_periods": 635,
+            "nr_throttled": 0,
+            "throttled_usec": 0
+          },
+          "vault": {
+            "usage_usec": 12277407,
+            "user_usec": 8736050,
+            "system_usec": 3541357,
+            "nr_periods": 625,
+            "nr_throttled": 0,
+            "throttled_usec": 0
+          }
+        }
+      },
+      "unavailable_cpu_counters": {
+        "1": {
+          "policy": {
+            "before": {
+              "error_type": "RuntimeFailure"
+            },
+            "after": {
+              "error_type": "RuntimeFailure"
+            }
+          }
+        }
+      },
+      "counter_interval_seconds": {
+        "1": 63.195072776
+      }
+    }
+  ],
+  "paired_deltas": [
+    {
+      "block": 0,
+      "group": "1/baseline/customer_read",
+      "before_failed": 0,
+      "after_failed": 0,
+      "successful_latency_delta_ms": {
+        "p50": -2.111856,
+        "p95": -1.8123629999999995,
+        "p99": -2.452172,
+        "max": -3.6614820000000003
+      }
+    },
+    {
+      "block": 0,
+      "group": "1/baseline/billing_read",
+      "before_failed": 0,
+      "after_failed": 0,
+      "successful_latency_delta_ms": {
+        "p50": -2.455091,
+        "p95": -2.460745,
+        "p99": -1.3198360000000005,
+        "max": -2.871587999999999
+      }
+    },
+    {
+      "block": 0,
+      "group": "1/baseline/config_read",
+      "before_failed": 0,
+      "after_failed": 0,
+      "successful_latency_delta_ms": {
+        "p50": -0.2586430000000002,
+        "p95": 0.9795949999999998,
+        "p99": 3.354159,
+        "max": 4.757633
+      }
+    },
+    {
+      "block": 0,
+      "group": "1/baseline/customer_update",
+      "before_failed": 0,
+      "after_failed": 0,
+      "successful_latency_delta_ms": {
+        "p50": -1.692113,
+        "p95": -4.018843,
+        "p99": -7.184266,
+        "max": -6.470739999999999
+      }
+    },
+    {
+      "block": 0,
+      "group": "1/baseline/billing_update",
+      "before_failed": 0,
+      "after_failed": 0,
+      "successful_latency_delta_ms": {
+        "p50": -2.3244549999999995,
+        "p95": -2.558903999999999,
+        "p99": -3.326834999999999,
+        "max": -3.6125299999999996
+      }
+    },
+    {
+      "block": 0,
+      "group": "1/baseline/config_update",
+      "before_failed": 0,
+      "after_failed": 0,
+      "successful_latency_delta_ms": {
+        "p50": -3.4663509999999995,
+        "p95": -6.577895000000001,
+        "p99": -10.445946000000001,
+        "max": -10.831495
+      }
+    },
+    {
+      "block": 0,
+      "group": "1/baseline/mixed",
+      "before_failed": 0,
+      "after_failed": 0,
+      "successful_latency_delta_ms": {
+        "p50": -1.867756,
+        "p95": -3.449967,
+        "p99": -4.629281000000001,
+        "max": -4.632434
+      }
+    },
+    {
+      "block": 0,
+      "group": "1/protected/customer_read",
+      "before_failed": 0,
+      "after_failed": 0,
+      "successful_latency_delta_ms": {
+        "p50": -11.562842000000003,
+        "p95": -8.740375,
+        "p99": 2.5883170000000177,
+        "max": -3.464158999999995
+      }
+    },
+    {
+      "block": 0,
+      "group": "1/protected/billing_read",
+      "before_failed": 0,
+      "after_failed": 0,
+      "successful_latency_delta_ms": {
+        "p50": -17.62252699999999,
+        "p95": -39.70090000000002,
+        "p99": -46.459845000000016,
+        "max": -28.746758
+      }
+    },
+    {
+      "block": 0,
+      "group": "1/protected/config_read",
+      "before_failed": 0,
+      "after_failed": 0,
+      "successful_latency_delta_ms": {
+        "p50": -8.525556999999992,
+        "p95": -20.679211999999993,
+        "p99": -27.454476999999997,
+        "max": -30.52407699999999
+      }
+    },
+    {
+      "block": 0,
+      "group": "1/protected/customer_update",
+      "before_failed": 0,
+      "after_failed": 0,
+      "successful_latency_delta_ms": {
+        "p50": -7.960104000000001,
+        "p95": -0.8136590000000012,
+        "p99": 2.6060080000000028,
+        "max": -11.042457000000013
+      }
+    },
+    {
+      "block": 0,
+      "group": "1/protected/billing_update",
+      "before_failed": 0,
+      "after_failed": 0,
+      "successful_latency_delta_ms": {
+        "p50": -12.343496000000002,
+        "p95": -5.068139000000002,
+        "p99": -24.467664000000013,
+        "max": -26.125804999999986
+      }
+    },
+    {
+      "block": 0,
+      "group": "1/protected/config_update",
+      "before_failed": 0,
+      "after_failed": 0,
+      "successful_latency_delta_ms": {
+        "p50": -10.966365999999994,
+        "p95": -10.30046800000001,
+        "p99": 1.194295000000011,
+        "max": 17.58887200000001
+      }
+    },
+    {
+      "block": 0,
+      "group": "1/protected/mixed",
+      "before_failed": 0,
+      "after_failed": 0,
+      "successful_latency_delta_ms": {
+        "p50": -11.263851000000003,
+        "p95": -11.58798999999999,
+        "p99": -19.117265000000003,
+        "max": -4.914183000000008
+      }
+    },
+    {
+      "block": 1,
+      "group": "1/baseline/customer_read",
+      "before_failed": 0,
+      "after_failed": 0,
+      "successful_latency_delta_ms": {
+        "p50": -2.7537420000000004,
+        "p95": -3.469957,
+        "p99": -3.298964,
+        "max": -2.8343630000000006
+      }
+    },
+    {
+      "block": 1,
+      "group": "1/baseline/billing_read",
+      "before_failed": 0,
+      "after_failed": 0,
+      "successful_latency_delta_ms": {
+        "p50": -2.4018170000000003,
+        "p95": -3.0468409999999997,
+        "p99": -3.7087720000000006,
+        "max": -5.3269720000000005
+      }
+    },
+    {
+      "block": 1,
+      "group": "1/baseline/config_read",
+      "before_failed": 0,
+      "after_failed": 0,
+      "successful_latency_delta_ms": {
+        "p50": -2.0123390000000003,
+        "p95": -1.8757620000000008,
+        "p99": -0.9688860000000004,
+        "max": -2.0764379999999996
+      }
+    },
+    {
+      "block": 1,
+      "group": "1/baseline/customer_update",
+      "before_failed": 0,
+      "after_failed": 0,
+      "successful_latency_delta_ms": {
+        "p50": -2.7309529999999995,
+        "p95": -2.856261999999999,
+        "p99": -2.6749929999999997,
+        "max": -0.4115789999999997
+      }
+    },
+    {
+      "block": 1,
+      "group": "1/baseline/billing_update",
+      "before_failed": 0,
+      "after_failed": 0,
+      "successful_latency_delta_ms": {
+        "p50": -2.7893909999999993,
+        "p95": -4.917846000000001,
+        "p99": -6.428993999999999,
+        "max": -5.732588000000001
+      }
+    },
+    {
+      "block": 1,
+      "group": "1/baseline/config_update",
+      "before_failed": 0,
+      "after_failed": 0,
+      "successful_latency_delta_ms": {
+        "p50": -2.3440529999999997,
+        "p95": -3.8496309999999996,
+        "p99": -5.780963000000001,
+        "max": -6.375754999999999
+      }
+    },
+    {
+      "block": 1,
+      "group": "1/baseline/mixed",
+      "before_failed": 0,
+      "after_failed": 0,
+      "successful_latency_delta_ms": {
+        "p50": -2.3358809999999997,
+        "p95": -3.987895,
+        "p99": -5.257672,
+        "max": -4.071361
+      }
+    },
+    {
+      "block": 1,
+      "group": "1/protected/customer_read",
+      "before_failed": 0,
+      "after_failed": 0,
+      "successful_latency_delta_ms": {
+        "p50": -14.570318999999998,
+        "p95": -52.65459000000001,
+        "p99": -62.416516,
+        "max": -65.568838
+      }
+    },
+    {
+      "block": 1,
+      "group": "1/protected/billing_read",
+      "before_failed": 0,
+      "after_failed": 0,
+      "successful_latency_delta_ms": {
+        "p50": -9.203142999999997,
+        "p95": 14.426480999999995,
+        "p99": -12.156587000000002,
+        "max": -23.839225999999996
+      }
+    },
+    {
+      "block": 1,
+      "group": "1/protected/config_read",
+      "before_failed": 0,
+      "after_failed": 0,
+      "successful_latency_delta_ms": {
+        "p50": -5.8994399999999985,
+        "p95": 4.543139000000011,
+        "p99": 1.892836999999986,
+        "max": -9.297134
+      }
+    },
+    {
+      "block": 1,
+      "group": "1/protected/customer_update",
+      "before_failed": 0,
+      "after_failed": 0,
+      "successful_latency_delta_ms": {
+        "p50": -6.937605000000005,
+        "p95": 1.492165,
+        "p99": -15.022275999999977,
+        "max": -8.183305999999988
+      }
+    },
+    {
+      "block": 1,
+      "group": "1/protected/billing_update",
+      "before_failed": 0,
+      "after_failed": 0,
+      "successful_latency_delta_ms": {
+        "p50": -10.636988000000002,
+        "p95": 0.795519000000013,
+        "p99": 5.094454999999982,
+        "max": -2.375725999999986
+      }
+    },
+    {
+      "block": 1,
+      "group": "1/protected/config_update",
+      "before_failed": 0,
+      "after_failed": 0,
+      "successful_latency_delta_ms": {
+        "p50": -11.404814000000002,
+        "p95": -4.186565999999999,
+        "p99": -11.962186000000003,
+        "max": -13.411462999999998
+      }
+    },
+    {
+      "block": 1,
+      "group": "1/protected/mixed",
+      "before_failed": 0,
+      "after_failed": 0,
+      "successful_latency_delta_ms": {
+        "p50": -9.719946000000007,
+        "p95": -8.118441000000004,
+        "p99": -19.600002000000018,
+        "max": -23.839225999999996
+      }
+    },
+    {
+      "block": 2,
+      "group": "1/baseline/customer_read",
+      "before_failed": 0,
+      "after_failed": 0,
+      "successful_latency_delta_ms": {
+        "p50": -0.9853479999999992,
+        "p95": -0.45369600000000077,
+        "p99": 0.7506630000000003,
+        "max": 0.8108810000000011
+      }
+    },
+    {
+      "block": 2,
+      "group": "1/baseline/billing_read",
+      "before_failed": 0,
+      "after_failed": 0,
+      "successful_latency_delta_ms": {
+        "p50": -2.3239569999999996,
+        "p95": -3.827007,
+        "p99": -4.947941,
+        "max": -4.802524000000001
+      }
+    },
+    {
+      "block": 2,
+      "group": "1/baseline/config_read",
+      "before_failed": 0,
+      "after_failed": 0,
+      "successful_latency_delta_ms": {
+        "p50": -2.2830179999999998,
+        "p95": -1.8741199999999996,
+        "p99": -2.4744159999999997,
+        "max": -2.9698270000000004
+      }
+    },
+    {
+      "block": 2,
+      "group": "1/baseline/customer_update",
+      "before_failed": 0,
+      "after_failed": 0,
+      "successful_latency_delta_ms": {
+        "p50": -2.551387,
+        "p95": -2.3028509999999995,
+        "p99": -2.4362689999999994,
+        "max": -1.989471
+      }
+    },
+    {
+      "block": 2,
+      "group": "1/baseline/billing_update",
+      "before_failed": 0,
+      "after_failed": 0,
+      "successful_latency_delta_ms": {
+        "p50": -2.0286110000000006,
+        "p95": -2.7777710000000004,
+        "p99": -5.655270999999999,
+        "max": -6.698663
+      }
+    },
+    {
+      "block": 2,
+      "group": "1/baseline/config_update",
+      "before_failed": 0,
+      "after_failed": 0,
+      "successful_latency_delta_ms": {
+        "p50": -2.067591,
+        "p95": -1.332294,
+        "p99": -0.9003610000000002,
+        "max": -0.35601600000000033
+      }
+    },
+    {
+      "block": 2,
+      "group": "1/baseline/mixed",
+      "before_failed": 0,
+      "after_failed": 0,
+      "successful_latency_delta_ms": {
+        "p50": -1.9849829999999997,
+        "p95": -1.8696740000000007,
+        "p99": -2.3467720000000005,
+        "max": -5.506442999999999
+      }
+    },
+    {
+      "block": 2,
+      "group": "1/protected/customer_read",
+      "before_failed": 0,
+      "after_failed": 0,
+      "successful_latency_delta_ms": {
+        "p50": -12.368707999999998,
+        "p95": -14.622062,
+        "p99": -26.040734999999998,
+        "max": -26.039287
+      }
+    },
+    {
+      "block": 2,
+      "group": "1/protected/billing_read",
+      "before_failed": 0,
+      "after_failed": 0,
+      "successful_latency_delta_ms": {
+        "p50": -10.728502000000006,
+        "p95": -12.744683000000009,
+        "p99": -10.424998999999985,
+        "max": -8.250015999999988
+      }
+    },
+    {
+      "block": 2,
+      "group": "1/protected/config_read",
+      "before_failed": 0,
+      "after_failed": 0,
+      "successful_latency_delta_ms": {
+        "p50": -10.53563600000001,
+        "p95": -2.621070000000003,
+        "p99": -5.901718000000017,
+        "max": -13.783300999999994
+      }
+    },
+    {
+      "block": 2,
+      "group": "1/protected/customer_update",
+      "before_failed": 0,
+      "after_failed": 0,
+      "successful_latency_delta_ms": {
+        "p50": -14.853338000000008,
+        "p95": -20.143248,
+        "p99": -12.72321500000001,
+        "max": -12.929824999999994
+      }
+    },
+    {
+      "block": 2,
+      "group": "1/protected/billing_update",
+      "before_failed": 0,
+      "after_failed": 0,
+      "successful_latency_delta_ms": {
+        "p50": -8.527678999999992,
+        "p95": 14.505369000000002,
+        "p99": 13.81947599999998,
+        "max": 11.129199
+      }
+    },
+    {
+      "block": 2,
+      "group": "1/protected/config_update",
+      "before_failed": 0,
+      "after_failed": 0,
+      "successful_latency_delta_ms": {
+        "p50": -13.361222000000012,
+        "p95": -26.653520999999998,
+        "p99": -24.540201999999994,
+        "max": -29.76419100000001
+      }
+    },
+    {
+      "block": 2,
+      "group": "1/protected/mixed",
+      "before_failed": 0,
+      "after_failed": 0,
+      "successful_latency_delta_ms": {
+        "p50": -11.726244000000008,
+        "p95": -13.827400999999995,
+        "p99": -7.917124000000001,
+        "max": -6.886986000000007
+      }
+    }
+  ],
+  "failures": [],
+  "product_acceptance": "INCOMPLETE",
+  "limits": "Component measurement, not LP07 qualification. Native CPU deltas cover both matched variants plus first/warmup observations and counters; aggregate throttling is not per-request latency. Separate failures and successful percentiles; all planned attempts retained. Self-signed local evidence does not provide independent custody."
+}

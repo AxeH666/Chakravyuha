@@ -1103,3 +1103,32 @@ These affect LP-04 adoption availability, evidence and capacity, not current
 one-use production behavior. Prerequisites: owner versioned scope disposition,
 then isolated integration and designated review. The release-time and total-row
 wording corrections are incorporated in the dossier without changing raw data.
+
+LP-05 qualification and retained availability evidence — **NOT TESTED / DEFERRED**,
+27 October 2026. LP-07 must run original full counts, offered-rate/schedule-delay
+cohorts and request-aware tracing; historical wrappers assume one request per
+connection and must not be used unchanged to attribute persistent HTTP work.
+LP-02 pool-margin instrumentation remains required. The earlier Pressure
+JSONDecodeError and old-main C2 429 have unknown exact causes; preserve those
+failures and use closed gateway/pool diagnostics if they recur. Candidate
+C1=3,600/3,600 and C2=450/450 protected measured successes do not establish
+all-time availability. OPA shell-based cgroup counter coverage is missing;
+obtain engine-side counters before claiming total measured CPU. Affected:
+LP-05/06/07, G16 and legitimate completion; prerequisites: merged reviewed
+LP-05, frozen finite fixtures, exact failure accounting. Other mandatory
+failed/unexecuted gates and independent custody/standard Linux deferrals stay.
+
+LP-05 review follow-ups — **DEFERRED**, 27 October 2026, PR50 review of
+`1cf77d8`; all four findings are low and nonblocking for the component.
+(1) Measure worker-saturation 503s under legitimate mixed load in LP-06/07;
+nonblocking slot acquisition can close a pending reused connection without a
+response, and must never trigger automatic replay. (2) On the next handler
+hardening change, guard error responses after output starts and test explicit
+send_error non-reuse/duplicate close headers. (3) Audit ambiguous framing in
+pre-existing Policy/Vault clients; complete valid chunked responses alone are
+not proof of a vulnerability. (4) Add direct client max_age/max_uses coverage
+when those limits next change. These affect transport availability, framing
+and evidence completeness; prerequisites are a focused regression/change and
+designated review. No current security bypass was found or accepted. See the
+[review record](docs/performance/lp05-review.md); path-audit deviations require
+a new constrained final-head review before merge.

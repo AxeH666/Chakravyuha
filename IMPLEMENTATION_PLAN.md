@@ -1235,3 +1235,57 @@ observation and total versus live rows; prototype availability/history and
 evidence follow-ups are explicitly deferred in Future Work. Final pushed-head
 review of these documentation changes is required before merge. PA-07 owner
 disposition was presented; no answer or scope amendment is inferred.
+
+### LP-04 research merged; LP-05 started — 27 October 2026
+
+PR49 merged as `07b1637694213b4511da7dbfb742033ce49dd699`. Final designated
+OpenRouter review: PASS-with-non-blocking-findings at
+`102d1a7b17a12b6ed0cb348521bf0d7424d52893`; 13 assistant messages, 14 read /
+13 grep / 2 glob calls, no scope deviations or delegation. Full prior corrected
+review at `37fdd56` and final documentation review are preserved. The public
+[review record](https://github.com/AxeH666/Chakravyuha/pull/49#issuecomment-6441088794)
+distinguishes research merge from DO NOT ADOPT under current scope.
+Eight private fixture directories and review proof were archived with 11,700
+entries / 729,482,924 bytes and verified SHA-256 inventory. Owned resources
+were absent, main verified, and merged remote/local branch/worktree removed.
+PA-07 decision has been presented; no owner answer inferred.
+
+LP-05 now starts from that merged main on `perf/lp05-internal-http`, with
+protocol-preserving bounded internal HTTP reuse. Active work; no native
+regression, performance improvement or merge-readiness claim yet. See
+[LP-05 transport contract](docs/performance/lp05.md).
+
+### LP-05 measured implementation — 27 October 2026
+
+Product `2c590a1`, comparison harness `00370e9`: bounded HTTP/1.1 for trusted
+authorizer/business/Unix executor paths, with per-request fresh authorization,
+framing/deadlines/state and finite idle/connection/worker budgets. One-use Vault
+and native DB capabilities remain. Native final checks: Pressure 132,
+authorization 44, resource-fault 25, reduced resource 83 PASS; full 489 unit tests
+and 14 comparison tests PASS. Full resource counts are not replaced.
+
+Three alternating C1 pairs: 7,200/7,200 exact measured successes plus 432
+first/warmups without failure. Protected mixed p95 changes by −11.588 /
+−8.118 / −13.827 ms; candidate remains 117.5–120.5 ms. Five of 18 route/block
+p95 comparisons worsen. C2/C4 diagnostics retain 3,600 attempts: 2,800 exact
+successes and 800 HTTP 429s, including one C2 refusal on the old revision;
+candidate C2 is 450/450. All 864 diagnostic first/warmups pass. All sources,
+signed captures, artifact hashes and exact owned cleanup verified.
+
+See [LP-05 results/limits](docs/performance/lp05.md), including retained startup
+and historical Pressure failures. Self-review and publication checks precede
+final pushed-head designated review. Merge requires that review's explicit
+limitation assessment; no review or merge is claimed by these measurements.
+LP-06 will assess mixed-principal capacity with finite quotas because C4
+throttling persists; per-principal limits stay unchanged. LP-07 qualification,
+G16 FAIL, LP-02 pool-margin FAILED and full acceptance INCOMPLETE remain.
+
+LP-05 PR50 first review of `1cf77d8`: PASS-with-non-blocking-findings,
+no blocking defect; documented limitations explicitly accepted for component
+merge. Four low follow-ups are recorded in Future Work/LIMITATIONS and the
+[review record](docs/performance/lp05-review.md). Export: designated model,
+47 assistant messages, read/grep/glob only, no delegation. Four outside-worktree
+standard-library globs returned no files and one mistyped read failed; strict
+path audit therefore failed. Source remains unchanged; this documentation
+update requires a new constrained review of the final pushed head. Final
+exact-head review/merge provenance will be recorded in the PR conversation.

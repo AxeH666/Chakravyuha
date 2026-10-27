@@ -50,6 +50,7 @@ class Handler(BaseHTTPRequestHandler):
         if mode == 'big-headers':
             for i in range(20): self.send_header('X-Test-' + str(i), 'x' * 1000)
         if mode == 'close':
+            self.send_header('Connection', 'close')
             self.close_connection = True
         self.send_header('Content-Length', str(len(payload))); self.end_headers()
         try:

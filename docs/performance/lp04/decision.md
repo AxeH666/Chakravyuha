@@ -258,3 +258,10 @@ in a single-revoker cohort rather than recorded transaction IDs. Reduced-count
 runs can report COMPONENT_PASS for their own schedule; only this declared
 30-sample, 382-measurement cohort supports the figures here. No reduced smoke
 result establishes the measurement contract or product acceptance.
+
+Final provenance update, 27 October 2026: designated review of `102d1a7`
+approved research merge with nonblocking findings and retained DO NOT ADOPT
+under current locked scope. PR49 merged as `07b1637`; the
+[final review/audit record](https://github.com/AxeH666/Chakravyuha/pull/49#issuecomment-6441088794)
+is public. The owner decision has been presented and remains unanswered.
+No prototype or product behavior changed in this provenance update.

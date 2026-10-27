@@ -9,7 +9,6 @@ import re
 import traceback
 import threading
 from contextlib import contextmanager, ExitStack
-from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 
 import psycopg
@@ -24,10 +23,11 @@ from chakravyuh.resource_access import ResourceAccess
 from chakravyuh.resource_vault import Issuers
 from chakravyuh.runtime import RuntimeFailure
 from chakravyuh.pressure import Budgets, Limited
-from runtime.transport import TLSServer
+from chakravyuh.transport_budget import HTTPSPool
+from runtime.transport import TLSServer, PersistentHandler
 
 
-class Handler(BaseHTTPRequestHandler):
+class Handler(PersistentHandler):
     timeout = 2
 
     def respond(self, status, value, correlation=None):
@@ -103,9 +103,11 @@ class Handler(BaseHTTPRequestHandler):
                     outgoing["Content-Type"] = "application/json"
                 proof = None
                 try:
-                    status, value, _ = request(self.server.outbound, self.server.backends[target] if business else "fixture",
+                    backend = self.server.backends[target] if business else 'fixture'
+                    status, value, _ = request(self.server.outbound, backend,
                         self.command if business else "GET", path, headers=outgoing,
-                        body=json.dumps(sent_body) if sent_body is not None else None)
+                        body=json.dumps(sent_body) if sent_body is not None else None,
+                        pool=self.server.backend_pools[backend])
                     if self.server.resources:
                         proof = self.server.resources.fence(operation)
                         if proof is None or proof.operation != operation \
@@ -224,6 +226,11 @@ if __name__ == "__main__":
     server.policy = Policy(server.outbound, config["policy_revision"])
     atexit.register(server.policy.close)
     server.backends = config.get("business_backends")
+    backend_hosts = set(server.backends.values()) if server.backends else {'fixture'}
+    server.backend_pools = {host: HTTPSPool(host, 8443, server.outbound,
+        idle_seconds=.3, max_age=20, max_uses=32) for host in backend_hosts}
+    for pool in server.backend_pools.values():
+        atexit.register(pool.close)
     server.registry = Registry({"host": "/run/pg", "dbname": "chakra", "user": "session_service",
         "password": Path("/run/keys/session.password").read_text().strip()}, config["instance"], pool_size=8)
     atexit.register(server.registry.pool.close)
