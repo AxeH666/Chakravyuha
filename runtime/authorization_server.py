@@ -244,10 +244,15 @@ if __name__ == "__main__":
         if config.get('credential_protocol') != PROTOCOL:
             raise RuntimeFailure('encrypted executor protocol migration required')
         issuers = Issuers({scope: tls_context("/run/keys", "crypto-issuer-" + scope) for scope in SCOPES}, reuse_transport=True)
+        # Recovery now queries the registry before the HTTP loop starts. The
+        # previous lazy startup did not need this pool readiness barrier. This
+        # bounded startup wait does not extend any request's .5s pool deadline.
+        server.registry.pool.wait(timeout=30)
         credentials = CredentialManager(server.registry, issuers, '/run/credential-runtime/executor.lock')
         server.resources = ResourceAccess(server.registry, {"host": "/run/resource-pg", "dbname": "company",
             "user": "resource_controller", "password": Path("/run/keys/resource-controller.password").read_text().strip()},
             issuers, credentials=credentials)
+        server.resources.pool.wait(timeout=30)
         # The previous executor may have died after an effect or before output.
         # Fence every old registered resource operation before this listener
         # serves work. Session streams belong to the separate session process.

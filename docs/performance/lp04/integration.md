@@ -159,3 +159,14 @@ race correction and returned-proof isolation checks: three focused tests PASS.
 These checks do not establish native enforcement or final merge readiness.
 The first reduced native resource smoke is next; full original counts and
 all new adoption proofs remain unexecuted.
+
+
+First native attempt at `e93a3e3` is retained as startup FAIL, zero request
+observations: new eager credential recovery reached the control pool before
+PostgreSQL was ready and raised its unchanged 0.5-second PoolTimeout. Capture
+`lp04-integration-resource-900d75be4cdf4d6388542aeaedba4b51`; source remained
+frozen and exact owned cleanup passed. The correction adds bounded 30-second
+pool initialization waits before startup recovery, not longer per-request
+limits or prewarming of authenticated work. Readiness now requires database
+pools plus native credential/operation recovery before serving HTTP. Cold
+readiness time and failures remain separate measured availability outcomes.
