@@ -1198,3 +1198,13 @@ requires PA-07 and the same reviewer's assessment.
 Historical G16 remains FAIL; full acceptance INCOMPLETE.
 Current evidence, checks and limitations belong in
 `docs/performance/execution.md`.
+
+### LP-04 isolated experiment — 27 October 2026
+
+LP-03 is merged at `8946d36` (PR48). LP-04 design and isolated prototype are
+in progress on `perf/lp04-vault-prototype`; product adoption remains PA-07 OPEN.
+The experiment and pre-edit crash table are in `docs/performance/lp04/`.
+No product credential semantics, locked requirements or containment assertions
+have changed. Six focused control-flow tests pass; native checks, component
+timings and designated OpenRouter final-head review are pending. Integration
+with the full request/revocation/evidence path is not established by this test.

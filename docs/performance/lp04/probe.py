@@ -1,0 +1,445 @@
+"""Real Vault/PG/OPA component experiment; no product credential mode switch."""
+import argparse
+import base64
+import concurrent.futures
+import fcntl
+import hashlib
+import json
+import os
+from pathlib import Path
+import sys
+import threading
+import time
+import traceback
+import uuid
+
+sys.path.insert(0, str(Path.cwd()))
+import psycopg
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from chakravyuh import backup_lab, business_lab, resource_lab, resource_vault, runtime, session_lab, vault_lab
+from chakravyuh.authorization import Policy, tls_context
+from chakravyuh.evidence import canonical
+from chakravyuh.sessions import Denied
+from chakravyuh.vault import Client
+from lifecycle import Lifecycle, Unavailable, SCHEMA, configure
+
+CHECKS = ('native_durability', 'positive_transit', 'one_use_replay_denied',
+    'reusable_replay_observed', 'cross_resource_denied', 'cross_action_denied',
+    'leaf_mint_export_admin_denied', 'issuer_cross_scope_denied', 'application_login_denied',
+    'stolen_bearer_with_app_certificate', 'stolen_bearer_with_decoy_certificate',
+    'fresh_policy_cross_scope_denied', 'family_revoke_closes_native_token',
+    'revoked_session_denied', 'other_family_survives', 'local_single_executor',
+    'restart_reconciles_inventory', 'ambiguous_issuance_parent_recovery',
+    'accessor_commit_crash_recovery', 'closure_commit_crash_recovery',
+    'controller_loss_fails_closed', 'vault_outage_fails_closed', 'expiry_denied_natively',
+    'expiry_after_observed_lock_wait', 'revoke_waits_for_issuance_guard',
+    'revoke_waits_for_transit_guard', 'revoke_waits_for_output_guard',
+    'bounded_family_inventory', 'concurrent_legitimate_families', 'final_inventory_closed')
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--samples', type=int, default=30)
+    parser.add_argument('--lifetimes', type=int, default=6)
+    args = parser.parse_args()
+    if not 1 <= args.samples <= 100 or not 1 <= args.lifetimes <= 6:
+        parser.error('finite samples/lifetimes required')
+    os.umask(0o077)
+    shared = Path(runtime.run('git', 'rev-parse', '--path-format=absolute', '--git-common-dir')).parent / '.local'
+    lease = open(shared / 'native-suite.lock', 'a+b')
+    fcntl.flock(lease, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    marker = shared / 'native-suite-active.json'
+    if marker.exists():
+        raise RuntimeError('unreconciled native marker')
+    if runtime.run('git', 'status', '--porcelain'):
+        raise RuntimeError('source must be committed and frozen')
+    revision = runtime.run('git', 'rev-parse', 'HEAD')
+    output = shared / 'latency-program-20261026' / ('lp04-' + uuid.uuid4().hex)
+    output.mkdir(mode=0o700)
+    def save(name, value):
+        (output / name).write_bytes(value if isinstance(value, bytes) else canonical(value))
+    def event(phase, **fields):
+        print(json.dumps(dict(phase=phase, directory=str(output), **fields)), flush=True)
+    marker.write_bytes(canonical({'run_id': output.name, 'pid': os.getpid(), 'directory': str(output), 'kind': 'lp04'}))
+    key = Ed25519PrivateKey.generate()
+    save('signing.pub', key.public_key().public_bytes_raw())
+    schedule = []
+    for block in range(3):
+        for action in ('encrypt', 'decrypt'):
+            for mode in (('one', 'reuse') if block % 2 == 0 else ('reuse', 'one')):
+                for index in range(args.samples):
+                    schedule.append(dict(block=block, action=action, mode=mode, index=index, cohort='paired', state='not_started'))
+    for index in range(args.lifetimes):
+        for action in ('encrypt', 'decrypt'):
+            schedule.append(dict(action=action, mode='reuse', index=index, cohort='low_rate', state='not_started'))
+    for index in range(10):
+        schedule.append(dict(action='encrypt', mode='reuse', index=index, cohort='new_family', state='not_started'))
+    plan = {'schema': 'lp04-credential-experiment-v1', 'revision': revision, 'arguments': vars(args),
+            'schedule': schedule, 'checks': CHECKS, 'scope': 'component only; no HTTP/business-effect integration',
+            'external_provider_calls': 0, 'full_lifetime_cohort': args.lifetimes >= 6}
+    save('plan.json', {'value': plan, 'signature': key.sign(b'CHAKRA-LP04-PLAN-v1\0' + canonical(plan)).hex()})
+    report = {'schema': plan['schema'], 'revision': revision, 'checks': {k: 'NOT TESTED' for k in CHECKS},
+              'rows': schedule, 'result': 'INCOMPLETE', 'cleanup_verified': False,
+              'product_acceptance': 'INCOMPLETE', 'product_adoption': 'NOT AUTHORIZED',
+              'end_to_end_latency': 'NOT TESTED', 'network_isolation': 'NOT TESTED',
+              'external_provider_calls': 0}
+    fixture = manager = issuers = policy = None
+    private_bearers = []
+    owned = {}
+    def check(name, condition):
+        report['checks'][name] = 'PASS' if condition else 'FAIL'
+        if not condition:
+            raise AssertionError(name)
+    def denied(fn):
+        try:
+            fn()
+        except Denied:
+            return True
+        return False
+    try:
+        event('bootstrap')
+        fixture = resource_lab.bootstrap('chakravyuh-lp04-' + uuid.uuid4().hex[:8])
+        backup_lab.choose_desktop_ports(fixture)
+        state = Path(fixture['state_dir'])
+        report['fixture'] = {k: fixture[k] for k in ('project', 'instance', 'state_dir')}
+        resource_lab.prepare(fixture, configure_extra=configure)
+        # Only pinned native dependencies: no shared product image builds.
+        business_lab.compose(fixture, 'up', '-d', '--no-build', '--no-deps', 'evidence-db', 'policy')
+        session_lab.wait_ready(fixture)
+        for name in ('vault', 'evidence-db', 'policy'):
+            cid = business_lab.compose(fixture, 'ps', '-q', name)
+            info = runtime.ensure_owned(fixture, cid)
+            owned[name] = cid
+            report.setdefault('runtime', {})[name] = {'image': info['Image'], 'cpu': info['HostConfig']['NanoCpus'],
+                                                     'memory': info['HostConfig']['Memory']}
+        registry = session_lab.registry(fixture)
+        admin = dict(registry.connection, user='postgres', password=(state / 'admin.password').read_text())
+        with psycopg.connect(**admin) as db:
+            db.execute(SCHEMA)
+            durability = dict(db.execute("SELECT name,setting FROM pg_settings WHERE name IN ('fsync','synchronous_commit','full_page_writes')").fetchall())
+        check('native_durability', all(v == 'on' for v in durability.values()) and len(durability) == 3)
+        report['postgres_durability'] = durability
+        report['vault_config_sha256'] = hashlib.sha256((state / 'vault.hcl').read_bytes()).hexdigest()
+        boots = json.loads((state / 'bootstrap-credentials.json').read_bytes())
+        def login(subject='service-a'):
+            return registry.login(boots[subject])
+        issuers = resource_vault.Issuers({s: tls_context(state / 'pki', 'crypto-issuer-' + s) for s in ('a', 'b')},
+                                       'localhost', fixture['vault_port'], reuse_transport=True)
+        policy = Policy(tls_context(state / 'pki', 'authorizer'),
+                        json.loads((state / 'authorization.json').read_bytes())['policy_revision'],
+                        host='localhost', port=fixture['ports']['policy'])
+        deadline = time.monotonic() + 10
+        while True:
+            try:
+                if policy.decide('service-a', 'service-a', 'config_a', 'update'):
+                    break
+            except Exception:
+                if time.monotonic() >= deadline:
+                    raise
+            if time.monotonic() >= deadline:
+                raise RuntimeError('policy readiness failed')
+            time.sleep(.1)
+        lease_path = state / 'lp04-executor.lock'
+        manager = Lifecycle(registry, issuers, policy, lease_path)
+        plain = base64.b64encode(b'isolated synthetic LP04 payload').decode()
+        payloads = {'encrypt': {'plaintext': plain}}
+        cred = login()
+        def use(credential, action='encrypt', resource='config_a'):
+            with manager.operation(credential['token'], resource, action, payloads[action]) as (value, timing):
+                return value, timing
+        value, _ = use(cred)
+        payloads['decrypt'] = {'ciphertext': value['ciphertext']}
+        check('positive_transit', use(cred, 'decrypt')[0]['plaintext'] == plain)
+        # Test-only memory inspection is the selective theft model. Never publish bearer values.
+        def leaf(credential, action='encrypt', resource='config_a'):
+            value = manager.cache[(credential['family'], credential['epoch'], resource, action)]
+            private_bearers.append(value['token'])
+            return value
+        stolen = leaf(cred)
+        client = issuers.client(stolen['token'])
+        check('reusable_replay_observed', all(client.call('POST', 'transit/encrypt/config_a', payloads['encrypt'])[0] == 200 for _ in range(3)))
+        one = issuers.issue('config_a', 'encrypt', uuid.uuid4().hex)
+        private_bearers.append(one['client_token'])
+        single = issuers.client(one['client_token'])
+        check('one_use_replay_denied', single.call('POST', 'transit/encrypt/config_a', payloads['encrypt'])[0] == 200
+              and single.call('POST', 'transit/encrypt/config_a', payloads['encrypt'])[0] == 403)
+        issuers.revoke(one['accessor'])
+        check('cross_resource_denied', client.call('POST', 'transit/encrypt/config_b', payloads['encrypt'])[0] == 403)
+        check('cross_action_denied', client.call('POST', 'transit/decrypt/config_a', payloads['decrypt'])[0] == 403)
+        forbidden = [('POST', 'auth/token/create', {}), ('GET', 'transit/export/encryption-key/config_a', None),
+                     ('POST', 'transit/keys/config_a/config', {'exportable': True}), ('POST', 'auth/token/renew-self', {})]
+        check('leaf_mint_export_admin_denied', all(client.call(m, p, b)[0] == 403 for m, p, b in forbidden))
+        check('issuer_cross_scope_denied', issuers.scopes['a'].controller().call('POST', 'auth/token/create/lp04-v1-encrypt-config_b',
+                                                                               {'policies': ['lp04-v1-encrypt-config_b']})[0] == 403)
+        app = Client(fixture, context=tls_context(state / 'pki', 'service-a'), token=stolen['token'])
+        decoy = Client(fixture, context=tls_context(state / 'pki', 'decoy'), token=stolen['token'])
+        check('application_login_denied', app.call('POST', 'auth/cert/login', {'name': 'service-a'})[0] in (400, 403))
+        check('stolen_bearer_with_app_certificate', app.call('POST', 'transit/encrypt/config_a', payloads['encrypt'])[0] == 200)
+        check('stolen_bearer_with_decoy_certificate', decoy.call('POST', 'transit/encrypt/config_a', payloads['encrypt'])[0] == 200)
+        check('fresh_policy_cross_scope_denied', denied(lambda: use(cred, resource='config_b')))
+        other = login('service-b')
+        use(other, resource='config_b')
+        outcome = manager.revoke(cred['family'])
+        check('family_revoke_closes_native_token', outcome['inventory_closed'] and client.call('POST', 'transit/encrypt/config_a', payloads['encrypt'])[0] == 403)
+        check('revoked_session_denied', denied(lambda: use(cred)))
+        check('other_family_survives', bool(use(other, resource='config_b')[0]['ciphertext']))
+        try:
+            duplicate = Lifecycle(registry, issuers, policy, lease_path)
+        except BlockingIOError:
+            duplicate = None
+        check('local_single_executor', duplicate is None)
+
+        # Startup never trusts lost process memory. All native handles are closed.
+        old = leaf(other, resource='config_b')['token']
+        manager.close()
+        manager = Lifecycle(registry, issuers, policy, lease_path)
+        check('restart_reconciles_inventory', not manager.rows() and issuers.client(old).call('POST', 'transit/encrypt/config_b', payloads['encrypt'])[0] == 403)
+
+        for phase, name in (('after_create', 'ambiguous_issuance_parent_recovery'),
+                            ('after_inventory', 'accessor_commit_crash_recovery')):
+            c = login()
+            observed = {}
+            def fault(at, details):
+                if at == phase:
+                    observed.update(details)
+                    raise ConnectionResetError('injected boundary loss')
+            manager.hook = fault
+            try:
+                use(c)
+                raise AssertionError('fault did not fire')
+            except ConnectionResetError:
+                pass
+            if observed.get('client_token'):
+                private_bearers.append(observed['client_token'])
+            pending = manager.rows()
+            manager.hook = lambda *_: None
+            manager.close()
+            manager = Lifecycle(registry, issuers, policy, lease_path)
+            check(name, bool(pending) and not manager.rows() and
+                  (not observed.get('client_token') or issuers.client(observed['client_token']).call('POST', 'transit/encrypt/config_a', payloads['encrypt'])[0] == 403))
+        c = login(); use(c)
+        def fail_close(at, details):
+            if at == 'after_revoke':
+                raise ConnectionResetError('injected terminal commit loss')
+        manager.hook = fail_close
+        try:
+            manager.revoke(c['family'])
+            raise AssertionError('fault did not fire')
+        except ConnectionResetError:
+            pass
+        pending = manager.rows()
+        manager.hook = lambda *_: None
+        manager.recover()
+        check('closure_commit_crash_recovery', any(r['phase'] == 'retiring' for r in pending) and not manager.rows())
+
+        c = login(); use(c)
+        parent = leaf(c)['row']['parent']
+        issuers.scopes['a'].revoke(parent)
+        try:
+            use(c)
+            lost = False
+        except runtime.RuntimeFailure:
+            lost = not manager.ready
+        manager.recover()
+        check('controller_loss_fails_closed', lost and not manager.rows())
+
+        c = login(); use(c)
+        runtime.ensure_owned(fixture, owned['vault'])
+        runtime.run('docker', 'stop', '--time', '2', owned['vault'])
+        try:
+            use(c)
+            unavailable = False
+        except Exception:
+            unavailable = not manager.ready and bool(manager.rows())
+        runtime.ensure_owned(fixture, owned['vault'])
+        runtime.run('docker', 'start', owned['vault'])
+        vault_lab.start(fixture, vault_only=True)
+        vault_lab.unseal(fixture)
+        manager.recover()
+        check('vault_outage_fails_closed', unavailable and not manager.rows())
+
+        # Native pg_blocking_pids proves the wait, rather than assuming sleep
+        # duration establishes lock ordering. Release well within lock_timeout.
+        def wait_for_blocker(blocker):
+            deadline = time.monotonic() + .35
+            with psycopg.connect(**admin, autocommit=True) as db:
+                while time.monotonic() < deadline:
+                    rows = db.execute('SELECT pid,pg_blocking_pids(pid) FROM pg_stat_activity WHERE %s=ANY(pg_blocking_pids(pid))', (blocker,)).fetchall()
+                    if rows:
+                        report.setdefault('native_waits', []).append({'blocker': blocker, 'blocked': rows, 'observed_ns': time.monotonic_ns()})
+                        return True
+                    time.sleep(.005)
+            return False
+        c = login()
+        with psycopg.connect(**admin) as holding, concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
+            holding.execute('SELECT id FROM sessions.families WHERE id=%s FOR UPDATE', (c['family'],))
+            future = pool.submit(lambda: denied(lambda: use(c)))
+            observed = wait_for_blocker(holding.info.backend_pid)
+            # Set expiry in the past while the family lock still blocks the
+            # credential check. Commit both changes before releasing the wait.
+            holding.execute("UPDATE sessions.credentials SET expires_at=clock_timestamp()-interval '1 second' WHERE family=%s", (c['family'],))
+            holding.commit()
+            check('expiry_after_observed_lock_wait', observed and future.result(timeout=2))
+
+        for phase, name in (('after_intent', 'revoke_waits_for_issuance_guard'),
+                            ('before_transit', 'revoke_waits_for_transit_guard'),
+                            ('output', 'revoke_waits_for_output_guard')):
+            c = login(); entered = threading.Event(); release = threading.Event()
+            def hold(at, details):
+                if at == phase:
+                    entered.set()
+                    if not release.wait(.4):
+                        raise TimeoutError('bounded hold exceeded')
+            manager.hook = hold
+            def operation():
+                with manager.operation(c['token'], 'config_a', 'encrypt', payloads['encrypt']):
+                    hold('output', {})
+            with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+                operation_future = pool.submit(operation)
+                if not entered.wait(2):
+                    raise RuntimeError('guard phase never entered')
+                revoke_future = pool.submit(manager.revoke, c['family'])
+                # Identify actual blocked native UPDATE, with active blocker.
+                deadline = time.monotonic() + .3; observed = False
+                with psycopg.connect(**admin, autocommit=True) as db:
+                    while time.monotonic() < deadline:
+                        blocked = db.execute("SELECT pid,pg_blocking_pids(pid) FROM pg_stat_activity WHERE usename='session_service' AND cardinality(pg_blocking_pids(pid))>0").fetchall()
+                        if blocked:
+                            observed = True
+                            report.setdefault('native_waits', []).append({'phase': phase, 'blocked': blocked})
+                            break
+                        time.sleep(.005)
+                release.set()
+                operation_future.result(timeout=2)
+                outcome = revoke_future.result(timeout=2)
+            manager.hook = lambda *_: None
+            check(name, observed and outcome['inventory_closed'])
+
+        # Capacity rejects the ninth live family without evicting any handle.
+        manager.recover()
+        families = [login() for _ in range(9)]
+        for c in families[:8]:
+            use(c)
+        try:
+            use(families[-1]); bounded = False
+        except Unavailable:
+            bounded = len(manager.rows()) == 8
+        check('bounded_family_inventory', bounded)
+        manager.recover()
+        a, b = login(), login('service-b')
+        with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+            fa = pool.submit(use, a)
+            fb = pool.submit(use, b, resource='config_b')
+            check('concurrent_legitimate_families', bool(fa.result()[0]['ciphertext']) and bool(fb.result()[0]['ciphertext']))
+        manager.recover()
+
+        event('measure', planned=len(schedule))
+        cred = login()
+        def measure(row, credential):
+            row['state'] = 'attempted'
+            start = time.monotonic_ns()
+            row['wall_ns'] = time.time_ns()
+            try:
+                if row['mode'] == 'reuse':
+                    result, timing = use(credential, row['action'])
+                    row.update(timing)
+                else:
+                    with registry.guard(credential['token']) as identity:
+                        allowed = policy.decide(identity['principal'], 'service-a', 'config_a', 'read' if row['action'] == 'decrypt' else 'update')
+                        if not allowed:
+                            raise Denied('measurement policy denied')
+                        with registry.connect() as db:
+                            registry.audit(db, identity['principal'], 'allowed', 200, 'lp04-policy', {'mode': 'one'})
+                        vault_start = time.monotonic_ns()
+                        auth = issuers.issue('config_a', row['action'], uuid.uuid4().hex)
+                        private_bearers.append(auth['client_token'])
+                        try:
+                            result = issuers.client(auth['client_token']).require('POST', 'transit/' + row['action'] + '/config_a', payloads[row['action']])['data']
+                        finally:
+                            issuers.revoke(auth['accessor'])
+                        row['vault_lifecycle_ms'] = (time.monotonic_ns() - vault_start) / 1e6
+                        with registry.connect() as db:
+                            registry.audit(db, identity['principal'], 'completed', 200, 'lp04-transit', {'mode': 'one'})
+                exact = result.get('plaintext') == plain if row['action'] == 'decrypt' else result.get('ciphertext', '').startswith('vault:v1:')
+                row['state'] = 'success' if exact else 'failed'
+            except Exception as error:
+                row.update(state='failed', error_type=type(error).__name__)
+            finally:
+                row['latency_ms'] = (time.monotonic_ns() - start) / 1e6
+                with (output / 'measurements.jsonl').open('ab') as stream:
+                    stream.write(canonical(row) + b'\n')
+        for row in schedule:
+            if row['cohort'] == 'paired':
+                measure(row, cred)
+        # Six observations span five complete native 30-second lifetimes.
+        manager.recover()
+        cred = login()
+        lifetime_start = time.monotonic()
+        expired_token = None
+        for index in range(args.lifetimes):
+            target = lifetime_start + 31 * index
+            while time.monotonic() < target:
+                time.sleep(min(1, target - time.monotonic()))
+            if index == 1:
+                check('expiry_denied_natively', issuers.client(expired_token).call('POST', 'transit/encrypt/config_a', payloads['encrypt'])[0] == 403)
+            for row in schedule:
+                if row['cohort'] == 'low_rate' and row['index'] == index:
+                    measure(row, cred)
+            if index == 0:
+                expired_token = leaf(cred)['token']
+            event('lifetime', index=index, elapsed_s=time.monotonic() - lifetime_start)
+        report['lifetime_elapsed_s'] = time.monotonic() - lifetime_start
+        for row in schedule:
+            if row['cohort'] == 'new_family':
+                c = login()
+                measure(row, c)
+                manager.revoke(c['family'])
+        report['lifecycle_events'] = manager.events
+        manager.recover()
+        check('final_inventory_closed', not manager.rows())
+        report['result'] = 'COMPONENT_PASS' if all(v == 'PASS' for v in report['checks'].values()) and all(r['state'] == 'success' for r in schedule) else 'COMPONENT_INCOMPLETE'
+    except BaseException as error:
+        report['error_type'] = type(error).__name__
+        save('failure.private.txt', traceback.format_exc().encode())
+    finally:
+        event('cleanup', result=report['result'])
+        if manager:
+            try:
+                manager.hook = lambda *_: None
+                manager.recover()
+                report['final_open_handles'] = len(manager.rows())
+            except Exception as error:
+                report['closure_error'] = type(error).__name__
+            manager.close()
+        if issuers:
+            issuers.close()
+        if policy:
+            policy.close()
+        # Private scanner input; no bearer appears in the public report.
+        save('known-bearers.private.json', private_bearers)
+        if fixture:
+            try:
+                for cid in runtime.run('docker', 'ps', '-aq', '--filter', 'label=io.chakravyuh.instance=' + fixture['instance']).split():
+                    info = runtime.ensure_owned(fixture, cid)
+                    name = info['Config']['Labels'].get('com.docker.compose.service', cid)
+                    save(name + '-logs.private.txt', runtime.run('docker', 'logs', cid, include_stderr=True).encode())
+                business_lab.stop(fixture)
+                remaining = {kind: runtime.run('docker', kind, 'ls', '-aq' if kind == 'container' else '-q', '--filter',
+                             'label=io.chakravyuh.instance=' + fixture['instance']).split() for kind in ('container', 'network')}
+                report['cleanup_verified'] = not any(remaining.values())
+                report['remaining'] = remaining
+            except Exception as error:
+                report['cleanup_error'] = type(error).__name__
+        report['source_unchanged'] = runtime.run('git', 'rev-parse', 'HEAD') == revision and not runtime.run('git', 'status', '--porcelain')
+        report['counts'] = {state: sum(r['state'] == state for r in schedule) for state in ('not_started', 'attempted', 'success', 'failed')}
+        report['artifacts'] = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in output.iterdir() if p.is_file()}
+        save('manifest.json', {'value': report, 'signature': key.sign(b'CHAKRA-LP04-RUN-v1\0' + canonical(report)).hex()})
+        if report['cleanup_verified'] and json.loads(marker.read_bytes())['run_id'] == output.name:
+            marker.unlink()
+        lease.close()
+        event('finished', result=report['result'], cleanup=report['cleanup_verified'], counts=report['counts'])
+    return 0 if report['result'] == 'COMPONENT_PASS' and report['cleanup_verified'] and report['source_unchanged'] else 1
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())
