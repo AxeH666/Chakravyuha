@@ -30,6 +30,10 @@ class CapacityExceeded(RuntimeFailure):
     """Definitive refusal; existing admitted families are not disabled."""
 
 
+class IssuanceDenied(RuntimeFailure):
+    """Definitive denial before any child token exists; never latches readiness."""
+
+
 class Inventory:
     def __init__(self, registry, issuers):
         self.registry, self.issuers = registry, issuers
@@ -226,23 +230,44 @@ class CredentialManager(Inventory):
                         or not counts['own'] and counts['families'] >= MAX_FAMILIES):
                     raise CapacityExceeded('credential inventory capacity exceeded')
                 issuer = self.issuers.for_resource(resource)
-                controller = issuer.controller()
+                try:
+                    controller = issuer.controller()
+                except RuntimeFailure:
+                    # No child token can exist yet. Do not latch readiness.
+                    raise IssuanceDenied('credential issuer login unavailable') from None
                 handle = uuid.uuid4().hex
                 with self.registry.connect() as db:
                     db.execute("INSERT INTO sessions.crypto_handles(id,family,epoch,resource,action,parent,phase) "
                         "VALUES(%s,%s,%s,%s,%s,%s,'intent')", (handle,*key,controller.accessor))
-                # No retries, even after a definitive denial. Any lost reply
-                # remains discoverable via the committed known parent.
+                # A definitive 403 means no child token was created (the intent
+                # row is the durable record). Parent-tree revocation can
+                # invalidate this executor's cached controller, so refresh it
+                # and retry exactly once, as the one-use path already does.
+                # Any ambiguous error or lost reply is never retried.
                 name = 'family-v1-'+action+'-'+resource
                 started = time.monotonic()
                 # The role caps the token, but Vault did not materialise the
                 # role's explicit maximum on this server. Request the absolute
                 # bound explicitly as well and verify the native reply, so the
                 # reusable token cannot outlive 30 seconds even if renewed.
-                auth = controller.require('POST','auth/token/create/'+name,{
-                    'policies':[name],'num_uses':0,'ttl':'30s','explicit_max_ttl':'30s',
+                body = {'policies':[name],'num_uses':0,'ttl':'30s','explicit_max_ttl':'30s',
                     'renewable':False,'no_default_policy':True,
-                    'meta':{'family':key[0],'epoch':str(key[1]),'inventory':handle}})['auth']
+                    'meta':{'family':key[0],'epoch':str(key[1]),'inventory':handle}}
+                status, value, _ = controller.call('POST','auth/token/create/'+name, body)
+                if status == 403:
+                    try:
+                        controller = issuer.controller(refresh=True)
+                    except RuntimeFailure:
+                        raise IssuanceDenied('credential issuer refresh unavailable') from None
+                    with self.registry.connect() as db:
+                        db.execute("UPDATE sessions.crypto_handles SET parent=%s "
+                            "WHERE id=%s AND phase='intent'", (controller.accessor, handle))
+                    status, value, _ = controller.call('POST','auth/token/create/'+name, body)
+                    if status == 403:
+                        raise IssuanceDenied('credential issuance definitively denied')
+                if status != 200:
+                    raise RuntimeFailure('credential issuance result unknown')
+                auth = value.get('auth') or {}
                 if (auth.get('policies') != [name] or auth.get('token_policies') != [name]
                         or auth.get('orphan') is not False or auth.get('token_type') != 'service'
                         or auth.get('num_uses') != 0 or auth.get('renewable') is not False
@@ -271,7 +296,9 @@ class CredentialManager(Inventory):
                                            eligible_until=eligible_until,users=0)
                 self.current[key] = handle
                 return self._borrow(operation, handle, self.entries[handle])
-            except CapacityExceeded:
+            except (CapacityExceeded, IssuanceDenied):
+                # Definitive refusals create no reusable authority and must not
+                # permanently disable service for unrelated families.
                 raise
             except BaseException:
                 # Only mint/retirement uncertainty latches readiness. Ordinary

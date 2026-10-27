@@ -44,7 +44,9 @@ class Integration(Probe):
         if not {'business-a', 'business-b', 'protected-db', 'baseline-db'} <= set(config.get('services', {})):
             raise runtime.RuntimeFailure('unexpected business Compose base')
         if 'authorizer' in config['services']:
-            raise runtime.RuntimeFailure('observer overlay must not shadow the base executor')
+            # The executor normally comes from authorization-compose; this
+            # overlay intentionally overrides only its command and mount.
+            raise runtime.RuntimeFailure('unexpected executor definition in business Compose base')
         for service in config['services'].values():
             service['volumes'] = [str(runtime.ROOT / 'runtime' / v[2:])
                 if isinstance(v, str) and v.startswith('./') else v
@@ -201,6 +203,12 @@ class Integration(Probe):
             self.checks['all_copied_leaf_uses_denied_after_verified_closure'] = len(denied) == self.trials and all(r[0] == 403 and not r[2] for r in denied)
             self.report['post_closure_copied_leaf'] = {'planned': self.trials, 'executed': len(denied),
                 'statuses': [r[0] for r in denied]}
+            all_leaves = [self.decrypt(row['token']) for row in copied]
+            self.checks['all_twelve_copied_leaves_denied_after_verified_closure'] = (
+                len(all_leaves) == 12 and all(r[0] == 403 and not r[2] for r in all_leaves))
+            self.report['post_closure_all_leaves'] = {'planned': len(copied), 'executed': len(all_leaves),
+                'statuses': [r[0] for r in all_leaves],
+                'exact_plaintext_reads': sum(1 for r in all_leaves if r[1])}
         finally:
             issuers.close()
 
@@ -264,8 +272,11 @@ class Integration(Probe):
                 accessor_present=bool(inventory[0]['accessor']),native_denied_after=after[0]==403 and not after[2],
                 inventory_closed=closed,operations_pending=pending,event_id=event['id']))
         self.report['actual_process_crashes']=rows
+        expected={'mint_reply':('intent',False),'accessor_committed':('active',True)}
         self.checks['actual_sigkill_at_mint_and_accessor_commit_recovers_authority']=all(
             r['native_live_before'] and r['exit_137'] and r['response_status']!=200
+            and r['durable_phase']==expected[r['point']][0]
+            and r['accessor_present']==expected[r['point']][1]
             and r['native_denied_after'] and r['inventory_closed'] and r['operations_pending']==0 for r in rows)
 
     def lost_reply(self):
@@ -281,6 +292,69 @@ class Integration(Probe):
         self.checks['native_mint_reply_loss_has_one_durable_intent_and_no_replay']=(status==503
             and len(rows)==1 and rows[0]['phase']=='intent' and rows[0]['accessor'] is None
             and before[0]==200 and before[1] and after[0]==403 and not after[2])
+
+    def controller_loss(self):
+        """Definitive controller denial must refresh once, not disable service."""
+        credential=self.login('user-a');event_id=self.arm('mint_reply','drop')
+        status,_,_=self.call('user-a','customer_a',credential=credential,test='controller_loss_lost_mint')
+        self.event(event_id)
+        with self.registry.connect() as db:
+            row=db.execute('SELECT id,parent,accessor,phase FROM sessions.crypto_handles WHERE family=%s',
+                (credential['family'],)).fetchone()
+        revoked=session_lab.request(self.manifest,'POST','/revoke',
+            body={'family':credential['family']},identity='operator')[1]
+        with self.registry.connect() as db:
+            closed=db.execute("SELECT phase,closed_at FROM sessions.crypto_handles WHERE id=%s",(row['id'],)).fetchone()
+        other=self.login('user-b')
+        status2,value2,_=self.call('user-b','customer_b',credential=other,test='controller_refresh_retry')
+        third=self.login('user-a')
+        status3,value3,_=self.call('user-a','customer_a',credential=third,test='controller_refresh_service')
+        self.report['controller_loss']={'lost_mint_status':status,'intent_phase':row['phase'],
+            'intent_accessor_present':row['accessor'] is not None,'parent_present':bool(row['parent']),
+            'revocation_state':revoked.get('registry_state'),'intent_closed':closed['phase'] if closed else None,
+            'after_refresh_status':status2,'second_family_status':status3}
+        self.checks['definitive_controller_loss_refreshes_once_and_keeps_service']=(
+            status==503 and row['phase']=='intent' and row['accessor'] is None and bool(row['parent'])
+            and revoked.get('registry_state')=='revoked'
+            and bool(closed) and closed['phase']=='closed' and closed['closed_at'] is not None
+            and status2==200 and value2.get('record')==self.oracle['customer_b']
+            and status3==200 and value3.get('record')==self.oracle['customer_a'])
+
+    def renewal(self):
+        """Renewal and principal disable must close native handles before success."""
+        credential=self.login('user-a');self.exact(credential,label='renewal_live_read')
+        witness=self.witness(credential['family'])
+        status,renewed,_=session_lab.request(self.manifest,'POST','/renew',body={},
+            token=credential['token'],identity='client')
+        with self.registry.connect() as db:
+            rows=db.execute('SELECT phase,closed_at FROM sessions.crypto_handles WHERE family=%s',
+                (credential['family'],)).fetchall()
+        old=self.decrypt(witness['token'])
+        newcred=dict(renewed) if isinstance(renewed,dict) else {}
+        status2,value2,_=self.call('user-a','customer_a',credential=newcred,test='renewal_new_epoch')
+        self.report['renewal']={'status':status,'epoch':newcred.get('epoch'),
+            'old_family':credential['family'],'old_token_status':old[0],
+            'rows':len(rows),'all_closed':bool(rows) and all(r['phase']=='closed' and r['closed_at'] for r in rows),
+            'new_read_status':status2}
+        self.checks['renewal_closes_old_epoch_native_handles_before_replacement']=(
+            status==200 and newcred.get('epoch')==2 and newcred.get('family')==credential['family']
+            and old[0]==403 and not old[2] and bool(rows)
+            and all(r['phase']=='closed' and r['closed_at'] for r in rows)
+            and status2==200 and value2.get('record')==self.oracle['customer_a'])
+        victim=self.login('user-b');self.exact(victim,'customer_b',label='disable_live_read')
+        token=self.witness(victim['family'],'customer_b')['token']
+        disabled=session_lab.request(self.manifest,'POST','/disable',
+            body={'principal':'user-b'},identity='operator')[1]
+        after=self.decrypt(token,target='customer_b')
+        with self.registry.connect() as db:
+            rows2=db.execute('SELECT phase,closed_at FROM sessions.crypto_handles WHERE family=%s',
+                (victim['family'],)).fetchall()
+        self.report['principal_disable']={'state':disabled.get('registry_state'),
+            'closed_handles':disabled.get('crypto_handles_closed'),'old_token_status':after[0],
+            'rows':len(rows2),'all_closed':bool(rows2) and all(r['phase']=='closed' and r['closed_at'] for r in rows2)}
+        self.checks['principal_disable_closes_live_reusable_handles']=(
+            disabled.get('registry_state')=='revoked' and after[0]==403 and not after[2]
+            and bool(rows2) and all(r['phase']=='closed' and r['closed_at'] for r in rows2))
 
     def transit_race(self):
         credential=self.login('user-a');self.exact(credential,label='transit_race_positive')
@@ -346,7 +420,7 @@ class Integration(Probe):
             and rows[-1]['actual_offset_s']>=155 and all(r['handle_changed'] and r['warm_handle_reused'] for r in rows))
         self.report['low_rate_terminal_closure']=self.revoke(credential)
 
-    PHASES = ('scopes','crashes','lost_reply','transit_race','capacity','expiry')
+    PHASES = ('scopes','crashes','lost_reply','controller_loss','transit_race','renewal','capacity','expiry')
 
     def execute(self, phases=None):
         try:

@@ -87,7 +87,9 @@ class RevocationVerifier:
             identity=state["principal"] if state["principal"].startswith("service-") else "client", token=credential["token"])
         return {"registry_revoked": bool(state and state["state"] == "revoked"),
                 "protected_denied": status == 403 and "record" not in body,
-                "resource_handles_fenced": known and open_caps == 0 and controls and (bool(lookups) or self.manifest.get('credential_protocol') == PROTOCOL) and all(lookups),
+                "resource_handles_fenced": known and open_caps == 0 and controls
+                    and (bool(lookups) or (self.manifest.get('credential_protocol') == PROTOCOL and not inventory))
+                    and all(lookups),
                 "native_open_capabilities": open_caps, "vault_lookup_controls": controls,
                 "credential_protocol": self.manifest.get("credential_protocol", "one-use"),
                 "inventory_rows_checked": len(inventory), "vault_accessors_checked": len(lookups), "vault_scopes_checked": sorted(controllers), "protected_status": status,

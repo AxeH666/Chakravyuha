@@ -224,7 +224,9 @@ def freeze(manifest):
         if manifest['credential_protocol'] != PROTOCOL:
             raise runtime.RuntimeFailure('unsupported credential backup protocol')
         # Exact executor was stopped above; the same OS lease also rejects any
-        # unexpected surviving manager before inventory closure/snapshot.
+        # unexpected surviving manager. Construction runs recover(), which is
+        # the control that closes live rows; this re-read only confirms none
+        # survived before the snapshot.
         issuers = resource_lab.issuer(manifest)
         manager = None
         try:
