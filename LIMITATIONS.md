@@ -1404,9 +1404,11 @@ outside-worktree searches; final constrained review is still required.
 27 October2026 LP-04 authority update: owner reversed the initial rejection;
 PA-07 authorizes the narrow 30-second scoped service-token reuse under
 `CHAKRAVYUH_Credential_Reuse_Amendment_v1.2.md`, reviewed/merged in PR51. Earlier
-references to an unanswered PA-07 are historical. Implementation and native
-proof remain NOT TESTED; original v1.0 failures and accepted exposure stay
-visible. Scope approval is not integrated-code approval or a latency result.
+references to an unanswered PA-07 are historical. The integrated reusable path
+merged as PR52 (`dd5062d`) after designated review of `1aa6192`; native proof
+and bounded limits are recorded in `docs/performance/lp04/integration.md`.
+Full v1.0 acceptance remains INCOMPLETE. Scope approval is not a latency
+result.
 
 ## LP-04 integrated credential reuse — observed limits (27 October 2026)
 

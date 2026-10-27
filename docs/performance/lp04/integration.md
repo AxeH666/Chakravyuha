@@ -1,7 +1,8 @@
-# LP-04 integration — pre-edit contract and crash table
+# LP-04 integration — contract, evidence and merged review
 
-27 October 2026. Active implementation from `9e7a6a6` (PR51 scope amendment).
-No integrated reuse, security regression or latency result is claimed yet.
+27 October 2026. Implementation from `9e7a6a6` (PR51 scope amendment) merged as
+PR52 (`dd5062d`); final reviewed head `1aa6192`, verdict
+PASS-with-non-blocking-findings. Full v1.0 acceptance remains INCOMPLETE.
 
 [Scope approval](https://github.com/AxeH666/Chakravyuha/pull/51#issuecomment-6443606964)
 applies to the exact token-reuse exception in amendment v1.2. Designated reviewer
@@ -9,10 +10,10 @@ approved documentation head `5c9af96`, with 19 assistant messages, 24 read/10
 grep calls and no scope deviations/delegation in the primary export audit.
 Export SHA-256: `e31c092634a23fdb07fd17d46e02049ef970badcaaa17c50de43277d4a032f4a`.
 The reviewer confirmed that the owner's reversal is sufficient; no second
-owner decision is needed for the same narrow interpretation. Final integrated
-code and proof still require designated review. LP-06 remains preserved,
-unmerged, and set aside as an engineering scheduling choice, not a separate
-owner risk instruction.
+owner decision is needed for the same narrow interpretation. The final
+integrated code was reviewed at `1aa6192` (PASS-with-non-blocking-findings) and
+merged as PR52. LP-06 was refreshed onto the merged base and is tracked
+separately.
 
 ## Additional scope-review conditions carried into adoption
 
@@ -433,3 +434,26 @@ An earlier 100-trial attempt failed in the unrelated one-use `lost_grant_reply`
 path with a protected-DB `PoolTimeout`; that signed failure is retained, not
 filtered. Native backup/restore inventory closure remains NOT TESTED under the
 owner-approved rule. Full acceptance, G16, LP-02 and LP-07 remain unchanged.
+
+## Final review and merge — PR52
+
+- Reviewed head `1aa6192` (base `9e7a6a6`), merge commit `dd5062d`.
+- Designated PA-09 reviewer `openrouter/deepseek/deepseek-v4.1-flash-1017`,
+  read-only; session `ses_e816cc439ffezuxc3DzdshZoUd`; 39 assistant messages,
+  read 42 / grep 14, no child sessions, no content-scope violations (four benign
+  Git-metadata probes recorded). Export SHA-256
+  `0110e9e010422a66b7743ffa90350ac2d45e62ba531b18e5c213db28cb48e82d`.
+- Verdict: PASS-with-non-blocking-findings; no blocking correctness/security
+  finding. Assessment published at
+  https://github.com/AxeH666/Chakravyuha/pull/52#issuecomment-6450307221
+- Retained non-blocking items: 4,096-row issuance dead-end, backup/restore
+  inventory closure NOT TESTED, startup-retry path NOT TESTED, rejected-admission
+  operation coupling, availability-only accessor-revocation scope, local-only
+  lease, accepted 30-second replay exposure.
+- Amendment v1.2 item 7 is met by this review. Item 6 (matched full-request
+  one-use vs reuse measurements across first/refresh/churn, five lifetimes and
+  LP-07 counts) is **NOT COMPLETE**: the integration smoke was an exploratory
+  12+12-request cohort, and LP-07 remains NOT STARTED. This is recorded as a
+  bounded open acceptance item, not a passed gate.
+- Cleanup: remote/local branch deleted, worktree removed, private fixtures and
+  observer witnesses archived; G16 FAIL, LP-02 FAILED, LP-07 NOT TESTED.

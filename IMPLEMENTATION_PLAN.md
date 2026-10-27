@@ -1325,7 +1325,7 @@ worktree removed. The integrated reusable path then merged as PR52 (`dd5062d`);
 the [integration record](docs/performance/lp04/integration.md) carries the scope
 conditions and final evidence. Full v1.0 acceptance remains INCOMPLETE.
 
-## LP-04 integrated credential reuse — native proof and pending review
+## LP-04 integrated credential reuse — native proof and merged review
 
 27 October 2026. Branch `perf/lp04-credential-integration` continues from merged
 main `9e7a6a6` (PR51). Units at `1491b81`/later: 492 PASS. Native resource
@@ -1350,8 +1350,8 @@ requests and natively verifies the 30-second absolute maximum because Vault did
 not materialise the role value.
 
 These are component-level native proofs, not full acceptance. G16 remains FAIL,
-LP-02's pool-margin gate FAILED, LP-07 NOT STARTED, and independent review of the
-final pushed head is still required before any merge. Accepted 30-second replay
+LP-02's pool-margin gate FAILED and LP-07 NOT STARTED. The final pushed head was
+reviewed at `1aa6192` and merged as PR52 (`dd5062d`). Accepted 30-second replay
 exposure remains under v1.2; no original-v1 prevention claim is made.
 
 Final LP-04 fault cohort at `f3e05eb`: one run, all phases, six lifetimes and
@@ -1362,8 +1362,8 @@ First designated LP-04 integration review at `1050bf2` returned BLOCKED on two
 findings (permanent latching on a definitive mint denial with no reusable-path
 controller-loss proof; unexecuted renewal/disable native closure). Corrected at
 `11ce263` with refresh-once/retry-once and new native proofs; medium/high
-findings recorded in LIMITATIONS/Future Work. Final full cohort, unit suite and
-second designated review of the new head are required before merge.
+findings recorded in LIMITATIONS/Future Work. Later heads were re-reviewed and
+merged as PR52; this paragraph is historical.
 
 Post-correction final LP-04 fault cohort at `48ad9f3` (all eight phases, six
 lifetimes, 100 trials) is 20/20 checks PASS, capture
