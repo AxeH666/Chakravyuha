@@ -301,22 +301,35 @@ def main():
             deadline = time.monotonic() + .35
             with psycopg.connect(**admin, autocommit=True) as db:
                 while time.monotonic() < deadline:
-                    rows = db.execute('SELECT pid,pg_blocking_pids(pid) FROM pg_stat_activity WHERE %s=ANY(pg_blocking_pids(pid))', (blocker,)).fetchall()
+                    rows = db.execute('SELECT pid,pg_blocking_pids(pid),EXTRACT(EPOCH FROM query_start)::double precision FROM pg_stat_activity WHERE %s=ANY(pg_blocking_pids(pid))', (blocker,)).fetchall()
                     if rows:
                         report.setdefault('native_waits', []).append({'blocker': blocker, 'blocked': rows, 'observed_ns': time.monotonic_ns()})
-                        return True
+                        return rows
                     time.sleep(.005)
             return False
         c = login()
         with psycopg.connect(**admin) as holding, concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
             holding.execute('SELECT id FROM sessions.families WHERE id=%s FOR UPDATE', (c['family'],))
+            with psycopg.connect(**admin) as expiry_db:
+                expires = expiry_db.execute("UPDATE sessions.credentials SET expires_at=clock_timestamp()+interval '0.2 second' "
+                    "WHERE family=%s RETURNING EXTRACT(EPOCH FROM expires_at)::double precision", (c['family'],)).fetchone()[0]
             future = pool.submit(lambda: denied(lambda: use(c)))
             observed = wait_for_blocker(holding.info.backend_pid)
-            # Set expiry in the past while the family lock still blocks the
-            # credential check. Commit both changes before releasing the wait.
-            holding.execute("UPDATE sessions.credentials SET expires_at=clock_timestamp()-interval '1 second' WHERE family=%s", (c['family'],))
+            # Let real database time cross a future expiry while still blocked.
+            # Both native timestamps are retained: a statement-start-time check
+            # would incorrectly accept this credential after the lock wait.
+            deadline = time.monotonic() + .3
+            with psycopg.connect(**admin, autocommit=True) as observer:
+                while True:
+                    released_after = observer.execute('SELECT EXTRACT(EPOCH FROM clock_timestamp())::double precision').fetchone()[0]
+                    if released_after >= expires or time.monotonic() >= deadline:
+                        break
+                    time.sleep(.005)
+            report['expiry_wait'] = {'expires_epoch_s': expires, 'release_epoch_s': released_after,
+                                    'blocked': observed}
             holding.commit()
-            check('expiry_after_observed_lock_wait', observed and future.result(timeout=2))
+            check('expiry_after_observed_lock_wait', bool(observed) and all(row[2] < expires for row in observed)
+                  and released_after >= expires and future.result(timeout=2))
 
         for phase, name in (('after_intent', 'revoke_waits_for_issuance_guard'),
                             ('before_transit', 'revoke_waits_for_transit_guard'),

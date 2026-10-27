@@ -73,6 +73,15 @@ class CaptureTests(unittest.TestCase):
         with self.assertRaises(AssertionError):
             verify(self.path)
 
+    def test_post_run_audit_rejects_other_fixture(self):
+        fixture = self.path / 'fixture'
+        fixture.mkdir()
+        (fixture / 'manifest.json').write_text(json.dumps({'project': 'other', 'instance': 'other'}))
+        self.report['fixture'] = {'project': 'owned', 'instance': 'owned'}
+        self.write()
+        with self.assertRaises(AssertionError):
+            verify(self.path, fixture)
+
 
 if __name__ == '__main__':
     unittest.main()

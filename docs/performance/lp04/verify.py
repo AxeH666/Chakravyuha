@@ -1,5 +1,6 @@
 """Verify signed native capture and emit a redacted component-only summary."""
 import argparse
+from collections import Counter
 import hashlib
 import json
 import math
@@ -21,7 +22,7 @@ def stats(values):
             'max_ms': max(values)}
 
 
-def verify(directory):
+def verify(directory, fixture=None):
     directory = Path(directory)
     key = Ed25519PublicKey.from_public_bytes((directory / 'signing.pub').read_bytes())
     def signed(name, domain):
@@ -65,7 +66,20 @@ def verify(directory):
                    terminal_retirement_ms=report.get('terminal_retirement_ms'),
                    paired_terminal_retirement_ms=report.get('paired_terminal_retirement_ms'),
                    new_family_lifecycle=report.get('new_family_lifecycle'),
+                   runtime=report.get('runtime'), postgres_durability=report.get('postgres_durability'),
+                   expiry_wait=report.get('expiry_wait'),
                    groups=[])
+    if fixture:
+        fixture = Path(fixture)
+        identity = json.loads((fixture / 'manifest.json').read_bytes())
+        assert all(identity[k] == report['fixture'][k] for k in ('project', 'instance'))
+        assert hashlib.sha256((fixture / 'vault.hcl').read_bytes()).hexdigest() == report['vault_config_sha256']
+        audit = (fixture / 'vault-audit/audit.jsonl').read_bytes()
+        entries = [json.loads(line) for line in audit.splitlines()]
+        summary['audit_observation'] = {'sha256': hashlib.sha256(audit).hexdigest(), 'entries': len(entries),
+            'request_paths': dict(sorted(Counter(e['request']['path'] for e in entries if e['type'] == 'request').items())),
+            'basis': 'Post-run extraction from stopped owned fixture, matched project/instance/config; '
+                     'audit bytes were not included in the original signed capture. Preserve this hash with the fixture archive.'}
     for cohort in ('paired', 'low_rate', 'new_family'):
         for block in (range(3) if cohort == 'paired' else (None,)):
             for action in ('encrypt', 'decrypt'):
@@ -94,8 +108,9 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('capture')
     parser.add_argument('--output')
+    parser.add_argument('--fixture', help='optional stopped fixture for explicitly post-run audit extraction')
     args = parser.parse_args()
-    result = json.dumps(verify(args.capture), indent=2) + '\n'
+    result = json.dumps(verify(args.capture, args.fixture), indent=2) + '\n'
     if args.output:
         Path(args.output).write_text(result)
     else:

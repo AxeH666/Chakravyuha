@@ -1,0 +1,189 @@
+# LP-04 credential decision dossier — 27 October 2026
+
+**Disposition: isolated experiment complete; normal-path adoption NOT APPROVED.**
+PA-07 remains OPEN. This document supplies a concrete trade-off for designated
+review and owner decision; it does not change the locked specification.
+The product continues to use one-use Vault grants. LP-05–07 remain authorized.
+
+## What the experiment establishes
+
+CONFIRMED at executable revision `af2b2553235901a780c6618443f67b631780cc51`:
+33 native component checks and **382/382 scheduled measurements succeeded**,
+with zero failures or unexecuted attempts. Six observations spaced 31 seconds
+apart spanned **155.305 seconds**, crossing five complete credential lifetimes.
+All inventoried candidate handles were natively closed; the three exact owned
+containers and their networks were removed. Source remained frozen.
+The [machine-readable result](results.json) includes per-block/action p50/p95/
+p99/max, denominators, lifecycle costs and verification provenance.
+
+The owner-controlled process used the existing registry, fresh native OPA and
+the existing Vault TLS pool. Container budgets were Vault 1 CPU/512 MiB,
+PostgreSQL 0.5 CPU/256 MiB and OPA 0.5 CPU/128 MiB; the host experiment process
+had no additional CPU quota. This is the WSL2/Docker Desktop environment,
+not a standard-Linux counterfactual or equal-resource full-product comparison.
+PostgreSQL reported `fsync`, `synchronous_commit` and `full_page_writes` on.
+Vault used the pinned non-dev Raft fixture with audit logging. A separately
+labelled post-run extraction retained **6,294 audit entries** and its SHA-256;
+the audit file was not part of the original signed capture.
+
+## Measured benefit and cold costs
+
+Three alternating blocks each contained 30 encryption and 30 decryption calls
+per variant. The one-use reference measures issuance, Transit and verified
+closure plus common live guard/OPA/audits. It does **not** reproduce the entire
+old ResourceAccess journal, native business effect or HTTP request path.
+Neither variant measures all three product policy boundaries. These are
+component timings, not the original six-route benchmark or G16.
+
+| Component operation | Block | One-use total p95, ms | Reuse total p95, ms |
+|---|---:|---:|---:|
+| Encrypt | 1 | 104.21 | 42.64 |
+| Decrypt | 1 | 120.79 | 81.21 |
+| Encrypt | 2 | 102.09 | 49.34 |
+| Decrypt | 2 | 113.72 | 79.49 |
+| Encrypt | 3 | 94.92 | 50.88 |
+| Decrypt | 3 | 102.84 | 94.31 |
+
+Mean one-use Vault lifecycle cost was **45.340 ms**. Reuse credential work plus
+Transit averaged **2.443 ms**, including the two initial issuances encountered
+in the paired cohort (178 warm requests, two first uses). That reuse category
+also includes inventory SQL, so it is not labelled exclusive Vault time.
+The paired cohort's terminal retirement cost was **112.220 ms**; allocating it
+across its 180 candidate requests raises the lifecycle mean to **3.067 ms**,
+about **93.2% below this component's one-use reference**. This supports the
+proposed halving experiment criterion for repeated use. It is not a subtraction
+from historical p95 or a forecast of application latency.
+
+The lifecycle cost is substantial when reuse is scarce:
+
+| Candidate cohort | Count | Total mean, ms | Total p95/max, ms |
+|---|---:|---:|---:|
+| Low-rate encrypt, each after expiry | 6 | 158.61 | 193.37 |
+| Low-rate decrypt, each after expiry | 6 | 93.70 | 114.91 |
+| First encrypt of a new family | 10 | 89.57 | 97.05 |
+
+The first operation of each low-rate cycle retires both expired action slots,
+so encryption pays that shared retirement in this fixed order. New-family
+login averaged **10.501 ms** separately; verified family revocation/retirement
+averaged another **86.649 ms** after the first protected call. Final low-rate
+inventory retirement took **121.415 ms**. None of these costs disappeared into
+warmup. Exact ciphertext verification runs after each timed encryption in both
+variants, with its observer cost recorded separately. These closed-loop timings
+do not establish throughput. A 20% new-family product workload is NOT TESTED.
+
+**No 10–20 ms or 30 ms product claim is supported.** Even the warm component
+results above are not within those p95 targets. End-to-end effects, scheduler
+contention and the other product categories require the actual integrated run.
+
+## Concrete threat delta
+
+CONFIRMED: a copied one-use encryption token performed one operation and then
+received 403 on replay. A copied reusable token performed repeated operations.
+Using the copied decrypt token with either an application or decoy TLS
+certificate on the reachable owner test endpoint returned the exact synthetic
+plaintext on **three consecutive calls per certificate**. The corresponding
+encrypt calls also succeeded. After family revocation completed native handle
+closure, all tested copied tokens returned 403.
+
+This is an explicit threat simulation with an already-copied internal bearer
+and a reachable Vault endpoint. It does not show that an app can obtain the
+token normally, or that a deployed decoy network can reach Vault. Conversely,
+mTLS by itself does not bind this bearer to its original executor certificate.
+Family/epoch metadata is correlation, not a Vault-native session check.
+Until verified revocation or expiry, selective token theft permits repeated
+operations on that exact resource/action, including later ciphertext versions
+under the same key. No decrypt key, export, administration or child-minting
+privilege was granted. Cross-resource/action and cross-issuer tests were denied
+against reachable positive controls.
+
+The candidate lifetime is at most 30 seconds with no renewal. TTL limits the
+exposure window but is **not** the containment mechanism. A Vault outage during
+closure leaves the inventory unresolved and admission unavailable. A lost
+issuance response requires revoking the recorded parent and its descendants,
+which can disrupt unrelated families using that issuer. Successful inventory
+closure requires native absence checks with live lookup positive controls.
+
+The reviewer must explicitly assess the relationship to locked §22.2 (current
+authorization for sensitive operations), §22.4–5 (decoy separation and scoped
+decrypt authority), D06/D07 and the zero-forbidden-decrypt requirements. This
+experiment does **not** adjudicate a scope exception. If the delta conflicts
+with a locked outcome, ordinary PA-07 approval alone cannot rewrite that
+outcome: require an explicit versioned scope decision or reject the protocol.
+
+## Recovery proof and its limits
+
+Native checks cover durable issuance intent, unknown child recovery through its
+parent, committed accessor recovery, repeated terminal closure, registry fence
+ordering, renewal, controller replacement/loss, expiry, Vault outage, tampered
+ciphertext, bounded inventory and simultaneous legitimate families. Actual
+`pg_blocking_pids` observations establish that family revocation waits while
+the issuance, pre-Transit and caller output scopes hold the guard. Credential
+expiry is denied after an observed family-lock wait.
+
+Fault hooks interrupt actual native operations at documented boundaries; they
+do not claim real OS process kills or packet-loss injection. The restart check
+discards process-local token memory and reconstructs the manager against the
+persisted journal. The prototype has one host, a shared OS lease path, one
+active lifecycle operation, eight admitted callers, eight families and 32 live
+slots. It is not a multi-host failover or product capacity design. Operators must
+use the same fixture lease path; no distributed lease claim is made.
+
+Self-review found that the original capacity rejection incorrectly latched
+global unavailability. This was fixed before the final cohort: a ninth family
+is refused while all eight existing families remain usable with their warm
+credentials. Earlier successful captures did not assert that continuity and
+are not cited as proof of the corrected capacity behavior.
+
+## Remaining adoption conditions and rollback
+
+Before enabling reuse in the normal path, complete all of the following:
+
+1. Owner decision on the specific replay exposure, designated reviewer
+   assessment, and a versioned scope decision if required by the locked scope.
+2. Integrate the bounded inventory with ResourceAccess, session renewal,
+   principal/family revocation, resource reconciliation, response verification,
+   broker consumers and backup/recovery. Keep native one-use DB capabilities,
+   effect/receipt binding and all three fresh policy boundaries.
+3. Version evidence to distinguish operation completion from credential
+   closure. Do not redefine historical `vault_closed=true`. Prove the actual
+   output fence through the last byte and validate ciphertext against receipts.
+4. Run actual executor crash/restart, ambiguous network reply, in-flight
+   issuance/Transit revocation, application/decoy network isolation and the
+   original required containment trial counts. Retain every unknown/failure.
+5. Measure the integrated six routes, first/refresh and declared mixed-family
+   loads; size finite inventory/queues without compromising legitimate work.
+
+Experimental rollback was exercised by closing inventoried handles with live
+positive controls before exact fixture teardown. For eventual product rollback,
+stop new candidate admission, drain/fence registered operations, revoke and
+independently verify all inventory, then switch source/configuration. Preserve
+the additive schema and historical evidence. Any unknown closure keeps the
+fixture unavailable; Git revert alone is not credential revocation.
+
+**Engineering recommendation:** retain the one-use default while the designated
+reviewer assesses this dossier. Reuse materially reduces repeated credential
+work, but adoption is a distinct security decision and the integration checks
+above remain mandatory. Safe LP-05/06 and final honest LP-07 qualification may
+continue without adopting it. G16 remains FAIL; full PoC acceptance INCOMPLETE.
+
+## Provenance and retained attempts
+
+Raw captures are under the private `latency-program-20261026` evidence directory;
+fixture archives retain the original state-path mapping before worktree removal.
+The verifier checks signatures, artifact hashes, planned rows and denominators.
+Signatures establish same-custody integrity, not independent custody.
+
+| Capture suffix | Executable revision | Observed result / limitation |
+|---|---|---|
+| `121c2c79cdb54fdd8abdb3c28aff777a` | `46dec6b` | Readiness erroneously expected an absent session HTTP server; 50 not started, zero measured, exact cleanup verified |
+| `ecfbf12623dd4004bef6360f32cabf8e` | `063baa4` | Smoke: 30 checks, 50/50 measured, zero failures; predates additional oracles/renewal tests |
+| `ef8c98cb349d459e993be2968448399c` | `7e277ad` | Exploratory component schedule: 33 checks, 382/382, zero failures; capacity continuity not asserted |
+| `55af530a1cb44f0080013bcaf16b2624` | `7268763` | Repeated component schedule: 33 checks, 382/382, zero failures; decrypt theft and retirement accounting added; capacity continuity not asserted |
+| `5537ae6e5d954f0eabfdb1e7f3164221` | `af2b255` | Final component schedule: 33 strengthened checks, 382/382, zero failures, complete cleanup; numbers above use this capture only |
+
+All prior captures remain private and verifiable. The last two prior cohorts
+support repeatability of the mechanism, not qualification of final product
+behavior. Existing repository suite: **470 PASS in 103.446 s**, with unchanged
+product/test sources. Focused experiment/verifier suite: **12 PASS**. Public
+summary generation and this dossier followed the frozen native run; no product
+runtime source, tests, configuration or locked requirements were changed.
