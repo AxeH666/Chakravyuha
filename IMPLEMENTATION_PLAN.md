@@ -1353,3 +1353,7 @@ These are component-level native proofs, not full acceptance. G16 remains FAIL,
 LP-02's pool-margin gate FAILED, LP-07 NOT STARTED, and independent review of the
 final pushed head is still required before any merge. Accepted 30-second replay
 exposure remains under v1.2; no original-v1 prevention claim is made.
+
+Final LP-04 fault cohort at `f3e05eb`: one run, all phases, six lifetimes and
+100 trials, capture `lp04-native-04e3cf42d1da43ecb5f701281ff06ad3`, 16/16 checks
+PASS, 903 protected fault-cohort attempts, cleanup/source freeze verified.

@@ -316,3 +316,15 @@ for at most 30 seconds, closing any partial local pools between attempts; it
 never serves before recovery completes and still fails closed after the bound.
 The expected sealed-Vault cold readiness failure is unchanged because that path
 raises a non-transient `RuntimeFailure`.
+
+## Single full native fault cohort — `f3e05eb`
+
+One run executed every phase together: `--lifetimes 6 --trials 100`, capture
+`lp04-native-04e3cf42d1da43ecb5f701281ff06ad3`. Result PASS with all 16 checks
+true, exact owned cleanup verified and the source freeze unchanged. It observed
+903 protected fault-cohort attempts, 12/12 bounded token metadata rows, 100/100
+post-closure copied-token denials, five independently verified family closures
+(264–401 ms), both real `SIGKILL` cases recovered, the 32-family overflow refused
+without inventory growth, and six timepoints across five lifetimes to 155.18 s.
+This remains a fault cohort: its observer timings are not headline latency and
+it does not clear G16, LP-02's pool margin, LP-07 or full acceptance.
