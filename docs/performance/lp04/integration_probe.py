@@ -445,11 +445,12 @@ class Integration(Probe):
             (self.observer/'release').touch(mode=0o600)
             response=request.result(timeout=5);renewed=renew.result(timeout=5)
         old=self.decrypt(witness['token'])
+        # Capture old-epoch rows before the replacement epoch mints its handle.
+        with self.registry.connect() as db:
+            rows=db.execute('SELECT phase,closed_at FROM sessions.crypto_handles '
+                'WHERE family=%s AND epoch=%s',(credential['family'],credential['epoch'])).fetchall()
         newcred=dict(renewed[1]) if renewed[0]==200 else {}
         status2,value2,_=self.call('user-a','customer_a',credential=newcred,test='renewal_race_new_epoch')
-        with self.registry.connect() as db:
-            rows=db.execute('SELECT phase,closed_at FROM sessions.crypto_handles WHERE family=%s',
-                (credential['family'],)).fetchall()
         self.report['renewal_race']={'blocked':blocked,'held_output_status':response[0],
             'renew_status':renewed[0],'epoch':newcred.get('epoch'),'old_token_status':old[0],
             'all_closed':bool(rows) and all(r['phase']=='closed' and r['closed_at'] for r in rows),
@@ -468,7 +469,8 @@ class Integration(Probe):
             self.event(event2)
             disable=worker.submit(session_lab.request,self.manifest,'POST','/disable',
                 body={'principal':'user-b'},identity='operator')
-            self._wait_blocked('%UPDATE sessions.families SET state=%')
+            # Principal disable locks the principal row before the families.
+            self._wait_blocked('%UPDATE sessions.principals SET enabled=%')
             blocked2=not disable.done()
             (self.observer/'release').touch(mode=0o600)
             response2=request.result(timeout=5);disabled=disable.result(timeout=5)
