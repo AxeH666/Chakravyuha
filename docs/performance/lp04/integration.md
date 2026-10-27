@@ -195,3 +195,22 @@ aggregate token exposure bound; it does not broaden any token's ACL or TTL.
 No new capacity claim is made until native testing. No failed request is retried
 or omitted from the original capture `12f0c441501047848a07f455bd4dec3e`.
 The subsequent fresh cohort tests this revised finite inventory.
+
+At `3881314`, the next reduced run reached complete deployment restart with
+64 checks passed, 195 observations and only the two deliberately induced
+Vault-outage 503s. The 24 measured requests (12 protected, 12 baseline) had
+mixed p95 70.331/6.427 ms: exploratory only, G16 FAIL, no matched before/after
+or final latency claim. The suite then failed readiness on a sealed-Vault
+restart: new startup inventory closure cannot run until explicit unseal. The
+regression now retains that cold readiness failure, verifies sealed state,
+explicitly unseals and restarts the exact owned executor before checking data
+and revoked-family outcomes. It does not serve protected output before native
+recovery. Signed capture `4ca5b5acfd0746b298ae1fc6fcd0422a`, artifacts, source
+freeze and exact cleanup were verified. A native controller connection-limit
+warning from the host reference probe is retained; no role limit was widened.
+
+The repeated-revocation cohort now keeps one concurrent legitimate family
+across all trials instead of accumulating a new unretired benign family per
+trial. It still creates/revokes a distinct target family each trial and retains
+every legitimate response and all original trial counts. New-family churn is
+a separate required cohort; this change is not a cold-latency claim.

@@ -101,13 +101,16 @@ def pooled_vault_authority(p):
 def repeated_revocations(p, trials):
     p.report['phase'] = 'actual_inflight_revocations'
     rows = p.report['resource_revocation_trials'] = []
+    # One concurrently active legitimate family spans the trials. Creating a
+    # fresh unrelated family on every iteration without retiring it measures
+    # inventory churn, a separate explicitly bounded cohort.
+    benign = p.login('user-b')
     with psycopg.connect(**business_lab.db_config(p.manifest), autocommit=True) as barrier, \
          psycopg.connect(**evidence_lab.db_config(p.manifest, 'postgres'), autocommit=True) as control:
         try:
             with ThreadPoolExecutor(max_workers=3) as workers:
                 for trial in range(trials):
                     credential = p.login('user-a')
-                    benign = p.login('user-b')
                     method = 'GET' if trial % 2 else 'PUT'
                     barrier.execute('BEGIN')
                     barrier.execute("SELECT resource FROM business.records WHERE resource='customer_a' FOR UPDATE")
@@ -350,10 +353,29 @@ def lifecycle(p):
     drain(p)
     p.previous_runtime_logs = runtime_logs(p)
     business_lab.stop(p.manifest)
-    resource_lab.start(p.manifest)
+    restart_failure = None
+    try:
+        resource_lab.start(p.manifest)
+    except runtime.RuntimeFailure as exc:
+        if not p.manifest.get('credential_protocol'):
+            raise
+        # Reusable authority must be recovered before readiness. A sealed
+        # Vault cannot provide that native proof; retain this cold failure.
+        restart_failure = type(exc).__name__
+        p.previous_runtime_logs += '\n' + runtime_logs(p)
     health = Client(p.manifest).call('GET', 'sys/health')[1]
     p.checks['complete_deployment_restart_never_auto_unseals_vault'] = health.get('initialized') is True and health.get('sealed') is True
+    if restart_failure and not p.checks['complete_deployment_restart_never_auto_unseals_vault']:
+        raise runtime.RuntimeFailure('restart failed outside the expected sealed dependency state')
+    p.report['cold_restart'] = {'initial_readiness_failure': restart_failure,
+        'vault_observed_sealed': health.get('sealed'), 'automatic_unseal': False}
     vault_lab.unseal(p.manifest)
+    if restart_failure:
+        # Explicit owner recovery, not automatic unseal or accepting requests
+        # before inventory closure. Verify exact ownership before restarting.
+        authorizer = container(p, 'authorizer')
+        runtime.run('docker', 'restart', authorizer)
+        resource_lab.start(p.manifest)
     p.login('user-a')
     wait_for(lambda: p.call('user-a', 'customer_a', test='deployment_restart_readiness')[0] == 200, 15)
     status, value, _ = p.call('user-a', 'customer_a', test='deployment_restart_retained_data')
