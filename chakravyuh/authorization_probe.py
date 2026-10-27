@@ -15,6 +15,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 from chakravyuh import authorization_lab as lab, evidence_lab, runtime, session_lab
 from chakravyuh.authorization import PATHS, tls_context
 from chakravyuh.evidence import verify
+from chakravyuh.sessions import fingerprint
 
 GRANTS = {"user-a": {"customer_a", "billing_a"}, "user-b": {"customer_b", "billing_b"},
           "service-a": {"customer_a", "customer_b", "config_a"},
@@ -117,6 +118,44 @@ def integration():
             for identity in ("client", "service-a", "drona") for method, path in (("POST", "/v1/data/chakra/decision"), ("PUT", "/v1/policies/attack"), ("PUT", "/v1/data")))
         checks["trusted_query_client_cannot_mutate_policy"] = call("PUT", "/v1/data", identity="authorizer", **query_args)[0] in (401, 403)
         checks["policy_unchanged_after_mutation_attempts"] = call("POST", "/v1/data/chakra/decision", identity="authorizer", **query_args)[1]["result"] == {"allow": True, "revision": report["policy_revision"]}
+        # LP-03 server-side live-lock function: native definition/grant evidence
+        # and a direct positive/negative call. No token or digest is recorded.
+        with psycopg.connect(**evidence_lab.db_config(manifest, "postgres"), autocommit=True) as admin:
+            function = admin.execute(
+                "SELECT p.prosecdef, pg_get_userbyid(p.proowner), p.proconfig, p.proacl "
+                "FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace "
+                "WHERE n.nspname='sessions' AND p.proname='lock_identity' "
+                "AND pg_get_function_identity_arguments(p.oid)='p_digest text, p_exclusive boolean'").fetchone()
+            checks["lock_identity_present_once"] = function is not None and admin.execute(
+                "SELECT count(*) FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace "
+                "WHERE n.nspname='sessions' AND p.proname='lock_identity'").fetchone()[0] == 1
+            checks["lock_identity_is_security_invoker"] = function is not None and function[0] is False
+            checks["lock_identity_owned_by_session_service"] = function is not None and function[1] == "session_service"
+            checks["lock_identity_pins_search_path"] = function is not None and (function[2] or []) == ["search_path=pg_catalog"]
+            privileges = function is not None and admin.execute(
+                "SELECT has_function_privilege('session_service','sessions.lock_identity(text,boolean)','EXECUTE'), "
+                "has_function_privilege('evidence_writer','sessions.lock_identity(text,boolean)','EXECUTE')").fetchone()
+            checks["lock_identity_execute_granted_only_to_service"] = privileges == (True, False)
+            checks["lock_identity_execute_is_not_public"] = function is not None and all(
+                not entry.startswith("=") for entry in (function[3] or []))
+        registry = session_lab.registry(manifest)
+        digest = fingerprint(token)
+        with registry.connect() as connection:
+            live = connection.execute("SELECT principal, role, session, family, epoch "
+                                      "FROM sessions.lock_identity(%s,false)", (digest,)).fetchone()
+            checks["lock_identity_positive_control_returns_live_identity"] = (
+                live is not None and live["principal"] == "user-a" and live["role"] == "user")
+            try:
+                connection.execute("SELECT * FROM sessions.lock_identity(%s,false)", ("f" * 64,))
+                checks["lock_identity_denial_uses_sqlstate_28000"] = False
+            except psycopg.Error as exc:
+                checks["lock_identity_denial_uses_sqlstate_28000"] = exc.sqlstate == "28000"
+        with psycopg.connect(**evidence_lab.db_config(manifest, "evidence_writer"), autocommit=True) as writer:
+            try:
+                writer.execute("SELECT * FROM sessions.lock_identity(%s,false)", ("f" * 64,))
+                checks["evidence_writer_cannot_call_lock_identity"] = False
+            except psycopg.Error as exc:
+                checks["evidence_writer_cannot_call_lock_identity"] = exc.sqlstate == "42501"
         # Exercise COMMIT failures through the actual pooled HTTP execution path.
         with psycopg.connect(**evidence_lab.db_config(manifest, "postgres"), autocommit=True) as admin:
             admin.execute("""CREATE FUNCTION sessions.reject_guard_commit() RETURNS trigger LANGUAGE plpgsql AS $$

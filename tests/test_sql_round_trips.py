@@ -1,12 +1,13 @@
 """LP-03 SQL round-trip fusion tests with executor-internal fakes.
 
-These pin the statement shape (one durable audit INSERT, one combined
-credential/family-expiry read). They are control-flow tests, not native
-evidence; the native regressions are recorded separately.
+These pin the statement shape (one durable audit INSERT, one server-side
+live-lock call). They are control-flow tests, not native evidence; the native
+regressions are recorded separately.
 """
 import unittest
-from datetime import datetime, timezone
 from types import SimpleNamespace
+
+import psycopg
 
 from chakravyuh.sessions import Denied, Registry, fingerprint
 from runtime import authorization_server
@@ -24,11 +25,16 @@ class Result:
 
 
 class Connection:
-    def __init__(self, rows, log):
+    def __init__(self, rows, log, function_row=None, function_error=None):
         self.rows, self.log = rows, log
+        self.function_row, self.function_error = function_row, function_error
 
     def execute(self, query, params=()):
         self.log.append(("execute", " ".join(query.split()), params))
+        if "sessions.lock_identity" in query:
+            if self.function_error is not None:
+                raise self.function_error
+            return Result(self.function_row)
         for marker, row in self.rows:
             if marker in query:
                 return Result(row)
@@ -45,25 +51,19 @@ class FakeRegistry:
     instance = "inst-1"
     audit = staticmethod(Registry.audit)
 
-    def __init__(self, rows=(("sessions.audit", None),)):
+    def __init__(self, rows=(("sessions.audit", None),), function_row=None, function_error=None):
         self.rows, self.log = list(rows), []
+        self.function_row, self.function_error = function_row, function_error
 
     def connect(self):
-        return Connection(self.rows, self.log)
+        return Connection(self.rows, self.log, self.function_row, self.function_error)
 
 
-def locked_rows(*, family_unexpired=True, credential_unexpired=True, family_state="active"):
-    return [
-        ("FROM sessions.credentials c JOIN sessions.families f",
-         {"family": FAMILY, "principal": "user-a"}),
-        ("FROM sessions.principals", {"id": "user-a", "enabled": True, "epoch": 1, "role": "user"}),
-        ("FROM sessions.families", {"id": FAMILY, "principal": "user-a", "principal_epoch": 1,
-                                    "epoch": 1, "state": family_state,
-                                    "expires_at": datetime.now(timezone.utc)}),
-        ("FROM sessions.credentials",
-         {"unexpired": credential_unexpired, "family_unexpired": family_unexpired,
-          "revoked": False, "epoch": 1, "csrf_digest": fingerprint("c" * 64), "id": "sess-1"}),
-    ]
+def identity_row(**overrides):
+    row = {"principal": "user-a", "role": "user", "session": "sess-1",
+           "family": FAMILY, "epoch": 1, "csrf_digest": fingerprint("c" * 64)}
+    row.update(overrides)
+    return row
 
 
 class AuditFusionTests(unittest.TestCase):
@@ -80,9 +80,9 @@ class AuditFusionTests(unittest.TestCase):
         self.assertNotIn("UPDATE", query)
         self.assertNotIn("COALESCE", query)
 
-    def test_context_absent_keeps_the_original_statement_and_schema(self):
+    def test_context_absent_keeps_the_five_column_statement(self):
         registry = FakeRegistry()
-        registry.audit(registry.connect(), "negative_probe", "denied", 401, "deny")
+        Registry.audit(registry.connect(), "negative_probe", "denied", 401, "deny")
         self.assertEqual(len(registry.log), 1)
         _, query, params = registry.log[0]
         self.assertNotIn("context", query)
@@ -104,34 +104,53 @@ class AuditFusionTests(unittest.TestCase):
 
 
 class LockedReadTests(unittest.TestCase):
-    def test_locked_reads_four_statements_without_a_separate_expiry_query(self):
-        registry = FakeRegistry(locked_rows())
+    def test_guarded_lookup_is_one_server_side_call(self):
+        registry = FakeRegistry(function_row=identity_row())
         with registry.connect() as connection:
             identity = Registry._locked(None, connection, TOKEN)
-        self.assertEqual(identity["principal"], "user-a")
-        self.assertEqual(len(registry.log), 4)
-        self.assertFalse(any("SELECT %s > clock_timestamp()" in q for _, q, _ in registry.log))
-        _, query, params = registry.log[3]
-        self.assertIn("%s::timestamptz>clock_timestamp() AS family_unexpired", query)
-        self.assertEqual(params[1], fingerprint(TOKEN))
+        self.assertEqual(identity, {"principal": "user-a", "role": "user", "session_id": "sess-1",
+                                    "family": FAMILY, "epoch": 1})
+        self.assertEqual(len(registry.log), 1)
+        _, query, params = registry.log[0]
+        self.assertIn("sessions.lock_identity", query)
+        self.assertEqual(params, (fingerprint(TOKEN), False))
 
-    def test_expired_family_is_still_denied_by_the_combined_recheck(self):
-        registry = FakeRegistry(locked_rows(family_unexpired=False))
+    def test_mutation_requests_the_exclusive_lock(self):
+        registry = FakeRegistry(function_row=identity_row())
+        with registry.connect() as connection:
+            Registry._locked(None, connection, TOKEN, exclusive=True)
+        self.assertEqual(registry.log[0][2], (fingerprint(TOKEN), True))
+
+    def test_no_identity_row_is_denied(self):
+        registry = FakeRegistry(function_row=None)
         with registry.connect() as connection:
             with self.assertRaisesRegex(Denied, "credential denied"):
                 Registry._locked(None, connection, TOKEN)
 
-    def test_expired_credential_is_denied(self):
-        registry = FakeRegistry(locked_rows(credential_unexpired=False))
+    def test_sqlstate_28000_maps_to_denied(self):
+        error = psycopg.errors.InvalidAuthorizationSpecification("credential denied")
+        registry = FakeRegistry(function_error=error)
         with registry.connect() as connection:
             with self.assertRaisesRegex(Denied, "credential denied"):
                 Registry._locked(None, connection, TOKEN)
 
-    def test_inactive_family_is_denied(self):
-        registry = FakeRegistry(locked_rows(family_state="revoking"))
+    def test_other_database_errors_are_not_turned_into_denials(self):
+        registry = FakeRegistry(function_error=psycopg.OperationalError("outage"))
         with registry.connect() as connection:
-            with self.assertRaisesRegex(Denied, "credential denied"):
+            with self.assertRaises(psycopg.OperationalError):
                 Registry._locked(None, connection, TOKEN)
+
+    def test_csrf_is_still_compared_in_python(self):
+        registry = FakeRegistry(function_row=identity_row())
+        with registry.connect() as connection:
+            with self.assertRaisesRegex(Denied, "CSRF denied"):
+                Registry._locked(None, connection, TOKEN, csrf="d" * 64)
+
+    def test_matching_csrf_is_accepted(self):
+        registry = FakeRegistry(function_row=identity_row())
+        with registry.connect() as connection:
+            identity = Registry._locked(None, connection, TOKEN, csrf="c" * 64)
+        self.assertEqual(identity["session_id"], "sess-1")
 
 
 if __name__ == "__main__":

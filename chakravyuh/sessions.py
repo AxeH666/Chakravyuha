@@ -91,31 +91,22 @@ class Registry:
 
     def _locked(self, connection, token, *, exclusive=False, csrf=None):
         hashed = fingerprint(token)
-        identity = connection.execute("SELECT c.family,f.principal FROM sessions.credentials c "
-                                      "JOIN sessions.families f ON f.id=c.family WHERE c.digest=%s", (hashed,)).fetchone()
-        if not identity:
+        # One server-side function performs the same live principal -> family
+        # lock order, re-reads and post-wait expiry checks in the caller's own
+        # transaction. It is SECURITY INVOKER, so it adds no privilege; a
+        # deniable credential state is its only 28000 error and database
+        # failures still propagate as unavailable (fail closed).
+        try:
+            row = connection.execute("SELECT * FROM sessions.lock_identity(%s,%s)",
+                                     (hashed, exclusive)).fetchone()
+        except psycopg.errors.InvalidAuthorizationSpecification:
+            raise Denied("credential denied") from None
+        if row is None:
             raise Denied("credential denied")
-        # All operations use principal -> family lock order, including disable.
-        principal = connection.execute("SELECT * FROM sessions.principals WHERE id=%s FOR SHARE", (identity["principal"],)).fetchone()
-        lock = "FOR UPDATE" if exclusive else "FOR SHARE"
-        family = connection.execute("SELECT * FROM sessions.families WHERE id=%s " + lock,
-                                    (identity["family"],)).fetchone()
-        # The final family-expiry re-check rides in the credential statement so
-        # both expiries are judged with database time after the family lock
-        # wait, without a separate round trip.
-        credential = connection.execute(
-            "SELECT *, expires_at>clock_timestamp() AS unexpired, "
-            "%s::timestamptz>clock_timestamp() AS family_unexpired "
-            "FROM sessions.credentials WHERE digest=%s",
-            (family["expires_at"], hashed)).fetchone()
-        if (not principal["enabled"] or principal["epoch"] != family["principal_epoch"]
-                or family["state"] != "active" or not credential["family_unexpired"] or not credential["unexpired"]
-                or credential["revoked"] or credential["epoch"] != family["epoch"]):
-            raise Denied("credential denied")
-        if csrf is not None and not hmac.compare_digest(fingerprint(csrf), credential["csrf_digest"]):
+        if csrf is not None and not hmac.compare_digest(fingerprint(csrf), row["csrf_digest"]):
             raise Denied("CSRF denied")
-        return {"principal": principal["id"], "role": principal["role"], "session_id": credential["id"],
-                "family": family["id"], "epoch": family["epoch"]}
+        return {"principal": row["principal"], "role": row["role"], "session_id": row["session"],
+                "family": row["family"], "epoch": row["epoch"]}
 
     @contextmanager
     def guard(self, token, csrf=None):
