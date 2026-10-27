@@ -12,6 +12,15 @@ PA-01 update,26 October2026: the stored replacement authenticated with HTTP200 a
 
 # Pending owner answers
 
+> **Historical narrative notice, 27 October 2026.** Later sections that
+> describe PA-07 as open or pending, the product as one-use, or LP-04
+> integration as unmerged are historical stages. The owner reversed PA-07;
+> amendment v1.2 merged (PR51) and LP-04 integration merged (PR52,
+> `dd5062d`) under the owner's PA-10(a) decision. Execution amendment v1.1
+> (EA-01) remains the general progress rule, not authority for the LP-04 default. Current
+> status and evidence: `docs/performance/lp04/integration.md`. Full v1.0
+> acceptance remains INCOMPLETE.
+
 26 October2026 PA-01 follow-up: the owner requested deletion of the rejected
 local key before replacement entry. A signed private deletion receipt retains
 its hash and the original401/one-attempt/USD0.008 reservation. The owner then
@@ -198,4 +207,30 @@ and adoption gates. The designated reviewer must assess the amended contract
 and final integrated implementation. No review or native integration PASS is
 implied by the owner's direction. Ordinary development continues without asking
 again for this same risk preference. Any additional material scope change needs
-its own explicit decision. LP-06 is set aside while this change is prioritized.
+its own explicit decision. LP-06 was later refreshed onto merged main and is
+PR53; the earlier set-aside statement is historical.
+
+## PA-10 — LP-04 adoption-gate disposition vs merged reusable default
+
+**Asked:** 27 October 2026. **Affected:** LP-04 (already merged as PR52), LP-06
+PR53, LP-07, amendment v1.2 items 3 and 6, full acceptance.
+
+**Question:** Amendment v1.2 requires the implementation PR to include all seven
+adoption items and says one-use behaviour stays active until the gate is met.
+LP-04 merged with item 3 (native backup/restore inventory closure) and item 6
+(matched full-request one-use vs reuse across first/refresh/churn and LP-07
+counts) **NOT COMPLETE**. The designated reviewer will not accept execution
+amendment v1.1 (EA-01) as authority for that merge because it predates v1.2 and
+covers execution/merge ordering, not a waived revocation proof. Please provide a
+dated, versioned decision: (a) authorize the merged reusable default with items
+3/6 open and keep them failed for full acceptance, or (b) require one-use until
+they are completed (which would reopen the merged LP-04 disposition).
+
+**Answer, 27 October 2026: option (a).** The owner authorized the merged
+reusable default with v1.2 items 3 and 6 open. Both remain FAILED/NOT COMPLETE
+for full acceptance; no gate is waived, the product quota is unchanged, and
+LP-07 remains NOT STARTED.
+
+**Safe to proceed meanwhile:** LP-06 measurement/code, LP-07 harness design,
+documentation, and any work that does not claim the gate passed. No credentials
+belong here. No new provider spending is requested.

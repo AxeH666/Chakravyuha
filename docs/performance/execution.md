@@ -1,5 +1,14 @@
 # Latency program execution record
 
+> **Historical narrative notice, 27 October 2026.** Later sections that
+> describe PA-07 as open or pending, the product as one-use, or LP-04
+> integration as unmerged are historical stages. The owner reversed PA-07;
+> amendment v1.2 merged (PR51) and LP-04 integration merged (PR52,
+> `dd5062d`) under the owner's PA-10(a) decision. Execution amendment v1.1
+> (EA-01) remains the general progress rule, not authority for the LP-04 default. Current
+> status and evidence: `docs/performance/lp04/integration.md`. Full v1.0
+> acceptance remains INCOMPLETE.
+
 26 October 2026 (Asia/Kolkata). **LP-00 harness validated; no optimization measured.**
 
 Owner approved the program in PA-06. LP-04 prototype is authorized, adoption is
@@ -487,14 +496,16 @@ risk conflicting with locked §17.1, §22.2/4–5, §23, §24
 BO-DECRYPT-PATH/BO-ROTATED-CREDENTIAL, §25 and D06/D07. Ordinary PA-07 approval
 is insufficient: reject reuse under the present scope or obtain an explicit
 versioned scope decision naming the accepted exposure and affected outcomes.
-The one-use default remains. See the [dossier](lp04/decision.md).
+The one-use default applied at that stage; LP-04 reuse later merged as PR52. See
+the [dossier](lp04/decision.md).
 
 ## LP-04 closure and LP-05 measured result — 27 October 2026
 
 PR49 research merged at `07b1637`; final designated head `102d1a7` was approved
 for research only, DO NOT ADOPT under locked scope. Exact review/audit and
 cleanup are recorded in IMPLEMENTATION_PLAN and the PR49 final review comment.
-PA-07 has been presented and remains unanswered; the product stays one-use.
+PA-07 was later reversed by the owner and LP-04 merged as PR52; this sentence is
+historical.
 
 LP-05 product `2c590a1`, measurement harness `00370e9`, from main `07b1637`:
 489 unit tests, 14 comparison tests, native 132 Pressure/44 authorization/25
@@ -519,8 +530,8 @@ PA-07's initial rejection was explicitly reversed: prioritize speed and pursue
 the discussed 30-second scoped Vault service-token reuse. Keys remain in Vault.
 The [v1.2 scope amendment](../../CHAKRAVYUH_Credential_Reuse_Amendment_v1.2.md) records
 the precise stolen-bearer replay exception, original-gate conflicts and required
-integration proof. Product semantics are unchanged in this documentation PR;
-independent amended-contract review and final integrated-code review remain.
+integration proof. This paragraph is historical: scope review (PR51) and the
+integrated implementation (PR52) are merged.
 
 LP-05 PR50 merged as `6ed6d8e` after final-head approval of `5896121`.
 [Final review/audit](https://github.com/AxeH666/Chakravyuha/pull/50#issuecomment-6443152888):
@@ -529,20 +540,43 @@ violations. Primary executed checks; reviewer assessed supplied proof. Private
 worktree archive verified 51,723 files / 2,447,549,941 bytes, one symlink and
 metadata for 18 inert sockets. Merged branch/worktree removed, main verified.
 
-LP-06 branch `perf/lp06-capacity` is intentionally preserved UNMERGED at
-`35ec657`, without a PR, while LP-04 resumes from merged main (no stacked PR).
+LP-06 was later refreshed onto merged main and is PR53; the unmerged statement
+is historical.
 Its 19 focused harness tests passed. Reduced smoke at `9b72a59` failed before
 any workload request because an Engine stats identity assertion rejected the
 response: 0/40 planned, INCOMPLETE. Signed capture/source freeze and exact owned
 container/network/build-tag cleanup passed; marker absent. Capture
 `capacity-36637ef7ec444c649bc6c7f884fc6d92` and private fixture state are retained.
 This is a harness failure, not a capacity measurement or product regression.
-LP-06 must be refreshed after LP-04 integration; LP-07 remains unexecuted.
+LP-06 was later refreshed and is PR53; LP-07 remains unexecuted.
 G16 FAIL, LP-02 pool-margin FAILED and full v1.0 acceptance INCOMPLETE remain.
 
 
 27 October2026: scope amendment PR51 merged as `9e7a6a6` after designated review
 of `5c9af96`; three private proof files archived/hash-verified and merged branch/
-worktree removed. Active `perf/lp04-credential-integration` starts from merged main.
-The [pre-edit integration contract/crash table](lp04/integration.md) carries
-all scope-review conditions. Normal product still one-use; no integrated result yet.
+worktree removed. The integrated reusable path then merged as PR52 (`dd5062d`);
+the [integration record](lp04/integration.md) carries the scope conditions and
+final evidence. Full v1.0 acceptance remains INCOMPLETE.
+## 27 October 2026 — LP-04 decision closed; LP-05 merged; LP-06 active
+
+Historical note: this pre-reversal PA-07 rejection is superseded by the owner's
+explicit reversal and merged amendment v1.2 (PR51). LP-04 integration merged as
+PR52. The former rejection text is retained only as history.
+
+PR50 merged as `6ed6d8ee5a4f46af4b8f023425360634083d5eb7` after designated
+final-head approval of `5896121aeb33f2003faa659b0c28b2c5734992b1`.
+The [final review and audit](https://github.com/AxeH666/Chakravyuha/pull/50#issuecomment-6443152888)
+record 42 assistant messages on the PA-09 model, 37 read/25 grep calls, no glob,
+shell, edit, delegation or scope violations. The primary executed verification;
+the reviewer assessed supplied evidence and accepted the bounded limitations.
+The clarified V1–V4 conditions were satisfied with separate product `2c590a1`
+and comparison-harness `00370e9` anchors. Earlier pending-review text is history.
+
+Private worktree state was archived and SHA-256 verified: 51,723 regular files,
+2,447,549,941 bytes, one preserved symlink and metadata for 18 inert Unix sockets.
+Exact owned container/network absence was checked. Main is clean; the merged
+remote/local feature branch and worktree were removed. LP-06 begins from that
+merge to assess finite trusted CPU allocations against mixed-principal demand.
+The finite quota comparison is now complete (PR53); no product quota change is
+claimed. G16 remains FAIL, full
+acceptance INCOMPLETE, and LP-02 pool-margin/LP-07 qualification remain open.

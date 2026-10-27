@@ -1,5 +1,14 @@
 # LIMITATIONS
 
+> **Historical narrative notice, 27 October 2026.** Later sections that
+> describe PA-07 as open or pending, the product as one-use, or LP-04
+> integration as unmerged are historical stages. The owner reversed PA-07;
+> amendment v1.2 merged (PR51) and LP-04 integration merged (PR52,
+> `dd5062d`) under the owner's PA-10(a) decision. Execution amendment v1.1
+> (EA-01) remains the general progress rule, not authority for the LP-04 default. Current
+> status and evidence: `docs/performance/lp04/integration.md`. Full v1.0
+> acceptance remains INCOMPLETE.
+
 Confirmed deviations and unresolved issues that are **not yet resolved**. This is
 separate from `Future Work.md` (deferred *requirements* with a plan) and from
 `docs/` (design/test narratives). An entry here must state what was **observed**,
@@ -1404,9 +1413,11 @@ outside-worktree searches; final constrained review is still required.
 27 October2026 LP-04 authority update: owner reversed the initial rejection;
 PA-07 authorizes the narrow 30-second scoped service-token reuse under
 `CHAKRAVYUH_Credential_Reuse_Amendment_v1.2.md`, reviewed/merged in PR51. Earlier
-references to an unanswered PA-07 are historical. Implementation and native
-proof remain NOT TESTED; original v1.0 failures and accepted exposure stay
-visible. Scope approval is not integrated-code approval or a latency result.
+references to an unanswered PA-07 are historical. The integrated reusable path
+merged as PR52 (`dd5062d`) after designated review of `1aa6192`; native proof
+and bounded limits are recorded in `docs/performance/lp04/integration.md`.
+Full v1.0 acceptance remains INCOMPLETE. Scope approval is not a latency
+result.
 
 ## LP-04 integrated credential reuse — observed limits (27 October 2026)
 
@@ -1526,3 +1537,25 @@ containment cohort 84/84 at the same head (capture
 max 382.30 ms, 100/100 revocations/denials/tamper). An earlier 100-trial attempt
 failed in the unrelated one-use `lost_grant_reply` path with a protected-DB
 `PoolTimeout`; that signed failure is retained.
+
+## LP-06 finite CPU comparison — bounded limits (27 October 2026)
+
+Measured on the **merged v1.2 reusable** (`family-transit-v1`) path, at 25
+requests/s for 60 s per cohort, on this single WSL2/Docker host. Nine fixtures,
+three alternating blocks. Results:
+
+- 0.5 CPU throttled (99/253/9 authorizer throttled periods in blocks 0/1/2;
+  contended protected p95 median 124.0 ms, 4.04% refusal).
+- 1 CPU was essentially throttle-free (one isolated period; median 66.8 ms,
+  0.36% refusal).
+- 2 CPU showed no clear gain (median 76.1 ms, 0.22%); remaining refusals are
+  admission/budget, not CPU.
+- Baseline p95 7.98–15.86 ms with zero failures at every quota.
+
+Disposition: **1 CPU is the recommended LP-07 planning allocation; the product
+quota is unchanged.** Bounded limits: block-to-block host variance is material
+and the medians/ranges are reported rather than a single point; the merged v1.2
+reusable path was the measured path (cold mint/lookup already included), and any
+quota adoption still requires the relevant regressions; this is not LP-07, G16, or full acceptance. Two INCOMPLETE
+smokes are retained (Engine-identity incompatibility and a host-load readiness
+timeout). Private captures remain in the owner-controlled directory.

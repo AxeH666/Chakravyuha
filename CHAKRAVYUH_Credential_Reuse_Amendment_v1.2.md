@@ -3,6 +3,28 @@
 **27 October 2026 — owner direction recorded; designated review and integrated
 implementation proof pending. Product still uses one-use credentials.**
 
+> **Status note, 27 October 2026 (historical status block above):** the scope
+> amendment was reviewed and merged in PR51, and the integrated reusable path
+> merged in PR52 (`dd5062d`). The "pending / one-use" wording above is historical
+> and is not changed requirement text; adoption evidence, bounded limits and the
+> exact reviewed head are in `docs/performance/lp04/integration.md` and
+> `LIMITATIONS.md`. Full v1.0 acceptance remains INCOMPLETE. This note also
+> covers the "Current evidence and authority boundary" block later in this file,
+> including ``Product integration is NOT TESTED``, and the item list below. In
+> that list item 3's backup/restore clause and item 6's matched full-request
+> measurement are **NOT COMPLETE**; the reusable path is nevertheless the merged
+> product default, and both remain required before quota adoption and full
+> acceptance.
+>
+> **Owner decision, 27 October 2026 (PA-10, option a):** the owner explicitly
+> authorized the merged reusable default with v1.2 items 3 and 6 **open**. Those
+> items remain **FAILED/NOT COMPLETE** and are required for full acceptance; no
+> gate is waived. This is the dated disposition for the reusable default and it
+> changes no requirement text. For the component default only, PA-10 supersedes
+> the activation sentence that one-use "stays active until the integration meets
+> its gate"; all seven items and the failure status of items 3/6 remain in force
+> for full acceptance.
+
 Record: AMEND-LP04-20261027. This is a narrow scope amendment to the locked
 v1.0 specification and decision register, alongside execution amendment v1.1.
 The original documents, targets, failed samples and historical verdicts remain

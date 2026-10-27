@@ -120,4 +120,5 @@ the same repository account.
 
 [LP-05 review record](performance/lp05-review.md) owns independent findings/provenance.
 [Credential reuse amendment v1.2](../CHAKRAVYUH_Credential_Reuse_Amendment_v1.2.md) records the owner’s revised
-LP-04 direction and narrow risk exception; integration and qualification remain pending.
+LP-04 direction and narrow risk exception; integration merged as PR52 (`dd5062d`);
+LP-07 qualification remains pending.

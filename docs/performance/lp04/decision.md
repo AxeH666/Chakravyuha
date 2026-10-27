@@ -1,14 +1,24 @@
 # LP-04 credential decision dossier — 27 October 2026
 
-**Current disposition, 27 October 2026: research merged; owner reversed the
-initial rejection and authorized pursuing the measured 30-second scoped token
-reuse. Versioned scope review and integrated implementation proof are pending.**
+> **Historical narrative notice, 27 October 2026.** Later sections that
+> describe PA-07 as open or pending, the product as one-use, or LP-04
+> integration as unmerged are historical stages. The owner reversed PA-07;
+> amendment v1.2 merged (PR51) and LP-04 integration merged (PR52,
+> `dd5062d`) under the owner's PA-10(a) decision. Execution amendment v1.1
+> (EA-01) remains the general progress rule, not authority for the LP-04 default. Current
+> status and evidence: `docs/performance/lp04/integration.md`. Full v1.0
+> acceptance remains INCOMPLETE.
+
+**Current status, 27 October 2026: research merged (PR49); the owner reversed
+the initial rejection and amendment v1.2 merged (PR51); the integrated reusable
+path merged as PR52 (`dd5062d`). The product uses the bounded 30-second reusable
+path; full v1.0 acceptance remains INCOMPLETE (G16 FAIL, LP-02 pool-margin
+FAILED, LP-07 NOT TESTED).**
 
 The [v1.2 amendment](../../../CHAKRAVYUH_Credential_Reuse_Amendment_v1.2.md)
-records the narrow stolen-bearer exception. Keys remain in Vault. The product
-still uses one-use grants until the integration gate is met. Original research,
-review recommendations under v1.0 and pending-stage descriptions below remain
-historical evidence; they are not the current owner preference.
+records the narrow stolen-bearer exception. Keys remain in Vault. Original
+research, review recommendations under v1.0, rejection text and pending-stage
+descriptions below are historical evidence; they are not the current status.
 
 ## What the experiment establishes
 
@@ -158,9 +168,12 @@ used valid same-issuer and other-issuer ciphertext with exact-scope positive
 controls. A registered open operation separately prevented containment from
 being reported until its marker closed; that is not a business-effect proof.
 
-## Remaining adoption conditions and rollback
+## Adoption conditions under the merged v1.2 amendment
 
-Before enabling reuse in the normal path, complete all of the following:
+The owner reversed the earlier rejection and merged amendment v1.2 (PR51); the
+LP-04 integration merged as PR52 (`dd5062d`). These conditions are mandatory for full adoption/acceptance; the component is
+merged and is the product default, with conditions 2/5 still open. The earlier rejection is historical and
+does not relax any gate:
 
 1. Owner decision on the specific replay exposure, designated reviewer
    assessment, and a versioned scope decision if required by the locked scope.
@@ -184,11 +197,12 @@ independently verify all inventory, then switch source/configuration. Preserve
 the additive schema and historical evidence. Any unknown closure keeps the
 fixture unavailable; Git revert alone is not credential revocation.
 
-**Engineering recommendation:** retain the one-use default while the designated
-reviewer assesses this dossier. Reuse materially reduces repeated credential
-work, but adoption is a distinct security decision and the integration checks
-above remain mandatory. Safe LP-05/06 and final honest LP-07 qualification may
-continue without adopting it. G16 remains FAIL; full PoC acceptance INCOMPLETE.
+**Engineering recommendation (historical):** the one-use default was retained
+until the owner reversed the decision; the integrated reusable path later merged
+as PR52. Conditions 2 (backup/restore inventory closure) and 5 (matched
+full-request first/refresh/churn measurement at the original counts) remain
+**NOT COMPLETE**, as does LP-07. G16 remains FAIL; full PoC acceptance
+INCOMPLETE.
 
 ## Provenance and retained attempts
 

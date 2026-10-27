@@ -1,5 +1,14 @@
 # CHAKRAVYUH complete local PoC — implementation plan
 
+> **Historical narrative notice, 27 October 2026.** Later sections that
+> describe PA-07 as open or pending, the product as one-use, or LP-04
+> integration as unmerged are historical stages. The owner reversed PA-07;
+> amendment v1.2 merged (PR51) and LP-04 integration merged (PR52,
+> `dd5062d`) under the owner's PA-10(a) decision. Execution amendment v1.1
+> (EA-01) remains the general progress rule, not authority for the LP-04 default. Current
+> status and evidence: `docs/performance/lp04/integration.md`. Full v1.0
+> acceptance remains INCOMPLETE.
+
 26 October2026 current work: local branch `fix/drona-delete-first-recovery`
 adds recovery after the owner's explicit removal of the rejected credential.
 The new credential is privately stored and differs from the removed key; format
@@ -1307,25 +1316,25 @@ violations. Primary executed checks; reviewer assessed supplied proof. Private
 worktree archive verified 51,723 files / 2,447,549,941 bytes, one symlink and
 metadata for 18 inert sockets. Merged branch/worktree removed, main verified.
 
-LP-06 branch `perf/lp06-capacity` is intentionally preserved UNMERGED at
-`35ec657`, without a PR, while LP-04 resumes from merged main (no stacked PR).
+LP-06 was later refreshed onto merged main and is PR53; the preserved-unmerged
+statement below is historical.
 Its 19 focused harness tests passed. Reduced smoke at `9b72a59` failed before
 any workload request because an Engine stats identity assertion rejected the
 response: 0/40 planned, INCOMPLETE. Signed capture/source freeze and exact owned
 container/network/build-tag cleanup passed; marker absent. Capture
 `capacity-36637ef7ec444c649bc6c7f884fc6d92` and private fixture state are retained.
 This is a harness failure, not a capacity measurement or product regression.
-LP-06 must be refreshed after LP-04 integration; LP-07 remains unexecuted.
+LP-06 was later refreshed and is PR53; LP-07 remains unexecuted.
 G16 FAIL, LP-02 pool-margin FAILED and full v1.0 acceptance INCOMPLETE remain.
 
 
 27 October2026: scope amendment PR51 merged as `9e7a6a6` after designated review
 of `5c9af96`; three private proof files archived/hash-verified and merged branch/
-worktree removed. Active `perf/lp04-credential-integration` starts from merged main.
-The [pre-edit integration contract/crash table](docs/performance/lp04/integration.md) carries
-all scope-review conditions. Normal product still one-use; no integrated result yet.
+worktree removed. The integrated reusable path then merged as PR52 (`dd5062d`);
+the [integration record](docs/performance/lp04/integration.md) carries the scope
+conditions and final evidence. Full v1.0 acceptance remains INCOMPLETE.
 
-## LP-04 integrated credential reuse — native proof and pending review
+## LP-04 integrated credential reuse — native proof and merged review
 
 27 October 2026. Branch `perf/lp04-credential-integration` continues from merged
 main `9e7a6a6` (PR51). Units at `1491b81`/later: 492 PASS. Native resource
@@ -1350,8 +1359,8 @@ requests and natively verifies the 30-second absolute maximum because Vault did
 not materialise the role value.
 
 These are component-level native proofs, not full acceptance. G16 remains FAIL,
-LP-02's pool-margin gate FAILED, LP-07 NOT STARTED, and independent review of the
-final pushed head is still required before any merge. Accepted 30-second replay
+LP-02's pool-margin gate FAILED and LP-07 NOT STARTED. The final pushed head was
+reviewed at `1aa6192` and merged as PR52 (`dd5062d`). Accepted 30-second replay
 exposure remains under v1.2; no original-v1 prevention claim is made.
 
 Final LP-04 fault cohort at `f3e05eb`: one run, all phases, six lifetimes and
@@ -1362,8 +1371,8 @@ First designated LP-04 integration review at `1050bf2` returned BLOCKED on two
 findings (permanent latching on a definitive mint denial with no reusable-path
 controller-loss proof; unexecuted renewal/disable native closure). Corrected at
 `11ce263` with refresh-once/retry-once and new native proofs; medium/high
-findings recorded in LIMITATIONS/Future Work. Final full cohort, unit suite and
-second designated review of the new head are required before merge.
+findings recorded in LIMITATIONS/Future Work. Later heads were re-reviewed and
+merged as PR52; this paragraph is historical.
 
 Post-correction final LP-04 fault cohort at `48ad9f3` (all eight phases, six
 lifetimes, 100 trials) is 20/20 checks PASS, capture
@@ -1387,3 +1396,44 @@ outage-phase sampling race. Fixed at `2cf0a98`: reconciliation closes and
 verifies live handles; the outage phase proves fail-closed-or-fenced then
 recovery. Final head evidence: fault 27/27 (`lp04-native-7215841dedc8418e8816dca8eeb81abb`) and 100-trial 84/84 (p95 266.79 ms, max 382.30 ms; `lp04-integration-resource-aa3c7f03e9d94883b84c830860e515f2`).
 An unrelated transient one-use PoolTimeout failure is retained.
+## 27 October 2026 — LP-05 merged; LP-06 active
+
+Historical note: the pre-reversal PA-07 rejection recorded in this branch was
+superseded by the owner's explicit reversal and the merged v1.2 amendment
+(PR51). LP-04 integration merged as PR52 (`dd5062d`). The LP-06 capacity measurements
+ran on the merged reusable (`family-transit-v1`) path, so cold mint/lookup cost
+is already included; the 1-CPU recommendation is scoped to that path and still
+requires the relevant regressions before quota adoption. The earlier rejection
+text below is historical, not current.
+
+PR50 merged as `6ed6d8ee5a4f46af4b8f023425360634083d5eb7` after designated
+final-head approval of `5896121aeb33f2003faa659b0c28b2c5734992b1`.
+The [final review and audit](https://github.com/AxeH666/Chakravyuha/pull/50#issuecomment-6443152888)
+record 42 assistant messages on the PA-09 model, 37 read/25 grep calls, no glob,
+shell, edit, delegation or scope violations. The primary executed verification;
+the reviewer assessed supplied evidence and accepted the bounded limitations.
+The clarified V1–V4 conditions were satisfied with separate product `2c590a1`
+and comparison-harness `00370e9` anchors. Earlier pending-review text is history.
+
+Private worktree state was archived and SHA-256 verified: 51,723 regular files,
+2,447,549,941 bytes, one preserved symlink and metadata for 18 inert Unix sockets.
+Exact owned container/network absence was checked. Main is clean; the merged
+remote/local feature branch and worktree were removed. LP-06 begins from that
+merge to assess finite trusted CPU allocations against mixed-principal demand.
+No quota change or capacity result is claimed yet. G16 remains FAIL, full
+acceptance INCOMPLETE, and LP-02 pool-margin/LP-07 qualification remain open.
+
+LP-06 resumed on merged main. Engine one-shot stats omit `id`; the unconditional
+assertion was fixed and tested. Fresh 2 s/10 rps smoke at `e1e984a`
+(`capacity-4eb8a1489f3f4b579de7b612323a5195`) is COLLECTED: 20/20 baseline and
+20/20 protected, 0 drops, no additional throttling at 0.5 CPU. Harness only;
+no capacity/latency/G16 claim. Earlier startup-timeout INCOMPLETE retained.
+
+LP-06 finite quota comparison completed at `25320eb` on the merged reusable
+path: nine fixtures, 25 rps/60 s, both profiles, quotas 0.5/1/2 in three
+alternating blocks. 0.5 CPU throttled (99/253/9 periods by block; contended p95
+median 124.0 ms, 4.04% refusals); 1 CPU showed no sustained throttling (median
+66.8 ms, 0.36%); 2 CPU gave no clear gain (76.1 ms, 0.22%). Recommendation: 1 CPU
+for LP-07; product quota not changed and adoption requires the relevant native
+regressions. Baseline unaffected (7.98–15.86 ms, zero failures). No G16/LP-07
+claim.

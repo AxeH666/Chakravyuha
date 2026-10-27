@@ -2,7 +2,8 @@
 
 Research date: **26 October 2026**. Measured product source: **`5e1822e36a76afd64a23b5e3c56ebfafec1796ae`**.
 
-This directory records the investigation requested by the owner. It does not authorize implementation, revise the locked specification, or turn diagnostic results into acceptance passes. No architecture has been selected.
+This directory records the investigation requested by the owner. It does not authorize implementation, revise the locked specification, or turn diagnostic results into acceptance passes. This is a research-era snapshot; later sections record the approved latency
+program and merged components.
 
 | Record | Purpose |
 |---|---|
@@ -13,6 +14,7 @@ This directory records the investigation requested by the owner. It does not aut
 | [Decision record](decisions.md) | Owner direction and future approved decisions; no redesign approval recorded |
 | [Evidence guide](evidence/README.md) | Public research extracts, private raw references, provenance and limits |
 | [Diagnostic sources](diagnostics/README.md) | Frozen observation harnesses and reproduction commands |
+| [LP-06 capacity](lp06.md) | Finite trusted CPU comparison, nine fixtures and the bounded 1-CPU recommendation |
 
 Use **CONFIRMED** for an observation supported by the identified source/evidence, **HYPOTHESIS** for a proposed explanation or untested improvement, and **UNKNOWN** for an unresolved measurement or missing counterfactual. A confirmed observation in this fixture is not a universal product guarantee.
 
@@ -23,7 +25,7 @@ Preserve historical records and failed samples. Add dated follow-ups rather than
 The owner authorized implementation on 26 October 2026 after the investigation.
 See the [approved plan](latency_reduction_plan.md), [execution record](execution.md)
 and [comparison contract](comparison/README.md). Investigation-era approval
-statements above are historical. LP-04 adoption remains separately gated.
+statements above are historical. LP-04 component is merged; full adoption/acceptance gates remain open.
 
 The [LP-04 dossier](lp04/decision.md), [experiment/crash table](lp04/README.md)
 and [verified component results](lp04/results.json) record the isolated
@@ -36,4 +38,5 @@ retained failures. It distinguishes component gains from full qualification.
 
 [LP-05 review record](lp05-review.md) owns independent findings/provenance.
 [Credential reuse amendment v1.2](../../CHAKRAVYUH_Credential_Reuse_Amendment_v1.2.md) records the owner’s revised
-LP-04 direction and narrow risk exception; integration and qualification remain pending.
+LP-04 direction and narrow risk exception; integration merged as PR52 (`dd5062d`);
+LP-07 qualification remains pending.
