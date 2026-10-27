@@ -23,12 +23,14 @@ class FenceProof(NamedTuple):
 
 
 class ResourceAccess:
-    def __init__(self, registry, database, issuer, *, credentials=None):
+    def __init__(self, registry, database, issuer, *, credentials=None, timeout=.5):
         self.registry, self.issuer = registry, issuer
         self.credentials = credentials
+        # .5 s is the request-path bound. Offline operator reconciliation may
+        # pass a larger bounded deadline; it never serves a request.
         self.pool = ConnectionPool(kwargs=dict(database, connect_timeout=2,
             options="-c statement_timeout=1000 -c lock_timeout=500"),
-            min_size=1, max_size=4, timeout=.5, max_waiting=16, open=True)
+            min_size=1, max_size=4, timeout=timeout, max_waiting=16, open=True)
 
     def journal(self, operation, value):
         with self.registry.connect() as db:

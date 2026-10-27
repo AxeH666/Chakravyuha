@@ -103,7 +103,7 @@ def reconcile(manifest, operation):
     state = Path(manifest["state_dir"])
     registry = session_lab.registry(manifest)
     access = ResourceAccess(registry, dict(business_lab.db_config(manifest), user="resource_controller",
-        password=(state / "resource-controller.password").read_text()), issuer(manifest))
+        password=(state / "resource-controller.password").read_text()), issuer(manifest), timeout=2)
     try:
         receipt = access.close(operation)
         registry.finish_operation(operation)
