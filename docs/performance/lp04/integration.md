@@ -382,3 +382,26 @@ bound refuses a 129th handle without evicting the 16 live families. The locked
 backup/restore inventory closure remains explicitly NOT TESTED with its
 prerequisites in `Future Work.md`; the fault cohorts are not a complete
 adoption proof and do not clear LP-07 or G16.
+
+## Final product head evidence after the second review — `42cc6a8`
+
+Two cohorts were rerun at the final product head (later commits are
+documentation only):
+
+- Fault cohort, all eleven phases, six lifetimes, 100 trials, capture
+  `lp04-native-5bd025b0cf8d4bdc999a4b02c38843fc`: **26/26 checks true**, 1,326
+  protected fault-cohort attempts, cleanup and source freeze verified. It now
+  includes the ambiguous-lost-reply readiness latch, lost and malformed Transit
+  replies, renewal and principal-disable races against a held output, and the
+  128-handle bound (16 families × 8 contexts; the 129th refused with live counts
+  unchanged).
+- Locked containment/tamper cohort, `--samples 2 --trials 100`, capture
+  `lp04-integration-resource-9e698d94a10549a7a1c65e6ae55fd96e`: **83/83 checks
+  true**. 100/100 in-flight revocations with independent native closure (p95
+  **258.30 ms**, maximum **588.73 ms**, both inside 1 s), 100/100
+  post-confirmation denials, 100/100 authenticated-ciphertext tamper denials,
+  493 observations. `exploratory_reduced_counts` because only two benchmark
+  samples ran; this is containment evidence, not LP-07 latency.
+
+Native backup/restore reusable-inventory closure remains explicitly NOT TESTED
+under the owner-approved progress rule, with prerequisites in `Future Work.md`.

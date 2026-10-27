@@ -1374,3 +1374,10 @@ BLOCKED on evidence completeness. Added native latch, lost-Transit, renewal/
 disable race and 128-handle proofs; the locked 100-trial cohort is rerun at the
 final product head. Backup/restore reusable-inventory closure is recorded NOT
 TESTED with prerequisites.
+
+Final post-second-review product head `42cc6a8`: fault cohort 26/26 checks
+(capture `lp04-native-5bd025b0cf8d4bdc999a4b02c38843fc`) and the locked
+100-trial containment cohort 83/83 at the same head (p95 258.30 ms, max 588.73 ms,
+100/100 revocations/denials/tamper; capture
+`lp04-integration-resource-9e698d94a10549a7a1c65e6ae55fd96e`). Backup/restore
+inventory closure remains NOT TESTED with recorded prerequisites.
