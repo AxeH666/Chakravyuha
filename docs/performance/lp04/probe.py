@@ -34,7 +34,8 @@ CHECKS = ('native_durability', 'positive_transit', 'one_use_replay_denied',
     'controller_loss_fails_closed', 'vault_outage_fails_closed', 'expiry_denied_natively',
     'expiry_after_observed_lock_wait', 'revoke_waits_for_issuance_guard',
     'revoke_waits_for_transit_guard', 'revoke_waits_for_output_guard',
-    'bounded_family_inventory', 'concurrent_legitimate_families', 'final_inventory_closed')
+    'bounded_family_inventory', 'concurrent_legitimate_families', 'renewal_closes_old_epoch',
+    'controller_refresh_preserves_scoped_leaf', 'ciphertext_tamper_denied', 'final_inventory_closed')
 
 
 def main():
@@ -88,6 +89,7 @@ def main():
     owned = {}
     def check(name, condition):
         report['checks'][name] = 'PASS' if condition else 'FAIL'
+        event('check', check=name, result=report['checks'][name])
         if not condition:
             raise AssertionError(name)
     def denied(fn):
@@ -196,6 +198,22 @@ def main():
         check('family_revoke_closes_native_token', outcome['inventory_closed'] and client.call('POST', 'transit/encrypt/config_a', payloads['encrypt'])[0] == 403)
         check('revoked_session_denied', denied(lambda: use(cred)))
         check('other_family_survives', bool(use(other, resource='config_b')[0]['ciphertext']))
+        c = login(); use(c)
+        old_token = leaf(c)['token']
+        renewed = manager.renew(c['token'], c['csrf'])
+        check('renewal_closes_old_epoch', renewed['epoch'] == c['epoch'] + 1
+              and issuers.client(old_token).call('POST', 'transit/encrypt/config_a', payloads['encrypt'])[0] == 403
+              and denied(lambda: use(c)) and bool(use(renewed)[0]['ciphertext']))
+        before_refresh = leaf(renewed)['token']
+        issuers.scopes['a'].controller(refresh=True)
+        check('controller_refresh_preserves_scoped_leaf', use(renewed)[1]['temperature'] == 'warm'
+              and leaf(renewed)['token'] == before_refresh)
+        use(renewed, 'decrypt')
+        decrypt_client = issuers.client(leaf(renewed, 'decrypt')['token'])
+        raw = bytearray(base64.b64decode(payloads['decrypt']['ciphertext'].split(':')[2])); raw[-1] ^= 1
+        corrupt = 'vault:v1:' + base64.b64encode(raw).decode()
+        check('ciphertext_tamper_denied', decrypt_client.call('POST', 'transit/decrypt/config_a', {'ciphertext': corrupt})[0] == 400
+              and decrypt_client.call('POST', 'transit/decrypt/config_a', payloads['decrypt'])[0] == 200)
         try:
             duplicate = Lifecycle(registry, issuers, policy, lease_path)
         except BlockingIOError:
@@ -373,12 +391,28 @@ def main():
                         row['vault_lifecycle_ms'] = (time.monotonic_ns() - vault_start) / 1e6
                         with registry.connect() as db:
                             registry.audit(db, identity['principal'], 'completed', 200, 'lp04-transit', {'mode': 'one'})
-                exact = result.get('plaintext') == plain if row['action'] == 'decrypt' else result.get('ciphertext', '').startswith('vault:v1:')
+                row['latency_ms'] = (time.monotonic_ns() - start) / 1e6
+                # An encryption prefix is not an exact result oracle. Verify
+                # every ciphertext with real Transit after the timed operation;
+                # retain this separate observer cost for both variants.
+                verification_start = time.monotonic_ns()
+                if row['action'] == 'encrypt':
+                    verifier = issuers.issue('config_a', 'decrypt', uuid.uuid4().hex)
+                    private_bearers.append(verifier['client_token'])
+                    try:
+                        decoded = issuers.client(verifier['client_token']).require('POST', 'transit/decrypt/config_a',
+                            {'ciphertext': result['ciphertext']})['data']['plaintext']
+                        exact = decoded == plain
+                    finally:
+                        issuers.revoke(verifier['accessor'])
+                else:
+                    exact = result.get('plaintext') == plain
+                row['verification_ms'] = (time.monotonic_ns() - verification_start) / 1e6
                 row['state'] = 'success' if exact else 'failed'
             except Exception as error:
                 row.update(state='failed', error_type=type(error).__name__)
             finally:
-                row['latency_ms'] = (time.monotonic_ns() - start) / 1e6
+                row.setdefault('latency_ms', (time.monotonic_ns() - start) / 1e6)
                 with (output / 'measurements.jsonl').open('ab') as stream:
                     stream.write(canonical(row) + b'\n')
         for row in schedule:
@@ -407,8 +441,10 @@ def main():
                 c = login()
                 measure(row, c)
                 manager.revoke(c['family'])
-        report['lifecycle_events'] = manager.events
+        terminal_start = time.monotonic_ns()
         manager.recover()
+        report['terminal_retirement_ms'] = (time.monotonic_ns() - terminal_start) / 1e6
+        report['lifecycle_events'] = manager.events
         check('final_inventory_closed', not manager.rows())
         report['result'] = 'COMPONENT_PASS' if all(v == 'PASS' for v in report['checks'].values()) and all(r['state'] == 'success' for r in schedule) else 'COMPONENT_INCOMPLETE'
     except BaseException as error:

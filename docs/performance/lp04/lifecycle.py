@@ -100,6 +100,7 @@ class Lifecycle:
                               (family, family)).fetchall()
 
     def retire(self, row):
+        started = time.monotonic_ns()
         with self.registry.connect() as db:
             db.execute("UPDATE lp04.handles SET phase='retiring' WHERE id=%s AND phase<>'closed'", (row['id'],))
         # An intent with an unknown child requires parent-tree revocation.
@@ -109,7 +110,8 @@ class Lifecycle:
         with self.registry.connect() as db:
             db.execute("UPDATE lp04.handles SET phase='closed',closed_at=clock_timestamp() "
                        "WHERE id=%s AND phase='retiring'", (row['id'],))
-        self.events.append({'kind': 'retire', 'ambiguous_parent': row['accessor'] is None})
+        self.events.append({'kind': 'retire', 'ambiguous_parent': row['accessor'] is None,
+                            'elapsed_ms': (time.monotonic_ns() - started) / 1e6})
 
     def recover(self):
         with self.bounded():
@@ -192,7 +194,9 @@ class Lifecycle:
                 if not allowed:
                     raise Denied('fresh policy denied')
                 try:
+                    credential_start = time.monotonic_ns()
                     bearer, temperature = self._credential(identity, resource, action)
+                    credential_ms = (time.monotonic_ns() - credential_start) / 1e6
                     self.hook('before_transit', {'family': identity['family']})
                     started = time.monotonic_ns()
                     result = self.issuers.client(bearer).require('POST', f'transit/{action}/{resource}', payload)['data']
@@ -203,7 +207,8 @@ class Lifecycle:
                     with self.registry.connect() as db:
                         self.registry.audit(db, subject, 'completed', 200, 'lp04-transit',
                             {'schema': 'lp04-credential-experiment-v1', 'credential_state': 'active'})
-                    yield result, {'temperature': temperature, 'transit_ms': transit_ms}
+                    yield result, {'temperature': temperature, 'transit_ms': transit_ms,
+                                   'credential_and_transit_ms': credential_ms + transit_ms}
                 except BaseException:
                     self.ready = False
                     raise
@@ -224,6 +229,22 @@ class Lifecycle:
                 raise
         return {'schema': 'lp04-credential-experiment-v1', 'registry': result,
                 'inventory_closed': not self.rows(family), 'product_containment': 'NOT TESTED'}
+
+    def renew(self, token, csrf):
+        # Registry renewal invalidates the old epoch. Return the new credential
+        # only after native retirement of every inventoried old-epoch handle.
+        credential = self.registry.renew(token, csrf)
+        with self.bounded():
+            try:
+                for row in self.rows(credential['family']):
+                    if row['epoch'] != credential['epoch']:
+                        self.retire(row)
+                self.cache = {k: v for k, v in self.cache.items()
+                              if k[0] != credential['family'] or k[1] == credential['epoch']}
+            except BaseException:
+                self.ready = False
+                raise
+        return credential
 
     def close(self):
         """Release process lease only: intentionally NOT a revocation claim."""
