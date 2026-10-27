@@ -208,3 +208,23 @@ and final integrated implementation. No review or native integration PASS is
 implied by the owner's direction. Ordinary development continues without asking
 again for this same risk preference. Any additional material scope change needs
 its own explicit decision. LP-06 is set aside while this change is prioritized.
+
+## PA-10 — LP-04 adoption-gate disposition vs merged reusable default
+
+**Asked:** 27 October 2026. **Affected:** LP-04 (already merged as PR52), LP-06
+PR53, LP-07, amendment v1.2 items 3 and 6, full acceptance.
+
+**Question:** Amendment v1.2 requires the implementation PR to include all seven
+adoption items and says one-use behaviour stays active until the gate is met.
+LP-04 merged with item 3 (native backup/restore inventory closure) and item 6
+(matched full-request one-use vs reuse across first/refresh/churn and LP-07
+counts) **NOT COMPLETE**. The designated reviewer will not accept execution
+amendment v1.1 (EA-01) as authority for that merge because it predates v1.2 and
+covers execution/merge ordering, not a waived revocation proof. Please provide a
+dated, versioned decision: (a) authorize the merged reusable default with items
+3/6 open and keep them failed for full acceptance, or (b) require one-use until
+they are completed (which would reopen the merged LP-04 disposition).
+
+**Safe to proceed meanwhile:** LP-06 measurement/code, LP-07 harness design,
+documentation, and any work that does not claim the gate passed. No credentials
+belong here. No new provider spending is requested.
