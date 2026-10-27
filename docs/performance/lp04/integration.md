@@ -214,3 +214,50 @@ across all trials instead of accumulating a new unretired benign family per
 trial. It still creates/revokes a distinct target family each trial and retains
 every legitimate response and all original trial counts. New-family churn is
 a separate required cohort; this change is not a cold-latency claim.
+
+## Native regression at the corrected lifecycle head — 27 October 2026
+
+The full unit suite at `1491b81` is 492 PASS in 112.602 s. That head is the
+first to exercise explicit sealed-Vault recovery instead of expecting the full
+deployment to become ready while Vault is sealed.
+
+A reduced native smoke at `009f765` (`--samples 2 --trials 2`, capture
+`lp04-integration-resource-25c828e4ccee409cbcb508f403a00de2`) passed all 83
+checks with exact owned cleanup and an unchanged source freeze. It retained the
+expected cold readiness failure with Vault observed sealed, then explicitly
+unsealed and restarted the same owned executor before verifying data and
+revoked-family results. Two in-flight revocations were independently verified
+closed in 271.66 ms.
+
+An explicitly reduced-benchmark, 100-trial cohort at the same commit
+(`--samples 2 --trials 100`, capture
+`lp04-integration-resource-e0d2d46a2d2d4e89872f0ac3cb4eef88`) passed all 83
+checks. All 100/100 in-flight revocation trials reached native closure plus
+independent handle verification: p95 227.69 ms, maximum 260.87 ms, inside the
+locked 1-second bound. All 100/100 post-confirmation protected requests were
+denied, and all 100 authenticated-ciphertext tamper trials were rejected. The
+run holds 493 observations (420 protected). `suite_status` is
+`exploratory_reduced_counts`: only two benchmark samples ran, so this is a
+containment/tamper cohort, not the LP-07 latency qualification. Cleanup and
+source freeze verify.
+
+The private v2 smoke wrapper records its exact forwarded command and hash; the
+v1 wrapper is retained unchanged so earlier captures remain reproducible.
+
+## Admission-proof harness (new conditions M1–M3, L1–L3)
+
+`integration_probe.py` with `runtime_observer.py` is committed at `009f765`.
+It is a fault cohort, never a latency cohort, and it was first executed only
+after this point. Its observer is an explicit isolated overlay with a private
+0700 witness directory; it captures synthetic bearers and can pause or drop at
+an actual native mint/accessor/Transit reply. The harness covers: two accepted
+executor families spanning all six resources; 12 real executor tokens' native
+metadata (policy list, `num_uses=0`, non-renewable, `explicit_max_ttl=30`);
+the full resource/action matrix plus renewal, child-mint, orphan-mint, key
+export and key-rotation denials; a `crypto-revoker` lookup/revoke-only negative
+matrix; accepted copied-token replay before closure and 100 post-closure
+denials; real `SIGKILL` exit 137 at the mint-reply and accessor-commit
+boundaries; a genuinely lost mint reply with one durable intent; a held Transit
+reply that blocks native revocation; 32-family overflow with existing families
+preserved; and six 31-second timepoints across five absolute token lifetimes.
+Results from its native runs are recorded only after they execute.
