@@ -460,21 +460,23 @@ class Integration(Probe):
             and old[0]==403 and not old[2] and bool(rows)
             and all(r['phase']=='closed' and r['closed_at'] for r in rows)
             and status2==200 and value2.get('record')==self.oracle['customer_a'])
-        victim=self.login('user-b');self.exact(victim,'customer_b',label='disable_race_prior_read')
-        token=self.witness(victim['family'],'customer_b')['token']
+        # principal disable of user-b already ran in the renewal phase, so use
+        # service-a here; later phases use user-a and synthetic-admin.
+        victim=self.login('service-a');self.exact(victim,'customer_a',label='disable_race_prior_read')
+        token=self.witness(victim['family'],'customer_a')['token']
         event2=self.arm('transit_reply')
         with ThreadPoolExecutor(max_workers=2) as worker:
-            request=worker.submit(self.call,'user-b','customer_b',credential=victim,
-                test='disable_race_held_output')
+            request=worker.submit(self.call,'service-a','customer_a',credential=victim,
+                test='disable_race_service_a_held_output')
             self.event(event2)
             disable=worker.submit(session_lab.request,self.manifest,'POST','/disable',
-                body={'principal':'user-b'},identity='operator')
+                body={'principal':'service-a'},identity='operator')
             # Principal disable locks the principal row before the families.
             self._wait_blocked('%UPDATE sessions.principals SET enabled=%')
             blocked2=not disable.done()
             (self.observer/'release').touch(mode=0o600)
             response2=request.result(timeout=5);disabled=disable.result(timeout=5)
-        after=self.decrypt(token,target='customer_b')
+        after=self.decrypt(token,target='customer_a')
         with self.registry.connect() as db:
             rows2=db.execute('SELECT phase,closed_at FROM sessions.crypto_handles WHERE family=%s',
                 (victim['family'],)).fetchall()
