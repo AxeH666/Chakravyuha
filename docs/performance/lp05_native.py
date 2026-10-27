@@ -136,7 +136,8 @@ if __name__ == '__main__':
     old_bootstrap, old_run = pressure_lab.bootstrap, runtime.run
     overrides = {}
     def run(*args, **kwargs):
-        if args[:2] == ('docker','compose') and '-p' in args:
+        if (args[:2] == ('docker','compose') and '-p' in args
+                and str(business_lab.COMPOSE) in args):
             index=args.index('-p');override=overrides.get(args[index+1])
             if override:args=(*args[:index],'-f',str(override),*args[index:])
         return old_run(*args,**kwargs)
