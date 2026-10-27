@@ -1381,3 +1381,9 @@ Final post-second-review product head `42cc6a8`: fault cohort 26/26 checks
 100/100 revocations/denials/tamper; capture
 `lp04-integration-resource-9e698d94a10549a7a1c65e6ae55fd96e`). Backup/restore
 inventory closure remains NOT TESTED with recorded prerequisites.
+
+Third designated review at `641aef3` blocked on operator reconciliation and an
+outage-phase sampling race. Fixed at `2cf0a98`: reconciliation closes and
+verifies live handles; the outage phase proves fail-closed-or-fenced then
+recovery. Final head evidence: fault 27/27 (`lp04-native-7215841dedc8418e8816dca8eeb81abb`) and 100-trial 84/84 (p95 266.79 ms, max 382.30 ms; `lp04-integration-resource-aa3c7f03e9d94883b84c830860e515f2`).
+An unrelated transient one-use PoolTimeout failure is retained.

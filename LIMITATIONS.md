@@ -1495,3 +1495,34 @@ have corrective code and separate native proof at `11ce263`
   owner-approved progress rule this is retained as an explicit NOT TESTED item
   with its prerequisites in Future Work; it is not evidence of restore-time
   non-resurrection.
+
+### LP-04 third-review corrections (27 October 2026)
+
+The designated review at `641aef3` blocked on (B1) operator reconciliation
+marking a reusable operation `inventory_managed` without closing its live
+handle, and (B2) a timing-dependent `failures`-phase result that sampled open
+operations before startup recovery and then claimed they survived. Both are
+fixed:
+
+- `ResourceAccess.close` now closes and verifies the operation's journaled
+  handle, or, when a crash left the handle unjournaled, closes and verifies the
+  whole operation family/epoch through the registry inventory authority before
+  setting `inventory_managed`. Offline reconciliation gets a 2 s bounded pool
+  deadline (request-path deadlines unchanged). Native proof: an active handle
+  with a live bearer (200) is reconciled to `closed`, the copied bearer becomes
+  403, the operation reports `fenced`/`inventory_managed`, and service recovers.
+- The `failures` phase no longer claims authority survival. It records the
+  immediate pre-fencing journal sample, then accepts exactly one of: startup
+  fences old operations without Vault (empty inventory), or the executor exits
+  closed because sealed Vault prevents verified recovery. It then explicitly
+  unseals/restarts and requires zero open operations before service. The
+  final-head run observed the fail-closed branch with two open operations and
+  two handles, then fencing after recovery.
+
+Final product head `2cf0a98`: fault cohort 27/27 checks (capture
+`lp04-native-7215841dedc8418e8816dca8eeb81abb`, 1,406 attempts); 100-trial
+containment cohort 84/84 at the same head (capture
+`lp04-integration-resource-aa3c7f03e9d94883b84c830860e515f2`, p95 266.79 ms,
+max 382.30 ms, 100/100 revocations/denials/tamper). An earlier 100-trial attempt
+failed in the unrelated one-use `lost_grant_reply` path with a protected-DB
+`PoolTimeout`; that signed failure is retained.

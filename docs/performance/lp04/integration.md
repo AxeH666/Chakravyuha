@@ -405,3 +405,31 @@ documentation only):
 
 Native backup/restore reusable-inventory closure remains explicitly NOT TESTED
 under the owner-approved progress rule, with prerequisites in `Future Work.md`.
+
+## Third review corrections and final-head evidence — `2cf0a98`
+
+The review of `641aef3` blocked on operator reconciliation and an
+outage-phase sampling race. Operator reconciliation now closes the journaled
+handle, or the whole operation family/epoch when a crash left the handle
+unjournaled, and verifies native closure before `inventory_managed`; the offline
+pool deadline is 2 s while request-path deadlines stay 0.5 s. The outage phase
+records the immediate pre-fencing journal sample, then requires either
+Vault-free fencing or a fail-closed executor exit, then explicitly recovers and
+requires zero open operations before service.
+
+Final evidence at this product head:
+- fault cohort, all twelve phases, capture
+  `lp04-native-7215841dedc8418e8816dca8eeb81abb`: **27/27 checks**, 1,406
+  protected fault-cohort attempts, reconciliation active→closed with the copied
+  bearer 200→403 and service recovery.
+- 100-trial containment cohort, capture
+  `lp04-integration-resource-aa3c7f03e9d94883b84c830860e515f2`: **84/84 checks**;
+  100/100 in-flight revocations with independent closure (p95 **266.79 ms**,
+  maximum **382.30 ms**), 100/100 post-confirmation denials, 100 tamper denials;
+  sealed-Vault restart observed `executor_running=false` with two open
+  operations, then explicit unseal/restart fenced them before service.
+
+An earlier 100-trial attempt failed in the unrelated one-use `lost_grant_reply`
+path with a protected-DB `PoolTimeout`; that signed failure is retained, not
+filtered. Native backup/restore inventory closure remains NOT TESTED under the
+owner-approved rule. Full acceptance, G16, LP-02 and LP-07 remain unchanged.
