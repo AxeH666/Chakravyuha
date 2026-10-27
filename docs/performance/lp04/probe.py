@@ -189,13 +189,19 @@ def main():
         app = Client(fixture, context=tls_context(state / 'pki', 'service-a'), token=stolen['token'])
         decoy = Client(fixture, context=tls_context(state / 'pki', 'decoy'), token=stolen['token'])
         check('application_login_denied', app.call('POST', 'auth/cert/login', {'name': 'service-a'})[0] in (400, 403))
-        check('stolen_bearer_with_app_certificate', app.call('POST', 'transit/encrypt/config_a', payloads['encrypt'])[0] == 200)
-        check('stolen_bearer_with_decoy_certificate', decoy.call('POST', 'transit/encrypt/config_a', payloads['encrypt'])[0] == 200)
+        for actor, label in ((app, 'app'), (decoy, 'decoy')):
+            encrypt_allowed = actor.call('POST', 'transit/encrypt/config_a', payloads['encrypt'])[0] == 200
+            actor.token = leaf(cred, 'decrypt')['token']
+            repeated = [actor.call('POST', 'transit/decrypt/config_a', payloads['decrypt']) for _ in range(3)]
+            check('stolen_bearer_with_' + label + '_certificate', encrypt_allowed
+                  and all(status == 200 and value.get('data', {}).get('plaintext') == plain for status, value, _ in repeated))
         check('fresh_policy_cross_scope_denied', denied(lambda: use(cred, resource='config_b')))
         other = login('service-b')
         use(other, resource='config_b')
         outcome = manager.revoke(cred['family'])
         check('family_revoke_closes_native_token', outcome['inventory_closed'] and client.call('POST', 'transit/encrypt/config_a', payloads['encrypt'])[0] == 403)
+        if any(actor.call('POST', 'transit/decrypt/config_a', payloads['decrypt'])[0] != 403 for actor in (app, decoy)):
+            check('family_revoke_closes_native_token', False)
         check('revoked_session_denied', denied(lambda: use(cred)))
         check('other_family_survives', bool(use(other, resource='config_b')[0]['ciphertext']))
         c = login(); use(c)
@@ -365,6 +371,7 @@ def main():
         manager.recover()
 
         event('measure', planned=len(schedule))
+        manager.events.clear()
         cred = login()
         def measure(row, credential):
             row['state'] = 'attempted'
@@ -419,7 +426,9 @@ def main():
             if row['cohort'] == 'paired':
                 measure(row, cred)
         # Six observations span five complete native 30-second lifetimes.
+        retirement_start = time.monotonic_ns()
         manager.recover()
+        report['paired_terminal_retirement_ms'] = (time.monotonic_ns() - retirement_start) / 1e6
         cred = login()
         lifetime_start = time.monotonic()
         expired_token = None
@@ -438,9 +447,14 @@ def main():
         report['lifetime_elapsed_s'] = time.monotonic() - lifetime_start
         for row in schedule:
             if row['cohort'] == 'new_family':
+                login_start = time.monotonic_ns()
                 c = login()
+                login_ms = (time.monotonic_ns() - login_start) / 1e6
                 measure(row, c)
+                retirement_start = time.monotonic_ns()
                 manager.revoke(c['family'])
+                report.setdefault('new_family_lifecycle', []).append({'index': row['index'], 'login_ms': login_ms,
+                    'retirement_ms': (time.monotonic_ns() - retirement_start) / 1e6})
         terminal_start = time.monotonic_ns()
         manager.recover()
         report['terminal_retirement_ms'] = (time.monotonic_ns() - terminal_start) / 1e6

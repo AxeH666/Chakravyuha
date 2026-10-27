@@ -63,6 +63,8 @@ def verify(directory):
                    full_lifetime_cohort=plan['full_lifetime_cohort'], planned=len(plan['schedule']),
                    lifetime_elapsed_s=report.get('lifetime_elapsed_s'),
                    terminal_retirement_ms=report.get('terminal_retirement_ms'),
+                   paired_terminal_retirement_ms=report.get('paired_terminal_retirement_ms'),
+                   new_family_lifecycle=report.get('new_family_lifecycle'),
                    groups=[])
     for cohort in ('paired', 'low_rate', 'new_family'):
         for block in (range(3) if cohort == 'paired' else (None,)):
