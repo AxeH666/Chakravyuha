@@ -292,3 +292,90 @@ Still honest: these are small fixture deltas with real block dispersion, not
 a qualified result; no G16, security or acceptance verdict exists. G16 remains
 FAIL on the frozen original full benchmark. LP-07 offered-load qualification
 and the concurrency-2/4 contention diagnostics remain required.
+
+## LP-03 — SQL round trips in the guarded session path
+
+Owner PA-06 authorization; crash table built before edits
+([crash-table-lp03.md](crash-table-lp03.md));
+[paired measurement](comparison/lp03-comparison.json).
+
+Both plan steps were implemented because the first step's own measurement
+justified the second (the plan's stated condition): after fusing the audit
+context write and the expiry re-check, 12 of the remaining 13.75
+`db.execute` calls per protected request were still the four `_locked`
+reads.
+
+1. **Audit context fused into the decision INSERT.** `Registry.audit` writes
+   the closed decision context with the same INSERT that creates the decision
+   row, removing the trailing `UPDATE sessions.audit SET context=…`.
+   Backward compatibility is preserved without a migration: callers with no
+   context (session fixtures, `negative_probe`) keep the original five-column
+   statement. `context jsonb NOT NULL DEFAULT '{}'` is declared in the
+   bootstrap session schema so both fixtures share one audit shape, and the
+   authorization fixture's `ALTER TABLE … ADD COLUMN IF NOT EXISTS` is now
+   idempotent. Every supported fixture is freshly bootstrapped (bootstrap
+   refuses existing state), so no existing database is migrated.
+2. **One finite server-side live-lock read.** `sessions.lock_identity(p_digest
+   text, p_exclusive boolean)` returns principal, role, session, family, epoch
+   and the CSRF digest after doing the same live work in the caller's own
+   transaction: credential→family identity lookup, principal `FOR SHARE`, then
+   family `FOR SHARE`/`FOR UPDATE` in the unchanged principal→family order, and
+   the enabled/epoch/state/expiry/revocation checks with `clock_timestamp()`
+   after both lock waits. It raises SQLSTATE `28000` only for a deniable
+   credential state; every other database error still propagates and fails
+   closed. The CSRF digest comparison stays in Python
+   (`hmac.compare_digest`). The function is `SECURITY INVOKER`, owned by
+   `session_service`, pins `search_path = pg_catalog`, qualifies every object,
+   uses no dynamic SQL, and is `REVOKE ALL … FROM PUBLIC` with `EXECUTE`
+   granted only to `session_service`.
+
+Not changed: the admission outbox and the long-lived output guard stay
+separate, control and protected databases stay separate, no statement is
+pipelined ahead of a permission result, and LP-03 adds no durable state.
+
+**Local checks.** Full repository suite 470 tests PASS (ten focused
+SQL-round-trip tests: single audit INSERT with/without context, one guarded
+call, exclusive-vs-shared flag, missing row, `28000`→`Denied`, other database
+errors not converted to denials, constant-time CSRF match/mismatch). Native
+probes at the measured head `2785f7c`: `session_lab core-verify` PASS (16
+checks: credential expiry, held-guard revocation, renew/revoke race, disable,
+restart, outage), `authorization_probe` PASS (43 checks, including nine new
+`lock_identity` privilege-escape checks: `prosecdef=false`, owner
+`session_service`, pinned search path, execute granted only to the service and
+not to `PUBLIC`, live positive control, `28000` denial, and
+`evidence_writer` denied with `42501`), `resource_fault_probe` PASS,
+`session_probe` PASS. The authorization fixture's own G16-style overhead
+target still reports FAIL (fixture-only scope, unchanged from before this
+component). The LP-02 full-scale `resource_probe` pool-margin gate remains
+FAILED and was not re-adjudicated here.
+
+**Measured (paired, `241ee9a` before vs `2785f7c` after).** Six serialized
+steps, 7,200/7,200 requests verified, zero failures, zero unexecuted,
+sources unchanged and exact owned cleanup verified. Protected p50 improved in
+all three paired blocks (−10.5, −4.2, −5.1 ms) and protected p95 improved in
+all three (−14.2, −3.7, −10.7 ms), while the matched baseline p50 stayed
+flat (−0.6, −0.1, +0.03 ms). Native `xact_commit` deltas moved only ≈500 per
+step, as expected: LP-03 removes round trips inside existing transactions, not
+transactions.
+
+**Traced SQL cohort** (same revisions, 108-request traced captures,
+diagnostic wrapper spans — not independent custody): `db.execute` per
+protected request 16.25 → 9.25 (−7.00, −43.1%); `client SQL ms` per request
+mean 7.34 → 4.91 (−2.43, −33.1%), p95 9.69 → 7.57 ms. `db.commit` per request
+unchanged at 7.75. The counted change matches the edit: the four `_locked`
+statements (54 identity-join, 54 principal `FOR SHARE`, 54 family lock, 54
+credential/expiry) become 54 function calls, the standalone expiry query and
+the audit `UPDATE` disappear, and authorization audit rows move from the
+five-column INSERT plus `UPDATE` to one six-column INSERT.
+
+Still honest: this is a fixture-only paired delta, not a qualified end-to-end
+result, and no G16, security or acceptance verdict follows. G16 remains FAIL
+on the frozen original full benchmark and full acceptance remains INCOMPLETE;
+LP-07 offered-load qualification and the concurrency-2/4 contention
+diagnostics are still required.
+
+Provenance of the measured bytes: the probes and both measurement cohorts run
+at `2785f7c`. Later commits in this component touch only `docs/`,
+`IMPLEMENTATION_PLAN.md` and `LIMITATIONS.md`; verify with
+`git diff 2785f7c <head> -- chakravyuh runtime policy .dockerignore uv.lock`,
+which must be empty.
