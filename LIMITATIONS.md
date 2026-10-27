@@ -1441,6 +1441,8 @@ Bounded or unresolved limits carried into adoption:
    serves before recovery completes, and still fails closed after the bound.
    Sealed Vault remains an immediate fail-closed startup failure. A persistent
    database outage during startup is therefore expected to fail readiness.
+   Direct exercise of the retry path itself was NOT TESTED: no later run hit the
+   race, so the mitigation is a code-reviewed defence, not a captured proof.
 6. **Explicit token maximum verification cost.** The Vault create reply omits
    `explicit_max_ttl`, so each mint performs one native `lookup-accessor` before
    the token becomes eligible. This is cold-path cost per lifetime/refresh, not

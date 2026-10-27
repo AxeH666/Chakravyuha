@@ -1160,3 +1160,24 @@ merged9e7a6a6. PA-07 replay preference is answered; only implementation/native
 proof/final-code review remain. Earlier PA-07-pending adoption entries are
 historical. Scope-review M1–M3/L1–L3 are required implementation proofs in
 `docs/performance/lp04/integration.md`, not waived nonblocking code findings.
+
+LP-04 integrated-adoption deferred/bounded items,27 October2026. None is waived
+from locked v1.0; all remain visible while the component proceeds under the
+owner-approved progress rule.
+
+- Family-scoped accessor revocation: **BLOCKED** on a native Vault API. The
+  trusted `crypto-revoker` can look up/revoke any accessor, so its compromise
+  could disrupt unrelated handle availability (not confidentiality/decrypt).
+  Required before any broader deployment; native negatives show no mint,
+  decrypt or admin authority. Owning proof: `docs/performance/lp04/integration.md`.
+- Inventory history archival: **DEFERRED**. At 4,096 retained rows new issuance
+  refuses instead of archiving; sustained service beyond the bound is NOT TESTED.
+  Needs a checked archival/reconciliation design and owner scope decision.
+- Multi-host executor lease/failover: **DEFERRED**. The OS flock is local only;
+  multi-host contention is NOT TESTED.
+- Startup transient-restart retry exercise: **NOT TESTED**. Two real
+  `AdminShutdown` startup failures are retained; the bounded retry added in
+  response was not itself hit by a later run. A targeted fault injection would
+  confirm it without weakening fail-closed readiness.
+- LP-07 full qualification, LP-02 pool-margin instrumentation and standard
+  Linux/independent-storage validation remain as previously recorded.
