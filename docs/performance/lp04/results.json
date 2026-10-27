@@ -1,6 +1,6 @@
 {
   "schema": "lp04-credential-experiment-v1",
-  "revision": "af2b2553235901a780c6618443f67b631780cc51",
+  "revision": "7101c86ab6183d986b12e1a17f01d41d0e78a388",
   "result": "COMPONENT_PASS",
   "checks": {
     "accessor_commit_crash_recovery": "PASS",
@@ -50,66 +50,66 @@
   "end_to_end_latency": "NOT TESTED",
   "network_isolation": "NOT TESTED",
   "external_provider_calls": 0,
-  "capture": "lp04-5537ae6e5d954f0eabfdb1e7f3164221",
-  "capture_sha256": "06bc315d3bbcf7b897e6833ae052b6ac68b434d2712e3894f3b1d8bd42a525d2",
+  "capture": "lp04-4134e046e43246e6b74b5f60f3e914ec",
+  "capture_sha256": "f58f5a62f749eb2cb30857c0bfe0e54e1d962fe72e5754b921dd04390df523df",
   "signatures_verified": true,
   "custody": "same operator; independent custody NOT TESTED",
   "percentile_method": "nearest rank; success and failure populations separate",
   "full_lifetime_cohort": true,
   "planned": 382,
-  "lifetime_elapsed_s": 155.30536860396387,
-  "terminal_retirement_ms": 121.415239,
-  "paired_terminal_retirement_ms": 112.219769,
+  "lifetime_elapsed_s": 155.28595540300012,
+  "terminal_retirement_ms": 125.179361,
+  "paired_terminal_retirement_ms": 107.719637,
   "new_family_lifecycle": [
     {
       "index": 0,
-      "login_ms": 10.870239,
-      "retirement_ms": 80.781496
+      "login_ms": 9.934292,
+      "retirement_ms": 79.818521
     },
     {
       "index": 1,
-      "login_ms": 10.40683,
-      "retirement_ms": 86.491077
+      "login_ms": 9.599085,
+      "retirement_ms": 80.189843
     },
     {
       "index": 2,
-      "login_ms": 10.615726,
-      "retirement_ms": 81.994816
+      "login_ms": 10.366296,
+      "retirement_ms": 85.414307
     },
     {
       "index": 3,
-      "login_ms": 10.05745,
-      "retirement_ms": 85.671166
+      "login_ms": 10.866756,
+      "retirement_ms": 85.73123
     },
     {
       "index": 4,
-      "login_ms": 10.622586,
-      "retirement_ms": 84.671914
+      "login_ms": 10.441327,
+      "retirement_ms": 80.709786
     },
     {
       "index": 5,
-      "login_ms": 10.489105,
-      "retirement_ms": 80.95135
+      "login_ms": 10.440188,
+      "retirement_ms": 81.03993
     },
     {
       "index": 6,
-      "login_ms": 10.367121,
-      "retirement_ms": 83.285599
+      "login_ms": 10.706142,
+      "retirement_ms": 81.082443
     },
     {
       "index": 7,
-      "login_ms": 10.72463,
-      "retirement_ms": 84.081191
+      "login_ms": 10.54187,
+      "retirement_ms": 86.337909
     },
     {
       "index": 8,
-      "login_ms": 10.229658,
-      "retirement_ms": 85.82864
+      "login_ms": 12.197008,
+      "retirement_ms": 97.875128
     },
     {
       "index": 9,
-      "login_ms": 10.624734,
-      "retirement_ms": 112.728795
+      "login_ms": 11.465861,
+      "retirement_ms": 104.340161
     }
   ],
   "runtime": {
@@ -134,6 +134,19 @@
     "full_page_writes": "on",
     "synchronous_commit": "on"
   },
+  "expiry_wait": {
+    "blocked": [
+      [
+        240,
+        [
+          238
+        ],
+        1793099306.094553
+      ]
+    ],
+    "expires_epoch_s": 1793099306.281817,
+    "release_epoch_s": 1793099306.286521
+  },
   "groups": [
     {
       "cohort": "paired",
@@ -146,29 +159,29 @@
       "not_completed": 0,
       "success_latency": {
         "n": 30,
-        "mean_ms": 87.99027766666667,
-        "p50_ms": 86.534545,
-        "p95_ms": 104.206577,
-        "p99_ms": 108.805889,
-        "max_ms": 108.805889
+        "mean_ms": 92.26434233333333,
+        "p50_ms": 86.010077,
+        "p95_ms": 114.221552,
+        "p99_ms": 121.997769,
+        "max_ms": 121.997769
       },
       "failure_latency": null,
       "credential_and_transit": null,
       "one_use_vault_lifecycle": {
         "n": 30,
-        "mean_ms": 46.12878656666667,
-        "p50_ms": 45.356512,
-        "p95_ms": 54.899867,
-        "p99_ms": 57.372762,
-        "max_ms": 57.372762
+        "mean_ms": 50.46913576666667,
+        "p50_ms": 45.822619,
+        "p95_ms": 64.009106,
+        "p99_ms": 72.213299,
+        "max_ms": 72.213299
       },
       "verification": {
         "n": 30,
-        "mean_ms": 45.38464893333333,
-        "p50_ms": 44.525921,
-        "p95_ms": 51.909024,
-        "p99_ms": 54.094602,
-        "max_ms": 54.094602
+        "mean_ms": 51.0529585,
+        "p50_ms": 47.633143,
+        "p95_ms": 70.235976,
+        "p99_ms": 72.532328,
+        "max_ms": 72.532328
       },
       "temperature": {
         "warm": 0,
@@ -186,29 +199,29 @@
       "not_completed": 0,
       "success_latency": {
         "n": 30,
-        "mean_ms": 41.266739433333335,
-        "p50_ms": 39.268142,
-        "p95_ms": 42.642395,
-        "p99_ms": 82.742142,
-        "max_ms": 82.742142
+        "mean_ms": 42.87217136666666,
+        "p50_ms": 41.299092,
+        "p95_ms": 46.837116,
+        "p99_ms": 85.390079,
+        "max_ms": 85.390079
       },
       "failure_latency": null,
       "credential_and_transit": {
         "n": 30,
-        "mean_ms": 3.3120236666666663,
-        "p50_ms": 1.669497,
-        "p95_ms": 2.93472,
-        "p99_ms": 46.637072999999994,
-        "max_ms": 46.637072999999994
+        "mean_ms": 3.4146838333333336,
+        "p50_ms": 1.749441,
+        "p95_ms": 4.480923,
+        "p99_ms": 45.972312,
+        "max_ms": 45.972312
       },
       "one_use_vault_lifecycle": null,
       "verification": {
         "n": 30,
-        "mean_ms": 44.604178966666666,
-        "p50_ms": 43.988825,
-        "p95_ms": 50.172685,
-        "p99_ms": 54.318163,
-        "max_ms": 54.318163
+        "mean_ms": 46.05014403333333,
+        "p50_ms": 44.199984,
+        "p95_ms": 57.105071,
+        "p99_ms": 86.2013,
+        "max_ms": 86.2013
       },
       "temperature": {
         "warm": 29,
@@ -226,29 +239,29 @@
       "not_completed": 0,
       "success_latency": {
         "n": 30,
-        "mean_ms": 88.28385523333333,
-        "p50_ms": 83.226074,
-        "p95_ms": 120.787188,
-        "p99_ms": 128.339798,
-        "max_ms": 128.339798
+        "mean_ms": 86.87713643333333,
+        "p50_ms": 84.760603,
+        "p95_ms": 100.111657,
+        "p99_ms": 126.899906,
+        "max_ms": 126.899906
       },
       "failure_latency": null,
       "credential_and_transit": null,
       "one_use_vault_lifecycle": {
         "n": 30,
-        "mean_ms": 48.67102173333333,
-        "p50_ms": 44.389357,
-        "p95_ms": 78.394344,
-        "p99_ms": 89.317426,
-        "max_ms": 89.317426
+        "mean_ms": 48.029388133333335,
+        "p50_ms": 45.407768,
+        "p95_ms": 62.290286,
+        "p99_ms": 79.187562,
+        "max_ms": 79.187562
       },
       "verification": {
         "n": 30,
-        "mean_ms": 0.0021498,
-        "p50_ms": 0.001956,
-        "p95_ms": 0.003165,
-        "p99_ms": 0.003702,
-        "max_ms": 0.003702
+        "mean_ms": 0.001974333333333333,
+        "p50_ms": 0.001842,
+        "p95_ms": 0.002974,
+        "p99_ms": 0.003167,
+        "max_ms": 0.003167
       },
       "temperature": {
         "warm": 0,
@@ -266,29 +279,29 @@
       "not_completed": 0,
       "success_latency": {
         "n": 30,
-        "mean_ms": 54.17438273333333,
-        "p50_ms": 56.99932,
-        "p95_ms": 81.213163,
-        "p99_ms": 83.684169,
-        "max_ms": 83.684169
+        "mean_ms": 59.711978933333334,
+        "p50_ms": 62.504069,
+        "p95_ms": 85.485655,
+        "p99_ms": 89.706095,
+        "max_ms": 89.706095
       },
       "failure_latency": null,
       "credential_and_transit": {
         "n": 30,
-        "mean_ms": 3.282988,
-        "p50_ms": 1.791887,
-        "p95_ms": 2.562268,
-        "p99_ms": 45.338411,
-        "max_ms": 45.338411
+        "mean_ms": 3.5083672666666668,
+        "p50_ms": 1.77237,
+        "p95_ms": 3.269435,
+        "p99_ms": 48.372996,
+        "max_ms": 48.372996
       },
       "one_use_vault_lifecycle": null,
       "verification": {
         "n": 30,
-        "mean_ms": 0.0017339,
-        "p50_ms": 0.001622,
-        "p95_ms": 0.002509,
-        "p99_ms": 0.003453,
-        "max_ms": 0.003453
+        "mean_ms": 0.0017942333333333333,
+        "p50_ms": 0.00168,
+        "p95_ms": 0.00244,
+        "p99_ms": 0.003123,
+        "max_ms": 0.003123
       },
       "temperature": {
         "warm": 29,
@@ -306,29 +319,29 @@
       "not_completed": 0,
       "success_latency": {
         "n": 30,
-        "mean_ms": 84.433461,
-        "p50_ms": 82.102118,
-        "p95_ms": 102.087862,
-        "p99_ms": 122.711563,
-        "max_ms": 122.711563
+        "mean_ms": 84.71131566666666,
+        "p50_ms": 81.543351,
+        "p95_ms": 110.647336,
+        "p99_ms": 128.226007,
+        "max_ms": 128.226007
       },
       "failure_latency": null,
       "credential_and_transit": null,
       "one_use_vault_lifecycle": {
         "n": 30,
-        "mean_ms": 43.95512166666667,
-        "p50_ms": 42.37837,
-        "p95_ms": 51.454135,
-        "p99_ms": 66.03631,
-        "max_ms": 66.03631
+        "mean_ms": 45.1101507,
+        "p50_ms": 42.797963,
+        "p95_ms": 60.97764,
+        "p99_ms": 84.641958,
+        "max_ms": 84.641958
       },
       "verification": {
         "n": 30,
-        "mean_ms": 43.627137833333336,
-        "p50_ms": 42.769559,
-        "p95_ms": 54.780633,
-        "p99_ms": 68.359232,
-        "max_ms": 68.359232
+        "mean_ms": 45.94511263333333,
+        "p50_ms": 44.450337,
+        "p95_ms": 59.675807,
+        "p99_ms": 68.272277,
+        "max_ms": 68.272277
       },
       "temperature": {
         "warm": 0,
@@ -346,29 +359,29 @@
       "not_completed": 0,
       "success_latency": {
         "n": 30,
-        "mean_ms": 42.135472566666664,
-        "p50_ms": 40.485759,
-        "p95_ms": 49.340016,
-        "p99_ms": 68.68919,
-        "max_ms": 68.68919
+        "mean_ms": 42.8833659,
+        "p50_ms": 40.280444,
+        "p95_ms": 61.628799,
+        "p99_ms": 92.950375,
+        "max_ms": 92.950375
       },
       "failure_latency": null,
       "credential_and_transit": {
         "n": 30,
-        "mean_ms": 1.8559488,
-        "p50_ms": 1.7763170000000001,
-        "p95_ms": 2.237313,
-        "p99_ms": 4.115476,
-        "max_ms": 4.115476
+        "mean_ms": 1.8422519333333334,
+        "p50_ms": 1.784716,
+        "p95_ms": 2.2837,
+        "p99_ms": 2.2951900000000003,
+        "max_ms": 2.2951900000000003
       },
       "one_use_vault_lifecycle": null,
       "verification": {
         "n": 30,
-        "mean_ms": 46.5966218,
-        "p50_ms": 46.192532,
-        "p95_ms": 55.358102,
-        "p99_ms": 63.319345,
-        "max_ms": 63.319345
+        "mean_ms": 45.208257,
+        "p50_ms": 43.750153,
+        "p95_ms": 54.646136,
+        "p99_ms": 79.186751,
+        "max_ms": 79.186751
       },
       "temperature": {
         "warm": 30,
@@ -386,29 +399,29 @@
       "not_completed": 0,
       "success_latency": {
         "n": 30,
-        "mean_ms": 85.25548996666666,
-        "p50_ms": 82.577114,
-        "p95_ms": 113.717408,
-        "p99_ms": 119.576904,
-        "max_ms": 119.576904
+        "mean_ms": 87.0799004,
+        "p50_ms": 83.369783,
+        "p95_ms": 106.360309,
+        "p99_ms": 117.022544,
+        "max_ms": 117.022544
       },
       "failure_latency": null,
       "credential_and_transit": null,
       "one_use_vault_lifecycle": {
         "n": 30,
-        "mean_ms": 45.53368953333333,
-        "p50_ms": 44.165066,
-        "p95_ms": 53.521423,
-        "p99_ms": 64.589285,
-        "max_ms": 64.589285
+        "mean_ms": 46.2827568,
+        "p50_ms": 45.166136,
+        "p95_ms": 55.220319,
+        "p99_ms": 57.642092,
+        "max_ms": 57.642092
       },
       "verification": {
         "n": 30,
-        "mean_ms": 0.0019978,
-        "p50_ms": 0.002021,
-        "p95_ms": 0.002587,
-        "p99_ms": 0.002611,
-        "max_ms": 0.002611
+        "mean_ms": 0.0021418333333333333,
+        "p50_ms": 0.002084,
+        "p95_ms": 0.00293,
+        "p99_ms": 0.003435,
+        "max_ms": 0.003435
       },
       "temperature": {
         "warm": 0,
@@ -426,29 +439,29 @@
       "not_completed": 0,
       "success_latency": {
         "n": 30,
-        "mean_ms": 55.8318182,
-        "p50_ms": 58.152301,
-        "p95_ms": 79.489332,
-        "p99_ms": 79.91314,
-        "max_ms": 79.91314
+        "mean_ms": 55.3909709,
+        "p50_ms": 52.095344,
+        "p95_ms": 79.2738,
+        "p99_ms": 80.231837,
+        "max_ms": 80.231837
       },
       "failure_latency": null,
       "credential_and_transit": {
         "n": 30,
-        "mean_ms": 2.1276041,
-        "p50_ms": 1.890228,
-        "p95_ms": 3.564258,
-        "p99_ms": 4.359099,
-        "max_ms": 4.359099
+        "mean_ms": 1.8672703333333334,
+        "p50_ms": 1.680532,
+        "p95_ms": 2.5721149999999997,
+        "p99_ms": 4.567787,
+        "max_ms": 4.567787
       },
       "one_use_vault_lifecycle": null,
       "verification": {
         "n": 30,
-        "mean_ms": 0.0017091,
-        "p50_ms": 0.001574,
-        "p95_ms": 0.003087,
-        "p99_ms": 0.003552,
-        "max_ms": 0.003552
+        "mean_ms": 0.0017273,
+        "p50_ms": 0.001711,
+        "p95_ms": 0.002323,
+        "p99_ms": 0.00244,
+        "max_ms": 0.00244
       },
       "temperature": {
         "warm": 30,
@@ -466,29 +479,29 @@
       "not_completed": 0,
       "success_latency": {
         "n": 30,
-        "mean_ms": 84.15682223333333,
-        "p50_ms": 83.148435,
-        "p95_ms": 94.918145,
-        "p99_ms": 102.814776,
-        "max_ms": 102.814776
+        "mean_ms": 86.9787756,
+        "p50_ms": 84.128792,
+        "p95_ms": 114.011463,
+        "p99_ms": 121.89717,
+        "max_ms": 121.89717
       },
       "failure_latency": null,
       "credential_and_transit": null,
       "one_use_vault_lifecycle": {
         "n": 30,
-        "mean_ms": 43.902820733333336,
-        "p50_ms": 42.522768,
-        "p95_ms": 48.67448,
-        "p99_ms": 61.601297,
-        "max_ms": 61.601297
+        "mean_ms": 46.89436033333333,
+        "p50_ms": 44.327285,
+        "p95_ms": 70.769912,
+        "p99_ms": 83.383845,
+        "max_ms": 83.383845
       },
       "verification": {
         "n": 30,
-        "mean_ms": 46.393473799999995,
-        "p50_ms": 44.65065,
-        "p95_ms": 56.956846,
-        "p99_ms": 64.58039,
-        "max_ms": 64.58039
+        "mean_ms": 45.54185,
+        "p50_ms": 43.272997,
+        "p95_ms": 58.98599,
+        "p99_ms": 66.704891,
+        "max_ms": 66.704891
       },
       "temperature": {
         "warm": 0,
@@ -506,29 +519,29 @@
       "not_completed": 0,
       "success_latency": {
         "n": 30,
-        "mean_ms": 43.50421076666667,
-        "p50_ms": 42.487273,
-        "p95_ms": 50.881585,
-        "p99_ms": 53.402051,
-        "max_ms": 53.402051
+        "mean_ms": 41.773889366666666,
+        "p50_ms": 40.184445,
+        "p95_ms": 50.775249,
+        "p99_ms": 54.448053,
+        "max_ms": 54.448053
       },
       "failure_latency": null,
       "credential_and_transit": {
         "n": 30,
-        "mean_ms": 1.9347966666666667,
-        "p50_ms": 1.782964,
-        "p95_ms": 2.456567,
-        "p99_ms": 4.879199,
-        "max_ms": 4.879199
+        "mean_ms": 1.8911026666666666,
+        "p50_ms": 1.754962,
+        "p95_ms": 2.870998,
+        "p99_ms": 3.109598,
+        "max_ms": 3.109598
       },
       "one_use_vault_lifecycle": null,
       "verification": {
         "n": 30,
-        "mean_ms": 48.96128233333333,
-        "p50_ms": 45.920432,
-        "p95_ms": 58.765458,
-        "p99_ms": 82.612312,
-        "max_ms": 82.612312
+        "mean_ms": 46.59844553333333,
+        "p50_ms": 45.125113,
+        "p95_ms": 60.501015,
+        "p99_ms": 61.449622,
+        "max_ms": 61.449622
       },
       "temperature": {
         "warm": 30,
@@ -546,29 +559,29 @@
       "not_completed": 0,
       "success_latency": {
         "n": 30,
-        "mean_ms": 87.10656516666667,
-        "p50_ms": 81.982189,
-        "p95_ms": 102.843762,
-        "p99_ms": 174.018519,
-        "max_ms": 174.018519
+        "mean_ms": 95.27809866666666,
+        "p50_ms": 90.988756,
+        "p95_ms": 129.013801,
+        "p99_ms": 137.853059,
+        "max_ms": 137.853059
       },
       "failure_latency": null,
       "credential_and_transit": null,
       "one_use_vault_lifecycle": {
         "n": 30,
-        "mean_ms": 43.8489177,
-        "p50_ms": 43.169163,
-        "p95_ms": 52.061235,
-        "p99_ms": 53.555719,
-        "max_ms": 53.555719
+        "mean_ms": 49.69940776666667,
+        "p50_ms": 46.532556,
+        "p95_ms": 68.741397,
+        "p99_ms": 86.86281,
+        "max_ms": 86.86281
       },
       "verification": {
         "n": 30,
-        "mean_ms": 0.0021704,
-        "p50_ms": 0.002116,
-        "p95_ms": 0.0027,
-        "p99_ms": 0.003686,
-        "max_ms": 0.003686
+        "mean_ms": 0.0023424333333333333,
+        "p50_ms": 0.002034,
+        "p95_ms": 0.004322,
+        "p99_ms": 0.006238,
+        "max_ms": 0.006238
       },
       "temperature": {
         "warm": 0,
@@ -586,29 +599,29 @@
       "not_completed": 0,
       "success_latency": {
         "n": 30,
-        "mean_ms": 62.44906593333333,
-        "p50_ms": 62.818176,
-        "p95_ms": 94.314274,
-        "p99_ms": 96.646351,
-        "max_ms": 96.646351
+        "mean_ms": 64.68465216666667,
+        "p50_ms": 68.026881,
+        "p95_ms": 94.35707,
+        "p99_ms": 98.180878,
+        "max_ms": 98.180878
       },
       "failure_latency": null,
       "credential_and_transit": {
         "n": 30,
-        "mean_ms": 2.1474493666666667,
-        "p50_ms": 1.856956,
-        "p95_ms": 3.602627,
-        "p99_ms": 4.949441,
-        "max_ms": 4.949441
+        "mean_ms": 2.1934777333333333,
+        "p50_ms": 1.9453470000000002,
+        "p95_ms": 3.987633,
+        "p99_ms": 3.9904550000000003,
+        "max_ms": 3.9904550000000003
       },
       "one_use_vault_lifecycle": null,
       "verification": {
         "n": 30,
-        "mean_ms": 0.0019403333333333334,
-        "p50_ms": 0.001771,
-        "p95_ms": 0.003639,
-        "p99_ms": 0.003851,
-        "max_ms": 0.003851
+        "mean_ms": 0.0017675333333333333,
+        "p50_ms": 0.001639,
+        "p95_ms": 0.002915,
+        "p99_ms": 0.003629,
+        "max_ms": 0.003629
       },
       "temperature": {
         "warm": 30,
@@ -626,29 +639,29 @@
       "not_completed": 0,
       "success_latency": {
         "n": 6,
-        "mean_ms": 158.607498,
-        "p50_ms": 165.656281,
-        "p95_ms": 193.373975,
-        "p99_ms": 193.373975,
-        "max_ms": 193.373975
+        "mean_ms": 150.5943545,
+        "p50_ms": 149.410966,
+        "p95_ms": 212.716672,
+        "p99_ms": 212.716672,
+        "max_ms": 212.716672
       },
       "failure_latency": null,
       "credential_and_transit": {
         "n": 6,
-        "mean_ms": 106.61876483333333,
-        "p50_ms": 117.37442200000001,
-        "p95_ms": 134.429442,
-        "p99_ms": 134.429442,
-        "max_ms": 134.429442
+        "mean_ms": 98.07963066666667,
+        "p50_ms": 96.728916,
+        "p95_ms": 147.16962,
+        "p99_ms": 147.16962,
+        "max_ms": 147.16962
       },
       "one_use_vault_lifecycle": null,
       "verification": {
         "n": 6,
-        "mean_ms": 50.8276865,
-        "p50_ms": 47.812431,
-        "p95_ms": 57.523727,
-        "p99_ms": 57.523727,
-        "max_ms": 57.523727
+        "mean_ms": 49.535394,
+        "p50_ms": 46.373619,
+        "p95_ms": 63.192107,
+        "p99_ms": 63.192107,
+        "max_ms": 63.192107
       },
       "temperature": {
         "warm": 0,
@@ -666,29 +679,29 @@
       "not_completed": 0,
       "success_latency": {
         "n": 6,
-        "mean_ms": 93.69771916666667,
-        "p50_ms": 88.967098,
-        "p95_ms": 114.907672,
-        "p99_ms": 114.907672,
-        "max_ms": 114.907672
+        "mean_ms": 89.47078383333333,
+        "p50_ms": 86.568621,
+        "p95_ms": 100.301486,
+        "p99_ms": 100.301486,
+        "max_ms": 100.301486
       },
       "failure_latency": null,
       "credential_and_transit": {
         "n": 6,
-        "mean_ms": 50.764279333333334,
-        "p50_ms": 47.513678999999996,
-        "p95_ms": 59.708245,
-        "p99_ms": 59.708245,
-        "max_ms": 59.708245
+        "mean_ms": 49.905676166666666,
+        "p50_ms": 48.601005,
+        "p95_ms": 57.99034,
+        "p99_ms": 57.99034,
+        "max_ms": 57.99034
       },
       "one_use_vault_lifecycle": null,
       "verification": {
         "n": 6,
-        "mean_ms": 0.0016426666666666666,
-        "p50_ms": 0.001542,
-        "p95_ms": 0.002209,
-        "p99_ms": 0.002209,
-        "max_ms": 0.002209
+        "mean_ms": 0.0019255000000000001,
+        "p50_ms": 0.001799,
+        "p95_ms": 0.002912,
+        "p99_ms": 0.002912,
+        "max_ms": 0.002912
       },
       "temperature": {
         "warm": 0,
@@ -706,29 +719,29 @@
       "not_completed": 0,
       "success_latency": {
         "n": 10,
-        "mean_ms": 89.5713822,
-        "p50_ms": 90.041636,
-        "p95_ms": 97.049125,
-        "p99_ms": 97.049125,
-        "max_ms": 97.049125
+        "mean_ms": 92.8046078,
+        "p50_ms": 86.847953,
+        "p95_ms": 139.346201,
+        "p99_ms": 139.346201,
+        "max_ms": 139.346201
       },
       "failure_latency": null,
       "credential_and_transit": {
         "n": 10,
-        "mean_ms": 48.7507282,
-        "p50_ms": 47.368617,
-        "p95_ms": 54.074581,
-        "p99_ms": 54.074581,
-        "max_ms": 54.074581
+        "mean_ms": 54.1670638,
+        "p50_ms": 49.135863,
+        "p95_ms": 93.914929,
+        "p99_ms": 93.914929,
+        "max_ms": 93.914929
       },
       "one_use_vault_lifecycle": null,
       "verification": {
         "n": 10,
-        "mean_ms": 46.3066755,
-        "p50_ms": 45.90713,
-        "p95_ms": 52.150557,
-        "p99_ms": 52.150557,
-        "max_ms": 52.150557
+        "mean_ms": 49.8699577,
+        "p50_ms": 46.938822,
+        "p95_ms": 63.808207,
+        "p99_ms": 63.808207,
+        "max_ms": 63.808207
       },
       "temperature": {
         "warm": 0,
@@ -737,8 +750,8 @@
     }
   ],
   "audit_observation": {
-    "sha256": "fd4acfbd66aeceaae14d57744e52949f4f60c38ed77d10ea87d0590241d89390",
-    "entries": 6294,
+    "sha256": "6082dc5eec16147f4cfd36ce61602ab5eece3eacd33b80e37c64856a4fbdc483",
+    "entries": 6340,
     "request_paths": {
       "auth/cert/certs/crypto-issuer-a": 1,
       "auth/cert/certs/crypto-issuer-b": 1,
@@ -760,7 +773,7 @@
       "auth/token/create/one-encrypt-config_b": 1,
       "auth/token/create/one-encrypt-customer_a": 1,
       "auth/token/create/one-encrypt-customer_b": 1,
-      "auth/token/lookup-accessor": 1527,
+      "auth/token/lookup-accessor": 1550,
       "auth/token/lookup-self": 2,
       "auth/token/renew-self": 1,
       "auth/token/revoke-accessor": 438,

@@ -1330,3 +1330,23 @@ cohort acceptance (still blocked by the pool-margin root cause). Impact: no
 qualified latency claim, no G16 result and no acceptance verdict follows from
 LP-03. Status: component tests and probes PASS; LP-07 and independent custody
 remain NOT TESTED.
+
+LP-04 isolated experiment — 27 October 2026. The component's native mechanism
+tests and measurements do not establish product adoption safety or end-to-end
+latency. A copied reusable decrypt token can perform repeated exact-scope
+operations with another trusted TLS certificate if Vault is reachable; family
+metadata does not enforce live registry state at Vault. Verified revocation
+closes the tested handles, but TTL alone is not containment. This changes the
+one-use token theft exposure and requires PA-07 plus designated review, with a
+versioned decision if it conflicts with locked §22/D06/D07 outcomes.
+
+Measured low-rate and new-family costs remain high; warm results cannot replace
+the declared ordinary workload. Prototype limits: one host/shared lease path,
+serialized lifecycle work, eight families/32 handles, no product HTTP/effect/
+receipt/output integration, no actual process-kill or in-flight packet-loss
+proof, no native deployed network-isolation qualification or original full
+containment trial counts. The first readiness attempt failed before measuring;
+capacity refusal and expiry-test deficiencies were corrected and are retained
+in [the dossier](docs/performance/lp04/decision.md). Existing product source and
+one-use protocol remain unchanged. Continue authorized safe LP-05–07 work;
+G16, the LP-02 pool-margin failure and full acceptance retain their old status.

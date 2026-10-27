@@ -20,3 +20,14 @@ requires a concrete owner risk decision and designated independent assessment.
 PA-06 records the answer; PA-07 records that remaining decision. Original
 investigation/failed samples remain historical evidence. No target or security
 boundary was relaxed. See [execution record](execution.md).
+
+## 27 October 2026 — isolated LP-04 experiment; adoption remains open
+
+The owner resumed the remaining latency program after LP-03 merged. Within
+existing authorization, the isolated LP-04 prototype measured reusable exact
+resource/action credentials against one-use Vault calls and exercised native
+family inventory/recovery. [The dossier](lp04/decision.md) records benefits,
+replay exposure, limits and remaining adoption conditions. This is experimental
+evidence, not owner acceptance of the changed risk. PA-07 remains OPEN; PA-09
+designates the OpenRouter DeepSeek route for independent review. No locked
+threshold or outcome was changed, and the normal runtime remains one-use.

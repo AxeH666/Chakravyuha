@@ -1202,9 +1202,16 @@ Current evidence, checks and limitations belong in
 ### LP-04 isolated experiment — 27 October 2026
 
 LP-03 is merged at `8946d36` (PR48). LP-04 design and isolated prototype are
-in progress on `perf/lp04-vault-prototype`; product adoption remains PA-07 OPEN.
+measured on `perf/lp04-vault-prototype`; product adoption remains PA-07 OPEN.
 The experiment and pre-edit crash table are in `docs/performance/lp04/`.
 No product credential semantics, locked requirements or containment assertions
-have changed. Six focused control-flow tests pass; native checks, component
-timings and designated OpenRouter final-head review are pending. Integration
-with the full request/revocation/evidence path is not established by this test.
+have changed. Existing repository suite: 470 PASS; focused experiment/verifier
+suite: 13 PASS. Final native cohort at `7101c86`: 33 checks and 382/382
+measurements PASS, zero failures/unexecuted, five complete credential lifetimes,
+source frozen, inventoried handles closed and exact owned cleanup verified.
+The [decision dossier](docs/performance/lp04/decision.md) records the measured
+replay delta, warm/refresh/churn costs, retained attempts and adoption conditions.
+The designated OpenRouter exact-final-pushed-head review is required before
+merging this research component; its final provenance belongs in the PR
+conversation so recording the reviewed hash does not modify that hash.
+Full request/revocation/evidence integration and adoption are NOT TESTED.

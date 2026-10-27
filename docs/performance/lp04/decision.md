@@ -7,10 +7,10 @@ The product continues to use one-use Vault grants. LP-05–07 remain authorized.
 
 ## What the experiment establishes
 
-CONFIRMED at executable revision `af2b2553235901a780c6618443f67b631780cc51`:
+CONFIRMED at executable revision `7101c86ab6183d986b12e1a17f01d41d0e78a388`:
 33 native component checks and **382/382 scheduled measurements succeeded**,
 with zero failures or unexecuted attempts. Six observations spaced 31 seconds
-apart spanned **155.305 seconds**, crossing five complete credential lifetimes.
+apart spanned **155.286 seconds**, crossing five complete credential lifetimes.
 All inventoried candidate handles were natively closed; the three exact owned
 containers and their networks were removed. Source remained frozen.
 The [machine-readable result](results.json) includes per-block/action p50/p95/
@@ -23,7 +23,7 @@ had no additional CPU quota. This is the WSL2/Docker Desktop environment,
 not a standard-Linux counterfactual or equal-resource full-product comparison.
 PostgreSQL reported `fsync`, `synchronous_commit` and `full_page_writes` on.
 Vault used the pinned non-dev Raft fixture with audit logging. A separately
-labelled post-run extraction retained **6,294 audit entries** and its SHA-256;
+labelled post-run extraction retained **6,340 audit entries** and its SHA-256;
 the audit file was not part of the original signed capture.
 
 ## Measured benefit and cold costs
@@ -37,20 +37,20 @@ component timings, not the original six-route benchmark or G16.
 
 | Component operation | Block | One-use total p95, ms | Reuse total p95, ms |
 |---|---:|---:|---:|
-| Encrypt | 1 | 104.21 | 42.64 |
-| Decrypt | 1 | 120.79 | 81.21 |
-| Encrypt | 2 | 102.09 | 49.34 |
-| Decrypt | 2 | 113.72 | 79.49 |
-| Encrypt | 3 | 94.92 | 50.88 |
-| Decrypt | 3 | 102.84 | 94.31 |
+| Encrypt | 1 | 114.22 | 46.84 |
+| Decrypt | 1 | 100.11 | 85.49 |
+| Encrypt | 2 | 110.65 | 61.63 |
+| Decrypt | 2 | 106.36 | 79.27 |
+| Encrypt | 3 | 114.01 | 50.78 |
+| Decrypt | 3 | 129.01 | 94.36 |
 
-Mean one-use Vault lifecycle cost was **45.340 ms**. Reuse credential work plus
-Transit averaged **2.443 ms**, including the two initial issuances encountered
+Mean one-use Vault lifecycle cost was **47.748 ms**. Reuse credential work plus
+Transit averaged **2.453 ms**, including the two initial issuances encountered
 in the paired cohort (178 warm requests, two first uses). That reuse category
 also includes inventory SQL, so it is not labelled exclusive Vault time.
-The paired cohort's terminal retirement cost was **112.220 ms**; allocating it
-across its 180 candidate requests raises the lifecycle mean to **3.067 ms**,
-about **93.2% below this component's one-use reference**. This supports the
+The paired cohort's terminal retirement cost was **107.720 ms**; allocating it
+across its 180 candidate requests raises the lifecycle mean to **3.051 ms**,
+about **93.6% below this component's one-use reference**. This supports the
 proposed halving experiment criterion for repeated use. It is not a subtraction
 from historical p95 or a forecast of application latency.
 
@@ -58,15 +58,15 @@ The lifecycle cost is substantial when reuse is scarce:
 
 | Candidate cohort | Count | Total mean, ms | Total p95/max, ms |
 |---|---:|---:|---:|
-| Low-rate encrypt, each after expiry | 6 | 158.61 | 193.37 |
-| Low-rate decrypt, each after expiry | 6 | 93.70 | 114.91 |
-| First encrypt of a new family | 10 | 89.57 | 97.05 |
+| Low-rate encrypt, each after expiry | 6 | 150.59 | 212.72 |
+| Low-rate decrypt, each after expiry | 6 | 89.47 | 100.30 |
+| First encrypt of a new family | 10 | 92.80 | 139.35 |
 
 The first operation of each low-rate cycle retires both expired action slots,
 so encryption pays that shared retirement in this fixed order. New-family
-login averaged **10.501 ms** separately; verified family revocation/retirement
-averaged another **86.649 ms** after the first protected call. Final low-rate
-inventory retirement took **121.415 ms**. None of these costs disappeared into
+login averaged **10.656 ms** separately; verified family revocation/retirement
+averaged another **86.254 ms** after the first protected call. Final low-rate
+inventory retirement took **125.179 ms**. None of these costs disappeared into
 warmup. Exact ciphertext verification runs after each timed encryption in both
 variants, with its observer cost recorded separately. These closed-loop timings
 do not establish throughput. A 20% new-family product workload is NOT TESTED.
@@ -118,7 +118,11 @@ ordering, renewal, controller replacement/loss, expiry, Vault outage, tampered
 ciphertext, bounded inventory and simultaneous legitimate families. Actual
 `pg_blocking_pids` observations establish that family revocation waits while
 the issuance, pre-Transit and caller output scopes hold the guard. Credential
-expiry is denied after an observed family-lock wait.
+expiry is denied after an observed family-lock wait. The final capture records
+query start `1793099306.094553`, future expiry `1793099306.281817`, and release
+`1793099306.286521` in PostgreSQL epoch seconds: expiry genuinely crossed the
+wait. Earlier captures changed expiry to the past and did not prove that
+statement-start time would be insufficient.
 
 Fault hooks interrupt actual native operations at documented boundaries; they
 do not claim real OS process kills or packet-loss injection. The restart check
@@ -179,11 +183,12 @@ Signatures establish same-custody integrity, not independent custody.
 | `ecfbf12623dd4004bef6360f32cabf8e` | `063baa4` | Smoke: 30 checks, 50/50 measured, zero failures; predates additional oracles/renewal tests |
 | `ef8c98cb349d459e993be2968448399c` | `7e277ad` | Exploratory component schedule: 33 checks, 382/382, zero failures; capacity continuity not asserted |
 | `55af530a1cb44f0080013bcaf16b2624` | `7268763` | Repeated component schedule: 33 checks, 382/382, zero failures; decrypt theft and retirement accounting added; capacity continuity not asserted |
-| `5537ae6e5d954f0eabfdb1e7f3164221` | `af2b255` | Final component schedule: 33 strengthened checks, 382/382, zero failures, complete cleanup; numbers above use this capture only |
+| `5537ae6e5d954f0eabfdb1e7f3164221` | `af2b255` | Component schedule after capacity fix: 33 checks, 382/382, zero failures, complete cleanup; expiry clock proof subsequently strengthened |
+| `4134e046e43246e6b74b5f60f3e914ec` | `7101c86` | Final component schedule: 33 strengthened checks, 382/382, zero failures, complete cleanup; numbers above use this capture only |
 
 All prior captures remain private and verifiable. The last two prior cohorts
 support repeatability of the mechanism, not qualification of final product
 behavior. Existing repository suite: **470 PASS in 103.446 s**, with unchanged
-product/test sources. Focused experiment/verifier suite: **12 PASS**. Public
+product/test sources. Focused experiment/verifier suite: **13 PASS**. Public
 summary generation and this dossier followed the frozen native run; no product
 runtime source, tests, configuration or locked requirements were changed.
