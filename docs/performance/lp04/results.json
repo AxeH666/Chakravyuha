@@ -1,0 +1,895 @@
+{
+  "schema": "lp04-credential-experiment-v1",
+  "revision": "bc96b685af3cd229407f6c2e8903bac71537cf40",
+  "result": "COMPONENT_PASS",
+  "checks": {
+    "accessor_commit_crash_recovery": "PASS",
+    "ambiguous_issuance_parent_recovery": "PASS",
+    "application_login_denied": "PASS",
+    "bounded_family_inventory": "PASS",
+    "ciphertext_tamper_denied": "PASS",
+    "closure_commit_crash_recovery": "PASS",
+    "controller_loss_fails_closed": "PASS",
+    "controller_refresh_preserves_scoped_leaf": "PASS",
+    "decrypt_cross_action_denied": "PASS",
+    "decrypt_cross_resource_denied": "PASS",
+    "encrypt_cross_action_denied": "PASS",
+    "encrypt_cross_resource_denied": "PASS",
+    "expiry_after_observed_lock_wait": "PASS",
+    "expiry_denied_natively": "PASS",
+    "family_revoke_closes_native_token": "PASS",
+    "final_inventory_closed": "PASS",
+    "fresh_policy_cross_scope_denied": "PASS",
+    "issuer_cross_scope_denied": "PASS",
+    "leaf_mint_export_admin_denied": "PASS",
+    "local_single_executor": "PASS",
+    "native_durability": "PASS",
+    "one_use_decrypt_replay_denied": "PASS",
+    "one_use_encrypt_replay_denied": "PASS",
+    "other_family_survives": "PASS",
+    "positive_transit": "PASS",
+    "registered_operation_drain_required": "PASS",
+    "renewal_closes_old_epoch": "PASS",
+    "restart_reconciles_inventory": "PASS",
+    "reusable_replay_observed": "PASS",
+    "revoke_waits_for_issuance_guard": "PASS",
+    "revoke_waits_for_output_guard": "PASS",
+    "revoke_waits_for_transit_guard": "PASS",
+    "revoked_session_denied": "PASS",
+    "stolen_bearer_with_app_certificate": "PASS",
+    "stolen_bearer_with_decoy_certificate": "PASS",
+    "two_legitimate_families": "PASS",
+    "vault_outage_fails_closed": "PASS"
+  },
+  "counts": {
+    "attempted": 0,
+    "failed": 0,
+    "not_started": 0,
+    "success": 382
+  },
+  "cleanup_verified": true,
+  "source_unchanged": true,
+  "product_acceptance": "INCOMPLETE",
+  "product_adoption": "NOT AUTHORIZED",
+  "end_to_end_latency": "NOT TESTED",
+  "network_isolation": "NOT TESTED",
+  "external_provider_calls": 0,
+  "capture": "lp04-a59e8504fea64982abac11e7d51c3005",
+  "capture_sha256": "f3bd4181fab14479142c55acb9ab4f33516d74291a3058414c31cfb7b6a0c74b",
+  "signatures_verified": true,
+  "custody": "same operator; independent custody NOT TESTED",
+  "percentile_method": "nearest rank; success and failure populations separate",
+  "full_lifetime_cohort": true,
+  "planned": 382,
+  "lifetime_elapsed_s": 155.31371057603974,
+  "terminal_retirement_ms": 109.006667,
+  "paired_terminal_retirement_ms": 90.295913,
+  "new_family_lifecycle": [
+    {
+      "index": 0,
+      "login_ms": 11.183093,
+      "retirement_ms": 86.447117
+    },
+    {
+      "index": 1,
+      "login_ms": 11.494575,
+      "retirement_ms": 87.802749
+    },
+    {
+      "index": 2,
+      "login_ms": 14.578954,
+      "retirement_ms": 88.507357
+    },
+    {
+      "index": 3,
+      "login_ms": 10.477907,
+      "retirement_ms": 92.985064
+    },
+    {
+      "index": 4,
+      "login_ms": 12.896196,
+      "retirement_ms": 87.976919
+    },
+    {
+      "index": 5,
+      "login_ms": 11.508827,
+      "retirement_ms": 86.722735
+    },
+    {
+      "index": 6,
+      "login_ms": 10.734731,
+      "retirement_ms": 87.666201
+    },
+    {
+      "index": 7,
+      "login_ms": 11.822705,
+      "retirement_ms": 83.442039
+    },
+    {
+      "index": 8,
+      "login_ms": 10.940565,
+      "retirement_ms": 87.791482
+    },
+    {
+      "index": 9,
+      "login_ms": 10.601785,
+      "retirement_ms": 83.863144
+    }
+  ],
+  "runtime": {
+    "evidence-db": {
+      "cpu": 500000000,
+      "image": "sha256:858bb5e98eed02eb8cafbcdc007f9a65d1b613972028944a8ec2133ccaf80d27",
+      "memory": 268435456
+    },
+    "policy": {
+      "cpu": 500000000,
+      "image": "sha256:12420358d3f22a0cd2424ddc44a16e292ecb42825d3dfbca779986006822a3f6",
+      "memory": 134217728
+    },
+    "vault": {
+      "cpu": 1000000000,
+      "image": "sha256:962a92876e168d68eaaa24b0b8b49bbce1cb63024060a67bba95cd158a366fc2",
+      "memory": 536870912
+    }
+  },
+  "postgres_durability": {
+    "fsync": "on",
+    "full_page_writes": "on",
+    "synchronous_commit": "on"
+  },
+  "expiry_wait": {
+    "blocked": [
+      [
+        307,
+        [
+          305
+        ],
+        1793100718.675039
+      ]
+    ],
+    "expires_epoch_s": 1793100718.864521,
+    "release_epoch_s": 1793100718.864919
+  },
+  "capacity_proof": {
+    "audit": [
+      {
+        "outcome": "capacity-denied",
+        "status": 503
+      }
+    ],
+    "exception": "CapacityExceeded",
+    "existing_families_still_warm": 8,
+    "rows_after": 23,
+    "rows_before": 23,
+    "vault_creates_after": 35,
+    "vault_creates_before": 35
+  },
+  "decrypt_scope_proofs": [
+    {
+      "positive_exact": true,
+      "resource": "customer_a",
+      "stolen_decrypt_status": 403
+    },
+    {
+      "positive_exact": true,
+      "resource": "config_b",
+      "stolen_decrypt_status": 403
+    }
+  ],
+  "groups": [
+    {
+      "cohort": "paired",
+      "block": 0,
+      "action": "encrypt",
+      "mode": "one",
+      "planned": 30,
+      "successful": 30,
+      "failed": 0,
+      "not_completed": 0,
+      "success_latency": {
+        "n": 30,
+        "mean_ms": 93.8258196,
+        "p50_ms": 82.589619,
+        "p95_ms": 152.263064,
+        "p99_ms": 186.605347,
+        "max_ms": 186.605347
+      },
+      "failure_latency": null,
+      "credential_and_transit": null,
+      "one_use_vault_lifecycle": {
+        "n": 30,
+        "mean_ms": 44.65471446666667,
+        "p50_ms": 42.742869,
+        "p95_ms": 57.482206,
+        "p99_ms": 58.078875,
+        "max_ms": 58.078875
+      },
+      "verification": {
+        "n": 30,
+        "mean_ms": 45.9588084,
+        "p50_ms": 42.534091,
+        "p95_ms": 74.659643,
+        "p99_ms": 78.410041,
+        "max_ms": 78.410041
+      },
+      "temperature": {
+        "warm": 0,
+        "first_or_refresh": 0
+      }
+    },
+    {
+      "cohort": "paired",
+      "block": 0,
+      "action": "encrypt",
+      "mode": "reuse",
+      "planned": 30,
+      "successful": 30,
+      "failed": 0,
+      "not_completed": 0,
+      "success_latency": {
+        "n": 30,
+        "mean_ms": 57.329112433333336,
+        "p50_ms": 42.145406,
+        "p95_ms": 88.552011,
+        "p99_ms": 352.003392,
+        "max_ms": 352.003392
+      },
+      "failure_latency": null,
+      "credential_and_transit": {
+        "n": 30,
+        "mean_ms": 3.4834133333333335,
+        "p50_ms": 1.767527,
+        "p95_ms": 4.081913,
+        "p99_ms": 46.267299,
+        "max_ms": 46.267299
+      },
+      "one_use_vault_lifecycle": null,
+      "verification": {
+        "n": 30,
+        "mean_ms": 44.8048451,
+        "p50_ms": 43.586787,
+        "p95_ms": 52.818071,
+        "p99_ms": 60.705734,
+        "max_ms": 60.705734
+      },
+      "temperature": {
+        "warm": 29,
+        "first_or_refresh": 1
+      }
+    },
+    {
+      "cohort": "paired",
+      "block": 0,
+      "action": "decrypt",
+      "mode": "one",
+      "planned": 30,
+      "successful": 30,
+      "failed": 0,
+      "not_completed": 0,
+      "success_latency": {
+        "n": 30,
+        "mean_ms": 92.8901568,
+        "p50_ms": 83.729048,
+        "p95_ms": 167.259041,
+        "p99_ms": 167.901199,
+        "max_ms": 167.901199
+      },
+      "failure_latency": null,
+      "credential_and_transit": null,
+      "one_use_vault_lifecycle": {
+        "n": 30,
+        "mean_ms": 46.6906565,
+        "p50_ms": 43.673025,
+        "p95_ms": 64.699628,
+        "p99_ms": 98.057922,
+        "max_ms": 98.057922
+      },
+      "verification": {
+        "n": 30,
+        "mean_ms": 0.002169233333333333,
+        "p50_ms": 0.001989,
+        "p95_ms": 0.003057,
+        "p99_ms": 0.00399,
+        "max_ms": 0.00399
+      },
+      "temperature": {
+        "warm": 0,
+        "first_or_refresh": 0
+      }
+    },
+    {
+      "cohort": "paired",
+      "block": 0,
+      "action": "decrypt",
+      "mode": "reuse",
+      "planned": 30,
+      "successful": 30,
+      "failed": 0,
+      "not_completed": 0,
+      "success_latency": {
+        "n": 30,
+        "mean_ms": 66.34960433333333,
+        "p50_ms": 62.434938,
+        "p95_ms": 115.758411,
+        "p99_ms": 195.504257,
+        "max_ms": 195.504257
+      },
+      "failure_latency": null,
+      "credential_and_transit": {
+        "n": 30,
+        "mean_ms": 6.8839684000000005,
+        "p50_ms": 1.7953679999999999,
+        "p95_ms": 3.2188619999999997,
+        "p99_ms": 151.098102,
+        "max_ms": 151.098102
+      },
+      "one_use_vault_lifecycle": null,
+      "verification": {
+        "n": 30,
+        "mean_ms": 0.0015709,
+        "p50_ms": 0.001449,
+        "p95_ms": 0.002361,
+        "p99_ms": 0.003047,
+        "max_ms": 0.003047
+      },
+      "temperature": {
+        "warm": 29,
+        "first_or_refresh": 1
+      }
+    },
+    {
+      "cohort": "paired",
+      "block": 1,
+      "action": "encrypt",
+      "mode": "one",
+      "planned": 30,
+      "successful": 30,
+      "failed": 0,
+      "not_completed": 0,
+      "success_latency": {
+        "n": 30,
+        "mean_ms": 85.20143523333333,
+        "p50_ms": 81.450616,
+        "p95_ms": 113.622476,
+        "p99_ms": 143.613215,
+        "max_ms": 143.613215
+      },
+      "failure_latency": null,
+      "credential_and_transit": null,
+      "one_use_vault_lifecycle": {
+        "n": 30,
+        "mean_ms": 42.680200066666664,
+        "p50_ms": 41.802849,
+        "p95_ms": 48.392136,
+        "p99_ms": 52.88361,
+        "max_ms": 52.88361
+      },
+      "verification": {
+        "n": 30,
+        "mean_ms": 45.266865366666664,
+        "p50_ms": 43.109376,
+        "p95_ms": 61.386158,
+        "p99_ms": 66.318625,
+        "max_ms": 66.318625
+      },
+      "temperature": {
+        "warm": 0,
+        "first_or_refresh": 0
+      }
+    },
+    {
+      "cohort": "paired",
+      "block": 1,
+      "action": "encrypt",
+      "mode": "reuse",
+      "planned": 30,
+      "successful": 30,
+      "failed": 0,
+      "not_completed": 0,
+      "success_latency": {
+        "n": 30,
+        "mean_ms": 48.528552733333335,
+        "p50_ms": 42.667621,
+        "p95_ms": 83.617966,
+        "p99_ms": 115.839091,
+        "max_ms": 115.839091
+      },
+      "failure_latency": null,
+      "credential_and_transit": {
+        "n": 30,
+        "mean_ms": 1.9017853,
+        "p50_ms": 1.7791990000000002,
+        "p95_ms": 2.663088,
+        "p99_ms": 2.7607,
+        "max_ms": 2.7607
+      },
+      "one_use_vault_lifecycle": null,
+      "verification": {
+        "n": 30,
+        "mean_ms": 45.999320166666664,
+        "p50_ms": 42.041048,
+        "p95_ms": 55.839379,
+        "p99_ms": 96.063747,
+        "max_ms": 96.063747
+      },
+      "temperature": {
+        "warm": 30,
+        "first_or_refresh": 0
+      }
+    },
+    {
+      "cohort": "paired",
+      "block": 1,
+      "action": "decrypt",
+      "mode": "one",
+      "planned": 30,
+      "successful": 30,
+      "failed": 0,
+      "not_completed": 0,
+      "success_latency": {
+        "n": 30,
+        "mean_ms": 139.2201851,
+        "p50_ms": 92.079831,
+        "p95_ms": 350.285402,
+        "p99_ms": 363.261185,
+        "max_ms": 363.261185
+      },
+      "failure_latency": null,
+      "credential_and_transit": null,
+      "one_use_vault_lifecycle": {
+        "n": 30,
+        "mean_ms": 52.017320633333334,
+        "p50_ms": 44.222402,
+        "p95_ms": 91.366928,
+        "p99_ms": 100.370966,
+        "max_ms": 100.370966
+      },
+      "verification": {
+        "n": 30,
+        "mean_ms": 0.0024015666666666667,
+        "p50_ms": 0.002326,
+        "p95_ms": 0.003538,
+        "p99_ms": 0.005252,
+        "max_ms": 0.005252
+      },
+      "temperature": {
+        "warm": 0,
+        "first_or_refresh": 0
+      }
+    },
+    {
+      "cohort": "paired",
+      "block": 1,
+      "action": "decrypt",
+      "mode": "reuse",
+      "planned": 30,
+      "successful": 30,
+      "failed": 0,
+      "not_completed": 0,
+      "success_latency": {
+        "n": 30,
+        "mean_ms": 118.0876433,
+        "p50_ms": 69.426965,
+        "p95_ms": 297.239079,
+        "p99_ms": 319.915399,
+        "max_ms": 319.915399
+      },
+      "failure_latency": null,
+      "credential_and_transit": {
+        "n": 30,
+        "mean_ms": 1.987322,
+        "p50_ms": 1.79847,
+        "p95_ms": 2.8838980000000003,
+        "p99_ms": 4.973108000000001,
+        "max_ms": 4.973108000000001
+      },
+      "one_use_vault_lifecycle": null,
+      "verification": {
+        "n": 30,
+        "mean_ms": 0.0016367999999999999,
+        "p50_ms": 0.001637,
+        "p95_ms": 0.002312,
+        "p99_ms": 0.00233,
+        "max_ms": 0.00233
+      },
+      "temperature": {
+        "warm": 30,
+        "first_or_refresh": 0
+      }
+    },
+    {
+      "cohort": "paired",
+      "block": 2,
+      "action": "encrypt",
+      "mode": "one",
+      "planned": 30,
+      "successful": 30,
+      "failed": 0,
+      "not_completed": 0,
+      "success_latency": {
+        "n": 30,
+        "mean_ms": 107.67444206666667,
+        "p50_ms": 96.801511,
+        "p95_ms": 207.145228,
+        "p99_ms": 221.153056,
+        "max_ms": 221.153056
+      },
+      "failure_latency": null,
+      "credential_and_transit": null,
+      "one_use_vault_lifecycle": {
+        "n": 30,
+        "mean_ms": 51.88249613333333,
+        "p50_ms": 49.202675,
+        "p95_ms": 78.684763,
+        "p99_ms": 92.636161,
+        "max_ms": 92.636161
+      },
+      "verification": {
+        "n": 30,
+        "mean_ms": 53.8389767,
+        "p50_ms": 48.348302,
+        "p95_ms": 83.064129,
+        "p99_ms": 86.40162,
+        "max_ms": 86.40162
+      },
+      "temperature": {
+        "warm": 0,
+        "first_or_refresh": 0
+      }
+    },
+    {
+      "cohort": "paired",
+      "block": 2,
+      "action": "encrypt",
+      "mode": "reuse",
+      "planned": 30,
+      "successful": 30,
+      "failed": 0,
+      "not_completed": 0,
+      "success_latency": {
+        "n": 30,
+        "mean_ms": 44.27373153333333,
+        "p50_ms": 44.20348,
+        "p95_ms": 52.528452,
+        "p99_ms": 54.400232,
+        "max_ms": 54.400232
+      },
+      "failure_latency": null,
+      "credential_and_transit": {
+        "n": 30,
+        "mean_ms": 1.8822747,
+        "p50_ms": 1.83822,
+        "p95_ms": 2.136977,
+        "p99_ms": 3.0981199999999998,
+        "max_ms": 3.0981199999999998
+      },
+      "one_use_vault_lifecycle": null,
+      "verification": {
+        "n": 30,
+        "mean_ms": 47.202958333333335,
+        "p50_ms": 44.01506,
+        "p95_ms": 67.769018,
+        "p99_ms": 74.37306,
+        "max_ms": 74.37306
+      },
+      "temperature": {
+        "warm": 30,
+        "first_or_refresh": 0
+      }
+    },
+    {
+      "cohort": "paired",
+      "block": 2,
+      "action": "decrypt",
+      "mode": "one",
+      "planned": 30,
+      "successful": 30,
+      "failed": 0,
+      "not_completed": 0,
+      "success_latency": {
+        "n": 30,
+        "mean_ms": 89.93746843333334,
+        "p50_ms": 87.39932,
+        "p95_ms": 106.83584,
+        "p99_ms": 111.776757,
+        "max_ms": 111.776757
+      },
+      "failure_latency": null,
+      "credential_and_transit": null,
+      "one_use_vault_lifecycle": {
+        "n": 30,
+        "mean_ms": 48.40209146666667,
+        "p50_ms": 47.671094,
+        "p95_ms": 56.639313,
+        "p99_ms": 57.071745,
+        "max_ms": 57.071745
+      },
+      "verification": {
+        "n": 30,
+        "mean_ms": 0.003217166666666667,
+        "p50_ms": 0.002306,
+        "p95_ms": 0.005393,
+        "p99_ms": 0.025866,
+        "max_ms": 0.025866
+      },
+      "temperature": {
+        "warm": 0,
+        "first_or_refresh": 0
+      }
+    },
+    {
+      "cohort": "paired",
+      "block": 2,
+      "action": "decrypt",
+      "mode": "reuse",
+      "planned": 30,
+      "successful": 30,
+      "failed": 0,
+      "not_completed": 0,
+      "success_latency": {
+        "n": 30,
+        "mean_ms": 65.65406723333334,
+        "p50_ms": 66.56274,
+        "p95_ms": 112.782501,
+        "p99_ms": 124.454966,
+        "max_ms": 124.454966
+      },
+      "failure_latency": null,
+      "credential_and_transit": {
+        "n": 30,
+        "mean_ms": 2.198214233333333,
+        "p50_ms": 1.8957629999999999,
+        "p95_ms": 3.622924,
+        "p99_ms": 4.013014999999999,
+        "max_ms": 4.013014999999999
+      },
+      "one_use_vault_lifecycle": null,
+      "verification": {
+        "n": 30,
+        "mean_ms": 0.0019193333333333334,
+        "p50_ms": 0.001827,
+        "p95_ms": 0.003277,
+        "p99_ms": 0.003615,
+        "max_ms": 0.003615
+      },
+      "temperature": {
+        "warm": 30,
+        "first_or_refresh": 0
+      }
+    },
+    {
+      "cohort": "low_rate",
+      "block": null,
+      "action": "encrypt",
+      "mode": "reuse",
+      "planned": 6,
+      "successful": 6,
+      "failed": 0,
+      "not_completed": 0,
+      "success_latency": {
+        "n": 6,
+        "mean_ms": 160.39202866666668,
+        "p50_ms": 163.957673,
+        "p95_ms": 204.177853,
+        "p99_ms": 204.177853,
+        "max_ms": 204.177853
+      },
+      "failure_latency": null,
+      "credential_and_transit": {
+        "n": 6,
+        "mean_ms": 104.98357,
+        "p50_ms": 99.49461600000001,
+        "p95_ms": 143.79073300000002,
+        "p99_ms": 143.79073300000002,
+        "max_ms": 143.79073300000002
+      },
+      "one_use_vault_lifecycle": null,
+      "verification": {
+        "n": 6,
+        "mean_ms": 52.83842366666667,
+        "p50_ms": 50.707118,
+        "p95_ms": 63.823738,
+        "p99_ms": 63.823738,
+        "max_ms": 63.823738
+      },
+      "temperature": {
+        "warm": 0,
+        "first_or_refresh": 6
+      }
+    },
+    {
+      "cohort": "low_rate",
+      "block": null,
+      "action": "decrypt",
+      "mode": "reuse",
+      "planned": 6,
+      "successful": 6,
+      "failed": 0,
+      "not_completed": 0,
+      "success_latency": {
+        "n": 6,
+        "mean_ms": 92.48963416666666,
+        "p50_ms": 87.24287,
+        "p95_ms": 112.049344,
+        "p99_ms": 112.049344,
+        "max_ms": 112.049344
+      },
+      "failure_latency": null,
+      "credential_and_transit": {
+        "n": 6,
+        "mean_ms": 50.83454066666667,
+        "p50_ms": 48.464898,
+        "p95_ms": 65.148104,
+        "p99_ms": 65.148104,
+        "max_ms": 65.148104
+      },
+      "one_use_vault_lifecycle": null,
+      "verification": {
+        "n": 6,
+        "mean_ms": 0.0015541666666666666,
+        "p50_ms": 0.001457,
+        "p95_ms": 0.002064,
+        "p99_ms": 0.002064,
+        "max_ms": 0.002064
+      },
+      "temperature": {
+        "warm": 0,
+        "first_or_refresh": 6
+      }
+    },
+    {
+      "cohort": "new_family",
+      "block": null,
+      "action": "encrypt",
+      "mode": "reuse",
+      "planned": 10,
+      "successful": 10,
+      "failed": 0,
+      "not_completed": 0,
+      "success_latency": {
+        "n": 10,
+        "mean_ms": 102.7228205,
+        "p50_ms": 103.066384,
+        "p95_ms": 115.506755,
+        "p99_ms": 115.506755,
+        "max_ms": 115.506755
+      },
+      "failure_latency": null,
+      "credential_and_transit": {
+        "n": 10,
+        "mean_ms": 58.371068,
+        "p50_ms": 56.51107,
+        "p95_ms": 75.567478,
+        "p99_ms": 75.567478,
+        "max_ms": 75.567478
+      },
+      "one_use_vault_lifecycle": null,
+      "verification": {
+        "n": 10,
+        "mean_ms": 51.2224528,
+        "p50_ms": 49.826838,
+        "p95_ms": 57.216604,
+        "p99_ms": 57.216604,
+        "max_ms": 57.216604
+      },
+      "temperature": {
+        "warm": 0,
+        "first_or_refresh": 10
+      }
+    }
+  ],
+  "audit_observation": {
+    "sha256": "859fcf478dca5685da1fcbc2cf186be37a715f17678d3e7988a4add0adb496e5",
+    "entries": 6374,
+    "request_paths": {
+      "auth/cert/certs/crypto-issuer-a": 1,
+      "auth/cert/certs/crypto-issuer-b": 1,
+      "auth/cert/certs/decoy": 2,
+      "auth/cert/certs/drona": 2,
+      "auth/cert/certs/service-a": 2,
+      "auth/cert/certs/service-b": 2,
+      "auth/cert/certs/synthetic-admin": 2,
+      "auth/cert/certs/vault-operator": 1,
+      "auth/cert/login": 13,
+      "auth/token/create": 1,
+      "auth/token/create/lp04-v1-decrypt-config_a": 9,
+      "auth/token/create/lp04-v1-encrypt-config_a": 38,
+      "auth/token/create/lp04-v1-encrypt-config_b": 3,
+      "auth/token/create/one-decrypt-config_a": 287,
+      "auth/token/create/one-decrypt-config_b": 1,
+      "auth/token/create/one-decrypt-customer_a": 1,
+      "auth/token/create/one-encrypt-billing_a": 1,
+      "auth/token/create/one-encrypt-billing_b": 1,
+      "auth/token/create/one-encrypt-config_a": 93,
+      "auth/token/create/one-encrypt-config_b": 1,
+      "auth/token/create/one-encrypt-customer_a": 1,
+      "auth/token/create/one-encrypt-customer_b": 1,
+      "auth/token/lookup-accessor": 1545,
+      "auth/token/lookup-self": 2,
+      "auth/token/renew-self": 1,
+      "auth/token/revoke-accessor": 443,
+      "auth/token/revoke-self": 1,
+      "auth/token/roles/lp04-v1-decrypt-billing_a": 1,
+      "auth/token/roles/lp04-v1-decrypt-billing_b": 1,
+      "auth/token/roles/lp04-v1-decrypt-config_a": 1,
+      "auth/token/roles/lp04-v1-decrypt-config_b": 1,
+      "auth/token/roles/lp04-v1-decrypt-customer_a": 1,
+      "auth/token/roles/lp04-v1-decrypt-customer_b": 1,
+      "auth/token/roles/lp04-v1-encrypt-billing_a": 1,
+      "auth/token/roles/lp04-v1-encrypt-billing_b": 1,
+      "auth/token/roles/lp04-v1-encrypt-config_a": 1,
+      "auth/token/roles/lp04-v1-encrypt-config_b": 1,
+      "auth/token/roles/lp04-v1-encrypt-customer_a": 1,
+      "auth/token/roles/lp04-v1-encrypt-customer_b": 1,
+      "auth/token/roles/one-decrypt-billing_a": 1,
+      "auth/token/roles/one-decrypt-billing_b": 1,
+      "auth/token/roles/one-decrypt-config_a": 1,
+      "auth/token/roles/one-decrypt-config_b": 1,
+      "auth/token/roles/one-decrypt-customer_a": 1,
+      "auth/token/roles/one-decrypt-customer_b": 1,
+      "auth/token/roles/one-encrypt-billing_a": 1,
+      "auth/token/roles/one-encrypt-billing_b": 1,
+      "auth/token/roles/one-encrypt-config_a": 1,
+      "auth/token/roles/one-encrypt-config_b": 1,
+      "auth/token/roles/one-encrypt-customer_a": 1,
+      "auth/token/roles/one-encrypt-customer_b": 1,
+      "sys/audit/test": 1,
+      "sys/auth/cert": 1,
+      "sys/config/auditing/request-headers/Correlation-Id": 1,
+      "sys/config/auditing/request-headers/User-Agent": 1,
+      "sys/config/auditing/request-headers/X-Correlation-Id": 1,
+      "sys/mounts/transit": 1,
+      "sys/policies/acl/crypto-issuer-a": 2,
+      "sys/policies/acl/crypto-issuer-b": 2,
+      "sys/policies/acl/decoy": 2,
+      "sys/policies/acl/drona": 2,
+      "sys/policies/acl/lp04-v1-decrypt-billing_a": 1,
+      "sys/policies/acl/lp04-v1-decrypt-billing_b": 1,
+      "sys/policies/acl/lp04-v1-decrypt-config_a": 1,
+      "sys/policies/acl/lp04-v1-decrypt-config_b": 1,
+      "sys/policies/acl/lp04-v1-decrypt-customer_a": 1,
+      "sys/policies/acl/lp04-v1-decrypt-customer_b": 1,
+      "sys/policies/acl/lp04-v1-encrypt-billing_a": 1,
+      "sys/policies/acl/lp04-v1-encrypt-billing_b": 1,
+      "sys/policies/acl/lp04-v1-encrypt-config_a": 1,
+      "sys/policies/acl/lp04-v1-encrypt-config_b": 1,
+      "sys/policies/acl/lp04-v1-encrypt-customer_a": 1,
+      "sys/policies/acl/lp04-v1-encrypt-customer_b": 1,
+      "sys/policies/acl/one-decrypt-billing_a": 1,
+      "sys/policies/acl/one-decrypt-billing_b": 1,
+      "sys/policies/acl/one-decrypt-config_a": 1,
+      "sys/policies/acl/one-decrypt-config_b": 1,
+      "sys/policies/acl/one-decrypt-customer_a": 1,
+      "sys/policies/acl/one-decrypt-customer_b": 1,
+      "sys/policies/acl/one-encrypt-billing_a": 1,
+      "sys/policies/acl/one-encrypt-billing_b": 1,
+      "sys/policies/acl/one-encrypt-config_a": 1,
+      "sys/policies/acl/one-encrypt-config_b": 1,
+      "sys/policies/acl/one-encrypt-customer_a": 1,
+      "sys/policies/acl/one-encrypt-customer_b": 1,
+      "sys/policies/acl/service-a": 2,
+      "sys/policies/acl/service-b": 2,
+      "sys/policies/acl/synthetic-admin": 2,
+      "sys/policies/acl/vault-operator": 2,
+      "transit/decrypt/config_a": 398,
+      "transit/decrypt/config_b": 2,
+      "transit/decrypt/customer_a": 2,
+      "transit/encrypt/billing_a": 1,
+      "transit/encrypt/billing_b": 1,
+      "transit/encrypt/config_a": 241,
+      "transit/encrypt/config_b": 6,
+      "transit/encrypt/customer_a": 1,
+      "transit/encrypt/customer_b": 1,
+      "transit/export/encryption-key/config_a": 1,
+      "transit/keys/billing_a": 1,
+      "transit/keys/billing_b": 1,
+      "transit/keys/config_a": 1,
+      "transit/keys/config_a/config": 1,
+      "transit/keys/config_b": 1,
+      "transit/keys/customer_a": 1,
+      "transit/keys/customer_b": 1
+    },
+    "basis": "Post-run extraction from stopped owned fixture, matched project/instance/config; audit bytes were not included in the original signed capture. Preserve this hash with the fixture archive."
+  }
+}

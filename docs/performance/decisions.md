@@ -20,3 +20,25 @@ requires a concrete owner risk decision and designated independent assessment.
 PA-06 records the answer; PA-07 records that remaining decision. Original
 investigation/failed samples remain historical evidence. No target or security
 boundary was relaxed. See [execution record](execution.md).
+
+## 27 October 2026 — isolated LP-04 experiment; adoption remains open
+
+The owner resumed the remaining latency program after LP-03 merged. Within
+existing authorization, the isolated LP-04 prototype measured reusable exact
+resource/action credentials against one-use Vault calls and exercised native
+family inventory/recovery. [The dossier](lp04/decision.md) records benefits,
+replay exposure, limits and remaining adoption conditions. This is experimental
+evidence, not owner acceptance of the changed risk. PA-07 remains OPEN; PA-09
+designates the OpenRouter DeepSeek route for independent review. No locked
+threshold or outcome was changed, and the normal runtime remains one-use.
+
+LP-04 first designated review at `c66b2e3` was BLOCKED. Corrected native proof
+at `bc96b68` adds stolen decrypt scope/replay controls, exact capacity refusal
+with unchanged native mint/inventory counts, durable denial, registered-operation
+drain and stricter capture checks. All 37 checks and 382 measurements passed;
+a new final-pushed-head review is pending. The reviewer assesses high residual
+risk conflicting with locked §17.1, §22.2/4–5, §23, §24
+BO-DECRYPT-PATH/BO-ROTATED-CREDENTIAL, §25 and D06/D07. Ordinary PA-07 approval
+is insufficient: reject reuse under the present scope or obtain an explicit
+versioned scope decision naming the accepted exposure and affected outcomes.
+The one-use default remains. See the [dossier](lp04/decision.md).

@@ -148,3 +148,25 @@ explicitly not treated as a human reviewer identity. No credentials are
 recorded here or in the repository; OpenRouter credits are used only through
 the local OpenCode configuration. Scope: the LP-03 review (and later LP-04
 assessment under PA-07) now use this route.
+
+PA-07 — evidence update, 27 October 2026; still OPEN, not owner approval.
+The [LP-04 dossier](docs/performance/lp04/decision.md) now records measured
+repeated-use benefits, first/refresh costs, native replay with copied encrypt/
+decrypt tokens and app/decoy certificates at a reachable Vault endpoint, verified
+revocation, recovery and rollback limits. Designated final-head review is the
+next step before presenting the concrete risk decision. Normal-path adoption
+also needs the listed integration/containment proofs; if the replay delta
+conflicts with locked §22/D06/D07 outcomes, request a versioned scope decision
+or reject it. No approval is inferred from continuation instructions or silence.
+Safe LP-05–07 work remains authorized while this decision is pending.
+
+LP-04 first designated review at `c66b2e3` was BLOCKED. Corrected native proof
+at `bc96b68` adds stolen decrypt scope/replay controls, exact capacity refusal
+with unchanged native mint/inventory counts, durable denial, registered-operation
+drain and stricter capture checks. All 37 checks and 382 measurements passed;
+a new final-pushed-head review is pending. The reviewer assesses high residual
+risk conflicting with locked §17.1, §22.2/4–5, §23, §24
+BO-DECRYPT-PATH/BO-ROTATED-CREDENTIAL, §25 and D06/D07. Ordinary PA-07 approval
+is insufficient: reject reuse under the present scope or obtain an explicit
+versioned scope decision naming the accepted exposure and affected outcomes.
+The one-use default remains. See the [dossier](docs/performance/lp04/decision.md).

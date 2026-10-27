@@ -1056,3 +1056,50 @@ substance); LP-04. Prerequisites: the next probe/test change, which also
 changes the measured source hashes, so it must be re-measured with its own
 paired cohort. Status **DEFERRED** — non-blocking, no acceptance or latency
 claim affected.
+
+LP-04 product adoption and integrated proof — **NOT TESTED**, 27 October 2026.
+The isolated prototype has measured credential benefits and native mechanism
+proof; it is not wired into the normal runtime. Remaining work: the explicit
+PA-07 stolen-token replay decision and designated assessment; versioned scope
+decision if required; integration of family inventory with session renewal/
+disable/revoke, ResourceAccess, receipts/output, reconciliation, response broker
+and backup; versioned evidence; native process-crash/network races and deployed
+app/decoy isolation; original containment trial counts; full six-route and
+mixed-family latency/resource qualification. These are necessary for LP-04
+adoption, LP-07 and locked D06/D07/§22/G02/G16 outcomes. Prerequisites: reviewed
+[decision dossier](docs/performance/lp04/decision.md), owner risk disposition,
+then isolated integration and focused native proofs before normal-path merge.
+LP-05/06/07 may continue while PA-07 is pending; current one-use mode stays in
+place. The unavailable standard-Linux host and independent custody remain
+their existing deferred items.
+
+LP-03 N5 follow-up for the LP-04 dependency — native evidence now obtained in
+the separate LP-04 probe: `pg_blocking_pids` plus server-side query-start,
+future-expiry and release timestamps establish expiry across a real lock wait.
+The original LP-03 probe was not rewritten; its historical record and the
+programmer-error unit-pin deferral remain unchanged. This does not reopen the
+merged LP-03 component or close unrelated acceptance gaps.
+
+LP-04 first designated review at `c66b2e3` was BLOCKED. Corrected native proof
+at `bc96b68` adds stolen decrypt scope/replay controls, exact capacity refusal
+with unchanged native mint/inventory counts, durable denial, registered-operation
+drain and stricter capture checks. All 37 checks and 382 measurements passed;
+a new final-pushed-head review is pending. The reviewer assesses high residual
+risk conflicting with locked §17.1, §22.2/4–5, §23, §24
+BO-DECRYPT-PATH/BO-ROTATED-CREDENTIAL, §25 and D06/D07. Ordinary PA-07 approval
+is insufficient: reject reuse under the present scope or obtain an explicit
+versioned scope decision naming the accepted exposure and affected outcomes.
+The one-use default remains. See the [dossier](docs/performance/lp04/decision.md).
+
+LP-04 final research-review follow-ups — **DEFERRED**, 27 October 2026.
+The designated review at `37fdd56` approved research merge with nonblocking
+findings, but recommended DO NOT ADOPT under the locked scope. Before any
+approved integration: distinguish definitive operation/caller errors from
+ambiguous authority failures (the prototype globally disables on both); index
+and archive retained closed-handle history; expand native scope coverage and
+record specific waiter/holder transaction identities; require an explicit
+measurement-profile qualification beyond generic reduced-count COMPONENT_PASS.
+These affect LP-04 adoption availability, evidence and capacity, not current
+one-use production behavior. Prerequisites: owner versioned scope disposition,
+then isolated integration and designated review. The release-time and total-row
+wording corrections are incorporated in the dossier without changing raw data.

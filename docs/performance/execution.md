@@ -439,3 +439,52 @@ at `f3f4e9d`. Later commits in this component must touch only `docs/`,
 `IMPLEMENTATION_PLAN.md`, `LIMITATIONS.md`, `pending_answers.md` and
 `Future Work.md`; verify with `git diff f3f4e9d <head> -- chakravyuh runtime
 policy tests .dockerignore uv.lock`, which must be empty.
+
+## LP-04 — isolated Vault lifecycle experiment, 27 October 2026
+
+LP-03 merged as PR48 at `8946d36`. The next component is isolated research,
+not product protocol adoption. See [dossier](lp04/decision.md), [pre-edit crash
+table and reproduction](lp04/README.md), and [verified results](lp04/results.json).
+No product runtime imports the prototype; the normal Docker image excludes it.
+
+Final executable/harness head `bc96b685af3cd229407f6c2e8903bac71537cf40`:
+37 native checks PASS, 382/382 measurements successful, zero failed/unexecuted,
+five 30-second lifetimes crossed over 155.314 seconds, source unchanged, zero
+open inventory and verified exact fixture cleanup. Capture:
+`lp04-a59e8504fea64982abac11e7d51c3005`. All earlier attempts, including the
+readiness failure with 50 not-started attempts, remain retained and are listed
+in the dossier. The corrected capacity check proves existing-family continuity;
+the expiry check records actual native blocking and query-start/expiry/release
+timestamps. Earlier assertions did not establish those two stronger properties.
+
+Repeated-use component credential cost, including allocated terminal retirement,
+was 3.558 ms mean versus 47.721 ms for the one-use reference. Low-rate encryption
+p95 was 204.18 ms and first new-family encryption p95 115.51 ms. These are
+component cohorts with 30 samples per block/action/variant, not the six-route
+product comparison or a 10–30 ms qualification. The copied reusable decrypt
+token worked with an app/decoy certificate on a reachable test endpoint and was
+denied after native family closure. This is the explicit PA-07 security delta.
+
+Validation: 470 existing repository unit tests PASS in 103.446 s with unchanged
+product/test files; 15 focused prototype/verifier tests PASS; signed capture,
+artifact and denominator verification PASS. Post-run audit extraction is labelled
+separately from signed capture provenance. Publication requires known-secret
+scan and designated `openrouter/deepseek/deepseek-v4.1-flash-1017` review of the
+exact final pushed head. Record final review/audit/head in the PR conversation;
+do not infer that the earlier LP-03 review covers this component.
+
+PA-07 remains OPEN. Full HTTP/native-effect/output/response-broker/backup/network
+integration and required containment trial counts are NOT TESTED. G16 remains
+FAIL, LP-02 pool-margin gate FAILED, full product acceptance INCOMPLETE.
+Protocol-preserving LP-05/06 and honest LP-07 qualification remain authorized.
+
+LP-04 first designated review at `c66b2e3` was BLOCKED. Corrected native proof
+at `bc96b68` adds stolen decrypt scope/replay controls, exact capacity refusal
+with unchanged native mint/inventory counts, durable denial, registered-operation
+drain and stricter capture checks. All 37 checks and 382 measurements passed;
+a new final-pushed-head review is pending. The reviewer assesses high residual
+risk conflicting with locked §17.1, §22.2/4–5, §23, §24
+BO-DECRYPT-PATH/BO-ROTATED-CREDENTIAL, §25 and D06/D07. Ordinary PA-07 approval
+is insufficient: reject reuse under the present scope or obtain an explicit
+versioned scope decision naming the accepted exposure and affected outcomes.
+The one-use default remains. See the [dossier](lp04/decision.md).

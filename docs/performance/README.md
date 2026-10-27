@@ -24,3 +24,8 @@ The owner authorized implementation on 26 October 2026 after the investigation.
 See the [approved plan](latency_reduction_plan.md), [execution record](execution.md)
 and [comparison contract](comparison/README.md). Investigation-era approval
 statements above are historical. LP-04 adoption remains separately gated.
+
+The [LP-04 dossier](lp04/decision.md), [experiment/crash table](lp04/README.md)
+and [verified component results](lp04/results.json) record the isolated
+credential-reuse experiment. They do not authorize product adoption or claim
+end-to-end qualification.
