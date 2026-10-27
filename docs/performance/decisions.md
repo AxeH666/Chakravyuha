@@ -42,3 +42,18 @@ BO-DECRYPT-PATH/BO-ROTATED-CREDENTIAL, §25 and D06/D07. Ordinary PA-07 approval
 is insufficient: reject reuse under the present scope or obtain an explicit
 versioned scope decision naming the accepted exposure and affected outcomes.
 The one-use default remains. See the [dossier](lp04/decision.md).
+
+## 27 October 2026 — continue one-use protocol with bounded HTTP reuse
+
+Final LP-04 research review approved PR49 only as an isolated experiment;
+normal-path reuse remains DO NOT ADOPT under the locked scope. PA-07's concrete
+choice is presented and unanswered. No security-risk acceptance is inferred.
+
+LP-05 keeps fresh guards/policy decisions and native one-use authority while
+reusing internal TLS with explicit per-request framing/deadlines/state and
+finite idle/active connection bounds. Three matched pairs show useful mixed
+latency reductions but route-tail variability and failure evidence remain
+visible. Shared baseline gains are included. The measured result supports
+seeking independent merge review, not a 10–30 ms or G16 claim. LP-06 should
+measure mixed-principal capacity with unchanged principal budgets; raising
+quotas merely to eliminate expected overload 429s is not the objective.

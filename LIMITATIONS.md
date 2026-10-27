@@ -1361,3 +1361,30 @@ BO-DECRYPT-PATH/BO-ROTATED-CREDENTIAL, §25 and D06/D07. Ordinary PA-07 approval
 is insufficient: reject reuse under the present scope or obtain an explicit
 versioned scope decision naming the accepted exposure and affected outcomes.
 The one-use default remains. See the [dossier](docs/performance/lp04/decision.md).
+
+LP-05 measured transport change — 27 October 2026. Three paired Pressure
+cohorts improve protected mixed p95 to 117.5–120.5 ms, but every route remains
+above 30 ms and 5/18 route/block p95 comparisons worsen. Native controls and
+C1 measured requests pass at the final product source; this is component
+evidence, not LP-07 or G16 qualification. The earlier Pressure run had one
+JSONDecodeError among 32 legitimate requests; its exact response/cause was not
+captured. Two separate availability defects were reproduced and fixed (idle
+connection admission and request-budget truncation at retirement), with no
+claim that they caused that earlier error. The corrected full Pressure run
+passes 132 checks and 34/34 legitimate requests under 1,000 attack actions.
+
+The C2/C4 comparison retains 800 HTTP 429s, including one C2 refusal on old
+main, with unknown exact cause. Candidate C2 completes 450/450; all other
+refusals are C4 above the unchanged two-request principal limit. No transport
+errors occurred. OPA's shell-based cgroup counters are unavailable on both
+sides; total fixture measured CPU is not claimed. Combined configured caps
+are unchanged. The first comparison failed during guard-tag verification,
+before requests; the harness now binds the exact source-specific image and
+records disabled logging/early cleanup inventory. That failed capture remains
+incomplete; exact later image cleanup is a separate receipt.
+
+Disposition: retain these bounded historical availability/measurement limits,
+require designated review before merging, and continue LP-06/07 without
+relaxing any locked gate. LP-02's full resource pool-margin failure remains
+FAILED pending instrumented full qualification; reduced 83-check resource
+PASS does not clear it. Evidence and source references: [LP-05](docs/performance/lp05.md).

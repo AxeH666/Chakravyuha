@@ -29,3 +29,7 @@ The [LP-04 dossier](lp04/decision.md), [experiment/crash table](lp04/README.md)
 and [verified component results](lp04/results.json) record the isolated
 credential-reuse experiment. They do not authorize product adoption or claim
 end-to-end qualification.
+
+The [LP-05 transport report](lp05.md) records bounded internal HTTP reuse,
+native regressions, three matched latency pairs, concurrency diagnostics and
+retained failures. It distinguishes component gains from full qualification.

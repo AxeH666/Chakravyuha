@@ -170,3 +170,12 @@ BO-DECRYPT-PATH/BO-ROTATED-CREDENTIAL, §25 and D06/D07. Ordinary PA-07 approval
 is insufficient: reject reuse under the present scope or obtain an explicit
 versioned scope decision naming the accepted exposure and affected outcomes.
 The one-use default remains. See the [dossier](docs/performance/lp04/decision.md).
+
+PA-07 — final research review presented, 27 October 2026; still OPEN. PR49
+merged as `07b1637` after designated final-head review of `102d1a7`: research
+PASS-with-non-blocking-findings, **DO NOT ADOPT under current locked scope**.
+The [public final review](https://github.com/AxeH666/Chakravyuha/pull/49#issuecomment-6441088794)
+and [dossier](docs/performance/lp04/decision.md) were presented with the choice
+to retain one-use credentials or prepare an explicit versioned scope amendment.
+No answer has been received; no adoption approval or scope amendment is inferred.
+The earlier review-pending entries above are historical. Safe LP-05–07 continue.

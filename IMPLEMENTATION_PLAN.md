@@ -1254,3 +1254,28 @@ LP-05 now starts from that merged main on `perf/lp05-internal-http`, with
 protocol-preserving bounded internal HTTP reuse. Active work; no native
 regression, performance improvement or merge-readiness claim yet. See
 [LP-05 transport contract](docs/performance/lp05.md).
+
+### LP-05 measured implementation — 27 October 2026
+
+Product `2c590a1`, comparison harness `00370e9`: bounded HTTP/1.1 for trusted
+authorizer/business/Unix executor paths, with per-request fresh authorization,
+framing/deadlines/state and finite idle/connection/worker budgets. One-use Vault
+and native DB capabilities remain. Native final checks: Pressure 132,
+authorization 44, resource-fault 25, reduced resource 83 PASS; full 489 unit tests
+and 14 comparison tests PASS. Full resource counts are not replaced.
+
+Three alternating C1 pairs: 7,200/7,200 exact measured successes plus 432
+first/warmups without failure. Protected mixed p95 changes by −11.588 /
+−8.118 / −13.827 ms; candidate remains 117.5–120.5 ms. Five of 18 route/block
+p95 comparisons worsen. C2/C4 diagnostics retain 3,600 attempts: 2,800 exact
+successes and 800 HTTP 429s, including one C2 refusal on the old revision;
+candidate C2 is 450/450. All 864 diagnostic first/warmups pass. All sources,
+signed captures, artifact hashes and exact owned cleanup verified.
+
+See [LP-05 results/limits](docs/performance/lp05.md), including retained startup
+and historical Pressure failures. Self-review and publication checks precede
+final pushed-head designated review. Merge requires that review's explicit
+limitation assessment; no review or merge is claimed by these measurements.
+LP-06 will assess mixed-principal capacity with finite quotas because C4
+throttling persists; per-principal limits stay unchanged. LP-07 qualification,
+G16 FAIL, LP-02 pool-margin FAILED and full acceptance INCOMPLETE remain.

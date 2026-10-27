@@ -1103,3 +1103,17 @@ These affect LP-04 adoption availability, evidence and capacity, not current
 one-use production behavior. Prerequisites: owner versioned scope disposition,
 then isolated integration and designated review. The release-time and total-row
 wording corrections are incorporated in the dossier without changing raw data.
+
+LP-05 qualification and retained availability evidence — **NOT TESTED / DEFERRED**,
+27 October 2026. LP-07 must run original full counts, offered-rate/schedule-delay
+cohorts and request-aware tracing; historical wrappers assume one request per
+connection and must not be used unchanged to attribute persistent HTTP work.
+LP-02 pool-margin instrumentation remains required. The earlier Pressure
+JSONDecodeError and old-main C2 429 have unknown exact causes; preserve those
+failures and use closed gateway/pool diagnostics if they recur. Candidate
+C1=3,600/3,600 and C2=450/450 protected measured successes do not establish
+all-time availability. OPA shell-based cgroup counter coverage is missing;
+obtain engine-side counters before claiming total measured CPU. Affected:
+LP-05/06/07, G16 and legitimate completion; prerequisites: merged reviewed
+LP-05, frozen finite fixtures, exact failure accounting. Other mandatory
+failed/unexecuted gates and independent custody/standard Linux deferrals stay.

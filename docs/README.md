@@ -24,6 +24,7 @@
 | `docs/benchmark-reference-map.md` | Explicit NIST/MITRE/OWASP mapping, measured local benchmark scope and untested external coverage |
 | `docs/performance/README.md` | Permanent latency research, correlated measurements, retained failures, primary-source research, candidate security trade-offs and owner decisions; no implementation approval implied |
 | `docs/performance/lp04/decision.md` | Measured isolated Vault credential-reuse experiment, explicit stolen-token replay delta, native recovery proof and pending adoption conditions |
+| `docs/performance/lp05.md` | Bounded internal HTTP contract, native regressions, paired latency/concurrency results and retained limitations |
 | `docs/pressure-shield.md` | Principal/transport/resource budgets, finite database boundary, native saturation/cancellation evidence and remaining validation |
 | `docs/escape-barrier.md` | Network boundary, exact allowed flows, quarantine, native counters and protocol/path evidence; keep unsupported checks explicit |
 | `docs/trap-chamber.md` | Immutable sandbox identities, actual lifecycle, filesystem/privilege boundaries, failure handling and reset evidence |

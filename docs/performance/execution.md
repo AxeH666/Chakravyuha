@@ -488,3 +488,26 @@ BO-DECRYPT-PATH/BO-ROTATED-CREDENTIAL, §25 and D06/D07. Ordinary PA-07 approval
 is insufficient: reject reuse under the present scope or obtain an explicit
 versioned scope decision naming the accepted exposure and affected outcomes.
 The one-use default remains. See the [dossier](lp04/decision.md).
+
+## LP-04 closure and LP-05 measured result — 27 October 2026
+
+PR49 research merged at `07b1637`; final designated head `102d1a7` was approved
+for research only, DO NOT ADOPT under locked scope. Exact review/audit and
+cleanup are recorded in IMPLEMENTATION_PLAN and the PR49 final review comment.
+PA-07 has been presented and remains unanswered; the product stays one-use.
+
+LP-05 product `2c590a1`, measurement harness `00370e9`, from main `07b1637`:
+489 unit tests, 14 comparison tests, native 132 Pressure/44 authorization/25
+resource-fault/83 reduced-resource checks PASS. C1 paired comparison 7,200
+measured successes, 432 first/warmups without failures; protected p95 reductions
+11.588/8.118/13.827 ms, still 117.5–120.5 ms. C2/C4 diagnostic 3,600 attempts
+retain 2,800 successes/800 HTTP 429s and 864 successful first/warmups. One C2
+refusal occurred on old main; candidate C2 passes 450/450. Source/signature/
+artifact/owned cleanup checks pass for all completed captures.
+
+[LP-05 contract and detailed disposition](lp05.md) links per-route percentiles,
+resource counters, failures and the incomplete first comparison. Five route/
+block p95 increases remain visible. The original failed startup and earlier
+Pressure failure are preserved. This component still requires designated
+final pushed-head review; full qualification and all existing failed gates
+remain unchanged. Review provenance belongs in the final PR conversation.
