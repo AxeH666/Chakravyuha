@@ -115,7 +115,13 @@ def engine_counters(endpoint, container_id):
         if response.status != 200 or len(raw) > 4*1024*1024 or response.length not in (0, None):
             raise ValueError('incomplete Engine counters')
         data = json.loads(raw)
-        if data.get('id') != container_id:
+        if not isinstance(data, dict):
+            raise ValueError('invalid Engine counters')
+        # Docker Engine one-shot stats on the pinned host omit id/name. Exact
+        # identity is proved by the caller's ensure_owned check, and this
+        # request URL contains the exact container ID. A present, mismatched
+        # id is still rejected.
+        if data.get('id') not in (None, container_id):
             raise ValueError('Engine identity changed')
         cpu = data['cpu_stats']; memory = data['memory_stats']
         return dict(id=container_id, read=data['read'],

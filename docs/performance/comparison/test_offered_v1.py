@@ -1,5 +1,6 @@
 """Accounting tests, not native security acceptance."""
 import collections
+import json
 import threading
 import time
 import unittest
@@ -53,6 +54,19 @@ class OfferedTests(unittest.TestCase):
             response.read.return_value=b'{"id":"wrong"}'
             with self.assertRaisesRegex(ValueError,'identity'):offered.engine_counters('unix:///var/run/docker.sock','a'*64)
             cls.return_value.close.assert_called_once()
+
+    def test_engine_counters_accepts_stats_without_identity_field(self):
+        # The pinned Engine omits id/name from one-shot stats; exact identity is
+        # already proved by ensure_owned and the URL-bound container ID.
+        payload = {'read': '2026-10-27T00:00:00Z', 'cpu_stats': {'cpu_usage': {'total_usage': 7},
+                   'throttling_data': {}}, 'memory_stats': {'usage': 3, 'limit': 9}}
+        with patch.object(offered, 'EngineConnection') as cls:
+            response = cls.return_value.getresponse.return_value
+            response.status = 200; response.length = 0
+            response.read.return_value = json.dumps(payload).encode()
+            value = offered.engine_counters('unix:///var/run/docker.sock', 'a' * 64)
+        self.assertEqual(value['cpu_total_ns'], 7)
+        self.assertEqual(value['memory_limit_bytes'], 9)
 
     def test_contract_and_quantiles(self):
         with self.assertRaises(ValueError):offered.schedule(100,60,None,None)
