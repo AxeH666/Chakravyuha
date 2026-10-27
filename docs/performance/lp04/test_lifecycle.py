@@ -7,7 +7,7 @@ import unittest
 from unittest.mock import MagicMock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from lifecycle import Lifecycle, Unavailable
+from lifecycle import Lifecycle, Unavailable, CapacityExceeded
 from chakravyuh.sessions import Denied
 
 
@@ -67,6 +67,14 @@ class LifecycleTests(unittest.TestCase):
             with self.assertRaises(Unavailable):
                 self.manager.recover()
         self.assertFalse(self.manager.ready)
+
+    def test_capacity_refusal_preserves_existing_family_availability(self):
+        self.policy.decide.return_value = True
+        with patch.object(self.manager, '_credential', side_effect=CapacityExceeded('full')):
+            with self.assertRaises(CapacityExceeded), self.manager.operation('token', 'config_a', 'encrypt', {}):
+                self.fail('output permitted')
+        self.assertTrue(self.manager.ready)
+        self.issuers.client.assert_not_called()
 
     def test_registry_drain_is_not_crypto_containment(self):
         self.registry.revoke.return_value = {'active_operations': 1}

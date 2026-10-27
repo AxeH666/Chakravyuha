@@ -361,7 +361,9 @@ def main():
             use(families[-1]); bounded = False
         except Unavailable:
             bounded = len(manager.rows()) == 8
-        check('bounded_family_inventory', bounded)
+        check('bounded_family_inventory', bounded and manager.ready
+              and all(use(c)[1]['temperature'] == 'warm' for c in families[:8])
+              and len(manager.rows()) == 8)
         manager.recover()
         a, b = login(), login('service-b')
         with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:

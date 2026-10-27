@@ -16,6 +16,10 @@ class Unavailable(RuntimeError):
     pass
 
 
+class CapacityExceeded(Unavailable):
+    """Definitive admission refusal: no ambiguous issuance needs recovery."""
+
+
 def configure(manifest, root):
     """Fresh experimental fixture only; leave every one-use role intact."""
     from pathlib import Path
@@ -138,7 +142,7 @@ class Lifecycle:
         rows = self.rows()
         families = {r['family'] for r in rows}
         if len(rows) >= 32 or (key[0] not in families and len(families) >= 8):
-            raise Unavailable('live inventory capacity exceeded')
+            raise CapacityExceeded('live inventory capacity exceeded')
         issuer = self.issuers.for_resource(resource)
         controller = issuer.controller()
         handle = uuid.uuid4().hex
@@ -209,6 +213,10 @@ class Lifecycle:
                             {'schema': 'lp04-credential-experiment-v1', 'credential_state': 'active'})
                     yield result, {'temperature': temperature, 'transit_ms': transit_ms,
                                    'credential_and_transit_ms': credential_ms + transit_ms}
+                except CapacityExceeded:
+                    # A ninth family must not disable the eight admitted
+                    # families or trigger collateral credential revocation.
+                    raise
                 except BaseException:
                     self.ready = False
                     raise
