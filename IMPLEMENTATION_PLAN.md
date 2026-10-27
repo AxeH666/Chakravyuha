@@ -1409,3 +1409,9 @@ remote/local feature branch and worktree were removed. LP-06 begins from that
 merge to assess finite trusted CPU allocations against mixed-principal demand.
 No quota change or capacity result is claimed yet. G16 remains FAIL, full
 acceptance INCOMPLETE, and LP-02 pool-margin/LP-07 qualification remain open.
+
+LP-06 resumed on merged main. Engine one-shot stats omit `id`; the unconditional
+assertion was fixed and tested. Fresh 2 s/10 rps smoke at `e1e984a`
+(`capacity-4eb8a1489f3f4b579de7b612323a5195`) is COLLECTED: 20/20 baseline and
+20/20 protected, 0 drops, no additional throttling at 0.5 CPU. Harness only;
+no capacity/latency/G16 claim. Earlier startup-timeout INCOMPLETE retained.
