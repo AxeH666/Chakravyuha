@@ -1226,3 +1226,12 @@ BO-DECRYPT-PATH/BO-ROTATED-CREDENTIAL, §25 and D06/D07. Ordinary PA-07 approval
 is insufficient: reject reuse under the present scope or obtain an explicit
 versioned scope decision naming the accepted exposure and affected outcomes.
 The one-use default remains. See the [dossier](docs/performance/lp04/decision.md).
+
+LP-04 research review at `37fdd56`: PASS-with-non-blocking-findings; product
+adoption DO NOT ADOPT under current locked scope. Audit: 38 assistant messages
+on the PA-09 model, 36 read/26 grep/4 glob calls, no scope deviations or
+delegation. Documentation-only corrections clarify the pre-commit expiry
+observation and total versus live rows; prototype availability/history and
+evidence follow-ups are explicitly deferred in Future Work. Final pushed-head
+review of these documentation changes is required before merge. PA-07 owner
+disposition was presented; no answer or scope amendment is inferred.

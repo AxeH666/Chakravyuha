@@ -1090,3 +1090,16 @@ BO-DECRYPT-PATH/BO-ROTATED-CREDENTIAL, §25 and D06/D07. Ordinary PA-07 approval
 is insufficient: reject reuse under the present scope or obtain an explicit
 versioned scope decision naming the accepted exposure and affected outcomes.
 The one-use default remains. See the [dossier](docs/performance/lp04/decision.md).
+
+LP-04 final research-review follow-ups — **DEFERRED**, 27 October 2026.
+The designated review at `37fdd56` approved research merge with nonblocking
+findings, but recommended DO NOT ADOPT under the locked scope. Before any
+approved integration: distinguish definitive operation/caller errors from
+ambiguous authority failures (the prototype globally disables on both); index
+and archive retained closed-handle history; expand native scope coverage and
+record specific waiter/holder transaction identities; require an explicit
+measurement-profile qualification beyond generic reduced-count COMPONENT_PASS.
+These affect LP-04 adoption availability, evidence and capacity, not current
+one-use production behavior. Prerequisites: owner versioned scope disposition,
+then isolated integration and designated review. The release-time and total-row
+wording corrections are incorporated in the dossier without changing raw data.

@@ -127,9 +127,11 @@ Their execution is serialized; overlapping execution is NOT TESTED. Actual
 `pg_blocking_pids` observations establish that family revocation waits while
 the issuance, pre-Transit and caller output scopes hold the guard. Credential
 expiry is denied after an observed family-lock wait. The final capture records
-query start `1793100718.675039`, future expiry `1793100718.864521`, and release
-`1793100718.864919` in PostgreSQL epoch seconds: expiry genuinely crossed the
-wait. Earlier captures changed expiry to the past and did not prove that
+query start `1793100718.675039`, future expiry `1793100718.864521`, and a
+post-expiry observation `1793100718.864919` before the holder commits, in
+PostgreSQL epoch seconds. The historical JSON field `release_epoch_s` names
+that observation, not the actual lock-release instant. Expiry crossed the wait
+before the holder committed and the waiting call was denied. Earlier captures changed expiry to the past and did not prove that
 statement-start time would be insufficient.
 
 Fault hooks interrupt actual native operations at documented boundaries; they
@@ -145,7 +147,7 @@ global unavailability. This was fixed before the final cohort: a ninth family
 is refused while all eight existing families remain usable with their warm
 credentials. Earlier successful captures did not assert that continuity and
 are not cited as proof of the corrected capacity behavior. The corrected review
-cohort observed exact `CapacityExceeded`, 23 inventory rows before/after, 35
+cohort observed exact `CapacityExceeded`, 23 total retained rows before/after (eight live), 35
 native Vault mint requests before/after, a durable `capacity-denied`/503 audit
 outcome and all eight existing families still warm. Decrypt scope negatives
 used valid same-issuer and other-issuer ciphertext with exact-scope positive
@@ -237,3 +239,22 @@ no delegation. It also records one broader home-directory Git-metadata glob
 that returned no files; that scope deviation is retained, not described as a
 fully path-constrained review. No merge approval resulted. The new final-head
 review must use only the explicitly supplied worktree and Git metadata paths.
+
+## Corrected-head review and retained research limitations
+
+The designated review of `37fdd567a44f036bcc4e97f102ab784fda179bcb` returned
+PASS-with-non-blocking-findings for research merge and DO NOT ADOPT under the
+current scope. This follow-up changes documentation only; executable code and
+the measured cohort remain unchanged. Final-head provenance is recorded on PR49.
+
+The prototype deliberately latches global unavailability on non-capacity
+operation/result-consumption exceptions; even a definitive malformed-ciphertext
+error can require recovery. Closed inventory history grows without an index or
+archival policy. These are adoption availability/scalability hazards, deferred
+with integration; neither is a product-runtime behavior change. Native scope
+tests are representative, not the complete resource/action cross-product, and
+do not prove issuer-certificate binding. Guard-wait matching uses SQL prefixes
+in a single-revoker cohort rather than recorded transaction IDs. Reduced-count
+runs can report COMPONENT_PASS for their own schedule; only this declared
+30-sample, 382-measurement cohort supports the figures here. No reduced smoke
+result establishes the measurement contract or product acceptance.
