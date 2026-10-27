@@ -1407,3 +1407,44 @@ PA-07 authorizes the narrow 30-second scoped service-token reuse under
 references to an unanswered PA-07 are historical. Implementation and native
 proof remain NOT TESTED; original v1.0 failures and accepted exposure stay
 visible. Scope approval is not integrated-code approval or a latency result.
+
+## LP-04 integrated credential reuse — observed limits (27 October 2026)
+
+Native integration proofs now run through two harnesses: the established
+reduced/full resource probe (containment, revocation, tamper, outage, restart,
+evidence) and a fault-only adoption harness (`docs/performance/lp04/
+integration_probe.py` with `runtime_observer.py`). The observer overlay injects
+reply pauses/drops and captures synthetic bearers into a private 0700 witness
+directory; its instrumented timings are never headline latency.
+
+Bounded or unresolved limits carried into adoption:
+
+1. **Aggregate token exposure.** Up to 32 live families and 128 live handles may
+   coexist; each is a 30-second non-renewable service token with one exact
+   resource/action policy. A copied bearer can repeat its exact action until
+   expiry or verified closure. This is the accepted v1.2 exposure, not
+   prevention. The isolation proof demonstrates replay and post-closure denial.
+2. **Accessor revocation is not family-scoped.** The trusted `crypto-revoker`
+   identity can look up/revoke any accessor; compromise could disrupt unrelated
+   handles' availability (not confidentiality). Native negatives show it cannot
+   mint, decrypt, or administer. No family-scoped native API is available.
+3. **History bound.** At 4,096 retained inventory rows new issuance refuses
+   rather than archiving. Sustained service beyond that bound is NOT TESTED.
+4. **Local executor lease only.** The single-executor OS flock is local; this is
+   not a multi-host failover protocol. Multi-host contention is NOT TESTED.
+5. **Fixture first-init startup race.** PostgreSQL's temporary initdb server can
+   shut down while the executor starts, producing `AdminShutdown`. Two signed,
+   cleanup-verified startup failures were retained (`lp04-native-
+   72c1770227ce4f13b743d2ecaa71f963`, `lp04-native-71e94f7885d04b4583a47886176e1ca2`).
+   The response is a bounded (30 s) startup-only retry of recovery on transient
+   operational/pool-timeout errors; it discards partial local pools, never
+   serves before recovery completes, and still fails closed after the bound.
+   Sealed Vault remains an immediate fail-closed startup failure. A persistent
+   database outage during startup is therefore expected to fail readiness.
+6. **Explicit token maximum verification cost.** The Vault create reply omits
+   `explicit_max_ttl`, so each mint performs one native `lookup-accessor` before
+   the token becomes eligible. This is cold-path cost per lifetime/refresh, not
+   per request, and is included in measured inclusive costs.
+7. Reduced native cohorts (`--samples 2`) are explicitly labelled
+   `exploratory_reduced_counts`. The 100-trial revocation/tamper cohort proves
+   containment, not LP-07 latency qualification. G16 remains FAIL.

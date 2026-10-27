@@ -261,3 +261,58 @@ boundaries; a genuinely lost mint reply with one durable intent; a held Transit
 reply that blocks native revocation; 32-family overflow with existing families
 preserved; and six 31-second timepoints across five absolute token lifetimes.
 Results from its native runs are recorded only after they execute.
+
+## Native adoption results — 27 October 2026
+
+All six fault-only phases passed at `94296ee` in separate diagnostic runs
+(each with exact owned cleanup and an unchanged source freeze): scope/admission
+(`lp04-native-dfdcfec51300475592bce7cdc524b782`), crash/reply-loss/Transit race
+(`lp04-native-05607c246e85438eb2118969b4e5e38b`), capacity
+(`lp04-native-d2b5aae18fa24405ba17edb5b144771d`), and expiry
+(`lp04-native-6d7b89de1fdc4a90a8db3946bc388884`).
+
+The scope phase observed twelve real executor tokens through
+`lookup-accessor`: each carried exactly its one `family-v1-*` policy,
+`num_uses=0`, `renewable=false`, `explicit_max_ttl=30` and a live TTL of 27–28 s.
+The full 12-resource/action matrix and all renewal, child-mint, orphan-mint, key
+export and key-rotation attempts were denied except the exact in-scope
+encrypt/decrypt action. Copied decrypt replay before closure returned exact
+plaintext three times; after five independently verified family closures the
+copied bearer was denied 3/3. The `crypto-revoker` positive lookup succeeded and
+all six mint/decrypt/admin attempts returned 403. Family closure wall times
+were 233–336 ms including independent native verification.
+
+The crash phase produced real `SIGKILL` exit 137 at the mint-reply and
+accessor-commit boundaries; the native token was live before and denied after
+restart, inventory rows closed, and no operation remained pending. A dropped
+mint reply left one durable `intent` row with no accessor, the token decoded
+data before restart, and was denied after recovery with no automatic replay. A
+held Transit reply kept the shared family guard, visibly blocked the native
+revocation `UPDATE` (`pg_blocking_pids`), and produced no late copied access
+after verified closure.
+
+Capacity held 32 live families / 32 handles; the 33rd family's first use was
+refused (503) without changing the inventory row count, and all 32 existing
+families still returned exact data. Expiry ran six timepoints 31 s apart across
+five lifetimes: every previous copied token was denied, every refresh changed
+the handle, and every warm call reused the current handle.
+
+Instrumented observer timings (for example 99–128 ms first/refresh) are fault-
+cohort observations and are not headline latency.
+
+## Product corrections required by the native proofs
+
+Vault's create reply omitted `explicit_max_ttl` and the role alone did not
+materialise it (lookup showed 0). The reusable mint now requests
+`explicit_max_ttl=30s` and verifies the minted accessor through native
+`lookup-accessor` before the token can become eligible; a token without the
+exact 30-second maximum and policy is never used. This adds one cold-path
+lookup per lifetime/refresh, not per request.
+
+Two startup runs failed with PostgreSQL `AdminShutdown` while the first-init
+temporary server shut down under the executor. Both signed failures are
+retained. Startup recovery now retries transient operational/pool-timeout errors
+for at most 30 seconds, closing any partial local pools between attempts; it
+never serves before recovery completes and still fails closed after the bound.
+The expected sealed-Vault cold readiness failure is unchanged because that path
+raises a non-transient `RuntimeFailure`.
