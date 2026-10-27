@@ -1178,7 +1178,7 @@ Python constant-time CSRF comparison, is owned by `session_service`, pins
 `session_lab core-verify` (17, including credential expiry during a family
 lock wait), `authorization_probe` (44, including ten `lock_identity`
 privilege-escape checks), `resource_fault_probe` and
-`session_probe` PASS at `2785f7c`. Paired measurement `241ee9a` vs
+`session_probe` PASS at `f3f4e9d`. Paired measurement `241ee9a` vs
 `f3f4e9d`: 7,200/7,200 verified, zero failures, protected p50 −2.7 to
 −11.5 ms and p95 −0.9 to −15.2 ms improving in all three blocks with the
 matched baseline moving ≤0.6 ms; traced SQL cohort `db.execute` per protected
@@ -1186,7 +1186,9 @@ request 32.5 → 18.5 and client SQL ms per request 14.69 → 10.43 with commits
 unchanged at 15.5. The LP-02 full-scale
 `resource_probe` pool-margin gate remains FAILED and was not re-adjudicated.
 No G16 or acceptance claim follows. The measured executable bytes are frozen
-at `2785f7c`. The mandatory designated independent review first failed because
+at `f3f4e9d` (the earlier `2785f7c` measurement was superseded before review so
+the published numbers match the reviewed code). The mandatory designated
+independent review first failed because
 the Fireworks account was suspended (two attempts, no content produced); the
 owner then answered PA-09 by moving the designated reviewer to the equivalent
 OpenRouter route `openrouter/deepseek/deepseek-v4.1-flash-1017` (same DeepSeek

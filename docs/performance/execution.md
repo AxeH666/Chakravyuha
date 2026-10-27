@@ -301,9 +301,9 @@ Owner PA-06 authorization; crash table built before edits
 
 Both plan steps were implemented because the first step's own measurement
 justified the second (the plan's stated condition): after fusing the audit
-context write and the expiry re-check, 12 of the remaining 13.75
-`db.execute` calls per protected request were still the four `_locked`
-reads.
+context write and the expiry re-check, 12 of the remaining 27.5 `db.execute`
+calls per protected request were still the four `_locked` reads (≈44% of the
+remaining statements).
 
 1. **Audit context fused into the decision INSERT.** `Registry.audit` writes
    the closed decision context with the same INSERT that creates the decision
@@ -357,10 +357,10 @@ steps, 7,200/7,200 requests verified, zero failures, zero unexecuted,
 sources unchanged and exact owned cleanup verified. Protected p50 improved in
 all three paired blocks (−11.5, −3.3, −2.7 ms) and protected p95 improved in
 all three (−15.2, −13.0, −0.9 ms), while the matched baseline p50 moved by
-−0.6, −0.1 and −0.2 ms. Aggregate `xact_commit` deltas fell by roughly
-320–450 per step in both the protected and control fixtures; LP-03 removes
-statements inside existing transactions, so that aggregate shift is not
-interpreted as LP-03's own effect.
+−0.6, −0.1 and −0.2 ms. Aggregate `xact_commit` deltas fell by ~420–440 per
+step in blocks 0–1 (protected and control alike) and by only ~60 in block 2;
+LP-03 removes statements inside existing transactions, so that uneven
+aggregate shift is reported, not interpreted as LP-03's own effect.
 
 **Traced SQL cohort** (same revisions, 108-request traced captures,
 diagnostic wrapper spans — not independent custody). Each measured protected
@@ -374,10 +374,17 @@ lock, 54 credential/expiry) become 54 function calls, the standalone expiry
 query and the audit `UPDATE` disappear, and authorization audit rows move from
 the five-column INSERT plus `UPDATE` to one six-column INSERT.
 
-**First review round (designated DeepSeek V4.1 Flash 1017 via OpenRouter,
-`899c56f`).** Verdict PASS-with-non-blocking-findings; no authority, caching,
-lock-order, post-wait-expiry, revocation-drain or evidence-before-output
-weakness found. Its findings were addressed at `f3f4e9d` and this record:
+**Independent review (designated DeepSeek V4.1 Flash 1017, OpenRouter route
+after PA-09; separate read-only session, shared GitHub account not treated as a
+human reviewer). Round one at `899c56f`: PASS-with-non-blocking-findings, no
+authority, caching, lock-order, post-wait-expiry, revocation-drain or
+evidence-before-output weakness found. Round two at `2d8e287`:
+PASS-with-non-blocking-findings, merge-ready as a component once its
+documentation findings were corrected; no code change was required and no new
+security finding was raised. Evidence beyond the reviewer-run checks:
+primary-run suites and probes as recorded here and in the head proof;
+independent-custody verification of the captures remains NOT TESTED. Its
+round-one findings were addressed at `f3f4e9d` and in this record:
 the per-request denominator above was corrected (the earlier "16.25 → 9.25
 per protected request" divided by 36 handler traces instead of 18 requests;
 ratios were unchanged, absolute figures were understated two-fold); the
@@ -393,6 +400,20 @@ check and the non-vacuous PUBLIC-ACL assertion were added to
 match is the public role label `business-admin`, already published on `main`;
 the scan now separates "already on the base branch" from new material instead
 of failing on a pre-existing label.
+
+**Residual review findings accepted (non-blocking, recorded).** The
+expiry-during-lock-wait check proves a real family lock and a post-commit
+re-read but does not itself assert `pg_locks`/`pg_blocking_pids` evidence that
+the guard was actually blocked for the whole hold; strengthening it is
+deferred to the next probe change (it would alter the measured source hashes,
+so it is not folded into this component). The crash table's
+programmer/schema-error row is correct by construction (`ProgrammingError` is
+not caught by the narrow `28000` handler) but is not unit-pinned. The
+one-statement guarded read now spans both lock waits under a single
+`statement_timeout`/`lock_timeout` budget instead of one budget per statement;
+failure remains fail-closed and no availability regression was observed, but
+the semantic difference is unmeasured. All three are low severity and do not
+affect authority or the published claim.
 
 **Discarded or superseded runs (retained privately, no result used).** (a) An
 interrupted first LP-03 paired attempt stopped during fixture startup at

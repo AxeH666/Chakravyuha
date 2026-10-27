@@ -1039,3 +1039,20 @@ reviewer). The blocked attempt and its two empty reviewer sessions remain
 recorded above and privately; the earlier "no substitute model" statement is
 superseded only in the sense that the same designated model is now reached
 through a different provider. No latency, G16 or acceptance claim follows.
+
+LP-03 residual low findings — **DEFERRED** (27 October 2026, second designated
+review). (N5) The native "credential expiry during a family lock wait" check
+proves a real family lock, a real expiry and a post-commit re-read, but does
+not assert `pg_locks`/`pg_blocking_pids` evidence that the guarded call was
+blocked for the whole hold, and its 0.2 s hold sits close to the 500 ms
+`lock_timeout` under load. What remains: assert an ungranted waiter lock from
+the holder's transaction (or measure blocked time) and widen the hold margin.
+(N6) The crash table's programmer/schema-error row is correct by construction
+(`psycopg.ProgrammingError` is not caught by the narrow `28000` handler) but
+has no unit pin. Why necessary: turns the F2 proof from "strong probability"
+into a deterministic native observation before LP-04 relies on the guarded
+path. Affected requirements: plan §5 LP-03 native regressions (met in
+substance); LP-04. Prerequisites: the next probe/test change, which also
+changes the measured source hashes, so it must be re-measured with its own
+paired cohort. Status **DEFERRED** — non-blocking, no acceptance or latency
+claim affected.
