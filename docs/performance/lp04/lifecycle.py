@@ -20,6 +20,10 @@ class CapacityExceeded(Unavailable):
     """Definitive admission refusal: no ambiguous issuance needs recovery."""
 
 
+class DrainPending(Unavailable):
+    """Registry fence committed, but registered operations remain open."""
+
+
 def configure(manifest, root):
     """Fresh experimental fixture only; leave every one-use role intact."""
     from pathlib import Path
@@ -216,6 +220,10 @@ class Lifecycle:
                 except CapacityExceeded:
                     # A ninth family must not disable the eight admitted
                     # families or trigger collateral credential revocation.
+                    with self.registry.connect() as db:
+                        self.registry.audit(db, subject, 'capacity-denied', 503, 'lp04-capacity',
+                            {'schema': 'lp04-credential-experiment-v1', 'family': identity['family'],
+                             'resource': resource, 'action': action})
                     raise
                 except BaseException:
                     self.ready = False
@@ -226,7 +234,7 @@ class Lifecycle:
         # commit. This result alone is explicitly NOT Vault containment.
         result = self.registry.revoke(family=family)
         if result['active_operations'] != 0:
-            raise Unavailable('registered operations not drained')
+            raise DrainPending('registered operations not drained')
         with self.bounded():
             try:
                 for row in self.rows(family):

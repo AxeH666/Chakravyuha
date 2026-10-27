@@ -1,6 +1,7 @@
 # LP-04 credential decision dossier — 27 October 2026
 
-**Disposition: isolated experiment complete; normal-path adoption NOT APPROVED.**
+**Disposition: measured component experiment; review corrections in progress;
+normal-path adoption NOT APPROVED.**
 PA-07 remains OPEN. This document supplies a concrete trade-off for designated
 review and owner decision; it does not change the locked specification.
 The product continues to use one-use Vault grants. LP-05–07 remain authorized.
@@ -9,8 +10,9 @@ The product continues to use one-use Vault grants. LP-05–07 remain authorized.
 
 CONFIRMED at executable revision `7101c86ab6183d986b12e1a17f01d41d0e78a388`:
 33 native component checks and **382/382 scheduled measurements succeeded**,
-with zero failures or unexecuted attempts. Six observations spaced 31 seconds
-apart spanned **155.286 seconds**, crossing five complete credential lifetimes.
+with zero failures or unexecuted attempts. Six time points spaced 31 seconds
+apart, each with encrypt/decrypt measurements (12 total), spanned **155.286
+seconds**, crossing five complete credential lifetimes.
 All inventoried candidate handles were natively closed; the three exact owned
 containers and their networks were removed. Source remained frozen.
 The [machine-readable result](results.json) includes per-block/action p50/p95/
@@ -115,7 +117,8 @@ outcome: require an explicit versioned scope decision or reject the protocol.
 Native checks cover durable issuance intent, unknown child recovery through its
 parent, committed accessor recovery, repeated terminal closure, registry fence
 ordering, renewal, controller replacement/loss, expiry, Vault outage, tampered
-ciphertext, bounded inventory and simultaneous legitimate families. Actual
+ciphertext, bounded inventory and service for two submitted legitimate families.
+Their execution is serialized; overlapping execution is NOT TESTED. Actual
 `pg_blocking_pids` observations establish that family revocation waits while
 the issuance, pre-Transit and caller output scopes hold the guard. Credential
 expiry is denied after an observed family-lock wait. The final capture records
@@ -189,6 +192,34 @@ Signatures establish same-custody integrity, not independent custody.
 All prior captures remain private and verifiable. The last two prior cohorts
 support repeatability of the mechanism, not qualification of final product
 behavior. Existing repository suite: **470 PASS in 103.446 s**, with unchanged
-product/test sources. Focused experiment/verifier suite: **13 PASS**. Public
+product/test sources. Focused experiment/verifier suite: **15 PASS** after review
+corrections. Public
 summary generation and this dossier followed the frozen native run; no product
 runtime source, tests, configuration or locked requirements were changed.
+
+## First designated review — blocked; corrections pending native rerun
+
+At pushed head `c66b2e3`, the designated OpenRouter DeepSeek reviewer blocked
+research merge because decrypt-token cross-resource/action denial and a one-use
+decrypt replay reference were missing, and the capacity test caught a broader
+error than the intended refusal. The corrections add those native controls,
+exact `CapacityExceeded` handling with no new journal row or native Vault mint,
+and an explicit durable capacity-denial outcome. The review also prompted a
+registered-operation marker drain test, specific revocation-UPDATE/guard wait
+matching, narrower two-family wording, stricter capture validation and the
+12-measurement low-rate clarification. The historical figures above remain tied
+to `7101c86` until the corrected frozen cohort replaces them.
+
+The reviewer assessed the stolen-bearer delta as **high residual risk conflicting
+with locked §17.1, §22.2/4–5, §23's zero-forbidden-decrypt criterion, §24
+BO-DECRYPT-PATH/BO-ROTATED-CREDENTIAL, §25 and D06/D07**. Therefore ordinary PA-07
+approval is insufficient: reject the protocol under the present scope, or obtain
+an explicit versioned scope decision naming those outcomes and the exact
+accepted residual risk. The recommendation is to retain the one-use product
+default and continue safe improvements; no scope amendment is inferred here.
+
+The review export confirms the designated model and read/grep/glob only, with
+no delegation. It also records one broader home-directory Git-metadata glob
+that returned no files; that scope deviation is retained, not described as a
+fully path-constrained review. No merge approval resulted. The new final-head
+review must use only the explicitly supplied worktree and Git metadata paths.

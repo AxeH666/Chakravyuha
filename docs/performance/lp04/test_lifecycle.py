@@ -75,6 +75,7 @@ class LifecycleTests(unittest.TestCase):
                 self.fail('output permitted')
         self.assertTrue(self.manager.ready)
         self.issuers.client.assert_not_called()
+        self.assertEqual(self.registry.audit.call_args.args[2:5], ('capacity-denied', 503, 'lp04-capacity'))
 
     def test_registry_drain_is_not_crypto_containment(self):
         self.registry.revoke.return_value = {'active_operations': 1}

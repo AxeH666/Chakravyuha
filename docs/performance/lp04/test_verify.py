@@ -82,6 +82,21 @@ class CaptureTests(unittest.TestCase):
         with self.assertRaises(AssertionError):
             verify(self.path, fixture)
 
+    def test_signed_capture_cannot_omit_measurement_artifact(self):
+        (self.path / 'measurements.jsonl').unlink()
+        del self.report['artifacts']['measurements.jsonl']
+        self.signed('manifest.json', b'CHAKRA-LP04-RUN-v1\0', self.report)
+        with self.assertRaisesRegex(AssertionError, 'measurement artifact required'):
+            verify(self.path)
+
+    def test_signed_pass_without_closure_proof_rejected_cleanly(self):
+        self.report.update(result='COMPONENT_PASS', checks={'native': 'PASS'},
+            counts={'not_started': 0, 'attempted': 0, 'success': 1, 'failed': 0})
+        self.report['rows'][0]['state'] = 'success'
+        self.write()
+        with self.assertRaisesRegex(AssertionError, 'native closure proof required'):
+            verify(self.path)
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -74,7 +74,8 @@ scan, including the retained `known-bearers.private.json` file. Signatures and
 artifact hashes detect changes; they do not establish independent custody.
 
 Three alternating paired blocks measure encryption and decryption. Six low-rate
-observations spaced 31 seconds apart span five complete 30-second lifetimes.
+time points, with one encrypt and one decrypt measurement each (12 total),
+spaced 31 seconds apart span five complete 30-second lifetimes.
 Ten new-family requests include their initial issuance; login is outside the
 protected-operation timer. Every returned ciphertext is decrypted with a
 separate scoped native verifier after the timed call. Its recorded observer
@@ -97,6 +98,14 @@ reconstruct it against the existing journal. Native `pg_blocking_pids` proves
 the registry waits in the issuance, pre-Transit and result-consumption scopes;
 the pre-Transit hold is not an observation of a blocked Vault RPC in flight.
 Actual executor crash/kill and full in-flight RPC races remain integration work.
+
+Two legitimate families are submitted using two caller threads; the prototype
+serializes their execution. Success of both proves two-family service, not
+overlapping native execution or product concurrency capacity. A separate native
+registered-operation marker proves that a nonzero registry drain prevents a
+crypto-closure result; it contains no business capability/effect. Actual effect
+drain remains an integration requirement. Capacity refusal has its own durable
+`lp04-capacity` audit outcome, distinct from the earlier policy decision.
 
 ## External mechanism references
 

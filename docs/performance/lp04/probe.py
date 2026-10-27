@@ -21,10 +21,12 @@ from chakravyuh.authorization import Policy, tls_context
 from chakravyuh.evidence import canonical
 from chakravyuh.sessions import Denied
 from chakravyuh.vault import Client
-from lifecycle import Lifecycle, Unavailable, SCHEMA, configure
+from lifecycle import Lifecycle, CapacityExceeded, DrainPending, SCHEMA, configure
 
-CHECKS = ('native_durability', 'positive_transit', 'one_use_replay_denied',
-    'reusable_replay_observed', 'cross_resource_denied', 'cross_action_denied',
+CHECKS = ('native_durability', 'positive_transit', 'one_use_encrypt_replay_denied',
+    'one_use_decrypt_replay_denied', 'reusable_replay_observed',
+    'encrypt_cross_resource_denied', 'encrypt_cross_action_denied',
+    'decrypt_cross_resource_denied', 'decrypt_cross_action_denied',
     'leaf_mint_export_admin_denied', 'issuer_cross_scope_denied', 'application_login_denied',
     'stolen_bearer_with_app_certificate', 'stolen_bearer_with_decoy_certificate',
     'fresh_policy_cross_scope_denied', 'family_revoke_closes_native_token',
@@ -34,7 +36,7 @@ CHECKS = ('native_durability', 'positive_transit', 'one_use_replay_denied',
     'controller_loss_fails_closed', 'vault_outage_fails_closed', 'expiry_denied_natively',
     'expiry_after_observed_lock_wait', 'revoke_waits_for_issuance_guard',
     'revoke_waits_for_transit_guard', 'revoke_waits_for_output_guard',
-    'bounded_family_inventory', 'concurrent_legitimate_families', 'renewal_closes_old_epoch',
+    'bounded_family_inventory', 'two_legitimate_families', 'registered_operation_drain_required', 'renewal_closes_old_epoch',
     'controller_refresh_preserves_scoped_leaf', 'ciphertext_tamper_denied', 'final_inventory_closed')
 
 
@@ -176,11 +178,46 @@ def main():
         one = issuers.issue('config_a', 'encrypt', uuid.uuid4().hex)
         private_bearers.append(one['client_token'])
         single = issuers.client(one['client_token'])
-        check('one_use_replay_denied', single.call('POST', 'transit/encrypt/config_a', payloads['encrypt'])[0] == 200
+        check('one_use_encrypt_replay_denied', single.call('POST', 'transit/encrypt/config_a', payloads['encrypt'])[0] == 200
               and single.call('POST', 'transit/encrypt/config_a', payloads['encrypt'])[0] == 403)
         issuers.revoke(one['accessor'])
-        check('cross_resource_denied', client.call('POST', 'transit/encrypt/config_b', payloads['encrypt'])[0] == 403)
-        check('cross_action_denied', client.call('POST', 'transit/decrypt/config_a', payloads['decrypt'])[0] == 403)
+        check('encrypt_cross_resource_denied', client.call('POST', 'transit/encrypt/config_b', payloads['encrypt'])[0] == 403)
+        check('encrypt_cross_action_denied', client.call('POST', 'transit/decrypt/config_a', payloads['decrypt'])[0] == 403)
+        one = issuers.issue('config_a', 'decrypt', uuid.uuid4().hex)
+        private_bearers.append(one['client_token'])
+        single = issuers.client(one['client_token'])
+        first_status, first_value, _ = single.call('POST', 'transit/decrypt/config_a', payloads['decrypt'])
+        check('one_use_decrypt_replay_denied', first_status == 200 and first_value.get('data', {}).get('plaintext') == plain
+              and single.call('POST', 'transit/decrypt/config_a', payloads['decrypt'])[0] == 403)
+        issuers.revoke(one['accessor'])
+        decrypt_client = issuers.client(leaf(cred, 'decrypt')['token'])
+        seeded = json.loads((state / 'records.json').read_bytes())
+        oracle = json.loads((state / 'plaintext-oracle.json').read_bytes())
+        cross_proofs = []
+        for target in ('customer_a', 'config_b'):
+            # Same-issuer and cross-issuer resources, with valid ciphertext
+            # and a positive exact-resource grant, distinguish ACL denial
+            # from an invalid ciphertext or unavailable endpoint.
+            body = {'ciphertext': seeded[target]['ciphertext']}
+            control = issuers.issue(target, 'decrypt', uuid.uuid4().hex)
+            private_bearers.append(control['client_token'])
+            try:
+                status, value, _ = issuers.client(control['client_token']).call('POST', 'transit/decrypt/' + target, body)
+                positive = status == 200 and json.loads(base64.b64decode(value['data']['plaintext'], validate=True)) == oracle[target]
+            finally:
+                issuers.revoke(control['accessor'])
+            negative = decrypt_client.call('POST', 'transit/decrypt/' + target, body)[0]
+            cross_proofs.append({'resource': target, 'positive_exact': positive, 'stolen_decrypt_status': negative})
+        report['decrypt_scope_proofs'] = cross_proofs
+        check('decrypt_cross_resource_denied', all(p['positive_exact'] and p['stolen_decrypt_status'] == 403 for p in cross_proofs)
+              and decrypt_client.call('POST', 'transit/decrypt/config_a', payloads['decrypt'])[1]['data']['plaintext'] == plain)
+        encrypt_control = issuers.issue('config_a', 'encrypt', uuid.uuid4().hex)
+        private_bearers.append(encrypt_control['client_token'])
+        try:
+            positive = issuers.client(encrypt_control['client_token']).call('POST', 'transit/encrypt/config_a', payloads['encrypt'])[0] == 200
+        finally:
+            issuers.revoke(encrypt_control['accessor'])
+        check('decrypt_cross_action_denied', positive and decrypt_client.call('POST', 'transit/encrypt/config_a', payloads['encrypt'])[0] == 403)
         forbidden = [('POST', 'auth/token/create', {}), ('GET', 'transit/export/encryption-key/config_a', None),
                      ('POST', 'transit/keys/config_a/config', {'exportable': True}), ('POST', 'auth/token/renew-self', {})]
         check('leaf_mint_export_admin_denied', all(client.call(m, p, b)[0] == 403 for m, p, b in forbidden))
@@ -204,6 +241,27 @@ def main():
             check('family_revoke_closes_native_token', False)
         check('revoked_session_denied', denied(lambda: use(cred)))
         check('other_family_survives', bool(use(other, resource='config_b')[0]['ciphertext']))
+        c = login(); use(c)
+        pending_token = leaf(c)['token']
+        operation = registry.begin_operation(c['token'])
+        try:
+            try:
+                manager.revoke(c['family'])
+                drain_refused = False
+            except DrainPending:
+                with registry.connect() as db:
+                    open_operations = db.execute('SELECT count(*) AS n FROM sessions.operations WHERE family=%s AND closed_at IS NULL', (c['family'],)).fetchone()['n']
+                drain_refused = open_operations == 1 and bool(manager.rows(c['family']))
+                # The registry fence is not yet complete crypto containment.
+                drain_refused &= issuers.client(pending_token).call('POST', 'transit/encrypt/config_a', payloads['encrypt'])[0] == 200
+        finally:
+            # This test registered no business capability/effect. The owner
+            # explicitly closes that marker; product effect draining remains
+            # an integration requirement, not an assertion from this marker.
+            registry.finish_operation(operation)
+        outcome = manager.revoke(c['family'])
+        check('registered_operation_drain_required', drain_refused and outcome['inventory_closed']
+              and issuers.client(pending_token).call('POST', 'transit/encrypt/config_a', payloads['encrypt'])[0] == 403)
         c = login(); use(c)
         old_token = leaf(c)['token']
         renewed = manager.renew(c['token'], c['csrf'])
@@ -353,7 +411,10 @@ def main():
                 deadline = time.monotonic() + .3; observed = False
                 with psycopg.connect(**admin, autocommit=True) as db:
                     while time.monotonic() < deadline:
-                        blocked = db.execute("SELECT pid,pg_blocking_pids(pid) FROM pg_stat_activity WHERE usename='session_service' AND cardinality(pg_blocking_pids(pid))>0").fetchall()
+                        blocked = db.execute("SELECT r.pid,pg_blocking_pids(r.pid),r.query,b.query "
+                            "FROM pg_stat_activity r JOIN pg_stat_activity b ON b.pid=ANY(pg_blocking_pids(r.pid)) "
+                            "WHERE r.usename='session_service' AND r.query LIKE %s AND b.query LIKE %s",
+                            ("UPDATE sessions.families SET state='revoking',epoch=epoch+1%", "SELECT * FROM sessions.lock_identity(%")).fetchall()
                         if blocked:
                             observed = True
                             report.setdefault('native_waits', []).append({'phase': phase, 'blocked': blocked})
@@ -363,26 +424,43 @@ def main():
                 operation_future.result(timeout=2)
                 outcome = revoke_future.result(timeout=2)
             manager.hook = lambda *_: None
-            check(name, observed and outcome['inventory_closed'])
+            check(name, observed and outcome['registry']['families'] == [c['family']] and outcome['inventory_closed'])
 
         # Capacity rejects the ninth live family without evicting any handle.
         manager.recover()
         families = [login() for _ in range(9)]
         for c in families[:8]:
             use(c)
+        def creation_count():
+            entries = [json.loads(line) for line in (state / 'vault-audit/audit.jsonl').read_text().splitlines()]
+            return sum(e['type'] == 'request' and e['request']['path'].startswith('auth/token/create/') for e in entries)
+        creates_before = creation_count()
+        with registry.connect() as db:
+            rows_before = db.execute('SELECT count(*) AS n FROM lp04.handles').fetchone()['n']
+            audit_before = db.execute('SELECT max(sequence) AS n FROM sessions.audit').fetchone()['n']
         try:
             use(families[-1]); bounded = False
-        except Unavailable:
+        except CapacityExceeded:
             bounded = len(manager.rows()) == 8
+        creates_after = creation_count()
+        with registry.connect() as db:
+            rows_after = db.execute('SELECT count(*) AS n FROM lp04.handles').fetchone()['n']
+            audit = db.execute("SELECT outcome,status FROM sessions.audit WHERE sequence>%s AND action='lp04-capacity' "
+                "AND context->>'family'=%s", (audit_before, families[-1]['family'])).fetchall()
         check('bounded_family_inventory', bounded and manager.ready
+              and rows_before == rows_after and creates_before == creates_after
+              and audit == [{'outcome': 'capacity-denied', 'status': 503}]
               and all(use(c)[1]['temperature'] == 'warm' for c in families[:8])
               and len(manager.rows()) == 8)
+        report['capacity_proof'] = {'exception': 'CapacityExceeded', 'rows_before': rows_before, 'rows_after': rows_after,
+            'vault_creates_before': creates_before, 'vault_creates_after': creates_after, 'audit': audit,
+            'existing_families_still_warm': 8}
         manager.recover()
         a, b = login(), login('service-b')
         with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
             fa = pool.submit(use, a)
             fb = pool.submit(use, b, resource='config_b')
-            check('concurrent_legitimate_families', bool(fa.result()[0]['ciphertext']) and bool(fb.result()[0]['ciphertext']))
+            check('two_legitimate_families', bool(fa.result()[0]['ciphertext']) and bool(fb.result()[0]['ciphertext']))
         manager.recover()
 
         event('measure', planned=len(schedule))
@@ -440,7 +518,7 @@ def main():
         for row in schedule:
             if row['cohort'] == 'paired':
                 measure(row, cred)
-        # Six observations span five complete native 30-second lifetimes.
+        # Six time points (12 measurements) span five native 30-second lifetimes.
         retirement_start = time.monotonic_ns()
         manager.recover()
         report['paired_terminal_retirement_ms'] = (time.monotonic_ns() - retirement_start) / 1e6
@@ -509,6 +587,8 @@ def main():
             except Exception as error:
                 report['cleanup_error'] = type(error).__name__
         report['source_unchanged'] = runtime.run('git', 'rev-parse', 'HEAD') == revision and not runtime.run('git', 'status', '--porcelain')
+        if report['result'] == 'COMPONENT_PASS' and (report.get('final_open_handles') != 0 or report.get('closure_error')):
+            report['result'] = 'COMPONENT_INCOMPLETE'
         report['counts'] = {state: sum(r['state'] == state for r in schedule) for state in ('not_started', 'attempted', 'success', 'failed')}
         report['artifacts'] = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in output.iterdir() if p.is_file()}
         save('manifest.json', {'value': report, 'signature': key.sign(b'CHAKRA-LP04-RUN-v1\0' + canonical(report)).hex()})

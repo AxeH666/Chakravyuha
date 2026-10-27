@@ -48,13 +48,15 @@ def verify(directory, fixture=None):
     counts = {state: sum(r['state'] == state for r in report['rows'])
               for state in ('not_started', 'attempted', 'success', 'failed')}
     assert counts == report['counts']
-    if (directory / 'measurements.jsonl').exists():
+    if any(r['state'] != 'not_started' for r in report['rows']):
+        assert 'measurements.jsonl' in report['artifacts'] and (directory / 'measurements.jsonl').is_file(), 'measurement artifact required'
         rows = [json.loads(line) for line in (directory / 'measurements.jsonl').read_text().splitlines()]
         assert rows == [r for r in report['rows'] if r['state'] != 'not_started']
     if report['result'] == 'COMPONENT_PASS':
         assert all(value == 'PASS' for value in report['checks'].values())
         assert counts['success'] == len(plan['schedule'])
-        assert report['final_open_handles'] == 0 and report['cleanup_verified'] and report['source_unchanged']
+        assert report.get('final_open_handles') == 0 and not report.get('closure_error'), 'native closure proof required'
+        assert report['cleanup_verified'] and report['source_unchanged']
     summary = {k: report[k] for k in ('schema', 'revision', 'result', 'checks', 'counts', 'cleanup_verified',
                                       'source_unchanged', 'product_acceptance', 'product_adoption', 'end_to_end_latency',
                                       'network_isolation', 'external_provider_calls')}
@@ -68,6 +70,7 @@ def verify(directory, fixture=None):
                    new_family_lifecycle=report.get('new_family_lifecycle'),
                    runtime=report.get('runtime'), postgres_durability=report.get('postgres_durability'),
                    expiry_wait=report.get('expiry_wait'),
+                   capacity_proof=report.get('capacity_proof'), decrypt_scope_proofs=report.get('decrypt_scope_proofs'),
                    groups=[])
     if fixture:
         fixture = Path(fixture)
