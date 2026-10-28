@@ -16,7 +16,7 @@ import integration_probe as existing
 from chakravyuh import business_lab, resource_lab, session_lab
 from chakravyuh.credential_archive import Archive
 from chakravyuh.credential_inventory import MAX_HISTORY
-from chakravyuh.resource_validation import runtime_logs
+from chakravyuh.resource_validation import runtime_logs, wait_for
 from chakravyuh.runtime import RuntimeFailure
 
 
@@ -71,8 +71,15 @@ class History(existing.Integration):
         return dict(synthetic_rows=added, target=target, template_resource=template['resource'],
             evidence_class='synthetic closed boundary preload; not 4,096 real mints')
 
+    def ready(self, credential):
+        # The fixture start does not wait for the executor listener; failed
+        # readiness attempts remain observations, never a positive control.
+        wait_for(lambda: self.call(credential['principal'], 'customer_a',
+            credential=credential, test='r2_executor_readiness')[0] == 200, 20)
+
     def real_churn(self):
         legitimate = self.login('user-b')
+        self.ready(legitimate)
         self.exact(legitimate, 'customer_b', label='r2_legitimate_before')
         credential = self.login('user-a')
         rows = []
