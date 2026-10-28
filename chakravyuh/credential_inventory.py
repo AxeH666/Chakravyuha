@@ -6,6 +6,7 @@ This module is not enabled merely by constructing an ordinary ResourceAccess.
 import contextlib
 import fcntl
 import hashlib
+import json
 import os
 import threading
 import time
@@ -192,7 +193,7 @@ class CredentialManager(Inventory):
         if self.current.get(entry['key']) == handle:
             del self.current[entry['key']]
 
-    def _retire_idle(self, identity, needed_key):
+    def _retire_idle(self, identity, needed_key, *, pressure=False):
         now = time.monotonic()
         with self.registry.connect() as db:
             states = {row['id']:row['phase'] for row in db.execute(
@@ -200,8 +201,15 @@ class CredentialManager(Inventory):
         retired = 0
         entries = sorted(self.entries.items(), key=lambda item: item[1]['key'] != needed_key)
         for handle, entry in entries:
+            if entry['key'] == needed_key:
+                continue  # Never evict the exact context this request needs.
             obsolete = entry['key'][0] == identity['family'] and entry['key'][1] != identity['epoch']
-            if not entry['users'] and (now >= entry['eligible_until'] or obsolete or states.get(handle) == 'closed'):
+            # Under family pressure an idle (no active lease) leaf may be
+            # retired even inside its TTL: the family remains active and a
+            # later request re-mints. Active leases are never evicted.
+            eligible = (now >= entry['eligible_until'] or obsolete or states.get(handle) == 'closed'
+                        or pressure)
+            if not entry['users'] and eligible:
                 self.retire(entry['row'])
                 self._drop_closed_entry(handle)
                 retired += 1
@@ -280,8 +288,17 @@ class CredentialManager(Inventory):
                     except ArchiveFull:
                         raise CapacityExceeded('credential archive capacity reached') from None
                     counts = self._counts(key[0])
+                # Under family pressure, retire a bounded number of idle
+                # leaves from other contexts (native closure first) and retry
+                # the exact counts. The 32/128/8 bounds stay unchanged.
+                if counts['families'] >= MAX_FAMILIES and not counts['own']:
+                    self._retire_idle(identity, key, pressure=True)
+                    counts = self._counts(key[0])
                 if (len(self.operations) >= MAX_WAITERS or len(self.entries) >= MAX_HANDLES or counts['total'] >= MAX_HISTORY or counts['live'] >= MAX_HANDLES
                         or not counts['own'] and counts['families'] >= MAX_FAMILIES):
+                    print(json.dumps(dict(event='credential_capacity_refused',
+                        total=counts['total'], live=counts['live'], families=counts['families'],
+                        own=counts['own'], entries=len(self.entries), operations=len(self.operations))), flush=True)
                     raise CapacityExceeded('credential inventory capacity exceeded')
                 issuer = self.issuers.for_resource(resource)
                 try:
