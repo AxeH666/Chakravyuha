@@ -31,28 +31,30 @@ class RevocationVerifier:
                                                (family, MAX_HISTORY+1)).fetchall()
                 if len(inventory) > MAX_HISTORY:
                     raise ValueError('inventory verification bound exceeded')
-                # Closed handles may have left the hot table for the verified
-                # archive. Locate the exact operation handles there so the
-                # containment verifier does not mistake reclamation for an
-                # unknown handle. A missing/corrupt record stays unknown.
+                # Only handles absent from the hot inventory need the archive:
+                # a closed handle still present in the hot table is already
+                # covered by the inventory loop. Querying for every handle
+                # would falsely require archive rows before reclamation has
+                # ever run. A missing/corrupt archive record stays unknown.
                 wanted = {row['resources'].get('credential_handle') for row in operations
                           if row['resources'].get('credential_handle')}
-                if wanted:
+                missing = wanted - {row['id'] for row in inventory}
+                if missing:
                     try:
                         stored = connection.execute('SELECT record,digest FROM sessions.crypto_archive WHERE id=ANY(%s)',
-                                                    (list(wanted),)).fetchall()
+                                                    (list(missing),)).fetchall()
                     except psycopg.errors.UndefinedTable:
-                        stored, archive_ok = [], False
+                        stored = []
                     found = set()
                     for item in stored:
                         record = item['record']
-                        if (record.get('id') in wanted and record.get('phase') == 'closed'
+                        if (record.get('id') in missing and record.get('phase') == 'closed'
                                 and record.get('closed_at')
                                 and hashlib.sha256(canonical(record)).hexdigest() == item['digest']):
                             inventory.append(record); found.add(record['id'])
                         else:
                             archive_ok = False
-                    if found != wanted:
+                    if found != missing:
                         archive_ok = False
         if not state or state["principal"] not in IDENTITIES or credential['principal'] != state['principal']:
             raise ValueError("unsupported native verification scope")

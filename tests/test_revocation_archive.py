@@ -25,8 +25,8 @@ class Result:
 
 
 class DB:
-    def __init__(self, archived):
-        self.archived = archived
+    def __init__(self, archived, hot):
+        self.archived, self.hot = archived, hot
     def execute(self, query, params=()):
         q = ' '.join(query.split())
         if 'FROM sessions.families' in q: return Result([{'state': 'revoked', 'principal': 'user-a'}])
@@ -34,7 +34,7 @@ class DB:
             'target': 'customer_a', 'action': 'read', 'phase': 'closed',
             'credential_protocol': PROTOCOL, 'operation_complete': True,
             'credential_state': 'inventory_managed', 'credential_handle': HANDLE}}])
-        if 'FROM sessions.crypto_handles' in q: return Result([])
+        if 'FROM sessions.crypto_handles' in q: return Result(self.hot)
         if 'FROM sessions.crypto_archive' in q: return Result(self.archived)
         raise AssertionError(q[:80])
     def __enter__(self): return self
@@ -42,8 +42,8 @@ class DB:
 
 
 class Registry:
-    def __init__(self, archived): self.archived = archived
-    def connect(self): return DB(self.archived)
+    def __init__(self, archived, hot): self.archived, self.hot = archived, hot
+    def connect(self): return DB(self.archived, self.hot)
 
 
 class Controller:
@@ -70,13 +70,13 @@ class Business:
 
 
 class VerifierTests(unittest.TestCase):
-    def build(self, archived):
+    def build(self, archived, hot=()):
         with patch.object(response_lab.resource_lab, 'issuer', return_value=Issuers()), \
                 patch.object(response_lab.business_lab, 'db_config', return_value={}), \
                 patch.object(response_lab.psycopg, 'connect', return_value=Business()), \
                 patch.object(response_lab.business_lab, 'call', return_value=(403, {}, {})):
             verifier = response_lab.RevocationVerifier({'credential_protocol': PROTOCOL},
-                Registry(archived), {FAMILY: {'principal': 'user-a', 'token': 't' * 64}})
+                Registry(archived, list(hot)), {FAMILY: {'principal': 'user-a', 'token': 't' * 64}})
             return verifier(FAMILY)
 
     def test_exact_archived_closed_handle_is_fenced_without_a_hot_row(self):
@@ -85,6 +85,17 @@ class VerifierTests(unittest.TestCase):
         self.assertTrue(result['resource_handles_fenced'])
         self.assertEqual(result['inventory_rows_checked'], 1)
         self.assertGreaterEqual(result['vault_accessors_checked'], 1)
+
+    def test_closed_hot_handle_needs_no_archive_row(self):
+        hot = record()
+        result = self.build([], hot=[hot])
+        self.assertTrue(result['resource_handles_fenced'])
+        self.assertEqual(result['inventory_rows_checked'], 1)
+
+    def test_archive_table_absent_with_only_hot_closed_handles_is_fenced(self):
+        hot = record()
+        result = self.build([], hot=[hot])
+        self.assertTrue(result['resource_handles_fenced'])
 
     def test_missing_archived_handle_stays_unknown(self):
         result = self.build([])
