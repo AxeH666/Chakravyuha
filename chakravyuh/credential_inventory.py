@@ -11,7 +11,7 @@ import time
 import uuid
 from pathlib import Path
 
-from chakravyuh.credential_archive import Archive, ArchiveFull
+from chakravyuh.credential_archive import Archive, ArchiveFull, BATCH
 from chakravyuh.runtime import RuntimeFailure
 from chakravyuh.sessions import Denied
 from chakravyuh.vault import KEYS
