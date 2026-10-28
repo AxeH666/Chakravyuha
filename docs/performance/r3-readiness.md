@@ -24,8 +24,10 @@ passed **69/69 checks and three exact restores** (`r3-backup2-verified.json`):
   token was revoked before the snapshot**, so its denial proves revocation
   persistence, not restore-driven closure of a live session. The retained
   capture records the denial status but not the elapsed/remaining session
-  lifetime; the 300-second session TTL makes a live arm plausible, but it is
-  **not separately proven**.
+  lifetime. The whole session arm (all three restores) lacks a pre-restore
+  liveness/remaining-lifetime assertion; restore 1 is additionally pre-revoked.
+  The 300-second session TTL makes a live arm plausible, but it is **not
+  separately proven**.
 - Restore 2 (after rotation and a write): 6 exact records; two old bearer/
   cookie credentials denied; same old Vault/DB/certificate denials.
 - Restore 3 (destructive source, entire source directory/runtime unavailable):

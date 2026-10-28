@@ -8,10 +8,9 @@ FW-06 update,26 October2026 — BLOCKED on compatibility execution: replacement 
   The three local restores and 7,200 comparison pass, but a live family-transit
   accessor, ambiguous issuance intent, post-snapshot authority and parent
   collateral were not exercised through the Vault recovery authority, and no
-  safe rollback to the pinned one-use source was executed. Prerequisites: R3
-  branch/evidence, a bounded native cohort around a snapshot, and an operator
-  rollback runbook with verified closure; G11 custody and standard Linux remain
-  external blockers.
+  safe rollback to the pinned one-use source was executed. Prerequisites: a snapshot-relative native cohort with pre-restore
+  liveness/lifetime observations, and an operator rollback runbook with
+  verified closure; G11 custody and standard Linux remain external blockers.
 - **R3 pre-run data binding — NOT TESTED.** The 7,200 step plans contain no
   pre-run fixture data hashes; retrospective hashes from retained fixtures are
   not contemporaneous proof. Bind them before R7's final-source comparison.
