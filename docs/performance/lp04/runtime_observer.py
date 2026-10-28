@@ -121,4 +121,5 @@ def acquire(self, identity, operation, resource, action):
 
 Client.call = call
 CredentialManager.acquire = acquire
-runpy.run_module('runtime.authorization_server', run_name='__main__')
+if __name__ == '__main__':
+    runpy.run_module('runtime.authorization_server', run_name='__main__')

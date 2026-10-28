@@ -295,7 +295,10 @@ def failures(p):
     def open_operations():
         with p.registry.connect() as db:
             return [r['id'] for r in db.execute('SELECT id FROM sessions.operations '
-                'WHERE family=%s AND closed_at IS NULL', (credential['family'],))]
+                "WHERE instance=%s AND closed_at IS NULL AND resources ? 'target'", (p.registry.instance,))]
+    def open_inventory():
+        with p.registry.connect() as db:
+            return db.execute("SELECT count(*) AS n FROM sessions.crypto_handles WHERE phase<>'closed'").fetchone()['n']
     def running():
         return runtime.ensure_owned(p.manifest, authorizer)['State']['Running']
     # With sealed Vault, a non-empty reusable inventory prevents verified
@@ -303,21 +306,22 @@ def failures(p):
     # lets it fence old operations without Vault. Both are acceptable; serving
     # with unresolved authority is not.
     try:
-        wait_for(lambda: not running() or not open_operations(), 20)
+        wait_for(lambda: not running() or (not open_operations() and not open_inventory()), 20)
     except runtime.RuntimeFailure:
         pass
     sealed_running = running()
     p.report['sealed_executor_restart'] = {'executor_running': sealed_running,
-        'open_operations': len(open_operations())}
+        'open_operations': len(open_operations()), 'open_inventory_rows': open_inventory(),
+        'scope': 'all executor resource operations and entire credential inventory'}
     p.checks['sealed_restart_fences_or_fails_closed_without_output'] = (
-        (not sealed_running) or not open_operations())
+        (not sealed_running) or (not open_operations() and not open_inventory()))
     vault_lab.unseal(p.manifest)
     if not sealed_running:
         # Explicit owner recovery, never automatic unseal or service before
         # inventory closure.
         runtime.run('docker', 'restart', authorizer)
     try:
-        wait_for(lambda: running() and not open_operations(), 20)
+        wait_for(lambda: running() and not open_operations() and not open_inventory(), 20)
     except runtime.RuntimeFailure:
         pass
     with p.registry.connect() as db:

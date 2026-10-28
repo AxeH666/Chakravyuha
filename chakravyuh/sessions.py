@@ -201,8 +201,37 @@ class Registry:
         # The resource path uses ResourceAccess.close, which sets the terminal
         # journal state and closed_at in one checked atomic transition.
         with self.connect() as connection:
-            connection.execute("UPDATE sessions.operations SET closed_at=clock_timestamp() WHERE id=%s AND instance=%s",
+            connection.execute("UPDATE sessions.operations SET closed_at=clock_timestamp() WHERE id=%s AND instance=%s AND closed_at IS NULL",
                                (operation, self.instance))
+
+    @contextmanager
+    def reconciliation_guard(self, operation):
+        """Drain and fence live family work for an exact operator reconciliation.
+
+        The family lock stays held until native capability and credential
+        closure finish. A missing capability cannot prove absence while a live
+        request is still able to create it. Follow the same principal-before-
+        family order as admission and revocation, with bounded database waits.
+        """
+        with self.connect() as connection:
+            row = connection.execute(
+                "SELECT o.family,f.principal FROM sessions.operations o "
+                "JOIN sessions.families f ON f.id=o.family "
+                "WHERE o.id=%s AND o.instance=%s", (operation, self.instance)).fetchone()
+            if not row:
+                raise RuntimeFailure("resource operation unknown")
+            principal, family = row['principal'], row['family']
+            locked_principal = connection.execute(
+                "SELECT id FROM sessions.principals WHERE id=%s FOR SHARE", (principal,)).fetchone()
+            locked_family = connection.execute(
+                "SELECT id,principal FROM sessions.families WHERE id=%s FOR UPDATE", (family,)).fetchone()
+            current = connection.execute(
+                "SELECT family FROM sessions.operations WHERE id=%s AND instance=%s",
+                (operation, self.instance)).fetchone()
+            if (not locked_principal or not locked_family or locked_family['principal'] != principal
+                    or not current or current['family'] != family):
+                raise RuntimeFailure("resource operation identity changed")
+            yield
 
     def revoke(self, *, family=None, principal=None, expected_epoch=None):
         if (family is None) == (principal is None):

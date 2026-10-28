@@ -145,6 +145,20 @@ class LifecycleTests(unittest.TestCase):
         self.assertEqual(len(terminal), 1)
         self.assertIn('"phase": "closed"', terminal[0][2][0])
 
+    def test_repeated_no_capability_closure_requires_original_absence_evidence(self):
+        access, registry = self.build()
+        registry.store['fetchone_capabilities'] = None
+        registry.store['rowcount_operations'] = 0
+        context = dict(target='customer_a', action='read', phase='closed')
+        registry.store['fetchone_operations'] = FakeRow(resources=context, closed_at='original-time')
+        with self.assertRaisesRegex(RuntimeFailure, 'capability state unknown'):
+            access.close('op-1')
+        context['database_capability'] = 'not_created'
+        self.assertIsNone(access.close('op-1'))
+        context['credential_handle'] = 'issued-handle'
+        with self.assertRaisesRegex(RuntimeFailure, 'capability state unknown'):
+            access.close('op-1')
+
     def test_unused_capability_without_receipt_completes_lifecycle_without_proof(self):
         # A forged/denied/lost business effect leaves used=false and no receipt:
         # a legitimate state. The lifecycle must complete (no revocation wedge)

@@ -1,5 +1,48 @@
 # LIMITATIONS
 
+## R1 correction status — 28 October 2026
+
+R0 merged as PR55 after designated final-head review. R1 now covers preparation
+in the cleanup lifetime and preserves primary/cleanup failures separately;
+related idempotence corrections retain the original terminal timestamp and
+explicit no-capability proof. At final local head `77b35bc`, the 505-test full
+unit suite and the changed-path native cohorts pass: R1 fault matrix 74/74,
+LP04 regression 27/27 with 100/100 copied-token post-closure denials, resource
+84/84 with 100 native revocations, Pressure 88/88, session-pressure 44/44,
+resource-fault 25/25 and supervisor reduced 30/30 with 100/100 local and
+100/100 remote. An operator reconciliation race that falsely claimed closure
+was found natively, corrected, and re-proved. **Independent final-head review
+is still pending**, so the orphan/revocation failure remains OPEN for merge
+purposes; the component is not full V1 acceptance.
+
+Retained and unresolved:
+
+- The full 500-session supervisor and response cohorts still **FAIL** their
+  benign read counts (64/500 and 52/500 HTTP 200 respectively) before the
+  planned stop/containment arms. A matched pre-R1 reference capture on frozen
+  `bbc3e1c` reproduces the same 64/436 split with first failure at trial 32.
+  This classifies the cohort failure as the unchanged `MAX_FAMILIES=32`
+  live-family bound, **not an R1 regression**; per-rejection native attribution
+  and any capacity decision remain R4 work. Denominators are not reduced and
+  the bound is not widened.
+- One supervisor reduced attempt at the same final head failed at local trial
+  34 with a broker `stale` pre-dispatch decision; the identical repeated cohort
+  passed. The cause is UNPROVEN. Host/WSL clock changes are a candidate (the
+  signed approval and evidence timestamps differ by approximately 30.04 s
+  although the measured interval was milliseconds), not a proved cause; no R1
+  product path is involved. The failed capture is retained.
+- Startup recovery (`runtime/authorization_server.py`) closes old operations
+  without `reconciliation_guard`. It is safe only under two unstated
+  assumptions: exactly one executor exists per instance, and recovery finishes
+  before the listener serves. Those hold in the tested single-container restart
+  but are not enforced by a lock; they must be recorded or the call guarded in a
+  focused follow-up.
+- G01 human-approval timing, G12/G13/G14 500-session qualification, G16 and all
+  independent-custody/standard-Linux prerequisites remain NOT TESTED/BLOCKED.
+
+R2's history ceiling and all other gates remain unchanged. See
+[R1 record](docs/performance/r1-readiness.md).
+
 ## Current R0 evidence — 28 October 2026
 
 PA-11 authorizes the [release readiness roadmap](docs/v1-release-readiness-plan.md).
@@ -21,7 +64,7 @@ files differ, so this is integration-level evidence. It is neither the original
 five-lifetime cohorts pass 444 observations and 39 native closures per side;
 churn-heavy allocated closure means are 28.706/56.014 ms one-use/reuse. R3 must
 refresh this evidence after the lifecycle repairs. G16 and full acceptance
-remain failed/incomplete; independent R0 PR review is pending.
+remain failed/incomplete; independent R0 PR review passed at `e430e79` and PR55 merged.
 
 R0 ABBA calibration shows material observer overhead; exclusive traced SQL and
 commit costs are diagnostics, not an uninstrumented p95 floor. Native sampling

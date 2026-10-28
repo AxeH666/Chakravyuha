@@ -20,7 +20,7 @@ from chakravyuh.evidence import canonical
 from chakravyuh.sessions import Denied, Registry
 from chakravyuh.sessions import fingerprint
 from psycopg_pool import ConnectionPool, PoolTimeout
-from chakravyuh.resource_access import ResourceAccess
+from chakravyuh.resource_access import ResourceAccess, log_cleanup_failure
 from chakravyuh.credential_inventory import CredentialManager, PROTOCOL
 from chakravyuh.resource_vault import Issuers
 from chakravyuh.runtime import RuntimeFailure
@@ -92,24 +92,27 @@ class Handler(PersistentHandler):
                 operation = self.server.registry.begin_operation(values[0][7:],
                     self.server.resources.initial_context(target, action) if self.server.resources else
                     {'target': target, 'action': action, 'phase': 'preparing'}) if business else None
-                outgoing = {
-                    "X-Chakra-Subject": subject, "X-Chakra-Workload": workload,
-                    "X-Chakra-Admission": correlation}
-                sent_body = body
-                if self.server.resources:
-                    extra, sent_body, crypto_token = self.server.resources.prepare(
-                        identity, operation, target, action, body)
-                    outgoing.update(extra)
-                if operation:
-                    outgoing["X-Chakra-Operation"] = operation
-                if body is not None:
-                    outgoing["Content-Type"] = "application/json"
-                proof = None
+                proof, failure = None, None
+                backend_started = False
                 try:
+                    outgoing = {
+                        "X-Chakra-Subject": subject, "X-Chakra-Workload": workload,
+                        "X-Chakra-Admission": correlation}
+                    sent_body = body
+                    if self.server.resources:
+                        extra, sent_body, crypto_token = self.server.resources.prepare(
+                            identity, operation, target, action, body)
+                        outgoing.update(extra)
+                    if operation:
+                        outgoing["X-Chakra-Operation"] = operation
+                    if body is not None:
+                        outgoing["Content-Type"] = "application/json"
                     backend = self.server.backends[target] if business else 'fixture'
+                    serialized = json.dumps(sent_body) if sent_body is not None else None
+                    backend_started = True
                     status, value, _ = request(self.server.outbound, backend,
                         self.command if business else "GET", path, headers=outgoing,
-                        body=json.dumps(sent_body) if sent_body is not None else None,
+                        body=serialized,
                         pool=self.server.backend_pools[backend])
                     if self.server.resources:
                         proof = self.server.resources.fence(operation)
@@ -135,13 +138,25 @@ class Handler(PersistentHandler):
                             "policy_revision": self.server.policy.revision, "operation_id": operation}
                         if plaintext is not None:
                             value["record"] = plaintext
+                except BaseException as error:
+                    failure = error
+                    raise
                 finally:
-                    if self.server.resources:
-                        # A committed fence proof is reused only on this same
-                        # operation's successful path; if the fence itself never
-                        # completed, proof is None and close fences natively.
-                        # close() performs the single atomic terminal update.
-                        self.server.resources.close(operation, proof)
+                    try:
+                        if self.server.resources:
+                            # Covers preparation and every later failure, while
+                            # retaining native fencing and close-before-output.
+                            # Unknown native state must remain pending in close.
+                            self.server.resources.close(operation, proof)
+                        elif operation and not backend_started:
+                            # Legacy non-resource path: nothing was dispatched.
+                            # After dispatch its uncertain effects still require
+                            # existing reconciliation, never a forced terminal bit.
+                            self.server.registry.finish_operation(operation)
+                    except BaseException as cleanup:
+                        if failure is None:
+                            raise
+                        log_cleanup_failure(operation, failure, cleanup, 'operation_close')
                 if (status not in (200, 404) or value.get("policy_revision") != self.server.policy.revision
                         or (business and value.get("operation_id") != operation)):
                     raise ValueError("backend did not verify authorization")
