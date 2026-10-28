@@ -1,0 +1,93 @@
+{
+  "schema": "r0-defect-reproduction-v1",
+  "runs": [
+    {
+      "revision": "bbc3e1cb62ccb4522c99d734bf210338ed3f6ae5",
+      "source_unchanged": true,
+      "cleanup_verified": true,
+      "checks": {
+        "closed_history_ceiling_refuses_new_issuance": true,
+        "existing_reconciliation_fences_orphan_and_live_leaf": true,
+        "orphan_blocks_confirmed_revoke_and_leaf_remains_live": true,
+        "preparation_failure_leaves_native_operation_open": true
+      },
+      "component_result": "FAIL",
+      "failure_type": "InsufficientPrivilege",
+      "history_exhaustion": {
+        "bound": 4096,
+        "defect_status": "OPEN",
+        "evidence_class": "seeded boundary test, not lifetime issuance/soak proof",
+        "live_after": 1,
+        "new_family_status": 503,
+        "original_rows": 3,
+        "synthetic_closed_rows": 4093,
+        "total_after": 4096
+      },
+      "r0_tool_sha256": {
+        "integration_probe.py": "89bf413a75f314ab07e087ea9a0873c6f06b1be48664a37bfa3378c238a4a155",
+        "r0_defect_probe.py": "0468b398371404b5a0ec055727cc294f5178cec18f25bcf575e8320f27313753",
+        "runtime_observer.py": "52ce1bd30a757a1d4adce19e8082cac55704621fc6b16dbee59a2f8819b02755"
+      },
+      "capture": "lp04-native-c3a6e7e5695341d3b43e66481586b587",
+      "capture_sha256": "9e237b6ac5330c3d8a941982c06c7651eb2cb0cd8902347f048d480c7d15e480",
+      "preparation_orphan": {
+        "active_operations": 1,
+        "copied_leaf_status_after_reconciliation": 403,
+        "copied_leaf_status_after_revoke_attempt": 200,
+        "copied_leaf_status_before": 200,
+        "defect_status": "OPEN",
+        "pending_before": 1,
+        "request_status": 503,
+        "revoke_http_status": 200,
+        "revoke_state": "revoking"
+      },
+      "cleanup_scope": "exact owned fixture teardown only; see separate synthetic seed cleanup result",
+      "seed_cleanup_verified": false
+    },
+    {
+      "revision": "bbc3e1cb62ccb4522c99d734bf210338ed3f6ae5",
+      "source_unchanged": true,
+      "cleanup_verified": true,
+      "checks": {
+        "closed_history_ceiling_refuses_new_issuance": true,
+        "existing_reconciliation_fences_orphan_and_live_leaf": true,
+        "orphan_blocks_confirmed_revoke_and_leaf_remains_live": true,
+        "preparation_failure_leaves_native_operation_open": true,
+        "synthetic_history_cleanup_exact": true
+      },
+      "component_result": "PASS",
+      "failure_type": null,
+      "history_exhaustion": {
+        "bound": 4096,
+        "defect_status": "OPEN",
+        "evidence_class": "seeded boundary test, not lifetime issuance/soak proof",
+        "live_after": 1,
+        "new_family_status": 503,
+        "original_rows": 3,
+        "synthetic_closed_rows": 4093,
+        "total_after": 4096
+      },
+      "r0_tool_sha256": {
+        "integration_probe.py": "89bf413a75f314ab07e087ea9a0873c6f06b1be48664a37bfa3378c238a4a155",
+        "r0_defect_probe.py": "21ef036753de7645032773d2797d5186bbee4d2f74479f370ee1d478d8a752bc",
+        "runtime_observer.py": "52ce1bd30a757a1d4adce19e8082cac55704621fc6b16dbee59a2f8819b02755"
+      },
+      "capture": "lp04-native-ffb6ffe946be4c8dba9f8a43a0865ef5",
+      "capture_sha256": "2d5e7e6634e70b2ee9789ed50582d69c6a6f4351502990cf6e519b47902df60e",
+      "preparation_orphan": {
+        "active_operations": 1,
+        "copied_leaf_status_after_reconciliation": 403,
+        "copied_leaf_status_after_revoke_attempt": 200,
+        "copied_leaf_status_before": 200,
+        "defect_status": "OPEN",
+        "pending_before": 1,
+        "request_status": 503,
+        "revoke_http_status": 200,
+        "revoke_state": "revoking"
+      },
+      "cleanup_scope": "exact owned fixture teardown only; see separate synthetic seed cleanup result",
+      "seed_cleanup_verified": true
+    }
+  ],
+  "limits": "Diagnostic PASS reproduces known product defects; seeded closed rows are not actual historical issuances. First run retained: session role DELETE correctly denied; corrected fixture-owner cleanup uses exact synthetic IDs without changing product grants. Native fixture cleanup verified for both. No full security acceptance."
+}

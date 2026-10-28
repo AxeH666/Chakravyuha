@@ -1,5 +1,18 @@
 # Versioned latency comparison contract
 
+R0 adds `compare_v2.py` / `worker_v2.py` with the same ordinary matched contract
+and per-message `trace_wrapper_v5.py`. Historical v1 files remain unchanged.
+The optional worker `--lifecycle-cycles 5` runs six observations separated by
+at least 31 seconds after each prior cycle ends: first/refresh, warm, one-second
+low-rate, new-family and closure observations. Its 252 additional request rows
+are separately labelled and never added to the 7,200 ordinary denominator.
+Closure retains both RPC-only time and total time including the existing native
+registry/DB/Vault verifier, with reachable positive controls. Neither timing
+can substitute for the separate copied-live-token recovery proof.
+The ordinary coordinator requires lifecycle mode off. Traced/internal and
+lifecycle runs require their own captured source/protocol and evidence verdict;
+none silently turns a reduced-count smoke into qualification.
+
 LP-00 introduces measurement tooling, not a speedup or acceptance result.
 `worker_v1.py` is derived from frozen diagnostic `run_v5.py`, preserving the
 ordinary observation configuration and all client failures. Historical scripts

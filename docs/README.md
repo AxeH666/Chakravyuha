@@ -2,6 +2,8 @@
 
 | Document | Role / maintenance rule |
 |---|---|
+| `docs/v1-release-readiness-plan.md` | PA-11 approved sequential R0–R4/R7 roadmap; R5/R6 require their evidence/security gates |
+| `docs/performance/r0-readiness.md` | Current R0 diagnostics, matched comparison, native defect reproduction and remaining review/proof status |
 | `AGENTS.md` and the two v1.0 specification files | Binding source documents; do not silently edit or weaken |
 | `CHAKRAVYUH_Execution_Amendment_v1.1.md` | EA-01 owner authorization to continue with documented limitations; does not alter v1.0 test targets |
 | `IMPLEMENTATION_PLAN.md` | Component sequence, current implementation/review/test ledger and architecture; update with each PR |

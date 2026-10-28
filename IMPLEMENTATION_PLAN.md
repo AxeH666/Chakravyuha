@@ -1,5 +1,20 @@
 # CHAKRAVYUH complete local PoC — implementation plan
 
+> **Current execution, 28 October 2026:** PA-11 approved the
+> [V1 release readiness roadmap](docs/v1-release-readiness-plan.md). R0 is in
+> progress on `readiness/r0-measurement-contract`, based on merged PR54
+> `bbc3e1c`. The matched 7,200-attempt comparison, paired five-lifetime cohorts,
+> ABBA observer calibration and native defect reproduction are collected.
+> All 34 comparison and 45 diagnostic/transport tests pass; eight evidence-fault
+> cases are rejected. Pressure retains 209/240 C4 refusals and does not reproduce
+> the historical pool 503. Independent final-head review and merge remain
+> pending. Review at `04682ad` blocked on the public baseline manifest; the
+> expanded per-service/source-bound manifest and six substitution regressions
+> address it, with exact changed-head review still required. Data-file digests
+> are explicitly retrospective; R3/R7 need pre-run data binding. R1–R4/R7 remain required; R5/R6
+> are conditional. See [R0 record](docs/performance/r0-readiness.md). Product
+> defaults and full acceptance status are unchanged.
+
 > **Historical narrative notice, 27 October 2026.** Later sections that
 > describe PA-07 as open or pending, the product as one-use, or LP-04
 > integration as unmerged are historical stages. The owner reversed PA-07;

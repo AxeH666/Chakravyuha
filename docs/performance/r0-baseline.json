@@ -1,0 +1,281 @@
+{
+  "schema": "r0-baseline-manifest-v1",
+  "product_baseline": "bbc3e1cb62ccb4522c99d734bf210338ed3f6ae5",
+  "one_use_reference": "9e7a6a662c2b7a33b7babf354607e858b4e6d7e9",
+  "comparison_tool_revision": "e1bbb63faa44b064170f5b29afe3296978072f0a",
+  "contract_sha256": "396a30eafe4883296103b42216dba87f0fa1a12fdfdc3f2cec02650ef9a979cc",
+  "product_changed_paths": [
+    "chakravyuh/backup_lab.py",
+    "chakravyuh/business_lab.py",
+    "chakravyuh/credential_inventory.py",
+    "chakravyuh/resource_access.py",
+    "chakravyuh/resource_lab.py",
+    "chakravyuh/resource_validation.py",
+    "chakravyuh/resource_vault.py",
+    "chakravyuh/response_lab.py",
+    "chakravyuh/session_lab.py",
+    "chakravyuh/sessions.py",
+    "runtime/authorization_server.py",
+    "runtime/resource-compose.yaml",
+    "runtime/session-init.sh",
+    "runtime/session_server.py"
+  ],
+  "captures": [
+    {
+      "side": "before",
+      "block": 0,
+      "capture": "compare-288d99c0bb48442c9c942da0559713da",
+      "source_revision": "9e7a6a662c2b7a33b7babf354607e858b4e6d7e9",
+      "credential_protocol": "legacy-one-use",
+      "authorizer_nano_cpus": 500000000,
+      "authorizer_memory": 134217728,
+      "compose_sha256": "0c2caff732fe8311c3ac406ca28a82712ac68531c49a2a348086141ea8f9c1cb",
+      "source_inputs_sha256": "dcb5d0eb6597ad7490ed1d8b433060c05ef69dd61741d7adad2aabee1e3b7630",
+      "runtime": {
+        "cgroup_version": "2",
+        "compose": "2.39.2-desktop.1",
+        "containment_verified": false,
+        "engine": "28.4.0",
+        "kernel": "6.6.87.2-microsoft-standard-WSL2",
+        "os": "Docker Desktop",
+        "product_acceptance": "NOT TESTED",
+        "security_options": [
+          "name=seccomp,profile=builtin",
+          "name=cgroupns"
+        ]
+      },
+      "source_unchanged": true,
+      "cleanup_verified": true
+    },
+    {
+      "side": "after",
+      "block": 0,
+      "capture": "compare-ad8024687b1145b6881a7b1dd9d4f0e0",
+      "source_revision": "bbc3e1cb62ccb4522c99d734bf210338ed3f6ae5",
+      "credential_protocol": "family-transit-v1",
+      "authorizer_nano_cpus": 500000000,
+      "authorizer_memory": 134217728,
+      "compose_sha256": "def5e9ffe52553fa28f1f61f72a31544f6e79988991774e6eb55f62287f9622a",
+      "source_inputs_sha256": "5c699d509d36a9d7bafd4dde280c004507deff1cfa2ac6f8d1b291c699316f61",
+      "runtime": {
+        "cgroup_version": "2",
+        "compose": "2.39.2-desktop.1",
+        "containment_verified": false,
+        "engine": "28.4.0",
+        "kernel": "6.6.87.2-microsoft-standard-WSL2",
+        "os": "Docker Desktop",
+        "product_acceptance": "NOT TESTED",
+        "security_options": [
+          "name=seccomp,profile=builtin",
+          "name=cgroupns"
+        ]
+      },
+      "source_unchanged": true,
+      "cleanup_verified": true
+    },
+    {
+      "side": "after",
+      "block": 1,
+      "capture": "compare-beb5640f4efb4dd28329b94b4acd41ef",
+      "source_revision": "bbc3e1cb62ccb4522c99d734bf210338ed3f6ae5",
+      "credential_protocol": "family-transit-v1",
+      "authorizer_nano_cpus": 500000000,
+      "authorizer_memory": 134217728,
+      "compose_sha256": "1d93904520a054b341d87f968a59cd86b5e749eb9000ead4a8cf5e7492a821d9",
+      "source_inputs_sha256": "5c699d509d36a9d7bafd4dde280c004507deff1cfa2ac6f8d1b291c699316f61",
+      "runtime": {
+        "cgroup_version": "2",
+        "compose": "2.39.2-desktop.1",
+        "containment_verified": false,
+        "engine": "28.4.0",
+        "kernel": "6.6.87.2-microsoft-standard-WSL2",
+        "os": "Docker Desktop",
+        "product_acceptance": "NOT TESTED",
+        "security_options": [
+          "name=seccomp,profile=builtin",
+          "name=cgroupns"
+        ]
+      },
+      "source_unchanged": true,
+      "cleanup_verified": true
+    },
+    {
+      "side": "before",
+      "block": 1,
+      "capture": "compare-c3abb8f1364943f8b8906a8db0292207",
+      "source_revision": "9e7a6a662c2b7a33b7babf354607e858b4e6d7e9",
+      "credential_protocol": "legacy-one-use",
+      "authorizer_nano_cpus": 500000000,
+      "authorizer_memory": 134217728,
+      "compose_sha256": "7430386d3691d5f14a65993cac7c473884076e03788a469264d5442410b1979b",
+      "source_inputs_sha256": "dcb5d0eb6597ad7490ed1d8b433060c05ef69dd61741d7adad2aabee1e3b7630",
+      "runtime": {
+        "cgroup_version": "2",
+        "compose": "2.39.2-desktop.1",
+        "containment_verified": false,
+        "engine": "28.4.0",
+        "kernel": "6.6.87.2-microsoft-standard-WSL2",
+        "os": "Docker Desktop",
+        "product_acceptance": "NOT TESTED",
+        "security_options": [
+          "name=seccomp,profile=builtin",
+          "name=cgroupns"
+        ]
+      },
+      "source_unchanged": true,
+      "cleanup_verified": true
+    },
+    {
+      "side": "before",
+      "block": 2,
+      "capture": "compare-e50c671739d8433ca7ee6f1fbb257262",
+      "source_revision": "9e7a6a662c2b7a33b7babf354607e858b4e6d7e9",
+      "credential_protocol": "legacy-one-use",
+      "authorizer_nano_cpus": 500000000,
+      "authorizer_memory": 134217728,
+      "compose_sha256": "63a1db33dbee6cdb121e2491fbfbf84a37bf15bba2f820a044868bfe89b65069",
+      "source_inputs_sha256": "dcb5d0eb6597ad7490ed1d8b433060c05ef69dd61741d7adad2aabee1e3b7630",
+      "runtime": {
+        "cgroup_version": "2",
+        "compose": "2.39.2-desktop.1",
+        "containment_verified": false,
+        "engine": "28.4.0",
+        "kernel": "6.6.87.2-microsoft-standard-WSL2",
+        "os": "Docker Desktop",
+        "product_acceptance": "NOT TESTED",
+        "security_options": [
+          "name=seccomp,profile=builtin",
+          "name=cgroupns"
+        ]
+      },
+      "source_unchanged": true,
+      "cleanup_verified": true
+    },
+    {
+      "side": "after",
+      "block": 2,
+      "capture": "compare-c58df1704f104efb872819db380880df",
+      "source_revision": "bbc3e1cb62ccb4522c99d734bf210338ed3f6ae5",
+      "credential_protocol": "family-transit-v1",
+      "authorizer_nano_cpus": 500000000,
+      "authorizer_memory": 134217728,
+      "compose_sha256": "52dca345bd7d5186f9ed6bea9b4e1d71f3e1417f10f858f1a992cfaa8f1056cd",
+      "source_inputs_sha256": "5c699d509d36a9d7bafd4dde280c004507deff1cfa2ac6f8d1b291c699316f61",
+      "runtime": {
+        "cgroup_version": "2",
+        "compose": "2.39.2-desktop.1",
+        "containment_verified": false,
+        "engine": "28.4.0",
+        "kernel": "6.6.87.2-microsoft-standard-WSL2",
+        "os": "Docker Desktop",
+        "product_acceptance": "NOT TESTED",
+        "security_options": [
+          "name=seccomp,profile=builtin",
+          "name=cgroupns"
+        ]
+      },
+      "source_unchanged": true,
+      "cleanup_verified": true
+    }
+  ],
+  "historical_scorecard": {
+    "artifact": "docs/evidence/pr23-scorecard-final.json",
+    "sha256": "fb87bcd5f0ab69692209641f9baf0cb1ee5e74b72d1607a00093417a42f44bba",
+    "source_revision": "fd371dbf4e72b51d9ea10c79fdb30986a81583ff",
+    "gates": [
+      {
+        "id": "G01",
+        "historical_status": "NOT TESTED"
+      },
+      {
+        "id": "G02",
+        "historical_status": "NOT TESTED"
+      },
+      {
+        "id": "G03",
+        "historical_status": "NOT TESTED"
+      },
+      {
+        "id": "G04",
+        "historical_status": "NOT TESTED"
+      },
+      {
+        "id": "G05",
+        "historical_status": "NOT TESTED"
+      },
+      {
+        "id": "G06",
+        "historical_status": "NOT TESTED"
+      },
+      {
+        "id": "G07",
+        "historical_status": "NOT TESTED"
+      },
+      {
+        "id": "G08",
+        "historical_status": "NOT TESTED"
+      },
+      {
+        "id": "G09",
+        "historical_status": "NOT TESTED"
+      },
+      {
+        "id": "G10",
+        "historical_status": "NOT TESTED"
+      },
+      {
+        "id": "G11",
+        "historical_status": "NOT TESTED"
+      },
+      {
+        "id": "G12",
+        "historical_status": "NOT TESTED"
+      },
+      {
+        "id": "G13",
+        "historical_status": "NOT TESTED"
+      },
+      {
+        "id": "G14",
+        "historical_status": "FAIL"
+      },
+      {
+        "id": "G15",
+        "historical_status": "PASS"
+      },
+      {
+        "id": "G16",
+        "historical_status": "FAIL"
+      },
+      {
+        "id": "G17",
+        "historical_status": "NOT TESTED"
+      },
+      {
+        "id": "G18",
+        "historical_status": "NOT TESTED"
+      },
+      {
+        "id": "G19",
+        "historical_status": "NOT TESTED"
+      },
+      {
+        "id": "G20",
+        "historical_status": "NOT TESTED"
+      }
+    ]
+  },
+  "current_release_status": "INCOMPLETE",
+  "current_gate_evidence": {
+    "G14": "LP07 independent 25/s 1466/1500; FAIL for that cohort",
+    "G16": "LP07 original 12000 attempts 48.956658/6.347474 ms protected/baseline p95; FAIL",
+    "G02": "LP04 100 native revocations; scoped proof, not complete current integrated acceptance",
+    "remaining_gates": "Historical scoped evidence retained; current integrated qualification and external prerequisites remain incomplete"
+  },
+  "limits": "Resource topology C1 comparison; 14 product files differ, so no token-only causal attribution. Historical scorecard is not promoted to current PASS.",
+  "expanded_baseline": {
+    "path": "docs/performance/r0-baseline-manifest.json",
+    "sha256": "b5e171daee837b8bad323f7bd3db9a3df8468bc28cd6b11f9d7c4113a5beee34",
+    "scope": "Per-capture native image/allocation/DB/machine metadata; source-bound limits; data digests retrospective against post-run archive, not pre-run signed hashes; supporting public summaries bound by digest."
+  }
+}
