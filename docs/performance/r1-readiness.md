@@ -65,6 +65,38 @@ reconciliation. No application authority or permission is widened.
   final-pushed-head review remain required before merge. A reduced latency
   sample count must not be called original G16 qualification.
 
+## Native progress and retained failure
+
+At product `60ef574`, the focused R1 cohort
+`lp04-native-9d6f0ae70a704e8d99a48275a169a893` passed **70/70 checks** across
+25 observations, nine fault points and a real native capability-row blocker.
+Copied leaves stayed usable under the existing v1.2 exception until verified
+closure; all required post-closure checks denied them. Unknown native closure
+stayed pending, simultaneous legitimate work succeeded and repeated closure
+preserved terminal timestamps and one receipt. Signature, private artifacts,
+source and exact cleanup were verified.
+
+The full twelve-phase LP04 regression at the same product head, capture
+`lp04-native-7a13a6301a904cdc89e7e8dc063dcf18`, passed **27/27 checks** with
+1,332 retained observations, 100 post-closure copied-token denials and six
+timepoints spanning 155.189 seconds. This includes actual SIGKILL, ambiguous
+mint/Transit replies, native races and finite overflow. Source/signature/cleanup
+were verified. These observer cohorts are not headline latency measurements.
+
+The 100-trial resource run `lp04-integration-resource-6d7150f61bc54cd8877354a50beadd95`
+then **FAILED** during sealed/stopped-Vault recovery with `RemoteDisconnected`.
+It retains 337 observations and 50 checks reached, including 100 native
+revocations (p95 231.624 ms, maximum 279.179 ms). The entire regression did not
+pass. Signature/artifact/source/exact-cleanup verification passed.
+
+Closing preparation orphans lets the outage revoke reach native inventory
+retirement. The session handler did not catch transport exceptions there, and
+the outer TLS server closes such connections without an HTTP response. The
+related correction returns HTTP503 with `credential_closure=unverified`, logs
+only exception type, and leaves native state unresolved. It never claims revoke
+success. **27 focused unit tests pass** after this correction; the full native
+resource cohort must be rerun. The earlier full 502-test result is at `60ef574`.
+
 Retain the original R0 failures. R2 history exhaustion, R3 recovery/rollback and
 final-source comparison, R4 capacity/pool diagnosis, conditional R5/R6 and R7
 integrated qualification remain required. Internal foothold and agent

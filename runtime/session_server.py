@@ -136,7 +136,12 @@ class Handler(BaseHTTPRequestHandler):
             self.reject()
         except Limited as error:
             self.reject(429, error.principal)
-        except RuntimeFailure:
+        except (RuntimeFailure, OSError, http.client.HTTPException) as error:
+            # A drained operation can now reach native credential retirement
+            # even during Vault outage. Transport failure is unknown closure,
+            # never an HTTP success or a reason to mark inventory closed.
+            print(json.dumps({'event': 'session_dependency_failed', 'type': type(error).__name__,
+                'credential_closure': 'unverified'}), flush=True)
             self.respond(503, {"registry": "unknown", "credential_closure": "unverified"})
         except psycopg.Error as error:
             print(json.dumps({'event': 'session_dependency_failed', 'type': type(error).__name__,

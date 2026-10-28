@@ -3,6 +3,7 @@ import base64
 from contextlib import contextmanager, redirect_stdout
 from email.message import Message
 import hashlib
+import http.client
 import io
 import json
 from types import SimpleNamespace
@@ -12,6 +13,7 @@ from unittest.mock import Mock, patch
 from chakravyuh.resource_access import ResourceAccess, FenceProof
 from chakravyuh.runtime import RuntimeFailure
 from runtime import authorization_server as module
+from runtime import session_server
 
 
 class RegisteredCleanupTests(unittest.TestCase):
@@ -184,6 +186,25 @@ class ReleaseFailureTests(unittest.TestCase):
         access._close=Mock(return_value=None)
         access.credentials=SimpleNamespace(release=Mock(side_effect=RuntimeFailure('release failed')))
         with self.assertRaises(RuntimeFailure):access.close('operation')
+
+
+class SessionClosureFailureTests(unittest.TestCase):
+    def test_native_closure_transport_failure_is_explicitly_unknown(self):
+        for error in (ConnectionRefusedError('private endpoint'),
+                      http.client.RemoteDisconnected('private reply'), RuntimeFailure('private state')):
+            with self.subTest(error=type(error).__name__):
+                handler=object.__new__(session_server.Handler)
+                handler.path='/revoke';handler.headers=Message()
+                handler.identity=Mock(return_value='evidence-operator')
+                handler.body=Mock(return_value={'family':'f'*32})
+                handler.server=SimpleNamespace(origin='https://fixture.invalid',
+                    registry=SimpleNamespace(revoke=Mock(side_effect=error)))
+                handler.respond=Mock();output=io.StringIO()
+                with redirect_stdout(output):handler.handle_call(True)
+                handler.respond.assert_called_once_with(503,{'registry':'unknown','credential_closure':'unverified'})
+                handler.server.registry.revoke.assert_called_once_with(family='f'*32)
+                self.assertEqual(json.loads(output.getvalue())['type'],type(error).__name__)
+                self.assertNotIn('private',output.getvalue())
 
 
 if __name__=='__main__':unittest.main()
