@@ -1,0 +1,57 @@
+# R4 — capacity and specific pool failure
+
+28 October 2026. **R4 in progress; not reviewed or merged. Full acceptance
+remains INCOMPLETE.** Base main `fb3003f` (R3 PR58 merged).
+
+## The 500-session benign failure — corrected locally
+
+The retained failure (R1) was **64/500 benign reads 200, 436/500 503**, first
+failure at trial 32, classified as the unchanged `MAX_FAMILIES=32` live-family
+bound by a matched pre-R1 reference. R4 adds the smallest correction:
+under family pressure, retire a bounded number (max four) of **idle** leaves
+from other contexts, with native closure first. The exact needed context and
+any active lease (`users>0`) are never evicted; the 32/128/8 bounds and
+`MAX_HISTORY` are unchanged; the family stays active and a later request
+re-mints. A closed `credential_capacity_refused` diagnostic records counts on a
+genuine refusal.
+
+At `4ce2117`, the full planned supervisor cohort (500 benign, 100 local, 100
+remote) ran:
+
+- **500/500 benign reads HTTP 200**, all 500 invented stop proposals denied;
+  `native_benign_families_not_revoked` passed.
+- **100/100 local verified stops**.
+- **99/100 remote access neutralizations** — the full component check failed.
+  Trial 15 raised `BrokerDenied: evidence unverified` because the treasury
+  event's `recorded_ns` was ~72.4 s **ahead** of the broker clock; the capture's
+  `broker-rejection.private.jsonl` records the future timestamp. This is the
+  same WSL wall-clock instability class as R1's retained supervisor `stale`
+  abort, not a credential or R4 correction failure. The full run is retained
+  as **FAIL**; a clean remote rerun is required.
+
+The earlier R1 final-head supervisor reduced cohort passed 100/100 local and
+100/100 remote; this R4 run is not that clean result.
+
+Unit suite: **527 PASS**, including new capacity tests for needed/active
+exclusion and the four-retirement bound.
+
+Capture `lp04-integration-supervisor-555f23e81d0f429b9d23d6983daa2ded`,
+verified `r4-supervisor1-verified.json` (signature/source/exact cleanup; root
+`/home/axehe/chak-r4`). The 500 benign result is the R4 target; the full run
+is not a PASS.
+
+## Still required
+
+- A clean **100/100 remote** rerun on stable clock/standard Linux; G01 human
+  approval timing remains NOT TESTED.
+- The exact **LP-02 pool-margin cohort** after R1/R2, with native pool
+  identity/wait/owner evidence; R0's short Pressure cohort produced 209 C4
+  refusals and no 503/pool exception, so the original failure is unreproduced.
+- **0.5 vs 1 authorizer CPU** at 10/25/50 offered requests/s for 60 s, three
+  alternating fresh-fixture blocks, both profiles/variants, max eight
+  outstanding; declared total resources; unchanged attacker/principal budgets.
+- Recovery after overload and a separate legitimate cohort during attacker
+  load; G14/G16 and the 32-family/128-handle overflow proofs unchanged.
+
+No quota/G14/G16 change is claimed. R4 is not complete; R5/R6 remain
+conditional and R7 follows.
