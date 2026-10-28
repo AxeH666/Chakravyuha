@@ -76,7 +76,17 @@ def main():
         issuers = resource_lab.issuer(m)
         vault = Revoker(tls_context(state / 'pki', 'crypto-revoker'), 'localhost', m['vault_port'], reuse_transport=False)
         registry.crypto_inventory = Inventory(registry, vault)
-        manager = CredentialManager(registry, issuers, state / 'credential-runtime' / 'executor.lock')
+        # The session DB init may still restart after the temporary readiness
+        # count; retry the manager construction exactly as the executor does.
+        deadline = time.monotonic() + 30
+        while True:
+            try:
+                manager = CredentialManager(registry, issuers, state / 'credential-runtime' / 'executor.lock')
+                break
+            except psycopg.OperationalError:
+                if time.monotonic() >= deadline:
+                    raise
+                time.sleep(.25)
         archive = manager.archive
 
         def counts():
