@@ -42,6 +42,11 @@ class FakeDB:
                 if a['id'] == params[0]:
                     return FakeResult([{'record': a['record'], 'digest': a['digest']}])
             return FakeResult([])
+        if 'JOIN sessions.crypto_archive a ON a.id=h.id' in q:
+            archived_ids = {a['record']['id'] for a in self.state['archive']}
+            live = [r for r in self.state['hot']
+                    if r['id'] in archived_ids and r['phase'] == 'closed']
+            return FakeResult([{'id': r['id']} for r in live[:params[0]]])
         if 'FROM sessions.crypto_handles h' in q:
             limit = params[0]
             live = [r for r in self.state['hot']
@@ -117,6 +122,18 @@ class ArchiveTests(unittest.TestCase):
             self.assertEqual(archive.verify()['rows'], 1)
             self.assertEqual(archive.lookup('a' * 32)['id'], 'a' * 32)
             self.assertIsNone(archive.lookup('c' * 32))
+
+    def test_orphaned_archived_hot_row_is_retried_without_new_chain_row(self):
+        with tempfile.TemporaryDirectory() as directory:
+            archive, state = new_archive(directory, [row('a' * 32)])
+            self.assertEqual(archive.reclaim(), 1)
+            # Simulate a crash after the archive commit but before the delete:
+            # the archive and the exact hot row coexist.
+            state['hot'].append(row('a' * 32))
+            self.assertEqual(archive.reclaim(), 1)
+            self.assertEqual(len(state['archive']), 1)
+            self.assertEqual(state['hot'], [])
+            self.assertEqual(archive.verify()['rows'], 1)
 
     def test_capacity_refuses_without_deleting(self):
         with tempfile.TemporaryDirectory() as directory:

@@ -188,15 +188,26 @@ class Archive:
     def reclaim(self, limit=BATCH):
         with self.lock:
             state = self._state()
-            if state["rows"] >= self.max_rows or state["bytes"] >= self.max_bytes:
-                raise ArchiveFull("credential archive capacity reached")
+            full = state["rows"] >= self.max_rows or state["bytes"] >= self.max_bytes
+            # Orphaned hot rows are rows whose archive commit succeeded but
+            # whose delete did not (crash/lost reply). They must be retried even
+            # when no new rows are eligible and even when the archive is full,
+            # because their evidence is already durable.
             with self.registry.connect() as db:
-                rows = [dict(r) for r in db.execute(
+                orphan_ids = [r["id"] for r in db.execute(
+                    "SELECT h.id FROM sessions.crypto_handles h "
+                    "JOIN sessions.crypto_archive a ON a.id=h.id "
+                    "WHERE h.phase='closed' AND h.closed_at IS NOT NULL "
+                    "ORDER BY h.closed_at,h.id LIMIT %s FOR UPDATE OF h SKIP LOCKED",
+                    (limit,)).fetchall()]
+                rows = [] if full else [dict(r) for r in db.execute(
                     "SELECT to_jsonb(h) AS record,h.id FROM sessions.crypto_handles h "
                     "WHERE h.phase='closed' AND h.closed_at IS NOT NULL "
                     "AND NOT EXISTS (SELECT 1 FROM sessions.crypto_archive a WHERE a.id=h.id) "
                     "ORDER BY h.closed_at,h.id LIMIT %s FOR UPDATE SKIP LOCKED", (limit,)).fetchall()]
-                if not rows:
+                if not rows and not orphan_ids:
+                    if full:
+                        raise ArchiveFull("credential archive capacity reached")
                     return 0
                 head, sequence, total, added = state["head"], state["sequence"], state["rows"], state["bytes"]
                 items = []
@@ -212,12 +223,14 @@ class Archive:
                         "VALUES(%s,%s,%s::jsonb,%s,%s)", (value["sequence"], value["record"]["id"],
                         json.dumps(value["record"], sort_keys=True, separators=(",", ":")),
                         value["digest"], value["previous"]))
-                db.execute("UPDATE sessions.crypto_archive_state SET sequence=%s,head=%s,rows=%s,bytes=%s "
-                    "WHERE singleton", (sequence, head, total, added))
+                if items:
+                    db.execute("UPDATE sessions.crypto_archive_state SET sequence=%s,head=%s,rows=%s,bytes=%s "
+                        "WHERE singleton", (sequence, head, total, added))
             # The archive commit is durable. Write the signed head before any
             # hot-row deletion; a failed head write leaves the hot rows in place.
-            self._write_head(dict(sequence=sequence, head=head, rows=total, bytes=added))
-            ids = [value["record"]["id"] for value in items]
+            if items:
+                self._write_head(dict(sequence=sequence, head=head, rows=total, bytes=added))
+            ids = [value["record"]["id"] for value in items] + orphan_ids
             with self.registry.connect() as db:
                 removed = db.execute("DELETE FROM sessions.crypto_handles WHERE id=ANY(%s) "
                     "AND phase='closed'", (ids,)).rowcount
