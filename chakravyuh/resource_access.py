@@ -1,6 +1,7 @@
 """Trusted per-operation credential issuance and native database effect fencing."""
 
 import base64
+import hashlib
 import json
 import secrets
 import traceback
@@ -10,6 +11,7 @@ from typing import NamedTuple
 from psycopg_pool import ConnectionPool
 
 from chakravyuh.business import SCOPES
+from chakravyuh.evidence import canonical
 from chakravyuh.runtime import RuntimeFailure
 from chakravyuh.sessions import fingerprint
 from chakravyuh.credential_inventory import PROTOCOL
@@ -240,14 +242,27 @@ class ResourceAccess:
                         row = check.execute('SELECT * FROM sessions.crypto_handles WHERE id=%s',
                                             (handle,)).fetchone()
                     if row is None:
-                        raise RuntimeFailure('credential handle unknown')
-                    if row['phase'] != 'closed':
-                        inventory.retire(row)
-                    with self.registry.connect() as check:
-                        final = check.execute('SELECT phase,closed_at FROM sessions.crypto_handles WHERE id=%s',
-                                              (handle,)).fetchone()
-                    if final is None or final['phase'] != 'closed' or not final['closed_at']:
-                        raise RuntimeFailure('credential handle closure unverified')
+                        # A previously closed handle may have been reclaimed.
+                        # The exact archived closed record (digest-bound) is
+                        # durable closure evidence; a missing row without it
+                        # remains unknown.
+                        with self.registry.connect() as check:
+                            archived = check.execute(
+                                'SELECT record,digest FROM sessions.crypto_archive WHERE id=%s',
+                                (handle,)).fetchone()
+                        if (archived is None or archived['record'].get('id') != handle
+                                or archived['record'].get('phase') != 'closed'
+                                or not archived['record'].get('closed_at')
+                                or hashlib.sha256(canonical(archived['record'])).hexdigest() != archived['digest']):
+                            raise RuntimeFailure('credential handle unknown')
+                    else:
+                        if row['phase'] != 'closed':
+                            inventory.retire(row)
+                        with self.registry.connect() as check:
+                            final = check.execute('SELECT phase,closed_at FROM sessions.crypto_handles WHERE id=%s',
+                                                  (handle,)).fetchone()
+                        if final is None or final['phase'] != 'closed' or not final['closed_at']:
+                            raise RuntimeFailure('credential handle closure unverified')
                 else:
                     # A crash before the handle was journaled leaves discoverable
                     # inventory for this family/epoch. Close and verify the whole

@@ -1,19 +1,26 @@
 # CHAKRAVYUH complete local PoC — implementation plan
 
 > **Current execution, 28 October 2026:** R0 merged as PR55 / `e2cc585` after
-> designated READY review of `e430e79`; [review provenance](https://github.com/AxeH666/Chakravyuha/pull/55#issuecomment-6466143341).
-> Main and merged-branch cleanup were verified. R1 is active on
-> `readiness/r1-operation-cleanup` at final local head `77b35bc`:
-> registered-lifetime cleanup, the operator-reconciliation fence and related
-> idempotence corrections; 505-test full unit suite PASS, R1 native fault
-> matrix 74/74, LP04 regression 27/27 with 100/100 post-closure denials,
-> resource 84/84 with 100 native revocations, Pressure 88/88, session-pressure
-> 44/44, resource-fault 25/25 and supervisor reduced 30/30 with 100/100 local
-> and 100/100 remote at that exact head. Independent final-head review is
-> pending; the full 500-session supervisor/response cohorts remain FAIL and are
-> classified as the pre-existing 32-live-family bound by a matched pre-R1
-> reference capture (not an R1 regression, retained for R4). [R1 record](docs/performance/r1-readiness.md).
-> R2–R4/R7 remain required, R5/R6 conditional. Full acceptance and item-6 final
+> designated READY review of `e430e79`. **R1 merged as PR56 /
+> `a16978d7f9d48a9cc1560edf6e12f08aad59059b`** after designated exact-head
+> READY review at `7b4f76a`; R1 local/remote branch and worktrees were removed,
+> and its private fixtures were archived and path-mapped. R1 native evidence
+> remains at `77b35bc` (unit 505 PASS; R1 faults 74/74; LP04 27/27 with 100/100
+> post-closure denials; resource 84/84 with 100 revocations; Pressure 88/88;
+> session-pressure 44/44; resource-fault 25/25; supervisor reduced 30/30 with
+> 100/100 local and 100/100 remote). The full 500-session supervisor/response
+> cohorts remain FAIL and are classified as the pre-existing 32-live-family
+> bound by a matched pre-R1 reference (R4). [R1 record](docs/performance/r1-readiness.md).
+>
+> **R2 is active on `readiness/r2-closed-history` at `a328556`**: bounded,
+> append-only, hash-chained archive of natively closed credential handles with a
+> signed head, guarded deletion, finite reclamation and fail-closed startup
+> verification. 14 archive, 5 revocation-archive and 525 full unit tests PASS;
+> the direct component-native lifecycle proof PASS 11/11 at the real Vault/PG boundary, and
+> the HTTP edge path remains an R7 integration item (retained failures). The
+> review's stale-cache (B1) and archive-aware-consumer (B2) blockers are fixed
+> and covered. R2 is not yet re-reviewed/merged. [R2 record](docs/performance/r2-readiness.md).
+> R3–R4/R7 remain required, R5/R6 conditional. Full acceptance and item-6 final
 > adoption remain incomplete.
 
 The following R0 execution entry records its pre-merge checkpoint.

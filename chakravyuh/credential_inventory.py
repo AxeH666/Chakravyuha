@@ -5,14 +5,18 @@ This module is not enabled merely by constructing an ordinary ResourceAccess.
 """
 import contextlib
 import fcntl
+import hashlib
 import os
 import threading
 import time
 import uuid
 from pathlib import Path
 
+from chakravyuh.credential_archive import Archive, ArchiveFull, BATCH
+from chakravyuh.evidence import canonical
 from chakravyuh.runtime import RuntimeFailure
 from chakravyuh.sessions import Denied
+import psycopg
 from chakravyuh.vault import KEYS
 
 PROTOCOL = 'family-transit-v1'
@@ -54,7 +58,24 @@ class Inventory:
                 "WHERE id=%s AND phase<>'closed' RETURNING *", (row['id'],)).fetchone()
             if current is None:
                 current = db.execute('SELECT * FROM sessions.crypto_handles WHERE id=%s', (row['id'],)).fetchone()
-                if current is None or current['phase'] != 'closed' or not current['closed_at']:
+                if current is None:
+                    # A previously closed row may have been reclaimed by the
+                    # archive. The exact archived record is durable closure
+                    # evidence; a vanished row with no archive record remains
+                    # unknown. The digest binds the record bytes.
+                    try:
+                        archived = db.execute(
+                            'SELECT record,digest FROM sessions.crypto_archive WHERE id=%s',
+                            (row['id'],)).fetchone()
+                    except psycopg.errors.UndefinedTable:
+                        archived = None
+                    if (archived is not None and archived['record'].get('id') == row['id']
+                            and archived['record'].get('phase') == 'closed'
+                            and archived['record'].get('closed_at')
+                            and hashlib.sha256(canonical(archived['record'])).hexdigest() == archived['digest']):
+                        return
+                    raise RuntimeFailure('credential inventory state unknown')
+                if current['phase'] != 'closed' or not current['closed_at']:
                     raise RuntimeFailure('credential inventory state unknown')
                 return
         # Native lookup authority is positively controlled before and after
@@ -94,6 +115,9 @@ class CredentialManager(Inventory):
         self.current, self.entries, self.operations = {}, {}, {}
         self.ready = False
         path = Path(lease_path)
+        # R2: the signed archive head and key live beside the executor lease.
+        # It is a local record, not independent custody.
+        self.archive = Archive(registry, path.parent)
         self.lease = os.open(path, os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600)
         try:
             fcntl.flock(self.lease, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -120,6 +144,9 @@ class CredentialManager(Inventory):
     def recover(self):
         with self.bounded():
             self.ready = False
+            # A corrupt chain, missing head or rollback is not a reason to
+            # forget live authority or start serving.
+            self.archive.verify()
             if self.operations:
                 raise RuntimeFailure('registered credential users must drain before recovery')
             self.current.clear(); self.entries.clear()
@@ -127,6 +154,14 @@ class CredentialManager(Inventory):
                 self.retire(row)
             if self.live():
                 raise RuntimeFailure('credential inventory still unresolved')
+            # Closed rows that survive a prior crash are archived only after
+            # their native closure is durable.
+            try:
+                self._drop_archived(self.archive.reclaim())
+            except ArchiveFull:
+                # A full archive does not invent closure or delete evidence;
+                # the hot closed rows remain until an operator expands/archives.
+                pass
             self.ready = True
 
     def close(self):
@@ -137,6 +172,20 @@ class CredentialManager(Inventory):
             self.current.clear(); self.entries.clear(); self.operations.clear()
             if self.lease is not None:
                 os.close(self.lease); self.lease = None
+
+    def _counts(self, family):
+        with self.registry.connect() as db:
+            return db.execute("SELECT count(*) AS total,count(*) FILTER(WHERE phase<>'closed') AS live,"
+                "count(DISTINCT family) FILTER(WHERE phase<>'closed') AS families,"
+                "count(*) FILTER(WHERE phase<>'closed' AND family=%s) AS own "
+                "FROM sessions.crypto_handles", (family,)).fetchone()
+
+    def _drop_archived(self, identifiers):
+        # Reclaimed rows must leave the in-memory cache in the same operation;
+        # a later retire on a missing row would otherwise latch readiness.
+        for handle in identifiers or ():
+            if handle in self.entries:
+                self._drop_closed_entry(handle)
 
     def _drop_closed_entry(self, handle):
         entry = self.entries.pop(handle)
@@ -221,11 +270,16 @@ class CredentialManager(Inventory):
                 if entry and row['cached_phase'] != 'active':
                     entry['eligible_until'] = 0
                 self._retire_idle(identity, key)
-                with self.registry.connect() as db:
-                    counts = db.execute("SELECT count(*) AS total,count(*) FILTER(WHERE phase<>'closed') AS live,"
-                        "count(DISTINCT family) FILTER(WHERE phase<>'closed') AS families,"
-                        "count(*) FILTER(WHERE phase<>'closed' AND family=%s) AS own "
-                        "FROM sessions.crypto_handles", (key[0],)).fetchone()
+                counts = self._counts(key[0])
+                # R2: only closed, natively verified history may be reclaimed,
+                # and only near the lifetime ceiling. The archive is bounded;
+                # a full archive refuses new issuance without deleting proof.
+                if counts['total'] >= MAX_HISTORY - BATCH:
+                    try:
+                        self._drop_archived(self.archive.reclaim())
+                    except ArchiveFull:
+                        raise CapacityExceeded('credential archive capacity reached') from None
+                    counts = self._counts(key[0])
                 if (len(self.operations) >= MAX_WAITERS or len(self.entries) >= MAX_HANDLES or counts['total'] >= MAX_HISTORY or counts['live'] >= MAX_HANDLES
                         or not counts['own'] and counts['families'] >= MAX_FAMILIES):
                     raise CapacityExceeded('credential inventory capacity exceeded')

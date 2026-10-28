@@ -1,5 +1,36 @@
 # LIMITATIONS
 
+## R2 archive status — 28 October 2026
+
+R2 adds a bounded, append-only, hash-chained archive for natively closed
+credential handles, a signed head anchor, guarded hot-row deletion, finite
+reclamation and fail-closed startup verification. The exact product source at
+`a328556` passes 14 archive, 5 revocation-archive and 525 full unit tests and a
+direct component-native lifecycle proof (11/11) using the real session Postgres
+and Vault mint/closure. The first independent review found two blockers (stale
+manager cache after reclamation; archive-unaware operator/verification
+consumers); both are fixed and independently covered. **Re-review and merge are
+pending; the HTTP seven-layer path is NOT proven.**
+
+Retained and unresolved:
+
+- The HTTP edge-path probe failed to become ready in repeated attempts with a
+  session-DB `credential denied` / Envoy upstream reset. The merged R1 code
+  passed the same simple login/read in a separate fixture; the R2 HTTP failure
+  is **NOT ATTRIBUTED** and is an R7 integration item. No archive proof is
+  claimed from those runs; all are retained.
+- The component proof uses 12 real mint/closure cycles plus an explicitly
+  labeled **4,096 synthetic closed preload**; a 4,096-real-mint soak is NOT
+  TESTED.
+- The archive is local and does **not** satisfy G11 independent custody.
+- Startup full-chain verification cost at the 100,000-row cap, real disk/write
+  failure, concurrent renew/revoke, aged-history restore consumers and the full
+  HTTP path remain follow-ups.
+- An earlier component probe caught a real defect (unimported `BATCH` on the
+  new acquire branch) that the unit suite missed; it is fixed and the native
+  capture repeated. The acquire ceiling branch is now exercised natively.
+- G11/G14/G16 and all other gates are unchanged.
+
 ## R1 correction status — 28 October 2026
 
 R0 merged as PR55 after designated final-head review. R1 now covers preparation

@@ -40,6 +40,47 @@ CREATE TABLE sessions.crypto_handles (
 );
 CREATE INDEX crypto_handles_live_family ON sessions.crypto_handles(family,epoch,id) WHERE phase<>'closed';
 CREATE INDEX crypto_handles_live_phase ON sessions.crypto_handles(phase,id) WHERE phase<>'closed';
+-- R2: bounded closed-history lifecycle. Only natively closed rows may leave
+-- the hot table, and only after an exact archive row plus the signed head. The
+-- archive is a local verifiable record, not independent custody.
+CREATE TABLE sessions.crypto_archive (
+  sequence bigint PRIMARY KEY CHECK(sequence > 0),
+  id text NOT NULL UNIQUE CHECK (id ~ '^[a-f0-9]{32}$'),
+  record jsonb NOT NULL,
+  digest text NOT NULL CHECK (digest ~ '^[a-f0-9]{64}$'),
+  previous text NOT NULL CHECK (previous ~ '^[a-f0-9]{64}$'),
+  archived_at timestamptz NOT NULL DEFAULT clock_timestamp()
+);
+CREATE INDEX crypto_archive_archived ON sessions.crypto_archive(archived_at, sequence);
+CREATE TABLE sessions.crypto_archive_state (
+  singleton boolean PRIMARY KEY DEFAULT true CHECK(singleton),
+  sequence bigint NOT NULL DEFAULT 0 CHECK(sequence >= 0),
+  head text NOT NULL DEFAULT repeat('0',64) CHECK (head ~ '^[a-f0-9]{64}$'),
+  rows bigint NOT NULL DEFAULT 0 CHECK(rows >= 0),
+  bytes bigint NOT NULL DEFAULT 0 CHECK(bytes >= 0)
+);
+INSERT INTO sessions.crypto_archive_state VALUES (true,0,repeat('0',64),0,0);
+CREATE FUNCTION sessions.crypto_archive_append_only() RETURNS trigger
+LANGUAGE plpgsql SET search_path = pg_catalog AS $$
+BEGIN
+  RAISE EXCEPTION 'credential archive is append-only';
+END $$;
+CREATE TRIGGER crypto_archive_append_only BEFORE UPDATE OR DELETE ON sessions.crypto_archive
+FOR EACH ROW EXECUTE FUNCTION sessions.crypto_archive_append_only();
+CREATE FUNCTION sessions.crypto_handle_delete_guard() RETURNS trigger
+LANGUAGE plpgsql SET search_path = pg_catalog AS $$
+BEGIN
+  IF OLD.phase <> 'closed' OR OLD.closed_at IS NULL THEN
+    RAISE EXCEPTION 'only archived closed handles may be deleted';
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM sessions.crypto_archive a
+                 WHERE a.id = OLD.id AND a.record = to_jsonb(OLD)) THEN
+    RAISE EXCEPTION 'credential archive row required before delete';
+  END IF;
+  RETURN OLD;
+END $$;
+CREATE TRIGGER crypto_handle_delete_guard BEFORE DELETE ON sessions.crypto_handles
+FOR EACH ROW EXECUTE FUNCTION sessions.crypto_handle_delete_guard();
 CREATE TABLE sessions.audit (
   sequence bigserial PRIMARY KEY, subject text NOT NULL, outcome text NOT NULL,
   status integer NOT NULL, action text NOT NULL, correlation_id text NOT NULL,
@@ -54,6 +95,13 @@ SELECT key,value->>'digest',value->>'role' FROM jsonb_each(:'fixture'::jsonb);
 GRANT USAGE ON SCHEMA sessions TO session_service;
 GRANT SELECT,INSERT,UPDATE ON ALL TABLES IN SCHEMA sessions TO session_service;
 GRANT USAGE,SELECT ON ALL SEQUENCES IN SCHEMA sessions TO session_service;
+-- R2: the executor may delete only a guarded, already-archived closed handle.
+-- The archive itself is append-only; the state row is a bounded cache that the
+-- verifier reconciles against the full chain and the signed head.
+GRANT DELETE ON sessions.crypto_handles TO session_service;
+GRANT SELECT,INSERT ON sessions.crypto_archive TO session_service;
+REVOKE UPDATE,DELETE ON sessions.crypto_archive FROM session_service;
+GRANT SELECT,INSERT,UPDATE ON sessions.crypto_archive_state TO session_service;
 -- LP-03: one finite live-lock read replaces four client round trips in the
 -- guarded path. It runs as the caller (SECURITY INVOKER), so it adds no
 -- privilege; it keeps the principal -> family lock order, judges expiry with

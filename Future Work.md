@@ -9,16 +9,15 @@ R5/R6. R0 native reproduction and matched ordinary comparison are recorded in
 [r0-readiness.md](docs/performance/r0-readiness.md); the required implementation
 and remaining proof are not complete.
 
-- **R1 operation cleanup — native component proof recorded; independent review
-  and merge pending (NOT a full-acceptance pass).** R0 PR55 is merged and the
-  registered-lifetime correction, operator-reconciliation fence and idempotence
-  fixes are proved natively at final local head `77b35bc` (74/74 R1 faults,
-  27/27 LP04 with 100/100 copied denials, 84/84 resource with 100 revocations,
-  88/88 Pressure, 44/44 session-pressure, 25/25 resource-fault, 30/30 reduced
-  supervisor with 100/100 local and 100/100 remote). Remaining prerequisite:
-  designated independent exact-final-head review, then merge/verification.
-  G01 human-approval timing, G12/G13/G14 500-session qualification and G16 are
-  still NOT TESTED/FAIL and are not supplied by this component.
+- **R1 operation cleanup — MERGED as PR56 / `a16978d`.** The registered-lifetime
+  correction, operator-reconciliation fence and idempotence fixes are proved
+  natively at `77b35bc` (74/74 R1 faults, 27/27 LP04 with 100/100 copied
+  denials, 84/84 resource with 100 revocations, 88/88 Pressure, 44/44
+  session-pressure, 25/25 resource-fault, 30/30 reduced supervisor with 100/100
+  local and 100/100 remote). Designated exact-head review was READY at
+  `7b4f76a`; branch/worktrees were cleaned up and private fixtures archived and
+  path-mapped. G01 human-approval timing, G12/G13/G14 500-session qualification
+  and G16 remain NOT TESTED/FAIL and are not supplied by this component.
 - **500-session benign cohort failure — DEFERRED to R4 (capacity).** The full
   supervisor and response cohorts still fail at 64/500 and 52/500 HTTP 200. A
   matched pre-R1 reference (frozen `bbc3e1c`) reproduces the same 64/436 split
@@ -53,13 +52,22 @@ and remaining proof are not complete.
   `revoking`; (g) `reconciliation_guard` does not re-verify lock ownership after
   the yield and the session DB has no `idle_in_transaction_session_timeout`.
   Status DEFERRED; none weakens a demonstrated R1 security claim.
-- **R2 closed-history lifecycle — DEFERRED to approved R2.** Native seeded
-  history confirms the 4,096 total-row issuance ceiling, affecting sustained
-  legitimate access/recovery (G14/G11 and v1.2 items 1–3). PA-11 supplies the
-  previously requested authority for a bounded archive/reconciliation design;
-  no repeat owner preference question is needed. Prerequisites: R1, durable
-  closed-only evidence retention, crash/restore verification and independent
-  review; never delete unresolved authority or simply raise the bound.
+- **R2 closed-history lifecycle — component-native proof recorded; independent
+  review and merge pending.** The 4,096 total-row issuance ceiling is addressed
+  by a bounded, append-only, hash-chained archive of natively closed handles,
+  a signed head, guarded deletion, finite reclamation and fail-closed startup
+  verification. 14 archive + 5 revocation-archive + 525 full unit tests and a
+  direct component-native lifecycle proof (11/11, real Vault/PG) pass at
+  `a328556`. The first review's B1 stale-cache and B2 archive-aware-consumer
+  blockers are fixed and covered. Remaining: independent re-review, then
+  merge/verification; the HTTP seven-layer path is an R7 item and the retained
+  `credential denied` HTTP failures are UNATTRIBUTED. Do not treat the 4,096
+  synthetic preload as a real-mint soak.
+- **R2 archive follow-ups — NOT TESTED / DEFERRED to R7.** Full HTTP-path
+  equivalence and readiness, aged-history/restore consumers, real disk/write
+  failure, concurrent renew/revoke, the 100,000-row startup verification cost,
+  a 4,096-real-mint soak, and unit coverage of the acquire ceiling branch
+  remain. The archive is local and does not satisfy G11 independent custody.
 - **v1.2 item 6 — NOT COMPLETE.** The 7,200 matched ordinary requests now have
   verified signed evidence; paired first/refresh/low-rate/churn/C1-C2 smoke and
   allocated native closure proof now cover five lifetimes. Final source proof
