@@ -8,7 +8,11 @@ from unittest.mock import Mock
 
 from chakravyuh.credential_archive import (Archive, ArchiveFull, ArchiveInvalid, DOMAIN,
     MAX_ARCHIVE_BYTES, MAX_ARCHIVE_ROWS, SCHEMA, ZERO, item, verify_items)
+from chakravyuh.credential_inventory import CredentialManager, Inventory
 from chakravyuh.evidence import canonical
+from chakravyuh.runtime import RuntimeFailure
+from chakravyuh.evidence import canonical
+from chakravyuh.runtime import RuntimeFailure
 
 
 def row(identifier, closed=True, name='customer_a'):
@@ -115,22 +119,60 @@ class ArchiveTests(unittest.TestCase):
     def test_reclaim_only_closed_and_is_idempotent(self):
         with tempfile.TemporaryDirectory() as directory:
             archive, state = new_archive(directory, [row('a' * 32), row('b' * 32, closed=False)])
-            self.assertEqual(archive.reclaim(), 1)
+            self.assertEqual(len(archive.reclaim()), 1)
             self.assertEqual(len(state['archive']), 1)
             self.assertEqual([r['id'] for r in state['hot']], ['b' * 32])
-            self.assertEqual(archive.reclaim(), 0)
+            self.assertEqual(len(archive.reclaim()), 0)
             self.assertEqual(archive.verify()['rows'], 1)
             self.assertEqual(archive.lookup('a' * 32)['id'], 'a' * 32)
             self.assertIsNone(archive.lookup('c' * 32))
 
+    def test_reclaim_returns_exact_archived_ids(self):
+        with tempfile.TemporaryDirectory() as directory:
+            archive, state = new_archive(directory, [row('a' * 32), row('b' * 32)])
+            self.assertEqual(archive.reclaim(), ['a' * 32, 'b' * 32])
+
+    def test_manager_drops_archived_cache_entries(self):
+        manager = object.__new__(CredentialManager)
+        manager.entries = {'a' * 32: {'key': 'k'}, 'b' * 32: {'key': 'k2'}}
+        manager.current = {'k': 'a' * 32, 'k2': 'b' * 32}
+        manager._drop_archived(['a' * 32, 'c' * 32])
+        self.assertNotIn('a' * 32, manager.entries)
+        self.assertNotIn('k', manager.current)
+        self.assertIn('b' * 32, manager.entries)
+
+    def test_retire_treats_an_exact_archived_closed_row_as_closed(self):
+        record = row('a' * 32)
+        digest = hashlib.sha256(canonical(record)).hexdigest()
+        class Result:
+            def __init__(self, value=None, n=0): self.value, self.rowcount = value, n
+            def fetchone(self): return self.value
+        class DB:
+            def execute(self, query, params=()):
+                if 'UPDATE sessions.crypto_handles' in query: return Result(None, 0)
+                if 'SELECT * FROM sessions.crypto_handles' in query: return Result(None)
+                if 'FROM sessions.crypto_archive' in query: return Result(dict(record=record, digest=digest))
+                raise AssertionError(query[:60])
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+        class Registry:
+            def connect(self): return DB()
+        inventory = object.__new__(Inventory)
+        inventory.registry, inventory.issuers = Registry(), object()
+        inventory.retire({'id': 'a' * 32})
+        # A digest mismatch is not closure evidence.
+        digest = '0' * 64
+        with self.assertRaises(RuntimeFailure):
+            inventory.retire({'id': 'a' * 32})
+
     def test_orphaned_archived_hot_row_is_retried_without_new_chain_row(self):
         with tempfile.TemporaryDirectory() as directory:
             archive, state = new_archive(directory, [row('a' * 32)])
-            self.assertEqual(archive.reclaim(), 1)
+            self.assertEqual(len(archive.reclaim()), 1)
             # Simulate a crash after the archive commit but before the delete:
             # the archive and the exact hot row coexist.
             state['hot'].append(row('a' * 32))
-            self.assertEqual(archive.reclaim(), 1)
+            self.assertEqual(len(archive.reclaim()), 1)
             self.assertEqual(len(state['archive']), 1)
             self.assertEqual(state['hot'], [])
             self.assertEqual(archive.verify()['rows'], 1)

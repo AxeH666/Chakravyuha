@@ -208,7 +208,7 @@ class Archive:
                 if not rows and not orphan_ids:
                     if full:
                         raise ArchiveFull("credential archive capacity reached")
-                    return 0
+                    return []
                 head, sequence, total, added = state["head"], state["sequence"], state["rows"], state["bytes"]
                 items = []
                 for row in rows:
@@ -236,7 +236,7 @@ class Archive:
                     "AND phase='closed'", (ids,)).rowcount
             if removed != len(ids):
                 raise RuntimeFailure("credential archive delete count mismatch")
-            return removed
+            return ids
 
     def lookup(self, identifier):
         with self.registry.connect() as db:

@@ -111,7 +111,7 @@ def main():
             registry.renew(credential['token'], credential['csrf'])
             credential = registry.login(json.loads((state / 'bootstrap-credentials.json').read_text())['user-a'])
         before_counts = counts()
-        archived = archive.reclaim()
+        archived = len(archive.reclaim())
         after_counts = counts()
         chain = archive.verify()
         report['real_churn'] = dict(real_cycles=real, before=before_counts, after=after_counts,
@@ -121,6 +121,18 @@ def main():
             and after_counts['total'] == before_counts['total'] - archived)
         report['checks']['archive_chain_and_signed_head_verify'] = (
             (state / 'credential-runtime' / 'archive-head.json').is_file() and chain['rows'] == chain['sequence'])
+
+        # B1: the external reclamation left the manager cache entries behind.
+        # Expire them and acquire a different key; a missing retired row must
+        # not latch readiness.
+        for entry in manager.entries.values():
+            entry['eligible_until'] = 0
+        with registry.guard(credential['token']) as identity:
+            operation = registry.begin_operation(credential['token'], context())
+            manager.acquire(identity, operation, 'customer_a', 'decrypt')
+            manager.release(operation)
+        report['checks']['stale_archived_cache_does_not_latch_manager'] = bool(manager.ready)
+        report['stale_cache'] = dict(ready=bool(manager.ready), entries=len(manager.entries))
 
         # Use an actual archived closed record as the exact preload template.
         # It is real authority metadata, not a fabricated credential.
@@ -137,7 +149,7 @@ def main():
                 "VALUES(%s,%s,%s,%s,%s,%s,%s,'closed',%s,%s) ON CONFLICT (id) DO NOTHING",
                 (record['id'], record['family'], record['epoch'], record['resource'], record['action'],
                  record['parent'], record['accessor'], record['created_at'], record['closed_at']))
-        orphan = archive.reclaim()
+        orphan = len(archive.reclaim())
         report['checks']['orphaned_archived_hot_row_is_deleted_without_new_chain_row'] = (
             orphan == 1 and archive.verify()['rows'] == chain['rows'])
 

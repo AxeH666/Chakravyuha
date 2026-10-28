@@ -36,6 +36,8 @@ class FakeConnection:
     def execute(self, query, params=()):
         self.log.append(('execute', query, params))
         key = ('operations' if 'sessions.operations' in query
+               else 'archive' if 'sessions.crypto_archive' in query
+               else 'handles' if 'sessions.crypto_handles' in query
                else 'receipts' if 'business.receipts' in query else 'capabilities')
         return FakeResult(self.store, key, query, params)
     def __enter__(self):
@@ -158,6 +160,37 @@ class LifecycleTests(unittest.TestCase):
         context['credential_handle'] = 'issued-handle'
         with self.assertRaisesRegex(RuntimeFailure, 'capability state unknown'):
             access.close('op-1')
+
+    def test_operator_close_accepts_an_exact_archived_closed_handle(self):
+        import hashlib
+        from chakravyuh.credential_inventory import PROTOCOL
+        from chakravyuh.evidence import canonical
+        record = dict(id='a' * 32, family='f' * 32, epoch=1, resource='customer_a',
+                      action='decrypt', parent='parent', accessor='archived-accessor',
+                      phase='closed', created_at='2026-10-28T10:00:00+00:00',
+                      closed_at='2026-10-28T10:00:01+00:00')
+        for label, archived, expected in (
+                ('archived', FakeRow(record=record, digest=hashlib.sha256(canonical(record)).hexdigest()), None),
+                ('missing', None, 'credential handle unknown'),
+                ('bad digest', FakeRow(record=record, digest='0' * 64), 'credential handle unknown')):
+            with self.subTest(label=label):
+                access, registry = self.build()
+                access.credentials = None
+                access.registry.crypto_inventory = object()
+                registry.store['fetchone_operations'] = FakeRow(
+                    resources={'target': 'customer_a', 'action': 'read', 'phase': 'closed',
+                               'credential_protocol': PROTOCOL, 'credential_handle': 'a' * 32})
+                registry.store['fetchone_handles'] = None
+                registry.store['fetchone_archive'] = archived
+                proof = module.FenceProof('op-1', 'customer_a', 'read', 200, 'd' * 64)
+                if expected:
+                    with self.assertRaisesRegex(RuntimeFailure, expected):
+                        access.close('op-1', proof)
+                else:
+                    access.close('op-1', proof)
+                    terminal = [e for e in registry.log if e[0] == 'execute'
+                                and 'closed_at=clock_timestamp()' in e[1]]
+                    self.assertTrue(terminal)
 
     def test_unused_capability_without_receipt_completes_lifecycle_without_proof(self):
         # A forged/denied/lost business effect leaves used=false and no receipt:

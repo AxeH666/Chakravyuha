@@ -89,7 +89,7 @@ class History(existing.Integration):
             self.exact(credential, 'customer_a', label='r2_real_churn_' + str(index))
             rows.append(credential['epoch'])
         before = self.counts()
-        archived = self.arch().reclaim()
+        archived = len(self.arch().reclaim())
         after = self.counts()
         chain = self.arch().verify()
         self.checks['r2_real_mint_closure_rows_are_archived'] = (

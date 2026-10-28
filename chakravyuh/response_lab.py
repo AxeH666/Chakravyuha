@@ -1,13 +1,15 @@
 """Native verification adapter; caller assertions cannot close revocation."""
 
-import psycopg
+import hashlib
 import json
+import psycopg
 from chakravyuh.response_broker import POLICY
 
 from chakravyuh import business_lab, resource_lab
 from chakravyuh.business import SCOPES
 from chakravyuh.sessions import IDENTITIES
 from chakravyuh.credential_inventory import PROTOCOL, MAX_HISTORY
+from chakravyuh.evidence import canonical
 
 
 class RevocationVerifier:
@@ -21,6 +23,7 @@ class RevocationVerifier:
             state = connection.execute("SELECT state,principal FROM sessions.families WHERE id=%s", (family,)).fetchone()
             operations = connection.execute("SELECT epoch,closed_at,resources FROM sessions.operations WHERE family=%s", (family,)).fetchall()
             inventory = []
+            archive_ok = True
             if self.manifest.get('credential_protocol'):
                 if self.manifest['credential_protocol'] != PROTOCOL:
                     raise ValueError('unsupported native credential protocol')
@@ -28,11 +31,35 @@ class RevocationVerifier:
                                                (family, MAX_HISTORY+1)).fetchall()
                 if len(inventory) > MAX_HISTORY:
                     raise ValueError('inventory verification bound exceeded')
+                # Closed handles may have left the hot table for the verified
+                # archive. Locate the exact operation handles there so the
+                # containment verifier does not mistake reclamation for an
+                # unknown handle. A missing/corrupt record stays unknown.
+                wanted = {row['resources'].get('credential_handle') for row in operations
+                          if row['resources'].get('credential_handle')}
+                if wanted:
+                    try:
+                        stored = connection.execute('SELECT record,digest FROM sessions.crypto_archive WHERE id=ANY(%s)',
+                                                    (list(wanted),)).fetchall()
+                    except psycopg.errors.UndefinedTable:
+                        stored, archive_ok = [], False
+                    found = set()
+                    for item in stored:
+                        record = item['record']
+                        if (record.get('id') in wanted and record.get('phase') == 'closed'
+                                and record.get('closed_at')
+                                and hashlib.sha256(canonical(record)).hexdigest() == item['digest']):
+                            inventory.append(record); found.add(record['id'])
+                        else:
+                            archive_ok = False
+                    if found != wanted:
+                        archive_ok = False
         if not state or state["principal"] not in IDENTITIES or credential['principal'] != state['principal']:
             raise ValueError("unsupported native verification scope")
         with psycopg.connect(**business_lab.db_config(self.manifest)) as connection:
             open_caps = connection.execute("SELECT count(*) FROM business.capabilities WHERE family=%s AND NOT closed", (family,)).fetchone()[0]
-        known = bool(operations) and all(row["closed_at"] is not None and row["resources"].get("phase") == "closed" for row in operations)
+        known = (bool(operations) and archive_ok
+                 and all(row["closed_at"] is not None and row["resources"].get("phase") == "closed" for row in operations))
         # Issuer scopes follow resources, not the final letter of a principal.
         # An administrative family can hold operations from both services.
         scopes = {next((scope for scope, resources in SCOPES.items()
