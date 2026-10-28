@@ -29,8 +29,13 @@ remote) ran:
   abort, not a credential or R4 correction failure. The full run is retained
   as **FAIL**; a clean remote rerun is required.
 
-The earlier R1 final-head supervisor reduced cohort passed 100/100 local and
-100/100 remote; this R4 run is not that clean result.
+A clean reduced rerun at the same `a70be86` source passed **30/30 checks,
+100/100 local verified stops and 100/100 remote access neutralizations**
+(capture `lp04-integration-supervisor-d3d2a1c8d627409eabdcbb17ef25f98c`,
+`r4-supervisor2-verified.json`, source/cleanup verified), so the remote clock
+failure is retained as an environment event and the containment path is
+re-proved. G01 human approval timing remains NOT TESTED. The full planned
+500-benign + 100 + 100 cohort is still not a single clean PASS.
 
 Unit suite: **527 PASS**, including new capacity tests for needed/active
 exclusion and the four-retirement bound.
