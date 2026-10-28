@@ -3,6 +3,8 @@
 import base64
 import json
 import secrets
+import traceback
+from pathlib import Path
 from typing import NamedTuple
 
 from psycopg_pool import ConnectionPool
@@ -11,6 +13,19 @@ from chakravyuh.business import SCOPES
 from chakravyuh.runtime import RuntimeFailure
 from chakravyuh.sessions import fingerprint
 from chakravyuh.credential_inventory import PROTOCOL
+
+
+def failure_metadata(error):
+    """Closed diagnostic fields; never exception text or local values."""
+    frames = traceback.extract_tb(error.__traceback__)
+    frame = frames[-1] if frames else None
+    return dict(type=type(error).__name__, source=Path(frame.filename).name if frame else None,
+                line=frame.lineno if frame else None)
+
+
+def log_cleanup_failure(operation, primary, cleanup, stage):
+    print(json.dumps(dict(event='operation_cleanup_failed', operation_id=operation,
+        stage=stage, primary=failure_metadata(primary), cleanup=failure_metadata(cleanup))), flush=True)
 
 
 class FenceProof(NamedTuple):
@@ -50,10 +65,22 @@ class ResourceAccess:
     def prepare(self, identity, operation, target, action, body):
         try:
             return self._prepare(identity, operation, target, action, body)
-        except BaseException:
-            if getattr(self, 'credentials', None) is not None:
-                self.credentials.release(operation)
+        except BaseException as error:
+            self._release(operation, error)
             raise
+
+    def _release(self, operation, primary=None):
+        if getattr(self, 'credentials', None) is None:
+            return
+        try:
+            self.credentials.release(operation)
+        except BaseException as cleanup:
+            if primary is None:
+                raise
+            # A failed release latches the manager unavailable. Keep that
+            # distinct from the original prepare/fence failure; do not retry
+            # mint/Transit or invent native closure to hide either failure.
+            log_cleanup_failure(operation, primary, cleanup, 'credential_release')
 
     def _prepare(self, identity, operation, target, action, body):
         scope = next((scope for scope, keys in SCOPES.items() if target in keys), None)
@@ -133,11 +160,14 @@ class ResourceAccess:
         return FenceProof(operation, receipt[0], receipt[1], receipt[2], receipt[3])
 
     def close(self, operation, proof=None):
+        failure = None
         try:
             return self._close(operation, proof)
+        except BaseException as error:
+            failure = error
+            raise
         finally:
-            if getattr(self, 'credentials', None) is not None:
-                self.credentials.release(operation)
+            self._release(operation, failure)
 
     def decrypt(self, identity, operation, target, ciphertext, token):
         if getattr(self, 'credentials', None) is not None:
@@ -162,7 +192,7 @@ class ResourceAccess:
             # Re-read only after the preparation/effect fence: a previous read
             # could miss the credential journaled while preparation held it.
             with self.registry.connect() as db:
-                row = db.execute("SELECT resources FROM sessions.operations WHERE id=%s AND instance=%s",
+                row = db.execute("SELECT resources,closed_at FROM sessions.operations WHERE id=%s AND instance=%s",
                     (operation, self.registry.instance)).fetchone()
             if row is None or not row["resources"]:
                 raise RuntimeFailure("resource handles unknown")
@@ -183,10 +213,18 @@ class ResourceAccess:
             # failure to the caller. Any other fence failure (contradiction,
             # vanished capability after issuance) stays unknown and never
             # closes.
+            unused = context.get('phase') == 'preparing' and not row.get('closed_at')
+            previously_unused = (context.get('phase') == 'closed' and bool(row.get('closed_at'))
+                and context.get('database_capability') == 'not_created')
             if (str(fence_failure) != "database capability state unknown"
-                    or context.get("phase") != "preparing"
-                    or context.get("vault_accessor") or context.get("parent_accessor")):
+                    or not (unused or previously_unused)
+                    or context.get("vault_accessor") or context.get("parent_accessor")
+                    or context.get('credential_handle')):
                 raise fence_failure
+            # Durable evidence for repeating this exact no-capability closure.
+            # An ordinary closed operation with a vanished capability remains
+            # unknown; a terminal flag alone is not a native absence proof.
+            context['database_capability'] = 'not_created'
         context['phase'] = 'closed'
         if context.get('credential_protocol') == PROTOCOL:
             # Operator reconciliation has no live CredentialManager. The

@@ -1,5 +1,16 @@
 # LIMITATIONS
 
+## R1 correction status — 28 October 2026
+
+R0 merged as PR55 after designated final-head review. R1 now covers preparation
+in the cleanup lifetime and preserves primary/cleanup failures separately;
+related idempotence corrections retain the original terminal timestamp and
+explicit no-capability proof. These changes are under implementation, with
+26 focused unit tests passing but **native closure proof and review pending**.
+The original orphan/revocation failure below remains OPEN until that proof;
+R2's history ceiling and all other gates remain unchanged. See
+[R1 record](docs/performance/r1-readiness.md).
+
 ## Current R0 evidence — 28 October 2026
 
 PA-11 authorizes the [release readiness roadmap](docs/v1-release-readiness-plan.md).
@@ -21,7 +32,7 @@ files differ, so this is integration-level evidence. It is neither the original
 five-lifetime cohorts pass 444 observations and 39 native closures per side;
 churn-heavy allocated closure means are 28.706/56.014 ms one-use/reuse. R3 must
 refresh this evidence after the lifecycle repairs. G16 and full acceptance
-remain failed/incomplete; independent R0 PR review is pending.
+remain failed/incomplete; independent R0 PR review passed at `e430e79` and PR55 merged.
 
 R0 ABBA calibration shows material observer overhead; exclusive traced SQL and
 commit costs are diagnostics, not an uninstrumented p95 floor. Native sampling

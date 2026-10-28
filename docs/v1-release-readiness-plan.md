@@ -1,6 +1,6 @@
 # CHAKRAVYUH V1 release readiness roadmap
 
-28 October 2026 — **APPROVED for sequential execution; R0 in progress.**
+28 October 2026 — **APPROVED for sequential execution; R0 merged, R1 in progress.**
 
 The owner approved R0–R4 and R7, with R5/R6 conditional on this plan's evidence
 and security requirements. Execution includes focused tests, independent final-

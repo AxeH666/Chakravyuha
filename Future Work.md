@@ -9,10 +9,10 @@ R5/R6. R0 native reproduction and matched ordinary comparison are recorded in
 [r0-readiness.md](docs/performance/r0-readiness.md); the required implementation
 and remaining proof are not complete.
 
-- **R1 operation cleanup — DEFERRED to the next sequential component.** The
+- **R1 operation cleanup — native qualification NOT TESTED; implementation active.** The
   native preparation fault leaves an open operation and blocks verified family
   revocation (LP-04 integration, G02/G14, BO-REENTRY). Prerequisite: complete
-  R0 review/merge, then correct the entire registered lifetime and prove native
+  R0 review/merge is complete (PR55); correct the entire registered lifetime and prove native
   fencing/idempotence without fabricating closure.
 - **R2 closed-history lifecycle — DEFERRED to approved R2.** Native seeded
   history confirms the 4,096 total-row issuance ceiling, affecting sustained

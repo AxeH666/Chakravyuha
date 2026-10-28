@@ -106,7 +106,8 @@ def reconcile(manifest, operation):
         password=(state / "resource-controller.password").read_text()), issuer(manifest), timeout=2)
     try:
         receipt = access.close(operation)
-        registry.finish_operation(operation)
+        # close already commits the terminal journal and timestamp atomically.
+        # A second finish would rewrite that timestamp on every reconciliation.
         return {"operation": operation, "resource_authority": "fenced", "receipt_present": receipt is not None,
             "effect_status": receipt.status if receipt else None, "product_acceptance": "NOT TESTED"}
     finally:

@@ -201,7 +201,7 @@ class Registry:
         # The resource path uses ResourceAccess.close, which sets the terminal
         # journal state and closed_at in one checked atomic transition.
         with self.connect() as connection:
-            connection.execute("UPDATE sessions.operations SET closed_at=clock_timestamp() WHERE id=%s AND instance=%s",
+            connection.execute("UPDATE sessions.operations SET closed_at=clock_timestamp() WHERE id=%s AND instance=%s AND closed_at IS NULL",
                                (operation, self.instance))
 
     def revoke(self, *, family=None, principal=None, expected_epoch=None):

@@ -1,5 +1,15 @@
 # CHAKRAVYUH complete local PoC — implementation plan
 
+> **Current execution, 28 October 2026:** R0 merged as PR55 / `e2cc585` after
+> designated READY review of `e430e79`; [review provenance](https://github.com/AxeH666/Chakravyuha/pull/55#issuecomment-6466143341).
+> Main and merged-branch cleanup were verified. R1 is active on
+> `readiness/r1-operation-cleanup`: registered-lifetime cleanup and related
+> idempotence corrections, 26 focused unit tests PASS; native proof/review
+> pending. [R1 record](docs/performance/r1-readiness.md). R2–R4/R7 remain required,
+> R5/R6 conditional. Full acceptance and item-6 final adoption remain incomplete.
+
+The following R0 execution entry records its pre-merge checkpoint.
+
 > **Current execution, 28 October 2026:** PA-11 approved the
 > [V1 release readiness roadmap](docs/v1-release-readiness-plan.md). R0 is in
 > progress on `readiness/r0-measurement-contract`, based on merged PR54

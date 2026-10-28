@@ -304,14 +304,14 @@ class Integration(Probe):
             second_status==503 and second_rows==0)
 
     def reconcile(self):
-        """Operator reconciliation must close a live reusable handle, not relabel it."""
+        """Operation completion does not replace native reusable-handle closure."""
         credential=self.login('user-a')
         event_id=self.arm('accessor_committed','drop')
         status,_,_=self.call('user-a','customer_a',credential=credential,test='reconcile_uncertain_live_handle')
         self.event(event_id)
         auth=json.loads((self.observer/'mint-witness.json').read_text())
         with self.registry.connect() as db:
-            op=db.execute('SELECT id FROM sessions.operations WHERE family=%s AND closed_at IS NULL '
+            op=db.execute('SELECT id,closed_at FROM sessions.operations WHERE family=%s '
                 'ORDER BY opened_at DESC LIMIT 1',(credential['family'],)).fetchone()
             row=db.execute('SELECT id,phase,accessor FROM sessions.crypto_handles WHERE family=%s '
                 'ORDER BY created_at DESC LIMIT 1',(credential['family'],)).fetchone()
@@ -326,12 +326,13 @@ class Integration(Probe):
         fresh=self.login('user-a')
         status2,value2,_=self.call('user-a','customer_a',credential=fresh,test='reconcile_service_recovered')
         self.report['operator_reconciliation']={'request_status':status,'handle_phase_before':row['phase'],
+            'operation_complete_before_reconciliation':bool(op['closed_at']),
             'accessor_present':bool(row['accessor']),'resource_authority':result.get('resource_authority'),
             'receipt_present':result.get('receipt_present'),'handle_phase_after':final['phase'] if final else None,
             'credential_state':(ctx or {}).get('credential_state'),'copied_before_status':before[0],
             'copied_after_status':after[0],'recovered_status':status2}
         self.checks['operator_reconciliation_closes_live_reusable_handle']=(
-            status==503 and row['phase']=='active' and bool(row['accessor'])
+            status==503 and bool(op['closed_at']) and row['phase']=='active' and bool(row['accessor'])
             and result.get('resource_authority')=='fenced'
             and final is not None and final['phase']=='closed' and final['closed_at'] is not None
             and (ctx or {}).get('credential_state')=='inventory_managed'

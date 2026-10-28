@@ -1,5 +1,11 @@
 # R0 — current measurement and evidence contract
 
+**Merged:** PR55 / `e2cc58518c9d0a0b2fff6eaa29224f9e96ca18aa`, after designated
+READY review of `e430e7988b24a0516ecf36d44f81a2da4e7e1850`.
+[Exact review and limitation disposition](https://github.com/AxeH666/Chakravyuha/pull/55#issuecomment-6466143341).
+The pending-review wording below is the preserved pre-merge checkpoint.
+All listed evidence gaps and failed gates remain; R1 is the next active component.
+
 28 October 2026. **Evidence collected; independent review/merge pending. Acceptance unchanged.**
 Approved roadmap: [V1 release readiness](../v1-release-readiness-plan.md), PA-11.
 Base `bbc3e1cb62ccb4522c99d734bf210338ed3f6ae5`; branch
