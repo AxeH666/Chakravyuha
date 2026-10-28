@@ -1,5 +1,43 @@
 # LIMITATIONS
 
+## Current R0 evidence — 28 October 2026
+
+PA-11 authorizes the [release readiness roadmap](docs/v1-release-readiness-plan.md).
+[R0 evidence](docs/performance/r0-readiness.md) confirms preparation failure can
+leave a registered operation open: native revoke remained `revoking`, and a
+copied scoped leaf remained usable until existing operator reconciliation.
+It also reproduces issuance refusal at 4,096 total inventory rows despite only
+one live handle. The latter used explicitly synthetic closed-history rows, not
+4,096 native mints. Both defects remain OPEN for R1/R2; no enforcement is removed
+and no failed gate is reclassified. The first diagnostic's denied seed DELETE
+is retained as a harness cleanup failure; the session role's permissions remain
+unchanged and exact fixture teardown passed in both runs.
+
+The 7,200-attempt matched ordinary comparison completed without failures, with
+one-use protected p95 115.051–124.114 ms and reuse 50.983–53.812 ms across three
+blocks. All 432 first/warmup rows were retained and successful. Fourteen product
+files differ, so this is integration-level evidence. It is neither the original
+12,000-attempt qualification nor final-source item-6 acceptance. Separate paired
+five-lifetime cohorts pass 444 observations and 39 native closures per side;
+churn-heavy allocated closure means are 28.706/56.014 ms one-use/reuse. R3 must
+refresh this evidence after the lifecycle repairs. G16 and full acceptance
+remain failed/incomplete; independent R0 PR review is pending.
+
+R0 ABBA calibration shows material observer overhead; exclusive traced SQL and
+commit costs are diagnostics, not an uninstrumented p95 floor. Native sampling
+confirms real WAL waits without quantifying their total cost. The short Pressure
+C4 cohort returns 209/240 HTTP429 and no pool exception/503; it identifies pool
+owners/waits but does not resolve the historical LP-02 failure. Exact regression
+and mixed-principal capacity remain R4. Aged routing/Treasury and delivery
+backlog remain unmeasured on their actual integrated paths, required in R7.
+
+Publication preparation also discovered missing historical state: three initial
+LP-04 fixture directories in the private short-path mapping are not in their
+former paths or retained archives. Their signed smoke captures/mapping remain,
+but their secret-value scan cannot be repeated without original backups. This
+is an explicit historical retention limitation, not a newly verified custody
+PASS. Every new R0 fixture is present; current capture verification is separate.
+
 > **Historical narrative notice, 27 October 2026.** Later sections that
 > describe PA-07 as open or pending, the product as one-use, or LP-04
 > integration as unmerged are historical stages. The owner reversed PA-07;

@@ -1,0 +1,52 @@
+{
+  "schema": "r0-lifecycle-verifier-negative-v1",
+  "source_capture": "compare-3e7551b6fef94c919c7a8d2f7653a504",
+  "original_manifest_sha256": "b319203c5a9e3f8337807c31de47f823ff4a5b66721a40052120eb36e40c179f",
+  "original_still_verified": true,
+  "verifier_sha256": "6f3b26067655a197e7722e19cc9006d27e8819b3cf8fdaf36205cd8ca00b2d32",
+  "test_sha256": "27b0ba27bbb93ad32355ff2c219e3b0d6ada35a04e2594e95276766d39fef0bf",
+  "cases": [
+    {
+      "case": "missing_lifecycle",
+      "rejected": true,
+      "outcome": "missing/duplicate/unplanned lifecycle observations"
+    },
+    {
+      "case": "duplicate_lifecycle",
+      "rejected": true,
+      "outcome": "missing/duplicate/unplanned lifecycle observations"
+    },
+    {
+      "case": "short_lifetime_gap",
+      "rejected": true,
+      "outcome": "native lifetime separation shortened"
+    },
+    {
+      "case": "failed_native_control",
+      "rejected": true,
+      "outcome": "incomplete"
+    },
+    {
+      "case": "missing_terminal",
+      "rejected": true,
+      "outcome": "missing terminal family closure"
+    },
+    {
+      "case": "wrong_lifetime_contract",
+      "rejected": true,
+      "outcome": "requires ordinary five-lifetime cohort"
+    },
+    {
+      "case": "unknown_replaces_measured",
+      "rejected": true,
+      "outcome": "concurrency smoke denominator mismatch"
+    },
+    {
+      "case": "false_execution_count",
+      "rejected": true,
+      "outcome": "concurrency smoke denominator mismatch"
+    }
+  ],
+  "all_rejected": true,
+  "scope": "Synthetic re-signed accounting faults on copied evidence; not native security or independent custody"
+}

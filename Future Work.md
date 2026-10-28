@@ -2,6 +2,59 @@ FW-06 update,26 October2026 — BLOCKED on compatibility execution: replacement 
 
 # CHAKRAVYUH v1.0 — deferred requirements and external prerequisites
 
+## Current readiness follow-up — 28 October 2026
+
+PA-11 approved [R0–R4/R7](docs/v1-release-readiness-plan.md), with conditional
+R5/R6. R0 native reproduction and matched ordinary comparison are recorded in
+[r0-readiness.md](docs/performance/r0-readiness.md); the required implementation
+and remaining proof are not complete.
+
+- **R1 operation cleanup — DEFERRED to the next sequential component.** The
+  native preparation fault leaves an open operation and blocks verified family
+  revocation (LP-04 integration, G02/G14, BO-REENTRY). Prerequisite: complete
+  R0 review/merge, then correct the entire registered lifetime and prove native
+  fencing/idempotence without fabricating closure.
+- **R2 closed-history lifecycle — DEFERRED to approved R2.** Native seeded
+  history confirms the 4,096 total-row issuance ceiling, affecting sustained
+  legitimate access/recovery (G14/G11 and v1.2 items 1–3). PA-11 supplies the
+  previously requested authority for a bounded archive/reconciliation design;
+  no repeat owner preference question is needed. Prerequisites: R1, durable
+  closed-only evidence retention, crash/restore verification and independent
+  review; never delete unresolved authority or simply raise the bound.
+- **v1.2 item 6 — NOT COMPLETE.** The 7,200 matched ordinary requests now have
+  verified signed evidence; paired first/refresh/low-rate/churn/C1-C2 smoke and
+  allocated native closure proof now cover five lifetimes. Final source proof
+  and independent review remain: refresh after R1/R2 in R3, then R7 original
+  counts/offered load before full acceptance. R3's three restores and rollback remain
+  NOT TESTED for the corrected protocol.
+- **LP-02 pool margin — FAILED; R4 diagnosis required.** R0 distinguishes the
+  current attribution/session/resource/executor pools but its short Pressure
+  cohort produces 209 C4 refusals, no 503/pool exception. The original full
+  regression remains unresolved; no global pool increase is justified. Native
+  identity/wait/failure evidence after R1/R2 is the prerequisite for correction.
+- **Routed/Treasury history and evidence backlog — NOT TESTED at aged state.**
+  R0 resource/Pressure results do not establish integrated continuity or growth
+  costs. R7 must exercise those real paths, aged history, rotation and outages;
+  R6 may act only on demonstrated need (G14/G15/G17, anti-rollback evidence).
+- **Historical LP-04 fixture retention — BLOCKED on locating original bytes.**
+  R0 found the three original directories listed by the private short-path
+  mapping absent from their old paths and retained archives. Signed smoke
+  captures/mapping survive, but missing fixture secrets cannot be rescanned.
+  Preserve the gap for R7's evidence/custody audit (PR52, evidence preservation,
+  G17); only original byte-identical backups could restore this historical proof.
+  All new R0 fixtures are retained. Do not synthesize replacement originals or
+  claim that this lookup supplies independent custody.
+- **Internal foothold and agent accountability — NOT TESTED as final integrated
+  qualification.** Preserve subsequent R7 priority within A–T/BO-* and G17:
+  actual scoped compromised-service access, decoy bypass, independent boundary
+  denials and correlation from actor/request/approved action to observed effect.
+  No new feature, layer or model authority is implied.
+
+Standard-Linux and independent-custody prerequisites remain unavailable under
+PR25/PR03/09. Historical entries below retain their original results; the early
+FW-06 compatibility wording is superseded by the actual-provider outcome at
+the top of `pending_answers.md`, not a new key/budget request.
+
 > **Historical narrative notice, 27 October 2026.** Later sections that
 > describe PA-07 as open or pending, the product as one-use, or LP-04
 > integration as unmerged are historical stages. The owner reversed PA-07;

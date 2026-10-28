@@ -42,6 +42,7 @@ source=inputs();plan=dict(schema='latency-comparison-plan-v1',revision=revision,
  harness_sha256=sha(Path(__file__)),wrapper_sha256=sha(WRAPPER),
  timings='monotonic ns per process, wall ns anchors; client TLS/context construction excluded, fresh connections; nested spans exclusive via interval union; no cross-process subtraction without clock check',
  planned_measured=6*2*args.count*len(args.concurrency),warmups_per_route_variant=5,
+ planned_lifecycle_requests=252 if args.lifecycle_cycles else 0,
  cold='first route request after service start, no host/disk cache drop; no claim of fully cold filesystem',
  security='frozen source for this side; no enforcement or durability overrides',external_provider_calls=0)
 save('plan.json',{'value':plan,'signature':key.sign(b'CHAKRA-DEEP-LATENCY-PLAN-v1\0'+canonical(plan)).hex()})
@@ -283,6 +284,30 @@ try:
     if args.lifecycle_cycles:
         # Kept out of the matched ordinary measured denominator. The same
         # cohort runs against each exact protocol revision, without theft hooks.
+        from chakravyuh.response_lab import RevocationVerifier
+        lifecycle_registry=session_lab.registry(m)
+        def close_family(credential,kind,**context):
+            close_start=time.monotonic_ns()
+            row=dict(family=credential['family'],status=None,native=None,**context)
+            report.setdefault(kind,[]).append(row)
+            verifier=None
+            try:
+                status,value,_=session_lab.request(m,'POST','/revoke',
+                    body={'family':credential['family']},identity='operator')
+                row.update(status=status,registry_state=value.get('registry_state'),
+                           http_elapsed_ms=(time.monotonic_ns()-close_start)/1e6)
+                verifier=RevocationVerifier(m,lifecycle_registry,{credential['family']:credential})
+                row['native']=verifier(credential['family'])
+                if status!=200 or value.get('registry_state')!='revoked' or not all(
+                        row['native'][k] for k in ('registry_revoked','protected_denied','resource_handles_fenced')):
+                    raise RuntimeError('lifecycle native closure incomplete')
+            except Exception as error:
+                row['error_type']=type(error).__name__
+                raise
+            finally:
+                if verifier:verifier.issuers.close()
+                row['elapsed_ms']=(time.monotonic_ns()-close_start)/1e6
+                row['proof_scope']='registry, native DB capability and Vault accessors with reachable controls'
         for subject in sorted({w['subject'] for w in workloads}):login(subject)
         started=time.monotonic();previous_start=None
         for cycle in range(args.lifecycle_cycles+1):
@@ -292,6 +317,8 @@ try:
                 remaining=previous_start+31-time.monotonic()
                 if remaining>0:time.sleep(remaining)
             event('lifecycle_cycle',cycle=cycle,elapsed_s=time.monotonic()-started)
+            cycle_record=dict(index=cycle,start_ns=time.monotonic_ns(),wall_ns=time.time_ns())
+            report.setdefault('lifecycle_cycles',[]).append(cycle_record)
             for w in workloads:
                 for variant in ('baseline','protected'):
                     invoke(w,variant,'lifecycle_first' if cycle==0 else 'lifecycle_refresh',1,cycle)
@@ -300,32 +327,16 @@ try:
                     invoke(w,variant,'lifecycle_low_rate',1,cycle)
                 previous=credentials[w['subject']]
                 login(w['subject'])
-                new_family=credentials[w['subject']]['family']
                 invoke(w,'protected','lifecycle_new_family',1,cycle)
-                close_start=time.monotonic_ns()
-                status,value,_=session_lab.request(m,'POST','/revoke',
-                    body={'family':new_family},identity='evidence-operator')
-                report.setdefault('lifecycle_closure',[]).append(dict(cycle=cycle,
-                    workload=w['name'],family=new_family,status=status,
-                    elapsed_ms=(time.monotonic_ns()-close_start)/1e6,
-                    registry_state=value.get('registry_state'),
-                    proof_scope='HTTP completion; separate native closure proof required'))
-                if status!=200 or value.get('registry_state')!='revoked':
-                    raise RuntimeError('lifecycle new-family closure incomplete')
+                close_family(credentials[w['subject']],'lifecycle_closure',cycle=cycle,workload=w['name'])
                 credentials[w['subject']]=previous
             previous_start=time.monotonic()
+            cycle_record['end_ns']=time.monotonic_ns()
         report['lifecycle_elapsed_s']=time.monotonic()-started
         for subject,credential in credentials.items():
-            close_start=time.monotonic_ns()
-            status,value,_=session_lab.request(m,'POST','/revoke',
-                body={'family':credential['family']},identity='evidence-operator')
-            report.setdefault('lifecycle_terminal_closure',[]).append(dict(subject=subject,
-                family=credential['family'],status=status,
-                elapsed_ms=(time.monotonic_ns()-close_start)/1e6,
-                registry_state=value.get('registry_state'),
-                proof_scope='HTTP completion; separate native closure proof required'))
-            if status!=200 or value.get('registry_state')!='revoked':
-                raise RuntimeError('lifecycle terminal closure incomplete')
+            close_family(credential,'lifecycle_terminal_closure',subject=subject)
+        if getattr(lifecycle_registry,'crypto_inventory',None) is not None:
+            lifecycle_registry.crypto_inventory.issuers.close()
     if args.cold_cycles:
         for wi in (0,3):
             w=workloads[wi];login(w['subject'])
@@ -366,7 +377,9 @@ try:
     if any(t.is_alive() for t in sampler_threads):raise RuntimeError('sampler failed to finish')
     snapshot('after')
     measured_rows=[r for r in report['rows'] if r['label']=='measured']
-    complete=(len(report['rows'])>0 and len(measured_rows)==plan['planned_measured'])
+    report['executed_lifecycle_requests']=sum(r['label'].startswith('lifecycle_') for r in report['rows'])
+    complete=(len(report['rows'])>0 and len(measured_rows)==plan['planned_measured']
+              and report['executed_lifecycle_requests']==plan['planned_lifecycle_requests'])
     report['result']=('COLLECTED' if complete and all(r['status']==200 and r['exact'] and r['response_complete'] for r in report['rows']) else 'COLLECTED_WITH_FAILURES') if complete else 'INCOMPLETE'
 except BaseException as e:
     report['result']='INCOMPLETE';report['error_type']=type(e).__name__;save('failure.private.txt',traceback.format_exc().encode())
