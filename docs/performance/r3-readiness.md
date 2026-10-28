@@ -7,9 +7,11 @@ the safe rollback to the one-use implementation, independent custody and
 standard Linux remain **NOT TESTED**, so full V1 acceptance is INCOMPLETE.
 
 Base main `ac6380e` (R2 PR57 merged). Branch
-`readiness/r3-recovery-qualification`. Evidence source includes the startup
-retry at `9638b24`; the restore cohort was captured at the immediately prior
-source (the retry changes only executor startup, not restore behavior).
+`readiness/r3-recovery-qualification`. The restore cohort ran at exact source
+`ac6380ef5b115a67c76f6f8960268b47b22e100b`; the startup retry `9638b24` was
+added afterwards and changes only executor startup, not the restore path. The
+first comparison run also ran at `ac6380e`; the completed rerun ran at
+`9638b24`.
 
 ## Three native exact restores — PASS 69/69
 
@@ -18,7 +20,12 @@ passed **69/69 checks and three exact restores** (`r3-backup2-verified.json`):
 
 - Restore 1: 6 exact records; old bearer token 403 and cookie 401; old Vault
   token 403 before its original expiry; old DB password and old client
-  certificate denied; positive DB controls on both sides.
+  certificate denied; positive DB controls on both sides. **This arm's session
+  token was revoked before the snapshot**, so its denial proves revocation
+  persistence, not restore-driven closure of a live session. The retained
+  capture records the denial status but not the elapsed/remaining session
+  lifetime; the 300-second session TTL makes a live arm plausible, but it is
+  **not separately proven**.
 - Restore 2 (after rotation and a write): 6 exact records; two old bearer/
   cookie credentials denied; same old Vault/DB/certificate denials.
 - Restore 3 (destructive source, entire source directory/runtime unavailable):
@@ -40,9 +47,12 @@ latency and does not pool across revisions.
 **Retained failure:** the first run at the pre-fix source completed 6,000/7,200
 but the final step started with **0 requests** and `INCOMPLETE`:
 `psycopg.errors.InsufficientPrivilege` on the new archive state query while the
-session DB role existed before its schema grants. That is a real R2 startup race;
-`9638b24` retries it in the same bounded executor startup window. The first run
-and its unknown 1,200 are retained; the rerun is the completed cohort.
+session DB role existed before its schema grants. `9638b24` adds a bounded
+startup retry for that exception. **The retry branch itself is NOT TESTED** by
+a focused test; the completed rerun cannot distinguish "the race did not
+recur" from "the retry absorbed it", so the record does not claim the branch
+proven. The first run (at `ac6380e`) and its unknown 1,200 are retained; the
+rerun is the completed cohort.
 
 **Data-hash limitation:** the comparison's signed plan/source manifest does not
 bind the fixture data hashes before the workload, and the step plans contain no

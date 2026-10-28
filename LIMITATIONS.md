@@ -9,7 +9,12 @@ first-run final-step startup failure (`InsufficientPrivilege` session-grant
 race, fixed by the bounded startup retry). **The live family-transit leaf,
 ambiguous issuance intent, post-snapshot authority and parent-collateral
 closure, the safe rollback to the pinned one-use implementation, and the
-pre-run data binding are NOT TESTED.** Three local restores do not satisfy G11
+pre-run data binding are NOT TESTED.** Affected requirements: v1.2 items 3/6,
+G11 and the R3 recovery exit; prerequisites are a snapshot-relative native
+cohort, an operator rollback runbook with verified closure, independently
+protected custody and standard Linux. The startup-retry branch is also not
+separately tested; the completed 7,200 rerun cannot distinguish race-absence
+from retry absorption. Three local restores do not satisfy G11
 independent custody; standard Linux remains unavailable. Full recovery and V1
 acceptance remain incomplete.
 
