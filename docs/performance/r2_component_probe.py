@@ -122,19 +122,16 @@ def main():
         report['checks']['archive_chain_and_signed_head_verify'] = (
             (state / 'credential-runtime' / 'archive-head.json').is_file() and chain['rows'] == chain['sequence'])
 
-        # Real post-closure recovery: the archived row and the hot row coexist
-        # (simulated interrupted delete) are retried without a new chain row.
+        # Use an actual archived closed record as the exact preload template.
+        # It is real authority metadata, not a fabricated credential.
         with registry.connect() as db:
-            template = db.execute("SELECT to_jsonb(h) AS record FROM sessions.crypto_handles h WHERE phase='closed' LIMIT 1").fetchone()
-        if template is None:
-            with registry.guard(credential['token']) as identity:
-                operation = registry.begin_operation(credential['token'], context())
-                manager.acquire(identity, operation, 'customer_a', 'decrypt'); manager.release(operation)
-            with registry.connect() as db:
-                template = db.execute("SELECT to_jsonb(h) AS record FROM sessions.crypto_handles h WHERE h.phase='closed' LIMIT 1").fetchone()
-        record = template['record']
-        archive.reclaim()
-        # Reinsert the exact archived closed row to simulate a lost delete reply.
+            row = db.execute('SELECT id FROM sessions.crypto_archive ORDER BY sequence LIMIT 1').fetchone()
+        if row is None:
+            raise runtime.RuntimeFailure('an archived closed record is required for the preload')
+        record = archive.lookup(row['id'])
+        chain = archive.verify()
+        # Simulate a lost delete reply: reinsert the exact archived closed row
+        # and prove the next reclaim removes it without a new chain row.
         with registry.connect() as db:
             db.execute("INSERT INTO sessions.crypto_handles(id,family,epoch,resource,action,parent,accessor,phase,created_at,closed_at) "
                 "VALUES(%s,%s,%s,%s,%s,%s,%s,'closed',%s,%s) ON CONFLICT (id) DO NOTHING",
