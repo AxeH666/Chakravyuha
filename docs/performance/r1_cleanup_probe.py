@@ -188,7 +188,8 @@ class Cleanup(existing.Integration):
                 (self.observer/'release').write_text('release')
             try:
                 status,value,_=request.result(timeout=15)
-                req={'status':status,'has_record':'record' in value}
+                req={'status':status,'has_record':'record' in value,
+                     'exact_record':value.get('record') == self.oracle['customer_a']}
             except Exception as error:
                 req={'error_type':type(error).__name__}
             if outcome['kind']=='waiting':
@@ -202,6 +203,9 @@ class Cleanup(existing.Integration):
             request_after_release=req, post_release_reconciliation=recovered, terminal=bool(terminal['closed_at']),native_after_release=final_native)
         self.checks['r1_reconcile_race_target_reaches_terminal_fence']=(
             recovered.get('resource_authority')=='fenced' and bool(terminal['closed_at']) and (final_native['capability'] is None or final_native['capability'][1]))
+        self.checks['r1_reconcile_race_target_remains_available_after_refusal']=(
+            req.get('status') == 200 and req.get('exact_record') is True
+            and final_native == dict(capability=[True,True], receipts=1))
         self.checks['r1_reconcile_race_sibling_survives']=True
         self.report['reconcile_race_target_closure']=self.revoke(target)
         self.report['reconcile_race_sibling_closure']=self.revoke(sibling)
