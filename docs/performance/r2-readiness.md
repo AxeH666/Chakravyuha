@@ -4,7 +4,7 @@
 independent review pending; the full HTTP seven-layer path is not proven and
 remains R7.** Base main `a16978d` (R1 PR56 merged). Branch
 `readiness/r2-closed-history`; final local head
-`0cb88c642f3929c5ec5bd781fbe88e690cd9a28a`. Full roadmap and V1 acceptance
+`a3285565bbd447328396063e4bc8fb69ab07fafd`. Full roadmap and V1 acceptance
 remain incomplete.
 
 ## Confirmed defect
@@ -41,16 +41,16 @@ only postpones the failure.
 
 ## Verification
 
-- **14 focused archive tests and 3 revocation-archive tests PASS**, covering
+- **14 focused archive tests and 5 revocation-archive tests PASS**, covering
   chain determinism, duplicate/reordered/corrupt/missing items, closed-only
   reclamation, idempotence, orphan retry, finite row/byte refusal without
   deletion, head-behind recovery, head-ahead rejection, missing-key fail-closed,
   bad head signature, tampered-record rejection, exact archived id return,
   manager cache invalidation, archived-retire evidence, operator close and the
   verifier's archive fallback.
-- **Full unit suite 523 PASS** on the stable source with the required private
+- **Full unit suite 525 PASS** on the stable source with the required private
   scratch directory.
-- **Direct component-native archive lifecycle PASS 11/11** at `0cb88c6`
+- **Direct component-native archive lifecycle PASS 11/11** at `a328556`
   (capture `lp04-r2-component-d6b1925f190643cb802b92cb82589e96`,
   `r2-component7-verified.json`). This uses the real session Postgres and real
   Vault mint/accessor/closure through `CredentialManager`; it is not the full
@@ -88,9 +88,12 @@ findings; both are fixed and unit/native covered in `0cb88c6`:
 - **B2, archive-unaware consumers.** The operator reconciliation and the
   revocation verifier only read the hot table, so a reclaimed closed handle
   looked unknown. Both now consult the exact archived closed record (digest
-  bound); a missing/corrupt record remains unknown and cannot produce a false
-  containment claim. Unit tests cover the archived-retire, operator-close and
-  verifier paths.
+  bound) **only for handles absent from the hot inventory**; a closed handle
+  still in the hot table needs no archive row, and a missing/corrupt record
+  remains unknown. Unit tests cover the archived-retire, hot-handle,
+  operator-close and verifier paths. A first B2 attempt wrongly required
+  archive evidence for every handle; the independent re-review caught the
+  resulting false negative and it is corrected here.
 
 ## Retained failures (not passes)
 

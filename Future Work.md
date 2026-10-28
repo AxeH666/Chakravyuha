@@ -56,9 +56,9 @@ and remaining proof are not complete.
   review and merge pending.** The 4,096 total-row issuance ceiling is addressed
   by a bounded, append-only, hash-chained archive of natively closed handles,
   a signed head, guarded deletion, finite reclamation and fail-closed startup
-  verification. 14 archive + 3 revocation-archive + 523 full unit tests and a
+  verification. 14 archive + 5 revocation-archive + 525 full unit tests and a
   direct component-native lifecycle proof (11/11, real Vault/PG) pass at
-  `0cb88c6`. The first review's B1 stale-cache and B2 archive-aware-consumer
+  `a328556`. The first review's B1 stale-cache and B2 archive-aware-consumer
   blockers are fixed and covered. Remaining: independent re-review, then
   merge/verification; the HTTP seven-layer path is an R7 item and the retained
   `credential denied` HTTP failures are UNATTRIBUTED. Do not treat the 4,096

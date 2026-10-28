@@ -5,7 +5,7 @@
 R2 adds a bounded, append-only, hash-chained archive for natively closed
 credential handles, a signed head anchor, guarded hot-row deletion, finite
 reclamation and fail-closed startup verification. The exact product source at
-`0cb88c6` passes 14 archive, 3 revocation-archive and 523 full unit tests and a
+`a328556` passes 14 archive, 5 revocation-archive and 525 full unit tests and a
 direct component-native lifecycle proof (11/11) using the real session Postgres
 and Vault mint/closure. The first independent review found two blockers (stale
 manager cache after reclamation; archive-unaware operator/verification
