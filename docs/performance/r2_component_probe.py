@@ -131,7 +131,7 @@ def main():
                 operation = registry.begin_operation(credential['token'], context())
                 manager.acquire(identity, operation, 'customer_a', 'decrypt'); manager.release(operation)
             with registry.connect() as db:
-                template = db.execute("SELECT to_jsonb(h) AS record FROM sessions.crypto_handles WHERE phase='closed' LIMIT 1").fetchone()
+                template = db.execute("SELECT to_jsonb(h) AS record FROM sessions.crypto_handles h WHERE h.phase='closed' LIMIT 1").fetchone()
         record = template['record']
         archive.reclaim()
         # Reinsert the exact archived closed row to simulate a lost delete reply.
