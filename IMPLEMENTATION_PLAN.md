@@ -3,10 +3,18 @@
 > **Current execution, 28 October 2026:** R0 merged as PR55 / `e2cc585` after
 > designated READY review of `e430e79`; [review provenance](https://github.com/AxeH666/Chakravyuha/pull/55#issuecomment-6466143341).
 > Main and merged-branch cleanup were verified. R1 is active on
-> `readiness/r1-operation-cleanup`: registered-lifetime cleanup and related
-> idempotence corrections, 26 focused unit tests PASS; native proof/review
-> pending. [R1 record](docs/performance/r1-readiness.md). R2–R4/R7 remain required,
-> R5/R6 conditional. Full acceptance and item-6 final adoption remain incomplete.
+> `readiness/r1-operation-cleanup` at final local head `77b35bc`:
+> registered-lifetime cleanup, the operator-reconciliation fence and related
+> idempotence corrections; 505-test full unit suite PASS, R1 native fault
+> matrix 74/74, LP04 regression 27/27 with 100/100 post-closure denials,
+> resource 84/84 with 100 native revocations, Pressure 88/88, session-pressure
+> 44/44, resource-fault 25/25 and supervisor reduced 30/30 with 100/100 local
+> and 100/100 remote at that exact head. Independent final-head review is
+> pending; the full 500-session supervisor/response cohorts remain FAIL and are
+> classified as the pre-existing 32-live-family bound by a matched pre-R1
+> reference capture (not an R1 regression, retained for R4). [R1 record](docs/performance/r1-readiness.md).
+> R2–R4/R7 remain required, R5/R6 conditional. Full acceptance and item-6 final
+> adoption remain incomplete.
 
 The following R0 execution entry records its pre-merge checkpoint.
 

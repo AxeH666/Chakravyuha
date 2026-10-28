@@ -5,9 +5,35 @@
 R0 merged as PR55 after designated final-head review. R1 now covers preparation
 in the cleanup lifetime and preserves primary/cleanup failures separately;
 related idempotence corrections retain the original terminal timestamp and
-explicit no-capability proof. These changes are under implementation, with
-26 focused unit tests passing but **native closure proof and review pending**.
-The original orphan/revocation failure below remains OPEN until that proof;
+explicit no-capability proof. At final local head `77b35bc`, the 505-test full
+unit suite and the changed-path native cohorts pass: R1 fault matrix 74/74,
+LP04 regression 27/27 with 100/100 copied-token post-closure denials, resource
+84/84 with 100 native revocations, Pressure 88/88, session-pressure 44/44,
+resource-fault 25/25 and supervisor reduced 30/30 with 100/100 local and
+100/100 remote. An operator reconciliation race that falsely claimed closure
+was found natively, corrected, and re-proved. **Independent final-head review
+is still pending**, so the orphan/revocation failure remains OPEN for merge
+purposes; the component is not full V1 acceptance.
+
+Retained and unresolved:
+
+- The full 500-session supervisor and response cohorts still **FAIL** their
+  benign read counts (64/500 and 52/500 HTTP 200 respectively) before the
+  planned stop/containment arms. A matched pre-R1 reference capture on frozen
+  `bbc3e1c` reproduces the same 64/436 split with first failure at trial 32.
+  This classifies the cohort failure as the unchanged `MAX_FAMILIES=32`
+  live-family bound, **not an R1 regression**; per-rejection native attribution
+  and any capacity decision remain R4 work. Denominators are not reduced and
+  the bound is not widened.
+- One supervisor reduced attempt at the same final head failed at local trial
+  34 with a broker `stale` pre-dispatch decision; the identical repeated cohort
+  passed. The cause is UNPROVEN. Host/WSL clock changes are a candidate (the
+  signed approval and evidence timestamps differ by approximately 30.04 s
+  although the measured interval was milliseconds), not a proved cause; no R1
+  product path is involved. The failed capture is retained.
+- G01 human-approval timing, G12/G13/G14 500-session qualification, G16 and all
+  independent-custody/standard-Linux prerequisites remain NOT TESTED/BLOCKED.
+
 R2's history ceiling and all other gates remain unchanged. See
 [R1 record](docs/performance/r1-readiness.md).
 

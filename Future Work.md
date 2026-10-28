@@ -9,11 +9,32 @@ R5/R6. R0 native reproduction and matched ordinary comparison are recorded in
 [r0-readiness.md](docs/performance/r0-readiness.md); the required implementation
 and remaining proof are not complete.
 
-- **R1 operation cleanup — native qualification NOT TESTED; implementation active.** The
-  native preparation fault leaves an open operation and blocks verified family
-  revocation (LP-04 integration, G02/G14, BO-REENTRY). Prerequisite: complete
-  R0 review/merge is complete (PR55); correct the entire registered lifetime and prove native
-  fencing/idempotence without fabricating closure.
+- **R1 operation cleanup — native component proof recorded; independent review
+  and merge pending (NOT a full-acceptance pass).** R0 PR55 is merged and the
+  registered-lifetime correction, operator-reconciliation fence and idempotence
+  fixes are proved natively at final local head `77b35bc` (74/74 R1 faults,
+  27/27 LP04 with 100/100 copied denials, 84/84 resource with 100 revocations,
+  88/88 Pressure, 44/44 session-pressure, 25/25 resource-fault, 30/30 reduced
+  supervisor with 100/100 local and 100/100 remote). Remaining prerequisite:
+  designated independent exact-final-head review, then merge/verification.
+  G01 human-approval timing, G12/G13/G14 500-session qualification and G16 are
+  still NOT TESTED/FAIL and are not supplied by this component.
+- **500-session benign cohort failure — DEFERRED to R4 (capacity).** The full
+  supervisor and response cohorts still fail at 64/500 and 52/500 HTTP 200. A
+  matched pre-R1 reference (frozen `bbc3e1c`) reproduces the same 64/436 split
+  with first failure at trial 32, classifying it as the unchanged
+  `MAX_FAMILIES=32` live-family bound rather than an R1 regression. Prerequisite
+  for any change: R4 native per-rejection inventory/lease/retirement evidence;
+  retain the 500 denominator, the 32/128/8 bounds and existing overflow proofs
+  until a bounded, independently reviewed design is proved. Do not reduce the
+  cohort or widen the bound to manufacture a pass.
+- **Supervisor reduced-cohort intermittent `stale` decision — cause UNPROVEN.**
+  One attempt at `77b35bc` aborted at local trial 34 on a broker pre-dispatch
+  `context_or_approval_no_longer_valid`; the identical repeated cohort passed
+  100/100 local and 100/100 remote. Signed timestamps are consistent with a
+  wall-clock jump on this WSL host, but that is a candidate, not a proved
+  cause. Preserve the failed capture; R7 should repeat the cohort on stable
+  clock/standard Linux and resolve the wall-clock approval/evidence assumption.
 - **R2 closed-history lifecycle — DEFERRED to approved R2.** Native seeded
   history confirms the 4,096 total-row issuance ceiling, affecting sustained
   legitimate access/recovery (G14/G11 and v1.2 items 1–3). PA-11 supplies the
