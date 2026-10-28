@@ -1559,3 +1559,20 @@ reusable path was the measured path (cold mint/lookup already included), and any
 quota adoption still requires the relevant regressions; this is not LP-07, G16, or full acceptance. Two INCOMPLETE
 smokes are retained (Engine-identity incompatibility and a host-load readiness
 timeout). Private captures remain in the owner-controlled directory.
+
+## LP-07 final qualification — retained limits (28 October 2026)
+
+Measured on the deployed 0.5-CPU allocation with the merged reusable path.
+Frozen benchmark: 12,000/12,000 measured success, protected mixed p50 34.74 ms,
+p95 48.96 ms, p99 69.53 ms, max 196.41 ms; baseline p95 6.35 ms. G16 remains
+**FAIL** (~7.7x overhead versus the ≤20% target) and the 20–30 ms goal is not
+met. Offered load: 10/25 rps protected p95 62–78 ms; **50 rps is not serviceable**
+(protected ~24% success, 429/503 refusals and drops, p95 ~457 ms) while baseline
+holds ~10 ms. 10 rps retained occasional baseline 503s.
+
+The limiting factor is the serial trusted chain (OPA, session/audit commits,
+capability/prepare and receipt/fence, short-lived credential work, backend and
+Vault Transit) on the 0.5-CPU quota, not one tunable statement. LP-06's 1-CPU
+recommendation is a capacity option requiring the recorded regressions, not an
+adopted quota. v1.2 items 3/6 remain FAILED/NOT COMPLETE; standard-Linux and
+independent-storage validation remain unavailable; full acceptance INCOMPLETE.

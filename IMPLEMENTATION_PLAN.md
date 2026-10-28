@@ -1437,3 +1437,10 @@ median 124.0 ms, 4.04% refusals); 1 CPU showed no sustained throttling (median
 for LP-07; product quota not changed and adoption requires the relevant native
 regressions. Baseline unaffected (7.98–15.86 ms, zero failures). No G16/LP-07
 claim.
+
+LP-07 final qualification ran at `3902fb7`/`558c0b8` on unchanged product bytes:
+frozen benchmark 12,000/12,000 success, protected mixed p50 34.74 ms / p95 48.96
+ms / p99 69.53 ms, baseline p95 6.35 ms (G16 ~7.7x, FAIL); offered load 10/25 rps
+serviceable at 62–78 ms protected p95, 50 rps saturated (protected ~24% success,
+429/503/drops, p95 ~457 ms) while baseline stayed ~10 ms. LP-04 security counts
+apply unchanged (27/27 fault, 84/84 containment). Full acceptance INCOMPLETE.
