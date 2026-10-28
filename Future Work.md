@@ -56,11 +56,13 @@ and remaining proof are not complete.
   review and merge pending.** The 4,096 total-row issuance ceiling is addressed
   by a bounded, append-only, hash-chained archive of natively closed handles,
   a signed head, guarded deletion, finite reclamation and fail-closed startup
-  verification. 11 focused + 516 full unit tests and a direct component-native
-  lifecycle proof (10/10, real Vault/PG) pass at `0fdf4e9`. Remaining:
-  independent exact-head review, then merge/verification; the HTTP seven-layer
-  path is an R7 item and the retained `credential denied` HTTP failures are
-  UNATTRIBUTED. Do not treat the 4,096 synthetic preload as a real-mint soak.
+  verification. 14 archive + 3 revocation-archive + 523 full unit tests and a
+  direct component-native lifecycle proof (11/11, real Vault/PG) pass at
+  `0cb88c6`. The first review's B1 stale-cache and B2 archive-aware-consumer
+  blockers are fixed and covered. Remaining: independent re-review, then
+  merge/verification; the HTTP seven-layer path is an R7 item and the retained
+  `credential denied` HTTP failures are UNATTRIBUTED. Do not treat the 4,096
+  synthetic preload as a real-mint soak.
 - **R2 archive follow-ups — NOT TESTED / DEFERRED to R7.** Full HTTP-path
   equivalence and readiness, aged-history/restore consumers, real disk/write
   failure, concurrent renew/revoke, the 100,000-row startup verification cost,

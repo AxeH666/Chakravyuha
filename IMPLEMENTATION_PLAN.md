@@ -12,13 +12,14 @@
 > cohorts remain FAIL and are classified as the pre-existing 32-live-family
 > bound by a matched pre-R1 reference (R4). [R1 record](docs/performance/r1-readiness.md).
 >
-> **R2 is active on `readiness/r2-closed-history` at `0fdf4e9`**: bounded,
+> **R2 is active on `readiness/r2-closed-history` at `0cb88c6`**: bounded,
 > append-only, hash-chained archive of natively closed credential handles with a
 > signed head, guarded deletion, finite reclamation and fail-closed startup
-> verification. 11 focused and 516 full unit tests PASS; the direct
-> component-native lifecycle proof PASS 10/10 at the real Vault/PG boundary, and
-> the HTTP edge path remains an R7 integration item (retained failures). R2 is
-> not yet reviewed/merged. [R2 record](docs/performance/r2-readiness.md).
+> verification. 14 archive, 3 revocation-archive and 523 full unit tests PASS;
+> the direct component-native lifecycle proof PASS 11/11 at the real Vault/PG boundary, and
+> the HTTP edge path remains an R7 integration item (retained failures). The
+> review's stale-cache (B1) and archive-aware-consumer (B2) blockers are fixed
+> and covered. R2 is not yet re-reviewed/merged. [R2 record](docs/performance/r2-readiness.md).
 > R3–R4/R7 remain required, R5/R6 conditional. Full acceptance and item-6 final
 > adoption remain incomplete.
 

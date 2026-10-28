@@ -4,7 +4,7 @@
 independent review pending; the full HTTP seven-layer path is not proven and
 remains R7.** Base main `a16978d` (R1 PR56 merged). Branch
 `readiness/r2-closed-history`; final local head
-`0fdf4e9f82ef2b318b94fc506d62e996cd91ba25`. Full roadmap and V1 acceptance
+`0cb88c642f3929c5ec5bd781fbe88e690cd9a28a`. Full roadmap and V1 acceptance
 remain incomplete.
 
 ## Confirmed defect
@@ -41,14 +41,16 @@ only postpones the failure.
 
 ## Verification
 
-- **11 focused archive tests PASS**, covering chain determinism, duplicate/
-  reordered/corrupt/missing items, closed-only reclamation, idempotence, orphan
-  retry, finite row/byte refusal without deletion, head-behind recovery,
-  head-ahead rejection, missing-key fail-closed, bad head signature and
-  tampered-record rejection.
-- **Full unit suite 516 PASS** on the stable source with the required private
+- **14 focused archive tests and 3 revocation-archive tests PASS**, covering
+  chain determinism, duplicate/reordered/corrupt/missing items, closed-only
+  reclamation, idempotence, orphan retry, finite row/byte refusal without
+  deletion, head-behind recovery, head-ahead rejection, missing-key fail-closed,
+  bad head signature, tampered-record rejection, exact archived id return,
+  manager cache invalidation, archived-retire evidence, operator close and the
+  verifier's archive fallback.
+- **Full unit suite 523 PASS** on the stable source with the required private
   scratch directory.
-- **Direct component-native archive lifecycle PASS 10/10** at `0fdf4e9`
+- **Direct component-native archive lifecycle PASS 11/11** at `0cb88c6`
   (capture `lp04-r2-component-d6b1925f190643cb802b92cb82589e96`,
   `r2-component7-verified.json`). This uses the real session Postgres and real
   Vault mint/accessor/closure through `CredentialManager`; it is not the full
@@ -64,10 +66,31 @@ only postpones the failure.
     rows; recovery advanced the head and reclaimed further batches to 204 chain
     rows without losing authority;
   - a DB-level corrupt archive record made a fresh manager recovery fail
-    closed; restoring the exact retained record allowed recovery.
+    closed; restoring the exact retained record allowed recovery;
+  - after external reclamation, the manager's stale cached entries were
+    expired and a new issuance succeeded with `ready=True` (the reviewed B1
+    denial-of-service path is no longer reachable).
   The capture was verified for signature, artifacts, actual source hashes and
   exact owned cleanup. Synthetic preload is **not** evidence of 4,096 real
   mints.
+
+## Independent review blockers and corrections
+
+The designated exact-head review of `0fdf4e9` returned BLOCKED with two
+findings; both are fixed and unit/native covered in `0cb88c6`:
+
+- **B1, stale manager cache after reclamation.** `reclaim()` deleted closed
+  rows still referenced by the manager's `entries`; a later `retire()` raised
+  and latched `ready=False`. `reclaim()` now returns the archived ids, the
+  manager drops matching entries/current atomically, and `retire()` accepts a
+  missing hot row only with an exact digest-bound archived closed record. The
+  component probe expires the stale cache and re-acquires (`ready` stays true).
+- **B2, archive-unaware consumers.** The operator reconciliation and the
+  revocation verifier only read the hot table, so a reclaimed closed handle
+  looked unknown. Both now consult the exact archived closed record (digest
+  bound); a missing/corrupt record remains unknown and cannot produce a false
+  containment claim. Unit tests cover the archived-retire, operator-close and
+  verifier paths.
 
 ## Retained failures (not passes)
 

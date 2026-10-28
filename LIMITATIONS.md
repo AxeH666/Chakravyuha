@@ -5,10 +5,12 @@
 R2 adds a bounded, append-only, hash-chained archive for natively closed
 credential handles, a signed head anchor, guarded hot-row deletion, finite
 reclamation and fail-closed startup verification. The exact product source at
-`0fdf4e9` passes 11 focused and 516 full unit tests and a direct
-component-native lifecycle proof (10/10) using the real session Postgres and
-Vault mint/closure. **Independent review and merge are pending; the HTTP
-seven-layer path is NOT proven.**
+`0cb88c6` passes 14 archive, 3 revocation-archive and 523 full unit tests and a
+direct component-native lifecycle proof (11/11) using the real session Postgres
+and Vault mint/closure. The first independent review found two blockers (stale
+manager cache after reclamation; archive-unaware operator/verification
+consumers); both are fixed and independently covered. **Re-review and merge are
+pending; the HTTP seven-layer path is NOT proven.**
 
 Retained and unresolved:
 
@@ -24,9 +26,9 @@ Retained and unresolved:
 - Startup full-chain verification cost at the 100,000-row cap, real disk/write
   failure, concurrent renew/revoke, aged-history restore consumers and the full
   HTTP path remain follow-ups.
-- The component probe caught a real defect (unimported `BATCH` on the new
-  acquire branch) that the unit suite missed; it is fixed and the native
-  capture repeated. Unit coverage of that branch is a follow-up.
+- An earlier component probe caught a real defect (unimported `BATCH` on the
+  new acquire branch) that the unit suite missed; it is fixed and the native
+  capture repeated. The acquire ceiling branch is now exercised natively.
 - G11/G14/G16 and all other gates are unchanged.
 
 ## R1 correction status — 28 October 2026
