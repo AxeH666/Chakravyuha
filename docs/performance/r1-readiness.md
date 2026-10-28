@@ -97,6 +97,24 @@ only exception type, and leaves native state unresolved. It never claims revoke
 success. **27 focused unit tests pass** after this correction; the full native
 resource cohort must be rerun. The earlier full 502-test result is at `60ef574`.
 
+The next attempt at `fda2534`, capture
+`lp04-integration-resource-d61e94471d8c4b7dbe3c483e1622a5ea`, failed during
+startup with a Docker command exit1 and **zero request observations**. The
+existing command helper suppressed stderr, so its precise cause is unresolved;
+retained DB startup warnings alone do not establish a cause. Signature,
+artifact, frozen-source and exact-cleanup checks passed. A private failure-only
+command recorder will preserve stderr on the next attempt without changing
+timeouts, retries, command results or product behavior; those timings cannot
+become headline performance results.
+
+Self-review also strengthened the sealed-restart predicate: zero open resource
+operations alone no longer establishes recovery once R1 closes those operations
+promptly. The probe now requires **all executor resource operations and all
+inventory rows** closed, or the exact executor observed stopped, before its
+sealed-state assertion. After unseal it waits for both sets to drain. Product
+startup enforcement is unchanged; this closes an early-observation race in the
+test instead of accepting an empty operation count while live inventory remains.
+
 Retain the original R0 failures. R2 history exhaustion, R3 recovery/rollback and
 final-source comparison, R4 capacity/pool diagnosis, conditional R5/R6 and R7
 integrated qualification remain required. Internal foothold and agent
