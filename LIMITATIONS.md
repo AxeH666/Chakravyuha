@@ -31,6 +31,12 @@ Retained and unresolved:
   signed approval and evidence timestamps differ by approximately 30.04 s
   although the measured interval was milliseconds), not a proved cause; no R1
   product path is involved. The failed capture is retained.
+- Startup recovery (`runtime/authorization_server.py`) closes old operations
+  without `reconciliation_guard`. It is safe only under two unstated
+  assumptions: exactly one executor exists per instance, and recovery finishes
+  before the listener serves. Those hold in the tested single-container restart
+  but are not enforced by a lock; they must be recorded or the call guarded in a
+  focused follow-up.
 - G01 human-approval timing, G12/G13/G14 500-session qualification, G16 and all
   independent-custody/standard-Linux prerequisites remain NOT TESTED/BLOCKED.
 

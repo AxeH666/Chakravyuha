@@ -28,13 +28,31 @@ and remaining proof are not complete.
   retain the 500 denominator, the 32/128/8 bounds and existing overflow proofs
   until a bounded, independently reviewed design is proved. Do not reduce the
   cohort or widen the bound to manufacture a pass.
-- **Supervisor reduced-cohort intermittent `stale` decision — cause UNPROVEN.**
+- **Supervisor reduced-cohort intermittent `stale` decision — NOT TESTED at
+  stable-clock/standard Linux; DEFERRED to R7 (cause UNPROVEN).**
   One attempt at `77b35bc` aborted at local trial 34 on a broker pre-dispatch
   `context_or_approval_no_longer_valid`; the identical repeated cohort passed
   100/100 local and 100/100 remote. Signed timestamps are consistent with a
   wall-clock jump on this WSL host, but that is a candidate, not a proved
   cause. Preserve the failed capture; R7 should repeat the cohort on stable
   clock/standard Linux and resolve the wall-clock approval/evidence assumption.
+- **R1 independent-review non-blocking findings — DEFERRED follow-ups, each
+  requiring its own focused change and re-run.** The designated exact-head
+  review was READY with no blocking finding. Carried because changing probe or
+  product source would invalidate the `77b35bc` native evidence: (a) startup
+  recovery in `runtime/authorization_server.py` closes old operations without
+  `reconciliation_guard`; it is safe only under the unstated "one executor per
+  instance, recovery before serving" assumptions, which must be recorded or the
+  call re-justified/guarded; (b) `chakravyuh/resource_fault_probe.py` performs a
+  direct close/finish instead of routing through `resource_lab.reconcile`;
+  (c) `r1_cleanup_probe.py` has an unfalsifiable sibling-survives check and an
+  optional operation field; (d) `resource_validation.open_inventory()` lacks the
+  `to_regclass` guard used elsewhere; (e) unit coverage of the guard's
+  principal/instance-mismatch branches and of `reconcile` entering the guard;
+  (f) session 503 reports `registry: unknown` even when the fence is durably
+  `revoking`; (g) `reconciliation_guard` does not re-verify lock ownership after
+  the yield and the session DB has no `idle_in_transaction_session_timeout`.
+  Status DEFERRED; none weakens a demonstrated R1 security claim.
 - **R2 closed-history lifecycle — DEFERRED to approved R2.** Native seeded
   history confirms the 4,096 total-row issuance ceiling, affecting sustained
   legitimate access/recovery (G14/G11 and v1.2 items 1–3). PA-11 supplies the

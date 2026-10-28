@@ -52,7 +52,8 @@ capture `lp04-native-b7c3c7832ff84461ad975e7183db040b`
 
 `c6af812` adds `Registry.reconciliation_guard`: a principal shared lock then a
 family exclusive lock, held through the operator's native capability and
-credential close, bounded by the existing PostgreSQL lock/statement deadlines.
+credential close. The existing PostgreSQL lock/statement deadlines bound the
+lock **waits**, not the hold; the hold covers the whole Python `with` body.
 `resource_lab.reconcile` uses it. Lock order matches `lock_identity` admission
 and `revoke` (principal before family); an operation-identity re-read rejects a
 changed family. A concurrent live request holds the family share lock for its
@@ -64,12 +65,17 @@ one capability was used and closed with one receipt, later reconciliation
 succeeded, and an unrelated family continued. `77b35bc` tightens the positive
 control assertion in the probe only.
 
-Because the guard holds the family lock across the native close (including a
-possible Vault accessor revoke for an older operation), an offline operator
-reconciliation can briefly delay new admission for that exact family. This is
-an offline recovery action, not a request path; the bounded database deadlines
-apply. The exact-final-head supervisor reduced cohort below re-exercises the
-ordinary revoke/local/remote paths, which do not use this operator guard.
+Because the guard holds the family lock across the native close
+(`ResourceAccess.close` → fence/journal updates, a possible Vault accessor
+revoke, and operator inventory retirement of up to `MAX_HANDLES` rows), the
+**hold** is not bounded by `lock_timeout`/`statement_timeout`; those only bound
+each statement's wait. Worst case is an operator-only, single-family delay to
+new admission for that family while a slow or sealed Vault is contacted; it
+fails closed and does not affect other families or any ordinary request path.
+This is a real availability composition, not an unbounded grant: the operator
+runs it deliberately on one exact operation. The exact-final-head supervisor
+reduced cohort below re-exercises the ordinary revoke/local/remote paths, which
+do not use this operator guard.
 
 ## Verification status
 
