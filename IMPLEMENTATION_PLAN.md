@@ -1,5 +1,7 @@
 # CHAKRAVYUH complete local PoC — implementation plan
 
+> **R3 (28 October 2026):** three native restores PASS 69/69; corrected-source 7,200/7,200 comparison (six blocks) after a retained final-step startup failure. Live/ambiguous credential closure, rollback, pre-run data binding, G11 custody and Linux NOT TESTED. [R3 record](docs/performance/r3-readiness.md).
+
 > **Current execution, 28 October 2026:** R0 merged as PR55 / `e2cc585` after
 > designated READY review of `e430e79`. **R1 merged as PR56 /
 > `a16978d7f9d48a9cc1560edf6e12f08aad59059b`** after designated exact-head

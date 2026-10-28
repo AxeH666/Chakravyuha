@@ -1,5 +1,18 @@
 # LIMITATIONS
 
+## R3 recovery status — 28 October 2026
+
+Three native local restores PASS 69/69 (old bearer/cookie/Vault/DB/certificate
+credentials denied, exact records, destructive-source recovery) and the
+corrected-source matched comparison completed 7,200/7,200 after a retained
+first-run final-step startup failure (`InsufficientPrivilege` session-grant
+race, fixed by the bounded startup retry). **The live family-transit leaf,
+ambiguous issuance intent, post-snapshot authority and parent-collateral
+closure, the safe rollback to the pinned one-use implementation, and the
+pre-run data binding are NOT TESTED.** Three local restores do not satisfy G11
+independent custody; standard Linux remains unavailable. Full recovery and V1
+acceptance remain incomplete.
+
 ## R2 archive status — 28 October 2026
 
 R2 adds a bounded, append-only, hash-chained archive for natively closed
