@@ -169,6 +169,10 @@ def main():
                 added += 1
         at_boundary = counts()
         before_issue = at_boundary['total']
+        # Use a fresh family: the stale-cache check left an active handle for
+        # the previous key, and reusing it would bypass the ceiling/reclaim
+        # branch under test.
+        credential = registry.login(json.loads((state / 'bootstrap-credentials.json').read_text())['user-a'])
         with registry.guard(credential['token']) as identity:
             operation = registry.begin_operation(credential['token'], context())
             manager.acquire(identity, operation, 'customer_a', 'decrypt')
