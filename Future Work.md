@@ -4,6 +4,18 @@ FW-06 update,26 October2026 — BLOCKED on compatibility execution: replacement 
 
 ## Current readiness follow-up — 28 October 2026
 
+- **R3 live/ambiguous credential closure and rollback — NOT TESTED; required.**
+  The three local restores and 7,200 comparison pass, but a live family-transit
+  accessor, ambiguous issuance intent, post-snapshot authority and parent
+  collateral were not exercised through the Vault recovery authority, and no
+  safe rollback to the pinned one-use source was executed. Prerequisites: a snapshot-relative native cohort with pre-restore
+  liveness/lifetime observations, and an operator rollback runbook with
+  verified closure; G11 custody and standard Linux remain external blockers.
+- **R3 pre-run data binding — NOT TESTED.** The 7,200 step plans contain no
+  pre-run fixture data hashes; retrospective hashes from retained fixtures are
+  not contemporaneous proof. Bind them before R7's final-source comparison.
+
+
 PA-11 approved [R0–R4/R7](docs/v1-release-readiness-plan.md), with conditional
 R5/R6. R0 native reproduction and matched ordinary comparison are recorded in
 [r0-readiness.md](docs/performance/r0-readiness.md); the required implementation
@@ -72,8 +84,9 @@ and remaining proof are not complete.
   verified signed evidence; paired first/refresh/low-rate/churn/C1-C2 smoke and
   allocated native closure proof now cover five lifetimes. Final source proof
   and independent review remain: refresh after R1/R2 in R3, then R7 original
-  counts/offered load before full acceptance. R3's three restores and rollback remain
-  NOT TESTED for the corrected protocol.
+  counts/offered load before full acceptance. R3's three local restores PASS
+  at `ac6380e`; the corrected-protocol live/ambiguous credential closure and
+  the one-use rollback remain NOT TESTED, and items 3/6 are NOT COMPLETE.
   Bind fixture data hashes before those runs: R0 only supplies retrospective
   retained-file hashes matched to its post-run signed preservation archive,
   since its original signed worker plans did not include those data files.

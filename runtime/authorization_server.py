@@ -292,7 +292,10 @@ if __name__ == "__main__":
                 for row in old:
                     server.resources.close(row['id'])
                 break
-            except (psycopg.OperationalError, PoolTimeout):
+            except (psycopg.OperationalError, psycopg.errors.InsufficientPrivilege, PoolTimeout):
+                # The session DB init may create the role before it grants the
+                # schema. The archive state query is new in R2; retry the same
+                # bounded startup window instead of exiting the executor.
                 if server.resources is not None:
                     server.resources.pool.close(); server.resources = None
                 if credentials is not None:
