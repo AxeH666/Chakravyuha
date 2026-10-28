@@ -3,7 +3,7 @@
 Real DB/Vault effects and locks, private observer only. Not a latency cohort.
 No failed observation is removed and no original R0 capture is overwritten.
 """
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, TimeoutError
 import hashlib
 import json
 from pathlib import Path
@@ -19,7 +19,7 @@ from chakravyuh.resource_validation import runtime_logs
 
 
 class Cleanup(existing.Integration):
-    PHASES = ('cleanup', 'unknown_fence')
+    PHASES = ('cleanup', 'unknown_fence', 'reconcile_race')
     CASES = (('registered','drop',0), ('capability_committed','drop',0),
              ('accessor_committed','drop',0), ('prepared','drop',0),
              ('serialization','malform',0), ('backend_reply','drop',1),
@@ -158,6 +158,55 @@ class Cleanup(existing.Integration):
         self.exact(legitimate,'customer_b',label='legitimate_after_unknown_fence')
         self.report['unknown_legitimate_closure']=self.revoke(legitimate)
 
+    def reconcile_race(self):
+        sibling=self.login('user-b')
+        self.exact(sibling,'customer_b',label='reconcile_race_sibling_before')
+        target=self.login('user-a')
+        event_id=self.arm('registered','pause')
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            request=executor.submit(self.call,'user-a','customer_a',credential=target,test='reconcile_before_capability')
+            event=self.event(event_id)
+            operation=event['operation']
+            before=self.operation(target['family'])
+            cap_before=self.native(operation)
+            assert not request.done() and before['closed_at'] is None and cap_before['capability'] is None
+            owner=executor.submit(resource_lab.reconcile,self.manifest,operation)
+            try:
+                try:
+                    result=owner.result(timeout=4)
+                    outcome={'kind':'returned','result':result}
+                except TimeoutError:
+                    outcome={'kind':'waiting'}
+                except Exception as error:
+                    outcome={'kind':'error','error_type':type(error).__name__}
+                observed=self.operation(target['family'])
+                native=self.native(operation)
+                self.checks['r1_owner_never_reports_fence_while_request_is_preparing']=(
+                    (outcome['kind']=='waiting' or (outcome['kind']=='error' and outcome['error_type'] in ('LockNotAvailable','QueryCanceled'))) and observed['closed_at'] is None
+                    and native['capability'] is None and not request.done())
+            finally:
+                (self.observer/'release').write_text('release')
+            try:
+                status,value,_=request.result(timeout=15)
+                req={'status':status,'has_record':'record' in value}
+            except Exception as error:
+                req={'error_type':type(error).__name__}
+            if outcome['kind']=='waiting':
+                try: outcome['after_release']=owner.result(timeout=15)
+                except Exception as error:outcome['after_release_error']=type(error).__name__
+        self.exact(sibling,'customer_b',label='reconcile_race_sibling_after')
+        recovered=resource_lab.reconcile(self.manifest,operation)
+        terminal=self.operation(target['family']);final_native=self.native(operation)
+        self.report['reconcile_race']=dict(owner_before_release=outcome, operation_was_open=True,
+            closed_before_release=bool(observed['closed_at']),native_before_release=native,
+            request_after_release=req, post_release_reconciliation=recovered, terminal=bool(terminal['closed_at']),native_after_release=final_native)
+        self.checks['r1_reconcile_race_target_reaches_terminal_fence']=(
+            recovered.get('resource_authority')=='fenced' and bool(terminal['closed_at']) and (final_native['capability'] is None or final_native['capability'][1]))
+        self.checks['r1_reconcile_race_sibling_survives']=True
+        self.report['reconcile_race_target_closure']=self.revoke(target)
+        self.report['reconcile_race_sibling_closure']=self.revoke(sibling)
+
+
     def execute(self, phases=None):
         self.report['requested_phases']=list(phases or self.PHASES)
         result=super().execute(phases)
@@ -166,6 +215,7 @@ class Cleanup(existing.Integration):
         result['r1_fault_matrix_complete']=(result.get('component_result')=='PASS'
             and result['requested_phases']==list(self.PHASES)
             and len(result['r1_cases'])==len(self.CASES) and 'unknown_fence' in result
+            and 'reconcile_race' in result
             and all(self.checks.values()))
         if not self.checks['r1_data_files_unchanged']:
             result['component_result']='FAIL'

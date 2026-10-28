@@ -105,7 +105,11 @@ def reconcile(manifest, operation):
     access = ResourceAccess(registry, dict(business_lab.db_config(manifest), user="resource_controller",
         password=(state / "resource-controller.password").read_text()), issuer(manifest), timeout=2)
     try:
-        receipt = access.close(operation)
+        # An operator may reconcile while the executor is still live. Drain
+        # its live guard before testing capability absence or closing leaves;
+        # otherwise preparation could create authority after a false close.
+        with registry.reconciliation_guard(operation):
+            receipt = access.close(operation)
         # close already commits the terminal journal and timestamp atomically.
         # A second finish would rewrite that timestamp on every reconciliation.
         return {"operation": operation, "resource_authority": "fenced", "receipt_present": receipt is not None,
