@@ -200,8 +200,11 @@ def main():
         manager.close()
         manager = CredentialManager(registry, issuers, state / 'credential-runtime' / 'executor.lock')
         recovered_chain = manager.archive.verify()
+        # Recovery may reclaim further eligible batches beyond the crashed
+        # one; the invariant is that no chain row is lost and the archive
+        # count reconciles exactly.
         report['checks']['interrupted_head_recovers_without_losing_authority'] = (
-            recovered_chain['rows'] == state_after['rows'] and counts()['archived'] >= state_after['rows'])
+            recovered_chain['rows'] >= state_after['rows'] and counts()['archived'] == recovered_chain['rows'])
         report['crash_recovery'] = dict(chain=recovered_chain, counts=counts())
 
         # Corrupt archive row: a fresh recovery must fail closed, then a repair
