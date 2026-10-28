@@ -51,17 +51,18 @@ only postpones the failure.
 - **Full unit suite 525 PASS** on the stable source with the required private
   scratch directory.
 - **Direct component-native archive lifecycle PASS 11/11** at `a328556`
-  (capture `lp04-r2-component-d6b1925f190643cb802b92cb82589e96`,
-  `r2-component7-verified.json`). This uses the real session Postgres and real
+  (capture `lp04-r2-component-0859117a59874d60b4e40ad20a4dcc32`,
+  `r2-component11-verified.json`). This uses the real session Postgres and real
   Vault mint/accessor/closure through `CredentialManager`; it is not the full
   HTTP path and not acceptance. Verified checks:
   - 12 real mint/closure cycles archived; hot rows 12 → 0; chain rows 12,
     signed head valid;
   - an exact archived hot row reinserted (lost-delete simulation) deleted by
     the next reclaim with no new chain row;
-  - an explicitly labeled **4,096 synthetic closed preload** reached the old
-    ceiling; a real issuance then succeeded after bounded reclamation (hot
-    4,096 → 4,033, archived 76);
+  - a labeled synthetic closed preload reached the old 4,096-row ceiling
+    (4,095 synthetic rows plus existing real rows); a fresh-family real
+    issuance then succeeded after bounded reclamation (hot 4,096 → 4,033,
+    archived 76);
   - interrupted signed-head write left archive state rows 140 with 4,033 hot
     rows; recovery advanced the head and reclaimed further batches to 204 chain
     rows without losing authority;
@@ -77,7 +78,10 @@ only postpones the failure.
 ## Independent review blockers and corrections
 
 The designated exact-head review of `0fdf4e9` returned BLOCKED with two
-findings; both are fixed and unit/native covered in `0cb88c6`:
+findings. B1 is fixed and unit/native covered in `0cb88c6`. The first B2
+attempt in `0cb88c6` wrongly required archive evidence for closed handles
+still in the hot table; the independent re-review caught that false negative,
+and the corrected hot-handle behavior is in `a328556`:
 
 - **B1, stale manager cache after reclamation.** `reclaim()` deleted closed
   rows still referenced by the manager's `entries`; a later `retire()` raised
@@ -93,7 +97,7 @@ findings; both are fixed and unit/native covered in `0cb88c6`:
   remains unknown. Unit tests cover the archived-retire, hot-handle,
   operator-close and verifier paths. A first B2 attempt wrongly required
   archive evidence for every handle; the independent re-review caught the
-  resulting false negative and it is corrected here.
+  resulting false negative and it is corrected in `a328556`.
 
 ## Retained failures (not passes)
 
