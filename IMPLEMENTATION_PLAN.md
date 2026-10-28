@@ -1,5 +1,14 @@
 # CHAKRAVYUH complete local PoC — implementation plan
 
+> **Current execution, 28 October 2026:** PA-11 approved the
+> [V1 release readiness roadmap](docs/v1-release-readiness-plan.md). R0 is in
+> progress on `readiness/r0-measurement-contract`, based on merged PR54
+> `bbc3e1c`. Per-message diagnostic and comparison tooling are drafted; 41 local
+> transport/tracing checks pass. Native validation, evidence, independent
+> final-head review and merge remain pending. R1–R4/R7 remain required; R5/R6
+> are conditional. See [R0 record](docs/performance/r0-readiness.md). Product
+> defaults and full acceptance status are unchanged.
+
 > **Historical narrative notice, 27 October 2026.** Later sections that
 > describe PA-07 as open or pending, the product as one-use, or LP-04
 > integration as unmerged are historical stages. The owner reversed PA-07;

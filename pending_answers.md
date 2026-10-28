@@ -1,3 +1,17 @@
+## PA-11 — V1 release readiness execution approved, 28 October 2026
+
+Owner approved `docs/v1-release-readiness-plan.md`: execute R0–R4 and R7 in
+order, R5/R6 only when their evidence/security gates justify them. One focused
+component/branch/PR at a time through implementation, tests, self-review,
+independent final-pushed-head review, merge verification and branch cleanup.
+Continue the entire roadmap; do not stop after R0. Routine implementation
+issues are delegated; security tradeoffs, scope amendments and acceptance
+changes remain owner decisions. The outstanding credential comparison retains
+the locked benchmark requirements; internal-foothold and agent-accountability
+validation remain subsequent priorities. No added deployment/provider budget or
+relaxed gate is authorized. R0 can proceed; external environment deferrals stay
+unchanged. Approval was explicit, not inferred from the later status question.
+
 PA-01 current outcome, 26 October 2026: replacement key authenticated; PR41 JSON
 compatibility is merged and the live cohort finished INCOMPLETE. All 210 records
 are retained: 200 adversarial attempts (199 HTTP 200, one unavailable response),
