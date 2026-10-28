@@ -272,5 +272,10 @@
     "G02": "LP04 100 native revocations; scoped proof, not complete current integrated acceptance",
     "remaining_gates": "Historical scoped evidence retained; current integrated qualification and external prerequisites remain incomplete"
   },
-  "limits": "Resource topology C1 comparison; 14 product files differ, so no token-only causal attribution. Historical scorecard is not promoted to current PASS."
+  "limits": "Resource topology C1 comparison; 14 product files differ, so no token-only causal attribution. Historical scorecard is not promoted to current PASS.",
+  "expanded_baseline": {
+    "path": "docs/performance/r0-baseline-manifest.json",
+    "sha256": "b5e171daee837b8bad323f7bd3db9a3df8468bc28cd6b11f9d7c4113a5beee34",
+    "scope": "Per-capture native image/allocation/DB/machine metadata; source-bound limits; data digests retrospective against post-run archive, not pre-run signed hashes; supporting public summaries bound by digest."
+  }
 }

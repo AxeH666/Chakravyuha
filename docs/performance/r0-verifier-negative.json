@@ -4,7 +4,7 @@
   "original_manifest_sha256": "b319203c5a9e3f8337807c31de47f823ff4a5b66721a40052120eb36e40c179f",
   "original_still_verified": true,
   "verifier_sha256": "6f3b26067655a197e7722e19cc9006d27e8819b3cf8fdaf36205cd8ca00b2d32",
-  "test_sha256": "27b0ba27bbb93ad32355ff2c219e3b0d6ada35a04e2594e95276766d39fef0bf",
+  "test_sha256": "b15e4998f95154a5554f90539dfa7c7ad7967de36ba627b68acd42412d8640c9",
   "cases": [
     {
       "case": "missing_lifecycle",
@@ -24,7 +24,7 @@
     {
       "case": "failed_native_control",
       "rejected": true,
-      "outcome": "incomplete"
+      "outcome": "REJECTED: verifier complete=False"
     },
     {
       "case": "missing_terminal",

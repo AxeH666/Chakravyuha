@@ -27,6 +27,9 @@ and remaining proof are not complete.
   and independent review remain: refresh after R1/R2 in R3, then R7 original
   counts/offered load before full acceptance. R3's three restores and rollback remain
   NOT TESTED for the corrected protocol.
+  Bind fixture data hashes before those runs: R0 only supplies retrospective
+  retained-file hashes matched to its post-run signed preservation archive,
+  since its original signed worker plans did not include those data files.
 - **LP-02 pool margin — FAILED; R4 diagnosis required.** R0 distinguishes the
   current attribution/session/resource/executor pools but its short Pressure
   cohort produces 209 C4 refusals, no 503/pool exception. The original full

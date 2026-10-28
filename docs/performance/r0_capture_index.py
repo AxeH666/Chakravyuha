@@ -13,6 +13,8 @@ def summarize(directory):
     plan_path=directory/'comparison-plan.json'
     plan=json.loads(plan_path.read_text())
     aggregate=json.loads((directory/'comparison-aggregate.json').read_text())
+    if plan['driver_sha256']!=hashlib.sha256(Path(comparison.__file__).read_bytes()).hexdigest():
+        raise ValueError('coordinator differs from frozen driver; use its recorded version')
     if len(plan['steps'])!=6 or len(aggregate['steps'])!=6:
         raise ValueError('six alternating steps required')
     expected_order=[('before',0),('after',0),('after',1),('before',1),('before',2),('after',2)]

@@ -83,6 +83,7 @@ def diagnostic(directory):
         pg_samples=[dict(database=k[0], operation=k[1], wait_type=k[2], wait_event=k[3], count=v)
                     for k, v in sorted(waits.items(), key=lambda x: str(x[0]))],
         limits='Instrumented exclusive wall intervals, not native operation CPU time or an uninstrumented floor. '
+               'When message_coverage_complete is false, partial partitions must not be used for successful-path cost attribution. '
                'Pool samples cover traced handlers only; background delivery and idle connection admission are not exhaustively observed. '
                'PG polling is non-exhaustive; sample counts do not quantify total WAL/lock cost.')
 
@@ -92,6 +93,9 @@ def calibration(root):
     states = json.loads((root/'state.json').read_text())
     if contract['order'] != ['ordinary', 'traced', 'traced', 'ordinary'] or len(states) != 4:
         raise ValueError('incomplete ABBA calibration schedule')
+    driver_hashes = [v for k, v in contract['hashes'].items() if Path(k).name == 'r0_calibrate.py']
+    if driver_hashes != [digest(HERE/'r0_calibrate.py')]:
+        raise ValueError('calibration driver differs from recorded version')
     results = []
     for index, state in enumerate(states):
         directory = Path(state['capture'])

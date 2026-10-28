@@ -8,7 +8,10 @@
 > All 34 comparison and 45 diagnostic/transport tests pass; eight evidence-fault
 > cases are rejected. Pressure retains 209/240 C4 refusals and does not reproduce
 > the historical pool 503. Independent final-head review and merge remain
-> pending. R1–R4/R7 remain required; R5/R6
+> pending. Review at `04682ad` blocked on the public baseline manifest; the
+> expanded per-service/source-bound manifest and six substitution regressions
+> address it, with exact changed-head review still required. Data-file digests
+> are explicitly retrospective; R3/R7 need pre-run data binding. R1–R4/R7 remain required; R5/R6
 > are conditional. See [R0 record](docs/performance/r0-readiness.md). Product
 > defaults and full acceptance status are unchanged.
 

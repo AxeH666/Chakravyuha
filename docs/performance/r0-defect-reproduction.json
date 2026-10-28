@@ -40,7 +40,9 @@
         "request_status": 503,
         "revoke_http_status": 200,
         "revoke_state": "revoking"
-      }
+      },
+      "cleanup_scope": "exact owned fixture teardown only; see separate synthetic seed cleanup result",
+      "seed_cleanup_verified": false
     },
     {
       "revision": "bbc3e1cb62ccb4522c99d734bf210338ed3f6ae5",
@@ -82,7 +84,9 @@
         "request_status": 503,
         "revoke_http_status": 200,
         "revoke_state": "revoking"
-      }
+      },
+      "cleanup_scope": "exact owned fixture teardown only; see separate synthetic seed cleanup result",
+      "seed_cleanup_verified": true
     }
   ],
   "limits": "Diagnostic PASS reproduces known product defects; seeded closed rows are not actual historical issuances. First run retained: session role DELETE correctly denied; corrected fixture-owner cleanup uses exact synthetic IDs without changing product grants. Native fixture cleanup verified for both. No full security acceptance."

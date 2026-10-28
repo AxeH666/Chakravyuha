@@ -1,6 +1,6 @@
 {
   "schema": "r0-diagnostic-summary-v1",
-  "generator_sha256": "d2f1ee70e63b7c06b9057f7c89f63a60edf1b762466b9c01b797161c52bdfc47",
+  "generator_sha256": "715f7a986261ec5bce13d2bc1b768a7529b774eca3f1ae59bd8fcd4d4a337a21",
   "calibration": {
     "contract_sha256": "7831420775a06fc152ed7959cd511bc8c9847af0a15fde491581c0cdab34f72e",
     "state_sha256": "621e3368a1b5caebd314724aff215c9dfb5ce3bd4591c0b2848f0c61a37e3e3e",
@@ -3052,7 +3052,7 @@
           "count": 3
         }
       ],
-      "limits": "Instrumented exclusive wall intervals, not native operation CPU time or an uninstrumented floor. Pool samples cover traced handlers only; background delivery and idle connection admission are not exhaustively observed. PG polling is non-exhaustive; sample counts do not quantify total WAL/lock cost."
+      "limits": "Instrumented exclusive wall intervals, not native operation CPU time or an uninstrumented floor. When message_coverage_complete is false, partial partitions must not be used for successful-path cost attribution. Pool samples cover traced handlers only; background delivery and idle connection admission are not exhaustively observed. PG polling is non-exhaustive; sample counts do not quantify total WAL/lock cost."
     },
     {
       "capture": "compare-a2f3c750360a4296ad7d131c079b9594",
@@ -4141,7 +4141,7 @@
           "count": 10
         }
       ],
-      "limits": "Instrumented exclusive wall intervals, not native operation CPU time or an uninstrumented floor. Pool samples cover traced handlers only; background delivery and idle connection admission are not exhaustively observed. PG polling is non-exhaustive; sample counts do not quantify total WAL/lock cost."
+      "limits": "Instrumented exclusive wall intervals, not native operation CPU time or an uninstrumented floor. When message_coverage_complete is false, partial partitions must not be used for successful-path cost attribution. Pool samples cover traced handlers only; background delivery and idle connection admission are not exhaustively observed. PG polling is non-exhaustive; sample counts do not quantify total WAL/lock cost."
     },
     {
       "capture": "compare-5ca91e20c9744b6681ca01a2ce4876bd",
@@ -6098,7 +6098,7 @@
           "count": 11
         }
       ],
-      "limits": "Instrumented exclusive wall intervals, not native operation CPU time or an uninstrumented floor. Pool samples cover traced handlers only; background delivery and idle connection admission are not exhaustively observed. PG polling is non-exhaustive; sample counts do not quantify total WAL/lock cost."
+      "limits": "Instrumented exclusive wall intervals, not native operation CPU time or an uninstrumented floor. When message_coverage_complete is false, partial partitions must not be used for successful-path cost attribution. Pool samples cover traced handlers only; background delivery and idle connection admission are not exhaustively observed. PG polling is non-exhaustive; sample counts do not quantify total WAL/lock cost."
     }
   ],
   "product_acceptance": "INCOMPLETE"

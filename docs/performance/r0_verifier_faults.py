@@ -59,7 +59,7 @@ def main():
             (directory/'manifest.json').write_bytes(comparison.canonical(document))
             try:
                 result=verify(directory)
-                rejected=not result['complete'];outcome='incomplete' if rejected else 'FALSE PASS'
+                rejected=not result['complete'];outcome='REJECTED: verifier complete=False' if rejected else 'FALSE PASS'
             except ValueError as error:
                 rejected=True;outcome=str(error)
             results.append(dict(case=case,rejected=rejected,outcome=outcome))

@@ -30,8 +30,9 @@ Pool identities distinguish session (8), resource (4), business (4) and evidence
 qualification, a capacity result or full comparison. The worker/wrapper hashes
 in the signed capture identify its exact draft bytes. Subsequent changes add
 explicit lifecycle cohorts and correct the OPA category/transport labels;
-final-harness validation remains required. Local transport/tracing checks:
-41 pass; comparison accounting checks: 14 pass.
+final-harness validation was still required at that checkpoint. **Early-smoke
+test cohort:** 41 transport/tracing and 14 comparison accounting checks passed.
+The final suite's distinct 45/34 counts are recorded below.
 
 ## Matched ordinary comparison
 
@@ -41,6 +42,24 @@ blocks complete, **7,200/7,200 measured successes**, zero failures, plus 432
 retained first/warmup observations with zero failures. Every signature/artifact,
 planned step binding, source freeze and exact cleanup was rechecked. This is
 author-run verifier consistency, not independent PR review or external custody.
+
+The [expanded baseline](r0-baseline-manifest.json), hash-bound by the baseline
+index, supplies all 13 services' immutable image IDs and native CPU/memory
+allocations, source-bound pool/admission/transport limits, native DB settings,
+timers, seed, first/warmup counts and machine/Docker details for each capture.
+Each whole fixture allocates 7 CPU quota and 2,550,136,832 memory bytes across
+both variants; these are configured totals, not measured consumption. Resource
+topology uses business pools of four; Pressure's attribution/executor pools
+are separately reported and must not be substituted into those six captures.
+The extractor replays signed captures and reconciles the ordinary, calibration,
+Pressure and lifecycle denominators against the public summaries.
+
+**Data provenance limitation:** oracle/baseline data hashes were absent from
+the original signed worker plans. The expanded baseline hashes the retained
+files now and matches the signed, byte-verified post-run preservation archive.
+This is retrospective evidence, not a contemporaneous pre-run data digest or
+independent custody. R3/R7 must bind data hashes before new qualification runs.
+Original signed artifacts remain unchanged.
 
 | Block | One-use protected p95 | Reuse protected p95 | One-use baseline p95 | Reuse baseline p95 |
 |---|---|---|---|---|
@@ -198,3 +217,21 @@ replays lifecycle evidence. `r0_verifier_faults.py CAPTURE --output NEW_JSON`
 tests copied evidence and never rewrites an original. Output paths must be new.
 Use the source/protocol/capture hashes in the linked summaries; historical
 worker revisions and failed runs remain preserved.
+
+The coordinator's absolute Python path is intentional: repository instructions
+require `/home/axehe/chakravyuha/.venv/bin/python`. Invoke the calibration and
+all other helpers through that same pinned interpreter; their `sys.executable`
+then resolves to it. No portable interpreter or alternate dependency claim is
+made. The original comparison worker is publicly recoverable at commit
+`e1bbb63faa44b064170f5b29afe3296978072f0a`, path
+`docs/performance/comparison/worker_v2.py`; its recorded hash must match before
+reproduction. The final worker's ordinary request loop is unchanged, while its
+added lifecycle mode and zero-lifecycle accounting fields are disclosed.
+
+The designated review of `04682ad` was **BLOCKED** on the incomplete public
+baseline. The expanded baseline and generator address that finding; changed-head
+review is still required. Six additional focused tests pass for omitted/image
+substitution, native allocation mismatch, captured-source substitution and
+coordinator/calibration hash substitution. Existing 34/45 suites remain the
+unchanged-tool validation; all eight copied lifecycle faults were rechecked
+and rejected. `complete=False` explicitly means rejection in that fault cohort.
