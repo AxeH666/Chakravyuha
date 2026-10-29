@@ -166,13 +166,15 @@ Commands:
 
 Observed at planning base `704cc9f` with the V0 files present:
 
-- 21 focused unit tests passed.
+- 21 focused unit tests passed; the full unit suite passed **549 tests**.
 - `contract` reported all 12 F cases, 7 A cases, 8 ATT&CK entries and both tool
   pins `NOT_APPROVED`.
-- `preflight --native` reported `V0 RESULT: READY` with Docker engine `28.4.0`,
-  cgroup v2/seccomp preflight and the resolved protected/baseline/escape/vault
-  compose configuration. It reported `attack_executed: false` and
-  `product_acceptance: NOT TESTED`.
+- `preflight --native --require-clean` at `c3dfff9` reported `V0 RESULT: READY`
+  with Docker engine `28.4.0`, cgroup v2/seccomp preflight, clean tracked source
+  and the resolved protected/baseline/escape/vault compose configuration. It
+  reported `attack_executed: false`, `product_acceptance: NOT TESTED` and one
+  untracked owner file outside this component. The retained output is
+  [`docs/evidence/adversarial-validation-v0-preflight.json`](evidence/adversarial-validation-v0-preflight.json).
 - The tracked source was dirty during development; the post-commit preflight
   checks tracked source cleanliness and reports untracked user files separately.
   A dirty tracked tree is recorded, not hidden.

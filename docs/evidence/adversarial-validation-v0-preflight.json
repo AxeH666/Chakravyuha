@@ -1,0 +1,46 @@
+{
+  "attack_executed": false,
+  "case_counts": {
+    "agent": 7,
+    "attack": 8,
+    "foothold": 12
+  },
+  "checks": [
+    {
+      "detail": "frozen and validated",
+      "name": "contract",
+      "ok": true
+    },
+    {
+      "detail": "c3dfff96de12",
+      "name": "source_revision",
+      "ok": true
+    },
+    {
+      "detail": "tracked source clean",
+      "name": "source_clean",
+      "ok": true
+    },
+    {
+      "detail": "engine 28.4.0",
+      "name": "docker_preflight",
+      "ok": true
+    },
+    {
+      "detail": "protected/baseline/escape/vault configuration observed",
+      "name": "compose_isolation",
+      "ok": true
+    }
+  ],
+  "contract_sha256": "89310df6d0d6d5c6aea4eba5543d71b2ba509e97aaad6d2d2c078ff330fe6a2d",
+  "native": true,
+  "product_acceptance": "NOT TESTED",
+  "programme": "adversarial-validation-v1",
+  "reason": "V0 validates the contract and prerequisite observability only; no attacker effect is claimed.",
+  "schema_version": 1,
+  "source_clean": true,
+  "source_revision": "c3dfff96de12a7b93a3c58375aca44816f9b5744",
+  "stage": "V0",
+  "untracked_count": 1,
+  "v0_result": "READY"
+}

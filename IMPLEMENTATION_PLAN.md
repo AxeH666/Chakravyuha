@@ -18,7 +18,8 @@ frozen in `contracts/adversarial-validation-v1.json` with 12 F cases, 7 A cases,
 8 ATT&CK entries, protected/baseline criteria separated (baseline records actual
 outcomes; it is not required to reproduce protected denials), and Atomic/Caldera
 pins `NOT_APPROVED` until V7/V8 approval. The V0 validator/preflight and 21
-focused tests pass; the native preflight observed Docker engine 28.4.0 and the
+focused tests pass (full unit suite 549); the native preflight observed Docker
+engine 28.4.0 and the
 resolved protected/baseline/escape/vault configuration with
 `attack_executed: false` and `product_acceptance: NOT TESTED`. No R7 gate status
 changed. See [the V0 record](docs/adversarial-validation-v0.md).

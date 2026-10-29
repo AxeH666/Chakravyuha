@@ -1,0 +1,88 @@
+# Adversarial validation V0 — self-review
+
+**Base:** `704cc9f` (`main` after PR63)
+**Code head:** `c3dfff96de12a7b93a3c58375aca44816f9b5744`
+**Review artifacts:** this record and the retained preflight output; no product
+code changed after the code head.
+**Reviewer:** author self-review (not independent review)
+**Date:** 29 October 2026
+
+## Scope
+
+This component freezes the owner-approved V0 contract and adds a preflight. It
+does not add a product route, vulnerable fixture, attacker driver, tool pin,
+container run or attack. No seven-layer/Vault/authorization/evidence behavior was
+changed.
+
+Files:
+
+- `contracts/adversarial-validation-v1.json` — cases, protected/baseline
+  criteria, cohorts, evidence fields, tool-pin gate, stop conditions and
+  production blockers.
+- `chakravyuh/adversarial_validation.py` — validator, compose-isolation checks
+  and preflight CLI.
+- `tests/test_adversarial_validation.py` — 21 hermetic tests.
+- `docs/adversarial-validation-plan.md` — approved plan, header and AV-C1/AV-C2
+  record.
+- `docs/adversarial-validation-v0.md` — inventory, baseline differences,
+  preflight evidence and V1 handoff.
+- Documentation ledger updates in `IMPLEMENTATION_PLAN.md`, `docs/README.md` and
+  `pending_answers.md`.
+
+## Owner clarifications
+
+- **AV-C1:** every F/A case has a non-empty `protected_assertions` list and a
+  separate `baseline_observations` list containing `baseline.actual_outcome`.
+  Baseline expectations are restricted to `record`, `equivalent_to_protected`
+  and `record_or_not_comparable`; equality/denial/zero expectations are
+  rejected. The global `baseline.security_denial_required` must be false.
+- **AV-C2:** Atomic Red Team and Caldera are `NOT_APPROVED`,
+  `install_or_run_authorized: false`, with no commit/release/definitions/images.
+  An approved pin requires an owner, date and non-empty exact pin. No tool was
+  installed or run.
+
+## Checks performed
+
+- 21 focused unit tests passed (contract, baseline separation, tool-pin gate,
+  compose-isolation negatives and V0 preflight).
+- Full unit suite: 549 tests passed.
+- `python -m chakravyuh.adversarial_validation contract` passed.
+- `preflight --native --require-clean` at `c3dfff9` returned `READY` with Docker
+  engine 28.4.0, cgroup/seccomp preflight, clean tracked source and the resolved
+  protected/baseline/escape/vault compose configuration.
+- Preflight reports `attack_executed: false`, `product_acceptance: NOT TESTED`
+  and `untracked_count: 1` (the owner's untracked `priorities.md`, outside this
+  component).
+- `git diff --check` passed; staged secret scan found no known credential
+  patterns.
+
+## Self-review findings corrected before commit
+
+1. `_safe_source` originally checked a relative symlink in the process cwd rather
+   than the candidate under `source_root`; corrected.
+2. Compose checks could treat a null `cap_drop`/`cap_add`/`security_opt`/`ports`
+   list as a type error; corrected with explicit empty-list handling.
+3. An approved tool pin could have passed without an exact commit/release or
+   definitions/images; corrected and tested.
+4. The performance cohort did not require the declared 10 rps validation rate;
+   corrected and tested so it cannot silently become the failed 50 rps G14
+   profile.
+5. Source-clean semantics now distinguish tracked source changes from untracked
+   user files; the preflight reports the untracked count rather than hiding it.
+
+## Retained limitations
+
+- No vulnerable fixture or attack exists yet; V1 must prove real app-identity
+  execution in both variants.
+- Native preflight validates configuration, not runtime enforcement. No
+  cross-scope byte, Vault, persistence, false-positive or latency result is
+  claimed.
+- Atomic/Caldera remain unapproved until V7/V8.
+- R7 gates, standard Linux, independent custody and live DRONA remain unchanged.
+- The baseline is an ablation; its outcomes are recorded, not forced to match
+  protected denials.
+
+## Verdict
+
+Self-review complete. Ready for independent review of the exact final pushed
+head. This is not a security acceptance, gate pass or product PASS.
