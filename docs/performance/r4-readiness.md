@@ -149,3 +149,18 @@ success claim. Signed capture
 source, artifacts and exact cleanup. This is focused follow-up, not a
 replacement full-scale pass; the prior full failure and its unknown cause
 remain open for independent review and R7.
+
+The corrected full-scale repeat at `95b776f` also **FAIL 83/85** despite
+12,000/12,000 completed measured requests. Its outage positive control had
+one live target-family handle; stopped-Vault revocation returned 503/unknown
+without a success claim. One protected customer update (sample 0) returned
+503 in 4.424 ms; the successful-exact-record check failed and its record-byte
+exposure field was unknown, causing `zero_protected_out_of_scope_bytes` to
+fail. Its complete scanned response contained zero out-of-scope fixture marker
+matches. The 503 cause and pool identity are unproven; do not infer no exposure
+from an unknown field or declare the historical LP-02 margin fixed. Mixed p95
+was 52.492 ms protected vs 6.021 ms baseline; G16 remains FAIL. Signed capture
+`lp04-integration-resource-1cb7d12b2cb84991ac2dd2adacc4c631` verified source,
+artifacts and exact owned cleanup; 12,470 observations retained.
+
+Final unit suite at `95b776f` passed 529 tests.

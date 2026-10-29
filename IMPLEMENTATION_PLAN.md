@@ -1,3 +1,11 @@
+R4 corrected full resource rerun — **FAIL 83/85** at `95b776f`, 12,000
+completed benchmark requests. A verified live-handle outage returned
+503/unknown without a success claim; one protected customer update returned
+503, with record-byte exposure unknown and zero observed out-of-scope fixture
+markers. Its cause/pool identity remains UNPROVEN; retain the full failure and
+investigate for LP-02/G02/R7, without changing limits or suppressing samples.
+See [the R4 record](docs/performance/r4-readiness.md).
+
 R4 resource outage follow-up — **FAILED full cohort; follow-up DEFERRED /
 NOT TESTED**. At `c220879`, 83/84 checks passed but a fresh family received
 HTTP 200/revoked while Vault was stopped; target-family live inventory was
