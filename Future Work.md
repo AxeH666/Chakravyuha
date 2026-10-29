@@ -68,15 +68,16 @@ and remaining proof are not complete.
   `7b4f76a`; branch/worktrees were cleaned up and private fixtures archived and
   path-mapped. G01 human-approval timing, G12/G13/G14 500-session qualification
   and G16 remain NOT TESTED/FAIL and are not supplied by this component.
-- **500-session benign cohort failure — DEFERRED to R4 (capacity).** The full
-  supervisor and response cohorts still fail at 64/500 and 52/500 HTTP 200. A
-  matched pre-R1 reference (frozen `bbc3e1c`) reproduces the same 64/436 split
-  with first failure at trial 32, classifying it as the unchanged
-  `MAX_FAMILIES=32` live-family bound rather than an R1 regression. Prerequisite
-  for any change: R4 native per-rejection inventory/lease/retirement evidence;
-  retain the 500 denominator, the 32/128/8 bounds and existing overflow proofs
-  until a bounded, independently reviewed design is proved. Do not reduce the
-  cohort or widen the bound to manufacture a pass.
+- **500-session benign cohort failure — R4 outcome retained.** The R1 full
+  supervisor cohort failed at 64/500 HTTP 200; a matched pre-R1 reference
+  reproduced the same 64/436 split, classifying it as the unchanged
+  `MAX_FAMILIES=32` live-family bound rather than an R1 regression. R4's
+  bounded idle retirement later observed 500/500 benign at `dfbc1fe`, but the
+  full 500/100/100 cohort still FAILS at 99/100 remote (future timestamp,
+  cause unproven), and the response cohort remains 52/500 and was not rerun.
+  The family-overflow refusal proof was replaced by the R4 admission proof (see
+  the R4 record); the 128-handle proof is retained. Do not reduce the cohort,
+  widen the bounds or suppress the failed samples to manufacture a pass.
 - **Supervisor reduced-cohort intermittent `stale` decision — NOT TESTED at
   stable-clock/standard Linux; DEFERRED to R7 (cause UNPROVEN).**
   One attempt at `77b35bc` aborted at local trial 34 on a broker pre-dispatch

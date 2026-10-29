@@ -1,7 +1,8 @@
 # R4 — capacity and specific pool failure
 
-28 October 2026. **R4 in progress; blocked review requires a fresh final-head review; not merged. Full acceptance
-remains INCOMPLETE.** Base main `fb3003f` (R3 PR58 merged).
+29 October 2026. **R4 component is merge-ready pending the exact-head
+independent review of the final pushed head; full acceptance remains
+INCOMPLETE.** Base main `fb3003f` (R3 PR58 merged).
 
 ## The 500-session benign failure — corrected locally
 
@@ -92,7 +93,8 @@ branch, not a quota adoption.
   item 2 (verified eviction only; admitted families re-mint). The locked
   refusal branch where four retirements cannot free a slot is NOT TESTED
   natively and is recorded as a scope limit above. The 128-handle refusal is
-  asserted and PASSED in this capture.
+  asserted and PASSED in this capture, but at 16 families without simultaneous
+family pressure; the pressure-plus-128-handle intersection is NOT TESTED.
 
 No quota/G14/G16 change is claimed. R4 is not complete; R5/R6 remain
 conditional and R7 follows.
@@ -146,8 +148,10 @@ observations, not final-head review or full acceptance.
 The full unit suite at `216339d` passed 528 tests. A subsequent focused unit
 test simulates 130 successive closed-cache acquisitions and refreshes, and
 asserts that only one in-memory entry remains; it is not native Vault proof.
-Product inventory bytes at `216339d`, `c220879`, and `e269977` are identical;
-earlier `4ce2117`, `a70be86`, and `dfbc1fe` have different inventory bytes.
+Product inventory bytes at `216339d`, `c220879`, `e269977`, `95b776f`,
+`7d8b17d` and `3e0ac10` are identical; earlier `4ce2117`, `a70be86`, and
+`dfbc1fe` have different inventory bytes (for `dfbc1fe`, only the removed
+diagnostic print). The LP-04 probe differs from `95b776f` only at `7d8b17d`.
 Earlier captures therefore remain attributed to their actual revisions.
 
 At `c220879`, native capacity/handle phases reported 3/3; the capture
@@ -218,7 +222,7 @@ Final unit suite at `7d8b17d` passed 529 tests (529 at `95b776f`; the
 later commit changes only the LP-04 probe assertion).
 
 The final publication scan covered the eight changed files against 110,232
-known values and 1,060 retained plus 119 archived fixture directories, with no
-new known-secret matches. Three historical fixtures remain unavailable for
+known values, 1,061 retained plus 119 archived fixture directories and 9,780
+witness/credential files, with no new known-secret matches. Three historical fixtures remain unavailable for
 scanning (recorded in the R1/R2 records and the private scan record); this is
 a retained coverage gap, not a clean universal scan.
