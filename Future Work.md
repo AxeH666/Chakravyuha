@@ -1,3 +1,14 @@
+R7 final local qualification — **IN PROGRESS / ACCEPTANCE INCOMPLETE**. At
+`33f9a50`: full resource **87/87** (12,000/12,000, zero measured 503s;
+live-handle outage 503/unknown, zero-authority 200/revoked), supervisor
+**30/30** (500/500 benign, 100/100 local p95 2.197 s, 100/100 remote), unit
+529 PASS. Offered load still **G14 FAIL** at 50/s (0.5 CPU 53.28/35.96%;
+1 CPU 94.00/91.67%) and 25/s independent at 1 CPU (98.40%); mixed protected
+p95 58.934 ms vs 7.125 ms baseline, **G16 FAIL**. G01, the full A–T/BO matrix,
+routed/Treasury/aged-history paths, G11 custody, standard Linux and live DRONA
+remain NOT TESTED/INCOMPLETE. R5/R6 remain skipped. See
+[the R7 record](docs/performance/r7-readiness.md).
+
 R4 corrected full resource rerun — **FAIL 83/85** at `95b776f`, 12,000
 completed benchmark requests. A verified live-handle outage returned
 503/unknown without a success claim; one protected customer update returned
