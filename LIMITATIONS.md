@@ -14,7 +14,7 @@ live handle and 503/unknown during outage, passing 85/85 at reduced counts.
 The first outcome remains unexplained and is not a full-scale pass. Prerequisite:
 repeat full-scale with target-family native inventory evidence, investigate
 empty versus live authority and verify no false closure before G02/R7
-acceptance. The exact-head review assessed it as a retained unknown; a
+acceptance. The PR59 exact-head review assessed it as a retained unknown; a
 full live-handle positive-control rerun remains required. See
 [the R4 record](docs/performance/r4-readiness.md).
 
@@ -41,7 +41,8 @@ G14/G16 and full acceptance remain FAIL/INCOMPLETE. See
 
 ## R3 recovery status — 28 October 2026
 
-Three native local restores PASS 69/69 (old bearer/cookie/Vault/DB/certificate
+Merged as PR58 / `fb3003f` after READY review at `456ea1a`. Three native local
+restores PASS 69/69 (old bearer/cookie/Vault/DB/certificate
 credentials denied; restore 1's session token was pre-revoked and the live-arm
 remaining lifetime is not recorded; exact records, destructive-source recovery)
 and the corrected-source matched comparison completed 7,200/7,200 after a

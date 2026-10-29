@@ -14,7 +14,7 @@ live handle and 503/unknown during outage, passing 85/85 at reduced counts.
 The first outcome remains unexplained and is not a full-scale pass. Prerequisite:
 repeat full-scale with target-family native inventory evidence, investigate
 empty versus live authority and verify no false closure before G02/R7
-acceptance. The exact-head review assessed it as a retained unknown; a
+acceptance. The PR59 exact-head review assessed it as a retained unknown; a
 full live-handle positive-control rerun remains required. See
 [the R4 record](docs/performance/r4-readiness.md).
 
@@ -44,7 +44,8 @@ FW-06 update,26 October2026 — BLOCKED on compatibility execution: replacement 
 ## Current readiness follow-up — 28 October 2026
 
 - **R3 live/ambiguous credential closure and rollback — NOT TESTED; required.**
-  The three local restores and 7,200 comparison pass, but a live family-transit
+  R3 is merged as PR58 / `fb3003f` after READY review at `456ea1a`. The three
+  local restores and 7,200 comparison pass, but a live family-transit
   accessor, ambiguous issuance intent, post-snapshot authority and parent
   collateral were not exercised through the Vault recovery authority, and no
   safe rollback to the pinned one-use source was executed. Prerequisites: a snapshot-relative native cohort with pre-restore
