@@ -29,7 +29,9 @@ def broker_schema(value):
         'reason','dispatched','effect','scope','registry_revoked','protected_denied','resource_handles_fenced',
         'native_open_capabilities','vault_lookup_controls','vault_accessors_checked','vault_scopes_checked','protected_status',
         'runtime_stopped','container_id','sandbox_id','generation','runtime_status','runtime_pid','restart_policy',
-        'runtime_receipt_sequence','runtime_scope','outcome','remote_process','previous_epoch','epoch','evidence_id'}
+        'runtime_receipt_sequence','runtime_scope','outcome','remote_process','previous_epoch','epoch','evidence_id',
+        # v1.2 family-transit results carry these bounded, non-secret fields.
+        'credential_protocol','inventory_rows_checked'}
     detail=value['detail']
     if not isinstance(detail,dict) or not set(detail)<=allowed:return False
     if 'vault_scopes_checked' in detail:
