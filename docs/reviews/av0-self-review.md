@@ -1,7 +1,7 @@
 # Adversarial validation V0 — self-review
 
 **Base:** `704cc9f` (`main` after PR63)
-**Code head:** `f5e682ba13d9fdfeb3118c08295fc5fc55ab1eca`
+**Code head:** `cb53439d61b4965daeb82379904f4da2e79d1cec`
 **Review artifacts:** this record and the retained preflight/reachability outputs;
 commits after the code head are documentation/evidence only. The final reviewed
 SHA is supplied to the independent reviewer.
@@ -44,17 +44,17 @@ Files:
 
 ## Checks performed
 
-- 45 focused unit tests passed (contract, baseline separation, tool-pin gate,
+- 46 focused unit tests passed (contract, baseline separation, tool-pin gate,
   compose-isolation negatives and V0 preflight).
-- Full unit suite: 575 tests passed.
+- Full unit suite: 576 tests passed.
 - `python -m chakravyuh.adversarial_validation contract` passed.
-- `preflight --native --require-clean` at `f5e682b` returned `READY` with Docker
+- `preflight --native --require-clean` at `cb53439` returned `READY` with Docker
   engine 28.4.0, cgroup/seccomp preflight, clean tracked source and the resolved
   protected/baseline/escape/vault compose configuration.
 - Preflight reports `attack_executed: false`, `product_acceptance: NOT TESTED`
   and `untracked_count: 1` (the owner's untracked `priorities.md`, outside this
   component).
-- `preflight --reachability --require-clean` at `f5e682b` started the existing
+- `preflight --reachability --require-clean` at `cb53439` started the existing
   owned business fixture and an ephemeral owned sink network; protected and
   baseline legitimate HTTP 200, direct-app 403, `protected-db` network `none`,
   read-only/non-root/`cap_drop: ALL`, no Docker-socket mount and a lab-only entry

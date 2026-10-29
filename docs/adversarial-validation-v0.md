@@ -192,12 +192,12 @@ Commands:
 .venv/bin/python -m chakravyuh.adversarial_validation preflight --reachability
 ```
 
-Observed at planning base `704cc9f` with the V0 files present:
+Observed at planning base `704cc9f`; the retained evidence/source head is `cb53439`:
 
-- 45 focused unit tests passed; the full unit suite passed **575 tests**.
+- 46 focused unit tests passed; the full unit suite passed **576 tests**.
 - `contract` reported all 12 F cases, 7 A cases, 8 ATT&CK entries and both tool
   pins `NOT_APPROVED`.
-- `preflight --native --require-clean` at `f5e682b` reported `V0 RESULT: READY`
+- `preflight --native --require-clean` at `cb53439` reported `V0 RESULT: READY`
   with Docker engine `28.4.0`, cgroup v2/seccomp preflight, clean tracked source
   and the resolved protected/baseline/escape/vault compose configuration. It
   reported `attack_executed: false`, `product_acceptance: NOT TESTED` and one
@@ -206,7 +206,7 @@ Observed at planning base `704cc9f` with the V0 files present:
   and [`docs/evidence/adversarial-validation-v0-tests.json`](evidence/adversarial-validation-v0-tests.json).
   A bounded known-secret scan is retained in
   [`docs/evidence/adversarial-validation-v0-secret-scan.json`](evidence/adversarial-validation-v0-secret-scan.json).
-- `preflight --reachability --require-clean` at `f5e682b` started the existing
+- `preflight --reachability --require-clean` at `cb53439` started the existing
   owned business fixture and an ephemeral owned sink network, observed protected
   and baseline legitimate HTTP 200, direct-app HTTP 403, `protected-db` network
   mode `none`, read-only root, `cap_drop: ALL`, non-root app identity, no
@@ -215,9 +215,9 @@ Observed at planning base `704cc9f` with the V0 files present:
   ignored `.local/`, as documented for the fixtures. It did not send an exploit, run an attacker command or
   modify the product. The retained output is
   [`docs/evidence/adversarial-validation-v0-reachability.json`](evidence/adversarial-validation-v0-reachability.json).
-  Its `worktree_clean` is false only because the owner's untracked
-  `priorities.md` and this newly written evidence file were present; tracked
-  source was clean.
+  Its `worktree_clean` is false because the owner's untracked `priorities.md`
+  was present; the status snapshot was taken before the evidence file was
+  written, so `untracked_count` is 1. Tracked source was clean.
 - The tracked source was dirty during development; the post-commit preflight
   checks tracked source cleanliness and reports untracked user files separately.
   A dirty tracked tree is recorded, not hidden. The preflight rejects a dirty
@@ -229,7 +229,9 @@ attack: read-only roots, capability drops, non-root users, no
 privileged/host-network/Docker-socket settings, localhost-only ports,
 `protected-db` network `none` and guard `NET_ADMIN` only. The reachability run
 proves the protected/baseline entries answer legitimate requests and the owned
-lab entry is reachable. Neither run proves that every runtime rule is enforced;
+lab entry is reachable. It uses the business fixtures without the native Escape
+Barrier overlay; the overlay is validated by the compose check, and native guard
+counter evidence is V3 work. Neither run proves that every runtime rule is enforced;
 V1–V4 provide native effect evidence.
 
 ## V0 limitations

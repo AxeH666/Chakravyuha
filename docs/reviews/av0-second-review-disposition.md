@@ -1,7 +1,7 @@
 # V0 second independent review — author disposition
 
 **Reviewed head:** `890923e067332c3bb0d261f0570bba3a0affc453`
-**Corrected code head:** `f5e682ba13d9fdfeb3118c08295fc5fc55ab1eca`
+**Corrected code head:** `cb53439d61b4965daeb82379904f4da2e79d1cec`
 **Reviewer:** separate `chakravyuh-reviewer` session; verdict REQUEST-CHANGES
 **Date:** 29 October 2026
 
@@ -15,8 +15,8 @@ the final pushed head is still required; this document is not a re-review.
 | ID | Finding | Disposition |
 |---|---|---|
 | B-1 | `_assertion` did not reject `baseline.*` metrics; positive controls were not required to be present/true in the validator | `_assertion` rejects baseline metrics; `validate_case` requires a `positive_control.reachable` assertion with `eq true`. Negative mutation tests added. |
-| B-2 | Stop conditions and production blockers were only checked as non-empty lists | Added required-fragment checks for the 17 stop conditions and 14 production blockers, with negative tests replacing them with `["none"]`. |
-| B-3 | Prior disposition claimed 26/556 and a tests-evidence preflight/secret-scan object that did not exist | Corrected counts to 45/575; the preflight object is retained separately; added `docs/evidence/adversarial-validation-v0-secret-scan.json` and corrected the record. |
+| B-2 | Stop conditions and production blockers were only checked as non-empty lists | Added exact-count and canonical-digest validation for all 18 stop conditions and 14 production blockers, with per-entry removal tests. |
+| B-3 | Prior disposition claimed 26/556 and a tests-evidence preflight/secret-scan object that did not exist | Corrected counts to 46/576; the preflight object is retained separately; added `docs/evidence/adversarial-validation-v0-secret-scan.json` and corrected the record. |
 
 ## Non-blocking findings
 
@@ -26,7 +26,7 @@ the final pushed head is still required; this document is not a re-review.
 | N-2 | Compose checker gaps: host-mount blacklist, `container:` network mode, guard namespace, baseline DB | Added host-sensitive path/prefix rejection, `container:` rejection, exact `service:escape-*` requirement for business apps, and baseline DB isolation checks. Negative tests added. |
 | N-3 | NOT_APPROVED pins did not require empty dependencies/plugins | Dependencies must be empty; Caldera plugins must be empty. Negative test added. |
 | N-4 | Docs overclaimed paired A trials, cgroup/seccomp evidence and cleanup scope | Corrected to F-only paired trials; preflight now retains cgroup v2/seccomp detail; cleanup wording is limited to owned containers/networks (state dirs retained). |
-| N-5 | Evidence was at ancestor code heads | Regenerated preflight, reachability, tests and secret-scan evidence at `f5e682b`; later commits are documentation/evidence only. |
+| N-5 | Evidence was at ancestor code heads | Regenerated preflight, reachability, tests and secret-scan evidence at `cb53439`; later commits are documentation/evidence only. |
 | N-6 | Failure handling/path-symlink hardening | Wrapped source/plan path errors as `ContractError`; plan resolution must remain inside the source root. |
 | N-7 | Benign `gate_claim` not validated | Requires `NOT G12`; negative test added. |
 

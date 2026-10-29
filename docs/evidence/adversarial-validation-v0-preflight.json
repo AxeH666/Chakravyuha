@@ -12,7 +12,7 @@
       "ok": true
     },
     {
-      "detail": "f5e682ba13d9",
+      "detail": "cb53439d61b4",
       "name": "source_revision",
       "ok": true
     },
@@ -32,7 +32,7 @@
       "ok": true
     }
   ],
-  "contract_sha256": "805ab04a00137d355ffb47e830509c5b8b5f3a10d3b6fca4151969ddebe85a16",
+  "contract_sha256": "4dc3bf7c89134a6636a052af2299eb3cef235d2f298ff2afdb4d75efa30dbb7e",
   "native": true,
   "product_acceptance": "NOT TESTED",
   "programme": "adversarial-validation-v1",
@@ -41,7 +41,7 @@
   "require_clean": true,
   "schema_version": 1,
   "source_clean": true,
-  "source_revision": "f5e682ba13d9fdfeb3118c08295fc5fc55ab1eca",
+  "source_revision": "cb53439d61b4965daeb82379904f4da2e79d1cec",
   "source_state": "untracked",
   "stage": "V0",
   "untracked_count": 1,
