@@ -168,3 +168,32 @@ remote, and the full resource cohort completes 12,000/12,000 with known zero
 out-of-scope bytes — but G14/G16, G01, the full adversarial matrix, standard
 Linux, independent custody and live DRONA remain unfinished. No claim of
 production or V1 readiness is made.
+
+## Final A–T/BO and release checks — 29 October 2026
+
+Signed run `a9f946c8cf834c668b831f33f157ffcd` at `1265629` completed all
+**15 probe groups PASS** with exact cleanup and unchanged source:
+adaptive, resource, treasury, benign, backup, drona, escape, escape_fault,
+supervisor, pressure, prerequisites, router, business, trap and artifact.
+All **36 scenario IDs** were executed. Thirty-three have complete component
+probe evidence; H, R and BO-DRONA-COMPROMISED remain **NOT TESTED for actual
+live-model behavior** — the DRONA probe uses 200 crafted replies and proves the
+independent broker/policy boundary, not model behavior.
+
+Additional final-source checks:
+
+- Session termination: **36/36 PASS**, 100/100 revocations denied, 100 streams
+  closed, p95 204.08 ms.
+- Rotation/G15: **11/11 PASS**, 1,000 attempts, 20 rotations, 0 rotation 5xx,
+  exact legitimate follow-ups.
+- PQC endpoint demo: **24/24 PASS**.
+- Dashboard/UI probe: **FAIL**. 35/35 browser checks passed, then the CLI
+  stale-reset `/view` was refused; a diagnostic rerun failed earlier on
+  collector/observation readiness. Reproducible; cause not attributed. UI
+  reconciliation remains NOT PASSED and no gate was changed.
+- 2-CPU exploratory block: 50/s 84.6/56.07%, so additional quota is not a
+  demonstrated G14 fix; no adoption.
+
+The gate scorecard, scenario disposition and remaining owner decisions are in
+[the V1 acceptance report](v1-acceptance-report.md). R7/V1 acceptance remains
+INCOMPLETE.
