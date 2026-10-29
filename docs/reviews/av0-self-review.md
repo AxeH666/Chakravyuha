@@ -21,7 +21,7 @@ Files:
   production blockers.
 - `chakravyuh/adversarial_validation.py` — validator, compose-isolation checks
   and preflight CLI.
-- `tests/test_adversarial_validation.py` — 21 hermetic tests.
+- `tests/test_adversarial_validation.py` — 26 hermetic tests.
 - `docs/adversarial-validation-plan.md` — approved plan, header and AV-C1/AV-C2
   record.
 - `docs/adversarial-validation-v0.md` — inventory, baseline differences,
@@ -43,9 +43,9 @@ Files:
 
 ## Checks performed
 
-- 21 focused unit tests passed (contract, baseline separation, tool-pin gate,
+- 26 focused unit tests passed (contract, baseline separation, tool-pin gate,
   compose-isolation negatives and V0 preflight).
-- Full unit suite: 549 tests passed.
+- Full unit suite: 556 tests passed.
 - `python -m chakravyuh.adversarial_validation contract` passed.
 - `preflight --native --require-clean` at `c3dfff9` returned `READY` with Docker
   engine 28.4.0, cgroup/seccomp preflight, clean tracked source and the resolved
@@ -68,7 +68,14 @@ Files:
    corrected and tested so it cannot silently become the failed 50 rps G14
    profile.
 5. Source-clean semantics now distinguish tracked source changes from untracked
-   user files; the preflight reports the untracked count rather than hiding it.
+   user files; the preflight reports the untracked count and `source_state`
+   rather than hiding it.
+6. Compose port checks now reject absent host IPs and non-dict port forms, not
+   only explicit `0.0.0.0`.
+7. Zero-security metrics are restricted to `eq 0`; a loosened `lte 5` assertion
+   is rejected.
+8. Every F/A case now carries an explicit `positive_control.reachable`
+   assertion; F3/F4/F10/A5 were missing one.
 
 ## Retained limitations
 

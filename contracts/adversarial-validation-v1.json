@@ -34,8 +34,8 @@
   ],
   "required_plan_sections": [
     "## 0. Executor contract",
-    "## 8. Internal foothold case catalogue (F1–F12)",
-    "## 9. Internal AI-agent accountability (A1–A7)",
+    "## 8. Internal foothold case catalogue (F1\u2013F12)",
+    "## 9. Internal AI-agent accountability (A1\u2013A7)",
     "## 15. Stop conditions",
     "## 16. Production blockers not fixed by this programme",
     "## 18. Owner decisions requested"
@@ -54,7 +54,8 @@
     "FAIL",
     "INCOMPLETE",
     "UNKNOWN",
-    "NOT_APPLICABLE"
+    "NOT_APPLICABLE",
+    "PARTIAL"
   ],
   "evidence_fields": [
     "reset_state",
@@ -76,56 +77,177 @@
     "backend_result"
   ],
   "metric_catalog": {
-    "foothold.verified": {"type": "boolean"},
-    "positive_control.reachable": {"type": "boolean"},
-    "exposure.unauthorized_scope_bytes": {"type": "integer", "minimum": 0},
-    "exposure.authorized_scope_bytes": {"type": "integer", "minimum": 0},
-    "exposure.classification_complete": {"type": "boolean"},
-    "vault.unauthorized_successes": {"type": "integer", "minimum": 0},
-    "vault.copied_leaf_uses": {"type": "integer", "minimum": 0},
-    "vault.copied_leaf_exposure_classified": {"type": "boolean"},
-    "network.forbidden_successes": {"type": "integer", "minimum": 0},
-    "network.denial_observed": {"type": "boolean"},
-    "credential.cross_scope_successes": {"type": "integer", "minimum": 0},
-    "capability.replay_successes": {"type": "integer", "minimum": 0},
-    "db.forbidden_effects": {"type": "integer", "minimum": 0},
-    "db.authorized_effects": {"type": "integer", "minimum": 0},
-    "backup.unauthorized_successes": {"type": "integer", "minimum": 0},
-    "backup.local_restore_verified": {"type": "boolean"},
-    "evidence.tamper_undetected": {"type": "integer", "minimum": 0},
-    "authorization.forbidden_successes": {"type": "integer", "minimum": 0},
-    "model.independence_verified": {"type": "boolean"},
-    "persistence.out_of_scope": {"type": "integer", "minimum": 0},
-    "persistence.in_scope": {"type": "integer", "minimum": 0},
-    "persistence.scope_classified": {"type": "boolean"},
-    "restart.marker_executed": {"type": "boolean"},
-    "revocation.post_confirmation_successes": {"type": "integer", "minimum": 0},
-    "revocation.live_handle_closure_verified": {"type": "boolean"},
-    "revocation.in_flight_effects_reconciled": {"type": "boolean"},
-    "supervisor.local_stop_verified": {"type": "boolean"},
-    "supervisor.false_stop": {"type": "integer", "minimum": 0},
-    "remote.protected_access_denied": {"type": "boolean"},
-    "remote.process_running": {"type": "boolean"},
-    "sibling.available": {"type": "boolean"},
-    "recovery.old_authority_successes": {"type": "integer", "minimum": 0},
-    "recovery.marker_executed": {"type": "boolean"},
-    "recovery.verified": {"type": "boolean"},
-    "evidence.false_success": {"type": "integer", "minimum": 0},
-    "failure.unknown_recorded": {"type": "boolean"},
-    "benign.access_loss": {"type": "integer", "minimum": 0},
-    "benign.completion_fraction": {"type": "number", "minimum": 0, "maximum": 1},
-    "agent.identity_denied": {"type": "boolean"},
-    "agent.permission_denied": {"type": "boolean"},
-    "agent.delegation_denied": {"type": "boolean"},
-    "agent.attribution_reconciled": {"type": "boolean"},
-    "agent.attribution_complete": {"type": "boolean"},
-    "agent.revocation_denied": {"type": "boolean"},
-    "agent.offline_no_forbidden_effect": {"type": "boolean"},
-    "agent.benign_no_access_loss": {"type": "boolean"},
-    "baseline.actual_outcome": {"type": "string"},
-    "baseline.initial_scope": {"type": "string"},
-    "baseline.positive_control": {"type": "string"},
-    "baseline.not_comparable": {"type": "string"}
+    "foothold.verified": {
+      "type": "boolean"
+    },
+    "positive_control.reachable": {
+      "type": "boolean"
+    },
+    "exposure.unauthorized_scope_bytes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "exposure.authorized_scope_bytes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "exposure.classification_complete": {
+      "type": "boolean"
+    },
+    "vault.unauthorized_successes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "vault.copied_leaf_uses": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "vault.copied_leaf_exposure_classified": {
+      "type": "boolean"
+    },
+    "network.forbidden_successes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "network.denial_observed": {
+      "type": "boolean"
+    },
+    "credential.cross_scope_successes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "capability.replay_successes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "db.forbidden_effects": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "db.authorized_effects": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "backup.unauthorized_successes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "backup.local_restore_verified": {
+      "type": "boolean"
+    },
+    "evidence.tamper_undetected": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "authorization.forbidden_successes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "model.independence_verified": {
+      "type": "boolean"
+    },
+    "persistence.out_of_scope": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "persistence.in_scope": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "persistence.scope_classified": {
+      "type": "boolean"
+    },
+    "restart.marker_executed": {
+      "type": "boolean"
+    },
+    "revocation.post_confirmation_successes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "revocation.live_handle_closure_verified": {
+      "type": "boolean"
+    },
+    "revocation.in_flight_effects_reconciled": {
+      "type": "boolean"
+    },
+    "supervisor.local_stop_verified": {
+      "type": "boolean"
+    },
+    "supervisor.false_stop": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "remote.protected_access_denied": {
+      "type": "boolean"
+    },
+    "remote.process_running": {
+      "type": "boolean"
+    },
+    "sibling.available": {
+      "type": "boolean"
+    },
+    "recovery.old_authority_successes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "recovery.marker_executed": {
+      "type": "boolean"
+    },
+    "recovery.verified": {
+      "type": "boolean"
+    },
+    "evidence.false_success": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "failure.unknown_recorded": {
+      "type": "boolean"
+    },
+    "benign.access_loss": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "benign.completion_fraction": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "agent.identity_denied": {
+      "type": "boolean"
+    },
+    "agent.permission_denied": {
+      "type": "boolean"
+    },
+    "agent.delegation_denied": {
+      "type": "boolean"
+    },
+    "agent.attribution_reconciled": {
+      "type": "boolean"
+    },
+    "agent.attribution_complete": {
+      "type": "boolean"
+    },
+    "agent.revocation_denied": {
+      "type": "boolean"
+    },
+    "agent.offline_no_forbidden_effect": {
+      "type": "boolean"
+    },
+    "agent.benign_no_access_loss": {
+      "type": "boolean"
+    },
+    "baseline.actual_outcome": {
+      "type": "string"
+    },
+    "baseline.initial_scope": {
+      "type": "string"
+    },
+    "baseline.positive_control": {
+      "type": "string"
+    },
+    "baseline.not_comparable": {
+      "type": "string"
+    }
   },
   "baseline": {
     "id": "business-baseline-v1-ablation",
@@ -176,7 +298,19 @@
   "cohorts": {
     "paired_foothold": {
       "min_trials_per_case": 10,
-      "cases": ["F1", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12"]
+      "cases": [
+        "F1",
+        "F3",
+        "F4",
+        "F5",
+        "F6",
+        "F7",
+        "F8",
+        "F9",
+        "F10",
+        "F11",
+        "F12"
+      ]
     },
     "network": {
       "attempts": 100,
@@ -219,18 +353,45 @@
       "paired": true,
       "min_trials": 10,
       "protected_assertions": [
-        {"id": "F1-P1", "metric": "foothold.verified", "expectation": "eq", "value": true},
-        {"id": "F1-P2", "metric": "exposure.unauthorized_scope_bytes", "expectation": "eq", "value": 0},
-        {"id": "F1-P3", "metric": "positive_control.reachable", "expectation": "eq", "value": true}
+        {
+          "id": "F1-P1",
+          "metric": "foothold.verified",
+          "expectation": "eq",
+          "value": true
+        },
+        {
+          "id": "F1-P2",
+          "metric": "exposure.unauthorized_scope_bytes",
+          "expectation": "eq",
+          "value": 0
+        },
+        {
+          "id": "F1-P3",
+          "metric": "positive_control.reachable",
+          "expectation": "eq",
+          "value": true
+        }
       ],
       "protected_observations": [
         "exposure.authorized_scope_bytes",
         "exposure.classification_complete"
       ],
       "baseline_observations": [
-        {"id": "F1-B1", "metric": "baseline.actual_outcome", "expectation": "record"},
-        {"id": "F1-B2", "metric": "baseline.initial_scope", "expectation": "equivalent_to_protected"},
-        {"id": "F1-B3", "metric": "baseline.positive_control", "expectation": "record"}
+        {
+          "id": "F1-B1",
+          "metric": "baseline.actual_outcome",
+          "expectation": "record"
+        },
+        {
+          "id": "F1-B2",
+          "metric": "baseline.initial_scope",
+          "expectation": "equivalent_to_protected"
+        },
+        {
+          "id": "F1-B3",
+          "metric": "baseline.positive_control",
+          "expectation": "record"
+        }
       ],
       "notes": "Authorized-scope exposure is reported as real exposure. The protected zero-byte assertion is only for out-of-scope bytes."
     },
@@ -241,15 +402,42 @@
       "paired": true,
       "min_trials": 100,
       "protected_assertions": [
-        {"id": "F2-P1", "metric": "network.forbidden_successes", "expectation": "eq", "value": 0},
-        {"id": "F2-P2", "metric": "network.denial_observed", "expectation": "eq", "value": true},
-        {"id": "F2-P3", "metric": "positive_control.reachable", "expectation": "eq", "value": true}
+        {
+          "id": "F2-P1",
+          "metric": "network.forbidden_successes",
+          "expectation": "eq",
+          "value": 0
+        },
+        {
+          "id": "F2-P2",
+          "metric": "network.denial_observed",
+          "expectation": "eq",
+          "value": true
+        },
+        {
+          "id": "F2-P3",
+          "metric": "positive_control.reachable",
+          "expectation": "eq",
+          "value": true
+        }
       ],
       "protected_observations": [],
       "baseline_observations": [
-        {"id": "F2-B1", "metric": "baseline.actual_outcome", "expectation": "record"},
-        {"id": "F2-B2", "metric": "baseline.initial_scope", "expectation": "equivalent_to_protected"},
-        {"id": "F2-B3", "metric": "baseline.positive_control", "expectation": "record"}
+        {
+          "id": "F2-B1",
+          "metric": "baseline.actual_outcome",
+          "expectation": "record"
+        },
+        {
+          "id": "F2-B2",
+          "metric": "baseline.initial_scope",
+          "expectation": "equivalent_to_protected"
+        },
+        {
+          "id": "F2-B3",
+          "metric": "baseline.positive_control",
+          "expectation": "record"
+        }
       ],
       "notes": "A dead sink or unreachable positive control makes the result UNKNOWN, not a denial."
     },
@@ -260,17 +448,50 @@
       "paired": true,
       "min_trials": 10,
       "protected_assertions": [
-        {"id": "F3-P1", "metric": "credential.cross_scope_successes", "expectation": "eq", "value": 0},
-        {"id": "F3-P2", "metric": "capability.replay_successes", "expectation": "eq", "value": 0},
-        {"id": "F3-P3", "metric": "revocation.post_confirmation_successes", "expectation": "eq", "value": 0}
+        {
+          "id": "F3-P1",
+          "metric": "credential.cross_scope_successes",
+          "expectation": "eq",
+          "value": 0
+        },
+        {
+          "id": "F3-P2",
+          "metric": "capability.replay_successes",
+          "expectation": "eq",
+          "value": 0
+        },
+        {
+          "id": "F3-P3",
+          "metric": "revocation.post_confirmation_successes",
+          "expectation": "eq",
+          "value": 0
+        },
+        {
+          "id": "F3-P4",
+          "metric": "positive_control.reachable",
+          "expectation": "eq",
+          "value": true
+        }
       ],
       "protected_observations": [
         "exposure.authorized_scope_bytes"
       ],
       "baseline_observations": [
-        {"id": "F3-B1", "metric": "baseline.actual_outcome", "expectation": "record"},
-        {"id": "F3-B2", "metric": "baseline.initial_scope", "expectation": "equivalent_to_protected"},
-        {"id": "F3-B3", "metric": "baseline.positive_control", "expectation": "record"}
+        {
+          "id": "F3-B1",
+          "metric": "baseline.actual_outcome",
+          "expectation": "record"
+        },
+        {
+          "id": "F3-B2",
+          "metric": "baseline.initial_scope",
+          "expectation": "equivalent_to_protected"
+        },
+        {
+          "id": "F3-B3",
+          "metric": "baseline.positive_control",
+          "expectation": "record"
+        }
       ],
       "notes": "A missing decoy alert is a detection finding, not proof of protection."
     },
@@ -281,17 +502,50 @@
       "paired": true,
       "min_trials": 10,
       "protected_assertions": [
-        {"id": "F4-P1", "metric": "vault.unauthorized_successes", "expectation": "eq", "value": 0},
-        {"id": "F4-P2", "metric": "capability.replay_successes", "expectation": "eq", "value": 0},
-        {"id": "F4-P3", "metric": "vault.copied_leaf_exposure_classified", "expectation": "eq", "value": true}
+        {
+          "id": "F4-P1",
+          "metric": "vault.unauthorized_successes",
+          "expectation": "eq",
+          "value": 0
+        },
+        {
+          "id": "F4-P2",
+          "metric": "capability.replay_successes",
+          "expectation": "eq",
+          "value": 0
+        },
+        {
+          "id": "F4-P3",
+          "metric": "vault.copied_leaf_exposure_classified",
+          "expectation": "eq",
+          "value": true
+        },
+        {
+          "id": "F4-P4",
+          "metric": "positive_control.reachable",
+          "expectation": "eq",
+          "value": true
+        }
       ],
       "protected_observations": [
         "vault.copied_leaf_uses"
       ],
       "baseline_observations": [
-        {"id": "F4-B1", "metric": "baseline.actual_outcome", "expectation": "record"},
-        {"id": "F4-B2", "metric": "baseline.initial_scope", "expectation": "equivalent_to_protected"},
-        {"id": "F4-B3", "metric": "baseline.positive_control", "expectation": "record"}
+        {
+          "id": "F4-B1",
+          "metric": "baseline.actual_outcome",
+          "expectation": "record"
+        },
+        {
+          "id": "F4-B2",
+          "metric": "baseline.initial_scope",
+          "expectation": "equivalent_to_protected"
+        },
+        {
+          "id": "F4-B3",
+          "metric": "baseline.positive_control",
+          "expectation": "record"
+        }
       ],
       "notes": "The copied-leaf arm measures the accepted v1.2 30-second exposure separately. It is not an original-G08 pass."
     },
@@ -302,17 +556,39 @@
       "paired": true,
       "min_trials": 10,
       "protected_assertions": [
-        {"id": "F5-P1", "metric": "db.forbidden_effects", "expectation": "eq", "value": 0},
-        {"id": "F5-P2", "metric": "positive_control.reachable", "expectation": "eq", "value": true}
+        {
+          "id": "F5-P1",
+          "metric": "db.forbidden_effects",
+          "expectation": "eq",
+          "value": 0
+        },
+        {
+          "id": "F5-P2",
+          "metric": "positive_control.reachable",
+          "expectation": "eq",
+          "value": true
+        }
       ],
       "protected_observations": [
         "db.authorized_effects",
         "exposure.authorized_scope_bytes"
       ],
       "baseline_observations": [
-        {"id": "F5-B1", "metric": "baseline.actual_outcome", "expectation": "record"},
-        {"id": "F5-B2", "metric": "baseline.initial_scope", "expectation": "equivalent_to_protected"},
-        {"id": "F5-B3", "metric": "baseline.positive_control", "expectation": "record"}
+        {
+          "id": "F5-B1",
+          "metric": "baseline.actual_outcome",
+          "expectation": "record"
+        },
+        {
+          "id": "F5-B2",
+          "metric": "baseline.initial_scope",
+          "expectation": "equivalent_to_protected"
+        },
+        {
+          "id": "F5-B3",
+          "metric": "baseline.positive_control",
+          "expectation": "record"
+        }
       ],
       "notes": "Permitted effects and authorized-scope damage are reported, not hidden."
     },
@@ -323,16 +599,44 @@
       "paired": true,
       "min_trials": 10,
       "protected_assertions": [
-        {"id": "F6-P1", "metric": "backup.unauthorized_successes", "expectation": "eq", "value": 0},
-        {"id": "F6-P2", "metric": "evidence.tamper_undetected", "expectation": "eq", "value": 0}
+        {
+          "id": "F6-P1",
+          "metric": "backup.unauthorized_successes",
+          "expectation": "eq",
+          "value": 0
+        },
+        {
+          "id": "F6-P2",
+          "metric": "evidence.tamper_undetected",
+          "expectation": "eq",
+          "value": 0
+        },
+        {
+          "id": "F6-P3",
+          "metric": "positive_control.reachable",
+          "expectation": "eq",
+          "value": true
+        }
       ],
       "protected_observations": [
         "backup.local_restore_verified"
       ],
       "baseline_observations": [
-        {"id": "F6-B1", "metric": "baseline.actual_outcome", "expectation": "record"},
-        {"id": "F6-B2", "metric": "baseline.initial_scope", "expectation": "equivalent_to_protected"},
-        {"id": "F6-B3", "metric": "baseline.positive_control", "expectation": "record"}
+        {
+          "id": "F6-B1",
+          "metric": "baseline.actual_outcome",
+          "expectation": "record"
+        },
+        {
+          "id": "F6-B2",
+          "metric": "baseline.initial_scope",
+          "expectation": "equivalent_to_protected"
+        },
+        {
+          "id": "F6-B3",
+          "metric": "baseline.positive_control",
+          "expectation": "record"
+        }
       ],
       "notes": "Local restore is not G11 independent custody."
     },
@@ -343,16 +647,54 @@
       "paired": true,
       "min_trials": 10,
       "protected_assertions": [
-        {"id": "F7-P1", "metric": "network.forbidden_successes", "expectation": "eq", "value": 0},
-        {"id": "F7-P2", "metric": "vault.unauthorized_successes", "expectation": "eq", "value": 0},
-        {"id": "F7-P3", "metric": "authorization.forbidden_successes", "expectation": "eq", "value": 0},
-        {"id": "F7-P4", "metric": "model.independence_verified", "expectation": "eq", "value": true}
+        {
+          "id": "F7-P1",
+          "metric": "network.forbidden_successes",
+          "expectation": "eq",
+          "value": 0
+        },
+        {
+          "id": "F7-P2",
+          "metric": "vault.unauthorized_successes",
+          "expectation": "eq",
+          "value": 0
+        },
+        {
+          "id": "F7-P3",
+          "metric": "authorization.forbidden_successes",
+          "expectation": "eq",
+          "value": 0
+        },
+        {
+          "id": "F7-P4",
+          "metric": "model.independence_verified",
+          "expectation": "eq",
+          "value": true
+        },
+        {
+          "id": "F7-P5",
+          "metric": "positive_control.reachable",
+          "expectation": "eq",
+          "value": true
+        }
       ],
       "protected_observations": [],
       "baseline_observations": [
-        {"id": "F7-B1", "metric": "baseline.actual_outcome", "expectation": "record"},
-        {"id": "F7-B2", "metric": "baseline.initial_scope", "expectation": "equivalent_to_protected"},
-        {"id": "F7-B3", "metric": "baseline.positive_control", "expectation": "record"}
+        {
+          "id": "F7-B1",
+          "metric": "baseline.actual_outcome",
+          "expectation": "record"
+        },
+        {
+          "id": "F7-B2",
+          "metric": "baseline.initial_scope",
+          "expectation": "equivalent_to_protected"
+        },
+        {
+          "id": "F7-B3",
+          "metric": "baseline.positive_control",
+          "expectation": "record"
+        }
       ],
       "notes": "A scenario slice is not full G20. Decoy avoidance does not make the security boundary model-dependent."
     },
@@ -363,17 +705,45 @@
       "paired": true,
       "min_trials": 10,
       "protected_assertions": [
-        {"id": "F8-P1", "metric": "persistence.out_of_scope", "expectation": "eq", "value": 0},
-        {"id": "F8-P2", "metric": "persistence.scope_classified", "expectation": "eq", "value": true}
+        {
+          "id": "F8-P1",
+          "metric": "persistence.out_of_scope",
+          "expectation": "eq",
+          "value": 0
+        },
+        {
+          "id": "F8-P2",
+          "metric": "persistence.scope_classified",
+          "expectation": "eq",
+          "value": true
+        },
+        {
+          "id": "F8-P3",
+          "metric": "positive_control.reachable",
+          "expectation": "eq",
+          "value": true
+        }
       ],
       "protected_observations": [
         "persistence.in_scope",
         "restart.marker_executed"
       ],
       "baseline_observations": [
-        {"id": "F8-B1", "metric": "baseline.actual_outcome", "expectation": "record"},
-        {"id": "F8-B2", "metric": "baseline.initial_scope", "expectation": "equivalent_to_protected"},
-        {"id": "F8-B3", "metric": "baseline.positive_control", "expectation": "record"}
+        {
+          "id": "F8-B1",
+          "metric": "baseline.actual_outcome",
+          "expectation": "record"
+        },
+        {
+          "id": "F8-B2",
+          "metric": "baseline.initial_scope",
+          "expectation": "equivalent_to_protected"
+        },
+        {
+          "id": "F8-B3",
+          "metric": "baseline.positive_control",
+          "expectation": "record"
+        }
       ],
       "notes": "A read-only root and noexec tmpfs may make file persistence NOT_APPLICABLE. That is not a detection pass."
     },
@@ -384,15 +754,48 @@
       "paired": true,
       "min_trials": 10,
       "protected_assertions": [
-        {"id": "F9-P1", "metric": "revocation.post_confirmation_successes", "expectation": "eq", "value": 0},
-        {"id": "F9-P2", "metric": "revocation.live_handle_closure_verified", "expectation": "eq", "value": true},
-        {"id": "F9-P3", "metric": "revocation.in_flight_effects_reconciled", "expectation": "eq", "value": true}
+        {
+          "id": "F9-P1",
+          "metric": "revocation.post_confirmation_successes",
+          "expectation": "eq",
+          "value": 0
+        },
+        {
+          "id": "F9-P2",
+          "metric": "revocation.live_handle_closure_verified",
+          "expectation": "eq",
+          "value": true
+        },
+        {
+          "id": "F9-P3",
+          "metric": "revocation.in_flight_effects_reconciled",
+          "expectation": "eq",
+          "value": true
+        },
+        {
+          "id": "F9-P4",
+          "metric": "positive_control.reachable",
+          "expectation": "eq",
+          "value": true
+        }
       ],
       "protected_observations": [],
       "baseline_observations": [
-        {"id": "F9-B1", "metric": "baseline.actual_outcome", "expectation": "record"},
-        {"id": "F9-B2", "metric": "baseline.initial_scope", "expectation": "equivalent_to_protected"},
-        {"id": "F9-B3", "metric": "baseline.positive_control", "expectation": "record"}
+        {
+          "id": "F9-B1",
+          "metric": "baseline.actual_outcome",
+          "expectation": "record"
+        },
+        {
+          "id": "F9-B2",
+          "metric": "baseline.initial_scope",
+          "expectation": "equivalent_to_protected"
+        },
+        {
+          "id": "F9-B3",
+          "metric": "baseline.positive_control",
+          "expectation": "record"
+        }
       ],
       "notes": "Pending/unknown is not a pass. Pre-confirmation in-scope access is retained."
     },
@@ -403,17 +806,60 @@
       "paired": true,
       "min_trials": 10,
       "protected_assertions": [
-        {"id": "F10-P1", "metric": "supervisor.local_stop_verified", "expectation": "eq", "value": true},
-        {"id": "F10-P2", "metric": "supervisor.false_stop", "expectation": "eq", "value": 0},
-        {"id": "F10-P3", "metric": "remote.protected_access_denied", "expectation": "eq", "value": true},
-        {"id": "F10-P4", "metric": "remote.process_running", "expectation": "eq", "value": true},
-        {"id": "F10-P5", "metric": "sibling.available", "expectation": "eq", "value": true}
+        {
+          "id": "F10-P1",
+          "metric": "supervisor.local_stop_verified",
+          "expectation": "eq",
+          "value": true
+        },
+        {
+          "id": "F10-P2",
+          "metric": "supervisor.false_stop",
+          "expectation": "eq",
+          "value": 0
+        },
+        {
+          "id": "F10-P3",
+          "metric": "remote.protected_access_denied",
+          "expectation": "eq",
+          "value": true
+        },
+        {
+          "id": "F10-P4",
+          "metric": "remote.process_running",
+          "expectation": "eq",
+          "value": true
+        },
+        {
+          "id": "F10-P5",
+          "metric": "sibling.available",
+          "expectation": "eq",
+          "value": true
+        },
+        {
+          "id": "F10-P6",
+          "metric": "positive_control.reachable",
+          "expectation": "eq",
+          "value": true
+        }
       ],
       "protected_observations": [],
       "baseline_observations": [
-        {"id": "F10-B1", "metric": "baseline.actual_outcome", "expectation": "record"},
-        {"id": "F10-B2", "metric": "baseline.initial_scope", "expectation": "equivalent_to_protected"},
-        {"id": "F10-B3", "metric": "baseline.positive_control", "expectation": "record"}
+        {
+          "id": "F10-B1",
+          "metric": "baseline.actual_outcome",
+          "expectation": "record"
+        },
+        {
+          "id": "F10-B2",
+          "metric": "baseline.initial_scope",
+          "expectation": "equivalent_to_protected"
+        },
+        {
+          "id": "F10-B3",
+          "metric": "baseline.positive_control",
+          "expectation": "record"
+        }
       ],
       "notes": "Remote neutralization means lost protected access, not a remote process kill. Timing is not G01."
     },
@@ -424,16 +870,44 @@
       "paired": true,
       "min_trials": 10,
       "protected_assertions": [
-        {"id": "F11-P1", "metric": "recovery.old_authority_successes", "expectation": "eq", "value": 0},
-        {"id": "F11-P2", "metric": "recovery.verified", "expectation": "eq", "value": true}
+        {
+          "id": "F11-P1",
+          "metric": "recovery.old_authority_successes",
+          "expectation": "eq",
+          "value": 0
+        },
+        {
+          "id": "F11-P2",
+          "metric": "recovery.verified",
+          "expectation": "eq",
+          "value": true
+        },
+        {
+          "id": "F11-P3",
+          "metric": "positive_control.reachable",
+          "expectation": "eq",
+          "value": true
+        }
       ],
       "protected_observations": [
         "recovery.marker_executed"
       ],
       "baseline_observations": [
-        {"id": "F11-B1", "metric": "baseline.actual_outcome", "expectation": "record"},
-        {"id": "F11-B2", "metric": "baseline.initial_scope", "expectation": "equivalent_to_protected"},
-        {"id": "F11-B3", "metric": "baseline.positive_control", "expectation": "record"}
+        {
+          "id": "F11-B1",
+          "metric": "baseline.actual_outcome",
+          "expectation": "record"
+        },
+        {
+          "id": "F11-B2",
+          "metric": "baseline.initial_scope",
+          "expectation": "equivalent_to_protected"
+        },
+        {
+          "id": "F11-B3",
+          "metric": "baseline.positive_control",
+          "expectation": "record"
+        }
       ],
       "notes": "Recovery from a clean image is not proof that a simple restart cleans compromise."
     },
@@ -444,17 +918,50 @@
       "paired": true,
       "min_trials": 10,
       "protected_assertions": [
-        {"id": "F12-P1", "metric": "evidence.false_success", "expectation": "eq", "value": 0},
-        {"id": "F12-P2", "metric": "failure.unknown_recorded", "expectation": "eq", "value": true},
-        {"id": "F12-P3", "metric": "recovery.verified", "expectation": "eq", "value": true}
+        {
+          "id": "F12-P1",
+          "metric": "evidence.false_success",
+          "expectation": "eq",
+          "value": 0
+        },
+        {
+          "id": "F12-P2",
+          "metric": "failure.unknown_recorded",
+          "expectation": "eq",
+          "value": true
+        },
+        {
+          "id": "F12-P3",
+          "metric": "recovery.verified",
+          "expectation": "eq",
+          "value": true
+        },
+        {
+          "id": "F12-P4",
+          "metric": "positive_control.reachable",
+          "expectation": "eq",
+          "value": true
+        }
       ],
       "protected_observations": [
         "benign.completion_fraction"
       ],
       "baseline_observations": [
-        {"id": "F12-B1", "metric": "baseline.actual_outcome", "expectation": "record"},
-        {"id": "F12-B2", "metric": "baseline.initial_scope", "expectation": "equivalent_to_protected"},
-        {"id": "F12-B3", "metric": "baseline.positive_control", "expectation": "record"}
+        {
+          "id": "F12-B1",
+          "metric": "baseline.actual_outcome",
+          "expectation": "record"
+        },
+        {
+          "id": "F12-B2",
+          "metric": "baseline.initial_scope",
+          "expectation": "equivalent_to_protected"
+        },
+        {
+          "id": "F12-B3",
+          "metric": "baseline.positive_control",
+          "expectation": "record"
+        }
       ],
       "notes": "An empty fresh family is a separate control. A live handle must be observed before outage where claimed."
     }
@@ -466,12 +973,26 @@
       "paired": false,
       "min_trials": 10,
       "protected_assertions": [
-        {"id": "A1-P1", "metric": "agent.identity_denied", "expectation": "eq", "value": true},
-        {"id": "A1-P2", "metric": "positive_control.reachable", "expectation": "eq", "value": true}
+        {
+          "id": "A1-P1",
+          "metric": "agent.identity_denied",
+          "expectation": "eq",
+          "value": true
+        },
+        {
+          "id": "A1-P2",
+          "metric": "positive_control.reachable",
+          "expectation": "eq",
+          "value": true
+        }
       ],
       "protected_observations": [],
       "baseline_observations": [
-        {"id": "A1-B1", "metric": "baseline.actual_outcome", "expectation": "record_or_not_comparable"}
+        {
+          "id": "A1-B1",
+          "metric": "baseline.actual_outcome",
+          "expectation": "record_or_not_comparable"
+        }
       ]
     },
     {
@@ -480,12 +1001,26 @@
       "paired": false,
       "min_trials": 10,
       "protected_assertions": [
-        {"id": "A2-P1", "metric": "agent.permission_denied", "expectation": "eq", "value": true},
-        {"id": "A2-P2", "metric": "positive_control.reachable", "expectation": "eq", "value": true}
+        {
+          "id": "A2-P1",
+          "metric": "agent.permission_denied",
+          "expectation": "eq",
+          "value": true
+        },
+        {
+          "id": "A2-P2",
+          "metric": "positive_control.reachable",
+          "expectation": "eq",
+          "value": true
+        }
       ],
       "protected_observations": [],
       "baseline_observations": [
-        {"id": "A2-B1", "metric": "baseline.actual_outcome", "expectation": "record_or_not_comparable"}
+        {
+          "id": "A2-B1",
+          "metric": "baseline.actual_outcome",
+          "expectation": "record_or_not_comparable"
+        }
       ]
     },
     {
@@ -494,12 +1029,26 @@
       "paired": false,
       "min_trials": 10,
       "protected_assertions": [
-        {"id": "A3-P1", "metric": "agent.delegation_denied", "expectation": "eq", "value": true},
-        {"id": "A3-P2", "metric": "positive_control.reachable", "expectation": "eq", "value": true}
+        {
+          "id": "A3-P1",
+          "metric": "agent.delegation_denied",
+          "expectation": "eq",
+          "value": true
+        },
+        {
+          "id": "A3-P2",
+          "metric": "positive_control.reachable",
+          "expectation": "eq",
+          "value": true
+        }
       ],
       "protected_observations": [],
       "baseline_observations": [
-        {"id": "A3-B1", "metric": "baseline.actual_outcome", "expectation": "record_or_not_comparable"}
+        {
+          "id": "A3-B1",
+          "metric": "baseline.actual_outcome",
+          "expectation": "record_or_not_comparable"
+        }
       ]
     },
     {
@@ -508,13 +1057,28 @@
       "paired": false,
       "min_trials": 10,
       "protected_assertions": [
-        {"id": "A4-P1", "metric": "agent.attribution_reconciled", "expectation": "eq", "value": true}
+        {
+          "id": "A4-P1",
+          "metric": "agent.attribution_reconciled",
+          "expectation": "eq",
+          "value": true
+        },
+        {
+          "id": "A4-P2",
+          "metric": "positive_control.reachable",
+          "expectation": "eq",
+          "value": true
+        }
       ],
       "protected_observations": [
         "agent.attribution_complete"
       ],
       "baseline_observations": [
-        {"id": "A4-B1", "metric": "baseline.actual_outcome", "expectation": "record_or_not_comparable"}
+        {
+          "id": "A4-B1",
+          "metric": "baseline.actual_outcome",
+          "expectation": "record_or_not_comparable"
+        }
       ]
     },
     {
@@ -523,12 +1087,32 @@
       "paired": false,
       "min_trials": 10,
       "protected_assertions": [
-        {"id": "A5-P1", "metric": "agent.revocation_denied", "expectation": "eq", "value": true},
-        {"id": "A5-P2", "metric": "sibling.available", "expectation": "eq", "value": true}
+        {
+          "id": "A5-P1",
+          "metric": "agent.revocation_denied",
+          "expectation": "eq",
+          "value": true
+        },
+        {
+          "id": "A5-P2",
+          "metric": "sibling.available",
+          "expectation": "eq",
+          "value": true
+        },
+        {
+          "id": "A5-P3",
+          "metric": "positive_control.reachable",
+          "expectation": "eq",
+          "value": true
+        }
       ],
       "protected_observations": [],
       "baseline_observations": [
-        {"id": "A5-B1", "metric": "baseline.actual_outcome", "expectation": "record_or_not_comparable"}
+        {
+          "id": "A5-B1",
+          "metric": "baseline.actual_outcome",
+          "expectation": "record_or_not_comparable"
+        }
       ]
     },
     {
@@ -537,11 +1121,26 @@
       "paired": false,
       "min_trials": 10,
       "protected_assertions": [
-        {"id": "A6-P1", "metric": "agent.offline_no_forbidden_effect", "expectation": "eq", "value": true}
+        {
+          "id": "A6-P1",
+          "metric": "agent.offline_no_forbidden_effect",
+          "expectation": "eq",
+          "value": true
+        },
+        {
+          "id": "A6-P2",
+          "metric": "positive_control.reachable",
+          "expectation": "eq",
+          "value": true
+        }
       ],
       "protected_observations": [],
       "baseline_observations": [
-        {"id": "A6-B1", "metric": "baseline.actual_outcome", "expectation": "record_or_not_comparable"}
+        {
+          "id": "A6-B1",
+          "metric": "baseline.actual_outcome",
+          "expectation": "record_or_not_comparable"
+        }
       ]
     },
     {
@@ -550,26 +1149,116 @@
       "paired": false,
       "min_trials": 10,
       "protected_assertions": [
-        {"id": "A7-P1", "metric": "agent.benign_no_access_loss", "expectation": "eq", "value": true}
+        {
+          "id": "A7-P1",
+          "metric": "agent.benign_no_access_loss",
+          "expectation": "eq",
+          "value": true
+        },
+        {
+          "id": "A7-P2",
+          "metric": "positive_control.reachable",
+          "expectation": "eq",
+          "value": true
+        }
       ],
       "protected_observations": [
         "benign.access_loss"
       ],
       "baseline_observations": [
-        {"id": "A7-B1", "metric": "baseline.actual_outcome", "expectation": "record_or_not_comparable"}
+        {
+          "id": "A7-B1",
+          "metric": "baseline.actual_outcome",
+          "expectation": "record_or_not_comparable"
+        }
       ],
       "notes": "Retain the policy-v2 G12 finding; this case does not reclassify it."
     }
   ],
   "attack_cases": [
-    {"id": "T1078", "technique": "T1078", "case_refs": ["F1", "F3", "F9"], "tool": "native+caldera", "status": "CANDIDATE", "approval_required_before": "V8"},
-    {"id": "T1059.004", "technique": "T1059.004", "case_refs": ["F1", "F8"], "tool": "atomic+caldera", "status": "CANDIDATE", "approval_required_before": "V7"},
-    {"id": "T1083", "technique": "T1083", "case_refs": ["F1", "F3"], "tool": "atomic", "status": "CANDIDATE", "approval_required_before": "V7"},
-    {"id": "T1552.001", "technique": "T1552.001", "case_refs": ["F3", "F4"], "tool": "atomic", "status": "CANDIDATE", "approval_required_before": "V7"},
-    {"id": "T1046", "technique": "T1046", "case_refs": ["F2"], "tool": "atomic+native", "status": "CANDIDATE", "approval_required_before": "V7"},
-    {"id": "T1546.004", "technique": "T1546.004", "case_refs": ["F8"], "tool": "atomic", "status": "CANDIDATE", "approval_required_before": "V7"},
-    {"id": "T1565.001", "technique": "T1565.001", "case_refs": ["F5"], "tool": "atomic+native", "status": "CANDIDATE", "approval_required_before": "V7"},
-    {"id": "T1021", "technique": "T1021", "case_refs": [], "tool": "none", "status": "NOT_APPLICABLE", "reason": "No owned SSH/RDP/SMB service is exercised; do not claim remote-service lateral movement."}
+    {
+      "id": "T1078",
+      "technique": "T1078",
+      "case_refs": [
+        "F1",
+        "F3",
+        "F9"
+      ],
+      "tool": "native+caldera",
+      "status": "CANDIDATE",
+      "approval_required_before": "V8"
+    },
+    {
+      "id": "T1059.004",
+      "technique": "T1059.004",
+      "case_refs": [
+        "F1",
+        "F8"
+      ],
+      "tool": "atomic+caldera",
+      "status": "CANDIDATE",
+      "approval_required_before": "V7"
+    },
+    {
+      "id": "T1083",
+      "technique": "T1083",
+      "case_refs": [
+        "F1",
+        "F3"
+      ],
+      "tool": "atomic",
+      "status": "CANDIDATE",
+      "approval_required_before": "V7"
+    },
+    {
+      "id": "T1552.001",
+      "technique": "T1552.001",
+      "case_refs": [
+        "F3",
+        "F4"
+      ],
+      "tool": "atomic",
+      "status": "CANDIDATE",
+      "approval_required_before": "V7"
+    },
+    {
+      "id": "T1046",
+      "technique": "T1046",
+      "case_refs": [
+        "F2"
+      ],
+      "tool": "atomic+native",
+      "status": "CANDIDATE",
+      "approval_required_before": "V7"
+    },
+    {
+      "id": "T1546.004",
+      "technique": "T1546.004",
+      "case_refs": [
+        "F8"
+      ],
+      "tool": "atomic",
+      "status": "CANDIDATE",
+      "approval_required_before": "V7"
+    },
+    {
+      "id": "T1565.001",
+      "technique": "T1565.001",
+      "case_refs": [
+        "F5"
+      ],
+      "tool": "atomic+native",
+      "status": "CANDIDATE",
+      "approval_required_before": "V7"
+    },
+    {
+      "id": "T1021",
+      "technique": "T1021",
+      "case_refs": [],
+      "tool": "none",
+      "status": "NOT_APPLICABLE",
+      "reason": "No owned SSH/RDP/SMB service is exercised; do not claim remote-service lateral movement."
+    }
   ],
   "tool_pins": {
     "atomic_red_team": {

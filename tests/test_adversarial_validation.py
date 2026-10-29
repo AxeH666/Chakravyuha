@@ -57,6 +57,14 @@ class ContractTests(unittest.TestCase):
             for metric in case["protected_observations"]:
                 self.assertFalse(metric.startswith("baseline."), case["id"])
 
+    def test_every_case_has_a_reachable_positive_control(self):
+        for case in self.contract["cases"] + self.contract["agent_cases"]:
+            metrics = [item["metric"] for item in case["protected_assertions"]]
+            self.assertIn("positive_control.reachable", metrics, case["id"])
+
+    def test_contract_includes_programme_partial_verdict(self):
+        self.assertIn("PARTIAL", self.contract["verdicts"])
+
     def test_tool_pins_are_not_approved_or_run_at_v0(self):
         for name, pin in self.contract["tool_pins"].items():
             self.assertEqual(pin["status"], "NOT_APPROVED", name)
@@ -122,6 +130,14 @@ class ContractTests(unittest.TestCase):
         with self.assertRaises(ContractError):
             load_contract(self.write_contract(value))
 
+    def test_contract_rejects_loosened_zero_metric(self):
+        value = copy.deepcopy(self.contract)
+        case = next(item for item in value["cases"] if item["id"] == "F1")
+        assertion = next(item for item in case["protected_assertions"] if item["id"] == "F1-P2")
+        assertion.update({"expectation": "lte", "value": 5})
+        with self.assertRaises(ContractError):
+            load_contract(self.write_contract(value))
+
 
 def service(**overrides):
     value = {
@@ -162,6 +178,18 @@ class ComposeIsolationTests(unittest.TestCase):
     def test_public_port_is_rejected(self):
         config = compose_config()
         config["services"]["business-a"]["ports"] = [{"host_ip": "0.0.0.0", "published": "19451", "target": 8443}]
+        with self.assertRaises(ContractError):
+            validate_compose_config(config)
+
+    def test_absent_host_ip_is_rejected(self):
+        config = compose_config()
+        config["services"]["business-a"]["ports"] = [{"published": "19451", "target": 8443}]
+        with self.assertRaises(ContractError):
+            validate_compose_config(config)
+
+    def test_string_port_form_is_rejected(self):
+        config = compose_config()
+        config["services"]["business-a"]["ports"] = ["19451:8443"]
         with self.assertRaises(ContractError):
             validate_compose_config(config)
 

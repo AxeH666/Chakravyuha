@@ -34,6 +34,16 @@ EVIDENCE_FIELDS = [
 ]
 BASELINE_EXPECTATIONS = {"record", "equivalent_to_protected", "record_or_not_comparable"}
 ASSERTION_EXPECTATIONS = {"eq", "gte", "lte"}
+ZERO_METRICS = {
+    "exposure.unauthorized_scope_bytes", "network.forbidden_successes",
+    "vault.unauthorized_successes", "capability.replay_successes",
+    "credential.cross_scope_successes", "db.forbidden_effects",
+    "backup.unauthorized_successes", "evidence.tamper_undetected",
+    "authorization.forbidden_successes", "persistence.out_of_scope",
+    "revocation.post_confirmation_successes", "supervisor.false_stop",
+    "recovery.old_authority_successes", "evidence.false_success",
+    "benign.access_loss",
+}
 HEX = re.compile(r"[0-9a-f]{7,40}\Z")
 
 
@@ -92,6 +102,9 @@ def _assertion(entry: object, metrics: dict, *, case_id: str) -> None:
     value = item.get("value")
     spec = mapping(metrics[metric], "metric specification")
     kind = text(spec.get("type"), "metric type")
+    if metric in ZERO_METRICS:
+        require(expectation == "eq" and type(value) is int and value == 0,
+                "zero metric assertion")
     if kind == "boolean":
         require(expectation == "eq" and type(value) is bool, "boolean assertion")
     elif kind == "integer":
@@ -187,7 +200,7 @@ def load_contract(path: Path = CONTRACT_PATH, source_root: Path = ROOT) -> dict:
     plan_text = plan.read_text()
     for section in listing(contract.get("required_plan_sections"), "required plan sections"):
         require(text(section, "plan section") in plan_text, "required plan section")
-    require(set(contract.get("verdicts", [])) == set(("PASS", "FAIL", "INCOMPLETE", "UNKNOWN", "NOT_APPLICABLE")),
+    require(set(contract.get("verdicts", [])) == set(("PASS", "FAIL", "INCOMPLETE", "UNKNOWN", "NOT_APPLICABLE", "PARTIAL")),
             "verdict vocabulary")
     require(contract.get("evidence_fields") == EVIDENCE_FIELDS, "evidence fields")
     metrics = mapping(contract.get("metric_catalog"), "metric catalog")
@@ -312,8 +325,8 @@ def validate_compose_config(config: dict) -> None:
             require(source not in {"/", "/var/run", "/etc", "/root", "/home"}, f"service {name} host mount")
             require("docker.sock" not in str(source), f"service {name} Docker socket")
         for port in service.get("ports", []) or []:
-            if isinstance(port, dict):
-                require(port.get("host_ip") in (None, "127.0.0.1"), f"service {name} public port")
+            require(isinstance(port, dict), f"service {name} port form")
+            require(port.get("host_ip") == "127.0.0.1", f"service {name} public port")
         require(not service.get("devices"), f"service {name} host device")
 
     for name in ("business-a", "business-b"):
@@ -413,10 +426,12 @@ def preflight(*, native: bool = False, require_clean: bool = False,
     all_status = _git(source_root, "status", "--porcelain")
     checks.append({"name": "source_revision", "ok": revision is not None,
                    "detail": revision[:12] if revision else "unknown"})
+    git_available = tracked_status is not None
     clean = tracked_status == ""
     untracked = sum(1 for line in (all_status or "").splitlines() if line.startswith("?? "))
-    checks.append({"name": "source_clean", "ok": clean or not require_clean,
-                   "detail": "tracked source clean" if clean else "tracked source dirty"})
+    checks.append({"name": "source_clean", "ok": git_available and (clean or not require_clean),
+                   "detail": ("tracked source clean" if clean else "tracked source dirty") if git_available
+                   else "git status unavailable"})
     if native:
         require(os.getuid() != 0, "non-root execution")
         try:
@@ -445,6 +460,7 @@ def preflight(*, native: bool = False, require_clean: bool = False,
         "native": native,
         "source_revision": revision,
         "source_clean": clean,
+        "source_state": "clean" if clean else ("dirty" if tracked_status is not None else "unknown"),
         "untracked_count": untracked,
         "contract_sha256": hashlib.sha256(contract_path.read_bytes()).hexdigest(),
         "case_counts": {
