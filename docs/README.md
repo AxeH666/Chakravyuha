@@ -7,6 +7,7 @@
 | `docs/performance/r1-readiness.md` | Registered-operation cleanup, native failure/reconciliation proof and review status |
 | `docs/performance/r2-readiness.md` | Closed credential-history archive, component-native lifecycle proof, retained HTTP/integration failures and review status |
 | `docs/performance/r3-readiness.md` | Three native restores, corrected-source 7,200 comparison, retained startup failure and recovery/rollback gaps |
+| `docs/performance/r4-readiness.md` | Capacity correction, 500-session outcome, CPU/latency envelope, retained resource-outage/503/clock failures and the post-merge failure ledger |
 | `AGENTS.md` and the two v1.0 specification files | Binding source documents; do not silently edit or weaken |
 | `CHAKRAVYUH_Execution_Amendment_v1.1.md` | EA-01 owner authorization to continue with documented limitations; does not alter v1.0 test targets |
 | `IMPLEMENTATION_PLAN.md` | Component sequence, current implementation/review/test ledger and architecture; update with each PR |

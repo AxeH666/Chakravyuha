@@ -1,7 +1,7 @@
 # R3 — recovery and reusable-credential qualification
 
-28 October 2026. **Merged as PR58 / `fb3003f` after designated exact-head READY
-review at `456ea1a`.**
+28 October 2026. **Merged as [PR58](https://github.com/AxeH666/Chakravyuha/pull/58)
+/ `fb3003f` after designated exact-head READY review at `456ea1a`.**
 The three native restores pass, and the corrected-source matched 7,200-attempt
 comparison completes. The live family-transit leaf/ambiguous-intent closure,
 the safe rollback to the one-use implementation, independent custody and
