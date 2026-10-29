@@ -201,8 +201,13 @@ class CredentialManager(Inventory):
         retired = 0
         entries = sorted(self.entries.items(), key=lambda item: item[1]['key'] != needed_key)
         for handle, entry in entries:
-            if entry['key'] == needed_key:
-                continue  # Never evict the exact context this request needs.
+            # Under pressure, never evict the exact *live* context this request
+            # needs. The normal refresh path must still retire a needed entry
+            # that is expired/obsolete/closed, or single-context churn would
+            # accumulate rows until the 128-handle bound wedges every family.
+            if (entry['key'] == needed_key and pressure
+                    and now < entry['eligible_until'] and states.get(handle) != 'closed'):
+                continue
             obsolete = entry['key'][0] == identity['family'] and entry['key'][1] != identity['epoch']
             # Under family pressure an idle (no active lease) leaf may be
             # retired even inside its TTL: the family remains active and a
