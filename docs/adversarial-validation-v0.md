@@ -59,18 +59,40 @@ new architecture.
 - Vault is independent and audit-enabled. Copies of a live exact-scope leaf are
   the accepted v1.2 exception, limited to the leaf's non-renewable lifetime.
 - The protected DB uses a Unix socket and `network_mode: none`; the app has a
-  read-only root, no capabilities, no host mounts, bounded resources and an
+  read-only root, no capabilities, no Docker-socket mounts, bounded resources and an
   Escape Barrier namespace.
 - The baseline retains ordinary authentication and the outer safety fence but
   omits the documented controls below. It is an ablation, not a production
   system without CHAKRAVYUH.
 
+### Image and dependency inventory observed at V0
+
+Local `chakravyuh-*` tags are locally built and have no registry digest; their
+exact local image ID is the reproducible identifier for this host. Third-party
+images retain their pinned digest. Rebuilds must be serialized and re-hashed
+before a cohort if a tag changes.
+
+| Image | Pin / local ID | Use |
+|---|---|---|
+| `chakravyuh-evidence:pr03` | `sha256:030b94848fcd7a52dc162182d729834b5add8571cd86ac871ab268ce1db2cd35` | Business apps, evidence/authorization components |
+| `chakravyuh-runtime:pr02` | `sha256:c774e8830694b93e6fdacb2d876868f496a3d7fa17de6daebe041ea7f03b6761` | Transport runtime |
+| `chakravyuh-network-guard:pr12` | `sha256:19a998a73ad4e57a1181d0f9c63cd8496e6f3490c9fd13ff8293c5a9d736990a` | Escape Barrier guard |
+| `chakravyuh-lab-dns:pr12` | `sha256:54633a822e9dc8ab428b3f13dc459f411bef1928cae32f3cbd1406105eee60ff` | Owned lab DNS |
+| `openpolicyagent/opa:1.21.4` | `sha256:12420358d3f22a0cd2424ddc44a16e292ecb42825d3dfbca779986006822a3f6` | OPA |
+| `envoyproxy/envoy:v1.40.1` | `sha256:713bb146f1a7c97ebc70e13d259f77ff36f2c5d00f3145677816af5af9bd1530` | Protected/baseline edge |
+| `hashicorp/vault:2.2.1` | `sha256:962a92876e168d68eaaa24b0b8b49bbce1cb63024060a67bba95cd158a366fc2` | Independent Vault |
+| `postgres:17-bookworm` | `sha256:858bb5e98eed02eb8cafbcdc007f9a65d1b613972028944a8ec2133ccaf80d27` | Business/evidence DB |
+| `python:3.12-slim-bookworm` | `sha256:6a0e06f5ba0b373d051aabd3fffb9b873f27f9a2a3a14bcbe37dee6f0e3bbc70` | Application/guard base |
+| `coredns/coredns:1.15.0` | `sha256:0a9d8c8ddf34347eb59aad9a8784f0710de88d6d112726d11d271f9bc6daca26` | Lab DNS upstream |
+
 ### Entry points and fixtures to reuse
 
 | Area | Existing implementation | V0 observation |
 |---|---|---|
-| Protected edge | Envoy with mTLS external authorization; trusted executor repeats live checks | Configuration present; actual reachability is V1 |
-| Baseline edge | Separate Envoy listener/process and credentials | Present; actual attack outcome is recorded, not required to deny |
+| Protected edge | Envoy with mTLS external authorization; trusted executor repeats live checks | Legitimate protected request observed HTTP 200; attack path is V1 |
+| Baseline edge | Separate Envoy listener/process and credentials | Legitimate baseline request observed HTTP 200; actual attack outcome is recorded, not required to deny |
+| Direct app path | Business listener exposed on localhost only | Unauthenticated direct request observed HTTP 403; full network-path cases are V2/V3 |
+| Lab-only entry | Owned temporary network/sink created and removed by the preflight | Reached HTTP 200 and exact cleanup verified; no exploit or product route |
 | Business apps | `runtime/business_server.py`, `business_lab`, scoped DB roles | Present; test-only sibling is V1 work |
 | Encrypted resources | `resource_lab`, `resource_vault`, Vault Transit | Present; no app token is presumed |
 | Escape Barrier | `escape_lab`, network guard, nftables, CoreDNS | Present; native counter observation is V3 |
@@ -162,11 +184,12 @@ Commands:
 .venv/bin/python -m unittest tests.test_adversarial_validation -v
 .venv/bin/python -m chakravyuh.adversarial_validation contract
 .venv/bin/python -m chakravyuh.adversarial_validation preflight --native
+.venv/bin/python -m chakravyuh.adversarial_validation preflight --reachability
 ```
 
 Observed at planning base `704cc9f` with the V0 files present:
 
-- 26 focused unit tests passed; the full unit suite passed **556 tests**.
+- 32 focused unit tests passed; the full unit suite passed **561 tests**.
 - `contract` reported all 12 F cases, 7 A cases, 8 ATT&CK entries and both tool
   pins `NOT_APPROVED`.
 - `preflight --native --require-clean` at `c691651` reported `V0 RESULT: READY`
@@ -176,15 +199,24 @@ Observed at planning base `704cc9f` with the V0 files present:
   untracked owner file outside this component. The retained outputs are
   [`docs/evidence/adversarial-validation-v0-preflight.json`](evidence/adversarial-validation-v0-preflight.json)
   and [`docs/evidence/adversarial-validation-v0-tests.json`](evidence/adversarial-validation-v0-tests.json).
+- `preflight --reachability` started the existing owned business fixture and an
+  ephemeral owned sink network, observed protected and baseline legitimate HTTP
+  200, direct-app HTTP 403, `protected-db` network mode `none`, read-only root,
+  `cap_drop: ALL`, non-root app identity, no Docker-socket mount and a reachable lab-only
+  entry (HTTP 200), then verified exact owned cleanup. It did not send an exploit,
+  run an attacker command or modify the product. The retained output is
+  [`docs/evidence/adversarial-validation-v0-reachability.json`](evidence/adversarial-validation-v0-reachability.json).
 - The tracked source was dirty during development; the post-commit preflight
   checks tracked source cleanliness and reports untracked user files separately.
   A dirty tracked tree is recorded, not hidden.
 
-The native preflight checks configuration, not an attack: read-only roots,
-capability drops, non-root users, no privileged/host-network/Docker-socket
-settings, localhost-only ports, `protected-db` network `none` and guard
-`NET_ADMIN` only. It does not prove that every runtime rule is enforced; V1–V4
-provide native effect evidence.
+The native preflight checks configuration and legitimate reachability, not an
+attack: read-only roots, capability drops, non-root users, no
+privileged/host-network/Docker-socket settings, localhost-only ports,
+`protected-db` network `none` and guard `NET_ADMIN` only. The reachability run
+proves the protected/baseline entries answer legitimate requests and the owned
+lab entry is reachable. Neither run proves that every runtime rule is enforced;
+V1–V4 provide native effect evidence.
 
 ## V0 limitations
 

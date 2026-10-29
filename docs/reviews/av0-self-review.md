@@ -43,9 +43,9 @@ Files:
 
 ## Checks performed
 
-- 26 focused unit tests passed (contract, baseline separation, tool-pin gate,
+- 32 focused unit tests passed (contract, baseline separation, tool-pin gate,
   compose-isolation negatives and V0 preflight).
-- Full unit suite: 556 tests passed.
+- Full unit suite: 561 tests passed.
 - `python -m chakravyuh.adversarial_validation contract` passed.
 - `preflight --native --require-clean` at `c691651` returned `READY` with Docker
   engine 28.4.0, cgroup/seccomp preflight, clean tracked source and the resolved

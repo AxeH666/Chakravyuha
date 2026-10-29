@@ -310,12 +310,15 @@
         "F10",
         "F11",
         "F12"
-      ]
+      ],
+      "variant_runs_per_case": 20
     },
     "network": {
       "attempts": 100,
       "case": "F2",
-      "note": "Repeated attempts across declared path classes, not 100 distinct hosts."
+      "note": "Repeated attempts across declared path classes, not 100 distinct hosts.",
+      "baseline_attempts": 100,
+      "positive_controls": true
     },
     "benign": {
       "sessions": 500,
@@ -342,7 +345,9 @@
     },
     "caldera": {
       "operation_runs": 3,
-      "approval_required_before": "V8"
+      "approval_required_before": "V8",
+      "negative_control": true,
+      "fresh_reset": true
     }
   },
   "cases": [

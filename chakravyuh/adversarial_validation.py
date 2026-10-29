@@ -16,6 +16,8 @@ import os
 import re
 import subprocess
 import sys
+import time
+import uuid
 from pathlib import Path
 
 from chakravyuh.acceptance import EvidenceError, read_json
@@ -227,9 +229,14 @@ def load_contract(path: Path = CONTRACT_PATH, source_root: Path = ROOT) -> dict:
     paired = mapping(cohorts.get("paired_foothold"), "paired cohort")
     require(integer(paired.get("min_trials_per_case"), "paired minimum trials", 1) == 10,
             "paired minimum trials")
+    require(integer(paired.get("variant_runs_per_case"), "paired variant runs", 1) == 20,
+            "paired variant runs")
     require(set(paired.get("cases", [])) == CASE_IDS - {"F2"}, "paired case list")
     network = mapping(cohorts.get("network"), "network cohort")
     require(integer(network.get("attempts"), "network attempts", 1) == 100, "network attempts")
+    require(integer(network.get("baseline_attempts"), "network baseline attempts", 1) == 100,
+            "network baseline attempts")
+    require(network.get("positive_controls") is True, "network positive controls")
     require(network.get("case") == "F2", "network case")
     benign = mapping(cohorts.get("benign"), "benign cohort")
     require(integer(benign.get("sessions"), "benign sessions", 1) == 500, "benign sessions")
@@ -256,6 +263,8 @@ def load_contract(path: Path = CONTRACT_PATH, source_root: Path = ROOT) -> dict:
     require(atomic.get("approval_required_before") == "V7", "atomic approval stage")
     caldera = mapping(cohorts.get("caldera"), "caldera cohort")
     require(integer(caldera.get("operation_runs"), "caldera runs", 1) == 3, "caldera runs")
+    require(caldera.get("negative_control") is True, "caldera negative control")
+    require(caldera.get("fresh_reset") is True, "caldera fresh reset")
     require(caldera.get("approval_required_before") == "V8", "caldera approval stage")
 
     case_ids = set()
@@ -328,6 +337,8 @@ def validate_compose_config(config: dict) -> None:
             require(isinstance(port, dict), f"service {name} port form")
             require(port.get("host_ip") == "127.0.0.1", f"service {name} public port")
         require(not service.get("devices"), f"service {name} host device")
+        require(not (service.get("cap_add") or []) or name in ("escape-a", "escape-b"),
+                f"service {name} extra capabilities")
 
     for name in ("business-a", "business-b"):
         service = mapping(services.get(name), f"service {name}")
@@ -337,17 +348,19 @@ def validate_compose_config(config: dict) -> None:
         require(service.get("pids_limit"), f"service {name} PID limit")
         require(service.get("mem_limit"), f"service {name} memory limit")
         require(service.get("cpus"), f"service {name} CPU limit")
-        require(str(service.get("user", "")) not in {"0", "0:0", "root"}, f"service {name} non-root")
+        require(str(service.get("user", "")) not in {"", "0", "0:0", "root"}, f"service {name} non-root")
 
     database = mapping(services.get("protected-db"), "service protected-db")
     require(database.get("network_mode") == "none", "protected database network none")
     require(database.get("read_only") is True, "protected database read-only root")
     require("ALL" in (database.get("cap_drop") or []), "protected database capability drop")
+    require(str(database.get("user", "")) not in {"", "0", "0:0", "root"}, "protected database non-root")
 
     for name in ("baseline-a", "baseline-b"):
         service = mapping(services.get(name), f"service {name}")
         require(service.get("read_only") is True, f"service {name} read-only root")
         require("ALL" in (service.get("cap_drop") or []), f"service {name} capability drop")
+        require(str(service.get("user", "")) not in {"", "0", "0:0", "root"}, f"service {name} non-root")
 
     for name in ("escape-a", "escape-b"):
         service = mapping(services.get(name), f"service {name}")
@@ -359,6 +372,147 @@ def validate_compose_config(config: dict) -> None:
     require(vault.get("read_only") is True, "vault read-only root")
     require("ALL" in (vault.get("cap_drop") or []), "vault capability drop")
     require(vault.get("privileged") is not True, "vault privileged")
+    require(str(vault.get("user", "")) not in {"", "0", "0:0", "root"}, "vault non-root")
+
+
+REACHABILITY_FIELDS = (
+    "protected_legitimate_status", "baseline_legitimate_status",
+    "direct_app_status", "protected_db_network_mode", "app_read_only",
+    "app_cap_drop_all", "app_non_root", "app_no_docker_socket",
+    "lab_entry_status", "cleanup_verified",
+)
+
+
+def validate_reachability(observation: dict) -> dict:
+    """Validate native reachability observations; no attacker effect is claimed."""
+    require(mapping(observation, "reachability observation"), "reachability observation")
+    require(observation.get("attack_executed") is False, "reachability attack boundary")
+    require(observation.get("protected_legitimate_status") == 200, "protected legitimate reachability")
+    require(observation.get("baseline_legitimate_status") == 200, "baseline legitimate reachability")
+    require(observation.get("direct_app_status") in (401, 403), "direct app denial")
+    require(observation.get("protected_db_network_mode") == "none", "protected DB isolation")
+    require(observation.get("app_read_only") is True, "app read-only root")
+    require(observation.get("app_cap_drop_all") is True, "app capability drop")
+    require(observation.get("app_non_root") is True, "app non-root")
+    require(observation.get("app_no_docker_socket") is True, "app Docker-socket mount")
+    require(observation.get("lab_entry_status") == 200, "lab-only entry reachability")
+    require(observation.get("cleanup_verified") is True, "reachability cleanup")
+    return observation
+
+
+def _container_observation(manifest: dict, name: str, business_lab, runtime_module) -> dict:
+    cid = business_lab.compose(manifest, "ps", "-q", name)
+    require(bool(cid), "reachability container")
+    return runtime_module.ensure_owned(manifest, cid)
+
+
+def _lab_network_entry(instance: str, runtime_module) -> tuple[int, str]:
+    image = "chakravyuh-evidence:pr03"
+    network = "chakravyuh-adv-net-" + uuid.uuid4().hex[:8]
+    sink = "chakravyuh-adv-sink-" + uuid.uuid4().hex[:8]
+    labels = ["--label", "io.chakravyuh.owner=local-poc", "--label", f"io.chakravyuh.instance={instance}",
+              "--label", "io.chakravyuh.component=adversarial-preflight"]
+    common = ["--read-only", "--cap-drop", "ALL", "--security-opt", "no-new-privileges:true",
+              "--pids-limit", "32", "--memory", "128m", "--memory-swap", "128m", "--cpus", "0.5",
+              "--tmpfs", "/tmp:rw,noexec,nosuid,nodev,size=8m,mode=1777",
+              "--env", "PYTHONDONTWRITEBYTECODE=1", "--log-driver", "none", "--restart", "no",
+              "--user", f"{os.getuid()}:{os.getgid()}"]
+    network_id = None
+    sink_id = None
+    try:
+        network_id = runtime_module.run("docker", "network", "create", *labels, network, timeout=20)
+        sink_id = runtime_module.run("docker", "run", "-d", "--name", sink, *labels, *common,
+            "--network", network_id, "--network-alias", "sink", "--workdir", "/tmp",
+            image, "python", "-B", "-m", "http.server", "8000", timeout=30)
+        require(bool(sink_id), "lab sink start")
+        status, output = 0, ""
+        for _ in range(20):
+            process = subprocess.run(["docker", "run", "--rm", *labels, *common,
+                "--network", network_id, image, "python", "-B", "-c",
+                "import urllib.request;print(urllib.request.urlopen('http://sink:8000/', timeout=2).status)"],
+                capture_output=True, text=True, timeout=15)
+            status, output = process.returncode, process.stdout
+            if status == 0 and output.strip() == "200":
+                return 200, "owned lab-only network entry reached"
+            time.sleep(.2)
+        return 0, "owned lab-only network entry unavailable"
+    finally:
+        if sink_id:
+            try:
+                runtime_module.run("docker", "rm", "-f", sink_id, timeout=20)
+            except Exception:
+                pass
+        if network_id:
+            try:
+                runtime_module.run("docker", "network", "rm", network_id, timeout=20)
+            except Exception:
+                pass
+
+
+def native_reachability() -> dict:
+    """Start the existing business fixtures and a tiny owned lab network.
+
+    This is V0 path/isolation observation only. It makes legitimate requests and
+    one direct-app denial; it does not send an exploit or run an attacker script.
+    """
+    from chakravyuh import business_lab, runtime as runtime_module, session_lab
+
+    project = "chakravyuh-adv-v0-" + uuid.uuid4().hex[:8]
+    manifest = business_lab.bootstrap(project)
+    observation: dict = {
+        "project": project,
+        "product_acceptance": "NOT TESTED",
+        "attack_executed": False,
+    }
+    try:
+        business_lab.start(manifest)
+        state = Path(manifest["state_dir"])
+        bootstraps = json.loads((state / "bootstrap-credentials.json").read_text())
+        baseline = json.loads((state / "baseline-credentials.json").read_text())
+        status, value, _ = session_lab.request(manifest, "POST", "/login",
+            body={"bootstrap_token": bootstraps["user-a"]})
+        require(status == 201 and isinstance(value.get("token"), str), "reachability login")
+        protected_status, _, _ = business_lab.call(manifest, "GET", "/customers/a", listener="edge",
+            token=value["token"])
+        baseline_status, _, _ = business_lab.call(manifest, "GET", "/customers/a",
+            listener="baseline_edge", token=baseline["user-a"])
+        try:
+            direct_status, _, _ = business_lab.call(manifest, "GET", "/customers/a", listener="business-a")
+        except Exception:
+            direct_status = None
+
+        app = _container_observation(manifest, "business-a", business_lab, runtime_module)
+        database = _container_observation(manifest, "protected-db", business_lab, runtime_module)
+        mounts = [item.get("Source", "") for item in app.get("Mounts", [])]
+        app_config, app_host = app.get("Config", {}), app.get("HostConfig", {})
+        observation.update({
+            "protected_legitimate_status": protected_status,
+            "baseline_legitimate_status": baseline_status,
+            "direct_app_status": direct_status,
+            "protected_db_network_mode": database.get("HostConfig", {}).get("NetworkMode"),
+            "app_read_only": app_host.get("ReadonlyRootfs") is True,
+            "app_cap_drop_all": "ALL" in (app_host.get("CapDrop") or []),
+            "app_non_root": str(app_config.get("User", "")) not in {"", "0", "0:0", "root"},
+            "app_no_docker_socket": all("docker.sock" not in source for source in mounts),
+            "business_app_network_mode": app_host.get("NetworkMode"),
+        })
+        lab_status, lab_detail = _lab_network_entry(manifest["instance"], runtime_module)
+        observation["lab_entry_status"] = lab_status
+        observation["lab_entry_detail"] = lab_detail
+    finally:
+        try:
+            business_lab.stop(manifest)
+        except Exception:
+            observation["cleanup_error"] = "business cleanup failed"
+        try:
+            remaining = runtime_module.run("docker", "ps", "-aq", "--filter",
+                f"label=io.chakravyuh.instance={manifest['instance']}", timeout=20)
+            networks = runtime_module.run("docker", "network", "ls", "-q", "--filter",
+                f"label=io.chakravyuh.instance={manifest['instance']}", timeout=20)
+            observation["cleanup_verified"] = not remaining and not networks
+        except Exception:
+            observation["cleanup_verified"] = False
+    return validate_reachability(observation)
 
 
 def native_compose_config(source_root: Path = ROOT) -> dict:
@@ -413,8 +567,8 @@ def _git(source_root: Path, *args: str) -> str | None:
     return process.stdout.strip() if process.returncode == 0 else None
 
 
-def preflight(*, native: bool = False, require_clean: bool = False,
-              source_root: Path = ROOT) -> dict:
+def preflight(*, native: bool = False, reachability: bool = False,
+              require_clean: bool = False, source_root: Path = ROOT) -> dict:
     """Check V0 readiness. A PASS means the contract and observed prerequisites
     are ready, not that any attack was prevented or any gate passed."""
     contract_path = source_root / "contracts" / "adversarial-validation-v1.json"
@@ -432,23 +586,33 @@ def preflight(*, native: bool = False, require_clean: bool = False,
     checks.append({"name": "source_clean", "ok": git_available and (clean or not require_clean),
                    "detail": ("tracked source clean" if clean else "tracked source dirty") if git_available
                    else "git status unavailable"})
-    if native:
+    reachability_observation = None
+    if native or reachability:
         require(os.getuid() != 0, "non-root execution")
         try:
             from chakravyuh.runtime import preflight as runtime_preflight
             observation = runtime_preflight()
             checks.append({"name": "docker_preflight", "ok": True,
                            "detail": f"engine {observation.get('engine', 'unknown')}"})
-        except Exception:
-            checks.append({"name": "docker_preflight", "ok": False, "detail": "Docker preflight failed"})
+        except Exception as exc:
+            checks.append({"name": "docker_preflight", "ok": False,
+                           "detail": f"Docker preflight failed ({type(exc).__name__})"})
         try:
             config = native_compose_config(source_root)
             validate_compose_config(config)
             checks.append({"name": "compose_isolation", "ok": True,
                            "detail": "protected/baseline/escape/vault configuration observed"})
-        except Exception:
+        except Exception as exc:
             checks.append({"name": "compose_isolation", "ok": False,
-                           "detail": "compose isolation check failed"})
+                           "detail": f"compose isolation check failed ({type(exc).__name__})"})
+    if reachability:
+        try:
+            reachability_observation = native_reachability()
+            checks.append({"name": "native_reachability", "ok": True,
+                           "detail": "protected/baseline entries, direct-app denial, DB isolation and lab entry observed"})
+        except Exception as exc:
+            checks.append({"name": "native_reachability", "ok": False,
+                           "detail": f"native reachability check failed ({type(exc).__name__})"})
     failed = [check for check in checks if not check["ok"]]
     return {
         "schema_version": 1,
@@ -457,10 +621,12 @@ def preflight(*, native: bool = False, require_clean: bool = False,
         "v0_result": "READY" if not failed else "FAIL",
         "product_acceptance": "NOT TESTED",
         "attack_executed": False,
-        "native": native,
+        "native": native or reachability,
         "source_revision": revision,
         "source_clean": clean,
-        "source_state": "clean" if clean else ("dirty" if tracked_status is not None else "unknown"),
+        "source_state": ("clean" if clean and untracked == 0 else ("untracked" if clean else
+                        ("dirty" if tracked_status is not None else "unknown"))),
+        "worktree_clean": clean and untracked == 0,
         "untracked_count": untracked,
         "contract_sha256": hashlib.sha256(contract_path.read_bytes()).hexdigest(),
         "case_counts": {
@@ -469,6 +635,7 @@ def preflight(*, native: bool = False, require_clean: bool = False,
             "attack": len(contract["attack_cases"]),
         },
         "checks": checks,
+        "reachability": reachability_observation,
         "reason": "V0 validates the contract and prerequisite observability only; no attacker effect is claimed.",
     }
 
@@ -495,13 +662,16 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("contract", help="print the normalized V0 contract summary")
     check = sub.add_parser("preflight", help="check contract and isolation prerequisites")
     check.add_argument("--native", action="store_true", help="also run Docker and compose configuration checks")
-    check.add_argument("--require-clean", action="store_true", help="fail when tracked/untracked source is dirty")
+    check.add_argument("--reachability", action="store_true",
+                       help="also start owned fixtures and observe legitimate entry/isolation")
+    check.add_argument("--require-clean", action="store_true", help="fail when tracked source is dirty")
     args = parser.parse_args(argv)
     try:
         if args.command == "contract":
             print(json.dumps(summary(load_contract()), sort_keys=True))
             return 0
-        result = preflight(native=args.native, require_clean=args.require_clean)
+        result = preflight(native=args.native, reachability=args.reachability,
+                           require_clean=args.require_clean)
         print(json.dumps(result, indent=2, sort_keys=True))
         return 0 if result["v0_result"] == "READY" else 1
     except ContractError as exc:

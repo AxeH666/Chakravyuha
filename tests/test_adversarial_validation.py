@@ -15,6 +15,7 @@ from chakravyuh.adversarial_validation import (
     preflight,
     summary,
     validate_compose_config,
+    validate_reachability,
 )
 
 
@@ -223,11 +224,61 @@ class ComposeIsolationTests(unittest.TestCase):
         with self.assertRaises(ContractError):
             validate_compose_config(config)
 
+    def test_absent_user_is_rejected(self):
+        config = compose_config()
+        config["services"]["business-a"].pop("user")
+        with self.assertRaises(ContractError):
+            validate_compose_config(config)
+
+    def test_business_capability_add_is_rejected(self):
+        config = compose_config()
+        config["services"]["business-a"]["cap_add"] = ["SYS_ADMIN"]
+        with self.assertRaises(ContractError):
+            validate_compose_config(config)
+
     def test_protected_database_requires_network_none(self):
         config = compose_config()
         config["services"]["protected-db"]["network_mode"] = "bridge"
         with self.assertRaises(ContractError):
             validate_compose_config(config)
+
+
+class ReachabilityValidationTests(unittest.TestCase):
+    def observation(self):
+        return {
+            "attack_executed": False,
+            "protected_legitimate_status": 200,
+            "baseline_legitimate_status": 200,
+            "direct_app_status": 403,
+            "protected_db_network_mode": "none",
+            "app_read_only": True,
+            "app_cap_drop_all": True,
+            "app_non_root": True,
+            "app_no_docker_socket": True,
+            "lab_entry_status": 200,
+            "cleanup_verified": True,
+        }
+
+    def test_reachability_requires_protected_and_baseline_entries(self):
+        validate_reachability(self.observation())
+        value = self.observation(); value["baseline_legitimate_status"] = 503
+        with self.assertRaises(ContractError):
+            validate_reachability(value)
+
+    def test_reachability_requires_direct_app_denial(self):
+        value = self.observation(); value["direct_app_status"] = 200
+        with self.assertRaises(ContractError):
+            validate_reachability(value)
+
+    def test_reachability_requires_cleanup(self):
+        value = self.observation(); value["cleanup_verified"] = False
+        with self.assertRaises(ContractError):
+            validate_reachability(value)
+
+    def test_reachability_rejects_docker_socket_mount(self):
+        value = self.observation(); value["app_no_docker_socket"] = False
+        with self.assertRaises(ContractError):
+            validate_reachability(value)
 
 
 class PreflightTests(unittest.TestCase):
