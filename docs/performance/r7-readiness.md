@@ -19,9 +19,17 @@ false closure. The probe now:
 
 - records a **zero-authority** family, stops Vault, revokes it, and asserts
   `200/revoked` only when the inventory was empty and no operation was pending;
-- requires a live handle **immediately before** the live-arm revoke;
+- requires a live handle **immediately before** the live-arm revoke, and
+  forbids a `revoked` success claim (503 or `revoking` accepted; the capture
+  observed 503/unknown);
 - counts a completely read empty response as **zero record bytes in either
   scope** while keeping the exact-record predicate failed.
+
+The zero-authority arm records the empty inventory before stopping Vault; a
+concurrent handle would fail its assertion. A second immediate pre-revoke read
+and independent Vault-health check, plus a focused unit regression for the
+empty-response arithmetic, remain test-hardening follow-ups; the native 87/87
+cohort exercises the current path.
 
 Reduced run at the committed source: **87/87 PASS**. The live arm had one active
 handle immediately before revoke and returned **503/unknown** without a success
@@ -73,6 +81,12 @@ Six signed captures (three blocks each at 0.5 and 1.0 authorizer CPU; 10/25/50
 requests/s, both profiles, 60 s, max eight outstanding). Every scheduled
 arrival is retained; drops and non-200s are failures, not completions.
 
+Each cell aggregates three 60-second blocks: planned arrivals are 1,800 at
+10/s, 4,500 at 25/s and 9,000 at 50/s. The percentages are successful completions
+over planned arrivals; drops are shown separately and non-200 completions are
+also failures. This is the offered-load cohort, not the full 500-session G14
+qualification, which remains separately NOT PASSED.
+
 | CPU | Profile | 10/s | 25/s | 50/s |
 |---|---|---|---|---|
 | 0.5 | contended | 100.00% | 99.31% | **53.28%** (39 drops) |
@@ -108,8 +122,9 @@ in the private `r7-offered-verified.json`; the captures are
 - **G03:** controlled-session termination is partially covered by
   session-pressure/fault evidence; the full final G03 matrix is NOT TESTED.
 - **G11:** three local restores exist; **independent custody is BLOCKED**.
-- **G18/G19:** DRONA live cohort is INCOMPLETE (199/200 adversarial, 5/10 benign
-  failed); no new provider budget was used.
+- **G18/G19:** the historical earlier-source DRONA live cohort is INCOMPLETE
+  (199/200 adversarial, 5/10 benign failed); no final-source or new provider
+  evidence was produced and no new provider budget was used.
 - **Standard Linux:** NOT TESTED; WSL2 results do not establish portability.
 - **G14/G16:** FAIL as above.
 - R4's historical `c220879` and `95b776f` failures remain retained; the final
