@@ -192,7 +192,7 @@ Commands:
 .venv/bin/python -m chakravyuh.adversarial_validation preflight --reachability
 ```
 
-Observed at planning base `704cc9f`; the retained evidence/source head is `434a648`:
+Observed at planning base `704cc9f`; the code head is `434a648` and the retained evidence names its own source revision:
 
 - 49 focused unit tests passed; the full unit suite passed **579 tests**.
 - `contract` reported all 12 F cases, 7 A cases, 8 ATT&CK entries and both tool

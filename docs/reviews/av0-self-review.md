@@ -2,6 +2,7 @@
 
 **Base:** `704cc9f` (`main` after PR63)
 **Code head:** `434a648db7934c994959e655b255a4bdd6eaf1a1`
+**Evidence:** generated after the code head; the evidence artifact records its own source revision.
 **Review artifacts:** this record and the retained preflight/reachability outputs;
 commits after the code head are documentation/evidence only. The final reviewed
 SHA is supplied to the independent reviewer.
