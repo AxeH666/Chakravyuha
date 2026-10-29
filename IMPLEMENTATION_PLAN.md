@@ -14,11 +14,12 @@ live handle and 503/unknown during outage, passing 85/85 at reduced counts.
 The first outcome remains unexplained and is not a full-scale pass. Prerequisite:
 repeat full-scale with target-family native inventory evidence, investigate
 empty versus live authority and verify no false closure before G02/R7
-acceptance. PR59 review must assess this disposition. See
+acceptance. The exact-head review assessed it as a retained unknown; a
+full live-handle positive-control rerun remains required. See
 [the R4 record](docs/performance/r4-readiness.md).
 
-R4 update, 29 October 2026 — **IN PROGRESS, independent final-head review
-pending** (PR59). Bounded idle-leaf retirement addresses the 500-family
+R4 update, 29 October 2026 — **MERGED as PR59 / `c150336` after exact-head
+READY review at `86d574c`.** Bounded idle-leaf retirement addresses the 500-family
 availability failure without increasing 32/128/8 bounds; leaves are revoked
 while families remain active. A 500/500 benign rerun is separate from the
 retained full 500/100/100 FAIL (99/100 remote; future event timestamp observed,
@@ -50,16 +51,17 @@ G14/G16 and full acceptance remain FAIL/INCOMPLETE. See
 > cohorts remain FAIL and are classified as the pre-existing 32-live-family
 > bound by a matched pre-R1 reference (R4). [R1 record](docs/performance/r1-readiness.md).
 >
-> **R2 is active on `readiness/r2-closed-history` at `a328556`**: bounded,
+> **R2 merged as PR57 / `ac6380e`** after READY review at `8642394`: bounded,
 > append-only, hash-chained archive of natively closed credential handles with a
 > signed head, guarded deletion, finite reclamation and fail-closed startup
 > verification. 14 archive, 5 revocation-archive and 525 full unit tests PASS;
 > the direct component-native lifecycle proof PASS 11/11 at the real Vault/PG boundary, and
 > the HTTP edge path remains an R7 integration item (retained failures). The
 > review's stale-cache (B1) and archive-aware-consumer (B2) blockers are fixed
-> and covered. R2 is not yet re-reviewed/merged. [R2 record](docs/performance/r2-readiness.md).
-> R3–R4/R7 remain required, R5/R6 conditional. Full acceptance and item-6 final
-> adoption remain incomplete.
+> and covered. [R2 record](docs/performance/r2-readiness.md).
+> **R3 merged as PR58 / `fb3003f`; R4 merged as PR59 / `c150336`. R7 remains
+> required; R5/R6 remain conditional. Full acceptance and item-6 final adoption
+> remain incomplete.**
 
 The following R0 execution entry records its pre-merge checkpoint.
 

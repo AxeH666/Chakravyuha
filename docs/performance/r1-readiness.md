@@ -1,10 +1,10 @@
 # R1 — complete registered-operation cleanup
 
-28 October 2026. **Implementation complete; changed-path native proof at the
-exact current head recorded; independent final-head review pending.** Base main
+28 October 2026. **Merged as PR56 / `a16978d` after designated exact-head READY
+review at `7b4f76a`.** Base main
 `e2cc58518c9d0a0b2fff6eaa29224f9e96ca18aa`, after reviewed/merged
-[R0 PR55](https://github.com/AxeH666/Chakravyuha/pull/55). Branch
-`readiness/r1-operation-cleanup`; final local head
+[R0 PR55](https://github.com/AxeH666/Chakravyuha/pull/55). Pre-merge branch
+`readiness/r1-operation-cleanup` (removed); evidence head
 `77b35bcdb67d9be686f6987457a91ad7415c9406`. Full roadmap and acceptance remain
 incomplete.
 

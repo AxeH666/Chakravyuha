@@ -1,9 +1,9 @@
 # R2 — bounded credential-history lifecycle
 
-28 October 2026. **Implementation and component-native proof complete;
-independent review pending; the full HTTP seven-layer path is not proven and
-remains R7.** Base main `a16978d` (R1 PR56 merged). Branch
-`readiness/r2-closed-history`; final local head
+28 October 2026. **Merged as PR57 / `ac6380e` after designated exact-head READY
+review at `8642394`; the full HTTP seven-layer path is not proven and remains
+R7.** Base main `a16978d` (R1 PR56 merged). Pre-merge branch
+`readiness/r2-closed-history` (removed); evidence head
 `a3285565bbd447328396063e4bc8fb69ab07fafd`. Full roadmap and V1 acceptance
 remain incomplete.
 
