@@ -1,7 +1,7 @@
 # Adversarial validation V0 — self-review
 
 **Base:** `704cc9f` (`main` after PR63)
-**Code head:** `c6916515ae5b1e9093e112043a80aee8eeaef5be`
+**Code head:** `1d16e4bc5768f53289c02e2071228f591e6eaab1`
 **Review artifacts:** this record and the retained preflight output; no product
 code changed after the code head.
 **Reviewer:** author self-review (not independent review)
@@ -21,7 +21,7 @@ Files:
   production blockers.
 - `chakravyuh/adversarial_validation.py` — validator, compose-isolation checks
   and preflight CLI.
-- `tests/test_adversarial_validation.py` — 26 hermetic tests.
+- `tests/test_adversarial_validation.py` — 32 hermetic tests.
 - `docs/adversarial-validation-plan.md` — approved plan, header and AV-C1/AV-C2
   record.
 - `docs/adversarial-validation-v0.md` — inventory, baseline differences,
@@ -45,14 +45,20 @@ Files:
 
 - 32 focused unit tests passed (contract, baseline separation, tool-pin gate,
   compose-isolation negatives and V0 preflight).
-- Full unit suite: 561 tests passed.
+- Full unit suite: 562 tests passed.
 - `python -m chakravyuh.adversarial_validation contract` passed.
-- `preflight --native --require-clean` at `c691651` returned `READY` with Docker
+- `preflight --native --require-clean` at `889ba05` returned `READY` with Docker
   engine 28.4.0, cgroup/seccomp preflight, clean tracked source and the resolved
   protected/baseline/escape/vault compose configuration.
 - Preflight reports `attack_executed: false`, `product_acceptance: NOT TESTED`
   and `untracked_count: 1` (the owner's untracked `priorities.md`, outside this
   component).
+- `preflight --reachability --require-clean` at `1d16e4b` started the existing
+  owned business fixture and an ephemeral owned sink network; protected and
+  baseline legitimate HTTP 200, direct-app 403, `protected-db` network `none`,
+  read-only/non-root/`cap_drop: ALL`, no Docker-socket mount and a lab-only entry
+  HTTP 200 were observed, with exact owned cleanup verified. No exploit, attacker
+  command or product change was executed.
 - `git diff --check` passed; staged secret scan found no known credential
   patterns.
 

@@ -189,7 +189,7 @@ Commands:
 
 Observed at planning base `704cc9f` with the V0 files present:
 
-- 32 focused unit tests passed; the full unit suite passed **561 tests**.
+- 32 focused unit tests passed; the full unit suite passed **562 tests**.
 - `contract` reported all 12 F cases, 7 A cases, 8 ATT&CK entries and both tool
   pins `NOT_APPROVED`.
 - `preflight --native --require-clean` at `889ba05` reported `V0 RESULT: READY`
