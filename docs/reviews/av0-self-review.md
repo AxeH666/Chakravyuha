@@ -2,8 +2,9 @@
 
 **Base:** `704cc9f` (`main` after PR63)
 **Code head:** `1d16e4bc5768f53289c02e2071228f591e6eaab1`
-**Review artifacts:** this record and the retained preflight output; no product
-code changed after the code head.
+**Review artifacts:** this record and the retained preflight/reachability outputs;
+commits after the code head are documentation/evidence only. The final reviewed
+SHA is supplied to the independent reviewer.
 **Reviewer:** author self-review (not independent review)
 **Date:** 29 October 2026
 
