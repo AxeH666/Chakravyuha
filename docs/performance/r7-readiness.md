@@ -84,8 +84,10 @@ Signed capture `lp04-integration-supervisor-fbb7a00d0e3745d2a3356b76a7e36db6`
   process remains potentially running by definition (G05 criterion met for this
   local cohort; never a kill claim; standard-Linux/full conditions outstanding).
 - **G01 remains NOT TESTED:** policy v3 requires operator approval and no
-  unattended deterministic trigger was run, so trigger-to-confirmed-effect
-  latency is not measured. No approval bypass was introduced.
+  unattended deterministic trigger was run, so G01-qualifying human/unattended
+  latency is not measured. The supervisor measures fixture-signed
+  trigger-to-verified latency; that is a component observation, not G01. No
+  approval bypass was introduced.
 - This updates the local result but does not supersede or erase the retained R4
   full-cohort 99/100 clock failure; the historical failure and its unproven
   cause remain recorded.
@@ -147,6 +149,9 @@ manifest hashes and per-cell counts are in the private `r7-offered-verified.json
 - **Standard Linux:** NOT TESTED; WSL2 results do not establish portability.
 - **G14/G16:** FAIL as above. **G12/G13:** the local benign 500-session cohort
   passed at `9a47c9a`; final-source rerun and the response cohort remain open.
+- **G02:** component revocation evidence exists (100 trials, 100/100
+  post-confirmation denials, p95 241.23 ms); the full integrated G02 matrix
+  remains NOT TESTED.
 - **R4-07/R4-12 capacity prerequisites:** pressure-plus-128, multi-context
   refusal, native pressure-versus-revoke, overload recovery, per-block latency,
   failure-status reconciliation and declared total resources remain NOT TESTED
