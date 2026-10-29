@@ -3,7 +3,7 @@
 The local synthetic PoC includes the seven defensive components, rotating deception,
 independent Vault, verified response paths and an eight-screen operator dashboard.
 **Full v1.0 acceptance remains incomplete:** the final local scorecard is
-10 PASS, 2 FAIL (G14/G16) and 8 NOT TESTED. The 36 A–T/BO IDs were executed;
+8 PASS, 4 FAIL (G08/G12/G14/G16) and 8 NOT TESTED. The 36 A–T/BO IDs were executed;
 live DRONA, G01, G11 custody, full G17/G09/G10/G20 and standard Linux remain
 open, and the dashboard/UI reconciliation probe fails. See
 `docs/performance/v1-acceptance-report.md`. Read `AGENTS.md`, the two locked

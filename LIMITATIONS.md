@@ -1,14 +1,30 @@
 R7 final local qualification — **IN PROGRESS / ACCEPTANCE INCOMPLETE**. At
-`1265629`: all **15/15** signed A–T/BO probe groups PASS and all 36 scenario IDs
-executed (33 component-PASS; H/R/BO-DRONA-COMPROMISED live-model NOT TESTED);
-resource 87/87 (12,000/12,000, zero measured 503s), supervisor 30/30,
-session 36/36, rotation 11/11, PQC 24/24, unit 530 PASS. **G14 FAIL**
-(50/s: 0.5 CPU 53.28/35.96%, 1 CPU 94.00/91.67%, 2-CPU exploratory 84.6/56.07%;
-1-CPU 25/s independent 98.40%); **G16 FAIL** (58.934 vs 7.125 ms, 8.27x).
-G01, G17, G11 independent custody, standard Linux and live DRONA G18/G19 remain
-NOT TESTED; dashboard/UI reconciliation probe fails. 10 gates PASS local, 2 FAIL,
+`1265629`: all **15/15** signed A–T/BO probe groups PASS and all 36 IDs executed
+(33 component-PASS; H/R/BO-DRONA-COMPROMISED live-model NOT TESTED); session
+36/36, rotation 11/11, PQC 24/24, unit 530 PASS. Resource **87/87**
+(12,000/12,000, zero measured 503s) and supervisor **30/30** ran at `33f9a50`
+(source-equivalent; only the incident-report schema fix followed). **G08**
+(original-v1 criterion; v1.2 copied-leaf exception), **G12** (retained safety
+finding; 500-session cohort passes), **G14** (50/s at 0.5 CPU
+53.28/35.96%, 1 CPU 94.00/91.67%, 2-CPU exploratory 84.6/56.07%; 1-CPU 25/s
+independent 98.40%) and **G16** (58.934 vs 7.125 ms, 8.27x) FAIL.
+G01/G09/G10/G17/G20, G11 custody, standard Linux and live DRONA G18/G19 remain
+NOT TESTED; dashboard/UI reconciliation fails. 8 gates PASS local, 4 FAIL,
 8 NOT TESTED. R5/R6 remain conditional and were not selected. See
 [the acceptance report](docs/performance/v1-acceptance-report.md).
+R7 dashboard/UI reconciliation — **FAIL, NOT ATTRIBUTED**. At `1265629` the
+dashboard probe passed 35/35 browser checks, then `reset_live`'s operator
+`GET /view` was refused; a diagnostic rerun failed earlier on
+`response observation disagrees with collector`. Both runs cleaned their exact
+fixtures. This is a reproducible UI/evidence-readiness failure, not a gate
+threshold change; the UI release prerequisite remains NOT PASSED. Evidence:
+private dashboard probe reports at `1265629`; follow-up diagnosis is tracked in
+the V1 acceptance report. No product behavior was changed for this finding.
+
+R7 2-CPU exploratory capacity — **NOT ADOPTED**. One `capacity-3cbd8841…` block
+at `1265629` (10/25/50 per second, both profiles) measured 50/s protected
+completion 84.6/56.07%, so additional quota is not a demonstrated G14 fix; it is
+not pooled with the 0.5/1-CPU cohort and does not change the FAIL.
 
 R4 corrected full resource rerun — **FAIL 83/85** at `95b776f`, 12,000
 completed benchmark requests. A verified live-handle outage returned

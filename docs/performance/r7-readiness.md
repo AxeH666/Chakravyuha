@@ -101,8 +101,9 @@ arrival is retained; drops and non-200s are failures, not completions.
 Each cell aggregates three 60-second blocks: planned arrivals are 1,800 at
 10/s, 4,500 at 25/s and 9,000 at 50/s. The percentages are successful completions
 over planned arrivals; drops are shown separately and non-200 completions are
-also failures. This is the offered-load cohort, not the benign 500-session DEPTH-BENIGN cohort, which passed 500/500 at
-`9a47c9a` but was not rerun at final source, nor the separate response
+also failures. This is the offered-load cohort, not the benign 500-session DEPTH-BENIGN
+cohort, which passed **500/500 sessions and 2,300 requests with zero
+interventions** in the final A–T/BO run at `1265629`, nor the separate response
 500-session cohort (52/500 at R1), which remains failed and not rerun.
 
 | CPU | Profile | 10/s | 25/s | 50/s |
@@ -195,8 +196,8 @@ Additional final-source checks:
   stale-reset `/view` was refused; a diagnostic rerun failed earlier on
   collector/observation readiness. Reproducible; cause not attributed. UI
   reconciliation remains NOT PASSED and no gate was changed.
-- 2-CPU exploratory block: 50/s 84.6/56.07%, so additional quota is not a
-  demonstrated G14 fix; no adoption.
+- 2-CPU exploratory block `capacity-3cbd8841…` at `1265629`: 50/s
+  84.6/56.07%, so additional quota is not a demonstrated G14 fix; no adoption.
 
 The gate scorecard, scenario disposition and remaining owner decisions are in
 [the V1 acceptance report](v1-acceptance-report.md). R7/V1 acceptance remains
