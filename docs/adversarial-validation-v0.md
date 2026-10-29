@@ -192,12 +192,12 @@ Commands:
 .venv/bin/python -m chakravyuh.adversarial_validation preflight --reachability
 ```
 
-Observed at planning base `704cc9f`; the retained evidence/source head is `845d82c`:
+Observed at planning base `704cc9f`; the retained evidence/source head is `434a648`:
 
-- 48 focused unit tests passed; the full unit suite passed **578 tests**.
+- 49 focused unit tests passed; the full unit suite passed **579 tests**.
 - `contract` reported all 12 F cases, 7 A cases, 8 ATT&CK entries and both tool
   pins `NOT_APPROVED`.
-- `preflight --native --require-clean` at `845d82c` reported `V0 RESULT: READY`
+- `preflight --native --require-clean` at `434a648` reported `V0 RESULT: READY`
   with Docker engine `28.4.0`, cgroup v2/seccomp preflight, clean tracked source
   and the resolved protected/baseline/escape/vault compose configuration. It
   reported `attack_executed: false`, `product_acceptance: NOT TESTED` and one
@@ -206,7 +206,7 @@ Observed at planning base `704cc9f`; the retained evidence/source head is `845d8
   and [`docs/evidence/adversarial-validation-v0-tests.json`](evidence/adversarial-validation-v0-tests.json).
   A bounded known-secret scan is retained in
   [`docs/evidence/adversarial-validation-v0-secret-scan.json`](evidence/adversarial-validation-v0-secret-scan.json).
-- `preflight --reachability --require-clean` at `845d82c` started the existing
+- `preflight --reachability --require-clean` at `434a648` started the existing
   owned business fixture and an ephemeral owned sink network, observed protected
   and baseline legitimate HTTP 200, direct-app HTTP 403, `protected-db` network
   mode `none`, read-only root, `cap_drop: ALL`, non-root app identity, no

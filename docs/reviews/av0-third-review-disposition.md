@@ -1,7 +1,9 @@
 # V0 third independent review — author disposition
 
 **Reviewed head:** `72f77c161346e61d6f17fdd4d042a106ef6b7d3b`
-**Corrected code head:** `845d82cead7119c6e8e48caaa8f3612f67a9dc16`
+**Corrected code head:** `434a648db7934c994959e655b255a4bdd6eaf1a1`
+
+*Amendment note: this record is updated to the final corrected head; the original reviewed head remains `72f77c1`.*
 **Reviewer:** separate `chakravyuh-reviewer` session; verdict REQUEST-CHANGES
 **Date:** 29 October 2026
 
@@ -22,13 +24,19 @@ still required.
 
 | ID | Finding | Disposition |
 |---|---|---|
-| N-1 | Self-review said 45 tests | Corrected to 48 focused / 578 full; all current records use 48/578. |
+| N-1 | Self-review said 45 tests | Corrected to 49 focused / 579 full; all current records use 49/579. |
 | N-2 | Secret-scan command was not literally reproducible and range ended at an ancestor | Artifact now records the exact regex command and scans `704cc9f..845d82c`; later commits are evidence-only. |
 | N-3 | Planning base/source provenance not enforced | Preflight now requires `git merge-base --is-ancestor <planning_base> HEAD`; `planning_base` is reported in the output. Clock provenance remains a contract stop condition, not a machine clock proof. |
 | N-4 | `plan.resolve()` `RuntimeError` not caught | `RuntimeError` is wrapped as `ContractError` for plan/source resolution. |
 | N-5 | Cleanup could be optimistic if `stop` failed | A cleanup error forces `cleanup_verified: false` even if the label query is empty. |
 | N-6 | `env_file`, `configs`, `secrets`, `volumes_from` unchecked | All must be empty on every service; tests cover the four fields. |
-| N-7 | Missing edge-case tests | Added tests for leading-zero/root-GID users, traversal/outside mounts, negative/zero resource limits and external secret surfaces. |
+| N-7 | Missing edge-case tests | Added tests for leading-zero/root-GID users, traversal/outside/symlink mounts, string/NaN/infinite and negative/zero resources, and external secret surfaces. |
+| E-2 | Secret scan lacked contract hash | Artifact now records `contract_sha256`; command uses an exact regex without masking Git failure as a pass. |
+| S-1 | Reachability used a weaker non-root check | Reachability reuses `_non_root_user`, including GID/leading-zero parsing. |
+| S-2 | Allowed roots were re-resolved and could widen via symlink | Allow roots must not be symlinks and must not resolve to `/`; a symlinked mount source test is retained. |
+| S-3 | Resource bounds were business-app only | Positive PID/memory/CPU checks now apply to every service in the resolved compose file. |
+| S-4 | Provenance accepted any planning-base ancestor | `planning_base` must equal the frozen `704cc9f` and be an ancestor of HEAD. |
+| D-1 | Second-review disposition was edited after later reviews | Added an amendment note; the original reviewed head remains recorded. |
 
 ## Retained limitations
 

@@ -17,7 +17,7 @@ The owner-approved [V0–V10 programme](docs/adversarial-validation-plan.md) is
 frozen in `contracts/adversarial-validation-v1.json` with 12 F cases, 7 A cases,
 8 ATT&CK entries, protected/baseline criteria separated (baseline records actual
 outcomes; it is not required to reproduce protected denials), and Atomic/Caldera
-pins `NOT_APPROVED` until V7/V8 approval. The V0 validator/preflight and 48 focused tests pass (full unit suite 578); the native preflight observed Docker
+pins `NOT_APPROVED` until V7/V8 approval. The V0 validator/preflight and 49 focused tests pass (full unit suite 579); the native preflight observed Docker
 engine 28.4.0 and the
 resolved protected/baseline/escape/vault configuration with
 `attack_executed: false` and `product_acceptance: NOT TESTED`. No R7 gate status
