@@ -12,7 +12,7 @@
       "ok": true
     },
     {
-      "detail": "c6916515ae5b",
+      "detail": "889ba05127df",
       "name": "source_revision",
       "ok": true
     },
@@ -32,16 +32,18 @@
       "ok": true
     }
   ],
-  "contract_sha256": "c035fdf14d425a1073949a4b0f421d90c8f1516898c157902f7f471826e7bb9b",
+  "contract_sha256": "805ab04a00137d355ffb47e830509c5b8b5f3a10d3b6fca4151969ddebe85a16",
   "native": true,
   "product_acceptance": "NOT TESTED",
   "programme": "adversarial-validation-v1",
+  "reachability": null,
   "reason": "V0 validates the contract and prerequisite observability only; no attacker effect is claimed.",
   "schema_version": 1,
   "source_clean": true,
-  "source_revision": "c6916515ae5b1e9093e112043a80aee8eeaef5be",
-  "source_state": "clean",
+  "source_revision": "889ba05127df75bbfd6964f98c6ff6b348e44ce8",
+  "source_state": "untracked",
   "stage": "V0",
   "untracked_count": 1,
-  "v0_result": "READY"
+  "v0_result": "READY",
+  "worktree_clean": false
 }
