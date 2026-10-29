@@ -25,9 +25,12 @@ false closure. The probe now:
 - counts a completely read empty response as **zero record bytes in either
   scope** while keeping the exact-record predicate failed.
 
-The zero-authority arm records the registry inventory and pending operations
-before stopping Vault; it is a serial negative control, not a concurrent-handle
-guard. A handle created after that snapshot would not be detected. The live arm
+The zero-authority arm uses a fresh, never-used family and records the registry
+inventory and pending operations before stopping Vault. It is a serial negative
+control, not a concurrent-handle guard: a handle created after that snapshot
+would not be detected, and it cannot establish anything about a previously used
+or archived family or a vanished registry row. The revoke response's
+`scope`/`end_to_end_revocation` fields are not asserted. The live arm
 already implements the immediate pre-revoke registry read; a second re-read and
 an independent Vault-health check remain test-hardening follow-ups, as does a
 focused unit regression for the empty-response arithmetic. The native 87/87
@@ -45,10 +48,14 @@ Signed capture `lp04-integration-resource-11c2825331c840a4a682ed4334ce5266`
 `c4a10c28ca4b23fa4ba078666763e779eeb2de67ea7cf4a1bf5cad9ea2fb846f`):
 
 - **87/87 checks PASS**, 12,470 observations, full 1,000-sample/100-trial suite.
-- **12,000/12,000 measured requests completed**; no measured 503 occurred.
+- **12,000/12,000 measured requests returned exact HTTP 200**; no measured 503
+  occurred.
 - Every protected observation has a known in/out-of-scope byte count; all
   out-of-scope counts are zero. The earlier one-request 503 with an unknown
-  field is retained as a historical failure but did not reproduce.
+  field is retained as a historical failure but did not reproduce. The new
+  empty-response arithmetic applies only to a future completely read 0-byte
+  response; it does not rewrite the historical capture's unknown field, and the
+  historical 503 cause and pool identity remain unproven.
 - Outage positive control: **1 active handle**; stopped-Vault revocation
   returned **503/unknown**, no success claim. Zero-authority negative control:
   **0 handles**, **200/revoked**. The historical `c220879` result is consistent
@@ -58,6 +65,7 @@ Signed capture `lp04-integration-resource-11c2825331c840a4a682ed4334ce5266`
 - Revocation: **100 trials**, p95 **241.23 ms**, max 288.86 ms, all
   post-confirmation protected requests denied.
 - Mixed protected p95 **58.934 ms** vs baseline **7.125 ms** = **8.27×**;
+  the G16 ceiling at this baseline is about **8.55 ms**, and G14 requires ≥99%.
   G16 **FAIL**. Per-route protected p95: customer_read 46.1, billing_read 62.6,
   config_read 64.2, customer_update 58.4, billing_update 61.4,
   config_update 63.9 ms.
@@ -70,16 +78,17 @@ Signed capture `lp04-integration-supervisor-fbb7a00d0e3745d2a3356b76a7e36db6`
 
 - **30/30 checks PASS** at the full 500-benign / 100-local / 100-remote counts.
 - Benign: **500/500 HTTP 200**, all 500 automatic runtime actions denied.
-- Local stops: **100/100**, p95 2.197 s, max 2.384 s (G04 component timing
-  criterion, not a gate verdict).
+- Local stops: **100/100**, p95 2.197 s, max 2.384 s (G04 criterion met for
+  this local cohort; standard-Linux/full conditions outstanding).
 - Remote neutralizations: **100/100**, p95 573.5 ms, max 712.5 ms; the remote
-  process remains potentially running by definition (G05 component containment
-  criterion, not a gate verdict; never a kill claim).
+  process remains potentially running by definition (G05 criterion met for this
+  local cohort; never a kill claim; standard-Linux/full conditions outstanding).
 - **G01 remains NOT TESTED:** policy v3 requires operator approval and no
   unattended deterministic trigger was run, so trigger-to-confirmed-effect
   latency is not measured. No approval bypass was introduced.
-- This supersedes the retained R4 full-cohort 99/100 clock failure for the local
-  run; the historical failure and its unproven cause remain recorded.
+- This updates the local result but does not supersede or erase the retained R4
+  full-cohort 99/100 clock failure; the historical failure and its unproven
+  cause remain recorded.
 
 ## Offered load — G14 FAIL
 
@@ -90,8 +99,9 @@ arrival is retained; drops and non-200s are failures, not completions.
 Each cell aggregates three 60-second blocks: planned arrivals are 1,800 at
 10/s, 4,500 at 25/s and 9,000 at 50/s. The percentages are successful completions
 over planned arrivals; drops are shown separately and non-200 completions are
-also failures. This is the offered-load cohort, not the full 500-session depth qualification
-(DEPTH-BENIGN; often grouped with G14), which remains separately NOT PASSED.
+also failures. This is the offered-load cohort, not the benign 500-session DEPTH-BENIGN cohort, which passed 500/500 at
+`9a47c9a` but was not rerun at final source, nor the separate response
+500-session cohort (52/500 at R1), which remains failed and not rerun.
 
 | CPU | Profile | 10/s | 25/s | 50/s |
 |---|---|---|---|---|
@@ -104,8 +114,11 @@ Protected service p95 at 50/s is 252.5/378.2 ms at 0.5 CPU and
 97.2/105.3 ms at 1 CPU; baseline p95 stays about 9–10 ms. 1 CPU improves
 completion but does not meet ≥99% at 50/s or at 25/s independent. The deployed
 0.5-CPU default is unchanged; **G14 FAIL** at 50/s and 1-CPU 25/s independent.
-No aggregate masks the failures. The six manifest hashes and per-cell counts are
-in the private `r7-offered-verified.json`; the captures are
+No aggregate masks the failures. The R4 CPU envelope ran at `6207f4c`, before
+the idle-leaf retirement guard; this R7 cohort runs at `33f9a50`. The 50/s
+improvement from R4's 22.70/24.60% to 53.28/35.96% is therefore a different-source
+observation and is not attributed to one cause or treated as a pass. The six
+manifest hashes and per-cell counts are in the private `r7-offered-verified.json`; the captures are
 `capacity-2b6cc6f3…`, `capacity-3edb0640…`, `capacity-8a7d729a…` (0.5 CPU) and
 `capacity-4881dcba…`, `capacity-744f112a…`, `capacity-f3935629…` (1 CPU).
 
@@ -132,7 +145,8 @@ in the private `r7-offered-verified.json`; the captures are
   (199/200 adversarial, 5/10 benign failed); no final-source or new provider
   evidence was produced and no new provider budget was used.
 - **Standard Linux:** NOT TESTED; WSL2 results do not establish portability.
-- **G14/G16:** FAIL as above.
+- **G14/G16:** FAIL as above. **G12/G13:** the local benign 500-session cohort
+  passed at `9a47c9a`; final-source rerun and the response cohort remain open.
 - **R4-07/R4-12 capacity prerequisites:** pressure-plus-128, multi-context
   refusal, native pressure-versus-revoke, overload recovery, per-block latency,
   failure-status reconciliation and declared total resources remain NOT TESTED
