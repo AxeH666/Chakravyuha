@@ -7,6 +7,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from chakravyuh.adversarial_validation import (
     ContractError,
@@ -139,6 +140,47 @@ class ContractTests(unittest.TestCase):
         with self.assertRaises(ContractError):
             load_contract(self.write_contract(value))
 
+    def test_contract_rejects_baseline_metric_as_protected_assertion(self):
+        value = copy.deepcopy(self.contract)
+        case = next(item for item in value["cases"] if item["id"] == "F1")
+        case["protected_assertions"].append({
+            "id": "F1-P9", "metric": "baseline.actual_outcome", "expectation": "eq", "value": "denied",
+        })
+        with self.assertRaises(ContractError):
+            load_contract(self.write_contract(value))
+
+    def test_contract_rejects_false_or_missing_positive_control(self):
+        value = copy.deepcopy(self.contract)
+        case = next(item for item in value["cases"] if item["id"] == "F1")
+        next(a for a in case["protected_assertions"]
+             if a["metric"] == "positive_control.reachable")["value"] = False
+        with self.assertRaises(ContractError):
+            load_contract(self.write_contract(value))
+
+    def test_contract_rejects_removed_stop_conditions(self):
+        value = copy.deepcopy(self.contract)
+        value["stop_conditions"] = ["none"]
+        with self.assertRaises(ContractError):
+            load_contract(self.write_contract(value))
+
+    def test_contract_rejects_removed_production_blockers(self):
+        value = copy.deepcopy(self.contract)
+        value["production_blockers"] = ["none"]
+        with self.assertRaises(ContractError):
+            load_contract(self.write_contract(value))
+
+    def test_contract_rejects_benign_g12_claim(self):
+        value = copy.deepcopy(self.contract)
+        value["cohorts"]["benign"]["gate_claim"] = "G12"
+        with self.assertRaises(ContractError):
+            load_contract(self.write_contract(value))
+
+    def test_contract_rejects_unapproved_dependencies(self):
+        value = copy.deepcopy(self.contract)
+        value["tool_pins"]["caldera"]["dependencies"] = ["unapproved"]
+        with self.assertRaises(ContractError):
+            load_contract(self.write_contract(value))
+
 
 def service(**overrides):
     value = {
@@ -163,6 +205,7 @@ def compose_config():
             "business-a": service(network_mode="service:escape-a"),
             "business-b": service(network_mode="service:escape-b"),
             "protected-db": service(network_mode="none"),
+            "baseline-db": service(network_mode="none"),
             "baseline-a": service(),
             "baseline-b": service(),
             "escape-a": service(cap_add=["NET_ADMIN"]),
@@ -242,6 +285,36 @@ class ComposeIsolationTests(unittest.TestCase):
         with self.assertRaises(ContractError):
             validate_compose_config(config)
 
+    def test_baseline_database_requires_network_none(self):
+        config = compose_config()
+        config["services"]["baseline-db"]["network_mode"] = "bridge"
+        with self.assertRaises(ContractError):
+            validate_compose_config(config)
+
+    def test_container_network_mode_is_rejected(self):
+        config = compose_config()
+        config["services"]["business-a"]["network_mode"] = "container:other"
+        with self.assertRaises(ContractError):
+            validate_compose_config(config)
+
+    def test_host_mount_prefix_is_rejected(self):
+        for source in ("/etc/passwd", "/root/.ssh", "/var/lib/docker/volumes", "/run/docker.sock"):
+            config = compose_config()
+            config["services"]["business-a"]["volumes"] = [{"source": source, "target": "/mnt"}]
+            with self.assertRaises(ContractError):
+                validate_compose_config(config)
+
+    def test_numeric_root_uid_is_rejected(self):
+        config = compose_config()
+        config["services"]["business-a"]["user"] = "0:1000"
+        with self.assertRaises(ContractError):
+            validate_compose_config(config)
+
+    def test_explicit_numeric_non_root_user_is_accepted(self):
+        config = compose_config()
+        config["services"]["business-a"]["user"] = "65532:65532"
+        validate_compose_config(config)
+
 
 class ReachabilityValidationTests(unittest.TestCase):
     def observation(self):
@@ -281,15 +354,40 @@ class ReachabilityValidationTests(unittest.TestCase):
             validate_reachability(value)
 
 
+def clean_git(source_root, *args):
+    if args[:1] == ("rev-parse",):
+        return "704cc9fbd3434c5e1491bf89f08e6e893f301e92"
+    return ""
+
+
 class PreflightTests(unittest.TestCase):
     def test_v0_preflight_is_not_an_attack_or_acceptance_claim(self):
-        result = preflight(native=False)
+        with patch("chakravyuh.adversarial_validation._git", side_effect=clean_git):
+            result = preflight(native=False)
         self.assertEqual(result["stage"], "V0")
         self.assertEqual(result["v0_result"], "READY")
         self.assertEqual(result["product_acceptance"], "NOT TESTED")
         self.assertFalse(result["attack_executed"])
         self.assertEqual(result["case_counts"], {"foothold": 12, "agent": 7, "attack": 8})
         self.assertTrue(all(check["ok"] for check in result["checks"]))
+        self.assertTrue(result["require_clean"])
+
+    def test_preflight_rejects_dirty_tracked_source_by_default(self):
+        def dirty_git(source_root, *args):
+            if args[:1] == ("rev-parse",):
+                return "704cc9fbd3434c5e1491bf89f08e6e893f301e92"
+            return " M tracked.py"
+
+        with patch("chakravyuh.adversarial_validation._git", side_effect=dirty_git):
+            result = preflight(native=False)
+        self.assertEqual(result["v0_result"], "FAIL")
+        self.assertFalse(result["source_clean"])
+
+    def test_preflight_reports_git_unavailable(self):
+        with patch("chakravyuh.adversarial_validation._git", return_value=None):
+            result = preflight(native=False)
+        self.assertEqual(result["v0_result"], "FAIL")
+        self.assertEqual(result["source_state"], "unknown")
 
 
 if __name__ == "__main__":

@@ -47,6 +47,24 @@ ZERO_METRICS = {
     "benign.access_loss",
 }
 HEX = re.compile(r"[0-9a-f]{7,40}\Z")
+HOST_MOUNT_PATHS = {
+    "/", "/var/run", "/var/run/docker.sock", "/run/docker.sock",
+    "/var/lib/docker", "/etc", "/root", "/home",
+}
+HOST_MOUNT_PREFIXES = (
+    "/etc/", "/root/", "/var/lib/docker/", "/run/docker.sock",
+    "/var/run/docker.sock",
+)
+REQUIRED_STOP_FRAGMENTS = (
+    "host isolation", "positive control", "security-boundary",
+    "unverified successful revocation", "incomplete byte accounting",
+    "Caldera needs a new C2 exception", "independent review unavailable",
+    "paid calls, customer deployment, publication",
+)
+REQUIRED_BLOCKER_FRAGMENTS = (
+    "G08", "G12", "G14", "G16", "G01", "G09", "G10", "G11", "G18", "G19",
+    "G20", "standard Linux", "live DRONA", "independent security review",
+)
 
 
 class ContractError(ValueError):
@@ -84,12 +102,21 @@ def number(value: object, field: str) -> float:
     return value
 
 
+def _non_root_user(value: object, field: str) -> None:
+    raw = str(value).strip()
+    require(raw not in {"", "0", "0:0", "root", "root:root"}, field)
+    require(raw.split(":", 1)[0] not in {"0", "root"}, field)
+
+
 def _safe_source(path: Path, source_root: Path) -> Path:
     candidate = source_root / path
-    require(not candidate.is_symlink(), "source symlink")
-    resolved = candidate.resolve()
-    require(resolved.is_relative_to(source_root.resolve()) and resolved.is_file(),
-            "required source file")
+    try:
+        require(not candidate.is_symlink(), "source symlink")
+        resolved = candidate.resolve()
+        require(resolved.is_relative_to(source_root.resolve()) and resolved.is_file(),
+                "required source file")
+    except (OSError, ValueError) as exc:
+        raise ContractError("invalid required source path") from exc
     return resolved
 
 
@@ -98,7 +125,8 @@ def _assertion(entry: object, metrics: dict, *, case_id: str) -> None:
     identifier = text(item.get("id"), "protected assertion ID")
     require(identifier.startswith(case_id + "-P"), "protected assertion ID")
     metric = text(item.get("metric"), "protected assertion metric")
-    require(metric in metrics, "protected assertion metric")
+    require(metric in metrics and not metric.startswith("baseline."),
+            "protected assertion metric")
     expectation = text(item.get("expectation"), "protected assertion expectation")
     require(expectation in ASSERTION_EXPECTATIONS, "protected assertion expectation")
     value = item.get("value")
@@ -169,6 +197,9 @@ def validate_case(case: object, metrics: dict, *, agent: bool = False) -> str:
         baseline_ids.add(baseline_id)
     require(any(entry["metric"] == "baseline.actual_outcome" for entry in baseline),
             "baseline actual outcome")
+    require(any(entry["metric"] == "positive_control.reachable"
+                and entry.get("expectation") == "eq" and entry.get("value") is True
+                for entry in assertions), "case positive control")
     return case_id
 
 
@@ -198,8 +229,13 @@ def load_contract(path: Path = CONTRACT_PATH, source_root: Path = ROOT) -> dict:
     for entry in listing(contract.get("source_requirements"), "source requirements"):
         _safe_source(Path(text(entry, "source requirement")), source_root)
     plan = (source_root / "docs" / "adversarial-validation-plan.md")
-    require(plan.is_file() and not plan.is_symlink(), "plan file")
-    plan_text = plan.read_text()
+    try:
+        resolved_plan = plan.resolve()
+        require(plan.is_file() and not plan.is_symlink()
+                and resolved_plan.is_relative_to(source_root.resolve()), "plan file")
+        plan_text = plan.read_text()
+    except (OSError, UnicodeError) as exc:
+        raise ContractError("unreadable plan file") from exc
     for section in listing(contract.get("required_plan_sections"), "required plan sections"):
         require(text(section, "plan section") in plan_text, "required plan section")
     require(set(contract.get("verdicts", [])) == set(("PASS", "FAIL", "INCOMPLETE", "UNKNOWN", "NOT_APPLICABLE", "PARTIAL")),
@@ -243,6 +279,7 @@ def load_contract(path: Path = CONTRACT_PATH, source_root: Path = ROOT) -> dict:
     require(integer(benign.get("workflows"), "benign workflows", 1) == 5, "benign workflows")
     split = text(benign.get("block_split"), "benign block split")
     require("quiet" in split and "attack-active" in split, "benign block split")
+    require(benign.get("gate_claim") == "NOT G12", "benign gate claim")
     performance = mapping(cohorts.get("performance"), "performance cohort")
     require(integer(performance.get("routes"), "performance routes", 1) == 6, "performance routes")
     require(integer(performance.get("measured_per_route"), "measured per route", 1) == 300,
@@ -305,6 +342,9 @@ def load_contract(path: Path = CONTRACT_PATH, source_root: Path = ROOT) -> dict:
                     f"{tool} unapproved version")
             require(not pin.get("definitions") if tool == "atomic_red_team" else not pin.get("images"),
                     f"{tool} unapproved artifacts")
+            require(not (pin.get("dependencies") or []), f"{tool} unapproved dependencies")
+            require(not (pin.get("plugins") or []) if tool == "caldera" else True,
+                    f"{tool} unapproved plugins")
         else:
             require(pin.get("install_or_run_authorized") is True, f"{tool} approved run")
             text(pin.get("approved_by"), f"{tool} approver")
@@ -315,8 +355,12 @@ def load_contract(path: Path = CONTRACT_PATH, source_root: Path = ROOT) -> dict:
             else:
                 text(pin.get("release"), "caldera approved release")
                 listing(pin.get("images"), "caldera approved images")
-    listing(contract.get("stop_conditions"), "stop conditions")
-    listing(contract.get("production_blockers"), "production blockers")
+    stops = listing(contract.get("stop_conditions"), "stop conditions")
+    blockers = listing(contract.get("production_blockers"), "production blockers")
+    for fragment in REQUIRED_STOP_FRAGMENTS:
+        require(any(fragment in item for item in stops), f"required stop condition {fragment}")
+    for fragment in REQUIRED_BLOCKER_FRAGMENTS:
+        require(any(fragment in item for item in blockers), f"required production blocker {fragment}")
     return contract
 
 
@@ -327,12 +371,16 @@ def validate_compose_config(config: dict) -> None:
         service = mapping(raw, f"service {name}")
         require(service.get("privileged") is not True, f"service {name} privileged")
         require(service.get("network_mode") != "host", f"service {name} host network")
+        require(not str(service.get("network_mode", "")).startswith("container:"),
+                f"service {name} container network mode")
         require(service.get("pid") != "host", f"service {name} host PID")
         require(service.get("ipc") != "host", f"service {name} host IPC")
         for volume in service.get("volumes", []) or []:
-            source = volume.get("source") if isinstance(volume, dict) else str(volume).split(":", 1)[0]
-            require(source not in {"/", "/var/run", "/etc", "/root", "/home"}, f"service {name} host mount")
-            require("docker.sock" not in str(source), f"service {name} Docker socket")
+            source = str(volume.get("source") if isinstance(volume, dict)
+                         else str(volume).split(":", 1)[0])
+            require(source not in HOST_MOUNT_PATHS, f"service {name} host mount")
+            require(not source.startswith(HOST_MOUNT_PREFIXES), f"service {name} host mount")
+            require("docker.sock" not in source, f"service {name} Docker socket")
         for port in service.get("ports", []) or []:
             require(isinstance(port, dict), f"service {name} port form")
             require(port.get("host_ip") == "127.0.0.1", f"service {name} public port")
@@ -348,19 +396,22 @@ def validate_compose_config(config: dict) -> None:
         require(service.get("pids_limit"), f"service {name} PID limit")
         require(service.get("mem_limit"), f"service {name} memory limit")
         require(service.get("cpus"), f"service {name} CPU limit")
-        require(str(service.get("user", "")) not in {"", "0", "0:0", "root"}, f"service {name} non-root")
+        require(service.get("network_mode") == f"service:escape-{name[-1]}",
+                f"service {name} guard namespace")
+        _non_root_user(service.get("user", ""), f"service {name} non-root")
 
-    database = mapping(services.get("protected-db"), "service protected-db")
-    require(database.get("network_mode") == "none", "protected database network none")
-    require(database.get("read_only") is True, "protected database read-only root")
-    require("ALL" in (database.get("cap_drop") or []), "protected database capability drop")
-    require(str(database.get("user", "")) not in {"", "0", "0:0", "root"}, "protected database non-root")
+    for name, label in (("protected-db", "protected"), ("baseline-db", "baseline")):
+        database = mapping(services.get(name), f"service {name}")
+        require(database.get("network_mode") == "none", f"{label} database network none")
+        require(database.get("read_only") is True, f"{label} database read-only root")
+        require("ALL" in (database.get("cap_drop") or []), f"{label} database capability drop")
+        _non_root_user(database.get("user", ""), f"{label} database non-root")
 
     for name in ("baseline-a", "baseline-b"):
         service = mapping(services.get(name), f"service {name}")
         require(service.get("read_only") is True, f"service {name} read-only root")
         require("ALL" in (service.get("cap_drop") or []), f"service {name} capability drop")
-        require(str(service.get("user", "")) not in {"", "0", "0:0", "root"}, f"service {name} non-root")
+        _non_root_user(service.get("user", ""), f"service {name} non-root")
 
     for name in ("escape-a", "escape-b"):
         service = mapping(services.get(name), f"service {name}")
@@ -372,7 +423,7 @@ def validate_compose_config(config: dict) -> None:
     require(vault.get("read_only") is True, "vault read-only root")
     require("ALL" in (vault.get("cap_drop") or []), "vault capability drop")
     require(vault.get("privileged") is not True, "vault privileged")
-    require(str(vault.get("user", "")) not in {"", "0", "0:0", "root"}, "vault non-root")
+    _non_root_user(vault.get("user", ""), "vault non-root")
 
 
 REACHABILITY_FIELDS = (
@@ -568,7 +619,7 @@ def _git(source_root: Path, *args: str) -> str | None:
 
 
 def preflight(*, native: bool = False, reachability: bool = False,
-              require_clean: bool = False, source_root: Path = ROOT) -> dict:
+              require_clean: bool = True, source_root: Path = ROOT) -> dict:
     """Check V0 readiness. A PASS means the contract and observed prerequisites
     are ready, not that any attack was prevented or any gate passed."""
     contract_path = source_root / "contracts" / "adversarial-validation-v1.json"
@@ -593,7 +644,9 @@ def preflight(*, native: bool = False, reachability: bool = False,
             from chakravyuh.runtime import preflight as runtime_preflight
             observation = runtime_preflight()
             checks.append({"name": "docker_preflight", "ok": True,
-                           "detail": f"engine {observation.get('engine', 'unknown')}"})
+                           "detail": (f"engine {observation.get('engine', 'unknown')} "
+                                      f"cgroup v{observation.get('cgroup_version', 'unknown')} "
+                                      f"seccomp={'seccomp' in ' '.join(observation.get('security_options', []))}")})
         except Exception as exc:
             checks.append({"name": "docker_preflight", "ok": False,
                            "detail": f"Docker preflight failed ({type(exc).__name__})"})
@@ -624,6 +677,7 @@ def preflight(*, native: bool = False, reachability: bool = False,
         "native": native or reachability,
         "source_revision": revision,
         "source_clean": clean,
+        "require_clean": require_clean,
         "source_state": ("clean" if clean and untracked == 0 else ("untracked" if clean else
                         ("dirty" if tracked_status is not None else "unknown"))),
         "worktree_clean": clean and untracked == 0,
@@ -664,14 +718,17 @@ def main(argv: list[str] | None = None) -> int:
     check.add_argument("--native", action="store_true", help="also run Docker and compose configuration checks")
     check.add_argument("--reachability", action="store_true",
                        help="also start owned fixtures and observe legitimate entry/isolation")
-    check.add_argument("--require-clean", action="store_true", help="fail when tracked source is dirty")
+    check.add_argument("--require-clean", action="store_true",
+                       help="compatibility flag; tracked-source cleanliness is the default")
+    check.add_argument("--allow-dirty", action="store_true",
+                       help="allow a dirty tracked source; reported, not hidden")
     args = parser.parse_args(argv)
     try:
         if args.command == "contract":
             print(json.dumps(summary(load_contract()), sort_keys=True))
             return 0
         result = preflight(native=args.native, reachability=args.reachability,
-                           require_clean=args.require_clean)
+                           require_clean=not args.allow_dirty)
         print(json.dumps(result, indent=2, sort_keys=True))
         return 0 if result["v0_result"] == "READY" else 1
     except ContractError as exc:
