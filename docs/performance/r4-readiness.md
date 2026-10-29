@@ -59,7 +59,8 @@ completion (successful/planned; drops retained):
 1 CPU improves aggregate completion at 50/s and at 25/s contended, but it
 does **not** meet the ≥99% criterion at 50/s (either profile) or 25/s
 independent. The 50/s envelope remains a **FAIL**; 25/s independent remains a
-**FAIL** (G14); 10/s passes in both profiles and 25/s contended passes at 1 CPU.
+**FAIL** (G14); 10/s passes in both profiles and 25/s contended passes at
+1 CPU (not the deployed 0.5-CPU gate).
 The baseline variant completed 100% in all 50/s blocks.
 
 **Decision:** do not change the deployed 0.5-CPU default in this component.
@@ -86,9 +87,12 @@ branch, not a quota adoption.
   reconciliation and declared total service resources before the complete
   measurement contract can be claimed. No quota adoption is proposed.
 - Recovery after overload and a separate legitimate cohort during attacker
-  load; G14/G16 remain failed. The 32-family proof now tests bounded idle
-  retirement and admitted-family availability; the 128-handle refusal proof
-  remains separately required.
+  load; G14/G16 remain failed. The revised 32-family proof tests bounded
+  native idle retirement and admitted-family availability under amendment v1.2
+  item 2 (verified eviction only; admitted families re-mint). The locked
+  refusal branch where four retirements cannot free a slot is NOT TESTED
+  natively and is recorded as a scope limit above. The 128-handle refusal is
+  asserted and PASSED in this capture.
 
 No quota/G14/G16 change is claimed. R4 is not complete; R5/R6 remain
 conditional and R7 follows.
@@ -108,6 +112,15 @@ handle. No normal path was found that creates an unexpired duplicate key
 (external closure leaves the row `closed`, which the skip excludes), so this
 is a defensive-hardening gap rather than an observed eviction path.
 
+Pressure retirement of another family's fresh idle leaf can race a
+sessions-side or operator retirement of the same row. The losing `retire()`
+can see `phase='retiring'` and raise `credential inventory state unknown`,
+which reaches the manager-wide readiness latch; the `/revoke` caller can then
+return non-200. No false closure or authority leak is known (the family is
+fenced), and the latch class is already retained, but this R4-reachable
+trigger and the `/revoke` side effect are recorded for R7 together with the
+required native pressure-versus-revoke check.
+
 Under pressure, an unrelated idle leaf's native retirement failure can latch
 the manager into recovery-required state. An attacker who repeatedly presents
 new families may also force up to four Vault revocations and database work
@@ -118,10 +131,13 @@ reduced passing cohort above are separate; neither supplies G01 human timing.
 
 At `dfbc1fe`, signed capture `lp04-integration-supervisor-3a8d706c27a14f058de7b523bcacffa2`
 verified 500/500 benign 200 and 500/500 invented proposals denied, with only
-one local and one remote trial (30/30 checks). The signed capacity capture
+one local and one remote trial (30/30 checks). This is the 500/500 benign
+evidence relied on for head; `credential_inventory.py` at `dfbc1fe` differs
+from head only by the removed non-fatal diagnostic print, so the retirement
+semantics are identical. The signed capacity capture
 `lp04-native-57565d7ea2a5486eb44a452fabb65a59` reported 3/3 at that revision
-using the same placeholder availability check; it did not individually bind
-private fixture artifacts. Captures were verified
+using the same placeholder availability check and is demoted to historical
+observation; it did not individually bind private fixture artifacts. Captures were verified
 for signature, source and owned-resource cleanup. These results are scoped
 observations, not final-head review or full acceptance.
 
@@ -154,7 +170,11 @@ returned 503, with 128 handles and 16 families unchanged. This is scoped
 capacity evidence; it does not prove needed/active-lease exclusion natively
 (unit tests cover that guard), does not exact-compare the newly admitted
 family's protected response body (status and a live handle are asserted), and
-does not bind individual private fixture artifacts.
+does not bind individual private fixture artifacts. It also cannot attribute
+each closed row to pressure rather than ordinary expiry/obsolete/closed
+retirement, and its `1..4` closed-row assertion is narrower than the code's
+two bounded loops (up to eight retirements per admission); that is a possible
+spurious FAIL, not a false PASS.
 
 At `c220879`, the full original resource cohort (`--samples 1000 --trials
 100`) **FAIL 83/84**, 12,469 observations and 12,000/12,000 completed measured
@@ -181,8 +201,11 @@ remain open for independent review and R7.
 The corrected full-scale repeat at `95b776f` also **FAIL 83/85** despite
 12,000/12,000 completed measured requests. Its outage positive control had
 one live target-family handle; stopped-Vault revocation returned 503/unknown
-without a success claim. One protected customer update (sample 0) returned
-503 in 4.424 ms; the successful-exact-record check failed and its record-byte
+without a success claim. The positive control proves a live handle row at that instant, not native
+authority at the later `/revoke`; with a 30 s TTL and about 26.8 s eligibility
+margin a sufficiently slow run could recreate the `c220879` ambiguity, so the
+active handle should be re-checked immediately before revoke. One protected
+customer update (sample 0) returned 503 in 4.424 ms; the successful-exact-record check failed and its record-byte
 exposure field was unknown, causing `zero_protected_out_of_scope_bytes` to
 fail. Its complete scanned response contained zero out-of-scope fixture marker
 matches. The 503 cause and pool identity are unproven; do not infer no exposure

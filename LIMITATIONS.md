@@ -23,9 +23,11 @@ availability failure without increasing 32/128/8 bounds; leaves are revoked
 while families remain active. A 500/500 benign rerun is separate from the
 retained full 500/100/100 FAIL (99/100 remote; future event timestamp observed,
 underlying cause unproven). Exact LP-02 pool-margin failure remains FAILED;
-attacker-induced retirement cost, manager recovery latch on native retirement
-failure, response 500-session cohort, overload recovery and collateral remain
-DEFERRED/NOT TESTED. Admission is not guaranteed when four idle retirements
+attacker-induced retirement cost, the manager recovery latch (including the
+R4-reachable concurrent retirement-versus-`/revoke` race), response 500-session
+cohort, overload recovery and collateral remain DEFERRED/NOT TESTED. A native
+pressure-versus-revoke check and proof of the multi-context refusal branch are
+R7 prerequisites. Admission is not guaranteed when four idle retirements
 cannot free a family slot (multi-context families), and native active-lease
 exclusion remains unit-only; both are retained scope limits. A corrected
 capacity probe (a native live-handle check
