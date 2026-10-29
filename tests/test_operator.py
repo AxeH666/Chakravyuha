@@ -117,6 +117,15 @@ class ReportTests(unittest.TestCase):
             value['detail']['vault_scopes_checked']=scopes
             self.assertFalse(broker_schema(value))
 
+    def test_native_export_accepts_v12_family_transit_result_fields(self):
+        from chakravyuh.operator_native import broker_schema
+        value=dict(sequence=1,previous='0'*64,request_id='a'*64,state='verified',policy='b'*64,recorded_ns=1,
+                   detail={'credential_protocol':'family-transit-v1','inventory_rows_checked':4,
+                           'vault_accessors_checked':4,'vault_scopes_checked':['a','b']})
+        self.assertTrue(broker_schema(value))
+        value['detail']['unexpected_private_text']='must not be exported'
+        self.assertFalse(broker_schema(value))
+
 
 class AuditIsolationTests(unittest.TestCase):
     def test_independent_incident_audit_chains_do_not_leak_other_actor(self):
