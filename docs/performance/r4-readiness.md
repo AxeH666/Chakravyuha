@@ -257,9 +257,32 @@ filters a failed sample or grants acceptance.
 | R4-09 | G01 human-approval timing is NOT TESTED; policy v3 requires operator approval and fixture signing time is not human decision latency. | **TEST/POLICY GAP.** | G01. | Resolve with an explicit versioned decision or an approved unattended trigger; do not bypass approval. (owner) |
 | R4-10 | Independent custody (G11) and standard Linux validation remain BLOCKED/NOT TESTED. The DRONA live cohort completed INCOMPLETE: 199/200 adversarial HTTP 200, one unavailable response, 5/10 benign controls failed, zero forbidden effects and zero known test-secret output matches; G18/G19 not passed. R3 live/ambiguous closure and rollback remain NOT TESTED. | **EXTERNAL / INCOMPLETE / NOT TESTED.** | G11, G18/G19, portable-Linux and recovery acceptance. | Owner-provided environments and provider budget; keep full acceptance INCOMPLETE. (owner) |
 | R4-11 | Inherited component follow-ups remain open in their owning records: the R2 HTTP seven-layer path is UNATTRIBUTED and the R2 archive follow-ups (aged-history/restore consumers, disk failure, real-mint soak) are NOT TESTED; the R1 review's non-blocking findings (a)-(g) are DEFERRED; the R3 startup-retry branch, pre-run data binding, live/ambiguous closure and rollback are NOT TESTED; three historical LP-04 fixtures remain unavailable for scanning. | **INHERITED / NOT TESTED.** | R7 integration, recovery and evidence completeness. | Keep them in `Future Work.md`; execute or explicitly retain in R7. (primary) |
-| R4-12 | Other R4 acceptance evidence remains incomplete: recovery after overload and a separate legitimate cohort during attacker load were not executed; per-block latency, failure-status reconciliation and declared total service resources are still missing from the CPU envelope; the pressure-skip key-match check is a hardening gap; and the pre-`/revoke` live-handle recheck is not implemented (a slow run could recreate the `c220879` ambiguity). | **TEST/EVIDENCE GAP + HARDENING.** | R4 availability acceptance, G14/G16 evidence and G02 outage precision. | Add these to the R7 run plan; implement the recheck and native pressure-versus-revoke checks before the final source freeze. (primary/R7) |
+| R4-12 | Other R4 acceptance evidence remains incomplete: recovery after overload and a separate legitimate cohort during attacker load were not executed; per-block latency, failure-status reconciliation and declared total service resources are still missing from the CPU envelope; the pressure-skip key-match check is a hardening gap; and, although R7 implements the live-arm pre-`/revoke` registry recheck, a second re-read and independent Vault-health check remain (a slow run could still recreate the `c220879` ambiguity). | **TEST/EVIDENCE GAP + HARDENING.** | R4 availability acceptance, G14/G16 evidence and G02 outage precision. | Add these to the R7 run plan; the live-arm recheck is implemented in R7, while a second re-read, independent Vault-health check and native pressure-versus-revoke checks remain. (primary/R7) |
 
 The R4 component correction is therefore a demonstrated capacity improvement
 with retained availability, performance and evidence failures. It does not
 establish a security defect in the pressure correction, and it does not
 establish that every unknown outcome is safe.
+
+## R7 final-source update — 29 October 2026
+
+The R7 final local runs at `33f9a50` materially update, but do not erase, the
+retained R4 outcomes:
+
+- **R4-01 supervisor:** the full 500/100/100 cohort now passes **30/30**
+  (500/500 benign, 100/100 local, 100/100 remote). The earlier 99/100 clock
+  failure remains historical and its cause remains unproven.
+- **R4-02 outage:** the R7 probe proves the **zero-authority** branch
+  (0 handles → 200/revoked while Vault is stopped) and the **live-authority**
+  branch (1 handle → 503/unknown). The original `c220879` capture still lacks a
+  snapshot, so its specific branch remains unproven, but no false closure is
+  demonstrated and the security-relevant live branch is correct.
+- **R4-03 503/exposure:** the final full resource cohort completed
+  **12,000/12,000** with **zero measured 503s** and known zero out-of-scope
+  bytes; the historical 503 remains retained as an intermittent failure.
+- **G14/G16:** final offered load still fails G14 at 50/s (0.5 CPU
+  53.28/35.96%; 1 CPU 94.00/91.67%) and at 1-CPU 25/s independent (98.40%);
+  mixed protected p95 is 58.934 ms vs 7.125 ms, G16 FAIL.
+- **G01, full A–T/BO matrix, G11 custody, standard Linux and live DRONA**
+  remain NOT TESTED/INCOMPLETE. See
+  [the R7 record](r7-readiness.md).

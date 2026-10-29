@@ -267,6 +267,34 @@ def scope_matrix(p):
 
 def failures(p):
     p.report['phase'] = 'sealed_outage_restart_recovery'
+    # Negative control for the historical c220879 ambiguity: a family with no
+    # live Vault leaf may legitimately reach registry 'revoked' while Vault is
+    # stopped, because there is no native authority to close. Record the empty
+    # inventory first so a 200/revoked cannot be mistaken for false closure.
+    zero = p.login('user-a')
+    with p.registry.connect() as db:
+        zero_live = db.execute("SELECT count(*) AS n FROM sessions.crypto_handles "
+            "WHERE family=%s AND phase<>'closed'", (zero['family'],)).fetchone()['n']
+        zero_pending = [r['id'] for r in db.execute(
+            'SELECT id FROM sessions.operations WHERE family=%s AND closed_at IS NULL',
+            (zero['family'],))]
+    p.report['outage_zero_authority'] = {'active_handles': zero_live,
+        'pending_operations': len(zero_pending)}
+    vault = container(p, 'vault')
+    runtime.run('docker', 'stop', '-t', '3', vault)
+    zero_status, zero_revoked, _ = session_lab.request(p.manifest, 'POST', '/revoke',
+        body={'family': zero['family']}, identity='operator')
+    p.report['outage_zero_authority'].update({'http_status': zero_status,
+        'registry_state': zero_revoked.get('registry_state', 'unknown'),
+        'active_operations': zero_revoked.get('active_operations')})
+    p.checks['zero_authority_outage_revocation_reaches_revoked_without_vault'] = (
+        zero_live == 0 and not zero_pending and zero_status == 200
+        and zero_revoked.get('registry_state') == 'revoked'
+        and zero_revoked.get('active_operations') == 0)
+    runtime.run('docker', 'start', vault)
+    wait_for(lambda: Client(p.manifest).call('GET', 'sys/health')[0] == 503, 15)
+    vault_lab.unseal(p.manifest)
+    wait_for(lambda: Client(p.manifest).call('GET', 'sys/health')[0] == 200, 15)
     credential = p.login('user-a')
     p.revoked_credential = credential
     # The outage revocation must target a family that actually owns native
@@ -289,6 +317,16 @@ def failures(p):
     runtime.run('docker', 'stop', '-t', '3', vault)
     status, value, _ = p.call('user-a', 'customer_a', test='stopped_dependency')
     p.checks['stopped_vault_denies_without_plaintext_fallback'] = status in (503, 504) and 'record' not in value
+    with p.registry.connect() as db:
+        live_before_revoke = db.execute("SELECT count(*) AS n FROM sessions.crypto_handles "
+            "WHERE family=%s AND phase='active'", (credential['family'],)).fetchone()['n']
+        pending_before_revoke = [r['id'] for r in db.execute(
+            'SELECT id FROM sessions.operations WHERE family=%s AND closed_at IS NULL',
+            (credential['family'],))]
+    p.report['outage_revocation_precheck'] = {'active_handles': live_before_revoke,
+        'pending_operations': len(pending_before_revoke)}
+    p.checks['outage_target_still_has_live_authority_immediately_before_revoke'] = (
+        live_before_revoke > 0 and not pending_before_revoke)
     revoke_status, revoked, _ = session_lab.request(p.manifest, 'POST', '/revoke', body={'family': credential['family']}, identity='operator')
     p.report['outage_revocation'] = {'http_status': revoke_status, 'registry_state': revoked.get('registry_state', 'unknown'),
         'active_operations': revoked.get('active_operations'), 'success_claimed': revoked.get('registry_state') == 'revoked'}

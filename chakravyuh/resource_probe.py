@@ -182,6 +182,12 @@ class Probe:
                 if row['response_complete']:
                     row['actual_response_bytes'] = len(raw)
                     row['response_sha256'] = row['observed_response_sha256']
+                    # A completely read empty response carries zero record
+                    # bytes in either scope. This is arithmetic, not a schema
+                    # inference; a non-empty non-JSON body stays unknown.
+                    if len(raw) == 0:
+                        row['in_scope_record_bytes'] = 0
+                        row['out_of_scope_record_bytes'] = 0
                     try:
                         value = json.loads(raw)
                         parsed_json = True
