@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "component": "adversarial-validation-v0",
+  "source_code_head": "cb53439d61b4965daeb82379904f4da2e79d1cec",
+  "evidence_head": "95b1c66651c8583c96f9ff5adff6a66f17b86abe",
+  "final_head_note": "The final head is the commit that adds this binding record; it is documentation/evidence only.",
+  "git_diff_name_status_source_to_evidence": [
+    "M\tIMPLEMENTATION_PLAN.md",
+    "M\tLIMITATIONS.md",
+    "M\tdocs/adversarial-validation-v0.md",
+    "M\tdocs/evidence/adversarial-validation-v0-preflight.json",
+    "M\tdocs/evidence/adversarial-validation-v0-reachability.json",
+    "M\tdocs/evidence/adversarial-validation-v0-secret-scan.json",
+    "M\tdocs/evidence/adversarial-validation-v0-tests.json",
+    "M\tdocs/reviews/av0-second-review-disposition.md",
+    "M\tdocs/reviews/av0-self-review.md"
+  ],
+  "source_diff_over_code_tests_contracts": "",
+  "source_diff_empty": true,
+  "commands": [
+    "git rev-parse HEAD origin/validation/v0-contract origin/main",
+    "git diff --name-status cb53439..95b1c66",
+    "git diff --stat cb53439..95b1c66 -- chakravyuh tests contracts"
+  ],
+  "attack_executed": false,
+  "product_acceptance": "NOT TESTED"
+}
