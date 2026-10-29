@@ -10,6 +10,8 @@
 | `docs/performance/r4-readiness.md` | Capacity correction, 500-session outcome, CPU/latency envelope, retained resource-outage/503/clock failures and the post-merge failure ledger |
 | `docs/performance/r7-readiness.md` | Final local resource, supervisor, fault and offered-load cohorts; G14/G16 failures; unexecuted gates and incomplete acceptance |
 | `docs/performance/v1-acceptance-report.md` | Final gate-by-gate PASS/FAIL/NOT TESTED scorecard, A–T/BO disposition, blockers and production-readiness verdict |
+| `docs/adversarial-validation-plan.md` | Owner-approved V0–V10 adversarial validation contract; protects R7 failures and separates protected assertions from baseline observations |
+| `docs/adversarial-validation-v0.md` | V0 inventory, baseline-difference table, contract/preflight evidence and V1 handoff |
 | `AGENTS.md` and the two v1.0 specification files | Binding source documents; do not silently edit or weaken |
 | `CHAKRAVYUH_Execution_Amendment_v1.1.md` | EA-01 owner authorization to continue with documented limitations; does not alter v1.0 test targets |
 | `IMPLEMENTATION_PLAN.md` | Component sequence, current implementation/review/test ledger and architecture; update with each PR |
