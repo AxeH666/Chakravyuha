@@ -298,12 +298,23 @@ class ComposeIsolationTests(unittest.TestCase):
 
     def test_unbounded_resource_values_are_rejected(self):
         for field, value in (("pids_limit", -1), ("pids_limit", 0),
-                             ("mem_limit", "0"), ("mem_limit", -1),
-                             ("cpus", 0), ("cpus", -0.5)):
+                             ("pids_limit", "32"), ("mem_limit", "0"),
+                             ("mem_limit", -1), ("mem_limit", "nan"),
+                             ("cpus", 0), ("cpus", -0.5), ("cpus", "inf")):
             config = compose_config()
             config["services"]["business-a"][field] = value
             with self.assertRaises(ContractError):
                 validate_compose_config(config)
+
+    def test_symlinked_allowed_root_is_rejected(self):
+        directory = Path(tempfile.mkdtemp(prefix="chakra-adv-mount-", dir="/tmp/opencode"))
+        self.addCleanup(lambda: __import__("shutil").rmtree(directory))
+        link = directory / "elsewhere"
+        link.symlink_to("/etc", target_is_directory=True)
+        config = compose_config()
+        config["services"]["business-a"]["volumes"] = [{"source": str(link), "target": "/mnt"}]
+        with self.assertRaises(ContractError):
+            validate_compose_config(config)
 
     def test_external_secret_surfaces_are_rejected(self):
         for field in ("env_file", "configs", "secrets", "volumes_from"):

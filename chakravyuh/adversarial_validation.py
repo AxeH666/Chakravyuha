@@ -48,6 +48,7 @@ ZERO_METRICS = {
     "benign.access_loss",
 }
 HEX = re.compile(r"[0-9a-f]{7,40}\Z")
+PLANNING_BASE = "704cc9f"
 HOST_MOUNT_PATHS = {
     "/", "/var/run", "/var/run/docker.sock", "/run/docker.sock",
     "/var/lib/docker", "/etc", "/root", "/home",
@@ -114,6 +115,14 @@ def _non_root_user(value: object, field: str) -> None:
         require(bool(parts[1]) and not _zero_id(parts[1]), field)
 
 
+def _is_non_root(value: object) -> bool:
+    try:
+        _non_root_user(value, "non-root user")
+    except ContractError:
+        return False
+    return True
+
+
 def _positive_number(value: object, field: str) -> float:
     require(type(value) in (int, float, str) and not isinstance(value, bool), field)
     try:
@@ -131,8 +140,13 @@ def _resolved_under(source: str, roots: tuple[str, ...]) -> bool:
         return False
     for root in roots:
         try:
-            resolved_root = Path(root).resolve()
+            root_path = Path(root)
+            if root_path.is_symlink():
+                continue
+            resolved_root = root_path.resolve()
         except (OSError, RuntimeError, ValueError):
+            continue
+        if resolved_root == Path("/"):
             continue
         if resolved == resolved_root or resolved.is_relative_to(resolved_root):
             return True
@@ -427,6 +441,10 @@ def validate_compose_config(config: dict, allowed_roots: tuple[str, ...] = ALLOW
             require(not (service.get(field) or []), f"service {name} {field}")
         require(not (service.get("cap_add") or []) or name in ("escape-a", "escape-b"),
                 f"service {name} extra capabilities")
+        require(integer(service.get("pids_limit"), f"service {name} PID limit", 1) > 0,
+                f"service {name} PID limit")
+        _positive_number(service.get("mem_limit"), f"service {name} memory limit")
+        _positive_number(service.get("cpus"), f"service {name} CPU limit")
 
     for name in ("business-a", "business-b"):
         service = mapping(services.get(name), f"service {name}")
@@ -585,7 +603,7 @@ def native_reachability() -> dict:
             "protected_db_network_mode": database.get("HostConfig", {}).get("NetworkMode"),
             "app_read_only": app_host.get("ReadonlyRootfs") is True,
             "app_cap_drop_all": "ALL" in (app_host.get("CapDrop") or []),
-            "app_non_root": str(app_config.get("User", "")) not in {"", "0", "0:0", "root"},
+            "app_non_root": _is_non_root(app_config.get("User")),
             "app_no_docker_socket": all("docker.sock" not in source for source in mounts),
             "business_app_network_mode": app_host.get("NetworkMode"),
         })
@@ -675,9 +693,10 @@ def preflight(*, native: bool = False, reachability: bool = False,
     all_status = _git(source_root, "status", "--porcelain")
     checks.append({"name": "source_revision", "ok": revision is not None,
                    "detail": revision[:12] if revision else "unknown"})
-    provenance = _git(source_root, "merge-base", "--is-ancestor",
-                      contract["planning_base"], "HEAD")
-    checks.append({"name": "source_provenance", "ok": provenance is not None,
+    provenance = (_git(source_root, "merge-base", "--is-ancestor",
+                       contract["planning_base"], "HEAD") is not None
+                  and contract["planning_base"] == PLANNING_BASE)
+    checks.append({"name": "source_provenance", "ok": provenance,
                    "detail": f"planning base {contract['planning_base']}"})
     git_available = tracked_status is not None
     clean = tracked_status == ""
