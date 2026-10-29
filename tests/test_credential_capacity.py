@@ -1,5 +1,6 @@
 """R4 idle-leaf retirement under family pressure; native proof is separate."""
 import contextlib
+import threading
 import unittest
 from types import SimpleNamespace
 from unittest.mock import Mock
@@ -66,6 +67,57 @@ class CapacityTests(unittest.TestCase):
                     manager.retire.assert_called_once_with(entry['row'])
                     self.assertEqual(manager.entries, {})
                     self.assertEqual(manager.current, {})
+
+    def test_closed_cached_entry_refresh_does_not_accumulate(self):
+        # Simulate repeated closed-cache refreshes through acquire; the native
+        # Vault/DB behavior is covered separately by the integration probe.
+        identity = {'family': 'f' * 32, 'epoch': 1}
+        key = (identity['family'], 1, 'customer_a', 'decrypt')
+        manager = object.__new__(CredentialManager)
+        manager.entries = {}
+        manager.current = {}
+        manager.operations = {}
+        manager.ready, manager.lease = True, 1
+        manager.lock = threading.Lock()
+        manager.changed = threading.Condition(manager.lock)
+        manager.admission = threading.BoundedSemaphore(8)
+        manager.retire = Mock()
+        manager._counts = Mock(return_value={'total': 0, 'live': 0, 'families': 0, 'own': 0})
+        registry = Mock(instance='fixture')
+        registry.require_guard.return_value = identity
+        db = Mock()
+        @contextlib.contextmanager
+        def connect(): yield db
+        registry.connect = connect
+        def execute(sql, args=()):
+            if sql.startswith('SELECT family,epoch'):
+                return Result([dict(family=key[0], epoch=1, instance='fixture', closed_at=None,
+                                    resources={'target': key[2], 'action': 'read'}, cached_phase='closed')])
+            if sql.startswith('SELECT id,phase'):
+                return Result([{'id': handle, 'phase': 'closed'} for handle in manager.entries])
+            if sql.startswith('UPDATE sessions.crypto_handles SET accessor'):
+                return Result([{'id': args[1]}])
+            return Result([])
+        db.execute.side_effect = execute
+        manager.registry = registry
+        policy = 'family-v1-decrypt-customer_a'
+        auth = {'policies': [policy], 'token_policies': [policy], 'orphan': False,
+                'token_type': 'service', 'num_uses': 0, 'renewable': False,
+                'lease_duration': 30, 'accessor': 'fixture-accessor', 'client_token': 'fixture-token'}
+        metadata = {'policies': [policy], 'num_uses': 0, 'renewable': False,
+                    'explicit_max_ttl': 30, 'ttl': 30}
+        controller = Mock(accessor='parent')
+        controller.call.side_effect = lambda method, path, body: (
+            (200, {'auth': auth}, None) if path.startswith('auth/token/create/')
+            else (200, {'data': metadata}, None))
+        manager.issuers = Mock()
+        manager.issuers.for_resource.return_value.controller.return_value = controller
+        for i in range(130):
+            operation = str(i)
+            manager.acquire(identity, operation, 'customer_a', 'decrypt')
+            self.assertEqual(len(manager.entries), 1)
+            manager.release(operation)
+        self.assertEqual(manager.retire.call_count, 129)
 
 
 if __name__ == '__main__':

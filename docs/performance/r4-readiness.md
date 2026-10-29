@@ -1,6 +1,6 @@
 # R4 — capacity and specific pool failure
 
-28 October 2026. **R4 in progress; not reviewed or merged. Full acceptance
+28 October 2026. **R4 in progress; blocked review requires a fresh final-head review; not merged. Full acceptance
 remains INCOMPLETE.** Base main `fb3003f` (R3 PR58 merged).
 
 ## The 500-session benign failure — corrected locally
@@ -39,8 +39,7 @@ Unit suite: **527 PASS**, including new capacity tests for needed/active
 exclusion and the four-retirement bound.
 
 Capture `lp04-integration-supervisor-555f23e81d0f429b9d23d6983daa2ded`,
-verified `r4-supervisor1-verified.json` (signature/source/exact cleanup; root
-`/home/axehe/chak-r4`). The 500 benign result is the R4 target; the full run
+verified `r4-supervisor1-verified.json` (signature/source/exact cleanup). The 500 benign result is the R4 target; the full run
 is not a PASS.
 
 ## 0.5-vs-1 CPU offered load — measured envelope
@@ -111,3 +110,42 @@ one local and one remote trial (30/30 checks). The signed capacity capture
 it did not individually bind private fixture artifacts. Captures were verified
 for signature, source and owned-resource cleanup. These results are scoped
 observations, not final-head review or full acceptance.
+
+## Corrected-source checks and retained outage failure
+
+The full unit suite at `216339d` passed 528 tests. A subsequent focused unit
+test simulates 130 successive closed-cache acquisitions and refreshes, and
+asserts that only one in-memory entry remains; it is not native Vault proof.
+Product inventory bytes at `216339d`, `c220879`, and `e269977` are identical;
+earlier `4ce2117`, `a70be86`, and `dfbc1fe` have different inventory bytes.
+Earlier captures therefore remain attributed to their actual revisions.
+
+At `c220879`, native capacity/handle phases passed 3/3; the capture
+`lp04-native-62c5c5d43de14672841b11492127647b` verified signature, source
+and exact owned cleanup, but does not bind individual fixture artifacts. Four
+previously live leaves closed, the 33rd family returned 200, 29 families/29
+handles remained live immediately afterward, and all previously admitted
+families passed subsequent requests. At the separate 128-handle limit, the
+next request returned 503, with 128 handles and 16 families unchanged.
+
+At `c220879`, the full original resource cohort (`--samples 1000 --trials
+100`) **FAIL 83/84**, 12,469 observations and 12,000/12,000 completed measured
+requests. The failing outage check recorded HTTP 200 and registry state
+`revoked` while Vault was stopped. The target was a fresh login with no
+positive-control request or per-family inventory snapshot; whether it had
+a live handle is unknown. Consequently the result does not establish why
+revocation succeeded and cannot be discarded as a test false positive. Signed
+capture `lp04-integration-resource-8dbb9c3a4e944a3b870fed21cd87c95b` has
+verified source, artifacts and exact cleanup. The measured mixed p95 was
+48.853 ms protected versus 5.077 ms baseline; G16 remains FAIL. This run
+did not attribute pool identity or wait and does not close the LP-02 gate.
+
+The probe now requires an exact protected positive response and a live handle
+in the target family before the outage. At `e269977`, a reduced 2-sample,
+2-trial run passed 85/85: the positive returned 200 with one active handle,
+and with Vault stopped revocation returned 503, state unknown, with no
+success claim. Signed capture
+`lp04-integration-resource-806ccc428d3f4520b5ed42dbe9a60350` has verified
+source, artifacts and exact cleanup. This is focused follow-up, not a
+replacement full-scale pass; the prior full failure and its unknown cause
+remain open for independent review and R7.

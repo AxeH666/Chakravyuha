@@ -1,3 +1,14 @@
+R4 resource outage follow-up — **FAILED full cohort; follow-up DEFERRED /
+NOT TESTED**. At `c220879`, 83/84 checks passed but a fresh family received
+HTTP 200/revoked while Vault was stopped; target-family live inventory was
+not measured. A corrected positive-control probe at `e269977` observed one
+live handle and 503/unknown during outage, passing 85/85 at reduced counts.
+The first outcome remains unexplained and is not a full-scale pass. Prerequisite:
+repeat full-scale with target-family native inventory evidence, investigate
+empty versus live authority and verify no false closure before G02/R7
+acceptance. PR59 review must assess this disposition. See
+[the R4 record](docs/performance/r4-readiness.md).
+
 R4 update, 29 October 2026 — **IN PROGRESS, independent final-head review
 pending** (PR59). Bounded idle-leaf retirement addresses the 500-family
 availability failure without increasing 32/128/8 bounds; leaves are revoked
