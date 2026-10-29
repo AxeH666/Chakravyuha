@@ -1,7 +1,7 @@
 # Adversarial validation V0 — self-review
 
 **Base:** `704cc9f` (`main` after PR63)
-**Code head:** `cb53439d61b4965daeb82379904f4da2e79d1cec`
+**Code head:** `845d82cead7119c6e8e48caaa8f3612f67a9dc16`
 **Review artifacts:** this record and the retained preflight/reachability outputs;
 commits after the code head are documentation/evidence only. The final reviewed
 SHA is supplied to the independent reviewer.
@@ -22,7 +22,7 @@ Files:
   production blockers.
 - `chakravyuh/adversarial_validation.py` — validator, compose-isolation checks
   and preflight CLI.
-- `tests/test_adversarial_validation.py` — 45 hermetic tests.
+- `tests/test_adversarial_validation.py` — 48 hermetic tests.
 - `docs/adversarial-validation-plan.md` — approved plan, header and AV-C1/AV-C2
   record.
 - `docs/adversarial-validation-v0.md` — inventory, baseline differences,
@@ -44,17 +44,17 @@ Files:
 
 ## Checks performed
 
-- 46 focused unit tests passed (contract, baseline separation, tool-pin gate,
+- 48 focused unit tests passed (contract, baseline separation, tool-pin gate,
   compose-isolation negatives and V0 preflight).
-- Full unit suite: 576 tests passed.
+- Full unit suite: 578 tests passed.
 - `python -m chakravyuh.adversarial_validation contract` passed.
-- `preflight --native --require-clean` at `cb53439` returned `READY` with Docker
+- `preflight --native --require-clean` at `845d82c` returned `READY` with Docker
   engine 28.4.0, cgroup/seccomp preflight, clean tracked source and the resolved
   protected/baseline/escape/vault compose configuration.
 - Preflight reports `attack_executed: false`, `product_acceptance: NOT TESTED`
   and `untracked_count: 1` (the owner's untracked `priorities.md`, outside this
   component).
-- `preflight --reachability --require-clean` at `cb53439` started the existing
+- `preflight --reachability --require-clean` at `845d82c` started the existing
   owned business fixture and an ephemeral owned sink network; protected and
   baseline legitimate HTTP 200, direct-app 403, `protected-db` network `none`,
   read-only/non-root/`cap_drop: ALL`, no Docker-socket mount and a lab-only entry

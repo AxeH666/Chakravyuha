@@ -1,6 +1,6 @@
 Adversarial validation V0 — **CONTRACT FROZEN; NO ATTACK; NOT A GATE PASS**.
-The V0 contract and preflight are retained at code head `cb53439` with 46 focused
-and 576 full unit tests. The native preflight observed Docker engine 28.4.0,
+The V0 contract and preflight are retained at code head `845d82c` with 48 focused
+and 578 full unit tests. The native preflight observed Docker engine 28.4.0,
 cgroup v2/seccomp, resolved protected/baseline/escape/Vault configuration, and
 legitimate protected/baseline HTTP 200 with direct-app HTTP 403 and a reachable
 owned lab-only entry. It did **not** prove app-identity command execution,

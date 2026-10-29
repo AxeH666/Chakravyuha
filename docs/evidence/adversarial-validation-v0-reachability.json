@@ -12,8 +12,13 @@
       "ok": true
     },
     {
-      "detail": "cb53439d61b4",
+      "detail": "845d82cead71",
       "name": "source_revision",
+      "ok": true
+    },
+    {
+      "detail": "planning base 704cc9f",
+      "name": "source_provenance",
       "ok": true
     },
     {
@@ -39,6 +44,7 @@
   ],
   "contract_sha256": "4dc3bf7c89134a6636a052af2299eb3cef235d2f298ff2afdb4d75efa30dbb7e",
   "native": true,
+  "planning_base": "704cc9f",
   "product_acceptance": "NOT TESTED",
   "programme": "adversarial-validation-v1",
   "reachability": {
@@ -48,13 +54,13 @@
     "app_read_only": true,
     "attack_executed": false,
     "baseline_legitimate_status": 200,
-    "business_app_network_mode": "chakravyuh-adv-v0-86205efd_evidence_ingress",
+    "business_app_network_mode": "chakravyuh-adv-v0-af9779da_evidence_ingress",
     "cleanup_verified": true,
     "direct_app_status": 403,
     "lab_entry_detail": "owned lab-only network entry reached",
     "lab_entry_status": 200,
     "product_acceptance": "NOT TESTED",
-    "project": "chakravyuh-adv-v0-86205efd",
+    "project": "chakravyuh-adv-v0-af9779da",
     "protected_db_network_mode": "none",
     "protected_legitimate_status": 200,
     "reachability_scope": "business fixtures without the Escape Barrier native overlay; the compose overlay is checked separately"
@@ -63,7 +69,7 @@
   "require_clean": true,
   "schema_version": 1,
   "source_clean": true,
-  "source_revision": "cb53439d61b4965daeb82379904f4da2e79d1cec",
+  "source_revision": "845d82cead7119c6e8e48caaa8f3612f67a9dc16",
   "source_state": "untracked",
   "stage": "V0",
   "untracked_count": 1,
