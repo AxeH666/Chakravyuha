@@ -45,6 +45,32 @@ verified `r4-supervisor1-verified.json` (signature/source/exact cleanup; root
 `/home/axehe/chak-r4`). The 500 benign result is the R4 target; the full run
 is not a PASS.
 
+## 0.5-vs-1 CPU offered load — measured envelope
+
+Six fresh-fixture blocks (three per quota, alternating) at 10/25/50 rps for
+60 s, both profiles, both variants, max eight outstanding. Aggregate protected
+completion (successful/planned; drops retained):
+
+| CPU | Profile | 10/s | 25/s | 50/s |
+|---|---|---|---|---|
+| 0.5 | contended | 100.00% | 98.47% | **22.70%** (629 drops) |
+| 0.5 | independent | 99.67% | 95.40% | **24.60%** (446 drops) |
+| 1 | contended | 100.00% | 99.47% | **94.33%** (6 drops) |
+| 1 | independent | 100.00% | 96.67% | **85.34%** (35 drops) |
+
+1 CPU is a large, repeatable improvement at 50/s and at 25/s contended, but it
+does **not** meet the ≥99% criterion at 50/s (either profile) or 25/s
+independent. The 50/s envelope remains a **FAIL**; 25/s independent remains a
+**FAIL** (G14); 10/s passes in both profiles and 25/s contended passes at 1 CPU.
+The baseline variant completed 100% in all 50/s blocks.
+
+**Decision:** do not change the deployed 0.5-CPU default in this component.
+Adopting 1 CPU requires re-running the affected isolation/Pressure/revocation/
+containment checks at that quota (not done); the measured 1-CPU envelope is
+published as a recommendation and the original G14/G16 remain failed. This is
+the plan's "retain the capacity failure and publish the measured envelope"
+branch, not a quota adoption.
+
 ## Still required
 
 - A clean **100/100 remote** rerun on stable clock/standard Linux; G01 human
