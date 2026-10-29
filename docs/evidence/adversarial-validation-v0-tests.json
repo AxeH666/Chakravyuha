@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "component": "adversarial-validation-v0",
-  "source_revision": "593a66c6be78e5fadc4f35851055a411eb392820",
+  "source_revision": "f5e682ba13d9fdfeb3118c08295fc5fc55ab1eca",
   "source_clean": true,
   "attack_executed": false,
   "product_acceptance": "NOT TESTED",
@@ -15,28 +15,28 @@
       "ok": true,
       "output_tail": [
         "----------------------------------------------------------------------",
-        "Ran 32 tests in 0.054s",
+        "Ran 45 tests in 0.083s",
         "OK"
       ],
-      "tests_run": 32
+      "tests_run": 45
     },
     "full": {
       "returncode": 0,
       "ok": true,
       "output_tail": [
         "  _warnings.warn(warn_message, ResourceWarning)",
-        "/usr/lib/python3.12/tempfile.py:1075: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/tmp/tmpsztsfzli'>",
+        "/usr/lib/python3.12/tempfile.py:1075: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/tmp/tmpupz2fg0t'>",
         "  _warnings.warn(warn_message, ResourceWarning)",
         "----------------------------------------------------------------------",
-        "Ran 562 tests in 97.824s",
+        "Ran 575 tests in 98.700s",
         "OK"
       ],
-      "tests_run": 562
+      "tests_run": 575
     }
   },
   "file_sha256": {
-    "chakravyuh/adversarial_validation.py": "4c54a6671601a5f1060c4ba5115b8441c84c9b0e9abd036d1f76043417c9dfcf",
-    "tests/test_adversarial_validation.py": "08d03f95a0eefe32b82221870ddd4ce5adeae36aef927d08758f54e48bf19182",
+    "chakravyuh/adversarial_validation.py": "0180fb906659d509f9c975fe60402577693dd7b2918c6a315a5ba90490fc8b2d",
+    "tests/test_adversarial_validation.py": "b95a7f3d8d8caccbd30f4d86b69afa6a04fc88864a8113f2e69773f399df98d5",
     "contracts/adversarial-validation-v1.json": "805ab04a00137d355ffb47e830509c5b8b5f3a10d3b6fca4151969ddebe85a16",
     "docs/adversarial-validation-v0.md": "1c1aecc1e9eca6ffe6f73cee8c3c286d1b21df8cc72ef01ebc7a20153f8b38bf"
   },

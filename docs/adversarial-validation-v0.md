@@ -107,7 +107,11 @@ before a cohort if a tag changes.
 
 The baseline contract remains `contracts/business-baseline-v1.json`. V0 records
 these omissions explicitly; it does not add omissions later without a contract
-revision.
+revision. The V0 list merges the baseline contract's `baseline_omissions` and
+`not_implemented_in_either_yet` categories, renames `encryption/Vault
+integration` to `encrypted resources/Vault` because the protected variant now
+implements it, and records `protected exports` as not implemented in either
+variant rather than a baseline-only omission.
 
 | Control | Protected | Baseline ablation |
 |---|---|---|
@@ -156,7 +160,8 @@ by the contract validator. This is the machine enforcement of AV-C1.
   T1565.001. T1021 is explicitly not applicable unless an owned SSH/RDP/SMB
   service is actually exercised.
 
-The contract records 10 paired trials for each applicable F/A case, 100 network
+The contract records 10 paired trials for each applicable F case (10 trials for
+each protected-only A case), 100 network
 attempts for F2, 500 benign sessions, a 7,200-request validation performance
 cohort (not G16), three Atomic repeats per selected test and three Caldera runs.
 These are programme floors, not locked V1 gate denominators.
@@ -189,22 +194,25 @@ Commands:
 
 Observed at planning base `704cc9f` with the V0 files present:
 
-- 32 focused unit tests passed; the full unit suite passed **562 tests**.
+- 45 focused unit tests passed; the full unit suite passed **575 tests**.
 - `contract` reported all 12 F cases, 7 A cases, 8 ATT&CK entries and both tool
   pins `NOT_APPROVED`.
-- `preflight --native --require-clean` at `889ba05` reported `V0 RESULT: READY`
+- `preflight --native --require-clean` at `f5e682b` reported `V0 RESULT: READY`
   with Docker engine `28.4.0`, cgroup v2/seccomp preflight, clean tracked source
   and the resolved protected/baseline/escape/vault compose configuration. It
   reported `attack_executed: false`, `product_acceptance: NOT TESTED` and one
   untracked owner file outside this component. The retained outputs are
   [`docs/evidence/adversarial-validation-v0-preflight.json`](evidence/adversarial-validation-v0-preflight.json)
   and [`docs/evidence/adversarial-validation-v0-tests.json`](evidence/adversarial-validation-v0-tests.json).
-- `preflight --reachability --require-clean` at `1d16e4b` started the existing
+  A bounded known-secret scan is retained in
+  [`docs/evidence/adversarial-validation-v0-secret-scan.json`](evidence/adversarial-validation-v0-secret-scan.json).
+- `preflight --reachability --require-clean` at `f5e682b` started the existing
   owned business fixture and an ephemeral owned sink network, observed protected
   and baseline legitimate HTTP 200, direct-app HTTP 403, `protected-db` network
   mode `none`, read-only root, `cap_drop: ALL`, non-root app identity, no
   Docker-socket mount and a reachable lab-only entry (HTTP 200), then verified
-  exact owned cleanup. It did not send an exploit, run an attacker command or
+  exact owned container/network cleanup. State directories are retained under
+  ignored `.local/`, as documented for the fixtures. It did not send an exploit, run an attacker command or
   modify the product. The retained output is
   [`docs/evidence/adversarial-validation-v0-reachability.json`](evidence/adversarial-validation-v0-reachability.json).
   Its `worktree_clean` is false only because the owner's untracked
@@ -212,7 +220,9 @@ Observed at planning base `704cc9f` with the V0 files present:
   source was clean.
 - The tracked source was dirty during development; the post-commit preflight
   checks tracked source cleanliness and reports untracked user files separately.
-  A dirty tracked tree is recorded, not hidden.
+  A dirty tracked tree is recorded, not hidden. The preflight rejects a dirty
+tracked tree by default; `--allow-dirty` is available only for development and
+still reports `source_clean: false`.
 
 The native preflight checks configuration and legitimate reachability, not an
 attack: read-only roots, capability drops, non-root users, no

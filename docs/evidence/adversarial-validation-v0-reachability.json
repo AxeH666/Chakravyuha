@@ -12,7 +12,7 @@
       "ok": true
     },
     {
-      "detail": "1d16e4bc5768",
+      "detail": "f5e682ba13d9",
       "name": "source_revision",
       "ok": true
     },
@@ -22,7 +22,7 @@
       "ok": true
     },
     {
-      "detail": "engine 28.4.0",
+      "detail": "engine 28.4.0 cgroup v2 seccomp=True",
       "name": "docker_preflight",
       "ok": true
     },
@@ -48,23 +48,24 @@
     "app_read_only": true,
     "attack_executed": false,
     "baseline_legitimate_status": 200,
-    "business_app_network_mode": "chakravyuh-adv-v0-76f13430_evidence_ingress",
+    "business_app_network_mode": "chakravyuh-adv-v0-01bfdca4_evidence_ingress",
     "cleanup_verified": true,
     "direct_app_status": 403,
     "lab_entry_detail": "owned lab-only network entry reached",
     "lab_entry_status": 200,
     "product_acceptance": "NOT TESTED",
-    "project": "chakravyuh-adv-v0-76f13430",
+    "project": "chakravyuh-adv-v0-01bfdca4",
     "protected_db_network_mode": "none",
     "protected_legitimate_status": 200
   },
   "reason": "V0 validates the contract and prerequisite observability only; no attacker effect is claimed.",
+  "require_clean": true,
   "schema_version": 1,
   "source_clean": true,
-  "source_revision": "1d16e4bc5768f53289c02e2071228f591e6eaab1",
+  "source_revision": "f5e682ba13d9fdfeb3118c08295fc5fc55ab1eca",
   "source_state": "untracked",
   "stage": "V0",
-  "untracked_count": 2,
+  "untracked_count": 1,
   "v0_result": "READY",
   "worktree_clean": false
 }

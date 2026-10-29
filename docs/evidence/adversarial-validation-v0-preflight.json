@@ -12,7 +12,7 @@
       "ok": true
     },
     {
-      "detail": "889ba05127df",
+      "detail": "f5e682ba13d9",
       "name": "source_revision",
       "ok": true
     },
@@ -22,7 +22,7 @@
       "ok": true
     },
     {
-      "detail": "engine 28.4.0",
+      "detail": "engine 28.4.0 cgroup v2 seccomp=True",
       "name": "docker_preflight",
       "ok": true
     },
@@ -38,9 +38,10 @@
   "programme": "adversarial-validation-v1",
   "reachability": null,
   "reason": "V0 validates the contract and prerequisite observability only; no attacker effect is claimed.",
+  "require_clean": true,
   "schema_version": 1,
   "source_clean": true,
-  "source_revision": "889ba05127df75bbfd6964f98c6ff6b348e44ce8",
+  "source_revision": "f5e682ba13d9fdfeb3118c08295fc5fc55ab1eca",
   "source_state": "untracked",
   "stage": "V0",
   "untracked_count": 1,

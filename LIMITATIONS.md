@@ -1,3 +1,14 @@
+Adversarial validation V0 — **CONTRACT FROZEN; NO ATTACK; NOT A GATE PASS**.
+The V0 contract and preflight are retained at code head `f5e682b` with 45 focused
+and 575 full unit tests. The native preflight observed Docker engine 28.4.0,
+cgroup v2/seccomp, resolved protected/baseline/escape/Vault configuration, and
+legitimate protected/baseline HTTP 200 with direct-app HTTP 403 and a reachable
+owned lab-only entry. It did **not** prove app-identity command execution,
+cross-scope denial, Vault authority, persistence, false-positive or latency
+outcomes; those are V1–V5 work. Atomic Red Team and Caldera remain
+`NOT_APPROVED`; no unapproved tool was installed or run. R7 failures and all
+NOT TESTED gates remain unchanged.
+
 R7 final local qualification — **IN PROGRESS / ACCEPTANCE INCOMPLETE**. At
 `1265629`: all **15/15** signed A–T/BO probe groups PASS and all 36 IDs executed
 (33 component-PASS; H/R/BO-DRONA-COMPROMISED live-model NOT TESTED); session

@@ -1,3 +1,11 @@
+Adversarial validation V1–V10 — **NOT STARTED; V0 contract frozen**. The
+owner-approved programme in `docs/adversarial-validation-plan.md` continues with
+V1 (test-only vulnerable sibling and paired foothold). V7/V8 require exact pinned
+Atomic Red Team definitions, Caldera release, images and dependencies, presented
+for owner approval before any install or run. Standard Linux and independent
+custody remain unavailable. No paid DRONA, customer deployment or external
+publication is authorized.
+
 R7 final local qualification — **IN PROGRESS / ACCEPTANCE INCOMPLETE**. At
 `1265629`: all **15/15** signed A–T/BO probe groups PASS and all 36 IDs executed
 (33 component-PASS; H/R/BO-DRONA-COMPROMISED live-model NOT TESTED); session

@@ -6,22 +6,22 @@
 this disposition commit is documentation only.
 
 After the corrected head, V0 added a native reachability observation and refreshed
-test/preflight evidence. The product code did not change after `1d16e4b`; later
-commits are documentation/evidence only.
+test/preflight evidence. This is the first-review history; the later
+`av0-second-review-disposition.md` records the final validator hardening.
 **Reviewer:** separate `chakravyuh-reviewer` session (initial verdict BLOCKED)
 **Date:** 29 October 2026
 
 The reviewer found no product-code defect but blocked on retained verification
 evidence and two check weaknesses. This disposition records the corrections.
-A fresh independent review of the corrected final pushed head is required; this
-document is not a re-review.
+It is retained as history; `av0-second-review-disposition.md` records the later
+validator hardening. This document is not a re-review.
 
 ## Blocking findings
 
 | ID | Finding | Disposition |
 |---|---|---|
-| B1 | Test/preflight claims were not retained as verifiable artifacts | Added `docs/evidence/adversarial-validation-v0-tests.json` with exact source revision, commands, test counts, return codes, output tails, file SHA-256 values, preflight object and secret-scan result. Focused 26/26 and full 556/556 are recorded. |
-| B2 | Contract hash/source binding could not be verified from the retained preflight alone | Regenerated `docs/evidence/adversarial-validation-v0-preflight.json` at `c691651`; the test evidence binds `contract_sha256` and the three changed source files. The reviewer can recompute them from the exact head. |
+| B1 | Test/preflight claims were not retained as verifiable artifacts | Added `docs/evidence/adversarial-validation-v0-tests.json` with exact source revision, commands, test counts, return codes, output tails and file SHA-256 values. The preflight object is retained separately (`...-preflight.json`) and the secret scan is retained in `...-secret-scan.json`. The corrected counts are 45 focused and 575 full. |
+| B2 | Contract hash/source binding could not be verified from the retained preflight alone | Regenerated the preflight/reachability/tests evidence at code head `f5e682b`; the test evidence binds `contract_sha256` and the changed files. Later commits are documentation/evidence only. |
 
 ## Non-blocking findings
 
