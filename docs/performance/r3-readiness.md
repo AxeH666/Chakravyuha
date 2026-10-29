@@ -1,13 +1,17 @@
 # R3 — recovery and reusable-credential qualification
 
-28 October 2026. **Component evidence recorded; independent review pending.**
+28 October 2026. **Merged as [PR58](https://github.com/AxeH666/Chakravyuha/pull/58)
+/ `fb3003f` after designated exact-head READY review at `456ea1a`.**
 The three native restores pass, and the corrected-source matched 7,200-attempt
 comparison completes. The live family-transit leaf/ambiguous-intent closure,
 the safe rollback to the one-use implementation, independent custody and
 standard Linux remain **NOT TESTED**, so full V1 acceptance is INCOMPLETE.
 
-Base main `ac6380e` (R2 PR57 merged). Branch
-`readiness/r3-recovery-qualification`. The restore cohort ran at exact source
+Base main `ac6380e` (R2 PR57 merged). Pre-merge branch
+`readiness/r3-recovery-qualification` (removed). The reviewed head `456ea1a`
+includes the bounded startup-retry change `9638b24` and documentation; native
+restore evidence is at `ac6380e` and the retry branch remains NOT TESTED. The
+restore cohort ran at exact source
 `ac6380ef5b115a67c76f6f8960268b47b22e100b`; the startup retry `9638b24` was
 added afterwards and changes only executor startup, not the restore path. The
 first comparison run also ran at `ac6380e`; the completed rerun ran at

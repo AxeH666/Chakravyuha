@@ -14,11 +14,12 @@ live handle and 503/unknown during outage, passing 85/85 at reduced counts.
 The first outcome remains unexplained and is not a full-scale pass. Prerequisite:
 repeat full-scale with target-family native inventory evidence, investigate
 empty versus live authority and verify no false closure before G02/R7
-acceptance. PR59 review must assess this disposition. See
+acceptance. The PR59 exact-head review assessed it as a retained unknown; a
+full live-handle positive-control rerun remains required. See
 [the R4 record](docs/performance/r4-readiness.md).
 
-R4 update, 29 October 2026 — **IN PROGRESS, independent final-head review
-pending** (PR59). Bounded idle-leaf retirement addresses the 500-family
+R4 update, 29 October 2026 — **MERGED as PR59 / `c150336` after exact-head
+READY review at `86d574c`.** Bounded idle-leaf retirement addresses the 500-family
 availability failure without increasing 32/128/8 bounds; leaves are revoked
 while families remain active. A 500/500 benign rerun is separate from the
 retained full 500/100/100 FAIL (99/100 remote; future event timestamp observed,
@@ -40,7 +41,8 @@ G14/G16 and full acceptance remain FAIL/INCOMPLETE. See
 
 ## R3 recovery status — 28 October 2026
 
-Three native local restores PASS 69/69 (old bearer/cookie/Vault/DB/certificate
+Merged as PR58 / `fb3003f` after READY review at `456ea1a`. Three native local
+restores PASS 69/69 (old bearer/cookie/Vault/DB/certificate
 credentials denied; restore 1's session token was pre-revoked and the live-arm
 remaining lifetime is not recorded; exact records, destructive-source recovery)
 and the corrected-source matched comparison completed 7,200/7,200 after a
@@ -67,8 +69,9 @@ reclamation and fail-closed startup verification. The exact product source at
 direct component-native lifecycle proof (11/11) using the real session Postgres
 and Vault mint/closure. The first independent review found two blockers (stale
 manager cache after reclamation; archive-unaware operator/verification
-consumers); both are fixed and independently covered. **Re-review and merge are
-pending; the HTTP seven-layer path is NOT proven.**
+consumers); both are fixed and independently covered. **Merged as PR57 /
+`ac6380e` after READY review at `8642394`; the HTTP seven-layer path remains
+NOT proven.**
 
 Retained and unresolved:
 
@@ -100,9 +103,8 @@ LP04 regression 27/27 with 100/100 copied-token post-closure denials, resource
 84/84 with 100 native revocations, Pressure 88/88, session-pressure 44/44,
 resource-fault 25/25 and supervisor reduced 30/30 with 100/100 local and
 100/100 remote. An operator reconciliation race that falsely claimed closure
-was found natively, corrected, and re-proved. **Independent final-head review
-is still pending**, so the orphan/revocation failure remains OPEN for merge
-purposes; the component is not full V1 acceptance.
+was found natively, corrected, and re-proved. **Merged as PR56 / `a16978d`
+after READY review at `7b4f76a`**; the component is not full V1 acceptance.
 
 Retained and unresolved:
 

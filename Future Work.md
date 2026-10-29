@@ -14,11 +14,12 @@ live handle and 503/unknown during outage, passing 85/85 at reduced counts.
 The first outcome remains unexplained and is not a full-scale pass. Prerequisite:
 repeat full-scale with target-family native inventory evidence, investigate
 empty versus live authority and verify no false closure before G02/R7
-acceptance. PR59 review must assess this disposition. See
+acceptance. The PR59 exact-head review assessed it as a retained unknown; a
+full live-handle positive-control rerun remains required. See
 [the R4 record](docs/performance/r4-readiness.md).
 
-R4 update, 29 October 2026 — **IN PROGRESS, independent final-head review
-pending** (PR59). Bounded idle-leaf retirement addresses the 500-family
+R4 update, 29 October 2026 — **MERGED as PR59 / `c150336` after exact-head
+READY review at `86d574c`.** Bounded idle-leaf retirement addresses the 500-family
 availability failure without increasing 32/128/8 bounds; leaves are revoked
 while families remain active. A 500/500 benign rerun is separate from the
 retained full 500/100/100 FAIL (99/100 remote; future event timestamp observed,
@@ -43,7 +44,8 @@ FW-06 update,26 October2026 — BLOCKED on compatibility execution: replacement 
 ## Current readiness follow-up — 28 October 2026
 
 - **R3 live/ambiguous credential closure and rollback — NOT TESTED; required.**
-  The three local restores and 7,200 comparison pass, but a live family-transit
+  R3 is merged as PR58 / `fb3003f` after READY review at `456ea1a`. The three
+  local restores and 7,200 comparison pass, but a live family-transit
   accessor, ambiguous issuance intent, post-snapshot authority and parent
   collateral were not exercised through the Vault recovery authority, and no
   safe rollback to the pinned one-use source was executed. Prerequisites: a snapshot-relative native cohort with pre-restore
@@ -103,15 +105,15 @@ and remaining proof are not complete.
   `revoking`; (g) `reconciliation_guard` does not re-verify lock ownership after
   the yield and the session DB has no `idle_in_transaction_session_timeout`.
   Status DEFERRED; none weakens a demonstrated R1 security claim.
-- **R2 closed-history lifecycle — component-native proof recorded; independent
-  review and merge pending.** The 4,096 total-row issuance ceiling is addressed
+- **R2 closed-history lifecycle — MERGED as PR57 / `ac6380e` after READY
+  review at `8642394`.** The 4,096 total-row issuance ceiling is addressed
   by a bounded, append-only, hash-chained archive of natively closed handles,
   a signed head, guarded deletion, finite reclamation and fail-closed startup
   verification. 14 archive + 5 revocation-archive + 525 full unit tests and a
   direct component-native lifecycle proof (11/11, real Vault/PG) pass at
   `a328556`. The first review's B1 stale-cache and B2 archive-aware-consumer
-  blockers are fixed and covered. Remaining: independent re-review, then
-  merge/verification; the HTTP seven-layer path is an R7 item and the retained
+  blockers are fixed and covered. The HTTP seven-layer path is an R7 item and
+  the retained
   `credential denied` HTTP failures are UNATTRIBUTED. Do not treat the 4,096
   synthetic preload as a real-mint soak.
 - **R2 archive follow-ups — NOT TESTED / DEFERRED to R7.** Full HTTP-path
@@ -129,11 +131,15 @@ and remaining proof are not complete.
   Bind fixture data hashes before those runs: R0 only supplies retrospective
   retained-file hashes matched to its post-run signed preservation archive,
   since its original signed worker plans did not include those data files.
-- **LP-02 pool margin — FAILED; R4 diagnosis required.** R0 distinguishes the
-  current attribution/session/resource/executor pools but its short Pressure
-  cohort produces 209 C4 refusals, no 503/pool exception. The original full
+- **LP-02 pool margin — FAILED; R4 attempted the exact cohort and did not
+  reproduce it.** R0 distinguishes the current attribution/session/resource/
+  executor pools but its short Pressure cohort produces 209 C4 refusals, no
+  503/pool exception. R4's full resource run produced one distinct 4.424 ms
+  fail-closed 503, not the historical 0.5 s pool timeout. The original full
   regression remains unresolved; no global pool increase is justified. Native
-  identity/wait/failure evidence after R1/R2 is the prerequisite for correction.
+  identity/wait/failure evidence is the prerequisite for correction; R6 may
+  act only on a demonstrated need that meets its per-candidate entry gate
+  (`docs/v1-release-readiness-plan.md`, R6).
 - **Routed/Treasury history and evidence backlog — NOT TESTED at aged state.**
   R0 resource/Pressure results do not establish integrated continuity or growth
   costs. R7 must exercise those real paths, aged history, rotation and outages;
