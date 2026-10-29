@@ -92,8 +92,9 @@ The independent review of `14ec3c7` was BLOCKED: the original needed-key
 guard prevented expired or closed entries from being retired, its family
 overflow proof assumed the old refusal semantics, and evidence was not bound
 to the reviewed source. `dfbc1fe` narrows that guard; `216339d` adds direct
-regression coverage and strengthens the native count assertion. A fresh
-final-pushed-head independent review remains required.
+regression coverage and strengthens the native count assertion; `7d8b17d`
+removes a literal `True` check from the capacity probe and re-runs it. A
+fresh final-pushed-head independent review remains required.
 
 Under pressure, an unrelated idle leaf's native retirement failure can latch
 the manager into recovery-required state. An attacker who repeatedly presents
@@ -106,8 +107,9 @@ reduced passing cohort above are separate; neither supplies G01 human timing.
 At `dfbc1fe`, signed capture `lp04-integration-supervisor-3a8d706c27a14f058de7b523bcacffa2`
 verified 500/500 benign 200 and 500/500 invented proposals denied, with only
 one local and one remote trial (30/30 checks). The signed capacity capture
-`lp04-native-57565d7ea2a5486eb44a452fabb65a59` passed 3/3 at that revision;
-it did not individually bind private fixture artifacts. Captures were verified
+`lp04-native-57565d7ea2a5486eb44a452fabb65a59` reported 3/3 at that revision
+using the same placeholder availability check; it did not individually bind
+private fixture artifacts. Captures were verified
 for signature, source and owned-resource cleanup. These results are scoped
 observations, not final-head review or full acceptance.
 
@@ -120,13 +122,26 @@ Product inventory bytes at `216339d`, `c220879`, and `e269977` are identical;
 earlier `4ce2117`, `a70be86`, and `dfbc1fe` have different inventory bytes.
 Earlier captures therefore remain attributed to their actual revisions.
 
-At `c220879`, native capacity/handle phases passed 3/3; the capture
+At `c220879`, native capacity/handle phases reported 3/3; the capture
 `lp04-native-62c5c5d43de14672841b11492127647b` verified signature, source
-and exact owned cleanup, but does not bind individual fixture artifacts. Four
-previously live leaves closed, the 33rd family returned 200, 29 families/29
-handles remained live immediately afterward, and all previously admitted
-families passed subsequent requests. At the separate 128-handle limit, the
-next request returned 503, with 128 handles and 16 families unchanged.
+and exact owned cleanup, but does not bind individual fixture artifacts. That
+capture's `pressure_retirement_preserves_admitted_family_availability` check
+was a literal `True` placeholder, so it is retained only as historical
+observation and is not relied on.
+
+At `7d8b17d` the probe replaces that placeholder with a query for a live
+handle in the previously refused family. Native capacity/handle phases passed
+3/3 with no literal check values; capture
+`lp04-native-bce7b92d8a58482da391a5f623aaa29d`, verified
+`r4-capacity-7d8b17d-verified.json` (signature, source, exact owned cleanup,
+668 observations). Four previously live leaves closed, the 33rd family
+returned 200 with one live handle, 29 families/29 handles remained live
+immediately afterward, and all 32 previously admitted families passed
+subsequent requests. At the separate 128-handle limit, the next request
+returned 503, with 128 handles and 16 families unchanged. This is scoped
+capacity evidence; it does not prove needed/active-lease exclusion natively
+(unit tests cover that guard) and does not bind individual private fixture
+artifacts.
 
 At `c220879`, the full original resource cohort (`--samples 1000 --trials
 100`) **FAIL 83/84**, 12,469 observations and 12,000/12,000 completed measured
@@ -163,4 +178,5 @@ was 52.492 ms protected vs 6.021 ms baseline; G16 remains FAIL. Signed capture
 `lp04-integration-resource-1cb7d12b2cb84991ac2dd2adacc4c631` verified source,
 artifacts and exact owned cleanup; 12,470 observations retained.
 
-Final unit suite at `95b776f` passed 529 tests.
+Final unit suite at `7d8b17d` passed 529 tests (529 at `95b776f`; the
+later commit changes only the LP-04 probe assertion).
