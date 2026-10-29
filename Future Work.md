@@ -1,3 +1,15 @@
+R4 update, 29 October 2026 — **IN PROGRESS, independent final-head review
+pending** (PR59). Bounded idle-leaf retirement addresses the 500-family
+availability failure without increasing 32/128/8 bounds; leaves are revoked
+while families remain active. A 500/500 benign rerun is separate from the
+retained full 500/100/100 FAIL (99/100 remote; future event timestamp observed,
+underlying cause unproven). Exact LP-02 pool-margin failure remains FAILED;
+attacker-induced retirement cost, manager recovery latch on native retirement
+failure, response 500-session cohort, overload recovery and collateral remain
+DEFERRED/NOT TESTED. The 1-CPU experiment is not adopted and 50/s remains
+below 99%; G14/G16 and full acceptance remain FAIL/INCOMPLETE. See
+[the R4 record](docs/performance/r4-readiness.md).
+
 FW-06 update,26 October2026 — BLOCKED on compatibility execution: replacement authentication now succeeds (HTTP200); the JSON-only contract failed. Preserve original401 and recovered200,2attempts/USD0.016 reserved. PR41 adds a bounded JSON-mode migration; successful reviewed pilot and>=200live adversarial cases remain required. G18/G19 are NOT TESTED; no new key input is needed. The migration crash window stays fail-closed and requires explicit diagnosis; no automatic state repair or generic migration exists.
 
 # CHAKRAVYUH v1.0 — deferred requirements and external prerequisites

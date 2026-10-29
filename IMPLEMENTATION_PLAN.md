@@ -1,3 +1,15 @@
+R4 update, 29 October 2026 — **IN PROGRESS, independent final-head review
+pending** (PR59). Bounded idle-leaf retirement addresses the 500-family
+availability failure without increasing 32/128/8 bounds; leaves are revoked
+while families remain active. A 500/500 benign rerun is separate from the
+retained full 500/100/100 FAIL (99/100 remote; future event timestamp observed,
+underlying cause unproven). Exact LP-02 pool-margin failure remains FAILED;
+attacker-induced retirement cost, manager recovery latch on native retirement
+failure, response 500-session cohort, overload recovery and collateral remain
+DEFERRED/NOT TESTED. The 1-CPU experiment is not adopted and 50/s remains
+below 99%; G14/G16 and full acceptance remain FAIL/INCOMPLETE. See
+[the R4 record](docs/performance/r4-readiness.md).
+
 # CHAKRAVYUH complete local PoC — implementation plan
 
 > **R3 (28 October 2026):** three native restores PASS 69/69; corrected-source 7,200/7,200 comparison (six blocks) after a retained final-step startup failure. Live/ambiguous credential closure, rollback, pre-run data binding, G11 custody and Linux NOT TESTED. [R3 record](docs/performance/r3-readiness.md).

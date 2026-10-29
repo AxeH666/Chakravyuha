@@ -9,11 +9,11 @@ The retained failure (R1) was **64/500 benign reads 200, 436/500 503**, first
 failure at trial 32, classified as the unchanged `MAX_FAMILIES=32` live-family
 bound by a matched pre-R1 reference. R4 adds the smallest correction:
 under family pressure, retire a bounded number (max four) of **idle** leaves
-from other contexts, with native closure first. The exact needed context and
-any active lease (`users>0`) are never evicted; the 32/128/8 bounds and
+from other contexts, with native closure first. An unexpired needed context under pressure and
+any active lease (`users>0`) are never evicted; expired or closed needed
+entries are retired on refresh; the 32/128/8 bounds and
 `MAX_HISTORY` are unchanged; the family stays active and a later request
-re-mints. A closed `credential_capacity_refused` diagnostic records counts on a
-genuine refusal.
+re-mints. Idle leaves are revoked, even though their families remain active.
 
 At `4ce2117`, the full planned supervisor cohort (500 benign, 100 local, 100
 remote) ran:
@@ -24,17 +24,15 @@ remote) ran:
 - **99/100 remote access neutralizations** — the full component check failed.
   Trial 15 raised `BrokerDenied: evidence unverified` because the treasury
   event's `recorded_ns` was ~72.4 s **ahead** of the broker clock; the capture's
-  `broker-rejection.private.jsonl` records the future timestamp. This is the
-  same WSL wall-clock instability class as R1's retained supervisor `stale`
-  abort, not a credential or R4 correction failure. The full run is retained
+  `broker-rejection.private.jsonl` records the future timestamp. The future timestamp is observed; its cause, including a possible host clock
+  jump, is unproven. The full run is retained
   as **FAIL**; a clean remote rerun is required.
 
 A clean reduced rerun at the same `a70be86` source passed **30/30 checks,
 100/100 local verified stops and 100/100 remote access neutralizations**
 (capture `lp04-integration-supervisor-d3d2a1c8d627409eabdcbb17ef25f98c`,
-`r4-supervisor2-verified.json`, source/cleanup verified), so the remote clock
-failure is retained as an environment event and the containment path is
-re-proved. G01 human approval timing remains NOT TESTED. The full planned
+`r4-supervisor2-verified.json`, source/cleanup verified), so the remote failure remains retained and the containment path is
+re-proved in a separate reduced cohort. G01 human approval timing remains NOT TESTED. The full planned
 500-benign + 100 + 100 cohort is still not a single clean PASS.
 
 Unit suite: **527 PASS**, including new capacity tests for needed/active
@@ -58,7 +56,7 @@ completion (successful/planned; drops retained):
 | 1 | contended | 100.00% | 99.47% | **94.33%** (6 drops) |
 | 1 | independent | 100.00% | 96.67% | **85.34%** (35 drops) |
 
-1 CPU is a large, repeatable improvement at 50/s and at 25/s contended, but it
+1 CPU improves aggregate completion at 50/s and at 25/s contended, but it
 does **not** meet the ≥99% criterion at 50/s (either profile) or 25/s
 independent. The 50/s envelope remains a **FAIL**; 25/s independent remains a
 **FAIL** (G14); 10/s passes in both profiles and 25/s contended passes at 1 CPU.
@@ -78,11 +76,38 @@ branch, not a quota adoption.
 - The exact **LP-02 pool-margin cohort** after R1/R2, with native pool
   identity/wait/owner evidence; R0's short Pressure cohort produced 209 C4
   refusals and no 503/pool exception, so the original failure is unreproduced.
-- **0.5 vs 1 authorizer CPU** at 10/25/50 offered requests/s for 60 s, three
-  alternating fresh-fixture blocks, both profiles/variants, max eight
-  outstanding; declared total resources; unchanged attacker/principal budgets.
+- The measured CPU comparison still needs per-block latency, failure-status
+  reconciliation and declared total service resources before the complete
+  measurement contract can be claimed. No quota adoption is proposed.
 - Recovery after overload and a separate legitimate cohort during attacker
-  load; G14/G16 and the 32-family/128-handle overflow proofs unchanged.
+  load; G14/G16 remain failed. The 32-family proof now tests bounded idle
+  retirement and admitted-family availability; the 128-handle refusal proof
+  remains separately required.
 
 No quota/G14/G16 change is claimed. R4 is not complete; R5/R6 remain
 conditional and R7 follows.
+
+## Review and open risks
+
+The independent review of `14ec3c7` was BLOCKED: the original needed-key
+guard prevented expired or closed entries from being retired, its family
+overflow proof assumed the old refusal semantics, and evidence was not bound
+to the reviewed source. `dfbc1fe` narrows that guard; `216339d` adds direct
+regression coverage and strengthens the native count assertion. A fresh
+final-pushed-head independent review remains required.
+
+Under pressure, an unrelated idle leaf's native retirement failure can latch
+the manager into recovery-required state. An attacker who repeatedly presents
+new families may also force up to four Vault revocations and database work
+under the manager lock; the rejection cost and legitimate collateral under
+that load are not measured. These availability risks and the response cohort
+(52/500 at R1, not rerun here) remain open. The 500/100/100 failure and
+reduced passing cohort above are separate; neither supplies G01 human timing.
+
+At `dfbc1fe`, signed capture `lp04-integration-supervisor-3a8d706c27a14f058de7b523bcacffa2`
+verified 500/500 benign 200 and 500/500 invented proposals denied, with only
+one local and one remote trial (30/30 checks). The signed capacity capture
+`lp04-native-57565d7ea2a5486eb44a452fabb65a59` passed 3/3 at that revision;
+it did not individually bind private fixture artifacts. Captures were verified
+for signature, source and owned-resource cleanup. These results are scoped
+observations, not final-head review or full acceptance.
