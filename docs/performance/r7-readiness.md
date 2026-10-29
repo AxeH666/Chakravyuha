@@ -7,8 +7,10 @@ the full A–T/BO security matrix and integrated routed/Treasury/evidence paths
 were not rerun, and standard Linux, independent custody and live DRONA remain
 external or incomplete.
 
-The evidence head is `33f9a50ec32cb079b7596e3c07587b7ac319238b`. Later commits
-on this branch are documentation only; every capture was verified for
+The evidence head is `33f9a50ec32cb079b7596e3c07587b7ac319238b`. Later
+commits are documentation only except the separately reviewed incident-report
+schema fix (PR62: `operator_native.py` + its test); no authorization, Vault,
+resource or performance path changed. Every capture was verified for
 signature, source hashes and exact owned cleanup. Raw fixtures and witnesses
 remain private. No product limit, gate or acceptance threshold was changed.
 
