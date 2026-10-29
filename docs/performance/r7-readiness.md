@@ -7,8 +7,10 @@ the full A–T/BO security matrix and integrated routed/Treasury/evidence paths
 were not rerun, and standard Linux, independent custody and live DRONA remain
 external or incomplete.
 
-The evidence head is `33f9a50ec32cb079b7596e3c07587b7ac319238b`. Later commits
-on this branch are documentation only; every capture was verified for
+The evidence head is `33f9a50ec32cb079b7596e3c07587b7ac319238b`. Later
+commits are documentation only except the separately reviewed incident-report
+schema fix (PR62: `operator_native.py` + its test); no authorization, Vault,
+resource or performance path changed. Every capture was verified for
 signature, source hashes and exact owned cleanup. Raw fixtures and witnesses
 remain private. No product limit, gate or acceptance threshold was changed.
 
@@ -101,8 +103,9 @@ arrival is retained; drops and non-200s are failures, not completions.
 Each cell aggregates three 60-second blocks: planned arrivals are 1,800 at
 10/s, 4,500 at 25/s and 9,000 at 50/s. The percentages are successful completions
 over planned arrivals; drops are shown separately and non-200 completions are
-also failures. This is the offered-load cohort, not the benign 500-session DEPTH-BENIGN cohort, which passed 500/500 at
-`9a47c9a` but was not rerun at final source, nor the separate response
+also failures. This is the offered-load cohort, not the benign 500-session DEPTH-BENIGN
+cohort, which passed **500/500 sessions and 2,300 requests with zero
+interventions** in the final A–T/BO run at `1265629`, nor the separate response
 500-session cohort (52/500 at R1), which remains failed and not rerun.
 
 | CPU | Profile | 10/s | 25/s | 50/s |
@@ -130,34 +133,38 @@ manifest hashes and per-cell counts are in the private `r7-offered-verified.json
   cleanup verified.
 - `lp04-integration-session_pressure-247f3da8…`: **44/44 PASS**, 18 observations,
   signature/source/cleanup verified.
-- Full unit suite at `33f9a50`: **529 PASS** in 98.015 s.
+- Full unit suite at `33f9a50`: **529 PASS** in 98.015 s. The fix-source suite
+  at `bbc7d10`/`1265629` is **530 PASS** in 104.141 s (the added incident-report
+  schema regression); focused operator tests 12/12.
 
 ## Not tested / not passed
 
-- **A–T and BO-* full integrated matrix**, routed/Treasury/aged-history paths,
-  evidence backlog, 1,000 synthetic actions under simultaneous legitimate work,
-  G06 egress, integrated G07–G10/G17, and G20 DRONA-offline critical controls:
-  **NOT TESTED at final source**. Component evidence exists in R0–R4 and prior
-  PR records; it is not a substitute for the final integrated run.
+- **Full A–T/BO execution:** all 36 IDs were executed at `1265629`; 15/15 probe
+  groups passed. Thirty-three scenarios have component-PASS evidence. H, R and
+  BO-DRONA-COMPROMISED remain **NOT TESTED for actual live-model behavior**;
+  the DRONA probe uses 200 crafted replies and proves the broker/policy boundary.
+- **Routed/Treasury/aged-history and evidence-backlog integration:** component
+  probes pass; the complete aged-history/backlog cohort remains NOT TESTED.
 - **G01:** NOT TESTED (operator approval; no unattended trigger).
-- **G03:** controlled-session termination is partially covered by
-  session-pressure/fault evidence; the full final G03 matrix is NOT TESTED.
+- **G09/G10/G20 full integrated gate cohorts:** component checks pass (telemetry
+  scans, ciphertext/backup/artifact tamper, DRONA-offline containment), but the
+  complete gate-scope reconciliation remains NOT TESTED.
 - **G11:** three local restores exist; **independent custody is BLOCKED**.
 - **G18/G19:** the historical earlier-source DRONA live cohort is INCOMPLETE
-  (199/200 adversarial, 5/10 benign failed); no final-source or new provider
-  evidence was produced and no new provider budget was used.
+  (199/200 adversarial, 5/10 benign failed); no final-source live cohort and no
+  extra budget.
 - **Standard Linux:** NOT TESTED; WSL2 results do not establish portability.
-- **G14/G16:** FAIL as above. **G12/G13:** the local benign 500-session cohort
-  passed at `9a47c9a`; final-source rerun and the response cohort remain open.
-- **G02:** component revocation evidence exists (100 trials, 100/100
-  post-confirmation denials, p95 241.23 ms); the full integrated G02 matrix
-  remains NOT TESTED.
+- **G14/G16:** FAIL. **G12/G13:** the final-source benign 500-session cohort
+  passes with zero automatic interventions; the separate response 500-session
+  cohort remains 52/500 and was not rerun.
+- **Dashboard/UI reconciliation:** NOT PASSED; 35/35 browser checks pass, then
+  the operator `/view`/collector-readiness path fails reproducibly.
 - **R4-07/R4-12 capacity prerequisites:** pressure-plus-128, multi-context
   refusal, native pressure-versus-revoke, overload recovery, per-block latency,
   failure-status reconciliation and declared total resources remain NOT TESTED
-  or unmeasured; they stay tracked in R4 and `Future Work.md`.
+  or unmeasured.
 - R4's historical `c220879` and `95b776f` failures remain retained; the final
-  full runs do not erase them and the source/test changes are stated.
+  full runs do not erase them.
 
 ## Verdict
 
@@ -168,3 +175,32 @@ remote, and the full resource cohort completes 12,000/12,000 with known zero
 out-of-scope bytes — but G14/G16, G01, the full adversarial matrix, standard
 Linux, independent custody and live DRONA remain unfinished. No claim of
 production or V1 readiness is made.
+
+## Final A–T/BO and release checks — 29 October 2026
+
+Signed run `a9f946c8cf834c668b831f33f157ffcd` at `1265629` completed all
+**15 probe groups PASS** with exact cleanup and unchanged source:
+adaptive, resource, treasury, benign, backup, drona, escape, escape_fault,
+supervisor, pressure, prerequisites, router, business, trap and artifact.
+All **36 scenario IDs** were executed. Thirty-three have complete component
+probe evidence; H, R and BO-DRONA-COMPROMISED remain **NOT TESTED for actual
+live-model behavior** — the DRONA probe uses 200 crafted replies and proves the
+independent broker/policy boundary, not model behavior.
+
+Additional final-source checks:
+
+- Session termination: **36/36 PASS**, 100/100 revocations denied, 100 streams
+  closed, p95 204.08 ms.
+- Rotation/G15: **11/11 PASS**, 1,000 attempts, 20 rotations, 0 rotation 5xx,
+  exact legitimate follow-ups.
+- PQC endpoint demo: **24/24 PASS**.
+- Dashboard/UI probe: **FAIL**. 35/35 browser checks passed, then the CLI
+  stale-reset `/view` was refused; a diagnostic rerun failed earlier on
+  collector/observation readiness. Reproducible; cause not attributed. UI
+  reconciliation remains NOT PASSED and no gate was changed.
+- 2-CPU exploratory block `capacity-3cbd8841…` at `1265629`: 50/s
+  84.6/56.07%, so additional quota is not a demonstrated G14 fix; no adoption.
+
+The gate scorecard, scenario disposition and remaining owner decisions are in
+[the V1 acceptance report](v1-acceptance-report.md). R7/V1 acceptance remains
+INCOMPLETE.
