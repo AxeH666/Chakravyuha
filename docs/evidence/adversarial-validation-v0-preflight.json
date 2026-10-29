@@ -12,7 +12,7 @@
       "ok": true
     },
     {
-      "detail": "845d82cead71",
+      "detail": "dcb886200ec7",
       "name": "source_revision",
       "ok": true
     },
@@ -47,7 +47,7 @@
   "require_clean": true,
   "schema_version": 1,
   "source_clean": true,
-  "source_revision": "845d82cead7119c6e8e48caaa8f3612f67a9dc16",
+  "source_revision": "dcb886200ec7de18d313bf29211dd0641195a7ca",
   "source_state": "untracked",
   "stage": "V0",
   "untracked_count": 1,

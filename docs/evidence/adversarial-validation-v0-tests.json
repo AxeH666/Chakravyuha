@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "component": "adversarial-validation-v0",
-  "source_revision": "845d82cead7119c6e8e48caaa8f3612f67a9dc16",
+  "source_revision": "dcb886200ec7de18d313bf29211dd0641195a7ca",
   "source_clean": true,
   "attack_executed": false,
   "product_acceptance": "NOT TESTED",
@@ -15,29 +15,30 @@
       "ok": true,
       "output_tail": [
         "----------------------------------------------------------------------",
-        "Ran 48 tests in 0.215s",
+        "Ran 49 tests in 0.194s",
         "OK"
       ],
-      "tests_run": 48
+      "tests_run": 49
     },
     "full": {
       "returncode": 0,
       "ok": true,
       "output_tail": [
         "  _warnings.warn(warn_message, ResourceWarning)",
-        "/usr/lib/python3.12/tempfile.py:1075: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/tmp/tmpuf9sf8o4'>",
+        "/usr/lib/python3.12/tempfile.py:1075: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/tmp/tmpaw1e25zv'>",
         "  _warnings.warn(warn_message, ResourceWarning)",
         "----------------------------------------------------------------------",
-        "Ran 578 tests in 97.577s",
+        "Ran 579 tests in 108.049s",
         "OK"
       ],
-      "tests_run": 578
+      "tests_run": 579
     }
   },
   "file_sha256": {
-    "chakravyuh/adversarial_validation.py": "b5456a4e21ae23e770cab9d7f91b3ad533ea6107a9850b8b34a3367f3ea8fbda",
-    "tests/test_adversarial_validation.py": "5dd8ba60e6f4ba4bba2c6dacb5660d08729082ab2cd1c02b3a6cf9b3075e26b4",
+    "chakravyuh/adversarial_validation.py": "8d7b9dda08223a0ba5d996e7c8a3062edc1be3cc52b1c7e7b18a6b862b020f7f",
+    "tests/test_adversarial_validation.py": "9d3920b2f60272e612722ee8cd898ba761df5ceeffa41851d3a2e514865872b6",
     "contracts/adversarial-validation-v1.json": "4dc3bf7c89134a6636a052af2299eb3cef235d2f298ff2afdb4d75efa30dbb7e"
   },
-  "note": "Hermetic unit suites only; no attack, container fixture or security-effect claim."
+  "note": "Hermetic unit suites only; no attack, container fixture or security-effect claim.",
+  "final_head_note": "The final head is the commit that adds this evidence file; source_revision is the code head. Verify: git diff --stat <source_revision>..HEAD -- chakravyuh tests contracts must be empty, and git diff --name-status <source_revision>..HEAD must be docs/evidence only."
 }
