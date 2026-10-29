@@ -269,6 +269,18 @@ def failures(p):
     p.report['phase'] = 'sealed_outage_restart_recovery'
     credential = p.login('user-a')
     p.revoked_credential = credential
+    # The outage revocation must target a family that actually owns native
+    # authority. A fresh login alone does not create a reusable Vault leaf.
+    status, value, _ = p.call('user-a', 'customer_a', credential=credential,
+                              test='outage_positive_control')
+    with p.registry.connect() as db:
+        live = db.execute("SELECT count(*) AS n FROM sessions.crypto_handles "
+                          "WHERE family=%s AND phase='active'", (credential['family'],)).fetchone()['n']
+    p.report['outage_positive_control'] = {'status': status, 'active_handles': live}
+    p.checks['outage_target_has_live_authority'] = (
+        status == 200 and value.get('record') == p.oracle['customer_a'] and live > 0)
+    if not p.checks['outage_target_has_live_authority']:
+        raise runtime.RuntimeFailure('outage revocation positive control failed')
     vault = container(p, 'vault')
     runtime.run('docker', 'restart', vault)
     wait_for(lambda: Client(p.manifest).call('GET', 'sys/health')[0] == 503, 15)
