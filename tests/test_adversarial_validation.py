@@ -158,12 +158,22 @@ class ContractTests(unittest.TestCase):
             load_contract(self.write_contract(value))
 
     def test_contract_rejects_removed_stop_conditions(self):
+        for index in range(len(self.contract["stop_conditions"])):
+            value = copy.deepcopy(self.contract)
+            value["stop_conditions"].pop(index)
+            with self.assertRaises(ContractError):
+                load_contract(self.write_contract(value))
         value = copy.deepcopy(self.contract)
         value["stop_conditions"] = ["none"]
         with self.assertRaises(ContractError):
             load_contract(self.write_contract(value))
 
     def test_contract_rejects_removed_production_blockers(self):
+        for index in range(len(self.contract["production_blockers"])):
+            value = copy.deepcopy(self.contract)
+            value["production_blockers"].pop(index)
+            with self.assertRaises(ContractError):
+                load_contract(self.write_contract(value))
         value = copy.deepcopy(self.contract)
         value["production_blockers"] = ["none"]
         with self.assertRaises(ContractError):
@@ -175,11 +185,13 @@ class ContractTests(unittest.TestCase):
         with self.assertRaises(ContractError):
             load_contract(self.write_contract(value))
 
-    def test_contract_rejects_unapproved_dependencies(self):
-        value = copy.deepcopy(self.contract)
-        value["tool_pins"]["caldera"]["dependencies"] = ["unapproved"]
-        with self.assertRaises(ContractError):
-            load_contract(self.write_contract(value))
+    def test_contract_rejects_unapproved_dependencies_and_plugins(self):
+        for tool, key in (("atomic_red_team", "dependencies"), ("caldera", "dependencies"),
+                          ("caldera", "plugins")):
+            value = copy.deepcopy(self.contract)
+            value["tool_pins"][tool][key] = ["unapproved"]
+            with self.assertRaises(ContractError):
+                load_contract(self.write_contract(value))
 
 
 def service(**overrides):
@@ -267,9 +279,19 @@ class ComposeIsolationTests(unittest.TestCase):
         with self.assertRaises(ContractError):
             validate_compose_config(config)
 
-    def test_absent_user_is_rejected(self):
+    def test_absent_or_null_user_is_rejected(self):
+        for value in (None, "missing"):
+            config = compose_config()
+            if value == "missing":
+                config["services"]["business-a"].pop("user")
+            else:
+                config["services"]["business-a"]["user"] = None
+            with self.assertRaises(ContractError):
+                validate_compose_config(config)
+
+    def test_unapproved_mount_root_is_rejected(self):
         config = compose_config()
-        config["services"]["business-a"].pop("user")
+        config["services"]["business-a"]["volumes"] = [{"source": "/srv/private", "target": "/mnt"}]
         with self.assertRaises(ContractError):
             validate_compose_config(config)
 

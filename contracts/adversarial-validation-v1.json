@@ -1292,6 +1292,7 @@
     "unexpected external connection",
     "unrelated workloads could be affected",
     "real foothold identity, reset parity or native observer unknown",
+    "source provenance or clock unknown",
     "positive control unreachable or denial from a dead destination",
     "cleanup unknown or evidence integrity unknown",
     "security-boundary violation or prohibited effect",

@@ -52,19 +52,15 @@ HOST_MOUNT_PATHS = {
     "/var/lib/docker", "/etc", "/root", "/home",
 }
 HOST_MOUNT_PREFIXES = (
-    "/etc/", "/root/", "/var/lib/docker/", "/run/docker.sock",
+    "/etc/", "/root/", "/var/lib/", "/run/", "/srv/", "/opt/", "/boot/",
+    "/usr/", "/dev/", "/proc/", "/sys/", "/run/docker.sock",
     "/var/run/docker.sock",
 )
-REQUIRED_STOP_FRAGMENTS = (
-    "host isolation", "positive control", "security-boundary",
-    "unverified successful revocation", "incomplete byte accounting",
-    "Caldera needs a new C2 exception", "independent review unavailable",
-    "paid calls, customer deployment, publication",
-)
-REQUIRED_BLOCKER_FRAGMENTS = (
-    "G08", "G12", "G14", "G16", "G01", "G09", "G10", "G11", "G18", "G19",
-    "G20", "standard Linux", "live DRONA", "independent security review",
-)
+ALLOWED_MOUNT_ROOTS = (str(ROOT / ".local"), str(ROOT), "/tmp/opencode")
+STOP_CONDITIONS_COUNT = 18
+STOP_CONDITIONS_SHA256 = "384092875124f8c764cc7889f7dff888b20f638c93454f92f2d4bc74bb171a07"
+PRODUCTION_BLOCKERS_COUNT = 14
+PRODUCTION_BLOCKERS_SHA256 = "f3b9ef171ff44f05ebecdc5ec39f874279c292022767cf0d1fb2b82daa5d505d"
 
 
 class ContractError(ValueError):
@@ -103,6 +99,7 @@ def number(value: object, field: str) -> float:
 
 
 def _non_root_user(value: object, field: str) -> None:
+    require(value is not None, field)
     raw = str(value).strip()
     require(raw not in {"", "0", "0:0", "root", "root:root"}, field)
     require(raw.split(":", 1)[0] not in {"0", "root"}, field)
@@ -355,16 +352,20 @@ def load_contract(path: Path = CONTRACT_PATH, source_root: Path = ROOT) -> dict:
             else:
                 text(pin.get("release"), "caldera approved release")
                 listing(pin.get("images"), "caldera approved images")
-    stops = listing(contract.get("stop_conditions"), "stop conditions")
-    blockers = listing(contract.get("production_blockers"), "production blockers")
-    for fragment in REQUIRED_STOP_FRAGMENTS:
-        require(any(fragment in item for item in stops), f"required stop condition {fragment}")
-    for fragment in REQUIRED_BLOCKER_FRAGMENTS:
-        require(any(fragment in item for item in blockers), f"required production blocker {fragment}")
+    stops = [text(item, "stop condition") for item in
+             listing(contract.get("stop_conditions"), "stop conditions")]
+    blockers = [text(item, "production blocker") for item in
+                listing(contract.get("production_blockers"), "production blockers")]
+    require(len(stops) == STOP_CONDITIONS_COUNT, "locked stop-condition count")
+    require(len(blockers) == PRODUCTION_BLOCKERS_COUNT, "locked production-blocker count")
+    require(hashlib.sha256(json.dumps(stops, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+            == STOP_CONDITIONS_SHA256, "locked stop conditions")
+    require(hashlib.sha256(json.dumps(blockers, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+            == PRODUCTION_BLOCKERS_SHA256, "locked production blockers")
     return contract
 
 
-def validate_compose_config(config: dict) -> None:
+def validate_compose_config(config: dict, allowed_roots: tuple[str, ...] = ALLOWED_MOUNT_ROOTS) -> None:
     """Check the protected/baseline/escape/vault configuration, not a live run."""
     services = mapping(config.get("services"), "compose services")
     for name, raw in services.items():
@@ -381,6 +382,9 @@ def validate_compose_config(config: dict) -> None:
             require(source not in HOST_MOUNT_PATHS, f"service {name} host mount")
             require(not source.startswith(HOST_MOUNT_PREFIXES), f"service {name} host mount")
             require("docker.sock" not in source, f"service {name} Docker socket")
+            require(source.startswith("/"), f"service {name} relative mount")
+            require(any(source == root.rstrip("/") or source.startswith(root.rstrip("/") + "/")
+                        for root in allowed_roots), f"service {name} unapproved mount root")
         for port in service.get("ports", []) or []:
             require(isinstance(port, dict), f"service {name} port form")
             require(port.get("host_ip") == "127.0.0.1", f"service {name} public port")
@@ -514,6 +518,7 @@ def native_reachability() -> dict:
         "project": project,
         "product_acceptance": "NOT TESTED",
         "attack_executed": False,
+        "reachability_scope": "business fixtures without the Escape Barrier native overlay; the compose overlay is checked separately",
     }
     try:
         business_lab.start(manifest)
@@ -667,6 +672,10 @@ def preflight(*, native: bool = False, reachability: bool = False,
             checks.append({"name": "native_reachability", "ok": False,
                            "detail": f"native reachability check failed ({type(exc).__name__})"})
     failed = [check for check in checks if not check["ok"]]
+    try:
+        contract_sha256 = hashlib.sha256(contract_path.read_bytes()).hexdigest()
+    except OSError as exc:
+        raise ContractError("unreadable contract digest") from exc
     return {
         "schema_version": 1,
         "programme": "adversarial-validation-v1",
@@ -682,7 +691,7 @@ def preflight(*, native: bool = False, reachability: bool = False,
                         ("dirty" if tracked_status is not None else "unknown"))),
         "worktree_clean": clean and untracked == 0,
         "untracked_count": untracked,
-        "contract_sha256": hashlib.sha256(contract_path.read_bytes()).hexdigest(),
+        "contract_sha256": contract_sha256,
         "case_counts": {
             "foothold": len(contract["cases"]),
             "agent": len(contract["agent_cases"]),
