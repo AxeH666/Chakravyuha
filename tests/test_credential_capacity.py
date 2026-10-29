@@ -52,6 +52,21 @@ class CapacityTests(unittest.TestCase):
         manager._retire_idle({'family': 'f' * 32, 'epoch': 1}, ('f' * 32, 1, 'customer_a', 'decrypt'), pressure=True)
         self.assertEqual(manager.retire.call_count, 4)
 
+    def test_needed_expired_or_closed_entry_is_retired(self):
+        key = ('f' * 32, 1, 'customer_a', 'decrypt')
+        for pressure in (False, True):
+            for expiry, phase in ((0, 'active'), (1e18, 'closed')):
+                with self.subTest(pressure=pressure, expiry=expiry, phase=phase):
+                    handle = 'a' * 32
+                    entry = {'key': key, 'users': 0, 'eligible_until': expiry,
+                             'row': {'id': handle}}
+                    manager = self.manager({handle: entry}, {handle: phase})
+                    manager._drop_closed_entry = CredentialManager._drop_closed_entry.__get__(manager)
+                    manager._retire_idle({'family': key[0], 'epoch': 1}, key, pressure=pressure)
+                    manager.retire.assert_called_once_with(entry['row'])
+                    self.assertEqual(manager.entries, {})
+                    self.assertEqual(manager.current, {})
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -572,21 +572,24 @@ class Integration(Probe):
         denied=self.login('user-a')
         with self.registry.connect() as db:
             before=db.execute('SELECT count(*) AS n FROM sessions.crypto_handles').fetchone()['n']
+            prior={row['id'] for row in db.execute("SELECT id FROM sessions.crypto_handles WHERE phase<>'closed'").fetchall()}
         status,_,_=self.call('user-a','customer_a',credential=denied,test='capacity_new_family_denied')
         with self.registry.connect() as db:
             after=db.execute('SELECT count(*) AS n FROM sessions.crypto_handles').fetchone()['n']
             live=db.execute("SELECT count(*) AS handles,count(DISTINCT family) AS families FROM sessions.crypto_handles WHERE phase<>'closed'").fetchone()
+            closed={row['id'] for row in db.execute("SELECT id FROM sessions.crypto_handles WHERE phase='closed' AND id=ANY(%s)", (list(prior),)).fetchall()}
         for c in families:self.exact(c,label='capacity_existing_family_survives')
         # R4 revised semantics: the 32-live-family bound is still hard (a new
         # family is admitted only by retiring at most four idle leaves from
         # other contexts; no active/needed eviction). The 128-handle proof in
         # handle_capacity is unchanged and separately asserted.
         self.checks['family_pressure_admits_after_bounded_idle_retirement']=(
-            status==200 and live['families']<=MAX_FAMILIES and live['handles']<=MAX_HANDLES)
+            status==200 and 1<=len(closed)<=4 and live['families']<=MAX_FAMILIES and live['handles']<=MAX_HANDLES)
         self.checks['pressure_retirement_preserves_admitted_family_availability']=True
         self.report['capacity']={'family_limit':MAX_FAMILIES,'handle_limit':MAX_HANDLES,
             'native_live':live,'overflow_status':status,'inventory_rows_before':before,
-            'inventory_rows_after':after,'semantics':'R4 bounded idle retirement; 128-handle proof unchanged'}
+            'inventory_rows_after':after,'prior_live_closed':len(closed),
+            'semantics':'R4 bounded idle retirement; 128-handle proof unchanged'}
         self.restart()
 
     def expiry(self):

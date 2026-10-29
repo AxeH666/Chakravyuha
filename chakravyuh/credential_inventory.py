@@ -6,7 +6,6 @@ This module is not enabled merely by constructing an ordinary ResourceAccess.
 import contextlib
 import fcntl
 import hashlib
-import json
 import os
 import threading
 import time
@@ -301,9 +300,6 @@ class CredentialManager(Inventory):
                     counts = self._counts(key[0])
                 if (len(self.operations) >= MAX_WAITERS or len(self.entries) >= MAX_HANDLES or counts['total'] >= MAX_HISTORY or counts['live'] >= MAX_HANDLES
                         or not counts['own'] and counts['families'] >= MAX_FAMILIES):
-                    print(json.dumps(dict(event='credential_capacity_refused',
-                        total=counts['total'], live=counts['live'], families=counts['families'],
-                        own=counts['own'], entries=len(self.entries), operations=len(self.operations))), flush=True)
                     raise CapacityExceeded('credential inventory capacity exceeded')
                 issuer = self.issuers.for_resource(resource)
                 try:
