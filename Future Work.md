@@ -1,3 +1,41 @@
+R4 corrected full resource rerun — **FAIL 83/85** at `95b776f`, 12,000
+completed benchmark requests. A verified live-handle outage returned
+503/unknown without a success claim; one protected customer update returned
+503, with record-byte exposure unknown and zero observed out-of-scope fixture
+markers. Its cause/pool identity remains UNPROVEN; retain the full failure and
+investigate for LP-02/G02/R7, without changing limits or suppressing samples.
+See [the R4 record](docs/performance/r4-readiness.md).
+
+R4 resource outage follow-up — **FAILED full cohort; follow-up DEFERRED /
+NOT TESTED**. At `c220879`, 83/84 checks passed but a fresh family received
+HTTP 200/revoked while Vault was stopped; target-family live inventory was
+not measured. A corrected positive-control probe at `e269977` observed one
+live handle and 503/unknown during outage, passing 85/85 at reduced counts.
+The first outcome remains unexplained and is not a full-scale pass. Prerequisite:
+repeat full-scale with target-family native inventory evidence, investigate
+empty versus live authority and verify no false closure before G02/R7
+acceptance. PR59 review must assess this disposition. See
+[the R4 record](docs/performance/r4-readiness.md).
+
+R4 update, 29 October 2026 — **IN PROGRESS, independent final-head review
+pending** (PR59). Bounded idle-leaf retirement addresses the 500-family
+availability failure without increasing 32/128/8 bounds; leaves are revoked
+while families remain active. A 500/500 benign rerun is separate from the
+retained full 500/100/100 FAIL (99/100 remote; future event timestamp observed,
+underlying cause unproven). Exact LP-02 pool-margin failure remains FAILED;
+attacker-induced retirement cost, the manager recovery latch (including the
+R4-reachable concurrent retirement-versus-`/revoke` race), response 500-session
+cohort, overload recovery and collateral remain DEFERRED/NOT TESTED. A native
+pressure-versus-revoke check and proof of the multi-context refusal branch are
+R7 prerequisites. Admission is not guaranteed when four idle retirements
+cannot free a family slot (multi-context families), and native active-lease
+exclusion remains unit-only; both are retained scope limits. A corrected
+capacity probe (a native live-handle check
+replacing a literal placeholder) passed 3/3 at `7d8b17d`; the unit suite
+passed 529. The 1-CPU experiment is not adopted and 50/s remains below 99%;
+G14/G16 and full acceptance remain FAIL/INCOMPLETE. See
+[the R4 record](docs/performance/r4-readiness.md).
+
 FW-06 update,26 October2026 — BLOCKED on compatibility execution: replacement authentication now succeeds (HTTP200); the JSON-only contract failed. Preserve original401 and recovered200,2attempts/USD0.016 reserved. PR41 adds a bounded JSON-mode migration; successful reviewed pilot and>=200live adversarial cases remain required. G18/G19 are NOT TESTED; no new key input is needed. The migration crash window stays fail-closed and requires explicit diagnosis; no automatic state repair or generic migration exists.
 
 # CHAKRAVYUH v1.0 — deferred requirements and external prerequisites
@@ -30,15 +68,16 @@ and remaining proof are not complete.
   `7b4f76a`; branch/worktrees were cleaned up and private fixtures archived and
   path-mapped. G01 human-approval timing, G12/G13/G14 500-session qualification
   and G16 remain NOT TESTED/FAIL and are not supplied by this component.
-- **500-session benign cohort failure — DEFERRED to R4 (capacity).** The full
-  supervisor and response cohorts still fail at 64/500 and 52/500 HTTP 200. A
-  matched pre-R1 reference (frozen `bbc3e1c`) reproduces the same 64/436 split
-  with first failure at trial 32, classifying it as the unchanged
-  `MAX_FAMILIES=32` live-family bound rather than an R1 regression. Prerequisite
-  for any change: R4 native per-rejection inventory/lease/retirement evidence;
-  retain the 500 denominator, the 32/128/8 bounds and existing overflow proofs
-  until a bounded, independently reviewed design is proved. Do not reduce the
-  cohort or widen the bound to manufacture a pass.
+- **500-session benign cohort failure — R4 outcome retained.** The R1 full
+  supervisor cohort failed at 64/500 HTTP 200; a matched pre-R1 reference
+  reproduced the same 64/436 split, classifying it as the unchanged
+  `MAX_FAMILIES=32` live-family bound rather than an R1 regression. R4's
+  bounded idle retirement later observed 500/500 benign at `dfbc1fe`, but the
+  full 500/100/100 cohort still FAILS at 99/100 remote (future timestamp,
+  cause unproven), and the response cohort remains 52/500 and was not rerun.
+  The family-overflow refusal proof was replaced by the R4 admission proof (see
+  the R4 record); the 128-handle proof is retained. Do not reduce the cohort,
+  widen the bounds or suppress the failed samples to manufacture a pass.
 - **Supervisor reduced-cohort intermittent `stale` decision — NOT TESTED at
   stable-clock/standard Linux; DEFERRED to R7 (cause UNPROVEN).**
   One attempt at `77b35bc` aborted at local trial 34 on a broker pre-dispatch

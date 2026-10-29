@@ -1,3 +1,41 @@
+R4 corrected full resource rerun — **FAIL 83/85** at `95b776f`, 12,000
+completed benchmark requests. A verified live-handle outage returned
+503/unknown without a success claim; one protected customer update returned
+503, with record-byte exposure unknown and zero observed out-of-scope fixture
+markers. Its cause/pool identity remains UNPROVEN; retain the full failure and
+investigate for LP-02/G02/R7, without changing limits or suppressing samples.
+See [the R4 record](docs/performance/r4-readiness.md).
+
+R4 resource outage follow-up — **FAILED full cohort; follow-up DEFERRED /
+NOT TESTED**. At `c220879`, 83/84 checks passed but a fresh family received
+HTTP 200/revoked while Vault was stopped; target-family live inventory was
+not measured. A corrected positive-control probe at `e269977` observed one
+live handle and 503/unknown during outage, passing 85/85 at reduced counts.
+The first outcome remains unexplained and is not a full-scale pass. Prerequisite:
+repeat full-scale with target-family native inventory evidence, investigate
+empty versus live authority and verify no false closure before G02/R7
+acceptance. PR59 review must assess this disposition. See
+[the R4 record](docs/performance/r4-readiness.md).
+
+R4 update, 29 October 2026 — **IN PROGRESS, independent final-head review
+pending** (PR59). Bounded idle-leaf retirement addresses the 500-family
+availability failure without increasing 32/128/8 bounds; leaves are revoked
+while families remain active. A 500/500 benign rerun is separate from the
+retained full 500/100/100 FAIL (99/100 remote; future event timestamp observed,
+underlying cause unproven). Exact LP-02 pool-margin failure remains FAILED;
+attacker-induced retirement cost, the manager recovery latch (including the
+R4-reachable concurrent retirement-versus-`/revoke` race), response 500-session
+cohort, overload recovery and collateral remain DEFERRED/NOT TESTED. A native
+pressure-versus-revoke check and proof of the multi-context refusal branch are
+R7 prerequisites. Admission is not guaranteed when four idle retirements
+cannot free a family slot (multi-context families), and native active-lease
+exclusion remains unit-only; both are retained scope limits. A corrected
+capacity probe (a native live-handle check
+replacing a literal placeholder) passed 3/3 at `7d8b17d`; the unit suite
+passed 529. The 1-CPU experiment is not adopted and 50/s remains below 99%;
+G14/G16 and full acceptance remain FAIL/INCOMPLETE. See
+[the R4 record](docs/performance/r4-readiness.md).
+
 # LIMITATIONS
 
 ## R3 recovery status — 28 October 2026
