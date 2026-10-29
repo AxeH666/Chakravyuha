@@ -200,7 +200,7 @@ def service(**overrides):
         "cap_drop": ["ALL"],
         "security_opt": ["no-new-privileges:true"],
         "pids_limit": 32,
-        "mem_limit": "128m",
+        "mem_limit": "134217728",
         "cpus": 0.5,
         "user": "1000:1000",
         "volumes": [{"source": "/tmp/opencode/state", "target": "/run/keys", "read_only": True}],
@@ -290,10 +290,27 @@ class ComposeIsolationTests(unittest.TestCase):
                 validate_compose_config(config)
 
     def test_unapproved_mount_root_is_rejected(self):
-        config = compose_config()
-        config["services"]["business-a"]["volumes"] = [{"source": "/srv/private", "target": "/mnt"}]
-        with self.assertRaises(ContractError):
-            validate_compose_config(config)
+        for source in ("/srv/private", "/tmp/opencode/../../etc", "/home/axehe/outside"):
+            config = compose_config()
+            config["services"]["business-a"]["volumes"] = [{"source": source, "target": "/mnt"}]
+            with self.assertRaises(ContractError):
+                validate_compose_config(config)
+
+    def test_unbounded_resource_values_are_rejected(self):
+        for field, value in (("pids_limit", -1), ("pids_limit", 0),
+                             ("mem_limit", "0"), ("mem_limit", -1),
+                             ("cpus", 0), ("cpus", -0.5)):
+            config = compose_config()
+            config["services"]["business-a"][field] = value
+            with self.assertRaises(ContractError):
+                validate_compose_config(config)
+
+    def test_external_secret_surfaces_are_rejected(self):
+        for field in ("env_file", "configs", "secrets", "volumes_from"):
+            config = compose_config()
+            config["services"]["business-a"][field] = ["unapproved"]
+            with self.assertRaises(ContractError):
+                validate_compose_config(config)
 
     def test_business_capability_add_is_rejected(self):
         config = compose_config()
@@ -327,10 +344,11 @@ class ComposeIsolationTests(unittest.TestCase):
                 validate_compose_config(config)
 
     def test_numeric_root_uid_is_rejected(self):
-        config = compose_config()
-        config["services"]["business-a"]["user"] = "0:1000"
-        with self.assertRaises(ContractError):
-            validate_compose_config(config)
+        for user in ("0:1000", "00:1000", "000:1000", "1000:0", "1000:root"):
+            config = compose_config()
+            config["services"]["business-a"]["user"] = user
+            with self.assertRaises(ContractError):
+                validate_compose_config(config)
 
     def test_explicit_numeric_non_root_user_is_accepted(self):
         config = compose_config()

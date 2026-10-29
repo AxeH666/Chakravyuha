@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import os
 import re
 import subprocess
@@ -98,11 +99,44 @@ def number(value: object, field: str) -> float:
     return value
 
 
+def _zero_id(part: str) -> bool:
+    return part == "root" or (re.fullmatch(r"[+-]?[0-9]+", part) is not None
+                              and int(part) == 0)
+
+
 def _non_root_user(value: object, field: str) -> None:
     require(value is not None, field)
     raw = str(value).strip()
-    require(raw not in {"", "0", "0:0", "root", "root:root"}, field)
-    require(raw.split(":", 1)[0] not in {"0", "root"}, field)
+    require(bool(raw), field)
+    parts = raw.split(":", 1)
+    require(not _zero_id(parts[0]), field)
+    if len(parts) == 2:
+        require(bool(parts[1]) and not _zero_id(parts[1]), field)
+
+
+def _positive_number(value: object, field: str) -> float:
+    require(type(value) in (int, float, str) and not isinstance(value, bool), field)
+    try:
+        parsed = float(value)
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise ContractError(f"invalid or incomplete {field}") from exc
+    require(math.isfinite(parsed) and parsed > 0, field)
+    return parsed
+
+
+def _resolved_under(source: str, roots: tuple[str, ...]) -> bool:
+    try:
+        resolved = Path(source).resolve()
+    except (OSError, RuntimeError, ValueError):
+        return False
+    for root in roots:
+        try:
+            resolved_root = Path(root).resolve()
+        except (OSError, RuntimeError, ValueError):
+            continue
+        if resolved == resolved_root or resolved.is_relative_to(resolved_root):
+            return True
+    return False
 
 
 def _safe_source(path: Path, source_root: Path) -> Path:
@@ -112,7 +146,7 @@ def _safe_source(path: Path, source_root: Path) -> Path:
         resolved = candidate.resolve()
         require(resolved.is_relative_to(source_root.resolve()) and resolved.is_file(),
                 "required source file")
-    except (OSError, ValueError) as exc:
+    except (OSError, RuntimeError, ValueError) as exc:
         raise ContractError("invalid required source path") from exc
     return resolved
 
@@ -231,7 +265,7 @@ def load_contract(path: Path = CONTRACT_PATH, source_root: Path = ROOT) -> dict:
         require(plan.is_file() and not plan.is_symlink()
                 and resolved_plan.is_relative_to(source_root.resolve()), "plan file")
         plan_text = plan.read_text()
-    except (OSError, UnicodeError) as exc:
+    except (OSError, UnicodeError, RuntimeError) as exc:
         raise ContractError("unreadable plan file") from exc
     for section in listing(contract.get("required_plan_sections"), "required plan sections"):
         require(text(section, "plan section") in plan_text, "required plan section")
@@ -383,12 +417,14 @@ def validate_compose_config(config: dict, allowed_roots: tuple[str, ...] = ALLOW
             require(not source.startswith(HOST_MOUNT_PREFIXES), f"service {name} host mount")
             require("docker.sock" not in source, f"service {name} Docker socket")
             require(source.startswith("/"), f"service {name} relative mount")
-            require(any(source == root.rstrip("/") or source.startswith(root.rstrip("/") + "/")
-                        for root in allowed_roots), f"service {name} unapproved mount root")
+            require(_resolved_under(source, allowed_roots),
+                    f"service {name} unapproved mount root")
         for port in service.get("ports", []) or []:
             require(isinstance(port, dict), f"service {name} port form")
             require(port.get("host_ip") == "127.0.0.1", f"service {name} public port")
         require(not service.get("devices"), f"service {name} host device")
+        for field in ("env_file", "configs", "secrets", "volumes_from"):
+            require(not (service.get(field) or []), f"service {name} {field}")
         require(not (service.get("cap_add") or []) or name in ("escape-a", "escape-b"),
                 f"service {name} extra capabilities")
 
@@ -397,9 +433,10 @@ def validate_compose_config(config: dict, allowed_roots: tuple[str, ...] = ALLOW
         require(service.get("read_only") is True, f"service {name} read-only root")
         require("ALL" in (service.get("cap_drop") or []), f"service {name} capability drop")
         require("no-new-privileges:true" in (service.get("security_opt") or []), f"service {name} no-new-privileges")
-        require(service.get("pids_limit"), f"service {name} PID limit")
-        require(service.get("mem_limit"), f"service {name} memory limit")
-        require(service.get("cpus"), f"service {name} CPU limit")
+        pids = integer(service.get("pids_limit"), f"service {name} PID limit", 1)
+        require(pids > 0, f"service {name} PID limit")
+        _positive_number(service.get("mem_limit"), f"service {name} memory limit")
+        _positive_number(service.get("cpus"), f"service {name} CPU limit")
         require(service.get("network_mode") == f"service:escape-{name[-1]}",
                 f"service {name} guard namespace")
         _non_root_user(service.get("user", ""), f"service {name} non-root")
@@ -556,16 +593,18 @@ def native_reachability() -> dict:
         observation["lab_entry_status"] = lab_status
         observation["lab_entry_detail"] = lab_detail
     finally:
+        cleanup_error = None
         try:
             business_lab.stop(manifest)
         except Exception:
-            observation["cleanup_error"] = "business cleanup failed"
+            cleanup_error = "business cleanup failed"
+            observation["cleanup_error"] = cleanup_error
         try:
             remaining = runtime_module.run("docker", "ps", "-aq", "--filter",
                 f"label=io.chakravyuh.instance={manifest['instance']}", timeout=20)
             networks = runtime_module.run("docker", "network", "ls", "-q", "--filter",
                 f"label=io.chakravyuh.instance={manifest['instance']}", timeout=20)
-            observation["cleanup_verified"] = not remaining and not networks
+            observation["cleanup_verified"] = not remaining and not networks and cleanup_error is None
         except Exception:
             observation["cleanup_verified"] = False
     return validate_reachability(observation)
@@ -636,6 +675,10 @@ def preflight(*, native: bool = False, reachability: bool = False,
     all_status = _git(source_root, "status", "--porcelain")
     checks.append({"name": "source_revision", "ok": revision is not None,
                    "detail": revision[:12] if revision else "unknown"})
+    provenance = _git(source_root, "merge-base", "--is-ancestor",
+                      contract["planning_base"], "HEAD")
+    checks.append({"name": "source_provenance", "ok": provenance is not None,
+                   "detail": f"planning base {contract['planning_base']}"})
     git_available = tracked_status is not None
     clean = tracked_status == ""
     untracked = sum(1 for line in (all_status or "").splitlines() if line.startswith("?? "))
@@ -685,6 +728,7 @@ def preflight(*, native: bool = False, reachability: bool = False,
         "attack_executed": False,
         "native": native or reachability,
         "source_revision": revision,
+        "planning_base": contract["planning_base"],
         "source_clean": clean,
         "require_clean": require_clean,
         "source_state": ("clean" if clean and untracked == 0 else ("untracked" if clean else
