@@ -25,7 +25,10 @@ retained full 500/100/100 FAIL (99/100 remote; future event timestamp observed,
 underlying cause unproven). Exact LP-02 pool-margin failure remains FAILED;
 attacker-induced retirement cost, manager recovery latch on native retirement
 failure, response 500-session cohort, overload recovery and collateral remain
-DEFERRED/NOT TESTED. A corrected capacity probe (a native live-handle check
+DEFERRED/NOT TESTED. Admission is not guaranteed when four idle retirements
+cannot free a family slot (multi-context families), and native active-lease
+exclusion remains unit-only; both are retained scope limits. A corrected
+capacity probe (a native live-handle check
 replacing a literal placeholder) passed 3/3 at `7d8b17d`; the unit suite
 passed 529. The 1-CPU experiment is not adopted and 50/s remains below 99%;
 G14/G16 and full acceptance remain FAIL/INCOMPLETE. See

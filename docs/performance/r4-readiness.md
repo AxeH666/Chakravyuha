@@ -35,8 +35,9 @@ A clean reduced rerun at the same `a70be86` source passed **30/30 checks,
 re-proved in a separate reduced cohort. G01 human approval timing remains NOT TESTED. The full planned
 500-benign + 100 + 100 cohort is still not a single clean PASS.
 
-Unit suite: **527 PASS**, including new capacity tests for needed/active
-exclusion and the four-retirement bound.
+Unit suite at `4ce2117`: **527 PASS**, including new capacity tests for
+needed/active exclusion and the four-retirement bound. The final count at the
+evidence head is 529 (below).
 
 Capture `lp04-integration-supervisor-555f23e81d0f429b9d23d6983daa2ded`,
 verified `r4-supervisor1-verified.json` (signature/source/exact cleanup). The 500 benign result is the R4 target; the full run
@@ -75,6 +76,12 @@ branch, not a quota adoption.
 - The exact **LP-02 pool-margin cohort** after R1/R2, with native pool
   identity/wait/owner evidence; R0's short Pressure cohort produced 209 C4
   refusals and no 503/pool exception, so the original failure is unreproduced.
+- **Scope of the family-pressure correction:** a new family can still be
+  refused when four idle-leaf retirements do not free a family slot (for
+  example, one family holding several idle contexts) or when fewer than four
+  idle leaves exist. The native PASS covers one context per family; it is not
+  a general admission guarantee for multi-context families. Native
+  active-lease/needed-context exclusion under pressure remains unit-only.
 - The measured CPU comparison still needs per-block latency, failure-status
   reconciliation and declared total service resources before the complete
   measurement contract can be claimed. No quota adoption is proposed.
@@ -95,6 +102,11 @@ to the reviewed source. `dfbc1fe` narrows that guard; `216339d` adds direct
 regression coverage and strengthens the native count assertion; `7d8b17d`
 removes a literal `True` check from the capacity probe and re-runs it. A
 fresh final-pushed-head independent review remains required.
+
+The pressure skip matches a cached entry by key rather than by the current
+handle. No normal path was found that creates an unexpired duplicate key
+(external closure leaves the row `closed`, which the skip excludes), so this
+is a defensive-hardening gap rather than an observed eviction path.
 
 Under pressure, an unrelated idle leaf's native retirement failure can latch
 the manager into recovery-required state. An attacker who repeatedly presents
@@ -140,8 +152,9 @@ immediately afterward, and all 32 previously admitted families passed
 subsequent requests. At the separate 128-handle limit, the next request
 returned 503, with 128 handles and 16 families unchanged. This is scoped
 capacity evidence; it does not prove needed/active-lease exclusion natively
-(unit tests cover that guard) and does not bind individual private fixture
-artifacts.
+(unit tests cover that guard), does not exact-compare the newly admitted
+family's protected response body (status and a live handle are asserted), and
+does not bind individual private fixture artifacts.
 
 At `c220879`, the full original resource cohort (`--samples 1000 --trials
 100`) **FAIL 83/84**, 12,469 observations and 12,000/12,000 completed measured
@@ -180,3 +193,9 @@ artifacts and exact owned cleanup; 12,470 observations retained.
 
 Final unit suite at `7d8b17d` passed 529 tests (529 at `95b776f`; the
 later commit changes only the LP-04 probe assertion).
+
+The final publication scan covered the eight changed files against 110,232
+known values and 1,060 retained plus 119 archived fixture directories, with no
+new known-secret matches. Three historical fixtures remain unavailable for
+scanning (recorded in the R1/R2 records and the private scan record); this is
+a retained coverage gap, not a clean universal scan.
