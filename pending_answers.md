@@ -1,3 +1,17 @@
+## PA-12 — Adversarial validation V0–V10 approved, 29 October 2026
+
+Owner approved the [adversarial validation plan](docs/adversarial-validation-plan.md)
+for execution in the V0–V10 order, with two clarifications now encoded in
+`contracts/adversarial-validation-v1.json`: (1) protected security assertions
+apply to the protected variant, while baseline results record actual attacker
+outcomes and are not artificially required to show the same denials; (2) exact
+pinned Atomic Red Team definitions, Caldera versions, images and dependencies
+must be presented for approval before V7/V8, and no unapproved tool may be
+installed or run. Execution continues with one component/branch/PR, self-review,
+independent exact-head review, merge and cleanup. No paid DRONA calls, customer
+deployment, external publication or unapproved infrastructure changes are
+authorized. V0 is the current component.
+
 ## PA-11 — V1 release readiness execution approved, 28 October 2026
 
 Owner approved `docs/v1-release-readiness-plan.md`: execute R0–R4 and R7 in

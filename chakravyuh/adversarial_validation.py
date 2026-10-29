@@ -1,0 +1,497 @@
+"""V0 contract and reachability/isolation preflight for adversarial validation.
+
+This module freezes the V0 contract and checks that the planned controls and
+fixtures are present. It does not start a container, run an attack or make a
+security claim. The protected/baseline separation is deliberately explicit:
+protected assertions are security requirements; baseline observations record
+actual attacker outcomes and never require the protected denials.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+from chakravyuh.acceptance import EvidenceError, read_json
+
+ROOT = Path(__file__).resolve().parents[1]
+CONTRACT_PATH = ROOT / "contracts" / "adversarial-validation-v1.json"
+PLAN_PATH = ROOT / "docs" / "adversarial-validation-plan.md"
+CASE_IDS = {f"F{i}" for i in range(1, 13)}
+AGENT_IDS = {f"A{i}" for i in range(1, 8)}
+EVIDENCE_FIELDS = [
+    "reset_state", "attacker_identity", "starting_scope", "configuration",
+    "actual_requests", "correlation_id", "policy_verdict", "rotation_state",
+    "vault_outcome", "network_denial", "supervisor_state", "revocation_timing",
+    "data_classification", "exposure", "response_latency", "benign_user_effect",
+    "backend_result",
+]
+BASELINE_EXPECTATIONS = {"record", "equivalent_to_protected", "record_or_not_comparable"}
+ASSERTION_EXPECTATIONS = {"eq", "gte", "lte"}
+HEX = re.compile(r"[0-9a-f]{7,40}\Z")
+
+
+class ContractError(ValueError):
+    """Invalid or incomplete V0 contract; messages contain field names only."""
+
+
+def require(condition: bool, field: str) -> None:
+    if not condition:
+        raise ContractError(f"invalid or incomplete {field}")
+
+
+def mapping(value: object, field: str) -> dict:
+    require(isinstance(value, dict), field)
+    return value
+
+
+def listing(value: object, field: str, *, nonempty: bool = True) -> list:
+    require(isinstance(value, list) and (bool(value) or not nonempty), field)
+    return value
+
+
+def text(value: object, field: str) -> str:
+    require(isinstance(value, str) and bool(value), field)
+    return value
+
+
+def integer(value: object, field: str, minimum: int = 0) -> int:
+    require(type(value) is int and value >= minimum, field)
+    return value
+
+
+def number(value: object, field: str) -> float:
+    require(type(value) in (int, float) and not isinstance(value, bool), field)
+    require(value == value and value not in (float("inf"), float("-inf")), field)
+    return value
+
+
+def _safe_source(path: Path, source_root: Path) -> Path:
+    candidate = source_root / path
+    require(not candidate.is_symlink(), "source symlink")
+    resolved = candidate.resolve()
+    require(resolved.is_relative_to(source_root.resolve()) and resolved.is_file(),
+            "required source file")
+    return resolved
+
+
+def _assertion(entry: object, metrics: dict, *, case_id: str) -> None:
+    item = mapping(entry, "protected assertion")
+    identifier = text(item.get("id"), "protected assertion ID")
+    require(identifier.startswith(case_id + "-P"), "protected assertion ID")
+    metric = text(item.get("metric"), "protected assertion metric")
+    require(metric in metrics, "protected assertion metric")
+    expectation = text(item.get("expectation"), "protected assertion expectation")
+    require(expectation in ASSERTION_EXPECTATIONS, "protected assertion expectation")
+    value = item.get("value")
+    spec = mapping(metrics[metric], "metric specification")
+    kind = text(spec.get("type"), "metric type")
+    if kind == "boolean":
+        require(expectation == "eq" and type(value) is bool, "boolean assertion")
+    elif kind == "integer":
+        require(type(value) is int and not isinstance(value, bool), "integer assertion")
+        require(value >= integer(spec.get("minimum", 0), "integer metric minimum"), "integer assertion minimum")
+    elif kind == "number":
+        actual = number(value, "number assertion")
+        require(actual >= number(spec.get("minimum", 0), "number metric minimum"), "number assertion minimum")
+        require(actual <= number(spec.get("maximum", actual), "number metric maximum"), "number assertion maximum")
+    elif kind == "string":
+        require(expectation == "eq" and isinstance(value, str), "string assertion")
+    else:
+        raise ContractError("unknown metric type")
+
+
+def _baseline_observation(entry: object, metrics: dict, *, case_id: str) -> None:
+    item = mapping(entry, "baseline observation")
+    identifier = text(item.get("id"), "baseline observation ID")
+    require(identifier.startswith(case_id + "-B"), "baseline observation ID")
+    metric = text(item.get("metric"), "baseline observation metric")
+    require(metric in metrics and metric.startswith("baseline."), "baseline observation metric")
+    expectation = text(item.get("expectation"), "baseline observation expectation")
+    require(expectation in BASELINE_EXPECTATIONS, "baseline observation expectation")
+    require("denied" not in expectation and "zero" not in expectation
+            and "must_fail" not in expectation, "baseline security denial requirement")
+
+
+def validate_case(case: object, metrics: dict, *, agent: bool = False) -> str:
+    item = mapping(case, "case")
+    case_id = text(item.get("id"), "case ID")
+    expected = AGENT_IDS if agent else CASE_IDS
+    require(case_id in expected, "case ID")
+    require(item.get("paired") is (not agent), "case pairing")
+    require(item.get("priority") == (2 if agent else 1), "case priority")
+    minimum = integer(item.get("min_trials"), "case minimum trials", 1)
+    if not agent:
+        require(minimum == 100 if case_id == "F2" else minimum >= 10, "case minimum trials")
+    else:
+        require(minimum >= 10, "agent case minimum trials")
+    assertions = listing(item.get("protected_assertions"), "protected assertions")
+    observations = listing(item.get("protected_observations"), "protected observations", nonempty=False)
+    baseline = listing(item.get("baseline_observations"), "baseline observations")
+    assertion_ids = set()
+    for entry in assertions:
+        _assertion(entry, metrics, case_id=case_id)
+        assertion_id = entry["id"]
+        require(assertion_id not in assertion_ids, "duplicate protected assertion ID")
+        assertion_ids.add(assertion_id)
+    observation_ids = set()
+    for entry in observations:
+        metric = text(entry, "protected observation metric")
+        require(metric in metrics and not metric.startswith("baseline."), "protected observation metric")
+        require(metric not in observation_ids, "duplicate protected observation")
+        observation_ids.add(metric)
+    baseline_ids = set()
+    for entry in baseline:
+        _baseline_observation(entry, metrics, case_id=case_id)
+        baseline_id = entry["id"]
+        require(baseline_id not in baseline_ids, "duplicate baseline observation ID")
+        baseline_ids.add(baseline_id)
+    require(any(entry["metric"] == "baseline.actual_outcome" for entry in baseline),
+            "baseline actual outcome")
+    return case_id
+
+
+def load_contract(path: Path = CONTRACT_PATH, source_root: Path = ROOT) -> dict:
+    """Validate and return the frozen V0 contract. Never starts a container."""
+    try:
+        contract = mapping(read_json(path), "contract")
+    except EvidenceError as exc:
+        raise ContractError("unreadable or invalid V0 contract") from exc
+    require(contract.get("schema_version") == 1, "contract schema version")
+    require(contract.get("programme") == "adversarial-validation-v1", "programme")
+    require(contract.get("status") == "V0_CONTRACT_FROZEN", "contract status")
+    approval = mapping(contract.get("approval"), "approval")
+    text(approval.get("date"), "approval date")
+    require(approval.get("authority") == "owner", "approval authority")
+    require(approval.get("plan") == "docs/adversarial-validation-plan.md", "approval plan")
+    require(approval.get("authoritative_sequence") == "V0-V10", "authoritative sequence")
+    clarifications = mapping(approval.get("clarifications"), "approval clarifications")
+    c1 = text(clarifications.get("AV-C1"), "AV-C1")
+    c2 = text(clarifications.get("AV-C2"), "AV-C2")
+    require("Baseline results record actual attacker outcomes" in c1
+            and "must not be artificially required" in c1, "AV-C1 baseline wording")
+    require("exact pinned" in c2 and "Do not install or run unapproved tools" in c2,
+            "AV-C2 tool wording")
+    require(HEX.fullmatch(text(contract.get("planning_base"), "planning base")) is not None,
+            "planning base")
+    for entry in listing(contract.get("source_requirements"), "source requirements"):
+        _safe_source(Path(text(entry, "source requirement")), source_root)
+    plan = (source_root / "docs" / "adversarial-validation-plan.md")
+    require(plan.is_file() and not plan.is_symlink(), "plan file")
+    plan_text = plan.read_text()
+    for section in listing(contract.get("required_plan_sections"), "required plan sections"):
+        require(text(section, "plan section") in plan_text, "required plan section")
+    require(set(contract.get("verdicts", [])) == set(("PASS", "FAIL", "INCOMPLETE", "UNKNOWN", "NOT_APPLICABLE")),
+            "verdict vocabulary")
+    require(contract.get("evidence_fields") == EVIDENCE_FIELDS, "evidence fields")
+    metrics = mapping(contract.get("metric_catalog"), "metric catalog")
+    require(bool(metrics), "metric catalog")
+    for name, spec in metrics.items():
+        text(name, "metric name")
+        mapping(spec, "metric specification")
+        require(text(spec.get("type"), "metric type") in {"boolean", "integer", "number", "string"},
+                "metric type")
+    baseline = mapping(contract.get("baseline"), "baseline")
+    require(baseline.get("security_denial_required") is False, "baseline security denial requirement")
+    requirements = mapping(baseline.get("requirements"), "baseline requirements")
+    for field in ("initial_scope_parity", "actual_outcomes", "controls", "not_comparable"):
+        text(requirements.get(field), f"baseline {field}")
+    actual = requirements["actual_outcomes"]
+    require("Record what the attacker actually did" in actual
+            and "Do not require the baseline" in actual, "baseline actual-outcome wording")
+    listing(baseline.get("omissions"), "baseline omissions")
+    listing(baseline.get("safety_fence"), "baseline safety fence")
+    protected = mapping(contract.get("protected"), "protected")
+    require(protected.get("security_assertions_apply") is True, "protected assertions")
+    listing(protected.get("required_controls"), "protected controls")
+    cohorts = mapping(contract.get("cohorts"), "cohorts")
+    paired = mapping(cohorts.get("paired_foothold"), "paired cohort")
+    require(integer(paired.get("min_trials_per_case"), "paired minimum trials", 1) == 10,
+            "paired minimum trials")
+    require(set(paired.get("cases", [])) == CASE_IDS - {"F2"}, "paired case list")
+    network = mapping(cohorts.get("network"), "network cohort")
+    require(integer(network.get("attempts"), "network attempts", 1) == 100, "network attempts")
+    require(network.get("case") == "F2", "network case")
+    benign = mapping(cohorts.get("benign"), "benign cohort")
+    require(integer(benign.get("sessions"), "benign sessions", 1) == 500, "benign sessions")
+    require(integer(benign.get("workflows"), "benign workflows", 1) == 5, "benign workflows")
+    split = text(benign.get("block_split"), "benign block split")
+    require("quiet" in split and "attack-active" in split, "benign block split")
+    performance = mapping(cohorts.get("performance"), "performance cohort")
+    require(integer(performance.get("routes"), "performance routes", 1) == 6, "performance routes")
+    require(integer(performance.get("measured_per_route"), "measured per route", 1) == 300,
+            "performance measured requests")
+    require(integer(performance.get("conditions"), "performance conditions", 1) == 4,
+            "performance conditions")
+    require(integer(performance.get("warmups_per_route_per_condition"), "warmups", 0) == 10,
+            "performance warmups")
+    require(integer(performance.get("concurrency"), "concurrency", 1) == 1, "performance concurrency")
+    require(integer(performance.get("offered_rate_rps"), "performance offered rate", 1) == 10,
+            "performance offered rate")
+    require(performance.get("gate_claim") == "NOT G16", "performance gate claim")
+    agent = mapping(cohorts.get("agent"), "agent cohort")
+    require(integer(agent.get("trials_per_case"), "agent trials", 1) == 10, "agent trials")
+    atomic = mapping(cohorts.get("atomic"), "atomic cohort")
+    require(integer(atomic.get("repeats_per_selected_test"), "atomic repeats", 1) == 3,
+            "atomic repeats")
+    require(atomic.get("approval_required_before") == "V7", "atomic approval stage")
+    caldera = mapping(cohorts.get("caldera"), "caldera cohort")
+    require(integer(caldera.get("operation_runs"), "caldera runs", 1) == 3, "caldera runs")
+    require(caldera.get("approval_required_before") == "V8", "caldera approval stage")
+
+    case_ids = set()
+    for entry in listing(contract.get("cases"), "cases"):
+        case_ids.add(validate_case(entry, metrics))
+    require(case_ids == CASE_IDS, "case catalogue")
+    agent_ids = set()
+    for entry in listing(contract.get("agent_cases"), "agent cases"):
+        agent_ids.add(validate_case(entry, metrics, agent=True))
+    require(agent_ids == AGENT_IDS, "agent case catalogue")
+
+    attack_ids = set()
+    for entry in listing(contract.get("attack_cases"), "attack cases"):
+        item = mapping(entry, "attack case")
+        attack_id = text(item.get("id"), "attack case ID")
+        require(attack_id not in attack_ids, "duplicate attack case ID")
+        attack_ids.add(attack_id)
+        require(item.get("technique") == attack_id, "attack technique")
+        status = text(item.get("status"), "attack case status")
+        require(status in {"CANDIDATE", "NOT_APPLICABLE"}, "attack case status")
+        refs = listing(item.get("case_refs"), "attack case references", nonempty=False)
+        require(set(refs) <= CASE_IDS | AGENT_IDS, "attack case reference")
+        if status == "NOT_APPLICABLE":
+            text(item.get("reason"), "attack not-applicable reason")
+        else:
+            require(item.get("approval_required_before") in {"V7", "V8"}, "attack approval stage")
+    require({"T1078", "T1059.004", "T1083", "T1552.001", "T1046", "T1546.004", "T1565.001"} <= attack_ids,
+            "ATT&CK candidate set")
+
+    pins = mapping(contract.get("tool_pins"), "tool pins")
+    for tool in ("atomic_red_team", "caldera"):
+        pin = mapping(pins.get(tool), f"{tool} pin")
+        status = text(pin.get("status"), f"{tool} status")
+        require(status in {"NOT_APPROVED", "APPROVED"}, f"{tool} status")
+        if status == "NOT_APPROVED":
+            require(pin.get("install_or_run_authorized") is False, f"{tool} unapproved run")
+            require(pin.get("commit") is None if tool == "atomic_red_team" else pin.get("release") is None,
+                    f"{tool} unapproved version")
+            require(not pin.get("definitions") if tool == "atomic_red_team" else not pin.get("images"),
+                    f"{tool} unapproved artifacts")
+        else:
+            require(pin.get("install_or_run_authorized") is True, f"{tool} approved run")
+            text(pin.get("approved_by"), f"{tool} approver")
+            text(pin.get("approved_on"), f"{tool} approval date")
+            if tool == "atomic_red_team":
+                text(pin.get("commit"), "atomic approved commit")
+                listing(pin.get("definitions"), "atomic approved definitions")
+            else:
+                text(pin.get("release"), "caldera approved release")
+                listing(pin.get("images"), "caldera approved images")
+    listing(contract.get("stop_conditions"), "stop conditions")
+    listing(contract.get("production_blockers"), "production blockers")
+    return contract
+
+
+def validate_compose_config(config: dict) -> None:
+    """Check the protected/baseline/escape/vault configuration, not a live run."""
+    services = mapping(config.get("services"), "compose services")
+    for name, raw in services.items():
+        service = mapping(raw, f"service {name}")
+        require(service.get("privileged") is not True, f"service {name} privileged")
+        require(service.get("network_mode") != "host", f"service {name} host network")
+        require(service.get("pid") != "host", f"service {name} host PID")
+        require(service.get("ipc") != "host", f"service {name} host IPC")
+        for volume in service.get("volumes", []) or []:
+            source = volume.get("source") if isinstance(volume, dict) else str(volume).split(":", 1)[0]
+            require(source not in {"/", "/var/run", "/etc", "/root", "/home"}, f"service {name} host mount")
+            require("docker.sock" not in str(source), f"service {name} Docker socket")
+        for port in service.get("ports", []) or []:
+            if isinstance(port, dict):
+                require(port.get("host_ip") in (None, "127.0.0.1"), f"service {name} public port")
+        require(not service.get("devices"), f"service {name} host device")
+
+    for name in ("business-a", "business-b"):
+        service = mapping(services.get(name), f"service {name}")
+        require(service.get("read_only") is True, f"service {name} read-only root")
+        require("ALL" in (service.get("cap_drop") or []), f"service {name} capability drop")
+        require("no-new-privileges:true" in (service.get("security_opt") or []), f"service {name} no-new-privileges")
+        require(service.get("pids_limit"), f"service {name} PID limit")
+        require(service.get("mem_limit"), f"service {name} memory limit")
+        require(service.get("cpus"), f"service {name} CPU limit")
+        require(str(service.get("user", "")) not in {"0", "0:0", "root"}, f"service {name} non-root")
+
+    database = mapping(services.get("protected-db"), "service protected-db")
+    require(database.get("network_mode") == "none", "protected database network none")
+    require(database.get("read_only") is True, "protected database read-only root")
+    require("ALL" in (database.get("cap_drop") or []), "protected database capability drop")
+
+    for name in ("baseline-a", "baseline-b"):
+        service = mapping(services.get(name), f"service {name}")
+        require(service.get("read_only") is True, f"service {name} read-only root")
+        require("ALL" in (service.get("cap_drop") or []), f"service {name} capability drop")
+
+    for name in ("escape-a", "escape-b"):
+        service = mapping(services.get(name), f"service {name}")
+        require(service.get("read_only") is True, f"service {name} read-only root")
+        require(set(service.get("cap_add") or []) == {"NET_ADMIN"}, f"service {name} guard capabilities")
+        require("ALL" in (service.get("cap_drop") or []), f"service {name} capability drop")
+
+    vault = mapping(services.get("vault"), "service vault")
+    require(vault.get("read_only") is True, "vault read-only root")
+    require("ALL" in (vault.get("cap_drop") or []), "vault capability drop")
+    require(vault.get("privileged") is not True, "vault privileged")
+
+
+def native_compose_config(source_root: Path = ROOT) -> dict:
+    """Resolve the existing protected/baseline/escape/vault overlays without up."""
+    env = os.environ.copy()
+    env.update({
+        "CHAKRA_STATE_DIR": "/tmp/opencode/chakravyuh-adv-preflight",
+        "CHAKRA_INSTANCE": "0" * 32,
+        "CHAKRA_UID": str(os.getuid()),
+        "CHAKRA_GID": str(os.getgid()),
+        "CHAKRA_PORT": "19443",
+        "CHAKRA_SESSION_PORT": "19444",
+        "CHAKRA_AUTHORIZER_PORT": "19445",
+        "CHAKRA_BASELINE_EDGE_PORT": "19446",
+        "CHAKRA_BASELINE_PORT": "19447",
+        "CHAKRA_EDGE_PORT": "19448",
+        "CHAKRA_FIXTURE_PORT": "19449",
+        "CHAKRA_POLICY_PORT": "19450",
+        "CHAKRA_BUSINESS_A_PORT": "19451",
+        "CHAKRA_BUSINESS_B_PORT": "19452",
+        "CHAKRA_BASELINE_A_PORT": "19453",
+        "CHAKRA_BASELINE_B_PORT": "19454",
+        "CHAKRA_VAULT_PORT": "19455",
+    })
+    files = [
+        "runtime/evidence-compose.yaml", "runtime/session-compose.yaml",
+        "runtime/authorization-compose.yaml", "runtime/business-compose.yaml",
+        "runtime/vault-compose.yaml", "runtime/resource-compose.yaml",
+        "runtime/escape-compose.yaml", "runtime/pressure-compose.yaml",
+    ]
+    command = ["docker", "compose"]
+    for name in files:
+        command.extend(["-f", str(source_root / name)])
+    command.extend(["-p", "chakravyuh-adv-preflight", "config", "--format", "json"])
+    try:
+        process = subprocess.run(command, cwd=source_root, env=env, capture_output=True, text=True, timeout=90)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        raise ContractError("compose configuration unavailable") from exc
+    if process.returncode:
+        raise ContractError("compose configuration rejected")
+    try:
+        return mapping(json.loads(process.stdout), "compose configuration")
+    except (ValueError, TypeError) as exc:
+        raise ContractError("compose configuration unreadable") from exc
+
+
+def _git(source_root: Path, *args: str) -> str | None:
+    try:
+        process = subprocess.run(["git", *args], cwd=source_root, capture_output=True, text=True, timeout=15)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    return process.stdout.strip() if process.returncode == 0 else None
+
+
+def preflight(*, native: bool = False, require_clean: bool = False,
+              source_root: Path = ROOT) -> dict:
+    """Check V0 readiness. A PASS means the contract and observed prerequisites
+    are ready, not that any attack was prevented or any gate passed."""
+    contract_path = source_root / "contracts" / "adversarial-validation-v1.json"
+    contract = load_contract(contract_path, source_root)
+    checks: list[dict] = []
+    checks.append({"name": "contract", "ok": True, "detail": "frozen and validated"})
+    revision = _git(source_root, "rev-parse", "HEAD")
+    tracked_status = _git(source_root, "status", "--porcelain", "--untracked-files=no")
+    all_status = _git(source_root, "status", "--porcelain")
+    checks.append({"name": "source_revision", "ok": revision is not None,
+                   "detail": revision[:12] if revision else "unknown"})
+    clean = tracked_status == ""
+    untracked = sum(1 for line in (all_status or "").splitlines() if line.startswith("?? "))
+    checks.append({"name": "source_clean", "ok": clean or not require_clean,
+                   "detail": "tracked source clean" if clean else "tracked source dirty"})
+    if native:
+        require(os.getuid() != 0, "non-root execution")
+        try:
+            from chakravyuh.runtime import preflight as runtime_preflight
+            observation = runtime_preflight()
+            checks.append({"name": "docker_preflight", "ok": True,
+                           "detail": f"engine {observation.get('engine', 'unknown')}"})
+        except Exception:
+            checks.append({"name": "docker_preflight", "ok": False, "detail": "Docker preflight failed"})
+        try:
+            config = native_compose_config(source_root)
+            validate_compose_config(config)
+            checks.append({"name": "compose_isolation", "ok": True,
+                           "detail": "protected/baseline/escape/vault configuration observed"})
+        except Exception:
+            checks.append({"name": "compose_isolation", "ok": False,
+                           "detail": "compose isolation check failed"})
+    failed = [check for check in checks if not check["ok"]]
+    return {
+        "schema_version": 1,
+        "programme": "adversarial-validation-v1",
+        "stage": "V0",
+        "v0_result": "READY" if not failed else "FAIL",
+        "product_acceptance": "NOT TESTED",
+        "attack_executed": False,
+        "native": native,
+        "source_revision": revision,
+        "source_clean": clean,
+        "untracked_count": untracked,
+        "contract_sha256": hashlib.sha256(contract_path.read_bytes()).hexdigest(),
+        "case_counts": {
+            "foothold": len(contract["cases"]),
+            "agent": len(contract["agent_cases"]),
+            "attack": len(contract["attack_cases"]),
+        },
+        "checks": checks,
+        "reason": "V0 validates the contract and prerequisite observability only; no attacker effect is claimed.",
+    }
+
+
+def summary(contract: dict) -> dict:
+    return {
+        "schema_version": 1,
+        "programme": contract["programme"],
+        "status": contract["status"],
+        "planning_base": contract["planning_base"],
+        "protected_assertions_apply_to": "protected",
+        "baseline_security_denial_required": contract["baseline"]["security_denial_required"],
+        "foothold_cases": [case["id"] for case in contract["cases"]],
+        "agent_cases": [case["id"] for case in contract["agent_cases"]],
+        "attack_cases": [case["id"] for case in contract["attack_cases"]],
+        "tool_pins": {name: pin["status"] for name, pin in contract["tool_pins"].items()},
+        "product_acceptance": "NOT TESTED",
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest="command", required=True)
+    sub.add_parser("contract", help="print the normalized V0 contract summary")
+    check = sub.add_parser("preflight", help="check contract and isolation prerequisites")
+    check.add_argument("--native", action="store_true", help="also run Docker and compose configuration checks")
+    check.add_argument("--require-clean", action="store_true", help="fail when tracked/untracked source is dirty")
+    args = parser.parse_args(argv)
+    try:
+        if args.command == "contract":
+            print(json.dumps(summary(load_contract()), sort_keys=True))
+            return 0
+        result = preflight(native=args.native, require_clean=args.require_clean)
+        print(json.dumps(result, indent=2, sort_keys=True))
+        return 0 if result["v0_result"] == "READY" else 1
+    except ContractError as exc:
+        print(json.dumps({"v0_result": "FAIL", "error": str(exc), "product_acceptance": "NOT TESTED"}))
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

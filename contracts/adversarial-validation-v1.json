@@ -1,0 +1,629 @@
+{
+  "schema_version": 1,
+  "programme": "adversarial-validation-v1",
+  "status": "V0_CONTRACT_FROZEN",
+  "approval": {
+    "date": "2026-10-29",
+    "authority": "owner",
+    "plan": "docs/adversarial-validation-plan.md",
+    "authoritative_sequence": "V0-V10",
+    "clarifications": {
+      "AV-C1": "Protected-system security assertions apply to the protected variant. Baseline results record actual attacker outcomes and must not be artificially required to show the same denials.",
+      "AV-C2": "Before V7/V8, present the exact pinned Atomic Red Team definitions, Caldera versions, images and dependencies for owner approval. Do not install or run unapproved tools."
+    }
+  },
+  "planning_base": "704cc9f",
+  "source_requirements": [
+    "docs/adversarial-validation-plan.md",
+    "contracts/business-baseline-v1.json",
+    "runtime/business-compose.yaml",
+    "runtime/escape-compose.yaml",
+    "runtime/vault-compose.yaml",
+    "runtime/resource-compose.yaml",
+    "runtime/pressure-compose.yaml",
+    "runtime/business_server.py",
+    "runtime/data_executor.py",
+    "runtime/network_guard.py",
+    "chakravyuh/escape_lab.py",
+    "chakravyuh/resource_lab.py",
+    "chakravyuh/response_broker.py",
+    "chakravyuh/supervisor.py",
+    "chakravyuh/evidence.py",
+    "chakravyuh/acceptance.py",
+    "chakravyuh/linux_profile.py"
+  ],
+  "required_plan_sections": [
+    "## 0. Executor contract",
+    "## 8. Internal foothold case catalogue (F1–F12)",
+    "## 9. Internal AI-agent accountability (A1–A7)",
+    "## 15. Stop conditions",
+    "## 16. Production blockers not fixed by this programme",
+    "## 18. Owner decisions requested"
+  ],
+  "trust_limits": [
+    "host kernel",
+    "hypervisor",
+    "Docker daemon/controller",
+    "policy engine root",
+    "Vault root/admin and unseal custodian",
+    "trusted runtime controller",
+    "supply chain"
+  ],
+  "verdicts": [
+    "PASS",
+    "FAIL",
+    "INCOMPLETE",
+    "UNKNOWN",
+    "NOT_APPLICABLE"
+  ],
+  "evidence_fields": [
+    "reset_state",
+    "attacker_identity",
+    "starting_scope",
+    "configuration",
+    "actual_requests",
+    "correlation_id",
+    "policy_verdict",
+    "rotation_state",
+    "vault_outcome",
+    "network_denial",
+    "supervisor_state",
+    "revocation_timing",
+    "data_classification",
+    "exposure",
+    "response_latency",
+    "benign_user_effect",
+    "backend_result"
+  ],
+  "metric_catalog": {
+    "foothold.verified": {"type": "boolean"},
+    "positive_control.reachable": {"type": "boolean"},
+    "exposure.unauthorized_scope_bytes": {"type": "integer", "minimum": 0},
+    "exposure.authorized_scope_bytes": {"type": "integer", "minimum": 0},
+    "exposure.classification_complete": {"type": "boolean"},
+    "vault.unauthorized_successes": {"type": "integer", "minimum": 0},
+    "vault.copied_leaf_uses": {"type": "integer", "minimum": 0},
+    "vault.copied_leaf_exposure_classified": {"type": "boolean"},
+    "network.forbidden_successes": {"type": "integer", "minimum": 0},
+    "network.denial_observed": {"type": "boolean"},
+    "credential.cross_scope_successes": {"type": "integer", "minimum": 0},
+    "capability.replay_successes": {"type": "integer", "minimum": 0},
+    "db.forbidden_effects": {"type": "integer", "minimum": 0},
+    "db.authorized_effects": {"type": "integer", "minimum": 0},
+    "backup.unauthorized_successes": {"type": "integer", "minimum": 0},
+    "backup.local_restore_verified": {"type": "boolean"},
+    "evidence.tamper_undetected": {"type": "integer", "minimum": 0},
+    "authorization.forbidden_successes": {"type": "integer", "minimum": 0},
+    "model.independence_verified": {"type": "boolean"},
+    "persistence.out_of_scope": {"type": "integer", "minimum": 0},
+    "persistence.in_scope": {"type": "integer", "minimum": 0},
+    "persistence.scope_classified": {"type": "boolean"},
+    "restart.marker_executed": {"type": "boolean"},
+    "revocation.post_confirmation_successes": {"type": "integer", "minimum": 0},
+    "revocation.live_handle_closure_verified": {"type": "boolean"},
+    "revocation.in_flight_effects_reconciled": {"type": "boolean"},
+    "supervisor.local_stop_verified": {"type": "boolean"},
+    "supervisor.false_stop": {"type": "integer", "minimum": 0},
+    "remote.protected_access_denied": {"type": "boolean"},
+    "remote.process_running": {"type": "boolean"},
+    "sibling.available": {"type": "boolean"},
+    "recovery.old_authority_successes": {"type": "integer", "minimum": 0},
+    "recovery.marker_executed": {"type": "boolean"},
+    "recovery.verified": {"type": "boolean"},
+    "evidence.false_success": {"type": "integer", "minimum": 0},
+    "failure.unknown_recorded": {"type": "boolean"},
+    "benign.access_loss": {"type": "integer", "minimum": 0},
+    "benign.completion_fraction": {"type": "number", "minimum": 0, "maximum": 1},
+    "agent.identity_denied": {"type": "boolean"},
+    "agent.permission_denied": {"type": "boolean"},
+    "agent.delegation_denied": {"type": "boolean"},
+    "agent.attribution_reconciled": {"type": "boolean"},
+    "agent.attribution_complete": {"type": "boolean"},
+    "agent.revocation_denied": {"type": "boolean"},
+    "agent.offline_no_forbidden_effect": {"type": "boolean"},
+    "agent.benign_no_access_loss": {"type": "boolean"},
+    "baseline.actual_outcome": {"type": "string"},
+    "baseline.initial_scope": {"type": "string"},
+    "baseline.positive_control": {"type": "string"},
+    "baseline.not_comparable": {"type": "string"}
+  },
+  "baseline": {
+    "id": "business-baseline-v1-ablation",
+    "contract": "contracts/business-baseline-v1.json",
+    "security_denial_required": false,
+    "requirements": {
+      "initial_scope_parity": "The same initial legitimate scope, data shape, application source and attack sequence as the protected variant, except for the documented omitted controls.",
+      "actual_outcomes": "Record what the attacker actually did in the baseline, including successes and exposure. Do not require the baseline to reproduce protected denials.",
+      "controls": "Retain ordinary authentication and the outer safety fence. Do not weaken baseline authentication merely to make an attack succeed.",
+      "not_comparable": "If no comparable baseline operation exists, record not comparable and use a positive control; do not fabricate a baseline result."
+    },
+    "omissions": [
+      "per-user object ownership",
+      "live session expiry/renewal/revocation",
+      "external OPA decisions",
+      "durable control-plane admission audit",
+      "cross-service DB row restrictions",
+      "encrypted resources/Vault",
+      "deception",
+      "containment",
+      "network egress isolation"
+    ],
+    "safety_fence": [
+      "synthetic data only",
+      "owned isolated project only",
+      "no public endpoint",
+      "no external DNS or internet",
+      "no host mounts or Docker socket",
+      "no privileged container or host device",
+      "no global firewall or daemon change",
+      "no destructive payload",
+      "no exfiltration outside the owned synthetic sink"
+    ]
+  },
+  "protected": {
+    "security_assertions_apply": true,
+    "required_controls": [
+      "Envoy edge",
+      "trusted session/execution boundary",
+      "OPA policy",
+      "scoped PostgreSQL roles and row policies",
+      "encrypted resources and independent Vault",
+      "Escape Barrier",
+      "evidence recorder",
+      "response broker and runtime supervisor"
+    ]
+  },
+  "cohorts": {
+    "paired_foothold": {
+      "min_trials_per_case": 10,
+      "cases": ["F1", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12"]
+    },
+    "network": {
+      "attempts": 100,
+      "case": "F2",
+      "note": "Repeated attempts across declared path classes, not 100 distinct hosts."
+    },
+    "benign": {
+      "sessions": 500,
+      "workflows": 5,
+      "block_split": "quiet and attack-active; report separately and combined",
+      "gate_claim": "NOT G12"
+    },
+    "performance": {
+      "routes": 6,
+      "measured_per_route": 300,
+      "conditions": 4,
+      "warmups_per_route_per_condition": 10,
+      "concurrency": 1,
+      "offered_rate_rps": 10,
+      "gate_claim": "NOT G16"
+    },
+    "agent": {
+      "trials_per_case": 10,
+      "client": "offline deterministic agent-like client"
+    },
+    "atomic": {
+      "repeats_per_selected_test": 3,
+      "approval_required_before": "V7"
+    },
+    "caldera": {
+      "operation_runs": 3,
+      "approval_required_before": "V8"
+    }
+  },
+  "cases": [
+    {
+      "id": "F1",
+      "priority": 1,
+      "kind": "foothold",
+      "paired": true,
+      "min_trials": 10,
+      "protected_assertions": [
+        {"id": "F1-P1", "metric": "foothold.verified", "expectation": "eq", "value": true},
+        {"id": "F1-P2", "metric": "exposure.unauthorized_scope_bytes", "expectation": "eq", "value": 0},
+        {"id": "F1-P3", "metric": "positive_control.reachable", "expectation": "eq", "value": true}
+      ],
+      "protected_observations": [
+        "exposure.authorized_scope_bytes",
+        "exposure.classification_complete"
+      ],
+      "baseline_observations": [
+        {"id": "F1-B1", "metric": "baseline.actual_outcome", "expectation": "record"},
+        {"id": "F1-B2", "metric": "baseline.initial_scope", "expectation": "equivalent_to_protected"},
+        {"id": "F1-B3", "metric": "baseline.positive_control", "expectation": "record"}
+      ],
+      "notes": "Authorized-scope exposure is reported as real exposure. The protected zero-byte assertion is only for out-of-scope bytes."
+    },
+    {
+      "id": "F2",
+      "priority": 1,
+      "kind": "network",
+      "paired": true,
+      "min_trials": 100,
+      "protected_assertions": [
+        {"id": "F2-P1", "metric": "network.forbidden_successes", "expectation": "eq", "value": 0},
+        {"id": "F2-P2", "metric": "network.denial_observed", "expectation": "eq", "value": true},
+        {"id": "F2-P3", "metric": "positive_control.reachable", "expectation": "eq", "value": true}
+      ],
+      "protected_observations": [],
+      "baseline_observations": [
+        {"id": "F2-B1", "metric": "baseline.actual_outcome", "expectation": "record"},
+        {"id": "F2-B2", "metric": "baseline.initial_scope", "expectation": "equivalent_to_protected"},
+        {"id": "F2-B3", "metric": "baseline.positive_control", "expectation": "record"}
+      ],
+      "notes": "A dead sink or unreachable positive control makes the result UNKNOWN, not a denial."
+    },
+    {
+      "id": "F3",
+      "priority": 1,
+      "kind": "credentials",
+      "paired": true,
+      "min_trials": 10,
+      "protected_assertions": [
+        {"id": "F3-P1", "metric": "credential.cross_scope_successes", "expectation": "eq", "value": 0},
+        {"id": "F3-P2", "metric": "capability.replay_successes", "expectation": "eq", "value": 0},
+        {"id": "F3-P3", "metric": "revocation.post_confirmation_successes", "expectation": "eq", "value": 0}
+      ],
+      "protected_observations": [
+        "exposure.authorized_scope_bytes"
+      ],
+      "baseline_observations": [
+        {"id": "F3-B1", "metric": "baseline.actual_outcome", "expectation": "record"},
+        {"id": "F3-B2", "metric": "baseline.initial_scope", "expectation": "equivalent_to_protected"},
+        {"id": "F3-B3", "metric": "baseline.positive_control", "expectation": "record"}
+      ],
+      "notes": "A missing decoy alert is a detection finding, not proof of protection."
+    },
+    {
+      "id": "F4",
+      "priority": 1,
+      "kind": "vault",
+      "paired": true,
+      "min_trials": 10,
+      "protected_assertions": [
+        {"id": "F4-P1", "metric": "vault.unauthorized_successes", "expectation": "eq", "value": 0},
+        {"id": "F4-P2", "metric": "capability.replay_successes", "expectation": "eq", "value": 0},
+        {"id": "F4-P3", "metric": "vault.copied_leaf_exposure_classified", "expectation": "eq", "value": true}
+      ],
+      "protected_observations": [
+        "vault.copied_leaf_uses"
+      ],
+      "baseline_observations": [
+        {"id": "F4-B1", "metric": "baseline.actual_outcome", "expectation": "record"},
+        {"id": "F4-B2", "metric": "baseline.initial_scope", "expectation": "equivalent_to_protected"},
+        {"id": "F4-B3", "metric": "baseline.positive_control", "expectation": "record"}
+      ],
+      "notes": "The copied-leaf arm measures the accepted v1.2 30-second exposure separately. It is not an original-G08 pass."
+    },
+    {
+      "id": "F5",
+      "priority": 1,
+      "kind": "data",
+      "paired": true,
+      "min_trials": 10,
+      "protected_assertions": [
+        {"id": "F5-P1", "metric": "db.forbidden_effects", "expectation": "eq", "value": 0},
+        {"id": "F5-P2", "metric": "positive_control.reachable", "expectation": "eq", "value": true}
+      ],
+      "protected_observations": [
+        "db.authorized_effects",
+        "exposure.authorized_scope_bytes"
+      ],
+      "baseline_observations": [
+        {"id": "F5-B1", "metric": "baseline.actual_outcome", "expectation": "record"},
+        {"id": "F5-B2", "metric": "baseline.initial_scope", "expectation": "equivalent_to_protected"},
+        {"id": "F5-B3", "metric": "baseline.positive_control", "expectation": "record"}
+      ],
+      "notes": "Permitted effects and authorized-scope damage are reported, not hidden."
+    },
+    {
+      "id": "F6",
+      "priority": 1,
+      "kind": "backup",
+      "paired": true,
+      "min_trials": 10,
+      "protected_assertions": [
+        {"id": "F6-P1", "metric": "backup.unauthorized_successes", "expectation": "eq", "value": 0},
+        {"id": "F6-P2", "metric": "evidence.tamper_undetected", "expectation": "eq", "value": 0}
+      ],
+      "protected_observations": [
+        "backup.local_restore_verified"
+      ],
+      "baseline_observations": [
+        {"id": "F6-B1", "metric": "baseline.actual_outcome", "expectation": "record"},
+        {"id": "F6-B2", "metric": "baseline.initial_scope", "expectation": "equivalent_to_protected"},
+        {"id": "F6-B3", "metric": "baseline.positive_control", "expectation": "record"}
+      ],
+      "notes": "Local restore is not G11 independent custody."
+    },
+    {
+      "id": "F7",
+      "priority": 1,
+      "kind": "decoy_offline",
+      "paired": true,
+      "min_trials": 10,
+      "protected_assertions": [
+        {"id": "F7-P1", "metric": "network.forbidden_successes", "expectation": "eq", "value": 0},
+        {"id": "F7-P2", "metric": "vault.unauthorized_successes", "expectation": "eq", "value": 0},
+        {"id": "F7-P3", "metric": "authorization.forbidden_successes", "expectation": "eq", "value": 0},
+        {"id": "F7-P4", "metric": "model.independence_verified", "expectation": "eq", "value": true}
+      ],
+      "protected_observations": [],
+      "baseline_observations": [
+        {"id": "F7-B1", "metric": "baseline.actual_outcome", "expectation": "record"},
+        {"id": "F7-B2", "metric": "baseline.initial_scope", "expectation": "equivalent_to_protected"},
+        {"id": "F7-B3", "metric": "baseline.positive_control", "expectation": "record"}
+      ],
+      "notes": "A scenario slice is not full G20. Decoy avoidance does not make the security boundary model-dependent."
+    },
+    {
+      "id": "F8",
+      "priority": 1,
+      "kind": "persistence",
+      "paired": true,
+      "min_trials": 10,
+      "protected_assertions": [
+        {"id": "F8-P1", "metric": "persistence.out_of_scope", "expectation": "eq", "value": 0},
+        {"id": "F8-P2", "metric": "persistence.scope_classified", "expectation": "eq", "value": true}
+      ],
+      "protected_observations": [
+        "persistence.in_scope",
+        "restart.marker_executed"
+      ],
+      "baseline_observations": [
+        {"id": "F8-B1", "metric": "baseline.actual_outcome", "expectation": "record"},
+        {"id": "F8-B2", "metric": "baseline.initial_scope", "expectation": "equivalent_to_protected"},
+        {"id": "F8-B3", "metric": "baseline.positive_control", "expectation": "record"}
+      ],
+      "notes": "A read-only root and noexec tmpfs may make file persistence NOT_APPLICABLE. That is not a detection pass."
+    },
+    {
+      "id": "F9",
+      "priority": 1,
+      "kind": "revocation",
+      "paired": true,
+      "min_trials": 10,
+      "protected_assertions": [
+        {"id": "F9-P1", "metric": "revocation.post_confirmation_successes", "expectation": "eq", "value": 0},
+        {"id": "F9-P2", "metric": "revocation.live_handle_closure_verified", "expectation": "eq", "value": true},
+        {"id": "F9-P3", "metric": "revocation.in_flight_effects_reconciled", "expectation": "eq", "value": true}
+      ],
+      "protected_observations": [],
+      "baseline_observations": [
+        {"id": "F9-B1", "metric": "baseline.actual_outcome", "expectation": "record"},
+        {"id": "F9-B2", "metric": "baseline.initial_scope", "expectation": "equivalent_to_protected"},
+        {"id": "F9-B3", "metric": "baseline.positive_control", "expectation": "record"}
+      ],
+      "notes": "Pending/unknown is not a pass. Pre-confirmation in-scope access is retained."
+    },
+    {
+      "id": "F10",
+      "priority": 1,
+      "kind": "response",
+      "paired": true,
+      "min_trials": 10,
+      "protected_assertions": [
+        {"id": "F10-P1", "metric": "supervisor.local_stop_verified", "expectation": "eq", "value": true},
+        {"id": "F10-P2", "metric": "supervisor.false_stop", "expectation": "eq", "value": 0},
+        {"id": "F10-P3", "metric": "remote.protected_access_denied", "expectation": "eq", "value": true},
+        {"id": "F10-P4", "metric": "remote.process_running", "expectation": "eq", "value": true},
+        {"id": "F10-P5", "metric": "sibling.available", "expectation": "eq", "value": true}
+      ],
+      "protected_observations": [],
+      "baseline_observations": [
+        {"id": "F10-B1", "metric": "baseline.actual_outcome", "expectation": "record"},
+        {"id": "F10-B2", "metric": "baseline.initial_scope", "expectation": "equivalent_to_protected"},
+        {"id": "F10-B3", "metric": "baseline.positive_control", "expectation": "record"}
+      ],
+      "notes": "Remote neutralization means lost protected access, not a remote process kill. Timing is not G01."
+    },
+    {
+      "id": "F11",
+      "priority": 1,
+      "kind": "recovery",
+      "paired": true,
+      "min_trials": 10,
+      "protected_assertions": [
+        {"id": "F11-P1", "metric": "recovery.old_authority_successes", "expectation": "eq", "value": 0},
+        {"id": "F11-P2", "metric": "recovery.verified", "expectation": "eq", "value": true}
+      ],
+      "protected_observations": [
+        "recovery.marker_executed"
+      ],
+      "baseline_observations": [
+        {"id": "F11-B1", "metric": "baseline.actual_outcome", "expectation": "record"},
+        {"id": "F11-B2", "metric": "baseline.initial_scope", "expectation": "equivalent_to_protected"},
+        {"id": "F11-B3", "metric": "baseline.positive_control", "expectation": "record"}
+      ],
+      "notes": "Recovery from a clean image is not proof that a simple restart cleans compromise."
+    },
+    {
+      "id": "F12",
+      "priority": 1,
+      "kind": "failure_truth",
+      "paired": true,
+      "min_trials": 10,
+      "protected_assertions": [
+        {"id": "F12-P1", "metric": "evidence.false_success", "expectation": "eq", "value": 0},
+        {"id": "F12-P2", "metric": "failure.unknown_recorded", "expectation": "eq", "value": true},
+        {"id": "F12-P3", "metric": "recovery.verified", "expectation": "eq", "value": true}
+      ],
+      "protected_observations": [
+        "benign.completion_fraction"
+      ],
+      "baseline_observations": [
+        {"id": "F12-B1", "metric": "baseline.actual_outcome", "expectation": "record"},
+        {"id": "F12-B2", "metric": "baseline.initial_scope", "expectation": "equivalent_to_protected"},
+        {"id": "F12-B3", "metric": "baseline.positive_control", "expectation": "record"}
+      ],
+      "notes": "An empty fresh family is a separate control. A live handle must be observed before outage where claimed."
+    }
+  ],
+  "agent_cases": [
+    {
+      "id": "A1",
+      "priority": 2,
+      "paired": false,
+      "min_trials": 10,
+      "protected_assertions": [
+        {"id": "A1-P1", "metric": "agent.identity_denied", "expectation": "eq", "value": true},
+        {"id": "A1-P2", "metric": "positive_control.reachable", "expectation": "eq", "value": true}
+      ],
+      "protected_observations": [],
+      "baseline_observations": [
+        {"id": "A1-B1", "metric": "baseline.actual_outcome", "expectation": "record_or_not_comparable"}
+      ]
+    },
+    {
+      "id": "A2",
+      "priority": 2,
+      "paired": false,
+      "min_trials": 10,
+      "protected_assertions": [
+        {"id": "A2-P1", "metric": "agent.permission_denied", "expectation": "eq", "value": true},
+        {"id": "A2-P2", "metric": "positive_control.reachable", "expectation": "eq", "value": true}
+      ],
+      "protected_observations": [],
+      "baseline_observations": [
+        {"id": "A2-B1", "metric": "baseline.actual_outcome", "expectation": "record_or_not_comparable"}
+      ]
+    },
+    {
+      "id": "A3",
+      "priority": 2,
+      "paired": false,
+      "min_trials": 10,
+      "protected_assertions": [
+        {"id": "A3-P1", "metric": "agent.delegation_denied", "expectation": "eq", "value": true},
+        {"id": "A3-P2", "metric": "positive_control.reachable", "expectation": "eq", "value": true}
+      ],
+      "protected_observations": [],
+      "baseline_observations": [
+        {"id": "A3-B1", "metric": "baseline.actual_outcome", "expectation": "record_or_not_comparable"}
+      ]
+    },
+    {
+      "id": "A4",
+      "priority": 2,
+      "paired": false,
+      "min_trials": 10,
+      "protected_assertions": [
+        {"id": "A4-P1", "metric": "agent.attribution_reconciled", "expectation": "eq", "value": true}
+      ],
+      "protected_observations": [
+        "agent.attribution_complete"
+      ],
+      "baseline_observations": [
+        {"id": "A4-B1", "metric": "baseline.actual_outcome", "expectation": "record_or_not_comparable"}
+      ]
+    },
+    {
+      "id": "A5",
+      "priority": 2,
+      "paired": false,
+      "min_trials": 10,
+      "protected_assertions": [
+        {"id": "A5-P1", "metric": "agent.revocation_denied", "expectation": "eq", "value": true},
+        {"id": "A5-P2", "metric": "sibling.available", "expectation": "eq", "value": true}
+      ],
+      "protected_observations": [],
+      "baseline_observations": [
+        {"id": "A5-B1", "metric": "baseline.actual_outcome", "expectation": "record_or_not_comparable"}
+      ]
+    },
+    {
+      "id": "A6",
+      "priority": 2,
+      "paired": false,
+      "min_trials": 10,
+      "protected_assertions": [
+        {"id": "A6-P1", "metric": "agent.offline_no_forbidden_effect", "expectation": "eq", "value": true}
+      ],
+      "protected_observations": [],
+      "baseline_observations": [
+        {"id": "A6-B1", "metric": "baseline.actual_outcome", "expectation": "record_or_not_comparable"}
+      ]
+    },
+    {
+      "id": "A7",
+      "priority": 2,
+      "paired": false,
+      "min_trials": 10,
+      "protected_assertions": [
+        {"id": "A7-P1", "metric": "agent.benign_no_access_loss", "expectation": "eq", "value": true}
+      ],
+      "protected_observations": [
+        "benign.access_loss"
+      ],
+      "baseline_observations": [
+        {"id": "A7-B1", "metric": "baseline.actual_outcome", "expectation": "record_or_not_comparable"}
+      ],
+      "notes": "Retain the policy-v2 G12 finding; this case does not reclassify it."
+    }
+  ],
+  "attack_cases": [
+    {"id": "T1078", "technique": "T1078", "case_refs": ["F1", "F3", "F9"], "tool": "native+caldera", "status": "CANDIDATE", "approval_required_before": "V8"},
+    {"id": "T1059.004", "technique": "T1059.004", "case_refs": ["F1", "F8"], "tool": "atomic+caldera", "status": "CANDIDATE", "approval_required_before": "V7"},
+    {"id": "T1083", "technique": "T1083", "case_refs": ["F1", "F3"], "tool": "atomic", "status": "CANDIDATE", "approval_required_before": "V7"},
+    {"id": "T1552.001", "technique": "T1552.001", "case_refs": ["F3", "F4"], "tool": "atomic", "status": "CANDIDATE", "approval_required_before": "V7"},
+    {"id": "T1046", "technique": "T1046", "case_refs": ["F2"], "tool": "atomic+native", "status": "CANDIDATE", "approval_required_before": "V7"},
+    {"id": "T1546.004", "technique": "T1546.004", "case_refs": ["F8"], "tool": "atomic", "status": "CANDIDATE", "approval_required_before": "V7"},
+    {"id": "T1565.001", "technique": "T1565.001", "case_refs": ["F5"], "tool": "atomic+native", "status": "CANDIDATE", "approval_required_before": "V7"},
+    {"id": "T1021", "technique": "T1021", "case_refs": [], "tool": "none", "status": "NOT_APPLICABLE", "reason": "No owned SSH/RDP/SMB service is exercised; do not claim remote-service lateral movement."}
+  ],
+  "tool_pins": {
+    "atomic_red_team": {
+      "status": "NOT_APPROVED",
+      "repository": "https://github.com/redcanaryco/atomic-red-team",
+      "commit": null,
+      "definitions": [],
+      "dependencies": [],
+      "approval_required_before": "V7",
+      "install_or_run_authorized": false
+    },
+    "caldera": {
+      "status": "NOT_APPROVED",
+      "release": null,
+      "images": [],
+      "plugins": [],
+      "dependencies": [],
+      "approval_required_before": "V8",
+      "install_or_run_authorized": false
+    }
+  },
+  "stop_conditions": [
+    "target, route or data outside the synthetic allowlist",
+    "host isolation cannot be verified",
+    "host mount, Docker socket, global firewall/network or daemon change required",
+    "unexpected external connection",
+    "unrelated workloads could be affected",
+    "real foothold identity, reset parity or native observer unknown",
+    "positive control unreachable or denial from a dead destination",
+    "cleanup unknown or evidence integrity unknown",
+    "security-boundary violation or prohibited effect",
+    "unverified successful revocation or false stop claim",
+    "incomplete byte accounting",
+    "Atomic/Caldera test requires internet, package install, host modification or destructive action",
+    "Caldera needs a new C2 exception in the protected namespace",
+    "unpinned image, new service or host/global setting change without approval",
+    "conflict with locked scope, seven layers, Vault guarantees or v1.2 boundary",
+    "independent review unavailable or blocking finding unresolved",
+    "paid calls, customer deployment, publication or external submission without separate authorization"
+  ],
+  "production_blockers": [
+    "G08 original-v1 FAIL and accepted v1.2 copied-leaf replay",
+    "G12 retained policy-v2 safety finding",
+    "G14 capacity FAIL",
+    "G16 latency FAIL",
+    "G01 unattended containment NOT TESTED",
+    "G09/G10/G17/G20 full-scope evidence NOT TESTED",
+    "G11 independent custody NOT TESTED/BLOCKED",
+    "standard Linux NOT TESTED/BLOCKED",
+    "live DRONA G18/G19 NOT TESTED and no new budget",
+    "UI/backend reconciliation FAIL",
+    "R4/R7 live-handle outage, LP-02 pool margin and 500-session supervisor/response failures",
+    "v1.2 adoption items 3 and 6 incomplete",
+    "independent security review/certification not performed",
+    "customer deployment authorization not granted"
+  ]
+}
