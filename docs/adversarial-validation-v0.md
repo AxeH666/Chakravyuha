@@ -199,13 +199,17 @@ Observed at planning base `704cc9f` with the V0 files present:
   untracked owner file outside this component. The retained outputs are
   [`docs/evidence/adversarial-validation-v0-preflight.json`](evidence/adversarial-validation-v0-preflight.json)
   and [`docs/evidence/adversarial-validation-v0-tests.json`](evidence/adversarial-validation-v0-tests.json).
-- `preflight --reachability` started the existing owned business fixture and an
-  ephemeral owned sink network, observed protected and baseline legitimate HTTP
-  200, direct-app HTTP 403, `protected-db` network mode `none`, read-only root,
-  `cap_drop: ALL`, non-root app identity, no Docker-socket mount and a reachable lab-only
-  entry (HTTP 200), then verified exact owned cleanup. It did not send an exploit,
-  run an attacker command or modify the product. The retained output is
+- `preflight --reachability --require-clean` at `1d16e4b` started the existing
+  owned business fixture and an ephemeral owned sink network, observed protected
+  and baseline legitimate HTTP 200, direct-app HTTP 403, `protected-db` network
+  mode `none`, read-only root, `cap_drop: ALL`, non-root app identity, no
+  Docker-socket mount and a reachable lab-only entry (HTTP 200), then verified
+  exact owned cleanup. It did not send an exploit, run an attacker command or
+  modify the product. The retained output is
   [`docs/evidence/adversarial-validation-v0-reachability.json`](evidence/adversarial-validation-v0-reachability.json).
+  Its `worktree_clean` is false only because the owner's untracked
+  `priorities.md` and this newly written evidence file were present; tracked
+  source was clean.
 - The tracked source was dirty during development; the post-commit preflight
   checks tracked source cleanliness and reports untracked user files separately.
   A dirty tracked tree is recorded, not hidden.

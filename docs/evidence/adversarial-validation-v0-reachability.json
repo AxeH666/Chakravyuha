@@ -1,0 +1,70 @@
+{
+  "attack_executed": false,
+  "case_counts": {
+    "agent": 7,
+    "attack": 8,
+    "foothold": 12
+  },
+  "checks": [
+    {
+      "detail": "frozen and validated",
+      "name": "contract",
+      "ok": true
+    },
+    {
+      "detail": "1d16e4bc5768",
+      "name": "source_revision",
+      "ok": true
+    },
+    {
+      "detail": "tracked source clean",
+      "name": "source_clean",
+      "ok": true
+    },
+    {
+      "detail": "engine 28.4.0",
+      "name": "docker_preflight",
+      "ok": true
+    },
+    {
+      "detail": "protected/baseline/escape/vault configuration observed",
+      "name": "compose_isolation",
+      "ok": true
+    },
+    {
+      "detail": "protected/baseline entries, direct-app denial, DB isolation and lab entry observed",
+      "name": "native_reachability",
+      "ok": true
+    }
+  ],
+  "contract_sha256": "805ab04a00137d355ffb47e830509c5b8b5f3a10d3b6fca4151969ddebe85a16",
+  "native": true,
+  "product_acceptance": "NOT TESTED",
+  "programme": "adversarial-validation-v1",
+  "reachability": {
+    "app_cap_drop_all": true,
+    "app_no_docker_socket": true,
+    "app_non_root": true,
+    "app_read_only": true,
+    "attack_executed": false,
+    "baseline_legitimate_status": 200,
+    "business_app_network_mode": "chakravyuh-adv-v0-76f13430_evidence_ingress",
+    "cleanup_verified": true,
+    "direct_app_status": 403,
+    "lab_entry_detail": "owned lab-only network entry reached",
+    "lab_entry_status": 200,
+    "product_acceptance": "NOT TESTED",
+    "project": "chakravyuh-adv-v0-76f13430",
+    "protected_db_network_mode": "none",
+    "protected_legitimate_status": 200
+  },
+  "reason": "V0 validates the contract and prerequisite observability only; no attacker effect is claimed.",
+  "schema_version": 1,
+  "source_clean": true,
+  "source_revision": "1d16e4bc5768f53289c02e2071228f591e6eaab1",
+  "source_state": "untracked",
+  "stage": "V0",
+  "untracked_count": 2,
+  "v0_result": "READY",
+  "worktree_clean": false
+}
