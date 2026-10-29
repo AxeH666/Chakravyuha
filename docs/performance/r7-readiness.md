@@ -8,7 +8,7 @@ were not rerun, and standard Linux, independent custody and live DRONA remain
 external or incomplete.
 
 The evidence head is `33f9a50ec32cb079b7596e3c07587b7ac319238b`. Later commits
-on this branch are test/documentation only; every capture was verified for
+on this branch are documentation only; every capture was verified for
 signature, source hashes and exact owned cleanup. Raw fixtures and witnesses
 remain private. No product limit, gate or acceptance threshold was changed.
 
@@ -25,15 +25,18 @@ false closure. The probe now:
 - counts a completely read empty response as **zero record bytes in either
   scope** while keeping the exact-record predicate failed.
 
-The zero-authority arm records the empty inventory before stopping Vault; a
-concurrent handle would fail its assertion. A second immediate pre-revoke read
-and independent Vault-health check, plus a focused unit regression for the
-empty-response arithmetic, remain test-hardening follow-ups; the native 87/87
+The zero-authority arm records the registry inventory and pending operations
+before stopping Vault; it is a serial negative control, not a concurrent-handle
+guard. A handle created after that snapshot would not be detected. The live arm
+already implements the immediate pre-revoke registry read; a second re-read and
+an independent Vault-health check remain test-hardening follow-ups, as does a
+focused unit regression for the empty-response arithmetic. The native 87/87
 cohort exercises the current path.
 
-Reduced run at the committed source: **87/87 PASS**. The live arm had one active
-handle immediately before revoke and returned **503/unknown** without a success
-claim; the empty family returned **200/revoked** with zero handles.
+An initial reduced run at the committed source passed **87/87**; the full
+1,000-sample/100-trial run below also passed. In both, the live arm had one
+active handle immediately before revoke and returned **503/unknown** without a
+success claim; the empty family returned **200/revoked** with zero handles.
 
 ## Final resource cohort — PASS, G16 FAIL
 
@@ -67,11 +70,14 @@ Signed capture `lp04-integration-supervisor-fbb7a00d0e3745d2a3356b76a7e36db6`
 
 - **30/30 checks PASS** at the full 500-benign / 100-local / 100-remote counts.
 - Benign: **500/500 HTTP 200**, all 500 automatic runtime actions denied.
-- Local stops: **100/100**, p95 2.197 s, max 2.384 s (G04 ≤3 s).
+- Local stops: **100/100**, p95 2.197 s, max 2.384 s (G04 component timing
+  criterion, not a gate verdict).
 - Remote neutralizations: **100/100**, p95 573.5 ms, max 712.5 ms; the remote
-  process remains potentially running by definition (G05; never a kill claim).
-- **G01 remains NOT TESTED:** policy v3 requires operator approval and fixture
-  signing time is not human decision latency. No approval bypass was introduced.
+  process remains potentially running by definition (G05 component containment
+  criterion, not a gate verdict; never a kill claim).
+- **G01 remains NOT TESTED:** policy v3 requires operator approval and no
+  unattended deterministic trigger was run, so trigger-to-confirmed-effect
+  latency is not measured. No approval bypass was introduced.
 - This supersedes the retained R4 full-cohort 99/100 clock failure for the local
   run; the historical failure and its unproven cause remain recorded.
 
@@ -84,8 +90,8 @@ arrival is retained; drops and non-200s are failures, not completions.
 Each cell aggregates three 60-second blocks: planned arrivals are 1,800 at
 10/s, 4,500 at 25/s and 9,000 at 50/s. The percentages are successful completions
 over planned arrivals; drops are shown separately and non-200 completions are
-also failures. This is the offered-load cohort, not the full 500-session G14
-qualification, which remains separately NOT PASSED.
+also failures. This is the offered-load cohort, not the full 500-session depth qualification
+(DEPTH-BENIGN; often grouped with G14), which remains separately NOT PASSED.
 
 | CPU | Profile | 10/s | 25/s | 50/s |
 |---|---|---|---|---|
@@ -118,7 +124,7 @@ in the private `r7-offered-verified.json`; the captures are
   G06 egress, integrated G07–G10/G17, and G20 DRONA-offline critical controls:
   **NOT TESTED at final source**. Component evidence exists in R0–R4 and prior
   PR records; it is not a substitute for the final integrated run.
-- **G01:** NOT TESTED (approval policy).
+- **G01:** NOT TESTED (operator approval; no unattended trigger).
 - **G03:** controlled-session termination is partially covered by
   session-pressure/fault evidence; the full final G03 matrix is NOT TESTED.
 - **G11:** three local restores exist; **independent custody is BLOCKED**.
@@ -127,6 +133,10 @@ in the private `r7-offered-verified.json`; the captures are
   evidence was produced and no new provider budget was used.
 - **Standard Linux:** NOT TESTED; WSL2 results do not establish portability.
 - **G14/G16:** FAIL as above.
+- **R4-07/R4-12 capacity prerequisites:** pressure-plus-128, multi-context
+  refusal, native pressure-versus-revoke, overload recovery, per-block latency,
+  failure-status reconciliation and declared total resources remain NOT TESTED
+  or unmeasured; they stay tracked in R4 and `Future Work.md`.
 - R4's historical `c220879` and `95b776f` failures remain retained; the final
   full runs do not erase them and the source/test changes are stated.
 

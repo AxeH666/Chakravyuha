@@ -6,7 +6,7 @@ live-handle outage 503/unknown, zero-authority 200/revoked), supervisor
 1 CPU 94.00/91.67%) and 25/s independent at 1 CPU (98.40%); mixed protected
 p95 58.934 ms vs 7.125 ms baseline, **G16 FAIL**. G01, the full A–T/BO matrix,
 routed/Treasury/aged-history paths, G11 custody, standard Linux and live DRONA
-remain NOT TESTED/INCOMPLETE. R5/R6 remain skipped. See
+remain NOT TESTED/INCOMPLETE. R5/R6 remain conditional and were not selected. See
 [the R7 record](docs/performance/r7-readiness.md).
 
 R4 corrected full resource rerun — **FAIL 83/85** at `95b776f`, 12,000
