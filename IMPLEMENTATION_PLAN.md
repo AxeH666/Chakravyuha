@@ -59,6 +59,7 @@ G14/G16 and full acceptance remain FAIL/INCOMPLETE. See
 > the HTTP edge path remains an R7 integration item (retained failures). The
 > review's stale-cache (B1) and archive-aware-consumer (B2) blockers are fixed
 > and covered. [R2 record](docs/performance/r2-readiness.md).
+>
 > **R3 merged as PR58 / `fb3003f`; R4 merged as PR59 / `c150336`. R7 remains
 > required; R5/R6 remain conditional. Full acceptance and item-6 final adoption
 > remain incomplete.**

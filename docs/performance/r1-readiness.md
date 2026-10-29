@@ -5,8 +5,9 @@
 `e2cc58518c9d0a0b2fff6eaa29224f9e96ca18aa`, after reviewed/merged
 [R0 PR55](https://github.com/AxeH666/Chakravyuha/pull/55). Pre-merge branch
 `readiness/r1-operation-cleanup` (removed); evidence head
-`77b35bcdb67d9be686f6987457a91ad7415c9406`. Full roadmap and acceptance remain
-incomplete.
+`77b35bcdb67d9be686f6987457a91ad7415c9406`. The reviewed head `7b4f76a` is
+documentation/status-only relative to that evidence head. Full roadmap and
+acceptance remain incomplete.
 
 R0 natively reproduced a preparation reply loss after accessor commit leaving
 an open operation, an unconfirmed family revocation and a still usable copied

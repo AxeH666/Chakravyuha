@@ -8,7 +8,10 @@ the safe rollback to the one-use implementation, independent custody and
 standard Linux remain **NOT TESTED**, so full V1 acceptance is INCOMPLETE.
 
 Base main `ac6380e` (R2 PR57 merged). Pre-merge branch
-`readiness/r3-recovery-qualification` (removed). The restore cohort ran at exact source
+`readiness/r3-recovery-qualification` (removed). The reviewed head `456ea1a`
+includes the bounded startup-retry change `9638b24` and documentation; native
+restore evidence is at `ac6380e` and the retry branch remains NOT TESTED. The
+restore cohort ran at exact source
 `ac6380ef5b115a67c76f6f8960268b47b22e100b`; the startup retry `9638b24` was
 added afterwards and changes only executor startup, not the restore path. The
 first comparison run also ran at `ac6380e`; the completed rerun ran at

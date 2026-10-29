@@ -136,8 +136,9 @@ and remaining proof are not complete.
   503/pool exception. R4's full resource run produced one distinct 4.424 ms
   fail-closed 503, not the historical 0.5 s pool timeout. The original full
   regression remains unresolved; no global pool increase is justified. Native
-  identity/wait/failure evidence is the prerequisite for correction, and no
-  R6 work may start without it (`docs/v1-release-readiness-plan.md`, R6 entry).
+  identity/wait/failure evidence is the prerequisite for correction; R6 may
+  act only on a demonstrated need that meets its per-candidate entry gate
+  (`docs/v1-release-readiness-plan.md`, R6).
 - **Routed/Treasury history and evidence backlog — NOT TESTED at aged state.**
   R0 resource/Pressure results do not establish integrated continuity or growth
   costs. R7 must exercise those real paths, aged history, rotation and outages;
