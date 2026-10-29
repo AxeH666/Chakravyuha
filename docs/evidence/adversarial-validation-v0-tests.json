@@ -1,86 +1,44 @@
 {
+  "schema_version": 1,
+  "component": "adversarial-validation-v0",
+  "source_revision": "593a66c6be78e5fadc4f35851055a411eb392820",
+  "source_clean": true,
   "attack_executed": false,
-  "base_revision": "704cc9fbd3434c5e1491bf89f08e6e893f301e92",
+  "product_acceptance": "NOT TESTED",
   "commands": [
     ".venv/bin/python -m unittest tests.test_adversarial_validation -q",
-    ".venv/bin/python -m unittest discover -s tests -q",
-    ".venv/bin/python -m chakravyuh.adversarial_validation preflight --native --require-clean",
-    "git diff --no-color 704cc9f..HEAD | grep -nE 'private-key/token patterns'"
+    ".venv/bin/python -m unittest discover -s tests -q"
   ],
-  "component": "adversarial-validation-v0",
-  "file_sha256": {
-    "chakravyuh/adversarial_validation.py": "4b0ff25b6a6d361171b736aa89289b9262740f853ff6958b4e37b7fe5b4e4d7a",
-    "contracts/adversarial-validation-v1.json": "c035fdf14d425a1073949a4b0f421d90c8f1516898c157902f7f471826e7bb9b",
-    "tests/test_adversarial_validation.py": "fc9624e856609c034610922374f1e8abf649583e3632310ef8e81dfa5fc491a5"
-  },
-  "note": "Hermetic unit suite and configuration preflight only; no attack, container fixture or security-effect claim.",
-  "product_acceptance": "NOT TESTED",
   "results": {
     "focused": {
-      "ok": true,
-      "output_tail": "----------------------------------------------------------------------\nRan 26 tests in 0.054s\n\nOK",
       "returncode": 0,
-      "tests_run": 26
+      "ok": true,
+      "output_tail": [
+        "----------------------------------------------------------------------",
+        "Ran 32 tests in 0.054s",
+        "OK"
+      ],
+      "tests_run": 32
     },
     "full": {
-      "ok": true,
-      "output_tail": "/usr/lib/python3.12/tempfile.py:1075: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/tmp/tmpg49fxghw'>\n  _warnings.warn(warn_message, ResourceWarning)\n/usr/lib/python3.12/tempfile.py:1075: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/tmp/tmpx1wyv0yq'>\n  _warnings.warn(warn_message, ResourceWarning)\n----------------------------------------------------------------------\nRan 556 tests in 98.581s\n\nOK",
       "returncode": 0,
-      "tests_run": 556
-    },
-    "preflight": {
-      "attack_executed": false,
-      "case_counts": {
-        "agent": 7,
-        "attack": 8,
-        "foothold": 12
-      },
-      "checks": [
-        {
-          "detail": "frozen and validated",
-          "name": "contract",
-          "ok": true
-        },
-        {
-          "detail": "c6916515ae5b",
-          "name": "source_revision",
-          "ok": true
-        },
-        {
-          "detail": "tracked source clean",
-          "name": "source_clean",
-          "ok": true
-        },
-        {
-          "detail": "engine 28.4.0",
-          "name": "docker_preflight",
-          "ok": true
-        },
-        {
-          "detail": "protected/baseline/escape/vault configuration observed",
-          "name": "compose_isolation",
-          "ok": true
-        }
-      ],
-      "contract_sha256": "c035fdf14d425a1073949a4b0f421d90c8f1516898c157902f7f471826e7bb9b",
-      "native": true,
-      "product_acceptance": "NOT TESTED",
-      "programme": "adversarial-validation-v1",
-      "reason": "V0 validates the contract and prerequisite observability only; no attacker effect is claimed.",
-      "schema_version": 1,
-      "source_clean": true,
-      "source_revision": "c6916515ae5b1e9093e112043a80aee8eeaef5be",
-      "source_state": "clean",
-      "stage": "V0",
-      "untracked_count": 1,
-      "v0_result": "READY"
-    },
-    "secret_scan": {
-      "match_lines": 0,
       "ok": true,
-      "returncode": 0
+      "output_tail": [
+        "  _warnings.warn(warn_message, ResourceWarning)",
+        "/usr/lib/python3.12/tempfile.py:1075: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/tmp/tmpsztsfzli'>",
+        "  _warnings.warn(warn_message, ResourceWarning)",
+        "----------------------------------------------------------------------",
+        "Ran 562 tests in 97.824s",
+        "OK"
+      ],
+      "tests_run": 562
     }
   },
-  "schema_version": 1,
-  "source_revision": "c6916515ae5b1e9093e112043a80aee8eeaef5be"
+  "file_sha256": {
+    "chakravyuh/adversarial_validation.py": "4c54a6671601a5f1060c4ba5115b8441c84c9b0e9abd036d1f76043417c9dfcf",
+    "tests/test_adversarial_validation.py": "08d03f95a0eefe32b82221870ddd4ce5adeae36aef927d08758f54e48bf19182",
+    "contracts/adversarial-validation-v1.json": "805ab04a00137d355ffb47e830509c5b8b5f3a10d3b6fca4151969ddebe85a16",
+    "docs/adversarial-validation-v0.md": "1c1aecc1e9eca6ffe6f73cee8c3c286d1b21df8cc72ef01ebc7a20153f8b38bf"
+  },
+  "note": "Hermetic unit suites only; no attack, container fixture or security-effect claim."
 }
