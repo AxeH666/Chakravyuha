@@ -1,7 +1,7 @@
 # Adversarial validation V0 — self-review
 
 **Base:** `704cc9f` (`main` after PR63)
-**Code head:** `c3dfff96de12a7b93a3c58375aca44816f9b5744`
+**Code head:** `c6916515ae5b1e9093e112043a80aee8eeaef5be`
 **Review artifacts:** this record and the retained preflight output; no product
 code changed after the code head.
 **Reviewer:** author self-review (not independent review)
@@ -47,7 +47,7 @@ Files:
   compose-isolation negatives and V0 preflight).
 - Full unit suite: 556 tests passed.
 - `python -m chakravyuh.adversarial_validation contract` passed.
-- `preflight --native --require-clean` at `c3dfff9` returned `READY` with Docker
+- `preflight --native --require-clean` at `c691651` returned `READY` with Docker
   engine 28.4.0, cgroup/seccomp preflight, clean tracked source and the resolved
   protected/baseline/escape/vault compose configuration.
 - Preflight reports `attack_executed: false`, `product_acceptance: NOT TESTED`
