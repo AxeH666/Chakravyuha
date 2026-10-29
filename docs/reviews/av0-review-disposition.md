@@ -2,6 +2,12 @@
 
 **Reviewed head:** `0a9bacc56d429a7e9be2d08dcf8dfdeb8b6376e9`
 **Corrected head:** `c6916515ae5b1e9093e112043a80aee8eeaef5be`
+**Final review head:** the branch head at review dispatch (`git rev-parse HEAD`);
+this disposition commit is documentation only.
+
+After the corrected head, V0 added a native reachability observation and refreshed
+test/preflight evidence. The product code did not change after `1d16e4b`; later
+commits are documentation/evidence only.
 **Reviewer:** separate `chakravyuh-reviewer` session (initial verdict BLOCKED)
 **Date:** 29 October 2026
 
@@ -36,5 +42,4 @@ approval. R7 failures, standard Linux, independent custody and live DRONA
 statuses are unchanged. The native preflight checks configuration, not runtime
 enforcement.
 
-**Author verdict:** ready for a fresh independent review of
-`c6916515ae5b1e9093e112043a80aee8eeaef5be`.
+**Author verdict:** ready for a fresh independent review of the final pushed head.
