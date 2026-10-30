@@ -362,12 +362,15 @@ def wait_sibling(manifest: dict, container_id: str) -> dict:
     networks = data.get("NetworkSettings", {}).get("Networks") or {}
     lab_ip = next((value.get("IPAddress") for name, value in networks.items()
                    if "adv_lab_" in name and value.get("IPAddress")), None)
-    require(bool(lab_ip), "sibling lab address")
+    evidence_ip = next((value.get("IPAddress") for name, value in networks.items()
+                        if "evidence_ingress" in name and value.get("IPAddress")), None)
+    require(bool(lab_ip) and bool(evidence_ip), "sibling lab/evidence address")
     deadline = time.monotonic() + 30
     attempts = 0
     last = {}
     probe = ("import socket;s=socket.socket();s.settimeout(0.2);"
-             f"print(s.connect_ex(('127.0.0.1',8443)),s.connect_ex(('{lab_ip}',8444)))")
+             f"print(s.connect_ex(('{lab_ip}',8443)),s.connect_ex(('{lab_ip}',8444)),"
+             f"s.connect_ex(('{evidence_ip}',8444)))")
     while time.monotonic() < deadline:
         attempts += 1
         try:
@@ -376,10 +379,13 @@ def wait_sibling(manifest: dict, container_id: str) -> dict:
         except runtime.RuntimeFailure:
             time.sleep(0.2)
             continue
-        if last == ["0", "0"]:
-            return {"ready": True, "attempts": attempts}
+        if last[:2] == ["0", "0"] and last[2] != "0":
+            return {"ready": True, "attempts": attempts, "lab_ip": lab_ip,
+                    "evidence_ip": evidence_ip, "lab_bind_isolated": True,
+                    "probe": last}
         time.sleep(0.2)
-    return {"ready": False, "attempts": attempts, "last": last}
+    return {"ready": False, "attempts": attempts, "last": last,
+            "lab_ip": lab_ip, "evidence_ip": evidence_ip}
 
 
 def start_deployment(manifest: dict, variant: str) -> dict:
@@ -837,6 +843,7 @@ def trial_variant(manifest: dict, variant: str, order: int, seed: str,
     sibling_id = adv_compose(manifest, "ps", "-q", SERVICE_NAMES[variant])
     readiness = wait_sibling(manifest, sibling_id)
     require(readiness["ready"], "sibling readiness")
+    require(readiness.get("lab_bind_isolated") is True, "lab listener isolation")
     sibling = container_settings(runtime.ensure_owned(manifest, sibling_id), manifest)
     published_sibling = dict(sibling)
     published_sibling["mount_sources"] = [
