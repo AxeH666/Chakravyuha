@@ -58,7 +58,8 @@ never pooled: authorized-scope exposure is reported as real exposure.
 
 For every variant the harness records:
 
-- source revision, source-input hashes, image IDs, project/instance/seed/order;
+- source revision, **cohort-level source-input hashes**, image IDs,
+  project/instance/seed/order;
 - sibling container settings (user, read-only root, cap-drop, no-new-privileges,
   networks, mounts, published ports, no Docker socket) and readiness;
 - the agent's native identity (`/proc/self/status`, namespaces, cgroup, ancestry);
