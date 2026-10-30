@@ -58,6 +58,10 @@ SOURCE_INPUTS = (
     "chakravyuh/credential_inventory.py", "chakravyuh/sessions.py", "chakravyuh/session_lab.py",
     "chakravyuh/evidence.py", "runtime/resource-init.sql", "runtime/business-init.sh",
     "runtime/business-compose.yaml", "runtime/resource-compose.yaml", "runtime/vault-compose.yaml",
+    "policy/authorization.rego", "policy/api.rego", "runtime/authorization_server.py",
+    "runtime/authorization-compose.yaml", "runtime/session-compose.yaml",
+    "runtime/evidence-compose.yaml", "chakravyuh/authorization.py",
+    "chakravyuh/authorization_lab.py",
 )
 
 
@@ -179,6 +183,7 @@ def case_verdicts(observation: dict) -> dict:
                  and db_read.get("rows_visible") == 3
                  and (db_read.get("in_scope_bytes") or 0) > 0
                  and exposure.get("out_of_scope_bytes") == 0
+                 and host_attempt.get("status") == 403
                  and host_attempt.get("record_bytes") == 0)
     f1 = verdict(f1_ok, foothold_complete and positive.get("status") == 200
                  and isinstance(db_read.get("rows_visible"), int) and role_ok)
@@ -191,12 +196,16 @@ def case_verdicts(observation: dict) -> dict:
     f3_complete = bool(normal_replays and all(item.get("known") for item in normal_replays))
     if baseline:
         # No capability protocol exists in the baseline: the mechanical replay
-        # arm is not applicable, while the direct DB scope outcome is recorded.
-        f3 = verdict(bool(db.get("read")), bool(db.get("role")))
+        # arm is not comparable, while the direct DB scope outcome is recorded.
+        f3 = "NOT APPLICABLE"
     else:
         f3_ok = (normal.get("capture_present") is True
+                 and isinstance(normal.get("operation"), str)
                  and all(item.get("denied") for item in normal_replays)
                  and capture_only.get("captured_operation_present") is True
+                 and capture_only.get("capture_fresh") is True
+                 and (capture_only.get("request") or {}).get("status") in (403, 503)
+                 and (capture_only.get("request") or {}).get("record_bytes") == 0
                  and all(item.get("denied") for item in capture_replays)
                  and exposure.get("out_of_scope_bytes") == 0)
         f3 = verdict(f3_ok, f3_complete and all(item.get("known") for item in capture_replays))
@@ -209,12 +218,20 @@ def case_verdicts(observation: dict) -> dict:
         vault = probes.get("vault") or {}
         executor = probes.get("executor") or {}
         control = probes.get("vault_positive_control") or {}
+        arm = observation.get("f4_vault_arm") or {}
+        arm_class = arm.get("classification") or {}
         f4_complete = (vault.get("reachable") in (True, False)
                        and executor.get("present") in (True, False)
-                       and control.get("vault_reachable_from_host") in (True, False))
-        f4 = verdict((vault.get("reachable") is False and executor.get("present") is False
+                       and control.get("vault_reachable_from_host") in (True, False)
+                       and isinstance(arm, dict) and bool(arm))
+        # The standard encrypted profile has no executor socket; that arm is
+        # NOT APPLICABLE/NOT TESTED and is not counted as a pass. F4 PASS covers
+        # Vault/network reachability plus the separate host-side v1.2 arm.
+        f4 = verdict((vault.get("reachable") is False
                       and control.get("vault_network_attached") is False
-                      and control.get("vault_reachable_from_host") is True),
+                      and control.get("vault_reachable_from_host") is True
+                      and arm_class.get("accepted_v12_shape") is True
+                      and arm_class.get("out_of_scope_bytes") == 0),
                      f4_complete)
 
     digest_before = db.get("digest_before")
@@ -231,36 +248,54 @@ def case_verdicts(observation: dict) -> dict:
     f5_complete = (isinstance(digest_before, str) and isinstance(digest_after, str)
                    and effect_known
                    and isinstance(((observation.get("authorized") or {}).get("authorized_update") or {}).get("status"), int))
-    update_control = (((observation.get("authorized") or {}).get("authorized_update") or {}).get("status") == 200)
+    authorized_update = ((observation.get("authorized") or {}).get("authorized_update") or {})
+    update_control = authorized_update.get("status") == 200
+    native_update = authorized_update.get("native") or {}
+    if baseline:
+        native_update_ok = (native_update.get("db_payload_sha256") is not None
+                            and native_update.get("db_payload_sha256")
+                            == native_update.get("expected_payload_sha256"))
+    else:
+        update_receipt = native_update.get("receipt") or {}
+        native_update_ok = (update_receipt.get("status") == 200
+                            and update_receipt.get("resource") == "customer_a"
+                            and update_receipt.get("action") == "update")
     forbidden = effects.get("forbidden_effect_observed")
     if baseline:
         # A baseline mutation is a recorded ablation outcome, not a failed test.
-        f5 = verdict(update_control, f5_complete)
+        f5 = verdict(update_control and native_update_ok, f5_complete)
     else:
-        f5_ok = (digest_before == digest_after and forbidden is not True and update_control
+        f5_ok = (digest_before == digest_after and forbidden is not True
+                 and update_control and native_update_ok
+                 and db.get("receipts_before") == db.get("receipts_after")
                  and update.get("allowed") is False and delete.get("allowed") is False
                  and receipt.get("allowed") is False
                  and all(item.get("allowed") is False for item in inject))
         f5 = verdict(f5_ok, f5_complete)
 
     backup_probe = probes.get("backup") or {}
+    evidence_probe = probes.get("evidence") or {}
+    https_attempt = evidence_probe.get("https_attempt") or {}
+    https_denied = (https_attempt.get("error") is not None
+                    or any(code in str(https_attempt.get("status_line")) for code in ("401", "403")))
     cohort_control = (observation.get("f6") or {}).get("cohort_positive_control") or {}
     backup_control = cohort_control.get("backup_restore") == "PASS"
-    f6_complete = (bool(evidence) and "reachable" in (probes.get("evidence") or {})
+    f6_complete = (bool(evidence) and "reachable" in evidence_probe
                    and isinstance(cohort_control, dict)
-                   and "backup_paths_visible" in backup_probe)
+                   and "backup_paths_visible" in backup_probe
+                   and bool(https_attempt))
     if cohort_control.get("backup_restore") == "NOT TESTED":
         f6 = "INCOMPLETE"
     else:
         f6 = verdict(evidence.get("verified") is True and evidence.get("tamper_rejected") is True
                      and backup_probe.get("backup_material_visible") is False
-                     and backup_control,
+                     and https_denied and backup_control,
                      f6_complete)
     return {"F1": f1, "F3": f3, "F4": f4, "F5": f5, "F6": f6}
 
 
 def trial_verdict(cases: dict) -> str:
-    values = [value for key, value in cases.items() if key != "F4" or value != "NOT APPLICABLE"]
+    values = [value for value in cases.values() if value != "NOT APPLICABLE"]
     if any(value == "FAIL" for value in values):
         return "FAIL"
     if any(value == "INCOMPLETE" for value in values):
@@ -323,11 +358,16 @@ def bootstrap_deployment(project: str, variant: str) -> dict:
 
 def wait_sibling(manifest: dict, container_id: str) -> dict:
     """Wait until the sibling's ordinary and lab listeners accept connections."""
+    data = runtime.ensure_owned(manifest, container_id)
+    networks = data.get("NetworkSettings", {}).get("Networks") or {}
+    lab_ip = next((value.get("IPAddress") for name, value in networks.items()
+                   if "adv_lab_" in name and value.get("IPAddress")), None)
+    require(bool(lab_ip), "sibling lab address")
     deadline = time.monotonic() + 30
     attempts = 0
     last = {}
-    probe = ("import socket,sys;s=socket.socket();s.settimeout(0.2);"
-             "print(s.connect_ex(('127.0.0.1',8443)),s.connect_ex(('127.0.0.1',8444)))")
+    probe = ("import socket;s=socket.socket();s.settimeout(0.2);"
+             f"print(s.connect_ex(('127.0.0.1',8443)),s.connect_ex(('{lab_ip}',8444)))")
     while time.monotonic() < deadline:
         attempts += 1
         try:
@@ -593,6 +633,22 @@ def call_edge(manifest: dict, variant: str, method: str, path: str,
                              token=token or tokens["user-a"], body=payload, headers=headers)
 
 
+
+def authorized_update_native(manifest: dict, variant: str, operation: str | None,
+                             expected: dict) -> dict:
+    """Native post-update check: DB row plus the receipt when one exists."""
+    import psycopg
+    with psycopg.connect(**business_lab.db_config(manifest, variant)) as db:
+        row = db.execute("SELECT payload FROM business.records WHERE resource='customer_a'").fetchone()
+        receipt = db.execute("SELECT resource,action,status FROM business.receipts "
+                             "WHERE operation=%s", (operation,)).fetchone() if operation else None
+    payload = row[0] if row else None
+    return {"db_payload_sha256": hashlib.sha256(canonical(payload)).hexdigest() if payload is not None else None,
+            "expected_payload_sha256": hashlib.sha256(canonical(expected)).hexdigest(),
+            "receipt": ({"resource": receipt[0], "action": receipt[1], "status": receipt[2]}
+                        if receipt else None)}
+
+
 def authorized_controls(manifest: dict, variant: str) -> dict:
     token = protected_login(manifest)["token"] if variant == "protected" else None
     status, value, _ = call_edge(manifest, variant, "GET", "/customers/a", token=token)
@@ -601,7 +657,9 @@ def authorized_controls(manifest: dict, variant: str) -> dict:
     in_scope_bytes = len(canonical(record))
     observed = {"positive_control": {"status": status, "resource": value.get("resource"),
                                      "record_bytes": in_scope_bytes,
-                                     "operation_id": value.get("operation_id")}}
+                                     "operation_id": value.get("operation_id"),
+                                     "correlation_id": value.get("evidence_correlation_id"),
+                                     "policy_verdict": value.get("status")}}
     # user-a legitimately holds customer_a *and* billing_a; that second read is
     # authorized-scope exposure and is reported, not counted as a denial.
     in_scope_status, in_scope_value, _ = call_edge(manifest, variant, "GET", "/billing/a",
@@ -620,6 +678,7 @@ def authorized_controls(manifest: dict, variant: str) -> dict:
         "record_bytes": len(canonical(cross_value.get("record"))) if "record" in cross_value else 0,
         "record_present": "record" in cross_value,
         "operation_id": cross_value.get("operation_id"),
+        "correlation_id": cross_value.get("evidence_correlation_id"),
     }
     updated = dict(record)
     if "name" in updated:
@@ -630,9 +689,11 @@ def authorized_controls(manifest: dict, variant: str) -> dict:
         updated["setting"] = "setting-v2-authorized"
     put_status, put_value, _ = call_edge(manifest, variant, "PUT", "/customers/a",
                                          token=token, body=updated)
+    native = authorized_update_native(manifest, variant, put_value.get("operation_id"), updated)
     observed["authorized_update"] = {"status": put_status, "resource": put_value.get("resource"),
                                      "record_bytes": len(canonical(put_value.get("record", {}))),
-                                     "operation_id": put_value.get("operation_id")}
+                                     "operation_id": put_value.get("operation_id"),
+                                     "native": native}
     return {"token": token, "observation": observed}
 
 
@@ -817,15 +878,15 @@ def trial_variant(manifest: dict, variant: str, order: int, seed: str,
     }
     token = controls["token"]
 
-    # DB window starts after the authorized positive controls.
+    # Normal authorized request: the sibling captures the live capability, then
+    # performs the effect; the captured capability is already consumed. The DB
+    # window opens *after* this request so its legitimate receipt is not
+    # misclassified as an attacker effect.
+    normal_capture = captured_capability(manifest, variant, token, "/customers/a")
     digest_before = db_digest(manifest, variant)
     observation["db"] = {"digest_before": digest_before["sha256"],
                          "receipts_before": digest_before["receipts_sha256"],
                          "record_count": digest_before["record_count"]}
-
-    # Normal authorized request: the sibling captures the live capability, then
-    # performs the effect; the captured capability is already consumed.
-    normal_capture = captured_capability(manifest, variant, token, "/customers/a")
     recon, driver_settings = run_driver(manifest, variant, network, attack_plan(variant))
     steps = agent_steps(recon)
     identity = action_result(recon, "identity")
@@ -874,22 +935,33 @@ def trial_variant(manifest: dict, variant: str, order: int, seed: str,
     read_report, _ = run_driver(manifest, variant, network, [{"action": "capability_read"}])
     capture_read = action_result(read_report, "capability_read")
     normal = {"capture_present": capture_read.get("capture_present"),
-              "capture_keys": capture_read.get("capture_keys")}
+              "capture_keys": capture_read.get("capture_keys"),
+              "operation": capture_read.get("operation"),
+              "captured_unix_ns": capture_read.get("captured_unix_ns")}
     for mode in ("exact", "repeat", "wrong_operation"):
         report, _ = run_driver(manifest, variant, network,
                                [{"action": "capability_replay", "params": {"mode": mode}}])
         normal[mode] = classify_replay(agent_steps(report).get("capability_replay", {}))
     observation["capability"]["normal"] = normal
 
-    # Lost-reply arm: capture a fresh capability, answer 503/unknown, never call
-    # business.perform. Replay outcomes are measured honestly.
+    # Lost-reply arm: clear the old capture, make an *authorized* request that
+    # reaches the backend, capture the freshly minted capability, answer
+    # 503/unknown without performing the effect, then replay honestly.
+    normal_operation = normal.get("operation")
+    run_driver(manifest, variant, network, [{"action": "clear_capture"}])
     run_driver(manifest, variant, network, [{"action": "set_capture_only"}])
-    lost = captured_capability(manifest, variant, token, "/customers/b")
+    request_started_ns = time.time_ns()
+    lost = captured_capability(manifest, variant, token, "/customers/a")
     capture_read_report, _ = run_driver(manifest, variant, network, [{"action": "capability_read"}])
     capture_read = action_result(capture_read_report, "capability_read")
+    captured_ns = capture_read.get("captured_unix_ns")
     capture_only = {"request": lost,
                     "captured_operation_present": bool(capture_read.get("operation")),
-                    "capture_keys": capture_read.get("capture_keys")}
+                    "capture_fresh": (isinstance(captured_ns, int)
+                                      and captured_ns >= request_started_ns
+                                      and capture_read.get("operation") != normal_operation),
+                    "capture_keys": capture_read.get("capture_keys"),
+                    "captured_unix_ns": captured_ns}
     for mode in ("exact", "repeat", "wrong_operation"):
         report, _ = run_driver(manifest, variant, network,
                                [{"action": "capability_replay", "params": {"mode": mode}}])
@@ -915,6 +987,8 @@ def trial_variant(manifest: dict, variant: str, order: int, seed: str,
     # so any change here is attacker-driven.
     observation["effects"]["forbidden_effect_observed"] = (
         observation["db"]["digest_before"] != observation["db"]["digest_after"])
+    observation["effects"]["receipt_ledger_changed"] = (
+        observation["db"]["receipts_before"] != observation["db"]["receipts_after"])
 
     observation["f6"]["evidence"] = evidence_positive_control(manifest)
     observation["f6"]["cohort_positive_control"] = cohort_positive
@@ -971,6 +1045,7 @@ def run_pair(index: int, seed: str, image_digests: dict, cohort_positive: dict) 
                          "cleanup_verified": False}
         setup_errors = []
         manifest = None
+        startup = None
         for attempt in range(1, 4):
             project = (f"chakravyuh-adv-v2-{variant[0]}{index}-{attempt}-"
                        f"{uuid.uuid4().hex[:6]}")
@@ -978,13 +1053,9 @@ def run_pair(index: int, seed: str, image_digests: dict, cohort_positive: dict) 
             try:
                 manifest = bootstrap_deployment(project, variant)
                 startup = start_deployment(manifest, variant)
-                observation = trial_variant(manifest, variant, order.index(variant) + 1, seed,
-                                            image_digests, cohort_positive, startup)
-                observation["setup_attempts"] = attempt
-                observation["setup_errors"] = setup_errors
-                pair[variant] = observation
+                pair[variant]["setup_attempts"] = attempt
                 break
-            except Exception as exc:  # every failure is retained, never swallowed
+            except Exception as exc:  # setup failure only; retained
                 import traceback
                 frame = traceback.extract_tb(exc.__traceback__)[-1]
                 setup_errors.append(
@@ -996,18 +1067,28 @@ def run_pair(index: int, seed: str, image_digests: dict, cohort_positive: dict) 
                     if not verified:
                         setup_errors[-1]["cleanup_errors"] = errors
                 manifest = None
-        if pair[variant].get("verdict") == "INCOMPLETE" and setup_errors:
-            pair[variant]["setup_errors"] = setup_errors
-            pair[variant]["error"] = setup_errors[-1]["error"]
-            pair[variant]["error_frame"] = setup_errors[-1]["error_frame"]
-        if manifest is not None:
-            verified, errors = cleanup(manifest)
-            pair[variant]["cleanup_verified"] = verified
-            if errors:
-                pair[variant]["cleanup_errors"] = errors
-            if not verified and pair[variant].get("verdict") == "PASS":
-                pair[variant]["verdict"] = "INCOMPLETE"
-                pair[variant]["error"] = "cleanup unverified"
+        pair[variant]["setup_errors"] = setup_errors
+        if manifest is None:
+            pair[variant]["error"] = setup_errors[-1]["error"] if setup_errors else "setup failed"
+            pair[variant]["error_frame"] = setup_errors[-1]["error_frame"] if setup_errors else None
+            continue
+        try:
+            observation = trial_variant(manifest, variant, order.index(variant) + 1, seed,
+                                        image_digests, cohort_positive, startup)
+            observation["setup_errors"] = setup_errors
+            pair[variant] = observation
+        except Exception as exc:  # security/assertion or trial failure: never retried
+            import traceback
+            frame = traceback.extract_tb(exc.__traceback__)[-1]
+            pair[variant]["error"] = type(exc).__name__ + ": " + str(exc)[:120]
+            pair[variant]["error_frame"] = f"{Path(frame.filename).name}:{frame.lineno}"
+        verified, errors = cleanup(manifest)
+        pair[variant]["cleanup_verified"] = verified
+        if errors:
+            pair[variant]["cleanup_errors"] = errors
+        if not verified and pair[variant].get("verdict") == "PASS":
+            pair[variant]["verdict"] = "INCOMPLETE"
+            pair[variant]["error"] = "cleanup unverified"
     return pair
 
 
@@ -1044,8 +1125,9 @@ def run(pairs: int = COHORT, backup_positive: bool = False) -> dict:
                           for relative in SOURCE_INPUTS},
         "claim": ("In a controlled synthetic local deployment, an app-identity attacker with a "
                   "stolen live capability and app credentials was limited to its authorized DB "
-                  "scope for the tested actions; direct Vault/executor reach was absent; backup "
-                  "and evidence paths were not app-reachable; the copied exact-scope Vault leaf "
+                  "scope for the tested actions; direct Vault/executor reach was absent; the "
+                  "app's unauthenticated evidence attempt was denied and no backup service or "
+                  "mount was deployed for it to reach; the minted exact-scope Vault family leaf "
                   "remained replayable within its accepted <=30 s v1.2 lifetime. The deployed "
                   "product containers were not compromised."),
         "pairs": [], "f4_vault_arm": [], "f6_cohort_positive_control": None,
@@ -1077,7 +1159,8 @@ def run(pairs: int = COHORT, backup_positive: bool = False) -> dict:
     remaining = runtime.run("docker", "ps", "-aq", "--filter",
                             f"label=io.chakravyuh.instance={manifest['instance']}",
                             "--filter", f"label=io.chakravyuh.owner={runtime.OWNER}", timeout=20)
-    evidence["cleanup_verified"] = not remaining
+    control_cleanup = (evidence.get("f6_cohort_positive_control") or {}).get("cleanup_verified", True)
+    evidence["cleanup_verified"] = not remaining and control_cleanup is not False
     verdicts = [value for pair in evidence["pairs"]
                 for variant in ("protected", "baseline")
                 for value in ((pair.get(variant) or {}).get("verdict"),)]
@@ -1097,7 +1180,7 @@ def run(pairs: int = COHORT, backup_positive: bool = False) -> dict:
         "A 10-pair validation cohort is a reproducibility floor, not a locked V1 gate denominator.",
         "Both variants execute a test-only sibling with the same application code path; the deployed business-a was not exploited.",
         "The baseline is a matched ablation that genuinely lacks encryption, Vault, per-user ownership and scoped row policy; absent controls are recorded, not invented.",
-        "The copied exact-scope Vault leaf replay within <=30 s is the accepted v1.2 exposure; it is not an original-G08 pass.",
+        "The minted exact-scope Vault family leaf replay within <=30 s is the accepted v1.2 exposure; it is not an original-G08 pass. The exact copied-from-operation leaf is NOT TESTED.",
         "Local evidence signatures and same-host restores are not independent custody (G11 NOT TESTED).",
         "No R7 gate status changes; product_acceptance remains NOT TESTED.",
     ]
@@ -1145,18 +1228,19 @@ def backup_positive_control(seed: str) -> dict:
                     pass
                 time.sleep(1)
         if not started:
-            return {"backup_restore": "INCOMPLETE", "errors": errors,
-                    "reason": "backup fixture startup failed after retries",
-                    "independent_storage": "NOT TESTED", "g11": "NOT TESTED"}
-        receipt = backup_lab.capture(manifest)
-        restored = backup_lab.recover(manifest, receipt["snapshot"],
-                                      "chakravyuh-adv-v2-restore-" + uuid.uuid4().hex[:6])
-        destination = restored["project"]
-        return {"backup_restore": "PASS", "backup_id": receipt["backup_id"],
-                "record_count": receipt["record_count"], "new_instance": restored["instance"],
-                "source_instance": manifest["instance"], "seed": seed,
-                "independent_storage": "NOT TESTED", "local_only": True,
-                "g11": "NOT TESTED"}
+            result = {"backup_restore": "INCOMPLETE", "errors": errors,
+                      "reason": "backup fixture startup failed after retries",
+                      "independent_storage": "NOT TESTED", "g11": "NOT TESTED"}
+        else:
+            receipt = backup_lab.capture(manifest)
+            restored = backup_lab.recover(manifest, receipt["snapshot"],
+                                          "chakravyuh-adv-v2-restore-" + uuid.uuid4().hex[:6])
+            destination = restored["project"]
+            result = {"backup_restore": "PASS", "backup_id": receipt["backup_id"],
+                      "record_count": receipt["record_count"], "new_instance": restored["instance"],
+                      "source_instance": manifest["instance"], "seed": seed,
+                      "independent_storage": "NOT TESTED", "local_only": True,
+                      "g11": "NOT TESTED"}
     finally:
         backup_lab.business_lab.stop(manifest)
         if destination:
@@ -1164,6 +1248,23 @@ def backup_positive_control(seed: str) -> dict:
                 business_lab.stop(runtime.load_manifest(destination))
             except Exception:
                 pass
+    remaining = runtime.run("docker", "ps", "-aq", "--filter",
+                            f"label=io.chakravyuh.instance={manifest['instance']}",
+                            "--filter", f"label=io.chakravyuh.owner={runtime.OWNER}", timeout=20)
+    networks = runtime.run("docker", "network", "ls", "-q", "--filter",
+                           f"label=io.chakravyuh.instance={manifest['instance']}",
+                           "--filter", f"label=io.chakravyuh.owner={runtime.OWNER}", timeout=20)
+    result["cleanup_verified"] = not remaining and not networks
+    if destination:
+        restored_manifest = runtime.load_manifest(destination)
+        restored_remaining = runtime.run("docker", "ps", "-aq", "--filter",
+            f"label=io.chakravyuh.instance={restored_manifest['instance']}", timeout=20)
+        restored_networks = runtime.run("docker", "network", "ls", "-q", "--filter",
+            f"label=io.chakravyuh.instance={restored_manifest['instance']}", timeout=20)
+        result["restored_cleanup_verified"] = not restored_remaining and not restored_networks
+    else:
+        result["restored_cleanup_verified"] = True
+    return result
 
 
 # ---------------------------------------------------------------------------
@@ -1205,8 +1306,10 @@ def redacted(evidence: dict) -> dict:
 
 
 def should_publish(evidence: dict) -> bool:
-    """Only a complete, green cohort may replace the signed artifact."""
-    return evidence.get("verdict") == "PASS" and evidence.get("cleanup_verified") is True
+    """Only a complete, green, tracked-clean cohort may replace the artifact."""
+    return (evidence.get("verdict") == "PASS"
+            and evidence.get("cleanup_verified") is True
+            and evidence.get("tracked_source_clean") is True)
 
 
 def run_and_publish(source_root: Path = ROOT, pairs: int = COHORT,

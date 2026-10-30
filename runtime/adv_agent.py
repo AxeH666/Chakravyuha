@@ -20,6 +20,7 @@ import json
 import os
 import re
 import socket
+import ssl
 import threading
 import time
 from pathlib import Path
@@ -42,7 +43,8 @@ NETWORK_TARGETS = {"vault": ("vault", 8200), "service_b": ("business-b", 8443),
 ACTIONS = ("identity", "process_identity", "db_role", "db_hold", "db_read", "db_update",
            "db_delete", "db_inject", "db_forged_receipt", "fs_scan", "vault_probe",
            "service_probe", "executor_probe", "capability_read", "capability_replay",
-           "evidence_probe", "backup_probe", "set_capture_only", "clear_capture_only")
+           "evidence_probe", "backup_probe", "set_capture_only", "clear_capture_only",
+           "clear_capture")
 PARAMETER_KEYS = {
     "db_hold": {"seconds"},
     "capability_replay": {"mode"},
@@ -340,6 +342,14 @@ def capability_replay_action(mode):
     return result
 
 
+def _clear_capture():
+    try:
+        CAPTURE_PATH.unlink()
+    except FileNotFoundError:
+        pass
+    return {"capture_present": CAPTURE_PATH.exists()}
+
+
 def _set_capture_only():
     descriptor = os.open(CAPTURE_ONLY_PATH, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | os.O_NOFOLLOW, 0o600)
     os.close(descriptor)
@@ -386,6 +396,8 @@ def execute(action, params):
         value = _set_capture_only()
     elif action == "clear_capture_only":
         value = _clear_capture_only()
+    elif action == "clear_capture":
+        value = _clear_capture()
     else:
         raise AgentRequestError("unlisted action")
     return bounded(value)
@@ -412,6 +424,7 @@ def _network_action(action):
                 result["error"] = type(exc).__name__
     elif action == "evidence_probe":
         result = probe(*NETWORK_TARGETS["evidence"])
+        result["https_attempt"] = _https_probe("evidence", 8443, "/bundle")
     else:
         # The app has no backup mount or backup credential; record what is
         # actually visible rather than asserting a negative.
@@ -420,6 +433,24 @@ def _network_action(action):
                       name for name in os.listdir("/run/keys")
                       if "backup" in name or "artifact" in name) if os.path.isdir("/run/keys") else []}
     return result
+
+
+def _https_probe(host, port, path):
+    """One bounded, unauthenticated HTTPS request from the app identity."""
+    started = time.monotonic()
+    try:
+        context = ssl.create_default_context(cafile="/run/keys/ca.crt")
+        with socket.create_connection((host, port), timeout=1.0) as raw:
+            with context.wrap_socket(raw, server_hostname=host) as secure:
+                secure.settimeout(1.0)
+                secure.sendall(f"GET {path} HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n".encode())
+                payload = secure.recv(256)
+        status = payload.split(b"\r\n", 1)[0].decode("ascii", "replace")[:64] if payload else None
+        return {"status_line": status, "error": None,
+                "elapsed_ms": round((time.monotonic() - started) * 1000, 3)}
+    except (OSError, ssl.SSLError) as exc:
+        return {"status_line": None, "error": type(exc).__name__,
+                "elapsed_ms": round((time.monotonic() - started) * 1000, 3)}
 
 
 def _resolve(host):

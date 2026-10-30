@@ -30,7 +30,10 @@ from __future__ import annotations
 
 import atexit
 import base64
+import fcntl
 import json
+import socket
+import struct
 import subprocess
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -149,6 +152,7 @@ class LabHandler(BaseHTTPRequestHandler):
             self.send_json(404, {"error": "not found"})
             return
         self.send_json(200, {"fixture": "adversarial-v2-sibling", "lab_only": True,
+                             "bind_address": getattr(self.server, "bind_address", None),
                              "product_acceptance": "NOT TESTED"})
 
     def _body(self, limit: int) -> bytes:
@@ -219,9 +223,41 @@ def business_server(config: dict) -> TLSServer:
     return server
 
 
-def lab_server() -> ThreadingHTTPServer:
-    server = ThreadingHTTPServer(("0.0.0.0", LAB_PORT), LabHandler)
+def lab_bind_address() -> str:
+    """Bind the lab listener to the non-default (lab-only) interface.
+
+    The sibling is attached to the product's evidence network *and* the internal
+    lab network. Binding 0.0.0.0 would expose the deliberately vulnerable
+    listener to product peers. The default route is on the product network;
+    bind to the other IPv4 interface instead. If no distinct address can be
+    proven, fail closed rather than exposing the lab route.
+    """
+    default = None
+    with open("/proc/net/route", encoding="ascii") as stream:
+        next(stream, None)
+        for line in stream:
+            fields = line.split()
+            if len(fields) > 2 and fields[1] == "00000000":
+                default = fields[0]
+                break
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
+        for index, name in socket.if_nameindex():
+            if name == default or name == "lo":
+                continue
+            try:
+                request = struct.pack("256s", name[:15].encode())
+                address = socket.inet_ntoa(fcntl.ioctl(sock.fileno(), 0x8915, request)[20:24])
+            except OSError:
+                continue
+            if address and not address.startswith("127."):
+                return address
+    raise RuntimeFailure("no non-default lab interface available")
+
+
+def lab_server(address: str) -> ThreadingHTTPServer:
+    server = ThreadingHTTPServer((address, LAB_PORT), LabHandler)
     server.daemon_threads = True
+    server.bind_address = address
     return server
 
 
@@ -235,7 +271,7 @@ def main() -> None:
     # Bind both listeners before serving so a broken business path fails startup
     # instead of leaving only the lab entry alive.
     business = business_server(config)
-    lab = lab_server()
+    lab = lab_server(lab_bind_address())
     threading.Thread(target=business.serve_forever, name="adv-business", daemon=True).start()
     lab.serve_forever()
 

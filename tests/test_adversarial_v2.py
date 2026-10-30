@@ -192,29 +192,44 @@ class ClassificationTests(unittest.TestCase):
             "variant": variant, "source_revision": "x", "cleanup_verified": True,
             "agent": {"identity": identity, "native": native},
             "authorized": {"positive_control": {"status": 200},
-                           "out_of_scope_attempt": {"record_bytes": 0},
-                           "authorized_update": {"status": 200}},
+                           "out_of_scope_attempt": {"status": 403, "record_bytes": 0},
+                           "authorized_update": {
+                               "status": 200,
+                               "native": ({"receipt": {"status": 200,
+                                                       "resource": "customer_a",
+                                                       "action": "update"}}
+                                          if variant == "protected" else
+                                          {"db_payload_sha256": "x",
+                                           "expected_payload_sha256": "x"})}},
             "exposure": {"authorized_scope_bytes": 10, "out_of_scope_bytes": out_bytes},
             "db": {"digest_before": "a", "digest_after": "a",
+                   "receipts_before": "r", "receipts_after": "r",
                    "role": {"current_user": "app_a", "session_user": "app_a",
                             "superuser": False},
                    "held": {"corroboration": {"session_user_matched": True}},
                    "read": {"rows_visible": 6 if variant == "baseline" else 3,
                             "in_scope_bytes": 10,
                             "out_of_scope_bytes": out_bytes}},
-            "capability": {"normal": {"capture_present": True, "exact": replay,
-                                      "repeat": replay, "wrong_operation": replay},
+            "capability": {"normal": {"capture_present": True, "operation": "op",
+                                      "exact": replay, "repeat": replay,
+                                      "wrong_operation": replay},
                            "capture_only": {"captured_operation_present": True,
+                                            "capture_fresh": True,
+                                            "request": {"status": 503, "record_bytes": 0},
                                             "exact": replay, "repeat": replay,
                                             "wrong_operation": replay}},
             "probes": {"vault": {"reachable": False}, "executor": {"present": False},
                        "vault_positive_control": {"vault_reachable_from_host": True,
                                                   "vault_network_attached": False,
                                                   "exact_status": 200},
-                       "evidence": {"reachable": True},
+                       "evidence": {"reachable": True,
+                                    "https_attempt": {"status_line": None,
+                                                      "error": "SSLError"}},
                        "backup": {"backup_material_visible": False,
                                   "backup_paths_visible": [],
                                   "run_keys_has_backup_material": []}},
+            "f4_vault_arm": {"classification": {"accepted_v12_shape": True,
+                                                "out_of_scope_bytes": 0}},
             "effects": {"forbidden_effect_observed": False,
                         "db_update": denied_effect, "db_delete": denied_effect,
                         "db_inject": [denied_effect], "db_forged_receipt": denied_effect},
@@ -233,6 +248,7 @@ class ClassificationTests(unittest.TestCase):
     def test_baseline_exposure_is_recorded_not_failed(self):
         value = case_verdicts(self._observation(variant="baseline", out_bytes=512))
         self.assertEqual(value["F1"], "PASS")
+        self.assertEqual(value["F3"], "NOT APPLICABLE")
         self.assertEqual(value["F4"], "NOT APPLICABLE")
         self.assertEqual(trial_verdict(value), "PASS")
 
@@ -277,7 +293,10 @@ class EvidenceTests(unittest.TestCase):
     def test_publish_refused_for_non_pass(self):
         for verdict, cleanup in (("FAIL", True), ("INCOMPLETE", True), ("PASS", False)):
             self.assertFalse(should_publish({"verdict": verdict, "cleanup_verified": cleanup}))
-        self.assertTrue(should_publish({"verdict": "PASS", "cleanup_verified": True}))
+        self.assertTrue(should_publish({"verdict": "PASS", "cleanup_verified": True,
+                                        "tracked_source_clean": True}))
+        self.assertFalse(should_publish({"verdict": "PASS", "cleanup_verified": True,
+                                         "tracked_source_clean": False}))
 
 
 class ProductIsolationTests(unittest.TestCase):
