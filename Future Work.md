@@ -1,4 +1,4 @@
-Adversarial validation V1–V10 — **V1 COMPONENT PASS (one paired trial, two variant runs); V2 COMPONENT COHORT PASS (10/10 pairs) at `ad07527`; V3 COMPONENT COHORT PASS (10/10 pairs, 20/20 runs) at `1cc769b`; V4–V10 NOT STARTED**.
+Adversarial validation V1–V10 — **V1 COMPONENT PASS (one paired trial, two variant runs); V2 COMPONENT COHORT PASS (10/10 pairs) at `ad07527`; V3 COMPONENT COHORT PASS (10/10 pairs, 20/20 runs) at `0bfe76e`; V4–V10 NOT STARTED**.
 The owner-approved programme in `docs/adversarial-validation-plan.md` completed
 V1 (test-only vulnerable sibling and paired foothold) at `ca78c0c`; V2 extends
 that sibling for the encrypted/Vault path and ran the paired F1/F3/F4/F5/F6

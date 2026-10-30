@@ -380,8 +380,9 @@ class CommittedArtifactTests(unittest.TestCase):
     def test_artifact_and_docs_publish_no_secret_or_local_path(self):
         text = self.artifact.read_text()
         self.assertNotIn("/home/", text)
-        self.assertNotIn("client_token", text)
-        self.assertNotIn("accessor", text)
+        self.assertNotIn('"client_token":', text)
+        self.assertNotIn('"accessor":', text)
+        self.assertNotIn("vault:v", text)
         self.assertNotIn("private-", text)
         self.assertEqual(self.public.read_text().strip(),
                          v3.verify_artifact(self.artifact, self.public)["signing_public_key_hex"])

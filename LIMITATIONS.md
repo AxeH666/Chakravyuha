@@ -27,7 +27,7 @@ unavailable; `product_acceptance` and every R7 gate remain unchanged. The exact
 cohort, retained superseded runs and limits are in
 [the V2 record](docs/adversarial-validation-v2.md).
 
-Adversarial validation V3 — **COMPONENT COHORT PASS (10/10 pairs, 20/20 runs) AT `1cc769b`; NOT ACCEPTANCE**.
+Adversarial validation V3 — **COMPONENT COHORT PASS (10/10 pairs, 20/20 runs) AT `0bfe76e`; NOT ACCEPTANCE**.
 V3 exercised F2/F7 against the real Escape Barrier protected deployment and the
 matched baseline. Protected: 100/100 forbidden network attempts denied with
 native nft reject counters, 100/100 class positives reachable, zero app-source
@@ -35,10 +35,12 @@ sink receipts, zero cross-scope bytes, zero decoy contact; DRONA offline with
 zero authorization/Vault forbidden successes and model independence 10/10.
 Baseline: all 100 attempts succeeded and each trial exposed 174 cross-scope
 bytes, recorded as the ablation outcome. Retained limits: TCP denials are
-bounded 0.35 s timeouts on this WSL2 kernel (the native counter, stable rule
-digest and sub-2 ms positive control carry the denial; standard-Linux socket
-behavior NOT TESTED); the 100 attempts are one per class per fresh trial, not
-100 hosts; the baseline Vault/DNS rows are not comparable and are not fabricated;
+bounded 0.35 s timeouts on this WSL2 kernel (the global native reject counter,
+stable rule digest and sub-2 ms positive control carry the denial;
+standard-Linux socket behavior NOT TESTED); the post-DRONA Vault/network cases
+are fresh observations, not pre-DRONA re-reads; the 100 attempts are one per
+class per fresh trial, not 100 hosts; 18/20 setups were first-try and 2/20
+second-try with retained setup-only errors; the baseline Vault/DNS rows are not comparable and are not fabricated;
 the fixed bounded runner executes inside the compromised workload because the
 guard correctly denies the V1 lab entry; DRONA is an offline deterministic
 fixture, so G18/G19/G20 and live-provider model safety remain NOT TESTED; local

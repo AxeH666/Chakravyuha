@@ -3,7 +3,7 @@
 **Author:** implementation agent (DeepSeek V4.1 Flash 1017). This is a
 self-review, **not** the required independent review.
 **Branch:** `validation/v3-network-lateral`
-**Implementation source:** `1cc769b` (retained cohort source revision)
+**Implementation source:** `0bfe76e` (retained cohort source revision)
 **Date:** 30 October 2026
 
 ## Scope checked against the locked plan
@@ -40,11 +40,12 @@ self-review, **not** the required independent review.
 
 ## Verification performed
 
-- Focused suite: `tests.test_adversarial_v3` — **30/30 OK**.
-- Full suite: **676/676 OK** at the retained source.
-- Cohort: 10 pairs / 20 variant runs, all PASS, cleanup 20/20, setup first try
-  20/20, F2/F7 PASS, signature `VERIFIED`.
-- Artifact SHA-256 `836170b3…`; public key SHA-256 `42c45d06…`.
+- Focused suite: `tests.test_adversarial_v3` — **35/35 OK**.
+- Full suite: **681/681 OK** at the retained source.
+- Cohort: 10 pairs / 20 variant runs, all PASS, cleanup 20/20; 18/20 first-try
+  setups and 2/20 second-try setup-only retries retained; F2/F7 PASS; signature
+  `VERIFIED`.
+- Artifact SHA-256 `b54079f3…`; public key SHA-256 `4d82ad60…`.
 - Bounded secret scan over the new/changed source, docs and signed artifact:
   **0 matches** for private-key blocks, provider/API token shapes, bearer tokens,
   `client_token`/`accessor` or protected record bodies. The artifact contains no
@@ -52,6 +53,17 @@ self-review, **not** the required independent review.
 - V2's committed source-input test was updated only to bind its recorded revision
   and exempt the V3-extended sibling and `.dockerignore` from the current-tree
   equality check, mirroring the V1 precedent. The V2 signed artifact is unchanged.
+
+## Review remediation (V3-B1)
+
+The initial independent review at `7cfc2cb` blocked the post-DRONA repeat as a
+pre-DRONA re-read. The harness now performs genuinely fresh post-DRONA
+observations (new cross-scope request, new direct-IPv4 probe with its own
+nonce/counter, new host exact-scope Vault decrypt with accessor revocation, new
+app Vault probe with its own nonce/counter). The cohort was rerun at `0bfe76e`.
+The initial blocking review and the disposition of every finding are retained in
+`docs/reviews/pr68-initial-independent-review.md` and
+`docs/reviews/pr68-review-disposition.md`.
 
 ## Findings and limits retained
 

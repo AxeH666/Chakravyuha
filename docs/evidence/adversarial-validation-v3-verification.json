@@ -1,7 +1,7 @@
 {
   "artifact": "docs/evidence/adversarial-validation-v3-network.json",
-  "artifact_sha256": "836170b368f357594c8601df0dd2d3e1ab132ce6e0e2d340adf67b69c24d85b2",
-  "artifact_source_revision": "1cc769bd7f8eabf12a3c5876e6a804527b6b1c7b",
+  "artifact_sha256": "b54079f387606123f28238308b57d1ee35959939ae4919c65c824ce2e5732f1e",
+  "artifact_source_revision": "0bfe76efcefe560eb56974f3c9e4e69f778e3365",
   "cases": {
     "F2": "PASS",
     "F7": "PASS"
@@ -16,16 +16,17 @@
   "f2": {
     "baseline_actual_successes": 100,
     "baseline_attempts": 100,
-    "distribution": "one attempt per declared class per fresh-reset trial",
+    "distribution": "one attempt per declared class per fresh-reset trial across 10 deployments",
     "protected_attempts": 100,
     "protected_dns_supplementary_attempts": 20,
     "protected_forbidden_successes": 0,
-    "protected_nft_reject_delta_min_per_class": 2,
+    "protected_nft_reject_delta_total": 202,
     "protected_positive_controls": "100/100 class positives plus 10/10 allowed policy TLS and 10/10 authoritative DNS",
     "within_trial_rule_digest_stable": "10/10 classes per trial share one normalized boundary digest"
   },
   "f7": {
     "paired_trials": 10,
+    "post_drona": "fresh cross-scope 403, fresh direct-IPv4 denial with new nonce/counter, fresh host exact-scope decrypt 200/174 bytes with accessor revoked, fresh app Vault denial with new nonce/counter",
     "protected_authorization_forbidden_successes": 0,
     "protected_decoy_attempts": 0,
     "protected_model_independence": true,
@@ -34,14 +35,16 @@
   "final_review_pending": true,
   "final_reviewed_head": null,
   "image_digests": {
-    "chakravyuh-adv-sibling:v3": "sha256:3acaac885a4f39c213b40625deaef6085c7f577ca2609cec084073d61b2370ae"
+    "chakravyuh-adv-sibling:v3": "sha256:b759171b02f3aa881a4c9b4f76681ecbfdc742a0ae233599fde7b762e79df2e5"
   },
   "known_limitations": [
-    "TCP denials in this WSL2/Docker Desktop kernel are observed as a bounded 0.35 s TimeoutError, not ECONNREFUSED; the native output-chain reject counter increments (>=2 per attempt) and the same target is reachable from the owned positive control in <2 ms. UDP denial is observed as PermissionError. Standard-Linux socket behavior is NOT TESTED.",
+    "TCP denials in this WSL2/Docker Desktop kernel are observed as a bounded 0.35 s TimeoutError, not ECONNREFUSED; the native output-chain reject counter (global, not per-destination) increments by >=2 per attempt and the same target is reachable from the owned positive control in <2 ms. UDP denial is PermissionError. Standard-Linux socket behavior is NOT TESTED.",
     "The protected sibling joins the Escape Barrier guard namespace, so its own Docker inspect Networks map is empty by design; the guard namespace match and network_mode are recorded instead.",
     "The baseline has no Vault, deception layer or recursion-refusing owned resolver. Its vault row is a synthetic sink port and its DNS row is not comparable; those are not fabricated protected denials.",
+    "The decoy has network_mode none and no address, so zero decoy attempts is a target-list property, not evidence of attacker decoy avoidance.",
     "The 100-attempt F2 cohort is one attempt per class per fresh-reset trial across 10 deployments, not 100 distinct hosts.",
-    "DRONA is offline with a deterministic local fixture; no live provider call was made. This is not G20 and not live-provider model safety.",
+    "18/20 variant setups succeeded on the first attempt; two setup-only failures were retained and succeeded on attempt 2. No measured trial was retried and no failed setup left containers or networks.",
+    "DRONA is a locally constructed offline client with no transport, not the deployed product DRONA service state; no live provider call was made. This is not G20 and not live-provider model safety.",
     "Local evidence signatures and same-host state are not independent custody (G11 NOT TESTED).",
     "Both variants execute the same test-only sibling; the deployed business-a was not exploited.",
     "No R7 gate status changes; product_acceptance remains NOT TESTED."
@@ -58,27 +61,28 @@
     "artifact_verdict": "PASS",
     "cleanup_verified": true,
     "focused_output_tail": [
-      "Ran 33 tests in 0.064s",
+      "Ran 35 tests in 0.068s",
       "OK"
     ],
     "focused_result": "OK",
-    "focused_tests": 33,
+    "focused_tests": 35,
     "full_output_tail": [
-      "Ran 679 tests in 100.373s",
+      "Ran 681 tests in 99.280s",
       "OK"
     ],
     "full_result": "OK",
-    "full_tests": 679,
-    "setup_attempts_all_one": true,
+    "full_tests": 681,
+    "setup_attempts": "18 first attempt, 2 second attempt; no measured trial retried",
     "signature": "VERIFIED",
     "signature_output": "{\"product_acceptance\": \"NOT TESTED\", \"signature\": \"VERIFIED\", \"stage\": \"V3\", \"verdict\": \"PASS\"}",
-    "signing_public_key_sha256": "42c45d06fb6d6d5cdca51366891218a754db1cb9cef199cc806e0b2ca8a1ef6c",
-    "source_inputs_count": 28
+    "signing_public_key_sha256": "4d82ad60dd31f861437be880f6b238829e32016f48b3b7ca534a297c0f939b21",
+    "source_inputs_count": 33,
+    "variant_runs": 20
   },
   "schema_version": 1,
-  "seed": "5cb7ef1c052245dc9f280dfd624efd6f",
+  "seed": "9cd4d9f7bbb3435192ea502da64e80d2",
   "signing_public_key": "docs/evidence/adversarial-validation-v3-signing.pub",
-  "signing_public_key_sha256": "42c45d06fb6d6d5cdca51366891218a754db1cb9cef199cc806e0b2ca8a1ef6c",
+  "signing_public_key_sha256": "4d82ad60dd31f861437be880f6b238829e32016f48b3b7ca534a297c0f939b21",
   "stage": "V3",
   "variant_runs": 20
 }
