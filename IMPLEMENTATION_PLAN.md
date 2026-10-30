@@ -54,6 +54,11 @@ NOT TESTED.
 `product_acceptance` remains NOT TESTED, no R7 gate changed, and standard-Linux /
 independent-custody validation remains unavailable. See
 [the V2 record](docs/adversarial-validation-v2.md).
+PR66 exact-final-head review record: the substantive review covered `bf8a242`;
+the merged branch head `f7795be` (docs/evidence/review/ledger-only delta) was
+independently confirmed in
+[the final-head confirmation review](docs/reviews/pr66-final-head-confirmation-review.md)
+without altering V2 evidence.
 R4 corrected full resource rerun — **FAIL 83/85** at `95b776f`, 12,000
 completed benchmark requests. A verified live-handle outage returned
 503/unknown without a success claim; one protected customer update returned
