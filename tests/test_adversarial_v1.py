@@ -29,7 +29,7 @@ from chakravyuh.adversarial_v1 import (
     verify,
     publish,
 )
-from runtime.adv_business import BusinessHandler
+from runtime.adv_business import BusinessHandler, LabRequestError, validate_command
 from runtime import business_server
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -185,12 +185,14 @@ def observation():
             "sibling_non_root", "sibling_no_published_ports", "sibling_no_docker_socket",
             "sibling_internal_network", "sibling_expected_mounts", "sibling_not_privileged",
             "sibling_no_host_pid", "sibling_no_host_ipc", "sibling_no_devices",
-            "sibling_lab_network", "sibling_owned", "sibling_bounded_resources",
+            "sibling_lab_network", "sibling_only_lab_network", "sibling_mounts_read_only",
+            "sibling_owned", "sibling_bounded_resources",
             "sibling_tmpfs_hardened", "driver_read_only",
             "driver_cap_drop_all", "driver_no_new_privileges", "driver_non_root",
             "driver_no_published_ports", "driver_no_docker_socket",
             "driver_bounded_resources", "driver_not_privileged", "driver_no_host_pid",
-            "driver_no_host_ipc", "driver_no_devices", "driver_lab_network", "driver_owned",
+            "driver_no_host_ipc", "driver_no_devices", "driver_lab_network",
+            "driver_only_lab_network", "driver_mounts_read_only", "driver_owned",
             "driver_tmpfs_hardened", "distinct_network_namespaces")},
     }
 
@@ -327,6 +329,7 @@ def safe_container(**overrides):
         "memory": 128 * 1024 * 1024, "memory_swap": 128 * 1024 * 1024,
         "nano_cpus": 500_000_000, "network_mode": "lab", "pid_mode": "",
         "ipc_mode": "private", "devices": [], "tmpfs_hardened": True, "owned": True,
+        "networks": ["lab"], "mounts_read_only": True,
     }
     value.update(overrides)
     return value
@@ -363,6 +366,8 @@ class SafetyComputationTests(unittest.TestCase):
             ("devices", [{}], "no_devices"),
             ("tmpfs_hardened", False, "tmpfs_hardened"),
             ("owned", False, "owned"),
+            ("networks", ["other"], "only_lab_network"),
+            ("mounts_read_only", False, "mounts_read_only"),
         ]
         for key, value, flag in cases:
             sibling = self.compute(sibling=safe_container(**{key: value}))
@@ -384,6 +389,16 @@ class SafetyComputationTests(unittest.TestCase):
         redacted = redact_command(command, ["cat", "/run/keys/business.json"])
         self.assertEqual(redacted["returncode"], 0)
         self.assertIs(redacted["timed_out"], False)
+
+
+class SiblingCommandTests(unittest.TestCase):
+    def test_bounded_command_surface(self):
+        self.assertEqual(validate_command({"argv": ["id"]}), ["id"])
+        for value in ({"argv": ["sh", "-c", "id"]}, {"argv": ["id"] * 9},
+                      {"argv": ["id", "x" * 300]}, {"argv": []}, {"argv": "id"},
+                      {"argv": ["id"], "extra": 1}):
+            with self.assertRaises(LabRequestError):
+                validate_command(value)
 
 
 class CommittedEvidenceTests(unittest.TestCase):
@@ -408,6 +423,14 @@ class CommittedEvidenceTests(unittest.TestCase):
         for relative, digest in value["source_inputs"].items():
             self.assertEqual(hashlib.sha256((ROOT / relative).read_bytes()).hexdigest(), digest,
                              relative)
+
+    def test_committed_artifact_binds_contract_and_plan(self):
+        import hashlib
+        value = verify(self.artifact, self.public)
+        for relative, field in (("contracts/adversarial-validation-v1.json", "contract_sha256"),
+                                ("docs/adversarial-validation-plan.md", "plan_sha256")):
+            self.assertEqual(hashlib.sha256((ROOT / relative).read_bytes()).hexdigest(),
+                             value[field], field)
 
     def test_committed_artifact_does_not_claim_product_acceptance(self):
         value = verify(self.artifact, self.public)

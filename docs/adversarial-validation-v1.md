@@ -6,7 +6,7 @@
 An earlier artifact at `648a83a` was reviewed and blocked: the namespace check
 compared mismatched string forms, failed commands were not required to exit zero,
 and provenance/signature reconciliation was not self-checked. The retained run
-and the 33 focused tests below are the remediation; the blocking review record is
+and the 37 focused tests below are the remediation; the blocking review record is
 retained independently and is not rewritten.
 
 The V1 harness now requires every command to be HTTP 200, exit zero and not time
@@ -20,7 +20,7 @@ attacker driver, then proves with native observations that the same lab-only
 request causes real command execution as the application UID in both the
 protected and baseline variants. It also proves the sibling's identity,
 configuration and limits, legitimate positive controls, the outer safety fence
-and exact owned cleanup.
+and exact owned container/network cleanup (images and private state are retained).
 
 This is a lab-foothold result. **The deployed `business-a` container was not
 exploited.** No product route or product vulnerability was added, the seven
@@ -47,11 +47,9 @@ from the product edge or from the ordinary application path. `.dockerignore`
 admits the test sources to the build context; the vulnerable listener
 (`runtime/adv_business.py`) and driver (`runtime/adv_driver.py`) are copied only
 by `AdvBusiness.Dockerfile` and `AdvDriver.Dockerfile`. The product
-`Evidence.Dockerfile` does not copy either. The harness
-`chakravyuh/adversarial_v1.py` lives in the existing `chakravyuh` package, which
-the product image already copies like other lab/probe modules; it contains no
-listener entrypoint, and the vulnerable route remains absent from the product
-image and compose files.
+`Evidence.Dockerfile` does not copy either. The host-side harness
+`chakravyuh/adversarial_v1.py` is excluded from every image context by
+`.dockerignore` and has no listener entrypoint.
 
 ## How the paired trial works
 
@@ -132,13 +130,16 @@ The retained artifact prints
 `{"artifact":"docs/evidence/adversarial-validation-v1-foothold.json","cleanup_verified":true,"product_acceptance":"NOT TESTED","stage":"V1","trials":2,"verdict":"PASS"}`.
 Raw, unredacted command responses are retained under ignored
 `.local/<project>/adv-v1-raw.json` with `0600` permissions; the driver container
-and its logs are removed after the responses are captured. The published
-artifact redacts the mounted business config, password metadata and certificate
-to byte counts and SHA-256; `id`, hostname, `/proc/self/status`, namespace links,
-marker and tmpfs write remain visible. `tests/test_adversarial_v1.py` verifies
-the committed artifact's signature and re-hashes all 17 `source_inputs` entries
-against the working tree, including the existing business/evidence producers and
-compose files, not only the new V1 fixture.
+and its logs are removed after the responses are captured. A failed command
+report is retained as a FAIL observation when the driver returns its command
+list; a setup failure before the driver returns is recorded as INCOMPLETE
+without raw command output. The published artifact redacts the mounted business
+config, password metadata and certificate to byte counts and SHA-256; `id`,
+hostname, `/proc/self/status`, namespace links, marker and tmpfs write remain
+visible. `tests/test_adversarial_v1.py` verifies the committed artifact's
+signature and re-hashes all 20 `source_inputs` entries against the working tree,
+including the existing business/evidence producers, compose files and transport
+runtime, not only the new V1 fixture.
 
 A pre-commit diagnostic run passed while tracked source was dirty; it was not
 used as evidence. The retained run is the committed `203d3ab` source with

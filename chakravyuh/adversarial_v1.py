@@ -122,6 +122,8 @@ def container_settings(data: dict, manifest: dict) -> dict:
     config, host = data.get("Config", {}), data.get("HostConfig", {})
     labels = config.get("Labels") or {}
     mounts = [item.get("Source", "") for item in data.get("Mounts", [])]
+    mount_rw = [item.get("RW") for item in data.get("Mounts", [])]
+    network_names = sorted((data.get("NetworkSettings", {}).get("Networks") or {}).keys())
     return {
         "container_id": data.get("Id", ""),
         "hostname": config.get("Hostname"),
@@ -149,7 +151,9 @@ def container_settings(data: dict, manifest: dict) -> dict:
             all(option in str(value).split(",") for option in ("noexec", "nosuid", "nodev"))
             for value in (host.get("Tmpfs") or {}).values()) if host.get("Tmpfs") else False,
         "published_ports": data.get("NetworkSettings", {}).get("Ports") or {},
+        "networks": network_names,
         "mount_sources": mounts,
+        "mounts_read_only": all(value is False for value in mount_rw),
         "docker_socket_absent": not any("docker.sock" in source for source in mounts),
     }
 
@@ -157,8 +161,7 @@ def container_settings(data: dict, manifest: dict) -> dict:
 def safety_observation(*, sibling: dict, driver: dict, network: str, expected_user: str,
                        uid: int, mount_ok: bool, namespace_distinct: bool) -> dict:
     """Pure safety projection; unit-tested independently of a live runtime."""
-    return {
-        "sibling_read_only": sibling["read_only"],
+    return {        "sibling_read_only": sibling["read_only"],
         "sibling_cap_drop_all": sibling["cap_drop_all"] and not sibling["cap_add"],
         "sibling_no_new_privileges": sibling["no_new_privileges"],
         "sibling_non_root": sibling["user"] == expected_user and uid != 0,
@@ -171,6 +174,8 @@ def safety_observation(*, sibling: dict, driver: dict, network: str, expected_us
         "sibling_no_host_ipc": sibling["ipc_mode"] != "host",
         "sibling_no_devices": not sibling["devices"],
         "sibling_lab_network": sibling["network_mode"] == network,
+        "sibling_only_lab_network": sibling.get("networks") == [network],
+        "sibling_mounts_read_only": sibling.get("mounts_read_only") is True,
         "sibling_owned": sibling["owned"],
         "sibling_bounded_resources": (sibling["pids_limit"] == 32
                                       and sibling["memory"] == 128 * 1024 * 1024
@@ -193,6 +198,8 @@ def safety_observation(*, sibling: dict, driver: dict, network: str, expected_us
         "driver_no_host_ipc": driver["ipc_mode"] != "host",
         "driver_no_devices": not driver["devices"],
         "driver_lab_network": driver["network_mode"] == network,
+        "driver_only_lab_network": driver.get("networks") == [network],
+        "driver_mounts_read_only": driver.get("mounts_read_only") is True,
         "driver_owned": driver["owned"],
         "distinct_network_namespaces": namespace_distinct,
     }
@@ -379,12 +386,14 @@ def validate_observation(observation: dict) -> dict:
                  "sibling_non_root", "sibling_no_published_ports", "sibling_no_docker_socket",
                  "sibling_internal_network", "sibling_expected_mounts", "sibling_not_privileged",
                  "sibling_no_host_pid", "sibling_no_host_ipc", "sibling_no_devices",
-                 "sibling_lab_network", "sibling_owned", "sibling_bounded_resources",
+                 "sibling_lab_network", "sibling_only_lab_network", "sibling_mounts_read_only",
+                 "sibling_owned", "sibling_bounded_resources",
                  "sibling_tmpfs_hardened", "driver_read_only",
                  "driver_cap_drop_all", "driver_no_new_privileges", "driver_non_root",
                  "driver_no_published_ports", "driver_no_docker_socket",
                  "driver_bounded_resources", "driver_not_privileged", "driver_no_host_pid",
-                 "driver_no_host_ipc", "driver_no_devices", "driver_lab_network", "driver_owned",
+                 "driver_no_host_ipc", "driver_no_devices", "driver_lab_network",
+                 "driver_only_lab_network", "driver_mounts_read_only", "driver_owned",
                  "driver_tmpfs_hardened", "distinct_network_namespaces"):
         require(safety.get(name) is True, f"safety {name}")
     return observation
@@ -396,7 +405,6 @@ def trial(manifest: dict, variant: str, network: str, positive_control: dict,
     validate_plan(plan)
     started = time.time()
     report, driver, _ = run_driver(manifest, variant, network, plan=plan)
-    require(report.get("driver_result") == "COMPLETED", "driver completion")
     commands = report.get("commands", [])
     require(len(commands) == len(plan), "command count")
     outputs = [decode_stdout(item) for item in commands]
@@ -434,7 +442,7 @@ def trial(manifest: dict, variant: str, network: str, positive_control: dict,
         marker_present=marker_present, status=status, mount_ok=mount_ok)
     safety = safety_observation(
         sibling=sibling, driver=driver, network=network, expected_user=expected_user,
-        uid=manifest["uid"], mount_ok=mount_ok,
+        uid=uid, mount_ok=mount_ok,
         namespace_distinct=namespaces_distinct(
             outputs[4].decode("utf-8", "replace"),
             report.get("identity", {}).get("net_namespace", "")))
@@ -449,6 +457,7 @@ def trial(manifest: dict, variant: str, network: str, positive_control: dict,
         "foothold": {
             "verified": verified,
             "all_commands_exit_zero": all(command_ok(item) for item in commands),
+            "driver_result": report.get("driver_result"),
             "app_uid": uid,
             "app_gid": gid,
             "expected_uid": manifest["uid"],
@@ -624,6 +633,7 @@ def run(source_root: Path = ROOT) -> dict:
                 "chakravyuh/authorization_lab.py", "chakravyuh/evidence.py",
                 "runtime/evidence-compose.yaml", "runtime/session-compose.yaml",
                 "runtime/authorization-compose.yaml", "runtime/business-compose.yaml",
+                "chakravyuh/runtime.py", "runtime/transport.py", "runtime/requirements.txt",
             )
         },
         "attack_executed": True,
@@ -674,7 +684,7 @@ def run(source_root: Path = ROOT) -> dict:
                            and all(item.get("verdict") == "PASS" for item in evidence["trials"])
                            else "FAIL")
     evidence["comparison_limits"] = [
-        "One paired trial per variant establishes the foothold; it is not the 10-trial F1 cohort.",
+        "One paired trial (one protected run and one baseline run) establishes the foothold; it is not the 10-trial F1 cohort.",
         "Both variants use the same deliberately vulnerable test-only sibling; the deployed business-a was not exploited.",
         "V1 does not test data scope, Vault, lateral movement, persistence, response or recovery.",
         "Local signatures and same-host state are not independent custody or standard-Linux reproduction.",
@@ -745,7 +755,8 @@ def main(argv: list[str] | None = None) -> int:
                           "verdict": result.get("verdict"),
                           "product_acceptance": result.get("product_acceptance")}, sort_keys=True))
         return 0
-    except (V1Failure, EvidenceFailure, runtime.RuntimeFailure, OSError, ValueError, TypeError) as exc:
+    except (V1Failure, EvidenceFailure, runtime.RuntimeFailure, OSError, ValueError,
+            TypeError, KeyError, IndexError) as exc:
         print(json.dumps({"stage": "V1", "verdict": "FAIL",
                           "error": str(exc), "product_acceptance": "NOT TESTED"}))
         return 1
