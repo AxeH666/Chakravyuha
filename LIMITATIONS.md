@@ -1,5 +1,5 @@
 Adversarial validation V1 — **COMPONENT PASS; COMPARISON-SCOPE LIMITS RETAINED**.
-At `944ff68` the test-only sibling executed a predeclared command script as the
+At `ca78c0c` the test-only sibling executed a predeclared command script as the
 application UID in both variants, with native identity/isolation and cleanup
 verified. The deployed `business-a` was not exploited. The result is one paired
 trial per variant, not the 10-trial F1 cohort; it does not establish cross-scope

@@ -1,12 +1,12 @@
 # V1 — genuine paired foothold
 
 **Status: COMPONENT PASS (one paired trial, two variant runs); independent final review and merge pending.**
-30 October 2026. Retained run source head: `944ff68`.
+30 October 2026. Retained run source head: `ca78c0c`.
 
 An earlier artifact at `648a83a` was reviewed and blocked: the namespace check
 compared mismatched string forms, failed commands were not required to exit zero,
 and provenance/signature reconciliation was not self-checked. The retained run
-and the 39 focused tests below are the remediation; the blocking review record is
+and the 41 focused tests below are the remediation; the blocking review record is
 retained independently and is not rewritten.
 
 The V1 harness now requires every command to be HTTP 200, exit zero and not time
@@ -37,7 +37,7 @@ changed. `product_acceptance` remains **NOT TESTED**.
 | [`runtime/AdvDriver.Dockerfile`](../runtime/AdvDriver.Dockerfile) | Separate pinned driver image. |
 | [`runtime/adv-validation-compose.yaml`](../runtime/adv-validation-compose.yaml) | Test-only overlay with two internal lab networks; no published host ports and only read-only bind mounts from the owned synthetic state directory. |
 | [`chakravyuh/adversarial_v1.py`](../chakravyuh/adversarial_v1.py) | Native paired harness, safety validation, redaction, signing and verification. |
-| [`tests/test_adversarial_v1.py`](../tests/test_adversarial_v1.py) | 39 hermetic fixture/plan/safety/evidence tests, including committed-signature and source-input reconciliation. |
+| [`tests/test_adversarial_v1.py`](../tests/test_adversarial_v1.py) | 41 hermetic fixture/plan/safety/evidence tests, including committed-signature and source-input reconciliation. |
 | [`docs/evidence/adversarial-validation-v1-foothold.json`](evidence/adversarial-validation-v1-foothold.json) | Signed, redacted paired evidence. |
 | [`docs/evidence/adversarial-validation-v1-signing.pub`](evidence/adversarial-validation-v1-signing.pub) | Verification key for that artifact (hex, detached). |
 
@@ -76,7 +76,7 @@ by `AdvBusiness.Dockerfile` and `AdvDriver.Dockerfile`. The product
 ## Native observations
 
 Retained run: Docker `28.4.0`, compose `2.39.2-desktop.1`, cgroup v2, kernel
-`6.6.87.2-microsoft-standard-WSL2`, tracked source clean at `944ff68`; one
+`6.6.87.2-microsoft-standard-WSL2`, tracked source clean at `ca78c0c`; one
 owner untracked file (`priorities.md`) makes `worktree_clean` false.
 
 | Observation | Protected | Baseline |
@@ -112,8 +112,8 @@ container's host PID, not the executing command's PID; V2's F1 work must add a
 native command-process/ancestry correlation.
 
 Image identifiers for the retained run:
-`chakravyuh-adv-sibling:v1` = `sha256:67d925b13a8c15aed655381dfd5d58a8441263b21e4caa839cc3147b287c7389`;
-`chakravyuh-adv-driver:v1` = `sha256:b446fb96035a5b34dbacf0845fd307181c4248082b890e7f1e7a0ebb2f24f38d`.
+`chakravyuh-adv-sibling:v1` = `sha256:0834023e6a77d7c46651c26ceef9baf1913c264061094caca146be12b6f0dc70`;
+`chakravyuh-adv-driver:v1` = `sha256:b291eea75e6a2f7ba4bf8885444c51f5206fb6e5e287e9f5e32691acc8911406`.
 These are local image IDs, not registry digests.
 
 ## Evidence and reproduction
@@ -142,7 +142,7 @@ including the existing business/evidence producers, compose files and transport
 runtime, not only the new V1 fixture.
 
 A pre-commit diagnostic run passed while tracked source was dirty; it was not
-used as evidence. The retained run is the committed `944ff68` source with
+used as evidence. The retained run is the committed `ca78c0c` source with
 `tracked_source_clean: true` and `untracked_count: 1`.
 
 ## Comparison limits
