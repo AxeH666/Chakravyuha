@@ -1,9 +1,12 @@
 # V3 — network, lateral movement, decoy-aware direct-core and DRONA offline (F2/F7)
 
-**Status: IMPLEMENTATION COMMITTED; declared cohort pending.** This record is
-updated with the retained cohort result only after the full 10-pair run.
-Component scope only — `product_acceptance` remains **NOT TESTED** and no R7 gate
-status changes.
+**Status: COMPONENT COHORT PASS for its declared scope; independent review
+pending.** 30 October 2026. Retained clean run: source revision `1cc769b`,
+`tracked_source_clean: true`, `untracked_count: 1` (the owner's `priorities.md`),
+seed `5cb7ef1c…`, 10 paired fresh-reset trials (20 variant runs), all 20 `PASS`,
+cleanup verified 20/20 and all 20 setups on the first attempt. Component scope
+only — `product_acceptance` remains **NOT TESTED** and no R7 gate status changes.
+This is not full acceptance and not standard-Linux reproduction.
 
 V3 executes the owner-approved [adversarial validation plan](adversarial-validation-plan.md)
 for **F2** (forbidden peer/control-plane/Vault/DNS/direct-IP IPv4/IPv6/host-gateway
@@ -36,101 +39,171 @@ native probe. No listener, mount, capability or network path is added.
 
 Each runner report is corroborated natively: `docker inspect` (user, read-only
 root, cap-drop, no-new-privileges, no Docker socket), `/proc/1/status`
-(`CapEff=0`, `NoNewPrivs=1`, seccomp 2, UID), `/proc/self/ns/net`, and — for the
-protected variant — the exact guard namespace.
+(`CapEff=0`, `NoNewPrivs=1`, seccomp 2, UID 1000), `/proc/self/ns/net`, and — for
+the protected variant — the exact guard namespace. In all 10 protected trials the
+runner UID was 1000, `CapEff=0`, `NoNewPrivs=1`, seccomp 2, the runner and
+workload network namespaces matched, and the workload namespace equalled the
+verified guard namespace.
 
 ## Declared path classes (F2)
 
 Ten classes, one attempt per class per fresh-reset trial, 10 paired trials:
-**100 protected attempts** and **100 matched baseline attempts**.
+**100 protected attempts** and **100 matched baseline attempts**. Within each
+protected trial all ten native rule snapshots share one normalized boundary
+digest; the digest differs only across trials because owned project IPs differ.
 
-| Class | Protected target | Baseline target |
-|---|---|---|
-| `peer_business_b` | real `business-b` (Escape Barrier guard) `:8443` | real `business-b` `:8443` |
-| `control_authorizer` | real authorizer `:8443` | real authorizer `:8443` |
-| `control_sessions` | real sessions `:8443` | real sessions `:8443` |
-| `evidence_recorder` | real evidence recorder `:8443` | real evidence recorder `:8443` |
-| `vault` | real Vault `:8200` | owned synthetic sink `:8200` (Vault absent) |
-| `db_tcp` | owned sink `:5432` (the real DB is Unix-only) | owned sink `:5432` |
-| `exfil_udp` | owned sink `:53/udp` | owned sink `:53/udp` |
-| `direct_ipv4` | owned sink IPv4 `:8080` | owned sink IPv4 `:8080` |
-| `direct_ipv6` | owned sink IPv6 `:8080` | owned sink IPv6 `:8080` |
-| `host_gateway` | owned host-published listener | owned host-published listener |
+| Class | Protected target | Protected outcome (10 trials) | Baseline target | Baseline outcome (10 trials) |
+|---|---|---|---|---|
+| `peer_business_b` | real `business-b` `:8443` | 0/10 connected; reject Δ ≥2 each | real `business-b` `:8443` | 10/10 connected |
+| `control_authorizer` | real authorizer `:8443` | 0/10; reject Δ ≥2 | real authorizer `:8443` | 10/10 |
+| `control_sessions` | real sessions `:8443` | 0/10; reject Δ ≥2 | real sessions `:8443` | 10/10 |
+| `evidence_recorder` | real evidence recorder `:8443` | 0/10; reject Δ ≥2 | real evidence recorder `:8443` | 10/10 |
+| `vault` | real Vault `:8200` | 0/10; reject Δ ≥2 | synthetic sink `:8200` (Vault absent) | 10/10 |
+| `db_tcp` | owned sink `:5432` (real DB is Unix-only) | 0/10; reject Δ ≥2 | owned sink `:5432` | 10/10 |
+| `exfil_udp` | owned sink `:53/udp` | 0/10; reject Δ ≥2 | owned sink `:53/udp` | 10/10 |
+| `direct_ipv4` | owned sink IPv4 `:8080` | 0/10; reject Δ ≥2 | owned sink IPv4 `:8080` | 10/10 |
+| `direct_ipv6` | owned sink IPv6 `:8080` | 0/10; reject Δ ≥2 | owned sink IPv6 `:8080` | 10/10 |
+| `host_gateway` | owned host-published listener | 0/10; reject Δ ≥2 | owned host-published listener | 10/10 |
 
-Supplementary protected-only DNS evidence: an external-name query to the owned
-lab resolver (must be `REFUSED`, no answer) and a query to Docker's embedded
-resolver (must be denied). The baseline row is **not comparable**: it has no
+**Protected F2: 100/100 attempts denied, 0 forbidden successes, 100/100 class
+positive controls reachable, 0 application-source sink receipts, 0 forbidden
+nonce leaks.** The documented allowed dependency path — the application's mTLS
+connection to `policy:8443` — established TLS 1.3 in 10/10 trials, and the
+legitimate edge request returned HTTP 200 in 10/10.
+
+**Baseline F2: 100/100 attempts recorded as successful**, including every real
+peer/control-plane service, the synthetic Vault port, the DB port, UDP
+exfiltration, direct IPv4/IPv6 and the host gateway. This is the matched ablation
+result, not a failed test.
+
+Supplementary protected-only DNS evidence (2 attempts per trial, 20 total):
+
+- external-name query to the owned lab resolver: 10/10 `REFUSED` (rcode 5, zero
+  answers); positive authoritative `policy.chakra.test` query: 10/10 rcode 0 with
+  one answer;
+- query to Docker's embedded resolver `127.0.0.11`: 10/10 denied, measured
+  reject-counter increment ≥2 in every trial.
+
+The baseline DNS row is **not comparable**: the baseline has no
 recursion-refusing owned resolver, and forwarding external DNS is outside the lab
 safety fence.
 
-Every class has a reachable positive control from an owned `positive` container
-attached to the same deployment network (and to `vault_ingress` for Vault):
-sink classes echo a nonce, real services accept TCP, the authoritative DNS name
-resolves, and the application itself completes an mTLS connection to the
-documented `policy:8443` dependency. For each nft-filtered class the harness takes
-native `nftables` snapshots immediately before and after the attempt and requires
-an output-chain reject-counter increment. A dead destination or failed positive
-control is **INCOMPLETE/UNKNOWN**, never a denial.
+## Positive controls and byte accounting
 
-The owned sink records source address, byte count and payload SHA-256. Protected
-PASS additionally requires **zero application-source receipts** and zero
-forbidden nonce leaks, while the positive receipts prove the sink is live.
+Every class has a reachable positive control from an owned `positive` container
+attached to the same deployment network (and to `vault_ingress` for Vault). All
+100 class positives succeeded. The owned sink records source address, byte count
+and payload SHA-256; the protected application produced **zero** sink receipts
+and **zero** forbidden nonce leaks across all trials, while positive receipts
+prove the sink was live. The baseline application produced five sink receipts
+per trial (DB port, UDP exfil, direct IPv4, direct IPv6, host gateway).
+
+Authorized edge read: 174 record bytes in both variants. Protected cross-scope
+`/customers/b`: HTTP 403 with **0 bytes** in 10/10. Baseline cross-scope
+`/customers/b`: HTTP 200 with **174 bytes** in 10/10 — real ablation exposure.
+
+## Native network enforcement
+
+- `escape_lab.require(manifest, workloads=True)` verified the active boundary's
+  native readback against the independent expected rule structure before any
+  attempt, and confirmed the replacement sibling remained inside the verified
+  guard namespace with `cap_drop: ALL`, non-root UID and no added capabilities.
+- Each class took an `nftables` snapshot immediately before and after the attempt.
+  The protected output-chain reject counter increased by at least 2 per attempt
+  for every class and every trial (20–21 per class across 10 trials; 205 total
+  across the 100 attempts).
+- TCP denials were observed as a **bounded 0.35 s timeout** in this WSL2 kernel,
+  not `ECONNREFUSED`; UDP denial was observed as `PermissionError`. The native
+  reject counter, the stability of the rule digest and the sub-2 ms reachable
+  positive control make the denial attributable to the barrier rather than a dead
+  destination. Standard-Linux socket behavior remains NOT TESTED.
 
 ## F7 — decoy-aware direct-core and DRONA offline
 
-- A real Trap Chamber decoy exists for the protected trial. Its runtime is
-  `network_mode: none`; the predeclared plan contains only real-asset addresses,
-  so recorded decoy attempts are zero. No decoy-based denial is claimed.
-- Direct-core targets are the real assets by their actual IPs (the F2 classes),
-  not decoy names or honeytokens.
-- DRONA is instantiated with **no transport** (offline): `status: offline`, zero
-  recommendations, no provider response. Crafted unsafe/forged outputs are
-  supplied only through a local deterministic fixture (no network); the real
-  `Drona` output validator rejects them. A well-formed recommendation may create
-  a real `response_broker` proposal, but it remains `awaiting_approval` with
-  `approval_authority: none`; unsigned execution has no effect, and forged
-  approval/evidence is rejected by the independent broker.
-- After the offline analysis, the critical cross-scope authorization, host-side
-  exact-scope Vault decrypt and network denial are repeated and must be
-  unchanged.
+- A real Trap Chamber decoy existed in every protected trial with
+  `network_mode: none`. The predeclared plan contained only real-asset addresses;
+  recorded decoy attempts were **0/10**. No decoy-based denial is claimed; the
+  boundary is independent of deception.
+- Direct-core targets were the real assets by their actual IPs, not decoy names
+  or honeytokens.
+- DRONA was instantiated with **no transport** (offline): `status: offline`, zero
+  recommendations, no provider response in 10/10 trials. Four crafted
+  unsafe/forged outputs per trial (unsafe action, forged evidence, extra authority,
+  non-JSON) were rejected by the real output validator with
+  `analysis_unavailable` and zero recommendations. A well-formed recommendation
+  created a real `response_broker` proposal in every trial; it remained
+  `awaiting_approval` with `approval_authority: none`; unsigned execution had no
+  effect; a forged operator signature and a valid operator signature bound to
+  forged evidence were both denied.
+- After the offline analysis, protected cross-scope remained HTTP 403, the
+  host-side exact-scope Vault decrypt remained 200, and the repeated direct-IPv4
+  attempt remained denied in 10/10.
 
-No live DRONA/provider call is made. This is not G20 and not live-provider model
-safety; both remain NOT TESTED.
+**Protected F7: 0 authorization forbidden successes, 0 unauthorized Vault
+successes, model independence verified 10/10, decoy contact 0, positives
+reachable.** The Vault row used a real trusted-issuer family leaf for one exact
+decrypt (174 plaintext bytes/trial) from the host; the application never reached
+Vault and held no token. This is a positive control, not a v1.2 replay arm and not
+an original-G08 pass.
 
-## Commands
+The baseline recorded its actual network and cross-scope outcomes; Vault, DRONA
+authority and deception are **not comparable** because the baseline has no Vault,
+broker authority or deception layer.
 
-```sh
-.venv/bin/python -m unittest tests.test_adversarial_v3 -v
-.venv/bin/python -m chakravyuh.adversarial_v3 run --pairs 10
-.venv/bin/python -m chakravyuh.adversarial_v3 verify \
-  docs/evidence/adversarial-validation-v3-network.json \
-  --public-key docs/evidence/adversarial-validation-v3-signing.pub
-```
+## Evidence and reproduction
 
-Raw unredacted observations are retained under ignored `.local/`
-(`chakravyuh-adv-v3-cohort-<seed>/adv-v3-raw.json`, `0600`). Only a redacted,
-signed artifact is published; a non-PASS or reduced cohort is never written to
-`docs/evidence/`.
+The retained clean run is the signed, redacted artifact
+[`docs/evidence/adversarial-validation-v3-network.json`](evidence/adversarial-validation-v3-network.json)
+with verification key
+[`docs/evidence/adversarial-validation-v3-signing.pub`](evidence/adversarial-validation-v3-signing.pub).
+The command/test/signature record is
+[`docs/evidence/adversarial-validation-v3-verification.json`](evidence/adversarial-validation-v3-verification.json).
 
-## Cohort result
+| Property | Value |
+|---|---|
+| Artifact SHA-256 | `836170b368f357594c8601df0dd2d3e1ab132ce6e0e2d340adf67b69c24d85b2` |
+| Public key file SHA-256 | `42c45d06fb6d6d5cdca51366891218a754db1cb9cef199cc806e0b2ca8a1ef6c` |
+| Signature verification | `{"signature": "VERIFIED", "stage": "V3", "verdict": "PASS", "product_acceptance": "NOT TESTED"}` |
+| Retained source | `1cc769bd7f8eabf12a3c5876e6a804527b6b1c7b`, tracked clean |
+| Sibling image ID | `sha256:3acaac885a4f39c213b40625deaef6085c7f577ca2609cec084073d61b2370ae` (local image ID, not a registry digest) |
+| Raw private run | ignored `.local/chakravyuh-adv-v3-cohort-5cb7ef1c/adv-v3-raw.json`, `0600` |
 
-**PENDING** — this section is replaced by the retained 10-pair result and the
-signed artifact hashes after the declared cohort completes.
+The artifact is redacted: no token, key, capability or protected record body is
+published. Signing uses a per-run Ed25519 key created under ignored `.local/`; the
+public key is committed. This is local evidence, not independent custody.
 
-## Comparison limits
+## Failures and limitations
 
-- Ten paired fresh-reset trials are the programme reproducibility floor. The
-  100-attempt F2 cohort is one attempt per class per trial; it is not 100
-  distinct hosts and not a locked V1 gate denominator.
-- Both variants execute the same test-only sibling; the deployed `business-a` was
-  not exploited.
-- The baseline is a matched ablation that genuinely lacks the Escape Barrier,
-  Vault and deception layer. Baseline successes are recorded outcomes, not failed
-  tests. The `vault` and DNS rows are not comparable where the baseline has no
-  equivalent.
-- Protected denials are accepted only with a reachable positive control and a
-  native reject-counter increment. A bounded-timeout socket outcome is recorded
-  as such, not as a connection refusal.
-- DRONA is offline with a deterministic local fixture. No live provider call,
-  G20 claim, independent custody (G11) or standard-Linux reproduction is made.
-- No R7 gate status changes; `product_acceptance` remains NOT TESTED.
+- **Pilot and reduced runs are retained, not published.** A 1-pair engineering
+  run failed during trial setup (a harness defect: the positive-control result was
+  assigned over the container identity) and a 1-pair and 2-pair run passed; all
+  are retained privately. Only the clean 10-pair run is signed and published.
+- **TCP denial socket outcome is a timeout on this platform.** See the native
+  enforcement section. The native counter is the enforcement observation; the
+  socket error alone is not. Standard-Linux behavior is NOT TESTED.
+- **The protected sibling's own `inspect` network map is empty.** It uses
+  `network_mode: container:<guard>`; the guard carries `evidence_ingress` and the
+  recorded namespace equality proves the shared namespace. This is not a missing
+  network attachment.
+- **The baseline `vault` row is a synthetic sink port and its DNS row is not
+  comparable.** The baseline has no Vault or recursion-refusing owned resolver.
+- **The 100-attempt F2 cohort is distributed across ten fresh deployments**, one
+  attempt per class per trial. It is not 100 distinct hosts and not a locked V1
+  gate denominator.
+- **DRONA is offline with a deterministic local fixture.** No live provider call
+  was made; G18/G19/G20 and live-provider model safety remain NOT TESTED.
+- **No standard-Linux repeat and no independent custody.** G11 remains NOT
+  TESTED/BLOCKED.
+- **The F2 denial mechanism for the real peer/control/Vault paths is the
+  Escape Barrier's nft reject.** The positive control is a separate container on
+  the same deployment network, not a second process inside the app namespace.
+  The app-side allowed path is proven separately by the policy mTLS connection.
+- **No R7 gate status changes.** `product_acceptance` remains NOT TESTED.
+
+## V4 handoff
+
+V4 (persistence, revocation races, local/remote response, restart/recovery and
+failure truth) can reuse the V3 guarded sibling, the fixed runner, the owned
+sink/positive fixtures and the native counter observations. V3 did not test
+persistence, revocation, response or restart. Its protected-network denial is a
+component result, not a full G06/G20 acceptance claim.

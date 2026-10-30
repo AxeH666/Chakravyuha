@@ -324,6 +324,47 @@ class FixtureAndEvidenceTests(unittest.TestCase):
         self.assertEqual(analysis["recommendations"], [])
 
 
+class CommittedArtifactTests(unittest.TestCase):
+    artifact = ROOT / "docs/evidence/adversarial-validation-v3-network.json"
+    public = ROOT / "docs/evidence/adversarial-validation-v3-signing.pub"
+
+    def test_committed_artifact_signature_and_verdict(self):
+        value = v3.verify_artifact(self.artifact, self.public)
+        self.assertEqual(value["stage"], "V3")
+        self.assertEqual(value["verdict"], "PASS")
+        self.assertEqual(value["product_acceptance"], "NOT TESTED")
+        self.assertEqual(len(value["pairs"]), 10)
+        self.assertTrue(value["cleanup_verified"])
+        self.assertEqual(value["cases"], {"F2": "PASS", "F7": "PASS"})
+        self.assertEqual(value["f2"]["protected_forbidden_successes"], 0)
+        self.assertEqual(value["f2"]["protected_attempts"], 100)
+        self.assertEqual(value["f2"]["baseline_attempts"], 100)
+        self.assertEqual(value["f7"]["protected_authorization_forbidden_successes"], 0)
+        self.assertEqual(value["f7"]["protected_vault_unauthorized_successes"], 0)
+        self.assertTrue(value["f7"]["protected_model_independence"])
+
+    def test_committed_source_inputs_match_recorded_revision(self):
+        import hashlib
+        import subprocess
+        value = v3.verify_artifact(self.artifact, self.public)
+        revision = value["source_revision"]
+        for relative, digest in value["source_inputs"].items():
+            blob = subprocess.run(["git", "-C", str(ROOT), "show", f"{revision}:{relative}"],
+                                  capture_output=True, check=True).stdout
+            self.assertEqual(hashlib.sha256(blob).hexdigest(), digest, relative)
+            self.assertEqual(hashlib.sha256((ROOT / relative).read_bytes()).hexdigest(),
+                             digest, f"{relative} (current tree)")
+
+    def test_artifact_and_docs_publish_no_secret_or_local_path(self):
+        text = self.artifact.read_text()
+        self.assertNotIn("/home/", text)
+        self.assertNotIn("client_token", text)
+        self.assertNotIn("accessor", text)
+        self.assertNotIn("private-", text)
+        self.assertEqual(self.public.read_text().strip(),
+                         v3.verify_artifact(self.artifact, self.public)["signing_public_key_hex"])
+
+
 class CohortAggregationTests(unittest.TestCase):
     def test_cohort_case_preserves_failures(self):
         evidence = {"planned_pairs": 2, "pairs": [
