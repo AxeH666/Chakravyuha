@@ -8,7 +8,7 @@ revocation, response or recovery. Local signatures are not independent custody
 or standard-Linux reproduction. `product_acceptance` and every R7 gate remain
 unchanged. See [the V1 record](docs/adversarial-validation-v1.md).
 
-Adversarial validation V2 — **COMPONENT COHORT PASS (10/10 pairs) AT `ec7e840`; NOT ACCEPTANCE**.
+Adversarial validation V2 — **COMPONENT COHORT PASS (10/10 pairs) AT `ad07527`; NOT ACCEPTANCE**.
 V2 exercised F1/F3/F4/F5/F6 against the real encrypted company deployment and a
 matched baseline ablation. The lab sibling captured the live data capability an
 authorized request received; the application-role DB scope, Vault/executor

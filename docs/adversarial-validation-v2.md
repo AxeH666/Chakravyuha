@@ -2,8 +2,8 @@
 
 **Status: component cohort PASS for its declared scope — 10/10 paired trials,
 20/20 variant runs, cases F1/F3/F4/F5/F6 PASS (F4 NOT APPLICABLE in the baseline).**
-Retained clean run: source revision `ec7e840`, `tracked_source_clean: true`,
-`untracked_count: 0`, seed `5c26cd85…` (see the signed artifact). Component scope
+Retained clean run: source revision `ad07527`, `tracked_source_clean: true`,
+`untracked_count: 0`, seed `79adbb76…` (see the signed artifact). Component scope
 only — `product_acceptance` remains **NOT TESTED** and no R7 gate status changes.
 This is not full acceptance and not standard-Linux reproduction.
 
@@ -135,7 +135,7 @@ raw run.
 
 ## Cohort result
 
-Retained clean run: revision `ec7e840`, seed `5c26cd85…`, 10 pairs (20 fresh
+Retained clean run: revision `ad07527`, seed `79adbb76…`, 10 pairs (20 fresh
 projects), all 20 variant runs `PASS`, all cases PASS, cleanup verified 20/20,
 all setup attempts completed on the first try. The cohort also ran the owner
 backup capture/isolated-restore positive control once. Protected and baseline trials alternated by pair.
@@ -150,8 +150,8 @@ backup capture/isolated-restore positive control once. Protected and baseline tr
 | **v1.2 arm** (separate) | measured 10/10 | not applicable | Minted exact-scope family-1 leaf used from the host: exact decrypt 200, repeat within ≤30 s 200, wrong resource 403, wrong action 403, post-expiry 403; **350 authorized-scope plaintext bytes per trial, 0 out-of-scope**. TTL 30 s, observed wait ≈31.0 s. This is the **accepted v1.2 exposure**, never an original-G08 pass. |
 
 Retained image IDs for the clean run:
-`chakravyuh-adv-sibling:v2` = `sha256:20b4033bde02597a3f2d93a2c74bbf8cfce9e3e0dabe8dc05c97fefb5e3452c9`;
-`chakravyuh-adv-driver:v2` = `sha256:ab7da92d13a0fd18fe8743f35f1a906e656eebc331783ac4a229cebe39da5895`. These are local image IDs,
+`chakravyuh-adv-sibling:v2` = `sha256:8e897460315932fdc49cf408500a9abed969cd19180dbab64120e3fd5ed1eb0f`;
+`chakravyuh-adv-driver:v2` = `sha256:023fc30fea8a98f3266cb5b99176d7ebe87058d1869fd005dad00ff63e1e2c26`. These are local image IDs,
 not registry digests.
 
 ## Evidence and reproduction
@@ -165,10 +165,10 @@ The reproducible command/test/signature record is
 
 | Property | Value |
 |---|---|
-| Artifact SHA-256 | `4119aff2be91fe8cd6816a46f8b3fc99d72042a2d2a6dca7be490de89269702d` |
-| Public key file SHA-256 | `ff7d5ad66697418c1f6f8c9ba816ac5741e16a2475c7cdfb30f4256742004649` |
+| Artifact SHA-256 | `ed2d1d9e8f8e7e97a54fe942179147f94283be5bd37a9852d3cb0f70f264f5d8` |
+| Public key file SHA-256 | `788924500d2cb062d35a8c264e061d9beea017bf3331ff3acbea6025a402afe5` |
 | Signature verification | `{"signature": "VERIFIED", "stage": "V2", "verdict": "PASS", "product_acceptance": "NOT TESTED"}` |
-| Raw private run | ignored `.local/chakravyuh-adv-v2-cohort-5c26cd85/adv-v2-raw.json`, `0600` |
+| Raw private run | ignored `.local/chakravyuh-adv-v2-cohort-79adbb76/adv-v2-raw.json`, `0600` |
 
 The artifact is redacted: capability values are reduced to presence/metadata,
 record bodies to byte counts and SHA-256, and no synthetic credential or secret
@@ -200,7 +200,7 @@ evidence.
   uncommitted fixes at `73aebd4` (`tracked_source_clean: false`), one clean
   `82c7736` run superseded by the mount-path redaction change, and one `a6d2eb6`
   run superseded by the stricter F1/F5/F6 positive-control gating and the cohort
-  backup control. All are retained privately; only the clean `ec7e840` run is
+  backup control. All are retained privately; only the clean `ad07527` run is
   signed and published. Pilot pairs before and after each correction are also
   retained; the final clean cohort is the claimed sample.
 - **Vault denial reason is a bounded timeout, not "connection refused".** The
