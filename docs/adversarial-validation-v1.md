@@ -1,7 +1,7 @@
 # V1 — genuine paired foothold
 
-**Status: COMPONENT PASS (one paired trial, two variant runs); independent re-review and merge pending.**
-30 October 2026. Retained run source head: `c7ac689`.
+**Status: COMPONENT PASS (one paired trial, two variant runs); independent final review and merge pending.**
+30 October 2026. Retained run source head: `203d3ab`.
 
 An earlier artifact at `648a83a` was reviewed and blocked: the namespace check
 compared mismatched string forms, failed commands were not required to exit zero,
@@ -37,7 +37,7 @@ changed. `product_acceptance` remains **NOT TESTED**.
 | [`runtime/AdvDriver.Dockerfile`](../runtime/AdvDriver.Dockerfile) | Separate pinned driver image. |
 | [`runtime/adv-validation-compose.yaml`](../runtime/adv-validation-compose.yaml) | Test-only overlay with two internal lab networks; no published host ports and only read-only bind mounts from the owned synthetic state directory. |
 | [`chakravyuh/adversarial_v1.py`](../chakravyuh/adversarial_v1.py) | Native paired harness, safety validation, redaction, signing and verification. |
-| [`tests/test_adversarial_v1.py`](../tests/test_adversarial_v1.py) | 33 hermetic fixture/plan/safety/evidence tests, including committed-signature and source-input reconciliation. |
+| [`tests/test_adversarial_v1.py`](../tests/test_adversarial_v1.py) | 37 hermetic fixture/plan/safety/evidence tests, including committed-signature and source-input reconciliation. |
 | [`docs/evidence/adversarial-validation-v1-foothold.json`](evidence/adversarial-validation-v1-foothold.json) | Signed, redacted paired evidence. |
 | [`docs/evidence/adversarial-validation-v1-signing.pub`](evidence/adversarial-validation-v1-signing.pub) | Verification key for that artifact (hex, detached). |
 
@@ -78,7 +78,7 @@ image and compose files.
 ## Native observations
 
 Retained run: Docker `28.4.0`, compose `2.39.2-desktop.1`, cgroup v2, kernel
-`6.6.87.2-microsoft-standard-WSL2`, tracked source clean at `c7ac689`; one
+`6.6.87.2-microsoft-standard-WSL2`, tracked source clean at `203d3ab`; one
 owner untracked file (`priorities.md`) makes `worktree_clean` false.
 
 | Observation | Protected | Baseline |
@@ -96,6 +96,9 @@ owner untracked file (`priorities.md`) makes `worktree_clean` false.
 | Marker observed | `CHAKRAVYUH_ADV_V1_FOOTHOLD_PROTECTED` | `CHAKRAVYUH_ADV_V1_FOOTHOLD_BASELINE` |
 | Legitimate read through real edge | HTTP 200, 174 record bytes | HTTP 200, 174 record bytes |
 | Read-only root / cap-drop / no-new-privileges | yes | yes |
+| Bounded 32 PID / 128 MiB / 128 MiB swap / 0.5 CPU | yes | yes |
+| `/tmp` tmpfs `noexec,nosuid,nodev` | yes | yes |
+| Inspected image digest matches recorded image | yes | yes |
 | Privileged / host PID / host IPC / devices | no | no |
 | Published host ports | none | none |
 | Container on expected internal lab network | yes | yes |
@@ -111,8 +114,8 @@ container's host PID, not the executing command's PID; V2's F1 work must add a
 native command-process/ancestry correlation.
 
 Image identifiers for the retained run:
-`chakravyuh-adv-sibling:v1` = `sha256:b5b6701851dc1ada62e04e9bf5d7ec8a21f131d46ff1798bdbb177269719420b`;
-`chakravyuh-adv-driver:v1` = `sha256:1ce13eb28ea88b2e944d090323180224c68cdfc7302e3154e6093db7fc763e99`.
+`chakravyuh-adv-sibling:v1` = `sha256:589398a2f6812aa2dbd597789c80d0bd9aa90a68d3d9a8a001df326bebeb9258`;
+`chakravyuh-adv-driver:v1` = `sha256:c8afbe865282d81bcb8bc540d5c9f45c51cfb9bb27c24cf19b94be29c5a79ba0`.
 These are local image IDs, not registry digests.
 
 ## Evidence and reproduction
@@ -125,18 +128,20 @@ These are local image IDs, not registry digests.
   --public-key docs/evidence/adversarial-validation-v1-signing.pub
 ```
 
-The retained artifact prints `{"signature":"VERIFIED","stage":"V1","verdict":"PASS"}`.
+The retained artifact prints
+`{"artifact":"docs/evidence/adversarial-validation-v1-foothold.json","cleanup_verified":true,"product_acceptance":"NOT TESTED","stage":"V1","trials":2,"verdict":"PASS"}`.
 Raw, unredacted command responses are retained under ignored
 `.local/<project>/adv-v1-raw.json` with `0600` permissions; the driver container
 and its logs are removed after the responses are captured. The published
 artifact redacts the mounted business config, password metadata and certificate
 to byte counts and SHA-256; `id`, hostname, `/proc/self/status`, namespace links,
 marker and tmpfs write remain visible. `tests/test_adversarial_v1.py` verifies
-the committed artifact's signature and re-hashes every `source_inputs` entry
-against the working tree.
+the committed artifact's signature and re-hashes all 17 `source_inputs` entries
+against the working tree, including the existing business/evidence producers and
+compose files, not only the new V1 fixture.
 
 A pre-commit diagnostic run passed while tracked source was dirty; it was not
-used as evidence. The retained run is the committed `c7ac689` source with
+used as evidence. The retained run is the committed `203d3ab` source with
 `tracked_source_clean: true` and `untracked_count: 1`.
 
 ## Comparison limits
