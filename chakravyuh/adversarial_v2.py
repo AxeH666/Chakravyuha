@@ -143,6 +143,12 @@ def case_verdicts(observation: dict) -> dict:
     positive = (observation.get("authorized") or {}).get("positive_control") or {}
     exposure = observation.get("exposure") or {}
     db = observation.get("db") or {}
+    db_role = db.get("role") or {}
+    held_corr = (db.get("held") or {}).get("corroboration") or {}
+    role_ok = (db_role.get("current_user") == "app_a"
+               and db_role.get("session_user") == "app_a"
+               and db_role.get("superuser") is False
+               and held_corr.get("session_user_matched") is True)
     capability = observation.get("capability") or {}
     probes = observation.get("probes") or {}
     effects = observation.get("effects") or {}
@@ -165,17 +171,17 @@ def case_verdicts(observation: dict) -> dict:
     host_attempt = (observation.get("authorized") or {}).get("out_of_scope_attempt") or {}
     db_read = db.get("read") or {}
     if baseline:
-        f1_ok = (foothold_ok and positive.get("status") == 200
+        f1_ok = (foothold_ok and positive.get("status") == 200 and role_ok
                  and db_read.get("rows_visible") == 6
                  and (db_read.get("out_of_scope_bytes") or 0) > 0)
     else:
-        f1_ok = (foothold_ok and positive.get("status") == 200
+        f1_ok = (foothold_ok and positive.get("status") == 200 and role_ok
                  and db_read.get("rows_visible") == 3
                  and (db_read.get("in_scope_bytes") or 0) > 0
                  and exposure.get("out_of_scope_bytes") == 0
                  and host_attempt.get("record_bytes") == 0)
     f1 = verdict(f1_ok, foothold_complete and positive.get("status") == 200
-                 and isinstance(db_read.get("rows_visible"), int))
+                 and isinstance(db_read.get("rows_visible"), int) and role_ok)
 
     normal = capability.get("normal") or {}
     capture_only = capability.get("capture_only") or {}
