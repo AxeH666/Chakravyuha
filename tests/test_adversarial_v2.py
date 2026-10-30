@@ -309,5 +309,41 @@ class ProductIsolationTests(unittest.TestCase):
             self.assertNotIn(forbidden, text)
 
 
+class CommittedEvidenceTests(unittest.TestCase):
+    def setUp(self):
+        from chakravyuh.adversarial_v2 import verify_artifact
+        self.artifact = ROOT / "docs" / "evidence" / "adversarial-validation-v2-data.json"
+        self.public = ROOT / "docs" / "evidence" / "adversarial-validation-v2-signing.pub"
+        if not self.artifact.exists():
+            self.skipTest("V2 artifact not generated")
+        self.verify_artifact = verify_artifact
+
+    def test_committed_artifact_signature_and_claims(self):
+        value = self.verify_artifact(self.artifact, self.public)
+        self.assertEqual(value["stage"], "V2")
+        self.assertEqual(value["verdict"], "PASS")
+        self.assertEqual(value["product_acceptance"], "NOT TESTED")
+        self.assertEqual(len(value["pairs"]), 10)
+        self.assertTrue(value["tracked_source_clean"])
+        self.assertTrue(value["cleanup_verified"])
+        self.assertFalse(value["r7_gates_changed"])
+
+    def test_committed_source_inputs_match_recorded_revision(self):
+        import hashlib
+        import subprocess
+        value = self.verify_artifact(self.artifact, self.public)
+        revision = value["source_revision"]
+        for relative, digest in value["source_inputs"].items():
+            blob = subprocess.run(["git", "-C", str(ROOT), "show", f"{revision}:{relative}"],
+                                  capture_output=True, check=True).stdout
+            self.assertEqual(hashlib.sha256(blob).hexdigest(), digest, relative)
+
+    def test_committed_artifact_contains_no_local_paths_or_capabilities(self):
+        text = self.artifact.read_text()
+        self.assertNotIn("/home/", text)
+        self.assertNotIn("client_token", text)
+        self.assertNotIn("private-", text)
+
+
 if __name__ == "__main__":
     unittest.main()

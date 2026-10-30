@@ -716,6 +716,11 @@ def trial_variant(manifest: dict, variant: str, order: int, seed: str,
     readiness = wait_sibling(manifest, sibling_id)
     require(readiness["ready"], "sibling readiness")
     sibling = container_settings(runtime.ensure_owned(manifest, sibling_id), manifest)
+    published_sibling = dict(sibling)
+    published_sibling["mount_sources"] = [
+        "<state>/" + os.path.relpath(source, manifest["state_dir"])
+        if source.startswith(manifest["state_dir"] + os.sep) else "<external>"
+        for source in sibling["mount_sources"]]
     expected_user = f"{manifest['uid']}:{manifest['gid']}"
     require(sibling["user"] == expected_user, "sibling user")
     require(sibling["read_only"] and sibling["cap_drop_all"] and not sibling["cap_add"], "sibling isolation")
@@ -743,7 +748,7 @@ def trial_variant(manifest: dict, variant: str, order: int, seed: str,
                        "sibling_image": image_digests[SIBLING_IMAGE],
                        "driver_image": image_digests[DRIVER_IMAGE],
                        "sibling_container": sibling_id, "lab_network": network,
-                       "sibling_settings": sibling, "readiness": readiness},
+                       "sibling_settings": published_sibling, "readiness": readiness},
         "authorized": controls["observation"],
         "probes": {}, "capability": {}, "effects": {}, "f6": {},
         "cleanup_verified": False,
