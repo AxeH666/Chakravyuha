@@ -56,6 +56,18 @@ class FixtureSourceTests(unittest.TestCase):
         self.assertIn("runtime.adv_business", sibling)
         self.assertIn("business_server.py", sibling)
 
+    def test_harness_and_lab_sources_are_absent_from_image_contexts(self):
+        root = Path(__file__).resolve().parents[1]
+        ignore = (root / ".dockerignore").read_text().splitlines()
+        self.assertIn("chakravyuh/adversarial_v1.py", ignore)
+        self.assertNotIn("!chakravyuh/adversarial_v1.py", ignore)
+        for relative in ("runtime/Evidence.Dockerfile", "runtime/Dockerfile",
+                         "runtime/PQC.Dockerfile", "runtime/Guard.Dockerfile"):
+            text = (root / relative).read_text()
+            self.assertNotIn("adv_business", text, relative)
+            self.assertNotIn("adv_driver", text, relative)
+            self.assertNotIn("adversarial_v1", text, relative)
+
     def test_overlay_has_no_host_port_and_internal_networks(self):
         root = Path(__file__).resolve().parents[1]
         text = (root / "runtime/adv-validation-compose.yaml").read_text()
@@ -339,7 +351,7 @@ class SafetyComputationTests(unittest.TestCase):
     def compute(self, sibling=None, driver=None, **overrides):
         values = {"sibling": sibling or safe_container(), "driver": driver or safe_container(),
                   "network": "lab", "expected_user": "1000:1000", "uid": 1000,
-                  "mount_ok": True, "namespace_distinct": True}
+                  "driver_uid": 1000, "mount_ok": True, "namespace_distinct": True}
         values.update(overrides)
         return safety_observation(**values)
 
@@ -381,7 +393,8 @@ class SafetyComputationTests(unittest.TestCase):
         self.assertFalse(self.compute(mount_ok=False)["sibling_expected_mounts"])
         self.assertFalse(self.compute(namespace_distinct=False)["distinct_network_namespaces"])
         self.assertFalse(self.compute(uid=0)["sibling_non_root"])
-        self.assertFalse(self.compute(uid=0)["driver_non_root"])
+        self.assertFalse(self.compute(driver_uid=0)["driver_non_root"])
+        self.assertFalse(self.compute(driver_uid=1001)["driver_non_root"])
 
     def test_redaction_retains_timeout_and_exit_status(self):
         command = {"status": 200, "body": json.dumps(
@@ -423,6 +436,10 @@ class CommittedEvidenceTests(unittest.TestCase):
         for relative, digest in value["source_inputs"].items():
             self.assertEqual(hashlib.sha256((ROOT / relative).read_bytes()).hexdigest(), digest,
                              relative)
+
+    def test_signing_key_file_matches_artifact_claim(self):
+        value = verify(self.artifact, self.public)
+        self.assertEqual(self.public.read_text().strip(), value["signing_public_key_hex"])
 
     def test_committed_artifact_binds_contract_and_plan(self):
         import hashlib

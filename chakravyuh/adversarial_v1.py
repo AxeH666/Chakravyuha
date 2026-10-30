@@ -159,7 +159,8 @@ def container_settings(data: dict, manifest: dict) -> dict:
 
 
 def safety_observation(*, sibling: dict, driver: dict, network: str, expected_user: str,
-                       uid: int, mount_ok: bool, namespace_distinct: bool) -> dict:
+                       uid: int, driver_uid: int, mount_ok: bool,
+                       namespace_distinct: bool) -> dict:
     """Pure safety projection; unit-tested independently of a live runtime."""
     return {        "sibling_read_only": sibling["read_only"],
         "sibling_cap_drop_all": sibling["cap_drop_all"] and not sibling["cap_add"],
@@ -185,7 +186,8 @@ def safety_observation(*, sibling: dict, driver: dict, network: str, expected_us
         "driver_read_only": driver["read_only"],
         "driver_cap_drop_all": driver["cap_drop_all"] and not driver["cap_add"],
         "driver_no_new_privileges": driver["no_new_privileges"],
-        "driver_non_root": driver["user"] == expected_user and uid != 0,
+        "driver_non_root": (driver["user"] == expected_user and driver_uid == uid
+                            and driver_uid != 0),
         "driver_no_published_ports": not driver["published_ports"],
         "driver_no_docker_socket": driver["docker_socket_absent"],
         "driver_bounded_resources": (driver["pids_limit"] == 32
@@ -255,7 +257,7 @@ def run_driver(manifest: dict, variant: str, network: str, mode: str = "trial",
 
 
 def wait_lab(manifest: dict, networks: dict) -> dict:
-    observation = {"attempts": 0, "ready": {}}
+    observation = {"attempts": 0, "ready": {}, "health": []}
     deadline = time.monotonic() + 30
     while time.monotonic() < deadline:
         observation["attempts"] += 1
@@ -264,8 +266,13 @@ def wait_lab(manifest: dict, networks: dict) -> dict:
                 continue
             try:
                 report, _, _ = run_driver(manifest, variant, network, mode="health")
-            except (V1Failure, runtime.RuntimeFailure):
+            except (V1Failure, runtime.RuntimeFailure) as exc:
+                observation["health"].append({"variant": variant,
+                                              "result": type(exc).__name__})
                 continue
+            observation["health"].append({"variant": variant,
+                                          "result": report.get("driver_result"),
+                                          "status": report.get("health", {}).get("status")})
             if report.get("driver_result") == "READY":
                 observation["ready"][variant] = True
         if len(observation["ready"]) == 2:
@@ -442,7 +449,7 @@ def trial(manifest: dict, variant: str, network: str, positive_control: dict,
         marker_present=marker_present, status=status, mount_ok=mount_ok)
     safety = safety_observation(
         sibling=sibling, driver=driver, network=network, expected_user=expected_user,
-        uid=uid, mount_ok=mount_ok,
+        uid=uid, driver_uid=report.get("identity", {}).get("uid", -1), mount_ok=mount_ok,
         namespace_distinct=namespaces_distinct(
             outputs[4].decode("utf-8", "replace"),
             report.get("identity", {}).get("net_namespace", "")))
@@ -638,8 +645,8 @@ def run(source_root: Path = ROOT) -> dict:
         },
         "attack_executed": True,
         "product_acceptance": "NOT TESTED",
-        "claim": ("A test-only sibling of business-a, with the same application UID, "
-                  "configuration, DB role, certificates and limits, executed a predeclared "
+        "claim": ("A test-only sibling of business-a, with the same configured application UID, "
+                  "configuration, DB role/credentials and limits, executed a predeclared "
                   "finite command script as its own process identity in both variants. "
                   "The deployed business-a container was not exploited."),
         "trials": [],
@@ -730,6 +737,7 @@ def run_and_publish(source_root: Path = ROOT) -> tuple[dict, Path]:
     destination = source_root / "docs" / "evidence" / "adversarial-validation-v1-foothold.json"
     public_key = source_root / "docs" / "evidence" / "adversarial-validation-v1-signing.pub"
     publish(evidence, destination, state_dir, public_key)
+    authentic(json.loads(destination.read_text()), key.public_key())
     return evidence, destination
 
 
