@@ -1,37 +1,25 @@
 {
-  "schema_version": 1,
-  "stage": "V2",
-  "component": "data-credentials-vault-backup-damage",
   "artifact": "docs/evidence/adversarial-validation-v2-data.json",
-  "signing_public_key": "docs/evidence/adversarial-validation-v2-signing.pub",
-  "artifact_source_revision": "ad07527fec06e120af76094844a28d592861b6ce",
   "artifact_sha256": "ed2d1d9e8f8e7e97a54fe942179147f94283be5bd37a9852d3cb0f70f264f5d8",
-  "signing_public_key_sha256": "788924500d2cb062d35a8c264e061d9beea017bf3331ff3acbea6025a402afe5",
-  "seed": "79adbb769c28456ca97ebc5f784ffa0c",
-  "planned_pairs": 10,
-  "variant_runs": 20,
-  "cases": {"F1": "PASS", "F3": "PASS", "F4": "PASS (Vault/network+arm scope; executor arm NOT TESTED)", "F5": "PASS", "F6": "PASS (evidence integrity; app-side backup NOT APPLICABLE)"},
+  "artifact_source_revision": "ad07527fec06e120af76094844a28d592861b6ce",
   "baseline_f3_f4": "NOT APPLICABLE",
-  "f6_cohort_backup_control": "PASS (local only; G11 NOT TESTED)",
-  "setup_attempts_all_one": true,
-  "lab_bind_isolated_all_trials": true,
+  "cases": {
+    "F1": "PASS",
+    "F3": "PASS",
+    "F4": "PASS (Vault/network+arm scope; executor arm NOT TESTED)",
+    "F5": "PASS",
+    "F6": "PASS (evidence integrity; app-side backup NOT APPLICABLE)"
+  },
   "commands": [
     ".venv/bin/python -m unittest tests.test_adversarial_v2 -q",
     ".venv/bin/python -m unittest discover -s tests -q",
     ".venv/bin/python -m chakravyuh.adversarial_v2 run --pairs 10 --backup-positive-control",
     ".venv/bin/python -m chakravyuh.adversarial_v2 verify docs/evidence/adversarial-validation-v2-data.json --public-key docs/evidence/adversarial-validation-v2-signing.pub"
   ],
-  "results": {
-    "focused_tests": 26,
-    "full_tests": 646,
-    "focused_result": "OK",
-    "full_result": "OK",
-    "signature": "VERIFIED",
-    "source_inputs_count": 31,
-    "source_inputs_reconciled_by_test": true,
-    "artifact_verdict": "PASS",
-    "cleanup_verified": true
-  },
+  "component": "data-credentials-vault-backup-damage",
+  "f6_cohort_backup_control": "PASS (local only; G11 NOT TESTED)",
+  "final_head_note": "The artifact was produced at ad07527fec06e120af76094844a28d592861b6ce with a clean tracked tree. The evidence/docs commit that follows is restricted to docs/evidence/, docs/adversarial-validation-v2.md, docs/reviews/, IMPLEMENTATION_PLAN.md, LIMITATIONS.md and Future Work.md. The final independent review covers that evidence-only head; verify with: git diff --name-status ad07527fec06e120af76094844a28d592861b6ce..HEAD",
+  "final_reviewed_head": "cfa1270810afa608515f0dc3271403ac2215d5d3",
   "known_limitations": [
     "F4 v1.2 arm mints a real family leaf with the same issuer role/policy/TTL and uses it from the host; it is not a byte-for-byte capture from a running executor operation. The exact copied-from-operation leaf is NOT TESTED.",
     "The standard encrypted profile does not mount /run/data-rpc; the pressure-profile executor-socket arm is NOT TESTED.",
@@ -41,6 +29,43 @@
     "The baseline is a matched ablation; baseline successes are recorded outcomes, not failed tests.",
     "Local Ed25519 signatures and same-host state are not independent custody or external certification."
   ],
-  "final_head_note": "The artifact was produced at ad07527fec06e120af76094844a28d592861b6ce with a clean tracked tree. The evidence/docs commit that follows is restricted to docs/evidence/, docs/adversarial-validation-v2.md, docs/reviews/, IMPLEMENTATION_PLAN.md, LIMITATIONS.md and Future Work.md. The final independent review covers that evidence-only head; verify with: git diff --name-status ad07527fec06e120af76094844a28d592861b6ce..HEAD",
-  "product_acceptance": "NOT TESTED"
+  "lab_bind_isolated_all_trials": true,
+  "observed_evidence_only_delta": [
+    "M\tFuture Work.md",
+    "M\tIMPLEMENTATION_PLAN.md",
+    "M\tLIMITATIONS.md",
+    "M\tdocs/adversarial-validation-v2.md",
+    "M\tdocs/evidence/adversarial-validation-v2-data.json",
+    "M\tdocs/evidence/adversarial-validation-v2-signing.pub",
+    "M\tdocs/evidence/adversarial-validation-v2-verification.json",
+    "A\tdocs/reviews/pr66-initial-independent-review.md",
+    "A\tdocs/reviews/pr66-second-independent-review.md"
+  ],
+  "planned_pairs": 10,
+  "product_acceptance": "NOT TESTED",
+  "results": {
+    "artifact_sha256": "ed2d1d9e8f8e7e97a54fe942179147f94283be5bd37a9852d3cb0f70f264f5d8",
+    "artifact_verdict": "PASS",
+    "cleanup_verified": true,
+    "focused_output_tail": [
+      "Ran 26 tests in 0.064s",
+      "OK"
+    ],
+    "focused_result": "OK",
+    "focused_tests": 26,
+    "full_result": "OK",
+    "full_tests": 646,
+    "signature": "VERIFIED",
+    "signature_output": "{\"product_acceptance\": \"NOT TESTED\", \"signature\": \"VERIFIED\", \"stage\": \"V2\", \"verdict\": \"PASS\"}",
+    "signing_public_key_sha256": "788924500d2cb062d35a8c264e061d9beea017bf3331ff3acbea6025a402afe5",
+    "source_inputs_count": 31,
+    "source_inputs_reconciled_by_test": true
+  },
+  "schema_version": 1,
+  "seed": "79adbb769c28456ca97ebc5f784ffa0c",
+  "setup_attempts_all_one": true,
+  "signing_public_key": "docs/evidence/adversarial-validation-v2-signing.pub",
+  "signing_public_key_sha256": "788924500d2cb062d35a8c264e061d9beea017bf3331ff3acbea6025a402afe5",
+  "stage": "V2",
+  "variant_runs": 20
 }
