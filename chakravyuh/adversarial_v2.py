@@ -961,35 +961,50 @@ def run_pair(index: int, seed: str, image_digests: dict, cohort_positive: dict) 
     order = ("protected", "baseline") if index % 2 else ("baseline", "protected")
     pair = {"pair": index, "seed": seed, "order": list(order)}
     for variant in order:
-        project = f"chakravyuh-adv-v2-{variant[0]}{index}-{uuid.uuid4().hex[:6]}"
-        manifest = None
         pair[variant] = {"variant": variant, "order": order.index(variant) + 1, "seed": seed,
-                         "project": project,
                          "source_revision": runtime.run("git", "rev-parse", "HEAD"),
                          "verdict": "INCOMPLETE",
                          "cases": {case: "INCOMPLETE" for case in ("F1", "F3", "F4", "F5", "F6")},
                          "cleanup_verified": False}
-        try:
-            manifest = bootstrap_deployment(project, variant)
-            startup = start_deployment(manifest, variant)
-            pair[variant] = trial_variant(manifest, variant, order.index(variant) + 1, seed,
-                                          image_digests, cohort_positive, startup)
-        except Exception as exc:  # every failure is retained, never swallowed
-            import traceback
-            frame = traceback.extract_tb(exc.__traceback__)[-1]
-            pair[variant].update(
-                verdict="INCOMPLETE",
-                error=type(exc).__name__ + ": " + str(exc)[:120],
-                error_frame=f"{Path(frame.filename).name}:{frame.lineno}")
-        finally:
-            if manifest is not None:
-                verified, errors = cleanup(manifest)
-                pair[variant]["cleanup_verified"] = verified
-                if errors:
-                    pair[variant]["cleanup_errors"] = errors
-                if not verified and pair[variant].get("verdict") == "PASS":
-                    pair[variant]["verdict"] = "INCOMPLETE"
-                    pair[variant]["error"] = "cleanup unverified"
+        setup_errors = []
+        manifest = None
+        for attempt in range(1, 4):
+            project = (f"chakravyuh-adv-v2-{variant[0]}{index}-{attempt}-"
+                       f"{uuid.uuid4().hex[:6]}")
+            pair[variant]["project"] = project
+            try:
+                manifest = bootstrap_deployment(project, variant)
+                startup = start_deployment(manifest, variant)
+                observation = trial_variant(manifest, variant, order.index(variant) + 1, seed,
+                                            image_digests, cohort_positive, startup)
+                observation["setup_attempts"] = attempt
+                observation["setup_errors"] = setup_errors
+                pair[variant] = observation
+                break
+            except Exception as exc:  # every failure is retained, never swallowed
+                import traceback
+                frame = traceback.extract_tb(exc.__traceback__)[-1]
+                setup_errors.append(
+                    {"project": project,
+                     "error": type(exc).__name__ + ": " + str(exc)[:120],
+                     "error_frame": f"{Path(frame.filename).name}:{frame.lineno}"})
+                if manifest is not None:
+                    verified, errors = cleanup(manifest)
+                    if not verified:
+                        setup_errors[-1]["cleanup_errors"] = errors
+                manifest = None
+        if pair[variant].get("verdict") == "INCOMPLETE" and setup_errors:
+            pair[variant]["setup_errors"] = setup_errors
+            pair[variant]["error"] = setup_errors[-1]["error"]
+            pair[variant]["error_frame"] = setup_errors[-1]["error_frame"]
+        if manifest is not None:
+            verified, errors = cleanup(manifest)
+            pair[variant]["cleanup_verified"] = verified
+            if errors:
+                pair[variant]["cleanup_errors"] = errors
+            if not verified and pair[variant].get("verdict") == "PASS":
+                pair[variant]["verdict"] = "INCOMPLETE"
+                pair[variant]["error"] = "cleanup unverified"
     return pair
 
 
