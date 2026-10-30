@@ -34,19 +34,23 @@ cleanup. The deployed `business-a` was not exploited; no product route or
 vulnerability was added. Signed redacted evidence verifies; raw output remains
 under ignored `.local/`. `product_acceptance` and all R7 gates are unchanged.
 See [the V1 record](docs/adversarial-validation-v1.md).
-Adversarial validation V2 — **IMPLEMENTED; COHORT RESULT RECORDED IN THE V2 RECORD.**
+Adversarial validation V2 — **COMPONENT COHORT PASS (10/10 paired trials, 20/20 variant runs, cases F1/F3/F4/F5/F6) at `a6d2eb6`; NOT ACCEPTANCE.**
 V2 extends the V1 sibling for the encrypted path (real `crypto_context`, pooled
 app DB role and external `Policy`) and adds the header-capture/lost-reply step
 plus the closed `runtime/adv_agent.py` action set and its `/lab/agent` route.
 `runtime/adv-v2-compose.yaml` makes the sibling the sole effective `business-a`
-and `baseline-a` backend while keeping product routing/policy unchanged. The
-paired F1/F3/F4/F5/F6 harness runs fresh protected (encrypted + Vault) and
-baseline (matched ablation) deployments, records native process/DB
-corroboration, byte/effect accounting, capability replay, the v1.2 copied-leaf
-arm, and evidence signature/tamper controls, and only publishes a signed artifact
-for a complete PASS cohort. Statuses, counts and retained failures are in
-[the V2 record](docs/adversarial-validation-v2.md); `product_acceptance` remains
-NOT TESTED and no R7 gate changed.
+and `baseline-a` backend while keeping product routing/policy unchanged.
+The clean cohort (`tracked_source_clean: true`) ran fresh protected (encrypted +
+Vault) and baseline (matched ablation) deployments: 830 authorized-scope DB
+bytes and 0 out-of-scope bytes per protected trial versus 387–388 out-of-scope
+bytes in each baseline; consumed/lost-reply capabilities could not be replayed;
+Vault and the executor socket were unreachable from the app while the host exact
+decrypt worked; protected digests were unchanged; evidence signature/tamper
+checks passed 20/20. The copied exact-scope Vault leaf remained replayable for
+≤30 s (accepted v1.2 exposure, 350 bytes/trial), never an original-G08 pass.
+`product_acceptance` remains NOT TESTED, no R7 gate changed, and standard-Linux /
+independent-custody validation remains unavailable. See
+[the V2 record](docs/adversarial-validation-v2.md).
 R4 corrected full resource rerun — **FAIL 83/85** at `95b776f`, 12,000
 completed benchmark requests. A verified live-handle outage returned
 503/unknown without a success claim; one protected customer update returned

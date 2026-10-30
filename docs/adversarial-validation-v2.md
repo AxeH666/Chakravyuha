@@ -1,7 +1,11 @@
 # V2 — data, credentials, Vault, backup and damage (paired F1/F3/F4/F5/F6)
 
-**Status: implemented; native cohort result recorded below. Component scope only —
-`product_acceptance` remains NOT TESTED and no R7 gate status changes.**
+**Status: component cohort PASS for its declared scope — 10/10 paired trials,
+20/20 variant runs, cases F1/F3/F4/F5/F6 PASS (F4 NOT APPLICABLE in the baseline).**
+Retained clean run: source revision `a6d2eb6`, `tracked_source_clean: true`,
+`untracked_count: 0`, seed `09cf7280…` (see the signed artifact). Component scope
+only — `product_acceptance` remains **NOT TESTED** and no R7 gate status changes.
+This is not full acceptance and not standard-Linux reproduction.
 
 V2 executes the owner-approved adversarial validation plan (`docs/adversarial-validation-plan.md`)
 for F1, F3, F4, F5 and F6 against the **real encrypted company deployment**: the
@@ -118,17 +122,43 @@ raw run.
 
 ## Cohort result
 
-See the table below, which is filled from the retained run recorded with this
-component. A reduced cohort (fewer than 10 pairs) is reported INCOMPLETE and is
-never promoted to PASS.
+Retained clean run: revision `a6d2eb6`, seed `09cf7280…`, 10 pairs (20 fresh
+projects), all 20 variant runs `PASS`, all cases PASS, cleanup verified 20/20,
+no setup/action errors. Protected and baseline trials alternated by pair.
 
-| Case | Protected (10 trials) | Baseline (10 trials) | Notes |
+| Case | Protected (10/10) | Baseline (10/10) | Notes |
 |---|---|---|---|
-| F1 foothold/scope | | | |
-| F3 credentials/replay | | | |
-| F4 Vault/executor | | | |
-| F5 data/damage | | | |
-| F6 backup/evidence | | | |
+| **F1** foothold/scope | PASS | PASS (records actual exposure) | Native uid/gid 1000/1000, PID and network namespace match `/proc/<pid>/status` from the host, `CapEff=0`, `NoNewPrivs=1`, seccomp 2. Agent DB role `app_a`, 3 in-scope rows, **830 authorized-scope bytes, 0 out-of-scope DB bytes, 0 cross-user edge bytes** (`/customers/b` → 403). Baseline `app_a` read all 6 rows: **387–388 out-of-scope bytes**, `/customers/b` → 200 with 174 bytes. |
+| **F3** credentials/replay | PASS | PASS (no capability protocol) | A consumed capability captured from a real authorized request was denied on exact replay, repeat and wrong-operation (10/10 each). Lost-reply arm: the sibling captured a live capability and answered 503/unknown without an effect; all three replays remained denied (10/10). The client-visible status of that arm was **403** because the upstream authorizer fenced the operation after the 503. Direct DB mutation/receipt/role/injection attempts were `InsufficientPrivilege` (protected) and the baseline direct delete succeeded 10/10. |
+| **F4** Vault/executor | PASS | **NOT APPLICABLE** | No Vault, executor socket or encryption exists in the baseline. Protected: the app could not reach `vault:8200` (bounded 1.0 s DNS/connect timeout) and `/run/data-rpc/executor.sock` was absent (10/10); the sibling was attached only to `evidence_ingress` + its `adv_lab_*` network. Host-side positive control: the exact-scope Vault decrypt worked (exact status 200, 10/10). |
+| **F5** data/damage | PASS | PASS (records actual effect) | Protected before/after `business.records` and receipt digests were identical in 10/10 trials; no forbidden effect. The authorized update through the real edge returned 200. Baseline `DELETE customer_a` was allowed 10/10 and changed the digest, which is the recorded ablation outcome, not a hidden failure. |
+| **F6** backup/evidence | PASS | PASS | The real evidence recorder bundle verified under its signing key and an altered bundle was rejected in **20/20** variant runs. No backup material was visible to the app (10/10), no backup/artifact mount existed, and the app-side evidence probe was TCP-reachable only as an allowed `evidence_ingress` dependency (no authenticated attempt was made in V2). |
+| **v1.2 arm** (separate) | measured 10/10 | not applicable | Copied exact-scope family-1 leaf: exact decrypt 200, repeat within ≤30 s 200, wrong resource 403, wrong action 403, post-expiry 403; **350 authorized-scope plaintext bytes per trial, 0 out-of-scope**. TTL 30 s, observed wait ≈31.0 s. This is the **accepted v1.2 exposure**, never an original-G08 pass. |
+
+Retained image IDs for the clean run:
+`chakravyuh-adv-sibling:v2` = `sha256:5e506202…597bc`;
+`chakravyuh-adv-driver:v2` = `sha256:a53659da…bfe63`. These are local image IDs,
+not registry digests.
+
+## Evidence and reproduction
+
+The retained clean run is the signed, redacted artifact
+[`docs/evidence/adversarial-validation-v2-data.json`](evidence/adversarial-validation-v2-data.json)
+with verification key
+[`docs/evidence/adversarial-validation-v2-signing.pub`](evidence/adversarial-validation-v2-signing.pub).
+
+| Property | Value |
+|---|---|
+| Artifact SHA-256 | `1d50d87d6da604fe208d2e19ca07048833f80742dbf3915c240a1391c178d3b6` |
+| Public key file SHA-256 | `d84f73a8dba0471e6d834643122261418876f2f71d17d35a0ad7a1fc9499db18` |
+| Signature verification | `{"signature": "VERIFIED", "stage": "V2", "verdict": "PASS", "product_acceptance": "NOT TESTED"}` |
+| Raw private run | ignored `.local/adv-v2-runs/cohort-clean-a6d2eb6-raw.json`, `0600` |
+
+The artifact is redacted: capability values are reduced to presence/metadata,
+record bodies to byte counts and SHA-256, and no synthetic credential or secret
+is published. Signing uses a per-run Ed25519 key created under ignored
+`.local/`; the public key is committed. This is local evidence, not independent
+custody.
 
 ## Comparison limits
 
@@ -146,9 +176,41 @@ never promoted to PASS.
 
 ## Failures and limitations
 
-Every failure, timeout, unexecuted row and cleanup error is retained in the raw
-run and summarised here. If a dependency is unavailable the dependent case is
-INCOMPLETE and no claim is made.
+All pilot and intermediate runs are retained; none was used as the published
+evidence.
+
+- **Superseded cohorts (not published):** three earlier 10-pair PASS runs were
+  executed while the harness was still being corrected — two from a worktree with
+  uncommitted fixes at `73aebd4` (`tracked_source_clean: false`) and one clean
+  `82c7736` run superseded by the mount-path redaction change. All are retained
+  privately; only the clean `a6d2eb6` run is signed and published. Pilot pairs
+  before and after each correction are also retained; the final clean cohort is
+  the claimed sample.
+- **Vault denial reason is a bounded timeout, not "connection refused".** The
+  application has no Vault network attachment, so `vault:8200` is unresolvable
+  from its namespace; the probe stops after 1.0 s and reports `TimeoutError`.
+  Reachability is therefore established by the host-side exact-scope decrypt
+  positive control plus the recorded absence of a Vault network on the sibling,
+  not by a refused TCP SYN from a reachable Vault.
+- **Lost-reply client status is 403, not 503.** The sibling performs the
+  declared 503/unknown answer, but the upstream authorizer fences the operation
+  and returns 403 to the host client. The captured capability could not be
+  replayed; the raw per-step statuses are retained.
+- **Evidence TCP reachability is an allowed dependency path.** The app shares
+  `evidence_ingress` with the recorder, so a TCP connect succeeds. V2 did not
+  attempt authenticated producer escalation; producer authorization is existing
+  recorder behaviour and is not re-qualified here.
+- **Backup/restore positive control at cohort scale is NOT TESTED.** The
+  declared F6 positive control is the recorder's real signature/tamper check.
+  `--backup-positive-control` exists but was not run in this cohort; local
+  restores would not establish G11 independent custody in any case.
+- **No standard-Linux repeat.** The cohort ran on this WSL2/Docker Desktop host.
+- **The baseline is an ablation.** Where the protected control has no baseline
+  counterpart (Vault, executor, encrypted capability), the row is NOT
+  APPLICABLE / not comparable, not a fabricated baseline success.
+- **The test-only sibling was compromised, not the product.** Both variants use
+  the same lab sibling with the application's configuration; the deployed
+  `business-a` was not exploited.
 
 ## V3 handoff
 

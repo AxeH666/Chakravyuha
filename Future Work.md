@@ -1,8 +1,9 @@
-Adversarial validation V1–V10 — **V1 COMPONENT PASS (one paired trial, two variant runs); V2 IMPLEMENTED (native cohort recorded in the V2 record); V3–V10 NOT STARTED**.
+Adversarial validation V1–V10 — **V1 COMPONENT PASS (one paired trial, two variant runs); V2 COMPONENT COHORT PASS (10/10 pairs) at `82c7736`; V3–V10 NOT STARTED**.
 The owner-approved programme in `docs/adversarial-validation-plan.md` completed
 V1 (test-only vulnerable sibling and paired foothold) at `ca78c0c`; V2 extends
-that sibling for the encrypted/Vault path and runs paired F1/F3/F4/F5/F6 trials.
-V7/V8 require exact pinned
+that sibling for the encrypted/Vault path and ran the paired F1/F3/F4/F5/F6
+cohort. V2 is component scope only: no R7 gate, full acceptance, standard-Linux
+or independent-custody claim follows from it. V7/V8 require exact pinned
 Atomic Red Team definitions, Caldera release, images and dependencies, presented
 for owner approval before any install or run. Standard Linux and independent
 custody remain unavailable. No paid DRONA, customer deployment or external
