@@ -34,7 +34,7 @@ cleanup. The deployed `business-a` was not exploited; no product route or
 vulnerability was added. Signed redacted evidence verifies; raw output remains
 under ignored `.local/`. `product_acceptance` and all R7 gates are unchanged.
 See [the V1 record](docs/adversarial-validation-v1.md).
-Adversarial validation V2 — **COMPONENT COHORT PASS (10/10 paired trials, 20/20 variant runs, cases F1/F3/F4/F5/F6) at `ad07527`; NOT ACCEPTANCE.**
+Adversarial validation V2 — **MERGED (PR66, `640dd0b`); COMPONENT COHORT PASS (10/10 paired trials, 20/20 variant runs, cases F1/F3/F4/F5/F6) at `ad07527`; NOT ACCEPTANCE.**
 V2 extends the V1 sibling for the encrypted path (real `crypto_context`, pooled
 app DB role and external `Policy`) and adds the header-capture/lost-reply step
 plus the closed `runtime/adv_agent.py` action set and its `/lab/agent` route.

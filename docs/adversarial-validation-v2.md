@@ -1,6 +1,6 @@
 # V2 — data, credentials, Vault, backup and damage (paired F1/F3/F4/F5/F6)
 
-**Status: component cohort PASS for its declared scope — 10/10 paired trials,
+**Status: MERGED (PR66, merge commit `640dd0b`); component cohort PASS for its declared scope — 10/10 paired trials,
 20/20 variant runs, cases F1/F3/F4/F5/F6 PASS (F4 NOT APPLICABLE in the baseline).**
 Retained clean run: source revision `ad07527`, `tracked_source_clean: true`,
 `untracked_count: 0`, seed `79adbb76…` (see the signed artifact). Component scope
