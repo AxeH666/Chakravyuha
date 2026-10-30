@@ -59,6 +59,15 @@ the merged branch head `f7795be` (docs/evidence/review/ledger-only delta) was
 independently confirmed in
 [the final-head confirmation review](docs/reviews/pr66-final-head-confirmation-review.md)
 without altering V2 evidence.
+Adversarial validation V3 — **IMPLEMENTED; DECLARED COHORT PENDING; NOT ACCEPTANCE.**
+V3 runs F2 (forbidden peer/control-plane/Vault/DNS/direct-IP IPv4+IPv6/host-gateway
+paths) and F7 (decoy-aware direct-core and critical authorization/Vault/network
+cases with DRONA offline) against the real Escape Barrier protected deployment and
+the matched baseline. The V1 lab HTTP entry is denied by the barrier and disabled
+in both variants; the fixed bounded runner (`runtime/adv_runner.py`) executes the
+predeclared plan inside the compromised workload. No product control, threshold,
+Vault guarantee or R7 gate changes. See
+[the V3 record](docs/adversarial-validation-v3.md).
 R4 corrected full resource rerun — **FAIL 83/85** at `95b776f`, 12,000
 completed benchmark requests. A verified live-handle outage returned
 503/unknown without a success claim; one protected customer update returned

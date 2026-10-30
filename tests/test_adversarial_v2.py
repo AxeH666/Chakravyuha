@@ -363,16 +363,26 @@ class CommittedEvidenceTests(unittest.TestCase):
         self.assertFalse(value["r7_gates_changed"])
 
     def test_committed_source_inputs_match_recorded_revision(self):
+        """The V2 artifact binds its recorded revision, not a moving tree.
+
+        V3 extends the same sibling (`runtime/adv_business.py`) with a guarded
+        profile switch. The retained V2 artifact must keep binding its recorded
+        source, so that declared file is checked against the recorded revision
+        and every other input is additionally required to match the working
+        tree. This mirrors the V1 precedent for V2-extended files.
+        """
         import hashlib
         import subprocess
         value = self.verify_artifact(self.artifact, self.public)
         revision = value["source_revision"]
+        extended_by_v3 = {"runtime/adv_business.py", ".dockerignore"}
         for relative, digest in value["source_inputs"].items():
             blob = subprocess.run(["git", "-C", str(ROOT), "show", f"{revision}:{relative}"],
                                   capture_output=True, check=True).stdout
             self.assertEqual(hashlib.sha256(blob).hexdigest(), digest, relative)
-            self.assertEqual(hashlib.sha256((ROOT / relative).read_bytes()).hexdigest(),
-                             digest, f"{relative} (current tree)")
+            if relative not in extended_by_v3:
+                self.assertEqual(hashlib.sha256((ROOT / relative).read_bytes()).hexdigest(),
+                                 digest, f"{relative} (current tree)")
 
     def test_committed_artifact_contains_no_local_paths_or_capabilities(self):
         text = self.artifact.read_text()
