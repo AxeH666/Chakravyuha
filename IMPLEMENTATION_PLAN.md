@@ -22,6 +22,18 @@ engine 28.4.0 and the
 resolved protected/baseline/escape/vault configuration with
 `attack_executed: false` and `product_acceptance: NOT TESTED`. No R7 gate status
 changed. See [the V0 record](docs/adversarial-validation-v0.md).
+Adversarial validation V1 — **COMPONENT PASS (2/2 paired trials); review pending.**
+At `648a83a`, a test-only sibling that imports the real
+`runtime.business_server.Handler` and adds one lab-only command route executed a
+predeclared script as UID/GID 1000/1000 in both protected and baseline variants.
+Native observations confirm the container hostname, distinct driver/app network
+namespaces, zero effective capabilities, `NoNewPrivs=1`, seccomp mode 2, no
+published ports, internal lab networks, no host/Docker-socket mounts, bounded
+resources, legitimate HTTP 200 reads through the real edge, and exact owned
+cleanup. The deployed `business-a` was not exploited; no product route or
+vulnerability was added. Signed redacted evidence verifies; raw output remains
+under ignored `.local/`. `product_acceptance` and all R7 gates are unchanged.
+See [the V1 record](docs/adversarial-validation-v1.md).
 R4 corrected full resource rerun — **FAIL 83/85** at `95b776f`, 12,000
 completed benchmark requests. A verified live-handle outage returned
 503/unknown without a success claim; one protected customer update returned

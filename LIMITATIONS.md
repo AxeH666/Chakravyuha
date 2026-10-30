@@ -1,3 +1,13 @@
+Adversarial validation V1 — **COMPONENT PASS; COMPARISON-SCOPE LIMITS RETAINED**.
+At `648a83a` the test-only sibling executed a predeclared command script as the
+application UID in both variants, with native identity/isolation and cleanup
+verified. The deployed `business-a` was not exploited. The result is one paired
+trial per variant, not the 10-trial F1 cohort; it does not establish cross-scope
+denial, Vault authority, network isolation under the Escape Barrier, persistence,
+revocation, response or recovery. Local signatures are not independent custody
+or standard-Linux reproduction. `product_acceptance` and every R7 gate remain
+unchanged. See [the V1 record](docs/adversarial-validation-v1.md).
+
 Adversarial validation V0 — **CONTRACT FROZEN; NO ATTACK; NOT A GATE PASS**.
 The V0 contract and preflight are retained at code head `434a648` with 49 focused
 and 579 full unit tests. The native preflight observed Docker engine 28.4.0,

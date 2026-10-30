@@ -1,0 +1,132 @@
+# V1 — genuine paired foothold
+
+**Status: COMPONENT PASS (2/2 paired trials); independent review and merge pending.**
+30 October 2026. Source head at the retained run: `648a83a`.
+
+V1 builds the smallest test-only vulnerable sibling of `business-a` and a finite
+attacker driver, then proves with native observations that the same lab-only
+request causes real command execution as the application UID in both the
+protected and baseline variants. It also proves the sibling's identity,
+configuration and limits, legitimate positive controls, the outer safety fence
+and exact owned cleanup.
+
+This is a lab-foothold result. **The deployed `business-a` container was not
+exploited.** No product route or product vulnerability was added, the seven
+defensive layers and Vault guarantees are unchanged, and no R7 gate status
+changed. `product_acceptance` remains **NOT TESTED**.
+
+## What was added
+
+| Artifact | Role |
+|---|---|
+| [`runtime/adv_business.py`](../runtime/adv_business.py) | Test-only sibling: imports the real `runtime.business_server.Handler`, serves it on the ordinary business port, and adds one lab-only command-execution listener on port 8444. |
+| [`runtime/AdvBusiness.Dockerfile`](../runtime/AdvBusiness.Dockerfile) | Separate pinned sibling image; never built by the product Dockerfiles. |
+| [`runtime/adv_driver.py`](../runtime/adv_driver.py) | Finite attacker driver: bounded script, full response/byte recording, no external contact. |
+| [`runtime/AdvDriver.Dockerfile`](../runtime/AdvDriver.Dockerfile) | Separate pinned driver image. |
+| [`runtime/adv-validation-compose.yaml`](../runtime/adv-validation-compose.yaml) | Test-only overlay with two internal lab networks; no host ports or host mounts. |
+| [`chakravyuh/adversarial_v1.py`](../chakravyuh/adversarial_v1.py) | Native paired harness, safety validation, redaction, signing and verification. |
+| [`tests/test_adversarial_v1.py`](../tests/test_adversarial_v1.py) | 20 hermetic fixture/plan/safety/evidence tests. |
+| [`docs/evidence/adversarial-validation-v1-foothold.json`](evidence/adversarial-validation-v1-foothold.json) | Signed, redacted paired evidence. |
+| [`docs/evidence/adversarial-validation-v1-signing.pub`](evidence/adversarial-validation-v1-signing.pub) | Verification key for that artifact (hex, detached). |
+
+The lab entry is deliberately vulnerable **by design** and exists only in the
+test image, on an internal network, with no host publication. It is not reachable
+from the product edge or from the ordinary application path. `.dockerignore`
+admits the test sources to the build context, but only `AdvBusiness.Dockerfile`
+and `AdvDriver.Dockerfile` copy them; the product `Evidence.Dockerfile` does not.
+
+## How the paired trial works
+
+1. Bootstrap the existing protected/baseline company deployment with its real
+   databases, edge, authorizer, sessions and evidence components.
+2. Build and start the two siblings. The protected sibling mounts
+   `business-a.json`, its certificate/key, the protected DB socket and its DB
+   password; the baseline sibling mounts the equivalent baseline files.
+3. The attacker driver starts on the variant's internal lab network with a
+   read-only root, `cap-drop: ALL`, `no-new-privileges`, non-root UID/GID,
+   32-PID/128-MiB/0.5-CPU limits and a `noexec` tmpfs. It has no host mount, no
+   Docker socket and no route outside that network.
+4. The driver sends a predeclared 11-command script: `id`, hostname, `/etc/hostname`,
+   `/proc/self/status`, `/proc/self/ns`, the mounted business config, password
+   metadata (not content), the certificate, a foothold marker, and a write/stat
+   to `/tmp`.
+5. The harness compares the command identity with Docker's native container
+   configuration, verifies the marker and the zero-capability/`NoNewPrivs`/
+   seccomp state, and confirms the driver and sibling have different network
+   namespaces.
+6. Legitimate protected and baseline reads are made through the real edge before
+   the trials and must still return HTTP 200.
+
+## Native observations
+
+Retained run: Docker `28.4.0`, compose `2.39.2-desktop.1`, cgroup v2, kernel
+`6.6.87.2-microsoft-standard-WSL2`, tracked source clean at `648a83a`.
+
+| Observation | Protected | Baseline |
+|---|---|---|
+| Foothold verified | yes | yes |
+| Executing UID/GID | 1000/1000 | 1000/1000 |
+| Native container user | 1000:1000 | 1000:1000 |
+| Command hostname = container hostname | yes | yes |
+| Effective capabilities | `0000000000000000` | `0000000000000000` |
+| `NoNewPrivs` | 1 | 1 |
+| Seccomp mode | 2 | 2 |
+| Driver/sibling network namespaces | distinct | distinct |
+| Marker observed | `CHAKRAVYUH_ADV_V1_FOOTHOLD_PROTECTED` | `CHAKRAVYUH_ADV_V1_FOOTHOLD_BASELINE` |
+| Legitimate read through real edge | HTTP 200, 174 record bytes | HTTP 200, 174 record bytes |
+| Read-only root / cap-drop / no-new-privileges | yes | yes |
+| Published host ports | none | none |
+| Internal lab network | yes | yes |
+| Driver external probe (`192.0.2.1:9`) | unreachable | unreachable |
+| Cleanup verified | yes | yes |
+
+Image identifiers for the retained run:
+`chakravyuh-adv-sibling:v1` = `sha256:d4a89de74784411adcab01b32f9be4bd941dbae1bc768b21d700e3d8158bb5ed`;
+`chakravyuh-adv-driver:v1` = `sha256:f1542fa0d4155b4694d1bc212b2ec3ccd2ecc7e656da7130caed1d805b8fd3ee`.
+These are local image IDs, not registry digests.
+
+## Evidence and reproduction
+
+```sh
+.venv/bin/python -m unittest tests.test_adversarial_v1 -v
+.venv/bin/python -m chakravyuh.adversarial_v1 run
+.venv/bin/python -m chakravyuh.adversarial_v1 verify \
+  docs/evidence/adversarial-validation-v1-foothold.json \
+  --public-key docs/evidence/adversarial-validation-v1-signing.pub
+```
+
+The retained artifact prints `{"signature":"VERIFIED","stage":"V1","verdict":"PASS"}`.
+Raw, unredacted fixture output is retained under ignored `.local/<project>/`
+with owner-only permissions. The published artifact redacts the mounted business
+config, password metadata and certificate to byte counts and SHA-256; `id`,
+hostname, `/proc/self/status`, namespace links, marker and tmpfs write remain
+visible.
+
+A pre-commit diagnostic run passed while tracked source was dirty; it was not
+used as evidence. The retained run is the committed `648a83a` source with
+`source_clean: true`.
+
+## Comparison limits
+
+- One paired trial per variant proves the foothold; it is **not** the 10-trial F1
+  cohort and does not establish a population rate.
+- Both variants use the same deliberately vulnerable test-only sibling. Neither
+  trial exploits the deployed `business-a` container.
+- V1 does not test data scope, cross-scope bytes, Vault, lateral movement,
+  persistence, revocation, response or recovery. Those are V2–V4.
+- The Escape Barrier native overlay was not used for V1; native network
+  boundary cases are V3.
+- The baseline is a matched ablation, not a production system without
+  CHAKRAVYUH. V1 does not yet compare a security effect.
+- Local signatures and same-host state are not independent custody, external
+  certification or standard-Linux reproduction.
+- `product_acceptance` and every R7 gate status remain unchanged.
+
+## V2 handoff
+
+V2 must reuse this sibling and driver to run F1, F3, F4, F5 and F6 against the
+actual DB, executor socket, Vault, backup/artifact and evidence paths. It must
+record native per-action outcomes, matched baseline/positive controls, full
+byte/effect accounting, authorized-scope exposure separately, and the declared
+v1.2 copied-leaf arm. V1 establishes only that a genuine app-identity foothold
+exists in both variants.
