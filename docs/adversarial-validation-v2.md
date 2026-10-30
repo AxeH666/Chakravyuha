@@ -227,6 +227,10 @@ evidence.
   `revocation.post_confirmation_successes` assertion is carried by F9/V4; V2
   measured consumed/lost-reply capability denial but did not revoke a live
   family during F3.
+- **Held-backend corroboration retains a benign query prefix.** The signed
+  artifact records `SELECT pg_sleep($1)` in held-backend corroboration. No
+  secret or customer payload is present, but structural query-text redaction is
+  not complete and is retained as follow-up work.
 - **Signed per-arm wording uses the contract phrase "copied".** The artifact's
   per-arm `classification` string says "copied exact-scope leaf replay" for the
   arm that actually mints a family leaf; the top-level claim and comparison

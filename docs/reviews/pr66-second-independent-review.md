@@ -38,9 +38,9 @@ described as an inference, not an observation.
   revision and the current tree.
 - **N8:** `policy_verdict` is the HTTP status, not an independent OPA verdict; it
   is null in the retained artifact. Correlation IDs are present.
-- **N9:** redaction strips query prefixes from held-backend samples and
-  corroboration; the retained text is benign, but structural redaction should
-  cover all future query text.
+- **N9:** the observed artifact still contains benign `SELECT pg_sleep($1)`
+  query prefixes in held-backend corroboration; structural redaction of query
+  text is not complete and remains future work.
 - **N10:** contract F3's `revocation.post_confirmation_successes` assertion was
   not executed in V2; it is carried by F9/V4.
 - **N11:** all 20 retained setups succeeded on attempt 1; the setup-vs-trial
