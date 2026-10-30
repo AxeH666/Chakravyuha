@@ -1,8 +1,8 @@
 # V3 — network, lateral movement, decoy-aware direct-core and DRONA offline (F2/F7)
 
 **Status: COMPONENT COHORT PASS for its declared scope; V3-B1 and V3-B2
-corrections verified by the independent re-review; exact closing-head
-confirmation pending.** 30 October
+corrections verified; closing-head confirmation PASS at `5f1d1db`; final
+docs-only head confirmation pending before merge.** 30 October
 2026. Retained clean run: source revision `0bfe76e`,
 `tracked_source_clean: true`, `untracked_count: 1` (the owner's `priorities.md`),
 seed `9cd4d9f7…`, 10 paired fresh-reset trials (20 variant runs), all 20 `PASS`,

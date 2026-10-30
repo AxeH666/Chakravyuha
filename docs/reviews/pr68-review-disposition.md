@@ -4,7 +4,9 @@
 **Initial review:** `7cfc2cb` — BLOCKED on V3-B1
 ([record](pr68-initial-independent-review.md)).
 **Remediation source:** `0bfe76e`; cohort rerun and artifact replaced.
-**Status:** fixes complete; full independent re-review of the new head required.
+**Status:** fixes complete; the independent re-review and exact closing-head
+confirmation both passed. Final review:
+[`pr68-final-independent-review.md`](pr68-final-independent-review.md).
 
 | Finding | Disposition |
 |---|---|
@@ -54,5 +56,7 @@
 
 Because the harness, signed artifact and claim changed, the reviewer required a
 **full independent re-review at the new exact head**, not a confirmation-only
-review. The final review record is added after that review; any closing
-docs-only commit requires a confirmation review of its exact head before merge.
+review. That re-review blocked on V3-B2; the failed-setup cleanup was then
+verified empty and the closing head `5f1d1db` passed the exact-head confirmation.
+This record and the ledger closure are the final docs-only head and require
+their own confirmation before merge.

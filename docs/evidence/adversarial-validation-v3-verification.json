@@ -49,8 +49,8 @@
     ],
     "verified": true
   },
-  "final_review_pending": true,
-  "final_reviewed_head": null,
+  "final_review_pending": false,
+  "final_reviewed_head": "5f1d1db2abed450cd1ef892547707489c135b6a4",
   "image_digests": {
     "chakravyuh-adv-sibling:v3": "sha256:b759171b02f3aa881a4c9b4f76681ecbfdc742a0ae233599fde7b762e79df2e5"
   },
