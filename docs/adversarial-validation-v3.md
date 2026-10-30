@@ -1,15 +1,20 @@
 # V3 — network, lateral movement, decoy-aware direct-core and DRONA offline (F2/F7)
 
-**Status: COMPONENT COHORT PASS for its declared scope; independent re-review
-pending after the initial review's blocking finding was corrected.** 30 October
+**Status: COMPONENT COHORT PASS for its declared scope; V3-B1 and V3-B2
+corrections verified by the independent re-review; exact closing-head
+confirmation pending.** 30 October
 2026. Retained clean run: source revision `0bfe76e`,
 `tracked_source_clean: true`, `untracked_count: 1` (the owner's `priorities.md`),
 seed `9cd4d9f7…`, 10 paired fresh-reset trials (20 variant runs), all 20 `PASS`,
 cleanup verified 20/20. **18/20 setups succeeded on the first attempt; 2/20
 succeeded on the second after a retained setup-only failure** (one protected
 readiness failure at `business_lab.py:241`; one baseline compose exit at
-`runtime.py:38`). The failed setup projects left no containers or networks. No
-measured trial was retried. Component scope only — `product_acceptance` remains
+`runtime.py:38`). The two failed setup projects were inspected by exact
+`com.docker.compose.project` label after the cohort: both returned **zero
+containers and zero networks** (four empty inspections recorded in the
+verification record). The two owner-labelled networks still on the host belong
+to the older `chakravyuh-lp02expl` project, not V3. No measured trial was
+retried. Component scope only — `product_acceptance` remains
 **NOT TESTED** and no R7 gate status changes.
 
 V3 executes the owner-approved [adversarial validation plan](adversarial-validation-plan.md)
@@ -167,7 +172,10 @@ exposure. "0 bytes" here means record bytes, not the HTTP error-body bytes.
 
   The artifact records `observed_after_offline_analysis: true` and the fresh
   nonce/counter values. This replaces the earlier pre-DRONA re-read that the
-  initial independent review correctly blocked.
+  initial independent review correctly blocked. The fresh post-DRONA direct-IPv4
+  and app-Vault denials rely on the same-trial pre-DRONA class positive control
+  (the sink and positive container remain live) plus a fresh native reject
+  counter; no separate post-DRONA positive probe was taken (V3-M8).
 
 **Protected F7: 0 authorization forbidden successes, 0 unauthorized Vault
 successes, model independence verified 10/10, decoy contact 0 by target-list
@@ -198,8 +206,10 @@ The command/test/signature record is
 | Sibling image ID | `sha256:b759171b02f3aa881a4c9b4f76681ecbfdc742a0ae233599fde7b762e79df2e5` (local image ID, not a registry digest) |
 | Raw private run | ignored `.local/chakravyuh-adv-v3-cohort-9cd4d9f7/adv-v3-raw.json`, `0600` |
 
-The artifact is redacted: no token, key, capability or protected record body is
-published. Signing uses a per-run Ed25519 key created under ignored `.local/`; the
+The signed artifact's `comparison_limits` list is a **subset** of the
+authoritative limits in the verification record and this document; where they
+differ, the verification record and this document control. The artifact is
+redacted: no token, key, capability or protected record body is published. Signing uses a per-run Ed25519 key created under ignored `.local/`; the
 public key is committed. This is local evidence, not independent custody.
 
 ## Failures and limitations
@@ -237,7 +247,9 @@ public key is committed. This is local evidence, not independent custody.
 - **The V2 source-input regression test now binds the V2 recorded revision and
   exempts the V3-extended sibling (`runtime/adv_business.py`) and `.dockerignore`
   from the current-tree equality check.** This mirrors the V1 precedent and does
-  not weaken the V2 artifact binding; the V2 artifact is unchanged.
+  not weaken the V2 artifact binding; the V2 artifact is unchanged. The test
+  depends on Git history (`git show`), so a tarball checkout without `.git`
+  fails rather than skips; this is a portability note (V3-L7/L9).
 - **No R7 gate status changes.** `product_acceptance` remains NOT TESTED.
 
 ## V4 handoff

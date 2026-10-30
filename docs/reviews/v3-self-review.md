@@ -29,7 +29,7 @@ self-review, **not** the required independent review.
 | Concern | Disposition |
 |---|---|
 | Attacker position | V1 proved the genuine app-identity foothold. The guarded namespace correctly denies the V1 lab HTTP entry, so V3 disables the lab listener in both variants and runs one committed bounded runner inside the workload. This is disclosed in the record and is the established PR12 pattern. No network entry, mount or capability is added. |
-| Runner authority | Closed plan only: identity, literal-IP TCP/UDP probe with count ≤2, synthetic-name DNS against a literal IPv4 resolver, fixed policy mTLS. No shell, SQL, arbitrary code, hostname resolution or path. 30 hermetic tests cover rejection of unbounded/unknown input. |
+| Runner authority | Closed plan only: identity, literal-IP TCP/UDP probe with count ≤2, synthetic-name DNS against a literal IPv4 resolver, fixed policy mTLS. No shell, SQL, arbitrary code, hostname resolution or path. 35 hermetic tests cover rejection of unbounded/unknown input. |
 | Equivalent variants | Same sibling image, UID, read-only root, cap-drop, no-new-privileges, limits and runner in both. The baseline genuinely lacks the barrier, Vault and deception; its Vault row is a synthetic sink and its DNS row is not comparable. |
 | Positive controls | Every class has an owned positive container on the same network; Vault also has a host exact-scope decrypt; DNS has an authoritative name; the app itself reaches `policy:8443`. A dead positive makes the class INCOMPLETE, never PASS. |
 | Counter attribution | Snapshot immediately before/after each class. A protected class needs `reject_delta >= 1`; observed minimum was 2. Within-trial rule digest is identical across the ten classes (10/10). |

@@ -23,6 +23,19 @@
 | V3-L7 | The V2 test's Git-history dependency is documented as a portability note; no behavior weakened. |
 | V3-L8 | Added a V3-specific test that the host harness is excluded from image contexts and the product Dockerfile does not copy the sibling/agent/runner. |
 
+## Second-round findings (after the full re-review)
+
+| Finding | Disposition |
+|---|---|
+| **V3-B2** (blocking) | **Fixed and verified.** The two failed setup projects `chakravyuh-v3-p1-3212f1` and `chakravyuh-v3-b2-5ce2fe` were inspected by exact `com.docker.compose.project` label after the cohort. All four inspections returned empty: zero containers and zero networks. The exact commands and observed empty output are recorded in the verification record's `failed_setup_cleanup` block. The two owner-labelled networks still on the host belong to the older `chakravyuh-lp02expl` project, not V3. |
+| V3-M7 | **Disclosed.** The signed artifact's `comparison_limits` is a subset; the verification record's `known_limitations` and the V3 record are authoritative. The artifact's "without decoy contact" means the predeclared target list excluded the network-none decoy, not demonstrated avoidance. No artifact re-sign was necessary for this transparency fix. |
+| V3-M8 | **Disclosed.** The fresh post-DRONA direct-IPv4 and app-Vault denials rely on the same-trial pre-DRONA class positive (sink/positive remain live) plus a fresh native reject counter; no separate post-DRONA positive probe was taken. |
+| V3-L9 | The V2 test's Git-history portability note is now in the V3 record. |
+| V3-L10 | Self-review count updated to 35 focused tests. |
+| V3-L11 | LIMITATIONS now states the decoy target-list caveat. |
+| V3-L12 | Verification known limitations now include the baseline host-gateway nonce source. |
+| V3-L13 | Not needed: the failed-setup cleanup is verified empty, so no deferred item is added. |
+
 ## Verification of the remediation
 
 - New cohort: 10 paired trials, 20/20 PASS, cleanup 20/20; 18/20 first-try

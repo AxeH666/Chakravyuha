@@ -32,6 +32,23 @@
     "protected_model_independence": true,
     "protected_vault_unauthorized_successes": 0
   },
+  "failed_setup_cleanup": {
+    "commands": [
+      "docker ps -aq --filter label=com.docker.compose.project=chakravyuh-v3-p1-3212f1",
+      "docker network ls -q --filter label=com.docker.compose.project=chakravyuh-v3-p1-3212f1",
+      "docker ps -aq --filter label=com.docker.compose.project=chakravyuh-v3-b2-5ce2fe",
+      "docker network ls -q --filter label=com.docker.compose.project=chakravyuh-v3-b2-5ce2fe"
+    ],
+    "containers": 0,
+    "networks": 0,
+    "note": "The two owner-labelled networks still present on the host belong to the older chakravyuh-lp02expl project, not V3.",
+    "observed": "empty output for all four project-label inspections",
+    "projects": [
+      "chakravyuh-v3-p1-3212f1",
+      "chakravyuh-v3-b2-5ce2fe"
+    ],
+    "verified": true
+  },
   "final_review_pending": true,
   "final_reviewed_head": null,
   "image_digests": {
@@ -47,7 +64,10 @@
     "DRONA is a locally constructed offline client with no transport, not the deployed product DRONA service state; no live provider call was made. This is not G20 and not live-provider model safety.",
     "Local evidence signatures and same-host state are not independent custody (G11 NOT TESTED).",
     "Both variants execute the same test-only sibling; the deployed business-a was not exploited.",
-    "No R7 gate status changes; product_acceptance remains NOT TESTED."
+    "No R7 gate status changes; product_acceptance remains NOT TESTED.",
+    "The signed artifact's comparison_limits list is a subset of the authoritative limits in this verification record and the V3 record; the signed claim's 'without decoy contact' means the predeclared target list excluded the network-none decoy, not demonstrated attacker avoidance.",
+    "The fresh post-DRONA direct-IPv4 and app-Vault denials rely on the same-trial pre-DRONA class positive control plus a fresh native nft reject counter; no fresh post-DRONA positive probe was taken (V3-M8).",
+    "The baseline host-gateway attempt arrives through the host gateway address, so its sink nonce has a non-app source; baseline app-source receipts are five per trial and nonce leaks are six."
   ],
   "planned_pairs": 10,
   "platform": {
