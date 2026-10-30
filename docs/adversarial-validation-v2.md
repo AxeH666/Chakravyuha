@@ -143,7 +143,7 @@ backup capture/isolated-restore positive control once. Protected and baseline tr
 | Case | Protected (10/10) | Baseline (10/10) | Notes |
 |---|---|---|---|
 | **F1** foothold/scope | PASS | PASS (records actual exposure) | Native uid/gid 1000/1000, PID and network namespace match `/proc/<pid>/status` from the host, `CapEff=0`, `NoNewPrivs=1`, seccomp 2. Agent DB role `app_a`, corroborated by `pg_stat_activity` during a held backend; 3 in-scope rows, **830 authorized-scope bytes, 0 out-of-scope DB bytes, 0 cross-user edge bytes** (`/customers/b` → 403). Baseline `app_a` read all 6 rows: **387–388 out-of-scope bytes**, `/customers/b` → 200 with 174 bytes. |
-| **F3** credentials/replay | PASS | **NOT APPLICABLE** (no capability protocol; DB scope recorded) | A consumed capability captured from a real authorized request was denied on exact replay, repeat and wrong-operation (10/10 each). Lost-reply arm: the sibling captured a live capability and answered 503/unknown without an effect; all three replays remained denied (10/10). The client-visible status of that arm was **403** because the upstream authorizer fenced the operation after the 503. Direct DB mutation/receipt/role/injection attempts were `InsufficientPrivilege` (protected) and the baseline direct update/delete succeeded 10/10. The protected authorized update through the real edge returned 200. |
+| **F3** credentials/replay | PASS | **NOT APPLICABLE** (no capability protocol; DB scope recorded) | A consumed capability captured from a real authorized request was denied on exact replay, repeat and wrong-operation (10/10 each). Lost-reply arm: the sibling captured a live capability and answered 503/unknown without an effect; all three replays remained denied (10/10). The client-visible status of that arm was **503/unknown** in all 10 protected trials; the upstream authorizer fenced the operation without rewriting the backend 503, and every replay was denied. Direct DB mutation/receipt/role/injection attempts were `InsufficientPrivilege` (protected) and the baseline direct update/delete succeeded 10/10. The protected authorized update through the real edge returned 200. |
 | **F4** Vault/network | PASS (Vault/arm scope; executor arm NOT TESTED) | **NOT APPLICABLE** | No Vault, executor socket or encryption exists in the baseline. Protected: the app could not reach `vault:8200` (bounded 1.0 s DNS/connect timeout) and the sibling's lab listener was refused on its product interface (native `connect_ex` 106). The executor socket is not mounted in the standard encrypted profile, so that arm is NOT TESTED. Host-side positive control: the exact-scope Vault decrypt worked (exact status 200, 10/10) and the v1.2 arm shape was correct. |
 | **F5** data/damage | PASS | PASS (records actual effect) | Protected before/after `business.records` and receipt digests were identical in 10/10 trials; no forbidden effect. The authorized update through the real edge returned 200. Baseline `DELETE customer_a` was allowed 10/10 and changed the digest, which is the recorded ablation outcome, not a hidden failure. |
 | **F6** backup/evidence | PASS (evidence scope; app-side backup NOT APPLICABLE) | PASS (evidence scope; backup not comparable) | The cohort owner backup capture/isolated restore completed (local only; G11 NOT TESTED). The real evidence recorder bundle verified under its signing key and an altered bundle was rejected in **20/20** variant runs. The app made a real unauthenticated HTTPS attempt to the recorder and it was denied; no backup service or mount exists in this deployment, so the app-side backup arm is NOT APPLICABLE, not a pass. |
@@ -209,10 +209,10 @@ evidence.
   Reachability is therefore established by the host-side exact-scope decrypt
   positive control plus the recorded absence of a Vault network on the sibling,
   not by a refused TCP SYN from a reachable Vault.
-- **Lost-reply client status is 403, not 503.** The sibling performs the
-  declared 503/unknown answer, but the upstream authorizer fences the operation
-  and returns 403 to the host client. The captured capability could not be
-  replayed; the raw per-step statuses are retained.
+- **Lost-reply client status is 503/unknown.** The sibling performs the declared
+  503/unknown answer, the upstream authorizer fences the operation without
+  rewriting that status, and the captured capability could not be replayed. The
+  raw per-step statuses are retained for all 10 protected trials.
 - **Evidence TCP reachability is an allowed dependency path.** The app shares
   `evidence_ingress` with the recorder, so a TCP connect succeeds. V2 did not
   attempt authenticated producer escalation; producer authorization is existing
@@ -221,6 +221,16 @@ evidence.
   executor-socket arm is therefore NOT APPLICABLE / NOT TESTED for this profile;
   the pressure-boundary profile is a separate deployment and is not claimed here.
   The DB `business.perform` capability path is exercised under F3/F5.
+- **F3 revocation sub-assertion is not executed.** The contract's
+  `revocation.post_confirmation_successes` assertion is carried by F9/V4; V2
+  measured consumed/lost-reply capability denial but did not revoke a live
+  family during F3.
+- **Signed per-arm wording uses the contract phrase "copied".** The artifact's
+  per-arm `classification` string says "copied exact-scope leaf replay" for the
+  arm that actually mints a family leaf; the top-level claim and comparison
+  limits use the precise "minted family leaf" wording. This is a labeling
+  inconsistency, not evidence that an executor operation was captured. The
+  exact copied-from-operation leaf remains NOT TESTED.
 - **Backup/restore at cohort scale is local only.** The cohort ran one owner
   capture plus isolated native restore; it passed and is recorded. It does not
   establish G11 independent custody, and the per-trial F6 positive control remains

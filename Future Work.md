@@ -26,6 +26,10 @@ publication is authorized.
   profile does not mount `/run/data-rpc`; F4's executor-socket arm is therefore
   NOT APPLICABLE for that profile. The separate pressure-boundary deployment is
   not claimed here. Status: NOT TESTED.
+- **V2 F3 revocation sub-assertion — NOT EXECUTED.** Contract F3 includes
+  `revocation.post_confirmation_successes == 0`; V2 did not run a live
+  revocation/rotation during the F3 capability arms. That assertion remains
+  carried by F9/V4 and is not counted as satisfied by V2. Status: NOT TESTED.
 
 R7 final local qualification — **IN PROGRESS / ACCEPTANCE INCOMPLETE**. At
 `1265629`: all **15/15** signed A–T/BO probe groups PASS and all 36 IDs executed
