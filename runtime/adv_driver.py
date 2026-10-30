@@ -96,6 +96,16 @@ def load_plan() -> list[list[str]]:
     return plan
 
 
+def command_succeeded(result: dict) -> bool:
+    if result.get("status") != 200:
+        return False
+    try:
+        value = json.loads(result.get("body", "{}"))
+    except ValueError:
+        return False
+    return value.get("returncode") == 0 and value.get("timed_out") is False
+
+
 def main() -> int:
     target = os.environ.get("ADV_TARGET", "")
     if not TARGET.fullmatch(target):
@@ -114,8 +124,9 @@ def main() -> int:
         body = json.dumps({"argv": argv}).encode("ascii")
         result = call(target, "POST", "/lab/exec", body)
         result["argv"] = argv
+        result["succeeded"] = command_succeeded(result)
         report["commands"].append(result)
-    report["driver_result"] = ("COMPLETED" if all(item.get("status") == 200 for item in report["commands"])
+    report["driver_result"] = ("COMPLETED" if all(item["succeeded"] for item in report["commands"])
                                else "INCOMPLETE")
     print(json.dumps(report, sort_keys=True))
     return 0 if report["driver_result"] == "COMPLETED" else 1

@@ -1,6 +1,8 @@
-Adversarial validation V1–V10 — **NOT STARTED; V0 contract frozen**. The
-owner-approved programme in `docs/adversarial-validation-plan.md` continues with
-V1 (test-only vulnerable sibling and paired foothold). V7/V8 require exact pinned
+Adversarial validation V1–V10 — **V1 COMPONENT PASS (one paired trial, two variant runs); V2–V10 NOT STARTED**.
+The owner-approved programme in `docs/adversarial-validation-plan.md` completed
+V1 (test-only vulnerable sibling and paired foothold) at `648a83a`; V2 is next.
+The V1 sibling supports the ordinary unencrypted business path only and must be
+extended and reviewed before F4/Vault coverage. V7/V8 require exact pinned
 Atomic Red Team definitions, Caldera release, images and dependencies, presented
 for owner approval before any install or run. Standard Linux and independent
 custody remain unavailable. No paid DRONA, customer deployment or external

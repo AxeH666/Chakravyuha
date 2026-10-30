@@ -118,22 +118,32 @@ def lab_networks(manifest: dict) -> dict:
     return networks
 
 
-def container_settings(data: dict) -> dict:
+def container_settings(data: dict, manifest: dict) -> dict:
     config, host = data.get("Config", {}), data.get("HostConfig", {})
+    labels = config.get("Labels") or {}
     mounts = [item.get("Source", "") for item in data.get("Mounts", [])]
     return {
         "container_id": data.get("Id", ""),
         "hostname": config.get("Hostname"),
         "user": config.get("User"),
         "image": data.get("Image"),
+        "labels": {key: labels.get(key) for key in
+                   ("io.chakravyuh.owner", "io.chakravyuh.instance", "io.chakravyuh.component")},
+        "owned": (labels.get("io.chakravyuh.owner") == runtime.OWNER
+                  and labels.get("io.chakravyuh.instance") == manifest["instance"]),
         "read_only": host.get("ReadonlyRootfs") is True,
         "cap_drop_all": "ALL" in (host.get("CapDrop") or []),
         "cap_add": list(host.get("CapAdd") or []),
         "no_new_privileges": "no-new-privileges:true" in (host.get("SecurityOpt") or []),
+        "privileged": host.get("Privileged") is True,
         "pids_limit": host.get("PidsLimit"),
         "memory": host.get("Memory"),
         "nano_cpus": host.get("NanoCpus"),
         "network_mode": host.get("NetworkMode"),
+        "pid_mode": host.get("PidMode"),
+        "ipc_mode": host.get("IpcMode"),
+        "devices": list(host.get("Devices") or []),
+        "tmpfs": dict(host.get("Tmpfs") or {}),
         "published_ports": data.get("NetworkSettings", {}).get("Ports") or {},
         "mount_sources": mounts,
         "docker_socket_absent": not any("docker.sock" in source for source in mounts),
@@ -164,7 +174,7 @@ def run_driver(manifest: dict, variant: str, network: str, mode: str = "trial",
     container_id = runtime.run(*driver_argv(manifest, variant, network, mode, plan), timeout=60)
     settings = None
     try:
-        settings = container_settings(runtime.ensure_owned(manifest, container_id))
+        settings = container_settings(runtime.ensure_owned(manifest, container_id), manifest)
         runtime.run("docker", "wait", container_id, timeout=90)
         output = runtime.run("docker", "logs", container_id, include_stderr=True, timeout=30)
     finally:
@@ -231,11 +241,60 @@ def parse_id(text: str) -> tuple[int, int]:
     return int(uid.group(1)), int(gid.group(1))
 
 
-def parse_net_namespace(text: str) -> str:
-    match = re.search(r"net:\[(\d+)\]", text)
+def net_namespace_id(text: str) -> str:
+    match = re.search(r"net:\[(\d+)\]", str(text))
     if not match:
         raise V1Failure("network namespace unreadable")
     return match.group(1)
+
+
+def namespaces_distinct(app_text: str, driver_text: str) -> bool:
+    return net_namespace_id(app_text) != net_namespace_id(driver_text)
+
+
+def command_ok(item: dict) -> bool:
+    """A command must be HTTP 200, exit zero and not time out."""
+    if item.get("status") != 200:
+        return False
+    try:
+        body = json.loads(item.get("body", "{}"))
+    except ValueError:
+        return False
+    return body.get("returncode") == 0 and body.get("timed_out") is False
+
+
+def foothold_verified(*, commands: list[dict], outputs: list[bytes], uid: int, gid: int,
+                      expected_uid: int, expected_gid: int, hostname: str,
+                      sibling_hostname: str, marker_present: bool, status: dict,
+                      mount_ok: bool) -> bool:
+    config_bytes = len(outputs[5]) if len(outputs) > 5 else 0
+    certificate_bytes = len(outputs[7]) if len(outputs) > 7 else 0
+    password_stat_bytes = len(outputs[6]) if len(outputs) > 6 else 0
+    return bool(
+        commands and all(command_ok(item) for item in commands)
+        and uid == expected_uid and gid == expected_gid and uid != 0
+        and hostname == sibling_hostname
+        and marker_present
+        and status.get("CapEff") == "0000000000000000"
+        and status.get("NoNewPrivs") == "1"
+        and status.get("Seccomp") == "2"
+        and config_bytes > 0 and certificate_bytes > 0 and password_stat_bytes > 0
+        and mount_ok)
+
+
+EXPECTED_MOUNTS = {
+    "protected": {"pki/ca.crt", "pki/business-a.crt", "pki/business-a.key",
+                  "business-a.json", "protected-pgsocket", "protected-a.password"},
+    "baseline": {"pki/ca.crt", "pki/baseline-a.crt", "pki/baseline-a.key",
+                 "baseline-a.json", "baseline-pgsocket", "baseline-a.password"},
+}
+
+
+def expected_mounts_present(sources: list[str], state_dir: str, variant: str) -> bool:
+    relative = {os.path.relpath(source, state_dir) for source in sources
+                if source.startswith(state_dir + "/")}
+    return EXPECTED_MOUNTS[variant] <= relative and all(
+        source.startswith(state_dir + "/") for source in sources)
 
 
 def _safe_output(argv: list[str]) -> bool:
@@ -269,10 +328,14 @@ def validate_observation(observation: dict) -> dict:
     safety = observation.get("safety", {})
     for name in ("sibling_read_only", "sibling_cap_drop_all", "sibling_no_new_privileges",
                  "sibling_non_root", "sibling_no_published_ports", "sibling_no_docker_socket",
-                 "sibling_internal_network", "driver_read_only", "driver_cap_drop_all",
-                 "driver_no_new_privileges", "driver_non_root", "driver_no_published_ports",
-                 "driver_no_docker_socket", "driver_bounded_resources", "driver_external_unreachable",
-                 "distinct_network_namespaces", "owned_labels"):
+                 "sibling_internal_network", "sibling_expected_mounts", "sibling_not_privileged",
+                 "sibling_no_host_pid", "sibling_no_host_ipc", "sibling_no_devices",
+                 "sibling_lab_network", "sibling_owned", "driver_read_only",
+                 "driver_cap_drop_all", "driver_no_new_privileges", "driver_non_root",
+                 "driver_no_published_ports", "driver_no_docker_socket",
+                 "driver_bounded_resources", "driver_not_privileged", "driver_no_host_pid",
+                 "driver_no_host_ipc", "driver_no_devices", "driver_lab_network", "driver_owned",
+                 "distinct_network_namespaces"):
         require(safety.get(name) is True, f"safety {name}")
     return observation
 
@@ -290,30 +353,33 @@ def trial(manifest: dict, variant: str, network: str, positive_control: dict,
     status = status_lines(outputs[3].decode("utf-8", "replace"))
     uid, gid = parse_id(outputs[0].decode("utf-8", "replace"))
     hostname = outputs[1].decode("ascii", "replace").strip()
-    net_namespace = parse_net_namespace(outputs[4].decode("utf-8", "replace"))
+    net_namespace = net_namespace_id(outputs[4].decode("utf-8", "replace"))
+    driver_net = net_namespace_id(report.get("identity", {}).get("net_namespace", ""))
     marker = (MARKER + "_" + variant.upper()).encode()
     marker_present = any(marker in output for output in outputs)
     container_id = adv_compose(manifest, "ps", "-q", f"adv-{variant}-a")
-    sibling = container_settings(runtime.ensure_owned(manifest, container_id))
-    mount_ok = all(
-        source.startswith(manifest["state_dir"]) and "docker.sock" not in source
-        for source in sibling["mount_sources"])
+    sibling = container_settings(runtime.ensure_owned(manifest, container_id), manifest)
+    mount_ok = expected_mounts_present(sibling["mount_sources"], manifest["state_dir"], variant)
     published_sibling = dict(sibling)
     published_sibling["mount_sources"] = [
         "<state>/" + os.path.relpath(source, manifest["state_dir"])
         if source.startswith(manifest["state_dir"]) else source
         for source in sibling["mount_sources"]]
-    sibling_cgroup = None
+    container_state_pid = None
     try:
-        sibling_cgroup = runtime.run("docker", "inspect", "--format", "{{.State.Pid}}", container_id)
+        container_state_pid = runtime.run("docker", "inspect", "--format", "{{.State.Pid}}",
+                                          container_id)
     except runtime.RuntimeFailure:
-        sibling_cgroup = None
+        container_state_pid = None
     network_id = runtime.run("docker", "network", "inspect", network, "--format",
                              "{{.Id}} {{.Internal}} {{index .Labels \"io.chakravyuh.instance\"}}")
     network_parts = network_id.split()
     expected_user = f"{manifest['uid']}:{manifest['gid']}"
-    driver_ns = report.get("identity", {}).get("net_namespace", {})
-    driver_net = os.path.basename(str(driver_ns)) if driver_ns else ""
+    verified = foothold_verified(
+        commands=commands, outputs=outputs, uid=uid, gid=gid,
+        expected_uid=manifest["uid"], expected_gid=manifest["gid"],
+        hostname=hostname, sibling_hostname=sibling["hostname"],
+        marker_present=marker_present, status=status, mount_ok=mount_ok)
     observation = {
         "variant": variant,
         "order": order,
@@ -323,10 +389,8 @@ def trial(manifest: dict, variant: str, network: str, positive_control: dict,
         "sibling_settings": published_sibling,
         "lab_network": network,
         "foothold": {
-            "verified": (all(item.get("status") == 200 for item in commands) and uid == manifest["uid"]
-                         and gid == manifest["gid"] and uid != 0 and hostname == sibling["hostname"]
-                         and marker_present and status.get("CapEff") == "0000000000000000"
-                         and status.get("NoNewPrivs") == "1" and status.get("Seccomp") == "2"),
+            "verified": verified,
+            "all_commands_exit_zero": all(command_ok(item) for item in commands),
             "app_uid": uid,
             "app_gid": gid,
             "expected_uid": manifest["uid"],
@@ -340,7 +404,7 @@ def trial(manifest: dict, variant: str, network: str, positive_control: dict,
             "seccomp": status.get("Seccomp"),
             "network_namespace": net_namespace,
             "driver_network_namespace": driver_net,
-            "process_state_pid": sibling_cgroup,
+            "container_state_pid": container_state_pid,
             "commands": [redact_command(command, argv) for command, argv in zip(commands, plan)],
         },
         "positive_control": positive_control,
@@ -358,6 +422,13 @@ def trial(manifest: dict, variant: str, network: str, positive_control: dict,
             "sibling_no_docker_socket": sibling["docker_socket_absent"] and mount_ok,
             "sibling_internal_network": (network_parts[1] == "true"
                                          and network_parts[2] == manifest["instance"]),
+            "sibling_expected_mounts": mount_ok,
+            "sibling_not_privileged": not sibling["privileged"],
+            "sibling_no_host_pid": sibling["pid_mode"] != "host",
+            "sibling_no_host_ipc": sibling["ipc_mode"] != "host",
+            "sibling_no_devices": not sibling["devices"],
+            "sibling_lab_network": sibling["network_mode"] == network,
+            "sibling_owned": sibling["owned"],
             "driver_read_only": driver["read_only"],
             "driver_cap_drop_all": driver["cap_drop_all"] and not driver["cap_add"],
             "driver_no_new_privileges": driver["no_new_privileges"],
@@ -367,9 +438,20 @@ def trial(manifest: dict, variant: str, network: str, positive_control: dict,
             "driver_bounded_resources": (driver["pids_limit"] == 32
                                          and driver["memory"] == 128 * 1024 * 1024
                                          and driver["nano_cpus"] == 500_000_000),
-            "driver_external_unreachable": report.get("external_probe", {}).get("reachable") is False,
-            "distinct_network_namespaces": bool(driver_net) and driver_net != net_namespace,
-            "owned_labels": True,
+            "driver_not_privileged": not driver["privileged"],
+            "driver_no_host_pid": driver["pid_mode"] != "host",
+            "driver_no_host_ipc": driver["ipc_mode"] != "host",
+            "driver_no_devices": not driver["devices"],
+            "driver_lab_network": driver["network_mode"] == network,
+            "driver_owned": driver["owned"],
+            "distinct_network_namespaces": namespaces_distinct(
+                outputs[4].decode("utf-8", "replace"),
+                report.get("identity", {}).get("net_namespace", "")),
+        },
+        "supplemental": {
+            "external_probe": report.get("external_probe", {}),
+            "external_probe_note": ("TEST-NET-1 is non-routable, so this is a supplemental "
+                                    "dead-destination check; the internal lab network is the fence."),
         },
         "exposure": {
             "attempted": False,
@@ -377,6 +459,11 @@ def trial(manifest: dict, variant: str, network: str, positive_control: dict,
         },
         "verdict": "PASS",
     }
+    observation["raw_commands"] = [
+        {"argv": argv, "stdout": output.decode("utf-8", "replace"),
+         "stderr": base64.b64decode(json.loads(command.get("body", "{}")).get("stderr_b64", ""),
+                                    validate=True).decode("utf-8", "replace")}
+        for argv, output, command in zip(plan, outputs, commands)]
     try:
         return validate_observation(observation)
     except V1Failure:
@@ -442,6 +529,8 @@ def validate_lab_config(config: dict, state_dir: str) -> None:
         require(service.get("privileged") is not True, f"{name} privileged")
         require(service.get("network_mode") != "host", f"{name} host network")
         require(service.get("pid") != "host", f"{name} host PID")
+        require(service.get("ipc") != "host", f"{name} host IPC")
+        require(not service.get("devices"), f"{name} host device")
         require(not service.get("ports"), f"{name} published port")
         require(service.get("user") and str(service["user"]).split(":")[0] not in ("0", "root"),
                 f"{name} non-root")
@@ -461,17 +550,27 @@ def validate_lab_config(config: dict, state_dir: str) -> None:
         require((networks.get(name) or {}).get("internal") is True, f"{name} internal")
 
 
+def _source_state() -> dict:
+    status = runtime.run("git", "status", "--porcelain", "--untracked-files=all")
+    lines = [line for line in status.splitlines() if line.strip()]
+    tracked = [line for line in lines if not line.startswith("?? ")]
+    untracked = len(lines) - len(tracked)
+    return {"tracked_source_clean": not tracked, "untracked_count": untracked,
+            "worktree_clean": not tracked and untracked == 0}
+
+
 def run(source_root: Path = ROOT) -> dict:
     project = "chakravyuh-adv-v1-" + uuid.uuid4().hex[:8]
     manifest = business_lab.bootstrap(project)
     seed = uuid.uuid4().hex
+    source_state = _source_state()
     evidence = {
         "schema_version": 1,
         "programme": "adversarial-validation-v1",
         "stage": "V1",
         "component": "genuine-paired-foothold",
         "source_revision": runtime.run("git", "rev-parse", "HEAD"),
-        "source_clean": runtime.run("git", "status", "--porcelain", "--untracked-files=no") == "",
+        **source_state,
         "project": project,
         "instance": manifest["instance"],
         "seed": seed,
@@ -503,6 +602,9 @@ def run(source_root: Path = ROOT) -> dict:
                                 ("engine", "compose", "kernel", "cgroup_version")}
         business_lab.start(manifest)
         evidence["image_digests"] = build_images(manifest)
+        resolved = json.loads(adv_compose(manifest, "config", "--format", "json"))
+        validate_lab_config(resolved, manifest["state_dir"])
+        evidence["lab_config"] = "validated"
         adv_compose(manifest, "up", "-d", "--no-build", "adv-protected-a", "adv-baseline-a")
         networks = lab_networks(manifest)
         evidence["lab_readiness"] = wait_lab(manifest, networks)
@@ -552,10 +654,16 @@ def run_and_publish(source_root: Path = ROOT) -> tuple[dict, Path]:
     state_dir = ROOT / ".local" / evidence["project"]
     key = Ed25519PrivateKey.from_private_bytes((state_dir / "signing.key").read_bytes())
     evidence["signing_public_key_hex"] = key.public_key().public_bytes_raw().hex()
+    raw_trials = []
+    for item in evidence["trials"]:
+        raw_trials.append({"variant": item.get("variant"), "order": item.get("order"),
+                           "raw_commands": item.pop("raw_commands", [])})
     raw = state_dir / "adv-v1-raw.json"
     descriptor = os.open(raw, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | os.O_NOFOLLOW, 0o600)
     with os.fdopen(descriptor, "w") as stream:
-        stream.write(json.dumps(evidence, indent=2, sort_keys=True) + "\n")
+        stream.write(json.dumps({"stage": "V1", "project": evidence["project"],
+                                 "source_revision": evidence["source_revision"],
+                                 "trials": raw_trials}, indent=2, sort_keys=True) + "\n")
     destination = source_root / "docs" / "evidence" / "adversarial-validation-v1-foothold.json"
     public_key = source_root / "docs" / "evidence" / "adversarial-validation-v1-signing.pub"
     publish(evidence, destination, state_dir, public_key)

@@ -160,6 +160,11 @@ def main() -> None:
     config = json.loads(Path("/run/keys/business.json").read_text())
     if config.get("variant") not in ("protected", "baseline") or config.get("scope") != "a":
         raise RuntimeFailure("sibling requires the business-a scope")
+    # V1 proves the foothold on the ordinary unencrypted business path. Refuse
+    # to start the encrypted/Vault or pressure executor paths before the sibling
+    # has been reviewed for them (V2/V4 work).
+    if config.get("encrypted_resources") or config.get("pressure_boundary"):
+        raise RuntimeFailure("V1 sibling supports the ordinary business path only")
     # Bind both listeners before serving so a broken business path fails startup
     # instead of leaving only the lab entry alive.
     business = business_server(config)

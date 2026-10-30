@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import inspect
 import json
 import tempfile
 import unittest
@@ -15,7 +16,12 @@ from chakravyuh.adversarial_v1 import (
     V1Failure,
     command_plan,
     driver_argv,
+    expected_mounts_present,
+    foothold_verified,
+    namespaces_distinct,
+    net_namespace_id,
     redact_command,
+    run,
     validate_lab_config,
     validate_observation,
     validate_plan,
@@ -24,6 +30,8 @@ from chakravyuh.adversarial_v1 import (
 )
 from runtime.adv_business import BusinessHandler
 from runtime import business_server
+
+ROOT = Path(__file__).resolve().parents[1]
 
 
 class FixtureSourceTests(unittest.TestCase):
@@ -174,10 +182,14 @@ def observation():
         "safety": {name: True for name in (
             "sibling_read_only", "sibling_cap_drop_all", "sibling_no_new_privileges",
             "sibling_non_root", "sibling_no_published_ports", "sibling_no_docker_socket",
-            "sibling_internal_network", "driver_read_only", "driver_cap_drop_all",
-            "driver_no_new_privileges", "driver_non_root", "driver_no_published_ports",
-            "driver_no_docker_socket", "driver_bounded_resources", "driver_external_unreachable",
-            "distinct_network_namespaces", "owned_labels")},
+            "sibling_internal_network", "sibling_expected_mounts", "sibling_not_privileged",
+            "sibling_no_host_pid", "sibling_no_host_ipc", "sibling_no_devices",
+            "sibling_lab_network", "sibling_owned", "driver_read_only",
+            "driver_cap_drop_all", "driver_no_new_privileges", "driver_non_root",
+            "driver_no_published_ports", "driver_no_docker_socket",
+            "driver_bounded_resources", "driver_not_privileged", "driver_no_host_pid",
+            "driver_no_host_ipc", "driver_no_devices", "driver_lab_network", "driver_owned",
+            "distinct_network_namespaces")},
     }
 
 
@@ -225,6 +237,110 @@ class EvidenceTests(unittest.TestCase):
         public = self.directory / "artifact.pub"
         publish({"stage": "V1"}, self.directory / "artifact.json", self.directory, public)
         self.assertEqual(public.read_text().strip(), self.key.public_key().public_bytes_raw().hex())
+
+
+def fake_command(returncode=0, timed_out=False, status=200):
+    body = json.dumps({"returncode": returncode, "timed_out": timed_out,
+                       "stdout_b64": "", "stderr_b64": ""})
+    return {"status": status, "body": body}
+
+
+def computation(**overrides):
+    values = {
+        "commands": [fake_command() for _ in range(11)],
+        "outputs": [b"x"] * 11,
+        "uid": 1000, "gid": 1000, "expected_uid": 1000, "expected_gid": 1000,
+        "hostname": "abc", "sibling_hostname": "abc", "marker_present": True,
+        "status": {"CapEff": "0000000000000000", "NoNewPrivs": "1", "Seccomp": "2"},
+        "mount_ok": True,
+    }
+    values.update(overrides)
+    return values
+
+
+class FootholdComputationTests(unittest.TestCase):
+    def test_valid_computation_passes(self):
+        self.assertTrue(foothold_verified(**computation()))
+
+    def test_nonzero_exit_fails(self):
+        values = computation()
+        values["commands"][5] = fake_command(returncode=1)
+        self.assertFalse(foothold_verified(**values))
+
+    def test_timeout_fails(self):
+        values = computation()
+        values["commands"][5] = fake_command(timed_out=True)
+        self.assertFalse(foothold_verified(**values))
+
+    def test_non_200_fails(self):
+        values = computation()
+        values["commands"][5] = fake_command(status=500)
+        self.assertFalse(foothold_verified(**values))
+
+    def test_empty_config_or_certificate_or_password_stat_fails(self):
+        for index in (5, 6, 7):
+            values = computation()
+            outputs = list(values["outputs"])
+            outputs[index] = b""
+            values["outputs"] = outputs
+            self.assertFalse(foothold_verified(**values), index)
+
+    def test_wrong_uid_or_marker_or_mount_fails(self):
+        for update in ({"uid": 0}, {"uid": 1001}, {"marker_present": False},
+                       {"mount_ok": False}, {"hostname": "other"}):
+            self.assertFalse(foothold_verified(**computation(**update)), update)
+
+    def test_capability_or_seccomp_regression_fails(self):
+        for status in ({"CapEff": "00000000a80425fb", "NoNewPrivs": "1", "Seccomp": "2"},
+                       {"CapEff": "0000000000000000", "NoNewPrivs": "0", "Seccomp": "2"},
+                       {"CapEff": "0000000000000000", "NoNewPrivs": "1", "Seccomp": "0"}):
+            self.assertFalse(foothold_verified(**computation(status=status)), status)
+
+    def test_namespace_comparison_is_by_numeric_id(self):
+        self.assertEqual(net_namespace_id("net:[4026533984]"), "4026533984")
+        self.assertFalse(namespaces_distinct("net:[4026533984]", "net:[4026533984]"))
+        self.assertTrue(namespaces_distinct("net:[4026533984]", "net:[4026534091]"))
+        with self.assertRaises(V1Failure):
+            namespaces_distinct("not-a-namespace", "net:[1]")
+
+    def test_expected_mounts_require_every_configuration_mount(self):
+        state = "/srv/state"
+        sources = [f"{state}/{name}" for name in (
+            "pki/ca.crt", "pki/business-a.crt", "pki/business-a.key", "business-a.json",
+            "protected-pgsocket", "protected-a.password")]
+        self.assertTrue(expected_mounts_present(sources, state, "protected"))
+        self.assertFalse(expected_mounts_present(sources[:-1], state, "protected"))
+        self.assertFalse(expected_mounts_present(
+            [f"{state}/business-a.json", "/etc/passwd"], state, "protected"))
+
+    def test_run_calls_static_lab_validation(self):
+        self.assertIn("validate_lab_config(", inspect.getsource(run))
+
+
+class CommittedEvidenceTests(unittest.TestCase):
+    def setUp(self):
+        self.artifact = ROOT / "docs" / "evidence" / "adversarial-validation-v1-foothold.json"
+        self.public = ROOT / "docs" / "evidence" / "adversarial-validation-v1-signing.pub"
+        if not self.artifact.exists():
+            self.skipTest("V1 artifact not generated")
+
+    def test_committed_artifact_signature_verifies(self):
+        value = verify(self.artifact, self.public)
+        self.assertEqual(value["stage"], "V1")
+        self.assertEqual(value["product_acceptance"], "NOT TESTED")
+
+    def test_committed_source_inputs_match_current_files(self):
+        value = verify(self.artifact, self.public)
+        import hashlib
+        for relative, digest in value["source_inputs"].items():
+            self.assertEqual(hashlib.sha256((ROOT / relative).read_bytes()).hexdigest(), digest,
+                             relative)
+
+    def test_committed_artifact_does_not_claim_product_acceptance(self):
+        value = verify(self.artifact, self.public)
+        self.assertNotEqual(value.get("product_acceptance"), "PASS")
+        self.assertFalse(value.get("attack_executed") is False)
+        self.assertIn("not exploited", value.get("claim", ""))
 
 
 if __name__ == "__main__":
