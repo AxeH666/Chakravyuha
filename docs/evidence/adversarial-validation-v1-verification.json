@@ -4,35 +4,50 @@
   "component": "genuine-paired-foothold",
   "artifact": "docs/evidence/adversarial-validation-v1-foothold.json",
   "signing_public_key": "docs/evidence/adversarial-validation-v1-signing.pub",
-  "artifact_source_revision": "203d3ab19fc2fc517c6432f474b487d347f360fe",
+  "artifact_source_revision": "944ff68ac8d2a6ea5c1a5792d380e1cf6b1952eb",
   "previous_reviewed_heads": [
     "713a38c4d81e4888a3ec38a1db5a79afc6c2e957",
-    "f60d204b3cb72687b98dce556ae94b85f9656291"
+    "f60d204b3cb72687b98dce556ae94b85f9656291",
+    "41a6a06d9f1727419eb459267a2174c92a36410c"
   ],
-  "final_head_note": "The artifact was produced at 203d3ab with a clean tracked tree. The evidence/docs commit that follows is restricted to docs/evidence/, docs/adversarial-validation-v1.md, docs/reviews/, IMPLEMENTATION_PLAN.md, LIMITATIONS.md and Future Work.md; the final independent review covers that evidence-only head. Verify with: git diff --name-status 203d3ab19fc2fc517c6432f474b487d347f360fe..HEAD",
+  "final_head_note": "The artifact was produced at 944ff68ac8d2a6ea5c1a5792d380e1cf6b1952eb with a clean tracked tree. The evidence/docs commit that follows is restricted to docs/evidence/, docs/adversarial-validation-v1.md, docs/reviews/, IMPLEMENTATION_PLAN.md, LIMITATIONS.md and Future Work.md. The final independent review covers that evidence-only head. Verify the delta with the diff command below; no runtime/, chakravyuh/, tests/ or contracts/ file may appear.",
+  "diff_command": "git diff --name-status 944ff68ac8d2a6ea5c1a5792d380e1cf6b1952eb..HEAD",
+  "expected_evidence_only_files": [
+    "IMPLEMENTATION_PLAN.md",
+    "LIMITATIONS.md",
+    "Future Work.md",
+    "docs/adversarial-validation-v1.md",
+    "docs/evidence/adversarial-validation-v1-foothold.json",
+    "docs/evidence/adversarial-validation-v1-signing.pub",
+    "docs/evidence/adversarial-validation-v1-verification.json",
+    "docs/reviews/pr65-second-independent-review.md",
+    "docs/reviews/pr65-final-independent-review.md"
+  ],
   "commands": [
     ".venv/bin/python -m unittest tests.test_adversarial_v1 -q",
     ".venv/bin/python -m unittest discover -s tests -q",
     ".venv/bin/python -m chakravyuh.adversarial_v1 verify docs/evidence/adversarial-validation-v1-foothold.json --public-key docs/evidence/adversarial-validation-v1-signing.pub"
   ],
   "results": {
-    "focused_tests": 37,
-    "full_tests": 616,
+    "focused_tests": 39,
+    "full_tests": 618,
     "focused_result": "OK",
     "full_result": "OK",
-    "focused_output_tail": ["Ran 37 tests in 0.008s", "OK"],
-    "full_output_tail": ["Ran 616 tests in 101.350s", "OK"],
+    "focused_output_tail": ["Ran 39 tests in 0.008s", "OK"],
+    "full_output_tail": ["Ran 618 tests in 99.763s", "OK"],
     "signature": "VERIFIED",
-    "source_inputs_count": 17,
+    "source_inputs_count": 20,
     "source_inputs_reconciled_by_test": true,
+    "contract_sha256_reconciled_by_test": true,
+    "plan_sha256_reconciled_by_test": true,
     "artifact_verdict": "PASS",
-    "artifact_source_inputs_committed_clean": true,
+    "artifact_trials": 2,
     "cleanup_verified": true
   },
   "notes": [
     "The artifact is signed by the per-project fixture key; the detached public key is committed in hex.",
-    "The committed signature/source-input tests are hermetic and run in the focused suite.",
-    "A failed rerun refuses to replace the signed PASS artifact; raw failed output is retained under .local/.",
+    "The committed signature/source-input/contract/plan tests are hermetic and run in the focused suite.",
+    "A failed rerun refuses to replace the signed PASS artifact; raw failed command output is retained under .local/ when the driver returns a command list. A setup failure before the driver returns is recorded as INCOMPLETE without raw command output.",
     "Local signatures and same-host state are not independent custody or standard-Linux reproduction.",
     "product_acceptance is NOT TESTED and no R7 gate status changed."
   ],
