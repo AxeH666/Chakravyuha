@@ -30,6 +30,14 @@ publication is authorized.
   `revocation.post_confirmation_successes == 0`; V2 did not run a live
   revocation/rotation during the F3 capability arms. That assertion remains
   carried by F9/V4 and is not counted as satisfied by V2. Status: NOT TESTED.
+- **V2 protected authorized-update decrypt check — NOT TESTED.** The native
+  positive control verifies the receipt and digests but does not decrypt the
+  stored ciphertext and compare it with the submitted plaintext. Adds no product
+  change; a host-side decrypt comparison is the prerequisite. Status: NOT TESTED.
+- **V2 native policy verdict / setup-retry negative case — NOT TESTED.** The
+  artifact records HTTP status, not an independent OPA verdict per action, and
+  has no retained setup-vs-trial retry failure sample. The retry separation is
+  code-reviewed only. Status: NOT TESTED.
 
 R7 final local qualification — **IN PROGRESS / ACCEPTANCE INCOMPLETE**. At
 `1265629`: all **15/15** signed A–T/BO probe groups PASS and all 36 IDs executed
