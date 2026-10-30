@@ -17,12 +17,15 @@
 # V1 test-only fixture sources. Only AdvBusiness.Dockerfile/AdvDriver.Dockerfile
 # copy them; the product Evidence.Dockerfile never does.
 !runtime/adv_business.py
+!runtime/adv_agent.py
 !runtime/adv_driver.py
 !runtime/AdvBusiness.Dockerfile
 !runtime/AdvDriver.Dockerfile
-# The V1 harness is host-side only; keep it out of every image context. The
-# vulnerable listener/driver sources above are copied only by their own images.
+# The V1/V2 harnesses are host-side only; keep them out of every image context.
+# The vulnerable listener/agent/driver sources above are copied only by their
+# own images.
 chakravyuh/adversarial_v1.py
+chakravyuh/adversarial_v2.py
 # Directory re-inclusion above must not admit host-generated Python caches.
 **/__pycache__
 **/*.pyc

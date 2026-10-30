@@ -34,6 +34,19 @@ cleanup. The deployed `business-a` was not exploited; no product route or
 vulnerability was added. Signed redacted evidence verifies; raw output remains
 under ignored `.local/`. `product_acceptance` and all R7 gates are unchanged.
 See [the V1 record](docs/adversarial-validation-v1.md).
+Adversarial validation V2 — **IMPLEMENTED; COHORT RESULT RECORDED IN THE V2 RECORD.**
+V2 extends the V1 sibling for the encrypted path (real `crypto_context`, pooled
+app DB role and external `Policy`) and adds the header-capture/lost-reply step
+plus the closed `runtime/adv_agent.py` action set and its `/lab/agent` route.
+`runtime/adv-v2-compose.yaml` makes the sibling the sole effective `business-a`
+and `baseline-a` backend while keeping product routing/policy unchanged. The
+paired F1/F3/F4/F5/F6 harness runs fresh protected (encrypted + Vault) and
+baseline (matched ablation) deployments, records native process/DB
+corroboration, byte/effect accounting, capability replay, the v1.2 copied-leaf
+arm, and evidence signature/tamper controls, and only publishes a signed artifact
+for a complete PASS cohort. Statuses, counts and retained failures are in
+[the V2 record](docs/adversarial-validation-v2.md); `product_acceptance` remains
+NOT TESTED and no R7 gate changed.
 R4 corrected full resource rerun — **FAIL 83/85** at `95b776f`, 12,000
 completed benchmark requests. A verified live-handle outage returned
 503/unknown without a success claim; one protected customer update returned

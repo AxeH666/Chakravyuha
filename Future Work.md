@@ -1,12 +1,25 @@
-Adversarial validation V1–V10 — **V1 COMPONENT PASS (one paired trial, two variant runs); V2–V10 NOT STARTED**.
+Adversarial validation V1–V10 — **V1 COMPONENT PASS (one paired trial, two variant runs); V2 IMPLEMENTED (native cohort recorded in the V2 record); V3–V10 NOT STARTED**.
 The owner-approved programme in `docs/adversarial-validation-plan.md` completed
-V1 (test-only vulnerable sibling and paired foothold) at `ca78c0c`; V2 is next.
-The V1 sibling supports the ordinary unencrypted business path only and must be
-extended and reviewed before F4/Vault coverage. V7/V8 require exact pinned
+V1 (test-only vulnerable sibling and paired foothold) at `ca78c0c`; V2 extends
+that sibling for the encrypted/Vault path and runs paired F1/F3/F4/F5/F6 trials.
+V7/V8 require exact pinned
 Atomic Red Team definitions, Caldera release, images and dependencies, presented
 for owner approval before any install or run. Standard Linux and independent
 custody remain unavailable. No paid DRONA, customer deployment or external
 publication is authorized.
+
+- **V2 standard-Linux repeat and independent custody — NOT TESTED / BLOCKED.** V2
+  ran on this WSL2/Docker Desktop host. Repeating the 10-pair cohort on an
+  eligible standard-Linux host (PR25) and copying evidence to an independently
+  administered destination (PR03/09) remain unavailable. Affects the V2
+  reproducibility and F6/G11 claims; V2 evidence is local only. Prerequisite:
+  eligible host and independent custody destination; no product change needed.
+- **V2 backup/restore positive control at cohort scale — NOT TESTED in the
+  per-trial path.** Each trial's declared F6 positive control is the real
+  evidence-recorder signature/tamper check; a full owner backup capture/restore
+  is optional (`--backup-positive-control`) and is not inferred from local
+  restores. Affects F6/G11; prerequisite: repeat the owner backup workflow at the
+  cohort level. Status: NOT TESTED.
 
 R7 final local qualification — **IN PROGRESS / ACCEPTANCE INCOMPLETE**. At
 `1265629`: all **15/15** signed A–T/BO probe groups PASS and all 36 IDs executed
