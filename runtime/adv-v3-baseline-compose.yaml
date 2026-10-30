@@ -1,0 +1,17 @@
+# V3 baseline test-only overlay (matched ablation).
+#
+# Replaces `baseline-a` with the same V3 lab sibling used by the protected
+# variant. The baseline genuinely has no Escape Barrier; the owned positive
+# container and sink are attached to the deployment network only for this
+# trial. No host port, product route or control is added.
+services:
+  baseline-a:
+    image: chakravyuh-adv-sibling:v3
+    build:
+      context: ..
+      dockerfile: runtime/AdvBusiness.Dockerfile
+    command: [python, -m, runtime.adv_business]
+    environment:
+      ADV_LAB_BIND: disabled
+    labels:
+      io.chakravyuh.component: adversarial-v3-sibling

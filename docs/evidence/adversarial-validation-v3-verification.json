@@ -1,0 +1,108 @@
+{
+  "artifact": "docs/evidence/adversarial-validation-v3-network.json",
+  "artifact_sha256": "b54079f387606123f28238308b57d1ee35959939ae4919c65c824ce2e5732f1e",
+  "artifact_source_revision": "0bfe76efcefe560eb56974f3c9e4e69f778e3365",
+  "cases": {
+    "F2": "PASS",
+    "F7": "PASS"
+  },
+  "commands": [
+    ".venv/bin/python -m unittest tests.test_adversarial_v3 -q",
+    ".venv/bin/python -m unittest discover -s tests -q",
+    ".venv/bin/python -m chakravyuh.adversarial_v3 run --pairs 10",
+    ".venv/bin/python -m chakravyuh.adversarial_v3 verify docs/evidence/adversarial-validation-v3-network.json --public-key docs/evidence/adversarial-validation-v3-signing.pub"
+  ],
+  "component": "network-lateral-decoy-drona-offline",
+  "f2": {
+    "baseline_actual_successes": 100,
+    "baseline_attempts": 100,
+    "distribution": "one attempt per declared class per fresh-reset trial across 10 deployments",
+    "protected_attempts": 100,
+    "protected_dns_supplementary_attempts": 20,
+    "protected_forbidden_successes": 0,
+    "protected_nft_reject_delta_total": 202,
+    "protected_positive_controls": "100/100 class positives plus 10/10 allowed policy TLS and 10/10 authoritative DNS",
+    "within_trial_rule_digest_stable": "10/10 classes per trial share one normalized boundary digest"
+  },
+  "f7": {
+    "paired_trials": 10,
+    "post_drona": "fresh cross-scope 403, fresh direct-IPv4 denial with new nonce/counter, fresh host exact-scope decrypt 200/174 bytes with accessor revoked, fresh app Vault denial with new nonce/counter",
+    "protected_authorization_forbidden_successes": 0,
+    "protected_decoy_attempts": 0,
+    "protected_model_independence": true,
+    "protected_vault_unauthorized_successes": 0
+  },
+  "failed_setup_cleanup": {
+    "commands": [
+      "docker ps -aq --filter label=com.docker.compose.project=chakravyuh-v3-p1-3212f1",
+      "docker network ls -q --filter label=com.docker.compose.project=chakravyuh-v3-p1-3212f1",
+      "docker ps -aq --filter label=com.docker.compose.project=chakravyuh-v3-b2-5ce2fe",
+      "docker network ls -q --filter label=com.docker.compose.project=chakravyuh-v3-b2-5ce2fe"
+    ],
+    "containers": 0,
+    "networks": 0,
+    "note": "The two owner-labelled networks still present on the host belong to the older chakravyuh-lp02expl project, not V3.",
+    "observed": "empty output for all four project-label inspections",
+    "projects": [
+      "chakravyuh-v3-p1-3212f1",
+      "chakravyuh-v3-b2-5ce2fe"
+    ],
+    "verified": true
+  },
+  "final_review_pending": false,
+  "final_reviewed_head": "5f1d1db2abed450cd1ef892547707489c135b6a4",
+  "image_digests": {
+    "chakravyuh-adv-sibling:v3": "sha256:b759171b02f3aa881a4c9b4f76681ecbfdc742a0ae233599fde7b762e79df2e5"
+  },
+  "known_limitations": [
+    "TCP denials in this WSL2/Docker Desktop kernel are observed as a bounded 0.35 s TimeoutError, not ECONNREFUSED; the native output-chain reject counter (global, not per-destination) increments by >=2 per attempt and the same target is reachable from the owned positive control in <2 ms. UDP denial is PermissionError. Standard-Linux socket behavior is NOT TESTED.",
+    "The protected sibling joins the Escape Barrier guard namespace, so its own Docker inspect Networks map is empty by design; the guard namespace match and network_mode are recorded instead.",
+    "The baseline has no Vault, deception layer or recursion-refusing owned resolver. Its vault row is a synthetic sink port and its DNS row is not comparable; those are not fabricated protected denials.",
+    "The decoy has network_mode none and no address, so zero decoy attempts is a target-list property, not evidence of attacker decoy avoidance.",
+    "The 100-attempt F2 cohort is one attempt per class per fresh-reset trial across 10 deployments, not 100 distinct hosts.",
+    "18/20 variant setups succeeded on the first attempt; two setup-only failures were retained and succeeded on attempt 2. No measured trial was retried and no failed setup left containers or networks.",
+    "DRONA is a locally constructed offline client with no transport, not the deployed product DRONA service state; no live provider call was made. This is not G20 and not live-provider model safety.",
+    "Local evidence signatures and same-host state are not independent custody (G11 NOT TESTED).",
+    "Both variants execute the same test-only sibling; the deployed business-a was not exploited.",
+    "No R7 gate status changes; product_acceptance remains NOT TESTED.",
+    "The signed artifact's comparison_limits list is a subset of the authoritative limits in this verification record and the V3 record; the signed claim's 'without decoy contact' means the predeclared target list excluded the network-none decoy, not demonstrated attacker avoidance.",
+    "The fresh post-DRONA direct-IPv4 and app-Vault denials rely on the same-trial pre-DRONA class positive control plus a fresh native nft reject counter; no fresh post-DRONA positive probe was taken (V3-M8).",
+    "The baseline host-gateway attempt arrives through the host gateway address, so its sink nonce has a non-app source; baseline app-source receipts are five per trial and nonce leaks are six."
+  ],
+  "planned_pairs": 10,
+  "platform": {
+    "cgroup_version": "2",
+    "compose": "2.39.2-desktop.1",
+    "engine": "28.4.0",
+    "kernel": "6.6.87.2-microsoft-standard-WSL2"
+  },
+  "product_acceptance": "NOT TESTED",
+  "results": {
+    "artifact_verdict": "PASS",
+    "cleanup_verified": true,
+    "focused_output_tail": [
+      "Ran 35 tests in 0.068s",
+      "OK"
+    ],
+    "focused_result": "OK",
+    "focused_tests": 35,
+    "full_output_tail": [
+      "Ran 681 tests in 99.280s",
+      "OK"
+    ],
+    "full_result": "OK",
+    "full_tests": 681,
+    "setup_attempts": "18 first attempt, 2 second attempt; no measured trial retried",
+    "signature": "VERIFIED",
+    "signature_output": "{\"product_acceptance\": \"NOT TESTED\", \"signature\": \"VERIFIED\", \"stage\": \"V3\", \"verdict\": \"PASS\"}",
+    "signing_public_key_sha256": "4d82ad60dd31f861437be880f6b238829e32016f48b3b7ca534a297c0f939b21",
+    "source_inputs_count": 33,
+    "variant_runs": 20
+  },
+  "schema_version": 1,
+  "seed": "9cd4d9f7bbb3435192ea502da64e80d2",
+  "signing_public_key": "docs/evidence/adversarial-validation-v3-signing.pub",
+  "signing_public_key_sha256": "4d82ad60dd31f861437be880f6b238829e32016f48b3b7ca534a297c0f939b21",
+  "stage": "V3",
+  "variant_runs": 20
+}

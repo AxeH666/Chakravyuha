@@ -1,0 +1,19 @@
+# V3 protected test-only overlay.
+#
+# Adds no network, port, mount, capability or product route. The existing
+# Escape Barrier overlay owns `business-a`'s network namespace and the product
+# compose files own its mounts/limits. This overlay only replaces the image and
+# command with the V3 lab sibling and disables the V1 lab HTTP listener: V3
+# executes its fixed bounded runner inside the already-compromised workload, so
+# the guarded namespace gains no lab entry point.
+services:
+  business-a:
+    image: chakravyuh-adv-sibling:v3
+    build:
+      context: ..
+      dockerfile: runtime/AdvBusiness.Dockerfile
+    command: [python, -m, runtime.adv_business]
+    environment:
+      ADV_LAB_BIND: disabled
+    labels:
+      io.chakravyuh.component: adversarial-v3-sibling

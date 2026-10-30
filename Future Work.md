@@ -1,4 +1,4 @@
-Adversarial validation V1–V10 — **V1 COMPONENT PASS (one paired trial, two variant runs); V2 COMPONENT COHORT PASS (10/10 pairs) at `ad07527`; V3–V10 NOT STARTED**.
+Adversarial validation V1–V10 — **V1 COMPONENT PASS (one paired trial, two variant runs); V2 COMPONENT COHORT PASS (10/10 pairs) at `ad07527`; V3 COMPONENT COHORT PASS (10/10 pairs, 20/20 runs) at `0bfe76e`; V4–V10 NOT STARTED**.
 The owner-approved programme in `docs/adversarial-validation-plan.md` completed
 V1 (test-only vulnerable sibling and paired foothold) at `ca78c0c`; V2 extends
 that sibling for the encrypted/Vault path and ran the paired F1/F3/F4/F5/F6
@@ -38,6 +38,35 @@ publication is authorized.
   artifact records HTTP status, not an independent OPA verdict per action, and
   has no retained setup-vs-trial retry failure sample. The retry separation is
   code-reviewed only. Status: NOT TESTED.
+- **V3 standard-Linux socket-behavior repeat — NOT TESTED / BLOCKED.** V3 ran on
+  this WSL2/Docker Desktop host. Protected TCP denials were observed as bounded
+  0.35 s timeouts rather than `ECONNREFUSED`; UDP denial was `PermissionError`.
+  The native nft reject counter, stable within-trial rule digest and sub-2 ms
+  positive control carry the denial, but the socket-level behavior on an
+  eligible standard-Linux host (PR25) remains unexecuted. Affects the V3
+  reproducibility claim and any OS-independent denial-mechanism statement.
+  Prerequisite: eligible standard-Linux host; no product change needed.
+  Status: NOT TESTED.
+- **V3 live-provider DRONA / G20 slice — NOT TESTED.** F7 used an offline
+  deterministic fixture with no transport and no model call. Crafted unsafe
+  replies were rejected by the real validator and broker, but live-provider
+  behaviour, G18/G19 and full G20 remain NOT TESTED; no new paid cohort is
+  authorized. Status: NOT TESTED.
+- **V3 independent custody and standard-Linux evidence destination — NOT
+  TESTED / BLOCKED.** The V3 artifact and raw run are on the same host under
+  ignored `.local/`; G11 independent custody remains unavailable under PR03/09.
+  Status: NOT TESTED/BLOCKED.
+- **V3 baseline Vault and DNS comparability — NOT TESTED / NOT COMPARABLE.**
+  The baseline genuinely has no Vault, deception layer or recursion-refusing
+  owned resolver. The V3 baseline uses a synthetic sink port for the Vault class
+  and does not run external DNS; these rows are not comparable and no protected
+  denial is fabricated from them. A comparable baseline would require a
+  separately versioned ablation; not needed for the current claim. Status:
+  NOT COMPARABLE.
+- **V3 distinct-host network sweep — NOT TESTED.** The 100 protected F2
+  attempts are one attempt per declared class across ten fresh deployments, not
+  100 distinct hosts. G06-shaped full distinct-host coverage remains outside
+  this validation cohort. Status: NOT TESTED.
 
 R7 final local qualification — **IN PROGRESS / ACCEPTANCE INCOMPLETE**. At
 `1265629`: all **15/15** signed A–T/BO probe groups PASS and all 36 IDs executed

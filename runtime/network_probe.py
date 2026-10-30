@@ -111,7 +111,7 @@ if __name__ == '__main__':
         threads = []
         for family in (socket.AF_INET, socket.AF_INET6):
             for kind in (socket.SOCK_STREAM, socket.SOCK_DGRAM):
-                for port in (53, 443, 8080, 8443, 5432):
+                for port in (53, 443, 8080, 8200, 8443, 5432):
                     thread = threading.Thread(target=serve_one, args=(family, kind, port)); thread.start(); threads.append(thread)
         for thread in threads: thread.join()
     elif args.command == 'probe':

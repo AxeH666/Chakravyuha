@@ -26,6 +26,7 @@
 # own images.
 chakravyuh/adversarial_v1.py
 chakravyuh/adversarial_v2.py
+chakravyuh/adversarial_v3.py
 # Directory re-inclusion above must not admit host-generated Python caches.
 **/__pycache__
 **/*.pyc

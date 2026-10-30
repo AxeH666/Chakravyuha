@@ -59,6 +59,22 @@ the merged branch head `f7795be` (docs/evidence/review/ledger-only delta) was
 independently confirmed in
 [the final-head confirmation review](docs/reviews/pr66-final-head-confirmation-review.md)
 without altering V2 evidence.
+Adversarial validation V3 — **COMPONENT COHORT PASS; 10/10 paired trials, 20/20 variant runs, F2/F7 PASS; INDEPENDENT REVIEW PASS AT `5f1d1db` AFTER V3-B1/B2 FIXES; FINAL DOCS-ONLY HEAD CONFIRMATION PENDING; NOT ACCEPTANCE.**
+Retained clean run: source `0bfe76e`, seed `9cd4d9f7…`, tracked source clean,
+100 protected and 100 matched baseline F2 attempts (0 protected forbidden
+successes; 100 baseline actual successes recorded), 100/100 class positive
+controls reachable, 202 native output-chain reject increments across the 100
+attempts, zero app-source sink receipts, decoy contact 0 by target-list
+construction, and DRONA offline with 0 authorization/Vault forbidden successes
+and model independence 10/10. The post-DRONA Vault and network cases are genuine
+fresh observations with new nonces/counters (V3-B1 corrected; the initial
+blocking review is retained). The V1 lab HTTP entry is denied by the barrier and
+disabled in both variants; the fixed bounded runner (`runtime/adv_runner.py`)
+executes the predeclared plan inside the compromised workload. TCP denials are
+bounded timeouts on this WSL2 kernel with native reject counters; standard Linux
+remains NOT TESTED. 18/20 setups were first-try, 2/20 second-try with retained
+setup-only errors. No product control, threshold, Vault guarantee or R7 gate
+changes. See [the V3 record](docs/adversarial-validation-v3.md).
 R4 corrected full resource rerun — **FAIL 83/85** at `95b776f`, 12,000
 completed benchmark requests. A verified live-handle outage returned
 503/unknown without a success claim; one protected customer update returned

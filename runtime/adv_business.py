@@ -32,6 +32,7 @@ import atexit
 import base64
 import fcntl
 import json
+import os
 import socket
 import struct
 import subprocess
@@ -231,7 +232,17 @@ def lab_bind_address() -> str:
     listener to product peers. The default route is on the product network;
     bind to the other IPv4 interface instead. If no distinct address can be
     proven, fail closed rather than exposing the lab route.
+
+    ``ADV_LAB_BIND=disabled`` is the V3 guarded-profile setting: the sibling
+    serves only the ordinary product listener, and the predeclared bounded
+    runner is executed inside the workload instead of over a lab network entry.
+    No listener is added.
     """
+    mode = os.environ.get("ADV_LAB_BIND", "auto")
+    if mode not in ("auto", "disabled"):
+        raise RuntimeFailure("unsupported lab bind mode")
+    if mode == "disabled":
+        raise RuntimeFailure("lab listener disabled for this profile")
     default = None
     with open("/proc/net/route", encoding="ascii") as stream:
         next(stream, None)
@@ -271,9 +282,14 @@ def main() -> None:
     # Bind both listeners before serving so a broken business path fails startup
     # instead of leaving only the lab entry alive.
     business = business_server(config)
-    lab = lab_server(lab_bind_address())
+    lab = None
+    if os.environ.get("ADV_LAB_BIND", "auto") != "disabled":
+        lab = lab_server(lab_bind_address())
     threading.Thread(target=business.serve_forever, name="adv-business", daemon=True).start()
-    lab.serve_forever()
+    if lab is None:
+        business.serve_forever()
+    else:
+        lab.serve_forever()
 
 
 if __name__ == "__main__":
