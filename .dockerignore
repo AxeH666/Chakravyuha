@@ -14,6 +14,12 @@
 !runtime/data_executor.py
 !runtime/Evidence.Dockerfile
 !runtime/PQC.Dockerfile
+# V1 test-only fixture sources. Only AdvBusiness.Dockerfile/AdvDriver.Dockerfile
+# copy them; the product Evidence.Dockerfile never does.
+!runtime/adv_business.py
+!runtime/adv_driver.py
+!runtime/AdvBusiness.Dockerfile
+!runtime/AdvDriver.Dockerfile
 # Directory re-inclusion above must not admit host-generated Python caches.
 **/__pycache__
 **/*.pyc

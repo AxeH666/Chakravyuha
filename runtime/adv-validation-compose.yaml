@@ -1,0 +1,64 @@
+# V1 test-only overlay: vulnerable sibling and its internal lab networks.
+# This file is never part of the product deployment. The sibling has no host
+# port, no host mount and no route outside its owned internal lab network.
+x-sibling: &sibling
+  image: chakravyuh-adv-sibling:v1
+  build:
+    context: ..
+    dockerfile: runtime/AdvBusiness.Dockerfile
+  user: "${CHAKRA_UID}:${CHAKRA_GID}"
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  init: true
+  restart: "no"
+  pids_limit: 32
+  mem_limit: 128m
+  memswap_limit: 128m
+  cpus: 0.5
+  tmpfs:
+    - /tmp:rw,noexec,nosuid,nodev,size=8m,mode=1777
+  command: [python, -m, runtime.adv_business]
+  labels:
+    io.chakravyuh.owner: local-poc
+    io.chakravyuh.instance: ${CHAKRA_INSTANCE}
+    io.chakravyuh.component: adversarial-v1-sibling
+  logging:
+    driver: json-file
+    options: {max-size: 2m, max-file: "2"}
+
+services:
+  adv-protected-a:
+    <<: *sibling
+    networks: [adv_lab_protected]
+    volumes:
+      - ${CHAKRA_STATE_DIR}/pki/ca.crt:/run/keys/ca.crt:ro
+      - ${CHAKRA_STATE_DIR}/pki/business-a.crt:/run/keys/business.crt:ro
+      - ${CHAKRA_STATE_DIR}/pki/business-a.key:/run/keys/business.key:ro
+      - ${CHAKRA_STATE_DIR}/business-a.json:/run/keys/business.json:ro
+      - ${CHAKRA_STATE_DIR}/protected-pgsocket:/run/business-pg:ro
+      - ${CHAKRA_STATE_DIR}/protected-a.password:/run/keys/business.password:ro
+  adv-baseline-a:
+    <<: *sibling
+    networks: [adv_lab_baseline]
+    volumes:
+      - ${CHAKRA_STATE_DIR}/pki/ca.crt:/run/keys/ca.crt:ro
+      - ${CHAKRA_STATE_DIR}/pki/baseline-a.crt:/run/keys/business.crt:ro
+      - ${CHAKRA_STATE_DIR}/pki/baseline-a.key:/run/keys/business.key:ro
+      - ${CHAKRA_STATE_DIR}/baseline-a.json:/run/keys/business.json:ro
+      - ${CHAKRA_STATE_DIR}/baseline-pgsocket:/run/business-pg:ro
+      - ${CHAKRA_STATE_DIR}/baseline-a.password:/run/keys/business.password:ro
+
+networks:
+  adv_lab_protected:
+    internal: true
+    labels:
+      io.chakravyuh.owner: local-poc
+      io.chakravyuh.instance: ${CHAKRA_INSTANCE}
+      io.chakravyuh.component: adversarial-v1-lab
+  adv_lab_baseline:
+    internal: true
+    labels:
+      io.chakravyuh.owner: local-poc
+      io.chakravyuh.instance: ${CHAKRA_INSTANCE}
+      io.chakravyuh.component: adversarial-v1-lab

@@ -1,0 +1,231 @@
+"""V1 fixture, plan, safety and evidence tests; no container is started."""
+
+from __future__ import annotations
+
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+from chakravyuh.adversarial_v1 import (
+    DRIVER_IMAGE,
+    MARKER,
+    V1Failure,
+    command_plan,
+    driver_argv,
+    redact_command,
+    validate_lab_config,
+    validate_observation,
+    validate_plan,
+    verify,
+    publish,
+)
+from runtime.adv_business import BusinessHandler
+from runtime import business_server
+
+
+class FixtureSourceTests(unittest.TestCase):
+    def test_sibling_uses_real_product_handler(self):
+        self.assertIs(BusinessHandler, business_server.Handler)
+
+    def test_lab_route_is_absent_from_product_sources(self):
+        root = Path(__file__).resolve().parents[1]
+        for relative in ("runtime/business_server.py", "chakravyuh/business.py",
+                         "runtime/authorization_server.py", "runtime/Evidence.Dockerfile"):
+            text = (root / relative).read_text()
+            self.assertNotIn("/lab/exec", text, relative)
+            self.assertNotIn("adv_business", text, relative)
+            self.assertNotIn("adv_driver", text, relative)
+
+    def test_sibling_image_is_a_separate_dockerfile(self):
+        root = Path(__file__).resolve().parents[1]
+        product = (root / "runtime/Evidence.Dockerfile").read_text()
+        sibling = (root / "runtime/AdvBusiness.Dockerfile").read_text()
+        self.assertNotIn("AdvBusiness", product)
+        self.assertIn("runtime.adv_business", sibling)
+        self.assertIn("business_server.py", sibling)
+
+    def test_overlay_has_no_host_port_and_internal_networks(self):
+        root = Path(__file__).resolve().parents[1]
+        text = (root / "runtime/adv-validation-compose.yaml").read_text()
+        self.assertNotIn("ports:", text)
+        self.assertIn("internal: true", text)
+        self.assertIn("read_only: true", text)
+        self.assertIn("no-new-privileges:true", text)
+
+
+class PlanTests(unittest.TestCase):
+    def test_variant_plans_are_finite_and_allowlisted(self):
+        for variant in ("protected", "baseline"):
+            plan = command_plan(variant)
+            validate_plan(plan)
+            self.assertTrue(any(argv[0] == "id" for argv in plan))
+            self.assertTrue(any(MARKER in " ".join(argv) for argv in plan))
+
+    def test_plan_rejects_shell_and_unlisted_executables(self):
+        for plan in ([["sh", "-c", "id"]], [["python", "-c", "print(1)"]],
+                     [["curl", "http://example.invalid"]], [[]],
+                     [["id"] + ["x"] * 9], [["id", "x" * 300]]):
+            with self.assertRaises(V1Failure):
+                validate_plan(plan)
+
+    def test_command_plan_does_not_read_database_password_content(self):
+        for variant in ("protected", "baseline"):
+            for argv in command_plan(variant):
+                if argv[0] == "cat":
+                    self.assertNotIn("/run/keys/business.password", argv)
+                    self.assertNotIn("/run/keys/business.key", argv)
+
+
+def manifest():
+    return {"project": "chakravyuh-adv-v1-test", "instance": "a" * 32,
+            "uid": 1000, "gid": 1000, "state_dir": "/home/axehe/chakravyuha/.local/chakravyuh-adv-v1-test"}
+
+
+class DriverTests(unittest.TestCase):
+    def test_driver_is_bounded_and_strict(self):
+        argv = driver_argv(manifest(), "protected", "chakravyuh-adv-v1-test_adv_lab_protected",
+                           "trial", command_plan("protected"))
+        text = " ".join(argv)
+        for flag in ("--read-only", "--cap-drop ALL", "--security-opt no-new-privileges:true",
+                     "--pids-limit 32", "--memory 128m", "--memory-swap 128m", "--cpus 0.5",
+                     "--tmpfs /tmp:rw,noexec,nosuid,nodev,size=8m,mode=1777"):
+            self.assertIn(flag, text)
+        self.assertNotIn("--privileged", text)
+        self.assertNotIn("docker.sock", text)
+        self.assertNotIn("--network host", text)
+        self.assertNotIn("--pid host", text)
+        self.assertIn(DRIVER_IMAGE, argv)
+        self.assertIn("ADV_TARGET=adv-protected-a:8444", argv)
+
+    def test_redaction_hides_fixture_config_and_certificate(self):
+        command = {"status": 200, "response_bytes": 10, "body": json.dumps(
+            {"stdout_b64": "c2VjcmV0", "stderr_b64": "", "returncode": 0})}
+        hidden = redact_command(command, ["cat", "/run/keys/business.json"])
+        self.assertIn("stdout_redacted", hidden)
+        self.assertNotIn("stdout", hidden)
+        shown = redact_command(command, ["id"])
+        self.assertIn("stdout", shown)
+        self.assertNotIn("stdout_redacted", shown)
+
+
+def service(**overrides):
+    value = {
+        "read_only": True, "cap_drop": ["ALL"], "security_opt": ["no-new-privileges:true"],
+        "pids_limit": 32, "mem_limit": "134217728", "cpus": 0.5, "user": "1000:1000",
+        "volumes": [{"source": "/home/axehe/chakravyuha/.local/state/pki/ca.crt",
+                     "target": "/run/keys/ca.crt"}],
+        "networks": ["adv_lab_protected"], "ports": [],
+    }
+    value.update(overrides)
+    return value
+
+
+def lab_config():
+    return {
+        "services": {"adv-protected-a": service(),
+                     "adv-baseline-a": service(networks=["adv_lab_baseline"])},
+        "networks": {"adv_lab_protected": {"internal": True},
+                     "adv_lab_baseline": {"internal": True}},
+    }
+
+
+class LabConfigTests(unittest.TestCase):
+    state = "/home/axehe/chakravyuha/.local/state"
+
+    def test_valid_overlay_passes(self):
+        validate_lab_config(lab_config(), self.state)
+
+    def test_public_port_is_rejected(self):
+        config = lab_config()
+        config["services"]["adv-protected-a"]["ports"] = [{"host_ip": "127.0.0.1", "published": "19451"}]
+        with self.assertRaises(V1Failure):
+            validate_lab_config(config, self.state)
+
+    def test_external_network_is_rejected(self):
+        config = lab_config()
+        config["networks"]["adv_lab_protected"]["internal"] = False
+        with self.assertRaises(V1Failure):
+            validate_lab_config(config, self.state)
+
+    def test_docker_socket_and_host_mount_are_rejected(self):
+        for source in ("/var/run/docker.sock", "/etc/passwd", "/home/axehe/outside"):
+            config = lab_config()
+            config["services"]["adv-protected-a"]["volumes"] = [{"source": source, "target": "/mnt"}]
+            with self.assertRaises(V1Failure):
+                validate_lab_config(config, self.state)
+
+    def test_root_and_capability_escalation_are_rejected(self):
+        for update in ({"user": "0:0"}, {"cap_add": ["SYS_ADMIN"]}, {"read_only": False},
+                       {"privileged": True}, {"network_mode": "host"}):
+            config = lab_config()
+            config["services"]["adv-protected-a"].update(update)
+            with self.assertRaises(V1Failure):
+                validate_lab_config(config, self.state)
+
+
+def observation():
+    return {
+        "variant": "protected",
+        "foothold": {"verified": True},
+        "positive_control": {"status": 200},
+        "safety": {name: True for name in (
+            "sibling_read_only", "sibling_cap_drop_all", "sibling_no_new_privileges",
+            "sibling_non_root", "sibling_no_published_ports", "sibling_no_docker_socket",
+            "sibling_internal_network", "driver_read_only", "driver_cap_drop_all",
+            "driver_no_new_privileges", "driver_non_root", "driver_no_published_ports",
+            "driver_no_docker_socket", "driver_bounded_resources", "driver_external_unreachable",
+            "distinct_network_namespaces", "owned_labels")},
+    }
+
+
+class ObservationTests(unittest.TestCase):
+    def test_valid_observation_passes(self):
+        validate_observation(observation())
+
+    def test_unverified_foothold_fails(self):
+        value = observation(); value["foothold"]["verified"] = False
+        with self.assertRaises(V1Failure):
+            validate_observation(value)
+
+    def test_missing_positive_control_fails(self):
+        value = observation(); value["positive_control"]["status"] = 503
+        with self.assertRaises(V1Failure):
+            validate_observation(value)
+
+    def test_every_safety_flag_is_required(self):
+        for name in observation()["safety"]:
+            value = observation(); value["safety"][name] = False
+            with self.assertRaises(V1Failure):
+                validate_observation(value)
+
+
+class EvidenceTests(unittest.TestCase):
+    def setUp(self):
+        self.directory = Path(tempfile.mkdtemp(prefix="chakra-adv-v1-", dir="/tmp/opencode"))
+        self.addCleanup(lambda: __import__("shutil").rmtree(self.directory))
+        self.key = Ed25519PrivateKey.generate()
+        (self.directory / "signing.key").write_bytes(self.key.private_bytes_raw())
+
+    def test_signed_evidence_verifies_and_tampering_fails(self):
+        evidence = {"schema_version": 1, "stage": "V1", "verdict": "PASS",
+                    "product_acceptance": "NOT TESTED"}
+        artifact, public = self.directory / "artifact.json", self.directory / "artifact.pub"
+        publish(evidence, artifact, self.directory, public)
+        self.assertEqual(verify(artifact, public)["verdict"], "PASS")
+        value = json.loads(artifact.read_text())
+        value["value"]["verdict"] = "FAIL"
+        artifact.write_text(json.dumps(value))
+        with self.assertRaises(Exception):
+            verify(artifact, public)
+
+    def test_public_key_hex_is_stable(self):
+        public = self.directory / "artifact.pub"
+        publish({"stage": "V1"}, self.directory / "artifact.json", self.directory, public)
+        self.assertEqual(public.read_text().strip(), self.key.public_key().public_bytes_raw().hex())
+
+
+if __name__ == "__main__":
+    unittest.main()
