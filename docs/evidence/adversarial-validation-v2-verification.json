@@ -18,8 +18,9 @@
   ],
   "component": "data-credentials-vault-backup-damage",
   "f6_cohort_backup_control": "PASS (local only; G11 NOT TESTED)",
-  "final_head_note": "The artifact was produced at ad07527fec06e120af76094844a28d592861b6ce with a clean tracked tree. The evidence/docs commit that follows is restricted to docs/evidence/, docs/adversarial-validation-v2.md, docs/reviews/, IMPLEMENTATION_PLAN.md, LIMITATIONS.md and Future Work.md. The final independent review covers that evidence-only head; verify with: git diff --name-status ad07527fec06e120af76094844a28d592861b6ce..HEAD",
-  "final_review_pending": true,
+  "final_head_note": "The final independent review at bf8a24272eec2fc9d9b2acd663a489370a6836e2 covers the evidence-only head; the closing commit is docs/evidence/review/ledger only. Verify with: git diff --name-status ad07527fec06e120af76094844a28d592861b6ce..HEAD",
+  "final_review_pending": false,
+  "final_reviewed_head": "bf8a24272eec2fc9d9b2acd663a489370a6836e2",
   "known_limitations": [
     "F4 v1.2 arm mints a real family leaf with the same issuer role/policy/TTL and uses it from the host; it is not a byte-for-byte capture from a running executor operation. The exact copied-from-operation leaf is NOT TESTED.",
     "The standard encrypted profile does not mount /run/data-rpc; the pressure-profile executor-socket arm is NOT TESTED.",
@@ -40,7 +41,8 @@
     "M\tdocs/evidence/adversarial-validation-v2-verification.json",
     "A\tdocs/reviews/pr66-initial-independent-review.md",
     "A\tdocs/reviews/pr66-second-independent-review.md",
-    "A\tdocs/reviews/pr66-third-independent-review.md"
+    "A\tdocs/reviews/pr66-third-independent-review.md",
+    "A\tdocs/reviews/pr66-final-independent-review.md"
   ],
   "planned_pairs": 10,
   "product_acceptance": "NOT TESTED",
