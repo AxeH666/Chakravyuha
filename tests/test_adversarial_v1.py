@@ -22,6 +22,7 @@ from chakravyuh.adversarial_v1 import (
     net_namespace_id,
     redact_command,
     run,
+    safety_observation,
     validate_lab_config,
     validate_observation,
     validate_plan,
@@ -184,12 +185,13 @@ def observation():
             "sibling_non_root", "sibling_no_published_ports", "sibling_no_docker_socket",
             "sibling_internal_network", "sibling_expected_mounts", "sibling_not_privileged",
             "sibling_no_host_pid", "sibling_no_host_ipc", "sibling_no_devices",
-            "sibling_lab_network", "sibling_owned", "driver_read_only",
+            "sibling_lab_network", "sibling_owned", "sibling_bounded_resources",
+            "sibling_tmpfs_hardened", "driver_read_only",
             "driver_cap_drop_all", "driver_no_new_privileges", "driver_non_root",
             "driver_no_published_ports", "driver_no_docker_socket",
             "driver_bounded_resources", "driver_not_privileged", "driver_no_host_pid",
             "driver_no_host_ipc", "driver_no_devices", "driver_lab_network", "driver_owned",
-            "distinct_network_namespaces")},
+            "driver_tmpfs_hardened", "distinct_network_namespaces")},
     }
 
 
@@ -317,6 +319,73 @@ class FootholdComputationTests(unittest.TestCase):
         self.assertIn("validate_lab_config(", inspect.getsource(run))
 
 
+def safe_container(**overrides):
+    value = {
+        "read_only": True, "cap_drop_all": True, "cap_add": [], "no_new_privileges": True,
+        "user": "1000:1000", "published_ports": {}, "docker_socket_absent": True,
+        "internal_network": True, "privileged": False, "pids_limit": 32,
+        "memory": 128 * 1024 * 1024, "memory_swap": 128 * 1024 * 1024,
+        "nano_cpus": 500_000_000, "network_mode": "lab", "pid_mode": "",
+        "ipc_mode": "private", "devices": [], "tmpfs_hardened": True, "owned": True,
+    }
+    value.update(overrides)
+    return value
+
+
+class SafetyComputationTests(unittest.TestCase):
+    def compute(self, sibling=None, driver=None, **overrides):
+        values = {"sibling": sibling or safe_container(), "driver": driver or safe_container(),
+                  "network": "lab", "expected_user": "1000:1000", "uid": 1000,
+                  "mount_ok": True, "namespace_distinct": True}
+        values.update(overrides)
+        return safety_observation(**values)
+
+    def test_safe_settings_pass(self):
+        self.assertTrue(all(self.compute().values()))
+
+    def test_each_unsafe_setting_fails(self):
+        cases = [
+            ("read_only", False, "read_only"),
+            ("cap_drop_all", False, "cap_drop_all"),
+            ("cap_add", ["SYS_ADMIN"], "cap_drop_all"),
+            ("no_new_privileges", False, "no_new_privileges"),
+            ("user", "0:0", "non_root"),
+            ("published_ports", {"8444/tcp": [{}]}, "no_published_ports"),
+            ("docker_socket_absent", False, "no_docker_socket"),
+            ("privileged", True, "not_privileged"),
+            ("pids_limit", 0, "bounded_resources"),
+            ("memory", 0, "bounded_resources"),
+            ("memory_swap", 0, "bounded_resources"),
+            ("nano_cpus", 0, "bounded_resources"),
+            ("network_mode", "host", "lab_network"),
+            ("pid_mode", "host", "no_host_pid"),
+            ("ipc_mode", "host", "no_host_ipc"),
+            ("devices", [{}], "no_devices"),
+            ("tmpfs_hardened", False, "tmpfs_hardened"),
+            ("owned", False, "owned"),
+        ]
+        for key, value, flag in cases:
+            sibling = self.compute(sibling=safe_container(**{key: value}))
+            driver = self.compute(driver=safe_container(**{key: value}))
+            self.assertFalse(sibling[f"sibling_{flag}"], f"sibling {key}")
+            self.assertFalse(driver[f"driver_{flag}"], f"driver {key}")
+        self.assertFalse(self.compute(sibling=safe_container(internal_network=False))
+                         ["sibling_internal_network"])
+
+    def test_mount_and_namespace_and_uid_fail(self):
+        self.assertFalse(self.compute(mount_ok=False)["sibling_expected_mounts"])
+        self.assertFalse(self.compute(namespace_distinct=False)["distinct_network_namespaces"])
+        self.assertFalse(self.compute(uid=0)["sibling_non_root"])
+        self.assertFalse(self.compute(uid=0)["driver_non_root"])
+
+    def test_redaction_retains_timeout_and_exit_status(self):
+        command = {"status": 200, "body": json.dumps(
+            {"stdout_b64": "", "stderr_b64": "", "returncode": 0, "timed_out": False})}
+        redacted = redact_command(command, ["cat", "/run/keys/business.json"])
+        self.assertEqual(redacted["returncode"], 0)
+        self.assertIs(redacted["timed_out"], False)
+
+
 class CommittedEvidenceTests(unittest.TestCase):
     def setUp(self):
         self.artifact = ROOT / "docs" / "evidence" / "adversarial-validation-v1-foothold.json"
@@ -327,7 +396,11 @@ class CommittedEvidenceTests(unittest.TestCase):
     def test_committed_artifact_signature_verifies(self):
         value = verify(self.artifact, self.public)
         self.assertEqual(value["stage"], "V1")
+        self.assertEqual(value["verdict"], "PASS")
         self.assertEqual(value["product_acceptance"], "NOT TESTED")
+        self.assertEqual(len(value["trials"]), 2)
+        self.assertTrue(all(item.get("verdict") == "PASS" for item in value["trials"]))
+        self.assertTrue(value["cleanup_verified"])
 
     def test_committed_source_inputs_match_current_files(self):
         value = verify(self.artifact, self.public)

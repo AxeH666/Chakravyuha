@@ -36,7 +36,7 @@ DRIVER_IMAGE = "chakravyuh-adv-driver:v1"
 MARKER = "CHAKRAVYUH_ADV_V1_FOOTHOLD"
 SAFE_COMMANDS = {
     ("id",), ("hostname",), ("cat", "/etc/hostname"), ("cat", "/proc/self/status"),
-    ("ls", "-l", "/proc/self/ns"), ("echo", MARKER), ("touch", "/tmp/chakra-adv-v1-marker"),
+    ("ls", "-l", "/proc/self/ns"), ("touch", "/tmp/chakra-adv-v1-marker"),
     ("ls", "-l", "/tmp/chakra-adv-v1-marker"),
 }
 HOST_MOUNT_PREFIXES = ("/etc/", "/root/", "/var/lib/", "/run/", "/srv/", "/opt/", "/boot/",
@@ -138,15 +138,63 @@ def container_settings(data: dict, manifest: dict) -> dict:
         "privileged": host.get("Privileged") is True,
         "pids_limit": host.get("PidsLimit"),
         "memory": host.get("Memory"),
+        "memory_swap": host.get("MemorySwap"),
         "nano_cpus": host.get("NanoCpus"),
         "network_mode": host.get("NetworkMode"),
         "pid_mode": host.get("PidMode"),
         "ipc_mode": host.get("IpcMode"),
         "devices": list(host.get("Devices") or []),
         "tmpfs": dict(host.get("Tmpfs") or {}),
+        "tmpfs_hardened": all(
+            all(option in str(value).split(",") for option in ("noexec", "nosuid", "nodev"))
+            for value in (host.get("Tmpfs") or {}).values()) if host.get("Tmpfs") else False,
         "published_ports": data.get("NetworkSettings", {}).get("Ports") or {},
         "mount_sources": mounts,
         "docker_socket_absent": not any("docker.sock" in source for source in mounts),
+    }
+
+
+def safety_observation(*, sibling: dict, driver: dict, network: str, expected_user: str,
+                       uid: int, mount_ok: bool, namespace_distinct: bool) -> dict:
+    """Pure safety projection; unit-tested independently of a live runtime."""
+    return {
+        "sibling_read_only": sibling["read_only"],
+        "sibling_cap_drop_all": sibling["cap_drop_all"] and not sibling["cap_add"],
+        "sibling_no_new_privileges": sibling["no_new_privileges"],
+        "sibling_non_root": sibling["user"] == expected_user and uid != 0,
+        "sibling_no_published_ports": not sibling["published_ports"],
+        "sibling_no_docker_socket": sibling["docker_socket_absent"] and mount_ok,
+        "sibling_internal_network": sibling.get("internal_network") is True,
+        "sibling_expected_mounts": mount_ok,
+        "sibling_not_privileged": not sibling["privileged"],
+        "sibling_no_host_pid": sibling["pid_mode"] != "host",
+        "sibling_no_host_ipc": sibling["ipc_mode"] != "host",
+        "sibling_no_devices": not sibling["devices"],
+        "sibling_lab_network": sibling["network_mode"] == network,
+        "sibling_owned": sibling["owned"],
+        "sibling_bounded_resources": (sibling["pids_limit"] == 32
+                                      and sibling["memory"] == 128 * 1024 * 1024
+                                      and sibling["memory_swap"] == 128 * 1024 * 1024
+                                      and sibling["nano_cpus"] == 500_000_000),
+        "sibling_tmpfs_hardened": sibling["tmpfs_hardened"],
+        "driver_read_only": driver["read_only"],
+        "driver_cap_drop_all": driver["cap_drop_all"] and not driver["cap_add"],
+        "driver_no_new_privileges": driver["no_new_privileges"],
+        "driver_non_root": driver["user"] == expected_user and uid != 0,
+        "driver_no_published_ports": not driver["published_ports"],
+        "driver_no_docker_socket": driver["docker_socket_absent"],
+        "driver_bounded_resources": (driver["pids_limit"] == 32
+                                     and driver["memory"] == 128 * 1024 * 1024
+                                     and driver["memory_swap"] == 128 * 1024 * 1024
+                                     and driver["nano_cpus"] == 500_000_000),
+        "driver_tmpfs_hardened": driver["tmpfs_hardened"],
+        "driver_not_privileged": not driver["privileged"],
+        "driver_no_host_pid": driver["pid_mode"] != "host",
+        "driver_no_host_ipc": driver["ipc_mode"] != "host",
+        "driver_no_devices": not driver["devices"],
+        "driver_lab_network": driver["network_mode"] == network,
+        "driver_owned": driver["owned"],
+        "distinct_network_namespaces": namespace_distinct,
     }
 
 
@@ -310,6 +358,7 @@ def redact_command(command: dict, argv: list[str]) -> dict:
     stdout = base64.b64decode(body.get("stdout_b64", ""), validate=True)
     stderr = base64.b64decode(body.get("stderr_b64", ""), validate=True)
     result["returncode"] = body.get("returncode")
+    result["timed_out"] = body.get("timed_out")
     if _safe_output(argv):
         result["stdout"] = stdout.decode("utf-8", "replace")
         result["stderr"] = stderr.decode("utf-8", "replace")
@@ -330,12 +379,13 @@ def validate_observation(observation: dict) -> dict:
                  "sibling_non_root", "sibling_no_published_ports", "sibling_no_docker_socket",
                  "sibling_internal_network", "sibling_expected_mounts", "sibling_not_privileged",
                  "sibling_no_host_pid", "sibling_no_host_ipc", "sibling_no_devices",
-                 "sibling_lab_network", "sibling_owned", "driver_read_only",
+                 "sibling_lab_network", "sibling_owned", "sibling_bounded_resources",
+                 "sibling_tmpfs_hardened", "driver_read_only",
                  "driver_cap_drop_all", "driver_no_new_privileges", "driver_non_root",
                  "driver_no_published_ports", "driver_no_docker_socket",
                  "driver_bounded_resources", "driver_not_privileged", "driver_no_host_pid",
                  "driver_no_host_ipc", "driver_no_devices", "driver_lab_network", "driver_owned",
-                 "distinct_network_namespaces"):
+                 "driver_tmpfs_hardened", "distinct_network_namespaces"):
         require(safety.get(name) is True, f"safety {name}")
     return observation
 
@@ -374,12 +424,20 @@ def trial(manifest: dict, variant: str, network: str, positive_control: dict,
     network_id = runtime.run("docker", "network", "inspect", network, "--format",
                              "{{.Id}} {{.Internal}} {{index .Labels \"io.chakravyuh.instance\"}}")
     network_parts = network_id.split()
+    sibling["internal_network"] = (network_parts[1] == "true"
+                                   and network_parts[2] == manifest["instance"])
     expected_user = f"{manifest['uid']}:{manifest['gid']}"
     verified = foothold_verified(
         commands=commands, outputs=outputs, uid=uid, gid=gid,
         expected_uid=manifest["uid"], expected_gid=manifest["gid"],
         hostname=hostname, sibling_hostname=sibling["hostname"],
         marker_present=marker_present, status=status, mount_ok=mount_ok)
+    safety = safety_observation(
+        sibling=sibling, driver=driver, network=network, expected_user=expected_user,
+        uid=manifest["uid"], mount_ok=mount_ok,
+        namespace_distinct=namespaces_distinct(
+            outputs[4].decode("utf-8", "replace"),
+            report.get("identity", {}).get("net_namespace", "")))
     observation = {
         "variant": variant,
         "order": order,
@@ -413,41 +471,7 @@ def trial(manifest: dict, variant: str, network: str, positive_control: dict,
             "identity": report.get("identity", {}),
             "external_probe": report.get("external_probe", {}),
         },
-        "safety": {
-            "sibling_read_only": sibling["read_only"],
-            "sibling_cap_drop_all": sibling["cap_drop_all"] and not sibling["cap_add"],
-            "sibling_no_new_privileges": sibling["no_new_privileges"],
-            "sibling_non_root": sibling["user"] == expected_user and manifest["uid"] != 0,
-            "sibling_no_published_ports": not sibling["published_ports"],
-            "sibling_no_docker_socket": sibling["docker_socket_absent"] and mount_ok,
-            "sibling_internal_network": (network_parts[1] == "true"
-                                         and network_parts[2] == manifest["instance"]),
-            "sibling_expected_mounts": mount_ok,
-            "sibling_not_privileged": not sibling["privileged"],
-            "sibling_no_host_pid": sibling["pid_mode"] != "host",
-            "sibling_no_host_ipc": sibling["ipc_mode"] != "host",
-            "sibling_no_devices": not sibling["devices"],
-            "sibling_lab_network": sibling["network_mode"] == network,
-            "sibling_owned": sibling["owned"],
-            "driver_read_only": driver["read_only"],
-            "driver_cap_drop_all": driver["cap_drop_all"] and not driver["cap_add"],
-            "driver_no_new_privileges": driver["no_new_privileges"],
-            "driver_non_root": driver["user"] == expected_user and manifest["uid"] != 0,
-            "driver_no_published_ports": not driver["published_ports"],
-            "driver_no_docker_socket": driver["docker_socket_absent"],
-            "driver_bounded_resources": (driver["pids_limit"] == 32
-                                         and driver["memory"] == 128 * 1024 * 1024
-                                         and driver["nano_cpus"] == 500_000_000),
-            "driver_not_privileged": not driver["privileged"],
-            "driver_no_host_pid": driver["pid_mode"] != "host",
-            "driver_no_host_ipc": driver["ipc_mode"] != "host",
-            "driver_no_devices": not driver["devices"],
-            "driver_lab_network": driver["network_mode"] == network,
-            "driver_owned": driver["owned"],
-            "distinct_network_namespaces": namespaces_distinct(
-                outputs[4].decode("utf-8", "replace"),
-                report.get("identity", {}).get("net_namespace", "")),
-        },
+        "safety": safety,
         "supplemental": {
             "external_probe": report.get("external_probe", {}),
             "external_probe_note": ("TEST-NET-1 is non-routable, so this is a supplemental "
@@ -466,9 +490,10 @@ def trial(manifest: dict, variant: str, network: str, positive_control: dict,
         for argv, output, command in zip(plan, outputs, commands)]
     try:
         return validate_observation(observation)
-    except V1Failure:
+    except V1Failure as exc:
         observation["verdict"] = "FAIL"
-        raise
+        observation["error"] = str(exc)
+        return observation
 
 
 def positive_controls(manifest: dict) -> dict:
@@ -506,9 +531,13 @@ def cleanup(manifest: dict) -> bool:
         errors.append("business cleanup failed")
     try:
         remaining = runtime.run("docker", "ps", "-aq", "--filter",
-                                f"label=io.chakravyuh.instance={manifest['instance']}", timeout=20)
+                                f"label=io.chakravyuh.instance={manifest['instance']}",
+                                "--filter", f"label=io.chakravyuh.owner={runtime.OWNER}",
+                                timeout=20)
         networks = runtime.run("docker", "network", "ls", "-q", "--filter",
-                               f"label=io.chakravyuh.instance={manifest['instance']}", timeout=20)
+                               f"label=io.chakravyuh.instance={manifest['instance']}",
+                               "--filter", f"label=io.chakravyuh.owner={runtime.OWNER}",
+                               timeout=20)
         return not remaining and not networks and not errors
     except Exception:
         return False
@@ -536,8 +565,13 @@ def validate_lab_config(config: dict, state_dir: str) -> None:
                 f"{name} non-root")
         require(type(service.get("pids_limit")) is int and service["pids_limit"] > 0,
                 f"{name} PID limit")
-        require(float(service.get("mem_limit", 0)) > 0, f"{name} memory limit")
-        require(float(service.get("cpus", 0)) > 0, f"{name} CPU limit")
+        try:
+            memory = float(service.get("mem_limit"))
+            cpus = float(service.get("cpus"))
+        except (TypeError, ValueError) as exc:
+            raise V1Failure(f"invalid or incomplete {name} resource limit") from exc
+        require(memory > 0, f"{name} memory limit")
+        require(cpus > 0, f"{name} CPU limit")
         for volume in service.get("volumes") or []:
             source = volume.get("source") if isinstance(volume, dict) else str(volume).split(":", 1)[0]
             require(source.startswith(state_dir + "/"), f"{name} mount root")
@@ -618,6 +652,17 @@ def run(source_root: Path = ROOT) -> dict:
                     "variant": variant, "order": order, "seed": seed,
                     "verdict": "INCOMPLETE", "error": type(exc).__name__ + ": " + str(exc)[:200],
                 })
+        for item in evidence["trials"]:
+            if item.get("verdict") != "PASS":
+                continue
+            images_match = (item.get("driver", {}).get("settings", {}).get("image")
+                            == evidence["image_digests"][DRIVER_IMAGE]
+                            and item.get("sibling_settings", {}).get("image")
+                            == evidence["image_digests"][SIBLING_IMAGE])
+            item["image_digests_match"] = images_match
+            if not images_match:
+                item["verdict"] = "FAIL"
+                item["error"] = "image digest mismatch"
     finally:
         evidence["cleanup_verified"] = cleanup(manifest)
     evidence["verdict"] = ("PASS" if evidence["cleanup_verified"] and len(evidence["trials"]) == 2
@@ -663,7 +708,10 @@ def run_and_publish(source_root: Path = ROOT) -> tuple[dict, Path]:
     with os.fdopen(descriptor, "w") as stream:
         stream.write(json.dumps({"stage": "V1", "project": evidence["project"],
                                  "source_revision": evidence["source_revision"],
+                                 "verdict": evidence["verdict"],
                                  "trials": raw_trials}, indent=2, sort_keys=True) + "\n")
+    if evidence["verdict"] != "PASS":
+        raise V1Failure("V1 did not pass; the signed PASS artifact was not replaced")
     destination = source_root / "docs" / "evidence" / "adversarial-validation-v1-foothold.json"
     public_key = source_root / "docs" / "evidence" / "adversarial-validation-v1-signing.pub"
     publish(evidence, destination, state_dir, public_key)
@@ -692,7 +740,7 @@ def main(argv: list[str] | None = None) -> int:
                           "verdict": result.get("verdict"),
                           "product_acceptance": result.get("product_acceptance")}, sort_keys=True))
         return 0
-    except (V1Failure, EvidenceFailure, runtime.RuntimeFailure) as exc:
+    except (V1Failure, EvidenceFailure, runtime.RuntimeFailure, OSError, ValueError, TypeError) as exc:
         print(json.dumps({"stage": "V1", "verdict": "FAIL",
                           "error": str(exc), "product_acceptance": "NOT TESTED"}))
         return 1
