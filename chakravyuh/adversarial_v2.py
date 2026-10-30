@@ -1082,6 +1082,7 @@ def run_pair(index: int, seed: str, image_digests: dict, cohort_positive: dict) 
         try:
             observation = trial_variant(manifest, variant, order.index(variant) + 1, seed,
                                         image_digests, cohort_positive, startup)
+            observation["setup_attempts"] = attempt
             observation["setup_errors"] = setup_errors
             pair[variant] = observation
         except Exception as exc:  # security/assertion or trial failure: never retried

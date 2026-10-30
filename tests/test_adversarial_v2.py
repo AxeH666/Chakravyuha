@@ -371,6 +371,8 @@ class CommittedEvidenceTests(unittest.TestCase):
             blob = subprocess.run(["git", "-C", str(ROOT), "show", f"{revision}:{relative}"],
                                   capture_output=True, check=True).stdout
             self.assertEqual(hashlib.sha256(blob).hexdigest(), digest, relative)
+            self.assertEqual(hashlib.sha256((ROOT / relative).read_bytes()).hexdigest(),
+                             digest, f"{relative} (current tree)")
 
     def test_committed_artifact_contains_no_local_paths_or_capabilities(self):
         text = self.artifact.read_text()
