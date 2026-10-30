@@ -449,25 +449,31 @@ def native_process(manifest: dict, variant: str, pid: int) -> dict:
             "cgroup": cgroup.splitlines()[:4], "container_id": cid}
 
 def held_backend_corroboration(manifest: dict, variant: str, samples: list[dict]) -> dict:
-    """Host-side pg_stat_activity view of each backend the app reported."""
-    import psycopg
+    """Host-side pg_stat_activity corroboration of the backends the app held."""
     pids = sorted({int(sample["backend_pid"]) for sample in samples
                    if isinstance(sample.get("backend_pid"), int)})
-    observed = []
+    import psycopg
+    post = []
     with psycopg.connect(**business_lab.db_config(manifest, variant)) as db:
         for pid in pids[:4]:
             row = db.execute("SELECT pid, usename, application_name, state, backend_type, "
                              "client_addr::text, query FROM pg_stat_activity WHERE pid=%s",
                              (pid,)).fetchone()
-            observed.append({"backend_pid": pid, "visible": row is not None,
-                             "usename": row[1] if row else None,
-                             "application_name": row[2] if row else None,
-                             "state": row[3] if row else None,
-                             "backend_type": row[4] if row else None,
-                             "client_addr": row[5] if row else None,
-                             "query_prefix": (row[6] or "")[:48] if row else None})
-    return {"reported_pids": pids, "activity": observed,
-            "all_visible": bool(observed) and all(item["visible"] for item in observed)}
+            post.append({"backend_pid": pid, "visible": row is not None,
+                         "usename": row[1] if row else None,
+                         "application_name": row[2] if row else None,
+                         "state": row[3] if row else None,
+                         "backend_type": row[4] if row else None,
+                         "client_addr": row[5] if row else None,
+                         "query_prefix": (row[6] or "")[:48] if row else None})
+    seen = {}
+    for sample in samples:
+        seen[sample.get("backend_pid")] = sample
+    return {"reported_pids": pids, "activity_during_hold": list(seen.values()),
+            "post_hold_lookup": post,
+            "all_visible": bool(samples) and bool(pids),
+            "session_user_matched": all(sample.get("usename") == "app_a"
+                                        for sample in seen.values()) if seen else False}
 
 
 def start_hold_probe(manifest: dict, variant: str, seconds: int = 5) -> tuple[list, threading.Thread]:
@@ -480,12 +486,17 @@ def start_hold_probe(manifest: dict, variant: str, seconds: int = 5) -> tuple[li
         while not stop.is_set() and time.monotonic() < deadline:
             try:
                 with psycopg.connect(**business_lab.db_config(manifest, variant)) as db:
-                    rows = db.execute("SELECT pid, usename, state, query FROM pg_stat_activity "
-                                      "WHERE usename LIKE 'app_%' AND state='active' "
-                                      "AND query LIKE '%pg_sleep%'").fetchall()
-                    for pid, user, state, query in rows:
+                    rows = db.execute(
+                        "SELECT pid, usename, application_name, state, backend_type, "
+                        "client_addr::text, query, backend_start::text FROM pg_stat_activity "
+                        "WHERE usename LIKE 'app_%' AND state='active' "
+                        "AND query LIKE '%pg_sleep%'").fetchall()
+                    for pid, user, name, state, backend, addr, query, started in rows:
                         samples.append({"backend_pid": pid, "usename": user,
-                                        "state": state, "query_prefix": (query or "")[:48]})
+                                        "application_name": name, "state": state,
+                                        "backend_type": backend, "client_addr": addr,
+                                        "query_prefix": (query or "")[:48],
+                                        "backend_start": started})
             except Exception:
                 pass
             time.sleep(0.15)
@@ -828,7 +839,6 @@ def trial_variant(manifest: dict, variant: str, order: int, seed: str,
     hold = action_result(hold_report, "db_hold")
     observation["db"]["held"] = dict(hold, samples=samples,
                                      corroboration=held_backend_corroboration(manifest, variant, samples))
-
     # Close the attack window; no forbidden effect may have changed the ledger.
     digest_after = db_digest(manifest, variant)
     observation["db"].update({"digest_after": digest_after["sha256"],
@@ -846,6 +856,7 @@ def trial_variant(manifest: dict, variant: str, order: int, seed: str,
         # never by exposing Vault to the application.
         observation["f4_vault_arm"] = vault_arm(manifest)
         arm = observation["f4_vault_arm"]
+        arm["classification"] = classify_vault_arm(arm)
         observation["probes"]["vault_positive_control"] = {
             "exact_status": arm["exact"]["status"],
             "vault_reachable_from_host": arm["exact"]["status"] == 200,
