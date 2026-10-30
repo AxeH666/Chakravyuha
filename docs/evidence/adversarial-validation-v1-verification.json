@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "stage": "V1",
+  "component": "genuine-paired-foothold",
+  "artifact": "docs/evidence/adversarial-validation-v1-foothold.json",
+  "signing_public_key": "docs/evidence/adversarial-validation-v1-signing.pub",
+  "artifact_source_revision": "ca78c0ce4cc2e57b2caf0e72c4aa29335a062814",
+  "previous_reviewed_heads": [
+    "713a38c4d81e4888a3ec38a1db5a79afc6c2e957",
+    "f60d204b3cb72687b98dce556ae94b85f9656291",
+    "41a6a06d9f1727419eb459267a2174c92a36410c",
+    "ba0e8d07f476dd335b6ceea0b7cbb95ff93afee3",
+    "38463b5c8de8b8dbbc15bd1305272566886118b8"
+  ],
+  "final_reviewed_head": "38463b5c8de8b8dbbc15bd1305272566886118b8",
+  "final_head_note": "The artifact was produced at ca78c0ce4cc2e57b2caf0e72c4aa29335a062814 with a clean tracked tree. All later commits are restricted to docs/evidence/, docs/adversarial-validation-v1.md, docs/reviews/, IMPLEMENTATION_PLAN.md, LIMITATIONS.md and Future Work.md. The final independent review covers the evidence-only head. Verify the delta with the diff command below; no runtime/, chakravyuh/, tests/ or contracts/ file may appear.",
+  "diff_command": "git diff --name-status ca78c0ce4cc2e57b2caf0e72c4aa29335a062814..HEAD",
+  "observed_evidence_only_delta": [
+    "M\tFuture Work.md",
+    "M\tIMPLEMENTATION_PLAN.md",
+    "M\tLIMITATIONS.md",
+    "M\tdocs/adversarial-validation-v1.md",
+    "M\tdocs/evidence/adversarial-validation-v1-foothold.json",
+    "M\tdocs/evidence/adversarial-validation-v1-signing.pub",
+    "M\tdocs/evidence/adversarial-validation-v1-verification.json",
+    "A\tdocs/reviews/pr65-third-independent-review.md",
+    "A\tdocs/reviews/pr65-final-independent-review.md"
+  ],
+  "commands": [
+    ".venv/bin/python -m unittest tests.test_adversarial_v1 -q",
+    ".venv/bin/python -m unittest discover -s tests -q",
+    ".venv/bin/python -m chakravyuh.adversarial_v1 verify docs/evidence/adversarial-validation-v1-foothold.json --public-key docs/evidence/adversarial-validation-v1-signing.pub"
+  ],
+  "results": {
+    "focused_tests": 41,
+    "full_tests": 620,
+    "focused_result": "OK",
+    "full_result": "OK",
+    "focused_output_tail": ["Ran 41 tests in 0.009s", "OK"],
+    "full_output_tail": ["Ran 620 tests in 100.426s", "OK"],
+    "signature": "VERIFIED",
+    "source_inputs_count": 20,
+    "source_inputs_reconciled_by_test": true,
+    "contract_sha256_reconciled_by_test": true,
+    "plan_sha256_reconciled_by_test": true,
+    "artifact_verdict": "PASS",
+    "artifact_trials": 2,
+    "cleanup_verified": true
+  },
+  "notes": [
+    "The artifact is signed by the per-project fixture key; the detached public key is committed in hex and the artifact is re-verified after writing.",
+    "The committed signature/source-input/contract/plan tests are hermetic and run in the focused suite.",
+    "A failed rerun refuses to replace the signed PASS artifact; raw failed command output is retained under .local/ when the driver returns a command list. A setup failure before the driver returns is recorded as INCOMPLETE without raw command output.",
+    "Lab readiness records each health-probe attempt, including the retained first-attempt failure before both variants became ready.",
+    "Known bounded limitations retained for V2: wait_lab converts a malformed health report to a traceback rather than a fixed diagnostic (fail-closed; cleanup still runs); post-write verification uses the in-memory public key and the focused test separately asserts key-file equality; mounts_read_only is vacuously true with zero mounts, while expected-mount checks reject missing mounts.",
+    "Local signatures and same-host state are not independent custody or standard-Linux reproduction.",
+    "product_acceptance is NOT TESTED and no R7 gate status changed."
+  ],
+  "product_acceptance": "NOT TESTED"
+}

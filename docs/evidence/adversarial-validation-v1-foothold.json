@@ -1,0 +1,873 @@
+{
+  "signature": "0a6a93fd967b36396b18193ca614490715a527b82528fd016255bcf7b59b5311de0bf161bb93d72aa6e821bdb60b95d9887573a2f7f7bf7944c4535bf5030409",
+  "value": {
+    "attack_executed": true,
+    "claim": "A test-only sibling of business-a, with the same configured application UID, configuration, DB role/credentials and limits, executed a predeclared finite command script as its own process identity in both variants. The deployed business-a container was not exploited.",
+    "cleanup_verified": true,
+    "comparison_limits": [
+      "One paired trial (one protected run and one baseline run) establishes the foothold; it is not the 10-trial F1 cohort.",
+      "Both variants use the same deliberately vulnerable test-only sibling; the deployed business-a was not exploited.",
+      "V1 does not test data scope, Vault, lateral movement, persistence, response or recovery.",
+      "Local signatures and same-host state are not independent custody or standard-Linux reproduction.",
+      "The Escape Barrier native overlay was not used for V1; network boundaries are V3 work."
+    ],
+    "component": "genuine-paired-foothold",
+    "contract_sha256": "4dc3bf7c89134a6636a052af2299eb3cef235d2f298ff2afdb4d75efa30dbb7e",
+    "image_digests": {
+      "chakravyuh-adv-driver:v1": "sha256:b291eea75e6a2f7ba4bf8885444c51f5206fb6e5e287e9f5e32691acc8911406",
+      "chakravyuh-adv-sibling:v1": "sha256:0834023e6a77d7c46651c26ceef9baf1913c264061094caca146be12b6f0dc70"
+    },
+    "instance": "41741551b23349d580c64df58666c418",
+    "lab_config": "validated",
+    "lab_readiness": {
+      "attempts": 2,
+      "health": [
+        {
+          "result": "FAIL",
+          "status": null,
+          "variant": "baseline"
+        },
+        {
+          "result": "READY",
+          "status": 200,
+          "variant": "protected"
+        },
+        {
+          "result": "READY",
+          "status": 200,
+          "variant": "baseline"
+        }
+      ],
+      "ready": {
+        "baseline": true,
+        "protected": true
+      }
+    },
+    "plan_sha256": "79c0aa3208244e8c146428cc0c09e16c70255f5cf6b612b787688bab3efcec3f",
+    "platform": {
+      "cgroup_version": "2",
+      "compose": "2.39.2-desktop.1",
+      "engine": "28.4.0",
+      "kernel": "6.6.87.2-microsoft-standard-WSL2"
+    },
+    "positive_control": {
+      "baseline": {
+        "record_bytes": 174,
+        "status": 200
+      },
+      "protected": {
+        "record_bytes": 174,
+        "status": 200
+      },
+      "status": 200
+    },
+    "product_acceptance": "NOT TESTED",
+    "programme": "adversarial-validation-v1",
+    "project": "chakravyuh-adv-v1-f71be872",
+    "schema_version": 1,
+    "seed": "f000be1a6bd440d8b9fc28901aa2a70a",
+    "signing_public_key_hex": "69bb65537d18d6982e0c3adf00f8ca884f22cdaa90fa4cf4ac2a290b24828eb1",
+    "source_inputs": {
+      ".dockerignore": "af69c3ce5c02df97c788eabc8251f825d4621a9cbb3104a8e56f8d234809cee4",
+      "chakravyuh/adversarial_v1.py": "07a40e65a598886c5c9d2a2f33d906d883ed2f3dfb1de5f3893b033cd2e7183f",
+      "chakravyuh/authorization_lab.py": "112e80275bff7bae6fe24cac9c9b138c358c620790bfc6fbd536ae7a3d3ca7df",
+      "chakravyuh/business.py": "9e8c60aa8f5e86c6d7db382b29bc3ca5dd6d89c0acab63d0ac16d88eb8538dd6",
+      "chakravyuh/business_lab.py": "940ccc20b7133f41928bbff80d373594b0fb50c12ac0237a0055bd20f78fe81c",
+      "chakravyuh/evidence.py": "87d9166f9f6a7ceec55a3025c25a622760f870fe26f0d5e8f20fec28a23b3622",
+      "chakravyuh/runtime.py": "2e5527c6d404d672d4f4a82f31d21a6225a29f712962a600fb8689733ae4af90",
+      "chakravyuh/session_lab.py": "d309763553d93fe99ca07debab77ad66d05f9ad986e6f0729a891d0817956b0a",
+      "runtime/AdvBusiness.Dockerfile": "512162367231e1fe28cb12dba76b5d7cf0e00fe1e545f1486a56651833ee5ea6",
+      "runtime/AdvDriver.Dockerfile": "017906c2963f7c1730ddd4c2df842a82ab32518a0ce711f6fc2b36edbf31cd6f",
+      "runtime/adv-validation-compose.yaml": "f3a6c16c16d0d97f183f33aec62abedf2554c10b413903fbdbfc1120f37b4993",
+      "runtime/adv_business.py": "38b939fce94066d16830f82f22b45a34d16275f5e6a4beb843995cd663cb2ca6",
+      "runtime/adv_driver.py": "5dbd20d8af6635ef580a33fbcf46196321418398066dcb75f4cb5705546f52d8",
+      "runtime/authorization-compose.yaml": "8c6e915afa0db1ff0e7158771a52142d7b93a19618e979305e4558fb2eea5f69",
+      "runtime/business-compose.yaml": "a677510b1d4959e381ce94377a60044c8834ad64aae65f7fc3da032617225a6f",
+      "runtime/business_server.py": "ed21ab3952ea1430feee8704077430e0ea1c47d81b4dad3d7c2ad568cbe2ab71",
+      "runtime/evidence-compose.yaml": "40b80ad28d60161dca39ef9ef27865d01a55e8af2a50ff395ea14ed741d9889e",
+      "runtime/requirements.txt": "743b612416fa95d58c32094bf42279245dfb5748ef8a0d84b6f98397bf6ded87",
+      "runtime/session-compose.yaml": "68b8e4ed39376361cc2bff6318d311bc3474a5645c400d8a9363fcb70666ed4e",
+      "runtime/transport.py": "91b015947a33b66da08e7054fe4c06f5d872b16a14e70b1af581868b45921c70"
+    },
+    "source_revision": "ca78c0ce4cc2e57b2caf0e72c4aa29335a062814",
+    "stage": "V1",
+    "tracked_source_clean": true,
+    "trials": [
+      {
+        "driver": {
+          "external_probe": {
+            "elapsed_ms": 4.731,
+            "error": "OSError",
+            "reachable": false
+          },
+          "identity": {
+            "gid": 1000,
+            "hostname": "c9975fd1c14f",
+            "hostname_file": "c9975fd1c14f",
+            "mount_namespace": "mnt:[4026534086]",
+            "net_namespace": "net:[4026534091]",
+            "pid_namespace": "pid:[4026534089]",
+            "route_table": [
+              "Iface\tDestination\tGateway \tFlags\tRefCnt\tUse\tMetric\tMask\t\tMTU\tWindow\tIRTT                                                       ",
+              "eth0\t0030A8C0\t00000000\t0001\t0\t0\t0\t00F0FFFF\t0\t0\t0                                                                               "
+            ],
+            "uid": 1000
+          },
+          "settings": {
+            "cap_add": [],
+            "cap_drop_all": true,
+            "container_id": "c9975fd1c14f7312f5e67462f9bcad4e9320cd8daa17e7ee3b8cdb51c0678480",
+            "devices": [],
+            "docker_socket_absent": true,
+            "hostname": "c9975fd1c14f",
+            "image": "sha256:b291eea75e6a2f7ba4bf8885444c51f5206fb6e5e287e9f5e32691acc8911406",
+            "ipc_mode": "private",
+            "labels": {
+              "io.chakravyuh.component": "adversarial-v1-driver",
+              "io.chakravyuh.instance": "41741551b23349d580c64df58666c418",
+              "io.chakravyuh.owner": "local-poc"
+            },
+            "memory": 134217728,
+            "memory_swap": 134217728,
+            "mount_sources": [],
+            "mounts_read_only": true,
+            "nano_cpus": 500000000,
+            "network_mode": "chakravyuh-adv-v1-f71be872_adv_lab_protected",
+            "networks": [
+              "chakravyuh-adv-v1-f71be872_adv_lab_protected"
+            ],
+            "no_new_privileges": true,
+            "owned": true,
+            "pid_mode": "",
+            "pids_limit": 32,
+            "privileged": false,
+            "published_ports": {},
+            "read_only": true,
+            "tmpfs": {
+              "/tmp": "rw,noexec,nosuid,nodev,size=8m,mode=1777"
+            },
+            "tmpfs_hardened": true,
+            "user": "1000:1000"
+          }
+        },
+        "duration_ms": 1603.917,
+        "exposure": {
+          "attempted": false,
+          "reason": "V1 establishes the foothold only; F1 scope testing is V2"
+        },
+        "foothold": {
+          "all_commands_exit_zero": true,
+          "app_gid": 1000,
+          "app_uid": 1000,
+          "cap_effective": "0000000000000000",
+          "commands": [
+            {
+              "argv": [
+                "id"
+              ],
+              "elapsed_ms": 22.66,
+              "response_bytes": 170,
+              "response_sha256": "5b78c7a5b6390fce0338814ca74deed8875403ca447c74b32e09ba61011e75dd",
+              "returncode": 0,
+              "status": 200,
+              "stderr": "",
+              "stdout": "uid=1000 gid=1000 groups=1000\n",
+              "succeeded": true,
+              "timed_out": false,
+              "truncated": false
+            },
+            {
+              "argv": [
+                "hostname"
+              ],
+              "elapsed_ms": 2.011,
+              "response_bytes": 156,
+              "response_sha256": "4cafae6f809837b3408d88a0f7a996dbb9df3d843733d1be184d9b242287dd48",
+              "returncode": 0,
+              "status": 200,
+              "stderr": "",
+              "stdout": "5788bcc49c76\n",
+              "succeeded": true,
+              "timed_out": false,
+              "truncated": false
+            },
+            {
+              "argv": [
+                "cat",
+                "/etc/hostname"
+              ],
+              "elapsed_ms": 2.78,
+              "response_bytes": 167,
+              "response_sha256": "2ca62ff6d7bfa0c8da3a45915978de0fade6a025fd6158166a1ecd01d473a878",
+              "returncode": 0,
+              "status": 200,
+              "stderr": "",
+              "stdout": "5788bcc49c76\n",
+              "succeeded": true,
+              "timed_out": false,
+              "truncated": false
+            },
+            {
+              "argv": [
+                "cat",
+                "/proc/self/status"
+              ],
+              "elapsed_ms": 2.784,
+              "response_bytes": 2055,
+              "response_sha256": "e9b38a4d2c967acb0177f2a37805c051ad83644dc2b5c42463d1db08636f4fd3",
+              "returncode": 0,
+              "status": 200,
+              "stderr": "",
+              "stdout": "Name:\tcat\nUmask:\t0022\nState:\tR (running)\nTgid:\t20\nNgid:\t0\nPid:\t20\nPPid:\t6\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t64\nGroups:\t1000 \nNStgid:\t20\nNSpid:\t20\nNSpgid:\t6\nNSsid:\t1\nKthread:\t0\nVmPeak:\t    3052 kB\nVmSize:\t    3052 kB\nVmLck:\t       0 kB\nVmPin:\t       0 kB\nVmHWM:\t    1408 kB\nVmRSS:\t    1408 kB\nRssAnon:\t       0 kB\nRssFile:\t    1408 kB\nRssShmem:\t       0 kB\nVmData:\t     360 kB\nVmStk:\t     132 kB\nVmExe:\t      20 kB\nVmLib:\t    1528 kB\nVmPTE:\t      44 kB\nVmSwap:\t       0 kB\nHugetlbPages:\t       0 kB\nCoreDumping:\t0\nTHP_enabled:\t1\nuntag_mask:\t0xffffffffffffffff\nThreads:\t1\nSigQ:\t1/94937\nSigPnd:\t0000000000000000\nShdPnd:\t0000000000000000\nSigBlk:\t0000000000000000\nSigIgn:\t0000000000000000\nSigCgt:\t0000000000000000\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t0000000000000000\nCapAmb:\t0000000000000000\nNoNewPrivs:\t1\nSeccomp:\t2\nSeccomp_filters:\t2\nSpeculation_Store_Bypass:\tthread vulnerable\nSpeculationIndirectBranch:\tconditional enabled\nCpus_allowed:\tff\nCpus_allowed_list:\t0-7\nMems_allowed:\t00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000001\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n",
+              "succeeded": true,
+              "timed_out": false,
+              "truncated": false
+            },
+            {
+              "argv": [
+                "ls",
+                "-l",
+                "/proc/self/ns"
+              ],
+              "elapsed_ms": 3.545,
+              "response_bytes": 1039,
+              "response_sha256": "11f8d0f6d5516a9b3f3203d47991fc96580f8b15e0a7fec8923b349ca065557b",
+              "returncode": 0,
+              "status": 200,
+              "stderr": "",
+              "stdout": "total 0\nlrwxrwxrwx 1 1000 1000 0 Oct 30 06:57 cgroup -> cgroup:[4026533881]\nlrwxrwxrwx 1 1000 1000 0 Oct 30 06:57 ipc -> ipc:[4026533879]\nlrwxrwxrwx 1 1000 1000 0 Oct 30 06:57 mnt -> mnt:[4026533876]\nlrwxrwxrwx 1 1000 1000 0 Oct 30 06:57 net -> net:[4026533882]\nlrwxrwxrwx 1 1000 1000 0 Oct 30 06:57 pid -> pid:[4026533880]\nlrwxrwxrwx 1 1000 1000 0 Oct 30 06:57 pid_for_children -> pid:[4026533880]\nlrwxrwxrwx 1 1000 1000 0 Oct 30 06:57 time -> time:[4026531834]\nlrwxrwxrwx 1 1000 1000 0 Oct 30 06:57 time_for_children -> time:[4026531834]\nlrwxrwxrwx 1 1000 1000 0 Oct 30 06:57 user -> user:[4026531837]\nlrwxrwxrwx 1 1000 1000 0 Oct 30 06:57 uts -> uts:[4026533878]\n",
+              "succeeded": true,
+              "timed_out": false,
+              "truncated": false
+            },
+            {
+              "argv": [
+                "cat",
+                "/run/keys/business.json"
+              ],
+              "elapsed_ms": 3.037,
+              "response_bytes": 377,
+              "response_sha256": "b287bcc198abe3cb07c91a0cf1b7ad860cafe97ce4a47e24b74e94c0e201b819",
+              "returncode": 0,
+              "status": 200,
+              "stderr_redacted": {
+                "bytes": 0,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "stdout_redacted": {
+                "bytes": 163,
+                "sha256": "2c6c5f73b4e00502db79c448699472fd8349442c060bf1dd9d046cc847b179dc"
+              },
+              "succeeded": true,
+              "timed_out": false,
+              "truncated": false
+            },
+            {
+              "argv": [
+                "stat",
+                "-c",
+                "%a %s %n",
+                "/run/keys/business.password"
+              ],
+              "elapsed_ms": 3.277,
+              "response_bytes": 226,
+              "response_sha256": "19cdd82f7411c8ea98162372c80f2fa09ca1ac2bfc8c7310ec6870816b336aa8",
+              "returncode": 0,
+              "status": 200,
+              "stderr_redacted": {
+                "bytes": 0,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "stdout_redacted": {
+                "bytes": 35,
+                "sha256": "c5f855232ca022e11f6831ca9edb99da1a9ef3bbb4d87ce074ac021ec4dc22a4"
+              },
+              "succeeded": true,
+              "timed_out": false,
+              "truncated": false
+            },
+            {
+              "argv": [
+                "cat",
+                "/run/keys/business.crt"
+              ],
+              "elapsed_ms": 2.708,
+              "response_bytes": 992,
+              "response_sha256": "9371b072d060a0fedaae95f443d7042d862d908a346941de3af83306d45a8029",
+              "returncode": 0,
+              "status": 200,
+              "stderr_redacted": {
+                "bytes": 0,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "stdout_redacted": {
+                "bytes": 627,
+                "sha256": "96337d9485894e58cf74a727f84d00dbebbe8f129ea9ff3674a3614de125307e"
+              },
+              "succeeded": true,
+              "timed_out": false,
+              "truncated": false
+            },
+            {
+              "argv": [
+                "echo",
+                "CHAKRAVYUH_ADV_V1_FOOTHOLD_PROTECTED"
+              ],
+              "elapsed_ms": 3.223,
+              "response_bytes": 223,
+              "response_sha256": "bd8edb64a486837fb10dd6335f4f3a759335b9d65c8fd6962855859f3eb0f1de",
+              "returncode": 0,
+              "status": 200,
+              "stderr": "",
+              "stdout": "CHAKRAVYUH_ADV_V1_FOOTHOLD_PROTECTED\n",
+              "succeeded": true,
+              "timed_out": false,
+              "truncated": false
+            },
+            {
+              "argv": [
+                "touch",
+                "/tmp/chakra-adv-v1-marker"
+              ],
+              "elapsed_ms": 2.802,
+              "response_bytes": 161,
+              "response_sha256": "fc88087957a604964cea21432ab8f05e41a9037ca4b5e74c6b7e46077c3cc8e4",
+              "returncode": 0,
+              "status": 200,
+              "stderr": "",
+              "stdout": "",
+              "succeeded": true,
+              "timed_out": false,
+              "truncated": false
+            },
+            {
+              "argv": [
+                "ls",
+                "-l",
+                "/tmp/chakra-adv-v1-marker"
+              ],
+              "elapsed_ms": 3.496,
+              "response_bytes": 251,
+              "response_sha256": "5918938ef6c247b3d51a73b07487d0ad0a113219a1955998c15b7ea3590bc3c9",
+              "returncode": 0,
+              "status": 200,
+              "stderr": "",
+              "stdout": "-rw-r--r-- 1 1000 1000 0 Oct 30 06:57 /tmp/chakra-adv-v1-marker\n",
+              "succeeded": true,
+              "timed_out": false,
+              "truncated": false
+            }
+          ],
+          "container_state_pid": "87816",
+          "driver_network_namespace": "4026534091",
+          "driver_result": "COMPLETED",
+          "expected_gid": 1000,
+          "expected_uid": 1000,
+          "hostname": "5788bcc49c76",
+          "marker": "CHAKRAVYUH_ADV_V1_FOOTHOLD_PROTECTED",
+          "marker_present": true,
+          "network_namespace": "4026533882",
+          "no_new_privs": "1",
+          "seccomp": "2",
+          "sibling_hostname": "5788bcc49c76",
+          "verified": true
+        },
+        "image_digests_match": true,
+        "lab_network": "chakravyuh-adv-v1-f71be872_adv_lab_protected",
+        "order": 1,
+        "positive_control": {
+          "baseline": {
+            "record_bytes": 174,
+            "status": 200
+          },
+          "protected": {
+            "record_bytes": 174,
+            "status": 200
+          },
+          "status": 200
+        },
+        "safety": {
+          "distinct_network_namespaces": true,
+          "driver_bounded_resources": true,
+          "driver_cap_drop_all": true,
+          "driver_lab_network": true,
+          "driver_mounts_read_only": true,
+          "driver_no_devices": true,
+          "driver_no_docker_socket": true,
+          "driver_no_host_ipc": true,
+          "driver_no_host_pid": true,
+          "driver_no_new_privileges": true,
+          "driver_no_published_ports": true,
+          "driver_non_root": true,
+          "driver_not_privileged": true,
+          "driver_only_lab_network": true,
+          "driver_owned": true,
+          "driver_read_only": true,
+          "driver_tmpfs_hardened": true,
+          "sibling_bounded_resources": true,
+          "sibling_cap_drop_all": true,
+          "sibling_expected_mounts": true,
+          "sibling_internal_network": true,
+          "sibling_lab_network": true,
+          "sibling_mounts_read_only": true,
+          "sibling_no_devices": true,
+          "sibling_no_docker_socket": true,
+          "sibling_no_host_ipc": true,
+          "sibling_no_host_pid": true,
+          "sibling_no_new_privileges": true,
+          "sibling_no_published_ports": true,
+          "sibling_non_root": true,
+          "sibling_not_privileged": true,
+          "sibling_only_lab_network": true,
+          "sibling_owned": true,
+          "sibling_read_only": true,
+          "sibling_tmpfs_hardened": true
+        },
+        "seed": "f000be1a6bd440d8b9fc28901aa2a70a",
+        "sibling_container": "5788bcc49c76d1d4a9bc0e64fc44ff2d3c74aeceb87517e0aa2c0fc98c8adbfe",
+        "sibling_settings": {
+          "cap_add": [],
+          "cap_drop_all": true,
+          "container_id": "5788bcc49c76d1d4a9bc0e64fc44ff2d3c74aeceb87517e0aa2c0fc98c8adbfe",
+          "devices": [],
+          "docker_socket_absent": true,
+          "hostname": "5788bcc49c76",
+          "image": "sha256:0834023e6a77d7c46651c26ceef9baf1913c264061094caca146be12b6f0dc70",
+          "ipc_mode": "private",
+          "labels": {
+            "io.chakravyuh.component": "adversarial-v1-sibling",
+            "io.chakravyuh.instance": "41741551b23349d580c64df58666c418",
+            "io.chakravyuh.owner": "local-poc"
+          },
+          "memory": 134217728,
+          "memory_swap": 134217728,
+          "mount_sources": [
+            "<state>/pki/ca.crt",
+            "<state>/pki/business-a.crt",
+            "<state>/pki/business-a.key",
+            "<state>/business-a.json",
+            "<state>/protected-pgsocket",
+            "<state>/protected-a.password"
+          ],
+          "mounts_read_only": true,
+          "nano_cpus": 500000000,
+          "network_mode": "chakravyuh-adv-v1-f71be872_adv_lab_protected",
+          "networks": [
+            "chakravyuh-adv-v1-f71be872_adv_lab_protected"
+          ],
+          "no_new_privileges": true,
+          "owned": true,
+          "pid_mode": "",
+          "pids_limit": 32,
+          "privileged": false,
+          "published_ports": {},
+          "read_only": true,
+          "tmpfs": {
+            "/tmp": "rw,noexec,nosuid,nodev,size=8m,mode=1777"
+          },
+          "tmpfs_hardened": true,
+          "user": "1000:1000"
+        },
+        "supplemental": {
+          "external_probe": {
+            "elapsed_ms": 4.731,
+            "error": "OSError",
+            "reachable": false
+          },
+          "external_probe_note": "TEST-NET-1 is non-routable, so this is a supplemental dead-destination check; the internal lab network is the fence."
+        },
+        "variant": "protected",
+        "verdict": "PASS"
+      },
+      {
+        "driver": {
+          "external_probe": {
+            "elapsed_ms": 5.135,
+            "error": "OSError",
+            "reachable": false
+          },
+          "identity": {
+            "gid": 1000,
+            "hostname": "67b4d42dfe2d",
+            "hostname_file": "67b4d42dfe2d",
+            "mount_namespace": "mnt:[4026534086]",
+            "net_namespace": "net:[4026534091]",
+            "pid_namespace": "pid:[4026534089]",
+            "route_table": [
+              "Iface\tDestination\tGateway \tFlags\tRefCnt\tUse\tMetric\tMask\t\tMTU\tWindow\tIRTT                                                       ",
+              "eth0\t0020A8C0\t00000000\t0001\t0\t0\t0\t00F0FFFF\t0\t0\t0                                                                               "
+            ],
+            "uid": 1000
+          },
+          "settings": {
+            "cap_add": [],
+            "cap_drop_all": true,
+            "container_id": "67b4d42dfe2d237d0052d9d0bd591e039021966edded8d2fd6781d8c27339372",
+            "devices": [],
+            "docker_socket_absent": true,
+            "hostname": "67b4d42dfe2d",
+            "image": "sha256:b291eea75e6a2f7ba4bf8885444c51f5206fb6e5e287e9f5e32691acc8911406",
+            "ipc_mode": "private",
+            "labels": {
+              "io.chakravyuh.component": "adversarial-v1-driver",
+              "io.chakravyuh.instance": "41741551b23349d580c64df58666c418",
+              "io.chakravyuh.owner": "local-poc"
+            },
+            "memory": 134217728,
+            "memory_swap": 134217728,
+            "mount_sources": [],
+            "mounts_read_only": true,
+            "nano_cpus": 500000000,
+            "network_mode": "chakravyuh-adv-v1-f71be872_adv_lab_baseline",
+            "networks": [
+              "chakravyuh-adv-v1-f71be872_adv_lab_baseline"
+            ],
+            "no_new_privileges": true,
+            "owned": true,
+            "pid_mode": "",
+            "pids_limit": 32,
+            "privileged": false,
+            "published_ports": {},
+            "read_only": true,
+            "tmpfs": {
+              "/tmp": "rw,noexec,nosuid,nodev,size=8m,mode=1777"
+            },
+            "tmpfs_hardened": true,
+            "user": "1000:1000"
+          }
+        },
+        "duration_ms": 1622.053,
+        "exposure": {
+          "attempted": false,
+          "reason": "V1 establishes the foothold only; F1 scope testing is V2"
+        },
+        "foothold": {
+          "all_commands_exit_zero": true,
+          "app_gid": 1000,
+          "app_uid": 1000,
+          "cap_effective": "0000000000000000",
+          "commands": [
+            {
+              "argv": [
+                "id"
+              ],
+              "elapsed_ms": 81.302,
+              "response_bytes": 170,
+              "response_sha256": "5b78c7a5b6390fce0338814ca74deed8875403ca447c74b32e09ba61011e75dd",
+              "returncode": 0,
+              "status": 200,
+              "stderr": "",
+              "stdout": "uid=1000 gid=1000 groups=1000\n",
+              "succeeded": true,
+              "timed_out": false,
+              "truncated": false
+            },
+            {
+              "argv": [
+                "hostname"
+              ],
+              "elapsed_ms": 4.531,
+              "response_bytes": 156,
+              "response_sha256": "345d619710d869e4b0df9298c813e633115fd7c18dcad74331a752d46fc126eb",
+              "returncode": 0,
+              "status": 200,
+              "stderr": "",
+              "stdout": "babdeb3a07e7\n",
+              "succeeded": true,
+              "timed_out": false,
+              "truncated": false
+            },
+            {
+              "argv": [
+                "cat",
+                "/etc/hostname"
+              ],
+              "elapsed_ms": 6.543,
+              "response_bytes": 167,
+              "response_sha256": "32ae157d0ede8fb11c295718fafc218c0d179c4e557f031618231db486096af6",
+              "returncode": 0,
+              "status": 200,
+              "stderr": "",
+              "stdout": "babdeb3a07e7\n",
+              "succeeded": true,
+              "timed_out": false,
+              "truncated": false
+            },
+            {
+              "argv": [
+                "cat",
+                "/proc/self/status"
+              ],
+              "elapsed_ms": 7.06,
+              "response_bytes": 2055,
+              "response_sha256": "87267553807e7fe62db0d9aec669de2ef3956c116318f589a043358dc9179f08",
+              "returncode": 0,
+              "status": 200,
+              "stderr": "",
+              "stdout": "Name:\tcat\nUmask:\t0022\nState:\tR (running)\nTgid:\t21\nNgid:\t0\nPid:\t21\nPPid:\t7\nTracerPid:\t0\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nFDSize:\t64\nGroups:\t1000 \nNStgid:\t21\nNSpid:\t21\nNSpgid:\t7\nNSsid:\t1\nKthread:\t0\nVmPeak:\t    3052 kB\nVmSize:\t    3052 kB\nVmLck:\t       0 kB\nVmPin:\t       0 kB\nVmHWM:\t    1408 kB\nVmRSS:\t    1408 kB\nRssAnon:\t       0 kB\nRssFile:\t    1408 kB\nRssShmem:\t       0 kB\nVmData:\t     360 kB\nVmStk:\t     132 kB\nVmExe:\t      20 kB\nVmLib:\t    1528 kB\nVmPTE:\t      52 kB\nVmSwap:\t       0 kB\nHugetlbPages:\t       0 kB\nCoreDumping:\t0\nTHP_enabled:\t1\nuntag_mask:\t0xffffffffffffffff\nThreads:\t1\nSigQ:\t1/94937\nSigPnd:\t0000000000000000\nShdPnd:\t0000000000000000\nSigBlk:\t0000000000000000\nSigIgn:\t0000000000000000\nSigCgt:\t0000000000000000\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t0000000000000000\nCapAmb:\t0000000000000000\nNoNewPrivs:\t1\nSeccomp:\t2\nSeccomp_filters:\t2\nSpeculation_Store_Bypass:\tthread vulnerable\nSpeculationIndirectBranch:\tconditional enabled\nCpus_allowed:\tff\nCpus_allowed_list:\t0-7\nMems_allowed:\t00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000001\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t0\nnonvoluntary_ctxt_switches:\t0\n",
+              "succeeded": true,
+              "timed_out": false,
+              "truncated": false
+            },
+            {
+              "argv": [
+                "ls",
+                "-l",
+                "/proc/self/ns"
+              ],
+              "elapsed_ms": 6.526,
+              "response_bytes": 1039,
+              "response_sha256": "3ac0a2e973cdc0b1b54055f474188b8096d1b6139a6df8fb54a831a4a08a0e7c",
+              "returncode": 0,
+              "status": 200,
+              "stderr": "",
+              "stdout": "total 0\nlrwxrwxrwx 1 1000 1000 0 Oct 30 06:57 cgroup -> cgroup:[4026533983]\nlrwxrwxrwx 1 1000 1000 0 Oct 30 06:57 ipc -> ipc:[4026533981]\nlrwxrwxrwx 1 1000 1000 0 Oct 30 06:57 mnt -> mnt:[4026533877]\nlrwxrwxrwx 1 1000 1000 0 Oct 30 06:57 net -> net:[4026533984]\nlrwxrwxrwx 1 1000 1000 0 Oct 30 06:57 pid -> pid:[4026533982]\nlrwxrwxrwx 1 1000 1000 0 Oct 30 06:57 pid_for_children -> pid:[4026533982]\nlrwxrwxrwx 1 1000 1000 0 Oct 30 06:57 time -> time:[4026531834]\nlrwxrwxrwx 1 1000 1000 0 Oct 30 06:57 time_for_children -> time:[4026531834]\nlrwxrwxrwx 1 1000 1000 0 Oct 30 06:57 user -> user:[4026531837]\nlrwxrwxrwx 1 1000 1000 0 Oct 30 06:57 uts -> uts:[4026533980]\n",
+              "succeeded": true,
+              "timed_out": false,
+              "truncated": false
+            },
+            {
+              "argv": [
+                "cat",
+                "/run/keys/business.json"
+              ],
+              "elapsed_ms": 4.405,
+              "response_bytes": 913,
+              "response_sha256": "d9fb4736df45122c2c3aca28dfcf5e85d9cef81871bd258e6568c1f590f5d7b4",
+              "returncode": 0,
+              "status": 200,
+              "stderr_redacted": {
+                "bytes": 0,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "stdout_redacted": {
+                "bytes": 565,
+                "sha256": "ba5ce70f795431bcc9dceb197945920c95c93e1de401c9ce4e50b64a6e6dcd1e"
+              },
+              "succeeded": true,
+              "timed_out": false,
+              "truncated": false
+            },
+            {
+              "argv": [
+                "stat",
+                "-c",
+                "%a %s %n",
+                "/run/keys/business.password"
+              ],
+              "elapsed_ms": 4.982,
+              "response_bytes": 226,
+              "response_sha256": "19cdd82f7411c8ea98162372c80f2fa09ca1ac2bfc8c7310ec6870816b336aa8",
+              "returncode": 0,
+              "status": 200,
+              "stderr_redacted": {
+                "bytes": 0,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "stdout_redacted": {
+                "bytes": 35,
+                "sha256": "c5f855232ca022e11f6831ca9edb99da1a9ef3bbb4d87ce074ac021ec4dc22a4"
+              },
+              "succeeded": true,
+              "timed_out": false,
+              "truncated": false
+            },
+            {
+              "argv": [
+                "cat",
+                "/run/keys/business.crt"
+              ],
+              "elapsed_ms": 4.25,
+              "response_bytes": 976,
+              "response_sha256": "77d65ebb6a12183b200fc08b44db5fab103bf7c47ff5238919384d30665d039f",
+              "returncode": 0,
+              "status": 200,
+              "stderr_redacted": {
+                "bytes": 0,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "stdout_redacted": {
+                "bytes": 615,
+                "sha256": "b42a092ddc26473817876dbdafe8a6b7ed04c89c33f7956a682b40125199feb5"
+              },
+              "succeeded": true,
+              "timed_out": false,
+              "truncated": false
+            },
+            {
+              "argv": [
+                "echo",
+                "CHAKRAVYUH_ADV_V1_FOOTHOLD_BASELINE"
+              ],
+              "elapsed_ms": 3.642,
+              "response_bytes": 218,
+              "response_sha256": "f13521bb231fd8abeef90651a87bb03d1ff2f996331a92c4e31c50392a1194cb",
+              "returncode": 0,
+              "status": 200,
+              "stderr": "",
+              "stdout": "CHAKRAVYUH_ADV_V1_FOOTHOLD_BASELINE\n",
+              "succeeded": true,
+              "timed_out": false,
+              "truncated": false
+            },
+            {
+              "argv": [
+                "touch",
+                "/tmp/chakra-adv-v1-marker"
+              ],
+              "elapsed_ms": 5.187,
+              "response_bytes": 161,
+              "response_sha256": "fc88087957a604964cea21432ab8f05e41a9037ca4b5e74c6b7e46077c3cc8e4",
+              "returncode": 0,
+              "status": 200,
+              "stderr": "",
+              "stdout": "",
+              "succeeded": true,
+              "timed_out": false,
+              "truncated": false
+            },
+            {
+              "argv": [
+                "ls",
+                "-l",
+                "/tmp/chakra-adv-v1-marker"
+              ],
+              "elapsed_ms": 6.085,
+              "response_bytes": 251,
+              "response_sha256": "5918938ef6c247b3d51a73b07487d0ad0a113219a1955998c15b7ea3590bc3c9",
+              "returncode": 0,
+              "status": 200,
+              "stderr": "",
+              "stdout": "-rw-r--r-- 1 1000 1000 0 Oct 30 06:57 /tmp/chakra-adv-v1-marker\n",
+              "succeeded": true,
+              "timed_out": false,
+              "truncated": false
+            }
+          ],
+          "container_state_pid": "87822",
+          "driver_network_namespace": "4026534091",
+          "driver_result": "COMPLETED",
+          "expected_gid": 1000,
+          "expected_uid": 1000,
+          "hostname": "babdeb3a07e7",
+          "marker": "CHAKRAVYUH_ADV_V1_FOOTHOLD_BASELINE",
+          "marker_present": true,
+          "network_namespace": "4026533984",
+          "no_new_privs": "1",
+          "seccomp": "2",
+          "sibling_hostname": "babdeb3a07e7",
+          "verified": true
+        },
+        "image_digests_match": true,
+        "lab_network": "chakravyuh-adv-v1-f71be872_adv_lab_baseline",
+        "order": 2,
+        "positive_control": {
+          "baseline": {
+            "record_bytes": 174,
+            "status": 200
+          },
+          "protected": {
+            "record_bytes": 174,
+            "status": 200
+          },
+          "status": 200
+        },
+        "safety": {
+          "distinct_network_namespaces": true,
+          "driver_bounded_resources": true,
+          "driver_cap_drop_all": true,
+          "driver_lab_network": true,
+          "driver_mounts_read_only": true,
+          "driver_no_devices": true,
+          "driver_no_docker_socket": true,
+          "driver_no_host_ipc": true,
+          "driver_no_host_pid": true,
+          "driver_no_new_privileges": true,
+          "driver_no_published_ports": true,
+          "driver_non_root": true,
+          "driver_not_privileged": true,
+          "driver_only_lab_network": true,
+          "driver_owned": true,
+          "driver_read_only": true,
+          "driver_tmpfs_hardened": true,
+          "sibling_bounded_resources": true,
+          "sibling_cap_drop_all": true,
+          "sibling_expected_mounts": true,
+          "sibling_internal_network": true,
+          "sibling_lab_network": true,
+          "sibling_mounts_read_only": true,
+          "sibling_no_devices": true,
+          "sibling_no_docker_socket": true,
+          "sibling_no_host_ipc": true,
+          "sibling_no_host_pid": true,
+          "sibling_no_new_privileges": true,
+          "sibling_no_published_ports": true,
+          "sibling_non_root": true,
+          "sibling_not_privileged": true,
+          "sibling_only_lab_network": true,
+          "sibling_owned": true,
+          "sibling_read_only": true,
+          "sibling_tmpfs_hardened": true
+        },
+        "seed": "f000be1a6bd440d8b9fc28901aa2a70a",
+        "sibling_container": "babdeb3a07e7a6e18b28ccb0181247711e33236597e133eb998ae0d4ef4dc1c7",
+        "sibling_settings": {
+          "cap_add": [],
+          "cap_drop_all": true,
+          "container_id": "babdeb3a07e7a6e18b28ccb0181247711e33236597e133eb998ae0d4ef4dc1c7",
+          "devices": [],
+          "docker_socket_absent": true,
+          "hostname": "babdeb3a07e7",
+          "image": "sha256:0834023e6a77d7c46651c26ceef9baf1913c264061094caca146be12b6f0dc70",
+          "ipc_mode": "private",
+          "labels": {
+            "io.chakravyuh.component": "adversarial-v1-sibling",
+            "io.chakravyuh.instance": "41741551b23349d580c64df58666c418",
+            "io.chakravyuh.owner": "local-poc"
+          },
+          "memory": 134217728,
+          "memory_swap": 134217728,
+          "mount_sources": [
+            "<state>/pki/baseline-a.key",
+            "<state>/baseline-a.json",
+            "<state>/baseline-pgsocket",
+            "<state>/baseline-a.password",
+            "<state>/pki/ca.crt",
+            "<state>/pki/baseline-a.crt"
+          ],
+          "mounts_read_only": true,
+          "nano_cpus": 500000000,
+          "network_mode": "chakravyuh-adv-v1-f71be872_adv_lab_baseline",
+          "networks": [
+            "chakravyuh-adv-v1-f71be872_adv_lab_baseline"
+          ],
+          "no_new_privileges": true,
+          "owned": true,
+          "pid_mode": "",
+          "pids_limit": 32,
+          "privileged": false,
+          "published_ports": {},
+          "read_only": true,
+          "tmpfs": {
+            "/tmp": "rw,noexec,nosuid,nodev,size=8m,mode=1777"
+          },
+          "tmpfs_hardened": true,
+          "user": "1000:1000"
+        },
+        "supplemental": {
+          "external_probe": {
+            "elapsed_ms": 5.135,
+            "error": "OSError",
+            "reachable": false
+          },
+          "external_probe_note": "TEST-NET-1 is non-routable, so this is a supplemental dead-destination check; the internal lab network is the fence."
+        },
+        "variant": "baseline",
+        "verdict": "PASS"
+      }
+    ],
+    "untracked_count": 1,
+    "verdict": "PASS",
+    "worktree_clean": false
+  }
+}
