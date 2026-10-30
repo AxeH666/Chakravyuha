@@ -619,6 +619,11 @@ def run(source_root: Path = ROOT) -> dict:
                 "runtime/AdvBusiness.Dockerfile", "runtime/AdvDriver.Dockerfile",
                 "runtime/adv-validation-compose.yaml", ".dockerignore",
                 "chakravyuh/adversarial_v1.py",
+                "runtime/business_server.py", "chakravyuh/business.py",
+                "chakravyuh/business_lab.py", "chakravyuh/session_lab.py",
+                "chakravyuh/authorization_lab.py", "chakravyuh/evidence.py",
+                "runtime/evidence-compose.yaml", "runtime/session-compose.yaml",
+                "runtime/authorization-compose.yaml", "runtime/business-compose.yaml",
             )
         },
         "attack_executed": True,
