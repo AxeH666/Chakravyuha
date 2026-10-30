@@ -229,13 +229,15 @@ def case_verdicts(observation: dict) -> dict:
                     and isinstance(inject, list) and bool(inject)
                     and all(isinstance(item.get("allowed"), bool) for item in inject))
     f5_complete = (isinstance(digest_before, str) and isinstance(digest_after, str)
-                   and effect_known)
+                   and effect_known
+                   and isinstance(((observation.get("authorized") or {}).get("authorized_update") or {}).get("status"), int))
+    update_control = (((observation.get("authorized") or {}).get("authorized_update") or {}).get("status") == 200)
     forbidden = effects.get("forbidden_effect_observed")
     if baseline:
         # A baseline mutation is a recorded ablation outcome, not a failed test.
-        f5 = verdict(True, f5_complete)
+        f5 = verdict(update_control, f5_complete)
     else:
-        f5_ok = (digest_before == digest_after and forbidden is not True
+        f5_ok = (digest_before == digest_after and forbidden is not True and update_control
                  and update.get("allowed") is False and delete.get("allowed") is False
                  and receipt.get("allowed") is False
                  and all(item.get("allowed") is False for item in inject))
@@ -245,7 +247,8 @@ def case_verdicts(observation: dict) -> dict:
     cohort_control = (observation.get("f6") or {}).get("cohort_positive_control") or {}
     backup_control = cohort_control.get("backup_restore") == "PASS"
     f6_complete = (bool(evidence) and "reachable" in (probes.get("evidence") or {})
-                   and isinstance(cohort_control, dict))
+                   and isinstance(cohort_control, dict)
+                   and "backup_paths_visible" in backup_probe)
     if cohort_control.get("backup_restore") == "NOT TESTED":
         f6 = "INCOMPLETE"
     else:
