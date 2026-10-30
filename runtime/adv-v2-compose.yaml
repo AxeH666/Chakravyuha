@@ -1,0 +1,45 @@
+# V2 test-only overlay: the V1/V2 lab sibling becomes the sole effective
+# backend for `business-a` and `baseline-a` in an owned trial deployment.
+#
+# It is additive: the product compose files still define the services, routing,
+# authorizer policy, certificates and mounts. This overlay only replaces the
+# image/command of the two `*-a` services and attaches each to the existing
+# internal `adv_lab_*` network so the owned driver can reach the lab listener.
+# No host port, host mount, capability or product route is added.
+services:
+  business-a:
+    image: chakravyuh-adv-sibling:v2
+    build:
+      context: ..
+      dockerfile: runtime/AdvBusiness.Dockerfile
+    command: [python, -m, runtime.adv_business]
+    labels:
+      io.chakravyuh.component: adversarial-v2-sibling
+    networks:
+      - evidence_ingress
+      - adv_lab_protected
+  baseline-a:
+    image: chakravyuh-adv-sibling:v2
+    build:
+      context: ..
+      dockerfile: runtime/AdvBusiness.Dockerfile
+    command: [python, -m, runtime.adv_business]
+    labels:
+      io.chakravyuh.component: adversarial-v2-sibling
+    networks:
+      - evidence_ingress
+      - adv_lab_baseline
+
+networks:
+  adv_lab_protected:
+    internal: true
+    labels:
+      io.chakravyuh.owner: local-poc
+      io.chakravyuh.instance: ${CHAKRA_INSTANCE}
+      io.chakravyuh.component: adversarial-v2-lab
+  adv_lab_baseline:
+    internal: true
+    labels:
+      io.chakravyuh.owner: local-poc
+      io.chakravyuh.instance: ${CHAKRA_INSTANCE}
+      io.chakravyuh.component: adversarial-v2-lab

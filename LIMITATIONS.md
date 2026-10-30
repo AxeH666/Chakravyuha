@@ -8,6 +8,25 @@ revocation, response or recovery. Local signatures are not independent custody
 or standard-Linux reproduction. `product_acceptance` and every R7 gate remain
 unchanged. See [the V1 record](docs/adversarial-validation-v1.md).
 
+Adversarial validation V2 — **COMPONENT COHORT PASS (10/10 pairs) AT `ad07527`; NOT ACCEPTANCE**.
+V2 exercised F1/F3/F4/F5/F6 against the real encrypted company deployment and a
+matched baseline ablation. The lab sibling captured the live data capability an
+authorized request received; the application-role DB scope, Vault/executor
+reachability, backup/evidence paths and before/after digests were measured
+natively. Protected trials exposed 830 authorized-scope DB bytes and zero
+out-of-scope bytes; each baseline exposed 387–388 out-of-scope bytes and allowed
+a direct delete. Consumed and lost-reply capabilities could not be replayed.
+The minted exact-scope family leaf remained usable within its accepted ≤30 s
+v1.2 lifetime (350 bytes/trial) and is reported as that exposure, not an
+original-G08 pass; the exact copied-from-operation leaf and the pressure-profile
+executor socket remain NOT TESTED. The cohort owner backup capture/isolated
+restore passed but is local only, not G11. Where the protected control has no
+baseline counterpart the case is not comparable. Local signatures and same-host
+state are not independent custody; standard-Linux validation remains
+unavailable; `product_acceptance` and every R7 gate remain unchanged. The exact
+cohort, retained superseded runs and limits are in
+[the V2 record](docs/adversarial-validation-v2.md).
+
 Adversarial validation V0 — **CONTRACT FROZEN; NO ATTACK; NOT A GATE PASS**.
 The V0 contract and preflight are retained at code head `434a648` with 49 focused
 and 579 full unit tests. The native preflight observed Docker engine 28.4.0,

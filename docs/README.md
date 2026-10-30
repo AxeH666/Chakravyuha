@@ -13,6 +13,7 @@
 | `docs/adversarial-validation-plan.md` | Owner-approved V0–V10 adversarial validation contract; protects R7 failures and separates protected assertions from baseline observations |
 | `docs/adversarial-validation-v0.md` | V0 inventory, baseline-difference table, contract/preflight evidence and V1 handoff |
 | `docs/adversarial-validation-v1.md` | V1 test-only paired foothold, native identity/safety evidence, signed artifact and V2 handoff |
+| `docs/adversarial-validation-v2.md` | V2 paired F1/F3/F4/F5/F6 trials against the real encrypted deployment, baseline ablation, v1.2 copied-leaf arm, positive controls, cohort counts and retained failures |
 | `AGENTS.md` and the two v1.0 specification files | Binding source documents; do not silently edit or weaken |
 | `CHAKRAVYUH_Execution_Amendment_v1.1.md` | EA-01 owner authorization to continue with documented limitations; does not alter v1.0 test targets |
 | `IMPLEMENTATION_PLAN.md` | Component sequence, current implementation/review/test ledger and architecture; update with each PR |

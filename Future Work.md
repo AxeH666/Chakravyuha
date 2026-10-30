@@ -1,12 +1,43 @@
-Adversarial validation V1–V10 — **V1 COMPONENT PASS (one paired trial, two variant runs); V2–V10 NOT STARTED**.
+Adversarial validation V1–V10 — **V1 COMPONENT PASS (one paired trial, two variant runs); V2 COMPONENT COHORT PASS (10/10 pairs) at `ad07527`; V3–V10 NOT STARTED**.
 The owner-approved programme in `docs/adversarial-validation-plan.md` completed
-V1 (test-only vulnerable sibling and paired foothold) at `ca78c0c`; V2 is next.
-The V1 sibling supports the ordinary unencrypted business path only and must be
-extended and reviewed before F4/Vault coverage. V7/V8 require exact pinned
+V1 (test-only vulnerable sibling and paired foothold) at `ca78c0c`; V2 extends
+that sibling for the encrypted/Vault path and ran the paired F1/F3/F4/F5/F6
+cohort. V2 is component scope only: no R7 gate, full acceptance, standard-Linux
+or independent-custody claim follows from it. V7/V8 require exact pinned
 Atomic Red Team definitions, Caldera release, images and dependencies, presented
 for owner approval before any install or run. Standard Linux and independent
 custody remain unavailable. No paid DRONA, customer deployment or external
 publication is authorized.
+
+- **V2 standard-Linux repeat and independent custody — NOT TESTED / BLOCKED.** V2
+  ran on this WSL2/Docker Desktop host. Repeating the 10-pair cohort on an
+  eligible standard-Linux host (PR25) and copying evidence to an independently
+  administered destination (PR03/09) remain unavailable. Affects the V2
+  reproducibility and F6/G11 claims; V2 evidence is local only. Prerequisite:
+  eligible host and independent custody destination; no product change needed.
+- **V2 exact copied-from-operation Vault leaf — NOT TESTED.** The retained F4
+  arm mints a real family leaf with the same issuer role/policy/TTL and uses it
+  from the host; it is not a byte-for-byte capture from a running executor
+  operation. Instrumenting the trusted executor to export a live leaf would
+  change product code and needs a separate decision. Affects the exact v1.2
+  copied-leaf claim; the measured family-leaf replay remains the accepted
+  exposure. Status: NOT TESTED.
+- **V2 executor socket (pressure profile) — NOT TESTED.** The standard encrypted
+  profile does not mount `/run/data-rpc`; F4's executor-socket arm is therefore
+  NOT APPLICABLE for that profile. The separate pressure-boundary deployment is
+  not claimed here. Status: NOT TESTED.
+- **V2 F3 revocation sub-assertion — NOT EXECUTED.** Contract F3 includes
+  `revocation.post_confirmation_successes == 0`; V2 did not run a live
+  revocation/rotation during the F3 capability arms. That assertion remains
+  carried by F9/V4 and is not counted as satisfied by V2. Status: NOT TESTED.
+- **V2 protected authorized-update decrypt check — NOT TESTED.** The native
+  positive control verifies the receipt and digests but does not decrypt the
+  stored ciphertext and compare it with the submitted plaintext. Adds no product
+  change; a host-side decrypt comparison is the prerequisite. Status: NOT TESTED.
+- **V2 native policy verdict / setup-retry negative case — NOT TESTED.** The
+  artifact records HTTP status, not an independent OPA verdict per action, and
+  has no retained setup-vs-trial retry failure sample. The retry separation is
+  code-reviewed only. Status: NOT TESTED.
 
 R7 final local qualification — **IN PROGRESS / ACCEPTANCE INCOMPLETE**. At
 `1265629`: all **15/15** signed A–T/BO probe groups PASS and all 36 IDs executed

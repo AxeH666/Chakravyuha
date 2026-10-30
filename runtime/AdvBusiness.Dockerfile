@@ -4,7 +4,7 @@ WORKDIR /opt/chakra
 COPY runtime/requirements.txt ./requirements.txt
 RUN pip install --no-cache-dir --require-hashes -r requirements.txt
 COPY chakravyuh ./chakravyuh
-COPY runtime/transport.py runtime/business_server.py runtime/adv_business.py ./runtime/
+COPY runtime/transport.py runtime/business_server.py runtime/adv_business.py runtime/adv_agent.py ./runtime/
 RUN find /opt/chakra -type d -exec chmod 0755 {} + \
     && find /opt/chakra -type f -exec chmod 0644 {} +
 USER 1000:1000
