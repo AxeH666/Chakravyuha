@@ -1,6 +1,6 @@
 # V1 — genuine paired foothold
 
-**Status: COMPONENT PASS (one paired trial, two variant runs); independent final review and merge pending.**
+**Status: MERGED (PR65, merge commit `0299c86`); component PASS (one paired trial, two variant runs).**
 30 October 2026. Retained run source head: `ca78c0c`.
 
 An earlier artifact at `648a83a` was reviewed and blocked: the namespace check

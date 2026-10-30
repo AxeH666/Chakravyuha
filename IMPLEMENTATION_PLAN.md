@@ -22,7 +22,7 @@ engine 28.4.0 and the
 resolved protected/baseline/escape/vault configuration with
 `attack_executed: false` and `product_acceptance: NOT TESTED`. No R7 gate status
 changed. See [the V0 record](docs/adversarial-validation-v0.md).
-Adversarial validation V1 — **COMPONENT PASS (one paired trial, two variant runs); review pending.**
+Adversarial validation V1 — **MERGED (PR65, `0299c86`); COMPONENT PASS (one paired trial, two variant runs).**
 At `ca78c0c` (remediated after independent review), a test-only sibling that imports the real
 `runtime.business_server.Handler` and adds one lab-only command route executed a
 predeclared script as UID/GID 1000/1000 in both protected and baseline variants.
