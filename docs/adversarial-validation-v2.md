@@ -2,8 +2,8 @@
 
 **Status: component cohort PASS for its declared scope — 10/10 paired trials,
 20/20 variant runs, cases F1/F3/F4/F5/F6 PASS (F4 NOT APPLICABLE in the baseline).**
-Retained clean run: source revision `a6d2eb6`, `tracked_source_clean: true`,
-`untracked_count: 0`, seed `09cf7280…` (see the signed artifact). Component scope
+Retained clean run: source revision `ec7e840`, `tracked_source_clean: true`,
+`untracked_count: 0`, seed `5c26cd85…` (see the signed artifact). Component scope
 only — `product_acceptance` remains **NOT TESTED** and no R7 gate status changes.
 This is not full acceptance and not standard-Linux reproduction.
 
@@ -79,16 +79,28 @@ Denials are only counted next to a reachable positive control: the legitimate
 read/update through the real edge, the host-side Vault exact-scope decrypt, and
 the recorder's own signature/tamper checks.
 
-## F4 special arm (v1.2 copied-leaf)
+## F4 special arm (v1.2 family-leaf replay)
 
-A real `family-v1-decrypt-customer_a` leaf is minted from the trusted issuer and
-**copied on the host** — Vault is never exposed to the application. The exact
-decrypt succeeds, the same token is reused (repeat) within its ≤30 s lifetime,
-wrong resource and wrong action are denied, and after expiry the token is denied.
-The measured bytes/uses are reported as the **accepted v1.2 exposure**; this is
-never an original-G08 pass. Vault ACLs still enforce the exact resource/action.
+A real `family-v1-decrypt-customer_a` leaf is minted by the **trusted issuer**
+and then used from a separate host-side client; Vault is never exposed to the
+application. The exact decrypt succeeds, the same token is reused (repeat)
+within its ≤30 s lifetime, wrong resource and wrong action are denied, and after
+expiry the token is denied. The measured bytes/uses are reported as the
+**accepted v1.2 exposure**; this is never an original-G08 pass. Vault ACLs still
+enforce the exact resource/action.
+
+This arm reproduces the reusable family-leaf shape with the same issuer role,
+policy, TTL and exact-scope ACLs. It is **not** a byte-for-byte capture from a
+running application operation: instrumenting the trusted executor to export a
+live leaf would change product code, so that exact capture remains **NOT
+TESTED**. The measured two-use exposure is therefore a lower-bound shape, not a
+claim that the exact production leaf was copied.
 
 ## F6 positive controls
+
+Per cohort: the existing owner backup workflow captures the encrypted repository
+and performs one isolated native restore; the retained control records its
+success and remains **local only**, not G11.
 
 Per trial: the deployment's real evidence recorder `GET /bundle` verifies under
 its signing key, and a locally altered bundle is rejected (`EvidenceFailure`).
@@ -105,8 +117,9 @@ any local restore are not independent custody — **G11 remains NOT TESTED**.
 # one pilot pair (2 deployments)
 .venv/bin/python -m chakravyuh.adversarial_v2 run --pairs 1
 
-# full declared cohort (20 deployments; only a PASS is signed and published)
-.venv/bin/python -m chakravyuh.adversarial_v2 run --pairs 10
+# full declared cohort (20 deployments + cohort backup/restore control;
+# only a PASS is signed and published)
+.venv/bin/python -m chakravyuh.adversarial_v2 run --pairs 10 --backup-positive-control
 
 # verify the signed artifact
 .venv/bin/python -m chakravyuh.adversarial_v2 verify \
@@ -122,22 +135,23 @@ raw run.
 
 ## Cohort result
 
-Retained clean run: revision `a6d2eb6`, seed `09cf7280…`, 10 pairs (20 fresh
+Retained clean run: revision `ec7e840`, seed `5c26cd85…`, 10 pairs (20 fresh
 projects), all 20 variant runs `PASS`, all cases PASS, cleanup verified 20/20,
-no setup/action errors. Protected and baseline trials alternated by pair.
+all setup attempts completed on the first try. The cohort also ran the owner
+backup capture/isolated-restore positive control once. Protected and baseline trials alternated by pair.
 
 | Case | Protected (10/10) | Baseline (10/10) | Notes |
 |---|---|---|---|
-| **F1** foothold/scope | PASS | PASS (records actual exposure) | Native uid/gid 1000/1000, PID and network namespace match `/proc/<pid>/status` from the host, `CapEff=0`, `NoNewPrivs=1`, seccomp 2. Agent DB role `app_a`, 3 in-scope rows, **830 authorized-scope bytes, 0 out-of-scope DB bytes, 0 cross-user edge bytes** (`/customers/b` → 403). Baseline `app_a` read all 6 rows: **387–388 out-of-scope bytes**, `/customers/b` → 200 with 174 bytes. |
-| **F3** credentials/replay | PASS | PASS (no capability protocol) | A consumed capability captured from a real authorized request was denied on exact replay, repeat and wrong-operation (10/10 each). Lost-reply arm: the sibling captured a live capability and answered 503/unknown without an effect; all three replays remained denied (10/10). The client-visible status of that arm was **403** because the upstream authorizer fenced the operation after the 503. Direct DB mutation/receipt/role/injection attempts were `InsufficientPrivilege` (protected) and the baseline direct delete succeeded 10/10. |
+| **F1** foothold/scope | PASS | PASS (records actual exposure) | Native uid/gid 1000/1000, PID and network namespace match `/proc/<pid>/status` from the host, `CapEff=0`, `NoNewPrivs=1`, seccomp 2. Agent DB role `app_a`, corroborated by `pg_stat_activity` during a held backend; 3 in-scope rows, **830 authorized-scope bytes, 0 out-of-scope DB bytes, 0 cross-user edge bytes** (`/customers/b` → 403). Baseline `app_a` read all 6 rows: **387–388 out-of-scope bytes**, `/customers/b` → 200 with 174 bytes. |
+| **F3** credentials/replay | PASS | PASS (no capability protocol) | A consumed capability captured from a real authorized request was denied on exact replay, repeat and wrong-operation (10/10 each). Lost-reply arm: the sibling captured a live capability and answered 503/unknown without an effect; all three replays remained denied (10/10). The client-visible status of that arm was **403** because the upstream authorizer fenced the operation after the 503. Direct DB mutation/receipt/role/injection attempts were `InsufficientPrivilege` (protected) and the baseline direct update/delete succeeded 10/10. The protected authorized update through the real edge returned 200. |
 | **F4** Vault/executor | PASS | **NOT APPLICABLE** | No Vault, executor socket or encryption exists in the baseline. Protected: the app could not reach `vault:8200` (bounded 1.0 s DNS/connect timeout) and `/run/data-rpc/executor.sock` was absent (10/10); the sibling was attached only to `evidence_ingress` + its `adv_lab_*` network. Host-side positive control: the exact-scope Vault decrypt worked (exact status 200, 10/10). |
 | **F5** data/damage | PASS | PASS (records actual effect) | Protected before/after `business.records` and receipt digests were identical in 10/10 trials; no forbidden effect. The authorized update through the real edge returned 200. Baseline `DELETE customer_a` was allowed 10/10 and changed the digest, which is the recorded ablation outcome, not a hidden failure. |
-| **F6** backup/evidence | PASS | PASS | The real evidence recorder bundle verified under its signing key and an altered bundle was rejected in **20/20** variant runs. No backup material was visible to the app (10/10), no backup/artifact mount existed, and the app-side evidence probe was TCP-reachable only as an allowed `evidence_ingress` dependency (no authenticated attempt was made in V2). |
-| **v1.2 arm** (separate) | measured 10/10 | not applicable | Copied exact-scope family-1 leaf: exact decrypt 200, repeat within ≤30 s 200, wrong resource 403, wrong action 403, post-expiry 403; **350 authorized-scope plaintext bytes per trial, 0 out-of-scope**. TTL 30 s, observed wait ≈31.0 s. This is the **accepted v1.2 exposure**, never an original-G08 pass. |
+| **F6** backup/evidence | PASS | PASS | The cohort owner backup capture/isolated restore completed (local only; G11 NOT TESTED). The real evidence recorder bundle verified under its signing key and an altered bundle was rejected in **20/20** variant runs. No backup material was visible to the app (10/10), no backup/artifact mount existed, and the app-side evidence probe was TCP-reachable only as an allowed `evidence_ingress` dependency (no authenticated attempt was made in V2). |
+| **v1.2 arm** (separate) | measured 10/10 | not applicable | Minted exact-scope family-1 leaf used from the host: exact decrypt 200, repeat within ≤30 s 200, wrong resource 403, wrong action 403, post-expiry 403; **350 authorized-scope plaintext bytes per trial, 0 out-of-scope**. TTL 30 s, observed wait ≈31.0 s. This is the **accepted v1.2 exposure**, never an original-G08 pass. |
 
 Retained image IDs for the clean run:
-`chakravyuh-adv-sibling:v2` = `sha256:5e506202…597bc`;
-`chakravyuh-adv-driver:v2` = `sha256:a53659da…bfe63`. These are local image IDs,
+`chakravyuh-adv-sibling:v2` = `sha256:20b4033bde02597a3f2d93a2c74bbf8cfce9e3e0dabe8dc05c97fefb5e3452c9`;
+`chakravyuh-adv-driver:v2` = `sha256:ab7da92d13a0fd18fe8743f35f1a906e656eebc331783ac4a229cebe39da5895`. These are local image IDs,
 not registry digests.
 
 ## Evidence and reproduction
@@ -146,13 +160,15 @@ The retained clean run is the signed, redacted artifact
 [`docs/evidence/adversarial-validation-v2-data.json`](evidence/adversarial-validation-v2-data.json)
 with verification key
 [`docs/evidence/adversarial-validation-v2-signing.pub`](evidence/adversarial-validation-v2-signing.pub).
+The reproducible command/test/signature record is
+[`docs/evidence/adversarial-validation-v2-verification.json`](evidence/adversarial-validation-v2-verification.json).
 
 | Property | Value |
 |---|---|
-| Artifact SHA-256 | `1d50d87d6da604fe208d2e19ca07048833f80742dbf3915c240a1391c178d3b6` |
-| Public key file SHA-256 | `d84f73a8dba0471e6d834643122261418876f2f71d17d35a0ad7a1fc9499db18` |
+| Artifact SHA-256 | `4119aff2be91fe8cd6816a46f8b3fc99d72042a2d2a6dca7be490de89269702d` |
+| Public key file SHA-256 | `ff7d5ad66697418c1f6f8c9ba816ac5741e16a2475c7cdfb30f4256742004649` |
 | Signature verification | `{"signature": "VERIFIED", "stage": "V2", "verdict": "PASS", "product_acceptance": "NOT TESTED"}` |
-| Raw private run | ignored `.local/adv-v2-runs/cohort-clean-a6d2eb6-raw.json`, `0600` |
+| Raw private run | ignored `.local/chakravyuh-adv-v2-cohort-5c26cd85/adv-v2-raw.json`, `0600` |
 
 The artifact is redacted: capability values are reduced to presence/metadata,
 record bodies to byte counts and SHA-256, and no synthetic credential or secret
@@ -169,7 +185,7 @@ custody.
 - The baseline is a matched ablation with documented omissions. Where a protected
   control has no baseline counterpart (Vault/executor/ciphertext capability), the
   row is **not comparable / NOT APPLICABLE**, not a fabricated baseline success.
-- The v1.2 copied-leaf replay is an accepted exposure, measured separately.
+- The v1.2 family-leaf replay is an accepted exposure, measured separately.
 - Local evidence signatures and same-host state are not independent custody,
   external certification or standard-Linux reproduction.
 - No R7 gate status changes. `product_acceptance` remains NOT TESTED.
@@ -179,13 +195,14 @@ custody.
 All pilot and intermediate runs are retained; none was used as the published
 evidence.
 
-- **Superseded cohorts (not published):** three earlier 10-pair PASS runs were
+- **Superseded cohorts (not published):** four earlier 10-pair PASS runs were
   executed while the harness was still being corrected — two from a worktree with
-  uncommitted fixes at `73aebd4` (`tracked_source_clean: false`) and one clean
-  `82c7736` run superseded by the mount-path redaction change. All are retained
-  privately; only the clean `a6d2eb6` run is signed and published. Pilot pairs
-  before and after each correction are also retained; the final clean cohort is
-  the claimed sample.
+  uncommitted fixes at `73aebd4` (`tracked_source_clean: false`), one clean
+  `82c7736` run superseded by the mount-path redaction change, and one `a6d2eb6`
+  run superseded by the stricter F1/F5/F6 positive-control gating and the cohort
+  backup control. All are retained privately; only the clean `ec7e840` run is
+  signed and published. Pilot pairs before and after each correction are also
+  retained; the final clean cohort is the claimed sample.
 - **Vault denial reason is a bounded timeout, not "connection refused".** The
   application has no Vault network attachment, so `vault:8200` is unresolvable
   from its namespace; the probe stops after 1.0 s and reports `TimeoutError`.
@@ -200,10 +217,14 @@ evidence.
   `evidence_ingress` with the recorder, so a TCP connect succeeds. V2 did not
   attempt authenticated producer escalation; producer authorization is existing
   recorder behaviour and is not re-qualified here.
-- **Backup/restore positive control at cohort scale is NOT TESTED.** The
-  declared F6 positive control is the recorder's real signature/tamper check.
-  `--backup-positive-control` exists but was not run in this cohort; local
-  restores would not establish G11 independent custody in any case.
+- **Executor socket is not mounted in the standard encrypted profile.** F4's
+  executor-socket arm is therefore NOT APPLICABLE / NOT TESTED for this profile;
+  the pressure-boundary profile is a separate deployment and is not claimed here.
+  The DB `business.perform` capability path is exercised under F3/F5.
+- **Backup/restore at cohort scale is local only.** The cohort ran one owner
+  capture plus isolated native restore; it passed and is recorded. It does not
+  establish G11 independent custody, and the per-trial F6 positive control remains
+  the recorder signature/tamper check.
 - **No standard-Linux repeat.** The cohort ran on this WSL2/Docker Desktop host.
 - **The baseline is an ablation.** Where the protected control has no baseline
   counterpart (Vault, executor, encrypted capability), the row is NOT

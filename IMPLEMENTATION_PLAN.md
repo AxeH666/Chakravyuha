@@ -34,7 +34,7 @@ cleanup. The deployed `business-a` was not exploited; no product route or
 vulnerability was added. Signed redacted evidence verifies; raw output remains
 under ignored `.local/`. `product_acceptance` and all R7 gates are unchanged.
 See [the V1 record](docs/adversarial-validation-v1.md).
-Adversarial validation V2 — **COMPONENT COHORT PASS (10/10 paired trials, 20/20 variant runs, cases F1/F3/F4/F5/F6) at `a6d2eb6`; NOT ACCEPTANCE.**
+Adversarial validation V2 — **COMPONENT COHORT PASS (10/10 paired trials, 20/20 variant runs, cases F1/F3/F4/F5/F6) at `ec7e840`; NOT ACCEPTANCE.**
 V2 extends the V1 sibling for the encrypted path (real `crypto_context`, pooled
 app DB role and external `Policy`) and adds the header-capture/lost-reply step
 plus the closed `runtime/adv_agent.py` action set and its `/lab/agent` route.
@@ -46,8 +46,11 @@ bytes and 0 out-of-scope bytes per protected trial versus 387–388 out-of-scope
 bytes in each baseline; consumed/lost-reply capabilities could not be replayed;
 Vault and the executor socket were unreachable from the app while the host exact
 decrypt worked; protected digests were unchanged; evidence signature/tamper
-checks passed 20/20. The copied exact-scope Vault leaf remained replayable for
-≤30 s (accepted v1.2 exposure, 350 bytes/trial), never an original-G08 pass.
+checks passed 20/20, and the cohort owner backup capture/isolated restore
+completed (local only). The minted exact-scope family leaf remained replayable
+for ≤30 s (accepted v1.2 exposure, 350 bytes/trial), never an original-G08 pass;
+the exact copied-from-operation leaf and pressure-profile executor socket remain
+NOT TESTED.
 `product_acceptance` remains NOT TESTED, no R7 gate changed, and standard-Linux /
 independent-custody validation remains unavailable. See
 [the V2 record](docs/adversarial-validation-v2.md).

@@ -1,4 +1,4 @@
-Adversarial validation V1–V10 — **V1 COMPONENT PASS (one paired trial, two variant runs); V2 COMPONENT COHORT PASS (10/10 pairs) at `82c7736`; V3–V10 NOT STARTED**.
+Adversarial validation V1–V10 — **V1 COMPONENT PASS (one paired trial, two variant runs); V2 COMPONENT COHORT PASS (10/10 pairs) at `ec7e840`; V3–V10 NOT STARTED**.
 The owner-approved programme in `docs/adversarial-validation-plan.md` completed
 V1 (test-only vulnerable sibling and paired foothold) at `ca78c0c`; V2 extends
 that sibling for the encrypted/Vault path and ran the paired F1/F3/F4/F5/F6
@@ -15,12 +15,17 @@ publication is authorized.
   administered destination (PR03/09) remain unavailable. Affects the V2
   reproducibility and F6/G11 claims; V2 evidence is local only. Prerequisite:
   eligible host and independent custody destination; no product change needed.
-- **V2 backup/restore positive control at cohort scale — NOT TESTED in the
-  per-trial path.** Each trial's declared F6 positive control is the real
-  evidence-recorder signature/tamper check; a full owner backup capture/restore
-  is optional (`--backup-positive-control`) and is not inferred from local
-  restores. Affects F6/G11; prerequisite: repeat the owner backup workflow at the
-  cohort level. Status: NOT TESTED.
+- **V2 exact copied-from-operation Vault leaf — NOT TESTED.** The retained F4
+  arm mints a real family leaf with the same issuer role/policy/TTL and uses it
+  from the host; it is not a byte-for-byte capture from a running executor
+  operation. Instrumenting the trusted executor to export a live leaf would
+  change product code and needs a separate decision. Affects the exact v1.2
+  copied-leaf claim; the measured family-leaf replay remains the accepted
+  exposure. Status: NOT TESTED.
+- **V2 executor socket (pressure profile) — NOT TESTED.** The standard encrypted
+  profile does not mount `/run/data-rpc`; F4's executor-socket arm is therefore
+  NOT APPLICABLE for that profile. The separate pressure-boundary deployment is
+  not claimed here. Status: NOT TESTED.
 
 R7 final local qualification — **IN PROGRESS / ACCEPTANCE INCOMPLETE**. At
 `1265629`: all **15/15** signed A–T/BO probe groups PASS and all 36 IDs executed

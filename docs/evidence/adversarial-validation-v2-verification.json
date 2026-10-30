@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "stage": "V2",
+  "component": "data-credentials-vault-backup-damage",
+  "artifact": "docs/evidence/adversarial-validation-v2-data.json",
+  "signing_public_key": "docs/evidence/adversarial-validation-v2-signing.pub",
+  "artifact_source_revision": "ec7e840a69bb73a546fb95be125661c400d430d3",
+  "artifact_sha256": "4119aff2be91fe8cd6816a46f8b3fc99d72042a2d2a6dca7be490de89269702d",
+  "signing_public_key_sha256": "ff7d5ad66697418c1f6f8c9ba816ac5741e16a2475c7cdfb30f4256742004649",
+  "seed": "5c26cd854c174b05b1202ada9e1a4038",
+  "planned_pairs": 10,
+  "variant_runs": 20,
+  "cases": {"F1": "PASS", "F3": "PASS", "F4": "PASS", "F5": "PASS", "F6": "PASS"},
+  "baseline_f4": "NOT APPLICABLE",
+  "f6_cohort_backup_control": "PASS (local only; G11 NOT TESTED)",
+  "commands": [
+    ".venv/bin/python -m unittest tests.test_adversarial_v2 -q",
+    ".venv/bin/python -m unittest discover -s tests -q",
+    ".venv/bin/python -m chakravyuh.adversarial_v2 run --pairs 10 --backup-positive-control",
+    ".venv/bin/python -m chakravyuh.adversarial_v2 verify docs/evidence/adversarial-validation-v2-data.json --public-key docs/evidence/adversarial-validation-v2-signing.pub"
+  ],
+  "results": {
+    "focused_tests": 26,
+    "full_tests": 646,
+    "focused_result": "OK",
+    "full_result": "OK",
+    "signature": "VERIFIED",
+    "source_inputs_count": 23,
+    "source_inputs_reconciled_by_test": true,
+    "artifact_verdict": "PASS",
+    "cleanup_verified": true,
+    "setup_attempts_all_first_try": true
+  },
+  "known_limitations": [
+    "The F4 v1.2 arm mints a real family leaf with the same issuer role/policy/TTL and uses it from the host; it is not a byte-for-byte capture from a running executor operation. The exact copied-from-operation leaf is NOT TESTED.",
+    "The standard encrypted profile does not mount /run/data-rpc; the pressure-profile executor-socket arm is NOT TESTED.",
+    "The cohort backup capture/isolated restore is local only and does not establish G11 independent custody.",
+    "Standard-Linux reproduction and independent custody remain BLOCKED/NOT TESTED.",
+    "The baseline is a matched ablation; baseline successes are recorded outcomes, not failed tests.",
+    "Local Ed25519 signatures and same-host state are not independent custody or external certification."
+  ],
+  "product_acceptance": "NOT TESTED"
+}
