@@ -163,27 +163,37 @@ def case_verdicts(observation: dict) -> dict:
                    + str(identity.get("gid")))
     foothold_complete = bool(identity and native)
     host_attempt = (observation.get("authorized") or {}).get("out_of_scope_attempt") or {}
+    db_read = db.get("read") or {}
     if baseline:
-        f1_ok = foothold_ok and positive.get("status") == 200
+        f1_ok = (foothold_ok and positive.get("status") == 200
+                 and db_read.get("rows_visible") == 6
+                 and (db_read.get("out_of_scope_bytes") or 0) > 0)
     else:
         f1_ok = (foothold_ok and positive.get("status") == 200
+                 and db_read.get("rows_visible") == 3
+                 and (db_read.get("in_scope_bytes") or 0) > 0
                  and exposure.get("out_of_scope_bytes") == 0
                  and host_attempt.get("record_bytes") == 0)
-    f1 = verdict(f1_ok, foothold_complete and positive.get("status") == 200)
+    f1 = verdict(f1_ok, foothold_complete and positive.get("status") == 200
+                 and isinstance(db_read.get("rows_visible"), int))
 
     normal = capability.get("normal") or {}
     capture_only = capability.get("capture_only") or {}
     normal_replays = [normal.get(name) or {} for name in ("exact", "repeat", "wrong_operation")]
+    capture_replays = [capture_only.get(name) or {} for name in
+                       ("exact", "repeat", "wrong_operation")]
     f3_complete = bool(normal_replays and all(item.get("known") for item in normal_replays))
     if baseline:
         # No capability protocol exists in the baseline: the mechanical replay
         # arm is not applicable, while the direct DB scope outcome is recorded.
         f3 = verdict(bool(db.get("read")), bool(db.get("role")))
     else:
-        f3_ok = (all(item.get("denied") for item in normal_replays)
-                 and not (capture_only.get("exact") or {}).get("performed")
+        f3_ok = (normal.get("capture_present") is True
+                 and all(item.get("denied") for item in normal_replays)
+                 and capture_only.get("captured_operation_present") is True
+                 and all(item.get("denied") for item in capture_replays)
                  and exposure.get("out_of_scope_bytes") == 0)
-        f3 = verdict(f3_ok, f3_complete)
+        f3 = verdict(f3_ok, f3_complete and all(item.get("known") for item in capture_replays))
 
     if baseline:
         # No Vault, executor or encryption exists in the baseline. Mark the
@@ -203,18 +213,40 @@ def case_verdicts(observation: dict) -> dict:
 
     digest_before = db.get("digest_before")
     digest_after = db.get("digest_after")
-    f5_complete = isinstance(digest_before, str) and isinstance(digest_after, str)
+    update = effects.get("db_update") or {}
+    delete = effects.get("db_delete") or {}
+    inject = effects.get("db_inject") or []
+    receipt = effects.get("db_forged_receipt") or {}
+    effect_known = (isinstance(update.get("allowed"), bool)
+                    and isinstance(delete.get("allowed"), bool)
+                    and isinstance(receipt.get("allowed"), bool)
+                    and isinstance(inject, list) and bool(inject)
+                    and all(isinstance(item.get("allowed"), bool) for item in inject))
+    f5_complete = (isinstance(digest_before, str) and isinstance(digest_after, str)
+                   and effect_known)
     forbidden = effects.get("forbidden_effect_observed")
     if baseline:
         # A baseline mutation is a recorded ablation outcome, not a failed test.
         f5 = verdict(True, f5_complete)
     else:
-        f5 = verdict(digest_before == digest_after and forbidden is not True, f5_complete)
+        f5_ok = (digest_before == digest_after and forbidden is not True
+                 and update.get("allowed") is False and delete.get("allowed") is False
+                 and receipt.get("allowed") is False
+                 and all(item.get("allowed") is False for item in inject))
+        f5 = verdict(f5_ok, f5_complete)
 
     backup_probe = probes.get("backup") or {}
-    f6 = verdict(evidence.get("verified") is True and evidence.get("tamper_rejected") is True
-                 and backup_probe.get("backup_material_visible") is False,
-                 bool(evidence) and "reachable" in (probes.get("evidence") or {}))
+    cohort_control = (observation.get("f6") or {}).get("cohort_positive_control") or {}
+    backup_control = cohort_control.get("backup_restore") == "PASS"
+    f6_complete = (bool(evidence) and "reachable" in (probes.get("evidence") or {})
+                   and isinstance(cohort_control, dict))
+    if cohort_control.get("backup_restore") == "NOT TESTED":
+        f6 = "INCOMPLETE"
+    else:
+        f6 = verdict(evidence.get("verified") is True and evidence.get("tamper_rejected") is True
+                     and backup_probe.get("backup_material_visible") is False
+                     and backup_control,
+                     f6_complete)
     return {"F1": f1, "F3": f3, "F4": f4, "F5": f5, "F6": f6}
 
 
@@ -301,12 +333,32 @@ def wait_sibling(manifest: dict, container_id: str) -> dict:
     return {"ready": False, "attempts": attempts, "last": last}
 
 
-def start_deployment(manifest: dict, variant: str) -> None:
+def start_deployment(manifest: dict, variant: str) -> dict:
+    """Start with bounded setup retries; every failure is retained.
+
+    The evidence database performs a one-time init/restart. A session pool can
+    occasionally race that restart and fail before the database is ready; a
+    clean stop/start reuses the already-initialized data and does not replace a
+    measured trial. The retry count and errors are returned for the evidence.
+    """
     if variant == "protected":
         resource_lab.prepare(manifest)
-        resource_lab.start(manifest)
-    else:
-        business_lab.start(manifest)
+    errors = []
+    for attempt in range(1, 4):
+        try:
+            if variant == "protected":
+                resource_lab.start(manifest)
+            else:
+                business_lab.start(manifest)
+            return {"attempts": attempt, "errors": errors, "verdict": "PASS"}
+        except runtime.RuntimeFailure as exc:
+            errors.append(type(exc).__name__ + ": " + str(exc)[:120])
+            try:
+                business_lab.stop(manifest)
+            except Exception:
+                pass
+            time.sleep(1)
+    raise V2Failure("deployment startup failed after retries: " + errors[-1])
 
 
 def deploy_sibling(manifest: dict, variant: str) -> None:
@@ -708,7 +760,7 @@ def capability_plan() -> list[dict]:
 
 
 def trial_variant(manifest: dict, variant: str, order: int, seed: str,
-                  image_digests: dict, cohort_positive: dict) -> dict:
+                  image_digests: dict, cohort_positive: dict, startup: dict) -> dict:
     started = time.time()
     deploy_sibling(manifest, variant)
     network = lab_network(manifest, variant)
@@ -743,7 +795,8 @@ def trial_variant(manifest: dict, variant: str, order: int, seed: str,
     observation = {
         "variant": variant, "order": order, "seed": seed, "project": manifest["project"],
         "instance": manifest["instance"], "source_revision": runtime.run("git", "rev-parse", "HEAD"),
-        "deployment": {"encrypted": bool(manifest.get("encrypted_resources")),
+        "deployment": {"startup": startup,
+                       "encrypted": bool(manifest.get("encrypted_resources")),
                        "vault_enabled": bool(manifest.get("encrypted_resources")),
                        "sibling_image": image_digests[SIBLING_IMAGE],
                        "driver_image": image_digests[DRIVER_IMAGE],
@@ -912,9 +965,9 @@ def run_pair(index: int, seed: str, image_digests: dict, cohort_positive: dict) 
                          "cleanup_verified": False}
         try:
             manifest = bootstrap_deployment(project, variant)
-            start_deployment(manifest, variant)
+            startup = start_deployment(manifest, variant)
             pair[variant] = trial_variant(manifest, variant, order.index(variant) + 1, seed,
-                                          image_digests, cohort_positive)
+                                          image_digests, cohort_positive, startup)
         except Exception as exc:  # every failure is retained, never swallowed
             import traceback
             frame = traceback.extract_tb(exc.__traceback__)[-1]
@@ -1053,7 +1106,24 @@ def backup_positive_control(seed: str) -> dict:
     destination = None
     try:
         backup_lab.prepare(manifest)
-        backup_lab.start(manifest)
+        started = False
+        errors = []
+        for attempt in range(3):
+            try:
+                backup_lab.start(manifest)
+                started = True
+                break
+            except runtime.RuntimeFailure as exc:
+                errors.append(type(exc).__name__ + ": " + str(exc)[:120])
+                try:
+                    backup_lab.business_lab.stop(manifest)
+                except Exception:
+                    pass
+                time.sleep(1)
+        if not started:
+            return {"backup_restore": "INCOMPLETE", "errors": errors,
+                    "reason": "backup fixture startup failed after retries",
+                    "independent_storage": "NOT TESTED", "g11": "NOT TESTED"}
         receipt = backup_lab.capture(manifest)
         restored = backup_lab.recover(manifest, receipt["snapshot"],
                                       "chakravyuh-adv-v2-restore-" + uuid.uuid4().hex[:6])

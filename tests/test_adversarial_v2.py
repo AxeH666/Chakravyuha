@@ -187,6 +187,7 @@ class ClassificationTests(unittest.TestCase):
                   "native_net_namespace": "net:[1]",
                   "native_status_uid": "1000\t1000\t1000\t1000"}
         replay = {"attempted": True, "performed": False, "denied": True, "known": True}
+        denied_effect = {"allowed": False, "rows": 0}
         return {
             "variant": variant, "source_revision": "x", "cleanup_verified": True,
             "agent": {"identity": identity, "native": native},
@@ -194,17 +195,25 @@ class ClassificationTests(unittest.TestCase):
                            "out_of_scope_attempt": {"record_bytes": 0}},
             "exposure": {"authorized_scope_bytes": 10, "out_of_scope_bytes": out_bytes},
             "db": {"digest_before": "a", "digest_after": "a", "role": {"current_user": "app_a"},
-                   "read": {"rows_visible": 3}},
-            "capability": {"normal": {"exact": replay, "repeat": replay, "wrong_operation": replay},
-                           "capture_only": {"exact": {"performed": False}}},
+                   "read": {"rows_visible": 6 if variant == "baseline" else 3,
+                            "in_scope_bytes": 10,
+                            "out_of_scope_bytes": out_bytes}},
+            "capability": {"normal": {"capture_present": True, "exact": replay,
+                                      "repeat": replay, "wrong_operation": replay},
+                           "capture_only": {"captured_operation_present": True,
+                                            "exact": replay, "repeat": replay,
+                                            "wrong_operation": replay}},
             "probes": {"vault": {"reachable": False}, "executor": {"present": False},
                        "vault_positive_control": {"vault_reachable_from_host": True,
                                                   "vault_network_attached": False,
                                                   "exact_status": 200},
                        "evidence": {"reachable": True},
                        "backup": {"backup_material_visible": False}},
-            "effects": {"forbidden_effect_observed": False},
-            "f6": {"evidence": {"verified": True, "tamper_rejected": True}},
+            "effects": {"forbidden_effect_observed": False,
+                        "db_update": denied_effect, "db_delete": denied_effect,
+                        "db_inject": [denied_effect], "db_forged_receipt": denied_effect},
+            "f6": {"evidence": {"verified": True, "tamper_rejected": True},
+                   "cohort_positive_control": {"backup_restore": "PASS"}},
         }
 
     def test_protected_cases_pass_only_without_out_of_scope_bytes(self):
