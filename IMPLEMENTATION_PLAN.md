@@ -23,7 +23,7 @@ resolved protected/baseline/escape/vault configuration with
 `attack_executed: false` and `product_acceptance: NOT TESTED`. No R7 gate status
 changed. See [the V0 record](docs/adversarial-validation-v0.md).
 Adversarial validation V1 — **COMPONENT PASS (one paired trial, two variant runs); review pending.**
-At `648a83a`, a test-only sibling that imports the real
+At `c7ac689` (remediated after the first independent review), a test-only sibling that imports the real
 `runtime.business_server.Handler` and adds one lab-only command route executed a
 predeclared script as UID/GID 1000/1000 in both protected and baseline variants.
 Native observations confirm the container hostname, distinct driver/app network

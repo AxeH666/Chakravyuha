@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "stage": "V1",
+  "component": "genuine-paired-foothold",
+  "artifact": "docs/evidence/adversarial-validation-v1-foothold.json",
+  "signing_public_key": "docs/evidence/adversarial-validation-v1-signing.pub",
+  "artifact_source_revision": "c7ac689a5d55c82632bc0f39e7299810e3d88180",
+  "previous_reviewed_head": "713a38c4d81e4888a3ec38a1db5a79afc6c2e957",
+  "commands": [
+    ".venv/bin/python -m unittest tests.test_adversarial_v1 -q",
+    ".venv/bin/python -m unittest discover -s tests -q",
+    ".venv/bin/python -m chakravyuh.adversarial_v1 verify docs/evidence/adversarial-validation-v1-foothold.json --public-key docs/evidence/adversarial-validation-v1-signing.pub"
+  ],
+  "results": {
+    "focused_tests": 33,
+    "full_tests": 612,
+    "focused_result": "OK",
+    "full_result": "OK",
+    "signature": "VERIFIED",
+    "source_inputs_reconciled_by_test": true,
+    "artifact_verdict": "PASS",
+    "cleanup_verified": true
+  },
+  "notes": [
+    "The artifact is signed by the per-project fixture key; the detached public key is committed in hex.",
+    "The committed signature/source-input tests are hermetic and run in the focused suite.",
+    "Local signatures and same-host state are not independent custody or standard-Linux reproduction.",
+    "product_acceptance is NOT TESTED and no R7 gate status changed."
+  ],
+  "product_acceptance": "NOT TESTED"
+}

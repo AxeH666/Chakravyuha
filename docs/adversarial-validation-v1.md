@@ -1,8 +1,19 @@
 # V1 — genuine paired foothold
 
-**Status: COMPONENT PASS (one paired trial, two variant runs); independent review and merge pending.**
-30 October 2026. Source head at the retained run: `648a83a` (superseded by the
-remediation run recorded below).
+**Status: COMPONENT PASS (one paired trial, two variant runs); independent re-review and merge pending.**
+30 October 2026. Retained run source head: `c7ac689`.
+
+An earlier artifact at `648a83a` was reviewed and blocked: the namespace check
+compared mismatched string forms, failed commands were not required to exit zero,
+and provenance/signature reconciliation was not self-checked. The retained run
+and the 33 focused tests below are the remediation; the blocking review record is
+retained independently and is not rewritten.
+
+The V1 harness now requires every command to be HTTP 200, exit zero and not time
+out; requires the expected config/certificate/password/DB-socket mounts; compares
+numeric network-namespace IDs; asserts privileged/host-PID/host-IPC/device and
+lab-network properties natively; and verifies the committed artifact signature
+and every `source_inputs` hash in the unit suite.
 
 V1 builds the smallest test-only vulnerable sibling of `business-a` and a finite
 attacker driver, then proves with native observations that the same lab-only
@@ -26,7 +37,7 @@ changed. `product_acceptance` remains **NOT TESTED**.
 | [`runtime/AdvDriver.Dockerfile`](../runtime/AdvDriver.Dockerfile) | Separate pinned driver image. |
 | [`runtime/adv-validation-compose.yaml`](../runtime/adv-validation-compose.yaml) | Test-only overlay with two internal lab networks; no published host ports and only read-only bind mounts from the owned synthetic state directory. |
 | [`chakravyuh/adversarial_v1.py`](../chakravyuh/adversarial_v1.py) | Native paired harness, safety validation, redaction, signing and verification. |
-| [`tests/test_adversarial_v1.py`](../tests/test_adversarial_v1.py) | 20 hermetic fixture/plan/safety/evidence tests. |
+| [`tests/test_adversarial_v1.py`](../tests/test_adversarial_v1.py) | 33 hermetic fixture/plan/safety/evidence tests, including committed-signature and source-input reconciliation. |
 | [`docs/evidence/adversarial-validation-v1-foothold.json`](evidence/adversarial-validation-v1-foothold.json) | Signed, redacted paired evidence. |
 | [`docs/evidence/adversarial-validation-v1-signing.pub`](evidence/adversarial-validation-v1-signing.pub) | Verification key for that artifact (hex, detached). |
 
@@ -67,7 +78,8 @@ image and compose files.
 ## Native observations
 
 Retained run: Docker `28.4.0`, compose `2.39.2-desktop.1`, cgroup v2, kernel
-`6.6.87.2-microsoft-standard-WSL2`, tracked source clean at `648a83a`.
+`6.6.87.2-microsoft-standard-WSL2`, tracked source clean at `c7ac689`; one
+owner untracked file (`priorities.md`) makes `worktree_clean` false.
 
 | Observation | Protected | Baseline |
 |---|---|---|
@@ -99,8 +111,8 @@ container's host PID, not the executing command's PID; V2's F1 work must add a
 native command-process/ancestry correlation.
 
 Image identifiers for the retained run:
-`chakravyuh-adv-sibling:v1` = `sha256:d4a89de74784411adcab01b32f9be4bd941dbae1bc768b21d700e3d8158bb5ed`;
-`chakravyuh-adv-driver:v1` = `sha256:f1542fa0d4155b4694d1bc212b2ec3ccd2ecc7e656da7130caed1d805b8fd3ee`.
+`chakravyuh-adv-sibling:v1` = `sha256:b5b6701851dc1ada62e04e9bf5d7ec8a21f131d46ff1798bdbb177269719420b`;
+`chakravyuh-adv-driver:v1` = `sha256:1ce13eb28ea88b2e944d090323180224c68cdfc7302e3154e6093db7fc763e99`.
 These are local image IDs, not registry digests.
 
 ## Evidence and reproduction
@@ -124,8 +136,8 @@ the committed artifact's signature and re-hashes every `source_inputs` entry
 against the working tree.
 
 A pre-commit diagnostic run passed while tracked source was dirty; it was not
-used as evidence. The retained run is the committed `648a83a` source with
-`source_clean: true`.
+used as evidence. The retained run is the committed `c7ac689` source with
+`tracked_source_clean: true` and `untracked_count: 1`.
 
 ## Comparison limits
 
