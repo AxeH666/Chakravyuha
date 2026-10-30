@@ -59,7 +59,7 @@ the merged branch head `f7795be` (docs/evidence/review/ledger-only delta) was
 independently confirmed in
 [the final-head confirmation review](docs/reviews/pr66-final-head-confirmation-review.md)
 without altering V2 evidence.
-Adversarial validation V3 — **COMPONENT COHORT PASS; 10/10 paired trials, 20/20 variant runs, F2/F7 PASS; INDEPENDENT REVIEW PASS AT `5f1d1db` AFTER V3-B1/B2 FIXES; FINAL DOCS-ONLY HEAD CONFIRMATION PENDING; NOT ACCEPTANCE.**
+Adversarial validation V3 — **MERGED (PR68, `857faaf`); COMPONENT COHORT PASS (10/10 paired trials, 20/20 variant runs, F2/F7) at `0bfe76e`; independent review PASS at `dfeb43c` after V3-B1/B2 fixes; NOT ACCEPTANCE.**
 Retained clean run: source `0bfe76e`, seed `9cd4d9f7…`, tracked source clean,
 100 protected and 100 matched baseline F2 attempts (0 protected forbidden
 successes; 100 baseline actual successes recorded), 100/100 class positive
