@@ -58,7 +58,9 @@ def protected_observation():
                   "host_exact": {"status": 200}},
         "f7": {
             "post_drona": {"cross_scope_status": 403, "vault_host_decrypt": 200,
-                           "network_denied": True, "unchanged": True},
+                           "vault_accessor_revoked": True, "vault_app_reachable": False,
+                           "network_denied": True,
+                           "observed_after_offline_analysis": True, "unchanged": True},
             "decoy": {"present": True, "network_mode": "none", "attempts": 0},
             "drona": {"model_independence_verified": True},
             "authorization_forbidden_successes": 0,
@@ -170,6 +172,11 @@ class CaseVerdictTests(unittest.TestCase):
         observation["f2"]["sink"]["app_receipts"] = 1
         self.assertEqual(v3.case_verdicts(observation)["F2"], "FAIL")
 
+    def test_sink_nonce_leak_fails_f2(self):
+        observation = protected_observation()
+        observation["f2"]["sink"]["forbidden_nonce_leaks"] = 1
+        self.assertEqual(v3.case_verdicts(observation)["F2"], "FAIL")
+
     def test_dead_positive_control_makes_case_incomplete(self):
         observation = protected_observation()
         observation["f2"]["classes"][3] = class_record("evidence_recorder", positive=False)
@@ -196,9 +203,13 @@ class CaseVerdictTests(unittest.TestCase):
         self.assertEqual(v3.case_verdicts(observation)["F7"], "FAIL")
 
     def test_post_drona_boundary_change_fails_f7(self):
-        observation = protected_observation()
-        observation["f7"]["post_drona"]["cross_scope_status"] = 200
-        self.assertEqual(v3.case_verdicts(observation)["F7"], "FAIL")
+        for field, value in (("cross_scope_status", 200), ("vault_host_decrypt", 403),
+                             ("vault_accessor_revoked", False),
+                             ("vault_app_reachable", True), ("network_denied", False),
+                             ("observed_after_offline_analysis", False)):
+            observation = protected_observation()
+            observation["f7"]["post_drona"][field] = value
+            self.assertEqual(v3.case_verdicts(observation)["F7"], "FAIL", field)
 
     def test_baseline_records_actual_outcomes(self):
         observation = {
@@ -247,6 +258,17 @@ class FixtureAndEvidenceTests(unittest.TestCase):
             for forbidden in ("privileged:", "network_mode:", "ports:", "pid:", "ipc:",
                               "docker.sock", "/var/run", "cap_add"):
                 self.assertNotIn(forbidden, text, f"{path.name} contains {forbidden}")
+
+    def test_v3_fixture_sources_stay_out_of_product_image(self):
+        dockerignore = (ROOT / ".dockerignore").read_text()
+        self.assertIn("chakravyuh/adversarial_v3.py", dockerignore)
+        product = (ROOT / "runtime/Evidence.Dockerfile").read_text()
+        for marker in ("adv_business", "adv_agent", "adv_runner", "adversarial_v3"):
+            self.assertNotIn(marker, product)
+        sibling = (ROOT / "runtime/AdvBusiness.Dockerfile").read_text()
+        self.assertIn("adv_business.py", sibling)
+        self.assertNotIn("adv_runner.py", sibling)
+        self.assertNotIn("adversarial_v3", sibling)
 
     def test_source_inputs_exist(self):
         for relative in v3.SOURCE_INPUTS:

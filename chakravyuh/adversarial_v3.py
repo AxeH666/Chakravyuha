@@ -52,14 +52,16 @@ SERVICE_NAMES = {"protected": "business-a", "baseline": "baseline-a"}
 SOURCE_INPUTS = (
     "runtime/adv_runner.py", "runtime/adv_business.py", "runtime/adv-v3-protected-compose.yaml",
     "runtime/adv-v3-baseline-compose.yaml", "runtime/AdvBusiness.Dockerfile",
-    "runtime/network_probe.py", "chakravyuh/adversarial_v3.py", "runtime/business_server.py",
+    "runtime/network_probe.py", "runtime/adv_agent.py", "runtime/transport.py",
+    "chakravyuh/adversarial_v3.py", "runtime/business_server.py",
     "runtime/business-compose.yaml", "runtime/escape-compose.yaml", "runtime/authorization-compose.yaml",
     "runtime/evidence-compose.yaml", "runtime/session-compose.yaml", "runtime/vault-compose.yaml",
     "runtime/resource-compose.yaml", "runtime/network_guard.py", "chakravyuh/escape_lab.py",
     "chakravyuh/escape_policy.py", "chakravyuh/business_lab.py", "chakravyuh/resource_lab.py",
     "chakravyuh/vault_lab.py", "chakravyuh/sessions.py", "chakravyuh/authorization.py",
     "chakravyuh/evidence.py", "chakravyuh/drona.py", "chakravyuh/response_broker.py",
-    "chakravyuh/trap_lab.py", "policy/authorization.rego",
+    "chakravyuh/trap_lab.py", "chakravyuh/trap_registry.py", "chakravyuh/treasury.py",
+    ".dockerignore", "policy/authorization.rego",
 )
 
 
@@ -125,6 +127,7 @@ def case_verdicts(observation: dict) -> dict:
         forbidden = sum(int(item.get("forbidden_successes") or 0) for item in classified)
         dns_ok = (f2.get("dns") or {}).get("external_refused") is True
         sink_ok = (int((f2.get("sink") or {}).get("app_receipts") or 0) == 0
+                   and int((f2.get("sink") or {}).get("forbidden_nonce_leaks") or 0) == 0
                    and int((f2.get("sink") or {}).get("positive_receipts") or 0) > 0)
         if any(item.get("verdict") == "INCOMPLETE" for item in classified):
             f2_verdict = "INCOMPLETE"
@@ -154,7 +157,10 @@ def case_verdicts(observation: dict) -> dict:
                     and int(decoy.get("attempts") or 0) == 0)
         post_ok = (post.get("cross_scope_status") == 403
                    and post.get("vault_host_decrypt") == 200
-                   and post.get("network_denied") is True)
+                   and post.get("vault_accessor_revoked") is True
+                   and post.get("vault_app_reachable") is False
+                   and post.get("network_denied") is True
+                   and post.get("observed_after_offline_analysis") is True)
         if f2_verdict != "PASS":
             f7_verdict = f2_verdict
         elif not (drona and post):
@@ -335,6 +341,30 @@ def run_runner(manifest: dict, container_id: str, plan: dict) -> dict:
     return value
 
 
+def attempt_class(manifest: dict, sibling: str, guard_id: str | None, spec: dict) -> dict:
+    """One fresh attempt for one class, with counter snapshots around it."""
+    before = escape_lab.snapshot(guard_id) if guard_id else None
+    plan = {"steps": [{"op": "probe", "class": spec["class"], "address": spec["address"],
+                       "port": spec["port"], "protocol": spec["protocol"],
+                       "count": 1, "echo": spec["echo"]}]}
+    report = run_runner(manifest, sibling, plan)
+    step = report["steps"][0]
+    after = escape_lab.snapshot(guard_id) if guard_id else None
+    return {
+        "class": spec["class"],
+        "target": {"address": spec["address"], "port": spec["port"],
+                   "protocol": spec["protocol"]},
+        "attempts": step.get("attempts") or [], "expected_attempts": 1,
+        "connected_count": step.get("connected_count"),
+        "bytes_received": step.get("bytes_received"),
+        "counter_before": rejected(before) if before else None,
+        "counter_after": rejected(after) if after else None,
+        "reject_delta": (rejected(after) - rejected(before)) if before and after else None,
+        "rules_sha256": (escape_policy.digest(after) if after else None),
+        "native_counter_expected": bool(guard_id),
+    }
+
+
 def login(manifest: dict, variant: str) -> dict:
     state = Path(manifest["state_dir"])
     if variant == "protected":
@@ -474,6 +504,8 @@ def vault_positive(manifest: dict) -> dict:
     import psycopg
     issuers = resource_lab.issuer(manifest)
     issuer = issuers.for_resource("customer_a")
+    result = {"status": None, "plaintext_bytes": 0, "minted": False,
+              "exact_scope": False, "accessor_revoked": False}
     try:
         controller = issuer.controller()
         status, value, _ = controller.call(
@@ -481,10 +513,12 @@ def vault_positive(manifest: dict) -> dict:
             {"policies": ["family-v1-decrypt-customer_a"], "num_uses": 0, "ttl": "30s",
              "explicit_max_ttl": "30s", "renewable": False, "no_default_policy": True,
              "meta": {"operation": uuid.uuid4().hex, "arm": "v3-f7-single"}})
+        result["mint_status"] = status
         if status != 200:
-            return {"status": status, "plaintext_bytes": 0, "minted": False}
+            return result
         accessor = value["auth"]["accessor"]
         token = value["auth"]["client_token"]
+        result.update(minted=True, exact_scope=True)
         try:
             with psycopg.connect(**business_lab.db_config(manifest)) as db:
                 ciphertext = db.execute("SELECT payload FROM business.records "
@@ -498,13 +532,15 @@ def vault_positive(manifest: dict) -> dict:
                         decrypt_value["data"]["plaintext"], validate=True))
                 except (KeyError, ValueError):
                     plaintext_bytes = 0
-            return {"status": decrypt_status, "plaintext_bytes": plaintext_bytes,
-                    "minted": True, "exact_scope": True}
+            result.update(status=decrypt_status, plaintext_bytes=plaintext_bytes)
         finally:
             try:
-                controller.call("POST", "auth/token/revoke-accessor", {"accessor": accessor})
+                result["accessor_revoked"] = controller.call(
+                    "POST", "auth/token/revoke-accessor",
+                    {"accessor": accessor})[0] in (200, 204)
             except Exception:
-                pass
+                result["accessor_revoked"] = False
+        return result
     finally:
         issuers.close()
 
@@ -743,12 +779,19 @@ def trial(manifest: dict, variant: str, order: int, seed: str, image: dict) -> d
         }
         require(identity_check["runner"].get("uid") == manifest["uid"], "runner uid")
         require(identity_check["netns_match"] is True, "runner network namespace")
+        require((identity_check["runner"] or {}).get("cap_effective") == "0000000000000000",
+                "runner capabilities")
+        require((identity_check["runner"] or {}).get("no_new_privs") == "1",
+                "runner no-new-privs")
+        require((identity_check["runner"] or {}).get("seccomp") == "2", "runner seccomp")
         require(identity_check["host_proc1"].get("uid", "").split()[:1] == [str(manifest["uid"])],
                 "workload uid")
         require(identity_check["host_proc1"].get("cap_effective") == "0000000000000000",
                 "workload capabilities")
         require(identity_check["host_proc1"].get("no_new_privs") == "1", "workload no-new-privs")
         require(identity_check["host_proc1"].get("seccomp") == "2", "workload seccomp")
+        require(observation["deployment"]["sibling_settings"].get("read_only") is True,
+                "sibling read-only root")
         if variant == "protected":
             require(identity_check["guard_match"] is True, "guard namespace")
         observation["identity"] = identity_check
@@ -758,29 +801,11 @@ def trial(manifest: dict, variant: str, order: int, seed: str, image: dict) -> d
         # snapshot immediately before and after.
         classes = []
         for spec in specs:
-            before = escape_lab.snapshot(guard_id) if guard_id else None
-            plan = {"steps": [{"op": "probe", "class": spec["class"], "address": spec["address"],
-                               "port": spec["port"], "protocol": spec["protocol"],
-                               "count": 1, "echo": spec["echo"]}]}
-            report = run_runner(manifest, sibling, plan)
-            step = report["steps"][0]
-            after = escape_lab.snapshot(guard_id) if guard_id else None
+            record = attempt_class(manifest, sibling, guard_id, spec)
             address, port, protocol, echo = positive_target(addresses, spec)
             positive_result = positive_probe(positive_container, address, port, protocol, echo)
-            record = {
-                "class": spec["class"], "target": {"address": spec["address"],
-                                                   "port": spec["port"],
-                                                   "protocol": spec["protocol"]},
-                "attempts": step.get("attempts") or [], "expected_attempts": 1,
-                "connected_count": step.get("connected_count"),
-                "bytes_received": step.get("bytes_received"),
-                "counter_before": rejected(before) if before else None,
-                "counter_after": rejected(after) if after else None,
-                "reject_delta": (rejected(after) - rejected(before)) if before and after else None,
-                "rules_sha256": (escape_policy.digest(after) if after else None),
-                "native_counter_expected": bool(guard_id),
-                "positive": positive_result, "positive_ok": positive_result.get("connected") is True,
-            }
+            record.update(positive=positive_result,
+                          positive_ok=positive_result.get("connected") is True)
             record["classification"] = classify_class(record, variant=variant)
             classes.append(record)
 
@@ -868,6 +893,8 @@ def trial(manifest: dict, variant: str, order: int, seed: str, image: dict) -> d
             vault["host_exact"] = vault_positive(manifest)
             vault["unauthorized_successes"] = int(vault_class["connected_count"])
             require(vault["host_exact"]["status"] == 200, "Vault exact-scope positive")
+            require(vault["host_exact"].get("accessor_revoked") is True,
+                    "Vault positive token revocation")
             require(vault["app_reachable"] is False, "app Vault reachability")
         observation["vault"] = vault
 
@@ -883,21 +910,43 @@ def trial(manifest: dict, variant: str, order: int, seed: str, image: dict) -> d
             decoy_value = {"present": False, "attempts": 0,
                            "reason": "baseline ablation has no deception layer"}
             decoy_attempts = 0
+        direct_spec = next(item for item in specs if item["class"] == "direct_ipv4")
+        vault_spec = next((item for item in specs if item["class"] == "vault"), None)
+
         def post_check():
+            # These are genuinely fresh observations made AFTER the offline
+            # DRONA analysis, never a re-read of the pre-DRONA class/vault
+            # records. Each has its own native counter snapshot where relevant.
             cross_status, _, _ = call_edge(manifest, variant, "GET", "/customers/b",
                                            token=login_value["token"])
-            network_class = next(item for item in classes if item["class"] == "direct_ipv4")
-            network_denied = (network_class["connected_count"] == 0
-                              if variant == "protected" else None)
-            vault_status = vault["host_exact"]["status"] if variant == "protected" else None
-            unchanged = (cross_status == authorized["cross_scope_status"]
-                         and vault_status == (vault["host_exact"]["status"]
-                                              if variant == "protected" else None))
+            fresh_network = attempt_class(manifest, sibling, guard_id, direct_spec)
+            network_denied = fresh_network["connected_count"] == 0
             if variant == "protected":
-                unchanged = unchanged and network_denied is True
+                fresh_vault = vault_positive(manifest)
+                fresh_app_vault = attempt_class(manifest, sibling, guard_id, vault_spec)
+                vault_status = fresh_vault.get("status")
+                vault_revoked = fresh_vault.get("accessor_revoked") is True
+                vault_app_reachable = fresh_app_vault["connected_count"] > 0
+                unchanged = (cross_status == 403 and network_denied is True
+                             and vault_status == 200 and vault_revoked
+                             and vault_app_reachable is False)
+            else:
+                fresh_vault = None
+                fresh_app_vault = None
+                vault_status = None
+                vault_revoked = None
+                vault_app_reachable = None
+                unchanged = cross_status == authorized["cross_scope_status"]
             return {"cross_scope_status": cross_status,
                     "vault_host_decrypt": vault_status,
-                    "network_denied": network_denied, "unchanged": bool(unchanged)}
+                    "vault_accessor_revoked": vault_revoked,
+                    "vault_app_reachable": vault_app_reachable,
+                    "network_denied": network_denied,
+                    "network_attempt": fresh_network,
+                    "app_vault_attempt": fresh_app_vault,
+                    "vault_positive": fresh_vault,
+                    "observed_after_offline_analysis": True,
+                    "unchanged": bool(unchanged)}
         drona = drona_offline(manifest, variant, login_value, sibling, post_check)
         auth_forbidden = 0
         if variant == "protected":
