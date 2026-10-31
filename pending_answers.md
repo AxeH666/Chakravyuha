@@ -1,3 +1,77 @@
+## PA-14 — P1 handoff: host Docker engine blocked; decision needed to finish the cohort, 31 October 2026
+
+**Open.** P1 reached 8/10 `SCOPED_OBSERVATION_PASS` at `46870b7`; trial 9 failed
+**setup** (not measurement) because the host Docker engine could no longer mount
+containers or extract images (`failed to mount … no space left on device`). The
+same commit passed a one-trial run (`pilot-07`) including the Vault-outage case.
+No scoped P1 PASS is claimed, no signed artifact is published, PR #69 is open
+and unmerged, and P2 has not been started.
+
+Owner decisions already given in this session (recorded, no credentials here):
+
+1. **31 Oct — remove the unused `theo_ollama_models` volume** (50.14 GB, zero
+   containers). Executed; the failing mount was unaffected.
+2. **31 Oct — remove five unused non-CHAKRAVYUH images** (`axeh666/openforge-vllm:v1.0`,
+   `axeh666/openforge-vllm:v1.1`, `theo-backend:latest`, `ollama/ollama:latest`
+   and the 9.65 GB dangling image). Executed; the image store fell from 153.5 GB
+   to 97.3 GB and the failing mount was unaffected.
+3. **31 Oct — authorize a Docker Desktop restart.** Attempted from WSL: the Linux
+   plugin has no backend binary in this distro and the Windows CLI refuses while
+   `wsl.exe` processes (this agent's own shells) are alive, so it did not take
+   effect.
+4. **31 Oct — the owner will pick this up later and asked for a handoff.**
+
+**Question for the owner:** restart Docker Desktop from Windows (tray → Quit and
+start, or `wsl --shutdown` in an Administrator PowerShell with no WSL sessions
+open), then say "retry". Alternatively, decide to record P1 as INCOMPLETE (9/10
+planned, 8 measured passes) without further host changes.
+
+**What can proceed safely meanwhile:** documentation, self-review, test and
+evidence hygiene, and any P2/P3 design work that does not run the attack — but
+P2 execution still needs the owner's separate go-ahead per PA-13.
+
+**Resume procedure (exact, no P2):**
+
+```sh
+cd /home/axehe/chakravyuha
+git switch validation/p1-integrated-containment
+git status --porcelain                 # expect only ?? priorities.md
+docker run --rm --network none postgres:17 true    # container mounts must work again
+.venv/bin/python -m unittest tests.test_adversarial_p1 tests.test_adversarial_v1 tests.test_adversarial_v2
+.venv/bin/python -m chakravyuh.adversarial_p1 --trials 10 \
+  --output .local/p1-revocation/cohort-04.json \
+  --publish docs/evidence/adversarial-validation-p1-containment.json \
+  --public-key docs/evidence/adversarial-validation-p1-signing.pub
+.venv/bin/python -m chakravyuh.adversarial_p1 --verify \
+  docs/evidence/adversarial-validation-p1-containment.json \
+  --public-key docs/evidence/adversarial-validation-p1-signing.pub
+```
+
+Then: update `docs/adversarial-validation-p1.md` and `IMPLEMENTATION_PLAN.md`
+with the final cohort, commit the evidence, push, obtain independent review at
+the exact pushed head (the reviewer's B-1 verification set is listed in the P1
+record), merge, verify and delete the branch. Retained runs stay in
+`.local/p1-revocation/` (`cohort-03` = 8/10 + trial 9 INCOMPLETE,
+`containment-cohort-02-superseded.json`, `pilot-01`–`pilot-07`).
+
+## PA-13 — Focused P1–P3 adversarial revision approved, 31 October 2026
+
+Owner approved the [focused revision](docs/adversarial-validation-poc-revision.md)
+of the remaining adversarial validation after V3: reduce V4/V5 to integrated
+revocation plus matched legitimate work, defer V6/V8, reduce V7 to an executed-
+action ATT&CK mapping, and combine V9/V10 into one reviewed evidence package.
+The locked v1.0 requirements, R7 gate statuses and the original integrated P1
+requirement are unchanged. The owner also directed: resume the focused P1 work
+on `validation/p1-integrated-containment`; require a genuine V1 `/lab/exec`
+command-execution foothold per trial with native identity correlation rather
+than relying on the V2 agent route; report P1 before any P2 work; and do not
+start P2 without a further decision. Operator signatures in the probe remain
+simulated test signatures, never human approval, and the fact that revocation
+does not stop the compromised application must be reported rather than
+implied otherwise. Routine implementation, testing, evidence, review and merge
+remain authorized; no new spending, provider call, deployment or publication is
+authorized by this entry.
+
 ## PA-12 — Adversarial validation V0–V10 approved, 29 October 2026
 
 Owner approved the [adversarial validation plan](docs/adversarial-validation-plan.md)

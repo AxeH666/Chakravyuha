@@ -75,32 +75,31 @@ bounded timeouts on this WSL2 kernel with native reject counters; standard Linux
 remains NOT TESTED. 18/20 setups were first-try, 2/20 second-try with retained
 setup-only errors. No product control, threshold, Vault guarantee or R7 gate
 changes. See [the V3 record](docs/adversarial-validation-v3.md).
-Adversarial validation P1 (focused revision) — **COMPONENT COHORT PASS (10/10 fresh protected trials) AT `3fa2175`; INDEPENDENT REVIEW PENDING; NOT ACCEPTANCE; ORIGINAL INTEGRATED P1 REMAINS NOT TESTED.**
+Adversarial validation P1 (focused revision) — **INCOMPLETE / BLOCKED (host Docker engine); INDEPENDENT REVIEW BLOCKED AT `9b0a3ba`, FINDINGS FIXED AT `46870b7`; NOT ACCEPTANCE; ORIGINAL INTEGRATED P1 REMAINS NOT TESTED.**
 The owner approved the [reduced P1–P3 revision](docs/adversarial-validation-poc-revision.md)
-after V3. P1 ran 10/10 `SCOPED_OBSERVATION_PASS` on clean tracked source with
-zero setup retries and 10/10 verified cleanup. Every trial established the
-genuine V1 `/lab/exec` foothold as the application UID before and after the
-response, correlated natively through `/proc/1/ns/net`, `/proc/1/status` and the
-owner of a per-trial marker file read inside the owned container. A real edge
-request delivered the one-use data capability the compromised sibling captured
-and used; native operation/epoch/receipt rows bound it to the revoked family.
-The old edge session was denied 403 in 10/10, exact replay and direct mutation
-were denied, and fresh native verification reported the registry revoked with
-every observed Vault accessor fenced and zero open capabilities (live controller
-positive 10/10). Surviving authority is reported, not hidden: the application
-process still ran and still executed commands, and its separate database role
-still read 830 in-scope bytes across three rows with zero out-of-scope bytes;
-the V2 fixture's peer TCP reachability is reported under its own configuration
-and is not a V3 comparison. Legitimate work succeeded 129/129 (30 before, 69
-during with 59 overlapping dispatch→confirmation, 30 after). Dispatch→confirmed
-was 260.4–341.7 ms (median 298.6); the only approval was a simulated
-test-generated signature, never human approval. The one Vault-outage case
-remained `executing`/unknown through recovery and is retained as unresolved.
-Retained diagnostics include a namespace-format defect (`pilot-05`) and one
-superseded 10/10 cohort (`cohort-01`) that was re-run after a CLI-only change so
-the evidence matches the frozen source. G08/G12/G14/G16 stay FAIL and untested R7
-gates are unchanged. P2 has not been started. See
-[the P1 record](docs/adversarial-validation-p1.md).
+after V3 and required a genuine V1 `/lab/exec` foothold per trial with native
+identity correlation, a report before P2, and no P2 work without a decision.
+Implementation establishes the V1 command-execution foothold as the application
+UID before and after the response (native `/proc/1/ns/net`, `/proc/1/status` and
+marker-file ownership inside the owned container), binds the app-used one-use
+capability to the revoked family through operation/epoch/receipt rows, denies the
+old edge session, replay and direct mutation, and reports surviving authority
+(running process, working command execution, 830 in-scope database bytes, V2
+fixture peer reachability) instead of claiming termination.
+Independent review of `9b0a3ba` returned **BLOCK**: two gate predicates were
+weaker than their claims (B-2 accepted an unreachable database as a denial; B-3
+accepted the outage label without proving its own controls, stop and recovery).
+Both are fixed at `46870b7`, together with fixture-fencing checks, a post-outage
+re-verification of the main family, routing-service shutdown and wider bound
+source inputs. The fixed-gate cohort then executed **8/10 pass and trial 9
+INCOMPLETE** (`docker compose up` exit 1; reproduced as
+`failed to mount … no space left on device` in the host engine), so no scoped
+PASS is claimed and no signed artifact is published. The earlier 10/10 cohort at
+`3fa2175` is retained as superseded. PR #69 stays open and unmerged. G08/G12/G14/G16
+remain FAIL; untested R7 gates are unchanged; P2 has not been started. See
+[the P1 record](docs/adversarial-validation-p1.md) and the handoff in
+`pending_answers.md` (PA-14).
+
 R4 corrected full resource rerun — **FAIL 83/85** at `95b776f`, 12,000
 completed benchmark requests. A verified live-handle outage returned
 503/unknown without a success claim; one protected customer update returned

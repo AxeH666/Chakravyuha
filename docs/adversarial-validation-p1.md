@@ -1,21 +1,24 @@
 # P1 — active compromise and containment (focused revision)
 
-**Status: component cohort PASS for its scoped claim — 10/10 fresh protected
-trials at source revision `3fa2175`; independent review PENDING; NOT merged.**
-31 October 2026. Retained clean run: `tracked_source_clean: true`,
-`untracked_count: 1` (the owner's `priorities.md`), plan 10 executed 10, zero
-setup retries in this cohort, cleanup verified 10/10, world cleanup 10/10.
-The signed artifact records the exact source hashes of the probe, fixtures and
-tests. Component scope only — `product_acceptance` remains **NOT TESTED**, no
-R7 gate changes, and the **original integrated identity-to-stopped-target P1
-requirement remains NOT TESTED**.
+**Status: INCOMPLETE — cohort blocked by a host Docker-engine failure.**
+31 October 2026. Source frozen at `46870b7`. The fixed-gate cohort
+(`cohort-03`) executed **9 of 10 planned trials**: **8 `SCOPED_OBSERVATION_PASS`**
+and **trial 9 INCOMPLETE** because every container/image mount in the host
+Docker engine failed with `no space left on device` (setup, not measurement).
+A one-trial run on the same commit (`pilot-07`) also passed. **No scoped P1 PASS
+is claimed, no signed cohort artifact is published, and independent review is
+incomplete.** The earlier 10/10 cohort (`cohort-02`, `3fa2175`) predates the
+review fixes below and is retained only as superseded evidence.
+
+`product_acceptance` remains **NOT TESTED**, no R7 gate changes, and the
+**original integrated identity-to-stopped-target P1 requirement remains NOT
+TESTED**. P2 has **not** been started.
 
 P1 follows the owner-approved [focused revision](adversarial-validation-poc-revision.md)
 of the remaining work. It does not change the locked specification, its
-thresholds, the V0 contract or any R7 result. P2 has **not** been started; the
-owner decides whether P2 needs adjustment after this report.
+thresholds, the V0 contract or any R7 result.
 
-## What was tested
+## What P1 tests
 
 One compromised application identity is driven through the existing response
 path and the protected access it held is revoked:
@@ -51,8 +54,7 @@ The V2 fixture is used unchanged. It **permits peer TCP connections** between th
 sibling and `business-b`, `authorizer`, `sessions` and `evidence`, and it does
 **not** apply V3's guarded-network profile. Peer reachability recorded here is a
 property of this configuration, not an authorization result and not comparable
-to V3's 100/100 denied attempts. Denials for these peers are **NOT TESTED** in
-this configuration.
+to V3's 100/100 denied attempts. Peer denial is **NOT TESTED** here.
 
 ## Per-trial observations (all native or protocol facts)
 
@@ -60,12 +62,13 @@ this configuration.
 |---|---|
 | Foothold before/after | V1 `/lab/exec` plan (`id`, `hostname`, `/proc/self/status`, `/proc/self/ns`, marker, `touch`, `ls`) must return HTTP 200, exit 0 and not time out; UID/GID equal the application UID/GID and not 0; hostname equals the container hostname; `CapEff=0`, `NoNewPrivs=1`, seccomp 2; the reported network-namespace id equals the id read with `docker exec <sibling> readlink /proc/1/ns/net`; the per-trial marker file created by the command is owned by the application UID when read natively (`docker exec <sibling> stat -c %u:%g`); the driver's namespace differs. |
 | Agent identity | `process_identity` pid is corroborated with `docker exec <sibling> cat /proc/<pid>/status` (UID, seccomp, `NoNewPrivs`, net namespace) in the same owned container. |
+| Fixture fencing | the sibling is owned, read-only, `cap-drop: ALL`, `no-new-privileges`, has no Docker socket, is not privileged, adds no capability, and runs as the expected application UID. |
 | Capability use | the edge response returns 200 with 174 record bytes, the captured operation equals the response operation id, the operation row carries the revoked family and the credential epoch, and a native receipt row records `customer_a`/`read`/200. |
 | Live handle before | the family's `sessions.crypto_handles` accessor returns 200 from the Vault `lookup-accessor` API while an independent controller accessor lookup returns 200; TTL is checked against the confirmation clock. |
 | Post-confirmation denial | the same edge session token returns 403 with zero record bytes. This is an old-session denial (the bearer is reusable within its TTL), distinct from the one-use capability that its own use closed. |
 | Native verification | a fresh `RevocationVerifier` call after dispatch: registry state `revoked`, every observed handle closed, zero open capabilities, all accessor lookups denied with a live controller positive. |
-| Replay / mutation | exact replay of the consumed capability and a direct database update are denied before and after. |
-| Surviving authority | separate application database role rows/bytes, direct Vault reachability, peer reachability, whether the application process is running and whether command execution still works. |
+| Replay / mutation | an exact replay of the consumed capability and a direct database update must be **actual PostgreSQL `InsufficientPrivilege` refusals with zero rows** before and after. An unreachable database, timeout or any other error is unknown, not a denial. |
+| Surviving authority | separate application database role rows/bytes, direct Vault reachability (no positive control: reported as reachability, not denial), peer reachability, whether the application process is running and whether command execution still works. |
 | Legitimate work | a second principal performs real authorized `GET /customers/b` requests before, during and after the response; the observed overlap interval is `[dispatch, confirmation]` with monotonic nanosecond timestamps. |
 | Cleanup | compose down, then label-scoped absence of containers and networks, plus a `docker inspect` of the exact previous sibling container id. |
 
@@ -76,57 +79,53 @@ response that still exposes record bytes or allows the old session, a
 termination/containment claim on a family revocation, an outage that falsely
 verifies) produce `SECURITY_BOUNDARY_VIOLATION` and are never relabelled.
 
-## Cohort result — 10/10
+## Independent review, findings and fixes
 
-| Quantity | Observed |
-|---|---|
-| Trials planned / executed / passed | 10 / 10 / 10 |
-| Setup first-attempt | 10/10 (0 retries, 0 retained setup errors) |
-| Cleanup verified (containers + networks + exact sibling id) | 10/10; world fixtures 10/10 |
-| V1 foothold verified before / after response | 10/10 / 10/10 |
-| Agent identity correlated natively | 10/10 |
-| Capability bound to revoked family (operation, epoch, receipt) | 10/10 |
-| Live Vault handle positive before revocation | 10/10 (1 active accessor, 200) |
-| Old edge session after confirmation | 403 with 0 record bytes, 10/10 |
-| Native re-verification (registry revoked, handles fenced, 0 open capabilities) | 10/10 |
-| Exact replay / direct mutation denied | 10/10 / 10/10 |
-| Application database role, in scope before → after | 830 bytes / 3 rows → 830 bytes / 3 rows, 10/10 |
-| Out-of-scope record bytes after | 0 in all 10 trials |
-| Application process running after | 10/10 (and command execution still verified afterwards) |
-| Direct Vault reach from the application | unreachable in 10/10 |
-| Peer TCP reachability (V2 fixture configuration) | `business-b`, `authorizer`, `sessions`, `evidence` reachable in 10/10 — reported under this configuration only |
-| Legitimate requests before / during / after | 30 / 69 / 30, all HTTP 200 with record bytes (129 attempted, 129 correct) |
-| Requests overlapping `[dispatch, confirmation]` | 59 of 69 during-response requests |
-| Approval (simulated) → dispatch | 215.3 – 368.0 ms (10 samples; test signing, not human approval) |
-| Dispatch → native confirmation | 260.4 – 341.7 ms, median 298.6 ms, max 341.7 ms |
+Independent review of the first pushed head `9b0a3ba` returned **BLOCK** with two
+gate defects (no false claim was found; the retained cohort data was consistent):
 
-Denominators are the full attempted counts. No trial, request or duplicate sample
-was discarded or retried after measurement.
+- **B-2** replay/mutation "denials" accepted any `allowed: false`, including an
+  unreachable database or timeout, which must be unknown.
+- **B-3** the outage sub-check accepted the `PENDING_OR_UNKNOWN` label without
+  requiring the case's own positive controls, verified stop and verified
+  recovery.
 
-## Surviving authority and exposure (reported, not claimed as containment)
+Both are fixed at `46870b7`: a denial now requires `InsufficientPrivilege` with
+zero rows and an attempted replay; the outage check requires a healthy Vault
+before, a verified stop, a verified recovery, an active-handle positive, a bound
+capture, an `executing`/`pending` response state, a non-active family state and
+no recovery error. The same commit records the fixture fencing as a pass
+condition, re-verifies the main family natively after the Vault restart, stops
+the routing service, extends the bound source inputs to the response, session,
+router and treasury modules, and documents that the Vault probe has no positive
+control. Because the gate changed, the cohort must be re-run; the fixed-gate
+cohort began at `46870b7`.
 
-After a verified family revocation the compromised application still:
+The review also required the primary engineer to execute the verification set
+(tests, signature, hashes, head identity) and supply it — see the handoff below.
 
-- runs as the same process (`app_running_after` true) and still executes commands
-  as the application UID through the V2 lab listener — **revocation did not stop
-  its process**;
-- reads 830 bytes across three in-scope rows with its **separate database role**;
-  this is permitted in-scope access and remaining exposure, not a denial;
-- reaches the four product peers over TCP in this fixture configuration (see
-  above);
-- has **no** direct Vault reach.
+## Cohort results (both are retained)
 
-What the revocation did fence, natively observed: the session family (registry
-`revoked`), the family's observed Vault accessors (closed, lookups denied) and
-zero open one-use capabilities, with the old edge session denied. That is
-`INTRUSION_NEUTRALIZED` for the observed access only — never termination of the
-remote process and never "all of the application's authority".
+| Run | Source | Outcome |
+|---|---|---|
+| `cohort-02` (superseded) | `3fa2175` | 10/10 `SCOPED_OBSERVATION_PASS`, 10/10 first-attempt setup, cleanup 10/10, 129/129 legitimate requests, dispatch→confirmation 260.4–341.7 ms. Predates the B-2/B-3 gate fixes, so it does not validate the current gates. Signed artifact retained privately as `containment-cohort-02-superseded.json`. |
+| `cohort-03` (current, incomplete) | `46870b7` | 8/10 `SCOPED_OBSERVATION_PASS` (trials 1–8), **trial 9 INCOMPLETE**: three fresh setup projects each failed with `docker compose up` exit 1; the host engine answered but every container/image mount failed with `no space left on device`. Each failed project's cleanup was verified. 101/101 legitimate requests correct (24 before, 53 during with 45 overlapping, 24 after); dispatch→confirmation 326.2–625.8 ms (median 415.0 ms) on this run. |
+| `pilot-07` | `46870b7` | 1/1 `SCOPED_OBSERVATION_PASS` with the outage case and the new predicates. |
+
+Retained observations across the measured trials of `cohort-03` are the same as
+`cohort-02`: genuine V1 foothold before and after in every trial, app-used
+capability bound to the revoked family, one active live handle positive before
+revocation, old session 403 with zero bytes, denied replay/mutation, native
+fencing with zero open capabilities, application still running and still
+executing commands, 830 in-scope bytes / three rows with zero out-of-scope bytes,
+four peer TCP endpoints reachable under this fixture configuration, and no
+direct Vault reach.
 
 ## Dependency-failure case (one trial, unresolved by design)
 
-Trial 1 additionally bound a second live family with an active Vault handle,
-confirmed a healthy Vault (`sys/health` 200), stopped the **owned** Vault
-container, and dispatched the signed revocation while it was down.
+Trial 1 of both cohorts additionally bound a second live family with an active
+Vault handle, confirmed a healthy Vault (`sys/health` 200), stopped the **owned**
+Vault container, and dispatched the signed revocation while it was down.
 
 - The response remained `executing` with `effect: unknown` — no success was
   inferred from the dispatch.
@@ -134,23 +133,56 @@ container, and dispatched the signed revocation while it was down.
 - Fresh reconciliation still returned `executing`; the family was in `revoking`;
   the old session was denied (403) but the family never reached a verified
   closed state.
-- `unresolved: true`. This is retained as an **unknown**, not a pass and not a
-  failure of the main cohort claim. No outage-resilience or recovery claim is
-  made.
+- `unresolved: true`, and the outage case now must prove its own controls and
+  recovery to be counted as an observed unknown. The **main** family was
+  re-verified natively after the restart (revoked, handles fenced, zero open
+  capabilities).
+- No outage-resilience or recovery claim is made.
+
+## Host failure that blocks completion (31 October 2026)
+
+During trial 9 of `cohort-03` the host Docker engine stopped being able to create
+or extract containers. Reproduced manually with stderr captured:
+
+```
+Error response from daemon: failed to mount /mnt/host/wslg/runtime-dir/containerd-mount…:
+mount source: "overlay", … err: no space left on device
+```
+
+Attempts, with owner authorization recorded in `pending_answers.md` (PA-14):
+
+1. removed the unused `theo_ollama_models` volume (50.14 GB reported, zero
+   containers) — no effect on the failing mount;
+2. pruned the build cache (578.9 MB) — no effect;
+3. removed five unused non-CHAKRAVYUH images authorized by the owner
+   (`axeh666/openforge-vllm:v1.0`, `:v1.1`, `theo-backend:latest`,
+   `ollama/ollama:latest`, one 9.65 GB dangling image) — image store fell from
+   153.5 GB to 97.3 GB, still no effect: volume creation succeeds while any
+   container/image mount fails;
+4. attempted a Docker Desktop restart from WSL: the Linux plugin has no backend
+   binary in this distro and the Windows CLI refuses while `wsl.exe` processes
+   (this agent's own shells) are alive.
+
+Nothing owned by CHAKRAVYUH remains in the engine (P1 uses bind mounts; zero P1
+containers, networks or volumes). The remaining action is a Docker Desktop
+restart from Windows, which the owner will perform; then the unchanged 10-trial
+cohort at `46870b7` must be re-run and only then is a signed artifact published.
 
 ## Retained diagnostics and superseded runs
 
-All private runs are kept under `.local/p1-revocation/` (ignored). Nothing is
-deleted; the source of each run differs and is stated.
+All private runs are kept under `.local/p1-revocation/` (ignored); nothing is
+deleted.
 
 | Run | Source | Result |
 |---|---|---|
-| `pilot-01` – `pilot-03` | earlier staged source (pre-freeze) | Not a cohort. Pilot 03 observed a real app-used one-use capability with a live Vault handle positive, old-session denial and fenced handles; its Vault outage stayed unknown. The staged source has since changed. |
-| `pilot-04` | `3cb1003` | Setup INCOMPLETE: compose exit 1. Manual reproduction printed a WSL2 host-port reservation failure (`ports are not available ... bind: An attempt was made to access a socket in a way forbidden by its access permissions`). The shared runtime helper does not retain compose stderr, so the per-trial cause remains characterized by that reproduction only. |
-| `pilot-05` | `bf8343e` | Setup succeeded; foothold verification failed **only** on the namespace comparison (V1 output `4026532837` versus readlink `net:[4026532837]`). Fixed in `f40fb9c`. |
-| `pilot-06` | `f40fb9c` | 1/1 `SCOPED_OBSERVATION_PASS` with the outage case; used to validate the final trial path. |
-| `cohort-01` (superseded) | `320706f` | 10/10 `SCOPED_OBSERVATION_PASS`, cleanup 10/10, one retained second-attempt setup. Superseded only because a CLI-only change (`--verify` without `--output`) landed after it; the frozen source was re-run rather than reusing evidence that no longer matches the head. |
-| `cohort-02` (retained) | `3fa2175` | The reported cohort above. |
+| `pilot-01` – `pilot-03` | earlier staged source (pre-freeze) | Not a cohort. Pilot 03 observed a real app-used one-use capability with a live Vault handle positive, old-session denial and fenced handles; its Vault outage stayed unknown. |
+| `pilot-04` | `3cb1003` | Setup INCOMPLETE: compose exit 1, manually reproduced as a WSL2 host-port reservation failure. The shared runtime helper does not retain compose stderr. |
+| `pilot-05` | `bf8343e` | Setup succeeded; foothold verification failed **only** on the namespace comparison (`4026532837` versus `net:[4026532837]`). Fixed in `f40fb9c`. |
+| `pilot-06` | `f40fb9c` | 1/1 pass; validated the trial path. |
+| `cohort-01` | `320706f` | 10/10, cleanup 10/10, one retained second-attempt setup. Superseded because a CLI-only change landed after it. |
+| `cohort-02` | `3fa2175` | 10/10, cleanup 10/10. Superseded by the review's gate fixes. |
+| `pilot-07` | `46870b7` | 1/1 pass with the fixed gates and the outage case. |
+| `cohort-03` | `46870b7` | 8/10 pass, trial 9 setup INCOMPLETE (host engine mount failure). |
 
 ## Claim boundaries
 
@@ -159,11 +191,12 @@ deleted; the source of each run differs and is stated.
 - The original integrated P1 requirement — native causal linkage from the
   compromised application identity to a **stopped** owned local target and to a
   separate remote simulator whose access is revoked — remains **NOT TESTED**.
-  Nothing here establishes identity-to-stopped-target linkage.
 - Local stop is not remote process termination; `INTRUSION_NEUTRALIZED` only
   means the observed access was fenced.
 - Authorized-scope plaintext (174 bytes per edge read, 830 bytes per DB read) is
   real exposure and is reported as such.
+- No denial is measured inside `[dispatch, confirmation]`: the probes show
+  post-confirmation denial, not in-flight denial.
 - The host, Docker daemon, kernel, Vault root and policy root remain trusted.
 - Local signatures are not independent custody; standard-Linux reproduction is
   NOT TESTED (PR25); independent custody is unavailable (PR03/09).
@@ -177,7 +210,7 @@ deleted; the source of each run differs and is stated.
 # 10 fresh protected trials; writes a private raw report and, when the cohort is
 # complete, a signed redacted artifact
 .venv/bin/python -m chakravyuh.adversarial_p1 --trials 10 \
-  --output .local/p1-revocation/cohort-02.json \
+  --output .local/p1-revocation/cohort-04.json \
   --publish docs/evidence/adversarial-validation-p1-containment.json \
   --public-key docs/evidence/adversarial-validation-p1-signing.pub
 
@@ -186,11 +219,10 @@ deleted; the source of each run differs and is stated.
   docs/evidence/adversarial-validation-p1-containment.json \
   --public-key docs/evidence/adversarial-validation-p1-signing.pub
 
-# focused tests
-.venv/bin/python -m unittest tests.test_adversarial_p1
+# focused and neighbouring tests
+.venv/bin/python -m unittest tests.test_adversarial_p1 tests.test_adversarial_v1 tests.test_adversarial_v2
 ```
 
-The artifact binds the code revision `3fa2175` and the SHA-256 of every source
-input (`source_inputs_sha256`). Later commits in this component are
-documentation and the evidence file itself; the hashes are unchanged by them.
-Raw output, container identifiers and state remain in ignored private storage.
+The run refuses to start unless the tracked source is clean and records the
+revision plus the SHA-256 of every source input. Raw output, identifiers and
+state stay in ignored private storage.

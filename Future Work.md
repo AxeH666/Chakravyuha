@@ -1,4 +1,4 @@
-Adversarial validation V1–V10 — **V1 COMPONENT PASS (one paired trial, two variant runs); V2 COMPONENT COHORT PASS (10/10 pairs) at `ad07527`; V3 COMPONENT COHORT PASS (10/10 pairs, 20/20 runs) at `0bfe76e`; P1 focused revision COMPONENT COHORT PASS (10/10 fresh protected trials) at `3fa2175`; V4–V10 and P2/P3 NOT STARTED**.
+Adversarial validation V1–V10 — **V1 COMPONENT PASS (one paired trial, two variant runs); V2 COMPONENT COHORT PASS (10/10 pairs) at `ad07527`; V3 COMPONENT COHORT PASS (10/10 pairs, 20/20 runs) at `0bfe76e`; P1 focused revision INCOMPLETE (8/10 pass at `46870b7`, host-engine blocked); V4–V10 and P2/P3 NOT STARTED**.
 The owner-approved programme in `docs/adversarial-validation-plan.md` completed
 V1 (test-only vulnerable sibling and paired foothold) at `ca78c0c`; V2 extends
 that sibling for the encrypted/Vault path and ran the paired F1/F3/F4/F5/F6
@@ -36,6 +36,18 @@ publication is authorized.
   deliberately suppresses compose stderr. Setup failures are retained with their
   generic error and project identity, and the cause class was reproduced manually
   (WSL2 host-port reservation); per-attempt stderr is not captured.
+- **P1 fixed-gate cohort completion — BLOCKED (host Docker engine).** At
+  `46870b7` the cohort stopped at trial 9 with `failed to mount … no space left
+  on device`; freeing 50 GB of volume and ~56 GB of authorized unused images and
+  pruning the build cache did not restore container mounts, and Docker Desktop
+  cannot be restarted from inside WSL. Prerequisite: a Docker Desktop restart
+  from Windows, then re-run the unchanged 10-trial cohort and publish the signed
+  artifact. Until then no scoped P1 PASS exists and PR #69 stays unmerged.
+- **P1 gate-hardening re-run — REQUIRED.** Independent review found B-2 (an
+  unreachable database scored as a denial) and B-3 (outage label accepted without
+  its own controls/stop/recovery); both are fixed at `46870b7`, so the pre-fix
+  10/10 cohort at `3fa2175` does not validate the current gates and is retained
+  only as superseded evidence.
 - **P2/P3 not started.** The owner required the P1 report and a further decision
   before P2 (legitimate-work impact) and P3 (traceability/reproduction package).
 
