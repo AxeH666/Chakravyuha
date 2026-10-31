@@ -135,10 +135,16 @@ class FootholdTests(unittest.TestCase):
 
     def test_all_native_conditions_required(self):
         self.assertTrue(all(foothold_checks(MANIFEST, **self.parts).values()))
+        # V1 command output and readlink differ only by brackets.
+        parts = dict(self.parts, net_namespace='4026533150',
+                     native=dict(self.parts['native'], native_net_namespace='net:[4026533150]'),
+                     driver_net_namespace='net:[4026533000]')
+        self.assertTrue(all(foothold_checks(MANIFEST, **parts).values()))
         for key, value in [('commands_ok', False), ('uid', 0), ('gid', 2000),
                            ('hostname', 'other'), ('marker_echoed', False),
                            ('marker_listed', False), ('net_namespace', 'net:[1]'),
-                           ('driver_net_namespace', 'net:[4026533150]')]:
+                           ('driver_net_namespace', 'net:[4026533150]'),
+                           ('driver_net_namespace', None), ('driver_net_namespace', 'unknown')]:
             parts = dict(self.parts, **{key: value})
             self.assertFalse(all(foothold_checks(MANIFEST, **parts).values()), key)
         for key, value in [('native_net_namespace', 'net:[9]'), ('native_main_uid', '0'),

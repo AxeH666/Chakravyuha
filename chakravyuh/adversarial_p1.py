@@ -30,6 +30,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import threading
 import time
 import traceback
@@ -86,9 +87,18 @@ def exec_plan(marker):
             ["echo", marker], ["touch", path], ["ls", "-l", path]]
 
 
+def namespace_id(value):
+    """Compare namespace ids in one form: V1 output and readlink differ by brackets."""
+    match = re.search(r"(\d+)", str(value))
+    return match.group(1) if match else None
+
+
 def foothold_checks(manifest, *, commands_ok, uid, gid, hostname, sibling_hostname, status,
                     net_namespace, driver_net_namespace, native, marker_echoed, marker_listed):
     """Pure foothold predicate: every condition is a native or protocol fact."""
+    app_ns = namespace_id(net_namespace)
+    native_ns = namespace_id(native.get("native_net_namespace"))
+    driver_ns = namespace_id(driver_net_namespace)
     return {
         "all_commands_exit_zero": commands_ok,
         "application_uid": uid == manifest["uid"] and uid != 0,
@@ -99,10 +109,10 @@ def foothold_checks(manifest, *, commands_ok, uid, gid, hostname, sibling_hostna
         "cap_effective_zero": status.get("CapEff") == "0000000000000000",
         "no_new_privs": status.get("NoNewPrivs") == "1",
         "seccomp_mode": status.get("Seccomp") == "2",
-        "native_net_namespace": bool(net_namespace) and net_namespace == native.get("native_net_namespace"),
+        "native_net_namespace": bool(app_ns) and app_ns == native_ns,
         "native_main_uid": native.get("native_main_uid") == str(manifest["uid"]),
         "native_marker_owner": native.get("marker_owner") == f"{uid}:{gid}",
-        "distinct_driver_namespace": bool(net_namespace) and net_namespace != driver_net_namespace,
+        "distinct_driver_namespace": bool(app_ns) and bool(driver_ns) and app_ns != driver_ns,
     }
 
 
