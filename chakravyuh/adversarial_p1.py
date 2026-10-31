@@ -501,13 +501,13 @@ def run_one(index):
             deadline = time.monotonic() + 5
             while not benign_rows and time.monotonic() < deadline:
                 time.sleep(.01)
-            dispatch = time.monotonic_ns()
+            o["dispatched"] = stamp()
             result = broker.execute(proposal["request_id"])
-            confirmed = time.monotonic_ns()
+            o["confirmed"] = stamp()
         finally:
             stop.set()
             thread.join(15)
-        o["dispatched"], o["confirmed"] = stamp(), stamp()
+        dispatch, confirmed = o["dispatched"]["monotonic_ns"], o["confirmed"]["monotonic_ns"]
         o["response"] = result
         o["dispatch_ns"], o["confirmed_ns"] = dispatch, confirmed
         o["benign"] = benign_rows
@@ -525,6 +525,12 @@ def run_one(index):
                                             o["sibling"]["hostname"], "after")
         o["benign_after"] = [benign_call(manifest, benign["token"]) for _ in range(3)]
         o["post_confirmation"] = stamp()
+        o["latency"] = {
+            "propose_to_approve_ms": round((o["approved"]["monotonic_ns"] - o["proposed"]["monotonic_ns"]) / 1e6, 3),
+            "approve_to_dispatch_ms": round((dispatch - o["approved"]["monotonic_ns"]) / 1e6, 3),
+            "dispatch_to_confirmed_ms": round((confirmed - dispatch) / 1e6, 3),
+            "clock": "single-host time.monotonic_ns; wall clock recorded alongside",
+            "approval_authority": "simulated test signature, not human approval"}
         o["surviving"] = surviving_authority(o)
         row["checks"] = scoped_checks(o)
         row["reasons"] = violation_reasons(o)
@@ -780,12 +786,13 @@ def main():
         row["status"] == "SCOPED_OBSERVATION_PASS" and row["cleanup_verified"]
         and row.get("world_cleanup_verified") is True for row in report["trials"]))
     if args.publish:
-        if not (args.publish_state and args.public_key):
-            parser.error("--publish requires --publish-state and --public-key")
+        state = args.publish_state or str(runtime.ROOT / ".local" / report["trials"][0]["project"])
+        if not args.public_key:
+            parser.error("--publish requires --public-key")
         if not complete:
             print("scoped cohort incomplete or failed: no signed artifact written", flush=True)
             return 1
-        publish(report, Path(args.publish), Path(args.publish_state), Path(args.public_key))
+        publish(report, Path(args.publish), Path(state), Path(args.public_key))
         print("published signed redacted P1 evidence", flush=True)
     return 0 if complete else 1
 
