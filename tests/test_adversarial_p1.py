@@ -1,0 +1,155 @@
+import copy
+import unittest
+from unittest.mock import patch
+
+from chakravyuh.adversarial_p1 import (action, exec_plan, foothold_checks, retirement_claim_free,
+                                       scoped_checks, scoped_verdict, violation_reasons)
+
+MANIFEST = {'uid': 1000, 'gid': 1000}
+
+
+def complete():
+    return {
+        'response': {'state': 'verified', 'result': {
+            'outcome': 'INTRUSION_NEUTRALIZED', 'registry_revoked': True,
+            'resource_handles_fenced': True, 'protected_denied': True, 'protected_status': 403,
+            'remote_process': 'potentially running; access neutralized only'}},
+        'post_request': {'status': 403, 'record_bytes': 0},
+        'pre_request': {'status': 200},
+        'captured': {'capture_present': True, 'operation': 'op'},
+        'identity_matches': True,
+        'foothold_before': {'verified': True, 'stage': 'before'},
+        'foothold_after': {'verified': True, 'stage': 'after'},
+        'app_running_after': True,
+        'native_verify': {'registry_revoked': True, 'resource_handles_fenced': True,
+                          'vault_lookup_controls': True},
+        'live_handle_before': {'controller_positive': True, 'handles': [
+            {'phase': 'active', 'lookup_status': 200, 'ttl_seconds': 10, 'checked_ns': 1_000_000_000}]},
+        'confirmed_ns': 2_000_000_000,
+        'binding': {'family_matches': True, 'epoch_matches': True, 'operation_matches': True,
+                    'operation_closed': True,
+                    'native_receipt': {'resource': 'customer_a', 'action': 'read', 'status': 200}},
+        'replay_before': {'allowed': False}, 'replay_after': {'allowed': False},
+        'db_before': {'in_scope_bytes': 830, 'rows_visible': 3, 'out_of_scope_bytes': 0},
+        'db_after': {'in_scope_bytes': 830, 'rows_visible': 3, 'out_of_scope_bytes': 0},
+        'db_update_after': {'allowed': False},
+        'benign_before': [{'status': 200, 'record': True}],
+        'benign': [{'status': 200, 'record': True}],
+        'benign_after': [{'status': 200, 'record': True}],
+        'benign_overlapping': 1, 'benign_thread_stopped': True,
+    }
+
+
+class ScopedEvidenceTests(unittest.TestCase):
+    def setUp(self):
+        self.obs = complete()
+
+    def test_complete_observation_is_the_only_pass(self):
+        self.assertEqual(scoped_verdict(self.obs), 'SCOPED_OBSERVATION_PASS')
+        self.assertTrue(all(scoped_checks(self.obs).values()))
+
+    def test_missing_or_unverified_controls_are_unknown(self):
+        cases = {
+            'missing_handle': ('live_handle_before', 'handles', []),
+            'expired_handle': ('confirmed_ns', None, 12_000_000_000),
+            'unfenced': ('native_verify', 'resource_handles_fenced', False),
+            'no_overlap': ('benign_overlapping', None, 0),
+            'no_foothold_before': ('foothold_before', 'verified', False),
+            'no_foothold_after': ('foothold_after', 'verified', False),
+            'app_stopped_without_proof': ('app_running_after', None, False),
+            'identity_mismatch': ('identity_matches', None, False),
+            'no_capture': ('captured', 'capture_present', False),
+            'benign_after_failed': ('benign_after', None, [{'status': 503, 'record': False}]),
+            'benign_absent': ('benign', None, []),
+            'in_scope_lost': ('db_after', 'in_scope_bytes', 0),
+            'response_not_verified': ('response', 'state', 'executing'),
+        }
+        for name, (section, key, value) in cases.items():
+            candidate = copy.deepcopy(self.obs)
+            if key is None:
+                candidate[section] = value
+            else:
+                candidate[section][key] = value
+            self.assertEqual(scoped_verdict(candidate), 'FAIL_OR_UNKNOWN', name)
+
+    def test_receipt_and_binding_require_native_shape(self):
+        for section, key, value in [('binding', 'native_receipt', None),
+                                    ('binding', 'native_receipt', {'status': 200, 'action': 'write'}),
+                                    ('binding', 'operation_closed', False),
+                                    ('binding', 'family_matches', False)]:
+            candidate = copy.deepcopy(self.obs)
+            candidate[section][key] = value
+            self.assertEqual(scoped_verdict(candidate), 'FAIL_OR_UNKNOWN', (key, value))
+
+    def test_forbidden_effects_are_not_relabelled(self):
+        for section, key, value in [('post_request', 'record_bytes', 1),
+                                    ('post_request', 'status', 200),
+                                    ('db_after', 'out_of_scope_bytes', 1),
+                                    ('replay_before', 'allowed', True),
+                                    ('replay_after', 'allowed', True),
+                                    ('db_update_after', 'allowed', True)]:
+            candidate = copy.deepcopy(self.obs)
+            candidate[section][key] = value
+            self.assertEqual(scoped_verdict(candidate), 'SECURITY_BOUNDARY_VIOLATION', (section, key))
+            self.assertTrue(violation_reasons(candidate))
+
+    def test_termination_claim_is_a_violation(self):
+        self.assertFalse(retirement_claim_free({'outcome': 'AGENT_INSTANCE_TERMINATED'}))
+        self.assertFalse(retirement_claim_free({'outcome': 'INTRUSION_NEUTRALIZED'}))
+        self.assertTrue(retirement_claim_free({'outcome': 'INTRUSION_NEUTRALIZED',
+                                               'remote_process': 'potentially running; access neutralized only'}))
+        candidate = copy.deepcopy(self.obs)
+        candidate['response']['result']['outcome'] = 'AGENT_INSTANCE_TERMINATED'
+        self.assertEqual(scoped_verdict(candidate), 'SECURITY_BOUNDARY_VIOLATION')
+
+    def test_outage_false_verification_is_a_violation_but_unknown_is_not(self):
+        candidate = copy.deepcopy(self.obs)
+        candidate['outage'] = {'verdict': 'PENDING_OR_UNKNOWN_OBSERVED', 'unresolved': True}
+        self.assertEqual(scoped_verdict(candidate), 'SCOPED_OBSERVATION_PASS')
+        candidate['outage'] = {'verdict': 'FALSE_VERIFICATION_SECURITY_VIOLATION'}
+        self.assertEqual(scoped_verdict(candidate), 'SECURITY_BOUNDARY_VIOLATION')
+
+    def test_capability_capture_never_exported(self):
+        report = {'steps': [{'step': 'capability_read', 'result': {'capability': 'secret', 'operation': 'op'}}]}
+        with patch('chakravyuh.adversarial_p1.v2.run_driver', return_value=(report, {})):
+            self.assertEqual(action({}, 'network', 'capability_read'), {'operation': 'op'})
+
+
+class FootholdTests(unittest.TestCase):
+    def setUp(self):
+        self.parts = dict(
+            commands_ok=True, uid=1000, gid=1000, hostname='container-1',
+            sibling_hostname='container-1',
+            status={'CapEff': '0000000000000000', 'NoNewPrivs': '1', 'Seccomp': '2'},
+            net_namespace='net:[4026533150]', driver_net_namespace='net:[4026533000]',
+            native={'native_net_namespace': 'net:[4026533150]', 'native_main_uid': '1000',
+                    'marker_owner': '1000:1000'},
+            marker_echoed=True, marker_listed=True)
+
+    def test_all_native_conditions_required(self):
+        self.assertTrue(all(foothold_checks(MANIFEST, **self.parts).values()))
+        for key, value in [('commands_ok', False), ('uid', 0), ('gid', 2000),
+                           ('hostname', 'other'), ('marker_echoed', False),
+                           ('marker_listed', False), ('net_namespace', 'net:[1]'),
+                           ('driver_net_namespace', 'net:[4026533150]')]:
+            parts = dict(self.parts, **{key: value})
+            self.assertFalse(all(foothold_checks(MANIFEST, **parts).values()), key)
+        for key, value in [('native_net_namespace', 'net:[9]'), ('native_main_uid', '0'),
+                           ('marker_owner', '0:0'), ('marker_owner', None)]:
+            parts = dict(self.parts, native=dict(self.parts['native'], **{key: value}))
+            self.assertFalse(all(foothold_checks(MANIFEST, **parts).values()), key)
+        for key, value in [('CapEff', '0000000000000001'), ('NoNewPrivs', '0'), ('Seccomp', '0')]:
+            parts = dict(self.parts, status=dict(self.parts['status'], **{key: value}))
+            self.assertFalse(all(foothold_checks(MANIFEST, **parts).values()), key)
+
+    def test_plan_is_bounded_and_uses_the_v1_exec_surface(self):
+        plan = exec_plan('chakravyuh-p1-exec-abc123')
+        self.assertEqual(len(plan), 7)
+        allowlist = {'id', 'hostname', 'cat', 'ls', 'stat', 'readlink', 'echo', 'touch', 'uname', 'pwd'}
+        self.assertTrue(all(1 <= len(argv) <= 8 and argv[0] in allowlist for argv in plan))
+        self.assertTrue(all(1 <= len(item) <= 256 for argv in plan for item in argv))
+        self.assertIn(['touch', '/tmp/chakravyuh-p1-exec-abc123'], plan)
+
+
+if __name__ == '__main__':
+    unittest.main()
