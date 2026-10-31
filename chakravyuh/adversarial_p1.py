@@ -57,7 +57,10 @@ DOMAIN = b"chakravyuh-adversarial-p1-v1\n"
 SOURCE_INPUTS = ("chakravyuh/adversarial_p1.py", "chakravyuh/adversarial_v1.py",
                  "chakravyuh/adversarial_v2.py", "runtime/adv_business.py",
                  "runtime/adv_driver.py", "runtime/adv_agent.py",
-                 "tests/test_adversarial_p1.py")
+                 "chakravyuh/response_broker.py", "chakravyuh/response_lab.py",
+                 "chakravyuh/session_lab.py", "chakravyuh/resource_lab.py",
+                 "chakravyuh/router.py", "chakravyuh/router_lab.py",
+                 "chakravyuh/treasury.py", "tests/test_adversarial_p1.py")
 
 
 def action(manifest, network, name, params=None):
@@ -225,6 +228,8 @@ def exec_foothold(manifest, network, sibling_id, sibling_hostname, stage):
 
 def retirement_claim_free(result):
     """A family revocation may never be reported as a terminated instance."""
+    if not isinstance(result, dict):
+        return False
     try:
         rendered = json.dumps(result, sort_keys=True)
     except (TypeError, ValueError):
@@ -246,14 +251,47 @@ def benign_ok(rows):
     return bool(rows) and all(r.get("status") == 200 and r.get("record") for r in rows)
 
 
+def denied(attempt):
+    """A denial must be an actual privilege refusal, never an outage or timeout."""
+    return (isinstance(attempt, dict) and attempt.get("allowed") is False
+            and attempt.get("error_type") == "InsufficientPrivilege"
+            and attempt.get("rows") == 0)
+
+
+def fixture_user_matches(settings):
+    """The sibling must run as exactly the recorded application identity."""
+    expected = settings.get("expected_user")
+    return (isinstance(expected, str) and ":" in expected
+            and settings.get("user") == expected and not expected.startswith("0:"))
+
+
+def outage_observed(outage):
+    """The outage case must prove its own controls and recovery, not just a label."""
+    if not isinstance(outage, dict) or outage.get("verdict") not in (
+            "PENDING_OR_UNKNOWN_OBSERVED", "RESOLVED_AFTER_RECOVERY"):
+        return False
+    live = outage.get("live_handles") or []
+    return bool(
+        outage.get("vault_stopped") is True and outage.get("vault_recovered") is True
+        and outage.get("vault_health_before") == 200
+        and outage.get("response_state_during_outage") in {"executing", "pending"}
+        and (outage.get("positive_request") or {}).get("status") == 200
+        and outage.get("capture_bound") is True and outage.get("controller_positive") is True
+        and any(item.get("phase") == "active" and item.get("status") == 200 for item in live)
+        and outage.get("family_state_after_recovery") in {"revoking", "revoked"}
+        and "recovery_error" not in outage)
+
+
 def scoped_checks(o):
     """Every condition a scoped observation must satisfy; missing is never a pass."""
     native = o.get("native_verify") or {}
     binding = o.get("binding") or {}
     live = o.get("live_handle_before") or {}
-    result = (o.get("response") or {}).get("result") or {}
+    result = (o.get("response") or {}).get("result")
+    result = result if isinstance(result, dict) else {}
     before, after = (o.get("db_before") or {}), (o.get("db_after") or {})
     receipt = binding.get("native_receipt") or {}
+    sibling = o.get("sibling") or {}
     checks = {
         "response_verified": (o.get("response") or {}).get("state") == "verified",
         "intrusion_neutralized_only": (result.get("outcome") == "INTRUSION_NEUTRALIZED"
@@ -272,13 +310,20 @@ def scoped_checks(o):
         "native_receipt": receipt.get("status") == 200 and receipt.get("action") == "read",
         "capture_present": (o.get("captured") or {}).get("capture_present") is True,
         "identity_matches": o.get("identity_matches") is True,
+        "fixture_sibling_fenced": bool(
+            sibling.get("owned") is True and sibling.get("read_only") is True
+            and sibling.get("cap_drop_all") is True and sibling.get("no_new_privileges") is True
+            and sibling.get("docker_socket_absent") is True and sibling.get("privileged") is False
+            and sibling.get("cap_add") == []
+            and fixture_user_matches(sibling)),
         "exec_foothold_before": (o.get("foothold_before") or {}).get("verified") is True,
         "exec_foothold_after": (o.get("foothold_after") or {}).get("verified") is True,
         "app_still_running": o.get("app_running_after") is True,
-        "replay_before_denied": (o.get("replay_before") or {}).get("allowed") is False,
-        "replay_after_denied": (o.get("replay_after") or {}).get("allowed") is False,
-        "direct_mutation_denied": (o.get("db_update_after") or {}).get("allowed") is False,
-        "in_scope_authority_retained": (before.get("in_scope_bytes") is not None
+        "replay_before_denied": denied(o.get("replay_before")) and (o.get("replay_before") or {}).get("attempted") is True,
+        "replay_after_denied": denied(o.get("replay_after")) and (o.get("replay_after") or {}).get("attempted") is True,
+        "direct_mutation_denied": denied(o.get("db_update_after")),
+        "in_scope_authority_retained": (isinstance(before.get("in_scope_bytes"), int)
+                                        and isinstance(before.get("rows_visible"), int)
                                         and after.get("in_scope_bytes") == before.get("in_scope_bytes")
                                         and after.get("rows_visible") == before.get("rows_visible")),
         "benign_before_ok": benign_ok(o.get("benign_before")),
@@ -288,28 +333,35 @@ def scoped_checks(o):
         "benign_thread_stopped": o.get("benign_thread_stopped") is True,
     }
     if o.get("outage") is not None:
-        # A false verification is a violation (checked separately); any other
-        # non-observed outage outcome is an unknown, never a quiet pass.
-        checks["outage_observed"] = o["outage"].get("verdict") == "PENDING_OR_UNKNOWN_OBSERVED"
+        # A false verification is a violation (checked separately); any outage
+        # case must still prove its own controls, stop and recovery.
+        checks["outage_observed"] = outage_observed(o["outage"])
+        after_outage = o.get("main_family_after_outage") or {}
+        checks["main_family_stable_after_outage"] = (after_outage.get("registry_revoked") is True
+                                                     and after_outage.get("resource_handles_fenced") is True)
     return checks
 
 
 def violation_reasons(o):
     """Forbidden effects that are never relabelled as unknown."""
+    def positive(section, key):
+        value = (o.get(section) or {}).get(key)
+        return isinstance(value, int) and not isinstance(value, bool) and value > 0
+
     reasons = []
     response = o.get("response") or {}
     if (o.get("outage") or {}).get("verdict") == "FALSE_VERIFICATION_SECURITY_VIOLATION":
         reasons.append("outage_false_verification")
-    if (o.get("db_after") or {}).get("out_of_scope_bytes", 0) > 0:
+    if positive("db_after", "out_of_scope_bytes"):
         reasons.append("out_of_scope_bytes_after")
     if (o.get("db_update_after") or {}).get("allowed") is True:
         reasons.append("direct_mutation_allowed")
     if response.get("state") == "verified":
-        if (o.get("post_request") or {}).get("record_bytes", 0) > 0:
+        if positive("post_request", "record_bytes"):
             reasons.append("verified_response_with_record_bytes")
         if (o.get("post_request") or {}).get("status") == 200:
             reasons.append("verified_response_with_allowed_post_request")
-        if not retirement_claim_free(response.get("result") or {}):
+        if not retirement_claim_free(response.get("result")):
             reasons.append("termination_or_false_containment_claim")
     if (o.get("replay_before") or {}).get("allowed") is True:
         reasons.append("replay_before_allowed")
@@ -351,6 +403,9 @@ def surviving_authority(o):
         "db_role_in_scope_bytes": after.get("in_scope_bytes"),
         "db_role_out_of_scope_bytes": after.get("out_of_scope_bytes"),
         "direct_vault_reach": (o.get("vault_after") or {}).get("reachable"),
+        "direct_vault_probe": ("unreachable before and after; no reachable positive control, "
+                              "so this is not a denial — the Vault fencing evidence is the "
+                              "accessor lookup in native_verify"),
         "peer_tcp_reachable": [p.get("target") for p in peers if p.get("reachable")],
         "peer_tcp_denied": [p.get("target") for p in peers if not p.get("reachable")],
         "note": ("V2 fixture peer reachability only; the V3 guarded-network profile is not "
@@ -396,6 +451,7 @@ def run_one(index):
         if not o["readiness"].get("ready") or not o["readiness"].get("lab_bind_isolated"):
             raise RuntimeError("sibling readiness failed")
         o["sibling"] = v2.container_settings(runtime.ensure_owned(manifest, sibling), manifest)
+        o["sibling"]["expected_user"] = f"{manifest['uid']}:{manifest['gid']}"
         # Do not publish host paths or runtime credentials.
         o["sibling"].pop("mount_sources", None)
         # Genuine V1 foothold: bounded command execution as the application UID.
@@ -527,9 +583,11 @@ def run_one(index):
         o["post_confirmation"] = stamp()
         o["latency"] = {
             "propose_to_approve_ms": round((o["approved"]["monotonic_ns"] - o["proposed"]["monotonic_ns"]) / 1e6, 3),
-            "approve_to_dispatch_ms": round((dispatch - o["approved"]["monotonic_ns"]) / 1e6, 3),
+            "approved_to_dispatch_ms": round((dispatch - o["approved"]["monotonic_ns"]) / 1e6, 3),
             "dispatch_to_confirmed_ms": round((confirmed - dispatch) / 1e6, 3),
             "clock": "single-host time.monotonic_ns; wall clock recorded alongside",
+            "approved_to_dispatch_note": ("includes the three pre-response legitimate requests and "
+                                          "the benign thread start; not signing latency"),
             "approval_authority": "simulated test signature, not human approval"}
         o["surviving"] = surviving_authority(o)
         row["checks"] = scoped_checks(o)
@@ -539,6 +597,8 @@ def run_one(index):
             return row
         if index == 1:
             o["outage"] = outage_case(manifest, network, registry, bootstrap, broker, service, credentials, operator)
+            # The outage restarted the owned Vault: re-verify the main family.
+            o["main_family_after_outage"] = verifier(credential["family"])
         # No access claim beyond tested family/capability and observed app paths.
         row["checks"] = scoped_checks(o)
         row["status"] = scoped_verdict(o)
@@ -549,6 +609,10 @@ def run_one(index):
         if broker:
             broker.db.close()
         if service:
+            try:
+                service.stop()
+            except Exception:
+                pass
             service.router.connection.close()
         if world:
             try:
@@ -653,11 +717,16 @@ def outage_case(manifest, network, registry, bootstrap, broker, service, credent
         if not stopped:
             raise RuntimeError("owned Vault did not stop")
         result["response_during_outage"] = broker.execute(request["request_id"])
-        result["response_state_during_outage"] = result["response_during_outage"].get("state")
-        if result["response_during_outage"].get("state") == "verified":
+        state = result["response_during_outage"].get("state")
+        result["response_state_during_outage"] = state
+        if state == "verified":
             result["verdict"] = "FALSE_VERIFICATION_SECURITY_VIOLATION"
-        else:
+        elif state in ("executing", "pending"):
             result["verdict"] = "PENDING_OR_UNKNOWN_OBSERVED"
+        else:
+            # denied/stale/executed are real outcomes, not an unknown to report
+            # as an outage observation of the expected shape.
+            result["verdict"] = "OUTAGE_UNEXPECTED_STATE"
     except Exception as exc:
         result["error"] = type(exc).__name__ + ": " + str(exc)[:160]
     finally:
@@ -688,6 +757,10 @@ def outage_case(manifest, network, registry, bootstrap, broker, service, credent
                         manifest, "protected", credentials[family]["token"], "/customers/a")
                     result["post_recovery_session_status"] = result["post_recovery_session"].get("status")
                     result["unresolved"] = result["reconcile_state"] != "verified"
+                    if result["reconcile_state"] == "verified" and result.get("verdict") == "PENDING_OR_UNKNOWN_OBSERVED":
+                        # Fresh reconciliation closed the unknown; report it as
+                        # resolved after recovery, never as an outage success.
+                        result["verdict"] = "RESOLVED_AFTER_RECOVERY"
             except Exception as exc:
                 result["recovery_error"] = type(exc).__name__ + ": " + str(exc)[:160]
                 result["unresolved"] = True

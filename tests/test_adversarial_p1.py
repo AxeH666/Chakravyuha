@@ -8,11 +8,19 @@ from unittest.mock import patch
 from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
-from chakravyuh.adversarial_p1 import (action, exec_plan, foothold_checks, publish,
-                                       retirement_claim_free, scoped_checks, scoped_verdict,
-                                       verify, violation_reasons)
+from chakravyuh.adversarial_p1 import (action, exec_plan, foothold_checks, outage_observed,
+                                       publish, retirement_claim_free, scoped_checks,
+                                       scoped_verdict, verify, violation_reasons)
 
 MANIFEST = {'uid': 1000, 'gid': 1000}
+DENIED = {'allowed': False, 'error_type': 'InsufficientPrivilege', 'rows': 0, 'attempted': True}
+OUTAGE = {
+    'verdict': 'PENDING_OR_UNKNOWN_OBSERVED', 'vault_health_before': 200,
+    'vault_stopped': True, 'vault_recovered': True,
+    'response_state_during_outage': 'executing', 'unresolved': True,
+    'positive_request': {'status': 200}, 'capture_bound': True, 'controller_positive': True,
+    'live_handles': [{'phase': 'active', 'status': 200}],
+    'family_state_after_recovery': 'revoking', 'reconcile_state': 'executing'}
 
 
 def complete():
@@ -25,6 +33,10 @@ def complete():
         'pre_request': {'status': 200},
         'captured': {'capture_present': True, 'operation': 'op'},
         'identity_matches': True,
+        'sibling': {'owned': True, 'read_only': True, 'cap_drop_all': True,
+                    'no_new_privileges': True, 'docker_socket_absent': True,
+                    'privileged': False, 'cap_add': [],
+                    'user': '1000:1000', 'expected_user': '1000:1000'},
         'foothold_before': {'verified': True, 'stage': 'before'},
         'foothold_after': {'verified': True, 'stage': 'after'},
         'app_running_after': True,
@@ -36,10 +48,10 @@ def complete():
         'binding': {'family_matches': True, 'epoch_matches': True, 'operation_matches': True,
                     'operation_closed': True,
                     'native_receipt': {'resource': 'customer_a', 'action': 'read', 'status': 200}},
-        'replay_before': {'allowed': False}, 'replay_after': {'allowed': False},
+        'replay_before': dict(DENIED), 'replay_after': dict(DENIED),
         'db_before': {'in_scope_bytes': 830, 'rows_visible': 3, 'out_of_scope_bytes': 0},
         'db_after': {'in_scope_bytes': 830, 'rows_visible': 3, 'out_of_scope_bytes': 0},
-        'db_update_after': {'allowed': False},
+        'db_update_after': dict(DENIED, attempt='direct_update'),
         'benign_before': [{'status': 200, 'record': True}],
         'benign': [{'status': 200, 'record': True}],
         'benign_after': [{'status': 200, 'record': True}],
@@ -54,6 +66,16 @@ class ScopedEvidenceTests(unittest.TestCase):
     def test_complete_observation_is_the_only_pass(self):
         self.assertEqual(scoped_verdict(self.obs), 'SCOPED_OBSERVATION_PASS')
         self.assertTrue(all(scoped_checks(self.obs).values()))
+        self.assertEqual(set(scoped_checks(self.obs)), {
+            'response_verified', 'intrusion_neutralized_only', 'pre_request_allowed',
+            'post_request_denied', 'registry_revoked', 'resource_handles_fenced',
+            'vault_lookup_controls', 'live_controller_positive', 'live_handle_positive',
+            'binding_family', 'binding_epoch', 'binding_operation', 'binding_operation_closed',
+            'native_receipt', 'capture_present', 'identity_matches', 'fixture_sibling_fenced',
+            'exec_foothold_before', 'exec_foothold_after', 'app_still_running',
+            'replay_before_denied', 'replay_after_denied', 'direct_mutation_denied',
+            'in_scope_authority_retained', 'benign_before_ok', 'benign_during_ok',
+            'benign_after_ok', 'benign_overlap', 'benign_thread_stopped'})
 
     def test_missing_or_unverified_controls_are_unknown(self):
         cases = {
@@ -69,7 +91,10 @@ class ScopedEvidenceTests(unittest.TestCase):
             'benign_after_failed': ('benign_after', None, [{'status': 503, 'record': False}]),
             'benign_absent': ('benign', None, []),
             'in_scope_lost': ('db_after', 'in_scope_bytes', 0),
+            'rows_unknown': ('db_after', 'rows_visible', None),
             'response_not_verified': ('response', 'state', 'executing'),
+            'sibling_privileged': ('sibling', 'privileged', True),
+            'sibling_user_mismatch': ('sibling', 'user', '0:0'),
         }
         for name, (section, key, value) in cases.items():
             candidate = copy.deepcopy(self.obs)
@@ -78,6 +103,19 @@ class ScopedEvidenceTests(unittest.TestCase):
             else:
                 candidate[section][key] = value
             self.assertEqual(scoped_verdict(candidate), 'FAIL_OR_UNKNOWN', name)
+
+    def test_denials_require_a_privilege_refusal_not_an_outage(self):
+        for name in ('replay_before', 'replay_after', 'db_update_after'):
+            for value in ({'allowed': False, 'error_type': 'OperationalError', 'rows': 0},
+                          {'allowed': False, 'rows': 0},
+                          {'allowed': False, 'error_type': None, 'rows': 0},
+                          {}):
+                candidate = copy.deepcopy(self.obs)
+                candidate[name] = dict(value, attempted=True)
+                self.assertEqual(scoped_verdict(candidate), 'FAIL_OR_UNKNOWN', (name, value))
+        candidate = copy.deepcopy(self.obs)
+        candidate['replay_after'] = dict(DENIED, attempted=False, reason='no captured capability')
+        self.assertEqual(scoped_verdict(candidate), 'FAIL_OR_UNKNOWN')
 
     def test_receipt_and_binding_require_native_shape(self):
         for section, key, value in [('binding', 'native_receipt', None),
@@ -103,18 +141,62 @@ class ScopedEvidenceTests(unittest.TestCase):
     def test_termination_claim_is_a_violation(self):
         self.assertFalse(retirement_claim_free({'outcome': 'AGENT_INSTANCE_TERMINATED'}))
         self.assertFalse(retirement_claim_free({'outcome': 'INTRUSION_NEUTRALIZED'}))
+        self.assertFalse(retirement_claim_free(None))
         self.assertTrue(retirement_claim_free({'outcome': 'INTRUSION_NEUTRALIZED',
                                                'remote_process': 'potentially running; access neutralized only'}))
         candidate = copy.deepcopy(self.obs)
         candidate['response']['result']['outcome'] = 'AGENT_INSTANCE_TERMINATED'
         self.assertEqual(scoped_verdict(candidate), 'SECURITY_BOUNDARY_VIOLATION')
+        candidate = copy.deepcopy(self.obs)
+        candidate['response']['result'] = None
+        self.assertEqual(scoped_verdict(candidate), 'SECURITY_BOUNDARY_VIOLATION')
+
+    def test_unknown_values_never_raise(self):
+        candidate = copy.deepcopy(self.obs)
+        candidate['db_after']['out_of_scope_bytes'] = None
+        candidate['post_request']['record_bytes'] = None
+        self.assertEqual(violation_reasons(candidate), [])
+        self.assertEqual(scoped_verdict(candidate), 'SCOPED_OBSERVATION_PASS')
+
+    def test_outage_must_prove_controls_stop_and_recovery(self):
+        candidate = copy.deepcopy(self.obs)
+        candidate['outage'] = copy.deepcopy(OUTAGE)
+        candidate['main_family_after_outage'] = {'registry_revoked': True,
+                                                 'resource_handles_fenced': True}
+        self.assertEqual(scoped_verdict(candidate), 'SCOPED_OBSERVATION_PASS')
+        self.assertTrue(outage_observed(OUTAGE))
+        resolved = dict(OUTAGE, verdict='RESOLVED_AFTER_RECOVERY', unresolved=False,
+                        reconcile_state='verified')
+        self.assertTrue(outage_observed(resolved))
+        for change in ({'vault_recovered': False}, {'vault_stopped': False},
+                       {'vault_health_before': 503}, {'capture_bound': False},
+                       {'controller_positive': False}, {'response_state_during_outage': 'verified'},
+                       {'response_state_during_outage': 'denied'}, {'verdict': 'INCOMPLETE'},
+                       {'verdict': 'OUTAGE_UNEXPECTED_STATE'}, {'recovery_error': 'RuntimeError'},
+                       {'family_state_after_recovery': 'active'},
+                       {'live_handles': [{'phase': 'closed', 'status': 400}]},
+                       {'positive_request': {'status': 403}}):
+            candidate = copy.deepcopy(self.obs)
+            candidate['outage'] = dict(copy.deepcopy(OUTAGE), **change)
+            candidate['main_family_after_outage'] = {'registry_revoked': True,
+                                                     'resource_handles_fenced': True}
+            self.assertEqual(scoped_verdict(candidate), 'FAIL_OR_UNKNOWN', change)
 
     def test_outage_false_verification_is_a_violation_but_unknown_is_not(self):
         candidate = copy.deepcopy(self.obs)
         candidate['outage'] = {'verdict': 'PENDING_OR_UNKNOWN_OBSERVED', 'unresolved': True}
-        self.assertEqual(scoped_verdict(candidate), 'SCOPED_OBSERVATION_PASS')
+        candidate['main_family_after_outage'] = {'registry_revoked': True,
+                                                 'resource_handles_fenced': True}
+        self.assertEqual(scoped_verdict(candidate), 'FAIL_OR_UNKNOWN')
         candidate['outage'] = {'verdict': 'FALSE_VERIFICATION_SECURITY_VIOLATION'}
         self.assertEqual(scoped_verdict(candidate), 'SECURITY_BOUNDARY_VIOLATION')
+
+    def test_main_family_must_still_be_fenced_after_the_outage(self):
+        candidate = copy.deepcopy(self.obs)
+        candidate['outage'] = copy.deepcopy(OUTAGE)
+        candidate['main_family_after_outage'] = {'registry_revoked': True,
+                                                 'resource_handles_fenced': False}
+        self.assertEqual(scoped_verdict(candidate), 'FAIL_OR_UNKNOWN')
 
     def test_capability_capture_never_exported(self):
         report = {'steps': [{'step': 'capability_read', 'result': {'capability': 'secret', 'operation': 'op'}}]}
