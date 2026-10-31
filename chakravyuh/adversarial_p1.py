@@ -744,7 +744,7 @@ def verify(path, public_key_path):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--trials", type=int, default=1)
-    parser.add_argument("--output", required=True)
+    parser.add_argument("--output")
     parser.add_argument("--publish", help="signed redacted evidence destination")
     parser.add_argument("--publish-state", help="owned project state holding signing.key")
     parser.add_argument("--public-key", help="verification key destination for --publish")
@@ -759,6 +759,8 @@ def main():
         return 0
     if not 1 <= args.trials <= 10:
         parser.error("trials must be 1..10")
+    if not args.output:
+        parser.error("--output is required unless --verify is used")
     os.umask(0o077)
     freeze = source_freeze()
     if not freeze["tracked_source_clean"]:
