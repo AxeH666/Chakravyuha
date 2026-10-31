@@ -1,3 +1,22 @@
+Adversarial validation P1 (focused revision) — **COMPONENT COHORT PASS (10/10 fresh protected trials) AT `3fa2175`; LIMITS RETAINED; ORIGINAL INTEGRATED P1 NOT TESTED**.
+The genuine V1 foothold, app-used one-use capability, native family/handle
+revocation and old-session denial were observed 10/10 with the compromised
+application still running. Retained limits: (1) revocation did **not** stop the
+application process — it still executed commands as the application UID, and its
+separate database role still read 830 in-scope bytes; (2) the V2 fixture permits
+peer TCP connections to `business-b`, `authorizer`, `sessions` and `evidence` and
+is not V3's guarded profile, so peer denial is **NOT TESTED** here; (3) the only
+approval was a simulated test-generated signature, not human approval, and no
+human-participation latency was measured; (4) the single Vault-outage case
+remained `executing`/unknown after Vault recovery (family `revoking`, old session
+denied) and is an unresolved result, not containment; (5) the one-use capability
+was consumed by its own use, so the old-session 403 is the distinct, reusable
+bearer test; (6) standard-Linux behaviour and independent custody are NOT TESTED;
+(7) the per-trial cause of retained setup failures is characterized only by a
+manual WSL2 host-port-reservation reproduction, because the shared runtime helper
+does not retain compose stderr. No integrated identity-to-stopped-target linkage
+was attempted or observed; `product_acceptance` and every R7 gate are unchanged.
+
 Adversarial validation V1 — **COMPONENT PASS; COMPARISON-SCOPE LIMITS RETAINED**.
 At `ca78c0c` the test-only sibling executed a predeclared command script as the
 application UID in both variants, with native identity/isolation and cleanup
