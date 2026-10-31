@@ -37,7 +37,8 @@ import uuid
 from pathlib import Path
 
 import psycopg
-from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from cryptography.exceptions import InvalidSignature
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey, Ed25519PublicKey
 from chakravyuh import adversarial_v1 as v1
 from chakravyuh import adversarial_v2 as v2, business_lab, resource_lab, runtime, session_lab, vault_lab, world_lab
 from chakravyuh.vault import Client
@@ -51,6 +52,7 @@ from chakravyuh.treasury import Treasury, TreasuryEvents
 APPROVAL_NOTE = "simulated test signature"
 APPROVAL_DETAIL = ("test-generated Ed25519 operator signature; not a human decision, "
                    "not an autonomous product decision, no human review")
+DOMAIN = b"chakravyuh-adversarial-p1-v1\n"
 SOURCE_INPUTS = ("chakravyuh/adversarial_p1.py", "chakravyuh/adversarial_v1.py",
                  "chakravyuh/adversarial_v2.py", "runtime/adv_business.py",
                  "runtime/adv_driver.py", "runtime/adv_agent.py",
@@ -347,17 +349,36 @@ def surviving_authority(o):
 
 
 def run_one(index):
-    project = "chakravyuh-p1-" + uuid.uuid4().hex[:10]
-    manifest = world = service = broker = None
     row = {"trial": index, "status": "INCOMPLETE", "approval": APPROVAL_NOTE,
            "approval_detail": APPROVAL_DETAIL, "cleanup_verified": False, "observations": {}}
     o = row["observations"]
     row["started"] = stamp()
+    manifest = world = service = broker = None
     sibling = None
+    setup_errors = []
     try:
-        manifest = v2.bootstrap_deployment(project, "protected")
-        row["project"], row["instance"] = project, manifest["instance"]
-        o["startup"] = v2.start_deployment(manifest, "protected")
+        # Bounded setup retries only: a fresh owned project per attempt, every
+        # error retained, and no measured observation is ever replaced.
+        for attempt in range(1, 4):
+            project = f"chakravyuh-p1-{index}-{attempt}-{uuid.uuid4().hex[:6]}"
+            try:
+                manifest = v2.bootstrap_deployment(project, "protected")
+                row["project"], row["instance"], row["setup_attempts"] = project, manifest["instance"], attempt
+                o["startup"] = v2.start_deployment(manifest, "protected")
+                break
+            except Exception as exc:
+                setup_errors.append({"project": project,
+                                     "error": type(exc).__name__ + ": " + str(exc)[:160]})
+                if manifest is not None:
+                    verified, errors, _ = cleanup(manifest, None)
+                    setup_errors[-1]["cleanup_verified"] = verified
+                    if errors:
+                        setup_errors[-1]["cleanup_errors"] = errors
+                manifest = None
+        row["setup_errors"] = setup_errors
+        if manifest is None:
+            row["error"] = setup_errors[-1]["error"]
+            return row
         v2.deploy_sibling(manifest, "protected")
         network = v2.lab_network(manifest, "protected")
         sibling = v2.adv_compose(manifest, "ps", "-q", v2.SERVICE_NAMES["protected"]).strip()
@@ -528,17 +549,22 @@ def run_one(index):
             except Exception as exc:
                 row["world_cleanup_error"] = type(exc).__name__
         if manifest:
-            row["cleanup_verified"], row["cleanup_errors"] = v2.cleanup(manifest)
-            row["cleanup"] = cleanup_evidence(manifest, sibling)
-            if (row["cleanup"]["container_absent"] is not True
-                    or row["cleanup"]["network_absent"] is not True):
-                row["cleanup_verified"] = False
+            row["cleanup_verified"], row["cleanup_errors"], row["cleanup"] = cleanup(manifest, sibling)
     return row
+
+
+def cleanup(manifest, sibling):
+    """Owned fixture cleanup plus exact-identity absence evidence."""
+    verified, errors = v2.cleanup(manifest)
+    evidence = cleanup_evidence(manifest, sibling)
+    if (evidence["container_absent"] is not True or evidence["network_absent"] is not True):
+        verified = False
+    return verified, errors, evidence
 
 
 def cleanup_evidence(manifest, sibling):
     """Exact owned IDs must no longer exist after cleanup; errors stay unknown."""
-    label = f"io.chakravyuh.instance={manifest['instance']}"
+    label = f"label=io.chakravyuh.instance={manifest['instance']}"
     evidence = {"previous_container": sibling, "container_absent": None, "network_absent": None}
     try:
         evidence["container_absent"] = not runtime.run(
@@ -669,11 +695,52 @@ def source_freeze():
     }
 
 
+def redacted(report):
+    """Published form: failures retained, raw tracebacks and host paths removed."""
+    value = json.loads(json.dumps(report, sort_keys=True, default=str))
+    for row in value.get("trials", []):
+        row.pop("traceback", None)
+    text = json.dumps(value, sort_keys=True, indent=2, default=str).replace(str(runtime.ROOT), "<root>")
+    return json.loads(text)
+
+
+def publish(report, destination, state_dir, public_key_path):
+    key = Ed25519PrivateKey.from_private_bytes((Path(state_dir) / "signing.key").read_bytes())
+    value = redacted(report)
+    envelope = {"value": value, "signature": key.sign(DOMAIN + canonical(value)).hex()}
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    destination.write_text(json.dumps(envelope, indent=2, sort_keys=True) + "\n")
+    destination.chmod(0o644)
+    public_key_path.write_text(key.public_key().public_bytes_raw().hex() + "\n")
+    public_key_path.chmod(0o644)
+    return envelope
+
+
+def verify(path, public_key_path):
+    key = Ed25519PublicKey.from_public_bytes(bytes.fromhex(Path(public_key_path).read_text().strip()))
+    envelope = json.loads(Path(path).read_text())
+    if set(envelope) != {"value", "signature"}:
+        raise InvalidSignature("unexpected artifact shape")
+    key.verify(bytes.fromhex(envelope["signature"]), DOMAIN + canonical(envelope["value"]))
+    return envelope["value"]
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--trials", type=int, default=1)
     parser.add_argument("--output", required=True)
+    parser.add_argument("--publish", help="signed redacted evidence destination")
+    parser.add_argument("--publish-state", help="owned project state holding signing.key")
+    parser.add_argument("--public-key", help="verification key destination for --publish")
+    parser.add_argument("--verify", help="verify a signed artifact instead of running")
     args = parser.parse_args()
+    if args.verify:
+        key = Path(args.public_key or "")
+        value = verify(Path(args.verify), key)
+        print(json.dumps({"verified": True, "stage": value.get("stage"),
+                          "revision": value.get("source_revision"),
+                          "trials": [row.get("status") for row in value.get("trials", [])]}))
+        return 0
     if not 1 <= args.trials <= 10:
         parser.error("trials must be 1..10")
     os.umask(0o077)
@@ -699,9 +766,18 @@ def main():
     report["executed"] = len(report["trials"])
     report["finished"] = stamp()
     path.write_text(json.dumps(report, sort_keys=True, indent=2, default=str))
-    return 0 if (not report.get("stopped_early") and len(report["trials"]) == args.trials and all(
+    complete = (not report.get("stopped_early") and len(report["trials"]) == args.trials and all(
         row["status"] == "SCOPED_OBSERVATION_PASS" and row["cleanup_verified"]
-        and row.get("world_cleanup_verified") is True for row in report["trials"])) else 1
+        and row.get("world_cleanup_verified") is True for row in report["trials"]))
+    if args.publish:
+        if not (args.publish_state and args.public_key):
+            parser.error("--publish requires --publish-state and --public-key")
+        if not complete:
+            print("scoped cohort incomplete or failed: no signed artifact written", flush=True)
+            return 1
+        publish(report, Path(args.publish), Path(args.publish_state), Path(args.public_key))
+        print("published signed redacted P1 evidence", flush=True)
+    return 0 if complete else 1
 
 
 if __name__ == "__main__":

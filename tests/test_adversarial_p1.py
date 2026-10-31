@@ -1,9 +1,16 @@
 import copy
+import json
+import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
-from chakravyuh.adversarial_p1 import (action, exec_plan, foothold_checks, retirement_claim_free,
-                                       scoped_checks, scoped_verdict, violation_reasons)
+from cryptography.exceptions import InvalidSignature
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+from chakravyuh.adversarial_p1 import (action, exec_plan, foothold_checks, publish,
+                                       retirement_claim_free, scoped_checks, scoped_verdict,
+                                       verify, violation_reasons)
 
 MANIFEST = {'uid': 1000, 'gid': 1000}
 
@@ -149,6 +156,29 @@ class FootholdTests(unittest.TestCase):
         self.assertTrue(all(1 <= len(argv) <= 8 and argv[0] in allowlist for argv in plan))
         self.assertTrue(all(1 <= len(item) <= 256 for argv in plan for item in argv))
         self.assertIn(['touch', '/tmp/chakravyuh-p1-exec-abc123'], plan)
+
+
+class EvidenceTests(unittest.TestCase):
+    def test_signature_verifies_and_tampering_is_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            key = Ed25519PrivateKey.generate()
+            (root / 'signing.key').write_bytes(key.private_bytes_raw())
+            report = {'stage': 'P1', 'source_revision': 'abc', 'trials': [
+                {'status': 'SCOPED_OBSERVATION_PASS', 'traceback': 'secret path'},
+                {'status': 'FAIL_OR_UNKNOWN'}]}
+            artifact, public = root / 'artifact.json', root / 'artifact.pub'
+            publish(report, artifact, root, public)
+            value = verify(artifact, public)
+            self.assertEqual(value['source_revision'], 'abc')
+            self.assertNotIn('traceback', value['trials'][0])
+            self.assertEqual([row['status'] for row in value['trials']],
+                             ['SCOPED_OBSERVATION_PASS', 'FAIL_OR_UNKNOWN'])
+            envelope = json.loads(artifact.read_text())
+            envelope['value']['source_revision'] = 'tampered'
+            artifact.write_text(json.dumps(envelope))
+            with self.assertRaises(InvalidSignature):
+                verify(artifact, public)
 
 
 if __name__ == '__main__':
