@@ -16,9 +16,11 @@ Owner decisions already given in this session (recorded, no credentials here):
    and the 9.65 GB dangling image). Executed; the image store fell from 153.5 GB
    to 97.3 GB and the failing mount was unaffected.
 3. **31 Oct — authorize a Docker Desktop restart.** Attempted from WSL: the Linux
-   plugin has no backend binary in this distro and the Windows CLI refuses while
-   `wsl.exe` processes (this agent's own shells) are alive, so it did not take
-   effect.
+   plugin has no backend binary in this distro; the Windows CLI first refused
+   while `wsl.exe` processes (this agent's own shells) were alive, then stopped
+   Docker Desktop. **The engine is now stopped** (stale `/var/run/docker.sock`,
+   `docker info` fails, GUI start from WSL did not restore it). No container was
+   running and nothing was deleted. Docker Desktop must be started from Windows.
 4. **31 Oct — the owner will pick this up later and asked for a handoff.**
 
 **Question for the owner:** restart Docker Desktop from Windows (tray → Quit and

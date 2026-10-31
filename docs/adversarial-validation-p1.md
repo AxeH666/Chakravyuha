@@ -159,14 +159,19 @@ Attempts, with owner authorization recorded in `pending_answers.md` (PA-14):
    `ollama/ollama:latest`, one 9.65 GB dangling image) — image store fell from
    153.5 GB to 97.3 GB, still no effect: volume creation succeeds while any
    container/image mount fails;
-4. attempted a Docker Desktop restart from WSL: the Linux plugin has no backend
-   binary in this distro and the Windows CLI refuses while `wsl.exe` processes
-   (this agent's own shells) are alive.
+4. attempted a Docker Desktop restart: the Linux plugin has no backend binary in
+   this distro; the Windows CLI first refused while `wsl.exe` processes (this
+   agent's own shells) were alive and then stopped Docker Desktop. **The engine
+   is now stopped**: the Ubuntu socket is stale, `docker info` fails, and
+   `docker desktop start` reports "Docker Desktop is already running" while the
+   GUI start from WSL did not bring the daemon back. No container was running
+   when it stopped and nothing was deleted.
 
 Nothing owned by CHAKRAVYUH remains in the engine (P1 uses bind mounts; zero P1
-containers, networks or volumes). The remaining action is a Docker Desktop
-restart from Windows, which the owner will perform; then the unchanged 10-trial
-cohort at `46870b7` must be re-run and only then is a signed artifact published.
+containers, networks or volumes). The remaining action is for the owner to start
+Docker Desktop from Windows and confirm container mounts work; then the unchanged
+10-trial cohort at `46870b7` must be re-run and only then is a signed artifact
+published.
 
 ## Retained diagnostics and superseded runs
 
