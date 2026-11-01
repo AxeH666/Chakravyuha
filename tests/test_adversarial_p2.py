@@ -2,6 +2,7 @@ import copy
 import json
 import tempfile
 import unittest
+import unittest.mock
 from pathlib import Path
 
 from cryptography.exceptions import InvalidSignature
@@ -118,6 +119,48 @@ class CellVerdictTests(unittest.TestCase):
 
     def test_baseline_cell_is_comparison_only(self):
         self.assertEqual(p2.cell_verdict(cell('baseline-quiet', 'baseline'), False), 'COMPARISON_COMPLETE')
+
+
+class DenialEvidenceTests(unittest.TestCase):
+    def test_only_genuine_403s_become_evidence(self):
+        class Events:
+            def __init__(self): self.items = []
+            def latest(self): return self.items[-1]
+        class Service:
+            def __init__(self, statuses, principal='user-a'):
+                self.statuses = list(statuses); self.events = Events(); self.principal = principal
+            @property
+            def treasury(self): return self
+            def request(self, token, method, path):
+                status = self.statuses.pop(0)
+                correlation = 'c%d' % len(self.events.items)
+                if status == 403:
+                    self.events.items.append({'value': {'decision': {'correlation': correlation,
+                                                                     'family': 'fam'}}})
+                return status, {'outcome': 'denied' if status == 403 else 'unknown',
+                                'correlation': correlation}
+        class Broker:
+            def __init__(self): self.ingested = []
+            def ingest(self, envelope): self.ingested.append(envelope); return 'ev%d' % len(self.ingested)
+        broker = Broker()
+        service = Service([503, 403, 403, 403])
+        with unittest.mock.patch('chakravyuh.adversarial_p2.time.sleep', lambda *_: None):
+            evidence, rows = p2.collect_denial_evidence(service, broker, {'principal': 'user-a',
+                                                                          'token': 't', 'family': 'fam'})
+        self.assertEqual(evidence, 'ev3')
+        self.assertEqual([row['status'] for row in rows], [503, 403, 403, 403])
+        self.assertEqual(len(broker.ingested), 3)
+        self.assertEqual(sum(1 for row in rows if 'evidence_id' in row), 3)
+
+    def test_all_unavailable_is_an_error_not_evidence(self):
+        class Service:
+            @property
+            def treasury(self): return self
+            def request(self, token, method, path): return 503, {'outcome': 'unknown'}
+        with unittest.mock.patch('chakravyuh.adversarial_p2.time.sleep', lambda *_: None):
+            with self.assertRaises(RuntimeError):
+                p2.collect_denial_evidence(Service(), None, {'principal': 'user-a',
+                                                             'token': 't', 'family': 'fam'}, attempts=3)
 
 
 class ReportTests(unittest.TestCase):

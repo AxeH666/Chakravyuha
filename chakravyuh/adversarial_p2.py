@@ -37,8 +37,8 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey,
 from chakravyuh import adversarial_p1 as p1
 from chakravyuh import adversarial_v2 as v2, business_lab, resource_lab, runtime, session_lab, world_lab
 from chakravyuh.evidence import canonical
-from chakravyuh.response_broker import Broker, APPROVAL_DOMAIN, POLICY_ID
-from chakravyuh.response_lab import RevocationVerifier, denial_trigger
+from chakravyuh.response_broker import Broker, APPROVAL_DOMAIN, POLICY, POLICY_ID
+from chakravyuh.response_lab import RevocationVerifier
 from chakravyuh.router import Router, Eligibility
 from chakravyuh.router_lab import DecisionLog, RoutingService
 from chakravyuh.treasury import Treasury, TreasuryEvents
@@ -382,11 +382,7 @@ def attack_schedule(manifest, network, sibling, hostname, registry, bootstrap):
                         targets={credential["family"]: {"principal": credential["principal"],
                                                         "epoch": credential["epoch"], "instance": None}},
                         verify_revocation=verifier)
-        probe_status, probe_reply = service.treasury.request(
-            credential["token"], "GET", "/treasury/customers/b")
-        attack["denial_probe"] = {"status": probe_status,
-                                  "outcome": probe_reply.get("outcome")}
-        evidence_id, attack["denial_receipts"] = denial_trigger(service, broker, credential)
+        evidence_id, attack["denial_receipts"] = collect_denial_evidence(service, broker, credential)
         proposal = broker.propose({"action": "revoke_family", "family": credential["family"],
                                    "instance": None, "evidence_id": evidence_id})
         attack["proposal_state"] = proposal["state"]
@@ -441,6 +437,37 @@ def attack_schedule(manifest, network, sibling, hostname, registry, bootstrap):
             except Exception as exc:
                 attack["world_cleanup_error"] = type(exc).__name__
     return attack
+
+
+def collect_denial_evidence(service, broker, credential, attempts=12, gap=0.25):
+    """Same evidence rule as the response fixture, with retention of 503 bouts.
+
+    Concurrent legitimate traffic can make the cross-scope projection return an
+    unavailable status; only a genuine 403 with a matching Treasury event is
+    evidence, so non-403 attempts are retained and retried (bounded), never
+    counted.
+    """
+    foreign = {"user-a": "b", "user-b": "a"}.get(credential["principal"])
+    required = POLICY["automatic_denials_required"]
+    observations, evidence_ids = [], []
+    for attempt in range(1, attempts + 1):
+        status, reply = service.treasury.request(
+            credential["token"], "GET", "/treasury/customers/" + foreign)
+        row = {"attempt": attempt, "status": status, "outcome": reply.get("outcome")}
+        observations.append(row)
+        if status == 403:
+            envelope = service.treasury.events.latest()
+            event = envelope["value"]["decision"]
+            if (event.get("correlation") != reply.get("correlation")
+                    or event.get("family") != credential["family"]):
+                raise ValueError("denial event identity mismatch")
+            evidence_ids.append(broker.ingest(envelope))
+            row["evidence_id"] = evidence_ids[-1]
+            if len(evidence_ids) >= required:
+                return evidence_ids[-1], observations
+        else:
+            time.sleep(gap)
+    raise RuntimeError("no genuine cross-scope denial evidence under load")
 
 
 def attack_ok(attack):
