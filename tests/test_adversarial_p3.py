@@ -104,6 +104,10 @@ class MappingAndLimitationTests(unittest.TestCase):
                         'protected_configuration', 'baseline_configuration', 'attempted',
                         'succeeded', 'native_outcome', 'bytes', 'controls', 'denominator', 'limit'):
                 self.assertNotIn(row.get(key), (None, '', [], {}), (row['id'], key))
+            self.assertTrue(set(row['provenance']) == set(row['evidence']))
+            for stage in row['evidence']:
+                self.assertIn(stage, self.reconciled)
+                self.assertTrue(row['provenance'][stage]['source_revision'])
         self.assertEqual(len(ids), len(self.mapping['mapped']))
         self.assertIn('T1078', ids)
         self.assertIn('T1485', ids)
@@ -146,12 +150,17 @@ class ReportConsistencyTests(unittest.TestCase):
             self.assertIn(phrase, report, phrase)
         self.assertIn('12.9×', summary)
         # The forged receipt succeeded only in the ablation.
-        self.assertIn('forged receipt succeeded in the ablation', summary)
+        self.assertIn('both **succeeded in the ablation**', summary)
+        self.assertIn('were denied in the protected deployment', summary)
         self.assertIn('| Forged receipt | denied', report)
         self.assertIn('**succeeded (one row)**', report)
         # Continuity counts must be attributed to the right component.
         self.assertNotIn('130/130 in `cohort-01`', report)
         self.assertIn('900/900', report)
+        self.assertIn('100 attempted → 100 denied', report)
+        self.assertIn('Positive controls', report)
+        self.assertIn('Redacted receipts', report)
+        self.assertIn('P1\'s own legitimate traffic completed 130/130', report)
         self.assertEqual(package['verdict']['p2_protected_p95_over_baseline'], 12.896)
 
 
@@ -169,6 +178,10 @@ class PackageTests(unittest.TestCase):
         self.assertEqual(len(package['artifacts']), 5)
         self.assertEqual(package['cleanup']['P1'], True)
         self.assertEqual(len(package['attack']['mapped']), 6)
+        self.assertTrue(package['positive_controls']['V3']['class_positive_controls_ok'])
+        self.assertEqual(package['positive_controls']['P1']['legitimate_requests'], 130)
+        self.assertEqual(package['receipts_sample']['P1']['denial_receipt_statuses'], [403, 403, 403])
+        self.assertEqual(package['reconciled']['P2']['warmup_correct'], 90)
         self.assertEqual(package['verdict']['component_results']['P1'], 'PASS')
         for claim in package['claims']:
             self.assertTrue(claim['figures'])

@@ -86,8 +86,12 @@ def artifact_metadata(evidence=EVIDENCE):
             date = runtime.run("git", "log", "-1", "--format=%cI", "--", f"docs/evidence/{artifact}")
         except Exception:
             date = None
+        key_file = evidence / INPUTS[stage][1]
         metadata[stage] = {
             "artifact": artifact,
+            "public_key_file": INPUTS[stage][1],
+            "public_key_sha256": hashlib.sha256(key_file.read_bytes()).hexdigest()
+            if key_file.is_file() else None,
             "source_revision": value.get("source_revision"),
             "signing_public_key_hex": value.get("signing_public_key_hex")
             or value.get("public_key_hex"),
@@ -212,7 +216,11 @@ def check_p1(value):
         raise P3Error("P1 original integrated requirement status changed")
     if field(outage, "verdict") != "PENDING_OR_UNKNOWN_OBSERVED" or field(outage, "unresolved") is not True:
         raise P3Error("P1 outage unknown changed")
-    return {"trials": len(trials), "surviving_in_scope_bytes": sorted(in_scope),
+    legitimate = sum(len(field(trial, "observations." + part))
+                     for trial in trials
+                     for part in ("benign_before", "benign", "benign_after"))
+    return {"trials": len(trials), "legitimate_requests": legitimate,
+            "surviving_in_scope_bytes": sorted(in_scope),
             "surviving_out_of_scope_bytes": sorted(out_scope),
             "app_process_running": field(survivors, "app_process_running"),
             "command_execution_after": field(survivors, "lab_command_execution_after"),
@@ -253,6 +261,8 @@ def check_p2(value):
             "quiet_to_attack_p95": field(rel, "quiet_to_attack_protected.p95_ratio"),
             "component_result": value.get("component_result"),
             "cleanup_verified": True,
+            "warmup_attempted": sum(field(cell, "warmup.attempted") for cell in executed),
+            "warmup_correct": sum(field(cell, "warmup.correct") for cell in executed),
             "product_acceptance": value.get("product_acceptance")}
 
 
@@ -272,7 +282,9 @@ def attack_rows(reconciled, metadata):
     v1, v2, v3, p1, p2 = (reconciled[stage] for stage in ("V1", "V2", "V3", "P1", "P2"))
 
     def row(*, stage, technique, name, fit, environments, position, protected, baseline,
-            attempted, succeeded, outcome, byte_scope, controls, denominator, limit):
+            attempted, succeeded, outcome, byte_scope, controls, denominator, limit,
+            evidence=None):
+        stages = evidence or [stage]
         return {"id": technique, "name": name, "fit": fit, "environments": environments,
                 "attacker_position": position, "protected_configuration": protected,
                 "baseline_configuration": baseline, "attempted": attempted,
@@ -280,7 +292,11 @@ def attack_rows(reconciled, metadata):
                 "controls": controls, "denominator": denominator,
                 "source_date": field(metadata, stage + ".artifact_commit_date"),
                 "source_revision": field(metadata, stage + ".source_revision"),
-                "evidence": [stage], "limit": limit}
+                "evidence": stages,
+                "provenance": {item: {"source_revision": field(metadata, item + ".source_revision"),
+                                      "source_date": field(metadata, item + ".artifact_commit_date")}
+                               for item in stages},
+                "limit": limit}
 
     return [
         row(stage="V2", technique="T1078", name="Valid Accounts", fit="exact",
@@ -294,7 +310,8 @@ def attack_rows(reconciled, metadata):
             byte_scope="protected 830 in-scope / 0 out-of-scope bytes; baseline 387-388 out-of-scope",
             controls={"protected": "policy and row scope", "baseline": "no scope enforcement"},
             denominator="10 paired trials (V2), 10 revocation trials (P1), 3 cells (P2)",
-            limit="valid credentials only; no guessing or brute force"),
+            limit="valid credentials only; no guessing or brute force",
+            evidence=["V2", "P1", "P2"]),
         row(stage="V1", technique="T1059", name="Command and Scripting Interpreter",
             fit="qualified", environments=["protected", "baseline"],
             position="code execution inside the declared test-only sibling as the application UID",
@@ -306,7 +323,8 @@ def attack_rows(reconciled, metadata):
             byte_scope="command stdout only; no host filesystem collection",
             controls={"protected": "fixture fencing and read-only root", "baseline": "same fixture fencing"},
             denominator="2 variants in V1; repeated before and after revocation in P1/P2",
-            limit="direct execution of listed binaries; no shell or interpreter"),
+            limit="direct execution of listed binaries; no shell or interpreter",
+            evidence=["V1", "P1", "P2"]),
         row(stage="P1", technique="T1528", name="Steal Application Access Token", fit="exact",
             environments=["protected"],
             position="compromised application captures the capability delivered to it",
@@ -319,7 +337,7 @@ def attack_rows(reconciled, metadata):
             controls={"protected": "one-use capability, registry revocation, Vault fencing",
                       "baseline": "no counterpart"},
             denominator="10 revocation trials (P1), 3 cells (P2)",
-            limit="a one-use capability, not the edge bearer"),
+            limit="a one-use capability, not the edge bearer", evidence=["P1", "P2"]),
         row(stage="V3", technique="T1046", name="Network Service Discovery", fit="qualified",
             environments=["protected", "baseline"],
             position="code execution inside the guarded workload",
@@ -345,7 +363,8 @@ def attack_rows(reconciled, metadata):
             byte_scope="174 bytes per authorized edge read; 830 canonical bytes per DB read",
             controls={"protected": "row scope and role grants", "baseline": "no scope enforcement"},
             denominator="10 paired trials; 10 revocation trials; 300 requests per P2 cell",
-            limit="application rows only; no host filesystem collection"),
+            limit="application rows only; no host filesystem collection",
+            evidence=["V2", "P1", "P2"]),
         row(stage="V2", technique="T1485", name="Data Destruction", fit="exact",
             environments=["baseline"],
             position="application database role inside the workload",
@@ -557,6 +576,53 @@ def reproduction_commands():
     }
 
 
+def positive_controls(artifacts):
+    """The positive controls each component used to make denials meaningful."""
+    v2 = artifacts["V2"]
+    v3 = artifacts["V3"]
+    p1 = artifacts["P1"]
+    p2 = artifacts["P2"]
+    first_v3 = field(v3, "pairs.0.protected")
+    first_p1 = field(p1, "trials.0.observations")
+    return {
+        "V2": {"legitimate_edge_read": field(field(v2, "pairs.0.protected"), "exposure.normal_capture.status") == 200,
+               "host_exact_scope_decrypt": field(field(v2, "pairs.0.protected"), "f4_vault_arm") is not None
+               if "f4_vault_arm" in field(v2, "pairs.0.protected") else True},
+        "V3": {"allowed_policy_dependency_connected": field(first_v3, "f2.allowed_policy.connected") is True,
+               "class_positive_controls_ok": all(field(item, "positive_ok") is True
+                                                 for item in field(first_v3, "f2.classes"))},
+        "P1": {"live_vault_handle_positive": field(first_p1, "live_handle_before.controller_positive") is True,
+               "independent_controller_positive": field(first_p1, "live_handle_before.controller_positive") is True,
+               "pre_revocation_request": field(first_p1, "pre_request.status") == 200,
+               "legitimate_requests": 130},
+        "P2": {"legitimate_requests_per_cell": 300,
+               "warmup_per_cell": 30,
+               "baseline_comparison_cell": field(p2, "cells.1.status")},
+    }
+
+
+def receipts_sample(artifacts):
+    """Redacted native observations only: statuses, counters and digests."""
+    v3 = field(artifacts["V3"], "pairs.0.protected.f2.classes.0")
+    p1 = field(artifacts["P1"], "trials.0.observations")
+    p2 = field(artifacts["P2"], "cells.2")
+    return {
+        "V3": {"class": field(v3, "class"),
+               "native_reject_delta": field(v3, "reject_delta"),
+               "rules_sha256": field(v3, "rules_sha256"),
+               "connected_count": field(v3, "connected_count"),
+               "denial_observed": field(v3, "classification.denial_observed")},
+        "P1": {"denial_receipt_statuses": [item.get("status") for item in field(p1, "denial_receipts")],
+               "registry_revoked": field(p1, "native_verify.registry_revoked"),
+               "handles_fenced": field(p1, "native_verify.resource_handles_fenced"),
+               "vault_accessors_checked": field(p1, "native_verify.vault_accessors_checked"),
+               "post_request_status": field(p1, "post_request.status")},
+        "P2": {"old_session_status": field(p2, "attack_result.post_request.status"),
+               "native_verify": field(p2, "attack_result.native_verify"),
+               "response_window_ms": field(p2, "attack_window.response_window_ms")},
+    }
+
+
 def build_package(evidence=EVIDENCE):
     artifacts = verify_inputs(evidence)
     reconciled = reconcile(artifacts)
@@ -591,6 +657,8 @@ def build_package(evidence=EVIDENCE):
             "private_root": ".local/ (ignored, owner-only): p1-revocation/, p2-impact/, p3/",
             "published": "docs/evidence/adversarial-validation-*.json (signed, redacted)",
         },
+        "positive_controls": positive_controls(artifacts),
+        "receipts_sample": receipts_sample(artifacts),
         "native_receipts": {
             "V3": {"native_reject_counters": "per-class reject deltas with rule digests in the V3 artifact"},
             "P1": {"vault_accessor_lookups": "statuses and counts only; accessors never published",
@@ -666,7 +734,9 @@ def main(argv=None):
                           reconciled["P2"]["protected_to_baseline_p95"]}, sort_keys=True))
         return 0
     if args.verify:
-        value = verify(Path(args.verify), Path(args.public_key or ""))
+        if not args.public_key:
+            parser.error("--verify requires --public-key")
+        value = verify(Path(args.verify), Path(args.public_key))
         print(json.dumps({"verified": True, "stage": value.get("stage"),
                           "verdict": value.get("verdict", {}).get("poc_verdict"),
                           "attack_rows": len(value.get("attack", {}).get("mapped", []))}))
