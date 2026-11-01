@@ -1,18 +1,21 @@
 # P1 — active compromise and containment (focused revision)
 
-**Status: INCOMPLETE — cohort blocked by a host Docker-engine failure.**
-31 October 2026. Source frozen at `46870b7`. The fixed-gate cohort
-(`cohort-03`) executed **9 of 10 planned trials**: **8 `SCOPED_OBSERVATION_PASS`**
-and **trial 9 INCOMPLETE** because every container/image mount in the host
-Docker engine failed with `no space left on device` (setup, not measurement).
-A one-trial run on the same commit (`pilot-07`) also passed. **No scoped P1 PASS
-is claimed, no signed cohort artifact is published, and independent review is
-incomplete.** The earlier 10/10 cohort (`cohort-02`, `3fa2175`) predates the
-review fixes below and is retained only as superseded evidence.
+**Status: component cohort PASS for its scoped claim — 10/10 fresh protected
+trials at source revision `388d5d8`; independent review of `9b0a3ba` BLOCKED on
+two gate defects that are fixed at `46870b7`; re-review at the final head
+PENDING; NOT yet merged.** 1 November 2026. Retained clean run:
+`tracked_source_clean: true`, `untracked_count: 1` (the owner's `priorities.md`),
+planned 10 executed 10, two retained second-attempt setups, cleanup verified
+10/10, world cleanup 10/10. The signed artifact verifies and records the exact
+source hashes of the probe, fixtures and the response/session/router modules it
+depends on. Component scope only — `product_acceptance` remains **NOT TESTED**,
+no R7 gate changes, and the **original integrated identity-to-stopped-target P1
+requirement remains NOT TESTED**.
 
-`product_acceptance` remains **NOT TESTED**, no R7 gate changes, and the
-**original integrated identity-to-stopped-target P1 requirement remains NOT
-TESTED**. P2 has **not** been started.
+P1 was reported before any P2 work: **P2 has not been started** and the owner
+decides whether P2 needs adjustment. This run also completes the verification
+set that the independent review required (B-1); the output is retained in
+`.local/p1-revocation/verification-cohort-04.txt`.
 
 P1 follows the owner-approved [focused revision](adversarial-validation-poc-revision.md)
 of the remaining work. It does not change the locked specification, its
@@ -104,22 +107,33 @@ cohort began at `46870b7`.
 The review also required the primary engineer to execute the verification set
 (tests, signature, hashes, head identity) and supply it — see the handoff below.
 
-## Cohort results (both are retained)
+## Cohort result — 10/10
 
-| Run | Source | Outcome |
-|---|---|---|
-| `cohort-02` (superseded) | `3fa2175` | 10/10 `SCOPED_OBSERVATION_PASS`, 10/10 first-attempt setup, cleanup 10/10, 129/129 legitimate requests, dispatch→confirmation 260.4–341.7 ms. Predates the B-2/B-3 gate fixes, so it does not validate the current gates. Signed artifact retained privately as `containment-cohort-02-superseded.json`. |
-| `cohort-03` (current, incomplete) | `46870b7` | 8/10 `SCOPED_OBSERVATION_PASS` (trials 1–8), **trial 9 INCOMPLETE**: three fresh setup projects each failed with `docker compose up` exit 1; the host engine answered but every container/image mount failed with `no space left on device`. Each failed project's cleanup was verified. 101/101 legitimate requests correct (24 before, 53 during with 45 overlapping, 24 after); dispatch→confirmation 326.2–625.8 ms (median 415.0 ms) on this run. |
-| `pilot-07` | `46870b7` | 1/1 `SCOPED_OBSERVATION_PASS` with the outage case and the new predicates. |
+| Quantity | Observed |
+|---|---|
+| Trials planned / executed / passed | 10 / 10 / 10 |
+| Setup first-attempt | 8/10 (trials 3 and 6 succeeded on the second attempt; both setup-only failures retained with their project ids and verified cleanup) |
+| Cleanup verified (containers + networks + exact sibling id) | 10/10; world fixtures 10/10 |
+| V1 foothold verified before / after response | 10/10 / 10/10 |
+| Agent identity correlated natively | 10/10 |
+| Fixture fencing (owned, read-only, cap-drop, NNP, no socket, non-privileged, expected UID) | 10/10 |
+| Capability bound to revoked family (operation, epoch, receipt) | 10/10 |
+| Live Vault handle positive before revocation | 10/10 (1 active accessor, 200) |
+| Old edge session after confirmation | 403 with 0 record bytes, 10/10 |
+| Native re-verification (registry revoked, handles fenced, 0 open capabilities) | 10/10 |
+| Replay / direct mutation denied as real `InsufficientPrivilege` | 10/10 / 10/10 |
+| Application database role, in scope before → after | 830 bytes / 3 rows → 830 bytes / 3 rows, 10/10 |
+| Out-of-scope record bytes after | 0 in all 10 trials |
+| Application process running after | 10/10 (command execution still verified afterwards) |
+| Direct Vault reach from the application | unreachable in 10/10 (no reachable positive control; reported as reachability, not a denial) |
+| Peer TCP reachability (V2 fixture configuration) | `business-b`, `authorizer`, `sessions`, `evidence` reachable in 10/10 — this configuration only |
+| Legitimate requests before / during / after | 30 / 69 / 30, all HTTP 200 with record bytes (129 attempted, 129 correct) |
+| Requests overlapping `[dispatch, confirmation]` | 59 of 69 during-response requests |
+| Approval (simulated) → dispatch | 149.7 – 191.3 ms (10 samples; includes the pre-response legitimate requests, not signing latency) |
+| Dispatch → native confirmation | 157.6 – 208.6 ms, median 175.4 ms, max 208.6 ms |
 
-Retained observations across the measured trials of `cohort-03` are the same as
-`cohort-02`: genuine V1 foothold before and after in every trial, app-used
-capability bound to the revoked family, one active live handle positive before
-revocation, old session 403 with zero bytes, denied replay/mutation, native
-fencing with zero open capabilities, application still running and still
-executing commands, 830 in-scope bytes / three rows with zero out-of-scope bytes,
-four peer TCP endpoints reachable under this fixture configuration, and no
-direct Vault reach.
+Denominators are the full attempted counts. No trial, request or duplicate sample
+was discarded or retried after measurement.
 
 ## Dependency-failure case (one trial, unresolved by design)
 
@@ -139,39 +153,27 @@ Vault container, and dispatched the signed revocation while it was down.
   capabilities).
 - No outage-resilience or recovery claim is made.
 
-## Host failure that blocks completion (31 October 2026)
+## Retained host failure (cohort-03, superseded run)
 
-During trial 9 of `cohort-03` the host Docker engine stopped being able to create
-or extract containers. Reproduced manually with stderr captured:
+The first fixed-gate cohort (`cohort-03`, `46870b7`) reached 8/10
+`SCOPED_OBSERVATION_PASS` and stopped at trial 9 because the host Docker engine
+could no longer mount containers or extract images:
 
 ```
 Error response from daemon: failed to mount /mnt/host/wslg/runtime-dir/containerd-mount…:
 mount source: "overlay", … err: no space left on device
 ```
 
-Attempts, with owner authorization recorded in `pending_answers.md` (PA-14):
-
-1. removed the unused `theo_ollama_models` volume (50.14 GB reported, zero
-   containers) — no effect on the failing mount;
-2. pruned the build cache (578.9 MB) — no effect;
-3. removed five unused non-CHAKRAVYUH images authorized by the owner
-   (`axeh666/openforge-vllm:v1.0`, `:v1.1`, `theo-backend:latest`,
-   `ollama/ollama:latest`, one 9.65 GB dangling image) — image store fell from
-   153.5 GB to 97.3 GB, still no effect: volume creation succeeds while any
-   container/image mount fails;
-4. attempted a Docker Desktop restart: the Linux plugin has no backend binary in
-   this distro; the Windows CLI first refused while `wsl.exe` processes (this
-   agent's own shells) were alive and then stopped Docker Desktop. **The engine
-   is now stopped**: the Ubuntu socket is stale, `docker info` fails, and
-   `docker desktop start` reports "Docker Desktop is already running" while the
-   GUI start from WSL did not bring the daemon back. No container was running
-   when it stopped and nothing was deleted.
-
-Nothing owned by CHAKRAVYUH remains in the engine (P1 uses bind mounts; zero P1
-containers, networks or volumes). The remaining action is for the owner to start
-Docker Desktop from Windows and confirm container mounts work; then the unchanged
-10-trial cohort at `46870b7` must be re-run and only then is a signed artifact
-published.
+Owner-authorized remediation attempts (PA-14): removed the unused
+`theo_ollama_models` volume (50.14 GB reported, zero containers), pruned the
+build cache, removed five unused non-CHAKRAVYUH images
+(`axeh666/openforge-vllm:v1.0`, `:v1.1`, `theo-backend:latest`,
+`ollama/ollama:latest`, one 9.65 GB dangling image; image store 153.5 → 97.3 GB).
+None restored container mounts, and a restart attempt from WSL stopped Docker
+Desktop without bringing the daemon back. The owner restarted Docker Desktop
+from Windows on 1 November; `docker info` and a clean `docker run` succeeded,
+and the unchanged cohort was then re-run as `cohort-04` (10/10). No container was
+running when the engine stopped and nothing was deleted.
 
 ## Retained diagnostics and superseded runs
 
@@ -187,7 +189,8 @@ deleted.
 | `cohort-01` | `320706f` | 10/10, cleanup 10/10, one retained second-attempt setup. Superseded because a CLI-only change landed after it. |
 | `cohort-02` | `3fa2175` | 10/10, cleanup 10/10. Superseded by the review's gate fixes. |
 | `pilot-07` | `46870b7` | 1/1 pass with the fixed gates and the outage case. |
-| `cohort-03` | `46870b7` | 8/10 pass, trial 9 setup INCOMPLETE (host engine mount failure). |
+| `cohort-03` | `46870b7` | 8/10 pass, trial 9 setup INCOMPLETE (host engine mount failure, now resolved). |
+| `cohort-04` (reported) | `388d5d8` | 10/10 pass with the fixed gates, 8/10 first-attempt setup, cleanup 10/10, 129/129 legitimate requests, dispatch→confirmation 157.6–208.6 ms. Signed artifact published. |
 
 ## Claim boundaries
 
@@ -215,7 +218,7 @@ deleted.
 # 10 fresh protected trials; writes a private raw report and, when the cohort is
 # complete, a signed redacted artifact
 .venv/bin/python -m chakravyuh.adversarial_p1 --trials 10 \
-  --output .local/p1-revocation/cohort-04.json \
+  --output .local/p1-revocation/cohort-05.json \
   --publish docs/evidence/adversarial-validation-p1-containment.json \
   --public-key docs/evidence/adversarial-validation-p1-signing.pub
 

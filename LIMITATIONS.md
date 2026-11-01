@@ -1,23 +1,23 @@
-Adversarial validation P1 (focused revision) — **INCOMPLETE / BLOCKED BY THE HOST DOCKER ENGINE; NO SCOPED PASS CLAIMED; ORIGINAL INTEGRATED P1 NOT TESTED**.
-At `46870b7` the fixed-gate cohort reached 8/10 `SCOPED_OBSERVATION_PASS` before
-trial 9 failed setup on `failed to mount … no space left on device` in the host
-engine; the same commit passed a one-trial run with the outage case. The earlier
-10/10 cohort (`3fa2175`) predates the independent review's gate fixes and is
-retained only as superseded evidence, because it accepted an unreachable
-database as a denial and accepted the outage label without proving its controls.
-Retained limits: (1) revocation did **not** stop the application process — it
-still executed commands as the application UID and its separate database role
-still read 830 in-scope bytes; (2) the V2 fixture permits peer TCP connections
-and is not V3's guarded profile, so peer denial is **NOT TESTED**; (3) the only
-approval is a simulated test-generated signature, never human approval, and no
+Adversarial validation P1 (focused revision) — **COMPONENT COHORT PASS (10/10 fresh protected trials) AT `388d5d8`; LIMITS RETAINED; ORIGINAL INTEGRATED P1 NOT TESTED**.
+The genuine V1 foothold, app-used one-use capability, native family/handle
+revocation and old-session denial were observed 10/10 with the compromised
+application still running. Retained limits: (1) revocation did **not** stop the
+application process — it still executed commands as the application UID and its
+separate database role still read 830 in-scope bytes; (2) the V2 fixture permits
+peer TCP connections to `business-b`, `authorizer`, `sessions` and `evidence` and
+is not V3's guarded profile, so peer denial is **NOT TESTED**; (3) the only
+approval was a simulated test-generated signature, never human approval, and no
 human-participation latency was measured; (4) the single Vault-outage case
 remained `executing`/unknown after recovery (family `revoking`, old session
-denied, main family still fenced) and supports no recovery claim; (5) no denial
-is measured inside the dispatch/confirmation window; (6) standard-Linux
-behaviour and independent custody are NOT TESTED; (7) retained setup failures do
-not capture compose stderr, so the cause class is characterised by manual
-reproductions (WSL2 host-port reservation, host engine mount ENOSPC). No
-integrated identity-to-stopped-target linkage was attempted or observed;
+denied, main family still fenced) and is an unresolved result, not containment;
+(5) no denial is measured inside the dispatch/confirmation window — the probes
+show post-confirmation denial, not in-flight denial; (6) the one-use capability
+was consumed by its own use, so the old-session 403 is the distinct reusable
+bearer test; (7) standard-Linux behaviour and independent custody are NOT TESTED;
+(8) setup failures do not capture compose stderr, so the cause class is
+characterised by manual reproductions (WSL2 host-port reservation, and a host
+engine `no space left on device` that blocked the superseded `cohort-03` run).
+No integrated identity-to-stopped-target linkage was attempted or observed;
 `product_acceptance` and every R7 gate are unchanged.
 
 Adversarial validation V1 — **COMPONENT PASS; COMPARISON-SCOPE LIMITS RETAINED**.
