@@ -58,6 +58,7 @@ class PredeclarationTests(unittest.TestCase):
         self.assertEqual(p2.PREDECLARED['min_overlap_response'], 10)
         self.assertGreaterEqual(p2.PREDECLARED['workers'], 2)
         self.assertLessEqual(p2.PREDECLARED['offered_interval_ms'], 50)
+        self.assertGreater(p2.PREDECLARED['dispatch_delay_seconds'], 0)
         self.assertFalse(p2.PREDECLARED['baseline_attack_supported'])
         self.assertIn('NOT APPLICABLE', p2.PREDECLARED['baseline_attack_reason'])
         self.assertIn('G14', p2.PREDECLARED['not_claimed'])

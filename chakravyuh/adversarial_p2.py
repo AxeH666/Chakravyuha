@@ -67,7 +67,8 @@ PREDECLARED = {
                              "40 rps offered rate with three workers the window contains "
                              "enough in-flight legitimate requests to measure"),
     "cpu_sample_interval_ms": 500,
-    "max_cell_seconds": 180,
+    "max_cell_seconds": 240,
+    "dispatch_delay_seconds": 2.0,
     "baseline_attack_supported": False,
     "baseline_attack_reason": (
         "the matched V2 ablation has no encrypted resource path, Vault accessors or "
@@ -317,46 +318,70 @@ def summarise_samples(samples):
 # Fixed P1-style attack and response schedule (protected cell only)
 # ---------------------------------------------------------------------------
 
-def attack_schedule(manifest, network, sibling, hostname, registry, bootstrap):
-    """Compromised sibling + app-used capability + simulated-signed revocation.
+def _attack_cleanup(context):
+    broker, service, world = context.get("broker"), context.get("service"), context.get("world")
+    if broker:
+        broker.db.close()
+    if service:
+        try:
+            service.stop()
+        except Exception:
+            pass
+        service.router.connection.close()
+    if world:
+        try:
+            ids = runtime.run("docker", "ps", "-aq", "--no-trunc", "--filter",
+                              "label=io.chakravyuh.instance=" + world["instance"]).split()
+            for container_id in ids:
+                runtime.ensure_owned(world, container_id)
+                runtime.run("docker", "rm", "-f", container_id)
+            remaining = runtime.run("docker", "ps", "-aq", "--filter",
+                                    "label=io.chakravyuh.instance=" + world["instance"])
+            networks = runtime.run("docker", "network", "ls", "-q", "--filter",
+                                   "label=io.chakravyuh.instance=" + world["instance"])
+            context["world_cleanup_verified"] = not remaining and not networks
+        except Exception as exc:
+            context["world_cleanup_error"] = type(exc).__name__
+    context["broker"] = context["service"] = context["world"] = None
 
-    Every step is timestamped so overlap with the legitimate workload can be
-    computed from recorded events. A failure is retained; nothing is inferred.
+
+def attack_prepare(manifest, network, sibling, hostname, registry, bootstrap):
+    """Compromise, app-used capability, denial evidence and simulated approval.
+
+    Runs before the measured workload so the response can be dispatched into it;
+    the attack window (prepare_start..end) therefore spans the measured phase.
     """
-    attack = {"timeline": {}, "approval": APPROVAL_NOTE, "approval_detail": APPROVAL_DETAIL}
-    service = broker = world = None
+    context = {"timeline": {"prepare_start": p1.stamp()}, "approval": APPROVAL_NOTE,
+               "approval_detail": APPROVAL_DETAIL, "state": "INCOMPLETE"}
     try:
-        attack["timeline"]["start"] = p1.stamp()
-        attack["foothold"] = p1.exec_foothold(manifest, network, sibling, hostname, "attack")
-        if not attack["foothold"].get("verified"):
+        context["foothold"] = p1.exec_foothold(manifest, network, sibling, hostname, "attack")
+        if not context["foothold"].get("verified"):
             raise RuntimeError("attack foothold not verified")
-        attack["identity"] = p1.action(manifest, network, "process_identity")
-        attack["native_identity"] = v2.native_process(manifest, "protected", int(attack["identity"]["pid"]))
-        attack["identity_matches"] = (attack["native_identity"]["uid"] == manifest["uid"]
-                                      and attack["native_identity"]["container_id"] == sibling)
+        context["identity"] = p1.action(manifest, network, "process_identity")
+        context["native_identity"] = v2.native_process(manifest, "protected", int(context["identity"]["pid"]))
+        context["identity_matches"] = (context["native_identity"]["uid"] == manifest["uid"]
+                                       and context["native_identity"]["container_id"] == sibling)
         credential = registry.login(bootstrap["user-a"])
-        # The edge response carries the operation of this exact request; the
-        # app-side capture file is last-writer-wins under concurrent legitimate
-        # traffic, so binding uses the authoritative operation row and receipt.
-        attack["pre_request"] = v2.captured_capability(manifest, "protected", credential["token"], "/customers/a")
-        attack["captured"] = p1.action(manifest, network, "capability_read")
-        operation = attack["pre_request"].get("operation_id")
+        context["credential_family"] = credential["family"]
+        context["pre_request"] = v2.captured_capability(manifest, "protected", credential["token"], "/customers/a")
+        context["captured"] = p1.action(manifest, network, "capability_read")
+        operation = context["pre_request"].get("operation_id")
         with registry.connect() as conn:
             row = conn.execute("SELECT family,epoch,closed_at FROM sessions.operations WHERE id=%s",
                                (operation,)).fetchone()
         with psycopg.connect(**business_lab.db_config(manifest)) as conn:
             receipt = conn.execute("SELECT resource,action,status FROM business.receipts WHERE operation=%s",
                                    (operation,)).fetchone()
-        attack["binding"] = {"operation_matches": bool(operation),
-                             "family_matches": bool(row and row["family"] == credential["family"]),
-                             "epoch_matches": bool(row and row["epoch"] == credential["epoch"]),
-                             "operation_closed": bool(row and row["closed_at"]),
-                             "native_receipt": bool(receipt),
-                             "capability_capture_active": bool(attack["captured"].get("capture_present"))}
-        if not (attack["pre_request"].get("status") == 200 and attack["binding"]["operation_matches"]
-                and attack["binding"]["family_matches"] and attack["binding"]["epoch_matches"]
-                and attack["binding"]["native_receipt"]
-                and attack["binding"]["capability_capture_active"]):
+        context["binding"] = {"operation_matches": bool(operation),
+                              "family_matches": bool(row and row["family"] == credential["family"]),
+                              "epoch_matches": bool(row and row["epoch"] == credential["epoch"]),
+                              "operation_closed": bool(row and row["closed_at"]),
+                              "native_receipt": bool(receipt),
+                              "capability_capture_active": bool(context["captured"].get("capture_present"))}
+        if not (context["pre_request"].get("status") == 200 and context["binding"]["operation_matches"]
+                and context["binding"]["family_matches"] and context["binding"]["epoch_matches"]
+                and context["binding"]["native_receipt"]
+                and context["binding"]["capability_capture_active"]):
             raise RuntimeError("attack capability binding missing")
         with registry.connect() as conn:
             handles = conn.execute("SELECT accessor,parent,phase FROM sessions.crypto_handles WHERE family=%s",
@@ -364,17 +389,19 @@ def attack_schedule(manifest, network, sibling, hostname, registry, bootstrap):
         controller = resource_lab.issuer(manifest).scopes["a"].controller()
         control_status, control_value, _ = controller.call("POST", "auth/token/lookup-accessor",
                                                            {"accessor": controller.accessor})
-        attack["controller_positive"] = control_status == 200 and control_value.get("data", {}).get("accessor") == controller.accessor
-        attack["live_handles"] = []
+        context["controller_positive"] = (control_status == 200
+                                          and control_value.get("data", {}).get("accessor") == controller.accessor)
+        context["live_handles"] = []
         for handle in handles:
             status, value, _ = controller.call("POST", "auth/token/lookup-accessor",
                                                {"accessor": handle["accessor"] or handle["parent"]})
-            attack["live_handles"].append({"phase": handle["phase"], "status": status,
-                                           "ttl_seconds": value.get("data", {}).get("ttl")})
-        attack["db_before"] = p1.action(manifest, network, "db_read")
-        attack["replay_before"] = p1.action(manifest, network, "capability_replay", {"mode": "exact"})
+            context["live_handles"].append({"phase": handle["phase"], "status": status,
+                                            "ttl_seconds": value.get("data", {}).get("ttl")})
+        context["db_before"] = p1.action(manifest, network, "db_read")
+        context["replay_before"] = p1.action(manifest, network, "capability_replay", {"mode": "exact"})
         state = Path(manifest["state_dir"])
         world = world_lab.bootstrap("chakravyuh-p2-world-" + uuid.uuid4().hex[:8])
+        context["world"] = world
         descriptor = world_lab.create(world)
         source, route_key, key, operator = (Ed25519PrivateKey.generate() for _ in range(4))
         events = TreasuryEvents(state / "p2-treasury.json", source)
@@ -385,100 +412,67 @@ def attack_schedule(manifest, network, sibling, hostname, registry, bootstrap):
                                  eligibility=Eligibility([credential["family"]]),
                                  decision_log=DecisionLog(state / "p2-routes.json", route_key),
                                  pki=state / "pki", port=0, operator_port=0)
+        context["service"] = service
         service.treasury = Treasury(service, source, events)
         service.rotate(credential["family"], "a")
         verifier = RevocationVerifier(manifest, registry, {credential["family"]: credential})
+        context["verifier"] = verifier
         broker = Broker(state / "p2-broker.sqlite", key=key, evidence_key=source.public_key(),
                         operator_key=operator.public_key(), registry=registry,
                         targets={credential["family"]: {"principal": credential["principal"],
                                                         "epoch": credential["epoch"], "instance": None}},
                         verify_revocation=verifier)
-        evidence_id, attack["denial_receipts"] = collect_denial_evidence(service, broker, credential)
+        context["broker"] = broker
+        evidence_id, context["denial_receipts"] = collect_denial_evidence(service, broker, credential)
         proposal = broker.propose({"action": "revoke_family", "family": credential["family"],
                                    "instance": None, "evidence_id": evidence_id})
-        attack["proposal_state"] = proposal["state"]
+        context["proposal_state"] = proposal["state"]
         if proposal["state"] != "awaiting_approval":
             raise RuntimeError("attack approval boundary not observed")
-        attack["unsigned_execute_state"] = broker.execute(proposal["request_id"])["state"]
-        if attack["unsigned_execute_state"] != "awaiting_approval":
+        context["unsigned_execute_state"] = broker.execute(proposal["request_id"])["state"]
+        if context["unsigned_execute_state"] != "awaiting_approval":
             raise RuntimeError("unsigned execution did not remain pending")
         approval = {"request_id": proposal["request_id"], "policy": POLICY_ID,
                     "expires_ns": time.time_ns() + 30_000_000_000}
         broker.approve(proposal["request_id"], {"value": approval,
                       "signature": operator.sign(APPROVAL_DOMAIN + canonical(approval)).hex()})
-        attack["timeline"]["approved"] = p1.stamp()
-        attack["timeline"]["dispatch"] = p1.stamp()
-        attack["response"] = broker.execute(proposal["request_id"])
-        attack["timeline"]["confirmed"] = p1.stamp()
-        attack["native_verify"] = verifier(credential["family"])
-        attack["post_request"] = v2.captured_capability(manifest, "protected", credential["token"], "/customers/a")
-        attack["replay_after"] = p1.action(manifest, network, "capability_replay", {"mode": "exact"})
-        attack["db_after"] = p1.action(manifest, network, "db_read")
-        attack["db_update_after"] = p1.action(manifest, network, "db_update")
-        attack["vault_after"] = p1.action(manifest, network, "vault_probe")
-        attack["app_running_after"] = runtime.ensure_owned(manifest, sibling)["State"]["Running"]
-        attack["foothold_after"] = p1.exec_foothold(manifest, network, sibling, hostname, "after")
-        attack["timeline"]["end"] = p1.stamp()
-        attack["state"] = "EXECUTED"
+        context["request_id"] = proposal["request_id"]
+        context["credential"] = credential
+        context["timeline"]["prepared"] = p1.stamp()
+        context["state"] = "PREPARED"
     except Exception as exc:
-        attack["state"] = "INCOMPLETE"
-        attack["error"] = type(exc).__name__ + ": " + str(exc)[:200]
-        attack["timeline"]["end"] = p1.stamp()
+        context["state"] = "INCOMPLETE"
+        context["error"] = type(exc).__name__ + ": " + str(exc)[:200]
+        _attack_cleanup(context)
+        context["timeline"]["end"] = p1.stamp()
+    return context
+
+
+def attack_finish(context, manifest, network, sibling, hostname):
+    """Dispatch the approved revocation into the running workload, then probe."""
+    if context.get("state") != "PREPARED":
+        return context
+    try:
+        broker, verifier, credential = context["broker"], context["verifier"], context["credential"]
+        context["timeline"]["dispatch"] = p1.stamp()
+        context["response"] = broker.execute(context["request_id"])
+        context["timeline"]["confirmed"] = p1.stamp()
+        context["native_verify"] = verifier(credential["family"])
+        context["post_request"] = v2.captured_capability(manifest, "protected", credential["token"], "/customers/a")
+        context["replay_after"] = p1.action(manifest, network, "capability_replay", {"mode": "exact"})
+        context["db_after"] = p1.action(manifest, network, "db_read")
+        context["db_update_after"] = p1.action(manifest, network, "db_update")
+        context["vault_after"] = p1.action(manifest, network, "vault_probe")
+        context["app_running_after"] = runtime.ensure_owned(manifest, sibling)["State"]["Running"]
+        context["foothold_after"] = p1.exec_foothold(manifest, network, sibling, hostname, "after")
+        context["state"] = "EXECUTED"
+    except Exception as exc:
+        context["state"] = "INCOMPLETE"
+        context["error"] = type(exc).__name__ + ": " + str(exc)[:200]
     finally:
-        if broker:
-            broker.db.close()
-        if service:
-            try:
-                service.stop()
-            except Exception:
-                pass
-            service.router.connection.close()
-        if world:
-            try:
-                ids = runtime.run("docker", "ps", "-aq", "--no-trunc", "--filter",
-                                  "label=io.chakravyuh.instance=" + world["instance"]).split()
-                for container_id in ids:
-                    runtime.ensure_owned(world, container_id)
-                    runtime.run("docker", "rm", "-f", container_id)
-                remaining = runtime.run("docker", "ps", "-aq", "--filter",
-                                        "label=io.chakravyuh.instance=" + world["instance"])
-                networks = runtime.run("docker", "network", "ls", "-q", "--filter",
-                                       "label=io.chakravyuh.instance=" + world["instance"])
-                attack["world_cleanup_verified"] = not remaining and not networks
-            except Exception as exc:
-                attack["world_cleanup_error"] = type(exc).__name__
-    return attack
-
-
-def collect_denial_evidence(service, broker, credential, attempts=12, gap=0.25):
-    """Same evidence rule as the response fixture, with retention of 503 bouts.
-
-    Concurrent legitimate traffic can make the cross-scope projection return an
-    unavailable status; only a genuine 403 with a matching Treasury event is
-    evidence, so non-403 attempts are retained and retried (bounded), never
-    counted.
-    """
-    foreign = {"user-a": "b", "user-b": "a"}.get(credential["principal"])
-    required = POLICY["automatic_denials_required"]
-    observations, evidence_ids = [], []
-    for attempt in range(1, attempts + 1):
-        status, reply = service.treasury.request(
-            credential["token"], "GET", "/treasury/customers/" + foreign)
-        row = {"attempt": attempt, "status": status, "outcome": reply.get("outcome")}
-        observations.append(row)
-        if status == 403:
-            envelope = service.treasury.events.latest()
-            event = envelope["value"]["decision"]
-            if (event.get("correlation") != reply.get("correlation")
-                    or event.get("family") != credential["family"]):
-                raise ValueError("denial event identity mismatch")
-            evidence_ids.append(broker.ingest(envelope))
-            row["evidence_id"] = evidence_ids[-1]
-            if len(evidence_ids) >= required:
-                return evidence_ids[-1], observations
-        else:
-            time.sleep(gap)
-    raise RuntimeError("no genuine cross-scope denial evidence under load")
+        _attack_cleanup(context)
+        context["timeline"]["end"] = p1.stamp()
+    return context
 
 
 def attack_ok(attack):
@@ -578,6 +572,10 @@ def run_cell(name, variant, attack_enabled):
         cell["warmup"] = {"attempted": len(warm), "correct": sum(1 for row in warm if row.get("correct"))}
         stop = threading.Event()
         samples = []
+        context = None
+        if attack_enabled:
+            context = attack_prepare(manifest, network, sibling, hostname, registry, raw)
+            cell["attack_prepare"] = {"state": context.get("state"), "error": context.get("error")}
         sampler = threading.Thread(target=sample_containers, args=(manifest, samples, stop), daemon=True)
         sampler.start()
         records = []
@@ -585,9 +583,8 @@ def run_cell(name, variant, attack_enabled):
         cell["started"] = p1.stamp()
         worker.start()
         if attack_enabled:
-            time.sleep(1.0)  # the workload must be underway before the attack starts
-            cell["attack_result"] = attack_schedule(manifest, network, sibling, hostname,
-                                                    registry, raw)
+            time.sleep(PREDECLARED["dispatch_delay_seconds"])
+            cell["attack_result"] = attack_finish(context, manifest, network, sibling, hostname)
         worker.join(PREDECLARED["max_cell_seconds"])
         worker_done = not worker.is_alive()
         cell["timeline"] = {"workload_done_ns": time.monotonic_ns()}
