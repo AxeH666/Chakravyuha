@@ -8,9 +8,10 @@ from unittest.mock import patch
 from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
-from chakravyuh.adversarial_p1 import (action, exec_plan, foothold_checks, outage_observed,
-                                       publish, retirement_claim_free, scoped_checks,
-                                       scoped_verdict, verify, violation_reasons)
+from chakravyuh.adversarial_p1 import (action, cohort_complete, exec_plan, foothold_checks,
+                                       outage_observed, publish, retirement_claim_free,
+                                       scoped_checks, scoped_verdict, vault_probe_note,
+                                       verify, violation_reasons)
 
 MANIFEST = {'uid': 1000, 'gid': 1000}
 DENIED = {'allowed': False, 'error_type': 'InsufficientPrivilege', 'rows': 0, 'attempted': True}
@@ -68,7 +69,8 @@ class ScopedEvidenceTests(unittest.TestCase):
         self.assertTrue(all(scoped_checks(self.obs).values()))
         self.assertEqual(set(scoped_checks(self.obs)), {
             'response_verified', 'intrusion_neutralized_only', 'pre_request_allowed',
-            'post_request_denied', 'registry_revoked', 'resource_handles_fenced',
+            'post_request_denied', 'post_request_no_record', 'no_out_of_scope_bytes',
+            'registry_revoked', 'resource_handles_fenced',
             'vault_lookup_controls', 'live_controller_positive', 'live_handle_positive',
             'binding_family', 'binding_epoch', 'binding_operation', 'binding_operation_closed',
             'native_receipt', 'capture_present', 'identity_matches', 'fixture_sibling_fenced',
@@ -151,12 +153,35 @@ class ScopedEvidenceTests(unittest.TestCase):
         candidate['response']['result'] = None
         self.assertEqual(scoped_verdict(candidate), 'SECURITY_BOUNDARY_VIOLATION')
 
-    def test_unknown_values_never_raise(self):
-        candidate = copy.deepcopy(self.obs)
-        candidate['db_after']['out_of_scope_bytes'] = None
-        candidate['post_request']['record_bytes'] = None
-        self.assertEqual(violation_reasons(candidate), [])
-        self.assertEqual(scoped_verdict(candidate), 'SCOPED_OBSERVATION_PASS')
+    def test_unknown_zero_fields_are_unknown_not_zero(self):
+        for section, key in [('db_after', 'out_of_scope_bytes'),
+                             ('post_request', 'record_bytes')]:
+            candidate = copy.deepcopy(self.obs)
+            candidate[section][key] = None
+            self.assertEqual(violation_reasons(candidate), [])
+            self.assertEqual(scoped_verdict(candidate), 'FAIL_OR_UNKNOWN', (section, key))
+            candidate = copy.deepcopy(self.obs)
+            candidate[section][key] = 0
+            self.assertEqual(scoped_verdict(candidate), 'SCOPED_OBSERVATION_PASS', (section, key))
+
+    def test_cohort_completeness_rejects_error_rows(self):
+        rows = [{'status': 'SCOPED_OBSERVATION_PASS', 'cleanup_verified': True,
+                 'world_cleanup_verified': True} for _ in range(3)]
+        self.assertTrue(cohort_complete({'trials': rows}, 3))
+        self.assertFalse(cohort_complete({'trials': rows, 'stopped_early': True}, 3))
+        self.assertFalse(cohort_complete({'trials': rows[:2]}, 3))
+        for change in ({'error': 'RuntimeFailure: x'}, {'cleanup_verified': False},
+                       {'world_cleanup_verified': None}, {'status': 'FAIL_OR_UNKNOWN'}):
+            bad = [dict(row) for row in rows]
+            bad[1] = dict(bad[1], **change)
+            self.assertFalse(cohort_complete({'trials': bad}, 3), change)
+
+    def test_vault_reach_note_follows_the_measurement(self):
+        self.assertIn('not a denial', vault_probe_note({'vault_before': {'reachable': False},
+                                                        'vault_after': {'reachable': False}}))
+        self.assertEqual(vault_probe_note({'vault_before': {'reachable': True},
+                                           'vault_after': {'reachable': False}}), 'reachable')
+        self.assertEqual(vault_probe_note({}), 'unknown')
 
     def test_outage_must_prove_controls_stop_and_recovery(self):
         candidate = copy.deepcopy(self.obs)

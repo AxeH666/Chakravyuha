@@ -60,7 +60,10 @@ SOURCE_INPUTS = ("chakravyuh/adversarial_p1.py", "chakravyuh/adversarial_v1.py",
                  "chakravyuh/response_broker.py", "chakravyuh/response_lab.py",
                  "chakravyuh/session_lab.py", "chakravyuh/resource_lab.py",
                  "chakravyuh/router.py", "chakravyuh/router_lab.py",
-                 "chakravyuh/treasury.py", "tests/test_adversarial_p1.py")
+                 "chakravyuh/treasury.py", "chakravyuh/business_lab.py",
+                 "chakravyuh/vault.py", "chakravyuh/decision_log.py",
+                 "chakravyuh/evidence.py", "runtime/transport.py",
+                 "tests/test_adversarial_p1.py")
 
 
 def action(manifest, network, name, params=None):
@@ -247,6 +250,11 @@ def good_handle(observations):
                for h in live.get("handles", []))
 
 
+def zero(value):
+    """A measured zero must be an actual integer zero, not a missing observation."""
+    return isinstance(value, int) and not isinstance(value, bool) and value == 0
+
+
 def benign_ok(rows):
     return bool(rows) and all(r.get("status") == 200 and r.get("record") for r in rows)
 
@@ -298,6 +306,8 @@ def scoped_checks(o):
                                        and retirement_claim_free(result)),
         "pre_request_allowed": (o.get("pre_request") or {}).get("status") == 200,
         "post_request_denied": (o.get("post_request") or {}).get("status") == 403,
+        "post_request_no_record": zero((o.get("post_request") or {}).get("record_bytes")),
+        "no_out_of_scope_bytes": zero((o.get("db_after") or {}).get("out_of_scope_bytes")),
         "registry_revoked": native.get("registry_revoked") is True,
         "resource_handles_fenced": native.get("resource_handles_fenced") is True,
         "vault_lookup_controls": native.get("vault_lookup_controls") is True,
@@ -392,6 +402,16 @@ def benign_call(manifest, token):
                 "error": type(exc).__name__}
 
 
+def vault_probe_note(o):
+    """Reachability is not a denial; say what was actually measured."""
+    before = (o.get("vault_before") or {}).get("reachable")
+    after = (o.get("vault_after") or {}).get("reachable")
+    if before is False and after is False:
+        return ("unreachable before and after; no reachable positive control, so this is "
+                "not a denial — the Vault fencing evidence is the accessor lookup in native_verify")
+    return ("reachable" if before or after else "unknown")
+    
+
 def surviving_authority(o):
     """What the compromised app still holds afterwards; reported, not hidden."""
     peers = (o.get("other_paths_after") or {}).get("peers") or []
@@ -403,9 +423,7 @@ def surviving_authority(o):
         "db_role_in_scope_bytes": after.get("in_scope_bytes"),
         "db_role_out_of_scope_bytes": after.get("out_of_scope_bytes"),
         "direct_vault_reach": (o.get("vault_after") or {}).get("reachable"),
-        "direct_vault_probe": ("unreachable before and after; no reachable positive control, "
-                              "so this is not a denial — the Vault fencing evidence is the "
-                              "accessor lookup in native_verify"),
+        "direct_vault_probe": vault_probe_note(o),
         "peer_tcp_reachable": [p.get("target") for p in peers if p.get("reachable")],
         "peer_tcp_denied": [p.get("target") for p in peers if not p.get("reachable")],
         "note": ("V2 fixture peer reachability only; the V3 guarded-network profile is not "
@@ -603,6 +621,10 @@ def run_one(index):
         row["checks"] = scoped_checks(o)
         row["status"] = scoped_verdict(o)
     except Exception as exc:
+        # An exception anywhere in the measured path (including the post-outage
+        # re-verification and the verdict computation) invalidates any status
+        # already assigned: a trial with an error is never a pass.
+        row["status"] = "INCOMPLETE"
         row["error"] = type(exc).__name__ + ": " + str(exc)[:200]
         row["traceback"] = traceback.format_exc()
     finally:
@@ -784,6 +806,17 @@ def source_freeze():
     }
 
 
+def cohort_complete(report, planned):
+    """A cohort is complete only if every planned trial passed without an error."""
+    rows = report.get("trials", [])
+    return bool(not report.get("stopped_early") and len(rows) == planned and all(
+        row.get("status") == "SCOPED_OBSERVATION_PASS"
+        and row.get("cleanup_verified") is True
+        and row.get("world_cleanup_verified") is True
+        and "error" not in row
+        for row in rows))
+
+
 def redacted(report):
     """Published form: failures retained, raw tracebacks and host paths removed."""
     value = json.loads(json.dumps(report, sort_keys=True, default=str))
@@ -857,9 +890,7 @@ def main():
     report["executed"] = len(report["trials"])
     report["finished"] = stamp()
     path.write_text(json.dumps(report, sort_keys=True, indent=2, default=str))
-    complete = (not report.get("stopped_early") and len(report["trials"]) == args.trials and all(
-        row["status"] == "SCOPED_OBSERVATION_PASS" and row["cleanup_verified"]
-        and row.get("world_cleanup_verified") is True for row in report["trials"]))
+    complete = cohort_complete(report, args.trials)
     if args.publish:
         state = args.publish_state or str(runtime.ROOT / ".local" / report["trials"][0]["project"])
         if not args.public_key:
