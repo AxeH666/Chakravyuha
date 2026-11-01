@@ -5,7 +5,7 @@ has no encrypted resource, Vault or treasury path, so no baseline response
 comparison exists. The measured protected/baseline difference (10.96×/12.90×
 p50/p95) belongs to this synthetic fixture and this 40 rps, 300-request schedule
 only, and the quiet→attack difference (1.04×/0.91×) is not distinguishable from
-the protected cell's own 34–99 ms run-to-run p50 variance; no specific attack
+the protected cell's own 33.06–98.66 ms run-to-run p50 variance; no specific attack
 penalty is claimed. Retained limits: the workload is a reduced demonstration,
 **not** G14's completion/load gate, **not** G16's benchmark and not a capacity
 certification; the two protected cells did not fully achieve the offered 40 rps

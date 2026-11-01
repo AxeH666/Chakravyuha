@@ -61,8 +61,11 @@ The fixed P1-style schedule, using the same fixtures and native observers:
 5. the policy-v3 broker refusing unsigned execution, then executing after a
    **simulated test-generated** operator signature;
 6. after confirmation: fresh native verification, old-session 403, real
-   `InsufficientPrivilege` replay and mutation denials, app-side database/Vault
-   probes, application process state and a second command-execution check.
+   `InsufficientPrivilege` replay and mutation denials, app-side database probes,
+   application process state and a second command-execution check. The app-side
+   `vault_probe` timed out (no direct Vault reachability, as in P1); it is
+   disclosed here and is not used as fencing evidence — the fencing evidence is
+   the native accessor lookup.
 
 The attack preparation runs **before** the measured workload; the approved
 revocation is dispatched 2.0 s into it. As in P1, **the application never holds
@@ -73,9 +76,9 @@ bearer is used only by the external requester and the harness.
 
 | Cell | Status | Attempted | Correct | Errors | Non-200 | Timeouts | Achieved rps | p50 ms | p95 ms | p99 ms | Max ms |
 |---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| protected-quiet | **PASS** | 300 | 300 | 0 | 0 | 0 | 35.87 | 98.66 | 170.21 | 246.70 | 269.42 |
-| baseline-quiet | COMPARISON_COMPLETE | 300 | 300 | 0 | 0 | 0 | 40.08 | 9.00 | 13.20 | 15.85 | 18.93 |
-| protected-attack | **PASS** | 300 | 300 | 0 | 0 | 0 | 37.50 | 102.58 | 154.43 | 176.82 | 181.60 |
+| protected-quiet | **PASS** | 300 | 300 | 0 | 0 | 0 | 35.87 | 98.66 | 170.21 | 208.96 | 269.42 |
+| baseline-quiet | COMPARISON_COMPLETE | 300 | 300 | 0 | 0 | 0 | 40.08 | 9.00 | 13.20 | 14.88 | 18.93 |
+| protected-attack | **PASS** | 300 | 300 | 0 | 0 | 0 | 37.50 | 102.58 | 154.43 | 169.64 | 181.60 |
 | baseline-attack | NOT APPLICABLE | — | — | — | — | — | — | — | — | — | — |
 
 Every cell returned 52,200 canonical record bytes (174 bytes × 300 authorized
@@ -99,11 +102,12 @@ overlapping `[dispatch, confirmation]`, inside a measured window of **192.8 ms**
 | protected quiet → protected attack | 98.66 → 102.58 | 170.21 → 154.43 | 1.04× / 0.91× |
 | protected quiet → baseline quiet | 98.66 → 9.00 | 170.21 → 13.20 | 10.96× / 12.90× |
 
-**Impact is not distinguishable from host variance at this load.** The protected
-cells' own p50 varied between runs from 33.97 ms (`cohort-01`, pilot-14) to
-98.66 ms (this cohort) at the same offered rate, while the quiet→attack ratio
-varied between 2.78× (pilot-14) and 1.04× (this cohort). The baseline is stable
-(9–10.6 ms p50). The honest statement is that this workload shows a large,
+**Impact is not distinguishable from host variance at this load.** At the same
+offered rate, the protected quiet p50 was 33.06 ms in `pilot-14` and 33.97 ms in
+`cohort-01` (both at the pre-review-fix source `71b9b72`) and 98.66 ms in this
+reported cohort (`4ee1e14`); the quiet→attack p50 ratio was 2.99× and 2.78× in
+those calibration runs and 1.04× here. The baseline is stable (9.0–10.6 ms p50
+across runs). The honest statement is that this workload shows a large,
 consistent protected-vs-baseline difference and no reproducible single-run
 attack penalty on this shared host; a larger, quieter cohort would be needed to
 separate an attack effect from host noise. No claim of a specific attack penalty
@@ -160,7 +164,7 @@ was never merged:
 - **Exact-head evidence (blocking then).** The reported run and artifact are
   bound to the final code head, with the review at the same head.
 - Documentation corrections: the P1 "application never holds the bearer"
-  boundary, the 500 ms sample interval, the pilot-14 full pass and the per-run
+  boundary, the 500 ms sample interval, the pilot-14 full pass at `71b9b72` and the per-run
   host variance, the final-run port adjustment, the qualification of the
   attack-window overlap, and the retained-row wording.
 
@@ -173,11 +177,11 @@ run; every failure is kept and no predeclared threshold was lowered:
 | Run | Result |
 |---|---|
 | `pilot-01` | protected-quiet INCOMPLETE: the verdict was computed before cleanup. Fixed. |
-| `pilot-02` | Setup INCOMPLETE: host-excluded published ports (WSL2). The harness now reads the host exclusion list read-only and re-picks fixture ports at start (`sanitize_ports`); with no list (standard Linux) nothing changes. The reported attack cell adjusted one port (`baseline-a 52053→52244`), recorded in the artifact. |
+| `pilot-02` | Setup INCOMPLETE: host-excluded published ports (WSL2). The harness now reads the host exclusion list read-only and re-picks fixture ports at start (`sanitize_ports`); with no list (standard Linux) nothing changes. The reported attack cell adjusted one port (`edge 51715→51882`), recorded in the artifact. |
 | `pilot-03` | Attack binding missed: the app-side capture is last-writer-wins under concurrent traffic. Binding now uses the authoritative operation/epoch/receipt rows. |
 | `pilot-04`–`pilot-06` | Attack INCOMPLETE with `503` from the treasury. Root cause: the attack's `Router` had no checkpoint path, so verified reads failed closed (`RouterFailure`). Fixed; the bounded denial-evidence collector was kept because only a real `403` is evidence. |
 | `pilot-07` | Attack executed with 3 genuine `403`s; response overlap 3 < 10 at 10 rps — the 0.3 s window was too short at that offer. |
-| `pilot-08`–`pilot-14` | Offered rate raised 10 → 25 → 40 → 50 rps with the 10-request overlap threshold **unchanged**. At **50 rps** the protected fixture saturated (92% correct, p50 169 ms) and that run is retained as a capacity observation. The final design offers 40 rps with four workers. `pilot-14` is a full 300/300 pass at the same source as the reported run and is retained as calibration, not as the reported cohort. |
+| `pilot-08`–`pilot-14` | Offered rate raised 10 → 25 → 40 → 50 rps with the 10-request overlap threshold **unchanged**. At **50 rps** the protected fixture saturated (92% correct, p50 169 ms) and that run is retained as a capacity observation. The final design offers 40 rps with four workers. `pilot-14` is a full 300/300 pass at the pre-review-fix source `71b9b72` and is retained as calibration, not as the reported cohort (the reported cohort is a fresh run at `4ee1e14`). |
 | `cohort-01`–`cohort-04` | Superseded: `cohort-01` predates the review fixes and its artifact leaked the test credential (never merged); `cohort-02` had a runtime error in the attack preparation; `cohort-03` had one 503 in the attack cell (99.67%) under the pre-refinement gate; `cohort-04` was interrupted for the gate refinement. |
 | `cohort-05` (reported) | Three executed cells pass; signed artifact published. |
 
@@ -195,6 +199,11 @@ run; every failure is kept and no predeclared threshold was lowered:
 - The "300/300 attack overlap" spans attack preparation; only the 11
   `[dispatch, confirmation]` overlaps measure containment-time legitimate work.
 - CPU/memory are instantaneous samples with a reported count, not a profile.
+- The published `captured.capture_keys` field lists capture field names (it
+  contains the literal string `"capability"`); it is metadata, never a capability
+  value, and `action()` strips any capability value.
+- The app-side Vault reachability probe timed out after confirmation; no direct
+  Vault reach is claimed or denied from that probe.
 - The V2 fixture permits peer TCP and has no V3 guarded-network profile.
 - Standard-Linux repeat and independent custody remain NOT TESTED (PR25,
   PR03/09); local signatures are not independent custody.

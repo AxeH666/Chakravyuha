@@ -67,6 +67,12 @@ publication is authorized.
   ablation has no encrypted resource, Vault accessor or treasury/world path, so
   the P1-style response cannot run there. A baseline response comparison would
   require a different ablation design and is not claimed.
+- **P2 test pinning and metadata follow-ups — OPEN (non-blocking).** The focused
+  suite pins the predeclaration values but not `min_overlap_attack`, the
+  individual 150/150 route mix, or every `SENSITIVE_KEYS` entry; and the published
+  `capture_keys` metadata still lists the literal field name `"capability"` (never
+  a value). Strengthening the tests would change a bound source input and needs a
+  fresh cohort.
 - **P2 CPU/memory profile and host-noise separation — PARTIAL.** Instantaneous
   samples (n = 3–5 per cell) and a shared host mean the attack penalty is not
   separable from run-to-run variance at this load; a quieter dedicated host and a

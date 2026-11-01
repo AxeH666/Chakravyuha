@@ -101,7 +101,7 @@ legitimate requests with 60 overlapping dispatch→confirmation,
 dispatch→confirmation 166.5–220.3 ms, median 182.7). The earlier 10/10 cohorts at `320706f`, `388d5d8` and `3fa2175` and the
 host-blocked 8/10 run at `46870b7` are retained as superseded. The only approval is a
 simulated test signature, never human approval. G08/G12/G14/G16 remain FAIL and
-untested R7 gates are unchanged; P2 has not been started. Merged after independent review PASS at `3bf138c`; the remote and local feature branches were deleted and the remote-tracking reference pruned. See
+untested R7 gates are unchanged. Merged after independent review PASS at `3bf138c`; the remote and local feature branches were deleted and the remote-tracking reference pruned. See
 [the P1 record](docs/adversarial-validation-p1.md).
 
 Adversarial validation P2 (focused revision) — **COMPONENT COHORT PASS (3/3 executed cells at 300/300 correct) AT `4ee1e14`; BLOCKING REVIEW ROUND RESOLVED; RE-REVIEW PENDING; NOT ACCEPTANCE; NOT G14/G16.**
@@ -119,7 +119,7 @@ the 192.8 ms containment window (minimums 20/10). p50/p95 were 98.66/170.21 ms
 (protected quiet), 102.58/154.43 ms (protected attack) and 9.00/13.20 ms
 (baseline quiet); the protected/baseline ratio is 10.96×/12.90×, while the
 quiet→attack difference (1.04×/0.91×) is not distinguishable from the protected
-cell's own 34–99 ms run-to-run p50 variance. Surviving sibling access is
+cell's own 33.06–98.66 ms run-to-run p50 variance. Surviving sibling access is
 unchanged (process running, command execution verified, exactly 830 in-scope
 bytes, zero out-of-scope). The blocking review round found and fixed a published
 test-bearer/CSRF leak (branch rewritten, artifact regenerated), weak pass gates,
