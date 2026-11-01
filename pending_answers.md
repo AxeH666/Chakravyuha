@@ -1,3 +1,21 @@
+## PA-16 — P3 consolidated evidence package authorized, 1 November 2026
+
+**Answered: proceed with P3 (1 November 2026).** The owner directed P3 under the
+approved revision — consolidated report, ATT&CK mapping of genuinely executed
+actions, limitations, reproduction/verification and executive summary — reusing
+the signed V1–P2 evidence without repeating experiments. No security feature,
+requirement relaxation, unapproved tool, paid DRONA call or external publication
+is authorized. After P3 merges the work stops; production hardening, another
+validation programme and public release require a separate decision, and the
+owner will review the complete benchmark first.
+
+**Result.** The signed package verifies the five input artifacts, re-derives the
+cited figures and maps six executed techniques (with ten explicitly not mapped);
+the consolidated report, executive summary and package are in
+`docs/adversarial-validation-p3-report.md`,
+`docs/adversarial-validation-p3-executive-summary.md` and
+`docs/evidence/adversarial-validation-p3-package.json`.
+
 ## PA-15 — P2 legitimate-work impact authorized and executed, 1 November 2026
 
 **Answered: "move ahead" (1 November 2026).** After the P1 report the owner

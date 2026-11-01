@@ -1,4 +1,4 @@
-Adversarial validation V1–V10 — **V1 COMPONENT PASS (one paired trial, two variant runs); V2 COMPONENT COHORT PASS (10/10 pairs) at `ad07527`; V3 COMPONENT COHORT PASS (10/10 pairs, 20/20 runs) at `0bfe76e`; P1 focused revision COMPONENT COHORT PASS (10/10 fresh protected trials) at `72c8273`; P2 focused revision COMPONENT COHORT PASS (3/3 executed cells) at `4ee1e14`; V4–V10 and P3 NOT STARTED**.
+Adversarial validation V1–V10 — **V1 COMPONENT PASS (one paired trial, two variant runs); V2 COMPONENT COHORT PASS (10/10 pairs) at `ad07527`; V3 COMPONENT COHORT PASS (10/10 pairs, 20/20 runs) at `0bfe76e`; P1 focused revision COMPONENT COHORT PASS (10/10 fresh protected trials) at `72c8273`; P2 focused revision COMPONENT COHORT PASS (3/3 executed cells) at `4ee1e14`; P3 consolidated package built; V4–V10 and production hardening NOT STARTED**.
 The owner-approved programme in `docs/adversarial-validation-plan.md` completed
 V1 (test-only vulnerable sibling and paired foothold) at `ca78c0c`; V2 extends
 that sibling for the encrypted/Vault path and ran the paired F1/F3/F4/F5/F6
@@ -79,8 +79,15 @@ publication is authorized.
   separable from run-to-run variance at this load; a quieter dedicated host and a
   continuous profile would be needed. Affects only the impact detail, not the
   pass gates.
-- **P3 not started.** The owner has not yet authorized the traceability and
-  reproduction package; it remains the next component after P2 is merged.
+- **P3 independent reproduction — NOT TESTED.** The package was not replayed by
+  an independent runner from a fresh checkout; independent review of the pushed
+  head was performed instead. Prerequisite: an independently controlled runner
+  (PR25/PR03/09 remain unavailable).
+- **P3 external publication — NOT AUTHORIZED.** The report and package are a
+  draft; publication requires a separate owner decision.
+- **Production hardening and further validation programmes — NOT STARTED.**
+  Deliberately out of scope for this revision; the owner will review the complete
+  benchmark before deciding next steps.
 
 - **V2 standard-Linux repeat and independent custody — NOT TESTED / BLOCKED.** V2
   ran on this WSL2/Docker Desktop host. Repeating the 10-pair cohort on an
