@@ -475,6 +475,36 @@ def attack_finish(context, manifest, network, sibling, hostname):
     return context
 
 
+def collect_denial_evidence(service, broker, credential, attempts=12, gap=0.25):
+    """Same evidence rule as the response fixture, retaining non-403 attempts.
+
+    Only a genuine 403 with a matching Treasury event is ingested; unavailable
+    or other statuses are recorded and retried (bounded) and are never counted
+    as evidence.
+    """
+    foreign = {"user-a": "b", "user-b": "a"}.get(credential["principal"])
+    required = POLICY["automatic_denials_required"]
+    observations, evidence_ids = [], []
+    for attempt in range(1, attempts + 1):
+        status, reply = service.treasury.request(
+            credential["token"], "GET", "/treasury/customers/" + foreign)
+        row = {"attempt": attempt, "status": status, "outcome": reply.get("outcome")}
+        observations.append(row)
+        if status == 403:
+            envelope = service.treasury.events.latest()
+            event = envelope["value"]["decision"]
+            if (event.get("correlation") != reply.get("correlation")
+                    or event.get("family") != credential["family"]):
+                raise ValueError("denial event identity mismatch")
+            evidence_ids.append(broker.ingest(envelope))
+            row["evidence_id"] = evidence_ids[-1]
+            if len(evidence_ids) >= required:
+                return evidence_ids[-1], observations
+        else:
+            time.sleep(gap)
+    raise RuntimeError("no genuine cross-scope denial evidence under load")
+
+
 def attack_ok(attack):
     response = attack.get("response") or {}
     native = attack.get("native_verify") or {}
