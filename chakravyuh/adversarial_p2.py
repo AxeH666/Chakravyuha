@@ -420,7 +420,7 @@ def attack_prepare(manifest, network, sibling, hostname, registry, bootstrap):
         state["world"] = world
         descriptor = world_lab.create(world)
         source, route_key, key, operator = (Ed25519PrivateKey.generate() for _ in range(4))
-        events = TreasuryEvents(state / "p2-treasury.json", source)
+        events = TreasuryEvents(path / "p2-treasury.json", source)
         service = RoutingService(auth_manifest=manifest, registry=registry,
                                  worlds={"a": (world, descriptor)},
                                  router=Router(path / "p2-routes.sqlite", route_key,
