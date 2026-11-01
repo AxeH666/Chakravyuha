@@ -1,9 +1,10 @@
 # P1 — active compromise and containment (focused revision)
 
-**Status: component cohort PASS for its scoped claim — 10/10 fresh protected
-trials at source revision `72c8273`; independent review of `9b0a3ba` BLOCKED on
-two gate defects (fixed at `46870b7`) and a later fail-open was closed at
-`72c8273`; re-review at the final head PENDING.** 1 November 2026. Retained clean
+**Status: MERGED (PR #69, merge commit `cae64fa`); component cohort PASS for its
+scoped claim — 10/10 fresh protected trials at source revision `72c8273` at the
+approved head `3bf138c`; independent review PASSED at `3bf138c` after the B-2/B-3
+gate fixes (`46870b7`) and the fail-open fix (`72c8273`); the final docs-only
+commit `23599e9` was verified bound-input-identical before merge.** 1 November 2026. Retained clean
 run: `tracked_source_clean: true`, `untracked_count: 1` (the owner's
 `priorities.md`), planned 10 executed 10, one retained second-attempt setup,
 cleanup verified 10/10, world cleanup 10/10. The signed artifact verifies and records the exact

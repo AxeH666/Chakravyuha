@@ -75,7 +75,7 @@ bounded timeouts on this WSL2 kernel with native reject counters; standard Linux
 remains NOT TESTED. 18/20 setups were first-try, 2/20 second-try with retained
 setup-only errors. No product control, threshold, Vault guarantee or R7 gate
 changes. See [the V3 record](docs/adversarial-validation-v3.md).
-Adversarial validation P1 (focused revision) — **COMPONENT COHORT PASS (10/10 fresh protected trials) AT `72c8273`; B-2/B-3 FIXED AND FAIL-OPEN CLOSED; FINAL-HEAD RE-REVIEW PENDING; NOT ACCEPTANCE; ORIGINAL INTEGRATED P1 REMAINS NOT TESTED.**
+Adversarial validation P1 (focused revision) — **MERGED (PR #69, `cae64fa`); COMPONENT COHORT PASS (10/10 fresh protected trials) AT `72c8273`; INDEPENDENT REVIEW PASS AT `3bf138c`; NOT ACCEPTANCE; ORIGINAL INTEGRATED P1 REMAINS NOT TESTED.**
 The owner approved the [reduced P1–P3 revision](docs/adversarial-validation-poc-revision.md)
 and required a genuine V1 `/lab/exec` foothold per trial with native identity
 correlation, a report before P2, and no P2 work without a decision. Every trial
@@ -101,7 +101,7 @@ legitimate requests with 60 overlapping dispatch→confirmation,
 dispatch→confirmation 166.5–220.3 ms, median 182.7). The earlier 10/10 cohorts at `320706f`, `388d5d8` and `3fa2175` and the
 host-blocked 8/10 run at `46870b7` are retained as superseded. The only approval is a
 simulated test signature, never human approval. G08/G12/G14/G16 remain FAIL and
-untested R7 gates are unchanged; P2 has not been started. See
+untested R7 gates are unchanged; P2 has not been started. Merged after independent review PASS at `3bf138c`; the remote and local feature branches were deleted and the remote-tracking reference pruned. See
 [the P1 record](docs/adversarial-validation-p1.md).
 
 R4 corrected full resource rerun — **FAIL 83/85** at `95b776f`, 12,000

@@ -6,8 +6,8 @@ succeeded. The unchanged 10-trial cohort then ran `10/10` at `388d5d8`, and
 after the review closed a fail-open in the harness gate the strict cohort re-ran
 **10/10 `SCOPED_OBSERVATION_PASS`** at `72c8273` with a verified signed artifact.
 The B-1 verification set was executed and retained. Independent re-review at the
-final head after the fail-open fix is pending; merge and branch cleanup are the
-remaining steps, and P2 still requires the owner's separate decision.
+final head passed; the component merged as `cae64fa` and the feature branch was
+deleted. P2 still requires the owner's separate decision.
 
 **Original entry (kept for history).** P1 reached 8/10 `SCOPED_OBSERVATION_PASS` at `46870b7`; trial 9 failed
 **setup** (not measurement) because the host Docker engine could no longer mount
