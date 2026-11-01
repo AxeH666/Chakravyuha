@@ -79,10 +79,12 @@ publication is authorized.
   separable from run-to-run variance at this load; a quieter dedicated host and a
   continuous profile would be needed. Affects only the impact detail, not the
   pass gates.
-- **P3 independent review and merge — PENDING.** The package was hardened after a
-  blocking review round (case-to-evidence fields, input cross-checks, report
-  corrections, valid reproduction command); re-review at the exact pushed head,
-  merge and branch cleanup remain. P3 reproduction remains NOT TESTED.
+- **P3 independent review and merge — COMPLETED 1 November 2026.** Five review
+  rounds were resolved (credential leak in an earlier artifact, weak gates,
+  invalid reproduction command, missing hash cross-check, report/artifact
+  mismatches, fail-open positive controls, byte/source-revision misattributions).
+  The final head `7ffb939` passed; merged as `9b51887` and the branch was deleted.
+  P3 independent reproduction remains NOT TESTED.
 - **P3 independent reproduction — NOT TESTED.** The package was not replayed by
   an independent runner from a fresh checkout; independent review of the pushed
   head was performed instead. Prerequisite: an independently controlled runner

@@ -1,6 +1,6 @@
 # P3 — consolidated technical report and evidence package
 
-**Status: draft package under independent review at source `899fd4c`; nothing published externally.**
+**Status: MERGED (PR #71, merge commit `9b51887`); consolidated package at source `899fd4c`; independent review PASSED at `7ffb939`; nothing published externally.**
 1 November 2026. This report consolidates the signed V1, V2, V3, P1 and P2
 artifacts into one traceable claim-to-evidence record. It repeats no experiment:
 it verifies the committed artifacts and re-derives the numbers the report cites.

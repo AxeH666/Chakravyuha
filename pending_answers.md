@@ -14,9 +14,12 @@ cited figures and maps six executed techniques (with ten explicitly not mapped);
 the consolidated report, executive summary and package are in
 `docs/adversarial-validation-p3-report.md`,
 `docs/adversarial-validation-p3-executive-summary.md` and
-`docs/evidence/adversarial-validation-p3-package.json`. A first review round
-blocked on report/artifact mismatches and a non-existent consistency check; those
-were corrected before the re-review.
+`docs/evidence/adversarial-validation-p3-package.json`. Five review rounds were
+resolved (credential leak in an earlier artifact, weak gates, invalid reproduction
+command, missing hash cross-check, report/artifact mismatches, fail-open positive
+controls, byte/source-revision misattributions); the final head passed and the
+component merged as `9b51887`. The work now stops: production hardening, another
+validation programme and public release require a new owner decision.
 
 ## PA-15 — P2 legitimate-work impact authorized and executed, 1 November 2026
 
