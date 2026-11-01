@@ -6,7 +6,7 @@ forward every retained limitation: the compromised application keeps running and
 keeps its separate database authority; the original integrated
 identity-to-stopped-target requirement is NOT TESTED; the protected p95 is ≈12.9×
 the matched baseline in the quiet workload; the baseline-under-attack cell was
-not executed; the V2 copied-leaf window is accepted exposure, not a G08 pass;
+not executed; the V2 minted-family-leaf window is accepted exposure (the exact copied-from-operation leaf is NOT TESTED), not a G08 pass;
 G08/G12/G14/G16 remain FAIL and eight R7 gates remain NOT TESTED, including G01,
 G11 and G20; standard-Linux validation, independent custody and live-provider
 DRONA remain NOT TESTED/BLOCKED. Local signatures are integrity under a local

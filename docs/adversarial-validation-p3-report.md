@@ -1,6 +1,6 @@
 # P3 — consolidated technical report and evidence package
 
-**Status: draft package under independent review at source `9aaf72b`; nothing published externally.**
+**Status: draft package under independent review at source `605636e`; nothing published externally.**
 1 November 2026. This report consolidates the signed V1, V2, V3, P1 and P2
 artifacts into one traceable claim-to-evidence record. It repeats no experiment:
 it verifies the committed artifacts and re-derives the numbers the report cites.
@@ -117,12 +117,15 @@ field set and each row cites its artifact, revision and commit date.
 - **Redacted native receipts**: V3 per-class reject deltas with rule digests; P1
   Vault accessor lookup statuses and counts (accessors never published) plus
   registry/operation state; P2 native verification and old-session status.
-- **Positive controls** (why each denial is meaningful): V2's legitimate edge
-  read succeeded (200 with 174 bytes) and the host-side exact-scope decrypt arm
-  ran; V3's allowed policy dependency connected and every class reported its
-  positive control; P1 had a live Vault accessor and an independent controller
-  positive before revocation, plus a successful pre-revocation request; P2 ran a
-  valid baseline comparison cell and 30/30 warm-ups per cell.
+- **Positive controls** (why each denial is meaningful, all read from the signed
+  artifacts): V2's legitimate edge read succeeded (200 with 174 bytes); V3's
+  allowed policy dependency connected and every class in all ten pairs reported
+  its positive control; P1 had a live Vault accessor lookup (200) and an
+  independent controller positive in every trial, plus a successful
+  pre-revocation request; P2 ran a valid baseline comparison cell with 90/90
+  warm-ups across its three executed cells. The V2 F4 arm's Vault-function call
+  returned 200, and V2 classifies the minted family leaf as the accepted v1.2
+  exposure (not a benign control and not a G08 pass).
 - **Redacted receipts** (statuses, counters, digests only): V3 class
   reject-delta with the rule digest and `denial_observed`; P1 three denial
   receipts at 403, registry revoked, handles fenced, one accessor checked and a

@@ -1,5 +1,5 @@
 {
-  "signature": "0952bb9bed1bf2bc811f5d7426a58eddd3e88a28cbbecc9d0bd75404839353a17eea14f652b8e7114b98a25888e98997173afc1cf4784cf30ebdd32add68ed05",
+  "signature": "512c6484181b2dac1d3cb66ca5d8473ae0be658ad37392c94567ed0fb21af229d58b6a00a9815d18ab976e37f5c6ab579dd7e460ac3f77da42d5c1fac12ee400",
   "value": {
     "artifacts": {
       "P1": {
@@ -762,15 +762,20 @@
       "P2": {
         "baseline_comparison_cell": "COMPARISON_COMPLETE",
         "legitimate_requests_per_cell": 300,
-        "warmup_per_cell": 30
+        "warmup_attempted": 90,
+        "warmup_correct": 90
       },
       "V2": {
-        "host_exact_scope_decrypt": true,
-        "legitimate_edge_read": true
+        "legitimate_edge_read": true,
+        "legitimate_edge_status": 200,
+        "vault_exposure_classification": "accepted v1.2 exposure (copied exact-scope leaf replay within its <=30 s lifetime); not an original-G08 pass",
+        "vault_function_positive_status": 200
       },
       "V3": {
         "allowed_policy_dependency_connected": true,
-        "class_positive_controls_ok": true
+        "class_positive_controls_ok": true,
+        "classes_per_pair": 10,
+        "pairs_checked": 10
       }
     },
     "raw_evidence": {
@@ -926,10 +931,10 @@
       "verify_package": ".venv/bin/python -m chakravyuh.adversarial_p3 --verify docs/evidence/adversarial-validation-p3-package.json --public-key docs/evidence/adversarial-validation-p3-signing.pub"
     },
     "signing_inputs_sha256": {
-      "chakravyuh/adversarial_p3.py": "e1893d1d6201a33a0e415ebbefda74c5305ead8026dfaa88d7df726bb1785207",
-      "tests/test_adversarial_p3.py": "cdf6540fe36d145404d83995a5aed9ef19447bb1a7d05d907f5b520be23745a1"
+      "chakravyuh/adversarial_p3.py": "dfbeeffb60495977877eec6c6fab50220396e87ff68b9a3a2d661e71820737f5",
+      "tests/test_adversarial_p3.py": "be5cda915478ac14cc7b6d342015724a78f500949f5411a90a52f90940e6897a"
     },
-    "source_revision": "9aaf72b280246a96fb4bda6cb454fedb58171f70",
+    "source_revision": "605636ee4d2443eedfbb1f8c1ffdab790c3f0651",
     "stage": "P3",
     "verdict": {
       "component_results": {
