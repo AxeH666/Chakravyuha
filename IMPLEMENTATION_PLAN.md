@@ -98,8 +98,8 @@ latent fail-open (an erroring trial could retain a PASS status; a missing zero
 field could count as zero) the strict cohort re-ran 10/10 at `72c8273` (9/10
 first-attempt setups, one retained second attempt, cleanup 10/10, 130/130
 legitimate requests with 60 overlapping dispatch→confirmation,
-dispatch→confirmation 166.5–220.3 ms, median 182.7). The earlier 10/10 cohorts at `320706f` and `3fa2175` and the host-blocked
-8/10 run at `46870b7` are retained as superseded. The only approval is a
+dispatch→confirmation 166.5–220.3 ms, median 182.7). The earlier 10/10 cohorts at `320706f`, `388d5d8` and `3fa2175` and the
+host-blocked 8/10 run at `46870b7` are retained as superseded. The only approval is a
 simulated test signature, never human approval. G08/G12/G14/G16 remain FAIL and
 untested R7 gates are unchanged; P2 has not been started. See
 [the P1 record](docs/adversarial-validation-p1.md).

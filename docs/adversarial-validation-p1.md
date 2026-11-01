@@ -15,7 +15,7 @@ requirement remains NOT TESTED**.
 P1 was reported before any P2 work: **P2 has not been started** and the owner
 decides whether P2 needs adjustment. This run also completes the verification
 set that the independent review required (B-1); the output is retained in
-`.local/p1-revocation/verification-cohort-04.txt`.
+`.local/p1-revocation/verification-cohort-05.txt`.
 
 P1 follows the owner-approved [focused revision](adversarial-validation-poc-revision.md)
 of the remaining work. It does not change the locked specification, its
@@ -93,7 +93,7 @@ gate defects (no false claim was found; the retained cohort data was consistent)
   requiring the case's own positive controls, verified stop and verified
   recovery.
 
-The same review later found a latent fail-open: an exception after the status was
+The re-review of `2e42d07` then found a latent fail-open: an exception after the status was
 assigned (post-outage re-verification or verdict computation) left a PASS status
 on an erroring trial, and a missing `record_bytes`/`out_of_scope_bytes` counted
 as zero. Closed at `72c8273`: any measured-path exception resets the trial to

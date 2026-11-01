@@ -35,7 +35,15 @@ publication is authorized.
 - **P1 setup-failure stderr — NOT RETAINED.** The shared runtime helper
   deliberately suppresses compose stderr. Setup failures are retained with their
   generic error and project identity, and the cause class was reproduced manually
-  (WSL2 host-port reservation); per-attempt stderr is not captured.
+  (a WSL2 host-port reservation, and a host engine `no space left on device` that
+  blocked the superseded `cohort-03`); per-attempt stderr is not captured.
+- **P1 harness follow-ups (non-blocking, code-only, each needs a fresh cohort).**
+  (a) `main` dereferences the first trial's project before the completeness check,
+  so an all-setup-failed `--publish` run would raise instead of exiting 1 (no
+  artifact is written either way); (b) a trial's pre-exception `checks` can remain
+  beside an `INCOMPLETE` status on the exception path (status governs and the
+  completeness gate rejects it). Neither affects the retained cohort or any
+  claim; fixing them requires a new head, cohort and review.
 - **P1 fixed-gate cohort re-run — COMPLETED 1 November 2026.** The owner
   restarted Docker Desktop from Windows after the host engine failed during
   `cohort-03`; the unchanged 10-trial cohort then ran 10/10 at `388d5d8` and the
