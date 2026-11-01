@@ -25,6 +25,7 @@ import json
 import os
 import re
 import statistics
+from concurrent.futures import ThreadPoolExecutor
 import threading
 import time
 import traceback
@@ -56,11 +57,15 @@ PREDECLARED = {
     "measured_requests_per_cell": 300,
     "warmup_requests_per_cell": 30,
     "route_mix": {"customer_a": 150, "customer_b": 150},
-    "offered_interval_ms": 100,
+    "offered_interval_ms": 40,
+    "workers": 2,
     "request_timeout_seconds": 4,
     "min_correct_rate": 0.99,
     "min_overlap_attack": 20,
     "min_overlap_response": 10,
+    "response_window_note": ("dispatch->confirmation is ~0.2-0.5 s; at the predeclared "
+                             "25 rps offered rate with two workers the window contains "
+                             "enough in-flight legitimate requests to measure"),
     "cpu_sample_interval_ms": 500,
     "max_cell_seconds": 180,
     "baseline_attack_supported": False,
@@ -196,31 +201,36 @@ def one_request(manifest, variant, route, token, expected, deadline_ns):
 
 
 def workload(manifest, variant, tokens, records, stop):
-    """Offered schedule: one attempt every PREDECLARED['offered_interval_ms']."""
-    routes = []
+    """Offered schedule: one attempt every PREDECLARED['offered_interval_ms'].
+
+    ``workers`` bounded client threads issue the fixed schedule; every attempt is
+    recorded once and nothing is retried.
+    """
     mix = PREDECLARED["route_mix"]
-    for route in ROUTES:
-        routes += [route] * mix[route]
     order = []
-    while len(order) < len(routes):
+    while len(order) < sum(mix.values()):
         for route in ROUTES:
-            if len(order) < len(routes):
+            if len(order) < sum(mix.values()):
                 order.append(route)
     oracle_records = oracle(manifest)
     deadline_ns = PREDECLARED["request_timeout_seconds"] * 1_000_000_000
     interval = PREDECLARED["offered_interval_ms"] / 1000
     started = time.monotonic()
-    for index, route in enumerate(order):
-        if stop.is_set():
-            break
-        due = started + index * interval
-        now = time.monotonic()
-        if now < due:
-            time.sleep(min(due - now, 0.05))
-            while time.monotonic() < due and not stop.is_set():
-                time.sleep(min(due - time.monotonic() if due > time.monotonic() else 0, 0.02))
-        records.append(one_request(manifest, variant, route, tokens[route],
-                                   oracle_records["customer_" + route[-1]], deadline_ns))
+    with ThreadPoolExecutor(max_workers=PREDECLARED["workers"]) as pool:
+        futures = []
+        for index, route in enumerate(order):
+            if stop.is_set():
+                break
+            due = started + index * interval
+            while not stop.is_set():
+                remaining = due - time.monotonic()
+                if remaining <= 0:
+                    break
+                time.sleep(min(remaining, 0.02))
+            futures.append(pool.submit(one_request, manifest, variant, route, tokens[route],
+                                       oracle_records["customer_" + route[-1]], deadline_ns))
+        for future in futures:
+            records.append(future.result())
     records.append({"workload_done_ns": time.monotonic_ns()})
 
 
