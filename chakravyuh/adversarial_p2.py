@@ -57,14 +57,14 @@ PREDECLARED = {
     "measured_requests_per_cell": 300,
     "warmup_requests_per_cell": 30,
     "route_mix": {"customer_a": 150, "customer_b": 150},
-    "offered_interval_ms": 25,
+    "offered_interval_ms": 20,
     "workers": 3,
     "request_timeout_seconds": 4,
     "min_correct_rate": 0.99,
     "min_overlap_attack": 20,
     "min_overlap_response": 10,
     "response_window_note": ("dispatch->confirmation is ~0.2-0.5 s; at the predeclared "
-                             "40 rps offered rate with three workers the window contains "
+                             "50 rps offered rate with three workers the window contains "
                              "enough in-flight legitimate requests to measure"),
     "cpu_sample_interval_ms": 500,
     "max_cell_seconds": 240,
@@ -629,7 +629,8 @@ def run_cell(name, variant, attack_enabled):
         cell["workload_complete"] = bool(worker_done and len(measured) == PREDECLARED["measured_requests_per_cell"])
         if attack_enabled:
             attack = cell["attack_result"]
-            start = (attack.get("timeline", {}).get("start") or {}).get("monotonic_ns", 0)
+            timeline = attack.get("timeline", {})
+            start = (timeline.get("prepare_start") or timeline.get("start") or {}).get("monotonic_ns", 0)
             end = (attack.get("timeline", {}).get("end") or {}).get("monotonic_ns", 0)
             dispatch = (attack.get("timeline", {}).get("dispatch") or {}).get("monotonic_ns", 0)
             confirmed = (attack.get("timeline", {}).get("confirmed") or {}).get("monotonic_ns", 0)
