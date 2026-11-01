@@ -56,7 +56,7 @@ class PredeclarationTests(unittest.TestCase):
         self.assertEqual(sum(p2.PREDECLARED['route_mix'].values()), 300)
         self.assertEqual(p2.PREDECLARED['min_correct_rate'], 0.99)
         self.assertEqual(p2.PREDECLARED['min_overlap_response'], 10)
-        self.assertGreaterEqual(p2.PREDECLARED['workers'], 2)
+        self.assertGreaterEqual(p2.PREDECLARED['workers'], 6)
         self.assertLessEqual(p2.PREDECLARED['offered_interval_ms'], 50)
         self.assertGreater(p2.PREDECLARED['dispatch_delay_seconds'], 0)
         self.assertFalse(p2.PREDECLARED['baseline_attack_supported'])

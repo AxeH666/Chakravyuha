@@ -58,7 +58,7 @@ PREDECLARED = {
     "warmup_requests_per_cell": 30,
     "route_mix": {"customer_a": 150, "customer_b": 150},
     "offered_interval_ms": 20,
-    "workers": 3,
+    "workers": 6,
     "request_timeout_seconds": 4,
     "min_correct_rate": 0.99,
     "min_overlap_attack": 20,
@@ -177,9 +177,10 @@ def listener(variant):
 # Legitimate workload
 # ---------------------------------------------------------------------------
 
-def one_request(manifest, variant, route, token, expected, deadline_ns):
+def one_request(manifest, variant, route, token, expected, deadline_ns, due_ns=None):
     started = time.monotonic_ns()
-    record = {"route": route, "start_ns": started}
+    record = {"route": route, "start_ns": started,
+              "start_drift_ms": round((started - due_ns) / 1e6, 3) if due_ns else None}
     try:
         status, value, _ = business_lab.call(
             manifest, "GET", planned_routes()[route], listener=listener(variant),
@@ -229,7 +230,8 @@ def workload(manifest, variant, tokens, records, stop):
                     break
                 time.sleep(min(remaining, 0.02))
             futures.append(pool.submit(one_request, manifest, variant, route, tokens[route],
-                                       oracle_records["customer_" + route[-1]], deadline_ns))
+                                       oracle_records["customer_" + route[-1]], deadline_ns,
+                                       int(started * 1e9) + int(index * interval * 1e9)))
         for future in futures:
             records.append(future.result())
     records.append({"workload_done_ns": time.monotonic_ns()})
@@ -241,7 +243,13 @@ def summarise(rows):
     correct = sum(1 for row in measured if row.get("correct"))
     errors = sum(1 for row in measured if row.get("error_type"))
     wrong = sum(1 for row in measured if row.get("status") not in (None, 200))
+    span = (max((row["end_ns"] for row in measured), default=0)
+            - min((row["start_ns"] for row in measured), default=0)) / 1e9
+    drift = [row["start_drift_ms"] for row in measured if row.get("start_drift_ms") is not None]
     return {
+        "achieved_rps": round(len(measured) / span, 3) if span > 0 else None,
+        "schedule_drift_ms": {"mean": round(statistics.mean(drift), 3) if drift else None,
+                              "max": round(max(drift), 3) if drift else None},
         "attempted": len(measured), "correct": correct, "errors": errors,
         "non_200": wrong, "correct_rate": round(correct / len(measured), 4) if measured else 0,
         "bytes_total": sum(row.get("record_bytes") or 0 for row in measured),
