@@ -84,6 +84,67 @@ SOURCE_INPUTS = ("chakravyuh/adversarial_p2.py", "chakravyuh/adversarial_p1.py",
                  "chakravyuh/router_lab.py", "chakravyuh/treasury.py",
                  "tests/test_adversarial_p2.py")
 ROUTES = ("customer_a", "customer_b")
+NETSH = "/mnt/c/Windows/System32/netsh.exe"
+
+
+def excluded_port_ranges():
+    """Windows host port exclusions that break WSL2 published ports (read-only).
+
+    Absent or failing (for example on standard Linux) means no exclusions are
+    applied. This only re-picks fixture host ports; nothing about the workload,
+    enforcement or evidence changes.
+    """
+    try:
+        output = runtime.run(NETSH, "int", "ipv4", "show", "excludedportrange",
+                             "protocol=tcp", timeout=20)
+    except Exception:
+        return []
+    ranges = []
+    for line in output.splitlines():
+        match = re.match(r"^\s*(\d+)\s+(\d+)\s*\*?\s*$", line)
+        if match:
+            ranges.append((int(match.group(1)), int(match.group(2))))
+    return ranges
+
+
+def sanitize_ports(manifest):
+    """Move fixture host ports out of host-excluded ranges before any start."""
+    ranges = excluded_port_ranges()
+    if not ranges:
+        return []
+    used = set()
+    changed = []
+
+    def allowed(port):
+        return not any(low <= port <= high for low, high in ranges)
+
+    def pick(port):
+        candidate = port
+        while True:
+            candidate = candidate + 1 if candidate < 65535 else 33000
+            if candidate in used or not allowed(candidate):
+                continue
+            used.add(candidate)
+            return candidate
+
+    for key, port in list(manifest["ports"].items()):
+        if allowed(port):
+            used.add(port)
+        else:
+            manifest["ports"][key] = pick(port)
+            changed.append({"field": "ports." + key, "from": port, "to": manifest["ports"][key]})
+    for field in ("session_port", "vault_port"):
+        port = manifest.get(field)
+        if isinstance(port, int):
+            if allowed(port):
+                used.add(port)
+            else:
+                manifest[field] = pick(port)
+                changed.append({"field": field, "from": port, "to": manifest[field]})
+    if changed:
+        state = Path(manifest["state_dir"])
+        (state / "manifest.json").write_text(json.dumps(manifest))
+    return changed
 
 
 def planned_routes():
@@ -410,10 +471,12 @@ def run_cell(name, variant, attack_enabled):
             try:
                 if variant == "protected":
                     manifest = resource_lab.bootstrap(project)
+                    cell["port_adjustments"] = sanitize_ports(manifest)
                     resource_lab.prepare(manifest)
                     resource_lab.start(manifest)
                 else:
                     manifest = business_lab.bootstrap(project)
+                    cell["port_adjustments"] = sanitize_ports(manifest)
                     business_lab.start(manifest)
                 manifest["variant"] = variant
                 cell.update(project=project, instance=manifest["instance"], setup_attempts=attempt)
