@@ -17,6 +17,7 @@
 | `docs/adversarial-validation-v3.md` | V3 F2/F7 network, lateral, decoy-aware direct-core and DRONA-offline validation against the guarded protected deployment and matched baseline |
 | `docs/adversarial-validation-poc-revision.md` | Owner-approved P1–P3 revision after V3: reduced components, execution rules, pass conditions and claim limits; does not change locked v1.0 or R7 results |
 | `docs/adversarial-validation-p1.md` | P1 active-compromise revocation: genuine V1 foothold, app-used one-use capability, native revocation/fencing evidence, surviving authority, Vault-outage unknown and retained diagnostics |
+| `docs/adversarial-validation-p2.md` | P2 predeclared four-cell legitimate-work impact: 300-request quiet/attack cells with retained rows, overlap counts, protected-vs-baseline and quiet-vs-attack latency, retained calibration failures and limits |
 | `AGENTS.md` and the two v1.0 specification files | Binding source documents; do not silently edit or weaken |
 | `CHAKRAVYUH_Execution_Amendment_v1.1.md` | EA-01 owner authorization to continue with documented limitations; does not alter v1.0 test targets |
 | `IMPLEMENTATION_PLAN.md` | Component sequence, current implementation/review/test ledger and architecture; update with each PR |

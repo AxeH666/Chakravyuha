@@ -104,6 +104,32 @@ simulated test signature, never human approval. G08/G12/G14/G16 remain FAIL and
 untested R7 gates are unchanged; P2 has not been started. Merged after independent review PASS at `3bf138c`; the remote and local feature branches were deleted and the remote-tracking reference pruned. See
 [the P1 record](docs/adversarial-validation-p1.md).
 
+Adversarial validation P2 (focused revision) — **COMPONENT COHORT PASS (3/3 executed cells at 300/300 correct) AT `4ee1e14`; BLOCKING REVIEW ROUND RESOLVED; RE-REVIEW PENDING; NOT ACCEPTANCE; NOT G14/G16.**
+P2 ran the predeclared four-cell legitimate-work cohort after the P1 merge. Three
+cells executed; the ablation attack cell is `NOT APPLICABLE` because the matched
+V2 baseline has no encrypted/Vault/treasury path, so the comparison is restricted
+and no baseline response capability is claimed. Each executed cell used a fresh
+deployment, 30 retained warm-up requests and 300 measured requests (150
+`/customers/a`, 150 `/customers/b`) offered at 40 rps with four bounded clients;
+per-request rows are retained. protected-quiet and protected-attack each
+completed **300/300** correct (100% ≥ 99%) with zero errors, non-200 or timeouts
+and verified cleanup; the attack cell dispatched the signed P1-style revocation
+into the workload with 300 requests inside the attack window and **11** inside
+the 192.8 ms containment window (minimums 20/10). p50/p95 were 98.66/170.21 ms
+(protected quiet), 102.58/154.43 ms (protected attack) and 9.00/13.20 ms
+(baseline quiet); the protected/baseline ratio is 10.96×/12.90×, while the
+quiet→attack difference (1.04×/0.91×) is not distinguishable from the protected
+cell's own 34–99 ms run-to-run p50 variance. Surviving sibling access is
+unchanged (process running, command execution verified, exactly 830 in-scope
+bytes, zero out-of-scope). The blocking review round found and fixed a published
+test-bearer/CSRF leak (branch rewritten, artifact regenerated), weak pass gates,
+an unenforced cell timeout and missing per-request evidence. Retained calibration
+failures include the host-excluded-port workaround, the last-writer capture
+binding, a missing routing checkpoint that made the treasury return 503, and a
+50-rps offer that saturated the fixture (92% correct). This reduced workload is
+**not G14 or G16** and not a capacity certification; P3 has not been started. See
+[the P2 record](docs/adversarial-validation-p2.md).
+
 R4 corrected full resource rerun — **FAIL 83/85** at `95b776f`, 12,000
 completed benchmark requests. A verified live-handle outage returned
 503/unknown without a success claim; one protected customer update returned
