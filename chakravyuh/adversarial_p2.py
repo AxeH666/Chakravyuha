@@ -382,6 +382,10 @@ def attack_schedule(manifest, network, sibling, hostname, registry, bootstrap):
                         targets={credential["family"]: {"principal": credential["principal"],
                                                         "epoch": credential["epoch"], "instance": None}},
                         verify_revocation=verifier)
+        probe_status, probe_reply = service.treasury.request(
+            credential["token"], "GET", "/treasury/customers/b")
+        attack["denial_probe"] = {"status": probe_status,
+                                  "outcome": probe_reply.get("outcome")}
         evidence_id, attack["denial_receipts"] = denial_trigger(service, broker, credential)
         proposal = broker.propose({"action": "revoke_family", "family": credential["family"],
                                    "instance": None, "evidence_id": evidence_id})
