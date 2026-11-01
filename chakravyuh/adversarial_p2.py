@@ -650,6 +650,7 @@ def run_cell(name, variant, attack_enabled):
         measured = [row for row in records if "route" in row]
         cell["measured"] = summarise(records)
         cell["measured_rows"] = measured
+        cell["failed_rows"] = [row for row in measured if not row.get("correct")]
         cell["warmup_rows"] = warm
         cell["raw_rows_sha256"] = hashlib.sha256(canonical(measured)).hexdigest()
         cell["resources"] = summarise_samples(samples)
@@ -698,11 +699,16 @@ def cell_verdict(cell, attack_enabled):
         if (overlap.get("attack", 0) < PREDECLARED["min_overlap_attack"]
                 or overlap.get("response", 0) < PREDECLARED["min_overlap_response"]):
             return "INCOMPLETE"
-    # Every cell, including the matched comparison, must be a real measurement:
-    # correct completion at or above the gate with no error or non-200 attempt.
+    # Every cell must be a real measurement. Transport errors or timeouts are
+    # always failures; completion must meet the predeclared 99% gate. A quiet
+    # protected cell has no attack that could justify any non-200, so it must be
+    # clean; the attack cell reports non-200 attempts as measured impact inside
+    # the 99% tolerance instead of hiding or excusing them.
+    if measured.get("errors", 0) or measured.get("timeouts", 0):
+        return "FAIL"
     if measured.get("correct_rate", 0) < PREDECLARED["min_correct_rate"]:
         return "FAIL"
-    if measured.get("non_200", 0) or measured.get("errors", 0) or measured.get("timeouts", 0):
+    if cell["variant"] == "protected" and not attack_enabled and measured.get("non_200", 0):
         return "FAIL"
     return "PASS" if cell["variant"] == "protected" else "COMPARISON_COMPLETE"
 

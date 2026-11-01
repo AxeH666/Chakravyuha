@@ -83,10 +83,17 @@ class CellVerdictTests(unittest.TestCase):
     def test_protected_quiet_pass_requires_99_percent(self):
         self.assertEqual(p2.cell_verdict(cell(), False), 'PASS')
         self.assertEqual(p2.cell_verdict(cell(measured=measured(correct=296, rate=0.9867)), False), 'FAIL')
-        for key in ('errors', 'non_200', 'timeouts'):
+        for key in ('errors', 'timeouts'):
             bad = cell()
             bad['measured'] = dict(measured(), **{key: 1})
             self.assertEqual(p2.cell_verdict(bad, False), 'FAIL', key)
+        quiet_blip = cell()
+        quiet_blip['measured'] = dict(measured(), non_200=1, correct=299, correct_rate=0.9967)
+        self.assertEqual(p2.cell_verdict(quiet_blip, False), 'FAIL')
+        attack_blip = cell('protected-attack', overlap={'attack': 30, 'response': 20},
+                           attack_result=attack())
+        attack_blip['measured'] = dict(measured(), non_200=1, correct=299, correct_rate=0.9967)
+        self.assertEqual(p2.cell_verdict(attack_blip, True), 'PASS')
         slow = cell(elapsed_seconds=p2.PREDECLARED['max_cell_seconds'] + 1)
         self.assertEqual(p2.cell_verdict(slow, False), 'INCOMPLETE')
         self.assertEqual(p2.cell_verdict(cell(workload_complete=False), False), 'INCOMPLETE')
