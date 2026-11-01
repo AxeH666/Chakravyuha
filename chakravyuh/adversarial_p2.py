@@ -370,7 +370,8 @@ def attack_schedule(manifest, network, sibling, hostname, registry, bootstrap):
         events = TreasuryEvents(state / "p2-treasury.json", source)
         service = RoutingService(auth_manifest=manifest, registry=registry,
                                  worlds={"a": (world, descriptor)},
-                                 router=Router(state / "p2-routes.sqlite", route_key),
+                                 router=Router(state / "p2-routes.sqlite", route_key,
+                                               checkpoint_path=state / "p2-routes.ckpt"),
                                  eligibility=Eligibility([credential["family"]]),
                                  decision_log=DecisionLog(state / "p2-routes.json", route_key),
                                  pki=state / "pki", port=0, operator_port=0)
