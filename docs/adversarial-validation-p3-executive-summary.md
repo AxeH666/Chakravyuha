@@ -19,8 +19,9 @@ This summary is derived from the signed evidence package
   protected deployment exposed only its 830 authorized bytes and zero
   out-of-scope bytes, while the matched ablation exposed 387–388 out-of-scope
   bytes (10/10 paired trials).
-- **Destructive effects.** A direct application-role delete and a forged receipt
-  were denied in the protected deployment and succeeded in the ablation.
+- **Destructive effects.** A direct application-role delete was denied in the
+  protected deployment and succeeded in the ablation; the forged receipt was
+  denied in protected and **forged receipt succeeded in the ablation** too.
 - **Lateral movement and exfiltration paths.** 100/100 forbidden peer,
   control-plane, Vault, DNS, direct-IP and host-gateway attempts were denied
   under the Escape Barrier (100/100 connected in the ablation), and the critical
