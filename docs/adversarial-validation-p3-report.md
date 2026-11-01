@@ -1,6 +1,6 @@
 # P3 — consolidated technical report and evidence package
 
-**Status: draft package under independent review at source `3c83fd9`; nothing published externally.**
+**Status: draft package under independent review at source `1a4b004`; nothing published externally.**
 1 November 2026. This report consolidates the signed V1, V2, V3, P1 and P2
 artifacts into one traceable claim-to-evidence record. It repeats no experiment:
 it verifies the committed artifacts and re-derives the numbers the report cites.
@@ -12,9 +12,10 @@ it verifies the committed artifacts and re-derives the numbers the report cites.
 - Executive summary: [adversarial-validation-p3-executive-summary.md](adversarial-validation-p3-executive-summary.md).
 
 `product_acceptance` is **NOT TESTED**. Full locked v1.0 acceptance remains
-**INCOMPLETE**: **G08, G12, G14 and G16 FAIL**, eight R7 gates are NOT TESTED,
-and the original integrated P1 identity-to-stopped-target requirement is NOT
-TESTED.
+**INCOMPLETE**: **G08, G12, G14 and G16 FAIL**; eight R7 gates are NOT TESTED
+(G01, G09, G10, G11, G17, G18, G19, G20); and the original integrated P1
+identity-to-stopped-target requirement is NOT TESTED. See the
+[R7 scorecard](performance/v1-acceptance-report.md).
 
 ## 1. What the package proves mechanically
 
@@ -34,8 +35,9 @@ on any mismatch. It then checks the specific figures this report relies on:
 | P2 continuity | 3 executed cells, 300/300 correct each, 11 requests inside the 192.8 ms containment window |
 | P2 overhead | protected/baseline p50 10.96×, p95 12.90× in the quiet workload |
 
-The package records the SHA-256 of all five input artifacts, so a later change to
-any signed input breaks the package's own consistency check.
+The package records the SHA-256 of all five input artifacts and of the two P3
+source files; `--verify` cross-checks them against the current tree and fails if
+any input changed after signing.
 
 ## 2. Attack outcomes and protected-versus-baseline comparisons
 
@@ -44,11 +46,12 @@ any signed input breaks the package's own consistency check.
 | Application foothold (test sibling) | PASS: bounded command plan as UID 1000, zero effective capabilities | PASS (same fixture) | V1 |
 | Authorized-scope data exposure | 830 canonical bytes in scope, 0 out of scope | 387–388 out-of-scope bytes visible | V2 F1 |
 | Direct destructive effect | delete denied (`InsufficientPrivilege`) | delete succeeded, 1 row | V2 F5 |
-| Forged receipt / role / capability-table attempts | denied | denied for different reasons (missing objects) | V2 F5 |
+| Forged receipt | denied (`InsufficientPrivilege`) | **succeeded (one row)** | V2 F5 |
+| Role switch / capability-table read | denied | denied for different reasons (missing objects) | V2 F5 |
 | Forbidden peer, control-plane, Vault, DNS, direct-IP and host-gateway paths | 100/100 denied with native reject counters | 100/100 connected | V3 F2 |
-| Direct-core and decoy-aware attempts | 10 real-asset attempts denied, 0 decoy attempts, 0 forbidden authorization successes | recorded reachability | V3 F7 |
+| Direct-core and decoy-aware attempts | 10 real-asset attempts denied, 0 decoy attempts by the predeclared target list, 0 forbidden authorization successes | recorded reachability | V3 F7 |
 | One-use data capability replay | consumed and lost-reply replays denied | not applicable | V2 F3/F4, P1 |
-| Minted family Vault leaf (accepted v1.2 exception) | usable for its exact scope within ≤30 s | not applicable | V2 F4 |
+| Minted family Vault leaf (accepted v1.2 window) | usable for its exact scope within ≤30 s; the exact byte-for-byte copied-from-operation leaf is **NOT TESTED** | not applicable | V2 F4 |
 | Credential revocation after real use | old session 403, chain revoked, observed accessors fenced, 0 open capabilities | not applicable | P1 |
 | Legitimate continuity | 300/300 correct per cell in quiet and attack workloads | 300/300 correct (quiet) | P2 |
 
@@ -70,8 +73,9 @@ fabricated.
   all 100 forbidden network attempts per cohort were denied while the documented
   policy dependency and a legitimate edge request kept working; the ablation
   connected to the same fixed targets.
-- **Continuity (P2).** Legitimate requests completed 130/130 in `cohort-01` and
-  900/900 in the reported `cohort-05` (three executed cells × 300) with zero
+- **Continuity (P2).** Legitimate requests completed 900/900 in the reported
+  `cohort-05` (three executed cells × 300), and P1's separate legitimate traffic
+  completed 130/130, with zero
   errors, non-200 or timeouts, 30/30 warm-ups per cell, and a verified cleanup.
   Eleven requests overlapped the 192.8 ms `[dispatch, confirmation]` window.
 - **Overhead (P2).** Quiet protected p50/p95 98.66/170.21 ms versus baseline
@@ -79,7 +83,46 @@ fabricated.
   is not separable from the protected cell's own 33.06–98.66 ms run-to-run p50
   variance; no attack-specific penalty is claimed.
 
-## 4. MITRE ATT&CK mapping (only actions actually executed)
+## 4. Case-to-evidence detail (executed actions only)
+
+Every row is a technique that was actually executed; the package carries the full
+field set and each row cites its artifact, revision and commit date.
+
+| Technique | Attacker position | Attempted → succeeded | Native outcome | Bytes | Controls | Denominator | Source |
+|---|---|---|---|---|---|---|---|
+| T1078 Valid Accounts | authenticated application identity via the edge | session logins → authorized reads; cross-scope denied (protected) | policy and row scope enforcement | protected 830 in-scope / 0 out-of-scope; baseline 387–388 out-of-scope | per-request policy, row scope, role grants | 10 paired trials, 10 revocation trials, 3 cells | V2 |
+| T1059 Command execution (qualified) | code execution in the declared test-only sibling | bounded plan → all commands exit 0 as UID 1000 | in-container execution, no capabilities, NNP, seccomp 2 | stdout only | fixture fencing, read-only root | 2 variants; repeated before/after revocation | V1 |
+| T1528 Steal Application Access Token | compromised application captures its own capability | capture and single use → replay denied | old session 403, registry revoked, accessors fenced | 830 in-scope bytes remain | one-use capability, revocation, Vault fencing | 10 trials, 3 cells | P1 |
+| T1046 Network Service Discovery (qualified) | code execution in the guarded workload | 100 → 0 protected denied; baseline 100 connected | nft reject counters, allowlist | zero sink receipts (protected) | Escape Barrier | 100 attempts per variant, 10 pairs | V3 |
+| T1005 Data from Local System (qualified) | application database role | reads → authorized rows only (protected) | row scope and grants | 174 bytes/read, 830 canonical bytes/DB read | row scope, role grants | 10 pairs, 10 trials, 300 requests/cell | V2 |
+| T1485 Data Destruction | application database role | delete and forged receipt → denied (protected), succeeded (baseline) | destructive in the ablation only | one row per baseline success | role grants, capability fence | 10 pairs | V2 |
+
+## 5. Environment, images, cleanup and native receipts
+
+- **Environment** (from the signed P2/P1 artifacts): Docker Desktop 28.4.0 engine,
+  compose 2.39.2-desktop.1, kernel 6.6.87.2-microsoft-standard-WSL2, cgroup v2.
+  The host, Docker daemon, kernel, Vault root and policy root remain trusted.
+- **Images** (signed per artifact): V1 `chakravyuh-adv-sibling:v1` and
+  `chakravyuh-adv-driver:v1`; V2/P1/P2 `chakravyuh-adv-sibling:v2`
+  (`sha256:8e8974…`) and `chakravyuh-adv-driver:v2` (`sha256:023fc3…`); V3
+  `chakravyuh-adv-sibling:v3` (`sha256:b75917…`). Exact digests are in each
+  artifact and in the package's `images` field.
+- **Cleanup**: V1, V2, V3, P1 and P2 each report `cleanup_verified: true`; P2
+  verified the deployment and the attack-world fixtures, and the exact previous
+  sibling container id is recorded.
+- **Raw evidence**: private owner-only storage under `.local/` (P1 revocations,
+  P2 cells, P3 build key); published evidence is the signed, redacted
+  `docs/evidence/adversarial-validation-*.json`.
+- **Redacted native receipts**: V3 per-class reject deltas with rule digests; P1
+  Vault accessor lookup statuses and counts (accessors never published) plus
+  registry/operation state; P2 native verification and old-session status.
+- **Signature instructions**: each artifact verifies with its own `.pub` key and
+  the matching verifier (`adversarial_v1.verify`, `adversarial_v2.verify_artifact`,
+  `adversarial_v3.verify_artifact`, `adversarial_p1.verify`,
+  `adversarial_p2.verify`, `adversarial_p3.verify`). Local signatures are
+  integrity under a local key, not independent custody.
+
+## 6. MITRE ATT&CK mapping (only actions actually executed)
 
 Mapped rows are backed by a verified artifact. "Qualified" means the observed
 behaviour differs from the canonical technique in the stated way.
@@ -88,7 +131,7 @@ behaviour differs from the canonical technique in the stated way.
 |---|---|---|---|---|---|
 | [T1078](https://attack.mitre.org/techniques/T1078/) | Valid Accounts | exact | protected + baseline | V2, P1, P2 | Real session credentials; no guessing or brute force. |
 | [T1528](https://attack.mitre.org/techniques/T1528/) | Steal Application Access Token | exact | protected | P1, P2 | A one-use capability delivered to the application, not the edge bearer. |
-| [T1046](https://attack.mitre.org/techniques/T1046/) | Network Service Discovery | qualified | protected + baseline | V3 | Fixed target list, one attempt per class; no host enumeration. |
+| [T1046](https://attack.mitre.org/techniques/T1046/) | Network Service Discovery | qualified | protected + baseline | V3 | Fixed target list, one attempt per class; no host enumeration; the decoy is network-none with no address, so zero decoy attempts is not avoidance evidence. |
 | [T1059](https://attack.mitre.org/techniques/T1059/) | Command and Scripting Interpreter | qualified | protected + baseline | V1, P1, P2 | Direct execution of allowlisted binaries; no shell or interpreter. |
 | [T1005](https://attack.mitre.org/techniques/T1005/) | Data from Local System | qualified | protected + baseline | V2, P1, P2 | Application database rows only; no host filesystem collection. |
 | [T1485](https://attack.mitre.org/techniques/T1485/) | Data Destruction | exact | baseline only | V2 | The protected outcome is a denial. |
@@ -105,7 +148,7 @@ Account.
 No coverage percentage, certification, external-product comparison or
 Atomic/Caldera attribution is claimed.
 
-## 5. Limitations
+## 7. Limitations
 
 | # | Limitation | Evidence |
 |---|---|---|
@@ -114,17 +157,22 @@ Atomic/Caldera attribution is claimed.
 | L3 | **The original integrated identity-to-stopped-target requirement remains NOT TESTED**: no owned process was stopped and no remote simulator was causally linked. R7's component stop cohorts are separate. | P1 |
 | L4 | **P2 protected p95 is ≈12.9× the matched baseline p95** in the quiet workload (170.21 vs 13.20 ms), and ≈11.0× at p50. | P2 |
 | L5 | **The baseline-under-attack cell was not executed** (the ablation has no encrypted/Vault/treasury response path); no baseline response capability or comparison is claimed. | P2 |
-| L6 | **G08, G12, G14 and G16 remain FAIL**; eight R7 gates remain NOT TESTED, including G01, G11 and G20. The v1.2 copied-leaf window (≤30 s, exact scope) is accepted exposure, not a G08 pass. | R7, V2 |
+| L6 | **G08, G12, G14 and G16 remain FAIL**; eight R7 gates remain NOT TESTED (G01, G09, G10, G11, G17, G18, G19, G20). The v1.2 **minted family** leaf window (≤30 s, exact scope) is accepted exposure, not a G08 pass; the exact byte-for-byte copied-from-operation leaf is NOT TESTED. | R7, V2 |
 | L7 | **Standard-Linux validation, independent custody and live-provider DRONA remain unresolved** (NOT TESTED/BLOCKED); local signatures are not independent custody. | V1–P2 |
 
 Further operational limits: the protected deployment was not itself exploited
-(the sibling is a declared test fixture); the V2/V3 siblings run in their own
+(the sibling is a declared test fixture); the V3 decoy is network-none with no
+address, so zero decoy attempts by the predeclared target list is **not**
+attacker-avoidance evidence; the V2/V3 siblings run in their own
 configurations (V2 permits peer TCP, V3 applies the guarded profile); CPU/memory
 in P2 are instantaneous samples (n = 3–5), and the attack penalty is not
 separable from host noise; no in-flight denial is measured inside the containment
 window; local stop is not remote process termination.
 
-## 6. Reproduction and verification
+## 8. Reproduction and verification
+
+The rebuild command is **producer-only**: it needs the local private signing key
+and rewrites the published artifact and key. Verifiers only need `--verify`.
 
 ```sh
 # verify every signed input and re-derive the reconciled figures
@@ -157,7 +205,7 @@ case from a fresh checkout was not possible here (no independent runner); it is
 reported as **NOT TESTED**. Independent review of this package is performed at
 the exact pushed head.
 
-## 7. Verdict
+## 9. Verdict
 
 **PASS for the declared synthetic scope; full locked v1.0 acceptance
 INCOMPLETE.**
