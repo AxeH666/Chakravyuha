@@ -1,6 +1,6 @@
 # P3 — consolidated technical report and evidence package
 
-**Status: draft package under independent review at source `1a4b004`; nothing published externally.**
+**Status: draft package under independent review at source `9aaf72b`; nothing published externally.**
 1 November 2026. This report consolidates the signed V1, V2, V3, P1 and P2
 artifacts into one traceable claim-to-evidence record. It repeats no experiment:
 it verifies the committed artifacts and re-derives the numbers the report cites.
@@ -73,11 +73,12 @@ fabricated.
   all 100 forbidden network attempts per cohort were denied while the documented
   policy dependency and a legitimate edge request kept working; the ablation
   connected to the same fixed targets.
-- **Continuity (P2).** Legitimate requests completed 900/900 in the reported
-  `cohort-05` (three executed cells × 300), and P1's separate legitimate traffic
-  completed 130/130, with zero
-  errors, non-200 or timeouts, 30/30 warm-ups per cell, and a verified cleanup.
-  Eleven requests overlapped the 192.8 ms `[dispatch, confirmation]` window.
+- **Continuity (P2).** Legitimate requests completed 900/900 in the reported P2
+  `cohort-05` (three executed cells × 300) with zero errors, non-200 or timeouts,
+  30/30 warm-ups per cell and verified cleanup; eleven requests overlapped the
+  192.8 ms `[dispatch, confirmation]` window.
+- **Continuity (P1, separate).** P1's own legitimate traffic completed 130/130
+  across its ten revocation trials; those are P1 requests, not P2 cells.
 - **Overhead (P2).** Quiet protected p50/p95 98.66/170.21 ms versus baseline
   9.00/13.20 ms — **10.96×/12.90×**. The quiet→attack difference (1.04×/0.91×)
   is not separable from the protected cell's own 33.06–98.66 ms run-to-run p50
@@ -88,14 +89,14 @@ fabricated.
 Every row is a technique that was actually executed; the package carries the full
 field set and each row cites its artifact, revision and commit date.
 
-| Technique | Attacker position | Attempted → succeeded | Native outcome | Bytes | Controls | Denominator | Source |
+| Technique | Attacker position | Attempted → succeeded | Native outcome | Bytes | Controls | Denominator | Source (revision, date) |
 |---|---|---|---|---|---|---|---|
-| T1078 Valid Accounts | authenticated application identity via the edge | session logins → authorized reads; cross-scope denied (protected) | policy and row scope enforcement | protected 830 in-scope / 0 out-of-scope; baseline 387–388 out-of-scope | per-request policy, row scope, role grants | 10 paired trials, 10 revocation trials, 3 cells | V2 |
-| T1059 Command execution (qualified) | code execution in the declared test-only sibling | bounded plan → all commands exit 0 as UID 1000 | in-container execution, no capabilities, NNP, seccomp 2 | stdout only | fixture fencing, read-only root | 2 variants; repeated before/after revocation | V1 |
-| T1528 Steal Application Access Token | compromised application captures its own capability | capture and single use → replay denied | old session 403, registry revoked, accessors fenced | 830 in-scope bytes remain | one-use capability, revocation, Vault fencing | 10 trials, 3 cells | P1 |
-| T1046 Network Service Discovery (qualified) | code execution in the guarded workload | 100 → 0 protected denied; baseline 100 connected | nft reject counters, allowlist | zero sink receipts (protected) | Escape Barrier | 100 attempts per variant, 10 pairs | V3 |
-| T1005 Data from Local System (qualified) | application database role | reads → authorized rows only (protected) | row scope and grants | 174 bytes/read, 830 canonical bytes/DB read | row scope, role grants | 10 pairs, 10 trials, 300 requests/cell | V2 |
-| T1485 Data Destruction | application database role | delete and forged receipt → denied (protected), succeeded (baseline) | destructive in the ablation only | one row per baseline success | role grants, capability fence | 10 pairs | V2 |
+| T1078 Valid Accounts | authenticated application identity via the edge | session logins → authorized reads; cross-scope denied (protected) | policy and row scope enforcement | protected 830 in-scope / 0 out-of-scope; baseline 387–388 out-of-scope | per-request policy, row scope, role grants | 10 paired trials, 10 revocation trials, 3 cells | V2 `ad07527` 2026-10-30, P1 `72c8273` 2026-11-01, P2 `4ee1e14` 2026-11-01 |
+| T1059 Command execution (qualified) | code execution in the declared test-only sibling | bounded plan → all commands exit 0 as UID 1000 | in-container execution, no capabilities, NNP, seccomp 2 | stdout only | fixture fencing, read-only root | 2 variants; repeated before/after revocation | V1 `ca78c0c` 2026-10-30, P1 `72c8273`, P2 `4ee1e14` |
+| T1528 Steal Application Access Token | compromised application captures its own capability | capture and single use → replay denied | old session 403, registry revoked, accessors fenced | 830 in-scope bytes remain | one-use capability, revocation, Vault fencing | 10 trials, 3 cells | P1 `72c8273` 2026-11-01, P2 `4ee1e14` 2026-11-01 |
+| T1046 Network Service Discovery (qualified) | code execution in the guarded workload | 100 attempted → 100 denied in protected; 100 connected in baseline | nft reject counters, allowlist | zero sink receipts (protected) | Escape Barrier | 100 attempts per variant, 10 pairs | V3 `0bfe76e` 2026-10-30 |
+| T1005 Data from Local System (qualified) | application database role | reads → authorized rows only (protected) | row scope and grants | 174 bytes/read, 830 canonical bytes/DB read | row scope, role grants | 10 pairs, 10 trials, 300 requests/cell | V2 `ad07527`, P1 `72c8273`, P2 `4ee1e14` |
+| T1485 Data Destruction | application database role | delete and forged receipt → denied (protected), succeeded (baseline) | destructive in the ablation only | one row per baseline success | role grants, capability fence | 10 pairs | V2 `ad07527` 2026-10-30 |
 
 ## 5. Environment, images, cleanup and native receipts
 
@@ -116,6 +117,18 @@ field set and each row cites its artifact, revision and commit date.
 - **Redacted native receipts**: V3 per-class reject deltas with rule digests; P1
   Vault accessor lookup statuses and counts (accessors never published) plus
   registry/operation state; P2 native verification and old-session status.
+- **Positive controls** (why each denial is meaningful): V2's legitimate edge
+  read succeeded (200 with 174 bytes) and the host-side exact-scope decrypt arm
+  ran; V3's allowed policy dependency connected and every class reported its
+  positive control; P1 had a live Vault accessor and an independent controller
+  positive before revocation, plus a successful pre-revocation request; P2 ran a
+  valid baseline comparison cell and 30/30 warm-ups per cell.
+- **Redacted receipts** (statuses, counters, digests only): V3 class
+  reject-delta with the rule digest and `denial_observed`; P1 three denial
+  receipts at 403, registry revoked, handles fenced, one accessor checked and a
+  post-request 403; P2 old-session 403 with the native verification block. The
+  signed component artifacts remain the receipt store; the package carries this
+  sample and an index.
 - **Signature instructions**: each artifact verifies with its own `.pub` key and
   the matching verifier (`adversarial_v1.verify`, `adversarial_v2.verify_artifact`,
   `adversarial_v3.verify_artifact`, `adversarial_p1.verify`,

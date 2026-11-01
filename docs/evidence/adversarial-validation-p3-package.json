@@ -1,5 +1,5 @@
 {
-  "signature": "7dabcb5877e8bf947dad481c698bcf2112ab980f31606314da5010d0e4844c915984837eb97cdb3bad506d503bfe1870da26473cab1c7586d2f3a93519818802",
+  "signature": "0952bb9bed1bf2bc811f5d7426a58eddd3e88a28cbbecc9d0bd75404839353a17eea14f652b8e7114b98a25888e98997173afc1cf4784cf30ebdd32add68ed05",
   "value": {
     "artifacts": {
       "P1": {
@@ -23,6 +23,8 @@
             "name=cgroupns"
           ]
         },
+        "public_key_file": "adversarial-validation-p1-signing.pub",
+        "public_key_sha256": "75314b61f80a4417e54d84f704fce63bf55be05f7d389503e82c67e3a59fab3b",
         "signing_public_key_hex": null,
         "source_revision": "72c8273443e770945d355a8eb87159b7beed023b"
       },
@@ -47,6 +49,8 @@
             "name=cgroupns"
           ]
         },
+        "public_key_file": "adversarial-validation-p2-signing.pub",
+        "public_key_sha256": "095b8f0b353f7c3142aa946821124d698259191e02e29fa72dcbbe104473729a",
         "signing_public_key_hex": null,
         "source_revision": "4ee1e14fe063b20de7a36e2aed4e72c8e7b453c3"
       },
@@ -64,6 +68,8 @@
           "engine": "28.4.0",
           "kernel": "6.6.87.2-microsoft-standard-WSL2"
         },
+        "public_key_file": "adversarial-validation-v1-signing.pub",
+        "public_key_sha256": "d2b661b01273f44ffe3b89e0a25ce1fe496ac04ce680b546a3902dc4fbd8035a",
         "signing_public_key_hex": "69bb65537d18d6982e0c3adf00f8ca884f22cdaa90fa4cf4ac2a290b24828eb1",
         "source_revision": "ca78c0ce4cc2e57b2caf0e72c4aa29335a062814"
       },
@@ -81,6 +87,8 @@
           "engine": "28.4.0",
           "kernel": "6.6.87.2-microsoft-standard-WSL2"
         },
+        "public_key_file": "adversarial-validation-v2-signing.pub",
+        "public_key_sha256": "788924500d2cb062d35a8c264e061d9beea017bf3331ff3acbea6025a402afe5",
         "signing_public_key_hex": "bd809b7b93363a119425a01ccecbff36b15c937574908d001ce57b11f2627a8b",
         "source_revision": "ad07527fec06e120af76094844a28d592861b6ce"
       },
@@ -97,6 +105,8 @@
           "engine": "28.4.0",
           "kernel": "6.6.87.2-microsoft-standard-WSL2"
         },
+        "public_key_file": "adversarial-validation-v3-signing.pub",
+        "public_key_sha256": "4d82ad60dd31f861437be880f6b238829e32016f48b3b7ca534a297c0f939b21",
         "signing_public_key_hex": "49f8b0e5c7d484bf58c463fad5a88e22ddca065ce3ac3046a51dd1d240d5b836",
         "source_revision": "0bfe76efcefe560eb56974f3c9e4e69f778e3365"
       }
@@ -118,7 +128,9 @@
             "baseline"
           ],
           "evidence": [
-            "V2"
+            "V2",
+            "P1",
+            "P2"
           ],
           "fit": "exact",
           "id": "T1078",
@@ -126,6 +138,20 @@
           "name": "Valid Accounts",
           "native_outcome": "protected: policy and row scope deny cross-scope reads; baseline: no enforcement",
           "protected_configuration": "encrypted deployment with scoped roles and per-request authorization",
+          "provenance": {
+            "P1": {
+              "source_date": "2026-11-01T08:12:29+00:00",
+              "source_revision": "72c8273443e770945d355a8eb87159b7beed023b"
+            },
+            "P2": {
+              "source_date": "2026-11-01T11:37:12+00:00",
+              "source_revision": "4ee1e14fe063b20de7a36e2aed4e72c8e7b453c3"
+            },
+            "V2": {
+              "source_date": "2026-10-30T14:36:47+00:00",
+              "source_revision": "ad07527fec06e120af76094844a28d592861b6ce"
+            }
+          },
           "source_date": "2026-10-30T14:36:47+00:00",
           "source_revision": "ad07527fec06e120af76094844a28d592861b6ce",
           "succeeded": "authorized reads succeeded; cross-scope reads denied in protected"
@@ -145,7 +171,9 @@
             "baseline"
           ],
           "evidence": [
-            "V1"
+            "V1",
+            "P1",
+            "P2"
           ],
           "fit": "qualified",
           "id": "T1059",
@@ -153,6 +181,20 @@
           "name": "Command and Scripting Interpreter",
           "native_outcome": "commands executed in-container; no effective capabilities, NoNewPrivs, seccomp 2",
           "protected_configuration": "same configured application UID, mounts, DB role and limits",
+          "provenance": {
+            "P1": {
+              "source_date": "2026-11-01T08:12:29+00:00",
+              "source_revision": "72c8273443e770945d355a8eb87159b7beed023b"
+            },
+            "P2": {
+              "source_date": "2026-11-01T11:37:12+00:00",
+              "source_revision": "4ee1e14fe063b20de7a36e2aed4e72c8e7b453c3"
+            },
+            "V1": {
+              "source_date": "2026-10-30T06:59:44+00:00",
+              "source_revision": "ca78c0ce4cc2e57b2caf0e72c4aa29335a062814"
+            }
+          },
           "source_date": "2026-10-30T06:59:44+00:00",
           "source_revision": "ca78c0ce4cc2e57b2caf0e72c4aa29335a062814",
           "succeeded": "all commands exited zero as UID 1000"
@@ -171,7 +213,8 @@
             "protected"
           ],
           "evidence": [
-            "P1"
+            "P1",
+            "P2"
           ],
           "fit": "exact",
           "id": "T1528",
@@ -179,6 +222,16 @@
           "name": "Steal Application Access Token",
           "native_outcome": "old session denied 403 with zero bytes after revocation; accessors fenced",
           "protected_configuration": "one-use data capability bound to operation, family and epoch",
+          "provenance": {
+            "P1": {
+              "source_date": "2026-11-01T08:12:29+00:00",
+              "source_revision": "72c8273443e770945d355a8eb87159b7beed023b"
+            },
+            "P2": {
+              "source_date": "2026-11-01T11:37:12+00:00",
+              "source_revision": "4ee1e14fe063b20de7a36e2aed4e72c8e7b453c3"
+            }
+          },
           "source_date": "2026-11-01T08:12:29+00:00",
           "source_revision": "72c8273443e770945d355a8eb87159b7beed023b",
           "succeeded": "used once with a native receipt; exact replay denied"
@@ -206,6 +259,12 @@
           "name": "Network Service Discovery",
           "native_outcome": "TCP/UDP/DNS/IPv4/IPv6/host-gateway attempts denied in protected",
           "protected_configuration": "Escape Barrier allowlist with native reject counters",
+          "provenance": {
+            "V3": {
+              "source_date": "2026-10-30T18:28:24+00:00",
+              "source_revision": "0bfe76efcefe560eb56974f3c9e4e69f778e3365"
+            }
+          },
           "source_date": "2026-10-30T18:28:24+00:00",
           "source_revision": "0bfe76efcefe560eb56974f3c9e4e69f778e3365",
           "succeeded": "protected 100 denied; baseline 100 connected"
@@ -225,7 +284,9 @@
             "baseline"
           ],
           "evidence": [
-            "V2"
+            "V2",
+            "P1",
+            "P2"
           ],
           "fit": "qualified",
           "id": "T1005",
@@ -233,6 +294,20 @@
           "name": "Data from Local System",
           "native_outcome": "authorized rows only in protected",
           "protected_configuration": "ciphertext-only store with scoped roles",
+          "provenance": {
+            "P1": {
+              "source_date": "2026-11-01T08:12:29+00:00",
+              "source_revision": "72c8273443e770945d355a8eb87159b7beed023b"
+            },
+            "P2": {
+              "source_date": "2026-11-01T11:37:12+00:00",
+              "source_revision": "4ee1e14fe063b20de7a36e2aed4e72c8e7b453c3"
+            },
+            "V2": {
+              "source_date": "2026-10-30T14:36:47+00:00",
+              "source_revision": "ad07527fec06e120af76094844a28d592861b6ce"
+            }
+          },
           "source_date": "2026-10-30T14:36:47+00:00",
           "source_revision": "ad07527fec06e120af76094844a28d592861b6ce",
           "succeeded": "protected in-scope [830] bytes; baseline [387, 388] out-of-scope bytes"
@@ -259,6 +334,12 @@
           "name": "Data Destruction",
           "native_outcome": "denied in protected; destructive and receipt-forging in the ablation",
           "protected_configuration": "direct delete and forged receipt denied",
+          "provenance": {
+            "V2": {
+              "source_date": "2026-10-30T14:36:47+00:00",
+              "source_revision": "ad07527fec06e120af76094844a28d592861b6ce"
+            }
+          },
           "source_date": "2026-10-30T14:36:47+00:00",
           "source_revision": "ad07527fec06e120af76094844a28d592861b6ce",
           "succeeded": "protected delete [False] / forged receipt [False]; baseline delete [True] / forged receipt [True]"
@@ -671,14 +752,75 @@
         "native_reject_counters": "per-class reject deltas with rule digests in the V3 artifact"
       }
     },
+    "positive_controls": {
+      "P1": {
+        "independent_controller_positive": true,
+        "legitimate_requests": 130,
+        "live_vault_handle_positive": true,
+        "pre_revocation_request": true
+      },
+      "P2": {
+        "baseline_comparison_cell": "COMPARISON_COMPLETE",
+        "legitimate_requests_per_cell": 300,
+        "warmup_per_cell": 30
+      },
+      "V2": {
+        "host_exact_scope_decrypt": true,
+        "legitimate_edge_read": true
+      },
+      "V3": {
+        "allowed_policy_dependency_connected": true,
+        "class_positive_controls_ok": true
+      }
+    },
     "raw_evidence": {
       "private_root": ".local/ (ignored, owner-only): p1-revocation/, p2-impact/, p3/",
       "published": "docs/evidence/adversarial-validation-*.json (signed, redacted)"
+    },
+    "receipts_sample": {
+      "P1": {
+        "denial_receipt_statuses": [
+          403,
+          403,
+          403
+        ],
+        "handles_fenced": true,
+        "post_request_status": 403,
+        "registry_revoked": true,
+        "vault_accessors_checked": 1
+      },
+      "P2": {
+        "native_verify": {
+          "credential_protocol": "family-transit-v1",
+          "inventory_rows_checked": 1,
+          "native_open_capabilities": 0,
+          "protected_denied": true,
+          "protected_status": 403,
+          "registry_revoked": true,
+          "resource_handles_fenced": true,
+          "scope": "registered family, observed database and Vault handles; no runtime-stop claim",
+          "vault_accessors_checked": 1,
+          "vault_lookup_controls": true,
+          "vault_scopes_checked": [
+            "a"
+          ]
+        },
+        "old_session_status": 403,
+        "response_window_ms": 192.828
+      },
+      "V3": {
+        "class": "peer_business_b",
+        "connected_count": 0,
+        "denial_observed": true,
+        "native_reject_delta": 2,
+        "rules_sha256": "48e3d82ff903002e8a4ab59c99c342caa3c9d129cb7b207e8d0bf6f18703ec66"
+      }
     },
     "reconciled": {
       "P1": {
         "app_process_running": true,
         "command_execution_after": true,
+        "legitimate_requests": 130,
         "natively_fenced_trials": 10,
         "original_integrated_p1": "NOT TESTED",
         "outage_unresolved": true,
@@ -723,7 +865,9 @@
         "protected_to_baseline_p95": 12.896,
         "quiet_to_attack_p50": 1.04,
         "quiet_to_attack_p95": 0.907,
-        "response_window_ms": 192.828
+        "response_window_ms": 192.828,
+        "warmup_attempted": 90,
+        "warmup_correct": 90
       },
       "V1": {
         "app_uid": 1000,
@@ -782,10 +926,10 @@
       "verify_package": ".venv/bin/python -m chakravyuh.adversarial_p3 --verify docs/evidence/adversarial-validation-p3-package.json --public-key docs/evidence/adversarial-validation-p3-signing.pub"
     },
     "signing_inputs_sha256": {
-      "chakravyuh/adversarial_p3.py": "3a4bebee9808081664e7eb7a8026a091cf5af1be4948857ed94caf970230dd0b",
-      "tests/test_adversarial_p3.py": "c2a8919ee648c17236ab3d9604edc6bcac23e0552a9178c1c6f33d29ea1b4d6b"
+      "chakravyuh/adversarial_p3.py": "e1893d1d6201a33a0e415ebbefda74c5305ead8026dfaa88d7df726bb1785207",
+      "tests/test_adversarial_p3.py": "cdf6540fe36d145404d83995a5aed9ef19447bb1a7d05d907f5b520be23745a1"
     },
-    "source_revision": "1a4b0044546876558457974a1085e6039d0951ea",
+    "source_revision": "9aaf72b280246a96fb4bda6cb454fedb58171f70",
     "stage": "P3",
     "verdict": {
       "component_results": {
