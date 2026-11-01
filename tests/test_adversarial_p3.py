@@ -201,6 +201,31 @@ class PackageTests(unittest.TestCase):
         self.assertEqual(by_id['C6']['figures']['natively_fenced_trials'],
                          reconciled['P1']['natively_fenced_trials'])
 
+    def test_positive_controls_are_derived_and_fail_closed(self):
+        package = p3.build_package()
+        controls = package['positive_controls']
+        self.assertEqual(controls['V2']['vault_function_positive_status'], 200)
+        self.assertEqual(controls['V3']['pairs_checked'], 10)
+        self.assertEqual(controls['P1']['legitimate_requests'],
+                         package['reconciled']['P1']['legitimate_requests'])
+        self.assertEqual(controls['P2']['warmup_correct'],
+                         package['reconciled']['P2']['warmup_correct'])
+        self.assertEqual(controls['P2']['baseline_comparison_cell'], 'COMPARISON_COMPLETE')
+        artifacts = p3.verify_inputs()
+        reconciled = p3.reconcile(artifacts)
+        mutations = {
+            'v2_read': lambda a: a['V2']['pairs'][0]['protected']['exposure']['normal_capture'].__setitem__('status', 403),
+            'p1_controller': lambda a: a['P1']['trials'][0]['observations']['live_handle_before'].__setitem__('controller_positive', False),
+            'p1_handle': lambda a: a['P1']['trials'][0]['observations']['live_handle_before']['handles'][0].__setitem__('lookup_status', 400),
+            'v3_positive': lambda a: a['V3']['pairs'][0]['protected']['f2']['classes'][0].__setitem__('positive_ok', False),
+            'v3_policy': lambda a: a['V3']['pairs'][0]['protected']['f2']['allowed_policy'].__setitem__('connected', False),
+        }
+        for name, change in mutations.items():
+            mutated = copy.deepcopy(artifacts)
+            change(mutated)
+            with self.assertRaises(p3.P3Error, msg=name):
+                p3.positive_controls(mutated, reconciled)
+
     def test_verify_cross_checks_input_hashes(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

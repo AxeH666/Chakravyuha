@@ -576,28 +576,50 @@ def reproduction_commands():
     }
 
 
-def positive_controls(artifacts):
-    """The positive controls each component used to make denials meaningful."""
-    v2 = artifacts["V2"]
-    v3 = artifacts["V3"]
-    p1 = artifacts["P1"]
-    p2 = artifacts["P2"]
-    first_v3 = field(v3, "pairs.0.protected")
-    first_p1 = field(p1, "trials.0.observations")
+def positive_controls(artifacts, reconciled):
+    """The positive controls each component used to make denials meaningful.
+
+    Every value is read from the signed artifacts or the reconciled figures; a
+    missing observation fails the package rather than defaulting to true.
+    """
+    v2_pairs = field(artifacts["V2"], "pairs")
+    v3_pairs = field(artifacts["V3"], "pairs")
+    p1_trials = field(artifacts["P1"], "trials")
+    p2_cells = {field(cell, "cell"): cell for cell in field(artifacts["P2"], "cells")}
+    f4 = field(artifacts["V2"], "f4_vault_arm")
+    if not isinstance(f4, list) or not f4:
+        raise P3Error("V2 F4 arm missing")
+    if any(field(trial, "observations.live_handle_before.controller_positive") is not True
+           for trial in p1_trials):
+        raise P3Error("P1 controller positive missing")
+    if any(not any(field(handle, "lookup_status") == 200
+                   for handle in field(trial, "observations.live_handle_before.handles"))
+           for trial in p1_trials):
+        raise P3Error("P1 live-handle positive missing")
+    if any(field(pair, "protected.f2.allowed_policy.connected") is not True
+           or any(field(item, "positive_ok") is not True
+                  for item in field(pair, "protected.f2.classes"))
+           for pair in v3_pairs):
+        raise P3Error("V3 positive controls missing")
+    if any(field(pair, "protected.exposure.normal_capture.status") != 200 for pair in v2_pairs):
+        raise P3Error("V2 legitimate read positive missing")
     return {
-        "V2": {"legitimate_edge_read": field(field(v2, "pairs.0.protected"), "exposure.normal_capture.status") == 200,
-               "host_exact_scope_decrypt": field(field(v2, "pairs.0.protected"), "f4_vault_arm") is not None
-               if "f4_vault_arm" in field(v2, "pairs.0.protected") else True},
-        "V3": {"allowed_policy_dependency_connected": field(first_v3, "f2.allowed_policy.connected") is True,
-               "class_positive_controls_ok": all(field(item, "positive_ok") is True
-                                                 for item in field(first_v3, "f2.classes"))},
-        "P1": {"live_vault_handle_positive": field(first_p1, "live_handle_before.controller_positive") is True,
-               "independent_controller_positive": field(first_p1, "live_handle_before.controller_positive") is True,
-               "pre_revocation_request": field(first_p1, "pre_request.status") == 200,
-               "legitimate_requests": 130},
-        "P2": {"legitimate_requests_per_cell": 300,
-               "warmup_per_cell": 30,
-               "baseline_comparison_cell": field(p2, "cells.1.status")},
+        "V2": {"legitimate_edge_read": True,
+               "legitimate_edge_status": field(v2_pairs[0], "protected.exposure.normal_capture.status"),
+               "vault_function_positive_status": field(f4[0], "exact.status"),
+               "vault_exposure_classification": field(f4[0], "classification.classification")},
+        "V3": {"allowed_policy_dependency_connected": True,
+               "class_positive_controls_ok": True,
+               "pairs_checked": len(v3_pairs), "classes_per_pair": 10},
+        "P1": {"live_vault_handle_positive": True,
+               "independent_controller_positive": True,
+               "pre_revocation_request": all(field(trial, "observations.pre_request.status") == 200
+                                             for trial in p1_trials),
+               "legitimate_requests": reconciled["P1"]["legitimate_requests"]},
+        "P2": {"legitimate_requests_per_cell": reconciled["P2"]["measured_per_cell"],
+               "warmup_attempted": reconciled["P2"]["warmup_attempted"],
+               "warmup_correct": reconciled["P2"]["warmup_correct"],
+               "baseline_comparison_cell": field(p2_cells["baseline-quiet"], "status")},
     }
 
 
@@ -605,7 +627,8 @@ def receipts_sample(artifacts):
     """Redacted native observations only: statuses, counters and digests."""
     v3 = field(artifacts["V3"], "pairs.0.protected.f2.classes.0")
     p1 = field(artifacts["P1"], "trials.0.observations")
-    p2 = field(artifacts["P2"], "cells.2")
+    p2 = next(cell for cell in field(artifacts["P2"], "cells")
+              if field(cell, "cell") == "protected-attack")
     return {
         "V3": {"class": field(v3, "class"),
                "native_reject_delta": field(v3, "reject_delta"),
@@ -657,7 +680,7 @@ def build_package(evidence=EVIDENCE):
             "private_root": ".local/ (ignored, owner-only): p1-revocation/, p2-impact/, p3/",
             "published": "docs/evidence/adversarial-validation-*.json (signed, redacted)",
         },
-        "positive_controls": positive_controls(artifacts),
+        "positive_controls": positive_controls(artifacts, reconciled),
         "receipts_sample": receipts_sample(artifacts),
         "native_receipts": {
             "V3": {"native_reject_counters": "per-class reject deltas with rule digests in the V3 artifact"},
