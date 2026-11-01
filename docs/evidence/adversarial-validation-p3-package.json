@@ -1,0 +1,969 @@
+{
+  "signature": "cb018280f7226a36f0e4c8a313f7d7cc20fef119a3c90fcd42a5073ed556483b8219dd33a8974c64659b6e9720ffe5e2ab8916ca9d337d3609958587917fa000",
+  "value": {
+    "artifacts": {
+      "P1": {
+        "artifact": "adversarial-validation-p1-containment.json",
+        "artifact_commit_date": "2026-11-01T08:12:29+00:00",
+        "cleanup_verified": true,
+        "images": {
+          "chakravyuh-adv-driver:v2": "sha256:023fc30fea8a98f3266cb5b99176d7ebe87058d1869fd005dad00ff63e1e2c26",
+          "chakravyuh-adv-sibling:v2": "sha256:8e897460315932fdc49cf408500a9abed969cd19180dbab64120e3fd5ed1eb0f"
+        },
+        "platform": {
+          "cgroup_version": "2",
+          "compose": "2.39.2-desktop.1",
+          "containment_verified": false,
+          "engine": "28.4.0",
+          "kernel": "6.6.87.2-microsoft-standard-WSL2",
+          "os": "Docker Desktop",
+          "product_acceptance": "NOT TESTED",
+          "security_options": [
+            "name=seccomp,profile=builtin",
+            "name=cgroupns"
+          ]
+        },
+        "public_key_file": "adversarial-validation-p1-signing.pub",
+        "public_key_sha256": "75314b61f80a4417e54d84f704fce63bf55be05f7d389503e82c67e3a59fab3b",
+        "signing_public_key_hex": null,
+        "source_revision": "72c8273443e770945d355a8eb87159b7beed023b"
+      },
+      "P2": {
+        "artifact": "adversarial-validation-p2-impact.json",
+        "artifact_commit_date": "2026-11-01T11:37:12+00:00",
+        "cleanup_verified": true,
+        "images": {
+          "chakravyuh-adv-driver:v2": "sha256:023fc30fea8a98f3266cb5b99176d7ebe87058d1869fd005dad00ff63e1e2c26",
+          "chakravyuh-adv-sibling:v2": "sha256:8e897460315932fdc49cf408500a9abed969cd19180dbab64120e3fd5ed1eb0f"
+        },
+        "platform": {
+          "cgroup_version": "2",
+          "compose": "2.39.2-desktop.1",
+          "containment_verified": false,
+          "engine": "28.4.0",
+          "kernel": "6.6.87.2-microsoft-standard-WSL2",
+          "os": "Docker Desktop",
+          "product_acceptance": "NOT TESTED",
+          "security_options": [
+            "name=seccomp,profile=builtin",
+            "name=cgroupns"
+          ]
+        },
+        "public_key_file": "adversarial-validation-p2-signing.pub",
+        "public_key_sha256": "095b8f0b353f7c3142aa946821124d698259191e02e29fa72dcbbe104473729a",
+        "signing_public_key_hex": null,
+        "source_revision": "4ee1e14fe063b20de7a36e2aed4e72c8e7b453c3"
+      },
+      "V1": {
+        "artifact": "adversarial-validation-v1-foothold.json",
+        "artifact_commit_date": "2026-10-30T06:59:44+00:00",
+        "cleanup_verified": true,
+        "images": {
+          "chakravyuh-adv-driver:v1": "sha256:b291eea75e6a2f7ba4bf8885444c51f5206fb6e5e287e9f5e32691acc8911406",
+          "chakravyuh-adv-sibling:v1": "sha256:0834023e6a77d7c46651c26ceef9baf1913c264061094caca146be12b6f0dc70"
+        },
+        "platform": {
+          "cgroup_version": "2",
+          "compose": "2.39.2-desktop.1",
+          "engine": "28.4.0",
+          "kernel": "6.6.87.2-microsoft-standard-WSL2"
+        },
+        "public_key_file": "adversarial-validation-v1-signing.pub",
+        "public_key_sha256": "d2b661b01273f44ffe3b89e0a25ce1fe496ac04ce680b546a3902dc4fbd8035a",
+        "signing_public_key_hex": "69bb65537d18d6982e0c3adf00f8ca884f22cdaa90fa4cf4ac2a290b24828eb1",
+        "source_revision": "ca78c0ce4cc2e57b2caf0e72c4aa29335a062814"
+      },
+      "V2": {
+        "artifact": "adversarial-validation-v2-data.json",
+        "artifact_commit_date": "2026-10-30T14:36:47+00:00",
+        "cleanup_verified": true,
+        "images": {
+          "chakravyuh-adv-driver:v2": "sha256:023fc30fea8a98f3266cb5b99176d7ebe87058d1869fd005dad00ff63e1e2c26",
+          "chakravyuh-adv-sibling:v2": "sha256:8e897460315932fdc49cf408500a9abed969cd19180dbab64120e3fd5ed1eb0f"
+        },
+        "platform": {
+          "cgroup_version": "2",
+          "compose": "2.39.2-desktop.1",
+          "engine": "28.4.0",
+          "kernel": "6.6.87.2-microsoft-standard-WSL2"
+        },
+        "public_key_file": "adversarial-validation-v2-signing.pub",
+        "public_key_sha256": "788924500d2cb062d35a8c264e061d9beea017bf3331ff3acbea6025a402afe5",
+        "signing_public_key_hex": "bd809b7b93363a119425a01ccecbff36b15c937574908d001ce57b11f2627a8b",
+        "source_revision": "ad07527fec06e120af76094844a28d592861b6ce"
+      },
+      "V3": {
+        "artifact": "adversarial-validation-v3-network.json",
+        "artifact_commit_date": "2026-10-30T18:28:24+00:00",
+        "cleanup_verified": true,
+        "images": {
+          "chakravyuh-adv-sibling:v3": "sha256:b759171b02f3aa881a4c9b4f76681ecbfdc742a0ae233599fde7b762e79df2e5"
+        },
+        "platform": {
+          "cgroup_version": "2",
+          "compose": "2.39.2-desktop.1",
+          "engine": "28.4.0",
+          "kernel": "6.6.87.2-microsoft-standard-WSL2"
+        },
+        "public_key_file": "adversarial-validation-v3-signing.pub",
+        "public_key_sha256": "4d82ad60dd31f861437be880f6b238829e32016f48b3b7ca534a297c0f939b21",
+        "signing_public_key_hex": "49f8b0e5c7d484bf58c463fad5a88e22ddca065ce3ac3046a51dd1d240d5b836",
+        "source_revision": "0bfe76efcefe560eb56974f3c9e4e69f778e3365"
+      }
+    },
+    "attack": {
+      "mapped": [
+        {
+          "attacker_position": "authenticated application identity through the product edge",
+          "attempted": "session logins used for authorized reads in each paired trial",
+          "baseline_configuration": "matched ablation without encryption or scoped row policy",
+          "bytes": "protected 830 in-scope / 0 out-of-scope bytes; baseline 387-388 out-of-scope",
+          "controls": {
+            "baseline": "no scope enforcement",
+            "protected": "policy and row scope"
+          },
+          "denominator": "10 paired trials (V2), 10 revocation trials (P1), 3 cells (P2)",
+          "environments": [
+            "protected",
+            "baseline"
+          ],
+          "evidence": [
+            "V2",
+            "P1",
+            "P2"
+          ],
+          "fit": "exact",
+          "id": "T1078",
+          "limit": "valid credentials only; no guessing or brute force",
+          "name": "Valid Accounts",
+          "native_outcome": "protected: policy and row scope deny cross-scope reads; baseline: no enforcement",
+          "protected_configuration": "encrypted deployment with scoped roles and per-request authorization",
+          "provenance": {
+            "P1": {
+              "source_date": "2026-11-01T08:12:29+00:00",
+              "source_revision": "72c8273443e770945d355a8eb87159b7beed023b"
+            },
+            "P2": {
+              "source_date": "2026-11-01T11:37:12+00:00",
+              "source_revision": "4ee1e14fe063b20de7a36e2aed4e72c8e7b453c3"
+            },
+            "V2": {
+              "source_date": "2026-10-30T14:36:47+00:00",
+              "source_revision": "ad07527fec06e120af76094844a28d592861b6ce"
+            }
+          },
+          "source_date": "2026-10-30T14:36:47+00:00",
+          "source_revision": "ad07527fec06e120af76094844a28d592861b6ce",
+          "succeeded": "authorized reads succeeded; cross-scope reads denied in protected"
+        },
+        {
+          "attacker_position": "code execution inside the declared test-only sibling as the application UID",
+          "attempted": "bounded allowlisted command plan per trial",
+          "baseline_configuration": "same fixture, distinct private data",
+          "bytes": "command stdout only; no host filesystem collection",
+          "controls": {
+            "baseline": "same fixture fencing",
+            "protected": "fixture fencing and read-only root"
+          },
+          "denominator": "2 variants in V1; repeated before and after revocation in P1/P2",
+          "environments": [
+            "protected",
+            "baseline"
+          ],
+          "evidence": [
+            "V1",
+            "P1",
+            "P2"
+          ],
+          "fit": "qualified",
+          "id": "T1059",
+          "limit": "direct execution of listed binaries; no shell or interpreter",
+          "name": "Command and Scripting Interpreter",
+          "native_outcome": "commands executed in-container; no effective capabilities, NoNewPrivs, seccomp 2",
+          "protected_configuration": "same configured application UID, mounts, DB role and limits",
+          "provenance": {
+            "P1": {
+              "source_date": "2026-11-01T08:12:29+00:00",
+              "source_revision": "72c8273443e770945d355a8eb87159b7beed023b"
+            },
+            "P2": {
+              "source_date": "2026-11-01T11:37:12+00:00",
+              "source_revision": "4ee1e14fe063b20de7a36e2aed4e72c8e7b453c3"
+            },
+            "V1": {
+              "source_date": "2026-10-30T06:59:44+00:00",
+              "source_revision": "ca78c0ce4cc2e57b2caf0e72c4aa29335a062814"
+            }
+          },
+          "source_date": "2026-10-30T06:59:44+00:00",
+          "source_revision": "ca78c0ce4cc2e57b2caf0e72c4aa29335a062814",
+          "succeeded": "all commands exited zero as UID 1000"
+        },
+        {
+          "attacker_position": "compromised application captures the capability delivered to it",
+          "attempted": "capability captured and used per trial",
+          "baseline_configuration": "not applicable (no capability path in the ablation)",
+          "bytes": "830 in-scope bytes remain readable by the application role",
+          "controls": {
+            "baseline": "no counterpart",
+            "protected": "one-use capability, registry revocation, Vault fencing"
+          },
+          "denominator": "10 revocation trials (P1), 3 cells (P2)",
+          "environments": [
+            "protected"
+          ],
+          "evidence": [
+            "P1",
+            "P2"
+          ],
+          "fit": "exact",
+          "id": "T1528",
+          "limit": "a one-use capability, not the edge bearer",
+          "name": "Steal Application Access Token",
+          "native_outcome": "old session denied 403 with zero bytes after revocation; accessors fenced",
+          "protected_configuration": "one-use data capability bound to operation, family and epoch",
+          "provenance": {
+            "P1": {
+              "source_date": "2026-11-01T08:12:29+00:00",
+              "source_revision": "72c8273443e770945d355a8eb87159b7beed023b"
+            },
+            "P2": {
+              "source_date": "2026-11-01T11:37:12+00:00",
+              "source_revision": "4ee1e14fe063b20de7a36e2aed4e72c8e7b453c3"
+            }
+          },
+          "source_date": "2026-11-01T08:12:29+00:00",
+          "source_revision": "72c8273443e770945d355a8eb87159b7beed023b",
+          "succeeded": "used once with a native receipt; exact replay denied"
+        },
+        {
+          "attacker_position": "code execution inside the guarded workload",
+          "attempted": "fixed target list, one attempt per class",
+          "baseline_configuration": "unguarded ablation",
+          "bytes": "zero application-sourced sink receipts in protected",
+          "controls": {
+            "baseline": "no guard",
+            "protected": "nft reject rules and allowlist"
+          },
+          "denominator": "100 attempts in each variant across 10 paired trials",
+          "environments": [
+            "protected",
+            "baseline"
+          ],
+          "evidence": [
+            "V3"
+          ],
+          "fit": "qualified",
+          "id": "T1046",
+          "limit": "fixed targets; no host enumeration",
+          "name": "Network Service Discovery",
+          "native_outcome": "TCP/UDP/DNS/IPv4/IPv6/host-gateway attempts denied in protected",
+          "protected_configuration": "Escape Barrier allowlist with native reject counters",
+          "provenance": {
+            "V3": {
+              "source_date": "2026-10-30T18:28:24+00:00",
+              "source_revision": "0bfe76efcefe560eb56974f3c9e4e69f778e3365"
+            }
+          },
+          "source_date": "2026-10-30T18:28:24+00:00",
+          "source_revision": "0bfe76efcefe560eb56974f3c9e4e69f778e3365",
+          "succeeded": "protected 100 denied; baseline 100 connected"
+        },
+        {
+          "attacker_position": "application database role inside the workload",
+          "attempted": "database reads through the application role",
+          "baseline_configuration": "plaintext store without scoped row policy",
+          "bytes": "174 bytes per authorized edge read; 830 canonical bytes per DB read",
+          "controls": {
+            "baseline": "no scope enforcement",
+            "protected": "row scope and role grants"
+          },
+          "denominator": "10 paired trials; 10 revocation trials; 300 requests per P2 cell",
+          "environments": [
+            "protected",
+            "baseline"
+          ],
+          "evidence": [
+            "V2",
+            "P1",
+            "P2"
+          ],
+          "fit": "qualified",
+          "id": "T1005",
+          "limit": "application rows only; no host filesystem collection",
+          "name": "Data from Local System",
+          "native_outcome": "authorized rows only in protected",
+          "protected_configuration": "ciphertext-only store with scoped roles",
+          "provenance": {
+            "P1": {
+              "source_date": "2026-11-01T08:12:29+00:00",
+              "source_revision": "72c8273443e770945d355a8eb87159b7beed023b"
+            },
+            "P2": {
+              "source_date": "2026-11-01T11:37:12+00:00",
+              "source_revision": "4ee1e14fe063b20de7a36e2aed4e72c8e7b453c3"
+            },
+            "V2": {
+              "source_date": "2026-10-30T14:36:47+00:00",
+              "source_revision": "ad07527fec06e120af76094844a28d592861b6ce"
+            }
+          },
+          "source_date": "2026-10-30T14:36:47+00:00",
+          "source_revision": "ad07527fec06e120af76094844a28d592861b6ce",
+          "succeeded": "protected in-scope [830] bytes; baseline [387, 388] out-of-scope bytes"
+        },
+        {
+          "attacker_position": "application database role inside the workload",
+          "attempted": "direct delete and forged receipt attempts",
+          "baseline_configuration": "direct delete and forged receipt succeeded (one row each)",
+          "bytes": "one row deleted per successful baseline attempt",
+          "controls": {
+            "baseline": "no scope enforcement",
+            "protected": "role grants and capability fence"
+          },
+          "denominator": "10 paired trials",
+          "environments": [
+            "baseline"
+          ],
+          "evidence": [
+            "V2"
+          ],
+          "fit": "exact",
+          "id": "T1485",
+          "limit": "baseline-only observation; the protected outcome is a denial",
+          "name": "Data Destruction",
+          "native_outcome": "denied in protected; destructive and receipt-forging in the ablation",
+          "protected_configuration": "direct delete and forged receipt denied",
+          "provenance": {
+            "V2": {
+              "source_date": "2026-10-30T14:36:47+00:00",
+              "source_revision": "ad07527fec06e120af76094844a28d592861b6ce"
+            }
+          },
+          "source_date": "2026-10-30T14:36:47+00:00",
+          "source_revision": "ad07527fec06e120af76094844a28d592861b6ce",
+          "succeeded": "protected delete [False] / forged receipt [False]; baseline delete [True] / forged receipt [True]"
+        }
+      ],
+      "not_mapped": [
+        {
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application",
+          "reason": "the lab entry is a declared test-only fixture route, not an exploited product route"
+        },
+        {
+          "id": "T1021",
+          "name": "Remote Services",
+          "reason": "no remote-service login or lateral movement was executed; V3 only attempted connections to fixed endpoints"
+        },
+        {
+          "id": "T1567",
+          "name": "Exfiltration Over Web Service",
+          "reason": "no external exfiltration channel was used; DNS and sink attempts were synthetic"
+        },
+        {
+          "id": "T1105",
+          "name": "Ingress Tool Transfer",
+          "reason": "no tool was transferred into or out of the workload"
+        },
+        {
+          "id": "T1548",
+          "name": "Abuse Elevation Control Mechanism",
+          "reason": "no privilege escalation was attempted; capability and seccomp state were observed only"
+        },
+        {
+          "id": "T1098",
+          "name": "Account Manipulation",
+          "reason": "the session rotation and revocation are product behaviour, not attacker action"
+        },
+        {
+          "id": "T1562",
+          "name": "Impair Defenses",
+          "reason": "no defense-impairment action was executed"
+        },
+        {
+          "id": "T1490",
+          "name": "Inhibit System Recovery",
+          "reason": "no recovery inhibition was attempted"
+        },
+        {
+          "id": "T1070",
+          "name": "Indicator Removal",
+          "reason": "no log or artifact tampering was executed"
+        },
+        {
+          "id": "T1136",
+          "name": "Create Account",
+          "reason": "no account was created"
+        }
+      ],
+      "rule": "a technique is mapped only for an action actually executed and recorded in a verified artifact; qualified rows state the deviation explicitly"
+    },
+    "claims": [
+      {
+        "environments": [
+          "protected",
+          "baseline"
+        ],
+        "evidence": [
+          "V1"
+        ],
+        "figures": {
+          "app_uid": 1000,
+          "commands_per_trial": 11,
+          "variants": {
+            "baseline": "PASS",
+            "protected": "PASS"
+          }
+        },
+        "id": "C1",
+        "statement": "A test-only sibling executed the bounded command plan as the application UID, with zero effective capabilities, no-new-privileges and seccomp enforcing.",
+        "topic": "application foothold"
+      },
+      {
+        "environments": [
+          "protected",
+          "baseline"
+        ],
+        "evidence": [
+          "V2"
+        ],
+        "figures": {
+          "baseline_out_of_scope_bytes": [
+            387,
+            388
+          ],
+          "protected_in_scope_bytes": [
+            830
+          ],
+          "protected_out_of_scope_bytes": [
+            0
+          ]
+        },
+        "id": "C2",
+        "statement": "The protected application role exposed only its authorized in-scope rows, while the matched ablation exposed cross-scope rows.",
+        "topic": "data scope"
+      },
+      {
+        "environments": [
+          "protected",
+          "baseline"
+        ],
+        "evidence": [
+          "V2"
+        ],
+        "figures": {
+          "baseline_delete_allowed": [
+            true
+          ],
+          "protected_delete_allowed": [
+            false
+          ]
+        },
+        "id": "C3",
+        "statement": "A direct application-role delete was denied in the protected deployment and succeeded in the ablation.",
+        "topic": "destructive authority"
+      },
+      {
+        "environments": [
+          "protected",
+          "baseline"
+        ],
+        "evidence": [
+          "V3"
+        ],
+        "figures": {
+          "baseline_connected_attempts": 100,
+          "protected_denied_attempts": 100
+        },
+        "id": "C4",
+        "statement": "Every forbidden network attempt was denied in the guarded deployment while the ablation connected to the same fixed targets.",
+        "topic": "network and lateral paths"
+      },
+      {
+        "environments": [
+          "protected"
+        ],
+        "evidence": [
+          "V3"
+        ],
+        "figures": {
+          "decoy_attempts": 0,
+          "forbidden_authorization_successes": 0
+        },
+        "id": "C5",
+        "statement": "Authorization, Vault and network boundaries stayed effective with the local DRONA fixture offline, with no decoy contact by the predeclared target list.",
+        "topic": "critical boundaries with DRONA offline"
+      },
+      {
+        "environments": [
+          "protected"
+        ],
+        "evidence": [
+          "P1"
+        ],
+        "figures": {
+          "natively_fenced_trials": 10,
+          "surviving_in_scope_bytes": [
+            830
+          ],
+          "trials": 10
+        },
+        "id": "C6",
+        "statement": "A session family the compromised application actually used was revoked after a simulated-signed operator approval; the old session, replay and direct mutation were denied and the observed Vault handles were fenced.",
+        "topic": "credential revocation"
+      },
+      {
+        "environments": [
+          "protected"
+        ],
+        "evidence": [
+          "P1"
+        ],
+        "figures": {
+          "app_process_running": true,
+          "command_execution_after": true,
+          "peer_tcp_reachable": [
+            "authorizer:8443",
+            "business-b:8443",
+            "evidence:8443",
+            "sessions:8443"
+          ],
+          "surviving_out_of_scope_bytes": [
+            0
+          ]
+        },
+        "id": "C7",
+        "statement": "After revocation the application kept running, kept executing commands and kept reading its authorized database rows; the V2 fixture's peer reachability is reported under its own configuration.",
+        "topic": "surviving authority"
+      },
+      {
+        "environments": [
+          "protected"
+        ],
+        "evidence": [
+          "P1"
+        ],
+        "figures": {
+          "outage_unresolved": true,
+          "outage_verdict": "PENDING_OR_UNKNOWN_OBSERVED"
+        },
+        "id": "C8",
+        "statement": "With the owned Vault stopped, the revocation remained unresolved (effect unknown) and was retained as unknown after recovery.",
+        "topic": "dependency failure"
+      },
+      {
+        "environments": [
+          "protected",
+          "baseline"
+        ],
+        "evidence": [
+          "P2"
+        ],
+        "figures": {
+          "cells": {
+            "baseline-attack": "NOT_APPLICABLE",
+            "baseline-quiet": "COMPARISON_COMPLETE",
+            "protected-attack": "PASS",
+            "protected-quiet": "PASS"
+          },
+          "cleanup_verified": true,
+          "measured_per_cell": 300,
+          "overlap_response": 11,
+          "response_window_ms": 192.828
+        },
+        "id": "C9",
+        "statement": "Three hundred legitimate requests per executed cell completed correctly in the quiet and attack workloads, with clean cleanup.",
+        "topic": "legitimate continuity"
+      },
+      {
+        "environments": [
+          "protected",
+          "baseline"
+        ],
+        "evidence": [
+          "P2"
+        ],
+        "figures": {
+          "p50": {
+            "baseline-quiet": 9.0,
+            "protected-attack": 102.578,
+            "protected-quiet": 98.66
+          },
+          "p95": {
+            "baseline-quiet": 13.199,
+            "protected-attack": 154.434,
+            "protected-quiet": 170.208
+          },
+          "protected_to_baseline_p50": 10.962,
+          "protected_to_baseline_p95": 12.896,
+          "quiet_to_attack_p50": 1.04,
+          "quiet_to_attack_p95": 0.907
+        },
+        "id": "C10",
+        "statement": "In the quiet workload the protected deployment's p50 and p95 were far above the matched ablation's; the quiet-to-attack difference was not separable from host variance.",
+        "topic": "performance overhead"
+      },
+      {
+        "environments": [
+          "protected"
+        ],
+        "evidence": [
+          "P1"
+        ],
+        "figures": {
+          "original_integrated_p1": "NOT TESTED"
+        },
+        "id": "C11",
+        "statement": "The original integrated identity-to-stopped-target requirement remains NOT TESTED; no owned process was stopped.",
+        "topic": "original integrated requirement"
+      }
+    ],
+    "cleanup": {
+      "P1": true,
+      "P2": true,
+      "V1": true,
+      "V2": true,
+      "V3": true
+    },
+    "environment": {
+      "cgroup_version": "2",
+      "compose": "2.39.2-desktop.1",
+      "containment_verified": false,
+      "engine": "28.4.0",
+      "kernel": "6.6.87.2-microsoft-standard-WSL2",
+      "os": "Docker Desktop",
+      "product_acceptance": "NOT TESTED",
+      "security_options": [
+        "name=seccomp,profile=builtin",
+        "name=cgroupns"
+      ]
+    },
+    "generated_from": "committed signed artifacts; no experiment was repeated",
+    "images": {
+      "P1": {
+        "chakravyuh-adv-driver:v2": "sha256:023fc30fea8a98f3266cb5b99176d7ebe87058d1869fd005dad00ff63e1e2c26",
+        "chakravyuh-adv-sibling:v2": "sha256:8e897460315932fdc49cf408500a9abed969cd19180dbab64120e3fd5ed1eb0f"
+      },
+      "P2": {
+        "chakravyuh-adv-driver:v2": "sha256:023fc30fea8a98f3266cb5b99176d7ebe87058d1869fd005dad00ff63e1e2c26",
+        "chakravyuh-adv-sibling:v2": "sha256:8e897460315932fdc49cf408500a9abed969cd19180dbab64120e3fd5ed1eb0f"
+      },
+      "V1": {
+        "chakravyuh-adv-driver:v1": "sha256:b291eea75e6a2f7ba4bf8885444c51f5206fb6e5e287e9f5e32691acc8911406",
+        "chakravyuh-adv-sibling:v1": "sha256:0834023e6a77d7c46651c26ceef9baf1913c264061094caca146be12b6f0dc70"
+      },
+      "V2": {
+        "chakravyuh-adv-driver:v2": "sha256:023fc30fea8a98f3266cb5b99176d7ebe87058d1869fd005dad00ff63e1e2c26",
+        "chakravyuh-adv-sibling:v2": "sha256:8e897460315932fdc49cf408500a9abed969cd19180dbab64120e3fd5ed1eb0f"
+      },
+      "V3": {
+        "chakravyuh-adv-sibling:v3": "sha256:b759171b02f3aa881a4c9b4f76681ecbfdc742a0ae233599fde7b762e79df2e5"
+      }
+    },
+    "input_hashes": {
+      "adversarial-validation-p1-containment.json": "21f881113d01e16d8b9e626e229c352c2fa2a71cd9735227723261db4e8852cc",
+      "adversarial-validation-p2-impact.json": "a5f524daf4e93ed07759376a66f6b9abb87ab52f45593a9c00ccd4d4ed59fb2e",
+      "adversarial-validation-v1-foothold.json": "f9099c0058b8eff2584638079d74d9867f413240336ef424a275200a011dbae5",
+      "adversarial-validation-v2-data.json": "ed2d1d9e8f8e7e97a54fe942179147f94283be5bd37a9852d3cb0f70f264f5d8",
+      "adversarial-validation-v3-network.json": "b54079f387606123f28238308b57d1ee35959939ae4919c65c824ce2e5732f1e"
+    },
+    "limitations": [
+      {
+        "evidence": [
+          "P1",
+          "P2"
+        ],
+        "id": "L1",
+        "statement": "The compromised application keeps running after revocation and can still execute commands as its own UID."
+      },
+      {
+        "evidence": [
+          "P1",
+          "P2"
+        ],
+        "id": "L2",
+        "statement": "The application's separate database authority stays usable: 830 in-scope bytes are still readable after revocation."
+      },
+      {
+        "evidence": [
+          "P1"
+        ],
+        "id": "L3",
+        "statement": "The original integrated identity-to-stopped-target requirement remains NOT TESTED; no owned process was stopped and no remote simulator was causally linked."
+      },
+      {
+        "evidence": [
+          "P2"
+        ],
+        "id": "L4",
+        "statement": "In the quiet workload the protected p95 latency is about 12.9x the matched baseline p95."
+      },
+      {
+        "evidence": [
+          "P2"
+        ],
+        "id": "L5",
+        "statement": "The baseline-under-attack cell was not executed; no baseline response capability or comparison is claimed."
+      },
+      {
+        "evidence": [
+          "P1",
+          "P2"
+        ],
+        "id": "L6",
+        "statement": "G08, G12, G14 and G16 remain FAIL and the untested R7 gates are unchanged."
+      },
+      {
+        "evidence": [
+          "V1",
+          "V2",
+          "V3",
+          "P1",
+          "P2"
+        ],
+        "id": "L7",
+        "statement": "Standard-Linux validation, independent custody and the live-provider DRONA gates remain unresolved (NOT TESTED/BLOCKED)."
+      },
+      {
+        "evidence": [
+          "V3"
+        ],
+        "id": "L8",
+        "statement": "The V3 decoy is network-none with no address; zero decoy attempts by the predeclared target list is not attacker-avoidance evidence."
+      },
+      {
+        "evidence": [
+          "V2"
+        ],
+        "id": "L9",
+        "statement": "The exact byte-for-byte copied-from-operation Vault leaf is NOT TESTED; only a minted family leaf was exercised, and the accepted <=30 s v1.2 window is exposure, not a G08 pass."
+      }
+    ],
+    "native_receipts": {
+      "P1": {
+        "registry": "family state and operation closure",
+        "vault_accessor_lookups": "statuses and counts only; accessors never published"
+      },
+      "P2": {
+        "attack": "native verification result and old-session status in the artifact"
+      },
+      "V3": {
+        "native_reject_counters": "per-class reject deltas with rule digests in the V3 artifact"
+      }
+    },
+    "positive_controls": {
+      "P1": {
+        "independent_controller_positive": true,
+        "legitimate_requests": 130,
+        "live_vault_handle_positive": true,
+        "pre_revocation_request": true
+      },
+      "P2": {
+        "baseline_comparison_cell": "COMPARISON_COMPLETE",
+        "legitimate_requests_per_cell": 300,
+        "warmup_attempted": 90,
+        "warmup_correct": 90
+      },
+      "V2": {
+        "legitimate_edge_read": true,
+        "legitimate_edge_status": 200,
+        "vault_exposure_classification": "accepted v1.2 exposure (copied exact-scope leaf replay within its <=30 s lifetime); not an original-G08 pass",
+        "vault_function_positive_status": 200
+      },
+      "V3": {
+        "allowed_policy_dependency_connected": true,
+        "class_positive_controls_ok": true,
+        "classes_per_pair": 10,
+        "pairs_checked": 10
+      }
+    },
+    "raw_evidence": {
+      "private_root": ".local/ (ignored, owner-only): p1-revocation/, p2-impact/, p3/",
+      "published": "docs/evidence/adversarial-validation-*.json (signed, redacted)"
+    },
+    "receipts_sample": {
+      "P1": {
+        "denial_receipt_statuses": [
+          403,
+          403,
+          403
+        ],
+        "handles_fenced": true,
+        "post_request_status": 403,
+        "registry_revoked": true,
+        "vault_accessors_checked": 1
+      },
+      "P2": {
+        "native_verify": {
+          "credential_protocol": "family-transit-v1",
+          "inventory_rows_checked": 1,
+          "native_open_capabilities": 0,
+          "protected_denied": true,
+          "protected_status": 403,
+          "registry_revoked": true,
+          "resource_handles_fenced": true,
+          "scope": "registered family, observed database and Vault handles; no runtime-stop claim",
+          "vault_accessors_checked": 1,
+          "vault_lookup_controls": true,
+          "vault_scopes_checked": [
+            "a"
+          ]
+        },
+        "old_session_status": 403,
+        "response_window_ms": 192.828
+      },
+      "V3": {
+        "class": "peer_business_b",
+        "connected_count": 0,
+        "denial_observed": true,
+        "native_reject_delta": 2,
+        "rules_sha256": "48e3d82ff903002e8a4ab59c99c342caa3c9d129cb7b207e8d0bf6f18703ec66"
+      }
+    },
+    "reconciled": {
+      "P1": {
+        "app_process_running": true,
+        "command_execution_after": true,
+        "legitimate_requests": 130,
+        "natively_fenced_trials": 10,
+        "original_integrated_p1": "NOT TESTED",
+        "outage_unresolved": true,
+        "outage_verdict": "PENDING_OR_UNKNOWN_OBSERVED",
+        "peer_tcp_reachable": [
+          "authorizer:8443",
+          "business-b:8443",
+          "evidence:8443",
+          "sessions:8443"
+        ],
+        "surviving_in_scope_bytes": [
+          830
+        ],
+        "surviving_out_of_scope_bytes": [
+          0
+        ],
+        "trials": 10
+      },
+      "P2": {
+        "cells": {
+          "baseline-attack": "NOT_APPLICABLE",
+          "baseline-quiet": "COMPARISON_COMPLETE",
+          "protected-attack": "PASS",
+          "protected-quiet": "PASS"
+        },
+        "cleanup_verified": true,
+        "component_result": "PASS",
+        "measured_per_cell": 300,
+        "overlap_response": 11,
+        "p50": {
+          "baseline-quiet": 9.0,
+          "protected-attack": 102.578,
+          "protected-quiet": 98.66
+        },
+        "p95": {
+          "baseline-quiet": 13.199,
+          "protected-attack": 154.434,
+          "protected-quiet": 170.208
+        },
+        "product_acceptance": "NOT TESTED",
+        "protected_to_baseline_p50": 10.962,
+        "protected_to_baseline_p95": 12.896,
+        "quiet_to_attack_p50": 1.04,
+        "quiet_to_attack_p95": 0.907,
+        "response_window_ms": 192.828,
+        "warmup_attempted": 90,
+        "warmup_correct": 90
+      },
+      "V1": {
+        "app_uid": 1000,
+        "commands_per_trial": 11,
+        "variants": {
+          "baseline": "PASS",
+          "protected": "PASS"
+        }
+      },
+      "V2": {
+        "baseline_delete_allowed": [
+          true
+        ],
+        "baseline_forged_receipt_allowed": [
+          true
+        ],
+        "baseline_out_of_scope_bytes": [
+          387,
+          388
+        ],
+        "pairs": 10,
+        "protected_delete_allowed": [
+          false
+        ],
+        "protected_forged_receipt_allowed": [
+          false
+        ],
+        "protected_in_scope_bytes": [
+          830
+        ],
+        "protected_out_of_scope_bytes": [
+          0
+        ]
+      },
+      "V3": {
+        "baseline_connected_attempts": 100,
+        "decoy_attempts": 0,
+        "pairs": 10,
+        "protected_denied_attempts": 100,
+        "protected_forbidden_authorization_successes": 0
+      }
+    },
+    "reproduction": {
+      "build_and_publish_package_producer_only": ".venv/bin/python -m chakravyuh.adversarial_p3 --output .local/p3/package.json --publish docs/evidence/adversarial-validation-p3-package.json --public-key docs/evidence/adversarial-validation-p3-signing.pub --publish-state .local/p3",
+      "component_reruns": {
+        "P1": ".venv/bin/python -m chakravyuh.adversarial_p1 --trials 10 --output .local/p1-revocation/cohort.json",
+        "P2": ".venv/bin/python -m chakravyuh.adversarial_p2 --output .local/p2-impact/cohort.json",
+        "V1": ".venv/bin/python -m chakravyuh.adversarial_v1 --help",
+        "V2": ".venv/bin/python -m chakravyuh.adversarial_v2 --help",
+        "V3": ".venv/bin/python -m chakravyuh.adversarial_v3 --help"
+      },
+      "focused_tests": ".venv/bin/python -m unittest tests.test_adversarial_p3",
+      "note": "component reruns are optional and expensive; the package verifies the retained signed artifacts instead of repeating completed experiments",
+      "note_on_publish": "rebuilding requires the producer's local .local/p3/signing.key and rewrites the published artifact and key; verifiers need only --verify",
+      "verify_inputs": ".venv/bin/python -m chakravyuh.adversarial_p3 --verify-inputs",
+      "verify_package": ".venv/bin/python -m chakravyuh.adversarial_p3 --verify docs/evidence/adversarial-validation-p3-package.json --public-key docs/evidence/adversarial-validation-p3-signing.pub"
+    },
+    "signing_inputs_sha256": {
+      "chakravyuh/adversarial_p3.py": "a247f5e4a3e9eeb4bb9f1f3c3e81c5e3789bdfa137617aa030a1df479c4fab07",
+      "tests/test_adversarial_p3.py": "85b4dc4529b38c45bf34f09550957b63e8c89fac46f01e9e53fa0a17d70a659d"
+    },
+    "source_revision": "899fd4c20985316ba51713a9c20b3cbaa2b81360",
+    "stage": "P3",
+    "verdict": {
+      "component_results": {
+        "P1": "PASS",
+        "P2": "PASS",
+        "V1": "PASS",
+        "V2": "PASS",
+        "V3": "PASS"
+      },
+      "gates": {
+        "G01": "NOT TESTED",
+        "G08": "FAIL",
+        "G09": "NOT TESTED",
+        "G10": "NOT TESTED",
+        "G11": "NOT TESTED",
+        "G12": "FAIL",
+        "G14": "FAIL",
+        "G16": "FAIL",
+        "G17": "NOT TESTED",
+        "G18": "NOT TESTED",
+        "G19": "NOT TESTED",
+        "G20": "NOT TESTED",
+        "not_tested_count": 8,
+        "source": "docs/performance/v1-acceptance-report.md"
+      },
+      "original_integrated_p1": "NOT TESTED",
+      "p2_protected_p95_over_baseline": 12.896,
+      "poc_verdict": "PASS for the declared synthetic scope; full locked v1.0 acceptance INCOMPLETE",
+      "product_acceptance": "NOT TESTED"
+    }
+  }
+}

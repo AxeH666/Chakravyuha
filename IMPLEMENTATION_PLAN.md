@@ -127,8 +127,23 @@ an unenforced cell timeout and missing per-request evidence. Retained calibratio
 failures include the host-excluded-port workaround, the last-writer capture
 binding, a missing routing checkpoint that made the treasury return 503, and a
 50-rps offer that saturated the fixture (92% correct). This reduced workload is
-**not G14 or G16** and not a capacity certification; P3 has not been started. See
+**not G14 or G16** and not a capacity certification; P3 has since built its consolidated package. See
 [the P2 record](docs/adversarial-validation-p2.md).
+
+Adversarial validation P3 (focused revision) — **CONSOLIDATED PACKAGE BUILT AND SIGNED AT `899fd4c`; INDEPENDENT REVIEW PENDING; NO EXPERIMENT REPEATED.**
+P3 verifies the five committed signed artifacts (V1, V2, V3, P1, P2) with their
+own keys, re-derives the figures the report cites (830/0 protected bytes versus
+387–388 ablation bytes, 100/100 denied versus 100/100 connected network
+attempts, 10/10 revocations with the application still running, 300/300
+legitimate requests per P2 cell, protected/baseline p95 12.90×), maps only
+executed actions to ATT&CK (T1078, T1528 exact; T1046, T1059, T1005 qualified;
+T1485 baseline-only; ten techniques explicitly not mapped), records the seven
+owner-facing limitations and signs the package. Consolidated report:
+[the P3 report](docs/adversarial-validation-p3-report.md); executive summary:
+[the executive summary](docs/adversarial-validation-p3-executive-summary.md).
+This is a demonstration package, not production hardening or a new validation
+programme; **product_acceptance stays NOT TESTED**, G08/G12/G14/G16 stay FAIL and
+the original integrated P1 requirement stays NOT TESTED.
 
 R4 corrected full resource rerun — **FAIL 83/85** at `95b776f`, 12,000
 completed benchmark requests. A verified live-handle outage returned

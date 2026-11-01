@@ -1,3 +1,18 @@
+Adversarial validation P3 (focused revision) — **CONSOLIDATED PACKAGE; DEMONSTRATION VERDICT ONLY**.
+P3 adds no security control and repeats no experiment: it verifies the signed
+V1–P2 artifacts and consolidates their claims. Its verdict is "PASS for the
+declared synthetic scope; full locked v1.0 acceptance INCOMPLETE", and it carries
+forward every retained limitation: the compromised application keeps running and
+keeps its separate database authority; the original integrated
+identity-to-stopped-target requirement is NOT TESTED; the protected p95 is ≈12.9×
+the matched baseline in the quiet workload; the baseline-under-attack cell was
+not executed; the V2 minted-family-leaf window is accepted exposure (the exact copied-from-operation leaf is NOT TESTED), not a G08 pass;
+G08/G12/G14/G16 remain FAIL and eight R7 gates remain NOT TESTED, including G01,
+G11 and G20; standard-Linux validation, independent custody and live-provider
+DRONA remain NOT TESTED/BLOCKED. Local signatures are integrity under a local
+key, not independent custody or truth of a compromised producer. No production,
+global-benchmark or certification claim follows.
+
 Adversarial validation P2 (focused revision) — **COMPONENT COHORT PASS FOR THE DEMONSTRATED WORKLOAD AT `4ee1e14`; NOT G14/G16; LIMITS RETAINED**.
 Three of the four predeclared cells executed (300/300 correct each, rows
 retained); the ablation attack cell is `NOT APPLICABLE` because the V2 baseline
