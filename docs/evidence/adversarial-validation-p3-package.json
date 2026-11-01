@@ -1,5 +1,5 @@
 {
-  "signature": "512c6484181b2dac1d3cb66ca5d8473ae0be658ad37392c94567ed0fb21af229d58b6a00a9815d18ab976e37f5c6ab579dd7e460ac3f77da42d5c1fac12ee400",
+  "signature": "31579af7a72e9c0fa6dfc21122fdcab88e1416615f0dc8e6d16853fbdd26b36e79eb51be0ad15e168cbea337393b4de0a7435c1af5538eb1538952396ebaea02",
   "value": {
     "artifacts": {
       "P1": {
@@ -931,10 +931,10 @@
       "verify_package": ".venv/bin/python -m chakravyuh.adversarial_p3 --verify docs/evidence/adversarial-validation-p3-package.json --public-key docs/evidence/adversarial-validation-p3-signing.pub"
     },
     "signing_inputs_sha256": {
-      "chakravyuh/adversarial_p3.py": "dfbeeffb60495977877eec6c6fab50220396e87ff68b9a3a2d661e71820737f5",
-      "tests/test_adversarial_p3.py": "be5cda915478ac14cc7b6d342015724a78f500949f5411a90a52f90940e6897a"
+      "chakravyuh/adversarial_p3.py": "a247f5e4a3e9eeb4bb9f1f3c3e81c5e3789bdfa137617aa030a1df479c4fab07",
+      "tests/test_adversarial_p3.py": "c8dc398921ce5c342e2bc22b4368b665b2d8f0d8350694f9d60bc560687fbe91"
     },
-    "source_revision": "605636ee4d2443eedfbb1f8c1ffdab790c3f0651",
+    "source_revision": "6c5fb3779597146153cc8c286a0bdcf7d7c660df",
     "stage": "P3",
     "verdict": {
       "component_results": {
