@@ -57,14 +57,14 @@ PREDECLARED = {
     "measured_requests_per_cell": 300,
     "warmup_requests_per_cell": 30,
     "route_mix": {"customer_a": 150, "customer_b": 150},
-    "offered_interval_ms": 20,
-    "workers": 6,
+    "offered_interval_ms": 25,
+    "workers": 4,
     "request_timeout_seconds": 4,
     "min_correct_rate": 0.99,
     "min_overlap_attack": 20,
     "min_overlap_response": 10,
     "response_window_note": ("dispatch->confirmation is ~0.2-0.5 s; at the predeclared "
-                             "50 rps offered rate with three workers the window contains "
+                             "40 rps offered rate with four workers the window contains "
                              "enough in-flight legitimate requests to measure"),
     "cpu_sample_interval_ms": 500,
     "max_cell_seconds": 240,
@@ -643,7 +643,9 @@ def run_cell(name, variant, attack_enabled):
             dispatch = (attack.get("timeline", {}).get("dispatch") or {}).get("monotonic_ns", 0)
             confirmed = (attack.get("timeline", {}).get("confirmed") or {}).get("monotonic_ns", 0)
             cell["attack_window"] = {"start_ns": start, "end_ns": end,
-                                     "dispatch_ns": dispatch, "confirmed_ns": confirmed}
+                                     "dispatch_ns": dispatch, "confirmed_ns": confirmed,
+                                     "response_window_ms": round((confirmed - dispatch) / 1e6, 3)
+                                     if dispatch and confirmed else None}
             cell["overlap"] = {
                 "attack": sum(1 for row in measured if start and row["start_ns"] <= end and row["end_ns"] >= start),
                 "response": sum(1 for row in measured if dispatch and confirmed and
