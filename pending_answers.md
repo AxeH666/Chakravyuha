@@ -14,7 +14,8 @@ with zero errors, non-200 or timeouts and verified cleanup; the attack cell had
 reduced demonstration workload — not G14, not G16 — and a signed artifact is
 published for independent review. A first review round blocked on a published
 test-bearer/CSRF leak and weak gates; those were fixed and the branch was
-rewritten before this run.
+rewritten before this run. A second round blocked on report/artifact
+reconciliation; the final head passed and the component merged as `46088d5`.
 
 **Safe to proceed meanwhile:** P3 design and documentation that does not run the
 package yet; P3 execution, publication and any external use still need the

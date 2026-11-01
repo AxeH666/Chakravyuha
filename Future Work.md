@@ -59,10 +59,11 @@ publication is authorized.
   REMOVED.** They belong to a 26 October diagnostic project, carry the
   owner/instance labels, hold no containers and were not touched by P1. Their
   removal belongs to that project's cleanup with its own owner-label check.
-- **P2 independent re-review, merge and cleanup — PENDING.** The reported cohort
-  at `4ee1e14` passed its predeclared gates after the blocking review round was
-  resolved; independent re-review at the exact pushed head, merge and branch
-  cleanup remain before P3 may be considered.
+- **P2 independent re-review and merge — COMPLETED 1 November 2026.** Two
+  blocking review rounds were resolved (published test credential and weak
+  gates; then report/artifact reconciliation); the final head `bc1797f` passed.
+  Merged as `46088d5`; remote and local branches deleted and pruned. P3 still
+  requires the owner's separate decision.
 - **P2 baseline-attack cell — NOT APPLICABLE (restriction retained).** The V2
   ablation has no encrypted resource, Vault accessor or treasury/world path, so
   the P1-style response cannot run there. A baseline response comparison would

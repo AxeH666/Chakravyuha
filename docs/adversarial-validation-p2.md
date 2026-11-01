@@ -1,8 +1,8 @@
 # P2 — legitimate work and measured impact
 
-**Status: component cohort PASS for its demonstrated workload at `4ee1e14`;
-independent review PENDING after a blocking review round; NOT merged; NOT
-G14/G16.** 1 November 2026. Retained clean run: `tracked_source_clean: true`,
+**Status: MERGED (PR #70, merge commit `46088d5`); component cohort PASS for its
+demonstrated workload at `4ee1e14`; independent review PASSED at `bc1797f`
+after two blocking review rounds; NOT G14/G16.** 1 November 2026. Retained clean run: `tracked_source_clean: true`,
 `untracked_count: 1` (the owner's `priorities.md`), four predeclared cells, three
 executed (the ablation attack cell is `NOT APPLICABLE`), 300 measured requests
 plus 30 warm-up requests per executed cell, per-request rows retained, cleanup

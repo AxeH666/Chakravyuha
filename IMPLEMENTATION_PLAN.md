@@ -104,7 +104,7 @@ simulated test signature, never human approval. G08/G12/G14/G16 remain FAIL and
 untested R7 gates are unchanged. Merged after independent review PASS at `3bf138c`; the remote and local feature branches were deleted and the remote-tracking reference pruned. See
 [the P1 record](docs/adversarial-validation-p1.md).
 
-Adversarial validation P2 (focused revision) — **COMPONENT COHORT PASS (3/3 executed cells at 300/300 correct) AT `4ee1e14`; BLOCKING REVIEW ROUND RESOLVED; RE-REVIEW PENDING; NOT ACCEPTANCE; NOT G14/G16.**
+Adversarial validation P2 (focused revision) — **MERGED (PR #70, `46088d5`); COMPONENT COHORT PASS (3/3 executed cells at 300/300 correct) AT `4ee1e14`; INDEPENDENT REVIEW PASS AT `bc1797f`; NOT ACCEPTANCE; NOT G14/G16.**
 P2 ran the predeclared four-cell legitimate-work cohort after the P1 merge. Three
 cells executed; the ablation attack cell is `NOT APPLICABLE` because the matched
 V2 baseline has no encrypted/Vault/treasury path, so the comparison is restricted
