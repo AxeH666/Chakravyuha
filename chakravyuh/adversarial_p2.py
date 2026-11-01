@@ -57,14 +57,14 @@ PREDECLARED = {
     "measured_requests_per_cell": 300,
     "warmup_requests_per_cell": 30,
     "route_mix": {"customer_a": 150, "customer_b": 150},
-    "offered_interval_ms": 40,
-    "workers": 2,
+    "offered_interval_ms": 25,
+    "workers": 3,
     "request_timeout_seconds": 4,
     "min_correct_rate": 0.99,
     "min_overlap_attack": 20,
     "min_overlap_response": 10,
     "response_window_note": ("dispatch->confirmation is ~0.2-0.5 s; at the predeclared "
-                             "25 rps offered rate with two workers the window contains "
+                             "40 rps offered rate with three workers the window contains "
                              "enough in-flight legitimate requests to measure"),
     "cpu_sample_interval_ms": 500,
     "max_cell_seconds": 180,
