@@ -1,3 +1,25 @@
+## PA-15 — P2 legitimate-work impact authorized and executed, 1 November 2026
+
+**Answered: "move ahead" (1 November 2026).** After the P1 report the owner
+directed P2 to proceed, which is the further decision PA-13 required. No
+threshold, gate or claim boundary was relaxed.
+
+**Result.** The predeclared four-cell cohort at `4ee1e14` executed three cells
+(the ablation attack cell is `NOT APPLICABLE`: the V2 baseline has no encrypted
+resource, Vault accessor or treasury path). Each executed cell used a fresh
+deployment, 30 retained warm-up requests and 300 measured requests at 40 rps with
+retained rows. protected-quiet and protected-attack completed 300/300 correct
+with zero errors, non-200 or timeouts and verified cleanup; the attack cell had
+11 requests inside the 192.8 ms containment window (minimum 10). This is a
+reduced demonstration workload — not G14, not G16 — and a signed artifact is
+published for independent review. A first review round blocked on a published
+test-bearer/CSRF leak and weak gates; those were fixed and the branch was
+rewritten before this run.
+
+**Safe to proceed meanwhile:** P3 design and documentation that does not run the
+package yet; P3 execution, publication and any external use still need the
+owner's separate decision. No credentials belong here.
+
 ## PA-14 — P1 handoff: host Docker engine blocked; decision needed to finish the cohort, 31 October 2026
 
 **Resolved, 1 November 2026.** The owner restarted Docker Desktop from Windows;

@@ -1,3 +1,25 @@
+Adversarial validation P2 (focused revision) — **COMPONENT COHORT PASS FOR THE DEMONSTRATED WORKLOAD AT `4ee1e14`; NOT G14/G16; LIMITS RETAINED**.
+Three of the four predeclared cells executed (300/300 correct each, rows
+retained); the ablation attack cell is `NOT APPLICABLE` because the V2 baseline
+has no encrypted resource, Vault or treasury path, so no baseline response
+comparison exists. The measured protected/baseline difference (10.96×/12.90×
+p50/p95) belongs to this synthetic fixture and this 40 rps, 300-request schedule
+only, and the quiet→attack difference (1.04×/0.91×) is not distinguishable from
+the protected cell's own 33.06–98.66 ms run-to-run p50 variance; no specific attack
+penalty is claimed. Retained limits: the workload is a reduced demonstration,
+**not** G14's completion/load gate, **not** G16's benchmark and not a capacity
+certification; the two protected cells did not fully achieve the offered 40 rps
+(35.87 and 37.50 rps) because the host was slower, which is reported rather than
+corrected; CPU/memory are instantaneous samples (n = 3–5 per cell), not a
+profile; no in-flight denial is measured; the attack's preparation precedes the
+measured phase and only the dispatch/verification overlap it (11 requests); at
+50 rps the protected fixture saturated (92% correct, p50 169 ms) and that run is
+retained, not used; the V2 fixture permits peer TCP and has no V3 guarded
+profile; standard-Linux repeat and independent custody are NOT TESTED; approval
+remains a simulated signature, the application never held the edge bearer, and
+the original integrated P1 target remains NOT TESTED. G08/G12/G14/G16 remain FAIL
+and every R7 gate is unchanged.
+
 Adversarial validation P1 (focused revision) — **COMPONENT COHORT PASS (10/10 fresh protected trials) AT `72c8273`; LIMITS RETAINED; ORIGINAL INTEGRATED P1 NOT TESTED**.
 The genuine V1 foothold, app-used one-use capability, native family/handle
 revocation and old-session denial were observed 10/10 with the compromised

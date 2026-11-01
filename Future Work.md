@@ -1,4 +1,4 @@
-Adversarial validation V1–V10 — **V1 COMPONENT PASS (one paired trial, two variant runs); V2 COMPONENT COHORT PASS (10/10 pairs) at `ad07527`; V3 COMPONENT COHORT PASS (10/10 pairs, 20/20 runs) at `0bfe76e`; P1 focused revision COMPONENT COHORT PASS (10/10 fresh protected trials) at `388d5d8`; V4–V10 and P2/P3 NOT STARTED**.
+Adversarial validation V1–V10 — **V1 COMPONENT PASS (one paired trial, two variant runs); V2 COMPONENT COHORT PASS (10/10 pairs) at `ad07527`; V3 COMPONENT COHORT PASS (10/10 pairs, 20/20 runs) at `0bfe76e`; P1 focused revision COMPONENT COHORT PASS (10/10 fresh protected trials) at `72c8273`; P2 focused revision COMPONENT COHORT PASS (3/3 executed cells) at `4ee1e14`; V4–V10 and P3 NOT STARTED**.
 The owner-approved programme in `docs/adversarial-validation-plan.md` completed
 V1 (test-only vulnerable sibling and paired foothold) at `ca78c0c`; V2 extends
 that sibling for the encrypted/Vault path and ran the paired F1/F3/F4/F5/F6
@@ -59,8 +59,27 @@ publication is authorized.
   REMOVED.** They belong to a 26 October diagnostic project, carry the
   owner/instance labels, hold no containers and were not touched by P1. Their
   removal belongs to that project's cleanup with its own owner-label check.
-- **P2/P3 not started.** The owner required the P1 report and a further decision
-  before P2 (legitimate-work impact) and P3 (traceability/reproduction package).
+- **P2 independent re-review, merge and cleanup — PENDING.** The reported cohort
+  at `4ee1e14` passed its predeclared gates after the blocking review round was
+  resolved; independent re-review at the exact pushed head, merge and branch
+  cleanup remain before P3 may be considered.
+- **P2 baseline-attack cell — NOT APPLICABLE (restriction retained).** The V2
+  ablation has no encrypted resource, Vault accessor or treasury/world path, so
+  the P1-style response cannot run there. A baseline response comparison would
+  require a different ablation design and is not claimed.
+- **P2 test pinning and metadata follow-ups — OPEN (non-blocking).** The focused
+  suite pins the predeclaration values but not `min_overlap_attack`, the
+  individual 150/150 route mix, or every `SENSITIVE_KEYS` entry; and the published
+  `capture_keys` metadata still lists the literal field name `"capability"` (never
+  a value). Strengthening the tests would change a bound source input and needs a
+  fresh cohort.
+- **P2 CPU/memory profile and host-noise separation — PARTIAL.** Instantaneous
+  samples (n = 3–5 per cell) and a shared host mean the attack penalty is not
+  separable from run-to-run variance at this load; a quieter dedicated host and a
+  continuous profile would be needed. Affects only the impact detail, not the
+  pass gates.
+- **P3 not started.** The owner has not yet authorized the traceability and
+  reproduction package; it remains the next component after P2 is merged.
 
 - **V2 standard-Linux repeat and independent custody — NOT TESTED / BLOCKED.** V2
   ran on this WSL2/Docker Desktop host. Repeating the 10-pair cohort on an
