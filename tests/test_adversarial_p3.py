@@ -159,6 +159,7 @@ class ReportConsistencyTests(unittest.TestCase):
         self.assertIn('900/900', report)
         self.assertIn('100 attempted → 100 denied', report)
         self.assertIn('Positive controls', report)
+        self.assertIn('200 with 175', report)
         self.assertIn('Redacted receipts', report)
         self.assertIn('P1\'s own legitimate traffic completed 130/130', report)
         self.assertEqual(package['verdict']['p2_protected_p95_over_baseline'], 12.896)

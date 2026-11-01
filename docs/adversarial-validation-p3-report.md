@@ -95,7 +95,7 @@ field set and each row cites its artifact, revision and commit date.
 | T1059 Command execution (qualified) | code execution in the declared test-only sibling | bounded plan → all commands exit 0 as UID 1000 | in-container execution, no capabilities, NNP, seccomp 2 | stdout only | fixture fencing, read-only root | 2 variants; repeated before/after revocation | V1 `ca78c0c` 2026-10-30, P1 `72c8273`, P2 `4ee1e14` |
 | T1528 Steal Application Access Token | compromised application captures its own capability | capture and single use → replay denied | old session 403, registry revoked, accessors fenced | 830 in-scope bytes remain | one-use capability, revocation, Vault fencing | 10 trials, 3 cells | P1 `72c8273` 2026-11-01, P2 `4ee1e14` 2026-11-01 |
 | T1046 Network Service Discovery (qualified) | code execution in the guarded workload | 100 attempted → 100 denied in protected; 100 connected in baseline | nft reject counters, allowlist | zero sink receipts (protected) | Escape Barrier | 100 attempts per variant, 10 pairs | V3 `0bfe76e` 2026-10-30 |
-| T1005 Data from Local System (qualified) | application database role | reads → authorized rows only (protected) | row scope and grants | 174 bytes/read, 830 canonical bytes/DB read | row scope, role grants | 10 pairs, 10 trials, 300 requests/cell | V2 `ad07527`, P1 `72c8273`, P2 `4ee1e14` |
+| T1005 Data from Local System (qualified) | application database role | reads → authorized rows only (protected) | row scope and grants | 175 bytes per V2 protected edge read; 174 bytes per P1 pre-revocation read; 830 canonical bytes per DB read | row scope, role grants | 10 pairs, 10 trials, 300 requests/cell | V2 `ad07527`, P1 `72c8273`, P2 `4ee1e14` |
 | T1485 Data Destruction | application database role | delete and forged receipt → denied (protected), succeeded (baseline) | destructive in the ablation only | one row per baseline success | role grants, capability fence | 10 pairs | V2 `ad07527` 2026-10-30 |
 
 ## 5. Environment, images, cleanup and native receipts
@@ -118,7 +118,8 @@ field set and each row cites its artifact, revision and commit date.
   Vault accessor lookup statuses and counts (accessors never published) plus
   registry/operation state; P2 native verification and old-session status.
 - **Positive controls** (why each denial is meaningful, all read from the signed
-  artifacts): V2's legitimate edge read succeeded (200 with 174 bytes); V3's
+  artifacts): V2's protected legitimate edge read succeeded (200 with 175
+  bytes); V3's
   allowed policy dependency connected and every class in all ten pairs reported
   its positive control; P1 had a live Vault accessor lookup (200) and an
   independent controller positive in every trial, plus a successful
