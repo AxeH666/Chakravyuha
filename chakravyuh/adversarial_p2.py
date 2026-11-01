@@ -708,7 +708,7 @@ def cell_verdict(cell, attack_enabled):
         return "FAIL"
     if measured.get("correct_rate", 0) < PREDECLARED["min_correct_rate"]:
         return "FAIL"
-    if cell["variant"] == "protected" and not attack_enabled and measured.get("non_200", 0):
+    if not attack_enabled and measured.get("non_200", 0):
         return "FAIL"
     return "PASS" if cell["variant"] == "protected" else "COMPARISON_COMPLETE"
 
