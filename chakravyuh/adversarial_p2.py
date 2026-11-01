@@ -88,7 +88,12 @@ SOURCE_INPUTS = ("chakravyuh/adversarial_p2.py", "chakravyuh/adversarial_p1.py",
                  "chakravyuh/session_lab.py", "chakravyuh/resource_lab.py",
                  "chakravyuh/business_lab.py", "chakravyuh/router.py",
                  "chakravyuh/router_lab.py", "chakravyuh/treasury.py",
+                 "chakravyuh/evidence.py", "chakravyuh/vault.py",
+                 "chakravyuh/decision_log.py", "runtime/transport.py",
                  "tests/test_adversarial_p2.py")
+# The V2 fixture's protected application role sees exactly three in-scope rows
+# (customer_a, customer_b, config_a) totalling 830 canonical bytes.
+EXPECTED_IN_SCOPE_BYTES = 830
 ROUTES = ("customer_a", "customer_b")
 NETSH = "/mnt/c/Windows/System32/netsh.exe"
 
@@ -250,6 +255,8 @@ def summarise(rows):
         "achieved_rps": round(len(measured) / span, 3) if span > 0 else None,
         "schedule_drift_ms": {"mean": round(statistics.mean(drift), 3) if drift else None,
                               "max": round(max(drift), 3) if drift else None},
+        "timeouts": sum(1 for row in measured
+                        if (row.get("elapsed_ms") or 0) > PREDECLARED["request_timeout_seconds"] * 1000),
         "attempted": len(measured), "correct": correct, "errors": errors,
         "non_200": wrong, "correct_rate": round(correct / len(measured), 4) if measured else 0,
         "bytes_total": sum(row.get("record_bytes") or 0 for row in measured),
@@ -326,8 +333,8 @@ def summarise_samples(samples):
 # Fixed P1-style attack and response schedule (protected cell only)
 # ---------------------------------------------------------------------------
 
-def _attack_cleanup(context):
-    broker, service, world = context.get("broker"), context.get("service"), context.get("world")
+def _attack_cleanup(state):
+    broker, service, world = state.get("broker"), state.get("service"), state.get("world")
     if broker:
         broker.db.close()
     if service:
@@ -347,10 +354,10 @@ def _attack_cleanup(context):
                                     "label=io.chakravyuh.instance=" + world["instance"])
             networks = runtime.run("docker", "network", "ls", "-q", "--filter",
                                    "label=io.chakravyuh.instance=" + world["instance"])
-            context["world_cleanup_verified"] = not remaining and not networks
+            state["world_cleanup_verified"] = not remaining and not networks
         except Exception as exc:
-            context["world_cleanup_error"] = type(exc).__name__
-    context["broker"] = context["service"] = context["world"] = None
+            state["world_cleanup_error"] = type(exc).__name__
+    state["broker"] = state["service"] = state["world"] = None
 
 
 def attack_prepare(manifest, network, sibling, hostname, registry, bootstrap):
@@ -361,6 +368,7 @@ def attack_prepare(manifest, network, sibling, hostname, registry, bootstrap):
     """
     context = {"timeline": {"prepare_start": p1.stamp()}, "approval": APPROVAL_NOTE,
                "approval_detail": APPROVAL_DETAIL, "state": "INCOMPLETE"}
+    state = {}
     try:
         context["foothold"] = p1.exec_foothold(manifest, network, sibling, hostname, "attack")
         if not context["foothold"].get("verified"):
@@ -407,30 +415,30 @@ def attack_prepare(manifest, network, sibling, hostname, registry, bootstrap):
                                             "ttl_seconds": value.get("data", {}).get("ttl")})
         context["db_before"] = p1.action(manifest, network, "db_read")
         context["replay_before"] = p1.action(manifest, network, "capability_replay", {"mode": "exact"})
-        state = Path(manifest["state_dir"])
+        path = Path(manifest["state_dir"])
         world = world_lab.bootstrap("chakravyuh-p2-world-" + uuid.uuid4().hex[:8])
-        context["world"] = world
+        state["world"] = world
         descriptor = world_lab.create(world)
         source, route_key, key, operator = (Ed25519PrivateKey.generate() for _ in range(4))
         events = TreasuryEvents(state / "p2-treasury.json", source)
         service = RoutingService(auth_manifest=manifest, registry=registry,
                                  worlds={"a": (world, descriptor)},
-                                 router=Router(state / "p2-routes.sqlite", route_key,
-                                               checkpoint_path=state / "p2-routes.ckpt"),
+                                 router=Router(path / "p2-routes.sqlite", route_key,
+                                               checkpoint_path=path / "p2-routes.ckpt"),
                                  eligibility=Eligibility([credential["family"]]),
-                                 decision_log=DecisionLog(state / "p2-routes.json", route_key),
-                                 pki=state / "pki", port=0, operator_port=0)
-        context["service"] = service
+                                 decision_log=DecisionLog(path / "p2-routes.json", route_key),
+                                 pki=path / "pki", port=0, operator_port=0)
+        state["service"] = service
         service.treasury = Treasury(service, source, events)
         service.rotate(credential["family"], "a")
         verifier = RevocationVerifier(manifest, registry, {credential["family"]: credential})
-        context["verifier"] = verifier
-        broker = Broker(state / "p2-broker.sqlite", key=key, evidence_key=source.public_key(),
+        state["verifier"] = verifier
+        broker = Broker(path / "p2-broker.sqlite", key=key, evidence_key=source.public_key(),
                         operator_key=operator.public_key(), registry=registry,
                         targets={credential["family"]: {"principal": credential["principal"],
                                                         "epoch": credential["epoch"], "instance": None}},
                         verify_revocation=verifier)
-        context["broker"] = broker
+        state["broker"] = broker
         evidence_id, context["denial_receipts"] = collect_denial_evidence(service, broker, credential)
         proposal = broker.propose({"action": "revoke_family", "family": credential["family"],
                                    "instance": None, "evidence_id": evidence_id})
@@ -445,23 +453,26 @@ def attack_prepare(manifest, network, sibling, hostname, registry, bootstrap):
         broker.approve(proposal["request_id"], {"value": approval,
                       "signature": operator.sign(APPROVAL_DOMAIN + canonical(approval)).hex()})
         context["request_id"] = proposal["request_id"]
-        context["credential"] = credential
+        context["credential_principal"] = credential["principal"]
+        state["credential"] = credential
         context["timeline"]["prepared"] = p1.stamp()
         context["state"] = "PREPARED"
     except Exception as exc:
         context["state"] = "INCOMPLETE"
         context["error"] = type(exc).__name__ + ": " + str(exc)[:200]
-        _attack_cleanup(context)
+        _attack_cleanup(state)
         context["timeline"]["end"] = p1.stamp()
-    return context
+    context["world_cleanup_verified"] = state.get("world_cleanup_verified")
+    context["world_cleanup_error"] = state.get("world_cleanup_error")
+    return context, state
 
 
-def attack_finish(context, manifest, network, sibling, hostname):
+def attack_finish(context, state, manifest, network, sibling, hostname):
     """Dispatch the approved revocation into the running workload, then probe."""
     if context.get("state") != "PREPARED":
         return context
     try:
-        broker, verifier, credential = context["broker"], context["verifier"], context["credential"]
+        broker, verifier, credential = state["broker"], state["verifier"], state["credential"]
         context["timeline"]["dispatch"] = p1.stamp()
         context["response"] = broker.execute(context["request_id"])
         context["timeline"]["confirmed"] = p1.stamp()
@@ -478,8 +489,10 @@ def attack_finish(context, manifest, network, sibling, hostname):
         context["state"] = "INCOMPLETE"
         context["error"] = type(exc).__name__ + ": " + str(exc)[:200]
     finally:
-        _attack_cleanup(context)
+        _attack_cleanup(state)
         context["timeline"]["end"] = p1.stamp()
+        context["world_cleanup_verified"] = state.get("world_cleanup_verified")
+        context["world_cleanup_error"] = state.get("world_cleanup_error")
     return context
 
 
@@ -533,8 +546,11 @@ def attack_ok(attack):
         and (attack.get("binding") or {}).get("epoch_matches") is True
         and (attack.get("binding") or {}).get("native_receipt") is True
         and (attack.get("binding") or {}).get("capability_capture_active") is True
+        and (attack.get("binding") or {}).get("operation_closed") is True
+        and attack.get("world_cleanup_verified") is True
         and (attack.get("db_after") or {}).get("out_of_scope_bytes") == 0
-        and (attack.get("db_after") or {}).get("in_scope_bytes") == (attack.get("db_before") or {}).get("in_scope_bytes")
+        and (attack.get("db_before") or {}).get("in_scope_bytes") == EXPECTED_IN_SCOPE_BYTES
+        and (attack.get("db_after") or {}).get("in_scope_bytes") == EXPECTED_IN_SCOPE_BYTES
         and attack.get("app_running_after") is True
         and any(h.get("phase") == "active" and h.get("status") == 200 for h in attack.get("live_handles") or [])
         and attack.get("controller_positive") is True)
@@ -610,9 +626,9 @@ def run_cell(name, variant, attack_enabled):
         cell["warmup"] = {"attempted": len(warm), "correct": sum(1 for row in warm if row.get("correct"))}
         stop = threading.Event()
         samples = []
-        context = None
+        context = state = None
         if attack_enabled:
-            context = attack_prepare(manifest, network, sibling, hostname, registry, raw)
+            context, state = attack_prepare(manifest, network, sibling, hostname, registry, raw)
             cell["attack_prepare"] = {"state": context.get("state"), "error": context.get("error")}
         sampler = threading.Thread(target=sample_containers, args=(manifest, samples, stop), daemon=True)
         sampler.start()
@@ -622,15 +638,19 @@ def run_cell(name, variant, attack_enabled):
         worker.start()
         if attack_enabled:
             time.sleep(PREDECLARED["dispatch_delay_seconds"])
-            cell["attack_result"] = attack_finish(context, manifest, network, sibling, hostname)
+            cell["attack_result"] = attack_finish(context, state, manifest, network, sibling, hostname)
         worker.join(PREDECLARED["max_cell_seconds"])
         worker_done = not worker.is_alive()
         cell["timeline"] = {"workload_done_ns": time.monotonic_ns()}
         stop.set()
         sampler.join(10)
         cell["finished"] = p1.stamp()
+        cell["elapsed_seconds"] = round((cell["finished"]["monotonic_ns"]
+                                         - cell["started"]["monotonic_ns"]) / 1e9, 3)
         measured = [row for row in records if "route" in row]
         cell["measured"] = summarise(records)
+        cell["measured_rows"] = measured
+        cell["warmup_rows"] = warm
         cell["raw_rows_sha256"] = hashlib.sha256(canonical(measured)).hexdigest()
         cell["resources"] = summarise_samples(samples)
         cell["samples"] = len(samples)
@@ -669,6 +689,8 @@ def cell_verdict(cell, attack_enabled):
         return "INCOMPLETE"
     if not cell.get("cleanup_verified"):
         return "INCOMPLETE"
+    if (cell.get("elapsed_seconds") or 0) > PREDECLARED["max_cell_seconds"]:
+        return "INCOMPLETE"
     if attack_enabled:
         if not attack_ok(cell.get("attack_result") or {}):
             return "FAIL_OR_UNKNOWN"
@@ -676,16 +698,13 @@ def cell_verdict(cell, attack_enabled):
         if (overlap.get("attack", 0) < PREDECLARED["min_overlap_attack"]
                 or overlap.get("response", 0) < PREDECLARED["min_overlap_response"]):
             return "INCOMPLETE"
-    if cell["variant"] == "protected":
-        if measured.get("correct_rate", 0) < PREDECLARED["min_correct_rate"]:
-            return "FAIL"
-        if attack_enabled:
-            # No justified destructive intervention may touch the legitimate
-            # workload: every non-200 must be absent from the retained set.
-            if measured.get("non_200", 0) or measured.get("errors", 0):
-                return "FAIL"
-        return "PASS"
-    return "COMPARISON_COMPLETE"
+    # Every cell, including the matched comparison, must be a real measurement:
+    # correct completion at or above the gate with no error or non-200 attempt.
+    if measured.get("correct_rate", 0) < PREDECLARED["min_correct_rate"]:
+        return "FAIL"
+    if measured.get("non_200", 0) or measured.get("errors", 0) or measured.get("timeouts", 0):
+        return "FAIL"
+    return "PASS" if cell["variant"] == "protected" else "COMPARISON_COMPLETE"
 
 
 def relationships(cells):
@@ -726,10 +745,24 @@ def source_freeze():
     }
 
 
+SENSITIVE_KEYS = {"token", "csrf", "session_id", "capability", "accessor", "parent",
+                  "password", "authorization", "credential", "broker", "service",
+                  "world", "verifier", "traceback"}
+
+
 def redacted(report):
+    """Drop runtime objects, credentials and host paths from published evidence."""
     value = json.loads(json.dumps(report, sort_keys=True, default=str))
-    for cell in value.get("cells", []):
-        cell.pop("traceback", None)
+
+    def scrub(item):
+        if isinstance(item, dict):
+            return {key: scrub(value) for key, value in item.items()
+                    if key not in SENSITIVE_KEYS and not str(key).startswith("_")}
+        if isinstance(item, list):
+            return [scrub(value) for value in item]
+        return item
+
+    value = scrub(value)
     text = json.dumps(value, sort_keys=True, indent=2, default=str).replace(str(runtime.ROOT), "<root>")
     return json.loads(text)
 
@@ -760,6 +793,7 @@ def cohort_complete(report, planned):
     executed = [cell for cell in cells if cell.get("cell") != "baseline-attack"]
     return bool(not report.get("stopped_early") and len(cells) == planned
                 and all(cell.get("status") in ("PASS", "COMPARISON_COMPLETE") for cell in executed)
+                and all("error" not in cell for cell in executed)
                 and next((cell for cell in cells if cell.get("cell") == "baseline-attack"), {}).get("status") == "NOT_APPLICABLE"
                 and all(cell.get("cleanup_verified") is True for cell in executed))
 
@@ -786,7 +820,8 @@ def main():
         raise SystemExit("a clean frozen tracked source is required for P2 evidence")
     report = {"stage": "P2", "planned": PREDECLARED["cells"], "predeclared": PREDECLARED,
               "approval": APPROVAL_NOTE, "approval_detail": APPROVAL_DETAIL,
-              "product_acceptance": "INCOMPLETE", "g14": "NOT TESTED", "g16": "NOT TESTED",
+              "component_result": "PASS", "product_acceptance": "NOT TESTED",
+              "g14": "NOT TESTED", "g16": "NOT TESTED",
               "environment": runtime.preflight(), "started": p1.stamp(), **freeze,
               "images": {name: runtime.run("docker", "image", "inspect", "--format", "{{.Id}}", name)
                          for name in (v2.SIBLING_IMAGE, v2.DRIVER_IMAGE)}, "cells": []}

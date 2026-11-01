@@ -13,7 +13,7 @@ from chakravyuh import adversarial_p2 as p2
 
 def measured(correct=300, attempted=300, rate=1.0):
     return {'attempted': attempted, 'correct': correct, 'errors': 0, 'non_200': 0,
-            'correct_rate': rate, 'bytes_total': 100,
+            'timeouts': 0, 'correct_rate': rate, 'bytes_total': 100,
             'latency_ms': {'p50': 10.0, 'p95': 20.0, 'p99': 25.0, 'max': 30.0, 'min': 5.0}}
 
 
@@ -30,9 +30,11 @@ def attack(**changes):
         'foothold': {'verified': True}, 'foothold_after': {'verified': True},
         'identity_matches': True,
         'binding': {'operation_matches': True, 'family_matches': True, 'epoch_matches': True,
-                    'native_receipt': True, 'capability_capture_active': True},
+                    'native_receipt': True, 'capability_capture_active': True,
+                    'operation_closed': True},
         'db_before': {'in_scope_bytes': 830, 'out_of_scope_bytes': 0},
         'db_after': {'in_scope_bytes': 830, 'out_of_scope_bytes': 0},
+        'world_cleanup_verified': True,
         'app_running_after': True,
         'live_handles': [{'phase': 'active', 'status': 200}],
         'controller_positive': True,
@@ -53,12 +55,16 @@ class PredeclarationTests(unittest.TestCase):
         self.assertEqual(p2.PREDECLARED['cells'],
                          ['protected-quiet', 'baseline-quiet', 'protected-attack', 'baseline-attack'])
         self.assertEqual(p2.PREDECLARED['measured_requests_per_cell'], 300)
+        self.assertEqual(p2.PREDECLARED['warmup_requests_per_cell'], 30)
+        self.assertEqual(p2.PREDECLARED['offered_interval_ms'], 25)
+        self.assertEqual(p2.PREDECLARED['workers'], 4)
+        self.assertEqual(p2.PREDECLARED['request_timeout_seconds'], 4)
+        self.assertEqual(p2.PREDECLARED['dispatch_delay_seconds'], 2.0)
+        self.assertEqual(p2.PREDECLARED['max_cell_seconds'], 240)
         self.assertEqual(sum(p2.PREDECLARED['route_mix'].values()), 300)
         self.assertEqual(p2.PREDECLARED['min_correct_rate'], 0.99)
         self.assertEqual(p2.PREDECLARED['min_overlap_response'], 10)
-        self.assertGreaterEqual(p2.PREDECLARED['workers'], 4)
-        self.assertLessEqual(p2.PREDECLARED['offered_interval_ms'], 50)
-        self.assertGreater(p2.PREDECLARED['dispatch_delay_seconds'], 0)
+
         self.assertFalse(p2.PREDECLARED['baseline_attack_supported'])
         self.assertIn('NOT APPLICABLE', p2.PREDECLARED['baseline_attack_reason'])
         self.assertIn('G14', p2.PREDECLARED['not_claimed'])
@@ -77,6 +83,12 @@ class CellVerdictTests(unittest.TestCase):
     def test_protected_quiet_pass_requires_99_percent(self):
         self.assertEqual(p2.cell_verdict(cell(), False), 'PASS')
         self.assertEqual(p2.cell_verdict(cell(measured=measured(correct=296, rate=0.9867)), False), 'FAIL')
+        for key in ('errors', 'non_200', 'timeouts'):
+            bad = cell()
+            bad['measured'] = dict(measured(), **{key: 1})
+            self.assertEqual(p2.cell_verdict(bad, False), 'FAIL', key)
+        slow = cell(elapsed_seconds=p2.PREDECLARED['max_cell_seconds'] + 1)
+        self.assertEqual(p2.cell_verdict(slow, False), 'INCOMPLETE')
         self.assertEqual(p2.cell_verdict(cell(workload_complete=False), False), 'INCOMPLETE')
         self.assertEqual(p2.cell_verdict(cell(measured=measured(attempted=299)), False), 'INCOMPLETE')
         self.assertEqual(p2.cell_verdict(cell(cleanup_verified=False), False), 'INCOMPLETE')
@@ -94,6 +106,16 @@ class CellVerdictTests(unittest.TestCase):
                       measured=measured(correct=299, rate=0.9967))
         errors['measured']['errors'] = 1
         self.assertEqual(p2.cell_verdict(errors, True), 'FAIL')
+
+    def test_attack_requires_cleanup_and_the_fixture_in_scope_contract(self):
+        for change in ({'world_cleanup_verified': False},
+                       {'world_cleanup_verified': None},
+                       {'binding': {'operation_matches': True, 'family_matches': True,
+                                    'epoch_matches': True, 'native_receipt': True,
+                                    'capability_capture_active': True, 'operation_closed': False}},
+                       {'db_before': {'in_scope_bytes': 0, 'out_of_scope_bytes': 0}},
+                       {'db_after': {'in_scope_bytes': 0, 'out_of_scope_bytes': 0}}):
+            self.assertFalse(p2.attack_ok(attack(**change)), change)
 
     def test_attack_requires_real_denials_and_no_termination_claim(self):
         self.assertTrue(p2.attack_ok(attack()))
@@ -121,8 +143,14 @@ class CellVerdictTests(unittest.TestCase):
                        {'controller_positive': False}):
             self.assertFalse(p2.attack_ok(attack(**change)), change)
 
-    def test_baseline_cell_is_comparison_only(self):
+    def test_baseline_cell_is_a_real_measurement(self):
         self.assertEqual(p2.cell_verdict(cell('baseline-quiet', 'baseline'), False), 'COMPARISON_COMPLETE')
+        for bad in (cell('baseline-quiet', 'baseline', measured=measured(correct=0, rate=0.0)),
+                    cell('baseline-quiet', 'baseline',
+                         measured=dict(measured(), errors=3)),
+                    cell('baseline-quiet', 'baseline',
+                         measured=dict(measured(), non_200=1))):
+            self.assertEqual(p2.cell_verdict(bad, False), 'FAIL')
 
 
 class DenialEvidenceTests(unittest.TestCase):
@@ -194,6 +222,9 @@ class ReportTests(unittest.TestCase):
         bad = copy.deepcopy(cells)
         bad[0]['cleanup_verified'] = False
         self.assertFalse(p2.cohort_complete({'cells': bad}, 4))
+        bad = copy.deepcopy(cells)
+        bad[0]['error'] = 'boom'
+        self.assertFalse(p2.cohort_complete({'cells': bad}, 4))
 
     def test_signed_artifact_verifies_and_tamper_is_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -201,12 +232,21 @@ class ReportTests(unittest.TestCase):
             key = Ed25519PrivateKey.generate()
             (root / 'signing.key').write_bytes(key.private_bytes_raw())
             report = {'stage': 'P2', 'source_revision': 'abc',
-                      'cells': [{'cell': 'protected-quiet', 'status': 'PASS', 'traceback': 'private'}]}
+                      'cells': [{'cell': 'protected-quiet', 'status': 'PASS',
+                                 'traceback': 'private', 'measured_rows': [{'route': 'a'}],
+                                 'attack_result': {'credential': {'token': 'x' * 64, 'csrf': 'y' * 64},
+                                                   'binding': {'family_matches': True},
+                                                   'broker': object(), '_runtime': {'token': 'z'}}}]}
             artifact, public = root / 'p2.json', root / 'p2.pub'
             p2.publish(report, artifact, root, public)
             value = p2.verify(artifact, public)
             self.assertEqual(value['source_revision'], 'abc')
             self.assertNotIn('traceback', value['cells'][0])
+            rendered = json.dumps(value)
+            for secret in ('token', 'csrf', 'credential', 'broker', '_runtime'):
+                self.assertNotIn(secret, rendered)
+            self.assertEqual(value['cells'][0]['measured_rows'], [{'route': 'a'}])
+            self.assertEqual(value['cells'][0]['attack_result']['binding'], {'family_matches': True})
             envelope = json.loads(artifact.read_text())
             envelope['value']['cells'][0]['status'] = 'FAIL'
             artifact.write_text(json.dumps(envelope))
