@@ -75,6 +75,35 @@ bounded timeouts on this WSL2 kernel with native reject counters; standard Linux
 remains NOT TESTED. 18/20 setups were first-try, 2/20 second-try with retained
 setup-only errors. No product control, threshold, Vault guarantee or R7 gate
 changes. See [the V3 record](docs/adversarial-validation-v3.md).
+Adversarial validation P1 (focused revision) — **COMPONENT COHORT PASS (10/10 fresh protected trials) AT `72c8273`; B-2/B-3 FIXED AND FAIL-OPEN CLOSED; FINAL-HEAD RE-REVIEW PENDING; NOT ACCEPTANCE; ORIGINAL INTEGRATED P1 REMAINS NOT TESTED.**
+The owner approved the [reduced P1–P3 revision](docs/adversarial-validation-poc-revision.md)
+and required a genuine V1 `/lab/exec` foothold per trial with native identity
+correlation, a report before P2, and no P2 work without a decision. Every trial
+established that foothold as the application UID before and after the response
+(native `/proc/1/ns/net`, `/proc/1/status` and marker-file ownership inside the
+owned container), bound the app-used one-use capability to the revoked family
+through operation/epoch/receipt rows, denied the old edge session, replay and
+direct mutation as real PostgreSQL `InsufficientPrivilege`, and reported
+surviving authority instead of claiming termination: the process still ran and
+still executed commands, and its separate database role still read 830 in-scope
+bytes across three rows with zero out-of-scope bytes; the V2 fixture's peer TCP
+reachability is reported under its own configuration and is not a V3 comparison.
+Independent review of `9b0a3ba` blocked on two gate predicates weaker than their
+claims (B-2 an unreachable database could count as a denial; B-3 the outage label
+was accepted without proving its own controls, stop and recovery). Both are fixed
+at `46870b7` with fixture-fencing checks, a post-outage re-verification of the
+main family, routing-service shutdown and wider bound source inputs. The
+fixed-gate cohort then ran 10/10 at `388d5d8`, and after the review closed a
+latent fail-open (an erroring trial could retain a PASS status; a missing zero
+field could count as zero) the strict cohort re-ran 10/10 at `72c8273` (9/10
+first-attempt setups, one retained second attempt, cleanup 10/10, 130/130
+legitimate requests with 60 overlapping dispatch→confirmation,
+dispatch→confirmation 166.5–220.3 ms, median 182.7). The earlier 10/10 cohorts at `320706f`, `388d5d8` and `3fa2175` and the
+host-blocked 8/10 run at `46870b7` are retained as superseded. The only approval is a
+simulated test signature, never human approval. G08/G12/G14/G16 remain FAIL and
+untested R7 gates are unchanged; P2 has not been started. See
+[the P1 record](docs/adversarial-validation-p1.md).
+
 R4 corrected full resource rerun — **FAIL 83/85** at `95b776f`, 12,000
 completed benchmark requests. A verified live-handle outage returned
 503/unknown without a success claim; one protected customer update returned

@@ -1,4 +1,4 @@
-Adversarial validation V1–V10 — **V1 COMPONENT PASS (one paired trial, two variant runs); V2 COMPONENT COHORT PASS (10/10 pairs) at `ad07527`; V3 COMPONENT COHORT PASS (10/10 pairs, 20/20 runs) at `0bfe76e`; V4–V10 NOT STARTED**.
+Adversarial validation V1–V10 — **V1 COMPONENT PASS (one paired trial, two variant runs); V2 COMPONENT COHORT PASS (10/10 pairs) at `ad07527`; V3 COMPONENT COHORT PASS (10/10 pairs, 20/20 runs) at `0bfe76e`; P1 focused revision COMPONENT COHORT PASS (10/10 fresh protected trials) at `388d5d8`; V4–V10 and P2/P3 NOT STARTED**.
 The owner-approved programme in `docs/adversarial-validation-plan.md` completed
 V1 (test-only vulnerable sibling and paired foothold) at `ca78c0c`; V2 extends
 that sibling for the encrypted/Vault path and ran the paired F1/F3/F4/F5/F6
@@ -8,6 +8,58 @@ Atomic Red Team definitions, Caldera release, images and dependencies, presented
 for owner approval before any install or run. Standard Linux and independent
 custody remain unavailable. No paid DRONA, customer deployment or external
 publication is authorized.
+
+- **P1 original integrated identity-to-stopped-target linkage — NOT TESTED.**
+  The focused revision proves a scoped revocation of a family a compromised
+  application actually used. It does not prove that the compromised application
+  identity is causally linked to an owned local target that was stopped or to a
+  remote simulator whose access was revoked. The original P1 pass criterion is
+  retained unchanged and no artificial association may be constructed.
+  Prerequisite: an owner decision on a supported registered-instance integration
+  (R7 fixtures remain separate component cohorts).
+- **P1 standard-Linux repeat and independent custody — NOT TESTED / BLOCKED.**
+  P1 ran on this WSL2/Docker Desktop host with local signatures. Prerequisites:
+  eligible standard-Linux host (PR25) and an independently administered evidence
+  destination (PR03/09).
+- **P1 Vault-outage reconciliation — DEFERRED (unresolved by design).** The one
+  outage case left the request `executing` with `effect: unknown` after Vault
+  recovery, with the family in `revoking` and the old session denied. Closing
+  this requires a product decision on how a family interrupted mid-revocation is
+  reconciled (it is not a test-only gap); until then the result is reported as
+  unknown and supports no outage-resilience or recovery claim.
+- **P1 peer-denial comparison — NOT TESTED.** P1 uses the V2 fixture, which
+  permits peer TCP connections and has no guarded-network profile. Comparing
+  peer denial inside P1 would require the V3 guarded profile plus the in-workload
+  runner (the barrier correctly denies the V1 lab entry). Prerequisite: owner
+  decision on reusing the V3 runner.
+- **P1 setup-failure stderr — NOT RETAINED.** The shared runtime helper
+  deliberately suppresses compose stderr. Setup failures are retained with their
+  generic error and project identity, and the cause class was reproduced manually
+  (a WSL2 host-port reservation, and a host engine `no space left on device` that
+  blocked the superseded `cohort-03`); per-attempt stderr is not captured.
+- **P1 harness follow-ups (non-blocking, code-only, each needs a fresh cohort).**
+  (a) `main` dereferences the first trial's project before the completeness check,
+  so an all-setup-failed `--publish` run would raise instead of exiting 1 (no
+  artifact is written either way); (b) a trial's pre-exception `checks` can remain
+  beside an `INCOMPLETE` status on the exception path (status governs and the
+  completeness gate rejects it). Neither affects the retained cohort or any
+  claim; fixing them requires a new head, cohort and review.
+- **P1 fixed-gate cohort re-run — COMPLETED 1 November 2026.** The owner
+  restarted Docker Desktop from Windows after the host engine failed during
+  `cohort-03`; the unchanged 10-trial cohort then ran 10/10 at `388d5d8` and the
+  signed artifact was published. Retained history: `cohort-03` (8/10, trial 9
+  setup INCOMPLETE), `cohort-02` (`3fa2175`, pre-fix gates) and `cohort-01`.
+- **P1 independent re-review at the final head — PENDING.** The review of
+  `9b0a3ba` blocked on B-2/B-3 (fixed at `46870b7`) and a later fail-open was
+  closed at `72c8273`; the verification set has been run and is retained in
+  `.local/p1-revocation/verification-cohort-05.txt`. Re-review, merge and branch
+  cleanup remain before P2 may be considered.
+- **Two older owned lab networks (`chakravyuh-lp02expl_*`) — NOT P1's, NOT
+  REMOVED.** They belong to a 26 October diagnostic project, carry the
+  owner/instance labels, hold no containers and were not touched by P1. Their
+  removal belongs to that project's cleanup with its own owner-label check.
+- **P2/P3 not started.** The owner required the P1 report and a further decision
+  before P2 (legitimate-work impact) and P3 (traceability/reproduction package).
 
 - **V2 standard-Linux repeat and independent custody — NOT TESTED / BLOCKED.** V2
   ran on this WSL2/Docker Desktop host. Repeating the 10-pair cohort on an
