@@ -215,8 +215,10 @@ def sample_containers(manifest, samples, stop):
     label = f"label=io.chakravyuh.instance={manifest['instance']}"
     while not stop.is_set():
         try:
-            output = runtime.run("docker", "stats", "--no-stream", "--filter", label,
-                                 "--format", "{{.Name}}|{{.CPUPerc}}|{{.MemUsage}}", timeout=20)
+            ids = runtime.run("docker", "ps", "-q", "--filter", label).split()
+            output = runtime.run("docker", "stats", "--no-stream",
+                                 "--format", "{{.Name}}|{{.CPUPerc}}|{{.MemUsage}}",
+                                 *ids, timeout=20) if ids else ""
             rows = []
             for line in output.splitlines():
                 parts = line.split("|")
@@ -494,7 +496,6 @@ def run_cell(name, variant, attack_enabled):
                 "response": sum(1 for row in measured if dispatch and confirmed and
                                 row["start_ns"] <= confirmed and row["end_ns"] >= dispatch),
             }
-        cell["status"] = cell_verdict(cell, attack_enabled)
     except Exception as exc:
         cell["status"] = "INCOMPLETE"
         cell["error"] = type(exc).__name__ + ": " + str(exc)[:200]
@@ -502,6 +503,8 @@ def run_cell(name, variant, attack_enabled):
     finally:
         if manifest is not None:
             cell["cleanup_verified"], cell["cleanup_errors"], cell["cleanup"] = p1.cleanup(manifest, sibling)
+        # Cleanup is part of the cell result, so the verdict is computed last.
+        cell["status"] = cell_verdict(cell, attack_enabled)
     return cell
 
 
