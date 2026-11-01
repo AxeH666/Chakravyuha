@@ -130,7 +130,7 @@ binding, a missing routing checkpoint that made the treasury return 503, and a
 **not G14 or G16** and not a capacity certification; P3 has since built its consolidated package. See
 [the P2 record](docs/adversarial-validation-p2.md).
 
-Adversarial validation P3 (focused revision) — **CONSOLIDATED PACKAGE BUILT AND SIGNED AT `6c5fb37`; INDEPENDENT REVIEW PENDING; NO EXPERIMENT REPEATED.**
+Adversarial validation P3 (focused revision) — **CONSOLIDATED PACKAGE BUILT AND SIGNED AT `899fd4c`; INDEPENDENT REVIEW PENDING; NO EXPERIMENT REPEATED.**
 P3 verifies the five committed signed artifacts (V1, V2, V3, P1, P2) with their
 own keys, re-derives the figures the report cites (830/0 protected bytes versus
 387–388 ablation bytes, 100/100 denied versus 100/100 connected network
