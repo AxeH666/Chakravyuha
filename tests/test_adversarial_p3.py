@@ -219,6 +219,7 @@ class PackageTests(unittest.TestCase):
             'p1_handle': lambda a: a['P1']['trials'][0]['observations']['live_handle_before']['handles'][0].__setitem__('lookup_status', 400),
             'v3_positive': lambda a: a['V3']['pairs'][0]['protected']['f2']['classes'][0].__setitem__('positive_ok', False),
             'v3_policy': lambda a: a['V3']['pairs'][0]['protected']['f2']['allowed_policy'].__setitem__('connected', False),
+            'v2_f4': lambda a: a['V2']['f4_vault_arm'][0]['exact'].__setitem__('status', 500),
         }
         for name, change in mutations.items():
             mutated = copy.deepcopy(artifacts)

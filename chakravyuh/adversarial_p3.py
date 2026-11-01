@@ -589,6 +589,8 @@ def positive_controls(artifacts, reconciled):
     f4 = field(artifacts["V2"], "f4_vault_arm")
     if not isinstance(f4, list) or not f4:
         raise P3Error("V2 F4 arm missing")
+    if any(field(item, "exact.status") != 200 for item in f4):
+        raise P3Error("V2 F4 Vault-function positive missing")
     if any(field(trial, "observations.live_handle_before.controller_positive") is not True
            for trial in p1_trials):
         raise P3Error("P1 controller positive missing")
