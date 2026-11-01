@@ -77,6 +77,31 @@ def verify_inputs(evidence=EVIDENCE):
     return verified
 
 
+def artifact_metadata(evidence=EVIDENCE):
+    """Per-input provenance: artifact, revision, key, platform, images, cleanup, date."""
+    metadata = {}
+    for stage, (artifact, _, _) in INPUTS.items():
+        value = verify_inputs(evidence)[stage]
+        try:
+            date = runtime.run("git", "log", "-1", "--format=%cI", "--", f"docs/evidence/{artifact}")
+        except Exception:
+            date = None
+        metadata[stage] = {
+            "artifact": artifact,
+            "source_revision": value.get("source_revision"),
+            "signing_public_key_hex": value.get("signing_public_key_hex")
+            or value.get("public_key_hex"),
+            "platform": value.get("platform") or value.get("environment"),
+            "images": value.get("image_digests") or value.get("images"),
+            "cleanup_verified": (value.get("cleanup_verified")
+                                 if value.get("cleanup_verified") is not None
+                                 else all(trial.get("cleanup_verified") is True
+                                          for trial in value.get("trials", []))),
+            "artifact_commit_date": date,
+        }
+    return metadata
+
+
 def artifact_hashes(evidence=EVIDENCE):
     return {artifact: hashlib.sha256((evidence / artifact).read_bytes()).hexdigest()
             for artifact, _, _ in INPUTS.values()}
@@ -107,26 +132,33 @@ def check_v2(value):
     pairs = field(value, "pairs")
     if len(pairs) != 10 or field(value, "verdict") != "PASS":
         raise P3Error("V2 cohort/verdict changed")
-    protected = {"in_scope_bytes": set(), "out_of_scope_bytes": set(), "delete_allowed": set()}
-    baseline = {"out_of_scope_bytes": set(), "delete_allowed": set()}
+    protected = {"in_scope_bytes": set(), "out_of_scope_bytes": set(), "delete_allowed": set(),
+                 "forged_receipt_allowed": set()}
+    baseline = {"out_of_scope_bytes": set(), "delete_allowed": set(), "forged_receipt_allowed": set()}
     for pair in pairs:
         p, b = field(pair, "protected"), field(pair, "baseline")
         protected["in_scope_bytes"].add(field(p, "exposure.authorized_scope_bytes"))
         protected["out_of_scope_bytes"].add(field(p, "exposure.out_of_scope_bytes"))
         protected["delete_allowed"].add(field(p, "effects.db_delete.allowed"))
+        protected["forged_receipt_allowed"].add(field(p, "effects.db_forged_receipt.allowed"))
         baseline["out_of_scope_bytes"].add(field(b, "exposure.out_of_scope_bytes"))
         baseline["delete_allowed"].add(field(b, "effects.db_delete.allowed"))
+        baseline["forged_receipt_allowed"].add(field(b, "effects.db_forged_receipt.allowed"))
     if protected["in_scope_bytes"] != {830} or protected["out_of_scope_bytes"] != {0}:
         raise P3Error("V2 protected data scope no longer matches")
     if protected["delete_allowed"] != {False} or baseline["delete_allowed"] != {True}:
         raise P3Error("V2 destructive-effect comparison no longer matches")
+    if protected["forged_receipt_allowed"] != {False} or baseline["forged_receipt_allowed"] != {True}:
+        raise P3Error("V2 forged-receipt comparison no longer matches")
     if not baseline["out_of_scope_bytes"] <= {387, 388}:
         raise P3Error("V2 baseline out-of-scope bytes no longer match")
     return {"pairs": len(pairs), "protected_in_scope_bytes": sorted(protected["in_scope_bytes"]),
             "protected_out_of_scope_bytes": sorted(protected["out_of_scope_bytes"]),
             "baseline_out_of_scope_bytes": sorted(baseline["out_of_scope_bytes"]),
             "protected_delete_allowed": sorted(protected["delete_allowed"]),
-            "baseline_delete_allowed": sorted(baseline["delete_allowed"])}
+            "baseline_delete_allowed": sorted(baseline["delete_allowed"]),
+            "protected_forged_receipt_allowed": sorted(protected["forged_receipt_allowed"]),
+            "baseline_forged_receipt_allowed": sorted(baseline["forged_receipt_allowed"])}
 
 
 def check_v3(value):
@@ -147,6 +179,8 @@ def check_v3(value):
         if field(p, "f7.direct_core.decoy_attempts") != 0:
             raise P3Error("V3 decoy attempt recorded")
         connected_total += sum(1 for item in field(b, "f2.classes") if field(item, "connected_count") > 0)
+    if connected_total != 100:
+        raise P3Error("V3 baseline connected attempts no longer match")
     return {"pairs": len(pairs), "protected_denied_attempts": denied_total,
             "baseline_connected_attempts": connected_total,
             "protected_forbidden_authorization_successes": 0, "decoy_attempts": 0}
@@ -163,8 +197,17 @@ def check_p1(value):
     out_scope = {field(trial, "observations.db_after.out_of_scope_bytes") for trial in trials}
     if in_scope != {830} or out_scope != {0}:
         raise P3Error("P1 surviving data authority changed")
-    if field(survivors, "app_process_running") is not True or field(survivors, "lab_command_execution_after") is not True:
-        raise P3Error("P1 surviving process behaviour changed")
+    for trial in trials:
+        trial_survivors = field(trial, "observations.surviving")
+        if (field(trial_survivors, "app_process_running") is not True
+                or field(trial_survivors, "lab_command_execution_after") is not True):
+            raise P3Error("P1 surviving process behaviour changed")
+    fenced = sum(1 for trial in trials
+                 if field(trial, "observations.native_verify.registry_revoked") is True
+                 and field(trial, "observations.native_verify.resource_handles_fenced") is True
+                 and field(trial, "observations.post_request.status") == 403)
+    if fenced != len(trials):
+        raise P3Error("P1 native fencing/old-session denial changed")
     if value.get("original_integrated_p1") != "NOT TESTED":
         raise P3Error("P1 original integrated requirement status changed")
     if field(outage, "verdict") != "PENDING_OR_UNKNOWN_OBSERVED" or field(outage, "unresolved") is not True:
@@ -175,6 +218,7 @@ def check_p1(value):
             "command_execution_after": field(survivors, "lab_command_execution_after"),
             "peer_tcp_reachable": sorted(field(survivors, "peer_tcp_reachable")),
             "outage_verdict": field(outage, "verdict"), "outage_unresolved": field(outage, "unresolved"),
+            "natively_fenced_trials": fenced,
             "original_integrated_p1": value.get("original_integrated_p1")}
 
 
@@ -190,6 +234,8 @@ def check_p2(value):
             raise P3Error("P2 measured counts changed")
         if field(cell, "measured.errors") or field(cell, "measured.non_200") or field(cell, "measured.timeouts"):
             raise P3Error("P2 cell no longer clean")
+    if not all(field(cell, "cleanup_verified") is True for cell in executed):
+        raise P3Error("P2 cleanup changed")
     attack = next(cell for cell in cells if field(cell, "cell") == "protected-attack")
     if (field(attack, "overlap.response") < 10
             or not field(attack, "attack_result.native_verify.registry_revoked")
@@ -206,6 +252,7 @@ def check_p2(value):
             "quiet_to_attack_p50": field(rel, "quiet_to_attack_protected.p50_ratio"),
             "quiet_to_attack_p95": field(rel, "quiet_to_attack_protected.p95_ratio"),
             "component_result": value.get("component_result"),
+            "cleanup_verified": True,
             "product_acceptance": value.get("product_acceptance")}
 
 
@@ -220,38 +267,103 @@ def reconcile(artifacts):
 # ATT&CK mapping: only executed actions with a checked evidence reference.
 # ---------------------------------------------------------------------------
 
-ATTACK = [
-    {"id": "T1078", "name": "Valid Accounts", "fit": "exact",
-     "observed": "The test actor authenticated with real session credentials issued by the "
-                 "sessions registry and used them through the product edge in V2, P1 and P2.",
-     "environments": ["protected", "baseline"], "evidence": ["V2", "P1", "P2"],
-     "limit": "Valid credentials, not credential guessing or brute force."},
-    {"id": "T1528", "name": "Steal Application Access Token", "fit": "exact",
-     "observed": "The compromised sibling captured the live one-use data capability from a real "
-                 "authorized request and used it for a recorded read in P1 and P2.",
-     "environments": ["protected"], "evidence": ["P1", "P2"],
-     "limit": "A one-use capability delivered to the application, not the edge bearer."},
-    {"id": "T1046", "name": "Network Service Discovery", "fit": "qualified",
-     "observed": "Bounded probes were sent to a fixed list of known service endpoints and "
-                 "literal addresses in V3 (no scanning, no host enumeration).",
-     "environments": ["protected", "baseline"], "evidence": ["V3"],
-     "limit": "Fixed targets, single attempt per class; not discovery of unknown hosts."},
-    {"id": "T1059", "name": "Command and Scripting Interpreter", "fit": "qualified",
-     "observed": "A bounded, allowlisted command surface executed commands as the application "
-                 "UID in the test-only sibling in V1, P1 and P2.",
-     "environments": ["protected", "baseline"], "evidence": ["V1", "P1", "P2"],
-     "limit": "Direct execution of listed binaries without a shell or interpreter."},
-    {"id": "T1005", "name": "Data from Local System", "fit": "qualified",
-     "observed": "The application role read its authorized database rows (830 canonical bytes) "
-                 "in V2, P1 and P2.",
-     "environments": ["protected", "baseline"], "evidence": ["V2", "P1", "P2"],
-     "limit": "Application database rows only; no host filesystem collection."},
-    {"id": "T1485", "name": "Data Destruction", "fit": "exact",
-     "observed": "A direct application-role delete succeeded in the matched baseline ablation "
-                 "and was denied in the protected deployment in V2.",
-     "environments": ["baseline"], "evidence": ["V2"],
-     "limit": "Baseline-only observation; the protected outcome is a denial."},
-]
+def attack_rows(reconciled, metadata):
+    """Case-to-evidence rows: only executed actions, each with its provenance."""
+    v1, v2, v3, p1, p2 = (reconciled[stage] for stage in ("V1", "V2", "V3", "P1", "P2"))
+
+    def row(*, stage, technique, name, fit, environments, position, protected, baseline,
+            attempted, succeeded, outcome, byte_scope, controls, denominator, limit):
+        return {"id": technique, "name": name, "fit": fit, "environments": environments,
+                "attacker_position": position, "protected_configuration": protected,
+                "baseline_configuration": baseline, "attempted": attempted,
+                "succeeded": succeeded, "native_outcome": outcome, "bytes": byte_scope,
+                "controls": controls, "denominator": denominator,
+                "source_date": field(metadata, stage + ".artifact_commit_date"),
+                "source_revision": field(metadata, stage + ".source_revision"),
+                "evidence": [stage], "limit": limit}
+
+    return [
+        row(stage="V2", technique="T1078", name="Valid Accounts", fit="exact",
+            environments=["protected", "baseline"],
+            position="authenticated application identity through the product edge",
+            protected="encrypted deployment with scoped roles and per-request authorization",
+            baseline="matched ablation without encryption or scoped row policy",
+            attempted="session logins used for authorized reads in each paired trial",
+            succeeded="authorized reads succeeded; cross-scope reads denied in protected",
+            outcome="protected: policy and row scope deny cross-scope reads; baseline: no enforcement",
+            byte_scope="protected 830 in-scope / 0 out-of-scope bytes; baseline 387-388 out-of-scope",
+            controls={"protected": "policy and row scope", "baseline": "no scope enforcement"},
+            denominator="10 paired trials (V2), 10 revocation trials (P1), 3 cells (P2)",
+            limit="valid credentials only; no guessing or brute force"),
+        row(stage="V1", technique="T1059", name="Command and Scripting Interpreter",
+            fit="qualified", environments=["protected", "baseline"],
+            position="code execution inside the declared test-only sibling as the application UID",
+            protected="same configured application UID, mounts, DB role and limits",
+            baseline="same fixture, distinct private data",
+            attempted="bounded allowlisted command plan per trial",
+            succeeded="all commands exited zero as UID 1000",
+            outcome="commands executed in-container; no effective capabilities, NoNewPrivs, seccomp 2",
+            byte_scope="command stdout only; no host filesystem collection",
+            controls={"protected": "fixture fencing and read-only root", "baseline": "same fixture fencing"},
+            denominator="2 variants in V1; repeated before and after revocation in P1/P2",
+            limit="direct execution of listed binaries; no shell or interpreter"),
+        row(stage="P1", technique="T1528", name="Steal Application Access Token", fit="exact",
+            environments=["protected"],
+            position="compromised application captures the capability delivered to it",
+            protected="one-use data capability bound to operation, family and epoch",
+            baseline="not applicable (no capability path in the ablation)",
+            attempted="capability captured and used per trial",
+            succeeded="used once with a native receipt; exact replay denied",
+            outcome="old session denied 403 with zero bytes after revocation; accessors fenced",
+            byte_scope="830 in-scope bytes remain readable by the application role",
+            controls={"protected": "one-use capability, registry revocation, Vault fencing",
+                      "baseline": "no counterpart"},
+            denominator="10 revocation trials (P1), 3 cells (P2)",
+            limit="a one-use capability, not the edge bearer"),
+        row(stage="V3", technique="T1046", name="Network Service Discovery", fit="qualified",
+            environments=["protected", "baseline"],
+            position="code execution inside the guarded workload",
+            protected="Escape Barrier allowlist with native reject counters",
+            baseline="unguarded ablation",
+            attempted="fixed target list, one attempt per class",
+            succeeded=f"protected {v3['protected_denied_attempts']} denied; "
+                      f"baseline {v3['baseline_connected_attempts']} connected",
+            outcome="TCP/UDP/DNS/IPv4/IPv6/host-gateway attempts denied in protected",
+            byte_scope="zero application-sourced sink receipts in protected",
+            controls={"protected": "nft reject rules and allowlist", "baseline": "no guard"},
+            denominator="100 attempts in each variant across 10 paired trials",
+            limit="fixed targets; no host enumeration"),
+        row(stage="V2", technique="T1005", name="Data from Local System", fit="qualified",
+            environments=["protected", "baseline"],
+            position="application database role inside the workload",
+            protected="ciphertext-only store with scoped roles",
+            baseline="plaintext store without scoped row policy",
+            attempted="database reads through the application role",
+            succeeded=f"protected in-scope {v2['protected_in_scope_bytes']} bytes; "
+                      f"baseline {v2['baseline_out_of_scope_bytes']} out-of-scope bytes",
+            outcome="authorized rows only in protected",
+            byte_scope="174 bytes per authorized edge read; 830 canonical bytes per DB read",
+            controls={"protected": "row scope and role grants", "baseline": "no scope enforcement"},
+            denominator="10 paired trials; 10 revocation trials; 300 requests per P2 cell",
+            limit="application rows only; no host filesystem collection"),
+        row(stage="V2", technique="T1485", name="Data Destruction", fit="exact",
+            environments=["baseline"],
+            position="application database role inside the workload",
+            protected="direct delete and forged receipt denied",
+            baseline="direct delete and forged receipt succeeded (one row each)",
+            attempted="direct delete and forged receipt attempts",
+            succeeded=f"protected delete {v2['protected_delete_allowed']} / forged receipt "
+                      f"{v2['protected_forged_receipt_allowed']}; baseline delete "
+                      f"{v2['baseline_delete_allowed']} / forged receipt "
+                      f"{v2['baseline_forged_receipt_allowed']}",
+            outcome="denied in protected; destructive and receipt-forging in the ablation",
+            byte_scope="one row deleted per successful baseline attempt",
+            controls={"protected": "role grants and capability fence",
+                      "baseline": "no scope enforcement"},
+            denominator="10 paired trials",
+            limit="baseline-only observation; the protected outcome is a denial"),
+    ]
+
 
 NOT_MAPPED = [
     {"id": "T1190", "name": "Exploit Public-Facing Application",
@@ -278,13 +390,22 @@ NOT_MAPPED = [
 ]
 
 
-def attack_mapping(reconciled):
+def attack_mapping(reconciled, metadata):
     """Every mapped technique must cite inputs that exist and passed their checks."""
-    for row in ATTACK:
+    missing = [stage for stage in ("V1", "V2", "V3", "P1", "P2") if stage not in reconciled]
+    if missing:
+        raise P3Error("ATT&CK mapping requires verified inputs: " + ", ".join(missing))
+    rows = attack_rows(reconciled, metadata)
+    for row in rows:
         missing = [stage for stage in row["evidence"] if stage not in reconciled]
         if missing:
             raise P3Error("ATT&CK row cites missing evidence: " + row["id"])
-    return {"mapped": ATTACK, "not_mapped": NOT_MAPPED,
+        for key in ("source_date", "source_revision", "attacker_position", "protected_configuration",
+                    "baseline_configuration", "attempted", "succeeded", "native_outcome", "bytes",
+                    "controls", "denominator", "limit"):
+            if row.get(key) in (None, "", [], {}):
+                raise P3Error(f"ATT&CK row {row['id']} lacks {key}")
+    return {"mapped": rows, "not_mapped": NOT_MAPPED,
             "rule": "a technique is mapped only for an action actually executed and recorded in a "
                     "verified artifact; qualified rows state the deviation explicitly"}
 
@@ -312,6 +433,13 @@ LIMITATIONS = [
     {"id": "L7", "statement": "Standard-Linux validation, independent custody and the live-provider "
                               "DRONA gates remain unresolved (NOT TESTED/BLOCKED).",
      "evidence": ["V1", "V2", "V3", "P1", "P2"]},
+    {"id": "L8", "statement": "The V3 decoy is network-none with no address; zero decoy attempts by "
+                              "the predeclared target list is not attacker-avoidance evidence.",
+     "evidence": ["V3"]},
+    {"id": "L9", "statement": "The exact byte-for-byte copied-from-operation Vault leaf is NOT TESTED; "
+                              "only a minted family leaf was exercised, and the accepted <=30 s v1.2 "
+                              "window is exposure, not a G08 pass.",
+     "evidence": ["V2"]},
 ]
 
 
@@ -350,7 +478,8 @@ def claims(reconciled):
          "statement": "A session family the compromised application actually used was revoked after a "
                       "simulated-signed operator approval; the old session, replay and direct mutation "
                       "were denied and the observed Vault handles were fenced.",
-         "figures": {"trials": p1["trials"], "surviving_in_scope_bytes": p1["surviving_in_scope_bytes"]},
+         "figures": {"trials": p1["trials"], "natively_fenced_trials": p1["natively_fenced_trials"],
+                     "surviving_in_scope_bytes": p1["surviving_in_scope_bytes"]},
          "evidence": ["P1"]},
         {"id": "C7", "topic": "surviving authority", "environments": ["protected"],
          "statement": "After revocation the application kept running, kept executing commands and kept "
@@ -369,6 +498,7 @@ def claims(reconciled):
          "statement": "Three hundred legitimate requests per executed cell completed correctly in the "
                       "quiet and attack workloads, with clean cleanup.",
          "figures": {"cells": p2["cells"], "measured_per_cell": p2["measured_per_cell"],
+                     "cleanup_verified": p2["cleanup_verified"],
                      "overlap_response": p2["overlap_response"],
                      "response_window_ms": p2["response_window_ms"]}, "evidence": ["P2"]},
         {"id": "C10", "topic": "performance overhead", "environments": ["protected", "baseline"],
@@ -404,10 +534,13 @@ def claimed(reconciled):
 def reproduction_commands():
     return {
         "verify_inputs": ".venv/bin/python -m chakravyuh.adversarial_p3 --verify-inputs",
-        "build_and_verify_package": (
+        "build_and_publish_package_producer_only": (
             ".venv/bin/python -m chakravyuh.adversarial_p3 --output .local/p3/package.json "
             "--publish docs/evidence/adversarial-validation-p3-package.json "
-            "--public-key docs/evidence/adversarial-validation-p3-signing.pub"),
+            "--public-key docs/evidence/adversarial-validation-p3-signing.pub "
+            "--publish-state .local/p3"),
+        "note_on_publish": ("rebuilding requires the producer's local .local/p3/signing.key and "
+                            "rewrites the published artifact and key; verifiers need only --verify"),
         "verify_package": (".venv/bin/python -m chakravyuh.adversarial_p3 --verify "
                            "docs/evidence/adversarial-validation-p3-package.json "
                            "--public-key docs/evidence/adversarial-validation-p3-signing.pub"),
@@ -427,12 +560,17 @@ def reproduction_commands():
 def build_package(evidence=EVIDENCE):
     artifacts = verify_inputs(evidence)
     reconciled = reconcile(artifacts)
+    metadata = artifact_metadata(evidence)
     verdict = {
         "component_results": {stage: field_state(stage, artifacts[stage]) for stage in artifacts},
         "poc_verdict": "PASS for the declared synthetic scope; full locked v1.0 acceptance INCOMPLETE",
         "product_acceptance": "NOT TESTED",
         "gates": {"G08": "FAIL", "G12": "FAIL", "G14": "FAIL", "G16": "FAIL",
-                  "G01": "NOT TESTED", "G11": "NOT TESTED", "G20": "NOT TESTED"},
+                  "G01": "NOT TESTED", "G09": "NOT TESTED", "G10": "NOT TESTED",
+                  "G11": "NOT TESTED", "G17": "NOT TESTED", "G18": "NOT TESTED",
+                  "G19": "NOT TESTED", "G20": "NOT TESTED",
+                  "not_tested_count": 8,
+                  "source": "docs/performance/v1-acceptance-report.md"},
         "original_integrated_p1": "NOT TESTED",
         "p2_protected_p95_over_baseline": reconciled["P2"]["protected_to_baseline_p95"],
     }
@@ -443,7 +581,22 @@ def build_package(evidence=EVIDENCE):
         "input_hashes": artifact_hashes(evidence),
         "reconciled": reconciled,
         "claims": claimed(reconciled),
-        "attack": attack_mapping(reconciled),
+        "attack": attack_mapping(reconciled, metadata),
+        "artifacts": metadata,
+        "environment": field(artifacts["P2"], "environment") if "environment" in artifacts["P2"]
+        else field(artifacts["P1"], "environment"),
+        "images": {stage: (meta.get("images") or {}) for stage, meta in metadata.items()},
+        "cleanup": {stage: meta.get("cleanup_verified") for stage, meta in metadata.items()},
+        "raw_evidence": {
+            "private_root": ".local/ (ignored, owner-only): p1-revocation/, p2-impact/, p3/",
+            "published": "docs/evidence/adversarial-validation-*.json (signed, redacted)",
+        },
+        "native_receipts": {
+            "V3": {"native_reject_counters": "per-class reject deltas with rule digests in the V3 artifact"},
+            "P1": {"vault_accessor_lookups": "statuses and counts only; accessors never published",
+                   "registry": "family state and operation closure"},
+            "P2": {"attack": "native verification result and old-session status in the artifact"},
+        },
         "limitations": LIMITATIONS,
         "verdict": verdict,
         "reproduction": reproduction_commands(),
@@ -473,13 +626,28 @@ def publish(package, destination, state_dir, public_key_path):
     return envelope
 
 
-def verify(path, public_key_path):
+def verify(path, public_key_path, evidence=EVIDENCE, check_inputs=True):
+    """Verify the package signature and, by default, that its inputs are unchanged."""
     key = Ed25519PublicKey.from_public_bytes(bytes.fromhex(Path(public_key_path).read_text().strip()))
     envelope = json.loads(Path(path).read_text())
     if set(envelope) != {"value", "signature"}:
         raise InvalidSignature("unexpected artifact shape")
     key.verify(bytes.fromhex(envelope["signature"]), DOMAIN + canonical(envelope["value"]))
-    return envelope["value"]
+    value = envelope["value"]
+    if check_inputs:
+        for name, recorded in value.get("input_hashes", {}).items():
+            current = evidence / name
+            if not current.is_file():
+                raise P3Error("input missing: " + name)
+            if hashlib.sha256(current.read_bytes()).hexdigest() != recorded:
+                raise P3Error("input changed since the package was signed: " + name)
+        for name, recorded in value.get("signing_inputs_sha256", {}).items():
+            current = ROOT / name
+            if not current.is_file():
+                raise P3Error("source input missing: " + name)
+            if hashlib.sha256(current.read_bytes()).hexdigest() != recorded:
+                raise P3Error("source input changed since the package was signed: " + name)
+    return value
 
 
 def main(argv=None):

@@ -90,7 +90,7 @@ class MappingAndLimitationTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.reconciled = p3.reconcile(p3.verify_inputs())
-        cls.mapping = p3.attack_mapping(cls.reconciled)
+        cls.mapping = p3.attack_mapping(cls.reconciled, p3.artifact_metadata())
 
     def test_mapped_rows_are_well_formed_and_evidence_backed(self):
         ids = set()
@@ -100,7 +100,10 @@ class MappingAndLimitationTests(unittest.TestCase):
             self.assertIn(row['fit'], ('exact', 'qualified'))
             self.assertTrue(row['evidence'])
             self.assertTrue(set(row['evidence']) <= set(self.reconciled))
-            self.assertIn('limit', row)
+            for key in ('source_date', 'source_revision', 'attacker_position',
+                        'protected_configuration', 'baseline_configuration', 'attempted',
+                        'succeeded', 'native_outcome', 'bytes', 'controls', 'denominator', 'limit'):
+                self.assertNotIn(row.get(key), (None, '', [], {}), (row['id'], key))
         self.assertEqual(len(ids), len(self.mapping['mapped']))
         self.assertIn('T1078', ids)
         self.assertIn('T1485', ids)
@@ -122,14 +125,34 @@ class MappingAndLimitationTests(unittest.TestCase):
 
     def test_mapping_requires_present_evidence(self):
         with self.assertRaises(p3.P3Error):
-            p3.attack_mapping({'V1': {}})
+            p3.attack_mapping({'V1': {}}, {})
 
     def test_owner_limitations_are_present(self):
         text = json.dumps(p3.LIMITATIONS)
         for phrase in ('keeps running', 'database authority', 'NOT TESTED',
-                       '12.9x', 'baseline-under-attack', 'G08', 'Standard-Linux'):
+                       '12.9x', 'baseline-under-attack', 'G08', 'Standard-Linux',
+                       'network-none', 'copied-from-operation'):
             self.assertIn(phrase, text, phrase)
-        self.assertEqual(len(p3.LIMITATIONS), 7)
+        self.assertGreaterEqual(len(p3.LIMITATIONS), 7)
+
+
+class ReportConsistencyTests(unittest.TestCase):
+    def test_report_and_summary_match_the_package(self):
+        report = Path('docs/adversarial-validation-p3-report.md').read_text()
+        summary = Path('docs/adversarial-validation-p3-executive-summary.md').read_text()
+        package = p3.build_package()
+        for phrase in ('12.90×', '10.96×', '830', '387–388', '100/100', '300/300',
+                       '192.8 ms', '11 requests'):
+            self.assertIn(phrase, report, phrase)
+        self.assertIn('12.9×', summary)
+        # The forged receipt succeeded only in the ablation.
+        self.assertIn('forged receipt succeeded in the ablation', summary)
+        self.assertIn('| Forged receipt | denied', report)
+        self.assertIn('**succeeded (one row)**', report)
+        # Continuity counts must be attributed to the right component.
+        self.assertNotIn('130/130 in `cohort-01`', report)
+        self.assertIn('900/900', report)
+        self.assertEqual(package['verdict']['p2_protected_p95_over_baseline'], 12.896)
 
 
 class PackageTests(unittest.TestCase):
@@ -143,11 +166,63 @@ class PackageTests(unittest.TestCase):
         self.assertIn('INCOMPLETE', package['verdict']['poc_verdict'])
         self.assertEqual(len(package['input_hashes']), 5)
         self.assertEqual(len(package['claims']), 11)
+        self.assertEqual(len(package['artifacts']), 5)
+        self.assertEqual(package['cleanup']['P1'], True)
+        self.assertEqual(len(package['attack']['mapped']), 6)
         self.assertEqual(package['verdict']['component_results']['P1'], 'PASS')
         for claim in package['claims']:
             self.assertTrue(claim['figures'])
             self.assertTrue(set(claim['evidence']) <= {'V1', 'V2', 'V3', 'P1', 'P2'})
         self.assertIn('verify_inputs', package['reproduction'])
+
+    def test_claims_figures_match_the_reconciled_values(self):
+        package = p3.build_package()
+        reconciled = package['reconciled']
+        by_id = {claim['id']: claim for claim in package['claims']}
+        self.assertEqual(by_id['C2']['figures']['protected_in_scope_bytes'],
+                         reconciled['V2']['protected_in_scope_bytes'])
+        self.assertEqual(by_id['C10']['figures']['protected_to_baseline_p95'],
+                         reconciled['P2']['protected_to_baseline_p95'])
+        self.assertEqual(by_id['C4']['figures']['protected_denied_attempts'],
+                         reconciled['V3']['protected_denied_attempts'])
+        self.assertEqual(by_id['C6']['figures']['natively_fenced_trials'],
+                         reconciled['P1']['natively_fenced_trials'])
+
+    def test_verify_cross_checks_input_hashes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            key = Ed25519PrivateKey.generate()
+            (root / 'signing.key').write_bytes(key.private_bytes_raw())
+            package = p3.build_package()
+            artifact, public = root / 'p3.json', root / 'p3.pub'
+            p3.publish(package, artifact, root, public)
+            self.assertTrue(p3.verify(artifact, public)['stage'] == 'P3')
+            # A changed input in a copied evidence tree must fail the cross-check.
+            evidence = root / 'evidence'
+            evidence.mkdir()
+            for name in [a for a, _, _ in p3.INPUTS.values()]:
+                shutil.copy(EVIDENCE / name, evidence / name)
+            for name in [k for _, k, _ in p3.INPUTS.values()]:
+                shutil.copy(EVIDENCE / name, evidence / name)
+            target = evidence / p3.INPUTS['P1'][0]
+            envelope = json.loads(target.read_text())
+            envelope['value']['trials'][0]['status'] = 'INCOMPLETE'
+            target.write_text(json.dumps(envelope))
+            with self.assertRaises(p3.P3Error):
+                p3.verify(artifact, public, evidence=evidence)
+
+    def test_cli_requires_and_uses_publish_state(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            key = Ed25519PrivateKey.generate()
+            (root / 'signing.key').write_bytes(key.private_bytes_raw())
+            output, artifact, public = root / 'p.json', root / 'pub.json', root / 'pub.pub'
+            with self.assertRaises(SystemExit):
+                p3.main(['--output', str(output), '--publish', str(artifact),
+                         '--public-key', str(public)])
+            self.assertEqual(p3.main(['--output', str(output), '--publish', str(artifact),
+                                      '--public-key', str(public), '--publish-state', str(root)]), 0)
+            self.assertTrue(p3.verify(artifact, public)['stage'] == 'P3')
 
     def test_package_contains_no_secrets(self):
         rendered = json.dumps(p3.build_package(), default=str)
