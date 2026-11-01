@@ -1,4 +1,4 @@
-Adversarial validation P1 (focused revision) — **COMPONENT COHORT PASS (10/10 fresh protected trials) AT `388d5d8`; LIMITS RETAINED; ORIGINAL INTEGRATED P1 NOT TESTED**.
+Adversarial validation P1 (focused revision) — **COMPONENT COHORT PASS (10/10 fresh protected trials) AT `72c8273`; LIMITS RETAINED; ORIGINAL INTEGRATED P1 NOT TESTED**.
 The genuine V1 foothold, app-used one-use capability, native family/handle
 revocation and old-session denial were observed 10/10 with the compromised
 application still running. Retained limits: (1) revocation did **not** stop the
@@ -15,7 +15,7 @@ show post-confirmation denial, not in-flight denial; (6) the one-use capability
 was consumed by its own use, so the old-session 403 is the distinct reusable
 bearer test; (7) standard-Linux behaviour and independent custody are NOT TESTED;
 (8) setup failures do not capture compose stderr, so the cause class is
-characterised by manual reproductions (WSL2 host-port reservation, and a host
+characterised by manual reproductions (a WSL2 host-port reservation and a host
 engine `no space left on device` that blocked the superseded `cohort-03` run).
 No integrated identity-to-stopped-target linkage was attempted or observed;
 `product_acceptance` and every R7 gate are unchanged.

@@ -1,12 +1,12 @@
 # P1 — active compromise and containment (focused revision)
 
 **Status: component cohort PASS for its scoped claim — 10/10 fresh protected
-trials at source revision `388d5d8`; independent review of `9b0a3ba` BLOCKED on
-two gate defects that are fixed at `46870b7`; re-review at the final head
-PENDING; NOT yet merged.** 1 November 2026. Retained clean run:
-`tracked_source_clean: true`, `untracked_count: 1` (the owner's `priorities.md`),
-planned 10 executed 10, two retained second-attempt setups, cleanup verified
-10/10, world cleanup 10/10. The signed artifact verifies and records the exact
+trials at source revision `72c8273`; independent review of `9b0a3ba` BLOCKED on
+two gate defects (fixed at `46870b7`) and a later fail-open was closed at
+`72c8273`; re-review at the final head PENDING.** 1 November 2026. Retained clean
+run: `tracked_source_clean: true`, `untracked_count: 1` (the owner's
+`priorities.md`), planned 10 executed 10, one retained second-attempt setup,
+cleanup verified 10/10, world cleanup 10/10. The signed artifact verifies and records the exact
 source hashes of the probe, fixtures and the response/session/router modules it
 depends on. Component scope only — `product_acceptance` remains **NOT TESTED**,
 no R7 gate changes, and the **original integrated identity-to-stopped-target P1
@@ -93,7 +93,15 @@ gate defects (no false claim was found; the retained cohort data was consistent)
   requiring the case's own positive controls, verified stop and verified
   recovery.
 
-Both are fixed at `46870b7`: a denial now requires `InsufficientPrivilege` with
+The same review later found a latent fail-open: an exception after the status was
+assigned (post-outage re-verification or verdict computation) left a PASS status
+on an erroring trial, and a missing `record_bytes`/`out_of_scope_bytes` counted
+as zero. Closed at `72c8273`: any measured-path exception resets the trial to
+`INCOMPLETE`, cohort completeness rejects erroring, unclean or incomplete rows,
+and both zero fields must be measured integer zeros; the Vault reachability note
+is derived from the measurement.
+
+B-2 and B-3 are fixed at `46870b7`: a denial now requires `InsufficientPrivilege` with
 zero rows and an attempted replay; the outage check requires a healthy Vault
 before, a verified stop, a verified recovery, an active-handle positive, a bound
 capture, an `executing`/`pending` response state, a non-active family state and
@@ -112,7 +120,7 @@ The review also required the primary engineer to execute the verification set
 | Quantity | Observed |
 |---|---|
 | Trials planned / executed / passed | 10 / 10 / 10 |
-| Setup first-attempt | 8/10 (trials 3 and 6 succeeded on the second attempt; both setup-only failures retained with their project ids and verified cleanup) |
+| Setup first-attempt | 9/10 (trial 2 succeeded on the second attempt; the setup-only failure is retained with its project id and verified cleanup) |
 | Cleanup verified (containers + networks + exact sibling id) | 10/10; world fixtures 10/10 |
 | V1 foothold verified before / after response | 10/10 / 10/10 |
 | Agent identity correlated natively | 10/10 |
@@ -127,17 +135,17 @@ The review also required the primary engineer to execute the verification set
 | Application process running after | 10/10 (command execution still verified afterwards) |
 | Direct Vault reach from the application | unreachable in 10/10 (no reachable positive control; reported as reachability, not a denial) |
 | Peer TCP reachability (V2 fixture configuration) | `business-b`, `authorizer`, `sessions`, `evidence` reachable in 10/10 — this configuration only |
-| Legitimate requests before / during / after | 30 / 69 / 30, all HTTP 200 with record bytes (129 attempted, 129 correct) |
-| Requests overlapping `[dispatch, confirmation]` | 59 of 69 during-response requests |
-| Approval (simulated) → dispatch | 149.7 – 191.3 ms (10 samples; includes the pre-response legitimate requests, not signing latency) |
-| Dispatch → native confirmation | 157.6 – 208.6 ms, median 175.4 ms, max 208.6 ms |
+| Legitimate requests before / during / after | 30 / 70 / 30, all HTTP 200 with record bytes (130 attempted, 130 correct) |
+| Requests overlapping `[dispatch, confirmation]` | 60 of 70 during-response requests |
+| Approval (simulated) → dispatch | 166.8 – 205.3 ms (10 samples; includes the pre-response legitimate requests, not signing latency) |
+| Dispatch → native confirmation | 166.5 – 220.3 ms, median 182.7 ms, max 220.3 ms |
 
 Denominators are the full attempted counts. No trial, request or duplicate sample
 was discarded or retried after measurement.
 
 ## Dependency-failure case (one trial, unresolved by design)
 
-Trial 1 of both cohorts additionally bound a second live family with an active
+Trial 1 of each reported cohort additionally bound a second live family with an active
 Vault handle, confirmed a healthy Vault (`sys/health` 200), stopped the **owned**
 Vault container, and dispatched the signed revocation while it was down.
 
@@ -190,7 +198,8 @@ deleted.
 | `cohort-02` | `3fa2175` | 10/10, cleanup 10/10. Superseded by the review's gate fixes. |
 | `pilot-07` | `46870b7` | 1/1 pass with the fixed gates and the outage case. |
 | `cohort-03` | `46870b7` | 8/10 pass, trial 9 setup INCOMPLETE (host engine mount failure, now resolved). |
-| `cohort-04` (reported) | `388d5d8` | 10/10 pass with the fixed gates, 8/10 first-attempt setup, cleanup 10/10, 129/129 legitimate requests, dispatch→confirmation 157.6–208.6 ms. Signed artifact published. |
+| `cohort-04` | `388d5d8` | 10/10 pass, 8/10 first-attempt setup, cleanup 10/10, 129/129 legitimate requests, dispatch→confirmation 157.6–208.6 ms. Superseded by the fail-closed gate change in `72c8273`; its artifact is retained privately. |
+| `cohort-05` (reported) | `72c8273` | 10/10 pass with the strict gates, 9/10 first-attempt setup, cleanup 10/10, 130/130 legitimate requests with 60 overlapping, dispatch→confirmation 166.5–220.3 ms (median 182.7). Signed artifact published. |
 
 ## Claim boundaries
 

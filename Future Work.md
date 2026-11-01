@@ -42,10 +42,14 @@ publication is authorized.
   signed artifact was published. Retained history: `cohort-03` (8/10, trial 9
   setup INCOMPLETE), `cohort-02` (`3fa2175`, pre-fix gates) and `cohort-01`.
 - **P1 independent re-review at the final head — PENDING.** The review of
-  `9b0a3ba` blocked on B-2/B-3 (fixed at `46870b7`) and asked the primary to
-  execute the verification set (now run and retained in
-  `.local/p1-revocation/verification-cohort-04.txt`). Re-review, merge and
-  branch cleanup remain to be done before P2 may be considered.
+  `9b0a3ba` blocked on B-2/B-3 (fixed at `46870b7`) and a later fail-open was
+  closed at `72c8273`; the verification set has been run and is retained in
+  `.local/p1-revocation/verification-cohort-05.txt`. Re-review, merge and branch
+  cleanup remain before P2 may be considered.
+- **Two older owned lab networks (`chakravyuh-lp02expl_*`) — NOT P1's, NOT
+  REMOVED.** They belong to a 26 October diagnostic project, carry the
+  owner/instance labels, hold no containers and were not touched by P1. Their
+  removal belongs to that project's cleanup with its own owner-label check.
 - **P2/P3 not started.** The owner required the P1 report and a further decision
   before P2 (legitimate-work impact) and P3 (traceability/reproduction package).
 
