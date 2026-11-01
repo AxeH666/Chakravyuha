@@ -1,5 +1,5 @@
 {
-  "signature": "31579af7a72e9c0fa6dfc21122fdcab88e1416615f0dc8e6d16853fbdd26b36e79eb51be0ad15e168cbea337393b4de0a7435c1af5538eb1538952396ebaea02",
+  "signature": "cb018280f7226a36f0e4c8a313f7d7cc20fef119a3c90fcd42a5073ed556483b8219dd33a8974c64659b6e9720ffe5e2ab8916ca9d337d3609958587917fa000",
   "value": {
     "artifacts": {
       "P1": {
@@ -932,9 +932,9 @@
     },
     "signing_inputs_sha256": {
       "chakravyuh/adversarial_p3.py": "a247f5e4a3e9eeb4bb9f1f3c3e81c5e3789bdfa137617aa030a1df479c4fab07",
-      "tests/test_adversarial_p3.py": "c8dc398921ce5c342e2bc22b4368b665b2d8f0d8350694f9d60bc560687fbe91"
+      "tests/test_adversarial_p3.py": "85b4dc4529b38c45bf34f09550957b63e8c89fac46f01e9e53fa0a17d70a659d"
     },
-    "source_revision": "6c5fb3779597146153cc8c286a0bdcf7d7c660df",
+    "source_revision": "899fd4c20985316ba51713a9c20b3cbaa2b81360",
     "stage": "P3",
     "verdict": {
       "component_results": {
