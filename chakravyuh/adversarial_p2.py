@@ -325,21 +325,28 @@ def attack_schedule(manifest, network, sibling, hostname, registry, bootstrap):
         attack["identity_matches"] = (attack["native_identity"]["uid"] == manifest["uid"]
                                       and attack["native_identity"]["container_id"] == sibling)
         credential = registry.login(bootstrap["user-a"])
+        # The edge response carries the operation of this exact request; the
+        # app-side capture file is last-writer-wins under concurrent legitimate
+        # traffic, so binding uses the authoritative operation row and receipt.
         attack["pre_request"] = v2.captured_capability(manifest, "protected", credential["token"], "/customers/a")
         attack["captured"] = p1.action(manifest, network, "capability_read")
-        operation = attack["captured"].get("operation")
+        operation = attack["pre_request"].get("operation_id")
         with registry.connect() as conn:
             row = conn.execute("SELECT family,epoch,closed_at FROM sessions.operations WHERE id=%s",
                                (operation,)).fetchone()
         with psycopg.connect(**business_lab.db_config(manifest)) as conn:
             receipt = conn.execute("SELECT resource,action,status FROM business.receipts WHERE operation=%s",
                                    (operation,)).fetchone()
-        attack["binding"] = {"operation_matches": operation == attack["pre_request"].get("operation_id"),
+        attack["binding"] = {"operation_matches": bool(operation),
                              "family_matches": bool(row and row["family"] == credential["family"]),
                              "epoch_matches": bool(row and row["epoch"] == credential["epoch"]),
-                             "native_receipt": bool(receipt)}
+                             "operation_closed": bool(row and row["closed_at"]),
+                             "native_receipt": bool(receipt),
+                             "capability_capture_active": bool(attack["captured"].get("capture_present"))}
         if not (attack["pre_request"].get("status") == 200 and attack["binding"]["operation_matches"]
-                and attack["binding"]["family_matches"] and receipt):
+                and attack["binding"]["family_matches"] and attack["binding"]["epoch_matches"]
+                and attack["binding"]["native_receipt"]
+                and attack["binding"]["capability_capture_active"]):
             raise RuntimeError("attack capability binding missing")
         with registry.connect() as conn:
             handles = conn.execute("SELECT accessor,parent,phase FROM sessions.crypto_handles WHERE family=%s",
@@ -447,6 +454,11 @@ def attack_ok(attack):
         and (attack.get("foothold") or {}).get("verified") is True
         and (attack.get("foothold_after") or {}).get("verified") is True
         and attack.get("identity_matches") is True
+        and (attack.get("binding") or {}).get("operation_matches") is True
+        and (attack.get("binding") or {}).get("family_matches") is True
+        and (attack.get("binding") or {}).get("epoch_matches") is True
+        and (attack.get("binding") or {}).get("native_receipt") is True
+        and (attack.get("binding") or {}).get("capability_capture_active") is True
         and (attack.get("db_after") or {}).get("out_of_scope_bytes") == 0
         and (attack.get("db_after") or {}).get("in_scope_bytes") == (attack.get("db_before") or {}).get("in_scope_bytes")
         and attack.get("app_running_after") is True
