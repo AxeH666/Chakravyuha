@@ -4,7 +4,7 @@
 **self-review, not the required independent review.**
 **Branch:** `exhibition/pr2-seven-layers`
 **Base:** `main` `ac98783`
-**Evidence source revision:** `d2637bb`
+**Evidence source revision:** `0fd4540`
 **Date:** 4 November 2026
 
 ## Scope checked
@@ -41,8 +41,8 @@ the locked specs, the enforcement components or the V1 scorecard.
 - `tests/test_exhibition.py`: signed-report verification, wrong run ID,
   tampered/malformed envelopes, source-input presence.
 - Full suite: **744 tests, OK** (`.local/exhibition-pr2/unit2.log`).
-- Native run at `d2637bb`: all seven layers passed; legitimate `user-a` 200 and
-  a cross-scope 403 with a denied audit row; owned cleanup empty; total 92.6 s.
+- Native run at `0fd4540`: all seven layers passed; legitimate `user-a` 200 and
+  a cross-scope 403 with a denied audit row; owned cleanup empty; total 97.6 s.
 - Evidence: `docs/evidence/exhibition-pr2-seven-layers.json`, verified with the
   separately published key `docs/evidence/exhibition-pr2-signing.pub`.
 - Review follow-ups fixed: the unbound `world` failure path now cleans every

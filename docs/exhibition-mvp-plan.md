@@ -101,9 +101,9 @@ Exit gate: seven layers each produce at least one real observed effect and one
 real denial; legitimate-user continuity measured; independent review at the
 exact final head.
 
-**Result (4 November 2026, `d2637bb`, one clean run).** All seven layers produced
+**Result (4 November 2026, `0fd4540`, one clean run).** All seven layers produced
 a real effect and a real denial; legitimate `user-a` stayed 200, a cross-scope
-request was 403 with a denied audit row, and the run took 92.6 s, leaving no
+request was 403 with a denied audit row, and the run took 97.6 s, leaving no
 owned container or network. The signed report is
 `docs/evidence/exhibition-pr2-seven-layers.json`; its trusted key is
 `docs/evidence/exhibition-pr2-signing.pub`. Layer 3 is the container

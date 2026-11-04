@@ -1754,16 +1754,16 @@ Treasury (real mixed view 200, synthetic honeytoken reuse 403 with a
 published **outside** the report; verification rejects embedded-key
 substitution, a wrong run ID, tampered values and wrong layer sets.
 
-**Native result at `d2637bb` (clean source, one run, 92.6 s).** All seven layers
-passed: 280.7 / 438.2 / 69.0 / 4074.9 / 2253.0 / 5654.0 / 166.6 ms for layers
+**Native result at `0fd4540` (clean source, one run, 97.6 s).** All seven layers
+passed: 241.3 / 578.7 / 177.6 / 5204.2 / 6265.0 / 5541.9 / 167.8 ms for layers
 7→1. Legitimate `user-a` was 200 and a cross-scope request 403; owned cleanup
 was empty. The run's own failure-path fixes are covered by the focused tests and
 the cleanup probe.
 
 Evidence: `docs/evidence/exhibition-pr2-seven-layers.json` (signed; SHA-256
-`01d8d41f268d36cf3738c22cae9a486c58648f46c7eec8a8cd64740357794049`) and the
+`ebf7ac92f2d4b884b55b14acdf2c43acf3fa2fa347167edadea385afb18144d9`) and the
 trusted key `docs/evidence/exhibition-pr2-signing.pub` (SHA-256
-`3570c7747189481547c0025ed3edadf7bfcd63338bd702d74118f6cecf76cb53`).
+`56f22e8cd1ad87aef5de9344636b87639ba8c307132cd67ef4b0dadba0305337`).
 
 **Limits.** One run; layer 3 is the container memory-limit slice, not the full
 Pressure Shield component (machine-readable `layer_scope`); the Hall of Mirrors
