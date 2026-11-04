@@ -4,7 +4,7 @@
 **self-review, not the required independent review.**
 **Branch:** `exhibition/pr2-seven-layers`
 **Base:** `main` `ac98783`
-**Evidence source revision:** `0fd4540`
+**Evidence source revision:** `1bd056f`
 **Date:** 4 November 2026
 
 ## Scope checked
@@ -40,9 +40,9 @@ the locked specs, the enforcement components or the V1 scorecard.
 
 - `tests/test_exhibition.py`: signed-report verification, wrong run ID,
   tampered/malformed envelopes, source-input presence.
-- Full suite: **744 tests, OK** (`.local/exhibition-pr2/unit2.log`).
-- Native run at `0fd4540`: all seven layers passed; legitimate `user-a` 200 and
-  a cross-scope 403 with a denied audit row; owned cleanup empty; total 97.6 s.
+- Full suite: **746 tests, OK** (`.local/exhibition-pr2/unit4.log`).
+- Native run at `1bd056f`: all seven layers passed; legitimate `user-a` 200 and
+  a cross-scope 403 with a denied audit row; owned cleanup empty; total 91.2 s.
 - Evidence: `docs/evidence/exhibition-pr2-seven-layers.json`, verified with the
   separately published key `docs/evidence/exhibition-pr2-signing.pub`.
 - Review follow-ups fixed: the unbound `world` failure path now cleans every
@@ -51,8 +51,7 @@ the locked specs, the enforcement components or the V1 scorecard.
   rejects embedded-key substitution, malformed signed values and wrong layer
   sets; Silent Watchman records the denied audit row; Hall of Mirrors uses an
   authenticated edge call; Pressure Shield is machine-labelled as a non-full
-  slice with an OOM delta; Trap paths are labelled `absent`; source inputs cover
-  25 modules/compose files.
+  slice with an OOM delta; Trap paths are labelled `absent`; source inputs cover the exhibition, bootstrap, backup, evidence and compose files.
 
 ## Not proven / limits
 
