@@ -38,7 +38,7 @@ guarded deployment:
 - Full suite: **747 tests OK** (`.local/exhibition-pr3/unit.log`).
 - Native run at `5aa9e34`: all seven checks true, owned cleanup empty.
 - Evidence: `docs/evidence/exhibition-pr3-drona-decapitation.json`
-  (SHA-256 `6ab676d6…89a3`).
+  (SHA-256 `e6895254…3a04`).
 
 ## Limits
 
