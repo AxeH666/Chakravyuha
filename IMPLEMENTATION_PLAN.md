@@ -1727,5 +1727,11 @@ result, and one transient "company deployment did not become ready" startup
 failure; both are kept under ignored `.local/exhibition-pr1/` and drove the
 defensive read and the bounded fresh-project retry now in the probe.
 
+**Review and merge.** Independent review PASSED `cfc51e0` (source `302d629`)
+after the primary executed the focused/full suites, evidence hash and
+source-input checks; the docs-only confirmation review passed `9d36c2c`. Merged
+as PR #72 (`8d56cc7`), branch and local counterpart deleted, stale refs pruned.
+The review record is `docs/reviews/pr1-exhibition-independent-review.md`.
+
 **Status.** PR1 component checkpoint **PASS** on one native trial; exhibition
 acceptance remains **INCOMPLETE** and the V1 scorecard is unchanged.
