@@ -4,7 +4,7 @@
 **self-review, not the required independent review.**
 **Branch:** `exhibition/pr2-seven-layers`
 **Base:** `main` `ac98783`
-**Evidence source revision:** `f306fe6`
+**Evidence source revision:** `d2637bb`
 **Date:** 4 November 2026
 
 ## Scope checked
@@ -40,17 +40,28 @@ the locked specs, the enforcement components or the V1 scorecard.
 
 - `tests/test_exhibition.py`: signed-report verification, wrong run ID,
   tampered/malformed envelopes, source-input presence.
-- Full suite: **742 tests, OK** (`.local/exhibition-pr2/unit.log`).
-- Native run at `f306fe6`: all seven layers passed; legitimate `user-a` 200 and
-  forged token 403; owned cleanup empty; total 212.3 s.
+- Full suite: **743 tests, OK** (`.local/exhibition-pr2/unit2.log`).
+- Native run at `d2637bb`: all seven layers passed; legitimate `user-a` 200 and
+  a cross-scope 403 with a denied audit row; owned cleanup empty; total 92.6 s.
 - Evidence: `docs/evidence/exhibition-pr2-seven-layers.json`, verified with the
-  published key.
+  separately published key `docs/evidence/exhibition-pr2-signing.pub`.
+- Review follow-ups fixed: the unbound `world` failure path now cleans every
+  fixture and always emits a report; evidence is bound to an out-of-band key and
+  rejects embedded-key substitution, malformed signed values and wrong layer
+  sets; Silent Watchman records the denied audit row; Hall of Mirrors uses an
+  authenticated edge call; Pressure Shield is machine-labelled as a non-full
+  slice with an OOM delta; Trap paths are labelled `absent`; source inputs cover
+  25 modules/compose files.
 
 ## Not proven / limits
 
 - One run only; PR4 owns the five consecutive demonstrations.
 - Layer 3 is a bounded container-limit slice, not the complete Pressure Shield
   component.
+- Rotating World was rotated once at setup; live rotation during legitimate
+  traffic and reversibility are not exercised (tracked in `Future Work.md`).
+- The Hall of Mirrors denial is an authenticated real-edge refusal, not an app
+  404.
 - The browser Chakra View was not run in this component; it is the existing
   dashboard path.
 - No live DRONA; no standard-Linux validation; no independent custody.

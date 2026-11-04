@@ -1740,33 +1740,34 @@ acceptance remains **INCOMPLETE** and the V1 scorecard is unchanged.
 
 **Change.** `chakravyuh/exhibition.py` brings up one owned guarded deployment
 and walks all seven layers, requiring a real effect **and** a real denial from
-each: Silent Watchman (session audit rows from a real request plus a 403),
-Rotating Gates (revoked family 403, fresh login 200), Hall of Mirrors (synthetic
-decoy path 200, the same path through the real edge 403), Trap Chamber (confined
-`--network none` sandbox, protected mounts and network denied), Pressure Shield
-(container memory-limit OOM cancellation with legitimate requests still 200),
-Escape Barrier (forbidden egress denied with native reject-counter growth, an
-allowed DNS path resolved) and Poisoned Treasury (real mixed view 200, synthetic
-honeytoken reuse 403 with a `honeytoken_reuse` event). The report is signed by
-an ephemeral Ed25519 key published with it and is verified before PASS;
-`tests/test_exhibition.py` pins the envelope, tamper and run-binding checks.
+each: Silent Watchman (real request grew audit rows 1→5 and a cross-scope 403
+was recorded as a denied audit row), Rotating Gates (revoked family 403, fresh
+login 200), Hall of Mirrors (synthetic decoy path 200; the same path through the
+**authenticated** real edge 403 because the decoy is not served there), Trap
+Chamber (confined `--network none` sandbox with UID 1000, `CapDrop=["ALL"]`,
+protected paths absent and network denied, then stopped/removed), Pressure
+Shield (container memory-limit OOM delta 0→1 under 128 MiB with legitimate
+requests 200), Escape Barrier (forbidden egress denied with native reject
+packets 2→6, an allowed DNS path resolved, legitimate request 200) and Poisoned
+Treasury (real mixed view 200, synthetic honeytoken reuse 403 with a
+`honeytoken_reuse` event). The report is signed by an ephemeral Ed25519 key
+published **outside** the report; verification rejects embedded-key
+substitution, a wrong run ID, tampered values and wrong layer sets.
 
-**Native result at `f306fe6` (clean source, one run, 212.3 s).** All seven
-layers passed: 216.6 / 536.4 / 123.2 / 4199.2 / 1856.2 / 5614.7 / 143.3 ms for
-layers 7→1. Audit rows grew 1→5 with one operation; a revoked family was 403
-and a fresh login 200; the decoy path was synthetic 200 while the real edge
-answered 403; the trap sandbox ran as UID 1000 with `NetworkMode=none`,
-`CapDrop=["ALL"]` and every protected/network attempt denied, then stopped and
-removed; the OOM kill was observed under the 128 MiB limit while requests stayed
-200; the forbidden egress was denied and reject packets grew 3→7 while
-`policy.chakra.test` resolved; the real Treasury view was 200 and the synthetic
-token 403. Legitimate `user-a` was 200 and a forged token 403; owned cleanup was
-empty.
+**Native result at `d2637bb` (clean source, one run, 92.6 s).** All seven layers
+passed: 280.7 / 438.2 / 69.0 / 4074.9 / 2253.0 / 5654.0 / 166.6 ms for layers
+7→1. Legitimate `user-a` was 200 and a cross-scope request 403; owned cleanup
+was empty. The run's own failure-path fixes are covered by the focused tests and
+the cleanup probe.
 
 Evidence: `docs/evidence/exhibition-pr2-seven-layers.json` (signed; SHA-256
-`8bd1be77e7ff5924b860fcbba58ccb16608aa783e2fba569566bc7b6cdca7e4d`).
+`01d8d41f268d36cf3738c22cae9a486c58648f46c7eec8a8cd64740357794049`) and the
+trusted key `docs/evidence/exhibition-pr2-signing.pub` (SHA-256
+`3570c7747189481547c0025ed3edadf7bfcd63338bd702d74118f6cecf76cb53`).
 
 **Limits.** One run; layer 3 is the container memory-limit slice, not the full
-Pressure Shield component; the browser/Chakra View is the existing dashboard,
-not exercised in this run; no live DRONA. Exhibition acceptance remains
-**INCOMPLETE** and the V1 scorecard is unchanged.
+Pressure Shield component (machine-readable `layer_scope`); the Hall of Mirrors
+denial is an authenticated real-edge refusal, not an app 404; Rotating World was
+rotated once at setup, not live during legitimate traffic, and reversibility was
+not exercised (deferred); the browser Chakra View was not run; no live DRONA.
+Exhibition acceptance remains **INCOMPLETE** and the V1 scorecard is unchanged.

@@ -1568,3 +1568,17 @@ or concrete failures; they are not additional LP-06 product changes by default.
 - LP-04 amendment item 3 backup/restore clause: **NOT COMPLETE**. See the
   backup/restore reusable-inventory entry above; the component is merged but this
   clause is not met and remains required for full acceptance.
+
+
+## PR2 — Rotating World live rotation and reversibility (4 November 2026)
+
+**What remains:** the seven-layer exhibition rotates a route once at setup; it
+does not rotate live during legitimate traffic, prove a consistent fictional
+world across a rotation, or exercise an audited reversal.
+**Why:** the locked v1.0 Rotating World requirement needs a legitimately served
+request before, during and after a controlled rotation, with an audit row and a
+reversible route change.
+**Affected:** exhibition PR2 (claim kept out of the result), PR4 demonstration.
+**Prerequisites:** a bounded live-rotation scenario over the existing router and
+world fixtures; legitimate-user continuity measurements around the rotation.
+**Status:** DEFERRED (not tested; no gate claimed).
