@@ -101,6 +101,18 @@ Exit gate: seven layers each produce at least one real observed effect and one
 real denial; legitimate-user continuity measured; independent review at the
 exact final head.
 
+**Result (4 November 2026, `1bd056f`, one clean run).** All seven layers produced
+a real effect and a real denial; legitimate `user-a` stayed 200, a cross-scope
+request was 403 with a denied audit row, and the run took 91.2 s, leaving no
+owned container or network. The signed report is
+`docs/evidence/exhibition-pr2-seven-layers.json`; its trusted key is
+`docs/evidence/exhibition-pr2-signing.pub`. Layer 3 is the container
+memory-limit cancellation slice (OOM delta 0→1, legitimate requests still 200),
+explicitly not the full Pressure Shield component. The Hall of Mirrors denial is
+an authenticated real-edge refusal, not an app 404. Rotating World was rotated
+once at setup, not live during legitimate traffic, and reversibility is
+deferred.
+
 ### PR3 — DRONA, both decapitation outcomes and the safety case
 
 Wire the provider-agnostic DRONA adapter into the exhibition: redacted evidence

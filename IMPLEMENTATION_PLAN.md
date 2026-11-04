@@ -1735,3 +1735,46 @@ The review record is `docs/reviews/pr1-exhibition-independent-review.md`.
 
 **Status.** PR1 component checkpoint **PASS** on one native trial; exhibition
 acceptance remains **INCOMPLETE** and the V1 scorecard is unchanged.
+
+## Seven-Layer Exhibition MVP — PR2 seven-layer assembly, 4 November 2026
+
+**Change.** `chakravyuh/exhibition.py` brings up one owned guarded deployment
+and walks all seven layers, requiring a real effect **and** a real denial from
+each: Silent Watchman (real request grew audit rows 1→5 and a cross-scope 403
+was recorded as a denied audit row), Rotating Gates (revoked family 403, fresh
+login 200), Hall of Mirrors (synthetic decoy path 200; the same path through the
+**authenticated** real edge 403 because the decoy is not served there), Trap
+Chamber (confined `--network none` sandbox with UID 1000, `CapDrop=["ALL"]`,
+protected paths absent and network denied, then stopped/removed), Pressure
+Shield (container memory-limit OOM delta 0→1 under 128 MiB with legitimate
+requests 200), Escape Barrier (forbidden egress denied with native reject
+packets 2→6, an allowed DNS path resolved, legitimate request 200) and Poisoned
+Treasury (real mixed view 200, synthetic honeytoken reuse 403 with a
+`honeytoken_reuse` event). The report is signed by an ephemeral Ed25519 key
+published **outside** the report; verification rejects embedded-key
+substitution, a wrong run ID, tampered values and wrong layer sets.
+
+**Native result at `1bd056f` (clean source, one run, 91.2 s).** All seven layers
+passed: 213.7 / 440.1 / 94.3 / 4690.8 / 4248.2 / 5352.8 / 171.9 ms for layers
+7→1. Legitimate `user-a` was 200 and a cross-scope request 403; owned cleanup
+was empty. The run's own failure-path fixes are covered by the focused tests and
+the cleanup probe.
+
+Evidence: `docs/evidence/exhibition-pr2-seven-layers.json` (signed; SHA-256
+`9a9d4ff6f386bd9da7ff57b40d36430b9068870b52a0a2950ceb6133e394d919`) and the
+trusted key `docs/evidence/exhibition-pr2-signing.pub` (SHA-256
+`19d3cfaf8e4a66faba9c2e464031432cac8d03413562b959532105529488f0e5`).
+
+**Limits.** One run; layer 3 is the container memory-limit slice, not the full
+Pressure Shield component (machine-readable `layer_scope`); the Hall of Mirrors
+denial is an authenticated real-edge refusal, not an app 404; Rotating World was
+rotated once at setup, not live during legitimate traffic, and reversibility was
+not exercised (deferred); the browser Chakra View was not run; no live DRONA.
+Exhibition acceptance remains **INCOMPLETE** and the V1 scorecard is unchanged.
+
+**Review and merge.** Independent review passed `d3b98e1` (source `1bd056f`)
+after three blocked rounds resolved the failure-path cleanup, the trusted-key
+evidence binding and the layer-denial semantics. The review record is
+`docs/reviews/pr2-exhibition-independent-review.md`; non-blocking follow-ups
+(the instance-label cleanup test, ownership revalidation before `docker rm`,
+traceback hygiene, wider source inputs) are retained for PR3/PR4.
