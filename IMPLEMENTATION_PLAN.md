@@ -1845,6 +1845,12 @@ Evidence: `docs/evidence/exhibition-pr4-cohort.json` (SHA-256
 `exhibition-pr4-verification.json` (`faae1db6…`) and
 `exhibition-pr4-clean-clone-validation.json` (`f657e617…`).
 
+**Review and merge.** Independent review passed `354a8c1` (source `a24d0cd`)
+and the docs-only head `83c2a1a`; the full diff was one review record. Merged as
+PR #75 (`8a2c4e0`), branch and local counterpart deleted, refs pruned. Low
+follow-ups (prime readiness, verifier recomputation, path redaction, unit
+coverage) remain non-blocking.
+
 **Acceptance status.** All approved fixture/native exhibition gates pass, but
 the full MVP is **not accepted**: the original plan requires genuine live DRONA
 assessment, and no live provider call has been made. Live DRONA needs explicit
