@@ -1777,4 +1777,7 @@ after three blocked rounds resolved the failure-path cleanup, the trusted-key
 evidence binding and the layer-denial semantics. The review record is
 `docs/reviews/pr2-exhibition-independent-review.md`; non-blocking follow-ups
 (the instance-label cleanup test, ownership revalidation before `docker rm`,
-traceback hygiene, wider source inputs) are retained for PR3/PR4.
+traceback hygiene, wider source inputs) are retained for PR3/PR4. Merged as
+`f7f0f4a`; the GitHub API returned 502/`CLOSED` during the merge, but the merge
+commit is on `main` and the feature branch was deleted and pruned. This state
+anomaly is recorded rather than hidden.
