@@ -3,7 +3,7 @@
 **Author:** implementation agent (DeepSeek V4.1 Flash 1017). Self-review, not
 the required independent review.
 **Branch:** `exhibition/pr3-drona-decapitation` · **Base:** `main` `1f72e1b`
-**Evidence source revision:** `53894a0` · **Date:** 4 November 2026
+**Evidence source revision:** `5aa9e34` · **Date:** 4 November 2026
 
 ## Scope
 
@@ -36,7 +36,7 @@ guarded deployment:
 
 - `tests/test_exhibition_drona.py` (source-input presence).
 - Full suite: **747 tests OK** (`.local/exhibition-pr3/unit.log`).
-- Native run at `53894a0`: all seven checks true, owned cleanup empty.
+- Native run at `5aa9e34`: all seven checks true, owned cleanup empty.
 - Evidence: `docs/evidence/exhibition-pr3-drona-decapitation.json`
   (SHA-256 `6ab676d6…89a3`).
 

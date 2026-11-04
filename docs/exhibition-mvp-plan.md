@@ -128,7 +128,7 @@ Exit gate: both outcomes verified natively and separately; negative-response
 safety case passes; live calls within the approved budget or explicitly
 `NOT TESTED`; independent review at the exact final head.
 
-**Result (4 November 2026, `53894a0`, one clean run).** Local
+**Result (4 November 2026, `5aa9e34`, one clean run).** Local
 `AGENT_INSTANCE_TERMINATED` and remote `INTRUSION_NEUTRALIZED` were verified
 separately; the remote child kept the same PID and stayed running while its
 reads flipped 200→403. DRONA's offline and crafted replies had no
