@@ -1810,3 +1810,44 @@ Evidence: `docs/evidence/exhibition-pr3-drona-decapitation.json` (SHA-256
 (no approved live call); the remote agent is a controlled simulator; the full
 pressure component and browser view remain outside this case. Exhibition
 acceptance remains **INCOMPLETE**; V1 unchanged.
+
+## Seven-Layer Exhibition MVP — PR4 demonstrations, reproduction and export, 4 November 2026
+
+**Root cause of the clean-checkout failure.** The password files were correct.
+The `sessions`/`evidence` applications started before a cold first database
+initialization finished creating their roles and schemas, so their pools logged
+`password authentication failed` and the fixed 30 s readiness wait expired. A
+direct `psql` with the same mounted file authenticated after initialization.
+
+**Fix.** `evidence-db` now has a healthcheck that passes only when both
+`sessions.audit` and `evidence.records` exist; `sessions` and `evidence` depend
+on `service_healthy`; no authentication, grant or credential was changed. The
+cohort driver clones to an external `/tmp/opencode` directory, not inside
+`.local`.
+
+**Cohort result at `ad8065e` (clean source).** Five consecutive
+`chakravyuh.exhibition` runs each exited 0, verified their signed envelopes and
+all seven layers/checks, with `source_dirty: false`: **110,940.8 / 111,780.7 /
+108,841.2 / 105,813.2 / 114,113.8 ms**. The external clean-clone reproduction
+(commit `ad8065e`, clean tree) passed in **111,777.8 ms** with all seven layers.
+The signed export verified in a separate process with the separately published
+key. On that clone both `session_service` and `evidence_writer` authenticated
+with their mounted passwords and rejected a wrong password (exit 0 vs exit 2,
+`authentication failed`), and the PR3 DRONA/decapitation case passed
+(`AGENT_INSTANCE_TERMINATED`, `INTRUSION_NEUTRALIZED` with the same PID still
+running, offline/crafted DRONA with no authority, no live call).
+
+Evidence: `docs/evidence/exhibition-pr4-cohort.json` (SHA-256
+`802f1007d1dfe5ba2b9bc3c4ee6d9eb193482e23b3f5756093bdd668f97592b5`),
+`exhibition-pr4-export.json` (`3500a2d3…`),
+`exhibition-pr4-signing.pub` (`1ed4de15…`) and
+`exhibition-pr4-clean-clone-validation.json` (`2b7a2edb…`).
+
+**Acceptance status.** The approved fixture/native exhibition gates pass, but
+the full MVP is **not yet accepted**: the original plan requires genuine live
+DRONA assessment, and no live provider call has been made. The live path
+requires explicit owner confirmation, an approved provider/model/endpoint and
+data handling, a budget, and a key supplied only through the ignored local
+secret mechanism. Rotating World live rotation/reversibility, the browser
+Chakra View, the full Pressure Shield component and standard-Linux validation
+remain outside this result. V1 acceptance remains **INCOMPLETE**.

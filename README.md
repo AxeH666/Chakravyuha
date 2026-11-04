@@ -188,3 +188,12 @@ The unattended-trigger G01 target remains unchanged and NOT TESTED.
 
 
 DRONA replacement authentication is confirmed; its recovered compatibility pilot failed the JSON-only contract. See [JSON compatibility correction](docs/drona-json-compatibility.md) before further live evaluation. The existing approved budget and both failed pilot records are retained.
+
+
+The full exhibition cohort (five runs plus an externally isolated clean clone and a signed export):
+
+```sh
+.venv/bin/python -m chakravyuh.exhibition_demo
+```
+
+The driver verifies each run's Ed25519 signature, requires a clean-clone PASS, and checks the signed export from a second process.

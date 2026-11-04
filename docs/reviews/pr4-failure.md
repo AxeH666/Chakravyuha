@@ -43,3 +43,30 @@ but not the password mismatch, so the two are independent.
 
 Retained evidence: `.local/exhibition-pr4/7889c9ff…/` (five run envelopes, the
 cohort export and keys) and the clone's failed report.
+
+## Resolution (4 November 2026)
+
+**Root cause.** The password files were correct; the applications were started
+before a **cold first database initialization** finished creating the
+`session_service`/`evidence_writer` roles and the `sessions`/`evidence` schemas.
+Their connection pools logged `password authentication failed` because the roles
+did not exist yet, and the fixed 30 s readiness wait expired. A direct `psql`
+with the same mounted password file authenticated successfully after the
+database was initialized, which ruled out a credential mismatch. The working
+tree's warm state had hidden the race; the clone's cold initialization exposed
+it.
+
+**Fix.** `runtime/evidence-compose.yaml` now gives `evidence-db` a healthcheck
+that succeeds only after both `sessions.audit` and `evidence.records` exist;
+`runtime/session-compose.yaml` gates `sessions` on `service_healthy` and
+`evidence` does the same. Authentication, role grants and the password files are
+unchanged. The clean-checkout driver now clones to an external temporary
+directory (`/tmp/opencode`) rather than nesting the clone under `.local`.
+
+**Validation.** The full cohort at `ad8065e` passed all five runs plus an
+external clean-clone run; the signed export verified in a second process. On the
+same clean clone both database accounts authenticated with their mounted
+passwords and a wrong password was rejected (`session_service` and
+`evidence_writer`, exit 0 vs exit 2 with `authentication failed`). The clean
+clone also passed the PR3 DRONA/decapitation safety case. Details and hashes are
+in `IMPLEMENTATION_PLAN.md` and `docs/evidence/exhibition-pr4-*`.
