@@ -1795,7 +1795,7 @@ analysis has no recommendations and a crafted adversarial reply returns
 `denied`. No live provider call is made.
 
 **Native result at `5aa9e34` (clean source).** Local container
-`d639a04ce1cb…452c2` is `exited`/PID 0 and verified; the remote child kept the
+`379e9b28d3ef…845e` is `exited`/PID 0 and verified; the remote child kept the
 same PID and was still running while its status changed 200→403; the offline
 DRONA status is `offline` with no recommendations, the crafted status is
 `analysis_unavailable`, and the unsafe broker state is `denied`; owned cleanup is
@@ -1803,6 +1803,8 @@ empty; all seven checks are true.
 
 Evidence: `docs/evidence/exhibition-pr3-drona-decapitation.json` (SHA-256
 `e68952547d953adae059e8166b6fd555d848b58e6e868e44811b93f628bf3a04`).
+
+**Review.** Independent review passed `ea06e4e` (source `5aa9e34`) with no blocking finding; non-blocking follow-ups (valid-evidence forged recommendation, remote positive record assertion, ownership revalidation, tests) are retained for PR4/acceptance.
 
 **Limits.** One run; offline/crafted DRONA only, live provider `NOT TESTED`
 (no approved live call); the remote agent is a controlled simulator; the full
