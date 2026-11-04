@@ -113,11 +113,14 @@ def run(runs=5):
         head = report["source_revision"]
         clone = directory / "clean-checkout"
         clone_result = {"verified": False, "success": False}
+        previous = os.umask(0o022)
         try:
             subprocess.run(["git", "clone", "--quiet", "--no-local", str(runtime.ROOT), str(clone)],
                            check=True, capture_output=True, text=True, timeout=300)
             subprocess.run(["git", "-C", str(clone), "checkout", "--quiet", head],
                            check=True, capture_output=True, text=True, timeout=120)
+            subprocess.run(["chmod", "-R", "a+rX", str(clone)], check=True,
+                           capture_output=True, text=True, timeout=120)
             status = subprocess.run(["git", "-C", str(clone), "status", "--porcelain"],
                                     check=True, capture_output=True, text=True, timeout=60).stdout
             environment = dict(os.environ, PYTHONPATH=str(clone))
@@ -130,6 +133,8 @@ def run(runs=5):
                                             and clone_run.get("source_revision") == head)
         except (subprocess.SubprocessError, OSError, ValueError) as error:
             clone_result["error"] = type(error).__name__ + ": " + str(error)[:160]
+        finally:
+            os.umask(previous)
         report["clean_checkout"] = clone_result
         report["checks"] = {
             "five_consecutive_complete_runs": len(report["runs"]) == runs == 5
