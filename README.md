@@ -77,6 +77,10 @@ report (verify it with `chakravyuh.exhibition.verify`):
 
 Layer 3 in this build is the workload container's memory-limit cancellation
 slice, not the full Pressure Shield component; the report labels that limit.
+
+Both decapitation outcomes and DRONA's bounded role run in one owned deployment:
+
+
 Fresh image source validation is described in [cold-build qualification](docs/image-source-qualification.md).
 Start the local presentation with `.venv/bin/python -m chakravyuh.demo start`.
 See the [CEO demonstration runbook](docs/ceo-demo.md) for preflight, registered

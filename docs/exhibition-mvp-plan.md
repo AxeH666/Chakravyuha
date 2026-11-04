@@ -128,6 +128,14 @@ Exit gate: both outcomes verified natively and separately; negative-response
 safety case passes; live calls within the approved budget or explicitly
 `NOT TESTED`; independent review at the exact final head.
 
+**Result (4 November 2026, `53894a0`, one clean run).** Local
+`AGENT_INSTANCE_TERMINATED` and remote `INTRUSION_NEUTRALIZED` were verified
+separately; the remote child kept the same PID and stayed running while its
+reads flipped 200→403. DRONA's offline and crafted replies had no
+recommendations, the crafted reply was `analysis_unavailable`, and an unsafe
+broker request was denied. No live provider call was made; live DRONA remains
+`NOT TESTED`. Evidence: `docs/evidence/exhibition-pr3-drona-decapitation.json`.
+
 ### PR4 — Demonstration, reproduction and evidence export
 
 Five consecutive complete successful demonstrations from a clean checkout, with
