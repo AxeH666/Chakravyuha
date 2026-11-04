@@ -13,6 +13,7 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 import time
 import uuid
 from pathlib import Path
@@ -70,6 +71,7 @@ def _run(directory, label, cwd=None, env=None):
                process.stdout.encode()).hexdigest(),
            "stderr_tail": process.stderr[-400:], "verified": False}
     try:
+        output.write_text(process.stdout)
         envelope = json.loads(process.stdout)
         public = bytes.fromhex(key.read_text().strip())
         value = envelope["value"]
@@ -111,7 +113,7 @@ def run(runs=5):
             report["runs"].append(_run(directory, "run-" + str(index + 1)))
             print("run " + str(index + 1), file=sys.stderr, flush=True)
         head = report["source_revision"]
-        clone = directory / "clean-checkout"
+        clone = Path(tempfile.mkdtemp(prefix="chakra-clean-", dir="/tmp/opencode"))
         clone_result = {"verified": False, "success": False}
         previous = os.umask(0o022)
         try:
