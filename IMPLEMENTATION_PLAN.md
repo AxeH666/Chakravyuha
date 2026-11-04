@@ -1813,41 +1813,43 @@ acceptance remains **INCOMPLETE**; V1 unchanged.
 
 ## Seven-Layer Exhibition MVP — PR4 demonstrations, reproduction and export, 4 November 2026
 
-**Root cause of the clean-checkout failure.** The password files were correct.
-The `sessions`/`evidence` applications started before a cold first database
-initialization finished creating their roles and schemas, so their pools logged
-`password authentication failed` and the fixed 30 s readiness wait expired. A
-direct `psql` with the same mounted file authenticated after initialization.
+**Root cause.** The password files were correct. A cold first database
+initialization created the `session_service`/`evidence_writer` roles and schemas
+after the applications had started; their pools logged authentication failures
+for roles that did not exist yet, and the fixed readiness wait expired. A direct
+`psql` with the same mounted file authenticated after initialization. The first
+compose-healthcheck fix was reverted because `runtime/evidence-compose.yaml` and
+`runtime/session-compose.yaml` are frozen source inputs of V1/V2/V3.
 
-**Fix.** `evidence-db` now has a healthcheck that passes only when both
-`sessions.audit` and `evidence.records` exist; `sessions` and `evidence` depend
-on `service_healthy`; no authentication, grant or credential was changed. The
-cohort driver clones to an external `/tmp/opencode` directory, not inside
-`.local`.
+**Fix.** `chakravyuh/exhibition.py` (and the PR3 runner) now start only the
+shared database from the runner with both init overlays, wait for the five
+session principals, and then start the rest of the stack. The frozen compose
+files, authentication, grants and passwords are unchanged. `exhibition_demo.py`
+writes the export once, verifies those exact bytes in a second process, and
+records a `verification.json` bound to the export SHA-256.
 
-**Cohort result at `ad8065e` (clean source).** Five consecutive
-`chakravyuh.exhibition` runs each exited 0, verified their signed envelopes and
-all seven layers/checks, with `source_dirty: false`: **110,940.8 / 111,780.7 /
-108,841.2 / 105,813.2 / 114,113.8 ms**. The external clean-clone reproduction
-(commit `ad8065e`, clean tree) passed in **111,777.8 ms** with all seven layers.
-The signed export verified in a separate process with the separately published
-key. On that clone both `session_service` and `evidence_writer` authenticated
-with their mounted passwords and rejected a wrong password (exit 0 vs exit 2,
-`authentication failed`), and the PR3 DRONA/decapitation case passed
-(`AGENT_INSTANCE_TERMINATED`, `INTRUSION_NEUTRALIZED` with the same PID still
-running, offline/crafted DRONA with no authority, no live call).
+**Cohort result at `a24d0cd` (clean source).** Five consecutive seven-layer runs
+passed: **112,414.1 / 118,697.2 / 110,906.6 / 114,465.6 / 118,739.6 ms**, each
+signed/verified, all seven layers/checks, `source_dirty: false`. The external
+clean clone (commit `a24d0cd`, clean tree) passed in **117,490.7 ms**. The
+signed export verified in a second process on the exact final bytes. On the
+clean clone both `session_service` and `evidence_writer` authenticated with
+their mounted passwords (exit 0) and a wrong password was rejected (exit 2,
+`authentication failed`); the PR3 case passed both decapitation outcomes and
+DRONA's no-authority case with no live call. Full suite: **749 tests OK**.
 
 Evidence: `docs/evidence/exhibition-pr4-cohort.json` (SHA-256
-`802f1007d1dfe5ba2b9bc3c4ee6d9eb193482e23b3f5756093bdd668f97592b5`),
-`exhibition-pr4-export.json` (`3500a2d3…`),
-`exhibition-pr4-signing.pub` (`1ed4de15…`) and
-`exhibition-pr4-clean-clone-validation.json` (`2b7a2edb…`).
+`197bd848efb0d080d5e81c8994c40476ee69e09b2bf8a7806d661459bb144ed1`),
+`exhibition-pr4-export.json` (`36ba8a8c…`),
+`exhibition-pr4-signing.pub` (`95164b34…`),
+`exhibition-pr4-verification.json` (`faae1db6…`) and
+`exhibition-pr4-clean-clone-validation.json` (`f657e617…`).
 
-**Acceptance status.** The approved fixture/native exhibition gates pass, but
-the full MVP is **not yet accepted**: the original plan requires genuine live
-DRONA assessment, and no live provider call has been made. The live path
-requires explicit owner confirmation, an approved provider/model/endpoint and
-data handling, a budget, and a key supplied only through the ignored local
-secret mechanism. Rotating World live rotation/reversibility, the browser
-Chakra View, the full Pressure Shield component and standard-Linux validation
-remain outside this result. V1 acceptance remains **INCOMPLETE**.
+**Acceptance status.** All approved fixture/native exhibition gates pass, but
+the full MVP is **not accepted**: the original plan requires genuine live DRONA
+assessment, and no live provider call has been made. Live DRONA needs explicit
+owner confirmation, an approved provider/model/endpoint and data handling, a
+budget, and a key supplied only through the ignored local secret mechanism.
+Rotating World live rotation/reversibility, the browser Chakra View, the full
+Pressure Shield component and standard-Linux validation remain outside this
+result. V1 acceptance remains **INCOMPLETE**.

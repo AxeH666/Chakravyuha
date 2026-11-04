@@ -56,12 +56,14 @@ database was initialized, which ruled out a credential mismatch. The working
 tree's warm state had hidden the race; the clone's cold initialization exposed
 it.
 
-**Fix.** `runtime/evidence-compose.yaml` now gives `evidence-db` a healthcheck
-that succeeds only after both `sessions.audit` and `evidence.records` exist;
-`runtime/session-compose.yaml` gates `sessions` on `service_healthy` and
-`evidence` does the same. Authentication, role grants and the password files are
-unchanged. The clean-checkout driver now clones to an external temporary
-directory (`/tmp/opencode`) rather than nesting the clone under `.local`.
+**Fix.** The first compose-healthcheck attempt was **reverted**: both compose
+files are frozen source inputs of V1/V2/V3, and changing them fails the
+historical source-binding tests. The final fix is in the non-frozen runner:
+start only the shared database with both init overlays, wait for the five
+session principals, then start the rest of the stack. Authentication, role
+grants, passwords and the compose files are unchanged. The driver clones to an
+external temporary directory (`/tmp/opencode`) and verifies the exact final
+export bytes.
 
 **Validation.** The full cohort at `ad8065e` passed all five runs plus an
 external clean-clone run; the signed export verified in a second process. On the
