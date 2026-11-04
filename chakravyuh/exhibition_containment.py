@@ -247,7 +247,7 @@ def run(trials=1):
                                          "instance": candidate,
                                          "evidence_id": evidence_id})
                 substitute[label] = {"state": denied["state"],
-                                     "dispatched": bool(denied.get("result", {}).get("dispatched"))}
+                                     "dispatched": bool((denied.get("result") or {}).get("dispatched"))}
             row["substitute_targets"] = substitute
 
             trial_checks = {
