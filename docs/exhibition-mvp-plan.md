@@ -75,7 +75,7 @@ holds only with the native stopped observation; unrelated services and vault
 authority unaffected; focused tests pass; independent review at the exact final
 head.
 
-**Result (4 November 2026, `e6cd3ea`, one clean checkpoint trial).** The
+**Result (4 November 2026, `302d629`, one clean checkpoint trial).** The
 investigation found that the existing `controlled-agent` descriptor cannot be
 reused without weakening `trap_lab.confinement`, so the narrow adapter
 `chakravyuh/guarded_target.py` was added. The native run proved the foothold ran

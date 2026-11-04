@@ -1702,26 +1702,26 @@ that left the process running cannot pass. `chakravyuh/exhibition_containment.py
 is the native checkpoint probe; `tests/test_guarded_target.py` pins the refusals
 and exact-dispatch behaviour.
 
-**Native result at `e6cd3ea` (clean source, engine 28.4.0, cgroup v2, one
+**Native result at `302d629` (clean source, engine 28.4.0, cgroup v2, one
 checkpoint trial).** The foothold executed as UID 1000 inside
-`3716b1b2d511…a249eb5` with PID 1 `/sbin/docker-init -- python -m
+`279d6f1ce2d7…6222ab` with PID 1 `/sbin/docker-init -- python -m
 runtime.business_server`, the app-only mount present and the guard script absent;
-`/proc/self/ns/net` `net:[4026533867]` matched the recorded guard namespace. The
+`/proc/self/ns/net` `net:[4026533151]` matched the recorded guard namespace. The
 registry target was that same container ID. After the signed quarantine
 (sequence 6) the container was natively `exited`, PID 0, restart policy `no`; a
 second foothold attempt was denied; the guard stayed running with the same
 container ID; proposals naming the guard or the sibling `business-b` container
 were both `denied` without dispatch; legitimate `user-b` `/billing/b` stayed
-**200** before (137.8 ms) and after (56.9 ms); registry state was `revoked`,
+**200** before (127.8 ms) and after (66.3 ms); registry state was `revoked`,
 `protected_denied` was true (403), open capabilities 0, and the Vault accessor
 lookup was fenced with a passing positive control. Broker state was `verified`
 with outcome `AGENT_INSTANCE_TERMINATED`, and the whole trigger→verified path
-took **12,943.9 ms** (it includes the Treasury view and the authority
+took **15,890.4 ms** (it includes the Treasury view and the authority
 verification, so it is not a locked G-target measurement). Cleanup removed every
 owned container and network.
 
 Evidence: `docs/evidence/exhibition-pr1-target-containment.json`
-(SHA-256 `29d8e8bd0928caf098dd11bbe77988479375bc9964a4ab1a025ba8e48e8d8273`).
+(SHA-256 `5cb7cbdbc9784e371b374f8afcda85f7657c2bd688c732215f0a09dd3019bc55`).
 Retained failures: one wrapper `AttributeError` reading a denied proposal's null
 result, and one transient "company deployment did not become ready" startup
 failure; both are kept under ignored `.local/exhibition-pr1/` and drove the

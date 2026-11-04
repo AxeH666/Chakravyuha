@@ -4,8 +4,8 @@
 **self-review, not the required independent review.**
 **Branch:** `exhibition/pr1-target-containment`
 **Base:** `ceb68c0` (`main`)
-**Evidence source revision:** `e6cd3ea` (clean source; the later commit only
-adds this record and the published evidence file)
+**Evidence source revision:** `302d629` (clean source; the documentation commit
+adds only this record, the published evidence file and the implementation record)
 **Date:** 4 November 2026
 
 ## Scope checked
@@ -54,17 +54,30 @@ adds this record and the published evidence file)
 
 ## Tests and evidence
 
-- Focused: `tests/test_guarded_target.py` (9 tests) pins record validation,
+- Focused: `tests/test_guarded_target.py` (10 tests) pins record validation,
   live-identity refusal, exact dispatch arguments, the kernel-teardown stop
   branch, and verification requirements.
-- Full suite: **738 tests, OK** (`.local/exhibition-pr1/unit-final.log`).
+- Full suite: **739 tests, OK** (`.local/exhibition-pr1/unit-final2.log`).
 - Native checkpoint: `docs/evidence/exhibition-pr1-target-containment.json`,
-  produced at `e6cd3ea`, all 14 checks true, `source_dirty: false`, owned
+  produced at `302d629`, all 15 checks true, `source_dirty: false`, owned
   cleanup empty. SHA-256 is recorded in `IMPLEMENTATION_PLAN.md`.
 - Retained failures: one wrapper `AttributeError` reading a denied proposal's
   null result and one transient "company deployment did not become ready"
   startup failure. Both drove fixes in the probe; neither was a containment
   success.
+
+## Review follow-ups addressed
+
+The first independent review (same repository account, separate reviewer agent)
+found no source-level blocking defect but blocked on executed verification. Its
+non-blocking findings were addressed where the concern was real: `_observe` now
+re-checks `CapAdd`, `CapDrop` and the project UID/GID on every observation; the
+probe reads a null broker result defensively; a clean source is a PASS gate; the
+registration docstring no longer overstates the allowlist; and focused tests
+cover the capability/user refusals and a replaced container. The
+`quarantine_instance` action keeps the existing supervisor's stop semantics and
+is documented in the module. The private failure traceback remains a local,
+ignored diagnostic, as in the other probes.
 
 ## Not proven / limits
 
