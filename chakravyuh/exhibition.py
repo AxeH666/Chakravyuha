@@ -34,8 +34,13 @@ SOURCE = (
     "chakravyuh/escape_lab.py", "chakravyuh/escape_policy.py",
     "chakravyuh/escape_registry.py", "chakravyuh/trap_lab.py",
     "chakravyuh/trap_registry.py", "chakravyuh/treasury.py",
-    "chakravyuh/router_lab.py", "chakravyuh/world_lab.py",
-    "runtime/network_guard.py", "runtime/world_server.py",
+    "chakravyuh/router_lab.py", "chakravyuh/router.py", "chakravyuh/world_lab.py",
+    "chakravyuh/sessions.py", "chakravyuh/business_lab.py", "chakravyuh/business.py",
+    "chakravyuh/authorization_lab.py", "chakravyuh/runtime.py",
+    "chakravyuh/resource_lab.py", "runtime/network_guard.py",
+    "runtime/world_server.py", "runtime/business_server.py",
+    "runtime/authorization_server.py", "runtime/business-compose.yaml",
+    "runtime/escape-compose.yaml", "runtime/authorization-compose.yaml",
     "tests/test_exhibition.py",
 )
 SIGNATURE_FIELDS = {"value", "signature"}
@@ -51,20 +56,27 @@ def sign(value, key):
 
 
 def verify(envelope, public, expected_run_id):
+    """Verify against a key pinned outside the report (never the embedded copy)."""
     from cryptography.exceptions import InvalidSignature
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
     try:
         if not isinstance(envelope, dict) or set(envelope) != SIGNATURE_FIELDS:
             raise ValueError("envelope schema")
-        Ed25519PublicKey.from_public_bytes(public).verify(
-            bytes.fromhex(envelope["signature"]), DOMAIN + canonical(envelope["value"]))
         value = envelope["value"]
-        if value.get("run_id") != expected_run_id or not value.get("layers"):
-            raise ValueError("report identity")
+        if (not isinstance(value, dict) or value.get("run_id") != expected_run_id
+                or not isinstance(value.get("layers"), list)
+                or sorted(row.get("layer") for row in value["layers"]) != [1, 2, 3, 4, 5, 6, 7]
+                or value.get("component_result") not in ("PASS", "FAIL")
+                or not isinstance(value.get("public_key"), str)
+                or value["public_key"] != public.hex()
+                or hashlib.sha256(public).hexdigest() != value.get("signing_key_sha256")):
+            raise ValueError("report identity or trusted key")
+        Ed25519PublicKey.from_public_bytes(public).verify(
+            bytes.fromhex(envelope["signature"]), DOMAIN + canonical(value))
         return {"verified": True, "run_id": value["run_id"],
-                "layers": sorted(row["layer"] for row in value["layers"]),
+                "layers": [row["layer"] for row in value["layers"]],
                 "component_result": value["component_result"]}
-    except (InvalidSignature, ValueError, KeyError, TypeError) as error:
+    except (InvalidSignature, AttributeError, ValueError, KeyError, TypeError) as error:
         raise ValueError("exhibition report unverified") from error
 
 
@@ -80,11 +92,13 @@ def _exec(container_id, code, env=None, timeout=20):
 def _audit_rows(registry, family):
     with registry.connect() as connection:
         rows = connection.execute(
-            "SELECT count(*) AS n FROM sessions.audit a JOIN sessions.families f "
+            "SELECT count(*) AS n, count(*) FILTER (WHERE a.outcome='denied') AS denied "
+            "FROM sessions.audit a JOIN sessions.families f "
             "ON a.subject=f.principal WHERE f.id=%s", (family,)).fetchone()
         operations = connection.execute(
             "SELECT count(*) AS n FROM sessions.operations WHERE family=%s", (family,)).fetchone()
-    return {"audit_rows": rows["n"], "operation_rows": operations["n"]}
+    return {"audit_rows": rows["n"], "denied_rows": rows["denied"],
+            "operation_rows": operations["n"]}
 
 
 def layer7_watchman(manifest, registry, credential):
@@ -94,11 +108,13 @@ def layer7_watchman(manifest, registry, credential):
     after = _audit_rows(registry, credential["family"])
     effect = after["audit_rows"] > before["audit_rows"]
     status_denied, _, _ = business_lab.call(
-        manifest, "GET", "/customers/a", token="0" * 64)
-    denial = status_denied == 403
+        manifest, "GET", "/billing/b", token=credential["token"])
+    denied_after = _audit_rows(registry, credential["family"])
+    denial = (status_denied == 403
+              and denied_after["denied_rows"] > after["denied_rows"])
     return {"effect": effect and status == 200,
             "denial": denial,
-            "evidence": {"before": before, "after": after,
+            "evidence": {"before": before, "after": after, "denied_after": denied_after,
                          "allowed_status": status, "denied_status": status_denied,
                          "correlation": body.get("evidence_correlation_id") if isinstance(body, dict) else None}}
 
@@ -122,18 +138,19 @@ def layer6_gates(manifest, registry, bootstrap):
                          "closed_operations": receipt.get("active_operations")}}
 
 
-def layer5_mirrors(manifest, world, descriptor):
+def layer5_mirrors(manifest, world, descriptor, credential):
     spec = world_lab.require(world)
     decoy_path = "/worlds/" + spec["world_version"] + "/files/0"
     decoy_status, decoy = world_lab.request(world, descriptor, "GET", decoy_path,
                                             correlation=uuid.uuid4().hex)
-    real_status, _, _ = business_lab.call(manifest, "GET", decoy_path)
+    real_status, _, _ = business_lab.call(manifest, "GET", decoy_path,
+                                          token=credential["token"])
     synthetic = isinstance(decoy, dict) and decoy.get("data", {}).get("content", {}).get(
         "api_key", "").startswith("svc_")
     return {"effect": decoy_status == 200 and synthetic,
             "denial": real_status in (403, 404),
             "evidence": {"decoy_status": decoy_status, "synthetic": synthetic,
-                         "real_path_status": real_status,
+                         "real_path_status": real_status, "authenticated": True,
                          "classification": decoy.get("data", {}).get("classification")}}
 
 
@@ -155,6 +172,8 @@ for path in ("/run/keys/business.json", "/run/business-pg/.s.PGSQL.5432"):
     try:
         open(path, "rb").read(1)
         paths[path] = "readable"
+    except FileNotFoundError:
+        paths[path] = "absent"
     except OSError:
         paths[path] = "denied"
 result["paths"] = paths
@@ -174,7 +193,7 @@ print(json.dumps(result))
     return {"effect": info["State"]["Running"]
                       and stopped["receipt"]["value"]["action"] == "stopped",
             "denial": observation["network"] == "denied" and all(
-                value == "denied" for value in observation["paths"].values()),
+                value in ("absent", "denied") for value in observation["paths"].values()),
             "evidence": {"uid": observation["uid"], "network": observation["network"],
                          "paths": observation["paths"],
                          "network_mode": info["HostConfig"]["NetworkMode"],
@@ -186,6 +205,11 @@ def layer3_pressure(manifest, credential):
     before_status, _, _ = business_lab.call(manifest, "GET", "/customers/a",
                                            token=credential["token"])
     cid = business_lab.compose(manifest, "ps", "-aq", "business-a")
+    def oom_kills():
+        events = _exec(cid, "print(open('/sys/fs/cgroup/memory.events').read())")
+        return sum(int(line.split()[1]) for line in events.splitlines()
+                   if line.startswith("oom_kill "))
+    before_oom = oom_kills()
     try:
         _exec(cid, r'''
 import json, os, time
@@ -195,15 +219,16 @@ time.sleep(5)
 ''', timeout=15)
     except runtime.RuntimeFailure:
         pass
-    events = _exec(cid, "print(open('/sys/fs/cgroup/memory.events').read())")
-    oom = any(line.startswith("oom_kill ") and int(line.split()[1]) > 0
-              for line in events.splitlines())
+    after_oom = oom_kills()
+    oom = after_oom > before_oom
     after_status, _, _ = business_lab.call(manifest, "GET", "/customers/a",
                                           token=credential["token"])
     limit = runtime.ensure_owned(manifest, cid)["HostConfig"]["Memory"]
     return {"effect": limit == 128 * 1024 * 1024 and after_status == 200,
             "denial": oom,
-            "evidence": {"memory_limit": limit, "oom_kill_observed": oom,
+            "layer_scope": "container-memory-limit-slice", "full_layer": False,
+            "evidence": {"memory_limit": limit, "oom_kills_before": before_oom,
+                         "oom_kills_after": after_oom, "oom_kill_observed": oom,
                          "before_status": before_status, "after_status": after_status,
                          "slice": "container memory-limit cancellation only"}}
 
@@ -271,7 +296,7 @@ def layer1_treasury(manifest, service, events, credential):
                          "token_classification": "synthetic"}}
 
 
-def run(trials=1):
+def run(trials=1, public_key_path=None):
     os.umask(0o077)
     suffix = uuid.uuid4().hex[:8]
     started_run = time.time_ns()
@@ -282,7 +307,8 @@ def run(trials=1):
                                                "chakravyuh", "runtime", "tests")),
               "product_acceptance": "INCOMPLETE", "v1_scorecard": "INCOMPLETE",
               "cohort": {"trials": trials}, "layers": [], "checks": {}}
-    manifest = service = broker = None
+    manifest = service = broker = world = None
+    fixtures = []
     key = Ed25519PrivateKey.generate()
     try:
         preflight = runtime.preflight()
@@ -292,6 +318,7 @@ def run(trials=1):
             candidate = "chakravyuh-exh-layer-" + suffix + "-" + str(attempt)
             try:
                 manifest = escape_lab.bootstrap(candidate)
+                fixtures.append(manifest)
                 resource_lab.prepare(manifest)
                 escape_lab.start(manifest)
                 break
@@ -308,6 +335,7 @@ def run(trials=1):
         if manifest is None:
             raise runtime.RuntimeFailure("guarded exhibition deployment did not start")
         world = world_lab.bootstrap("chakravyuh-exh-layer-world-" + suffix)
+        fixtures.append(world)
         descriptor = world_lab.create(world)
         state = Path(manifest["state_dir"])
         registry = session_lab.registry(manifest)
@@ -330,7 +358,7 @@ def run(trials=1):
         layers = [
             (7, "Silent Watchman", lambda: layer7_watchman(manifest, registry, credential)),
             (6, "Rotating Gates", lambda: layer6_gates(manifest, registry, bootstrap)),
-            (5, "Hall of Mirrors", lambda: layer5_mirrors(manifest, world, descriptor)),
+            (5, "Hall of Mirrors", lambda: layer5_mirrors(manifest, world, descriptor, credential)),
             (4, "Trap Chamber", lambda: layer4_trap(manifest)),
             (3, "Pressure Shield", lambda: layer3_pressure(manifest, credential)),
             (2, "Escape Barrier", lambda: layer2_escape(manifest, credential)),
@@ -367,6 +395,10 @@ def run(trials=1):
             and report["legitimate_user_status"]["denied"] == 403)
         report["duration_ms"] = round((time.time_ns() - started_run) / 1e6, 3)
         report["public_key"] = key.public_key().public_bytes_raw().hex()
+        report["signing_key_sha256"] = hashlib.sha256(
+            key.public_key().public_bytes_raw()).hexdigest()
+        if public_key_path is not None:
+            Path(public_key_path).write_text(report["public_key"] + "\n")
         envelope = sign(report, key)
         verify(envelope, key.public_key().public_bytes_raw(), report["run_id"])
         report["component_result"] = "PASS" if all(report["checks"].values()) else "FAIL"
@@ -383,7 +415,7 @@ def run(trials=1):
                 service.router.connection.close()
             except Exception as error:
                 errors.append(type(error).__name__)
-        for fixture in (manifest, world):
+        for fixture in fixtures:
             if not fixture:
                 continue
             try:
@@ -399,12 +431,17 @@ def run(trials=1):
             except Exception as error:
                 errors.append(type(error).__name__)
         report["cleanup_errors"] = errors
-        report["cleanup_remaining"] = {
-            fixture["instance"]: {
-                kind: runtime.run("docker", kind, "ls", "-aq" if kind == "container" else "-q",
-                                  "--filter", "label=io.chakravyuh.instance=" + fixture["instance"]).split()
-                for kind in ("container", "network")}
-            for fixture in (manifest, world) if fixture}
+        remaining = {}
+        try:
+            remaining = {
+                fixture["instance"]: {
+                    kind: runtime.run("docker", kind, "ls", "-aq" if kind == "container" else "-q",
+                                      "--filter", "label=io.chakravyuh.instance=" + fixture["instance"]).split()
+                    for kind in ("container", "network")}
+                for fixture in fixtures if fixture}
+        except Exception as error:
+            report.setdefault("cleanup_probe_errors", []).append(type(error).__name__)
+        report["cleanup_remaining"] = remaining
         report["checks"]["owned_fixtures_cleaned"] = not errors and not any(
             value for row in report["cleanup_remaining"].values() for value in row.values())
         if output is not None:
@@ -422,4 +459,9 @@ def run(trials=1):
 if __name__ == "__main__":
     # One invocation is one owned deployment. PR4 runs the bounded five-run
     # cohort as five independent invocations, retaining every attempt.
-    raise SystemExit(run(1))
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--public-key", type=Path,
+                        help="write the ephemeral verification key to this path")
+    args = parser.parse_args()
+    raise SystemExit(run(1, args.public_key))
