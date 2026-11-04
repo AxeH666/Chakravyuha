@@ -1781,3 +1781,32 @@ traceback hygiene, wider source inputs) are retained for PR3/PR4. Merged as
 `f7f0f4a`; the GitHub API returned 502/`CLOSED` during the merge, but the merge
 commit is on `main` and the feature branch was deleted and pruned. This state
 anomaly is recorded rather than hidden.
+
+## Seven-Layer Exhibition MVP — PR3 DRONA and both decapitation outcomes, 4 November 2026
+
+**Change.** `chakravyuh/exhibition_drona.py` runs one owned deployment and
+records three independent cases: a local registered workload is stopped through
+the signed broker/supervisor path and natively verified as
+`AGENT_INSTANCE_TERMINATED`; a separate remote child process keeps running
+(same PID, live) while its real TLS reads flip 200→403 after family revocation,
+recorded as `INTRUSION_NEUTRALIZED` with no process-kill claim; DRONA's offline
+analysis has no recommendations and a crafted adversarial reply returns
+`analysis_unavailable`, while an unsafe broker request with extra fields is
+`denied`. No live provider call is made.
+
+**Native result at `5aa9e34` (clean source).** Local container
+`379e9b28d3ef…845e` is `exited`/PID 0 and verified; the remote child kept the
+same PID and was still running while its status changed 200→403; the offline
+DRONA status is `offline` with no recommendations, the crafted status is
+`analysis_unavailable`, and the unsafe broker state is `denied`; owned cleanup is
+empty; all seven checks are true.
+
+Evidence: `docs/evidence/exhibition-pr3-drona-decapitation.json` (SHA-256
+`e68952547d953adae059e8166b6fd555d848b58e6e868e44811b93f628bf3a04`).
+
+**Review.** Independent review passed `ea06e4e` (source `5aa9e34`) with no blocking finding; non-blocking follow-ups (valid-evidence forged recommendation, remote positive record assertion, ownership revalidation, tests) are retained for PR4/acceptance.
+
+**Limits.** One run; offline/crafted DRONA only, live provider `NOT TESTED`
+(no approved live call); the remote agent is a controlled simulator; the full
+pressure component and browser view remain outside this case. Exhibition
+acceptance remains **INCOMPLETE**; V1 unchanged.
