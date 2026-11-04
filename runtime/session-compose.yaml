@@ -6,6 +6,8 @@ services:
       - ./session-init.sh:/docker-entrypoint-initdb.d/20-sessions.sh:ro
   sessions:
     image: chakravyuh-evidence:pr03
+    depends_on:
+      evidence-db: {condition: service_healthy}
     build:
       context: ..
       dockerfile: runtime/Evidence.Dockerfile
