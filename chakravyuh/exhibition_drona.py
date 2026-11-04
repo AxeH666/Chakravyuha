@@ -74,6 +74,7 @@ def run():
                 manifest = escape_lab.bootstrap(candidate)
                 fixtures.append(manifest)
                 resource_lab.prepare(manifest)
+                exhibition_lib._prime_database(manifest)
                 escape_lab.start(manifest)
                 break
             except Exception as error:

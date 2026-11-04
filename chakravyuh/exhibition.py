@@ -22,8 +22,8 @@ from pathlib import Path
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
-from chakravyuh import (business_lab, escape_lab, resource_lab, runtime,
-                        session_lab, trap_lab, trap_registry, world_lab)
+from chakravyuh import (business_lab, escape_lab, evidence_lab, resource_lab,
+                        runtime, session_lab, trap_lab, trap_registry, world_lab)
 from chakravyuh.evidence import canonical
 from chakravyuh.router import Eligibility, Router
 from chakravyuh.router_lab import DecisionLog, RoutingService
@@ -87,6 +87,30 @@ def verify(envelope, public, expected_run_id):
     except (InvalidSignature, AttributeError, RecursionError, ValueError,
             KeyError, TypeError) as error:
         raise ValueError("exhibition report unverified") from error
+
+
+def _prime_database(manifest):
+    """Initialize the shared database before the application containers start.
+
+    A cold first init can outlast the old readiness wait; the apps then connect
+    before their roles/schemas exist. Start only the database with both init
+    overlays and wait for the session principals before the rest of the stack.
+    """
+    environment = runtime.environment(manifest)
+    runtime.run("docker", "compose", "-f", str(evidence_lab.COMPOSE),
+                "-f", str(session_lab.COMPOSE), "-p", manifest["project"],
+                "up", "-d", "evidence-db", env=environment, timeout=180)
+    deadline = time.monotonic() + 120
+    while time.monotonic() < deadline:
+        try:
+            with session_lab.registry(manifest).connect() as connection:
+                if connection.execute(
+                        "SELECT count(*) AS n FROM sessions.principals").fetchone()["n"] == 5:
+                    return
+        except Exception:
+            pass
+        time.sleep(.1)
+    raise runtime.RuntimeFailure("session database did not initialize")
 
 
 def _exec(container_id, code, env=None, timeout=20):
@@ -375,6 +399,7 @@ def run(trials=1, public_key_path=None):
                 manifest = escape_lab.bootstrap(candidate)
                 fixtures.append(manifest)
                 resource_lab.prepare(manifest)
+                _prime_database(manifest)
                 escape_lab.start(manifest)
                 break
             except Exception as error:

@@ -148,6 +148,16 @@ Exit gate: five consecutive complete successes with retained failures and
 timings; clean-checkout reproduction; export verifies; independent review at the
 exact final head.
 
+**Result (4 November 2026, `a24d0cd`).** Five consecutive seven-layer runs
+passed (112.4/118.7/110.9/114.5/118.7 s) and an external clean-clone run passed
+(117.5 s) with all layers; the signed export verified in a second process on the
+exact final bytes; both database accounts authenticated and a wrong password was
+rejected on the clone; the clean clone also passed the PR3 DRONA safety case.
+The cold-start database race was fixed by priming the database from the runner,
+leaving the frozen compose files and authentication unchanged. The full MVP is
+still **not accepted** because genuine live DRONA assessment has not been run;
+fixture/offline DRONA is not a live provider result.
+
 ## Rules applied to every PR
 
 - One component per branch; no stacked PRs; merge only after independent review
