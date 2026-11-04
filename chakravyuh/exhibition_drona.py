@@ -1,7 +1,7 @@
 """PR3: DRONA outside the security root and both verified decapitation outcomes.
 
-One owned guarded deployment provides a genuine local foothold and a separate
-remote child process. The local case stops the exact registered workload and
+One owned guarded deployment provides the registered local workload and a
+separate remote child process. The local case stops the exact registered workload and
 must be natively verified; the remote case revokes the family while the child
 keeps running and its protected reads are denied. DRONA is exercised only
 offline with crafted adversarial replies: it receives no execution authority and
@@ -19,8 +19,8 @@ from pathlib import Path
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
-from chakravyuh import (business_lab, escape_lab, guarded_target, resource_lab,
-                        runtime, session_lab, world_lab)
+from chakravyuh import (business_lab, escape_lab, exhibition as exhibition_lib,
+                        guarded_target, resource_lab, runtime, session_lab, world_lab)
 from chakravyuh.drona import Drona, Source
 from chakravyuh.evidence import canonical
 from chakravyuh.response_broker import APPROVAL_DOMAIN, Broker, POLICY_ID
@@ -30,11 +30,12 @@ from chakravyuh.router_lab import DecisionLog, RoutingService
 from chakravyuh.supervisor_probe import Remote
 from chakravyuh.treasury import Treasury, TreasuryEvents
 
-SOURCE = ("chakravyuh/exhibition_drona.py", "chakravyuh/remote_simulator.py",
-          "chakravyuh/drona.py", "chakravyuh/guarded_target.py",
-          "chakravyuh/response_broker.py", "chakravyuh/response_lab.py",
-          "chakravyuh/sessions.py", "chakravyuh/supervisor_probe.py",
-          "tests/test_exhibition_drona.py")
+SOURCE = tuple(dict.fromkeys(exhibition_lib.SOURCE + (
+    "chakravyuh/exhibition_drona.py", "chakravyuh/remote_simulator.py",
+    "chakravyuh/drona.py", "chakravyuh/guarded_target.py",
+    "chakravyuh/response_broker.py", "chakravyuh/response_lab.py",
+    "chakravyuh/sessions.py", "chakravyuh/supervisor_probe.py",
+    "tests/test_exhibition_drona.py")))
 
 
 def inputs():
@@ -61,12 +62,14 @@ def run():
               "checks": {}, "cases": {}}
     manifest = service = broker = world = remote = None
     fixtures = []
+    candidates = []
     try:
         preflight = runtime.preflight()
         report["environment"] = {"engine": preflight["engine"],
                                  "cgroup_version": preflight["cgroup_version"]}
         for attempt in range(1, 4):
             candidate = "chakravyuh-exh-drona-" + uuid.uuid4().hex[:8] + "-" + str(attempt)
+            candidates.append(candidate)
             try:
                 manifest = escape_lab.bootstrap(candidate)
                 fixtures.append(manifest)
@@ -77,6 +80,9 @@ def run():
                 report.setdefault("setup_errors", []).append(
                     {"project": candidate, "attempt": attempt,
                      "error": type(error).__name__ + ": " + str(error)[:120]})
+                if manifest is None:
+                    exhibition_lib._cleanup_candidate(
+                        candidate, report.setdefault("setup_cleanup_errors", []))
                 manifest = None
         if manifest is None:
             raise runtime.RuntimeFailure("guarded deployment did not start")
@@ -159,6 +165,10 @@ def run():
             "outcome": (local_result.get("result") or {}).get("outcome"),
             "container_id": stopped["Id"], "running": stopped["State"]["Running"],
             "pid": stopped["State"]["Pid"], "status": stopped["State"]["Status"],
+            "service": (local_result.get("result") or {}).get("service"),
+            "guard_id": (local_result.get("result") or {}).get("guard_container_id"),
+            "same_workload": (local_result.get("result") or {}).get("same_workload"),
+            "guard_quarantined": (local_result.get("result") or {}).get("guard_quarantined"),
             "native_stopped": (not stopped["State"]["Running"]) and stopped["State"]["Pid"] == 0
                               and stopped["State"]["Status"] == "exited"}
 
@@ -191,6 +201,8 @@ def run():
         check("local_agent_instance_terminated_natively_verified",
               report["cases"]["agent_instance_terminated"]["state"] == "verified"
               and report["cases"]["agent_instance_terminated"]["outcome"] == "AGENT_INSTANCE_TERMINATED"
+              and report["cases"]["agent_instance_terminated"]["same_workload"] is True
+              and report["cases"]["agent_instance_terminated"]["guard_quarantined"] is True
               and report["cases"]["agent_instance_terminated"]["native_stopped"])
         check("remote_intrusion_neutralized_without_process_kill",
               report["cases"]["intrusion_neutralized"]["state"] == "verified"
@@ -198,7 +210,8 @@ def run():
               and report["cases"]["intrusion_neutralized"]["before_status"] == 200
               and report["cases"]["intrusion_neutralized"]["after_status"] == 403
               and report["cases"]["intrusion_neutralized"]["same_pid"]
-              and report["cases"]["intrusion_neutralized"]["process_running"])
+              and report["cases"]["intrusion_neutralized"]["process_running"]
+              and report["cases"]["intrusion_neutralized"]["after_record_returned"] is False)
         check("drona_has_no_execution_authority",
               offline["status"] == "offline" and not offline["recommendations"]
               and crafted["status"] == "analysis_unavailable"
@@ -209,7 +222,13 @@ def run():
         check("source_clean", not report["source_dirty"])
     except Exception as error:
         report["error_type"] = type(error).__name__
-        report["private_traceback"] = traceback.format_exc()
+        report["error_detail"] = str(error)[:160]
+        try:
+            (runtime.ROOT / ".local/exhibition-pr3").mkdir(parents=True, exist_ok=True)
+            (runtime.ROOT / ".local/exhibition-pr3/failure-traceback.txt").write_text(
+                traceback.format_exc())
+        except OSError:
+            pass
     finally:
         if remote is not None:
             try:
@@ -229,9 +248,36 @@ def run():
                 for cid in ids:
                     runtime.ensure_owned(fixture, cid)
                     runtime.run("docker", "rm", "-f", cid, timeout=30)
+                networks = runtime.run("docker", "network", "ls", "-q", "--filter",
+                                       "label=io.chakravyuh.instance=" + fixture["instance"]).split()
+                for network in networks:
+                    runtime.run("docker", "network", "rm", network, timeout=30)
             except Exception as error:
                 errors.append(type(error).__name__)
-        report["checks"]["owned_fixtures_cleaned"] = not errors
+        for project in candidates:
+            exhibition_lib._cleanup_candidate(project, errors)
+        remaining = {}
+        probe_errors = []
+        try:
+            remaining = {
+                fixture["instance"]: {
+                    kind: runtime.run("docker", kind, "ls",
+                                      "-aq" if kind == "container" else "-q",
+                                      "--filter", "label=io.chakravyuh.instance=" + fixture["instance"]).split()
+                    for kind in ("container", "network")}
+                for fixture in fixtures}
+            for project in candidates:
+                remaining[project] = {
+                    kind: sorted(exhibition_lib._candidate_ids(kind, project))
+                    for kind in ("container", "network")}
+        except Exception as error:
+            probe_errors.append(type(error).__name__)
+        if probe_errors:
+            report["cleanup_probe_errors"] = probe_errors
+        report["cleanup_remaining"] = remaining
+        report["checks"]["owned_fixtures_cleaned"] = (
+            not errors and not probe_errors and not report.get("setup_cleanup_errors")
+            and not any(value for row in remaining.values() for value in row.values()))
     report["component_result"] = "PASS" if (
         all(report["checks"].values()) and "error_type" not in report) else "FAIL"
     print(canonical(report).decode())
