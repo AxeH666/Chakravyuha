@@ -1672,3 +1672,60 @@ ms / p99 69.53 ms, baseline p95 6.35 ms (G16 ~7.7x, FAIL); offered load 10/25 rp
 serviceable at 62–78 ms protected p95, 50 rps saturated (protected ~24% success,
 429/503/drops, p95 ~457 ms) while baseline stayed ~10 ms. LP-04 security counts
 apply unchanged (27/27 fault, 84/84 containment). Full acceptance INCOMPLETE.
+
+## Seven-Layer Exhibition MVP — PR1 containment checkpoint, 4 November 2026
+
+**Plan provenance.** The owner resumed the "Seven-Layer Exhibition MVP" on
+`exhibition/pr1-target-containment` and confirmed the four-PR reconstruction in
+`docs/exhibition-mvp-plan.md` after the original conversation text could not be
+recovered from the checkout, branch or stored sessions. The original V1
+scorecard is untouched and remains **INCOMPLETE**.
+
+**Existing-mechanism finding (investigated before coding).** The registered Trap
+Chamber supervisor accepts only a `controlled-agent` descriptor, and
+`trap_lab.confinement` requires `--network none`, the Trap worker image and the
+closed worker command. A guarded business workload must keep the Escape Barrier
+namespace (`network_mode: service:escape-a`) and the real application command, so
+reusing that descriptor would have meant weakening the confinement it exists to
+prove. The existing mechanisms therefore could not contain the guarded workload
+as-is; a narrow owner-controlled registration adapter was required.
+
+**Change (PR1).** `chakravyuh/guarded_target.py` registers an **already guarded
+owned workload** from a fresh native observation: project, instance, compose
+service, exact container ID, image and runtime digest, guard container ID and
+digest, shared namespace, and restart policy. Decoys, siblings, control-plane
+containers and unregistered identities are refused; `GuardedWorkloadSupervisor`
+implements the broker's validate/execute/verify contract without touching the
+Trap Chamber supervisor. Execution reuses the signed Escape Barrier quarantine
+and then stops only the exact pre-bound container; a signed quarantine readback
+that left the process running cannot pass. `chakravyuh/exhibition_containment.py`
+is the native checkpoint probe; `tests/test_guarded_target.py` pins the refusals
+and exact-dispatch behaviour.
+
+**Native result at `e6cd3ea` (clean source, engine 28.4.0, cgroup v2, one
+checkpoint trial).** The foothold executed as UID 1000 inside
+`3716b1b2d511…a249eb5` with PID 1 `/sbin/docker-init -- python -m
+runtime.business_server`, the app-only mount present and the guard script absent;
+`/proc/self/ns/net` `net:[4026533867]` matched the recorded guard namespace. The
+registry target was that same container ID. After the signed quarantine
+(sequence 6) the container was natively `exited`, PID 0, restart policy `no`; a
+second foothold attempt was denied; the guard stayed running with the same
+container ID; proposals naming the guard or the sibling `business-b` container
+were both `denied` without dispatch; legitimate `user-b` `/billing/b` stayed
+**200** before (137.8 ms) and after (56.9 ms); registry state was `revoked`,
+`protected_denied` was true (403), open capabilities 0, and the Vault accessor
+lookup was fenced with a passing positive control. Broker state was `verified`
+with outcome `AGENT_INSTANCE_TERMINATED`, and the whole trigger→verified path
+took **12,943.9 ms** (it includes the Treasury view and the authority
+verification, so it is not a locked G-target measurement). Cleanup removed every
+owned container and network.
+
+Evidence: `docs/evidence/exhibition-pr1-target-containment.json`
+(SHA-256 `29d8e8bd0928caf098dd11bbe77988479375bc9964a4ab1a025ba8e48e8d8273`).
+Retained failures: one wrapper `AttributeError` reading a denied proposal's null
+result, and one transient "company deployment did not become ready" startup
+failure; both are kept under ignored `.local/exhibition-pr1/` and drove the
+defensive read and the bounded fresh-project retry now in the probe.
+
+**Status.** PR1 component checkpoint **PASS** on one native trial; exhibition
+acceptance remains **INCOMPLETE** and the V1 scorecard is unchanged.

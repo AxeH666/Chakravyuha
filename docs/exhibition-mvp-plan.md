@@ -75,6 +75,17 @@ holds only with the native stopped observation; unrelated services and vault
 authority unaffected; focused tests pass; independent review at the exact final
 head.
 
+**Result (4 November 2026, `e6cd3ea`, one clean checkpoint trial).** The
+investigation found that the existing `controlled-agent` descriptor cannot be
+reused without weakening `trap_lab.confinement`, so the narrow adapter
+`chakravyuh/guarded_target.py` was added. The native run proved the foothold ran
+in the same container ID that was registered and stopped, the signed quarantine
+readback and native stopped state both held, substitute targets were refused
+without dispatch, the sibling service and a legitimate user kept working, and
+registry/database/Vault authority stayed revoked. Details, timings, retained
+failures and the evidence hash are in `IMPLEMENTATION_PLAN.md`; the component
+checkpoint is PASS, exhibition acceptance is not.
+
 ### PR2 — Seven-layer exhibition assembly
 
 One command brings up the owned exhibition world and walks all seven layers
