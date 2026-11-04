@@ -107,6 +107,34 @@ class RecordTests(Base):
         with self.assertRaises(GuardedTargetRefused):
             guarded_target.register(MANIFEST, "f" * 32)
 
+    def test_register_refuses_capabilities_and_wrong_user(self):
+        binding = {"container_id": CONTAINER, "image_id": IMAGE,
+                   "runtime_sha256": RUNTIME, "running": True}
+
+        def attempt(info):
+            stack = contextlib.ExitStack()
+            self.addCleanup(stack.close)
+            for item in live(info=info, binding=binding) + [
+                    patch.object(guarded_target.escape_lab, "require", return_value={})]:
+                stack.enter_context(item)
+            return guarded_target.register(MANIFEST, "f" * 32)
+
+        attempt(workload_info())
+        extra = workload_info(HostConfig={"NetworkMode": "container:" + GUARD,
+                                         "RestartPolicy": {"Name": "no"},
+                                         "CapAdd": ["SYS_ADMIN"], "CapDrop": ["ALL"]})
+        kept = workload_info(HostConfig={"NetworkMode": "container:" + GUARD,
+                                        "RestartPolicy": {"Name": "no"},
+                                        "CapAdd": None, "CapDrop": []})
+        root = workload_info(Config={"Labels": {"io.chakravyuh.owner": "local-poc",
+                                               "io.chakravyuh.instance": MANIFEST["instance"],
+                                               "com.docker.compose.project": MANIFEST["project"],
+                                               "com.docker.compose.service": "business-a"},
+                                    "User": "0:0"})
+        for info in (extra, kept, root):
+            with self.assertRaises(GuardedTargetRefused):
+                attempt(info)
+
     def test_register_rejects_bad_scope(self):
         self.stack(live())
         for family, generation in (("nope", 1), ("f" * 32, 0), ("f" * 32, 513), ("f" * 31, 1)):
@@ -198,6 +226,10 @@ class SupervisorTests(Base):
             result = supervisor.verify(payload)
         self.assertTrue(result["runtime_stopped"])
         self.assertFalse(result["guard_quarantined"])
+        with patch.object(guarded_target.runtime, "ensure_owned",
+                          return_value=workload_info(Id="9" * 64)):
+            with self.assertRaises(GuardedTargetRefused):
+                supervisor.verify(payload)
 
 
 if __name__ == "__main__":

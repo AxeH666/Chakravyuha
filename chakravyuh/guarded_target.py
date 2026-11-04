@@ -18,9 +18,11 @@ This adapter binds the *guarded workload itself* as the containment target:
 * verification requires the native stopped state of that exact container and
   the signed quarantine record, never a caller assertion or a return code.
 
-Only services listed by the owner at construction can be registered. Decoys,
-sibling services, control-plane containers and unregistered identities are
-refused.
+``register()`` observes any service the Escape Barrier supports; the supervisor
+accepts only the services the owner lists at construction
+(``allowed_services``), so a sibling can be observed for a negative control
+without becoming a permitted stop target. Decoys, sibling services,
+control-plane containers and unregistered identities are refused.
 """
 
 import re
@@ -34,6 +36,9 @@ FIELDS = {'schema', 'family', 'project', 'instance', 'service', 'generation',
           'container_id', 'image_id', 'runtime_sha256', 'guard_id',
           'guard_image_id', 'guard_runtime_sha256', 'namespace', 'restart_policy',
           'registered_ns'}
+# Both registered actions stop the exact guarded instance, matching the
+# existing Trap Chamber supervisor's stop/quarantine behaviour. A quarantine
+# that only fences the namespace would not satisfy the termination outcome.
 ACTIONS = ('stop_instance', 'quarantine_instance')
 HEX32 = re.compile(r'[a-f0-9]{32}\Z')
 HEX64 = re.compile(r'[a-f0-9]{64}\Z')
@@ -129,7 +134,9 @@ def _observe(manifest, record):
             or labels.get('com.docker.compose.project') != manifest['project']
             or labels.get('com.docker.compose.service') != record['service']
             or info['HostConfig']['NetworkMode'] != 'container:' + record['guard_id']
-            or info['HostConfig']['RestartPolicy']['Name'] != 'no'):
+            or info['HostConfig']['RestartPolicy']['Name'] != 'no'
+            or info['HostConfig']['CapAdd'] or info['HostConfig']['CapDrop'] != ['ALL']
+            or info['Config']['User'] != f"{manifest['uid']}:{manifest['gid']}"):
         raise GuardedTargetRefused('guarded workload identity changed')
     running = bool(info['State']['Running'])
     if running and escape_lab.namespace(info['Id']) != record['namespace']:

@@ -239,8 +239,8 @@ def run(trials=1):
             result = broker.execute(request["request_id"])
             row["trigger_to_verified_ms"] = round((time.monotonic_ns() - started) / 1e6, 3)
             row["broker_state"] = result["state"]
-            row["outcome"] = result.get("result", {}).get("outcome")
-            row["result"] = result.get("result", {})
+            row["outcome"] = (result.get("result") or {}).get("outcome")
+            row["result"] = result.get("result") or {}
 
             stopped = _observe(manifest, container_id)
             row["stopped"] = stopped
@@ -313,6 +313,7 @@ def run(trials=1):
 
         report["checks"]["all_trials_succeeded"] = all(r["success"] for r in report["trials"])
         report["checks"]["all_source_inputs_unchanged"] = report["source_inputs"] == inputs()
+        report["checks"]["source_clean"] = not report["source_dirty"]
         private = [v["token"] for v in bootstrap.values()
                    if isinstance(v, dict) and isinstance(v.get("token"), str)]
         report["checks"]["evidence_contains_no_known_tokens"] = not any(
