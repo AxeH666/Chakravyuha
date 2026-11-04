@@ -3,6 +3,7 @@
 | Document | Role / maintenance rule |
 |---|---|
 | `docs/v1-release-readiness-plan.md` | PA-11 approved sequential R0–R4/R7 roadmap; R5/R6 require their evidence/security gates |
+| `docs/exhibition-mvp-plan.md` | Owner-confirmed four-PR exhibition plan (PR1 containment checkpoint, PR2 seven layers, PR3 DRONA/both outcomes, PR4 demonstrations and export); separate from the V1 scorecard |
 | `docs/performance/r0-readiness.md` | Current R0 diagnostics, matched comparison, native defect reproduction and remaining review/proof status |
 | `docs/performance/r1-readiness.md` | Registered-operation cleanup, native failure/reconciliation proof and review status |
 | `docs/performance/r2-readiness.md` | Closed credential-history archive, component-native lifecycle proof, retained HTTP/integration failures and review status |

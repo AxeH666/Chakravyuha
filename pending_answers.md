@@ -1,3 +1,28 @@
+## PA-17 — Seven-Layer Exhibition MVP and OpenRouter DRONA, 4 November 2026
+
+**Asked and answered: 4 November 2026.** The owner resumed the exhibition MVP on
+`exhibition/pr1-target-containment` under the four-PR plan. The conversation
+text that finalized the plan was not present in this checkout, the branch or any
+stored session on the working machine, so the owner confirmed the reconstruction
+in `docs/exhibition-mvp-plan.md` as the plan to execute (PR1 containment
+checkpoint, PR2 seven layers, PR3 DRONA and both decapitation outcomes, PR4 five
+demonstrations, clean-checkout reproduction and verified evidence export).
+
+**DRONA provider decision (not yet used).** The owner selected OpenRouter
+DeepSeek V4.1 Flash 1017 with a maximum **USD 2** spend and no separate
+call-count limit. Only synthetic, redacted evidence may be sent; no real
+secrets, credentials, private notes or key material. The key must be supplied
+only through the ignored restrictive local secret mechanism and is never
+requested or exposed in chat. **A live call still requires explicit owner
+confirmation at the time of the first call.** The earlier Fireworks ledger and
+its retained 401 attempt stay separate; no provider is silently substituted and
+no live call has been made for this MVP.
+
+**Boundaries retained.** The original V1 scorecard stays separate and
+incomplete; exhibition acceptance cannot mark it passed. The untracked
+`priorities.md` is owner working material and is preserved. Containment may not
+substitute a different container or weaken the guard.
+
 ## PA-16 — P3 consolidated evidence package authorized, 1 November 2026
 
 **Answered: proceed with P3 (1 November 2026).** The owner directed P3 under the
