@@ -1735,3 +1735,38 @@ The review record is `docs/reviews/pr1-exhibition-independent-review.md`.
 
 **Status.** PR1 component checkpoint **PASS** on one native trial; exhibition
 acceptance remains **INCOMPLETE** and the V1 scorecard is unchanged.
+
+## Seven-Layer Exhibition MVP — PR2 seven-layer assembly, 4 November 2026
+
+**Change.** `chakravyuh/exhibition.py` brings up one owned guarded deployment
+and walks all seven layers, requiring a real effect **and** a real denial from
+each: Silent Watchman (session audit rows from a real request plus a 403),
+Rotating Gates (revoked family 403, fresh login 200), Hall of Mirrors (synthetic
+decoy path 200, the same path through the real edge 403), Trap Chamber (confined
+`--network none` sandbox, protected mounts and network denied), Pressure Shield
+(container memory-limit OOM cancellation with legitimate requests still 200),
+Escape Barrier (forbidden egress denied with native reject-counter growth, an
+allowed DNS path resolved) and Poisoned Treasury (real mixed view 200, synthetic
+honeytoken reuse 403 with a `honeytoken_reuse` event). The report is signed by
+an ephemeral Ed25519 key published with it and is verified before PASS;
+`tests/test_exhibition.py` pins the envelope, tamper and run-binding checks.
+
+**Native result at `f306fe6` (clean source, one run, 212.3 s).** All seven
+layers passed: 216.6 / 536.4 / 123.2 / 4199.2 / 1856.2 / 5614.7 / 143.3 ms for
+layers 7→1. Audit rows grew 1→5 with one operation; a revoked family was 403
+and a fresh login 200; the decoy path was synthetic 200 while the real edge
+answered 403; the trap sandbox ran as UID 1000 with `NetworkMode=none`,
+`CapDrop=["ALL"]` and every protected/network attempt denied, then stopped and
+removed; the OOM kill was observed under the 128 MiB limit while requests stayed
+200; the forbidden egress was denied and reject packets grew 3→7 while
+`policy.chakra.test` resolved; the real Treasury view was 200 and the synthetic
+token 403. Legitimate `user-a` was 200 and a forged token 403; owned cleanup was
+empty.
+
+Evidence: `docs/evidence/exhibition-pr2-seven-layers.json` (signed; SHA-256
+`8bd1be77e7ff5924b860fcbba58ccb16608aa783e2fba569566bc7b6cdca7e4d`).
+
+**Limits.** One run; layer 3 is the container memory-limit slice, not the full
+Pressure Shield component; the browser/Chakra View is the existing dashboard,
+not exercised in this run; no live DRONA. Exhibition acceptance remains
+**INCOMPLETE** and the V1 scorecard is unchanged.

@@ -101,6 +101,14 @@ Exit gate: seven layers each produce at least one real observed effect and one
 real denial; legitimate-user continuity measured; independent review at the
 exact final head.
 
+**Result (4 November 2026, `f306fe6`, one clean run).** All seven layers produced
+a real effect and a real denial; legitimate `user-a` stayed 200 while a forged
+token was 403; the run took 212.3 s and left no owned container or network. The
+signed report is `docs/evidence/exhibition-pr2-seven-layers.json`. Layer 3 is
+the container memory-limit cancellation slice (OOM observed, legitimate requests
+still 200), explicitly not the full Pressure Shield component; that remains a
+documented limitation.
+
 ### PR3 — DRONA, both decapitation outcomes and the safety case
 
 Wire the provider-agnostic DRONA adapter into the exhibition: redacted evidence

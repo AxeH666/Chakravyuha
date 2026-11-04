@@ -64,6 +64,17 @@ supervisor stop target are the same workload (never a substitute container).
 The report keeps failed attempts, native container identity, the signed
 quarantine readback, the stopped state, surviving authority and cleanup. It is a
 component checkpoint, not exhibition or V1 acceptance.
+
+The seven-layer exhibition runs in one owned deployment and prints a signed
+report (verify it with `chakravyuh.exhibition.verify`):
+
+```sh
+.venv/bin/python -m chakravyuh.exhibition > .local/exhibition-pr2/report.json
+.venv/bin/python -c "import json; from chakravyuh import exhibition; d=json.load(open('.local/exhibition-pr2/report.json')); v=d['value']; print(exhibition.verify(d, bytes.fromhex(v['public_key']), v['run_id']))"
+```
+
+Layer 3 in this build is the workload container's memory-limit cancellation
+slice, not the full Pressure Shield component; the report labels that limit.
 Fresh image source validation is described in [cold-build qualification](docs/image-source-qualification.md).
 Start the local presentation with `.venv/bin/python -m chakravyuh.demo start`.
 See the [CEO demonstration runbook](docs/ceo-demo.md) for preflight, registered
