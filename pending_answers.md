@@ -1,3 +1,15 @@
+## PA-18 — OpenRouter live DRONA authorized; key still required, 4 November 2026
+
+**Answered: "authorized, go ahead" (4 November 2026).** The owner authorized the
+OpenRouter DeepSeek V4.1 Flash 1017 live assessment under the USD 2 cap and the
+synthetic/redacted-data rule. **No live call has been made:** the OpenRouter key
+is not in `.local/drona/`, and the existing live runner is Fireworks-specific.
+The Fireworks key is not reused or sent to another provider. Key entry is
+`python -m chakravyuh.drona_setup store-key --provider openrouter` (hidden
+prompt); the key must never appear in chat. The runner generalization and the
+pilot/cohort remain before G18/G19 can be recorded. Full MVP acceptance remains
+**INCOMPLETE**.
+
 ## PA-17 — Seven-Layer Exhibition MVP and OpenRouter DRONA, 4 November 2026
 
 **Asked and answered: 4 November 2026.** The owner resumed the exhibition MVP on
