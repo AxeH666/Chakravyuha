@@ -150,42 +150,51 @@ def run(runs=5):
         report["public_key"] = key.public_key().public_bytes_raw().hex()
         report["signing_key_sha256"] = hashlib.sha256(
             key.public_key().public_bytes_raw()).hexdigest()
-        report["duration_ms"] = round(sum(row["duration_ms"] for row in report["runs"]) / 1000, 3)
-        envelope = sign(report, key)
-        (directory / "export.json").write_text(canonical(envelope).decode() + "\n")
-        (directory / "signing.pub").write_text(report["public_key"] + "\n")
+        report["duration_seconds"] = round(sum(row["duration_ms"] for row in report["runs"]) / 1000, 3)
         report["component_result"] = "PASS" if all(report["checks"].values()) and not report["source_dirty"] else "FAIL"
         envelope = sign(report, key)
-        (directory / "export.json").write_text(canonical(envelope).decode() + "\n")
-        # A second process verifies the export without trusting this process.
+        export_path = directory / "export.json"
+        export_path.write_text(canonical(envelope).decode() + "\n")
+        (directory / "signing.pub").write_text(report["public_key"] + "\n")
+        export_sha256 = hashlib.sha256(export_path.read_bytes()).hexdigest()
+        # A second process verifies the exact final export bytes. The export is
+        # never rewritten after this point; the verification is a separate
+        # artifact bound to its SHA-256.
         verifier = (
             "import json,sys;from pathlib import Path;"
             "from chakravyuh import exhibition_demo as d;"
             "e=json.load(open(sys.argv[1]));k=bytes.fromhex(Path(sys.argv[2]).read_text().strip());"
             "print(json.dumps(d.verify(e,k,sys.argv[3])))")
-        check = subprocess.run([sys.executable, "-c", verifier, str(directory / "export.json"),
+        check = subprocess.run([sys.executable, "-c", verifier, str(export_path),
                                 str(directory / "signing.pub"), cohort_id],
                                cwd=str(runtime.ROOT), capture_output=True, text=True, timeout=120)
-        report["export_verification"] = {"exit_code": check.returncode,
-                                         "stdout": check.stdout.strip()[:400],
-                                         "stderr": check.stderr[-200:]}
-        report["checks"]["export_verified_by_second_process"] = (
-            check.returncode == 0 and json.loads(check.stdout).get("verified") is True)
-        report["component_result"] = "PASS" if all(report["checks"].values()) else "FAIL"
-        envelope = sign(report, key)
-        (directory / "export.json").write_text(canonical(envelope).decode() + "\n")
-        report["export_sha256"] = hashlib.sha256((directory / "export.json").read_bytes()).hexdigest()
-        report["export_path"] = str(directory / "export.json")
-        print(canonical({"cohort_id": cohort_id, "result": report["component_result"],
+        try:
+            verified = (check.returncode == 0
+                        and json.loads(check.stdout).get("verified") is True
+                        and json.loads(check.stdout).get("result") == report["component_result"])
+        except (ValueError, KeyError, TypeError):
+            verified = False
+        verification = {"cohort_id": cohort_id, "export_sha256": export_sha256,
+                        "export_path": str(export_path), "exit_code": check.returncode,
+                        "stdout": check.stdout.strip()[:400], "stderr": check.stderr[-200:],
+                        "verified": verified, "public_key": report["public_key"],
+                        "signing_key_sha256": report["signing_key_sha256"]}
+        (directory / "verification.json").write_text(canonical(verification).decode() + "\n")
+        summary_checks = dict(report["checks"], export_verified_by_second_process=verified)
+        summary_result = "PASS" if all(summary_checks.values()) else "FAIL"
+        print(canonical({"cohort_id": cohort_id, "result": summary_result,
                          "runs": report["runs"], "clean_checkout": report["clean_checkout"],
-                         "checks": report["checks"], "export": report["export_path"],
-                         "export_sha256": report["export_sha256"],
+                         "checks": summary_checks, "export": str(export_path),
+                         "export_sha256": export_sha256,
+                         "verification": str(directory / "verification.json"),
                          "public_key": report["public_key"]}).decode())
+        return 0 if summary_result == "PASS" else 1
     except Exception as error:
         report["error_type"] = type(error).__name__
         report["error_detail"] = str(error)[:200]
+        report["component_result"] = "FAIL"
         print(canonical(report).decode())
-    return 0 if report["component_result"] == "PASS" else 1
+    return 1
 
 
 if __name__ == "__main__":

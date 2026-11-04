@@ -20,15 +20,6 @@ services:
       POSTGRES_PASSWORD_FILE: /run/keys/admin.password
       POSTGRES_INITDB_ARGS: --auth-local=scram-sha-256 --auth-host=scram-sha-256
     command: [postgres, -c, listen_addresses=, -c, unix_socket_directories=/var/run/postgresql, -c, unix_socket_permissions=0700, -c, max_connections=20]
-    # The application containers start only after both init scripts have
-    # created their schemas and roles. A cold first initialization can be
-    # slower than the old fixed readiness wait; this removes the race without
-    # weakening database authentication.
-    healthcheck:
-      test: ["CMD-SHELL", "PGPASSWORD=$$(cat /run/keys/admin.password) psql -h /var/run/postgresql -U postgres -d chakra -tAc 'SELECT 1 FROM sessions.audit LIMIT 1' >/dev/null 2>&1 && PGPASSWORD=$$(cat /run/keys/admin.password) psql -h /var/run/postgresql -U postgres -d chakra -tAc 'SELECT 1 FROM evidence.records LIMIT 1' >/dev/null 2>&1"]
-      interval: 1s
-      timeout: 3s
-      retries: 90
     volumes:
       - ${CHAKRA_STATE_DIR}/pgdata:/var/lib/postgresql/data
       - ${CHAKRA_STATE_DIR}/pgsocket:/var/run/postgresql
@@ -43,8 +34,6 @@ services:
       options: {max-size: 2m, max-file: "2"}
   evidence:
     image: chakravyuh-evidence:pr03
-    depends_on:
-      evidence-db: {condition: service_healthy}
     build:
       context: ..
       dockerfile: runtime/Evidence.Dockerfile
