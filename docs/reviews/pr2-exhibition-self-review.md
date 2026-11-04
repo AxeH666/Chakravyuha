@@ -28,7 +28,7 @@ the locked specs, the enforcement components or the V1 scorecard.
   legitimate requests stay 200. The report labels this as a slice, not the full
   Pressure Shield component.
 - **Layer 2** denies a forbidden egress and shows the guard's native reject
-  counter grew (3→7), while an allowed DNS path resolves and a legitimate
+  counter grew (2→6), while an allowed DNS path resolves and a legitimate
   request is 200.
 - **Layer 1** uses a synthetic world token; the report records only the event
   kind and statuses, never the token.
@@ -40,13 +40,14 @@ the locked specs, the enforcement components or the V1 scorecard.
 
 - `tests/test_exhibition.py`: signed-report verification, wrong run ID,
   tampered/malformed envelopes, source-input presence.
-- Full suite: **743 tests, OK** (`.local/exhibition-pr2/unit2.log`).
+- Full suite: **744 tests, OK** (`.local/exhibition-pr2/unit2.log`).
 - Native run at `d2637bb`: all seven layers passed; legitimate `user-a` 200 and
   a cross-scope 403 with a denied audit row; owned cleanup empty; total 92.6 s.
 - Evidence: `docs/evidence/exhibition-pr2-seven-layers.json`, verified with the
   separately published key `docs/evidence/exhibition-pr2-signing.pub`.
 - Review follow-ups fixed: the unbound `world` failure path now cleans every
-  fixture and always emits a report; evidence is bound to an out-of-band key and
+  fixture and failed bootstrap candidate and always emits a report (hermetic
+  failure test added); evidence is bound to an out-of-band key and
   rejects embedded-key substitution, malformed signed values and wrong layer
   sets; Silent Watchman records the denied audit row; Hall of Mirrors uses an
   authenticated edge call; Pressure Shield is machine-labelled as a non-full

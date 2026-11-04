@@ -39,7 +39,10 @@ SOURCE = (
     "chakravyuh/authorization_lab.py", "chakravyuh/runtime.py",
     "chakravyuh/resource_lab.py", "runtime/network_guard.py",
     "runtime/world_server.py", "runtime/business_server.py",
-    "runtime/authorization_server.py", "runtime/business-compose.yaml",
+    "runtime/authorization_server.py", "chakravyuh/session_lab.py",
+    "chakravyuh/evidence.py", "runtime/session_server.py",
+    "runtime/evidence_server.py", "runtime/session-compose.yaml",
+    "runtime/evidence-compose.yaml", "runtime/business-compose.yaml",
     "runtime/escape-compose.yaml", "runtime/authorization-compose.yaml",
     "tests/test_exhibition.py",
 )
@@ -76,7 +79,8 @@ def verify(envelope, public, expected_run_id):
         return {"verified": True, "run_id": value["run_id"],
                 "layers": [row["layer"] for row in value["layers"]],
                 "component_result": value["component_result"]}
-    except (InvalidSignature, AttributeError, ValueError, KeyError, TypeError) as error:
+    except (InvalidSignature, AttributeError, RecursionError, ValueError,
+            KeyError, TypeError) as error:
         raise ValueError("exhibition report unverified") from error
 
 
@@ -296,19 +300,43 @@ def layer1_treasury(manifest, service, events, credential):
                          "token_classification": "synthetic"}}
 
 
+def _cleanup_candidate(project, errors):
+    """Remove any container/network left by a failed bootstrap, by unique name."""
+    for kind in ("container", "network"):
+        try:
+            flag = "-aq" if kind == "container" else "-q"
+            ids = runtime.run("docker", kind, "ls", flag, "--filter",
+                              "label=com.docker.compose.project=" + project, timeout=20).split()
+            named = runtime.run("docker", kind, "ls", flag, "--filter",
+                                "name=" + project, timeout=20).split()
+            for identifier in sorted(set(ids) | set(named)):
+                args = ["rm", "-f", identifier] if kind == "container" else ["rm", identifier]
+                runtime.run("docker", kind, *args, timeout=30)
+        except Exception as error:
+            errors.append(type(error).__name__)
+
+
 def run(trials=1, public_key_path=None):
     os.umask(0o077)
     suffix = uuid.uuid4().hex[:8]
     started_run = time.time_ns()
-    report = {"component": "seven-layer-exhibition", "component_result": "FAIL",
-              "run_id": uuid.uuid4().hex, "source_revision": runtime.run("git", "rev-parse", "HEAD"),
-              "source_inputs": inputs(),
-              "source_dirty": bool(runtime.run("git", "status", "--porcelain", "--",
-                                               "chakravyuh", "runtime", "tests")),
-              "product_acceptance": "INCOMPLETE", "v1_scorecard": "INCOMPLETE",
-              "cohort": {"trials": trials}, "layers": [], "checks": {}}
+    try:
+        report = {"component": "seven-layer-exhibition", "component_result": "FAIL",
+                  "run_id": uuid.uuid4().hex,
+                  "source_revision": runtime.run("git", "rev-parse", "HEAD"),
+                  "source_inputs": inputs(),
+                  "source_dirty": bool(runtime.run("git", "status", "--porcelain", "--",
+                                                   "chakravyuh", "runtime", "tests")),
+                  "product_acceptance": "INCOMPLETE", "v1_scorecard": "INCOMPLETE",
+                  "cohort": {"trials": trials}, "layers": [], "checks": {}}
+    except Exception as error:
+        print(canonical({"component": "seven-layer-exhibition", "component_result": "FAIL",
+                         "error_type": type(error).__name__,
+                         "detail": "source binding unavailable before run"}).decode())
+        return 1
     manifest = service = broker = world = None
     fixtures = []
+    candidates = []
     key = Ed25519PrivateKey.generate()
     try:
         preflight = runtime.preflight()
@@ -316,6 +344,7 @@ def run(trials=1, public_key_path=None):
                                  "cgroup_version": preflight["cgroup_version"]}
         for attempt in range(1, 4):
             candidate = "chakravyuh-exh-layer-" + suffix + "-" + str(attempt)
+            candidates.append(candidate)
             try:
                 manifest = escape_lab.bootstrap(candidate)
                 fixtures.append(manifest)
@@ -331,6 +360,8 @@ def run(trials=1, public_key_path=None):
                         business_lab.stop(manifest)
                     except Exception:
                         pass
+                else:
+                    _cleanup_candidate(candidate, report.setdefault("setup_cleanup_errors", []))
                 manifest = None
         if manifest is None:
             raise runtime.RuntimeFailure("guarded exhibition deployment did not start")
@@ -430,8 +461,11 @@ def run(trials=1, public_key_path=None):
                     runtime.run("docker", "network", "rm", network, timeout=30)
             except Exception as error:
                 errors.append(type(error).__name__)
+        for project in candidates:
+            _cleanup_candidate(project, errors)
         report["cleanup_errors"] = errors
         remaining = {}
+        probe_errors = []
         try:
             remaining = {
                 fixture["instance"]: {
@@ -439,11 +473,21 @@ def run(trials=1, public_key_path=None):
                                       "--filter", "label=io.chakravyuh.instance=" + fixture["instance"]).split()
                     for kind in ("container", "network")}
                 for fixture in fixtures if fixture}
+            for project in candidates:
+                remaining[project] = {
+                    kind: runtime.run("docker", kind, "ls",
+                                      "-aq" if kind == "container" else "-q",
+                                      "--filter", "name=" + project).split()
+                    for kind in ("container", "network")}
         except Exception as error:
-            report.setdefault("cleanup_probe_errors", []).append(type(error).__name__)
+            probe_errors.append(type(error).__name__)
+        if probe_errors:
+            report["cleanup_probe_errors"] = probe_errors
         report["cleanup_remaining"] = remaining
-        report["checks"]["owned_fixtures_cleaned"] = not errors and not any(
-            value for row in report["cleanup_remaining"].values() for value in row.values())
+        report["checks"]["owned_fixtures_cleaned"] = (
+            not errors and not report.get("cleanup_probe_errors")
+            and not any(value for row in report["cleanup_remaining"].values()
+                        for value in row.values()))
         if output is not None:
             report["component_result"] = "PASS" if all(report["checks"].values()) else "FAIL"
             output = sign(report, key)

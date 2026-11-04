@@ -1,10 +1,39 @@
 """Hermetic checks for the signed seven-layer exhibition report."""
+import contextlib
+import io
 import json
 import unittest
+from unittest.mock import patch
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from chakravyuh import exhibition
+
+
+class FailurePathTests(unittest.TestCase):
+    def test_failed_bootstrap_reports_and_cleans_every_candidate(self):
+        def run(*args, **kwargs):
+            if args[:3] == ("git", "rev-parse", "HEAD"):
+                return "0" * 40
+            if args[:3] == ("git", "status", "--porcelain"):
+                return ""
+            return ""
+
+        with patch.object(exhibition.runtime, "preflight",
+                          return_value={"engine": "test", "cgroup_version": "2"}), \
+                patch.object(exhibition.runtime, "run", side_effect=run), \
+                patch.object(exhibition.escape_lab, "bootstrap",
+                             side_effect=RuntimeError("bootstrap failed")):
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                code = exhibition.run(1)
+        report = json.loads(output.getvalue())
+        self.assertEqual(code, 1)
+        self.assertEqual(report["component_result"], "FAIL")
+        self.assertEqual(len(report["setup_errors"]), 3)
+        self.assertTrue(report["checks"]["owned_fixtures_cleaned"])
+        self.assertTrue(all(not value for row in report["cleanup_remaining"].values()
+                            for value in row.values()))
 
 
 class EvidenceTests(unittest.TestCase):

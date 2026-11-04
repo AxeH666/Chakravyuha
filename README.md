@@ -71,6 +71,8 @@ report (verify it with `chakravyuh.exhibition.verify`):
 ```sh
 .venv/bin/python -m chakravyuh.exhibition --public-key .local/exhibition-pr2/signing.pub > .local/exhibition-pr2/report.json
 .venv/bin/python -c "import json; from pathlib import Path; from chakravyuh import exhibition; d=json.load(open('.local/exhibition-pr2/report.json')); print(exhibition.verify(d, bytes.fromhex(Path('.local/exhibition-pr2/signing.pub').read_text().strip()), d['value']['run_id']))"
+# verify the committed evidence against its committed key
+.venv/bin/python -c "import json; from pathlib import Path; from chakravyuh import exhibition; d=json.load(open('docs/evidence/exhibition-pr2-seven-layers.json')); k=bytes.fromhex(Path('docs/evidence/exhibition-pr2-signing.pub').read_text().strip()); print(exhibition.verify(d, k, d['value']['run_id']))"
 ```
 
 Layer 3 in this build is the workload container's memory-limit cancellation
