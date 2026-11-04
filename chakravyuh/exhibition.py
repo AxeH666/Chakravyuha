@@ -14,6 +14,7 @@ complete pressure component ran.
 import hashlib
 import json
 import os
+import re
 import time
 import traceback
 import uuid
@@ -42,7 +43,11 @@ SOURCE = (
     "runtime/authorization_server.py", "chakravyuh/session_lab.py",
     "chakravyuh/evidence.py", "runtime/session_server.py",
     "runtime/evidence_server.py", "runtime/session-compose.yaml",
-    "runtime/evidence-compose.yaml", "runtime/business-compose.yaml",
+    "runtime/evidence-compose.yaml", "chakravyuh/backup_lab.py",
+    "chakravyuh/backup_store.py", "chakravyuh/vault_lab.py",
+    "chakravyuh/evidence_lab.py", "chakravyuh/artifact_store.py",
+    "chakravyuh/vault.py", "runtime/vault-compose.yaml",
+    "runtime/resource-compose.yaml", "runtime/business-compose.yaml",
     "runtime/escape-compose.yaml", "runtime/authorization-compose.yaml",
     "tests/test_exhibition.py",
 )
@@ -300,16 +305,37 @@ def layer1_treasury(manifest, service, events, credential):
                          "token_classification": "synthetic"}}
 
 
+def _candidate_filters(project):
+    """Every identity a failed bootstrap could have used, including no-name containers."""
+    filters = [("label=com.docker.compose.project=" + project,),
+               ("name=" + project,)]
+    try:
+        manifest = json.loads((runtime.ROOT / ".local" / project / "manifest.json").read_text())
+        instance = manifest.get("instance")
+        if isinstance(instance, str) and re.fullmatch(r"[a-f0-9]{32}", instance):
+            filters.append(("label=io.chakravyuh.owner=" + runtime.OWNER,
+                            "label=io.chakravyuh.instance=" + instance))
+    except (OSError, ValueError, AttributeError):
+        pass
+    return filters
+
+
+def _candidate_ids(kind, project):
+    flag = "-aq" if kind == "container" else "-q"
+    found = set()
+    for args in _candidate_filters(project):
+        filters = []
+        for value in args:
+            filters += ["--filter", value]
+        found.update(runtime.run("docker", kind, "ls", flag, *filters, timeout=20).split())
+    return found
+
+
 def _cleanup_candidate(project, errors):
-    """Remove any container/network left by a failed bootstrap, by unique name."""
+    """Remove any container/network left by a failed bootstrap, by every identity."""
     for kind in ("container", "network"):
         try:
-            flag = "-aq" if kind == "container" else "-q"
-            ids = runtime.run("docker", kind, "ls", flag, "--filter",
-                              "label=com.docker.compose.project=" + project, timeout=20).split()
-            named = runtime.run("docker", kind, "ls", flag, "--filter",
-                                "name=" + project, timeout=20).split()
-            for identifier in sorted(set(ids) | set(named)):
+            for identifier in sorted(_candidate_ids(kind, project)):
                 args = ["rm", "-f", identifier] if kind == "container" else ["rm", identifier]
                 runtime.run("docker", kind, *args, timeout=30)
         except Exception as error:
@@ -475,9 +501,7 @@ def run(trials=1, public_key_path=None):
                 for fixture in fixtures if fixture}
             for project in candidates:
                 remaining[project] = {
-                    kind: runtime.run("docker", kind, "ls",
-                                      "-aq" if kind == "container" else "-q",
-                                      "--filter", "name=" + project).split()
+                    kind: sorted(_candidate_ids(kind, project))
                     for kind in ("container", "network")}
         except Exception as error:
             probe_errors.append(type(error).__name__)
@@ -486,6 +510,7 @@ def run(trials=1, public_key_path=None):
         report["cleanup_remaining"] = remaining
         report["checks"]["owned_fixtures_cleaned"] = (
             not errors and not report.get("cleanup_probe_errors")
+            and not report.get("setup_cleanup_errors")
             and not any(value for row in report["cleanup_remaining"].values()
                         for value in row.values()))
         if output is not None:

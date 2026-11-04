@@ -36,6 +36,42 @@ class FailurePathTests(unittest.TestCase):
                             for value in row.values()))
 
 
+class CleanupClaimTests(unittest.TestCase):
+    def test_leftover_candidate_container_fails_the_cleanup_check(self):
+        def run(*args, **kwargs):
+            if args[:3] == ("git", "rev-parse", "HEAD"):
+                return "0" * 40
+            if args[:3] == ("git", "status", "--porcelain"):
+                return ""
+            if args[0] == "docker" and "ls" in args and args[1] in ("container", "ps"):
+                return "a" * 64
+            return ""
+
+        with patch.object(exhibition.runtime, "preflight",
+                          return_value={"engine": "test", "cgroup_version": "2"}), \
+                patch.object(exhibition.runtime, "run", side_effect=run), \
+                patch.object(exhibition.escape_lab, "bootstrap",
+                             side_effect=RuntimeError("bootstrap failed")):
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                code = exhibition.run(1)
+        report = json.loads(output.getvalue())
+        self.assertEqual(code, 1)
+        self.assertFalse(report["checks"]["owned_fixtures_cleaned"])
+        self.assertTrue(any(row["container"] for row in report["cleanup_remaining"].values()))
+
+    def test_source_binding_failure_still_emits_a_fail_report(self):
+        with patch.object(exhibition.runtime, "run",
+                          side_effect=RuntimeError("git unavailable")):
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                code = exhibition.run(1)
+        report = json.loads(output.getvalue())
+        self.assertEqual(code, 1)
+        self.assertEqual(report["component_result"], "FAIL")
+        self.assertIn("source binding", report["detail"])
+
+
 class EvidenceTests(unittest.TestCase):
     def value(self):
         return {"run_id": "a" * 32, "component_result": "PASS",
