@@ -116,10 +116,33 @@ def run(trials=1):
                              "cgroup_version": preflight["cgroup_version"]}
 
     try:
-        manifest = escape_lab.bootstrap("chakravyuh-exh-pr1-" + suffix)
-        fixtures.append(manifest)
-        resource_lab.prepare(manifest)
-        escape_lab.start(manifest)
+        # A fresh owned deployment is created per attempt; a failed startup is
+        # retained and never reused. This mirrors the V3 setup retry and does
+        # not touch containers outside the attempt's own project labels.
+        setup_errors = []
+        manifest = None
+        for attempt in range(1, 4):
+            candidate = "chakravyuh-exh-pr1-" + suffix + "-" + str(attempt)
+            try:
+                manifest = escape_lab.bootstrap(candidate)
+                fixtures.append(manifest)
+                resource_lab.prepare(manifest)
+                escape_lab.start(manifest)
+                break
+            except Exception as error:
+                setup_errors.append({"project": candidate, "attempt": attempt,
+                                     "error": type(error).__name__ + ": " + str(error)[:120]})
+                if manifest is not None:
+                    try:
+                        business_lab.stop(manifest)
+                    except Exception:
+                        pass
+                manifest = None
+        report["setup_attempts"] = setup_errors + ([{"project": manifest["project"],
+                                                     "attempt": len(setup_errors) + 1, "started": True}]
+                                                    if manifest else [])
+        if manifest is None:
+            raise runtime.RuntimeFailure("guarded deployment did not start after bounded attempts")
         world = world_lab.bootstrap("chakravyuh-exh-pr1-world-" + suffix)
         fixtures.append(world)
         world_descriptor = world_lab.create(world)
