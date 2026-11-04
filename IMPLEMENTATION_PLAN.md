@@ -1771,3 +1771,10 @@ denial is an authenticated real-edge refusal, not an app 404; Rotating World was
 rotated once at setup, not live during legitimate traffic, and reversibility was
 not exercised (deferred); the browser Chakra View was not run; no live DRONA.
 Exhibition acceptance remains **INCOMPLETE** and the V1 scorecard is unchanged.
+
+**Review and merge.** Independent review passed `d3b98e1` (source `1bd056f`)
+after three blocked rounds resolved the failure-path cleanup, the trusted-key
+evidence binding and the layer-denial semantics. The review record is
+`docs/reviews/pr2-exhibition-independent-review.md`; non-blocking follow-ups
+(the instance-label cleanup test, ownership revalidation before `docker rm`,
+traceback hygiene, wider source inputs) are retained for PR3/PR4.
