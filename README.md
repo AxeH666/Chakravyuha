@@ -51,6 +51,19 @@ See [evidence format](docs/evidence-format.md) for producer requirements.
 See [documentation map](docs/README.md), [deferred work](Future%20Work.md) and
 [pending owner answers](pending_answers.md) for ongoing tracking.
 A real container/TLS foundation is available; see [runtime commands and evidence](docs/runtime.md).
+
+The [Seven-Layer Exhibition MVP plan](docs/exhibition-mvp-plan.md) is being
+built in four sequential PRs. PR1 is the containment feasibility checkpoint:
+it proves the compromised application, its guarded network namespace and the
+supervisor stop target are the same workload (never a substitute container).
+
+```sh
+.venv/bin/python -m chakravyuh.exhibition_containment --trials 1 > .local/exhibition-pr1/report.json
+```
+
+The report keeps failed attempts, native container identity, the signed
+quarantine readback, the stopped state, surviving authority and cleanup. It is a
+component checkpoint, not exhibition or V1 acceptance.
 Fresh image source validation is described in [cold-build qualification](docs/image-source-qualification.md).
 Start the local presentation with `.venv/bin/python -m chakravyuh.demo start`.
 See the [CEO demonstration runbook](docs/ceo-demo.md) for preflight, registered

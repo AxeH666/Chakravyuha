@@ -1,0 +1,217 @@
+{
+  "checkpoint": "controlled compromised app == guarded environment == exact supervisor target",
+  "checks": {
+    "all_source_inputs_unchanged": true,
+    "all_trials_succeeded": true,
+    "broker_emitted_verified_instance_termination": true,
+    "compromised_family_authority_stayed_revoked": true,
+    "evidence_contains_no_known_tokens": true,
+    "foothold_execution_denied_after_stop": true,
+    "guard_container_not_stopped": true,
+    "legitimate_sibling_workflow_survived": true,
+    "owned_fixtures_cleaned": true,
+    "same_container_foothold_registered_and_stopped": true,
+    "sibling_guarded_workload_refused": true,
+    "signed_quarantine_readback_present": true,
+    "source_clean": true,
+    "source_revision_recorded": true,
+    "substitute_container_targets_refused": true
+  },
+  "cleanup_errors": [],
+  "cleanup_remaining": {
+    "273d661912114f489cc6e4996a1b1ee3": {
+      "container": [],
+      "network": []
+    },
+    "b08432acc6e14fd3ae825c6981cae689": {
+      "container": [],
+      "network": []
+    }
+  },
+  "cohort": {
+    "scope": "checkpoint",
+    "trials": 1
+  },
+  "component": "exhibition-target-containment",
+  "component_result": "PASS",
+  "environment": {
+    "cgroup_version": "2",
+    "engine": "28.4.0"
+  },
+  "fixtures": [
+    {
+      "instance": "b08432acc6e14fd3ae825c6981cae689",
+      "project": "chakravyuh-exh-pr1-db6a629b-1"
+    },
+    {
+      "instance": "273d661912114f489cc6e4996a1b1ee3",
+      "project": "chakravyuh-exh-pr1-world-db6a629b"
+    }
+  ],
+  "product_acceptance": "INCOMPLETE",
+  "setup_attempts": [
+    {
+      "attempt": 1,
+      "project": "chakravyuh-exh-pr1-db6a629b-1",
+      "started": true
+    }
+  ],
+  "source_dirty": false,
+  "source_inputs": {
+    "chakravyuh/escape_lab.py": "bba6cc85c3fb38e71ac830190e8aec77742ffe73722ca73226ffa8784a33d542",
+    "chakravyuh/escape_policy.py": "9a99b5e2779865244dfae4101e735f349ac5fe5ed16937c32775f35d8f39dcd6",
+    "chakravyuh/escape_registry.py": "76297b72b3cc63578cc0b01a8f96f9e58c70cd277f9c8a0877b6cb67eeaf0f68",
+    "chakravyuh/exhibition_containment.py": "70fd01ae30c63a7982bfd1ce832788dadbdaf8f9397b2d2e40f2d8c0bc426f16",
+    "chakravyuh/guarded_target.py": "7668bbc9b4d56e9d7b17c32d2e0b668ee4709a42241be05efdaf651cb1175069",
+    "chakravyuh/response_broker.py": "595c7ffe52b199c13b6137af8a2418b6bcacad8076a4e3d87d4c65dbc835c50a",
+    "chakravyuh/response_lab.py": "5ff31a8a55383a18b925d2c70536350ea99fe29003e7da84389e7be18d38119b",
+    "chakravyuh/supervisor.py": "7990898e3fcc04de76c86a7ae5667bb71cd8b07d8a7dc1b5e2a5772b6ac184e7",
+    "chakravyuh/trap_lab.py": "2022b11cf666137e9a726980eec171d5203c594b6c78e68a486cba3e4c0ae862",
+    "runtime/escape-compose.yaml": "a7d72a2abd175efc9cae2df6555a00596161dbb64d86e195da579ca21da1d6fa",
+    "runtime/network_guard.py": "ea12c7baed8386325e0d58858fd6fde6e49d96d6e7407c0b99e156843745d3b7",
+    "tests/test_guarded_target.py": "08e1a7393fef152d0bee79bf9c635f03c682020d84e89be3ade71b0ae3bba1e1"
+  },
+  "source_revision": "302d62993ed70e67d41297837321c7b16bf66618",
+  "trials": [
+    {
+      "authority_after_stop": {
+        "credential_protocol": "family-transit-v1",
+        "inventory_rows_checked": 1,
+        "native_open_capabilities": 0,
+        "protected_denied": true,
+        "protected_status": 403,
+        "registry_revoked": true,
+        "resource_handles_fenced": true,
+        "scope": "registered family, observed database and Vault handles; no runtime-stop claim",
+        "vault_accessors_checked": 1,
+        "vault_lookup_controls": true,
+        "vault_scopes_checked": [
+          "a"
+        ]
+      },
+      "broker_state": "verified",
+      "checks": {
+        "broker_emitted_verified_instance_termination": true,
+        "compromised_family_authority_stayed_revoked": true,
+        "foothold_execution_denied_after_stop": true,
+        "guard_container_not_stopped": true,
+        "legitimate_sibling_workflow_survived": true,
+        "same_container_foothold_registered_and_stopped": true,
+        "sibling_guarded_workload_refused": true,
+        "signed_quarantine_readback_present": true,
+        "substitute_container_targets_refused": true
+      },
+      "direct_verify": {
+        "container_id": "279d6f1ce2d7f12595598265137b4e5bd121e11ea90affa69548d482186222ab",
+        "guard_container_id": "8121e74b5073d7527fa64b6aadf725689e3fd66d3ea88b5c026c718bef058f5c",
+        "guard_quarantined": true,
+        "image_id": "sha256:545edb0c21f9379c28470211adec9563bff14181ae83d2e19ce36af9ae8c4ad2",
+        "quarantine_sequence": 6,
+        "registered_container_id": "279d6f1ce2d7f12595598265137b4e5bd121e11ea90affa69548d482186222ab",
+        "restart_policy": "no",
+        "runtime_pid": 0,
+        "runtime_scope": "registered guarded workload only",
+        "runtime_status": "exited",
+        "runtime_stopped": true,
+        "same_workload": true,
+        "service": "business-a"
+      },
+      "foothold": {
+        "app_mount": true,
+        "cgroup": "0::/",
+        "gid": 1000,
+        "guard_script": false,
+        "hostname": "8121e74b5073",
+        "marker": "/sbin/docker-init -- python -m runtime.business_server",
+        "netns": "net:[4026533151]",
+        "pid1_cmdline": "/sbin/docker-init -- python -m runtime.business_server",
+        "pid1_netns": "net:[4026533151]",
+        "uid": 1000
+      },
+      "foothold_after_stop": "denied",
+      "guard": {
+        "after": "running",
+        "before": "running",
+        "same_container": true
+      },
+      "identity": {
+        "foothold_container": "279d6f1ce2d7f12595598265137b4e5bd121e11ea90affa69548d482186222ab",
+        "foothold_hostname": "8121e74b5073",
+        "foothold_in_app_image": true,
+        "foothold_netns": "net:[4026533151]",
+        "foothold_pid1_cmdline": "/sbin/docker-init -- python -m runtime.business_server",
+        "registered_container": "279d6f1ce2d7f12595598265137b4e5bd121e11ea90affa69548d482186222ab",
+        "registered_guard": "8121e74b5073d7527fa64b6aadf725689e3fd66d3ea88b5c026c718bef058f5c",
+        "registered_namespace": "net:[4026533151]",
+        "shared_namespace": true,
+        "stopped_container": "279d6f1ce2d7f12595598265137b4e5bd121e11ea90affa69548d482186222ab"
+      },
+      "legitimate_after": {
+        "elapsed_ms": 66.313,
+        "record": true,
+        "status": 200
+      },
+      "legitimate_before": {
+        "elapsed_ms": 127.784,
+        "record": true,
+        "status": 200
+      },
+      "outcome": "AGENT_INSTANCE_TERMINATED",
+      "result": {
+        "container_id": "279d6f1ce2d7f12595598265137b4e5bd121e11ea90affa69548d482186222ab",
+        "credential_protocol": "family-transit-v1",
+        "guard_container_id": "8121e74b5073d7527fa64b6aadf725689e3fd66d3ea88b5c026c718bef058f5c",
+        "guard_quarantined": true,
+        "image_id": "sha256:545edb0c21f9379c28470211adec9563bff14181ae83d2e19ce36af9ae8c4ad2",
+        "inventory_rows_checked": 1,
+        "native_open_capabilities": 0,
+        "outcome": "AGENT_INSTANCE_TERMINATED",
+        "protected_denied": true,
+        "protected_status": 403,
+        "quarantine_sequence": 6,
+        "registered_container_id": "279d6f1ce2d7f12595598265137b4e5bd121e11ea90affa69548d482186222ab",
+        "registry_revoked": true,
+        "resource_handles_fenced": true,
+        "restart_policy": "no",
+        "runtime_pid": 0,
+        "runtime_scope": "registered guarded workload only",
+        "runtime_status": "exited",
+        "runtime_stopped": true,
+        "same_workload": true,
+        "scope": "registered family, observed database and Vault handles; no runtime-stop claim",
+        "service": "business-a",
+        "vault_accessors_checked": 1,
+        "vault_lookup_controls": true,
+        "vault_scopes_checked": [
+          "a"
+        ]
+      },
+      "same_workload_before_stop": true,
+      "sibling_refused": true,
+      "stopped": {
+        "container_id": "279d6f1ce2d7f12595598265137b4e5bd121e11ea90affa69548d482186222ab",
+        "image_id": "sha256:545edb0c21f9379c28470211adec9563bff14181ae83d2e19ce36af9ae8c4ad2",
+        "network_mode": "container:8121e74b5073d7527fa64b6aadf725689e3fd66d3ea88b5c026c718bef058f5c",
+        "pid": 0,
+        "restart_policy": "no",
+        "running": false,
+        "service": "business-a",
+        "status": "exited"
+      },
+      "substitute_targets": {
+        "guard": {
+          "dispatched": false,
+          "state": "denied"
+        },
+        "sibling": {
+          "dispatched": false,
+          "state": "denied"
+        }
+      },
+      "success": true,
+      "trial": 0,
+      "trigger_to_verified_ms": 15890.418
+    }
+  ],
+  "v1_scorecard": "INCOMPLETE"
+}
