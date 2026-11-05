@@ -22,9 +22,9 @@ import uuid
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
-from chakravyuh import (business_lab, escape_lab, exhibition as exhibition_lib,
-                        guarded_target, resource_lab, runtime, session_lab,
-                        world_lab)
+from chakravyuh import (backup_store as files, business_lab, escape_lab,
+                        exhibition as exhibition_lib, guarded_target,
+                        resource_lab, runtime, session_lab, world_lab)
 from chakravyuh.drona import Drona, Source, request_actions
 from chakravyuh.drona_transport import Budget, ChatCompletions, load_configuration
 from chakravyuh.evidence import canonical
@@ -287,6 +287,35 @@ def _execute_chain(analysis, broker, operator, *, record, actor, sibling,
     chain.update(result=fresh, observed=observed, outcome=outcome,
                  outcome_verified=verified)
     return chain
+
+
+def _capture_owned_logs(fixtures):
+    """Bounded private diagnostics from exact owned containers before cleanup."""
+    rows = []
+    for manifest in fixtures:
+        state = Path(manifest['state_dir'])
+        for cid in runtime.run('docker', 'ps', '-aq', '--no-trunc', '--filter',
+                               'label=io.chakravyuh.instance=' + manifest['instance'],
+                               timeout=10).split():
+            observed = runtime.ensure_owned(manifest, cid)
+            name = observed['Name'].lstrip('/')
+            if observed['HostConfig']['LogConfig']['Type'] == 'none':
+                rows.append({'container_id': cid, 'name': name,
+                             'log_capture': 'NOT_AVAILABLE_DRIVER_NONE'})
+                continue
+            try:
+                raw = runtime.run('docker', 'logs', '--tail', '200', cid,
+                                  include_stderr=True, timeout=10).encode()
+                kept = raw[:65536]
+                path = state / ('drona-exhibition-diagnostic-' + cid + '.log')
+                files.write(path, kept)
+                rows.append({'container_id': cid, 'name': name, 'private_log': str(path),
+                             'retained_bytes': len(kept), 'truncated': len(kept) != len(raw),
+                             'sha256': hashlib.sha256(kept).hexdigest()})
+            except Exception as error:
+                rows.append({'container_id': cid, 'name': name,
+                             'capture_error_type': type(error).__name__})
+    return rows
 
 
 def run(live_config=None, public_key_path=None, offline=False):
@@ -580,6 +609,11 @@ def run(live_config=None, public_key_path=None, offline=False):
                 service.router.connection.close()
             except Exception as error:
                 report.setdefault('cleanup_errors', []).append(type(error).__name__)
+        try:
+            report['cleanup_container_diagnostics'] = _capture_owned_logs(fixtures)
+        except Exception as error:
+            report['cleanup_container_diagnostics'] = {
+                'error_type': type(error).__name__}
         for fixture in fixtures:
             try:
                 ids = runtime.run('docker', 'ps', '-aq', '--no-trunc', '--filter',
