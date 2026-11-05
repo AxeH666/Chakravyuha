@@ -4,6 +4,7 @@
   "scope": "one live exhibition chain attempt: seven real layer effects/denials -> one live DRONA assessment -> broker/approval/containment; no retry after the single approved call",
   "source_revision": "3c3c996ec4bb44b7e54de03c3be21dd70c93b134",
   "code_revision": "eaebaee91a83616e2a9b114ddac9ffac4f5ae2bf",
+  "source_revision_note": "The private signed report records the run-time HEAD 3c3c996 (a docs/evidence commit); the executable code was eaebaee. Post-run reviewer fixes changed the code after the consumed call; the live result was not rerun.",
   "source_clean": true,
   "source_inputs_unchanged": true,
   "seven_layers": "PASS",
@@ -74,6 +75,14 @@
     "No live model recommendation, operator approval or containment was reached; the offline fixture chain is not a substitute.",
     "The earlier cohort's 200 adversarial cases remain INCOMPLETE for usage/scan coverage and the benign-model gate.",
     "Standard Linux, independent custody and the full locked V1 scorecard remain open."
+  ],
+  "post_run_corrections": [
+    "The cross-scope 403 precondition is now enforced before any paid call.",
+    "The secret scan now covers the full lossless provider body or returns UNKNOWN on truncation/unavailability; the historical private report's zero-scan flag for this truncated call is not cited as a pass.",
+    "Unvalidated provider citations are no longer republished.",
+    "A signed cohort anchor is required before a live exhibition call, and the one-prior ancestry check rejects a child whose parent was deleted.",
+    "Only an awaiting_approval request is selected; sibling health is checked before the effect.",
+    "Cleanup/reporting failures no longer abort the signed report."
   ],
   "product_acceptance": "INCOMPLETE",
   "v1_scorecard": "INCOMPLETE"

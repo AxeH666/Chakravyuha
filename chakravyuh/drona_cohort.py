@@ -111,6 +111,49 @@ def pre_case_failure(directory, target, public, snapshot, config):
              for p in sorted(target.iterdir()) if p.is_file()}}
 
 
+def prior_links(directory, ident, public):
+    """Read one prior activation's signed ancestry links."""
+    target = files.private(directory / 'cohorts' / ident, directory=True)
+    activation = ev.signed_read(target / 'activation.json', public)
+    single = activation.get('prior_pre_case_failure')
+    many = activation.get('prior_pre_case_failures')
+    if single and many:
+        raise DronaError('ambiguous prior cohort binding')
+    return single, many
+
+
+def validate_priors(directory, priors, public):
+    """Require one complete, internally consistent prior ancestry chain.
+
+    A single retained prior that itself claims a parent is rejected unless that
+    parent is also retained and bound; deleting one link cannot silently turn a
+    child into a new root.
+    """
+    if not isinstance(priors, list) or not priors:
+        raise DronaError('prior cohort ancestry required')
+    by_id = {item.get('id'): item for item in priors if isinstance(item, dict)}
+    if None in by_id or len(by_id) != len(priors):
+        raise DronaError('invalid prior cohort identity')
+    roots = 0
+    for item in priors:
+        single, many = prior_links(directory, item['id'], public)
+        if single:
+            parent = by_id.get(single.get('id'))
+            if parent is None or single != parent:
+                raise DronaError('prior cohort ancestry missing or changed')
+        elif many:
+            if not isinstance(many, list) or not many:
+                raise DronaError('invalid prior cohort chain')
+            for link in many:
+                parent = by_id.get(link.get('id'))
+                if parent is None or link != parent:
+                    raise DronaError('prior cohort ancestry missing or changed')
+        else:
+            roots += 1
+    if roots != 1:
+        raise DronaError('prior cohort ancestry incomplete')
+
+
 def create(root, report_path):
     ev.clean_source()
     fd = ev.lease(root)
@@ -159,15 +202,10 @@ def create(root, report_path):
         if len(previous) > 2:
             raise DronaError('unexpected additional cohort retained')
         priors = [pre_case_failure(directory, item, public, snapshot, config) for item in previous]
-        # A second failed setup must itself carry the signed first failure.
-        # Only the known pre-case chain can lead to the next cohort.
-        if len(priors) == 2:
-            links = [ev.signed_read(base/item['id']/'activation.json',public).get('prior_pre_case_failure') for item in priors]
-            if sum(link is not None for link in links) != 1:
-                raise DronaError('prior cohort chain invalid')
-            parent_index = 0 if links[0] is None else 1
-            if links[1-parent_index] != priors[parent_index]:
-                raise DronaError('prior cohort ancestry mismatch')
+        # A retained failure must carry its signed parent, and exactly one root
+        # is allowed. Deleting a parent cannot turn a child into a new root.
+        if priors:
+            validate_priors(directory, priors, public)
         ident = uuid.uuid4().hex
         target = base / ident; target.mkdir(mode=0o700); (target / 'cases').mkdir(mode=0o700)
         files.write(target / 'signing.pub', public.public_bytes_raw())
@@ -228,16 +266,12 @@ def load(root, ident):
         checked = [pre_case_failure(directory, directory/'cohorts'/item['id'], public, previous, config) for item in priors]
         if checked != priors or cohort_names != {ident, *(item['id'] for item in priors)}:
             raise DronaError('prior cohort evidence changed')
-        links = [ev.signed_read(directory/'cohorts'/item['id']/'activation.json',public).get('prior_pre_case_failure') for item in priors]
-        if sum(link is not None for link in links) != 1:
-            raise DronaError('prior cohort chain invalid')
-        parent_index = 0 if links[0] is None else 1
-        if links[1-parent_index] != priors[parent_index]:
-            raise DronaError('prior cohort ancestry mismatch')
+        validate_priors(directory, priors, public)
     elif prior:
         expected_prior = pre_case_failure(directory, directory/'cohorts'/prior['id'], public, previous, config)
         if expected_prior != prior or cohort_names != {ident, prior['id']}:
             raise DronaError('prior cohort evidence changed')
+        validate_priors(directory, [prior], public)
     elif cohort_names != {ident}:
         raise DronaError('unexpected cohort evidence')
     # This is a one-shot cohort. A started case or run report permanently blocks

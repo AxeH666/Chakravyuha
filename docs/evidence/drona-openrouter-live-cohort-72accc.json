@@ -124,6 +124,13 @@
     "The startup preflight evidence and host-port binding observations.",
     "Earlier failed offline rehearsals and the earlier two signed pre-case failures."
   ],
+  "post_run_corrections": [
+    "The live chain now enforces the actor cross-scope 403 precondition before the paid call.",
+    "The live chain's secret scan now covers the full lossless provider body or returns UNKNOWN; the cohort's own scan denominators above are unchanged and already distinguish 52 unknown scans.",
+    "The cohort transition now rejects a single retained child whose signed parent was deleted.",
+    "The live exhibition path now requires a signed cohort ledger anchor before spending.",
+    "The live chain selects only awaiting_approval requests and checks the legitimate sibling before the effect."
+  ],
   "product_acceptance": "INCOMPLETE",
   "v1_scorecard": "INCOMPLETE"
 }

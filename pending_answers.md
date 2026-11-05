@@ -2,8 +2,9 @@
 
 **Answered: "authorized, go ahead" (4 November 2026).** The owner authorized the
 OpenRouter DeepSeek V4.1 Flash 1017 live assessment under the USD 2 cap and the
-synthetic/redacted-data rule. **No live call has been made:** the OpenRouter key
-is not in `.local/drona/`, and the existing live runner is Fireworks-specific.
+synthetic/redacted-data rule. **At the time of this entry (4 November), no live
+call had been made:** the OpenRouter key was not in `.local/drona/`, and the
+existing live runner was Fireworks-specific. See the 5 November update below.
 The Fireworks key is not reused or sent to another provider. Key entry is
 `python -m chakravyuh.drona_setup store-key --provider openrouter` (hidden
 prompt); the key must never appear in chat. The runner generalization and the

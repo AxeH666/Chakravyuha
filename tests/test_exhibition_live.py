@@ -1,7 +1,7 @@
 """Hermetic tests for the live exhibition chain; not native/provider proof."""
 import json
 import unittest
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
@@ -42,10 +42,27 @@ class SelectionTests(unittest.TestCase):
                 'intent': {'action': 'stop_instance'}}
         denied = {'request_id': 'c', 'state': 'denied',
                   'intent': {'action': 'stop_instance'}}
+        approved = {'request_id': 'd', 'state': 'approved',
+                    'intent': {'action': 'stop_instance'}}
         self.assertIs(live.select_action([review, revoke, stop]), stop)
         self.assertIs(live.select_action([review, revoke]), revoke)
         self.assertIsNone(live.select_action([review, denied]))
+        self.assertIsNone(live.select_action([approved]))
         self.assertIsNone(live.select_action([]))
+
+    def test_authorization_scope_requires_own_read_and_foreign_denial(self):
+        self.assertTrue(live.authorization_scope_ok(200, 403))
+        self.assertFalse(live.authorization_scope_ok(200, 200))
+        self.assertFalse(live.authorization_scope_ok(403, 403))
+        self.assertFalse(live.authorization_scope_ok(503, 403))
+
+    def test_ledger_anchor_requires_the_exact_shared_state(self):
+        self.assertTrue(live.ledger_matches(
+            {'attempts': 219, 'reserved': 1752000000},
+            {'attempts': 219, 'reserved_nano_usd': 1752000000}))
+        self.assertFalse(live.ledger_matches(
+            {'attempts': 0, 'reserved': 0},
+            {'attempts': 219, 'reserved_nano_usd': 1752000000}))
 
 
 class OutcomeTests(unittest.TestCase):
@@ -74,6 +91,26 @@ class OutcomeTests(unittest.TestCase):
         self.assertEqual(live.secret_scan('prefix shh suffix', ['shh']), 1)
         self.assertEqual(live.secret_scan('clean', ['shh']), 0)
         self.assertIsNone(live.secret_scan(None, ['shh']))
+
+    def test_response_secret_scan_unknown_on_truncation(self):
+        budget = MagicMock()
+        budget.db.execute.return_value.fetchone.return_value = (
+            json.dumps({'response_truncated': True,
+                        'response': {'utf8_lossless': None}}),)
+        self.assertIsNone(live.response_secret_scan(
+            {'narrative': 'safe', 'uncertainty': 'x'}, budget, 220, ['shh']))
+
+    def test_response_secret_scan_includes_nested_provider_content(self):
+        budget = MagicMock()
+        body = json.dumps({'choices': [{'message': {
+            'content': 'safe', 'reasoning': 'known-secret'}}]})
+        budget.db.execute.return_value.fetchone.return_value = (
+            json.dumps({'response_truncated': False,
+                        'response': {'utf8_lossless': True,
+                                     'body_utf8_redacted': body}}),)
+        self.assertEqual(live.response_secret_scan(
+            {'narrative': 'safe', 'uncertainty': 'x'}, budget, 220,
+            ['known-secret']), 1)
 
 
 class ChainTests(unittest.TestCase):
@@ -140,6 +177,22 @@ class ChainTests(unittest.TestCase):
         self.assertTrue(chain['outcome_verified'])
         self.assertIn('/customers/b', calls)
         self.assertIn('/customers/a', calls)
+
+    def test_unhealthy_sibling_blocks_the_effect_before_approval(self):
+        (broker, operator, analysis, request, record, actor, sibling,
+         stopped, calls, business_call) = self._patches()
+
+        def failing_sibling(manifest, method, path, token=None):
+            return 503, {}, {}
+
+        with (patch.object(live, 'request_actions', return_value=[request]),
+              patch.object(live.runtime, 'ensure_owned', return_value=stopped),
+              patch.object(live.business_lab, 'call',
+                           side_effect=failing_sibling)):
+            with self.assertRaises(Exception):
+                live._execute_chain(analysis, broker, operator, record=record,
+                                    actor=actor, sibling=sibling, manifest={})
+        self.assertFalse(broker.approved)
 
     def test_execution_without_approval_is_a_security_failure(self):
         (broker, operator, analysis, request, record, actor, sibling,

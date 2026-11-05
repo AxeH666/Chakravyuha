@@ -1,6 +1,7 @@
 """Fresh cohorts preserve the original signed run and the shared ledger."""
 import json
 import hashlib
+import shutil
 from pathlib import Path
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 import sqlite3
@@ -174,6 +175,17 @@ class CohortTests(unittest.TestCase):
         drona_cohort.load(self.root, third['cohort_id'])
         with self.assertRaises(DronaError): drona_cohort.create(self.root, self.previous)
         self.assertNotEqual(first['cohort_id'], third['cohort_id'])
+
+    def test_deleted_root_ancestor_cannot_become_a_new_root(self):
+        first, _ = self.failed_start()
+        second = drona_cohort.create(self.root, self.previous)
+        cleanup = {'verified':True, 'remaining':{'owned':{'container':[], 'network':[]}}}
+        with (patch.object(FakeControls, 'start', side_effect=RuntimeError('startup failure')),
+              patch.object(FakeControls, 'close', return_value=cleanup), patch('sys.stderr')):
+            ev.run_native(root=self.root, cohort=second['cohort_id'])
+        shutil.rmtree(self.root/'evaluation'/'cohorts'/first['cohort_id'])
+        with self.assertRaises(DronaError):
+            drona_cohort.create(self.root, self.previous)
 
     def test_retained_private_command_stderr_is_verified(self):
         with tempfile.TemporaryDirectory(dir=runtime.ROOT/'.local') as tmp:
