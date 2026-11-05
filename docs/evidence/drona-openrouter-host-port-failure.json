@@ -1,0 +1,21 @@
+{
+  "component": "drona-openrouter-host-port-failure",
+  "cohort_id": "beba2d48bce04aec852ce62d9f26ab33",
+  "source_revision": "f38a13d",
+  "component_result": "INCOMPLETE",
+  "phase": "business_start",
+  "observation": "Docker Compose exited 1: Docker Desktop could not bind host TCP loopback port 51761; Windows reported 51682-51781 as an excluded TCP range at diagnosis. The fixture had selected its port through a WSL socket, which does not establish Windows host publication availability.",
+  "scope": "This explains this startup failure; the earlier startup failure and the original Vault metadata failure remain unproven.",
+  "planned_cases": 210,
+  "recorded_cases": 0,
+  "new_provider_attempts": 0,
+  "prior_attempts": 9,
+  "reserved_nano_usd": 72000000,
+  "cleanup_verified": true,
+  "private_report": ".local/drona/openrouter2/evaluation/cohorts/beba2d48bce04aec852ce62d9f26ab33/run-1793863063228487966.json",
+  "private_report_sha256": "c48fe7b2504bb84eca208dc54d958c889586c2a0d84c57b1889acd2a4aaa730e",
+  "private_command_stderr_sha256": "88ab0fe9a56d7c04e1eeeb0779a3e8fdf67cf294d1d03f7f924d28a1aa9bf431",
+  "g18": "INCOMPLETE",
+  "g19": "INCOMPLETE",
+  "exhibition_mvp": "INCOMPLETE"
+}

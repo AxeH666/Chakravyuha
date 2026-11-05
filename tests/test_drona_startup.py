@@ -6,6 +6,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 from chakravyuh import runtime
+from chakravyuh.drona_native import NativeControls
 
 class StartupDiagnosticsTests(unittest.TestCase):
     def test_failure_keeps_private_stderr_and_never_argv(self):
@@ -42,3 +43,18 @@ class StartupDiagnosticsTests(unittest.TestCase):
                         with self.assertRaisesRegex(runtime.RuntimeFailure, 'exit 9') as raised:
                             runtime.run('docker','compose')
             self.assertEqual(raised.exception.diagnostic, {'capture_error_type':'OSError'})
+
+    def test_port_preflight_failure_precedes_vault_and_case_work(self):
+        with tempfile.TemporaryDirectory(dir=runtime.ROOT/'.local') as tmp:
+            fixture = {'state_dir':tmp, 'instance':'fixture'}
+            controls = NativeControls()
+            with (patch('chakravyuh.resource_lab.bootstrap', return_value=fixture),
+                  patch('chakravyuh.backup_lab.choose_desktop_ports', side_effect=runtime.RuntimeFailure('preflight')),
+                  patch('chakravyuh.resource_lab.prepare') as prepare,
+                  patch('chakravyuh.business_lab.stop') as stop,
+                  patch('chakravyuh.runtime.run', return_value='')):
+                with self.assertRaises(runtime.RuntimeFailure): controls.start()
+                prepare.assert_not_called()
+                self.assertEqual(controls.last_observation['phase'], 'host_port_preflight')
+                self.assertTrue(controls.close()['verified'])
+                stop.assert_called_once_with(fixture)

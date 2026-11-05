@@ -255,6 +255,7 @@ def run_native(*, offline=False, full_offline=False, root=ROOT, cohort=None):
     result_path=evaluation/('run-'+str(time.time_ns())+'.json')
     try:
         controls.start()
+        report['startup_evidence'] = getattr(controls, 'startup_evidence', {})
         for case in cases:
             path=evaluation/'cases'/(case['id']+'.json'); started=evaluation/'cases'/(case['id']+'.started.json')
             if path.exists():

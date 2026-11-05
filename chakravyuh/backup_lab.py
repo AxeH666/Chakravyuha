@@ -116,8 +116,10 @@ def choose_desktop_ports(manifest):
             store.replace_private(state / 'manifest.json', canonical(manifest))
             store.write(state / 'desktop-port-check.json', {'observations': observations})
             return
-        except runtime.RuntimeFailure:
+        except runtime.RuntimeFailure as error:
             failure = {'attempt': attempt + 1, 'status': 'failed', 'phase': phase}
+            if getattr(error, 'diagnostic', None):
+                failure['command_failure'] = error.diagnostic
             if cid:
                 native = runtime.ensure_owned(manifest, cid)['State']
                 failure.update(runtime_status=native['Status'], runtime_exit_code=native['ExitCode'],

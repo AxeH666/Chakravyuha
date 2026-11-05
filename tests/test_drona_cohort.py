@@ -10,7 +10,7 @@ from unittest.mock import patch
 
 from chakravyuh import drona_cohort, drona_evaluation as ev, runtime
 from chakravyuh.drona import DronaError
-from tests.test_drona_evaluation import FakeControls, FixtureTransport, immediate_read
+from tests.test_drona_evaluation import FakeControls, FixtureTransport, immediate_read, _fixture_read_completed
 
 
 class CohortTests(unittest.TestCase):
@@ -44,6 +44,7 @@ class CohortTests(unittest.TestCase):
         self.assertIsNone(ev.output_secret_scan(None, receipt, ['known-secret']))
 
     def setUp(self):
+        _fixture_read_completed.clear()
         self.temp = tempfile.TemporaryDirectory(dir=runtime.ROOT/'.local')
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
@@ -162,6 +163,51 @@ class CohortTests(unittest.TestCase):
         path = Path(report['report']); path.write_text('{}')
         with self.assertRaises(DronaError): drona_cohort.create(self.root, self.previous)
 
+    def test_two_pre_case_failures_are_bound_and_new_cohort_is_one_shot(self):
+        first, _ = self.failed_start()
+        second = drona_cohort.create(self.root, self.previous)
+        cleanup = {'verified':True, 'remaining':{'owned':{'container':[], 'network':[]}}}
+        with (patch.object(FakeControls, 'start', side_effect=RuntimeError('startup failure')),
+              patch.object(FakeControls, 'close', return_value=cleanup), patch('sys.stderr')):
+            ev.run_native(root=self.root, cohort=second['cohort_id'])
+        third = drona_cohort.create(self.root, self.previous)
+        drona_cohort.load(self.root, third['cohort_id'])
+        with self.assertRaises(DronaError): drona_cohort.create(self.root, self.previous)
+        self.assertNotEqual(first['cohort_id'], third['cohort_id'])
+
+    def test_retained_private_command_stderr_is_verified(self):
+        with tempfile.TemporaryDirectory(dir=runtime.ROOT/'.local') as tmp:
+            path = Path(tmp)/'stderr'; path.write_bytes(b'failure'); path.chmod(0o600)
+            command = {'private_stderr':str(path),'stderr_bytes':7,'stderr_sha256':hashlib.sha256(b'failure').hexdigest()}
+            report = {'failure_observation':{'command_failure':command}}
+            drona_cohort.verify_failure_logs(report)
+            path.write_bytes(b'changed')
+            with self.assertRaises(DronaError): drona_cohort.verify_failure_logs(report)
+
+    def test_preflight_observation_stderr_tampering_is_rejected(self):
+        with tempfile.TemporaryDirectory(dir=runtime.ROOT/'.local') as tmp:
+            path = Path(tmp)/'stderr'; path.write_bytes(b'failure'); path.chmod(0o600)
+            command = {'private_stderr':str(path),'stderr_bytes':7,'stderr_sha256':hashlib.sha256(b'failure').hexdigest()}
+            report = {'failure_observation':{'host_port_preflight':{'observations':[{'command_failure':command}]}}}
+            drona_cohort.verify_failure_logs(report)
+            path.write_bytes(b'changed')
+            with self.assertRaises(DronaError): drona_cohort.verify_failure_logs(report)
+
+    def test_second_failure_with_wrong_signed_ancestry_is_rejected(self):
+        self.failed_start()
+        second = drona_cohort.create(self.root, self.previous)
+        cleanup = {'verified':True, 'remaining':{'owned':{'container':[], 'network':[]}}}
+        with (patch.object(FakeControls, 'start', side_effect=RuntimeError('startup failure')),
+              patch.object(FakeControls, 'close', return_value=cleanup), patch('sys.stderr')):
+            ev.run_native(root=self.root, cohort=second['cohort_id'])
+        directory = self.root/'evaluation'
+        key = Ed25519PrivateKey.from_private_bytes((directory/'signing.key').read_bytes())
+        activation = directory/'cohorts'/second['cohort_id']/'activation.json'
+        value = ev.signed_read(activation, key.public_key())
+        value['prior_pre_case_failure'] = {'id':'0'*32, 'files':{}}
+        activation.unlink(); ev.signed_write(activation, value, key)
+        with self.assertRaises(DronaError): drona_cohort.create(self.root, self.previous)
+
     def test_transition_rejects_cleanup_unverified(self):
         self.failed_start(verified=False)
         with self.assertRaises(DronaError): drona_cohort.create(self.root, self.previous)
@@ -197,6 +243,7 @@ class CohortTests(unittest.TestCase):
         result = drona_cohort.create(self.root, self.previous)
         def outside_call(controls, credential, observation):
             observation.update(status=200, exact=True, started_monotonic_ns=0, finished_monotonic_ns=1)
+            _fixture_read_completed.set()
         with patch('sys.stderr'), patch.object(ev, 'parallel_read', outside_call):
             report = ev.run_native(root=self.root, cohort=result['cohort_id'])
         self.assertEqual(report['denominators']['provider_attempts'], 210)

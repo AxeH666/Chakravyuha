@@ -22,6 +22,7 @@ class NativeControls:
         self.fixtures = []; self.auth = self.world = self.managed = self.service = self.broker = None
         self.credentials = {}; self.runtime_targets = {}; self.private_markers = []
         self.last_observation = {'phase': 'not_started'}
+        self.startup_evidence = {}
 
     def start(self):
         suffix = uuid.uuid4().hex[:8]
@@ -35,6 +36,14 @@ class NativeControls:
             raise
         try:
             with runtime.capture_runtime_failure(self.auth['state_dir']):
+                # WSL socket availability does not prove Docker Desktop can
+                # publish a Windows host port. Use the existing owned daemon
+                # port probe before Vault or any case/provider attempt starts.
+                self.last_observation = {'phase':'host_port_preflight'}
+                from chakravyuh.backup_lab import choose_desktop_ports
+                choose_desktop_ports(self.auth)
+                self.startup_evidence['host_port_preflight'] = json.loads(
+                    (Path(self.auth['state_dir'])/'desktop-port-check.json').read_text())
                 self.last_observation = {'phase':'vault_prepare'}
                 resource_lab.prepare(self.auth)
                 from chakravyuh import exhibition
@@ -44,6 +53,9 @@ class NativeControls:
                 resource_lab.start(self.auth)
         except runtime.RuntimeFailure as error:
             self.last_observation['command_failure'] = getattr(error, 'diagnostic', None)
+            port_check = Path(self.auth['state_dir'])/'desktop-port-check.json'
+            if port_check.exists():
+                self.last_observation['host_port_preflight'] = json.loads(port_check.read_text())
             raise
         try:
             with runtime.capture_runtime_failure(self.auth['state_dir']):

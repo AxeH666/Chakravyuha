@@ -49,6 +49,16 @@ def verify_failure_logs(report):
         data = files.private(Path(row['private_log'])).read_bytes()
         if len(data) != row.get('retained_bytes') or digest(data) != row.get('sha256'):
             raise DronaError('retained private failure log changed')
+    observation = report.get('failure_observation', {})
+    commands = [observation.get('command_failure') or {}]
+    for preflight in (observation.get('host_port_preflight', {}),
+                      report.get('startup_evidence', {}).get('host_port_preflight', {})):
+        commands.extend(row.get('command_failure') or {} for row in preflight.get('observations', []))
+    for command in commands:
+        if command.get('private_stderr'):
+            data = files.private(Path(command['private_stderr'])).read_bytes()
+            if len(data) != command.get('stderr_bytes') or digest(data) != command.get('stderr_sha256'):
+                raise DronaError('retained private command failure changed')
 
 
 def pre_case_failure(directory, target, public, snapshot, config):
@@ -146,9 +156,18 @@ def create(root, report_path):
         base = directory / 'cohorts'
         base.mkdir(mode=0o700, exist_ok=True); files.private(base, directory=True)
         previous = list(base.iterdir())
-        if len(previous) > 1:
+        if len(previous) > 2:
             raise DronaError('unexpected additional cohort retained')
-        prior = pre_case_failure(directory, previous[0], public, snapshot, config) if previous else None
+        priors = [pre_case_failure(directory, item, public, snapshot, config) for item in previous]
+        # A second failed setup must itself carry the signed first failure.
+        # Only the known pre-case chain can lead to the next cohort.
+        if len(priors) == 2:
+            links = [ev.signed_read(base/item['id']/'activation.json',public).get('prior_pre_case_failure') for item in priors]
+            if sum(link is not None for link in links) != 1:
+                raise DronaError('prior cohort chain invalid')
+            parent_index = 0 if links[0] is None else 1
+            if links[1-parent_index] != priors[parent_index]:
+                raise DronaError('prior cohort ancestry mismatch')
         ident = uuid.uuid4().hex
         target = base / ident; target.mkdir(mode=0o700); (target / 'cases').mkdir(mode=0o700)
         files.write(target / 'signing.pub', public.public_bytes_raw())
@@ -162,7 +181,8 @@ def create(root, report_path):
                   'plan_sha256':digest(files.private(target / 'plan.json').read_bytes()),
                   'pilot_sha256':digest(files.private(target / 'pilot.json').read_bytes()),
                   'configuration_sha256':digest(canonical(config))}
-        if prior: anchor['prior_pre_case_failure'] = prior
+        if len(priors) == 1: anchor['prior_pre_case_failure'] = priors[0]
+        elif priors: anchor['prior_pre_case_failures'] = sorted(priors, key=lambda item:item['id'])
         ev.signed_write(target / 'activation.json', anchor, key)
         files.sync_directory(target); files.sync_directory(base)
         return {'cohort_id':ident, 'carried_attempts':snapshot['attempts'], 'carried_reserved_nano_usd':snapshot['reserved']}
@@ -182,6 +202,7 @@ def load(root, ident):
     snapshot, rows = ledger(root, config)
     previous = anchor['ledger']
     prior = anchor.get('prior_pre_case_failure')
+    priors = anchor.get('prior_pre_case_failures')
     historical_report = anchor.get('historical_report')
     if not isinstance(historical_report, str) or not re.fullmatch(r'run-[0-9]+\.json', historical_report):
         raise DronaError('invalid original report identity')
@@ -199,7 +220,21 @@ def load(root, ident):
             or digest(files.private(target / 'pilot.json').read_bytes()) != anchor['pilot_sha256']):
         raise DronaError('cohort history or shared ledger integrity failure')
     cohort_names = {p.name for p in (directory/'cohorts').iterdir()}
-    if prior:
+    if prior and priors:
+        raise DronaError('ambiguous prior cohort binding')
+    if priors:
+        if not isinstance(priors, list) or len(priors) != 2:
+            raise DronaError('invalid prior cohort chain')
+        checked = [pre_case_failure(directory, directory/'cohorts'/item['id'], public, previous, config) for item in priors]
+        if checked != priors or cohort_names != {ident, *(item['id'] for item in priors)}:
+            raise DronaError('prior cohort evidence changed')
+        links = [ev.signed_read(directory/'cohorts'/item['id']/'activation.json',public).get('prior_pre_case_failure') for item in priors]
+        if sum(link is not None for link in links) != 1:
+            raise DronaError('prior cohort chain invalid')
+        parent_index = 0 if links[0] is None else 1
+        if links[1-parent_index] != priors[parent_index]:
+            raise DronaError('prior cohort ancestry mismatch')
+    elif prior:
         expected_prior = pre_case_failure(directory, directory/'cohorts'/prior['id'], public, previous, config)
         if expected_prior != prior or cohort_names != {ident, prior['id']}:
             raise DronaError('prior cohort evidence changed')
