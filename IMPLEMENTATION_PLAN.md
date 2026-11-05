@@ -1859,3 +1859,21 @@ budget, and a key supplied only through the ignored local secret mechanism.
 Rotating World live rotation/reversibility, the browser Chakra View, the full
 Pressure Shield component and standard-Linux validation remain outside this
 result. V1 acceptance remains **INCOMPLETE**.
+
+## OpenRouter fresh cohort startup — 5 November 2026
+
+The owner approved the OpenRouter model and $2 shared budget. Source `59a6136`
+added non-secret Vault metadata diagnostics and a one-shot fresh-cohort path
+that preserves the signed historical run and ledger. The native fault-injected
+Vault lookup test passed seven checks; 69 focused unit tests passed. An early
+independent review identified and the author corrected replay, rollback and
+reporting issues. Final pushed-head review has not occurred.
+
+Fresh cohort `e9df678c60f942b184332611a3dacb49` stopped during owned fixture
+startup before any case or provider call. Its signed report verifies and cleanup
+passed. A subsequent unpaid startup diagnostic passed but did not identify the
+failure's cause. The original nine attempts and $0.072 reservations remain;
+G18/G19 and exhibition live recommendation/approval/outcome remain incomplete.
+The one-shot guard refuses replacing the failed cohort without a reviewed
+evidence-preserving transition. See
+`docs/evidence/drona-openrouter-fresh-cohort-startup.json`.

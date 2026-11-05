@@ -1900,3 +1900,15 @@ Vault Transit) on the 0.5-CPU quota, not one tunable statement. LP-06's 1-CPU
 recommendation is a capacity option requiring the recorded regressions, not an
 adopted quota. v1.2 items 3/6 remain FAILED/NOT COMPLETE; standard-Linux and
 independent-storage validation remain unavailable; full acceptance INCOMPLETE.
+
+## OpenRouter fresh cohort fixture startup — 5 November 2026
+
+The fresh live cohort stopped during owned fixture startup before case 1 and
+before any paid call. A command exited nonzero but its identity and stderr were
+not retained in the signed report. Cleanup verified no owned containers or
+networks remained. A separate unpaid startup diagnostic succeeded and therefore
+did not establish the failure's cause. The failure remains open, the cohort is
+incomplete, and G18/G19 and exhibition live validation are not passed. Preserve
+the signed failure and shared ledger; the one-shot guard requires a reviewed
+transition before a further cohort. See
+`docs/evidence/drona-openrouter-fresh-cohort-startup.json`.

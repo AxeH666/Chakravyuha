@@ -25,15 +25,37 @@ class NativeControls:
 
     def start(self):
         suffix = uuid.uuid4().hex[:8]
-        self.auth = resource_lab.bootstrap('chakravyuh-live-' + suffix); self.fixtures.append(self.auth)
-        resource_lab.prepare(self.auth)
-        from chakravyuh import exhibition
-        exhibition._prime_database(self.auth)
-        resource_lab.start(self.auth)
-        self.world = world_lab.bootstrap('chakravyuh-live-world-' + suffix); self.fixtures.append(self.world)
-        world_descriptor = world_lab.create(self.world)
-        self.managed = trap_lab.bootstrap('chakravyuh-live-agent-' + suffix); self.fixtures.append(self.managed)
-        self.descriptor = trap_lab.create(self.managed, 'controlled-agent')
+        project = 'chakravyuh-live-' + suffix
+        self.last_observation = {'phase':'bootstrap'}
+        try:
+            with runtime.capture_runtime_failure(runtime.ROOT/'.local'/project):
+                self.auth = resource_lab.bootstrap(project); self.fixtures.append(self.auth)
+        except runtime.RuntimeFailure as error:
+            self.last_observation['command_failure'] = getattr(error, 'diagnostic', None)
+            raise
+        try:
+            with runtime.capture_runtime_failure(self.auth['state_dir']):
+                self.last_observation = {'phase':'vault_prepare'}
+                resource_lab.prepare(self.auth)
+                from chakravyuh import exhibition
+                self.last_observation = {'phase':'database_prime'}
+                exhibition._prime_database(self.auth)
+                self.last_observation = {'phase':'business_start'}
+                resource_lab.start(self.auth)
+        except runtime.RuntimeFailure as error:
+            self.last_observation['command_failure'] = getattr(error, 'diagnostic', None)
+            raise
+        try:
+            with runtime.capture_runtime_failure(self.auth['state_dir']):
+                self.last_observation = {'phase':'world_start'}
+                self.world = world_lab.bootstrap('chakravyuh-live-world-' + suffix); self.fixtures.append(self.world)
+                world_descriptor = world_lab.create(self.world)
+                self.last_observation = {'phase':'agent_start'}
+                self.managed = trap_lab.bootstrap('chakravyuh-live-agent-' + suffix); self.fixtures.append(self.managed)
+                self.descriptor = trap_lab.create(self.managed, 'controlled-agent')
+        except runtime.RuntimeFailure as error:
+            self.last_observation['command_failure'] = getattr(error, 'diagnostic', None)
+            raise
         state = Path(self.auth['state_dir']); self.registry = session_lab.registry(self.auth)
         self.bootstrap = json.loads((state / 'bootstrap-credentials.json').read_text())
         self.oracle = json.loads((state / 'plaintext-oracle.json').read_text())
@@ -52,6 +74,7 @@ class NativeControls:
             operator_key=self.operator.public_key(), registry=self.registry, targets={},
             verify_revocation=RevocationVerifier(self.auth,self.registry,self.credentials), runtime_supervisor=Supervisor({}))
         self.broker_key = broker_key
+        self.last_observation = {'phase':'ready'}
 
     def protected_read(self, credential, scope):
         status, body, _ = business_lab.call(self.auth,'GET','/customers/'+scope,token=credential['token'])

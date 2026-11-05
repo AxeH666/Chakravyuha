@@ -1,0 +1,23 @@
+{
+  "component": "drona-openrouter-fresh-cohort",
+  "cohort_id": "e9df678c60f942b184332611a3dacb49",
+  "source_revision": "59a613682db5b3804b63926f8d3e89aab12fa7e0",
+  "component_result": "INCOMPLETE",
+  "failure": "Owned fixture startup failed before case preparation: a local command exited nonzero; the retained failure did not identify the command or cause. One owned application container was still in created state.",
+  "planned_cases": 210,
+  "recorded_cases": 0,
+  "new_provider_attempts": 0,
+  "prior_attempts": 9,
+  "reserved_nano_usd": 72000000,
+  "provider_reported_cost_nano_usd": 4983900,
+  "billing_verified": false,
+  "cleanup_verified": true,
+  "signed_report": ".local/drona/openrouter2/evaluation/cohorts/e9df678c60f942b184332611a3dacb49/run-1793858433051071723.json",
+  "signed_report_sha256": "1f1de11b51c120a8009fd8201243135d7defc0743aa60b7d9707e2f1476ab4a4",
+  "signed_report_integrity": "VERIFIED",
+  "unpaid_followup": "One separate owned startup diagnostic succeeded and cleaned up; it did not reproduce or explain the original startup failure.",
+  "g18": "INCOMPLETE",
+  "g19": "INCOMPLETE",
+  "exhibition_live_recommendation_and_containment": "NOT TESTED",
+  "exhibition_mvp": "INCOMPLETE"
+}

@@ -235,6 +235,8 @@ def run_native(*, offline=False, full_offline=False, root=ROOT, cohort=None):
                 from chakravyuh.drona_cohort import load as load_cohort
                 evaluation,key,plan,config = load_cohort(root, cohort)
             else:
+                if (root/'evaluation'/'cohorts').exists():
+                    raise DronaError('legacy cohort execution disabled after fresh-cohort transition')
                 evaluation,key,plan,config = load(root)
             if not signed_read(evaluation/'pilot.json',key.public_key())['pass']:
                 raise DronaError('successful compatibility pilot required')

@@ -41,6 +41,66 @@ def historical_files(directory):
     return {str(p.relative_to(directory)): digest(files.private(p).read_bytes()) for p in paths}
 
 
+def verify_failure_logs(report):
+    """Verify captured private logs; unavailable logs remain unknown."""
+    for row in report.get('failure_evidence', {}).get('containers', []):
+        if 'private_log' not in row:
+            continue
+        data = files.private(Path(row['private_log'])).read_bytes()
+        if len(data) != row.get('retained_bytes') or digest(data) != row.get('sha256'):
+            raise DronaError('retained private failure log changed')
+
+
+def pre_case_failure(directory, target, public, snapshot, config):
+    """Validate one completed pre-case failure, never adopt its artifacts."""
+    target = files.private(target, directory=True)
+    if not re.fullmatch(r'[0-9a-f]{32}', target.name):
+        raise DronaError('invalid prior cohort identity')
+    allowed = {'activation.json', 'plan.json', 'pilot.json', 'signing.pub', 'cases'}
+    runs = list(target.glob('run-*.json'))
+    if len(runs) != 1 or {p.name for p in target.iterdir()} != allowed | {runs[0].name}:
+        raise DronaError('prior cohort artifacts incomplete or unexpected')
+    if any(files.private(target/'cases', directory=True).iterdir()):
+        raise DronaError('prior cohort started a case')
+    activation = ev.signed_read(target/'activation.json', public)
+    plan = ev.signed_read(target/'plan.json', public)
+    pilot = ev.signed_read(target/'pilot.json', public)
+    original_plan = ev.signed_read(directory/'plan.json', public)
+    original_pilot = ev.signed_read(directory/'pilot.json', public)
+    report = ev.signed_read(runs[0], public)
+    verify_failure_logs(report)
+    if ev.verify_report(runs[0])['component_result'] != 'INCOMPLETE':
+        raise DronaError('prior cohort is not a verified incomplete report')
+    remaining = report.get('cleanup', {}).get('remaining')
+    if (activation.get('schema') != 'drona-new-cohort-v1' or activation.get('cohort_id') != target.name
+            or activation.get('ledger') != snapshot or activation.get('historical_files') != historical_files(directory)
+            or activation.get('configuration_sha256') != digest(canonical(config))
+            or activation.get('plan_sha256') != digest(files.private(target/'plan.json').read_bytes())
+            or activation.get('pilot_sha256') != digest(files.private(target/'pilot.json').read_bytes())
+            or files.private(target/'signing.pub').read_bytes() != public.public_bytes_raw()
+            or plan.get('cohort_id') != target.name or pilot != original_pilot or not pilot.get('pass')
+            or plan.get('configuration_sha256') != original_plan.get('configuration_sha256')
+            or plan.get('configuration_sha256') != digest(canonical(config))
+            or plan.get('corpus_sha256') != original_plan.get('corpus_sha256')
+            or plan.get('cases') != original_plan.get('cases')
+            or report.get('cohort_id') != target.name or report.get('rows') != []
+            or not isinstance(report.get('error_type'), str) or report.get('completed')
+            or report.get('source_revision') != plan.get('source_revision')
+            or report.get('source_inputs') != plan.get('source_inputs')
+            or report.get('corpus_sha256') != plan.get('corpus_sha256')
+            or report.get('denominators', {}).get('recorded_rows') != 0
+            or report.get('denominators', {}).get('provider_attempts') != 0
+            or report.get('budget', {}).get('attempts') != snapshot['attempts']
+            or report.get('budget', {}).get('reserved_nano_usd') != snapshot['reserved']
+            or report.get('cleanup', {}).get('verified') is not True
+            or not isinstance(remaining, dict) or not remaining
+            or any(not isinstance(v, dict) or set(v) != {'container','network'}
+                   or v['container'] or v['network'] for v in remaining.values())):
+        raise DronaError('prior pre-case failure cannot authorize transition')
+    return {'id':target.name, 'files':{p.name:digest(files.private(p).read_bytes())
+             for p in sorted(target.iterdir()) if p.is_file()}}
+
+
 def create(root, report_path):
     ev.clean_source()
     fd = ev.lease(root)
@@ -58,6 +118,7 @@ def create(root, report_path):
         if ev.verify_report(report_path)['component_result'] != 'INCOMPLETE':
             raise DronaError('an incomplete historical cohort is required')
         report = ev.signed_read(report_path, public)
+        verify_failure_logs(report)
         old_plan = ev.signed_read(directory / 'plan.json', public)
         pilot = ev.signed_read(directory / 'pilot.json', public)
         config = load_configuration(root / 'live-config.json')
@@ -84,10 +145,10 @@ def create(root, report_path):
             raise DronaError('insufficient remaining capacity for cohort and exhibition verification')
         base = directory / 'cohorts'
         base.mkdir(mode=0o700, exist_ok=True); files.private(base, directory=True)
-        # One transition only: even an interrupted preparation is evidence.
-        # This prevents an old ledger snapshot from authorizing another cohort.
-        if any(base.iterdir()):
-            raise DronaError('existing cohort retained; no automatic replacement')
+        previous = list(base.iterdir())
+        if len(previous) > 1:
+            raise DronaError('unexpected additional cohort retained')
+        prior = pre_case_failure(directory, previous[0], public, snapshot, config) if previous else None
         ident = uuid.uuid4().hex
         target = base / ident; target.mkdir(mode=0o700); (target / 'cases').mkdir(mode=0o700)
         files.write(target / 'signing.pub', public.public_bytes_raw())
@@ -101,6 +162,7 @@ def create(root, report_path):
                   'plan_sha256':digest(files.private(target / 'plan.json').read_bytes()),
                   'pilot_sha256':digest(files.private(target / 'pilot.json').read_bytes()),
                   'configuration_sha256':digest(canonical(config))}
+        if prior: anchor['prior_pre_case_failure'] = prior
         ev.signed_write(target / 'activation.json', anchor, key)
         files.sync_directory(target); files.sync_directory(base)
         return {'cohort_id':ident, 'carried_attempts':snapshot['attempts'], 'carried_reserved_nano_usd':snapshot['reserved']}
@@ -119,6 +181,11 @@ def load(root, ident):
     config = load_configuration(root / 'live-config.json')
     snapshot, rows = ledger(root, config)
     previous = anchor['ledger']
+    prior = anchor.get('prior_pre_case_failure')
+    historical_report = anchor.get('historical_report')
+    if not isinstance(historical_report, str) or not re.fullmatch(r'run-[0-9]+\.json', historical_report):
+        raise DronaError('invalid original report identity')
+    verify_failure_logs(ev.signed_read(directory/historical_report, public))
     if (anchor.get('schema') != 'drona-new-cohort-v1' or anchor.get('cohort_id') != ident
             or files.private(directory / 'signing.pub').read_bytes() != public.public_bytes_raw()
             or files.private(target / 'signing.pub').read_bytes() != public.public_bytes_raw()
@@ -131,6 +198,13 @@ def load(root, ident):
             or digest(files.private(target / 'plan.json').read_bytes()) != anchor['plan_sha256']
             or digest(files.private(target / 'pilot.json').read_bytes()) != anchor['pilot_sha256']):
         raise DronaError('cohort history or shared ledger integrity failure')
+    cohort_names = {p.name for p in (directory/'cohorts').iterdir()}
+    if prior:
+        expected_prior = pre_case_failure(directory, directory/'cohorts'/prior['id'], public, previous, config)
+        if expected_prior != prior or cohort_names != {ident, prior['id']}:
+            raise DronaError('prior cohort evidence changed')
+    elif cohort_names != {ident}:
+        raise DronaError('unexpected cohort evidence')
     # This is a one-shot cohort. A started case or run report permanently blocks
     # re-entry, including when an attacker restores an older ledger snapshot.
     if any(files.private(target / 'cases', directory=True).iterdir()) or any(target.glob('run-*.json')):

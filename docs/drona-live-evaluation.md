@@ -151,9 +151,12 @@ same ceiling. Use `new-cohort --root <root> --report <original-report>`, then
 `run --root <root> --cohort <returned-id>` from that exact clean revision.
 
 The cohort is one-shot: a durable marker precedes native case preparation;
-any case marker or prior run report prevents another invocation. An existing
-cohort directory also blocks another transition, even if preparation was
-interrupted. Ledger rollback, missing receipts, changed historical artifacts,
+any case marker or prior run report prevents another invocation. One additional
+fresh cohort may be created only after a signed, verified pre-case startup
+failure with zero provider attempts, no case artifacts and verified cleanup.
+Its activation binds the earlier cohort and the same ledger. A partial second
+preparation or any additional cohort blocks another transition. Ledger rollback,
+missing receipts, changed historical artifacts,
 pending attempts and changed source fail closed. This preserves evidence but
 does not provide recovery after interruption. Failed native or model cases are
 not retried or removed from the denominator. The signed pilot is carried as

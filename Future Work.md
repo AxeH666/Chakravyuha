@@ -1582,3 +1582,15 @@ reversible route change.
 **Prerequisites:** a bounded live-rotation scenario over the existing router and
 world fixtures; legitimate-user continuity measurements around the rotation.
 **Status:** DEFERRED (not tested; no gate claimed).
+
+## OpenRouter live cohort after fixture startup failure — 5 November 2026
+
+**What remains:** complete the 200 adversarial and 10 benign live cases and the
+separate seven-layer live recommendation, independent approval and verified
+containment demonstration. **Why:** the fresh cohort stopped before case 1 when
+an owned fixture startup command failed; G18/G19 and exhibition live criteria
+remain incomplete. **Affected:** `drona/openrouter-live`, Exhibition MVP and
+locked V1 G18/G19. **Prerequisites:** retain both incomplete cohorts and all
+ledger receipts; identify or bound the startup issue and review a transition
+that preserves the already-started cohort and existing $2 budget without replay
+or ledger reset. **Status:** BLOCKED.

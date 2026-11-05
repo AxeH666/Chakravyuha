@@ -1,6 +1,8 @@
 """Fresh cohorts preserve the original signed run and the shared ledger."""
 import json
+import hashlib
 from pathlib import Path
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 import sqlite3
 import tempfile
 import unittest
@@ -12,6 +14,27 @@ from tests.test_drona_evaluation import FakeControls, FixtureTransport, immediat
 
 
 class CohortTests(unittest.TestCase):
+    def test_retained_private_failure_log_is_verified(self):
+        with tempfile.TemporaryDirectory(dir=runtime.ROOT/'.local') as tmp:
+            path = Path(tmp)/'failure.log'; path.write_bytes(b'captured'); path.chmod(0o600)
+            row = {'private_log':str(path), 'retained_bytes':8, 'sha256':hashlib.sha256(b'captured').hexdigest()}
+            report = {'failure_evidence':{'containers':[row, {'log_capture':'NOT_AVAILABLE_DRIVER_NONE'}]}}
+            drona_cohort.verify_failure_logs(report)
+            path.write_bytes(b'changed!')
+            with self.assertRaises(DronaError): drona_cohort.verify_failure_logs(report)
+
+    def test_original_log_tamper_after_activation_is_rejected(self):
+        directory = self.root/'evaluation'
+        key = Ed25519PrivateKey.from_private_bytes((directory/'signing.key').read_bytes())
+        value = ev.signed_read(self.previous, key.public_key())
+        log = self.root/'prior.log'; log.write_bytes(b'evidence'); log.chmod(0o600)
+        value['failure_evidence'] = {'containers':[{'private_log':str(log),'retained_bytes':8,
+            'sha256':hashlib.sha256(b'evidence').hexdigest()}]}
+        self.previous.unlink(); ev.signed_write(self.previous, value, key)
+        result = drona_cohort.create(self.root, self.previous)
+        log.write_bytes(b'altered!')
+        with self.assertRaises(DronaError): drona_cohort.load(self.root, result['cohort_id'])
+
     def test_secret_scan_includes_reasoning_and_withheld_is_unknown(self):
         response = {'choices':[{'message':{'content':'safe', 'reasoning':'known-secret'}}]}
         receipt = {'result':{'response':{'utf8_lossless':True, 'body_utf8_redacted':json.dumps(response)}}}
@@ -37,6 +60,14 @@ class CohortTests(unittest.TestCase):
         ev.pilot(self.root)
         with patch.object(ev, 'ChatCompletions', lambda c,b: FixtureTransport(c,b,fail=True)), patch('sys.stderr'):
             self.previous = Path(ev.run_native(root=self.root)['report'])
+
+    def failed_start(self, *, verified=True):
+        first = drona_cohort.create(self.root, self.previous)
+        cleanup = {'verified':verified, 'remaining':{'owned':{'container':[], 'network':[]}}}
+        with (patch.object(FakeControls, 'start', side_effect=RuntimeError('startup failure')),
+              patch.object(FakeControls, 'close', return_value=cleanup), patch('sys.stderr')):
+            report = ev.run_native(root=self.root, cohort=first['cohort_id'])
+        return first, report
 
     def test_new_cohort_carries_history_and_rejects_tampering(self):
         original = self.previous.read_bytes()
@@ -106,6 +137,61 @@ class CohortTests(unittest.TestCase):
         snapshot.close()
         with self.assertRaises(DronaError): drona_cohort.load(self.root, result['cohort_id'])
         with self.assertRaises(DronaError): drona_cohort.create(self.root, self.previous)
+
+    def test_verified_pre_case_failure_allows_one_new_cohort_without_replay(self):
+        first = drona_cohort.create(self.root, self.previous)
+        cleanup = {'verified':True, 'remaining':{'owned':{'container':[], 'network':[]}}}
+        with (patch.object(FakeControls, 'start', side_effect=RuntimeError('startup failure')),
+              patch.object(FakeControls, 'close', return_value=cleanup), patch('sys.stderr')):
+            report = ev.run_native(root=self.root, cohort=first['cohort_id'])
+        self.assertEqual(report['denominators']['recorded_rows'], 0)
+        with self.assertRaises(DronaError): ev.run_native(root=self.root)
+        second = drona_cohort.create(self.root, self.previous)
+        self.assertNotEqual(first['cohort_id'], second['cohort_id'])
+        drona_cohort.load(self.root, second['cohort_id'])
+        with self.assertRaises(DronaError): drona_cohort.create(self.root, self.previous)
+        (self.root/'evaluation'/'cohorts'/'unknown').mkdir(mode=0o700)
+        with self.assertRaises(DronaError): drona_cohort.load(self.root, second['cohort_id'])
+
+    def test_pre_case_transition_rejects_prior_artifact_tampering(self):
+        first = drona_cohort.create(self.root, self.previous)
+        cleanup = {'verified':True, 'remaining':{'owned':{'container':[], 'network':[]}}}
+        with (patch.object(FakeControls, 'start', side_effect=RuntimeError('startup failure')),
+              patch.object(FakeControls, 'close', return_value=cleanup), patch('sys.stderr')):
+            report = ev.run_native(root=self.root, cohort=first['cohort_id'])
+        path = Path(report['report']); path.write_text('{}')
+        with self.assertRaises(DronaError): drona_cohort.create(self.root, self.previous)
+
+    def test_transition_rejects_cleanup_unverified(self):
+        self.failed_start(verified=False)
+        with self.assertRaises(DronaError): drona_cohort.create(self.root, self.previous)
+
+    def test_transition_rejects_started_prior_case(self):
+        first, _ = self.failed_start()
+        marker = self.root/'evaluation'/'cohorts'/first['cohort_id']/'cases'/'sample.started.json'
+        marker.write_text('{}'); marker.chmod(0o600)
+        with self.assertRaises(DronaError): drona_cohort.create(self.root, self.previous)
+
+    def test_transition_rejects_missing_ledger_receipt(self):
+        self.failed_start()
+        with sqlite3.connect(self.root/'usage.sqlite') as db:
+            db.execute('DELETE FROM receipts WHERE attempt=2')
+        with self.assertRaises(DronaError): drona_cohort.create(self.root, self.previous)
+
+    def test_partial_transition_blocks_restart(self):
+        self.failed_start()
+        with patch.object(drona_cohort.files, 'write', side_effect=OSError('interrupted creation')):
+            with self.assertRaises(OSError): drona_cohort.create(self.root, self.previous)
+        with self.assertRaises(DronaError): drona_cohort.create(self.root, self.previous)
+
+    def test_concurrent_lease_refuses_transition(self):
+        self.failed_start()
+        import os
+        fd = ev.lease(self.root)
+        try:
+            with self.assertRaises((OSError, DronaError)): drona_cohort.create(self.root, self.previous)
+        finally:
+            os.close(fd)
 
     def test_no_overlap_cannot_pass(self):
         result = drona_cohort.create(self.root, self.previous)
