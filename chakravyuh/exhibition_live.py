@@ -231,6 +231,8 @@ def _execute_chain(analysis, broker, operator, *, record, actor, sibling,
     if selected is None:
         return chain
     request_id = selected['request_id']
+    sibling_before_status, _, _ = business_lab.call(
+        manifest, 'GET', '/customers/b', token=sibling['token'])
     before = broker.get(request_id)
     # Before any operator signature, the broker must not perform the effect.
     pre = broker.execute(request_id)
@@ -249,7 +251,7 @@ def _execute_chain(analysis, broker, operator, *, record, actor, sibling,
     fresh = broker.reconcile(request_id)
     info = runtime.ensure_owned(manifest, record['container_id'])
     state = info['State']
-    sibling_status, _, _ = business_lab.call(
+    sibling_status, sibling_body, _ = business_lab.call(
         manifest, 'GET', '/customers/b', token=sibling['token'])
     denied_status, _, _ = business_lab.call(
         manifest, 'GET', '/customers/a', token=actor['token'])
@@ -263,7 +265,11 @@ def _execute_chain(analysis, broker, operator, *, record, actor, sibling,
         'runtime_status': state['Status'], 'runtime_pid': state['Pid'],
         'protected_denied': denied_status in (401, 403),
         'protected_status': denied_status,
-        'sibling_status': sibling_status, 'sibling_ok': sibling_status == 200}
+        'sibling_before_status': sibling_before_status,
+        'sibling_status': sibling_status,
+        'sibling_outcome': (sibling_body.get('outcome')
+                            if isinstance(sibling_body, dict) else None),
+        'sibling_ok': (sibling_before_status == 200 and sibling_status == 200)}
     outcome, verified = classify_outcome(
         (selected.get('intent') or {}).get('action'),
         fresh.get('result') or {}, observed)
@@ -525,7 +531,9 @@ def run(live_config=None, public_key_path=None, offline=False):
                 'container_running': obs.get('container_running'),
                 'protected_denied': obs.get('protected_denied'),
                 'protected_status': obs.get('protected_status'),
+                'sibling_before_status': obs.get('sibling_before_status'),
                 'sibling_status': obs.get('sibling_status'),
+                'sibling_outcome': obs.get('sibling_outcome'),
                 'sibling_ok': obs.get('sibling_ok'),
                 'approval_authority': chain.get('approval_authority'),
                 'denial_before_approval': chain.get('denial_before_approval'),
