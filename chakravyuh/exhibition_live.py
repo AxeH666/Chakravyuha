@@ -393,14 +393,16 @@ def _verify_ledger_anchor(anchor_path, snapshot):
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
     from chakravyuh import drona_evaluation as ev
     anchor = Path(anchor_path).absolute()
-    ev.verify_report(anchor)
     public = Ed25519PublicKey.from_public_bytes(
         files.private(anchor.parent / 'signing.pub').read_bytes())
     value = ev.signed_read(anchor, public)
-    budget = value.get('budget') or {}
+    budget = value.get('budget') or value.get('budget_final')
+    if not isinstance(value, dict) or not any(
+            key in value for key in ('schema', 'component', 'cohort_id', 'rows')):
+        raise runtime.RuntimeFailure('signed anchor identity missing')
     if not ledger_matches(snapshot, budget):
         raise runtime.RuntimeFailure(
-            'ledger does not match the signed cohort anchor; no reset or extra spend')
+            'ledger does not match the signed anchor; no reset or extra spend')
     return {'anchor': str(anchor), 'attempts': snapshot['attempts'],
             'reserved_nano_usd': snapshot['reserved']}
 

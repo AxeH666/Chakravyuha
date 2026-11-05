@@ -1,11 +1,14 @@
 """Hermetic tests for the live exhibition chain; not native/provider proof."""
 import json
+import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
+from chakravyuh import drona_evaluation as ev, runtime
 from chakravyuh import exhibition_live as live
 from chakravyuh.drona import Source
 from chakravyuh.evidence import canonical
@@ -234,6 +237,21 @@ class ChainTests(unittest.TestCase):
 
 
 class ReportTests(unittest.TestCase):
+    def test_signed_anchor_must_match_the_exact_ledger(self):
+        with tempfile.TemporaryDirectory(dir=runtime.ROOT / '.local') as tmp:
+            key = Ed25519PrivateKey.generate()
+            path = Path(tmp) / 'report.json'
+            ev.signed_write(path, {'schema': 'drona-validation-v1',
+                                   'budget': {'attempts': 220,
+                                              'reserved_nano_usd': 1760000000}}, key)
+            public = Path(tmp) / 'signing.pub'
+            public.write_bytes(key.public_key().public_bytes_raw())
+            public.chmod(0o600)
+            self.assertEqual(live._verify_ledger_anchor(
+                path, {'attempts': 220, 'reserved': 1760000000})['attempts'], 220)
+            with self.assertRaises(Exception):
+                live._verify_ledger_anchor(path, {'attempts': 0, 'reserved': 0})
+
     def test_signed_report_verifies_and_tamper_fails(self):
         key = Ed25519PrivateKey.generate()
         value = {'run_id': 'r', 'public_key': key.public_key().public_bytes_raw().hex(),
