@@ -28,6 +28,9 @@ ROOT = runtime.ROOT / '.local' / 'drona'
 
 
 def approved_configuration(root=ROOT, *, json_output=False):
+    provider_config = Path(root) / 'openrouter-live-config.json'
+    if provider_config.is_file():
+        return load_configuration(provider_config)
     config = {'provider':'fireworks','model':'accounts/fireworks/models/glm-5p3-flash',
         'endpoint':'https://api.fireworks.ai/inference/v1/chat/completions', 'owner_approved':True,
         'data_policy_approval':'PA-01 owner explicitly approved USD2/250 attempts; synthetic/redacted data; default no persistent prompt/output retention, metadata retention and volatile caching.',
@@ -58,7 +61,8 @@ def clean_source():
 
 
 def prepare(root=ROOT):
-    clean_source(); files.private(root,directory=True); files.private(root/'fireworks-api-key')
+    clean_source(); files.private(root,directory=True)
+    files.private(Path(approved_configuration(root)['secret_file']))
     for name in ('live-config.json','usage.sqlite','evaluation'):
         if (root/name).exists() or (root/name).is_symlink():
             raise DronaError('existing configuration/evidence/ledger must not be overwritten or reset')
@@ -344,24 +348,25 @@ def main():
     os.umask(0o077)
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('command',choices=('prepare','recover-auth','recover-json','pilot','run','offline-native','offline-full','status','verify'))
     parser.add_argument('--report',type=Path,help='private signed report to verify (verify only)')
+    parser.add_argument('--root',type=Path,default=ROOT,help='provider-specific ignored evaluation root')
     args=parser.parse_args()
     try:
-        if args.command=='prepare': result=prepare()
+        if args.command=='prepare': result=prepare(args.root)
         elif args.command=='recover-auth':
             from chakravyuh.drona_auth_recovery import recover
             result=recover(ROOT)
         elif args.command=='recover-json':
             from chakravyuh.drona_json_recovery import recover
             result=recover(ROOT)
-        elif args.command=='pilot': result=pilot()
-        elif args.command=='run': result=run_native()
-        elif args.command=='offline-native': result=run_native(offline=True)
-        elif args.command=='offline-full': result=run_native(offline=True,full_offline=True)
+        elif args.command=='pilot': result=pilot(args.root)
+        elif args.command=='run': result=run_native(root=args.root)
+        elif args.command=='offline-native': result=run_native(offline=True,root=args.root)
+        elif args.command=='offline-full': result=run_native(offline=True,full_offline=True,root=args.root)
         elif args.command=='verify':
             if args.report is None: raise DronaError('explicit report required')
             result=verify_report(args.report)
         else:
-            evaluation,key,plan,config=load(); b=Budget(ROOT/'usage.sqlite',config)
+            evaluation,key,plan,config=load(args.root); b=Budget(args.root/'usage.sqlite',config)
             try: result=budget_snapshot(b)
             finally: b.close()
         print(json.dumps(result))
