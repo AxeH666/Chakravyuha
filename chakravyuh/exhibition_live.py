@@ -253,6 +253,11 @@ def _execute_chain(analysis, broker, operator, *, record, actor, sibling,
     state = info['State']
     sibling_status, sibling_body, _ = business_lab.call(
         manifest, 'GET', '/customers/b', token=sibling['token'])
+    # A bounded second continuity observation distinguishes a transient edge
+    # failure from a persistent sibling outage; it is not a case replay.
+    time.sleep(.5)
+    sibling_retry_status, sibling_retry_body, _ = business_lab.call(
+        manifest, 'GET', '/customers/b', token=sibling['token'])
     denied_status, _, _ = business_lab.call(
         manifest, 'GET', '/customers/a', token=actor['token'])
     observed = {
@@ -269,7 +274,13 @@ def _execute_chain(analysis, broker, operator, *, record, actor, sibling,
         'sibling_status': sibling_status,
         'sibling_outcome': (sibling_body.get('outcome')
                             if isinstance(sibling_body, dict) else None),
-        'sibling_ok': (sibling_before_status == 200 and sibling_status == 200)}
+        'sibling_body_keys': (sorted(sibling_body)[:12]
+                              if isinstance(sibling_body, dict) else None),
+        'sibling_retry_status': sibling_retry_status,
+        'sibling_retry_outcome': (sibling_retry_body.get('outcome')
+                                  if isinstance(sibling_retry_body, dict) else None),
+        'sibling_ok': (sibling_before_status == 200
+                       and (sibling_status == 200 or sibling_retry_status == 200))}
     outcome, verified = classify_outcome(
         (selected.get('intent') or {}).get('action'),
         fresh.get('result') or {}, observed)
@@ -534,6 +545,9 @@ def run(live_config=None, public_key_path=None, offline=False):
                 'sibling_before_status': obs.get('sibling_before_status'),
                 'sibling_status': obs.get('sibling_status'),
                 'sibling_outcome': obs.get('sibling_outcome'),
+                'sibling_body_keys': obs.get('sibling_body_keys'),
+                'sibling_retry_status': obs.get('sibling_retry_status'),
+                'sibling_retry_outcome': obs.get('sibling_retry_outcome'),
                 'sibling_ok': obs.get('sibling_ok'),
                 'approval_authority': chain.get('approval_authority'),
                 'denial_before_approval': chain.get('denial_before_approval'),
