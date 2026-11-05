@@ -1880,8 +1880,10 @@ evidence-preserving transition. See
 
 ## Host-port preflight, one-shot cohort and live exhibition attempt — 5 November 2026
 
-**Branch:** `drona/openrouter-live`. Code at `eaebaee`; evidence commit
-`3c3c996`. This section records actual results, not acceptance.
+**Branch:** `drona/openrouter-live`. The live cohort/exhibition calls used code
+at `eaebaee` and evidence commit `3c3c996`; independent-review fixes are at
+`56f559f` and the consumed calls were not rerun. This section records actual
+results, not acceptance.
 
 **Host-port preflight.** Docker Desktop had refused host TCP port 51761 because
 Windows listed 51682–51781 as an excluded range. `NativeControls.start()` now
@@ -1936,11 +1938,13 @@ attempts. Public evidence:
 `docs/evidence/exhibition-live-drona-chain-2026-11-05.json`.
 
 **Offline readiness.** The new live chain module has an explicit offline
-fixture mode. On code `eaebaee` it passed all seven layers, the
+fixture mode. On the final post-review code `56f559f` it passed all seven
+layers, the enforced own-scope/foreign-denial authorization check, the
 denial-before-approval check, a separate synthetic operator signature, native
 `AGENT_INSTANCE_TERMINATED` of the exact registered guarded container, the
 PR1-proven `/billing/b` legitimate sibling workflow (200 before/after and on a
-fresh session), and verified cleanup, with zero provider calls. The
+fresh session), full secret-scan completeness, and verified cleanup, with zero
+provider calls. The earlier `eaebaee` rehearsal also passed and is retained. The
 `/customers/b` protected path returned 503 after containment and is retained as
 an unresolved observation; it was not used to manufacture the sibling pass.
 Public evidence: `docs/evidence/exhibition-live-offline-readiness.json`.

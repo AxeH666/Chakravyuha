@@ -2,7 +2,7 @@
   "component": "exhibition-live-offline-readiness",
   "component_result": "PASS",
   "scope": "offline local fixture reply; zero provider calls; not live-model or V1 acceptance",
-  "source_revision": "eaebaee91a83616e2a9b114ddac9ffac4f5ae2bf",
+  "source_revision": "56f559fd6b35ad66e85be05fee524e4805447e89",
   "flow": "seven real layer effects/denials -> runner-signed bounded projections -> offline fixture analysis -> evidence-bound recommendation -> existing broker -> separate synthetic operator signature -> fresh native verification",
   "seven_layers": "PASS",
   "live_drona": "OFFLINE_FIXTURE",
@@ -17,7 +17,11 @@
     "container_stopped": true,
     "protected_status": 403,
     "legitimate_sibling_workflow": "/billing/b",
-    "sibling_before_after_fresh_status": [200, 200, 200],
+    "sibling_before_after_fresh_status": [
+      200,
+      200,
+      200
+    ],
     "protected_customers_b_after_status": 503
   },
   "cleanup_verified": true,
@@ -33,11 +37,13 @@
     "seven_layers_effect_and_denial": true,
     "single_analysis_call": true,
     "source_clean": true,
-    "source_unchanged": true
+    "source_unchanged": true,
+    "authorization_scope": true,
+    "known_secret_output_complete": true
   },
-  "private_report": ".local/drona/exhibition-live-offline11.json",
-  "private_report_sha256": "28d5c379ab6592222e0752f9fdf322fc57258e3cd9e4978abd36cc32111636e9",
-  "public_key_sha256": "65ffa351a430fbf376533b5930b70ec8ff07d981ba7bcfe8620c3a881de8fcbc",
+  "private_report": ".local/drona/exhibition-live-offline-final.json",
+  "private_report_sha256": "3e9d9cd0ff2a93e6be4ce45fe8b908cbec624465a5ccb3adfa808861acd9517b",
+  "public_key_sha256": "c0084bdca4d48d4d0f9792a0389f33585c859e918001febabd226a1146eb55ba",
   "retained_failures": [
     "The first rehearsal failed on a 2-tuple unpack of a 3-tuple business call; the correction is retained in git history.",
     "Later rehearsals returned 503 on /customers/b after containment while /billing/b (the PR1 legitimate sibling workflow) stayed 200. The 503 is retained as an unresolved protected-resource-path observation, not hidden by the sibling pass.",
@@ -52,5 +58,11 @@
   ],
   "g18": "INCOMPLETE",
   "g19": "INCOMPLETE",
-  "exhibition_mvp": "INCOMPLETE"
+  "exhibition_mvp": "INCOMPLETE",
+  "earlier_rehearsal": {
+    "source_revision": "eaebaee91a83616e2a9b114ddac9ffac4f5ae2bf",
+    "report": ".local/drona/exhibition-live-offline11.json",
+    "report_sha256": "28d5c379ab6592222e0752f9fdf322fc57258e3cd9e4978abd36cc32111636e9",
+    "note": "passed before the independent-review corrections; retained as history"
+  }
 }

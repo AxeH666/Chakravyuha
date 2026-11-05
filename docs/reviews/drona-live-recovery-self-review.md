@@ -77,14 +77,21 @@ retained; the correction changed only test-double timing.
 - Original partial cohort:
   `.local/drona/openrouter2/evaluation/run-1793857164456045844.json`
 
-## Final code hashes (at `eaebaee`; docs evidence at `3c3c996`)
+## Code hashes
+
+**Live-evidence code (historical):** `eaebaee91a83616e2a9b114ddac9ffac4f5ae2bf`.
+The cohort and live exhibition reports were produced with this code; the later
+review fixes were not used for those consumed calls.
+
+**Final post-review code (`56f559f`; docs evidence committed after):**
 
 - `chakravyuh/backup_lab.py`: `5968d40b9f6ad1c3ffc3a3c2d0ae5d51148be91b44deaf27d79fc372ace616c2`
-- `chakravyuh/drona_cohort.py`: `7ed7cd4ba4849254b929513cd9e0a254eddc0687b5967a33ce7eaa22d8a7212b`
+- `chakravyuh/drona_cohort.py`: `916025b2a888aa694ff2548c3c93fcb6016fd49817b0d3872f4eb8ede3ea476f`
 - `chakravyuh/drona_evaluation.py`: `6aebb30f368bf7c84bdd55708a5d74cf8734b185afafd7080423c39092db8ebd`
 - `chakravyuh/drona_native.py`: `0417fd6d836a6e61150e811c7e583d45e55539eedd52e1b14d115a473dd89dd7`
-- `chakravyuh/exhibition_live.py`: `cabb6279d91cbca5f01459ce213443075856d117dc4ce5cb4bf3234a77a6d331`
-- `tests/test_exhibition_live.py`: `e12c123f0b524b5cba5d62125f199db2d7cda2de5732623fed73af57fbd7a514`
+- `chakravyuh/exhibition_live.py`: `fcabaf87c7c1c3cc9eefb3a8f5918a3cb4477211c1cfc1cf0b52a89b3312d5cd`
+- `tests/test_exhibition_live.py`: `c86e49f9c449cb9796544886707c756a02e58fac366b97b1487dec9b9a7c7d3c`
+- `tests/test_drona_cohort.py`: `5f430c5f44be421a7a59f6050bf40b738eed1e1707a6e8a1e9009bca46105a0a`
 
 ## Live attempt results — 5 November 2026
 
@@ -100,12 +107,15 @@ retained; the correction changed only test-double timing.
   withheld; `analysis_unavailable`; no recommendation/approval/containment.
   Report SHA-256
   `1786d6b724512dbfafcfcb5894edc613e7f15d5565ad2e46b901b149e1736c62`.
-- **Offline chain (PASS on code `eaebaee`):** seven layers, denial before
-  approval, synthetic operator signature, native `AGENT_INSTANCE_TERMINATED`,
-  `/billing/b` sibling continuity, verified cleanup, zero provider calls. The
-  `/customers/b` 503 after containment is retained as unresolved.
-- **Final focused suite:** 79 tests OK (68 existing focused + 11 new exhibition
-  tests) after the docs updates; the code hashes above are the tested code.
+- **Offline chain on final code `56f559f` (PASS):** seven layers, enforced
+  own-scope/foreign-denial authorization, denial before approval, synthetic
+  operator signature, native `AGENT_INSTANCE_TERMINATED`, `/billing/b` sibling
+  continuity before/after/fresh, full scan completeness, verified cleanup, zero
+  provider calls. The `/customers/b` 503 after containment is retained as
+  unresolved. The earlier `eaebaee` rehearsal also passed and is retained.
+- **Final focused suite:** 85 tests OK after the review fixes (68 existing
+  focused + 17 exhibition/transition tests). The final code hashes above are the
+  tested code.
 - **Verdicts:** G18 INCOMPLETE; G19 INCOMPLETE; Exhibition MVP INCOMPLETE; full
   V1 INCOMPLETE. No retry, reset, new provider/model, or additional spend beyond
   the existing budget.
