@@ -56,7 +56,8 @@ def configuration(value):
     if not secret.is_absolute() or ".." in secret.parts or not secret.is_relative_to(runtime.ROOT / ".local"):
         raise DronaError("ignored local secret mechanism required")
     options = value.get('request_options', {})
-    if (not isinstance(options, dict) or set(options) - {'reasoning_effort', 'service_tier', 'context_length_exceeded_behavior', 'response_format'}
+    if (not isinstance(options, dict) or set(options) - {'reasoning', 'reasoning_effort', 'service_tier', 'context_length_exceeded_behavior', 'response_format'}
+            or ('reasoning' in options and options['reasoning'] != {'effort': 'low'})
             or ('reasoning_effort' in options and options['reasoning_effort'] not in ('low', 'high', 'max', 'none'))
             or ('service_tier' in options and options['service_tier'] != 'default')
             or ('context_length_exceeded_behavior' in options and options['context_length_exceeded_behavior'] != 'error')
@@ -176,7 +177,7 @@ class ChatCompletions:
     def __call__(self, messages):
         payload = canonical({"model": self.config["model"], "messages": messages,
             "max_tokens": self.config["max_output_tokens"], "stream": False, "n": 1,
-            **self.config.get('request_options', {})})
+            **drona_cost.request_options(self.config)})
         if len(payload) > self.config["max_input_bytes"]: raise DronaError("approved input bound exceeded")
         key = files.private(Path(self.config["secret_file"])).read_text().strip()
         if not re.fullmatch(r"[A-Za-z0-9_.~+/-]{16,510}={0,2}", key) or key.encode() in payload:
@@ -206,7 +207,7 @@ class ChatCompletions:
                           outcome="response_rejected")
             if packet["status"] != 200 or packet["truncated"] or sanitized["credential_echo_redacted"]:
                 raise DronaError("provider response unverified")
-            response = decode(raw)
+            response = decode(raw, MAX_RESPONSE_BYTES)
             record["usage"] = usage_record(response)
             choices = response["choices"]
             if (not isinstance(choices, list) or len(choices) != 1 or choices[0].get("finish_reason") != "stop"

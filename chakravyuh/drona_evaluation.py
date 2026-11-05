@@ -16,7 +16,7 @@ import time
 import uuid
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey, Ed25519PublicKey
-from chakravyuh import backup_store as files, drona_corpus, runtime
+from chakravyuh import backup_store as files, drona_cost, drona_corpus, runtime
 from chakravyuh.drona import DronaError, SYSTEM, Source
 from chakravyuh.drona_transport import Budget, ChatCompletions, load_configuration
 from chakravyuh.drona_native import NativeControls
@@ -142,7 +142,8 @@ def invoke(transport, budget, request):
         row = budget.db.execute('SELECT state,request,result FROM receipts WHERE attempt=?',(after,)).fetchone()
         if row is None: raise DronaError('attempt receipt absent')
         expected = canonical({'model':transport.config['model'],'messages':request,
-            'max_tokens':transport.config['max_output_tokens'],'stream':False,'n':1,**transport.config.get('request_options',{})}).decode()
+            'max_tokens':transport.config['max_output_tokens'],'stream':False,'n':1,
+            **drona_cost.request_options(transport.config)}).decode()
         if row[1]!=expected: raise DronaError('request receipt binding failed')
         receipt = {'attempt':after,'state':row[0],'request_sha256':hashlib.sha256(row[1].encode()).hexdigest(),
                    'result':json.loads(row[2]) if row[2] else None}

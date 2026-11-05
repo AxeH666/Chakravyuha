@@ -28,12 +28,26 @@ def validate(policy, config):
     return dict(policy)
 
 
+def request_options(config):
+    """Approved options plus a bounded provider-specific output control.
+
+    OpenRouter/DeepSeek was spending the full completion budget on reasoning
+    and truncating the JSON. The unified `reasoning: {effort: low}` option is a
+    bounded output control; it does not change the model, endpoint or ceiling.
+    """
+    options = dict(config.get('request_options', {}))
+    if config.get('provider') == 'openrouter':
+        options.setdefault('reasoning', {'effort': 'low'})
+    return options
+
+
 def validate_request(value, config):
-    expected = {'model', 'messages', 'max_tokens', 'stream', 'n'} | set(config.get('request_options', {}))
+    options = request_options(config)
+    expected = {'model', 'messages', 'max_tokens', 'stream', 'n'} | set(options)
     if (not isinstance(value, dict) or set(value) != expected or value['model'] != config['model']
             or value['max_tokens'] != config['max_output_tokens'] or value['stream'] is not False
             or type(value['n']) is not int or value['n'] != 1
-            or any(value[k] != v for k, v in config.get('request_options', {}).items())):
+            or any(value[k] != v for k, v in options.items())):
         raise DronaError('request differs from approved cost configuration')
     messages = value['messages']
     if (not isinstance(messages, list) or len(messages) != 2

@@ -19,13 +19,11 @@ class ProjectionTests(unittest.TestCase):
         key = Ed25519PrivateKey.generate()
         source = Source(key.public_key(), live.OBSERVATION_DOMAIN, 3)
         rows = live.layer_observations(key, 3, 'Pressure Shield', True, True)
-        self.assertEqual(len(rows), 2)
+        self.assertEqual(len(rows), 1)
         facts = [source.redact(envelope) for envelope, _ in rows]
-        self.assertNotEqual(facts[0]['evidence_id'], facts[1]['evidence_id'])
+        self.assertEqual(len(facts), 1)
         self.assertEqual(facts[0]['status'], 200)
-        self.assertEqual(facts[1]['status'], 403)
         self.assertEqual(facts[0]['outcome'], 'allowed')
-        self.assertEqual(facts[1]['outcome'], 'denied')
 
     def test_tampered_projection_is_rejected(self):
         key = Ed25519PrivateKey.generate()

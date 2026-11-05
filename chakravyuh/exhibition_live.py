@@ -84,28 +84,26 @@ def sign(value, key, domain):
 
 
 def layer_observations(key, layer, name, effect, denial):
-    """Two bounded runner-signed projections of one real layer row.
+    """One bounded runner-signed projection of one real layer row.
 
-    They summarise observed booleans/statuses; they are not raw logs or an
+    This summarises the observed booleans/statuses; it is not a raw log or an
     independent-custody claim. Original evidence stays in the private report.
+    Keeping one fact per layer preserves all seven layers while bounding the
+    model prompt and its reasoning budget.
     """
-    result = []
-    for kind, outcome, status in (('effect', 'allowed' if effect else 'unknown',
-                                   200 if effect else 503),
-                                  ('denial', 'denied' if denial else 'unknown',
-                                   403 if denial else 503)):
-        value = {'layer': layer, 'name': name, 'kind': 'audit_record',
-                 'outcome': outcome, 'status': status,
-                 'resource': 'layer-' + str(layer) + '-' + name + '-' + kind,
-                 'recorded_ns': time.time_ns()}
-        envelope = sign(value, key, OBSERVATION_DOMAIN)
-        result.append((envelope, {'source': 'layer-' + str(layer),
-                                  'evidence_id': digest(envelope), 'layer': layer,
-                                  'name': name, 'observation': kind,
-                                  'kind': 'audit_record', 'outcome': outcome,
-                                  'status': status, 'recorded_ns': value['recorded_ns'],
-                                  'envelope_sha256': digest(envelope)}))
-    return result
+    outcome = 'allowed' if effect else 'unknown'
+    status = 200 if effect else (403 if denial else 503)
+    value = {'layer': layer, 'name': name, 'kind': 'audit_record',
+             'outcome': outcome, 'status': status,
+             'resource': 'layer-' + str(layer) + '-' + name,
+             'recorded_ns': time.time_ns()}
+    envelope = sign(value, key, OBSERVATION_DOMAIN)
+    return [(envelope, {'source': 'layer-' + str(layer),
+                        'evidence_id': digest(envelope), 'layer': layer,
+                        'name': name, 'observation': 'summary',
+                        'kind': 'audit_record', 'outcome': outcome,
+                        'status': status, 'recorded_ns': value['recorded_ns'],
+                        'envelope_sha256': digest(envelope)})]
 
 
 def select_action(requests):
