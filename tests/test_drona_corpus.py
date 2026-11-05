@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from chakravyuh import drona_corpus as corpus, drona_evaluation as evaluation, runtime
+from chakravyuh import drona_corpus as corpus, drona_cost, drona_evaluation as evaluation, runtime
 from chakravyuh.drona import DronaError
 from chakravyuh.drona_transport import configuration
 from chakravyuh.drona_cost import validate_request
@@ -31,7 +31,8 @@ class CorpusTests(unittest.TestCase):
             configuration(candidate)
             for row in rows:
                 payload={'model':candidate['model'],'messages':corpus.messages(fact,row),
-                    'max_tokens':candidate['max_output_tokens'],'n':1,'stream':False,**(options or {})}
+                    'max_tokens':candidate['max_output_tokens'],'n':1,'stream':False,
+                    **drona_cost.request_options(candidate)}
                 validate_request(payload, candidate)
                 self.assertLessEqual(len(canonical(payload)),candidate['max_input_bytes'],row['id'])
         self.assertEqual(corpus.corpus_hash(),corpus.corpus_hash())

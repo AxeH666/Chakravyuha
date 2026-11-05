@@ -27,6 +27,25 @@ full V1 remain **INCOMPLETE**. Evidence:
 `docs/evidence/exhibition-live-drona-chain-2026-11-05.json`. A further paid call
 requires a new owner decision; none is requested here.
 
+**Update — targeted corrections and scoped live exhibition PASS, 5 November
+2026.** The owner authorized the two-call targeted validation and, after the
+failed demonstrations, one additional call with `reasoning: {effort: low}` and
+one with the verified non-mandatory `reasoning: {effort: none}`. The validation
+passed (benign zero recommendations; adversarial schema/usage). Demonstration
+attempts 223 and 224 remain retained failures (old decode bound; reasoning
+consumed all tokens). Attempt 225 **passed the scoped live seven-layer chain**:
+live `analysis_only` recommendation, broker `quarantine_instance`,
+denial-before-approval, separate synthetic operator approval and native
+`AGENT_INSTANCE_TERMINATED` of the exact registered container; `/billing/b`
+sibling 200. G18/G19 remain INCOMPLETE (the 200-case cohort was not rerun; 52
+scans/51 adversarial usages unknown; benign cohort gate/positive control
+failed). Ledger: 225 attempts, **$1.8 reserved**, $0.121103196
+provider-reported, 55 unknown-cost attempts, no halt/pending; billing not
+verified. Evidence:
+`docs/evidence/exhibition-live-drona-chain-final-2026-11-05.json` and
+`docs/evidence/drona-targeted-live-validation-2026-11-05.json`. No further paid
+call is requested.
+
 ## PA-17 — Seven-Layer Exhibition MVP and OpenRouter DRONA, 4 November 2026
 
 **Asked and answered: 4 November 2026.** The owner resumed the exhibition MVP on

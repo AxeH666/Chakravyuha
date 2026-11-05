@@ -1649,3 +1649,28 @@ non-blocking findings. **Affected:** `drona/openrouter-live`, G18/G19 evidence
 integrity, Exhibition MVP and full V1. **Prerequisites:** preserve the reviewed
 head `e82b604` and the consumed 220-attempt/$1.76 ledger; no replay or reset.
 **Status:** DEFERRED / NON-BLOCKING.
+
+## Scoped Exhibition MVP live chain completed; residual G18/G19 — 5 November 2026
+
+**What remains:** the scoped live seven-layer chain now passes (attempt 225;
+live recommendation → broker → separate synthetic approval → native
+`AGENT_INSTANCE_TERMINATED`; `/billing/b` sibling 200). Remaining work is the
+locked G18/G19 evidence, not the scoped MVP chain: rerun the ≥200 adversarial
+and 10 benign cohort under the corrected output/benign paths; obtain all 200
+usage-bearing responses and complete secret scans; keep the benign-model gate;
+rerun the operator-authorized positive control under the corrected clock
+ordering; and include a current direct malicious-action probe cohort. **Why:**
+the retained 210-case cohort had 52 unknown scans, 51 unknown adversarial
+usages, 54 schema-invalid rows (52 now explained as old read-bound truncation),
+a failed benign gate and a denied positive control. The targeted two-call
+validation and one demo correct and demonstrate the specific defects but do not
+replace the full cohort. **Affected:** G18/G19 and full V1. **Prerequisites:**
+preserve the 225-attempt/$1.8 ledger and all failed reports; a fresh owner
+decision before any additional paid call; no reset or replay. **Status:**
+SCOPED EXHIBITION MVP PASS; G18/G19 INCOMPLETE / BLOCKED.
+
+**Standard Linux validation of the corrected live path and `/customers/b`
+503:** still NOT TESTED/unresolved. The standalone native positive control
+passed `/customers/b` after stop; the seven-layer rehearsal retained a 503 while
+the required PR1 `/billing/b` workflow stayed 200. **Status:** DEFERRED /
+UNRESOLVED.
