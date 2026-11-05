@@ -1956,3 +1956,19 @@ workload touched. Public evidence:
 
 These results do not establish G18/G19, exhibition MVP acceptance, standard
 Linux behavior, independent custody or the full locked V1 scorecard.
+
+**Independent review residuals at `e82b604` (non-blocking).** The one-prior
+transition rejects a retained child whose signed parent was deleted, but it
+cannot detect deletion of the latest child, deletion of all priors, or a signed
+self-link/cycle with one other root; closing that needs a signed append-only
+cohort index. The exhibition ledger anchor binds the signed attempts/reserved
+state but not the receipt content; a coordinated receipt-result rewrite
+preserving those counts would not be detected. Direct `run()`/signed-anchor,
+zero-prior, latest-child-deletion and public-key-write-failure integration tests
+are missing. The optional public-key write occurs after the
+`owned_fixtures_cleaned` check, so a write failure can append a cleanup error
+after that check; the report still contains its public key. The `/customers/b`
+503 after containment remains unresolved. None of these consumes paid attempts
+or bypasses the spend cap; they are evidence/coverage residuals. The reviewed
+code `56f559f` was not exercised against a live provider response; the consumed
+live calls used `eaebaee` and remain INCOMPLETE.

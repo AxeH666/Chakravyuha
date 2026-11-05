@@ -1632,3 +1632,20 @@ legitimate workflow stayed 200. The cause is unresolved; it did not cause the
 live exhibition failure (which happened before containment), but it must be
 explained before a complete sibling-continuity claim. **Status:** BLOCKED /
 UNRESOLVED.
+
+## PR #76 independent-review residuals — 5 November 2026
+
+**What remains:** (1) a signed append-only cohort index so deletion of the
+latest child, deletion of all priors, or a one-root self-link/cycle is detected;
+(2) receipt-content/prefix binding in the exhibition ledger anchor (the anchor
+currently binds signed attempts/reserved only); (3) integration tests for
+`run()` with a signed anchor, a reset/mismatched ledger, zero-prior and
+latest-child deletion, and public-key-write failure; (4) moving the optional
+public-key write before the `owned_fixtures_cleaned` check or including all
+reporting errors in the merge condition; (5) the `/customers/b` 503 cause.
+**Why:** these are evidence-preservation and regression-coverage gaps, not
+spend-cap bypasses; the code fixes were independently approved with
+non-blocking findings. **Affected:** `drona/openrouter-live`, G18/G19 evidence
+integrity, Exhibition MVP and full V1. **Prerequisites:** preserve the reviewed
+head `e82b604` and the consumed 220-attempt/$1.76 ledger; no replay or reset.
+**Status:** DEFERRED / NON-BLOCKING.

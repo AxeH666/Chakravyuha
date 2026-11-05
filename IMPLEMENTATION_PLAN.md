@@ -1955,6 +1955,13 @@ malicious-action probe cohort are incomplete). G19 **INCOMPLETE** (0 matches in
 158 completed scans; 52 unknown). Exhibition MVP **INCOMPLETE** (live chain did
 not reach recommendation/approval/containment). Full locked V1 **INCOMPLETE**.
 
-**Review status.** Self-review and focused tests only; independent review of the
-final pushed head remains required. The pre-live review covered the preflight
-fix, not this live result or the final head.
+**Review status.** Independent review at `e82b604` returned **APPROVE WITH
+NON-BLOCKING** after the earlier `239e1b9` blocking findings were fixed at
+`56f559f`. The reviewer is an independent subagent, not a human; it did not
+execute shell/tests. The author-run exact-head focused suite passed 85 tests.
+Residual NB1–NB4 (append-only cohort index, receipt-content anchor binding,
+missing live-path integration tests, `/customers/b` 503) and the optional
+public-key-write ordering nit are recorded in `LIMITATIONS.md` and
+`Future Work.md`. The live calls used `eaebaee` and were not replayed; the
+reviewed code is not live-tested. Review record:
+`docs/reviews/pr76-final-independent-review.md`.
