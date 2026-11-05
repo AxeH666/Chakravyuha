@@ -393,9 +393,21 @@ def _verify_ledger_anchor(anchor_path, snapshot):
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
     from chakravyuh import drona_evaluation as ev
     anchor = Path(anchor_path).absolute()
-    public = Ed25519PublicKey.from_public_bytes(
-        files.private(anchor.parent / 'signing.pub').read_bytes())
-    value = ev.signed_read(anchor, public)
+    raw = files.private(anchor.parent / 'signing.pub').read_bytes()
+    try:
+        public = Ed25519PublicKey.from_public_bytes(raw)
+    except ValueError:
+        public = Ed25519PublicKey.from_public_bytes(bytes.fromhex(raw.decode().strip()))
+    try:
+        value = ev.signed_read(anchor, public)
+    except Exception as evaluation_error:
+        from cryptography.exceptions import InvalidSignature
+        if not isinstance(evaluation_error, InvalidSignature):
+            raise
+        envelope = json.loads(files.private(anchor).read_bytes())
+        public.verify(bytes.fromhex(envelope['signature']),
+                      REPORT_DOMAIN + canonical(envelope['value']))
+        value = envelope['value']
     budget = value.get('budget') or value.get('budget_final')
     if not isinstance(value, dict) or not any(
             key in value for key in ('schema', 'component', 'cohort_id', 'rows')):
@@ -785,7 +797,10 @@ def run(live_config=None, public_key_path=None, offline=False, anchor_report=Non
             try:
                 target = Path(public_key_path)
                 target.parent.mkdir(parents=True, exist_ok=True)
+                if target.parent.is_relative_to(runtime.ROOT / '.local'):
+                    target.parent.chmod(0o700)
                 target.write_text(report['public_key'] + '\n')
+                target.chmod(0o600)
             except Exception:
                 report.setdefault('cleanup_errors', []).append('public_key_write')
         report['component_result'] = 'PASS' if (

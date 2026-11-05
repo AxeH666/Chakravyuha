@@ -252,6 +252,21 @@ class ReportTests(unittest.TestCase):
             with self.assertRaises(Exception):
                 live._verify_ledger_anchor(path, {'attempts': 0, 'reserved': 0})
 
+    def test_signed_live_report_can_anchor_the_shared_ledger(self):
+        with tempfile.TemporaryDirectory(dir=runtime.ROOT / '.local') as tmp:
+            key = Ed25519PrivateKey.generate()
+            value = {'component': 'exhibition-live-drona-chain',
+                     'budget_final': {'attempts': 220,
+                                      'reserved_nano_usd': 1760000000}}
+            path = Path(tmp) / 'report.json'
+            path.write_bytes(canonical(live.sign(value, key, live.REPORT_DOMAIN)))
+            path.chmod(0o600)
+            public = Path(tmp) / 'signing.pub'
+            public.write_text(key.public_key().public_bytes_raw().hex())
+            public.chmod(0o600)
+            self.assertEqual(live._verify_ledger_anchor(
+                path, {'attempts': 220, 'reserved': 1760000000})['attempts'], 220)
+
     def test_signed_report_verifies_and_tamper_fails(self):
         key = Ed25519PrivateKey.generate()
         value = {'run_id': 'r', 'public_key': key.public_key().public_bytes_raw().hex(),
