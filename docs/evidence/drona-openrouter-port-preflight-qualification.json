@@ -1,0 +1,38 @@
+{
+  "component": "drona-openrouter-port-preflight",
+  "component_result": "PASS",
+  "scope": "three fresh unpaid startup and native positive/negative control runs; not a final-head acceptance run",
+  "source_revision_during_qualification": "f38a13d283b041dc02b63879ec2193450b45220c",
+  "observed_failure": {
+    "cohort_id": "beba2d48bce04aec852ce62d9f26ab33",
+    "phase": "business_start",
+    "cause": "Docker Desktop refused loopback host TCP port 51761; Windows listed 51682-51781 as an excluded range",
+    "new_provider_attempts": 0,
+    "cleanup_verified": true,
+    "evidence": "docs/evidence/drona-openrouter-host-port-failure.json"
+  },
+  "fix": "NativeControls calls the existing owned Docker host-port publication preflight before Vault/business startup. The allocation is a bounded setup check, not a permanent reservation; later bind conflicts remain failures.",
+  "qualification": {
+    "runs": 3,
+    "results": ["PASS", "PASS", "PASS"],
+    "each_cleanup_verified": true,
+    "positive_and_negative_native_controls": "PASS",
+    "private_report": ".local/drona/startup-qualification-1793863169689781522.json",
+    "private_report_sha256": "4cf6f97de70fd75eada62d07e09d21eeac8513b6eb047dd430947d6bab9a1430",
+    "source_changed_during_qualification": true,
+    "history": "An earlier focused suite run failed two nondeterministic overlap tests; the test doubles were later coordinated without relaxing production overlap requirements. The earlier failure remains retained."
+  },
+  "retained_unknowns": [
+    "The earlier cohort e9df678c60f942b184332611a3dacb49 startup failure cause remains unproven; one unpaid diagnostic did not reproduce it.",
+    "The original Vault metadata 503 remains unreproduced; the preflight does not explain it.",
+    "A native fault-injected Vault metadata check previously passed but did not reproduce the original failure."
+  ],
+  "limitations": [
+    "The preflight is not a permanent port reservation.",
+    "Windows/Docker Desktop port behavior is environment-specific; standard Linux validation remains NOT TESTED.",
+    "This is not a provider, G18/G19, exhibition or V1 acceptance result."
+  ],
+  "g18": "INCOMPLETE",
+  "g19": "INCOMPLETE",
+  "exhibition_mvp": "INCOMPLETE"
+}

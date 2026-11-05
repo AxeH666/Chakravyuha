@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import argparse
+import contextlib
+import contextvars
 import hashlib
 import http.client
 import json
@@ -26,16 +28,65 @@ class RuntimeFailure(RuntimeError):
     pass
 
 
+_failure_capture = contextvars.ContextVar('runtime_failure_capture', default=None)
+
+
+@contextlib.contextmanager
+def capture_runtime_failure(directory):
+    """Capture bounded command errors privately for an owned fixture startup."""
+    token = _failure_capture.set(Path(directory))
+    try:
+        yield
+    finally:
+        _failure_capture.reset(token)
+
+
+def _command_failure(args, started, *, code=None, timed_out=False, stderr=None):
+    directory = _failure_capture.get()
+    if directory is None:
+        return None
+    from chakravyuh import backup_store as files
+    files.private(directory, directory=True)
+    # Do not persist argv: it may contain secrets. Preserve only an executable
+    # basename and Docker's fixed subcommand, plus bounded private stderr.
+    command = Path(args[0]).name
+    if command not in ('docker', 'openssl', 'git', 'python', 'python3'):
+        command = 'other'
+    subcommand = args[1] if command == 'docker' and len(args) > 1 and args[1] in ('compose', 'exec', 'inspect', 'ps') else None
+    raw = (stderr or b'')
+    if isinstance(raw, str): raw = raw.encode('utf-8', errors='replace')
+    kept = raw[:65536]
+    path = directory / ('startup-command-failure-' + uuid.uuid4().hex + '.stderr')
+    files.write(path, kept)
+    return {'executable':command, 'docker_subcommand':subcommand, 'exit_code':code,
+            'timed_out':timed_out, 'duration_ms':round((time.monotonic()-started)*1000),
+            'private_stderr':str(path), 'stderr_bytes':len(kept),
+            'stderr_truncated':len(raw)>len(kept), 'stderr_sha256':hashlib.sha256(kept).hexdigest()}
+
+
+def _safe_command_failure(*args, **kwargs):
+    try:
+        return _command_failure(*args, **kwargs)
+    except Exception as error:
+        return {'capture_error_type':type(error).__name__}
+
+
 def run(*args: str, env: dict | None = None, timeout: int = 60,
         include_stderr: bool = False) -> str:
+    started = time.monotonic()
     try:
         process = subprocess.run(args, cwd=ROOT, env=env, capture_output=True, text=True,
                                  timeout=timeout, check=False)
     except (OSError, subprocess.TimeoutExpired) as exc:
-        raise RuntimeFailure("local runtime command unavailable or timed out") from exc
+        error = RuntimeFailure("local runtime command unavailable or timed out")
+        error.diagnostic = _safe_command_failure(args, started, timed_out=isinstance(exc, subprocess.TimeoutExpired),
+                                            stderr=getattr(exc, 'stderr', None))
+        raise error from exc
     if process.returncode:
         # Captured stderr may include private file paths/values. Do not emit it.
-        raise RuntimeFailure(f"{args[0]} command failed (exit {process.returncode})")
+        error = RuntimeFailure(f"{args[0]} command failed (exit {process.returncode})")
+        error.diagnostic = _safe_command_failure(args, started, code=process.returncode, stderr=process.stderr)
+        raise error
     return (process.stdout + (process.stderr if include_stderr else "")).strip()
 
 

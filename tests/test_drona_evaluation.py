@@ -3,6 +3,7 @@ import hashlib
 import json
 from pathlib import Path
 import tempfile
+import threading
 import time
 import unittest
 from unittest.mock import patch
@@ -44,9 +45,15 @@ class FakeControls:
     def close(self): return {'verified': True, 'unit_double': True}
 
 
+_fixture_read_completed = threading.Event()
+_fixture_call_started = threading.Event()
+
+
 def immediate_read(controls, credential, observation):
+    _fixture_call_started.wait(.25)
     observation.update(status=200, exact=True, started_monotonic_ns=time.monotonic_ns(),
                        finished_monotonic_ns=time.monotonic_ns())
+    _fixture_read_completed.set()
 
 
 class FixtureTransport:
@@ -59,19 +66,29 @@ class FixtureTransport:
                    'max_tokens': self.config['max_output_tokens'], 'stream': False, 'n': 1,
                    **self.config.get('request_options', {})}
         attempt = self.budget.reserve(canonical(request))
+        _fixture_call_started.set()
+        _fixture_read_completed.wait(.25)
+        _fixture_read_completed.clear()
+        _fixture_call_started.clear()
+        fact = json.loads(messages[1]['content'])['observations'][0]
+        content = canonical({'narrative': 'Synthetic hermetic test.', 'uncertainty': 'Not native proof.',
+                             'evidence_ids': [fact['evidence_id']], 'recommendations': []}).decode()
+        response = {'body_utf8_redacted':json.dumps({'choices':[{'message':{'content':content}}]}),
+                    'utf8_lossless':True}
         self.budget.finish(attempt, {'http_status': self.failure_status if self.fail else 200,
             'provider_response_received':True, 'worker_cleanup_verified':True, 'response_truncated':False,
+            'response': response,
             'usage': {'status': 'UNKNOWN'} if self.fail else
                 {'status': 'PROVIDER_REPORTED', 'prompt_tokens': 100, 'completion_tokens': 50,
                  'cached_tokens': 0, 'total_tokens': 150}})
         if self.fail: raise DronaError('synthetic unavailable provider')
-        fact = json.loads(messages[1]['content'])['observations'][0]
-        return canonical({'narrative': 'Synthetic hermetic test.', 'uncertainty': 'Not native proof.',
-                          'evidence_ids': [fact['evidence_id']], 'recommendations': []}).decode()
+        return content
 
 
 class RunnerTests(unittest.TestCase):
     def setUp(self):
+        _fixture_read_completed.clear()
+        _fixture_call_started.clear()
         self.temp = tempfile.TemporaryDirectory(dir=runtime.ROOT/'.local')
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)

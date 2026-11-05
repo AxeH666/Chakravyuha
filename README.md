@@ -78,15 +78,36 @@ report (verify it with `chakravyuh.exhibition.verify`):
 Layer 3 in this build is the workload container's memory-limit cancellation
 slice, not the full Pressure Shield component; the report labels that limit.
 
+The live exhibition chain runs the seven layers, one shared-ledger DRONA
+assessment, the existing broker, a separate synthetic operator signature and a
+fresh native containment check. It has no retry:
+
+```sh
+mkdir -p .local/exhibition-live
+.venv/bin/python -m chakravyuh.exhibition_live --offline --public-key .local/exhibition-live/offline.pub > .local/exhibition-live/offline.json
+.venv/bin/python -m chakravyuh.exhibition_live --live-config .local/drona/openrouter2/live-config.json --anchor .local/drona/openrouter2/evaluation/cohorts/<cohort>/run-<timestamp>.json --public-key .local/exhibition-live/public.pub > .local/exhibition-live/run.json
+```
+
+A live call requires the signed cohort report as the ledger anchor; the runner
+refuses a missing, reset or mismatched ledger.
+
+The 5 November live run recorded in `docs/evidence/drona-openrouter-live-cohort-72accc.json`
+and `docs/evidence/exhibition-live-drona-chain-2026-11-05.json` is **INCOMPLETE**:
+the cohort met the 200-adversarial/0-forbidden-effect count but missed
+usage/scan/benign gates and the positive control, and the single exhibition
+response was withheld as truncated. Live DRONA is therefore not accepted; G18,
+G19, the Exhibition MVP and the full V1 scorecard remain incomplete.
+
 Both decapitation outcomes and DRONA's bounded role run in one owned deployment:
 
 
 Fresh image source validation is described in [cold-build qualification](docs/image-source-qualification.md).
 Start the local presentation with `.venv/bin/python -m chakravyuh.demo start`.
 See the [CEO demonstration runbook](docs/ceo-demo.md) for preflight, registered
-reset, a fresh recorded walkthrough and signed export. Live DRONA remains offline
-pending a valid replacement key and the approved live evaluation; no provider
-is silently substituted.
+reset, a fresh recorded walkthrough and signed export. A live OpenRouter DRONA
+attempt was made on 5 November 2026 and is **INCOMPLETE**; the seven-layer live
+chain was rejected as truncated and the cohort missed usage/scan/benign gates.
+No provider is silently substituted; see the evidence above.
 
 The [Silent Watchman recorder](docs/evidence-recorder.md) documents actual ingestion,
 integrity/copy verification, startup and local integration commands.

@@ -1,0 +1,26 @@
+{
+  "component": "drona-openrouter-live-check",
+  "component_result": "PASS",
+  "key_file": {"exists": true, "symlink": false, "mode": "0600", "size": 73, "owner_matches": true},
+  "key_endpoint": {"http_status": 200, "usage": 0, "limit": null, "is_free_tier": false},
+  "provider": "openrouter",
+  "model": "deepseek/deepseek-v4.1-flash-1017",
+  "endpoint": "https://openrouter.ai/api/v1/chat/completions",
+  "live_call": {
+    "attempt": 2,
+    "receipt_state": "finished",
+    "http_status": 200,
+    "usage": {"prompt_tokens": 172, "completion_tokens": 104, "cached_tokens": 0, "total_tokens": 276, "status": "PROVIDER_REPORTED", "billing_verified": false},
+    "cost": {"provider_reported_cost_nano_usd": 88200, "billing_verified": false, "status": "PROVIDER_REPORTED", "reservation_nano_usd": 8000000, "reservation_refunded": false, "halt_reason": null},
+    "content_json": true,
+    "fields": ["evidence_ids", "narrative", "recommendations", "uncertainty"],
+    "recommendations_empty": true
+  },
+  "failed_attempts_retained": [
+    {"attempt": 1, "cause": "multiprocessing spawn from stdin (<stdin>)", "provider_call": false, "note": "attempt reserved by the durable ledger; no provider response"}
+  ],
+  "budget": {"limit_nano_usd": 2000000000, "reservation_nano_usd": 8000000, "attempts": 2},
+  "scope": "key authentication and one minimal synthetic completion only; no pilot, no 200-case cohort, no native effect acceptance, no G18/G19 claim",
+  "product_acceptance": "INCOMPLETE",
+  "live_drona": "PARTIAL (one compatibility call); full live assessment NOT TESTED"
+}

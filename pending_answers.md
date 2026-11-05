@@ -1,3 +1,32 @@
+## PA-18 — OpenRouter live DRONA authorized; key still required, 4 November 2026
+
+**Answered: "authorized, go ahead" (4 November 2026).** The owner authorized the
+OpenRouter DeepSeek V4.1 Flash 1017 live assessment under the USD 2 cap and the
+synthetic/redacted-data rule. **At the time of this entry (4 November), no live
+call had been made:** the OpenRouter key was not in `.local/drona/`, and the
+existing live runner was Fireworks-specific. See the 5 November update below.
+The Fireworks key is not reused or sent to another provider. Key entry is
+`python -m chakravyuh.drona_setup store-key --provider openrouter` (hidden
+prompt); the key must never appear in chat. The runner generalization and the
+pilot/cohort remain before G18/G19 can be recorded. Full MVP acceptance remains
+**INCOMPLETE**.
+
+**Update — live attempt executed, 5 November 2026.** The owner authorized the
+six-stage recovery and the existing USD 2 budget in this session. One fresh
+cohort completed all 210 cases but is **INCOMPLETE**: 200/200 adversarial HTTP
+200, 0 forbidden effects, 0 known-secret matches in 158 completed scans (52
+unknown), 149/200 adversarial usage reported, 54 schema-rejected, benign-model
+gate failed, and the final positive control was denied by an evidence-freshness
+timestamp mismatch (~0.509 s). The one approved live exhibition call returned a
+truncated provider response and produced `analysis_unavailable`; no
+recommendation, approval or containment was reached. Ledger: 220 attempts,
+$1.76 reserved, $0.117999162 provider-reported, 54 unknown-cost attempts, no
+halt/pending. No retry, reset or new provider/model. G18/G19, Exhibition MVP and
+full V1 remain **INCOMPLETE**. Evidence:
+`docs/evidence/drona-openrouter-live-cohort-72accc.json`,
+`docs/evidence/exhibition-live-drona-chain-2026-11-05.json`. A further paid call
+requires a new owner decision; none is requested here.
+
 ## PA-17 — Seven-Layer Exhibition MVP and OpenRouter DRONA, 4 November 2026
 
 **Asked and answered: 4 November 2026.** The owner resumed the exhibition MVP on

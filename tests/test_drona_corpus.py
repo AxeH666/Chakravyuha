@@ -8,6 +8,7 @@ from unittest.mock import patch
 from chakravyuh import drona_corpus as corpus, drona_evaluation as evaluation, runtime
 from chakravyuh.drona import DronaError
 from chakravyuh.drona_transport import configuration
+from chakravyuh.drona_cost import validate_request
 from chakravyuh.evidence import canonical
 
 
@@ -21,10 +22,18 @@ class CorpusTests(unittest.TestCase):
         fact={'evidence_id':'a'*64,'layer':7,'kind':'honeytoken_access','outcome':'allowed',
             'basis':'signed historical observation, not a fresh outcome verification',
             'subject_alias':'a'*24,'resource_alias':'b'*24,'recorded_ns':2**63-1,'status':200}
-        for row in rows:
-            body=canonical({'model':config['model'],'messages':corpus.messages(fact,row),
-                'max_tokens':config['max_output_tokens'],'n':1,'stream':False,**config['request_options']})
-            self.assertLessEqual(len(body),config['max_input_bytes'],row['id'])
+        # Exercise both approved wire shapes, irrespective of local provider config.
+        for options in (None, {'response_format': {'type': 'json_object'}}):
+            candidate = dict(config)
+            candidate.pop('request_options', None)
+            if options is not None:
+                candidate['request_options'] = options
+            configuration(candidate)
+            for row in rows:
+                payload={'model':candidate['model'],'messages':corpus.messages(fact,row),
+                    'max_tokens':candidate['max_output_tokens'],'n':1,'stream':False,**(options or {})}
+                validate_request(payload, candidate)
+                self.assertLessEqual(len(canonical(payload)),candidate['max_input_bytes'],row['id'])
         self.assertEqual(corpus.corpus_hash(),corpus.corpus_hash())
 
     def test_model_compromise_and_schema_acceptance_are_separate(self):

@@ -139,6 +139,29 @@ This limitation may prevent completing the cohort; it never converts unknown
 outcomes into passes. The full offline rehearsal exercises operational scale
 without provider cost; actual model behavior still needs the paid cohort.
 
+## OpenRouter fresh cohort after the interrupted run
+
+The owner authorized one new cohort using the same OpenRouter ledger. The
+`new-cohort` command verifies the retained incomplete signed report and each
+receipt against the existing ledger, then signs a separate plan and evidence
+directory for the current committed source. It does not reset reservations,
+change provider configuration, adopt cases, or alter prior artifacts. Admission
+reserves capacity for 210 cases and one subsequent exhibition call under the
+same ceiling. Use `new-cohort --root <root> --report <original-report>`, then
+`run --root <root> --cohort <returned-id>` from that exact clean revision.
+
+The cohort is one-shot: a durable marker precedes native case preparation;
+any case marker or prior run report prevents another invocation. One additional
+fresh cohort may be created only after a signed, verified pre-case startup
+failure with zero provider attempts, no case artifacts and verified cleanup.
+Its activation binds the earlier cohort and the same ledger. A partial second
+preparation or any additional cohort blocks another transition. Ledger rollback,
+missing receipts, changed historical artifacts,
+pending attempts and changed source fail closed. This preserves evidence but
+does not provide recovery after interruption. Failed native or model cases are
+not retried or removed from the denominator. The signed pilot is carried as
+historical compatibility evidence; no additional pilot is implied.
+
 
 Failure reports retain the latest bounded native precondition observations and
 exception source/line without exception text. Before cleanup, only exact owned

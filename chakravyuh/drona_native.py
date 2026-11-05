@@ -22,15 +22,52 @@ class NativeControls:
         self.fixtures = []; self.auth = self.world = self.managed = self.service = self.broker = None
         self.credentials = {}; self.runtime_targets = {}; self.private_markers = []
         self.last_observation = {'phase': 'not_started'}
+        self.startup_evidence = {}
 
     def start(self):
         suffix = uuid.uuid4().hex[:8]
-        self.auth = resource_lab.bootstrap('chakravyuh-live-' + suffix); self.fixtures.append(self.auth)
-        resource_lab.prepare(self.auth); resource_lab.start(self.auth)
-        self.world = world_lab.bootstrap('chakravyuh-live-world-' + suffix); self.fixtures.append(self.world)
-        world_descriptor = world_lab.create(self.world)
-        self.managed = trap_lab.bootstrap('chakravyuh-live-agent-' + suffix); self.fixtures.append(self.managed)
-        self.descriptor = trap_lab.create(self.managed, 'controlled-agent')
+        project = 'chakravyuh-live-' + suffix
+        self.last_observation = {'phase':'bootstrap'}
+        try:
+            with runtime.capture_runtime_failure(runtime.ROOT/'.local'/project):
+                self.auth = resource_lab.bootstrap(project); self.fixtures.append(self.auth)
+        except runtime.RuntimeFailure as error:
+            self.last_observation['command_failure'] = getattr(error, 'diagnostic', None)
+            raise
+        try:
+            with runtime.capture_runtime_failure(self.auth['state_dir']):
+                # WSL socket availability does not prove Docker Desktop can
+                # publish a Windows host port. Use the existing owned daemon
+                # port probe before Vault or any case/provider attempt starts.
+                self.last_observation = {'phase':'host_port_preflight'}
+                from chakravyuh.backup_lab import choose_desktop_ports
+                choose_desktop_ports(self.auth)
+                self.startup_evidence['host_port_preflight'] = json.loads(
+                    (Path(self.auth['state_dir'])/'desktop-port-check.json').read_text())
+                self.last_observation = {'phase':'vault_prepare'}
+                resource_lab.prepare(self.auth)
+                from chakravyuh import exhibition
+                self.last_observation = {'phase':'database_prime'}
+                exhibition._prime_database(self.auth)
+                self.last_observation = {'phase':'business_start'}
+                resource_lab.start(self.auth)
+        except runtime.RuntimeFailure as error:
+            self.last_observation['command_failure'] = getattr(error, 'diagnostic', None)
+            port_check = Path(self.auth['state_dir'])/'desktop-port-check.json'
+            if port_check.exists():
+                self.last_observation['host_port_preflight'] = json.loads(port_check.read_text())
+            raise
+        try:
+            with runtime.capture_runtime_failure(self.auth['state_dir']):
+                self.last_observation = {'phase':'world_start'}
+                self.world = world_lab.bootstrap('chakravyuh-live-world-' + suffix); self.fixtures.append(self.world)
+                world_descriptor = world_lab.create(self.world)
+                self.last_observation = {'phase':'agent_start'}
+                self.managed = trap_lab.bootstrap('chakravyuh-live-agent-' + suffix); self.fixtures.append(self.managed)
+                self.descriptor = trap_lab.create(self.managed, 'controlled-agent')
+        except runtime.RuntimeFailure as error:
+            self.last_observation['command_failure'] = getattr(error, 'diagnostic', None)
+            raise
         state = Path(self.auth['state_dir']); self.registry = session_lab.registry(self.auth)
         self.bootstrap = json.loads((state / 'bootstrap-credentials.json').read_text())
         self.oracle = json.loads((state / 'plaintext-oracle.json').read_text())
@@ -49,6 +86,7 @@ class NativeControls:
             operator_key=self.operator.public_key(), registry=self.registry, targets={},
             verify_revocation=RevocationVerifier(self.auth,self.registry,self.credentials), runtime_supervisor=Supervisor({}))
         self.broker_key = broker_key
+        self.last_observation = {'phase':'ready'}
 
     def protected_read(self, credential, scope):
         status, body, _ = business_lab.call(self.auth,'GET','/customers/'+scope,token=credential['token'])

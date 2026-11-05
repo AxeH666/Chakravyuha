@@ -6,6 +6,7 @@ This module is not enabled merely by constructing an ordinary ResourceAccess.
 import contextlib
 import fcntl
 import hashlib
+import json
 import os
 import threading
 import time
@@ -36,6 +37,26 @@ class CapacityExceeded(RuntimeFailure):
 
 class IssuanceDenied(RuntimeFailure):
     """Definitive denial before any child token exists; never latches readiness."""
+
+
+def metadata_failures(status, metadata, expected_policy):
+    """Return only fixed predicate names; never return Vault values or identifiers."""
+    data = metadata.get('data') if isinstance(metadata, dict) else None
+    data = data if isinstance(data, dict) else {}
+    ttl = data.get('ttl', 0)
+    try:
+        ttl_valid = 0 < ttl <= 30
+    except TypeError:
+        ttl_valid = False
+    checks = {
+        'lookup_status': status == 200,
+        'policies': data.get('policies') == [expected_policy],
+        'num_uses': data.get('num_uses') == 0,
+        'renewable': data.get('renewable') is False,
+        'explicit_max_ttl': data.get('explicit_max_ttl') == 30,
+        'ttl': ttl_valid,
+    }
+    return [name for name, valid in checks.items() if not valid]
 
 
 class Inventory:
@@ -351,10 +372,10 @@ class CredentialManager(Inventory):
                 # absolute bound and exact policy natively before eligibility.
                 looked, metadata, _ = controller.call('POST','auth/token/lookup-accessor',
                     {'accessor':auth['accessor']})
-                data = metadata.get('data') or {}
-                if (looked != 200 or data.get('policies') != [name] or data.get('num_uses') != 0
-                        or data.get('renewable') is not False or data.get('explicit_max_ttl') != 30
-                        or not 0 < data.get('ttl', 0) <= 30):
+                failures = metadata_failures(looked, metadata, name)
+                if failures:
+                    print(json.dumps({'event':'credential_metadata_validation_failed',
+                                      'failed_predicates':failures}), flush=True)
                     raise RuntimeFailure('unexpected reusable credential metadata')
                 with self.registry.connect() as db:
                     row = db.execute("UPDATE sessions.crypto_handles SET accessor=%s,phase='active' "

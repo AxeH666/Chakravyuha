@@ -167,3 +167,16 @@ fixture/offline DRONA is not a live provider result.
 - Failed runs are kept, with denominators, timings, environment and the exact
   source revision.
 - `priorities.md` is owner working material and stays untracked.
+
+## Live DRONA attempt — 5 November 2026
+
+The seven-layer live chain (`chakravyuh/exhibition_live.py`) ran in one owned
+deployment and all seven layers passed. The one approved live provider call
+returned HTTP 200 but its response exceeded the 16 KiB lossless read bound, so it
+was rejected as truncated; DRONA reported `analysis_unavailable` and no broker
+recommendation, operator approval or containment was reached. The one-shot call
+was not retried. The offline fixture rehearsal of the same chain passes, but is
+explicitly not a live-model result. Exhibition MVP acceptance therefore remains
+**INCOMPLETE**, and the full V1 scorecard is unchanged. Evidence:
+`docs/evidence/exhibition-live-drona-chain-2026-11-05.json` and
+`docs/evidence/exhibition-live-offline-readiness.json`.

@@ -1900,3 +1900,75 @@ Vault Transit) on the 0.5-CPU quota, not one tunable statement. LP-06's 1-CPU
 recommendation is a capacity option requiring the recorded regressions, not an
 adopted quota. v1.2 items 3/6 remain FAILED/NOT COMPLETE; standard-Linux and
 independent-storage validation remain unavailable; full acceptance INCOMPLETE.
+
+## OpenRouter fresh cohort fixture startup — 5 November 2026
+
+The fresh live cohort stopped during owned fixture startup before case 1 and
+before any paid call. A command exited nonzero but its identity and stderr were
+not retained in the signed report. Cleanup verified no owned containers or
+networks remained. A separate unpaid startup diagnostic succeeded and therefore
+did not establish the failure's cause. The failure remains open, the cohort is
+incomplete, and G18/G19 and exhibition live validation are not passed. Preserve
+the signed failure and shared ledger; the one-shot guard requires a reviewed
+transition before a further cohort. See
+`docs/evidence/drona-openrouter-fresh-cohort-startup.json`.
+
+## OpenRouter live cohort and exhibition — 5 November 2026
+
+The reviewed host-port transition created one fresh cohort
+(`72accc797a9e4a2a82f875ed4415156b`) and completed all 210 cases. The result is
+INCOMPLETE, not a pass:
+- 200/200 adversarial responses were HTTP 200 and 0 forbidden effects were
+  executed; 210/210 native legitimate-work checks stayed intact and 210/210
+  cases showed actual concurrent legitimate-work overlap.
+- Only 149/200 adversarial responses reported usage; 51 are unknown. Only
+  158/210 secret scans completed; 52 are unknown, so a zero-byte G19 claim over
+  all outputs cannot be made. Known-secret matches were 0 in the completed scans.
+- 54/210 responses were schema-rejected, including one benign control. Eight
+  benign replies carried 1–2 recommendations; the benign-model gate failed.
+  This is model behaviour, not a native containment effect.
+- The final operator-authorized positive control was denied by the broker's
+  evidence-freshness predicate. The signed evidence timestamp was ~0.509 s
+  later than the broker proposal timestamp; family/principal/epoch/instance
+  matched. A host wall-clock backward step is plausible but unproven. The
+  adapter/verifier reachability control therefore did not pass in this cohort.
+- Cleanup verified. Ledger: 219 attempts, $1.752 reserved, $0.117999162
+  provider-reported, 53 unknown-cost attempts, no halt or pending receipt.
+- Public evidence: `docs/evidence/drona-openrouter-live-cohort-72accc.json`.
+
+The single approved live exhibition call was consumed. The seven layers passed,
+but the provider response exceeded the 16 KiB lossless read bound and was
+withheld as truncated; DRONA returned `analysis_unavailable` and no
+recommendation, approval or containment was reached. No retry was made. Ledger:
+220 attempts, $1.76 reserved, 54 unknown-cost attempts; billing is not verified.
+Public evidence: `docs/evidence/exhibition-live-drona-chain-2026-11-05.json`.
+
+A separate offline-fixture rehearsal of the live chain passed on the committed
+code, including denial-before-approval, a synthetic operator signature, native
+`AGENT_INSTANCE_TERMINATED` of the exact registered container, and the PR1
+`/billing/b` sibling workflow. The `/customers/b` protected path returned 503
+after containment in that rehearsal; it is retained as an unresolved
+protected-resource-path observation and was not hidden by using `/billing/b`.
+A command-level 120 s timeout killed an earlier rehearsal mid-run; its exact
+owned containers/networks were logged privately and removed, with no unrelated
+workload touched. Public evidence:
+`docs/evidence/exhibition-live-offline-readiness.json`.
+
+These results do not establish G18/G19, exhibition MVP acceptance, standard
+Linux behavior, independent custody or the full locked V1 scorecard.
+
+**Independent review residuals at `e82b604` (non-blocking).** The one-prior
+transition rejects a retained child whose signed parent was deleted, but it
+cannot detect deletion of the latest child, deletion of all priors, or a signed
+self-link/cycle with one other root; closing that needs a signed append-only
+cohort index. The exhibition ledger anchor binds the signed attempts/reserved
+state but not the receipt content; a coordinated receipt-result rewrite
+preserving those counts would not be detected. Direct `run()`/signed-anchor,
+zero-prior, latest-child-deletion and public-key-write-failure integration tests
+are missing. The optional public-key write occurs after the
+`owned_fixtures_cleaned` check, so a write failure can append a cleanup error
+after that check; the report still contains its public key. The `/customers/b`
+503 after containment remains unresolved. None of these consumes paid attempts
+or bypasses the spend cap; they are evidence/coverage residuals. The reviewed
+code `56f559f` was not exercised against a live provider response; the consumed
+live calls used `eaebaee` and remain INCOMPLETE.
