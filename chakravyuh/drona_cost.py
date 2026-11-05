@@ -32,12 +32,14 @@ def request_options(config):
     """Approved options plus a bounded provider-specific output control.
 
     OpenRouter/DeepSeek was spending the full completion budget on reasoning
-    and truncating the JSON. The unified `reasoning: {effort: low}` option is a
-    bounded output control; it does not change the model, endpoint or ceiling.
+    and truncating the JSON. Its model metadata advertises non-mandatory
+    reasoning with `none` support. The unified `reasoning: {effort: none}`
+    option is a bounded output control; it does not change the model, endpoint
+    or ceiling.
     """
     options = dict(config.get('request_options', {}))
     if config.get('provider') == 'openrouter':
-        options.setdefault('reasoning', {'effort': 'low'})
+        options.setdefault('reasoning', {'effort': 'none'})
     return options
 
 

@@ -5,7 +5,7 @@ import sqlite3
 import tempfile
 import unittest
 
-from chakravyuh import runtime
+from chakravyuh import drona_cost, runtime
 from chakravyuh.drona import DronaError
 from chakravyuh.drona_transport import Budget, configuration
 from chakravyuh.drona_receipts import redacted_response
@@ -23,7 +23,7 @@ def policy(**changes):
 def payload(config):
     return canonical({'model': config['model'], 'messages': [{'role': 'system', 'content': 'Synthetic system'},
         {'role': 'user', 'content': 'Synthetic request'}], 'max_tokens': config['max_output_tokens'],
-        'stream': False, 'n': 1, **config.get('request_options', {})})
+        'stream': False, 'n': 1, **drona_cost.request_options(config)})
 
 
 class CostTests(unittest.TestCase):
@@ -34,6 +34,11 @@ class CostTests(unittest.TestCase):
 
     def open(self):
         value = Budget(self.root / 'usage.sqlite', self.config); self.addCleanup(value.close); return value
+
+    def test_openrouter_effective_options_disable_mandatory_reasoning(self):
+        self.assertEqual(drona_cost.request_options(
+            dict(self.config, provider='openrouter'))['reasoning'], {'effort': 'none'})
+        self.assertNotIn('reasoning', drona_cost.request_options(self.config))
 
     def test_currency_cap_includes_unknown_and_failure_no_refund_reopen(self):
         b = self.open(); raw = payload(self.config)

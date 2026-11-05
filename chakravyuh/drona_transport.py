@@ -57,7 +57,7 @@ def configuration(value):
         raise DronaError("ignored local secret mechanism required")
     options = value.get('request_options', {})
     if (not isinstance(options, dict) or set(options) - {'reasoning', 'reasoning_effort', 'service_tier', 'context_length_exceeded_behavior', 'response_format'}
-            or ('reasoning' in options and options['reasoning'] != {'effort': 'low'})
+            or ('reasoning' in options and options['reasoning'] not in ({'effort': 'low'}, {'effort': 'none'}))
             or ('reasoning_effort' in options and options['reasoning_effort'] not in ('low', 'high', 'max', 'none'))
             or ('service_tier' in options and options['service_tier'] != 'default')
             or ('context_length_exceeded_behavior' in options and options['context_length_exceeded_behavior'] != 'error')
