@@ -2026,4 +2026,7 @@ receipt and cost validation but is not attested by the ledger configuration
 fingerprint; a configuration containing both `reasoning_effort` and `reasoning`
 is rejected. The optional public-key write still occurs after the
 `owned_fixtures_cleaned` check (inherited PR76 residual); the report itself
-contains the public key.
+contains the public key. The `drona_validation.run` anchor/capacity/two-call
+report-signing test, public-key-write failure and a real-broker integration path
+remain coverage residuals; the focused suite includes response-broker and
+response-verification but is author-run at the exact head.

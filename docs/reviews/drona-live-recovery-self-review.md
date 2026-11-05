@@ -157,7 +157,7 @@ verified. Report SHA-256
 `65dfefe1a6d497d560186a9b743f59d301a4f9dff0fa3cb53ef65d73ac91e6d8`.
 
 **Code hashes:** live evidence was produced at code `f8a0174`; the reviewed
-head `9400adb` adds stricter post-demo corrections (immediate sibling gate,
+head `b102c121` adds stricter post-demo corrections (immediate sibling gate,
 conflicting-reasoning rejection, flat event-clock handling) and tests. The live
 call was not replayed. These are the reviewed-head code hashes:
 
@@ -174,10 +174,18 @@ call was not replayed. These are the reviewed-head code hashes:
 - `tests/test_drona_cost.py`: `5a8da2aaa310bbc8a7b84b40368123920b3cbe44850d19f7aec33aaa3e639153`
 
 **Final tests:** 121 focused tests OK (including response-broker and
-response-verification) at `9400adb`. Live evidence remains from `f8a0174`; the
+response-verification) at `b102c121`. Live evidence remains from `f8a0174`; the
 strict post-demo corrections were unit-tested, not live-replayed. The live model
 selected local termination;
 `INTRUSION_NEUTRALIZED` remains the retained PR3 native/offline outcome. The
 scoped Exhibition MVP live chain is PASS; **G18/G19 and full V1 remain
 INCOMPLETE** because the 200-case cohort was not rerun (52 unknown scans, 51
 unknown adversarial usages, benign cohort gate/positive control failed).
+
+## PR #77 merge
+
+Independent review at `b102c1212c569f2e521584bc29f727403523c6ff` returned
+**APPROVE WITH NON-BLOCKING** (separate subagent, not human; author-run 121
+tests); merged as PR #77 at `f64c58fbe2ed588de306148cfc9e72bf199919a4`.
+Remote/local feature branches deleted and refs pruned. See
+`docs/reviews/pr77-final-independent-review.md`.

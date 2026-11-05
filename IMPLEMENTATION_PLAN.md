@@ -2038,3 +2038,14 @@ validation and one demo do not replace the 200-case cohort. **Full V1 remains
 INCOMPLETE** (500-session requirement, standard Linux, independent custody and
 the full scorecard). No further paid call was made beyond the recorded original
 and separate authorizations in `pending_answers.md`.
+
+**Review and merge.** Independent review at `b102c1212c569f2e521584bc29f727403523c6ff`
+returned **APPROVE WITH NON-BLOCKING**; the reviewer was a separate subagent, not
+a human, and lacked shell execution. The author-run 121-test suite (including
+response-broker/verification) is recorded. **Merged as PR #77** at
+`f64c58fbe2ed588de306148cfc9e72bf199919a4`; remote and local feature branches
+were deleted and refs pruned. Review record:
+`docs/reviews/pr77-final-independent-review.md`. The scoped Exhibition MVP live
+chain is PASS; G18/G19 and full V1 remain INCOMPLETE. The live evidence remains
+from code `f8a0174`; no live replay of the stricter post-demo corrections
+occurred.

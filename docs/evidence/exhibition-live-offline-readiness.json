@@ -72,5 +72,6 @@
       "report_sha256": "1d4b2adbe8c4f43c8e2c85474dc094caf3410e2192730510ddf87f29f700a070"
     }
   ],
-  "protected_path_note": "customers_b is a business-a customer route; its 503 after business-a containment is expected collateral. The required PR1 /billing/b service-b sibling stayed 200."
+  "protected_path_note": "customers_b is a business-a customer route; its 503 after business-a containment is expected collateral. The required PR1 /billing/b service-b sibling stayed 200.",
+  "verification_limit": "Offline rehearsal recorded at code 4f7221a; the stricter post-demo sibling/reasoning/clock corrections were unit-tested at 9400adb/b102c121 but not offline-replayed. No paid call was made for this rehearsal."
 }

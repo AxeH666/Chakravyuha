@@ -1676,3 +1676,10 @@ SCOPED EXHIBITION MVP PASS; G18/G19 INCOMPLETE / BLOCKED.
 is expected; the PR1 `/billing/b` sibling route (service b) stayed 200. The
 standalone positive control stops the controlled-agent sandbox, not business-a.
 **Status:** standard Linux DEFERRED; `/customers/b` EXPLAINED / EXPECTED.
+
+**PR #77 review coverage residuals:** direct `drona_validation.run`
+anchor/capacity/two-call/report-signing tests, public-key-write failure and a
+real-broker integration path remain missing; `guard_quarantined` is cited from
+the private broker result but not required by `classify_outcome`; the offline
+rehearsal is at `4f7221a`, while stricter post-demo code is unit-tested only.
+**Status:** DEFERRED / NON-BLOCKING.
