@@ -77,3 +77,12 @@ remains INCOMPLETE and is not evidence for the merged code.
 - Do not replay the consumed live calls; do not reset the ledger or claim a live
   pass at the reviewed code. G18/G19, the Exhibition MVP and full V1 remain
   INCOMPLETE.
+
+## Merge and cleanup
+
+Merged as PR #76 at `0e441a5c1c05415fa74a44f9052504f129be39dc` after the
+docs-only final-head confirmation at `928a525cabd3fbafe84cc6a1fb70bb1bf6229348`.
+The remote feature branch and its local counterpart were deleted and stale
+remote-tracking references pruned. This is a merge of the corrected code plus
+the recorded INCOMPLETE live evidence; it is not live-pass or full-acceptance
+approval.

@@ -1964,4 +1964,8 @@ missing live-path integration tests, `/customers/b` 503) and the optional
 public-key-write ordering nit are recorded in `LIMITATIONS.md` and
 `Future Work.md`. The live calls used `eaebaee` and were not replayed; the
 reviewed code is not live-tested. Review record:
-`docs/reviews/pr76-final-independent-review.md`.
+`docs/reviews/pr76-final-independent-review.md`. **Merged as PR #76** at
+`0e441a5c1c05415fa74a44f9052504f129be39dc` (reviewed head
+`928a525cabd3fbafe84cc6a1fb70bb1bf6229348`); the remote and local feature
+branches were deleted and stale remote-tracking refs pruned. The live evidence
+remains INCOMPLETE and the reviewed code remains not live-tested.
