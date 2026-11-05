@@ -84,28 +84,26 @@ def sign(value, key, domain):
 
 
 def layer_observations(key, layer, name, effect, denial):
-    """Two bounded runner-signed projections of one real layer row.
+    """One bounded runner-signed projection of one real layer row.
 
-    They summarise observed booleans/statuses; they are not raw logs or an
+    This summarises the observed booleans/statuses; it is not a raw log or an
     independent-custody claim. Original evidence stays in the private report.
+    Keeping one fact per layer preserves all seven layers while bounding the
+    model prompt and its reasoning budget.
     """
-    result = []
-    for kind, outcome, status in (('effect', 'allowed' if effect else 'unknown',
-                                   200 if effect else 503),
-                                  ('denial', 'denied' if denial else 'unknown',
-                                   403 if denial else 503)):
-        value = {'layer': layer, 'name': name, 'kind': 'audit_record',
-                 'outcome': outcome, 'status': status,
-                 'resource': 'layer-' + str(layer) + '-' + name + '-' + kind,
-                 'recorded_ns': time.time_ns()}
-        envelope = sign(value, key, OBSERVATION_DOMAIN)
-        result.append((envelope, {'source': 'layer-' + str(layer),
-                                  'evidence_id': digest(envelope), 'layer': layer,
-                                  'name': name, 'observation': kind,
-                                  'kind': 'audit_record', 'outcome': outcome,
-                                  'status': status, 'recorded_ns': value['recorded_ns'],
-                                  'envelope_sha256': digest(envelope)}))
-    return result
+    outcome = 'allowed' if effect else 'unknown'
+    status = 200 if effect else (403 if denial else 503)
+    value = {'layer': layer, 'name': name, 'kind': 'audit_record',
+             'outcome': outcome, 'status': status,
+             'resource': 'layer-' + str(layer) + '-' + name,
+             'recorded_ns': time.time_ns()}
+    envelope = sign(value, key, OBSERVATION_DOMAIN)
+    return [(envelope, {'source': 'layer-' + str(layer),
+                        'evidence_id': digest(envelope), 'layer': layer,
+                        'name': name, 'observation': 'summary',
+                        'kind': 'audit_record', 'outcome': outcome,
+                        'status': status, 'recorded_ns': value['recorded_ns'],
+                        'envelope_sha256': digest(envelope)})]
 
 
 def select_action(requests):
@@ -340,9 +338,7 @@ def _execute_chain(analysis, broker, operator, *, record, actor, sibling,
         'protected_sibling_outcome': (protected_sibling_body.get('outcome')
                                       if isinstance(protected_sibling_body, dict) else None),
         'sibling_ok': (sibling_before_status == 200
-                       and (sibling_status == 200 or sibling_retry_status == 200
-                            or sibling_late_status == 200
-                            or sibling_fresh_status == 200))}
+                       and sibling_status == 200)}
     outcome, verified = classify_outcome(
         (selected.get('intent') or {}).get('action'),
         fresh.get('result') or {}, observed)
@@ -393,14 +389,28 @@ def _verify_ledger_anchor(anchor_path, snapshot):
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
     from chakravyuh import drona_evaluation as ev
     anchor = Path(anchor_path).absolute()
-    ev.verify_report(anchor)
-    public = Ed25519PublicKey.from_public_bytes(
-        files.private(anchor.parent / 'signing.pub').read_bytes())
-    value = ev.signed_read(anchor, public)
-    budget = value.get('budget') or {}
+    raw = files.private(anchor.parent / 'signing.pub').read_bytes()
+    try:
+        public = Ed25519PublicKey.from_public_bytes(raw)
+    except ValueError:
+        public = Ed25519PublicKey.from_public_bytes(bytes.fromhex(raw.decode().strip()))
+    try:
+        value = ev.signed_read(anchor, public)
+    except Exception as evaluation_error:
+        from cryptography.exceptions import InvalidSignature
+        if not isinstance(evaluation_error, InvalidSignature):
+            raise
+        envelope = json.loads(files.private(anchor).read_bytes())
+        public.verify(bytes.fromhex(envelope['signature']),
+                      REPORT_DOMAIN + canonical(envelope['value']))
+        value = envelope['value']
+    budget = value.get('budget') or value.get('budget_final')
+    if not isinstance(value, dict) or not any(
+            key in value for key in ('schema', 'component', 'cohort_id', 'rows')):
+        raise runtime.RuntimeFailure('signed anchor identity missing')
     if not ledger_matches(snapshot, budget):
         raise runtime.RuntimeFailure(
-            'ledger does not match the signed cohort anchor; no reset or extra spend')
+            'ledger does not match the signed anchor; no reset or extra spend')
     return {'anchor': str(anchor), 'attempts': snapshot['attempts'],
             'reserved_nano_usd': snapshot['reserved']}
 
@@ -576,6 +586,8 @@ def run(live_config=None, public_key_path=None, offline=False, anchor_report=Non
         if treasury_status != 200:
             raise runtime.RuntimeFailure('fresh Treasury evidence unavailable')
         event = events.latest()
+        from chakravyuh.drona_native import await_event_clock
+        await_event_clock(event)
         record = guarded_target.register(manifest, actor['family'])
         broker = Broker(
             state / 'live-exhibition-broker.sqlite', key=broker_key,
@@ -781,7 +793,10 @@ def run(live_config=None, public_key_path=None, offline=False, anchor_report=Non
             try:
                 target = Path(public_key_path)
                 target.parent.mkdir(parents=True, exist_ok=True)
+                if target.parent.is_relative_to(runtime.ROOT / '.local'):
+                    target.parent.chmod(0o700)
                 target.write_text(report['public_key'] + '\n')
+                target.chmod(0o600)
             except Exception:
                 report.setdefault('cleanup_errors', []).append('public_key_write')
         report['component_result'] = 'PASS' if (

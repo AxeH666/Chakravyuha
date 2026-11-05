@@ -6,9 +6,9 @@ import tempfile
 import unittest
 
 from chakravyuh import runtime
-from chakravyuh.drona import DronaError
+from chakravyuh.drona import DronaError, decode
 from chakravyuh.drona_receipts import redacted_response, usage_record
-from chakravyuh.drona_transport import Budget
+from chakravyuh.drona_transport import Budget, MAX_RESPONSE_BYTES
 from tests.test_drona import fixture_config
 
 
@@ -33,6 +33,21 @@ class ReceiptTests(unittest.TestCase):
             self.assertEqual(r['body_utf8_redacted'], raw.decode(errors='replace'))
             self.assertEqual(r['received_body_bytes'], len(raw))
             self.assertEqual(r['utf8_lossless'], not raw.startswith(b'\xff'))
+
+    def test_response_json_larger_than_16k_uses_the_bounded_provider_bound(self):
+        raw = json.dumps({'padding': 'x' * 20000, 'choices': []}).encode()
+        with self.assertRaises(DronaError):
+            decode(raw)
+        self.assertEqual(decode(raw, MAX_RESPONSE_BYTES)['padding'][:1], 'x')
+
+    def test_response_larger_than_the_old_16k_read_cap_is_lossless(self):
+        key = 'synthetic-fixture-key-12345'
+        raw = json.dumps({'choices': [{'message': {
+            'content': 'safe', 'reasoning': 'r' * 20000}}]}).encode()
+        r = redacted_response(raw, key)
+        self.assertGreater(r['received_body_bytes'], 16384)
+        self.assertTrue(r['utf8_lossless'])
+        self.assertEqual(r['body_utf8_redacted'], raw.decode())
 
     def test_truncated_body_cannot_persist_an_unmatched_key_prefix(self):
         key = 'synthetic-fixture-key-12345'

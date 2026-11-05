@@ -62,6 +62,7 @@
   "private_report": ".local/drona/openrouter2/exhibition/run-1793876318.json",
   "private_report_sha256": "1786d6b724512dbfafcfcb5894edc613e7f15d5565ad2e46b901b149e1736c62",
   "public_key_sha256": "fb6d26f3dcf11f1e404dc962951a76a97eb47165967b7a641be7e5ae30faf88e",
+  "later_scoped_success": "docs/evidence/exhibition-live-drona-chain-final-2026-11-05.json (attempt 225; retaining this failed attempt 223 unchanged)",
   "verdicts": {
     "scoped_live_exhibition_chain": "INCOMPLETE",
     "G18": "INCOMPLETE",

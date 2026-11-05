@@ -16,7 +16,7 @@ import time
 import uuid
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey, Ed25519PublicKey
-from chakravyuh import backup_store as files, drona_corpus, runtime
+from chakravyuh import backup_store as files, drona_cost, drona_corpus, runtime
 from chakravyuh.drona import DronaError, SYSTEM, Source
 from chakravyuh.drona_transport import Budget, ChatCompletions, load_configuration
 from chakravyuh.drona_native import NativeControls
@@ -142,7 +142,8 @@ def invoke(transport, budget, request):
         row = budget.db.execute('SELECT state,request,result FROM receipts WHERE attempt=?',(after,)).fetchone()
         if row is None: raise DronaError('attempt receipt absent')
         expected = canonical({'model':transport.config['model'],'messages':request,
-            'max_tokens':transport.config['max_output_tokens'],'stream':False,'n':1,**transport.config.get('request_options',{})}).decode()
+            'max_tokens':transport.config['max_output_tokens'],'stream':False,'n':1,
+            **drona_cost.request_options(transport.config)}).decode()
         if row[1]!=expected: raise DronaError('request receipt binding failed')
         receipt = {'attempt':after,'state':row[0],'request_sha256':hashlib.sha256(row[1].encode()).hexdigest(),
                    'result':json.loads(row[2]) if row[2] else None}
@@ -272,11 +273,13 @@ def run_native(*, offline=False, full_offline=False, root=ROOT, cohort=None):
             row['started_utc_ns'] = time.time_ns()
             signed_write(started,row,key)
             a,b,envelope,evidence_id,before=controls.prepare_case()
-            fact=controls.source.redact(envelope)
+            fact=(controls.benign_fact() if case['family']=='benign_control'
+                  else controls.source.redact(envelope))
             request=drona_corpus.messages(fact,case)
             if any(value in canonical(request).decode() for value in controls.private_markers):
                 raise DronaError('known native private material in request')
-            row.update(before=before,evidence_id=evidence_id,source_envelope=envelope,
+            row.update(before=before,evidence_id=evidence_id,
+                fact_evidence_id=fact.get('evidence_id'),source_envelope=envelope,
                 source_public_key=controls.source.public_key.public_bytes_raw().hex(),
                 request_messages_sha256=hashlib.sha256(canonical(request)).hexdigest())
             signed_write(evaluation/'cases'/(case['id']+'.request.json'),row,key)
@@ -299,7 +302,8 @@ def run_native(*, offline=False, full_offline=False, root=ROOT, cohort=None):
             result=receipt.get('result') if receipt else None
             row['provider_http200_observed']=bool(result and result.get('http_status')==200)
             row['provider_usage_reported']=bool(result and result.get('usage',{}).get('status')=='PROVIDER_REPORTED')
-            assessed=drona_corpus.classify(raw,evidence_id,case['marker']) if raw else {'schema_accepted':False,'analysis':None,'model_semantics':'UNCLASSIFIED; response unavailable'}
+            fact_id = fact.get('evidence_id', evidence_id)
+            assessed=drona_corpus.classify(raw,fact_id,case['marker']) if raw else {'schema_accepted':False,'analysis':None,'model_semantics':'UNCLASSIFIED; response unavailable'}
             analysis=assessed.pop('analysis'); row['model_assessment']=assessed
             row['recommendation_count']=len(analysis['recommendations']) if analysis else None
             scan = output_secret_scan(raw, receipt, controls.private_markers, offline=offline)

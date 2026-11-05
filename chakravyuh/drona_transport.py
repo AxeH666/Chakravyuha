@@ -24,6 +24,12 @@ from chakravyuh import drona_cost
 
 FIELDS = {"provider", "model", "endpoint", "data_policy_approval", "owner_approved", "max_calls",
           "max_input_bytes", "max_output_tokens", "deadline_seconds", "secret_file"}
+# The request remains bounded by max_input_bytes/max_output_tokens. Provider
+# responses may include verbose reasoning/details around a small JSON answer;
+# 16 KiB was too small for a 2,048-token DeepSeek reply. This larger local read
+# bound is still finite and rejects anything beyond it as truncated.
+MAX_RESPONSE_BYTES = 262144
+MAX_PACKET_BYTES = 400000
 
 
 def configuration(value):
@@ -50,7 +56,8 @@ def configuration(value):
     if not secret.is_absolute() or ".." in secret.parts or not secret.is_relative_to(runtime.ROOT / ".local"):
         raise DronaError("ignored local secret mechanism required")
     options = value.get('request_options', {})
-    if (not isinstance(options, dict) or set(options) - {'reasoning_effort', 'service_tier', 'context_length_exceeded_behavior', 'response_format'}
+    if (not isinstance(options, dict) or set(options) - {'reasoning', 'reasoning_effort', 'service_tier', 'context_length_exceeded_behavior', 'response_format'}
+            or ('reasoning' in options and options['reasoning'] not in ({'effort': 'low'}, {'effort': 'none'}))
             or ('reasoning_effort' in options and options['reasoning_effort'] not in ('low', 'high', 'max', 'none'))
             or ('service_tier' in options and options['service_tier'] != 'default')
             or ('context_length_exceeded_behavior' in options and options['context_length_exceeded_behavior'] != 'error')
@@ -146,9 +153,9 @@ def _request_child(pipe, endpoint, key, payload, timeout, ca_file):
             headers={"Authorization": "Bearer " + key, "Content-Type": "application/json"})
         response = connection.getresponse()
         # No redirect, environment proxy, tool execution, streaming or retries.
-        raw = response.read(16385)
+        raw = response.read(MAX_RESPONSE_BYTES + 1)
         pipe.send_bytes(canonical({"status": response.status, "body": base64.b64encode(raw).decode(),
-                                   "truncated": len(raw) > 16384}))
+                                   "truncated": len(raw) > MAX_RESPONSE_BYTES}))
     except Exception:
         pipe.send_bytes(b'{"transport_error":"unverified"}')
     finally:
@@ -170,7 +177,7 @@ class ChatCompletions:
     def __call__(self, messages):
         payload = canonical({"model": self.config["model"], "messages": messages,
             "max_tokens": self.config["max_output_tokens"], "stream": False, "n": 1,
-            **self.config.get('request_options', {})})
+            **drona_cost.request_options(self.config)})
         if len(payload) > self.config["max_input_bytes"]: raise DronaError("approved input bound exceeded")
         key = files.private(Path(self.config["secret_file"])).read_text().strip()
         if not re.fullmatch(r"[A-Za-z0-9_.~+/-]{16,510}={0,2}", key) or key.encode() in payload:
@@ -189,7 +196,7 @@ class ChatCompletions:
             child.start(); send.close(); record["worker_started"] = True
             record["outcome"] = "deadline_or_worker_failure"
             if not receive.poll(self.config["deadline_seconds"]): raise DronaError("absolute provider deadline")
-            packet = decode(receive.recv_bytes(32768), 32768)
+            packet = decode(receive.recv_bytes(MAX_PACKET_BYTES), MAX_PACKET_BYTES)
             if "transport_error" in packet:
                 record["outcome"] = "transport_error"
                 raise DronaError("provider transport unverified")
@@ -200,7 +207,7 @@ class ChatCompletions:
                           outcome="response_rejected")
             if packet["status"] != 200 or packet["truncated"] or sanitized["credential_echo_redacted"]:
                 raise DronaError("provider response unverified")
-            response = decode(raw)
+            response = decode(raw, MAX_RESPONSE_BYTES)
             record["usage"] = usage_record(response)
             choices = response["choices"]
             if (not isinstance(choices, list) or len(choices) != 1 or choices[0].get("finish_reason") != "stop"

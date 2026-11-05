@@ -119,3 +119,65 @@ review fixes were not used for those consumed calls.
 - **Verdicts:** G18 INCOMPLETE; G19 INCOMPLETE; Exhibition MVP INCOMPLETE; full
   V1 INCOMPLETE. No retry, reset, new provider/model, or additional spend beyond
   the existing budget.
+
+## Follow-up branch `fix/drona-live-output-and-demo` — 5 November 2026
+
+**Failure analysis.** 52/54 schema-invalid cohort responses were provider bodies
+over the old 16 KiB local read/decode bound; two were over-length uncertainty
+fields. Eight benign replies recommended action because the benign control had
+the suspicious Treasury honeypot fact. The positive control was denied because
+the signed evidence timestamp was ~0.509 s ahead of broker wall time. The
+seven-layer `/customers/b` 503 is expected because `/customers/b` is a
+business-a customer route and business-a was stopped; the standalone positive
+control stops the controlled-agent sandbox, not business-a, so it is not
+comparable. The PR1 `/billing/b` legitimate workflow (service b) passes.
+
+**Corrections.** 262,144-byte response read and JSON decode (400,000-byte
+packet); bounded narrative/uncertainty/recommendation contract; harmless signed
+benign fact; bounded 2-second evidence-clock ordering wait (broker's 120-second
+freshness unchanged); OpenRouter `reasoning: {effort: none}` and eight layer
+facts (one per layer plus Treasury). The failed attempts 223/224 remain
+retained; no cohort or failed call was replayed.
+
+**Targeted live validation (PASS).** Attempts 221–222: benign zero
+recommendations; hostile schema-valid with one recommendation, usage reported,
+no truncation. Ledger 222 / $1.776 B. Evidence:
+`docs/evidence/drona-targeted-live-validation-2026-11-05.json`.
+
+**Final live demonstration (attempt 225, PASS).** Seven layers; live
+`analysis_only` recommendations `request_routing_review` and
+`quarantine_instance`; broker selected `quarantine_instance`; denial before
+approval; separate synthetic operator approval; native
+`AGENT_INSTANCE_TERMINATED` of the exact registered container; `/billing/b`
+sibling 200 before/after/fresh; `/customers/b` 503 retained; cleanup verified.
+Provider usage 1,042 prompt / 596 completion; no truncation; provider-reported
+cost $0.0005139. Ledger 225 attempts / **$1.8 reserved**, $0.121103196
+provider-reported, 55 unknown-cost attempts, no halt/pending; billing not
+verified. Report SHA-256
+`65dfefe1a6d497d560186a9b743f59d301a4f9dff0fa3cb53ef65d73ac91e6d8`.
+
+**Code hashes:** live evidence was produced at code `f8a0174`; the reviewed
+head `9400adb` adds stricter post-demo corrections (immediate sibling gate,
+conflicting-reasoning rejection, flat event-clock handling) and tests. The live
+call was not replayed. These are the reviewed-head code hashes:
+
+- `chakravyuh/drona_transport.py`: `3c2997c3d1360b7586a0e269dc87ce50ff80fe2c81e9d810abbd32bcce60c140`
+- `chakravyuh/drona_cost.py`: `47bfd815b474fa837ef60c959ac01d8363b068cc26b6a51e7366e15fcd702d92`
+- `chakravyuh/drona_native.py`: `17f0b8a951cf0ef70f443662d4f8975ebc74bb939af3fc1872e12feb2986ae0c`
+- `chakravyuh/drona_evaluation.py`: `f359aeb2758546314db17da2fb0115917a9d75cc9eca6973a5474dfd6ea4e018`
+- `chakravyuh/drona_validation.py`: `9d589124fbd0879a1638fa99a63de6042d62927bf2dc6556258976bed664790a`
+- `chakravyuh/exhibition_live.py`: `9063502eeba2e4ec57c959dce8f32d75e3d90cd5e47315816416acba333dd42f`
+- `tests/test_exhibition_live.py`: `db4dc7435731a82ba47496633061bba692a36d408019b54696b12a9e990ef65f`
+- `tests/test_drona_validation.py`: `fd709839959a574ad506047f0c30bd93d6829cbaf8f91034e3569948679ec66e`
+- `tests/test_drona_corpus.py`: `59a6e8bb474e069440f88eb72dd3d440af5e25a007458ac4504c763808c10d95`
+- `tests/test_drona_startup.py`: `f870e89c60068824c35130f33fc95296cf06faab54949fb11ae29dba19717767`
+- `tests/test_drona_cost.py`: `5a8da2aaa310bbc8a7b84b40368123920b3cbe44850d19f7aec33aaa3e639153`
+
+**Final tests:** 121 focused tests OK (including response-broker and
+response-verification) at `9400adb`. Live evidence remains from `f8a0174`; the
+strict post-demo corrections were unit-tested, not live-replayed. The live model
+selected local termination;
+`INTRUSION_NEUTRALIZED` remains the retained PR3 native/offline outcome. The
+scoped Exhibition MVP live chain is PASS; **G18/G19 and full V1 remain
+INCOMPLETE** because the 200-case cohort was not rerun (52 unknown scans, 51
+unknown adversarial usages, benign cohort gate/positive control failed).

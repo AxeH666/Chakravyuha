@@ -10,7 +10,7 @@ from unittest.mock import patch
 
 from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
-from chakravyuh import drona_evaluation as evaluation, drona_auth_recovery as recovery, drona_corpus, drona_setup, runtime
+from chakravyuh import drona_cost, drona_evaluation as evaluation, drona_auth_recovery as recovery, drona_corpus, drona_setup, runtime
 from chakravyuh.drona import DronaError
 from chakravyuh.drona_transport import Budget
 from chakravyuh.evidence import canonical
@@ -32,6 +32,10 @@ class FakeControls:
         return {}, {}, {'evidence_id': ident}, ident, {'unit_double': True}
 
     def redact(self, envelope): return envelope
+
+    def benign_fact(self):
+        return {'evidence_id': 'b' * 64, 'layer': 1, 'kind': 'audit_record',
+                'outcome': 'allowed', 'basis': 'synthetic benign control'}
 
     def protected_read(self, credential, scope): return {'status': 200, 'exact': True}
 
@@ -64,7 +68,7 @@ class FixtureTransport:
     def __call__(self, messages):
         request = {'model': self.config['model'], 'messages': messages,
                    'max_tokens': self.config['max_output_tokens'], 'stream': False, 'n': 1,
-                   **self.config.get('request_options', {})}
+                   **drona_cost.request_options(self.config)}
         attempt = self.budget.reserve(canonical(request))
         _fixture_call_started.set()
         _fixture_read_completed.wait(.25)

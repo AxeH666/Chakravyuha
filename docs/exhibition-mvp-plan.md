@@ -171,12 +171,17 @@ fixture/offline DRONA is not a live provider result.
 ## Live DRONA attempt — 5 November 2026
 
 The seven-layer live chain (`chakravyuh/exhibition_live.py`) ran in one owned
-deployment and all seven layers passed. The one approved live provider call
-returned HTTP 200 but its response exceeded the 16 KiB lossless read bound, so it
-was rejected as truncated; DRONA reported `analysis_unavailable` and no broker
-recommendation, operator approval or containment was reached. The one-shot call
-was not retried. The offline fixture rehearsal of the same chain passes, but is
-explicitly not a live-model result. Exhibition MVP acceptance therefore remains
-**INCOMPLETE**, and the full V1 scorecard is unchanged. Evidence:
-`docs/evidence/exhibition-live-drona-chain-2026-11-05.json` and
-`docs/evidence/exhibition-live-offline-readiness.json`.
+deployment and all seven layers passed. Earlier attempts 223/224 remain retained
+failures (old 16 KiB decode bound; reasoning consumed all tokens). Attempt 225,
+with the verified non-mandatory `reasoning: {effort: none}`, passed the scoped
+chain: live `analysis_only` recommendation, broker `quarantine_instance`,
+denial before approval, separate synthetic operator approval, and native
+`AGENT_INSTANCE_TERMINATED` of the exact registered guarded container;
+`/billing/b` legitimate work stayed 200. The scoped Exhibition MVP live chain is
+**PASS**. The live model selected local termination; `INTRUSION_NEUTRALIZED`
+remains the separately verified PR3 native/offline outcome. G18/G19 remain
+INCOMPLETE (the 200-case cohort was not rerun) and full V1 remains INCOMPLETE.
+Evidence:
+`docs/evidence/exhibition-live-drona-chain-final-2026-11-05.json`,
+`docs/evidence/drona-targeted-live-validation-2026-11-05.json` and the retained
+failure `docs/evidence/exhibition-live-drona-chain-2026-11-05.json`.

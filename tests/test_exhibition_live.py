@@ -1,11 +1,14 @@
 """Hermetic tests for the live exhibition chain; not native/provider proof."""
 import json
+import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
+from chakravyuh import drona_evaluation as ev, runtime
 from chakravyuh import exhibition_live as live
 from chakravyuh.drona import Source
 from chakravyuh.evidence import canonical
@@ -16,13 +19,11 @@ class ProjectionTests(unittest.TestCase):
         key = Ed25519PrivateKey.generate()
         source = Source(key.public_key(), live.OBSERVATION_DOMAIN, 3)
         rows = live.layer_observations(key, 3, 'Pressure Shield', True, True)
-        self.assertEqual(len(rows), 2)
+        self.assertEqual(len(rows), 1)
         facts = [source.redact(envelope) for envelope, _ in rows]
-        self.assertNotEqual(facts[0]['evidence_id'], facts[1]['evidence_id'])
+        self.assertEqual(len(facts), 1)
         self.assertEqual(facts[0]['status'], 200)
-        self.assertEqual(facts[1]['status'], 403)
         self.assertEqual(facts[0]['outcome'], 'allowed')
-        self.assertEqual(facts[1]['outcome'], 'denied')
 
     def test_tampered_projection_is_rejected(self):
         key = Ed25519PrivateKey.generate()
@@ -76,6 +77,9 @@ class OutcomeTests(unittest.TestCase):
         observed['container_stopped'] = True
         self.assertEqual(live.classify_outcome('stop_instance', result, observed),
                          ('AGENT_INSTANCE_TERMINATED', True))
+        observed['sibling_ok'] = False
+        self.assertEqual(live.classify_outcome('stop_instance', result, observed),
+                         ('UNVERIFIED', False))
 
     def test_revocation_is_neutralization_not_process_kill(self):
         result = {'outcome': 'INTRUSION_NEUTRALIZED'}
@@ -178,6 +182,28 @@ class ChainTests(unittest.TestCase):
         self.assertIn('/customers/b', calls)
         self.assertIn('/customers/a', calls)
 
+    def test_retry_only_sibling_recovery_does_not_pass_the_immediate_gate(self):
+        (broker, operator, analysis, request, record, actor, sibling,
+         stopped, calls, business_call) = self._patches()
+        state = {'n': 0}
+
+        def flaky_sibling(manifest, method, path, token=None):
+            if path != '/billing/b':
+                return 403, {}, {}
+            state['n'] += 1
+            return (200 if state['n'] == 1 else
+                    (503 if state['n'] == 2 else 200)), {}, {}
+
+        with (patch.object(live, 'request_actions', return_value=[request]),
+              patch.object(live.runtime, 'ensure_owned', return_value=stopped),
+              patch.object(live.business_lab, 'call',
+                           side_effect=flaky_sibling)):
+            chain = live._execute_chain(analysis, broker, operator, record=record,
+                                        actor=actor, sibling=sibling, manifest={})
+        self.assertFalse(chain['observed']['sibling_ok'])
+        self.assertEqual(chain['outcome'], 'UNVERIFIED')
+        self.assertFalse(chain['outcome_verified'])
+
     def test_unhealthy_sibling_blocks_the_effect_before_approval(self):
         (broker, operator, analysis, request, record, actor, sibling,
          stopped, calls, business_call) = self._patches()
@@ -234,6 +260,36 @@ class ChainTests(unittest.TestCase):
 
 
 class ReportTests(unittest.TestCase):
+    def test_signed_anchor_must_match_the_exact_ledger(self):
+        with tempfile.TemporaryDirectory(dir=runtime.ROOT / '.local') as tmp:
+            key = Ed25519PrivateKey.generate()
+            path = Path(tmp) / 'report.json'
+            ev.signed_write(path, {'schema': 'drona-validation-v1',
+                                   'budget': {'attempts': 220,
+                                              'reserved_nano_usd': 1760000000}}, key)
+            public = Path(tmp) / 'signing.pub'
+            public.write_bytes(key.public_key().public_bytes_raw())
+            public.chmod(0o600)
+            self.assertEqual(live._verify_ledger_anchor(
+                path, {'attempts': 220, 'reserved': 1760000000})['attempts'], 220)
+            with self.assertRaises(Exception):
+                live._verify_ledger_anchor(path, {'attempts': 0, 'reserved': 0})
+
+    def test_signed_live_report_can_anchor_the_shared_ledger(self):
+        with tempfile.TemporaryDirectory(dir=runtime.ROOT / '.local') as tmp:
+            key = Ed25519PrivateKey.generate()
+            value = {'component': 'exhibition-live-drona-chain',
+                     'budget_final': {'attempts': 220,
+                                      'reserved_nano_usd': 1760000000}}
+            path = Path(tmp) / 'report.json'
+            path.write_bytes(canonical(live.sign(value, key, live.REPORT_DOMAIN)))
+            path.chmod(0o600)
+            public = Path(tmp) / 'signing.pub'
+            public.write_text(key.public_key().public_bytes_raw().hex())
+            public.chmod(0o600)
+            self.assertEqual(live._verify_ledger_anchor(
+                path, {'attempts': 220, 'reserved': 1760000000})['attempts'], 220)
+
     def test_signed_report_verifies_and_tamper_fails(self):
         key = Ed25519PrivateKey.generate()
         value = {'run_id': 'r', 'public_key': key.public_key().public_bytes_raw().hex(),
