@@ -217,7 +217,7 @@ def _receipt_summary(budget, attempt):
 
 
 def _execute_chain(analysis, broker, operator, *, record, actor, sibling,
-                   manifest):
+                   manifest, registry=None, bootstrap=None):
     """Broker validation, pre-approval denial, separate approval, native check."""
     requests = request_actions(analysis, broker)
     for request in requests:
@@ -261,6 +261,16 @@ def _execute_chain(analysis, broker, operator, *, record, actor, sibling,
     time.sleep(3)
     sibling_late_status, sibling_late_body, _ = business_lab.call(
         manifest, 'GET', '/customers/b', token=sibling['token'])
+    sibling_fresh_status = sibling_fresh_outcome = None
+    if registry is not None and bootstrap is not None:
+        try:
+            fresh = registry.login(bootstrap['user-b'])
+            sibling_fresh_status, fresh_body, _ = business_lab.call(
+                manifest, 'GET', '/customers/b', token=fresh['token'])
+            sibling_fresh_outcome = (fresh_body.get('outcome')
+                                     if isinstance(fresh_body, dict) else None)
+        except Exception as error:
+            sibling_fresh_outcome = 'ERROR_' + type(error).__name__
     denied_status, _, _ = business_lab.call(
         manifest, 'GET', '/customers/a', token=actor['token'])
     observed = {
@@ -285,9 +295,12 @@ def _execute_chain(analysis, broker, operator, *, record, actor, sibling,
         'sibling_late_status': sibling_late_status,
         'sibling_late_outcome': (sibling_late_body.get('outcome')
                                  if isinstance(sibling_late_body, dict) else None),
+        'sibling_fresh_status': sibling_fresh_status,
+        'sibling_fresh_outcome': sibling_fresh_outcome,
         'sibling_ok': (sibling_before_status == 200
                        and (sibling_status == 200 or sibling_retry_status == 200
-                            or sibling_late_status == 200))}
+                            or sibling_late_status == 200
+                            or sibling_fresh_status == 200))}
     outcome, verified = classify_outcome(
         (selected.get('intent') or {}).get('action'),
         fresh.get('result') or {}, observed)
@@ -564,7 +577,8 @@ def run(live_config=None, public_key_path=None, offline=False):
                                   else 'FAIL')
 
         chain = _execute_chain(analysis, broker, operator, record=record,
-                               actor=actor, sibling=sibling, manifest=manifest)
+                               actor=actor, sibling=sibling, manifest=manifest,
+                               registry=registry, bootstrap=bootstrap)
         report['chain'] = chain
         if chain.get('observed') is not None:
             obs = chain['observed']
@@ -586,6 +600,8 @@ def run(live_config=None, public_key_path=None, offline=False):
                 'sibling_retry_outcome': obs.get('sibling_retry_outcome'),
                 'sibling_late_status': obs.get('sibling_late_status'),
                 'sibling_late_outcome': obs.get('sibling_late_outcome'),
+                'sibling_fresh_status': obs.get('sibling_fresh_status'),
+                'sibling_fresh_outcome': obs.get('sibling_fresh_outcome'),
                 'sibling_ok': obs.get('sibling_ok'),
                 'approval_authority': chain.get('approval_authority'),
                 'denial_before_approval': chain.get('denial_before_approval'),
