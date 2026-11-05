@@ -421,7 +421,7 @@ def run(live_config=None, public_key_path=None, offline=False):
         service.rotate(actor['family'], 'a')
         allowed_status, _, _ = business_lab.call(
             manifest, 'GET', '/customers/a', token=actor['token'])
-        cross_status, _ = business_lab.call(
+        cross_status, _, _ = business_lab.call(
             manifest, 'GET', '/customers/b', token=actor['token'])
         treasury_status, _ = service.treasury.request(
             actor['token'], 'GET', '/treasury/customers/a')
@@ -577,7 +577,7 @@ def run(live_config=None, public_key_path=None, offline=False):
                 fixture['instance']: {
                     kind: runtime.run('docker', kind, 'ls',
                                       '-aq' if kind == 'container' else '-q',
-                                      '--filter', 'io.chakravyuh.instance=' + fixture['instance']).split()
+                                      '--filter', 'label=io.chakravyuh.instance=' + fixture['instance']).split()
                     for kind in ('container', 'network')}
                 for fixture in fixtures}
             for project in candidates:
