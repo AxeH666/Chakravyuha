@@ -1,0 +1,56 @@
+{
+  "component": "exhibition-live-offline-readiness",
+  "component_result": "PASS",
+  "scope": "offline local fixture reply; zero provider calls; not live-model or V1 acceptance",
+  "source_revision": "eaebaee91a83616e2a9b114ddac9ffac4f5ae2bf",
+  "flow": "seven real layer effects/denials -> runner-signed bounded projections -> offline fixture analysis -> evidence-bound recommendation -> existing broker -> separate synthetic operator signature -> fresh native verification",
+  "seven_layers": "PASS",
+  "live_drona": "OFFLINE_FIXTURE",
+  "live_provider_calls": 0,
+  "denial_before_approval": true,
+  "approval_authority": "local-synthetic-operator-key; not a human approval",
+  "containment": {
+    "action": "stop_instance",
+    "broker_state": "verified",
+    "outcome": "AGENT_INSTANCE_TERMINATED",
+    "same_workload": true,
+    "container_stopped": true,
+    "protected_status": 403,
+    "legitimate_sibling_workflow": "/billing/b",
+    "sibling_before_after_fresh_status": [200, 200, 200],
+    "protected_customers_b_after_status": 503
+  },
+  "cleanup_verified": true,
+  "source_clean": true,
+  "source_unchanged": true,
+  "checks": {
+    "analysis_only": true,
+    "containment_verified": true,
+    "denial_before_approval": true,
+    "known_secret_output_zero": true,
+    "owned_fixtures_cleaned": true,
+    "separate_operator_approval": true,
+    "seven_layers_effect_and_denial": true,
+    "single_analysis_call": true,
+    "source_clean": true,
+    "source_unchanged": true
+  },
+  "private_report": ".local/drona/exhibition-live-offline11.json",
+  "private_report_sha256": "28d5c379ab6592222e0752f9fdf322fc57258e3cd9e4978abd36cc32111636e9",
+  "public_key_sha256": "65ffa351a430fbf376533b5930b70ec8ff07d981ba7bcfe8620c3a881de8fcbc",
+  "retained_failures": [
+    "The first rehearsal failed on a 2-tuple unpack of a 3-tuple business call; the correction is retained in git history.",
+    "Later rehearsals returned 503 on /customers/b after containment while /billing/b (the PR1 legitimate sibling workflow) stayed 200. The 503 is retained as an unresolved protected-resource-path observation, not hidden by the sibling pass.",
+    "A command-level 120 s timeout killed one rehearsal mid-run; its exact owned containers/networks were logged privately and removed, with no unrelated workload touched."
+  ],
+  "limitations": [
+    "The fixture recommendation is not a model response.",
+    "The seven layer facts are runner-signed bounded projections, not independently custodied raw evidence.",
+    "The operator signature is a local synthetic key, not a human approval.",
+    "Standard Linux, independent custody and the full locked V1 scorecard remain open.",
+    "G18/G19 and live exhibition acceptance remain INCOMPLETE."
+  ],
+  "g18": "INCOMPLETE",
+  "g19": "INCOMPLETE",
+  "exhibition_mvp": "INCOMPLETE"
+}
