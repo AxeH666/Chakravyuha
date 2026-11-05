@@ -1,11 +1,14 @@
 """R4 idle-leaf retirement under family pressure; native proof is separate."""
 import contextlib
+import io
+import json
 import threading
 import unittest
 from types import SimpleNamespace
 from unittest.mock import Mock
 
-from chakravyuh.credential_inventory import CredentialManager
+from chakravyuh.credential_inventory import CredentialManager, metadata_failures
+from chakravyuh.runtime import RuntimeFailure
 
 
 class Result:
@@ -22,6 +25,20 @@ class Registry:
 
 
 class CapacityTests(unittest.TestCase):
+    def test_metadata_diagnostics_identify_each_failure_without_values(self):
+        good = {'policies': ['policy'], 'num_uses': 0, 'renewable': False,
+                'explicit_max_ttl': 30, 'ttl': 29}
+        self.assertEqual(metadata_failures(200, {'data': good}, 'policy'), [])
+        for field, value in [('policies', ['private-policy']), ('num_uses', 1),
+                             ('renewable', True), ('explicit_max_ttl', 31),
+                             ('ttl', 0), ('ttl', 'private-value')]:
+            with self.subTest(field=field, value=value):
+                data = dict(good, **{field: value})
+                self.assertEqual(metadata_failures(200, {'data': data}, 'policy'), [field])
+        self.assertEqual(metadata_failures(503, {'data': good}, 'policy'), ['lookup_status'])
+        self.assertEqual(metadata_failures(200, None, 'policy'),
+                         ['policies', 'num_uses', 'renewable', 'explicit_max_ttl', 'ttl'])
+
     def manager(self, entries, states):
         manager = object.__new__(CredentialManager)
         manager.entries = entries
@@ -118,6 +135,16 @@ class CapacityTests(unittest.TestCase):
             self.assertEqual(len(manager.entries), 1)
             manager.release(operation)
         self.assertEqual(manager.retire.call_count, 129)
+        metadata['renewable'] = True
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            with self.assertRaises(RuntimeFailure):
+                manager.acquire(identity, 'invalid', 'customer_a', 'decrypt')
+        self.assertFalse(manager.ready)
+        self.assertEqual(json.loads(output.getvalue()), {'event': 'credential_metadata_validation_failed',
+                                                        'failed_predicates': ['renewable']})
+        with self.assertRaisesRegex(RuntimeFailure, 'credential recovery required'):
+            manager.acquire(identity, 'next', 'customer_a', 'decrypt')
 
 
 if __name__ == '__main__':

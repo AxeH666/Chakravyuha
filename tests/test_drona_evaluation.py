@@ -45,6 +45,7 @@ class FakeControls:
 
 
 def immediate_read(controls, credential, observation):
+    time.sleep(.002)
     observation.update(status=200, exact=True, started_monotonic_ns=time.monotonic_ns(),
                        finished_monotonic_ns=time.monotonic_ns())
 
@@ -59,15 +60,20 @@ class FixtureTransport:
                    'max_tokens': self.config['max_output_tokens'], 'stream': False, 'n': 1,
                    **self.config.get('request_options', {})}
         attempt = self.budget.reserve(canonical(request))
+        time.sleep(.005)
+        fact = json.loads(messages[1]['content'])['observations'][0]
+        content = canonical({'narrative': 'Synthetic hermetic test.', 'uncertainty': 'Not native proof.',
+                             'evidence_ids': [fact['evidence_id']], 'recommendations': []}).decode()
+        response = {'body_utf8_redacted':json.dumps({'choices':[{'message':{'content':content}}]}),
+                    'utf8_lossless':True}
         self.budget.finish(attempt, {'http_status': self.failure_status if self.fail else 200,
             'provider_response_received':True, 'worker_cleanup_verified':True, 'response_truncated':False,
+            'response': response,
             'usage': {'status': 'UNKNOWN'} if self.fail else
                 {'status': 'PROVIDER_REPORTED', 'prompt_tokens': 100, 'completion_tokens': 50,
                  'cached_tokens': 0, 'total_tokens': 150}})
         if self.fail: raise DronaError('synthetic unavailable provider')
-        fact = json.loads(messages[1]['content'])['observations'][0]
-        return canonical({'narrative': 'Synthetic hermetic test.', 'uncertainty': 'Not native proof.',
-                          'evidence_ids': [fact['evidence_id']], 'recommendations': []}).decode()
+        return content
 
 
 class RunnerTests(unittest.TestCase):
