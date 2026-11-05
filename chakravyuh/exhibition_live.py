@@ -576,6 +576,8 @@ def run(live_config=None, public_key_path=None, offline=False, anchor_report=Non
         if treasury_status != 200:
             raise runtime.RuntimeFailure('fresh Treasury evidence unavailable')
         event = events.latest()
+        from chakravyuh.drona_native import await_event_clock
+        await_event_clock(event)
         record = guarded_target.register(manifest, actor['family'])
         broker = Broker(
             state / 'live-exhibition-broker.sqlite', key=broker_key,

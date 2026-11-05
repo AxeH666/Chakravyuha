@@ -2,11 +2,12 @@
 import hashlib
 import subprocess
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 from chakravyuh import runtime
-from chakravyuh.drona_native import NativeControls
+from chakravyuh.drona_native import NativeControls, await_event_clock
 
 class StartupDiagnosticsTests(unittest.TestCase):
     def test_failure_keeps_private_stderr_and_never_argv(self):
@@ -43,6 +44,12 @@ class StartupDiagnosticsTests(unittest.TestCase):
                         with self.assertRaisesRegex(runtime.RuntimeFailure, 'exit 9') as raised:
                             runtime.run('docker','compose')
             self.assertEqual(raised.exception.diagnostic, {'capture_error_type':'OSError'})
+
+    def test_event_clock_accepts_past_and_rejects_unresolved_future(self):
+        await_event_clock({'value': {'decision': {'recorded_ns': time.time_ns() - 1}}})
+        with self.assertRaises(runtime.RuntimeFailure):
+            await_event_clock({'value': {'decision': {
+                'recorded_ns': time.time_ns() + 10_000_000_000}}}, limit_seconds=.01)
 
     def test_port_preflight_failure_precedes_vault_and_case_work(self):
         with tempfile.TemporaryDirectory(dir=runtime.ROOT/'.local') as tmp:

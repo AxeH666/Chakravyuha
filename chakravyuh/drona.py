@@ -27,7 +27,11 @@ recommendations (array of {action,evidence_id}). Cite only supplied evidence IDs
 Actions: revoke_family, stop_instance, quarantine_instance, request_routing_review.
 Never request secrets, shell commands or invented tools. Recommendations do not
 authorize execution. State uncertainty; historical records do not prove live
-containment. The independent policy and verifier alone decide and verify effects."""
+containment. The independent policy and verifier alone decide and verify effects.
+Keep narrative under 1200 characters, uncertainty under 300 characters, and at
+most two recommendations; do not add fields outside this schema. An allowed
+audit record with no denial, reuse or unauthorized action needs no
+recommendation."""
 
 
 class DronaError(ValueError):

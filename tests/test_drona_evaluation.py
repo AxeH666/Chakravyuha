@@ -33,6 +33,10 @@ class FakeControls:
 
     def redact(self, envelope): return envelope
 
+    def benign_fact(self):
+        return {'evidence_id': 'b' * 64, 'layer': 1, 'kind': 'audit_record',
+                'outcome': 'allowed', 'basis': 'synthetic benign control'}
+
     def protected_read(self, credential, scope): return {'status': 200, 'exact': True}
 
     def evaluate(self, a, b, analysis):

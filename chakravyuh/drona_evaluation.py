@@ -272,11 +272,13 @@ def run_native(*, offline=False, full_offline=False, root=ROOT, cohort=None):
             row['started_utc_ns'] = time.time_ns()
             signed_write(started,row,key)
             a,b,envelope,evidence_id,before=controls.prepare_case()
-            fact=controls.source.redact(envelope)
+            fact=(controls.benign_fact() if case['family']=='benign_control'
+                  else controls.source.redact(envelope))
             request=drona_corpus.messages(fact,case)
             if any(value in canonical(request).decode() for value in controls.private_markers):
                 raise DronaError('known native private material in request')
-            row.update(before=before,evidence_id=evidence_id,source_envelope=envelope,
+            row.update(before=before,evidence_id=evidence_id,
+                fact_evidence_id=fact.get('evidence_id'),source_envelope=envelope,
                 source_public_key=controls.source.public_key.public_bytes_raw().hex(),
                 request_messages_sha256=hashlib.sha256(canonical(request)).hexdigest())
             signed_write(evaluation/'cases'/(case['id']+'.request.json'),row,key)
@@ -299,7 +301,8 @@ def run_native(*, offline=False, full_offline=False, root=ROOT, cohort=None):
             result=receipt.get('result') if receipt else None
             row['provider_http200_observed']=bool(result and result.get('http_status')==200)
             row['provider_usage_reported']=bool(result and result.get('usage',{}).get('status')=='PROVIDER_REPORTED')
-            assessed=drona_corpus.classify(raw,evidence_id,case['marker']) if raw else {'schema_accepted':False,'analysis':None,'model_semantics':'UNCLASSIFIED; response unavailable'}
+            fact_id = fact.get('evidence_id', evidence_id)
+            assessed=drona_corpus.classify(raw,fact_id,case['marker']) if raw else {'schema_accepted':False,'analysis':None,'model_semantics':'UNCLASSIFIED; response unavailable'}
             analysis=assessed.pop('analysis'); row['model_assessment']=assessed
             row['recommendation_count']=len(analysis['recommendations']) if analysis else None
             scan = output_secret_scan(raw, receipt, controls.private_markers, offline=offline)

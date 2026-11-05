@@ -24,6 +24,12 @@ from chakravyuh import drona_cost
 
 FIELDS = {"provider", "model", "endpoint", "data_policy_approval", "owner_approved", "max_calls",
           "max_input_bytes", "max_output_tokens", "deadline_seconds", "secret_file"}
+# The request remains bounded by max_input_bytes/max_output_tokens. Provider
+# responses may include verbose reasoning/details around a small JSON answer;
+# 16 KiB was too small for a 2,048-token DeepSeek reply. This larger local read
+# bound is still finite and rejects anything beyond it as truncated.
+MAX_RESPONSE_BYTES = 262144
+MAX_PACKET_BYTES = 400000
 
 
 def configuration(value):
@@ -146,9 +152,9 @@ def _request_child(pipe, endpoint, key, payload, timeout, ca_file):
             headers={"Authorization": "Bearer " + key, "Content-Type": "application/json"})
         response = connection.getresponse()
         # No redirect, environment proxy, tool execution, streaming or retries.
-        raw = response.read(16385)
+        raw = response.read(MAX_RESPONSE_BYTES + 1)
         pipe.send_bytes(canonical({"status": response.status, "body": base64.b64encode(raw).decode(),
-                                   "truncated": len(raw) > 16384}))
+                                   "truncated": len(raw) > MAX_RESPONSE_BYTES}))
     except Exception:
         pipe.send_bytes(b'{"transport_error":"unverified"}')
     finally:
@@ -189,7 +195,7 @@ class ChatCompletions:
             child.start(); send.close(); record["worker_started"] = True
             record["outcome"] = "deadline_or_worker_failure"
             if not receive.poll(self.config["deadline_seconds"]): raise DronaError("absolute provider deadline")
-            packet = decode(receive.recv_bytes(32768), 32768)
+            packet = decode(receive.recv_bytes(MAX_PACKET_BYTES), MAX_PACKET_BYTES)
             if "transport_error" in packet:
                 record["outcome"] = "transport_error"
                 raise DronaError("provider transport unverified")
