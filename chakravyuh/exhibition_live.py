@@ -262,6 +262,7 @@ def _execute_chain(analysis, broker, operator, *, record, actor, sibling,
                               and state['Status'] == 'exited'),
         'runtime_status': state['Status'], 'runtime_pid': state['Pid'],
         'protected_denied': denied_status in (401, 403),
+        'protected_status': denied_status,
         'sibling_status': sibling_status, 'sibling_ok': sibling_status == 200}
     outcome, verified = classify_outcome(
         (selected.get('intent') or {}).get('action'),
@@ -523,6 +524,8 @@ def run(live_config=None, public_key_path=None, offline=False):
                 'container_stopped': obs.get('container_stopped'),
                 'container_running': obs.get('container_running'),
                 'protected_denied': obs.get('protected_denied'),
+                'protected_status': obs.get('protected_status'),
+                'sibling_status': obs.get('sibling_status'),
                 'sibling_ok': obs.get('sibling_ok'),
                 'approval_authority': chain.get('approval_authority'),
                 'denial_before_approval': chain.get('denial_before_approval'),
