@@ -25,8 +25,9 @@ def await_event_clock(envelope, limit_seconds=2.0):
     bounded local ordering wait prevents a transient negative age.
     """
     try:
-        recorded = envelope['value']['decision']['recorded_ns']
-    except (KeyError, TypeError):
+        value = envelope['value']
+        recorded = value.get('decision', value)['recorded_ns']
+    except (KeyError, TypeError, AttributeError):
         raise runtime.RuntimeFailure('signed evidence timestamp unavailable')
     if type(recorded) is not int or recorded <= 0:
         raise runtime.RuntimeFailure('signed evidence timestamp invalid')

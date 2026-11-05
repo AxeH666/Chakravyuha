@@ -1993,12 +1993,12 @@ reserved. Evidence: `docs/evidence/drona-targeted-live-validation-2026-11-05.jso
 
 The broker timestamp mismatch was corrected with a bounded 2-second
 `await_event_clock` ordering wait; the broker's 120-second freshness predicate
-and authorization are unchanged. The standalone native positive control passed
-`/customers/b` 200/exact after stop, showing that the path can survive
-containment; the seven-layer rehearsal still returned 503 on `/customers/b`
-while the PR1 `/billing/b` legitimate workflow stayed 200. The 503 remains a
-protected-path availability limitation, not a failure of the required sibling
-workflow.
+and authorization are unchanged. `/customers/b` is a business-a customer route
+(`business.py` maps `customer_b` to service a), so its 503 after business-a
+containment is expected collateral; the standalone positive control stops the
+controlled-agent sandbox, not business-a, and does not test that route. The PR1
+`/billing/b` legitimate workflow (service b) stayed 200. This is not a failure
+of the required sibling workflow.
 
 Two demonstration attempts failed and remain retained: attempt 223 exceeded the
 old decode bound (18,734-byte body); attempt 224, even with `effort: low`, spent
@@ -2020,4 +2020,10 @@ and 51 adversarial usages remain unknown; the benign cohort gate and positive
 control failed; the targeted validation and one demonstration do not replace
 the 200-case cohort. Full V1 remains INCOMPLETE (500-session requirement,
 standard Linux, independent custody and the full scorecard). The operator
-approval is a synthetic local key, not a human approval.
+approval is a synthetic local key, not a human approval. The derived
+`reasoning: {effort: none}` request option is bound by the exact durable request
+receipt and cost validation but is not attested by the ledger configuration
+fingerprint; a configuration containing both `reasoning_effort` and `reasoning`
+is rejected. The optional public-key write still occurs after the
+`owned_fixtures_cleaned` check (inherited PR76 residual); the report itself
+contains the public key.

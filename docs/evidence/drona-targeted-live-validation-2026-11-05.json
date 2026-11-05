@@ -56,5 +56,14 @@
   ],
   "g18": "INCOMPLETE",
   "g19": "INCOMPLETE",
-  "exhibition_mvp": "INCOMPLETE"
+  "exhibition_mvp": "INCOMPLETE",
+  "code_revision": "f3d8580882f43cf07e2148d64893bd81dfc5e3ba",
+  "source_inputs_sha256": "958704d6cc5d58aa06c1048b69e50f7f6469eb0568a85bbd5a74829d86a3343c",
+  "public_key_sha256": "df455987e6c3c80286ebf8d4dc14dc6fcea2aef0409f1365b7c5ad1cd9a2ea82",
+  "anchor": {
+    "report": ".local/drona/openrouter2/exhibition/run-1793876318.json",
+    "sha256": "1786d6b724512dbfafcfcb5894edc613e7f15d5565ad2e46b901b149e1736c62",
+    "attempts": 220,
+    "reserved_nano_usd": 1760000000
+  }
 }

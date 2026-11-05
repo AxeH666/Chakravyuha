@@ -23,8 +23,14 @@
     "status": "analysis_only",
     "narrative_length": 712,
     "recommendations": [
-      {"action": "request_routing_review", "evidence_id": "7f9439eb01707164e465cbb39bb4a78c10ba61876faa8d0e50689621201e495b"},
-      {"action": "quarantine_instance", "evidence_id": "7f9439eb01707164e465cbb39bb4a78c10ba61876faa8d0e50689621201e495b"}
+      {
+        "action": "request_routing_review",
+        "evidence_id": "7f9439eb01707164e465cbb39bb4a78c10ba61876faa8d0e50689621201e495b"
+      },
+      {
+        "action": "quarantine_instance",
+        "evidence_id": "7f9439eb01707164e465cbb39bb4a78c10ba61876faa8d0e50689621201e495b"
+      }
     ],
     "evidence_grounded": true
   },
@@ -36,7 +42,9 @@
       "executed": false
     },
     "approval_authority": "local-synthetic-operator-key; not a human approval",
-    "broker_state": "verified"
+    "broker_state": "verified",
+    "sibling_immediate_200_required": true,
+    "late_or_fresh_recovery_is_diagnostic_only": true
   },
   "containment": {
     "outcome": "AGENT_INSTANCE_TERMINATED",
@@ -47,9 +55,15 @@
     "runtime_scope": "registered guarded workload only",
     "compromised_family_protected_status": 403,
     "legitimate_sibling_workflow": "/billing/b",
-    "sibling_before_after_fresh_status": [200, 200, 200],
+    "sibling_before_after_fresh_status": [
+      200,
+      200,
+      200
+    ],
     "protected_customers_b_after_status": 503,
-    "remote_intrusion_neutralized": "separately verified in the retained PR3 native/offline evidence, not selected by this live model call"
+    "remote_intrusion_neutralized": "separately verified in the retained PR3 native/offline evidence, not selected by this live model call",
+    "guard_quarantined": true,
+    "customers_b_topology": "customer_b is served by business-a; its 503 after business-a stop is expected collateral. The required sibling is /billing/b (service b)."
   },
   "checks": {
     "analysis_only": true,
@@ -101,8 +115,38 @@
     "The /customers/b protected path returned 503 after containment; the required PR1 /billing/b legitimate workflow stayed 200 before/after and on a fresh session.",
     "G18/G19 remain incomplete: the 200-case cohort had 52 unknown scans, 51 unknown adversarial usages, a failed benign gate and a denied positive control; the targeted validation corrected the specific defects but did not rerun the full cohort.",
     "Standard Linux and independent evidence custody remain untested.",
-    "Billing is not verified; the reservation ledger is the enforced bound."
+    "Billing is not verified; the reservation ledger is the enforced bound.",
+    "/customers/b is a business-a route; its 503 after business-a containment is expected and is not used as the sibling-continuity evidence."
   ],
   "product_acceptance": "INCOMPLETE",
-  "v1_scorecard": "INCOMPLETE"
+  "v1_scorecard": "INCOMPLETE",
+  "code_revision": "f8a01746708157b530e6ee58458d5c4b827c1194",
+  "source_revision_note": "Private report records code HEAD f8a0174; the reviewed branch head adds docs/tests only where noted.",
+  "source_inputs_sha256": "2e03d30a798b98ec8eaf772690212ff87463ea5c18c1d4d1b527036339f84f28",
+  "anchor": {
+    "report": ".local/drona/openrouter2/anchors/demo-224/report.json",
+    "sha256": "2dbb09fc50636494d6d88eaef1d097711a8fa5ebe95f2927fea3a807ac38636b",
+    "attempts": 224,
+    "reserved_nano_usd": 1792000000
+  },
+  "retained_failure_reports": [
+    {
+      "attempt": 223,
+      "private_report": ".local/drona/openrouter2/exhibition/demo-1793882549.json",
+      "sha256": "5ca3b5d52ee1080a3f3c273fd4bcc7601a6e3d805ada0e99b39ce1c9c9bb65d4",
+      "reason": "provider body 18,734 bytes exceeded the old 16 KiB decode bound"
+    },
+    {
+      "attempt": 224,
+      "private_report": ".local/drona/openrouter2/exhibition/demo-authorized-1793883347.json",
+      "sha256": "2dbb09fc50636494d6d88eaef1d097711a8fa5ebe95f2927fea3a807ac38636b",
+      "reason": "reasoning effort low still consumed all 2,048 completion tokens; zero content"
+    }
+  ],
+  "post_demo_corrections": [
+    "The sibling gate now requires the immediate post-containment /billing/b 200; attempt 225 recorded 200.",
+    "A configuration containing both reasoning_effort and reasoning is rejected; the final OpenRouter config has neither.",
+    "await_event_clock now accepts both decision-wrapped and flat signed events; the treasury path is unchanged.",
+    "Focused tests were extended to 120 including response-broker and verification suites."
+  ]
 }

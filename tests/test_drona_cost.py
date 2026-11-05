@@ -39,6 +39,10 @@ class CostTests(unittest.TestCase):
         self.assertEqual(drona_cost.request_options(
             dict(self.config, provider='openrouter'))['reasoning'], {'effort': 'none'})
         self.assertNotIn('reasoning', drona_cost.request_options(self.config))
+        with self.assertRaises(DronaError):
+            drona_cost.request_options(dict(
+                self.config, provider='openrouter',
+                request_options={'reasoning_effort': 'low'}))
 
     def test_currency_cap_includes_unknown_and_failure_no_refund_reopen(self):
         b = self.open(); raw = payload(self.config)

@@ -338,9 +338,7 @@ def _execute_chain(analysis, broker, operator, *, record, actor, sibling,
         'protected_sibling_outcome': (protected_sibling_body.get('outcome')
                                       if isinstance(protected_sibling_body, dict) else None),
         'sibling_ok': (sibling_before_status == 200
-                       and (sibling_status == 200 or sibling_retry_status == 200
-                            or sibling_late_status == 200
-                            or sibling_fresh_status == 200))}
+                       and sibling_status == 200)}
     outcome, verified = classify_outcome(
         (selected.get('intent') or {}).get('action'),
         fresh.get('result') or {}, observed)

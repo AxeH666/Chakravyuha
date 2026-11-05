@@ -127,9 +127,10 @@ over the old 16 KiB local read/decode bound; two were over-length uncertainty
 fields. Eight benign replies recommended action because the benign control had
 the suspicious Treasury honeypot fact. The positive control was denied because
 the signed evidence timestamp was ~0.509 s ahead of broker wall time. The
-seven-layer `/customers/b` 503 is a protected-path availability issue; the
-standalone native positive control passes `/customers/b` after stop, and the PR1
-`/billing/b` legitimate workflow passes.
+seven-layer `/customers/b` 503 is expected because `/customers/b` is a
+business-a customer route and business-a was stopped; the standalone positive
+control stops the controlled-agent sandbox, not business-a, so it is not
+comparable. The PR1 `/billing/b` legitimate workflow (service b) passes.
 
 **Corrections.** 262,144-byte response read and JSON decode (400,000-byte
 packet); bounded narrative/uncertainty/recommendation contract; harmless signed
@@ -158,16 +159,18 @@ verified. Report SHA-256
 **Final code hashes (`f8a0174` + the committed test correction):**
 
 - `chakravyuh/drona_transport.py`: `3c2997c3d1360b7586a0e269dc87ce50ff80fe2c81e9d810abbd32bcce60c140`
-- `chakravyuh/drona_cost.py`: `d463975e92be8ef19a3cc75d9622137aab95a916525954a44e6bbf0503685732`
-- `chakravyuh/drona_native.py`: `03ddc81383417287ea59d6724393eea91d0a6916f1552e5e82e20ddca54518fe`
+- `chakravyuh/drona_cost.py`: `47bfd815b474fa837ef60c959ac01d8363b068cc26b6a51e7366e15fcd702d92`
+- `chakravyuh/drona_native.py`: `17f0b8a951cf0ef70f443662d4f8975ebc74bb939af3fc1872e12feb2986ae0c`
 - `chakravyuh/drona_evaluation.py`: `f359aeb2758546314db17da2fb0115917a9d75cc9eca6973a5474dfd6ea4e018`
 - `chakravyuh/drona_validation.py`: `9d589124fbd0879a1638fa99a63de6042d62927bf2dc6556258976bed664790a`
-- `chakravyuh/exhibition_live.py`: `006b908b304718355f0567348cb6ec5edc46e77cbe5c5bb036cc37c4099742e5`
-- `tests/test_exhibition_live.py`: `870876802520b09bc398f0d8f8503a07a8f52870c71033d7a34bcaa9e630c1c6`
+- `chakravyuh/exhibition_live.py`: `9063502eeba2e4ec57c959dce8f32d75e3d90cd5e47315816416acba333dd42f`
+- `tests/test_exhibition_live.py`: `db4dc7435731a82ba47496633061bba692a36d408019b54696b12a9e990ef65f`
 - `tests/test_drona_validation.py`: `fd709839959a574ad506047f0c30bd93d6829cbaf8f91034e3569948679ec66e`
 - `tests/test_drona_corpus.py`: `59a6e8bb474e069440f88eb72dd3d440af5e25a007458ac4504c763808c10d95`
+- `tests/test_drona_startup.py`: `f0877b8dc85673fd15751907aca64ad06fddf51cb6aa781e282f3dcc349281bf`
+- `tests/test_drona_cost.py`: `5a8da2aaa310bbc8a7b84b40368123920b3cbe44850d19f7aec33aaa3e639153`
 
-**Final tests:** 108 focused tests OK. Code at `f8a0174`; the docs/evidence
+**Final tests:** 120 focused tests OK (including response-broker and response-verification). Code at `f8a0174`; the docs/evidence
 commit follows. The live model selected local termination;
 `INTRUSION_NEUTRALIZED` remains the retained PR3 native/offline outcome. The
 scoped Exhibition MVP live chain is PASS; **G18/G19 and full V1 remain

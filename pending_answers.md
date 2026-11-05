@@ -33,7 +33,10 @@ failed demonstrations, one additional call with `reasoning: {effort: low}` and
 one with the verified non-mandatory `reasoning: {effort: none}`. The validation
 passed (benign zero recommendations; adversarial schema/usage). Demonstration
 attempts 223 and 224 remain retained failures (old decode bound; reasoning
-consumed all tokens). Attempt 225 **passed the scoped live seven-layer chain**:
+consumed all tokens). Attempt 223 was the first demonstration under the owner's
+original 5 November authorization of the complete demonstration; attempts 224
+and 225 were separately authorized as recorded above. Attempt 225 **passed the
+scoped live seven-layer chain**:
 live `analysis_only` recommendation, broker `quarantine_instance`,
 denial-before-approval, separate synthetic operator approval and native
 `AGENT_INSTANCE_TERMINATED` of the exact registered container; `/billing/b`

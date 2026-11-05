@@ -1985,8 +1985,10 @@ operator-authorized positive control was denied because the signed evidence
 timestamp was ~0.509 s later than the broker proposal timestamp; the
 family/principal/epoch/instance matched. `/customers/b` returned 503 after
 containment in the seven-layer rehearsal while the PR1 `/billing/b` legitimate
-workflow stayed 200; the standalone native positive control subsequently passed
-`/customers/b` 200/exact after stop.
+workflow stayed 200. `/customers/b` is a business-a customer route, so its 503
+is expected collateral after stopping business-a; the standalone positive
+control stops the controlled-agent sandbox, not business-a, and is not a test of
+that route.
 
 **Corrections.** The provider response read and JSON decode bounds are now
 262,144 bytes with a 400,000-byte packet bound. The DRONA output contract bounds

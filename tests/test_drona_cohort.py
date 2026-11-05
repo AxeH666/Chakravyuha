@@ -52,6 +52,7 @@ class CohortTests(unittest.TestCase):
         secret = self.root/'fireworks-api-key'; secret.write_text('synthetic-fixture-key-no-network'); secret.chmod(0o600)
         original = ev.approved_configuration(self.root)
         self.config = dict(original, provider='openrouter')
+        self.config.pop('request_options', None)
         for name, value in [('clean_source', lambda: None), ('inputs', lambda: {}),
                             ('approved_configuration', lambda root, **kw: self.config),
                             ('NativeControls', FakeControls), ('parallel_read', immediate_read),

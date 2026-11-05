@@ -77,6 +77,9 @@ class OutcomeTests(unittest.TestCase):
         observed['container_stopped'] = True
         self.assertEqual(live.classify_outcome('stop_instance', result, observed),
                          ('AGENT_INSTANCE_TERMINATED', True))
+        observed['sibling_ok'] = False
+        self.assertEqual(live.classify_outcome('stop_instance', result, observed),
+                         ('UNVERIFIED', False))
 
     def test_revocation_is_neutralization_not_process_kill(self):
         result = {'outcome': 'INTRUSION_NEUTRALIZED'}

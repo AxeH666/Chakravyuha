@@ -1626,12 +1626,14 @@ before portable behavior is claimed. **Status:** DEFERRED (no separate host).
 startup reports are signed locally under `.local`; independent storage and
 custody remain NOT TESTED. **Status:** DEFERRED (no independent destination).
 
-**Protected `/customers/b` 503 after containment:** the offline exhibition
-rehearsal retained a 503 on the protected path while the PR1 `/billing/b`
-legitimate workflow stayed 200. The cause is unresolved; it did not cause the
-live exhibition failure (which happened before containment), but it must be
-explained before a complete sibling-continuity claim. **Status:** BLOCKED /
-UNRESOLVED.
+**Protected `/customers/b` 503 after containment:** `/customers/b` is a
+business-a customer route (`business.py` maps customer_b to service a), so the
+503 is expected collateral after stopping business-a; the PR1 `/billing/b`
+legitimate sibling route (service b) stayed 200. The standalone positive control
+stops the controlled-agent sandbox, not business-a, and is not a test of that
+route. No exhibition requirement depends on `/customers/b`. **Status:**
+EXPLAINED / EXPECTED; no fix required for the scoped exhibition. A future
+business-a continuity test would need a different target design.
 
 ## PR #76 independent-review residuals — 5 November 2026
 
@@ -1669,8 +1671,8 @@ preserve the 225-attempt/$1.8 ledger and all failed reports; a fresh owner
 decision before any additional paid call; no reset or replay. **Status:**
 SCOPED EXHIBITION MVP PASS; G18/G19 INCOMPLETE / BLOCKED.
 
-**Standard Linux validation of the corrected live path and `/customers/b`
-503:** still NOT TESTED/unresolved. The standalone native positive control
-passed `/customers/b` after stop; the seven-layer rehearsal retained a 503 while
-the required PR1 `/billing/b` workflow stayed 200. **Status:** DEFERRED /
-UNRESOLVED.
+**Standard Linux validation of the corrected live path:** still NOT TESTED.
+`/customers/b` is a business-a route, so its 503 after business-a containment
+is expected; the PR1 `/billing/b` sibling route (service b) stayed 200. The
+standalone positive control stops the controlled-agent sandbox, not business-a.
+**Status:** standard Linux DEFERRED; `/customers/b` EXPLAINED / EXPECTED.

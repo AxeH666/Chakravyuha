@@ -45,11 +45,27 @@ class StartupDiagnosticsTests(unittest.TestCase):
                             runtime.run('docker','compose')
             self.assertEqual(raised.exception.diagnostic, {'capture_error_type':'OSError'})
 
-    def test_event_clock_accepts_past_and_rejects_unresolved_future(self):
+    def test_event_clock_accepts_past_small_future_and_rejects_unresolved(self):
         await_event_clock({'value': {'decision': {'recorded_ns': time.time_ns() - 1}}})
+        started = time.monotonic()
+        await_event_clock({'value': {'decision': {
+            'recorded_ns': time.time_ns() + 30_000_000}}}, limit_seconds=1)
+        self.assertGreaterEqual(time.monotonic(), started)
         with self.assertRaises(runtime.RuntimeFailure):
             await_event_clock({'value': {'decision': {
                 'recorded_ns': time.time_ns() + 10_000_000_000}}}, limit_seconds=.01)
+
+    def test_benign_fact_is_a_signed_harmless_observation(self):
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+        from chakravyuh.drona import Source
+        from chakravyuh.treasury import EVENT_DOMAIN
+        controls = NativeControls()
+        controls.source_key = Ed25519PrivateKey.generate()
+        controls.source = Source(controls.source_key.public_key(), EVENT_DOMAIN, 1)
+        fact = controls.benign_fact()
+        self.assertEqual(fact['kind'], 'audit_record')
+        self.assertEqual(fact['outcome'], 'allowed')
+        self.assertIsNone(fact.get('status'))
 
     def test_port_preflight_failure_precedes_vault_and_case_work(self):
         with tempfile.TemporaryDirectory(dir=runtime.ROOT/'.local') as tmp:

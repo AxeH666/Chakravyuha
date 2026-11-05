@@ -39,6 +39,8 @@ def request_options(config):
     """
     options = dict(config.get('request_options', {}))
     if config.get('provider') == 'openrouter':
+        if 'reasoning_effort' in options:
+            raise DronaError('conflicting reasoning options for OpenRouter')
         options.setdefault('reasoning', {'effort': 'none'})
     return options
 
