@@ -2,7 +2,7 @@
   "component": "exhibition-live-offline-readiness",
   "component_result": "PASS",
   "scope": "offline local fixture reply; zero provider calls; not live-model or V1 acceptance",
-  "source_revision": "56f559fd6b35ad66e85be05fee524e4805447e89",
+  "source_revision": "4f7221aceb00cd0f8c591896848d3cd1a8ed05f6",
   "flow": "seven real layer effects/denials -> runner-signed bounded projections -> offline fixture analysis -> evidence-bound recommendation -> existing broker -> separate synthetic operator signature -> fresh native verification",
   "seven_layers": "PASS",
   "live_drona": "OFFLINE_FIXTURE",
@@ -41,9 +41,9 @@
     "authorization_scope": true,
     "known_secret_output_complete": true
   },
-  "private_report": ".local/drona/exhibition-live-offline-final.json",
-  "private_report_sha256": "3e9d9cd0ff2a93e6be4ce45fe8b908cbec624465a5ccb3adfa808861acd9517b",
-  "public_key_sha256": "c0084bdca4d48d4d0f9792a0389f33585c859e918001febabd226a1146eb55ba",
+  "private_report": ".local/drona/exhibition-live-offline-final-head.json",
+  "private_report_sha256": "07420fa4697cf5eb2f74d5c7afe1a2cc72fc61edd9ee0cc52e83c911c260964d",
+  "public_key_sha256": "8b7e6d17797192102dde7624bac8aad50e2d9befeefe7e4192f2a1386c1d1e3f",
   "retained_failures": [
     "The first rehearsal failed on a 2-tuple unpack of a 3-tuple business call; the correction is retained in git history.",
     "Later rehearsals returned 503 on /customers/b after containment while /billing/b (the PR1 legitimate sibling workflow) stayed 200. The 503 is retained as an unresolved protected-resource-path observation, not hidden by the sibling pass.",
@@ -59,10 +59,17 @@
   "g18": "INCOMPLETE",
   "g19": "INCOMPLETE",
   "exhibition_mvp": "INCOMPLETE",
-  "earlier_rehearsal": {
-    "source_revision": "eaebaee91a83616e2a9b114ddac9ffac4f5ae2bf",
-    "report": ".local/drona/exhibition-live-offline11.json",
-    "report_sha256": "28d5c379ab6592222e0752f9fdf322fc57258e3cd9e4978abd36cc32111636e9",
-    "note": "passed before the independent-review corrections; retained as history"
-  }
+  "observations": 8,
+  "earlier_rehearsals": [
+    {
+      "source_revision": "56f559fd6b35ad66e85be05fee524e4805447e89",
+      "report": ".local/drona/exhibition-live-offline-final.json",
+      "report_sha256": "3e9d9cd0ff2a93e6be4ce45fe8b908cbec624465a5ccb3adfa808861acd9517b"
+    },
+    {
+      "source_revision": "24b307939af48b1574393b2b8115c50283e72490",
+      "report": ".local/drona/exhibition-live-offline-reasoning.json",
+      "report_sha256": "1d4b2adbe8c4f43c8e2c85474dc094caf3410e2192730510ddf87f29f700a070"
+    }
+  ]
 }
