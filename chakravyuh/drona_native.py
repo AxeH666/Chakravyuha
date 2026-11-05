@@ -26,7 +26,10 @@ class NativeControls:
     def start(self):
         suffix = uuid.uuid4().hex[:8]
         self.auth = resource_lab.bootstrap('chakravyuh-live-' + suffix); self.fixtures.append(self.auth)
-        resource_lab.prepare(self.auth); resource_lab.start(self.auth)
+        resource_lab.prepare(self.auth)
+        from chakravyuh import exhibition
+        exhibition._prime_database(self.auth)
+        resource_lab.start(self.auth)
         self.world = world_lab.bootstrap('chakravyuh-live-world-' + suffix); self.fixtures.append(self.world)
         world_descriptor = world_lab.create(self.world)
         self.managed = trap_lab.bootstrap('chakravyuh-live-agent-' + suffix); self.fixtures.append(self.managed)
