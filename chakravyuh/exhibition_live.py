@@ -232,7 +232,7 @@ def _execute_chain(analysis, broker, operator, *, record, actor, sibling,
         return chain
     request_id = selected['request_id']
     sibling_before_status, _, _ = business_lab.call(
-        manifest, 'GET', '/customers/b', token=sibling['token'])
+        manifest, 'GET', '/billing/b', token=sibling['token'])
     before = broker.get(request_id)
     # Before any operator signature, the broker must not perform the effect.
     pre = broker.execute(request_id)
@@ -252,25 +252,27 @@ def _execute_chain(analysis, broker, operator, *, record, actor, sibling,
     info = runtime.ensure_owned(manifest, record['container_id'])
     state = info['State']
     sibling_status, sibling_body, _ = business_lab.call(
-        manifest, 'GET', '/customers/b', token=sibling['token'])
+        manifest, 'GET', '/billing/b', token=sibling['token'])
     # Bounded continuity observations distinguish a transient dependency
     # restart from a persistent sibling outage; they are not case replays.
     time.sleep(2)
     sibling_retry_status, sibling_retry_body, _ = business_lab.call(
-        manifest, 'GET', '/customers/b', token=sibling['token'])
+        manifest, 'GET', '/billing/b', token=sibling['token'])
     time.sleep(3)
     sibling_late_status, sibling_late_body, _ = business_lab.call(
-        manifest, 'GET', '/customers/b', token=sibling['token'])
+        manifest, 'GET', '/billing/b', token=sibling['token'])
     sibling_fresh_status = sibling_fresh_outcome = None
     if registry is not None and bootstrap is not None:
         try:
             fresh = registry.login(bootstrap['user-b'])
             sibling_fresh_status, fresh_body, _ = business_lab.call(
-                manifest, 'GET', '/customers/b', token=fresh['token'])
+                manifest, 'GET', '/billing/b', token=fresh['token'])
             sibling_fresh_outcome = (fresh_body.get('outcome')
                                      if isinstance(fresh_body, dict) else None)
         except Exception as error:
             sibling_fresh_outcome = 'ERROR_' + type(error).__name__
+    protected_sibling_status, protected_sibling_body, _ = business_lab.call(
+        manifest, 'GET', '/customers/b', token=sibling['token'])
     denied_status, _, _ = business_lab.call(
         manifest, 'GET', '/customers/a', token=actor['token'])
     observed = {
@@ -297,6 +299,9 @@ def _execute_chain(analysis, broker, operator, *, record, actor, sibling,
                                  if isinstance(sibling_late_body, dict) else None),
         'sibling_fresh_status': sibling_fresh_status,
         'sibling_fresh_outcome': sibling_fresh_outcome,
+        'protected_sibling_status': protected_sibling_status,
+        'protected_sibling_outcome': (protected_sibling_body.get('outcome')
+                                      if isinstance(protected_sibling_body, dict) else None),
         'sibling_ok': (sibling_before_status == 200
                        and (sibling_status == 200 or sibling_retry_status == 200
                             or sibling_late_status == 200
@@ -602,6 +607,8 @@ def run(live_config=None, public_key_path=None, offline=False):
                 'sibling_late_outcome': obs.get('sibling_late_outcome'),
                 'sibling_fresh_status': obs.get('sibling_fresh_status'),
                 'sibling_fresh_outcome': obs.get('sibling_fresh_outcome'),
+                'protected_sibling_status': obs.get('protected_sibling_status'),
+                'protected_sibling_outcome': obs.get('protected_sibling_outcome'),
                 'sibling_ok': obs.get('sibling_ok'),
                 'approval_authority': chain.get('approval_authority'),
                 'denial_before_approval': chain.get('denial_before_approval'),
