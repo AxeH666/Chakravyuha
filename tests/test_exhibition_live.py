@@ -151,6 +151,24 @@ class ChainTests(unittest.TestCase):
                 live._execute_chain(analysis, broker, operator, record=record,
                                     actor=actor, sibling=sibling, manifest={})
 
+    def test_fresh_sibling_login_is_not_persisted_as_the_result(self):
+        (broker, operator, analysis, request, record, actor, sibling,
+         stopped, calls, business_call) = self._patches()
+        class Registry:
+            def login(self, token):
+                return {'token': 'fresh-sibling-token-never-persisted',
+                        'family': 'f' * 32}
+        with (patch.object(live, 'request_actions', return_value=[request]),
+              patch.object(live.runtime, 'ensure_owned', return_value=stopped),
+              patch.object(live.business_lab, 'call', side_effect=business_call)):
+            chain = live._execute_chain(analysis, broker, operator, record=record,
+                                        actor=actor, sibling=sibling, manifest={},
+                                        registry=Registry(),
+                                        bootstrap={'user-b': 'bootstrap'})
+        self.assertNotIn('fresh-sibling-token-never-persisted',
+                         canonical(chain).decode())
+        self.assertEqual(chain['result']['state'], 'verified')
+
     def test_no_actionable_recommendation_has_no_effect(self):
         broker = self.Broker()
         with patch.object(live, 'request_actions', return_value=[]):

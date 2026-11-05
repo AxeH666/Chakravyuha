@@ -264,9 +264,9 @@ def _execute_chain(analysis, broker, operator, *, record, actor, sibling,
     sibling_fresh_status = sibling_fresh_outcome = None
     if registry is not None and bootstrap is not None:
         try:
-            fresh = registry.login(bootstrap['user-b'])
+            fresh_sibling = registry.login(bootstrap['user-b'])
             sibling_fresh_status, fresh_body, _ = business_lab.call(
-                manifest, 'GET', '/billing/b', token=fresh['token'])
+                manifest, 'GET', '/billing/b', token=fresh_sibling['token'])
             sibling_fresh_outcome = (fresh_body.get('outcome')
                                      if isinstance(fresh_body, dict) else None)
         except Exception as error:
