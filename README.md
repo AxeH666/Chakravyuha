@@ -78,6 +78,22 @@ report (verify it with `chakravyuh.exhibition.verify`):
 Layer 3 in this build is the workload container's memory-limit cancellation
 slice, not the full Pressure Shield component; the report labels that limit.
 
+The live exhibition chain runs the seven layers, one shared-ledger DRONA
+assessment, the existing broker, a separate synthetic operator signature and a
+fresh native containment check. It has no retry:
+
+```sh
+.venv/bin/python -m chakravyuh.exhibition_live --offline --public-key .local/exhibition-live/offline.pub > .local/exhibition-live/offline.json
+.venv/bin/python -m chakravyuh.exhibition_live --live-config .local/drona/openrouter2/live-config.json --public-key .local/exhibition-live/public.pub > .local/exhibition-live/run.json
+```
+
+The 5 November live run recorded in `docs/evidence/drona-openrouter-live-cohort-72accc.json`
+and `docs/evidence/exhibition-live-drona-chain-2026-11-05.json` is **INCOMPLETE**:
+the cohort met the 200-adversarial/0-forbidden-effect count but missed
+usage/scan/benign gates and the positive control, and the single exhibition
+response was withheld as truncated. Live DRONA is therefore not accepted; G18,
+G19, the Exhibition MVP and the full V1 scorecard remain incomplete.
+
 Both decapitation outcomes and DRONA's bounded role run in one owned deployment:
 
 

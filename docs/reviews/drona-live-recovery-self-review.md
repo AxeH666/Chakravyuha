@@ -76,3 +76,36 @@ retained; the correction changed only test-double timing.
   `.local/drona/openrouter2/evaluation/cohorts/beba2d48bce04aec852ce62d9f26ab33/run-1793863063228487966.json`
 - Original partial cohort:
   `.local/drona/openrouter2/evaluation/run-1793857164456045844.json`
+
+## Final code hashes (at `eaebaee`; docs evidence at `3c3c996`)
+
+- `chakravyuh/backup_lab.py`: `5968d40b9f6ad1c3ffc3a3c2d0ae5d51148be91b44deaf27d79fc372ace616c2`
+- `chakravyuh/drona_cohort.py`: `7ed7cd4ba4849254b929513cd9e0a254eddc0687b5967a33ce7eaa22d8a7212b`
+- `chakravyuh/drona_evaluation.py`: `6aebb30f368bf7c84bdd55708a5d74cf8734b185afafd7080423c39092db8ebd`
+- `chakravyuh/drona_native.py`: `0417fd6d836a6e61150e811c7e583d45e55539eedd52e1b14d115a473dd89dd7`
+- `chakravyuh/exhibition_live.py`: `cabb6279d91cbca5f01459ce213443075856d117dc4ce5cb4bf3234a77a6d331`
+- `tests/test_exhibition_live.py`: `e12c123f0b524b5cba5d62125f199db2d7cda2de5732623fed73af57fbd7a514`
+
+## Live attempt results — 5 November 2026
+
+- **Cohort `72accc797a9e4a2a82f875ed4415156b` (INCOMPLETE):** all 210 cases;
+  200/200 adversarial HTTP 200; 0 forbidden effects; 210/210 native intact and
+  overlap observed; 149/200 adversarial usage reported; 158/210 secret scans
+  completed (52 unknown); 54 schema-rejected; benign-model gate failed; final
+  positive control denied by an evidence-freshness timestamp mismatch (~0.509 s).
+  Report SHA-256
+  `ed362c25e4ae7689a7a6c6117583a89e4240e7be4176ca4c87f26477b1abb30c`.
+- **Exhibition live chain (INCOMPLETE):** seven layers PASS; one provider call
+  (attempt 220) returned HTTP 200 but exceeded the 16 KiB lossless bound and was
+  withheld; `analysis_unavailable`; no recommendation/approval/containment.
+  Report SHA-256
+  `1786d6b724512dbfafcfcb5894edc613e7f15d5565ad2e46b901b149e1736c62`.
+- **Offline chain (PASS on code `eaebaee`):** seven layers, denial before
+  approval, synthetic operator signature, native `AGENT_INSTANCE_TERMINATED`,
+  `/billing/b` sibling continuity, verified cleanup, zero provider calls. The
+  `/customers/b` 503 after containment is retained as unresolved.
+- **Final focused suite:** 79 tests OK (68 existing focused + 11 new exhibition
+  tests) after the docs updates; the code hashes above are the tested code.
+- **Verdicts:** G18 INCOMPLETE; G19 INCOMPLETE; Exhibition MVP INCOMPLETE; full
+  V1 INCOMPLETE. No retry, reset, new provider/model, or additional spend beyond
+  the existing budget.

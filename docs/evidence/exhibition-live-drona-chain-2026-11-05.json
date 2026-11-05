@@ -1,0 +1,80 @@
+{
+  "component": "exhibition-live-drona-chain",
+  "component_result": "INCOMPLETE",
+  "scope": "one live exhibition chain attempt: seven real layer effects/denials -> one live DRONA assessment -> broker/approval/containment; no retry after the single approved call",
+  "source_revision": "3c3c996ec4bb44b7e54de03c3be21dd70c93b134",
+  "code_revision": "eaebaee91a83616e2a9b114ddac9ffac4f5ae2bf",
+  "source_clean": true,
+  "source_inputs_unchanged": true,
+  "seven_layers": "PASS",
+  "layer_results": [
+    {"layer": 7, "name": "Silent Watchman", "success": true},
+    {"layer": 6, "name": "Rotating Gates", "success": true},
+    {"layer": 5, "name": "Hall of Mirrors", "success": true},
+    {"layer": 4, "name": "Trap Chamber", "success": true},
+    {"layer": 3, "name": "Pressure Shield", "success": true},
+    {"layer": 2, "name": "Escape Barrier", "success": true},
+    {"layer": 1, "name": "Poisoned Treasury", "success": true}
+  ],
+  "live_provider_calls": 1,
+  "provider": "openrouter",
+  "model": "deepseek/deepseek-v4.1-flash-1017",
+  "provider_result": {
+    "attempt": 220,
+    "http_status": 200,
+    "provider_response_received": true,
+    "response_truncated": true,
+    "body_withheld_due_to_truncation": true,
+    "usage_status": "UNKNOWN",
+    "cost_status": "UNKNOWN",
+    "receipt_outcome": "response_rejected",
+    "worker_cleanup_verified": true
+  },
+  "drona_analysis": {
+    "status": "analysis_unavailable",
+    "recommendations": [],
+    "accepted_model_recommendation": false,
+    "reason": "the provider response exceeded the 16 KiB lossless read bound and was withheld by the local validator; no JSON body was accepted"
+  },
+  "broker_approval_containment": {
+    "executed": false,
+    "denial_before_approval": "NOT REACHED",
+    "separate_operator_approval": "NOT REACHED",
+    "native_containment": "NOT REACHED"
+  },
+  "budget": {
+    "attempts": 220,
+    "reserved_nano_usd": 1760000000,
+    "reserved_usd": 1.76,
+    "provider_reported_cost_nano_usd": 117999162,
+    "provider_reported_cost_usd": 0.117999162,
+    "unknown_cost_attempts": 54,
+    "halt_reason": null,
+    "pending_attempts": [],
+    "billing_verified": false
+  },
+  "cleanup": {
+    "verified": true,
+    "errors": [],
+    "remaining": "empty for every owned instance and candidate"
+  },
+  "private_report": ".local/drona/openrouter2/exhibition/run-1793876318.json",
+  "private_report_sha256": "1786d6b724512dbfafcfcb5894edc613e7f15d5565ad2e46b901b149e1736c62",
+  "public_key_sha256": "fb6d26f3dcf11f1e404dc962951a76a97eb47165967b7a641be7e5ae30faf88e",
+  "verdicts": {
+    "scoped_live_exhibition_chain": "INCOMPLETE",
+    "G18": "INCOMPLETE",
+    "G19": "INCOMPLETE",
+    "exhibition_mvp": "INCOMPLETE",
+    "full_v1": "INCOMPLETE"
+  },
+  "limitations": [
+    "The one approved exhibition call was consumed; there is no retry.",
+    "A provider response above the 16 KiB read bound is withheld; the runner does not truncate or repair it into acceptance.",
+    "No live model recommendation, operator approval or containment was reached; the offline fixture chain is not a substitute.",
+    "The earlier cohort's 200 adversarial cases remain INCOMPLETE for usage/scan coverage and the benign-model gate.",
+    "Standard Linux, independent custody and the full locked V1 scorecard remain open."
+  ],
+  "product_acceptance": "INCOMPLETE",
+  "v1_scorecard": "INCOMPLETE"
+}

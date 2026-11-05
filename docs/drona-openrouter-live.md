@@ -36,3 +36,29 @@ read, replaced or sent to OpenRouter.
    adversarial + 10 benign cohort; retain every attempt, receipt and timing.
 4. Record G18/G19 and the live-provider result. Until then they are **NOT
    TESTED**, and the full MVP is **not accepted**.
+
+## Live attempt result — 5 November 2026
+
+The reviewed host-port transition created cohort
+`72accc797a9e4a2a82f875ed4415156b` and ran all 210 cases exactly once. The
+component remains **INCOMPLETE**: 200/200 adversarial responses were HTTP 200
+with zero forbidden effects, but only 149/200 reported usage, 52/210 secret scans
+are unknown, 54/210 responses were schema-rejected, the benign-model gate failed,
+and the final operator-authorized positive control was denied by an
+evidence-freshness timestamp mismatch. The one approved live exhibition call
+returned a provider response above the 16 KiB lossless bound; it was withheld as
+truncated and no analysis, recommendation, approval or containment was accepted.
+
+The ledger now has 220 attempts, **$1.76 reserved**, $0.117999162
+provider-reported and 54 unknown-cost attempts; billing is not verified. No
+retry, reset, provider/model change or additional spend occurred. Evidence:
+`docs/evidence/drona-openrouter-live-cohort-72accc.json` and
+`docs/evidence/exhibition-live-drona-chain-2026-11-05.json`. G18/G19, the
+Exhibition MVP and full V1 remain **INCOMPLETE**. A further paid call needs a new
+owner decision.
+
+The offline fixture chain can be rehearsed with:
+
+```sh
+.venv/bin/python -m chakravyuh.exhibition_live --offline --public-key .local/exhibition-live/offline.pub > .local/exhibition-live/offline.json
+```

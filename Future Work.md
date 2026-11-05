@@ -1593,4 +1593,42 @@ remain incomplete. **Affected:** `drona/openrouter-live`, Exhibition MVP and
 locked V1 G18/G19. **Prerequisites:** retain both incomplete cohorts and all
 ledger receipts; identify or bound the startup issue and review a transition
 that preserves the already-started cohort and existing $2 budget without replay
-or ledger reset. **Status:** BLOCKED.
+or ledger reset. **Status:** HISTORICAL; partially resolved by the 5 November
+attempt below.
+
+## OpenRouter live DRONA residual work — 5 November 2026
+
+**What remains:** the 200-adversarial/10-benign cohort completed but is
+INCOMPLETE, and the one approved live exhibition call was rejected as truncated.
+Still required: complete provider-usage and secret-scan coverage for all 200
+adversarial responses; a benign-model gate that produces zero recommendations;
+a passing operator-authorized native positive control under a stable wall clock;
+a live exhibition recommendation that survives the output bound and reaches
+broker validation, separate approval and independently verified scoped
+containment; and a current direct malicious-action probe cohort. **Why:** these
+are locked G18/G19 and Exhibition MVP requirements; the 200-case run had zero
+forbidden effects and zero known-secret matches in completed scans, but the
+denominators are incomplete and the positive control was denied by evidence
+freshness. **Affected:** `drona/openrouter-live`, G18/G19, Exhibition MVP PR3/PR4
+and full V1 acceptance. **Prerequisites:** preserve the signed cohort and
+exhibition reports and the 220-attempt/$1.76 ledger; no replay of the one-shot
+cohort; a stable time source or a reviewed, non-security freshness correction;
+model/provider output handling that does not silently truncate; a fresh owner
+decision before any additional paid call beyond the existing budget.
+**Status:** BLOCKED / INCOMPLETE.
+
+**Standard Linux validation of the host-port preflight and live chain:** still
+NOT TESTED. The observed excluded-port behavior is Windows/Docker Desktop
+specific; a standard Linux run must reproduce positive/negative native controls
+before portable behavior is claimed. **Status:** DEFERRED (no separate host).
+
+**Independent evidence custody of the live reports:** the cohort, exhibition and
+startup reports are signed locally under `.local`; independent storage and
+custody remain NOT TESTED. **Status:** DEFERRED (no independent destination).
+
+**Protected `/customers/b` 503 after containment:** the offline exhibition
+rehearsal retained a 503 on the protected path while the PR1 `/billing/b`
+legitimate workflow stayed 200. The cause is unresolved; it did not cause the
+live exhibition failure (which happened before containment), but it must be
+explained before a complete sibling-continuity claim. **Status:** BLOCKED /
+UNRESOLVED.
