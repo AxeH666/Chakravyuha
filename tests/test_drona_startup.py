@@ -47,6 +47,7 @@ class StartupDiagnosticsTests(unittest.TestCase):
 
     def test_event_clock_accepts_past_small_future_and_rejects_unresolved(self):
         await_event_clock({'value': {'decision': {'recorded_ns': time.time_ns() - 1}}})
+        await_event_clock({'value': {'recorded_ns': time.time_ns() - 1}})
         started = time.monotonic()
         await_event_clock({'value': {'decision': {
             'recorded_ns': time.time_ns() + 30_000_000}}}, limit_seconds=1)

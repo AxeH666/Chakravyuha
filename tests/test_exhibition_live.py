@@ -182,6 +182,28 @@ class ChainTests(unittest.TestCase):
         self.assertIn('/customers/b', calls)
         self.assertIn('/customers/a', calls)
 
+    def test_retry_only_sibling_recovery_does_not_pass_the_immediate_gate(self):
+        (broker, operator, analysis, request, record, actor, sibling,
+         stopped, calls, business_call) = self._patches()
+        state = {'n': 0}
+
+        def flaky_sibling(manifest, method, path, token=None):
+            if path != '/billing/b':
+                return 403, {}, {}
+            state['n'] += 1
+            return (200 if state['n'] == 1 else
+                    (503 if state['n'] == 2 else 200)), {}, {}
+
+        with (patch.object(live, 'request_actions', return_value=[request]),
+              patch.object(live.runtime, 'ensure_owned', return_value=stopped),
+              patch.object(live.business_lab, 'call',
+                           side_effect=flaky_sibling)):
+            chain = live._execute_chain(analysis, broker, operator, record=record,
+                                        actor=actor, sibling=sibling, manifest={})
+        self.assertFalse(chain['observed']['sibling_ok'])
+        self.assertEqual(chain['outcome'], 'UNVERIFIED')
+        self.assertFalse(chain['outcome_verified'])
+
     def test_unhealthy_sibling_blocks_the_effect_before_approval(self):
         (broker, operator, analysis, request, record, actor, sibling,
          stopped, calls, business_call) = self._patches()

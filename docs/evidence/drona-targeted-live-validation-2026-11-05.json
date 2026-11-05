@@ -65,5 +65,6 @@
     "sha256": "1786d6b724512dbfafcfcb5894edc613e7f15d5565ad2e46b901b149e1736c62",
     "attempts": 220,
     "reserved_nano_usd": 1760000000
-  }
+  },
+  "source_inputs_sha256_definition": "sha256(canonical(source_inputs map from the private signed report)); this is the f3d8580 validation-code hash."
 }

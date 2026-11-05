@@ -2036,5 +2036,5 @@ retained PR3 native/offline outcome. **G18 and G19 remain INCOMPLETE**: the
 unknown, the benign cohort gate and positive control failed, and the targeted
 validation and one demo do not replace the 200-case cohort. **Full V1 remains
 INCOMPLETE** (500-session requirement, standard Linux, independent custody and
-the full scorecard). No further paid call was made beyond the two authorizations
-recorded in `pending_answers.md`.
+the full scorecard). No further paid call was made beyond the recorded original
+and separate authorizations in `pending_answers.md`.

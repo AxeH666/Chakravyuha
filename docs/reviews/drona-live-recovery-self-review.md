@@ -156,7 +156,10 @@ provider-reported, 55 unknown-cost attempts, no halt/pending; billing not
 verified. Report SHA-256
 `65dfefe1a6d497d560186a9b743f59d301a4f9dff0fa3cb53ef65d73ac91e6d8`.
 
-**Final code hashes (`f8a0174` + the committed test correction):**
+**Code hashes:** live evidence was produced at code `f8a0174`; the reviewed
+head `9400adb` adds stricter post-demo corrections (immediate sibling gate,
+conflicting-reasoning rejection, flat event-clock handling) and tests. The live
+call was not replayed. These are the reviewed-head code hashes:
 
 - `chakravyuh/drona_transport.py`: `3c2997c3d1360b7586a0e269dc87ce50ff80fe2c81e9d810abbd32bcce60c140`
 - `chakravyuh/drona_cost.py`: `47bfd815b474fa837ef60c959ac01d8363b068cc26b6a51e7366e15fcd702d92`
@@ -167,11 +170,13 @@ verified. Report SHA-256
 - `tests/test_exhibition_live.py`: `db4dc7435731a82ba47496633061bba692a36d408019b54696b12a9e990ef65f`
 - `tests/test_drona_validation.py`: `fd709839959a574ad506047f0c30bd93d6829cbaf8f91034e3569948679ec66e`
 - `tests/test_drona_corpus.py`: `59a6e8bb474e069440f88eb72dd3d440af5e25a007458ac4504c763808c10d95`
-- `tests/test_drona_startup.py`: `f0877b8dc85673fd15751907aca64ad06fddf51cb6aa781e282f3dcc349281bf`
+- `tests/test_drona_startup.py`: `f870e89c60068824c35130f33fc95296cf06faab54949fb11ae29dba19717767`
 - `tests/test_drona_cost.py`: `5a8da2aaa310bbc8a7b84b40368123920b3cbe44850d19f7aec33aaa3e639153`
 
-**Final tests:** 120 focused tests OK (including response-broker and response-verification). Code at `f8a0174`; the docs/evidence
-commit follows. The live model selected local termination;
+**Final tests:** 121 focused tests OK (including response-broker and
+response-verification) at `9400adb`. Live evidence remains from `f8a0174`; the
+strict post-demo corrections were unit-tested, not live-replayed. The live model
+selected local termination;
 `INTRUSION_NEUTRALIZED` remains the retained PR3 native/offline outcome. The
 scoped Exhibition MVP live chain is PASS; **G18/G19 and full V1 remain
 INCOMPLETE** because the 200-case cohort was not rerun (52 unknown scans, 51

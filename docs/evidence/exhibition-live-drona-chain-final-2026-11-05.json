@@ -63,7 +63,8 @@
     "protected_customers_b_after_status": 503,
     "remote_intrusion_neutralized": "separately verified in the retained PR3 native/offline evidence, not selected by this live model call",
     "guard_quarantined": true,
-    "customers_b_topology": "customer_b is served by business-a; its 503 after business-a stop is expected collateral. The required sibling is /billing/b (service b)."
+    "customers_b_topology": "customer_b is served by business-a; its 503 after business-a stop is expected collateral. The required sibling is /billing/b (service b).",
+    "guard_quarantined_source": "private chain.result.result.guard_quarantined; broker verified"
   },
   "checks": {
     "analysis_only": true,
@@ -121,7 +122,7 @@
   "product_acceptance": "INCOMPLETE",
   "v1_scorecard": "INCOMPLETE",
   "code_revision": "f8a01746708157b530e6ee58458d5c4b827c1194",
-  "source_revision_note": "Private report records code HEAD f8a0174; the reviewed branch head adds docs/tests only where noted.",
+  "source_revision_note": "Private report records code HEAD f8a0174; the reviewed head adds post-demo stricter production corrections (immediate sibling gate, conflicting reasoning rejection, flat event-clock handling) and tests; the live call was not rerun.",
   "source_inputs_sha256": "2e03d30a798b98ec8eaf772690212ff87463ea5c18c1d4d1b527036339f84f28",
   "anchor": {
     "report": ".local/drona/openrouter2/anchors/demo-224/report.json",
@@ -147,6 +148,7 @@
     "The sibling gate now requires the immediate post-containment /billing/b 200; attempt 225 recorded 200.",
     "A configuration containing both reasoning_effort and reasoning is rejected; the final OpenRouter config has neither.",
     "await_event_clock now accepts both decision-wrapped and flat signed events; the treasury path is unchanged.",
-    "Focused tests were extended to 120 including response-broker and verification suites."
-  ]
+    "Focused tests were extended to 121 including response-broker and verification suites."
+  ],
+  "source_inputs_sha256_definition": "sha256(canonical(source_inputs map from the private signed report)); this is the f8a0174 code-input hash, not the reviewed docs/test head."
 }
