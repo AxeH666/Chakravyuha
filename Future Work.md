@@ -1777,3 +1777,15 @@ the existing Sarvam ledger/config, and no reset/replay of prior attempts.
 **Status:** NOT TESTED / DEFERRED. No paid call is authorized. The corrected
 source is ready for one bounded attempt; do not force containment or treat the
 offline fixture as live evidence.
+
+## Independent reviewer credit exhaustion — 9 November 2026
+
+**What remains:** independent review of any code change after PR #81 by the
+designated reviewer route. **Why:** two reviewer attempts failed before content
+with a provider credit/`max_tokens` limit, so the docs-only delta `cbf83b9` was
+verified documentation-only by a separate read-only agent and a mechanical diff
+instead of the designated reviewer. **Affected:** the review gate for later
+components; PR #81's code head `30462c1` was already reviewed and approved.
+**Prerequisites:** restore OpenRouter credits for the reviewer model or obtain an
+explicit owner decision designating a replacement independent reviewer/model and
+its independence basis. **Status:** BLOCKED (external provider credit limit).
