@@ -65,7 +65,10 @@ class G17EvidenceTests(unittest.TestCase):
             for name in g17_evidence.MANDATORY:
                 self.assertEqual(row["evidence_fields"][name]["state"], "observed", name)
             for name, reason in g17_evidence.OPTIONAL_REASONS.items():
-                self.assertEqual(row["evidence_fields"][name], {"state": "not_applicable", "reason": reason})
+                if name == "policy_verdict" and row["trial_id"] == "denied-cross-scope-user-a-customer-b":
+                    self.assertEqual(row["evidence_fields"][name]["state"], "observed")
+                else:
+                    self.assertEqual(row["evidence_fields"][name], {"state": "not_applicable", "reason": reason})
             self.assertTrue(row["native_signature_verified"])
             self.assertTrue(row["internally_consistent"])
 
@@ -108,6 +111,30 @@ class G17EvidenceTests(unittest.TestCase):
             g17_evidence._row(self.report, observation, trial_id="x", source="1" * 40,
                               environment="test", signature_verified=True, indexed={})
 
+    def test_denied_action_records_policy_verdict(self):
+        rows = {row["trial_id"]: row for row in self.cohort()["rows"]}
+        denied = rows["denied-cross-scope-user-a-customer-b"]["evidence_fields"]["policy_verdict"]
+        self.assertEqual(denied["state"], "observed")
+        self.assertEqual(denied["details"]["decision"], "denied")
+        allowed = rows["allowed-read-user-a-customer-a"]["evidence_fields"]["policy_verdict"]
+        self.assertEqual(allowed["state"], "not_applicable")
+
+    def test_private_artifacts_reproduce_committed_evidence(self):
+        base = Path(__file__).resolve().parents[1] / ".local" / "chakravyuh-company-d7d3914c"
+        report_path, bundle_path = base / "business-report.json", base / "business-bundle.json"
+        if not (report_path.exists() and bundle_path.exists()):
+            self.skipTest("private historical artifacts absent")
+        report = json.loads(report_path.read_text())
+        bundle = json.loads(bundle_path.read_text())
+        cohort = g17_evidence.build_cohort(report, bundle, report["signing_public_key_hex"],
+                                           source="126562905a669515611ac3e64270899abf9a4afa",
+                                           environment="wsl2-docker-desktop")
+        result = g17_evidence.evaluate(cohort)
+        self.assertEqual(result["calculation_status"], "PASS")
+        self.assertEqual(result["statistics"]["complete"], 4)
+        self.assertEqual(cohort["bundle_integrity"], "VERIFIED")
+        self.assertEqual(cohort["bundle_coverage"], "OBSERVED_RECORDS_ONLY")
+
     def test_committed_reconciliation_evidence_is_complete(self):
         path = Path(__file__).resolve().parents[1] / "docs" / "evidence" / "g17-component-reconciliation-2026-11-09.json"
         value = json.loads(path.read_text())
@@ -122,6 +149,8 @@ class G17EvidenceTests(unittest.TestCase):
             self.assertEqual(set(row["field_states"]), contract_fields)
             for name in g17_evidence.MANDATORY:
                 self.assertEqual(row["field_states"][name], "observed", name)
+            if row["trial_id"] == "denied-cross-scope-user-a-customer-b":
+                self.assertEqual(row["field_states"]["policy_verdict"], "observed")
             self.assertTrue(row["native_signature_verified"])
             self.assertTrue(row["internally_consistent"])
 

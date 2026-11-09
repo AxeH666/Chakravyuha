@@ -639,3 +639,21 @@ is confounded by the 4096-token truncation.
 attempt or halt. The authorization is consumed; no further paid call is
 authorized. A high-budget follow-up requires a new explicit owner
 authorization.
+
+## PA-27 — Docker daemon image-pull failure and possible restart, 9 November 2026
+
+**Question:** The local Docker daemon can no longer pull pinned base images
+(`docker pull` and `docker info` hang; no local images remain), so a fresh native
+business probe at current `main` cannot run. May the owner approve a controlled
+Docker Desktop/daemon restart if a restart is needed to restore image pulls?
+
+**Why it is needed:** a fresh native G17 run at current `main` requires a
+working image-pull path. AGENTS.md requires separate owner approval for a daemon
+restart that could affect unrelated workloads.
+
+**Safe to proceed meanwhile:** the G17 component reconciliation uses a historical
+native report at `126562905` whose business-probe sources are byte-identical at
+current `main`; it is clearly labelled and does not close the full gate. Offline
+tests and documentation can continue.
+
+**Answer:** pending. No daemon restart was attempted.

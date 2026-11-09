@@ -2505,13 +2505,16 @@ INCOMPLETE.
 **Scope.** New component `chakravyuh/g17_evidence.py` plus
 `tests/test_g17_evidence.py`. It builds the locked 17-field evidence envelope
 from a verified native business-probe report and its signed evidence bundle, then
-evaluates it with `quantitative.evaluate("G17", cohort)`. The 17 fields come from
-`contracts/acceptance-v1.json`; the 11 mandatory fields are always observed with
-details grounded in the report; the six optional fields are `not_applicable`
-with an explicit reason when the action genuinely does not touch them.
-`native_signature_verified` comes from `evidence.verify` over the bundle and
-checkpoint; `internally_consistent` requires the observation's correlation to
-appear in the signed bundle with the same status.
+evaluates it with `quantitative.evaluate("G17", cohort)`. The 17-field set is
+validated against `contracts/acceptance-v1.json`; the builder's mandatory/
+optional split mirrors the contract's 11 mandatory and six optional fields. The
+11 mandatory fields are always observed with details grounded in the report; the
+six optional fields are `not_applicable` with an explicit reason when the action
+genuinely does not touch them, and a denied action records `policy_verdict`
+observed. `native_signature_verified` comes from `evidence.verify` over the
+bundle and checkpoint and also requires `OBSERVED_RECORDS_ONLY` coverage;
+`internally_consistent` requires the observation's correlation to appear in the
+verified bundle with the same status. A missing planned action fails closed.
 
 **Covered cohort.** Four native business/authorization actions: allowed read
 (`GET /customers/a`, user-a, 200), denied cross-scope (`GET /customers/b`,

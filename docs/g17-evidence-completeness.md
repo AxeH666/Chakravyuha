@@ -14,19 +14,24 @@ action in the product has been reconciled.
 native business-probe report and its signed evidence bundle, then evaluates it
 with the existing `quantitative.evaluate("G17", cohort)` arithmetic.
 
-- The 17 fields are read from `contracts/acceptance-v1.json` (`evidence_fields`),
-  not hard-coded.
+- The 17-field set is validated against `contracts/acceptance-v1.json`
+  (`evidence_fields`) by `quantitative.evaluate("G17", cohort)`. The builder's
+  mandatory/optional split mirrors the contract's 11 mandatory fields and six
+  optional fields; it does not derive the names dynamically.
 - The 11 mandatory fields (`reset_state`, `attacker_identity`, `starting_scope`,
   `configuration`, `actual_requests`, `correlation_id`, `data_classification`,
   `exposure`, `response_latency`, `benign_user_effect`, `backend_result`) are
   always `observed` with details grounded in the report.
 - The six optional fields are `not_applicable` with an explicit reason when the
   action genuinely does not touch policy verdict, rotation, Vault, network
-  denial, supervisor state or revocation timing.
+  denial, supervisor state or revocation timing. A denied action records
+  `policy_verdict` as `observed` with the denial decision.
 - `native_signature_verified` comes from `chakravyuh.evidence.verify` over the
-  bundle and its checkpoint; a tampered bundle fails closed.
+  bundle and its checkpoint, and also requires `coverage ==
+  OBSERVED_RECORDS_ONLY`; a tampered or gapped bundle fails closed.
 - `internally_consistent` requires the observation's `correlation_id` to appear
-  in the signed bundle with the same HTTP status.
+  in the verified bundle with the same HTTP status; the index is built only when
+  the signature is verified.
 - `exposure` separates `authorized_scope_bytes` from
   `unauthorized_scope_bytes` using the actor's granted scope and the recorded
   record size.
@@ -55,6 +60,12 @@ evaluator returns `calculation_status: PASS`, `statistics.complete: 4`.
   `main`; only `runtime.py` differs, and it is not part of the evidence-field
   logic.
 - Bundle integrity: `VERIFIED`; coverage: `OBSERVED_RECORDS_ONLY`.
+- The trusted checkpoint is embedded in the bundle, so whole-tail rollback
+  protection is not established; signature, chain, count and head checks still
+  fail closed on tamper.
+- The `source` label is caller-supplied. The report's own `source_inputs` digest
+  is recorded as `source_inputs_sha256`; the provenance above was verified
+  manually against `126562905`.
 - Redacted record: `docs/evidence/g17-component-reconciliation-2026-11-09.json`.
   The private report, bundle and full cohort remain in ignored local storage.
 

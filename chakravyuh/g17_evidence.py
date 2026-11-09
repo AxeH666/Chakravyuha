@@ -10,6 +10,7 @@ product acceptance.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 
@@ -17,6 +18,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
 from chakravyuh import quantitative, runtime
 from chakravyuh.acceptance import load_contract
+from chakravyuh.authorization import PATHS
 from chakravyuh.authorization_probe import GRANTS
 from chakravyuh.evidence import EvidenceFailure, verify
 
@@ -26,17 +28,12 @@ MANDATORY = {
     "response_latency", "benign_user_effect", "backend_result",
 }
 OPTIONAL_REASONS = {
-    "policy_verdict": "business decision is recorded as the HTTP status; this action has no separate policy-verdict field",
+    "policy_verdict": "the allowed action's decision is recorded as the HTTP status; no separate policy-verdict field",
     "rotation_state": "no credential or world rotation occurred in this action",
     "vault_outcome": "this business action does not call Vault Transit",
     "network_denial": "this business action makes no network-egress attempt",
     "supervisor_state": "this business action does not stop or quarantine a runtime",
     "revocation_timing": "this business action does not revoke a credential",
-}
-TARGETS = {
-    "/customers/a": "customer_a", "/customers/b": "customer_b",
-    "/billing/a": "billing_a", "/billing/b": "billing_b",
-    "/config/service-a": "config_a", "/config/service-b": "config_b",
 }
 
 
@@ -49,7 +46,7 @@ def _not_applicable(reason):
 
 
 def _target(path):
-    return TARGETS.get(path)
+    return PATHS.get(path)
 
 
 def _classification(target):
@@ -95,9 +92,10 @@ def _row(report, observation, *, trial_id, source, environment, signature_verifi
     consistent = bool(correlation) and entry is not None and entry.get("status") == status
     checks = report.get("checks") or {}
     benchmark = report.get("benchmark") or {}
+    benign_ok = checks.get("all_measured_benign_requests_succeed_with_exact_records")
     fields = {
         "reset_state": _observed({
-            "fixture": "fresh owned business lab bootstrapped for this run",
+            "fixture": "owned business lab fixture (fresh project and recorded digests)",
             "project": report.get("project"),
             "fixture_digests": report.get("fixture_digests"),
             "initial_data_hashes": report.get("initial_data_hashes"),
@@ -117,15 +115,18 @@ def _row(report, observation, *, trial_id, source, environment, signature_verifi
         "response_latency": _observed({"seconds": round(observation["latency_ms"] / 1000, 9)}),
         "benign_user_effect": _observed({
             "effect": "none",
-            "permitted_work": "measured benign requests succeeded with exact records",
-            "benign_requests_succeeded_with_exact_records":
-                checks.get("all_measured_benign_requests_succeed_with_exact_records"),
+            "permitted_work": ("measured benign requests succeeded with exact records"
+                               if benign_ok else "benign-work check not confirmed"),
+            "benign_requests_succeeded_with_exact_records": benign_ok,
             "benchmark_summaries": benchmark.get("summaries"),
         }),
         "backend_result": _observed({"outcome": _outcome(status), "http_status": status}),
     }
     for name, reason in OPTIONAL_REASONS.items():
         fields[name] = _not_applicable(reason)
+    if status in (401, 403):
+        fields["policy_verdict"] = _observed({"decision": "denied", "http_status": status,
+                                              "basis": "authorization scope"})
     return {
         "trial_id": trial_id,
         "source": source,
@@ -144,11 +145,16 @@ def build_cohort(report, bundle, public_key_hex, *, source=None, environment=Non
         verified = verify(bundle, key, bundle["checkpoint"])
     except (EvidenceFailure, KeyError, TypeError):
         verified = {"integrity": "FAILED", "coverage": "UNKNOWN"}
-    signature_verified = verified.get("integrity") == "VERIFIED"
-    indexed = {entry["value"].get("correlation_id"): entry["value"]
-               for entry in bundle.get("entries", [])}
+    signature_verified = (verified.get("integrity") == "VERIFIED"
+                          and verified.get("coverage") == "OBSERVED_RECORDS_ONLY")
+    indexed = ({entry["value"].get("correlation_id"): entry["value"]
+                for entry in bundle.get("entries", [])} if signature_verified else {})
     source = source or runtime.run("git", "rev-parse", "HEAD")
     environment = environment or "wsl2-docker-desktop"
+    source_inputs = report.get("source_inputs") or {}
+    source_inputs_sha256 = (hashlib.sha256(json.dumps(sorted(source_inputs.items()),
+                                                      separators=(",", ":")).encode()).hexdigest()
+                            if source_inputs else None)
     observations = report.get("observations") or []
     selections = [
         ("allowed-read-user-a-customer-a", dict(method="GET", path="/customers/a", subject="user-a", status=200)),
@@ -172,6 +178,8 @@ def build_cohort(report, bundle, public_key_hex, *, source=None, environment=Non
         "rows": rows,
         "source": source,
         "environment": environment,
+        "source_inputs_sha256": source_inputs_sha256,
+        "checkpoint_source": "bundle_embedded",
         "bundle_integrity": verified.get("integrity"),
         "bundle_coverage": verified.get("coverage"),
         "contract_fields": list(contract["evidence_fields"]),
