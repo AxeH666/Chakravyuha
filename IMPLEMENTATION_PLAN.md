@@ -2146,3 +2146,15 @@ The clean-source rehearsal and final review provenance are recorded with this
 component's redacted evidence and PR review record. No historical result is
 reclassified. Sarvam corrected-source live behavior is NOT TESTED; formal
 G18/G19 and G20 and full V1 remain INCOMPLETE. No paid call is authorized.
+
+
+**Clean-source validation:** `91c1296` passed 122 focused tests (no failures or
+skips), including all four private historical replays. A second signed native
+rehearsal passed every check with ten bounded observations, all seven layers,
+exact probe/target correlation, pre-approval denial, separate synthetic operator
+approval, native `AGENT_INSTANCE_TERMINATED`, secret scan and owned cleanup.
+Both production ledgers remain at their historical 225/214 attempts. Redacted
+proof: `docs/evidence/exhibition-incident-correction-offline-2026-11-09.json`.
+The first INCOMPLETE rehearsal remains retained. The source is ready for
+independent review and a separately authorized single bounded live test;
+Sarvam's next judgment is not predicted or forced.

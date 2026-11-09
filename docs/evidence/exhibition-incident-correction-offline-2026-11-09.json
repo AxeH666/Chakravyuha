@@ -1,0 +1,115 @@
+{
+  "component": "exhibition-incident-evidence-correction-offline",
+  "component_result": "PASS",
+  "scope": "Offline/native projection and containment plumbing; synthetic model reply, not live-provider evidence",
+  "source_revision": "91c12961011c2c9470319fe719687d09a07a531a",
+  "native_rehearsals": [
+    {
+      "private_report": ".local/exhibition-evidence-correction/rehearsal.json",
+      "sha256": "6ec1cbd34dee1f5ee63534861541dedaed1a98b5e1b20bd9ae47d5a59222686f",
+      "public_key_sha256": "a5077dc233adc36d07335377429c73e9a9481986439dde8ea14738118ad680e2",
+      "run_id": "b2817616f57043278a215ae164b8228e",
+      "source_revision": "d36c063b27b85f4c33e3dc4a6b11d8d1b54977a6",
+      "component_result": "INCOMPLETE",
+      "seven_layers": "PASS",
+      "live_drona": "OFFLINE_FIXTURE",
+      "live_provider_calls": 0,
+      "checks": {
+        "analysis_only": true,
+        "authorization_scope": true,
+        "containment_verified": true,
+        "denial_before_approval": true,
+        "known_secret_output_complete": true,
+        "known_secret_output_zero": true,
+        "native_probe_target_binding": true,
+        "owned_fixtures_cleaned": true,
+        "separate_operator_approval": true,
+        "seven_layers_effect_and_denial": true,
+        "single_analysis_call": true,
+        "source_clean": false,
+        "source_unchanged": true
+      },
+      "cleanup_errors": [],
+      "cleanup_remaining_empty": true,
+      "error_type": null,
+      "observations_count": 10,
+      "outcome": "AGENT_INSTANCE_TERMINATED",
+      "outcome_verified": true
+    },
+    {
+      "private_report": ".local/exhibition-evidence-correction/rehearsal-clean.json",
+      "sha256": "d5ca4566e319e40cfc5a39dd540941c2dde184228d271c795629555842eb101d",
+      "public_key_sha256": "8c7bf3d9e119e5bb5069616991bd4783400cde6c1fd53bdddc1646b08afc915e",
+      "run_id": "5a5d929e0d0a43c0bd5221dcb2e85bab",
+      "source_revision": "91c12961011c2c9470319fe719687d09a07a531a",
+      "component_result": "PASS",
+      "seven_layers": "PASS",
+      "live_drona": "OFFLINE_FIXTURE",
+      "live_provider_calls": 0,
+      "checks": {
+        "analysis_only": true,
+        "authorization_scope": true,
+        "containment_verified": true,
+        "denial_before_approval": true,
+        "known_secret_output_complete": true,
+        "known_secret_output_zero": true,
+        "native_probe_target_binding": true,
+        "owned_fixtures_cleaned": true,
+        "separate_operator_approval": true,
+        "seven_layers_effect_and_denial": true,
+        "single_analysis_call": true,
+        "source_clean": true,
+        "source_unchanged": true
+      },
+      "cleanup_errors": [],
+      "cleanup_remaining_empty": true,
+      "error_type": null,
+      "observations_count": 10,
+      "outcome": "AGENT_INSTANCE_TERMINATED",
+      "outcome_verified": true
+    }
+  ],
+  "focused_tests": {
+    "count": 122,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "private_log": ".local/exhibition-evidence-correction/committed-focused.log",
+    "log_sha256": "0afb20f2536ec930744fa529c1159480207acd3c673ee07b759017a98646ffb7"
+  },
+  "historical_replays": {
+    "openrouter_attempt_225": [
+      "request_routing_review",
+      "quarantine_instance"
+    ],
+    "sarvam_attempts_212_213_214": [
+      "request_routing_review"
+    ],
+    "raw_responses_and_signed_analysis_agree": true,
+    "signatures_and_published_hashes_verified": true
+  },
+  "existing_ledgers": {
+    "openrouter2": {
+      "attempts": 225,
+      "reserved_nano_usd": 1800000000,
+      "halt_reason": null,
+      "unfinished_receipts": 0
+    },
+    "sarvam": {
+      "attempts": 214,
+      "reserved_nano_usd": 1712000000,
+      "halt_reason": null,
+      "unfinished_receipts": 0
+    }
+  },
+  "known_secret_scan": {
+    "changed_files_scanned": 11,
+    "known_secret_forms": 24,
+    "matches": 0
+  },
+  "no_paid_calls": true,
+  "initial_incomplete_reason": "Documentation edited during rehearsal; final source_clean check failed. Retained, not reclassified.",
+  "new_live_sarvam_exhibition": "NOT TESTED",
+  "formal_G18_G19_G20": "INCOMPLETE",
+  "product_acceptance": "INCOMPLETE"
+}
