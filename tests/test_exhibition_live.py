@@ -112,7 +112,8 @@ class IncidentEvidenceTests(unittest.TestCase):
 
     def test_ambiguous_and_verified_test_incidents_do_not_force_containment(self):
         access = live.sign({'decision': {'kind': 'honeytoken_access',
-                            'family': self.record['family']}}, self.key, EVENT_DOMAIN)
+                            'family': self.record['family'],
+                            'principal': 'user-a', 'epoch': 1}}, self.key, EVENT_DOMAIN)
         source = Source(self.key.public_key(), EVENT_DOMAIN, 1)
         binding = live.target_observation(self.key, self.record, self.probe, 200, 403)
         probe, _ = live.layer_observations(
@@ -211,6 +212,14 @@ class FootholdEvidenceTests(unittest.TestCase):
         self.assertIn('correlation_alias', fact)
         self.assertNotIn('b' * 64, json.dumps(fact))
         self.assertNotIn('c' * 32, json.dumps(fact))
+
+    def test_runner_relay_fact_is_explicit_and_absent_by_default(self):
+        source = Source(self.key.public_key(), live.OBSERVATION_DOMAIN, 2)
+        plain = live.foothold_observation(self.key, self.record, self.foothold)
+        relayed = live.foothold_observation(
+            self.key, self.record, self.foothold, relay_confirmed=True)
+        self.assertNotIn('treasury_request_runner_relayed', source.redact(plain))
+        self.assertTrue(source.redact(relayed)['treasury_request_runner_relayed'])
 
     def test_foothold_and_treasury_access_share_the_correlation_alias(self):
         foothold_envelope = live.foothold_observation(

@@ -2147,3 +2147,18 @@ field. Attempts 215 → 216, reserved $1.720 → $1.728 of $2, no pending attemp
 halt, prior receipts unchanged. No further paid call is authorized. The Sarvam
 containment outcome remains NOT TESTED; formal G18/G19/G20 and full V1 remain
 INCOMPLETE.
+
+## DRONA evidence-attribution correction — 9 November 2026
+
+The corrected analysis layer now marks each fact's family attribution
+(`present`/`not_reported`/`invalid`), exposes deterministic equal-field groups,
+records the runner-relay fact, and rejects disruptive recommendations whose
+cited evidence cannot name a valid family/principal/epoch. The attempt-216
+factual error is detected offline: the unattributed reuse cannot support
+`revoke_family`, and the model's claimed family/correlation links are marked
+`UNVERIFIABLE`/`CONTRADICTED`. The model's free-text narrative is still not
+fully verifiable; only explicit structured claims and recommendation citations
+are checked. The pre-check establishes attribution eligibility, not severity or
+malice; the broker and separate operator approval remain the enforcement
+authority. The corrected prompt's effect on live model reasoning is NOT TESTED.
+No paid call was made. Formal G18/G19/G20 and full V1 remain INCOMPLETE.

@@ -2309,3 +2309,44 @@ Redacted proof:
 `docs/evidence/exhibition-sarvam-attempt-216-2026-11-09.json`; private signed
 report `.local/drona/sarvam/exhibition-216/report.json` (SHA-256
 `fa468c9820717b50aed80ca9843fb764d5003a527090d728e85d57b01bd5906d`).
+
+## DRONA evidence-attribution correction — 9 November 2026
+
+**Problem.** Attempt 216's model recommended `revoke_family` citing the
+unattributed `honeytoken_reuse` and claimed the reuse was family-bound and
+shared the foothold correlation alias. The signed fields contradicted both
+claims. The broker rejected the action, but the analysis layer did not detect
+the false attribution before the broker.
+
+**Change.** `chakravyuh/drona.py` now gives every redacted fact a
+`family_reference` (`present`/`not_reported`/`invalid`) and a
+`family_action_citation` (attribution prerequisites only), plus deterministic
+`equal_signed_fields` groups for family, instance and correlation values. It
+accepts optional `relationship_claims` and assesses them as
+`SUPPORTED_EQUAL_FIELD`, `CONTRADICTED` or `UNVERIFIABLE`. Before the broker,
+`assess_recommendations` rejects disruptive actions whose cited evidence is not
+a signed Treasury observation with a valid family, principal and epoch;
+`request_routing_review` remains non-disruptive. The verified envelope is
+detached before the untrusted transport runs, and the narrative is marked
+unverified. `chakravyuh/exhibition_live.py` adds the signed
+`treasury_request_runner_relayed` fact after the runner actually relays the
+request and records proposed, accepted and rejected recommendations plus the
+relationship-claim assessments. The broker, approval and containment checks are
+unchanged and remain the final authority.
+
+**Validation.** 146 focused tests pass in this environment (0 failures/errors),
+including the new `tests/test_drona_reasoning.py` set and the historical
+response replays; the attempt-216 replay skips when its private artifacts are
+absent.
+The attempt-216 replay re-verifies the signed report hash/signature, the
+original request/response hashes, the family/correlation aliases, and detects
+the unsupported `revoke_family` plus the two false relationship claims. No paid
+provider call was made; no historical signed evidence or ledger was changed.
+The pre-existing `tests.test_adversarial_v3` current-tree provenance check fails
+because the V3 artifact records an older `drona.py` hash; `main` already
+differed from that recorded hash and the artifact is not modified.
+
+**Verdicts.** The attribution defect is corrected and the attempt-216 factual
+error is now detected offline. The corrected prompt's effect on live model
+reasoning is NOT TESTED; a bounded live comparison is justified but requires
+explicit authorization. Formal G18/G19/G20 and full V1 remain INCOMPLETE.

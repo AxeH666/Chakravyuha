@@ -235,7 +235,7 @@ def validate_foothold(manifest, record, foothold):
     return nonce
 
 
-def foothold_observation(key, record, foothold):
+def foothold_observation(key, record, foothold, *, relay_confirmed=False):
     """Signed bounded native foothold facts; no token, nonce or raw identity."""
     value = {'kind': 'audit_record', 'outcome': 'verified',
              'activity': 'controlled_foothold',
@@ -247,6 +247,8 @@ def foothold_observation(key, record, foothold):
              'out_of_scope_denied': foothold['opa_denied'] is False,
              'resource': 'foothold-' + record['service'],
              'recorded_ns': time.time_ns()}
+    if relay_confirmed:
+        value['treasury_request_runner_relayed'] = True
     return sign(value, key, OBSERVATION_DOMAIN)
 
 
@@ -804,7 +806,8 @@ def run(live_config=None, public_key_path=None, offline=False, anchor_report=Non
         report['observations'].append({
             'source': 'target', **layer_sources['target'].redact(binding)})
         report['checks']['native_probe_target_binding'] = True
-        foothold_envelope = foothold_observation(observation_key, record, foothold)
+        foothold_envelope = foothold_observation(observation_key, record, foothold,
+                                                 relay_confirmed=True)
         layer_sources['foothold'] = Source(observation_key.public_key(), OBSERVATION_DOMAIN, 2)
         observations.append({'source': 'foothold', 'envelope': foothold_envelope})
         report['observations'].append({
@@ -861,6 +864,13 @@ def run(live_config=None, public_key_path=None, offline=False, anchor_report=Non
             'provider_response_received': analysis.get('provider_response_received'),
             'evidence_ids': analysis.get('evidence_ids'),
             'recommendations': analysis.get('recommendations'),
+            'proposed_recommendations': analysis.get('proposed_recommendations'),
+            'rejected_recommendations': analysis.get('rejected_recommendations'),
+            'relationship_claim_assessments': analysis.get('relationship_claim_assessments'),
+            'facts': analysis.get('facts'),
+            'equal_signed_fields': analysis.get('equal_signed_fields'),
+            'narrative_verified': analysis.get('narrative_verified'),
+            'narrative_notice': analysis.get('narrative_notice'),
             'narrative_sha256': (hashlib.sha256(
                 analysis.get('narrative', '').encode()).hexdigest()
                 if isinstance(analysis.get('narrative'), str) else None),
