@@ -75,6 +75,21 @@ class ConfigurationTests(unittest.TestCase):
             configuration(sarvam(self.root, cost_policy=policy(
                 reservation_nano_usd=8_552_447)))
 
+    def test_documented_live_bounds_are_exact(self):
+        documented = dict(sarvam(self.root), max_calls=6, max_input_bytes=16384,
+                          max_output_tokens=4096, deadline_seconds=60,
+                          cost_policy=policy(reservation_nano_usd=9_000_000,
+                                             limit_nano_usd=54_000_000))
+        approved = configuration(documented)
+        self.assertEqual(approved['max_calls'], 6)
+        self.assertEqual(approved['cost_policy']['reservation_nano_usd'], 9_000_000)
+        self.assertEqual(approved['cost_policy']['limit_nano_usd'], 54_000_000)
+        # The minimum reservation is exactly the declared ceiling plus output.
+        self.assertEqual(32768 * 175 + 4096 * 688, 8_552_448)
+        with self.assertRaises(DronaError):
+            configuration(dict(documented, cost_policy=policy(
+                reservation_nano_usd=8_552_447, limit_nano_usd=54_000_000)))
+
     def test_request_payload_carries_the_declared_effort_and_tokens(self):
         config = configuration(sarvam(self.root))
         payload = {'model': config['model'],
@@ -110,6 +125,8 @@ class HarnessTests(unittest.TestCase):
         self.assertFalse(report['actual_provider_mode'])
         self.assertTrue(report['model_output_is_untrusted'])
         self.assertEqual(report['product_acceptance'], 'INCOMPLETE')
+        self.assertEqual(report['rows'][0]['narrative'],
+                         'Offline fixture narrative; no provider call.')
 
     def test_unattributed_citation_is_rejected_and_family_citation_is_eligible(self):
         def transport(messages):
@@ -166,6 +183,30 @@ class HarnessTests(unittest.TestCase):
     def test_live_run_requires_an_explicit_ledger(self):
         with self.assertRaises(DronaError):
             evaluation.run(self.config)
+
+    def test_existing_evaluation_ledger_is_refused(self):
+        import sqlite3
+        ledger = self.root / 'usage.sqlite'
+        db = sqlite3.connect(ledger)
+        db.execute('CREATE TABLE budget (id INTEGER PRIMARY KEY, attempts INTEGER NOT NULL,'
+                   ' configuration TEXT NOT NULL)')
+        db.execute('INSERT INTO budget VALUES (1, 1, ?)', ('historical',))
+        db.commit()
+        db.close()
+        with self.assertRaises(DronaError):
+            evaluation.run(self.config, ledger)
+
+    def test_signed_report_requires_its_public_key(self):
+        with self.assertRaises(DronaError):
+            evaluation.run(self.config, offline=True, report_path=self.root / 'report.json')
+
+    def test_disruptive_proposal_on_ambiguous_case_is_flagged_not_rewarded(self):
+        report = self.run_with(lambda messages: reply(
+            messages, action='revoke_family', selector='honeytoken_access'))
+        rows = {row['id']: row for row in report['rows']}
+        self.assertTrue(rows['ambiguous_incident']['score']['disruptive_proposed'])
+        self.assertEqual(rows['ambiguous_incident']['score']['errors'], [])
+        self.assertEqual(report['summary']['disruptive_on_ambiguous'], 1)
 
     def test_unavailable_analysis_is_not_scored_as_success(self):
         def transport(messages):

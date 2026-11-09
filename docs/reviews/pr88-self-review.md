@@ -73,3 +73,24 @@ This is the author's self-review, not independent review.
 
 No blocking self-review finding. Ready for independent review at the pushed
 head.
+
+## Post-review corrections (author disposition)
+
+Independent review of `aede600` returned APPROVE WITH NON-BLOCKING, 0 blocking
+findings. The author addressed the evidence-integrity and test-gap items:
+
+- NB-1: the harness now refuses any existing evaluation ledger with attempts
+  (`_existing_attempts`), so the attempt-217 ledger cannot be appended to.
+- NB-2: the private signed report retains `narrative` and `uncertainty` (the
+  public/redacted projection keeps only the hash).
+- NB-3: `--report` now requires `--public-key`; a `--verify` mode re-checks the
+  signature.
+- NB-4: report/public-key parent directories must pass `files.private`.
+- NB-5: a test pins the exact documented 6-call / 4096-token / 60 s / $0.009 /
+  $0.054 configuration and the 8,552,448 minimum reservation.
+- NB-6: the plan test count is updated to the actual 139.
+- NB-7: the docs distinguish projection regression guards from model-behaviour
+  metrics.
+- NB-8: `disruptive_on_ambiguous` is recorded per summary.
+
+These changes require a fresh independent review of the final pushed head.
