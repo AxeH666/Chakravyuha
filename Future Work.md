@@ -1778,6 +1778,15 @@ the existing Sarvam ledger/config, and no reset/replay of prior attempts.
 source is ready for one bounded attempt; do not force containment or treat the
 offline fixture as live evidence.
 
+**Update, attempt 216 (9 November 2026):** the owner authorized one live call.
+It ran at `5a0fecd` and returned `revoke_family` on the unattributed reuse
+(broker-rejected) plus `request_routing_review`; it did not recommend
+containment. The evidence chain and broker rejection worked, but the Sarvam
+containment outcome remains NOT TESTED. The authorization is consumed; no
+further paid call is authorized. A future attempt needs a new explicit owner
+authorization and a reason to expect a containment recommendation without
+forcing one.
+
 ## Independent reviewer credit exhaustion — 9 November 2026
 
 **What remains:** independent review of any code change after PR #81 by the

@@ -564,3 +564,20 @@ agent plus a mechanical diff.
 require a new independent code review. No substitute model has been used for a
 code review, and no paid provider call is authorized. Do not record credentials
 here.
+
+## PA-24 — One additional Sarvam live call (authorized and consumed)
+
+**Asked/authorized:** 9 November 2026. The owner explicitly authorized one
+additional live call on the merged foothold-origin source and asked for the
+result to be evaluated.
+
+**Executed:** attempt 216 at source `5a0fecd`, one provider call, HTTP 200, no
+retry, existing Sarvam ledger/config, anchored on the signed attempt-215 report.
+The model recommended `revoke_family` on the unattributed `honeytoken_reuse`
+(rejected by the independent broker) and `request_routing_review` on the
+family-bound `honeytoken_access`; it did not recommend containment. The
+component is INCOMPLETE and the Sarvam containment outcome remains NOT TESTED.
+
+**Budget:** attempts 215 → 216, reserved $1.720 → $1.728 of $2, usage-based cost
+$0.000913 for this attempt. The authorization is consumed; no further paid call
+is authorized. A further attempt requires a new explicit owner authorization.

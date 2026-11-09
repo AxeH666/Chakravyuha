@@ -133,6 +133,8 @@ the same repository account.
 
 - [Exhibition foothold-origin offline evidence](evidence/exhibition-foothold-origin-offline-2026-11-09.json): native foothold origin, Treasury correlation, unattributed reuse and containment plumbing; synthetic model reply, not live-provider evidence.
 
+- [Sarvam exhibition attempt 216](evidence/exhibition-sarvam-attempt-216-2026-11-09.json): one live call on the foothold-origin source; model recommended revoke_family on unattributed reuse (broker rejected) and routing review; no containment, INCOMPLETE.
+
 - `desktop-port-helper-headroom.md`: measured startup correction for two temporary
   validation helpers, retained failed runs, three actual bootstraps, distinct
   artifact/pressure/trap native cohorts and unchanged security limits.
