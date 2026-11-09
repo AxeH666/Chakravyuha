@@ -2342,9 +2342,12 @@ The attempt-216 replay re-verifies the signed report hash/signature, the
 original request/response hashes, the family/correlation aliases, and detects
 the unsupported `revoke_family` plus the two false relationship claims. No paid
 provider call was made; no historical signed evidence or ledger was changed.
-The pre-existing `tests.test_adversarial_v3` current-tree provenance check fails
+The pre-existing `tests.test_adversarial_v3` current-tree provenance check failed
 because the V3 artifact records an older `drona.py` hash; `main` already
-differed from that recorded hash and the artifact is not modified.
+differed from that recorded hash and the artifact is not modified. PR #90 later
+resolved this by acknowledging the reviewed later changes to `drona.py` and
+`treasury.py` in the test's explicit later-change set while keeping the
+recorded-revision blob check.
 
 **Verdicts.** The attribution defect is corrected and the attempt-216 factual
 error is now detected offline. The corrected prompt's effect on live model
@@ -2473,3 +2476,26 @@ authorized.
 **Verdicts.** Bounded comparison DONE. Formal G18/G19/G20 and full V1 remain
 INCOMPLETE. Redacted evidence:
 `docs/evidence/drona-reasoning-comparison-2026-11-09.json`.
+
+## Adversarial evidence source-drift test fix — 9 November 2026
+
+**Scope.** Test-only PR #90. The committed V1/V2/V3 adversarial-validation
+artifacts bind the exact source revision they ran. Their tests also required
+every declared source input to match the current working tree, so later reviewed
+changes to `chakravyuh/runtime.py`, `chakravyuh/credential_inventory.py`,
+`chakravyuh/drona.py` and `chakravyuh/treasury.py` made three tests fail even
+though the recorded blobs still verify.
+
+**Change.** The tests now carry explicit later-change sets for exactly the files
+that differ between the recorded revision and `main`. The recorded-revision blob
+check still runs for every source input; only the acknowledged later-changed
+files are exempt from the working-tree equality check. Each set is asserted to
+be a subset of the artifact's declared `source_inputs`, so a future regeneration
+cannot silently turn an exemption into a no-op.
+
+**Verification.** Focused 3/3 pass; full suite **868 tests OK**. No artifact,
+evidence, contract, threshold or product code changed.
+
+**Verdicts.** Suite restored to green. Gate status is unchanged: G08/G12/G14/G16
+remain FAIL; G01/G09/G10/G11/G17/G18/G19/G20 remain NOT TESTED; full V1 remains
+INCOMPLETE.
