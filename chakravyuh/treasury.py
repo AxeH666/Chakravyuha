@@ -105,9 +105,10 @@ class Treasury:
         """Serve one bounded Treasury view.
 
         ``correlation`` is an optional caller-supplied 32-hex nonce. The
-        exhibition runner uses it to bind a request relayed from a native
-        foothold to the exact signed Treasury observation it produced. It is
-        never used as an authorization decision or an identity claim.
+        exhibition runner uses it to bind a runner-relayed request carrying a
+        native foothold nonce to the exact signed Treasury observation it
+        produced. It is never used as an authorization decision or an identity
+        claim.
         """
         if correlation is None:
             correlation = uuid.uuid4().hex

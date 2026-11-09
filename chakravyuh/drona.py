@@ -56,8 +56,8 @@ and the registered family token. Equal correlation_alias values link the
 foothold to that relayed Treasury observation; they do not prove the foothold
 process itself opened the Treasury connection. The foothold's in_scope_allowed
 and out_of_scope_denied facts are its own authorization probes, not a compromise
-claim. Unattributed honeytoken reuse must
-stay unattributed. For a broker action cite a family-bound honeytoken_access,
+claim. Unattributed honeytoken reuse must stay unattributed. For a broker action
+cite a family-bound honeytoken_access,
 honeytoken_reuse or treasury_denial observation; other facts provide context,
 not broker authority. Choose evidence-grounded actions; review only or no
 recommendation is valid when evidence is ambiguous. Never claim containment
