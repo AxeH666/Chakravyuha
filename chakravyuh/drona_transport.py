@@ -41,7 +41,7 @@ def configuration(value):
             or not isinstance(value["data_policy_approval"], str) or not 1 <= len(value["data_policy_approval"]) <= 256):
         raise DronaError("provider/model/data approval missing")
     for field, low, high in (("max_calls", 1, 1000), ("max_input_bytes", 512, 16384),
-                             ("max_output_tokens", 64, 2048), ("deadline_seconds", 1, 30)):
+                             ("max_output_tokens", 64, 8192), ("deadline_seconds", 1, 120)):
         if type(value[field]) is not int or not low <= value[field] <= high:
             raise DronaError("bounded approved budget required")
     try:
@@ -63,12 +63,13 @@ def configuration(value):
             or ('context_length_exceeded_behavior' in options and options['context_length_exceeded_behavior'] != 'error')
             or ('response_format' in options and options['response_format'] != {'type':'json_object'})):
         raise DronaError('unsupported bounded request options')
-    if value['provider'] == 'sarvam' and (options.get('reasoning_effort') != 'none'
-                                          or 'reasoning' in options):
-        # Sarvam's DeepSeek route spends the completion budget on reasoning
-        # unless thinking is explicitly disabled; require it in the approved
-        # configuration and reject a conflicting unified reasoning option.
-        raise DronaError('Sarvam requires reasoning_effort none')
+    if value['provider'] == 'sarvam':
+        # Sarvam's DeepSeek route bills reasoning as completion tokens and
+        # counts them against max_tokens, so the effort must be declared in the
+        # approved configuration. The unified `reasoning` option is rejected
+        # because it would duplicate the same control.
+        if 'reasoning' in options or options.get('reasoning_effort') not in ('none', 'low', 'high', 'max'):
+            raise DronaError('Sarvam requires explicit reasoning_effort')
     if 'cost_policy' in value: drona_cost.validate(value['cost_policy'], value)
     elif value['provider'] != 'local-protocol-fixture' or endpoint.hostname not in {'localhost', '127.0.0.1'}:
         raise DronaError('external provider requires explicit currency policy')

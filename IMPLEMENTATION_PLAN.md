@@ -2399,3 +2399,44 @@ TESTED, and formal G18/G19/G20 and full V1 remain INCOMPLETE. Redacted proof:
 `docs/evidence/exhibition-sarvam-attempt-217-2026-11-09.json`; private signed
 report `.local/drona/sarvam/exhibition-217/report.json` (SHA-256
 `7e8cbb8ff1e59fd7392bdf4f2a16ac23e486b1d6fe733a615feebd9dad90d08b`).
+
+## DRONA high-reasoning support and fixed evaluation — 9 November 2026
+
+**Scope.** PR #88 adds explicit Sarvam reasoning-effort support and a fixed
+six-scenario evaluation. It does not change the seven-layer architecture, the
+approved attempt-217 configuration, its ledger or its signed evidence.
+
+**Transport.** `chakravyuh/drona_transport.py` now accepts an explicit Sarvam
+`reasoning_effort` of `none`, `low`, `high` or `max`, rejects a missing or
+unknown effort and still rejects the conflicting unified `reasoning` option.
+The global configuration caps are `max_output_tokens` 64–8192 and
+`deadline_seconds` 1–120; existing configurations keep their declared smaller
+values. The attempt-217 configuration remains `none` / 2048 / 30 s.
+
+**Evaluation.** `chakravyuh/drona_reasoning_eval.py` runs six fixed locally
+signed scenarios (unattributed reuse, family-linked activity, different
+correlations, verified foothold, ambiguous incident, confirmed incident) through
+the real `Drona.analyze` path. Scoring is deterministic: expected signed facts
+and `family_reference`, supported/unknown/contradicted relationship claims,
+rejected recommendations and recorded disruptive proposals. Containment is
+never required or rewarded. The harness uses a separate ledger, a signed report
+and a clearly labelled offline fixture.
+
+**Configuration.** Separate ignored roots `.local/drona/sarvam-high/` and
+`.local/drona/sarvam-none-eval/` use `reasoning_effort` `high`/`none`, 4096
+completion tokens, a 60 s deadline, a $0.009 reservation and a $0.054 limit.
+Basis: 4× attempt-217's 991-token completion and 4096 tokens at the documented
+~80 tok/s. Details: `docs/drona-reasoning-evaluation.md`.
+
+**Checks.** `tests/test_drona_reasoning_eval.py` (29 tests) covers configuration
+bounds, the exact documented live bounds, request payload, schema/grounding,
+unsupported-recommendation rejection, unknown/contradicted claims, unavailable
+analysis, disruptive-on-ambiguous flagging, signed-report redaction and
+verification, existing-ledger refusal and preservation of the existing Sarvam
+fingerprint/ledger/attempt-217 report. `tests/test_drona_cost.py` was updated
+for the explicit-effort rule. Focused suite: 151 tests OK.
+
+**Status.** Offline validation PASS. No paid Sarvam call was made. The paired
+12-call live comparison (6 scenarios × high/none, ~$0.018 usage, $0.108
+reserved, $0.12 requested) awaits explicit owner approval (PA-26). Formal
+G18/G19/G20 and full V1 remain INCOMPLETE.

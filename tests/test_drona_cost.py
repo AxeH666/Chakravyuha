@@ -94,19 +94,21 @@ class CostTests(unittest.TestCase):
         b.db.execute('DROP TRIGGER fail_insert'); b.reserve(raw)
         with self.assertRaises(DronaError): self.open().reserve(raw)
 
-    def test_sarvam_requires_explicit_reasoning_off_and_lowercase_provider(self):
+    def test_sarvam_requires_one_explicit_reasoning_effort_and_lowercase_provider(self):
         with self.assertRaises(DronaError):
             configuration(dict(self.config, provider='sarvam', request_options={}))
         with self.assertRaises(DronaError):
             configuration(dict(self.config, provider='sarvam',
-                               request_options={'reasoning_effort': 'low'}))
+                               request_options={'reasoning_effort': 'medium'}))
         with self.assertRaises(DronaError):
             configuration(dict(self.config, provider='sarvam',
                                request_options={'reasoning_effort': 'none',
                                                 'reasoning': {'effort': 'low'}}))
-        approved = configuration(dict(self.config, provider='sarvam',
-                                      request_options={'reasoning_effort': 'none'}))
-        self.assertEqual(approved['request_options'], {'reasoning_effort': 'none'})
+        for effort in ('none', 'low', 'high', 'max'):
+            with self.subTest(effort=effort):
+                approved = configuration(dict(self.config, provider='sarvam',
+                                              request_options={'reasoning_effort': effort}))
+                self.assertEqual(approved['request_options'], {'reasoning_effort': effort})
         with self.assertRaises(DronaError):
             configuration(dict(self.config, provider='Sarvam'))
 

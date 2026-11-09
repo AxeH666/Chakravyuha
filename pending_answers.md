@@ -600,3 +600,26 @@ outcome remains NOT TESTED.
 $0.001172 for this attempt, $0.058862 cumulative. The authorization is consumed;
 no further paid call is authorized. A further attempt requires a new explicit
 owner authorization.
+
+## PA-26 — DRONA high-reasoning live comparison budget
+
+**Asked:** 9 November 2026. **Affected:** DRONA reasoning evaluation; Sarvam
+Exhibition MVP analysis quality. Formal G18/G19/G20 are separate.
+
+**Question:** approve the smallest useful paired live comparison of the fixed
+six-scenario evaluation under Sarvam `reasoning_effort: high` and `none`?
+Proposed bounds: 6 scenarios × 2 settings = 12 calls, two separate ignored
+ledgers (`.local/drona/sarvam-high/`, `.local/drona/sarvam-none-eval/`), 4096
+completion tokens, 60 s deadline, $0.009 reservation per call, $0.054 limit per
+ledger. Expected usage-based cost ≈ $0.018; reserved $0.108; requested
+authorization **$0.12**. The existing Sarvam configuration, fingerprint, ledger
+and attempt-217 evidence are not modified.
+
+**Why it matters:** attempt 217 used reasoning disabled. High reasoning has not
+been tested as DRONA's inference configuration, and the comparison measures
+factual accuracy, unknown/contradicted relationships, unsupported
+recommendations, latency and cost without requiring a containment
+recommendation.
+
+**Safe to proceed meanwhile:** offline tests and documentation. No paid Sarvam
+call is authorized until this is answered. Do not record credentials here.

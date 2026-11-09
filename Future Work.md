@@ -1818,3 +1818,33 @@ ledger/config, no reset/replay of prior attempts, and a pre-declared criterion
 that does not force a containment recommendation. **Status:** bounded
 comparison DONE; broader comparison and containment outcome NOT TESTED /
 DEFERRED. No further paid call is authorized.
+
+## DRONA high-reasoning live comparison — 9 November 2026
+
+**What remains:** the paired 12-call live comparison of the six fixed scenarios
+under Sarvam `reasoning_effort: high` and `none`, and any broader reasoning or
+model comparison. Offline configuration, scoring and preservation checks are
+implemented and passing; no paid call has been made. **Why:** the objective is
+to measure whether high reasoning improves factual accuracy and decision
+quality, not to force containment. **Affected:** DRONA analysis quality; the
+Sarvam Exhibition MVP; G18/G19/G20 remain separate incomplete requirements.
+**Prerequisites:** explicit owner approval of the $0.12 authorization (PA-26),
+the separate `.local/drona/sarvam-high/` and `.local/drona/sarvam-none-eval/`
+ledgers, and a pre-declared criterion that does not reward containment.
+**Status:** BLOCKED (owner budget/evaluation approval). No further paid call is
+authorized.
+
+## DRONA reasoning-evaluation residuals — 9 November 2026
+
+**What remains:** (a) the ledger-refusal check and `Budget` open are not atomic,
+so a concurrent writer could append between them; (b) a mid-run crash leaves a
+partially spent ledger that the harness refuses on retry, with receipts but no
+report; (c) the report signer is the same ephemeral key as the synthetic
+observations, not independent custody; (d) a crash between the key write and
+the report write can leave an orphan key or report, so a retry needs a fresh
+destination path. **Why:** these bound evidence integrity
+and recovery for the live comparison. **Affected:** the PA-26 comparison, PR
+#88, and G18/G19/G20 (all remain separate and incomplete). **Prerequisites:** a
+dedicated fresh ledger per run (already required), and, if independent custody
+is needed, a separately held signing key. **Status:** DEFERRED; low risk for a
+6-call diagnostic.
