@@ -2162,3 +2162,34 @@ Sarvam's next judgment is not predicted or forced.
 **PR and review provenance:** [PR #79](https://github.com/AxeH666/Chakravyuha/pull/79).
 The PR conversation records the independent reviewer, verdict, exact final head
 and merge result; the self-review is not independent approval.
+
+
+## Authorized Sarvam live exhibition attempt 215 — 9 November 2026
+
+At merged source `83080c3798edd51b05bd24a4395d203111f52a14`, PA-21's single
+$0.008-reserved attempt used the existing Sarvam config and a fresh signed
+anchor binding source/config/root/ledger ancestry. Exactly one provider request
+completed: HTTP 200, finish_reason stop, 1,760 prompt + 623 completion tokens,
+no truncation, complete known-secret scan with zero matches. All seven layer
+checks, target correlation, source integrity and cleanup passed.
+
+**Result: INCOMPLETE.** DRONA returned no recommendations; the raw response and
+accepted analysis agree. There was no broker proposal/selection, so pre-approval
+denial, separate operator approval and native containment were NOT EXERCISED.
+Layer-6 legitimate billing reads were 200 before analysis and with a fresh
+session after its revocation test; post-containment continuity is NOT EXERCISED.
+No containment occurred. This is not a failed authorization check.
+
+The model described historical controlled tests as insufficient grounds for
+disruption. Its narrative also called the Treasury access family-unbound,
+contrary to the actual matching subject_alias in that observation and the
+registration. Reuse remains unattributed, and no session-to-probe causation or
+malicious compromise is claimed. The narrative error is recorded, not promoted
+to a missing-input finding or a reason to force containment.
+
+Proof: `docs/evidence/exhibition-sarvam-attempt-215-2026-11-09.json`; signed
+private report `.local/drona/sarvam/exhibition-215/report.json`. The prior 214
+receipt prefix is unchanged. Ledger now has 215 finished attempts, $1.720
+reserved of $2, no pending/halt; usage-based cost estimate is not verified
+billing. No retry or additional paid call is authorized. Formal G18/G19 and G20
+and full V1 remain INCOMPLETE; OpenRouter's historical scoped PASS is unchanged.

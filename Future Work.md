@@ -1745,3 +1745,20 @@ oracle and G20 stay separate. **Prerequisites:** independent final-head review,
 authorized paid-call budget and fresh native evidence; preserve all original
 attempts and existing ledgers. **Status:** live corrected-source exhibition
 NOT TESTED; no paid call authorized. Full V1 remains INCOMPLETE.
+
+
+## Sarvam exhibition after corrected-source attempt 215 — 9 November 2026
+
+**What remains:** a justified, approved and natively verified live containment
+chain for Sarvam. **Why:** the single authorized corrected-source call returned
+an empty recommendation list and exercised no broker proposal, operator approval
+or native containment. The model also misread an existing family-alias binding;
+this is recorded as a narrative error, not invented missing evidence. A
+controlled native probe and owner registration still do not prove malicious
+compromise or session-to-process causation. **Affected:** Sarvam Exhibition MVP;
+G18/G19 and G20 remain separate incomplete requirements. **Prerequisites:**
+review any proposed evidence/semantic correction against actual observations,
+retain all attempts and ledger ancestry, and obtain a new explicit authorization
+before any paid call. Do not force containment or reinterpret no-action as PASS.
+**Status:** INCOMPLETE / DEFERRED. Attempt 215 consumed the one-call approval;
+there is no further paid-call authorization. See the attempt-215 evidence summary.
