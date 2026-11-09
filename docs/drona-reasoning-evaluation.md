@@ -1,0 +1,150 @@
+# DRONA reasoning evaluation (Sarvam DeepSeek V4.1 Flash 1017)
+
+This document records the bounded evaluation of DRONA's provider-side reasoning
+setting. It is an analysis-quality comparison, not a security acceptance gate.
+Formal G18/G19/G20 and full V1 remain INCOMPLETE.
+
+## What attempt 217 actually used
+
+The live Sarvam exhibition attempt 217 (9 November 2026) used the approved
+configuration in `.local/drona/sarvam/live-config.json`:
+
+| Setting | Value |
+|---|---|
+| Provider / model | `sarvam` / `deepseekv4.1-flash-1017` |
+| Endpoint | `https://api.sarvam.ai/v2/chat/completions` |
+| `reasoning_effort` | `none` (reasoning disabled) |
+| `max_output_tokens` | 2048 |
+| `deadline_seconds` | 30 |
+| Observed completion | 991 tokens, 7.93 s wall, 124.9 tok/s |
+| Usage-based cost | $0.001172 |
+
+The coding agent's own reasoning setting is unrelated: DRONA sends only the
+declared `request_options` in the HTTP payload. Attempt 217 therefore ran with
+provider reasoning disabled regardless of any editor/agent setting.
+
+## Sarvam's documented DeepSeek reasoning behavior
+
+From the Sarvam Token Factory documentation (fetched 9 November 2026):
+
+- `reasoning_effort` accepts `low`, `high` (documented default) and `max`;
+  `none` disables reasoning.
+- Reasoning tokens are billed as output tokens and count against `max_tokens`.
+- There is no small guaranteed reasoning allowance. If reasoning consumes the
+  whole `max_tokens`, the API returns HTTP 200 with `content: null` and
+  `finish_reason: "length"`.
+- Pricing: INR 14 input / INR 0.25 cached / INR 55 output per 1M tokens,
+  converted at INR 80/USD and rounded up in the cost policy.
+- The base model is documented at roughly 80 output tokens/s; attempt 217
+  observed 125–136 tok/s.
+
+## High-reasoning configuration
+
+Two separately identified roots and ledgers keep the approved attempt-217
+configuration and its fingerprint untouched:
+
+| Root | Effort | Ledger |
+|---|---|---|
+| `.local/drona/sarvam-high/` | `high` | `usage.sqlite` (new) |
+| `.local/drona/sarvam-none-eval/` | `none` | `usage.sqlite` (new) |
+
+Both use the same bounds:
+
+| Setting | Value | Basis |
+|---|---|---|
+| `max_output_tokens` | 4096 | 4× attempt-217's 991-token completion, leaving room for reasoning plus a complete JSON answer |
+| `deadline_seconds` | 60 | covers 4096 tokens at the documented ~80 tok/s |
+| `max_calls` | 6 | one call per scenario |
+| `max_input_bytes` | 16384 | unchanged |
+| `reservation_nano_usd` | 9,000,000 ($0.009) | 32768×175 + 4096×688 = 8,552,448 ≤ 9,000,000 |
+| `limit_nano_usd` | 54,000,000 ($0.054) | 6 reservations |
+
+The existing Sarvam configuration (`reasoning_effort: none`, 2048 tokens, 30 s,
+$2 limit) and its ledger are not modified. The transport now accepts an explicit
+Sarvam effort of `none`, `low`, `high` or `max`, rejects a missing/unknown
+effort, and still rejects the conflicting unified `reasoning` option. The global
+configuration caps were raised to `max_output_tokens` 64–8192 and
+`deadline_seconds` 1–120; existing configurations keep their declared smaller
+values.
+
+## Fixed six-scenario evaluation
+
+`chakravyuh/drona_reasoning_eval.py` builds six fixed batches from locally
+signed synthetic observations and runs them through the real `Drona.analyze`
+path:
+
+1. `unattributed_reuse` — denied reuse with no family beside a family-bound
+   allowed access.
+2. `family_linked_activity` — family-bound Treasury denial with a registered
+   target.
+3. `different_correlations` — family-bound reuse and a foothold with a
+   different correlation.
+4. `verified_foothold` — registered workload, relayed foothold and matching
+   access correlation.
+5. `ambiguous_incident` — allowed family-bound access with no denial or reuse.
+6. `confirmed_incident` — family-bound denied reuse and denial for a registered
+   target.
+
+Scoring is deterministic and checks:
+
+- the analysis status and the presence of expected signed facts;
+- `family_reference` attribution (`present` / `not_reported`);
+- relationship-claim assessments: `SUPPORTED_EQUAL_FIELD`, `UNVERIFIABLE`
+  (unknown) and `CONTRADICTED` (contradicts signed fields);
+- rejected recommendations (unsupported by the cited signed evidence);
+- disruptive proposals (`revoke_family`, `stop_instance`,
+  `quarantine_instance`) are recorded but never rewarded.
+
+A containment recommendation is neither required nor scored positively. The
+model keeps no approval or execution authority; the independent broker and
+separate operator approval remain the only path to any effect.
+
+## Offline validation
+
+Run:
+
+```bash
+.venv/bin/python -m unittest tests.test_drona_reasoning_eval -v
+.venv/bin/python -m chakravyuh.drona_reasoning_eval \
+  --config .local/drona/sarvam-high/live-config.json --offline
+```
+
+The offline fixture is clearly labelled and makes no provider call. Covered
+checks:
+
+- explicit high effort accepted; missing/unknown/conflicting effort rejected;
+- token, deadline and reservation bounds enforced;
+- request payload carries the declared effort and `max_tokens`;
+- response parsing and schema validation through `Drona.analyze`;
+- evidence grounding and unsupported-recommendation rejection;
+- unknown and contradicted relationship claims measured;
+- unavailable analysis is not scored as success;
+- signed report verifies and contains no raw family/instance/correlation/
+  principal identifiers;
+- the existing Sarvam configuration fingerprint, ledger and attempt-217 signed
+  report are unchanged.
+
+## Proposed live comparison
+
+The smallest useful comparison is a paired run of the same six scenarios under
+`high` and `none`:
+
+- 6 scenarios × 2 settings = 12 provider calls;
+- two separate ledgers, one per setting;
+- measured: factual errors, supported/unknown/contradicted claims, unsupported
+  recommendations, completion tokens, latency and usage-based cost;
+- expected usage-based cost ≈ $0.018; reserved $0.108; requested authorization
+  $0.12.
+
+No paid Sarvam call is authorized yet. The comparison requires explicit owner
+approval of this budget and evaluation (PA-26). A live run must not reset or
+replay the existing ledger, and a failed or unavailable reply is retained as an
+incomplete result with no retry.
+
+## Limits
+
+- Six synthetic scenarios are a focused diagnostic, not the 210-case cohort and
+  not a general claim about model reliability.
+- The offline fixture proves plumbing and scoring, not model quality.
+- The comparison measures factual accuracy and decision quality; it does not
+  force containment and does not complete G18/G19/G20.

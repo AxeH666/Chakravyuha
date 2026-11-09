@@ -1,0 +1,75 @@
+# PR #88 self-review — DRONA high-reasoning support and fixed evaluation
+
+**Author:** implementing agent. **Date:** 9 November 2026. **Scope:** the
+uncommitted change set on `main` at `fd40abc` (attempt-217 merge).
+
+This is the author's self-review, not independent review.
+
+## Changed files
+
+- `chakravyuh/drona_transport.py` — Sarvam explicit-effort rule; global
+  `max_output_tokens`/`deadline_seconds` caps.
+- `chakravyuh/drona_reasoning_eval.py` — new fixed six-scenario harness.
+- `tests/test_drona_reasoning_eval.py` — new offline tests (13).
+- `tests/test_drona_cost.py` — updated Sarvam effort test.
+- `docs/drona-reasoning-evaluation.md`, `docs/README.md`,
+  `IMPLEMENTATION_PLAN.md`, `Future Work.md`, `pending_answers.md` — records.
+
+## Security and correctness checks
+
+1. **No authority change.** The model still has no approval, execution, target
+   registration or key access. The harness only calls `Drona.analyze`; the
+   independent broker and separate operator approval remain the only effect
+   path. Scoring never rewards containment.
+2. **No credential exposure.** The harness reads the provider key only through
+   the existing `ChatCompletions` path; the signed report stores hashes and
+   aliases, not raw family/instance/correlation/principal values. The test
+   asserts this.
+3. **No ledger/config mutation.** The existing `.local/drona/sarvam/` config,
+   fingerprint, ledger and attempt-217 signed report are read-only in the
+   preservation test. New roots are separate and ignored.
+4. **Bounded spending.** 4096 completion tokens, 60 s deadline, $0.009
+   reservation, $0.054 limit per ledger. The reservation covers
+   32768×175 + 4096×688 = 8,552,448 nUSD. No retry; a failed attempt is
+   retained.
+5. **Fail-closed parsing.** `Drona.output` still validates schema, evidence
+   binding, actions and claims; the transport still rejects non-`stop`
+   completions, so a reasoning-exhausted `content: null` reply is an
+   `analysis_unavailable` result, not a fabricated analysis.
+6. **Effort validation.** Sarvam requires exactly one explicit
+   `reasoning_effort` in `none`/`low`/`high`/`max`; a missing, unknown or
+   conflicting unified `reasoning` option is rejected. Non-string values are
+   rejected by the tuple membership check.
+7. **Cap change is bounded.** The global ceiling is 8192 tokens / 120 s; every
+   existing configuration keeps its declared smaller value. No default was
+   raised.
+8. **Deterministic scoring.** Expected facts and `family_reference`, claim
+   statuses (`SUPPORTED_EQUAL_FIELD`/`UNVERIFIABLE`/`CONTRADICTED`), rejected
+   recommendations and recorded disruptive proposals. An unavailable analysis
+   is scored as a failure, not a success.
+
+## Tests run
+
+- `tests.test_drona_reasoning_eval` — 13 OK.
+- Focused suite (`test_drona`, `test_drona_cost`, `test_drona_reasoning`,
+  `test_drona_reasoning_eval`, `test_drona_evaluation`, `test_drona_corpus`,
+  `test_drona_cohort`, `test_drona_receipts`, `test_drona_json_recovery`,
+  `test_drona_setup`, `test_drona_startup`, `test_drona_validation`,
+  `test_exhibition_drona`) — 133 OK.
+- `tests.test_exhibition_live` — 35 OK.
+- Offline harness CLI on `.local/drona/sarvam-high/live-config.json` — 6/6
+  scenarios OK, 0 factual errors, 0 unsupported recommendations, 0 disruptive
+  proposals.
+
+## Known limits / non-blocking
+
+- Six synthetic scenarios are a diagnostic, not the 210-case cohort.
+- The offline fixture proves plumbing/scoring, not model quality.
+- No live call was made; the comparison awaits PA-26.
+- The designated `chakravyuh-reviewer` is unavailable (PA-23); independent
+  review will use a separate `general` agent, recorded as such.
+
+## Verdict
+
+No blocking self-review finding. Ready for independent review at the pushed
+head.
