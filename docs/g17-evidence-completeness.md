@@ -101,13 +101,15 @@ run's equal-weight business latency was 35.779 ms protected versus 6.679 ms
 baseline p95, 435.729% overhead: FAIL for that component measurement, not a
 full G16 qualification.
 
-The local Docker daemon could not pull images during this session
-(`docker pull` and `docker info` hang; no local images remain), so a fresh
+At the time of the original component reconciliation, the local Docker daemon
+could not pull images
+(`docker pull` and `docker info` hung; no local images were listed), so a fresh
 native probe at current `main` could not run. The historical report is a real
 native capture whose eight named business-probe modules are unchanged at current
 `main` (of their imports, `runtime.py` and `credential_inventory.py` differ).
-This is recorded as a bounded environment limitation in `LIMITATIONS.md`; it is
-not a substitute for a fresh run and does not close the full gate.
+This is recorded in `LIMITATIONS.md`; the historical report did not substitute
+for a fresh run and did not close the full gate. The fresh
+follow-up above now covers that four-action component at current source.
 
 ## What this does not prove
 
