@@ -283,6 +283,7 @@ def _rejected(snapshot):
 
 def layer2_escape(manifest, credential):
     cid = business_lab.compose(manifest, "ps", "-aq", "business-a")
+    cid = runtime.ensure_owned(manifest, cid)['Id']
     guard_id = escape_lab.guard(manifest, "business-a")["Id"]
     before = escape_lab.snapshot(guard_id)
     observation = json.loads(_exec(cid, r'''
@@ -306,7 +307,8 @@ print(json.dumps(result))
     return {"effect": observation["allowed_dns"] == "resolved" and allowed_status == 200,
             "denial": observation["forbidden"] == "denied"
                       and _rejected(after) > _rejected(before),
-            "evidence": {"allowed_dns": observation["allowed_dns"],
+            "evidence": {"container_id": cid,
+                         "allowed_dns": observation["allowed_dns"],
                          "legitimate_status": allowed_status,
                          "forbidden": observation["forbidden"],
                          "reject_packets_before": _rejected(before),

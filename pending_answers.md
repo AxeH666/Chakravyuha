@@ -1,3 +1,12 @@
+## PA-20 — Exhibition evidence correction authorized, 9 November 2026
+
+**Answer:** The owner authorized one focused PR to correct signed, bounded
+incident evidence, preserve verified outcomes and truthful target relationships,
+clarify defensive actions, add offline regressions and historical replay, then
+self-review, independently review and merge if accepted. No paid provider calls
+are authorized. A later bounded Sarvam exhibition requires a separate decision.
+G18/G19 exporters/oracle and G20 remain separate incomplete requirements.
+
 ## PA-19 — Sarvam AI provider route authorized; key entry pending, 9 November 2026
 
 **Answered: "go ahead with sarvam, do the necessary changes and let me know when

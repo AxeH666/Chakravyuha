@@ -233,3 +233,30 @@ budget. Recovery refuses a 503, timeout, pending receipt, changed corpus/config,
 any native marker, missing/altered ledger or already activated recovery. A second
 failed pilot stops again. A crash before activation may leave an incomplete
 generation; that remains closed for diagnosis, not deleted or replayed.
+
+
+## Exhibition incident projection
+
+The live exhibition forwards one signed bounded check summary per layer, with
+actual observed HTTP statuses and separate effect/denial verification flags.
+It does not replace a successful denial with an allowed/200 event. Layer 1's
+actual signed honeytoken-reuse event is also forwarded with its denied outcome;
+it has no known family and is never attributed to the new containment actor.
+A fresh Treasury access remains unknown where its original signed producer
+records no outcome; its authorization controls and evidence are unchanged.
+
+The layer-2 native probe records the exact owned container it ran in. A separate
+signed owner-registration observation links that same container alias to the
+registered session family. The runner rejects a container mismatch or failed
+native positive/negative check before model analysis. This proves runtime
+correlation, not that the session caused the probe or that an authorized test
+was malicious. All facts remain historical observations; the broker independently
+rechecks its original Treasury evidence, target, epoch and freshness.
+
+DRONA receives the action effects: revocation fences a family; stop and quarantine
+stop the registered workload in this PoC; review has no containment effect.
+Review-only or no recommendation remains valid. The exhibition containment chain
+is INCOMPLETE if no actionable request is selected. Separate synthetic operator
+approval and native outcome verification remain mandatory. The frozen 210-case
+cohort and every historical signed exhibition report are retained unchanged;
+new prompt/source behavior does not retroactively requalify them.

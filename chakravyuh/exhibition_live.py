@@ -26,7 +26,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from chakravyuh import (backup_store as files, business_lab, escape_lab,
                         exhibition as exhibition_lib, guarded_target,
                         resource_lab, runtime, session_lab, world_lab)
-from chakravyuh.drona import Drona, Source, request_actions
+from chakravyuh.drona import Drona, Source, STATUS_FIELDS, request_actions
 from chakravyuh.drona_transport import Budget, ChatCompletions, load_configuration
 from chakravyuh.evidence import canonical
 from chakravyuh.response_broker import APPROVAL_DOMAIN, Broker, POLICY_ID
@@ -84,27 +84,47 @@ def sign(value, key, domain):
     return {'value': value, 'signature': key.sign(domain + canonical(value)).hex()}
 
 
-def layer_observations(key, layer, name, effect, denial):
-    """One bounded runner-signed projection of one real layer row.
-
-    This summarises the observed booleans/statuses; it is not a raw log or an
-    independent-custody claim. Original evidence stays in the private report.
-    Keeping one fact per layer preserves all seven layers while bounding the
-    model prompt and its reasoning budget.
-    """
-    outcome = 'allowed' if effect else 'unknown'
-    status = 200 if effect else (403 if denial else 503)
+def layer_observations(key, layer, name, effect, denial, *, evidence=None):
+    """Bounded signed test results, without inventing HTTP or actor outcomes."""
+    evidence = evidence or {}
+    outcome = 'verified' if effect and denial else 'unknown'
     value = {'layer': layer, 'name': name, 'kind': 'audit_record',
-             'outcome': outcome, 'status': status,
+             'outcome': outcome, 'activity': 'layer_check',
+             'effect_verified': effect, 'denial_verified': denial,
+             'observed_statuses': {k: evidence[k] for k in STATUS_FIELDS if k in evidence},
              'resource': 'layer-' + str(layer) + '-' + name,
              'recorded_ns': time.time_ns()}
+    if layer == 2 and 'container_id' in evidence:
+        value.update(activity='controlled_native_probe',
+                     instance=evidence['container_id'], native_code_executed=True,
+                     forbidden_egress_denied=evidence.get('forbidden') == 'denied')
+    if layer == 3 and 'oom_kill_observed' in evidence:
+        value['oom_kill_observed'] = evidence['oom_kill_observed']
     envelope = sign(value, key, OBSERVATION_DOMAIN)
+    fact = Source(key.public_key(), OBSERVATION_DOMAIN, layer).redact(envelope)
     return [(envelope, {'source': 'layer-' + str(layer),
-                        'evidence_id': digest(envelope), 'layer': layer,
-                        'name': name, 'observation': 'summary',
-                        'kind': 'audit_record', 'outcome': outcome,
-                        'status': status, 'recorded_ns': value['recorded_ns'],
+                        **fact, 'name': name, 'observation': 'summary',
                         'envelope_sha256': digest(envelope)})]
+
+
+def target_observation(key, record, probe_evidence, allowed_status, cross_status):
+    """Correlate observed runtime identity, not attacker/session attribution.
+
+    Registration is owner-controlled and independent of DRONA. The native
+    probe executed in the exact container; no claim is made that its process
+    used the registered session or that its test activity proves compromise.
+    """
+    if (not authorization_scope_ok(allowed_status, cross_status)
+            or probe_evidence.get('container_id') != record['container_id']
+            or probe_evidence.get('forbidden') != 'denied'
+            or probe_evidence.get('allowed_dns') != 'resolved'):
+        raise runtime.RuntimeFailure('native probe does not match registered target')
+    return sign({'kind': 'registered', 'outcome': 'active',
+                 'activity': 'owner_registered_target', 'family': record['family'],
+                 'observed_statuses': {'allowed_status': allowed_status,
+                                       'denied_status': cross_status},
+                 'instance': record['container_id'], 'recorded_ns': time.time_ns()},
+                key, OBSERVATION_DOMAIN)
 
 
 def select_action(requests):
@@ -563,10 +583,19 @@ def run(live_config=None, public_key_path=None, offline=False, anchor_report=Non
             layer_sources['layer-' + str(number)] = Source(
                 observation_key.public_key(), OBSERVATION_DOMAIN, number)
             for envelope, projection in layer_observations(
-                    observation_key, number, name, row['effect'], row['denial']):
+                    observation_key, number, name, row['effect'], row['denial'],
+                    evidence=row.get('evidence')):
                 observations.append({'source': 'layer-' + str(number),
                                      'envelope': envelope})
                 report['observations'].append(projection)
+        # Retain the actual signed reuse event from the layer-1 check. It has
+        # unknown principal and no family: never assign it to the fresh actor.
+        reuse_event = events.latest()
+        if reuse_event['value']['decision'].get('kind') != 'honeytoken_reuse':
+            raise runtime.RuntimeFailure('signed layer-1 reuse observation unavailable')
+        observations.append({'source': 'treasury', 'envelope': reuse_event})
+        report['observations'].append({
+            'source': 'treasury', **Source(source.public_key(), EVENT_DOMAIN, 1).redact(reuse_event)})
         report['checks']['seven_layers_effect_and_denial'] = (
             sorted(row['layer'] for row in report['layers']) == [1, 2, 3, 4, 5, 6, 7]
             and all(row['success'] for row in report['layers']))
@@ -592,6 +621,14 @@ def run(live_config=None, public_key_path=None, offline=False, anchor_report=Non
         from chakravyuh.drona_native import await_event_clock
         await_event_clock(event)
         record = guarded_target.register(manifest, actor['family'])
+        probe_evidence = next(row for row in report['layers'] if row['layer'] == 2)['evidence']
+        binding = target_observation(observation_key, record, probe_evidence,
+                                     allowed_status, cross_status)
+        layer_sources['target'] = Source(observation_key.public_key(), OBSERVATION_DOMAIN, 2)
+        observations.append({'source': 'target', 'envelope': binding})
+        report['observations'].append({
+            'source': 'target', **layer_sources['target'].redact(binding)})
+        report['checks']['native_probe_target_binding'] = True
         broker = Broker(
             state / 'live-exhibition-broker.sqlite', key=broker_key,
             evidence_key=source.public_key(), operator_key=operator.public_key(),

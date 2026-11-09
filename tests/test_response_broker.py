@@ -119,6 +119,27 @@ class BrokerPolicyTests(unittest.TestCase):
             self.assertEqual(result["state"], "denied")
         self.assertEqual(self.registry.calls, 0)
 
+    def test_model_cannot_turn_registration_or_unattributed_reuse_into_authority(self):
+        from chakravyuh.drona import request_actions
+        from chakravyuh.exhibition_live import OBSERVATION_DOMAIN, sign
+        observation = sign({'kind': 'registered', 'family': self.family,
+                            'instance': 'd' * 64, 'recorded_ns': self.now},
+                           self.source, OBSERVATION_DOMAIN)
+        with self.assertRaises(BrokerDenied): self.broker.ingest(observation)
+        reuse = self.event(kind='honeytoken_reuse', principal='unknown', outcome='denied')
+        del reuse['value']['decision']['family']
+        reuse['signature'] = self.source.sign(DOMAIN + canonical(reuse['value'])).hex()
+        reuse_id = self.broker.ingest(reuse)
+        for evidence_id in (reuse_id, __import__('hashlib').sha256(canonical(observation)).hexdigest()):
+            result = request_actions({'status': 'analysis_only', 'recommendations': [
+                {'action': 'quarantine_instance', 'evidence_id': evidence_id}]}, self.broker)
+            self.assertEqual(result, [{'state': 'denied', 'reason': 'independent_broker_rejected'}])
+        request = request_actions({'status': 'analysis_only', 'recommendations': [
+            {'action': 'quarantine_instance', 'evidence_id': self.broker.ingest(self.event())}]}, self.broker)[0]
+        self.assertEqual(request['state'], 'awaiting_approval')
+        self.assertEqual(self.broker.execute(request['request_id'])['state'], 'awaiting_approval')
+        self.assertEqual(self.registry.calls, 0)
+
     def test_stored_evidence_tamper_is_rejected_at_use(self):
         payload = self.proposal()
         row = self.broker.db.execute("SELECT value FROM evidence WHERE id=?", (payload["evidence_id"],)).fetchone()

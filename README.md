@@ -80,7 +80,10 @@ slice, not the full Pressure Shield component; the report labels that limit.
 
 The live exhibition chain runs the seven layers, one shared-ledger DRONA
 assessment, the existing broker, a separate synthetic operator signature and a
-fresh native containment check. It has no retry:
+fresh native containment check. Signed input preserves layer allow/deny results,
+unattributed honeytoken reuse and the native probe's registered workload link.
+Controlled test activity is not labeled confirmed compromise; DRONA may choose
+review only, leaving the containment chain incomplete. It has no retry:
 
 ```sh
 mkdir -p .local/exhibition-live

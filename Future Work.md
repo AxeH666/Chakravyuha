@@ -1726,3 +1726,22 @@ preserve the Sarvam ledger (214 attempts, $1.712 reserved) and all three
 INCOMPLETE exhibition reports; a fresh owner decision before any further paid
 call; no reset or replay. **Status:** cohort PASS; G18/G19/G20 and Sarvam
 exhibition INCOMPLETE / DEFERRED.
+
+
+## Exhibition evidence correction follow-up — 9 November 2026
+
+This updates, without removing, the historical Sarvam residual above. The
+investigation confirmed incomplete incident projection; the underlying reason
+for different provider decisions remains UNKNOWN. The corrected projection
+preserves signed observations, actual statuses, unattributed reuse and native
+container-to-registration correlation. These establish a controlled-test
+scenario, not confirmed malicious compromise or session-to-process causation.
+
+**What remains:** a new bounded Sarvam exhibition on reviewed corrected source;
+retain a review-only/no-action result if that is its judgment. **Why:** offline
+responses cannot establish live recommendation behavior or a live containment
+chain. **Affected:** Sarvam Exhibition MVP; G18/G19 metric export/full secret
+oracle and G20 stay separate. **Prerequisites:** independent final-head review,
+authorized paid-call budget and fresh native evidence; preserve all original
+attempts and existing ledgers. **Status:** live corrected-source exhibition
+NOT TESTED; no paid call authorized. Full V1 remains INCOMPLETE.
