@@ -2049,3 +2049,37 @@ were deleted and refs pruned. Review record:
 chain is PASS; G18/G19 and full V1 remain INCOMPLETE. The live evidence remains
 from code `f8a0174`; no live replay of the stricter post-demo corrections
 occurred.
+
+## Sarvam provider route — PR #78 merged, 9 November 2026
+
+**Component.** The owner could not top up OpenRouter and authorized the same
+model (`deepseekv4.1-flash-1017`) through Sarvam AI at
+`https://api.sarvam.ai/v2/chat/completions`, under a separate USD 2 ceiling and
+a separate ledger at `.local/drona/sarvam`. PR #78 adds the provider allow-list
+entry, Sarvam's native `api-subscription-key` header, a provider-neutral
+`provider-live-config.json` (with the historical OpenRouter name still
+accepted), `--root` plumbing for `drona_evaluation`, `drona_validation` and
+`exhibition_live`, and removes the redundant `provider != 'openrouter'` cohort
+gate. Provider names must be lowercase; a Sarvam configuration must set
+`reasoning_effort: none` and must not carry a conflicting unified `reasoning`
+option. Destructive key recovery refuses a non-Fireworks provider.
+
+**Review and merge.** Independent review at `1534b02` returned **BLOCK** on one
+test-coverage item (the removed gate had no regression test). `c720380` fixed it
+and was reviewed as **PASS WITH FINDINGS (non-blocking)**. `c195c97` addressed
+the remaining cheap findings and was reviewed as **PASS WITH FINDINGS
+(non-blocking), merge-ready**. The reviewer was a separate subagent, not a
+human, and lacked shell execution; the author-run 127-test focused suite is
+recorded. **Merged as PR #78** at
+`1ef61e83a45169df922233ec6119560d33147a6f`; remote and local feature branches
+were deleted and refs pruned. Review record:
+`docs/reviews/pr78-final-independent-review.md`.
+
+**State.** No key was stored and no provider call was made. The OpenRouter
+ledger (225 attempts, $1.80 reserved) is unchanged; there is no reset, replay or
+migration. The Sarvam route is **NOT TESTED** live. The scoped Exhibition MVP
+PASS remains for the OpenRouter run only. G18/G19 and full V1 remain
+**INCOMPLETE**. Deferred residuals (anchor-to-root/config binding, two-root
+ledger integration test, provider/endpoint/secret-file cross-validation,
+non-Fireworks key recovery) are recorded in `Future Work.md`; owner decision
+PA-19 is in `pending_answers.md`.
