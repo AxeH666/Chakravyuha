@@ -2053,3 +2053,24 @@ scoped Exhibition MVP PASS remains for the OpenRouter run only. A further
 Sarvam exhibition retry or a prompt/model investigation needs a new owner
 decision; no retry is automatic. Budget: 214 attempts, $1.712 reserved,
 $0.056039679 provider-reported, 0 unknown, no halt/pending; billing unverified.
+
+
+## Exhibition incident evidence correction — 9 November 2026
+
+The read-only investigation supersedes the earlier provider-serving attribution
+above: the four retained requests used equivalent incident facts, and the raw
+Sarvam responses already contained only routing review. Serving-side causation
+remains UNKNOWN. The runner had reduced all successful layer checks, including
+denials, to allowed/200 summaries; it omitted the signed reuse event and target
+registration context. An authorized Treasury delivery alone does not establish
+compromise. The historical OpenRouter and three Sarvam reports remain unchanged.
+
+The focused correction preserves observed status codes and verification flags,
+the real signed denied honeytoken-reuse event (without attributing it), and a
+signed owner registration correlated to the container in the native egress
+probe. The registration does not prove the session caused that probe. The
+prompt explains action effects and permits review-only or no recommendation.
+No broker, authorization, Vault or operator-approval requirement is relaxed.
+A controlled test is not evidence of malicious intent. Offline checks cannot
+establish Sarvam's next decision; the Sarvam live exhibition remains INCOMPLETE.
+No further paid call is authorized. G18/G19 and G20 remain INCOMPLETE.

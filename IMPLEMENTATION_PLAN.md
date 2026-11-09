@@ -2122,3 +2122,27 @@ formally INCOMPLETE**; G20 remains open. The scoped Exhibition MVP **PASS**
 remains for the OpenRouter run only; the Sarvam exhibition is **INCOMPLETE**.
 Full V1 remains **INCOMPLETE** (500-session requirement, standard Linux,
 independent custody and the full scorecard).
+
+
+## Exhibition incident evidence correction — 9 November 2026
+
+PA-20 authorizes this focused correction and offline validation only. The earlier
+serving-side explanation is unproven: both providers received equivalent sparse
+facts; Sarvam's raw responses already contained only routing review. The
+correction preserves actual statuses and separate effect/denial checks, the
+signed denied reuse event without identity attribution, and native
+container-to-owner-registration correlation. The prompt explains the layer
+checks, disruptive action effects and eligible broker evidence without forcing
+containment. Model output parsing, broker policy, Vault and approval are unchanged.
+
+Focused tests cover ambiguous and verified controlled-test observations,
+redaction/integrity, target mismatch, unattributed reuse, unauthorized proposals,
+pre-approval denial, the input byte bound and all four historical response replays.
+The initial native offline rehearsal at `d36c063` verified all seven layers,
+correlation, containment and cleanup, but remains INCOMPLETE because documentation
+edits during execution failed the final clean-tree check. Its signed private
+report is retained at `.local/exhibition-evidence-correction/rehearsal.json`.
+The clean-source rehearsal and final review provenance are recorded with this
+component's redacted evidence and PR review record. No historical result is
+reclassified. Sarvam corrected-source live behavior is NOT TESTED; formal
+G18/G19 and G20 and full V1 remain INCOMPLETE. No paid call is authorized.

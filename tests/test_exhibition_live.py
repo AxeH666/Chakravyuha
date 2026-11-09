@@ -135,6 +135,37 @@ class IncidentEvidenceTests(unittest.TestCase):
                 self.assertEqual(result['status'], 'analysis_only')
                 self.assertEqual([r['action'] for r in result['recommendations']], actions)
 
+    def test_all_seven_layers_and_incident_context_fit_the_request_bound(self):
+        sources, batch = {}, []
+        for layer in range(7, 0, -1):
+            name = 'layer-' + str(layer)
+            sources[name] = Source(self.key.public_key(), live.OBSERVATION_DOMAIN, layer)
+            envelope, _ = live.layer_observations(
+                self.key, layer, name, True, True,
+                evidence=self.probe if layer == 2 else {'allowed_status': 200, 'denied_status': 403})[0]
+            batch.append({'source': name, 'envelope': envelope})
+        sources['treasury'] = Source(self.key.public_key(), EVENT_DOMAIN, 1)
+        sources['target'] = self.source
+        reuse = live.sign({'kind': 'honeytoken_reuse', 'outcome': 'denied'}, self.key, EVENT_DOMAIN)
+        binding = live.target_observation(self.key, self.record, self.probe, 200, 403)
+        access = live.sign({'kind': 'honeytoken_access', 'family': self.record['family']},
+                           self.key, EVENT_DOMAIN)
+        batch.extend([{'source': 'treasury', 'envelope': reuse},
+                      {'source': 'target', 'envelope': binding},
+                      {'source': 'treasury', 'envelope': access}])
+        seen = []
+        def transport(messages):
+            seen.append(messages)
+            payload = canonical({'model': 'deepseekv4.1-flash-1017', 'messages': messages,
+                                 'n': 1, 'stream': False, 'max_tokens': 2048,
+                                 'reasoning_effort': 'none'})
+            self.assertLessEqual(len(payload), 16384)
+            return live.offline_fixture(messages)
+        result = Drona(sources, transport=transport).analyze(batch)
+        self.assertEqual(result['status'], 'analysis_only')
+        self.assertEqual(len(result['facts']), 10)
+        self.assertEqual(len(seen), 1)
+
 
 class HistoricalReplayTests(unittest.TestCase):
     def test_private_historical_responses_replay_without_provider_calls(self):
@@ -174,6 +205,9 @@ class HistoricalReplayTests(unittest.TestCase):
                                  report['analysis']['narrative_sha256'])
                 expected = ['request_routing_review'] + (['quarantine_instance'] if provider == 'openrouter2' else [])
                 self.assertEqual([r['action'] for r in replay['recommendations']], expected)
+                selected = live.select_action(report['chain']['requests'])
+                self.assertEqual((selected or {}).get('intent', {}).get('action'),
+                                 'quarantine_instance' if provider == 'openrouter2' else None)
 
 
 class SelectionTests(unittest.TestCase):

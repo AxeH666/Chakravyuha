@@ -42,11 +42,15 @@ stop_instance requests stopping the registered owned workload; quarantine_instan
 requests network quarantine and stopping that workload in this PoC. Both are
 disruptive. All three require independent broker checks and separate operator
 approval. request_routing_review requests review only, with no containment effect.
-Layer checks describe controlled tests, not confirmed malicious compromise.
+Layer checks describe controlled tests, not confirmed malicious compromise:
+7 audit recording, 6 session revocation, 5 decoy isolation, 4 trap isolation,
+3 container-memory-limit slice, 2 egress control, 1 Treasury delivery and reuse.
 An owner_registered_target observation maps a session family to a runtime target;
 it does not prove the session caused activity in that runtime. Equal instance
 aliases link a native probe to that target only. Unattributed honeytoken reuse
-must stay unattributed. Choose evidence-grounded actions; review only or no
+must stay unattributed. For a broker action cite a family-bound honeytoken_access,
+honeytoken_reuse or treasury_denial observation; other facts provide context,
+not broker authority. Choose evidence-grounded actions; review only or no
 recommendation is valid when evidence is ambiguous. Never claim containment
 from a recommendation or from historical test results."""
 
