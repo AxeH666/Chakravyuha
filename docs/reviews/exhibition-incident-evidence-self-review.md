@@ -37,3 +37,6 @@ Sarvam live exhibition, formal G18/G19 exports/oracle, G20 critical suite,
 standard Linux and independent custody remain incomplete. The final pushed-head
 independent verdict and merge provenance belong to this PR's conversation;
 this self-review alone does not authorize merge.
+
+PR: https://github.com/AxeH666/Chakravyuha/pull/79. Independent review and merge
+provenance are recorded there against the final pushed head.

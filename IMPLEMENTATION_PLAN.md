@@ -2158,3 +2158,7 @@ proof: `docs/evidence/exhibition-incident-correction-offline-2026-11-09.json`.
 The first INCOMPLETE rehearsal remains retained. The source is ready for
 independent review and a separately authorized single bounded live test;
 Sarvam's next judgment is not predicted or forced.
+
+**PR and review provenance:** [PR #79](https://github.com/AxeH666/Chakravyuha/pull/79).
+The PR conversation records the independent reviewer, verdict, exact final head
+and merge result; the self-review is not independent approval.
