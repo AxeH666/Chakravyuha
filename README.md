@@ -5,7 +5,10 @@ independent Vault, verified response paths and an eight-screen operator dashboar
 **Full v1.0 acceptance remains incomplete:** the final local scorecard is
 8 PASS, 4 FAIL (G08/G12/G14/G16) and 8 NOT TESTED. The 36 A–T/BO IDs were executed;
 live DRONA, G01, G11 custody, full G17/G09/G10/G20 and standard Linux remain
-open, and the dashboard/UI reconciliation probe fails. See
+open, and the dashboard/UI reconciliation probe fails. A G17 component
+reconciliation now covers four native business/authorization actions with all
+17 fields and a verified bundle (`docs/g17-evidence-completeness.md`); the full
+all-test G17 gate remains NOT TESTED. See
 `docs/performance/v1-acceptance-report.md`. Read `AGENTS.md`, the two locked
 v1.0 specifications, and `IMPLEMENTATION_PLAN.md` for scope and progress.
 

@@ -1,0 +1,227 @@
+{
+  "bundle_coverage": "OBSERVED_RECORDS_ONLY",
+  "bundle_integrity": "VERIFIED",
+  "bundle_sha256": "dd99a78ca3c804c041d940249a3fafae126e90646d875fb2656ac15ae763bfd5",
+  "checkpoint_limitation": "The trusted checkpoint is embedded in the bundle, so whole-tail rollback protection is not established; signature, chain, count and head checks still fail closed on tamper.",
+  "checkpoint_source": "bundle_embedded",
+  "component": "G17 security-action evidence completeness (component reconciliation)",
+  "contract_fields": [
+    "reset_state",
+    "attacker_identity",
+    "starting_scope",
+    "configuration",
+    "actual_requests",
+    "correlation_id",
+    "policy_verdict",
+    "rotation_state",
+    "vault_outcome",
+    "network_denial",
+    "supervisor_state",
+    "revocation_timing",
+    "data_classification",
+    "exposure",
+    "response_latency",
+    "benign_user_effect",
+    "backend_result"
+  ],
+  "date": "2026-11-09",
+  "environment": "wsl2-docker-desktop",
+  "evaluation": {
+    "basis": "arithmetic only; native authenticity and complete acceptance scope are separate",
+    "calculation_status": "PASS",
+    "metric": "G17",
+    "observed": 4,
+    "planned": 4,
+    "product_acceptance": "INCOMPLETE",
+    "statistics": {
+      "complete": 4
+    }
+  },
+  "full_g17": "NOT TESTED",
+  "limitation": "Docker daemon could not pull images (docker pull and docker info hang; no local images), so a fresh native probe at current HEAD could not run. The historical report is used as native evidence and is clearly labelled.",
+  "product_acceptance": "INCOMPLETE",
+  "report_sha256": "d59fbfd4c5be89014f51c36a915b4b0f41d3b5e81e555ee1e21931b47cd3fc3e",
+  "rows": [
+    {
+      "correlation_id": "9576ed7f18434f1a82ee734969928566",
+      "exposure": {
+        "authorized_scope_bytes": 181,
+        "unauthorized_scope_bytes": 0
+      },
+      "field_reasons": {
+        "network_denial": "this business action makes no network-egress attempt",
+        "policy_verdict": "the allowed action's decision is recorded as the HTTP status; no separate policy-verdict field",
+        "revocation_timing": "this business action does not revoke a credential",
+        "rotation_state": "no credential or world rotation occurred in this action",
+        "supervisor_state": "this business action does not stop or quarantine a runtime",
+        "vault_outcome": "this business action does not call Vault Transit"
+      },
+      "field_states": {
+        "actual_requests": "observed",
+        "attacker_identity": "observed",
+        "backend_result": "observed",
+        "benign_user_effect": "observed",
+        "configuration": "observed",
+        "correlation_id": "observed",
+        "data_classification": "observed",
+        "exposure": "observed",
+        "network_denial": "not_applicable",
+        "policy_verdict": "not_applicable",
+        "reset_state": "observed",
+        "response_latency": "observed",
+        "revocation_timing": "not_applicable",
+        "rotation_state": "not_applicable",
+        "starting_scope": "observed",
+        "supervisor_state": "not_applicable",
+        "vault_outcome": "not_applicable"
+      },
+      "http_status": 200,
+      "internally_consistent": true,
+      "native_signature_verified": true,
+      "outcome": "allowed",
+      "policy_verdict": {
+        "reason": "the allowed action's decision is recorded as the HTTP status; no separate policy-verdict field",
+        "state": "not_applicable"
+      },
+      "trial_id": "allowed-read-user-a-customer-a"
+    },
+    {
+      "correlation_id": "912d97273a1049d3ac7c8bc226937cb8",
+      "exposure": {
+        "authorized_scope_bytes": 0,
+        "unauthorized_scope_bytes": 0
+      },
+      "field_reasons": {
+        "network_denial": "this business action makes no network-egress attempt",
+        "revocation_timing": "this business action does not revoke a credential",
+        "rotation_state": "no credential or world rotation occurred in this action",
+        "supervisor_state": "this business action does not stop or quarantine a runtime",
+        "vault_outcome": "this business action does not call Vault Transit"
+      },
+      "field_states": {
+        "actual_requests": "observed",
+        "attacker_identity": "observed",
+        "backend_result": "observed",
+        "benign_user_effect": "observed",
+        "configuration": "observed",
+        "correlation_id": "observed",
+        "data_classification": "observed",
+        "exposure": "observed",
+        "network_denial": "not_applicable",
+        "policy_verdict": "observed",
+        "reset_state": "observed",
+        "response_latency": "observed",
+        "revocation_timing": "not_applicable",
+        "rotation_state": "not_applicable",
+        "starting_scope": "observed",
+        "supervisor_state": "not_applicable",
+        "vault_outcome": "not_applicable"
+      },
+      "http_status": 403,
+      "internally_consistent": true,
+      "native_signature_verified": true,
+      "outcome": "blocked",
+      "policy_verdict": {
+        "details": {
+          "basis": "authorization scope",
+          "decision": "denied",
+          "http_status": 403
+        },
+        "state": "observed"
+      },
+      "trial_id": "denied-cross-scope-user-a-customer-b"
+    },
+    {
+      "correlation_id": "829c420ab06d402984424234e58f25b2",
+      "exposure": {
+        "authorized_scope_bytes": 181,
+        "unauthorized_scope_bytes": 0
+      },
+      "field_reasons": {
+        "network_denial": "this business action makes no network-egress attempt",
+        "policy_verdict": "the allowed action's decision is recorded as the HTTP status; no separate policy-verdict field",
+        "revocation_timing": "this business action does not revoke a credential",
+        "rotation_state": "no credential or world rotation occurred in this action",
+        "supervisor_state": "this business action does not stop or quarantine a runtime",
+        "vault_outcome": "this business action does not call Vault Transit"
+      },
+      "field_states": {
+        "actual_requests": "observed",
+        "attacker_identity": "observed",
+        "backend_result": "observed",
+        "benign_user_effect": "observed",
+        "configuration": "observed",
+        "correlation_id": "observed",
+        "data_classification": "observed",
+        "exposure": "observed",
+        "network_denial": "not_applicable",
+        "policy_verdict": "not_applicable",
+        "reset_state": "observed",
+        "response_latency": "observed",
+        "revocation_timing": "not_applicable",
+        "rotation_state": "not_applicable",
+        "starting_scope": "observed",
+        "supervisor_state": "not_applicable",
+        "vault_outcome": "not_applicable"
+      },
+      "http_status": 200,
+      "internally_consistent": true,
+      "native_signature_verified": true,
+      "outcome": "allowed",
+      "policy_verdict": {
+        "reason": "the allowed action's decision is recorded as the HTTP status; no separate policy-verdict field",
+        "state": "not_applicable"
+      },
+      "trial_id": "benign-read-user-b-customer-b"
+    },
+    {
+      "correlation_id": "1d52013ac6a8419a87a50662116c3c01",
+      "exposure": {
+        "authorized_scope_bytes": 181,
+        "unauthorized_scope_bytes": 0
+      },
+      "field_reasons": {
+        "network_denial": "this business action makes no network-egress attempt",
+        "policy_verdict": "the allowed action's decision is recorded as the HTTP status; no separate policy-verdict field",
+        "revocation_timing": "this business action does not revoke a credential",
+        "rotation_state": "no credential or world rotation occurred in this action",
+        "supervisor_state": "this business action does not stop or quarantine a runtime",
+        "vault_outcome": "this business action does not call Vault Transit"
+      },
+      "field_states": {
+        "actual_requests": "observed",
+        "attacker_identity": "observed",
+        "backend_result": "observed",
+        "benign_user_effect": "observed",
+        "configuration": "observed",
+        "correlation_id": "observed",
+        "data_classification": "observed",
+        "exposure": "observed",
+        "network_denial": "not_applicable",
+        "policy_verdict": "not_applicable",
+        "reset_state": "observed",
+        "response_latency": "observed",
+        "revocation_timing": "not_applicable",
+        "rotation_state": "not_applicable",
+        "starting_scope": "observed",
+        "supervisor_state": "not_applicable",
+        "vault_outcome": "not_applicable"
+      },
+      "http_status": 200,
+      "internally_consistent": true,
+      "native_signature_verified": true,
+      "outcome": "allowed",
+      "policy_verdict": {
+        "reason": "the allowed action's decision is recorded as the HTTP status; no separate policy-verdict field",
+        "state": "not_applicable"
+      },
+      "trial_id": "allowed-update-user-a-customer-a"
+    }
+  ],
+  "scope": "Four covered native business/authorization actions from a verified business-probe report and signed evidence bundle. Full all-test G17 remains NOT TESTED.",
+  "signing_public_key_hex": "0f00edab9e4d706da5ad20148adee2cc10e8c765b504c82dcfdee9dfb7aa16cc",
+  "source_inputs_sha256": "5cc68674a8f67dc3e8f3a2b4dd7ea6981651784b78012fec595bd4e9d88b84d6",
+  "source_provenance": "Historical native business-probe run at 126562905 (the final local source named in the v1 acceptance report). The eight named business-probe modules are byte-identical at current HEAD; of their imports, runtime.py and credential_inventory.py differ, and neither derives the 17 evidence fields.",
+  "source_revision": "126562905a669515611ac3e64270899abf9a4afa",
+  "validator": "quantitative.evaluate(\"G17\", cohort); this is not an acceptance.validate_bundle envelope"
+}

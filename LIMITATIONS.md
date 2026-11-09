@@ -2177,3 +2177,34 @@ proposed, so the Sarvam containment outcome remains NOT TESTED. The attribution
 pre-check establishes eligibility, not severity or malice; the broker and
 separate operator approval remain the enforcement authority. Formal G18/G19/G20
 and full V1 remain INCOMPLETE.
+
+## Local Docker image-pull failure — 9 November 2026
+
+**Observation.** During the G17 component work the local Docker daemon stopped
+being able to pull pinned base images. `docker pull python:3.12-slim-bookworm@sha256:6a0e06f5...`
+timed out with no output, `docker info` hung, `docker image inspect` returned an
+empty connection error, and `docker images` was empty. `docker ps` and
+`docker ps -aq --filter label=...` still returned, so the daemon is only
+partially responsive.
+
+**Impact.** A fresh native business probe at current `main` could not run: the
+probe's `lab.build` timed out after 180 s, the run failed with `RuntimeFailure`,
+and cleanup also failed. The G17 component reconciliation therefore uses a
+historical native business-probe report and signed bundle from `126562905`
+(the final local source named in the v1 acceptance report). The eight named
+business-probe modules are byte-identical at current `main`; of their imports,
+`runtime.py` and `credential_inventory.py` differ, and neither derives the 17
+evidence fields.
+
+**Unresolved cause.** The daemon's image-pull path is unhealthy; the cause was
+not diagnosed further because a daemon restart could affect unrelated workloads
+and requires separate owner approval under AGENTS.md.
+
+**Follow-up.** Restore image pulls (or obtain approval for a controlled daemon
+restart), then run a fresh native business probe at current `main` and rebuild
+the G17 cohort. Tracked in `Future Work.md`.
+
+**Continuation rationale.** The owner-approved progress rule permits recording a
+bounded environment limitation and continuing the remaining implementation. The
+historical report is real native evidence and is clearly labelled; it does not
+close the full G17 gate, which remains NOT TESTED.

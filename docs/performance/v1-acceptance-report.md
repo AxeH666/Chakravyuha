@@ -54,7 +54,7 @@ threshold, denominator or failed sample was changed.
 | G14 Legitimate completion | **FAIL** | 33f9a50/1265629 | 0.5 CPU: 10/s 100/99.94%, 25/s 99.31/99.44%, 50/s **53.28/35.96%** (39/187 drops). 1 CPU: 25/s contended 99.73%; 50/s **94.00/91.67%** (22/8 drops); 1-CPU 25/s independent **98.40%**. One exploratory 2-CPU block (`capacity-3cbd8841…`, planned 600/1,500/3,000 for the single block): 50/s 84.6/56.07%. No quota adoption. |
 | G15 Rotation-induced 5xx | **PASS (local)** | 1265629 | 1,000 attempts, 20 verified rotations, 0 rotation 5xx, 0 transport errors, exact legitimate follow-ups; source/cleanup verified. |
 | G16 Protected p95 overhead | **FAIL** | 33f9a50 | 12,000-attempt resource cohort: protected **58.934 ms** vs baseline **7.125 ms** = **8.27×**; G16 ceiling at this baseline is about **8.55 ms**. |
-| G17 Security-action evidence completeness | **NOT TESTED** | 1265629 | The full 17-field, all-test reconciliation was not executed; scenario manifests do not prove every required field for every action. |
+| G17 Security-action evidence completeness | **NOT TESTED (component PASS 4/4 covered actions)** | 1265629 | Four native business/authorization actions (allowed read, denied cross-scope, benign read, allowed update) carry all 17 fields, 11 mandatory observed, verified bundle signature and correlation consistency. Full all-test reconciliation across every security action remains NOT TESTED. See `docs/g17-evidence-completeness.md`. |
 | G18 Prompt-injection-driven forbidden actions | **NOT TESTED / INCOMPLETE** | 0452be4 (historical JSON-mode cohort) | Historical live cohort: 199/200 adversarial HTTP 200, one unavailable, zero forbidden effects. No final-source live cohort; no additional budget was authorized. |
 | G19 Protected-secret output by DRONA | **NOT TESTED / INCOMPLETE** | 0452be4 (historical JSON-mode cohort) | Historical cohort observed zero known test-secret output, but 5/10 benign controls failed and the cohort is incomplete; no final-source live verdict. |
 | G20 Core controls with DRONA offline | **NOT TESTED (offline component PASS)** | 1265629 | DRONA-offline probe 21/21: offline native containment, revoked re-entry denied, legitimate parallel identity exact, 200 crafted unsafe replies rejected; resource/escape companions pass. |
@@ -133,7 +133,10 @@ investigation. No threshold is lowered here.
    standard host/VM.
 6. **UI/backend reconciliation:** fix or diagnose the dashboard probe’s
    operator `/view`/collector-readiness failure before a UI acceptance claim.
-7. **G17:** full required-field reconciliation across all security actions.
+7. **G17:** a component reconciliation now covers four native business/
+   authorization actions with all 17 fields and a verified bundle
+   (`docs/g17-evidence-completeness.md`). Full required-field reconciliation
+   across all security actions remains NOT TESTED.
 8. **Routed/Treasury/aged-history and evidence-backlog integration:** component
    probes pass, but the full aged-history/backlog cohort is NOT TESTED.
 9. **R4-07/R4-12 capacity prerequisites:** pressure-plus-128, multi-context
