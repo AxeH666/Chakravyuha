@@ -1853,3 +1853,30 @@ and recovery for the live comparison. **Affected:** the PA-26 comparison, PR
 dedicated fresh ledger per run (already required), and, if independent custody
 is needed, a separately held signing key. **Status:** DEFERRED; low risk for a
 6-call diagnostic.
+
+## G17 full all-test evidence reconciliation — 9 November 2026
+
+**What remains:** reconcile all 17 required evidence fields across every
+security action in the product, not only the four covered business/
+authorization actions. **Why:** the locked G17 gate is "100% of required fields
+present" for security actions; the component reconciliation
+(`docs/g17-evidence-completeness.md`) covers only allowed read, denied
+cross-scope, benign read and allowed update. **Affected:** G17 (full gate),
+product acceptance. **Prerequisites:** a fresh native business-probe run at the
+current source (blocked locally because the Docker daemon cannot pull images),
+plus adapters for the remaining action families (rotation, Vault, network
+denial, supervisor/termination, revocation) so their mandatory and optional
+fields are grounded in native observations. **Status:** component reconciliation
+DONE (4/4 covered actions PASS); full all-test G17 NOT TESTED.
+
+## Local Docker image-pull failure — 9 November 2026
+
+**What remains:** restore the local Docker daemon's ability to pull pinned base
+images so fresh native cohorts can run. **Why:** `docker pull` and `docker info`
+hang and no local images remain, so the business probe's build times out and a
+fresh G17 native run at current `main` cannot execute. **Affected:** fresh G17
+evidence, any native cohort that needs an uncached image. **Prerequisites:**
+owner approval for a Docker Desktop/daemon restart if required (AGENTS.md
+requires separate approval for a restart that could affect unrelated
+workloads), or a repaired daemon. **Status:** BLOCKED (environment); the
+historical native report at `126562905` is used and clearly labelled.

@@ -2499,3 +2499,39 @@ evidence, contract, threshold or product code changed.
 **Verdicts.** Suite restored to green. Gate status is unchanged: G08/G12/G14/G16
 remain FAIL; G01/G09/G10/G11/G17/G18/G19/G20 remain NOT TESTED; full V1 remains
 INCOMPLETE.
+
+## G17 security-action evidence completeness — component reconciliation, 9 November 2026
+
+**Scope.** New component `chakravyuh/g17_evidence.py` plus
+`tests/test_g17_evidence.py`. It builds the locked 17-field evidence envelope
+from a verified native business-probe report and its signed evidence bundle, then
+evaluates it with `quantitative.evaluate("G17", cohort)`. The 17 fields come from
+`contracts/acceptance-v1.json`; the 11 mandatory fields are always observed with
+details grounded in the report; the six optional fields are `not_applicable`
+with an explicit reason when the action genuinely does not touch them.
+`native_signature_verified` comes from `evidence.verify` over the bundle and
+checkpoint; `internally_consistent` requires the observation's correlation to
+appear in the signed bundle with the same status.
+
+**Covered cohort.** Four native business/authorization actions: allowed read
+(`GET /customers/a`, user-a, 200), denied cross-scope (`GET /customers/b`,
+user-a, 403), benign read (`GET /customers/b`, user-b, 200) and allowed update
+(`PUT /customers/a`, user-a, 200). All four carry all 17 fields, all 11
+mandatory fields observed, verified bundle signature and correlation
+consistency. `calculation_status: PASS`, `statistics.complete: 4`.
+
+**Provenance and limitation.** The native report and signed bundle are a
+historical business-probe run at `126562905`, the final local source named in the
+v1 acceptance report. The business-probe sources are byte-identical at current
+`main`; only `runtime.py` differs and it is not part of the evidence-field logic.
+The local Docker daemon could not pull images (`docker pull` and `docker info`
+hang; no local images remain), so a fresh native probe at current `main` could
+not run. This is recorded in `LIMITATIONS.md` and does not close the full gate.
+
+**Evidence.** `docs/evidence/g17-component-reconciliation-2026-11-09.json`
+(redacted); private report, bundle and full cohort remain in ignored local
+storage. Component documentation: `docs/g17-evidence-completeness.md`.
+
+**Verdicts.** G17 **COMPONENT PASS (4/4 covered actions)**; full all-test G17
+remains **NOT TESTED**. Product acceptance remains **INCOMPLETE**. No other gate
+status changed.

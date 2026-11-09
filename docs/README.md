@@ -11,6 +11,7 @@
 | `docs/performance/r4-readiness.md` | Capacity correction, 500-session outcome, CPU/latency envelope, retained resource-outage/503/clock failures and the post-merge failure ledger |
 | `docs/performance/r7-readiness.md` | Final local resource, supervisor, fault and offered-load cohorts; G14/G16 failures; unexecuted gates and incomplete acceptance |
 | `docs/performance/v1-acceptance-report.md` | Final gate-by-gate PASS/FAIL/NOT TESTED scorecard, A–T/BO disposition, blockers and production-readiness verdict |
+| `docs/g17-evidence-completeness.md` | G17 component reconciliation: 17-field envelope builder, four covered native actions, provenance, limitation and what remains NOT TESTED |
 | `docs/adversarial-validation-plan.md` | Owner-approved V0–V10 adversarial validation contract; protects R7 failures and separates protected assertions from baseline observations |
 | `docs/adversarial-validation-v0.md` | V0 inventory, baseline-difference table, contract/preflight evidence and V1 handoff |
 | `docs/adversarial-validation-v1.md` | V1 test-only paired foothold, native identity/safety evidence, signed artifact and V2 handoff |
