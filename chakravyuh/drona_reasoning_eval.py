@@ -10,6 +10,7 @@ itself, and the model keeps no approval or execution authority.
 import argparse
 import hashlib
 import json
+import os
 import sqlite3
 import time
 from pathlib import Path
@@ -281,11 +282,14 @@ def run(config_path, ledger_path=None, *, offline=False, transport=None,
             report['budget'] = evaluation.budget_snapshot(budget)
         if report_path is not None:
             public = Path(public_key_path).absolute()
+            signed = Path(report_path).absolute()
+            if os.path.lexists(public) or os.path.lexists(signed):
+                raise DronaError('refusing to overwrite an existing report or signing key')
             try:
                 files.write(public, (key.public_key().public_bytes_raw().hex() + '\n').encode())
             except FileExistsError as error:
                 raise DronaError('refusing to overwrite an existing signing key') from error
-            evaluation.signed_write(Path(report_path).absolute(), report, key)
+            evaluation.signed_write(signed, report, key)
         return report
     finally:
         if budget is not None:
@@ -308,7 +312,7 @@ def main():
             public = Ed25519PublicKey.from_public_bytes(
                 bytes.fromhex(Path(args.public_key).read_text().strip()))
             value = evaluation.signed_read(Path(args.report).absolute(), public)
-        except (OSError, ValueError, InvalidSignature) as error:
+        except (OSError, ValueError, InvalidSignature, runtime.RuntimeFailure) as error:
             parser.error('invalid report or public key: ' + type(error).__name__)
         print(canonical(value).decode())
         return 0

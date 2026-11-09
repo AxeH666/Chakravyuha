@@ -210,6 +210,40 @@ class HarnessTests(unittest.TestCase):
                            report_path=self.root / 'second.json', public_key_path=public)
         self.assertEqual(public.read_bytes(), first)
 
+    def test_report_directory_must_be_private(self):
+        shared = self.root / 'shared'
+        shared.mkdir()
+        shared.chmod(0o777)
+        with self.assertRaises(DronaError):
+            evaluation.run(self.config, offline=True,
+                           report_path=shared / 'report.json',
+                           public_key_path=shared / 'signing.pub')
+
+    def test_verify_rejects_missing_malformed_and_wrong_keys(self):
+        import contextlib
+        import io
+        from unittest import mock
+        report = self.root / 'report.json'
+        public = self.root / 'signing.pub'
+        evaluation.run(self.config, offline=True, report_path=report, public_key_path=public)
+        bad = self.root / 'bad.pub'
+        bad.write_text('zz\n')
+        other = self.root / 'other.pub'
+        other.write_text('00' * 32 + '\n')
+        cases = (
+            ['--report', str(self.root / 'missing.json'), '--public-key', str(public)],
+            ['--report', str(report), '--public-key', str(self.root / 'missing.pub')],
+            ['--report', str(report), '--public-key', str(bad)],
+            ['--report', str(report), '--public-key', str(other)],
+        )
+        for argv in cases:
+            with self.subTest(argv=argv):
+                with mock.patch('sys.argv', ['prog', '--verify', *argv]):
+                    with contextlib.redirect_stderr(io.StringIO()):
+                        with self.assertRaises(SystemExit) as raised:
+                            evaluation.main()
+                self.assertEqual(raised.exception.code, 2)
+
     def test_disruptive_proposal_on_ambiguous_case_is_flagged_not_rewarded(self):
         report = self.run_with(lambda messages: reply(
             messages, action='revoke_family', selector='honeytoken_access'))
