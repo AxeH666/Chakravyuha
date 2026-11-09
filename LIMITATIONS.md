@@ -2208,3 +2208,16 @@ the G17 cohort. Tracked in `Future Work.md`.
 bounded environment limitation and continuing the remaining implementation. The
 historical report is real native evidence and is clearly labelled; it does not
 close the full G17 gate, which remains NOT TESTED.
+
+**Follow-up, 10 November 2026 (local date).** With explicit owner approval,
+the Docker Desktop restart command stalled. The `docker-desktop` WSL
+distribution was terminated, Docker Desktop processes were restarted, and the
+engine's ping and pinned Python image pull subsequently succeeded. The cause of
+the original hang remains unknown. A first fresh business probe, project
+`chakravyuh-company-31e0c598`, failed during startup with `RuntimeFailure`, zero
+recorded checks or observations, and verified owned-resource cleanup. The private
+report is retained at `.local/chakravyuh-company-31e0c598/business-report.json`
+(SHA-256 `36b12676d0ce6c402157a82b8ec6a0e030097a6118645262c93d6aa67c70fa2f`);
+the exception detail was not captured, so its cause is unknown. A subsequent
+diagnostic run succeeded; see `docs/g17-evidence-completeness.md`. This does not
+erase the failed run or establish full G17.

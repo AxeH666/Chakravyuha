@@ -1862,24 +1862,25 @@ authorization actions. **Why:** the locked G17 gate is "100% of required fields
 present" for security actions; the component reconciliation
 (`docs/g17-evidence-completeness.md`) covers only allowed read, denied
 cross-scope, benign read and allowed update. **Affected:** G17 (full gate),
-product acceptance. **Prerequisites:** a fresh native business-probe run at the
-current source (blocked locally because the Docker daemon cannot pull images),
-plus adapters for the remaining action families (rotation, Vault, network
+product acceptance. **Prerequisites:** adapters for the remaining action families (rotation, Vault, network
 denial, supervisor/termination, revocation) so their mandatory and optional
 fields are grounded in native observations. **Status:** component reconciliation
-DONE (4/4 covered actions PASS); full all-test G17 NOT TESTED.
+DONE (fresh 4/4 covered actions PASS at `3df15bf`); full all-test G17 NOT TESTED.
 
 ## Local Docker image-pull failure — 9 November 2026
 
-**What remains:** restore the local Docker daemon's ability to pull pinned base
-images so fresh native cohorts can run. **Why:** `docker pull` and `docker info`
-hang and no local images remain, so the business probe's build times out and a
-fresh G17 native run at current `main` cannot execute. **Affected:** fresh G17
-evidence, any native cohort that needs an uncached image. **Prerequisites:**
-owner approval for a Docker Desktop/daemon restart if required (AGENTS.md
-requires separate approval for a restart that could affect unrelated
-workloads), or a repaired daemon. **Status:** BLOCKED (environment); the
-historical native report at `126562905` is used and clearly labelled.
+**Update, 10 November 2026 (local date):** The daemon recovered after an
+owner-approved Docker Desktop restart, and the pinned Python image pull and a
+fresh native business probe succeeded. The original daemon failure's cause and
+the first post-restart probe's startup failure remain unknown; both are retained
+in `LIMITATIONS.md`. The image-pull blocker for this run is resolved. Full G17
+still requires the other action families described above.
+
+**Historical failure:** `docker pull` and `docker info` hung, and the business
+probe's build timed out. **Affected:** fresh G17 evidence and native cohorts
+requiring uncached images. **Status:** resolved for the fresh run after the
+owner-approved restart; original cause UNKNOWN. Retained failure and follow-up
+are in `LIMITATIONS.md`.
 
 ## G17 component hardening residuals — 9 November 2026
 
