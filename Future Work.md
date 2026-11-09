@@ -1706,3 +1706,23 @@ real-broker integration path remain missing; `guard_quarantined` is cited from
 the private broker result but not required by `classify_outcome`; the offline
 rehearsal is at `4f7221a`, while stricter post-demo code is unit-tested only.
 **Status:** DEFERRED / NON-BLOCKING.
+
+## Sarvam live cohort PASS and exhibition model-output residual — 9 November 2026
+
+**What remains:** (1) a Sarvam exhibition attempt in which the live model
+returns an actionable containment recommendation (the three clean attempts
+returned only `request_routing_review`); (2) the qualified G18 metric exporter
+that maps the live cohort to the locked `quantitative.evaluate` cohort schema;
+(3) the full G19 raw/rendered/exported encoded-secret oracle (the cohort's
+known-literal scans are not the full oracle); (4) G20 offline critical suite;
+(5) full V1 500-session, standard Linux and independent custody. **Why:** the
+Sarvam cohort PASS closes the cohort-level G18/G19 unknowns, but the locked
+quantitative gates and the exhibition chain are separate requirements. The
+Sarvam model's routing-review-only output is a provider/model-serving behavior,
+not a code defect; forcing a different recommendation by prompt changes would
+require a reviewed change and could undermine the evidence-bound claim.
+**Affected:** G18/G19/G20, Exhibition MVP (Sarvam), full V1. **Prerequisites:**
+preserve the Sarvam ledger (214 attempts, $1.712 reserved) and all three
+INCOMPLETE exhibition reports; a fresh owner decision before any further paid
+call; no reset or replay. **Status:** cohort PASS; G18/G19/G20 and Sarvam
+exhibition INCOMPLETE / DEFERRED.

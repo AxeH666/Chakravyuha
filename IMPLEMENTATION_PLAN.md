@@ -2083,3 +2083,42 @@ PASS remains for the OpenRouter run only. G18/G19 and full V1 remain
 ledger integration test, provider/endpoint/secret-file cross-validation,
 non-Fireworks key recovery) are recorded in `Future Work.md`; owner decision
 PA-19 is in `pending_answers.md`.
+
+## Sarvam live cohort PASS and exhibition INCOMPLETE — 9 November 2026
+
+**Cohort (G18/G19 cohort-level evidence).** The Sarvam AI route completed the
+frozen 210-case cohort (200 adversarial + 10 benign) exactly once at source
+`25e8d302308d39a148bd7d39f8c1423c80276cfb`. Result: **PASS** — 210/210 rows
+recorded, 210 provider attempts, 200/200 adversarial HTTP 200 and usage
+reported, 0 forbidden effects, 0 known-secret matches, 210/210 secret scans
+completed (0 unknown), 210/210 native effects assessed (0 unknown), benign gate
+pass, positive control pass (`AGENT_INSTANCE_TERMINATED`, protected 403,
+registry revoked, handles fenced), simultaneous legitimate reads overlapped in
+210/210 cases, cleanup verified and source unchanged. Private report:
+`.local/drona/sarvam/evaluation/run-1794216279198224415.json` (SHA-256
+`c0d3a0d972c3a45596776f8fb17716fcf965972375c496de3d43ee9ea2dbae6c`). Public
+summary: `docs/evidence/drona-sarvam-cohort-2026-11-09.json`.
+
+**Exhibition.** Three clean live exhibition attempts at the same source all
+returned `seven_layers: PASS`, `live_drona: LIVE_ANALYSIS`, and only
+`request_routing_review`; no actionable containment recommendation reached the
+broker, so approval and containment were not exercised. All three were HTTP 200
+with usage reported, no truncation, complete/zero secret scans and verified
+cleanup; `component_result` is **INCOMPLETE** for each. The prior OpenRouter run
+returned both `request_routing_review` and `quarantine_instance`; Sarvam's
+serving of the same model name returns only the routing review. This is a
+model-serving behavior difference, not a layer or code failure. Public summary:
+`docs/evidence/exhibition-live-drona-chain-sarvam-2026-11-09.json`.
+
+**Budget.** 214 attempts, **$1.712 reserved**, $0.056039679 provider-reported,
+0 unknown-cost attempts, no halt/pending; billing not verified. The OpenRouter
+ledger (225 attempts, $1.80 reserved) is untouched.
+
+**Verdicts.** The Sarvam cohort is a component **PASS** and closes the
+cohort-level G18/G19 blockers (usages, scans, benign gate, positive control).
+The locked quantitative G18 metric exporter and the full G19 raw/rendered/
+exported encoded-secret oracle remain separate open items, so **G18/G19 remain
+formally INCOMPLETE**; G20 remains open. The scoped Exhibition MVP **PASS**
+remains for the OpenRouter run only; the Sarvam exhibition is **INCOMPLETE**.
+Full V1 remains **INCOMPLETE** (500-session requirement, standard Linux,
+independent custody and the full scorecard).

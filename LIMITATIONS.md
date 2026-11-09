@@ -2030,3 +2030,26 @@ contains the public key. The `drona_validation.run` anchor/capacity/two-call
 report-signing test, public-key-write failure and a real-broker integration path
 remain coverage residuals; the focused suite includes response-broker and
 response-verification but is author-run at the exact head.
+
+## Sarvam live cohort PASS; exhibition model-output limitation — 9 November 2026
+
+The Sarvam AI 210-case cohort passed at source `25e8d30`: 200/200 adversarial
+HTTP 200 and usage reported, 0 forbidden effects, 210/210 secret scans
+completed, benign gate and positive control pass, cleanup verified. This closes
+the cohort-level unknowns that kept G18/G19 incomplete after the OpenRouter run.
+It does **not** by itself close the locked quantitative gates: G18 still needs a
+qualified metric exporter, G19 still needs the full raw/rendered/exported
+encoded-secret oracle, and G20 remains open. G18/G19 therefore remain formally
+**INCOMPLETE** despite the cohort PASS.
+
+Three clean Sarvam exhibition attempts all returned `seven_layers: PASS` and
+`live_drona: LIVE_ANALYSIS`, but the model returned only
+`request_routing_review`; no actionable containment recommendation reached the
+broker, so approval and containment were not exercised and each report is
+**INCOMPLETE**. The same model name on OpenRouter returned both
+`request_routing_review` and `quarantine_instance`. This is a provider/model-
+serving behavior difference, not a layer, authorization or cleanup failure. The
+scoped Exhibition MVP PASS remains for the OpenRouter run only. A further
+Sarvam exhibition retry or a prompt/model investigation needs a new owner
+decision; no retry is automatic. Budget: 214 attempts, $1.712 reserved,
+$0.056039679 provider-reported, 0 unknown, no halt/pending; billing unverified.

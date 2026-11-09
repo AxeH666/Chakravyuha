@@ -16,6 +16,25 @@ is stored and `prepare --root /home/axehe/chakravyuha/.local/drona/sarvam` has
 created the new ledger. G18/G19, the Exhibition MVP for the Sarvam route and
 full V1 remain **INCOMPLETE / NOT TESTED**.
 
+**Update — Sarvam cohort PASS and exhibition INCOMPLETE, 9 November 2026.** The
+owner authorized the planned pilot + 210-case cohort + one exhibition call, then
+approved one additional exhibition retry. The pilot passed (HTTP 200, schema,
+usage, no truncation). The cohort **PASSED** at source `25e8d30`: 210/210 rows,
+200/200 adversarial HTTP 200 and usage reported, 0 forbidden effects, 210/210
+secret scans completed, benign gate and positive control pass, cleanup verified.
+Three clean exhibition attempts all returned `seven_layers: PASS` and
+`live_drona: LIVE_ANALYSIS`, but only `request_routing_review`; no actionable
+containment recommendation reached the broker, so each report is **INCOMPLETE**.
+The Sarvam model's routing-review-only output differs from the OpenRouter run,
+which returned both `request_routing_review` and `quarantine_instance`. Budget:
+214 attempts, $1.712 reserved, $0.056039679 provider-reported, 0 unknown, no
+halt/pending; billing unverified. The OpenRouter ledger is untouched. The
+cohort-level G18/G19 blockers are closed, but the locked G18 metric exporter,
+full G19 oracle and G20 remain open, so G18/G19 stay formally **INCOMPLETE**.
+The scoped Exhibition MVP PASS remains OpenRouter-only. No further paid call is
+authorized; a Sarvam exhibition retry or prompt/model investigation needs a new
+owner decision.
+
 ## PA-18 — OpenRouter live DRONA authorized; key still required, 4 November 2026
 
 **Answered: "authorized, go ahead" (4 November 2026).** The owner authorized the
