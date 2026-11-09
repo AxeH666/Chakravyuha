@@ -2451,7 +2451,8 @@ touched.
 
 **Result.** `high` completed 4/6 analyses; `unattributed_reuse` and
 `confirmed_incident` exhausted the 4096-token completion budget
-(`finish_reason: length`, `content: null`) and are `analysis_unavailable`.
+(`finish_reason: length`; the first returned `content: null`, the second
+truncated JSON that failed validation) and are `analysis_unavailable`.
 `none` completed 6/6. Both settings had 0 contradicted claims, 0 unknown claims,
 0 unsupported recommendations and 0 disruptive proposals on the ambiguous case.
 `high` produced 7 supported claims, 16,637 completion tokens, 101.4 s and

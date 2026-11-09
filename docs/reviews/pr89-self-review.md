@@ -44,3 +44,14 @@ This is the author's self-review, not independent review.
 
 No blocking self-review finding. Ready for independent review at the pushed
 head.
+
+## Post-review correction
+
+Independent review of `f25ee71` returned BLOCKED on one factual inaccuracy: the
+evidence and records said both truncated high-reasoning scenarios returned
+`content: null`. The retained receipt shows `unattributed_reuse` returned
+`content: null`, while `confirmed_incident` returned truncated JSON that failed
+validation. The three locations were corrected, and the evidence now notes that
+`narrative_summary` is author-written and that empty claim/action arrays on
+unavailable rows mean no verified analysis. The numeric evidence is unchanged.
+This requires a fresh review of the corrected head.

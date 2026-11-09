@@ -162,8 +162,9 @@ deadline; each used its own fresh ledger and signed report.
 | Usage-based cost | $0.012201 | $0.003321 |
 
 `high` exhausted the 4096-token completion budget on `unattributed_reuse` and
-`confirmed_incident` (`finish_reason: length`, `content: null`), so those two
-analyses are unavailable. The four completed high-reasoning analyses were
+`confirmed_incident` (`finish_reason: length`; `unattributed_reuse` returned
+`content: null`, `confirmed_incident` returned truncated JSON that failed
+validation), so those two analyses are unavailable. The four completed high-reasoning analyses were
 factually consistent: they kept the foothold `not_reported`, treated equal
 fields as identifier matches rather than causation, and made no disruptive
 recommendation on the ambiguous case. The `none` baseline completed all six

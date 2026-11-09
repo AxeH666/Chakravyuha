@@ -59,6 +59,11 @@
   "No containment was requested or exercised; this is an analysis-quality comparison, not a security acceptance gate."
  ],
  "model": "deepseekv4.1-flash-1017",
+ "notes": [
+  "narrative_summary is an author-written summary of the signed report narrative; narrative_sha256 binds the report narrative text.",
+  "For analysis_unavailable rows, empty relationship_claims/accepted_actions/rejected_actions mean no verified analysis was produced, not that the model made no claims.",
+  "narrative_sha256 on analysis_unavailable rows hashes the fixed report placeholder narrative, not the provider reply."
+ ],
  "product_acceptance": "INCOMPLETE",
  "provider": "sarvam",
  "settings": {
@@ -265,7 +270,7 @@
      "id": "confirmed_incident",
      "latency_ms": 23768.126,
      "narrative_sha256": "cfc29fae23f99cb2564233be2e223478e75f08f95420eb3cd5462ce96d6e9d3f",
-     "narrative_summary": "No verified analysis: reasoning consumed the full 4096-token completion budget (finish_reason length, content null).",
+     "narrative_summary": "No verified analysis: reasoning consumed the full 4096-token completion budget (finish_reason length); the reply was truncated mid-JSON and failed validation.",
      "prompt_tokens": 1170,
      "rejected_actions": [],
      "relationship_claims": [],
