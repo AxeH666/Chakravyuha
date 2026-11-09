@@ -151,7 +151,7 @@ deadline; each used its own fresh ledger and signed report.
 | Measure | `high` | `none` |
 |---|---|---|
 | Completed analyses | 4 / 6 | 6 / 6 |
-| Factual errors | 2 (both truncations) | 0 |
+| Analysis errors (both truncations) | 2 | 0 |
 | Supported claims | 7 | 12 |
 | Contradicted / unknown claims | 0 / 0 | 0 / 0 |
 | Unsupported recommendations | 0 | 0 |
@@ -220,7 +220,8 @@ as an incomplete result with no retry.
   observations, so the signature attests harness output only; it is not
   independent custody.
 
-Before a live run, create the private root explicitly:
+Before a live run, create the private root explicitly (historical; the PA-26
+run already used these roots):
 
 ```bash
 install -d -m 700 .local/drona/sarvam-high .local/drona/sarvam-none-eval

@@ -23,8 +23,8 @@ This is the author's self-review, not independent review.
 2. **Ledgers:** 6 attempts each, $0.054 reserved each, no halt, no pending
    attempt.
 3. **Redaction:** the published evidence contains no raw family, instance,
-   correlation or principal value and no API key. It contains only aliases,
-   evidence hashes, report/config hashes and summaries.
+   correlation or principal value and no API key. It contains only scenario
+   IDs, evidence hashes, report/config hashes and summaries.
 4. **Spending:** 12 calls, $0.108 reserved, $0.015522 usage-based, within the
    $0.12 authorization.
 5. **Honest result:** high reasoning completed 4/6, produced fewer supported

@@ -270,7 +270,7 @@
      "id": "confirmed_incident",
      "latency_ms": 23768.126,
      "narrative_sha256": "cfc29fae23f99cb2564233be2e223478e75f08f95420eb3cd5462ce96d6e9d3f",
-     "narrative_summary": "No verified analysis: reasoning consumed the full 4096-token completion budget (finish_reason length); the reply was truncated mid-JSON and failed validation.",
+     "narrative_summary": "No verified analysis: the completion budget was exhausted (4096 completion tokens, 3,683 of them reasoning); the reply was truncated mid-JSON and failed validation.",
      "prompt_tokens": 1170,
      "rejected_actions": [],
      "relationship_claims": [],
