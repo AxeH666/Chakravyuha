@@ -36,7 +36,7 @@ def configuration(value):
     if (not isinstance(value, dict) or not FIELDS <= set(value)
             or set(value) - FIELDS - {'cost_policy', 'request_options'} or value["owner_approved"] is not True):
         raise DronaError("explicit owner approval/configuration required")
-    if (not isinstance(value["provider"], str) or not re.fullmatch(r"[a-zA-Z0-9_.-]{1,64}", value["provider"])
+    if (not isinstance(value["provider"], str) or not re.fullmatch(r"[a-z0-9_.-]{1,64}", value["provider"])
             or not isinstance(value["model"], str) or not re.fullmatch(r"[a-zA-Z0-9_./:-]{1,160}", value["model"])
             or not isinstance(value["data_policy_approval"], str) or not 1 <= len(value["data_policy_approval"]) <= 256):
         raise DronaError("provider/model/data approval missing")
@@ -63,6 +63,12 @@ def configuration(value):
             or ('context_length_exceeded_behavior' in options and options['context_length_exceeded_behavior'] != 'error')
             or ('response_format' in options and options['response_format'] != {'type':'json_object'})):
         raise DronaError('unsupported bounded request options')
+    if value['provider'] == 'sarvam' and (options.get('reasoning_effort') != 'none'
+                                          or 'reasoning' in options):
+        # Sarvam's DeepSeek route spends the completion budget on reasoning
+        # unless thinking is explicitly disabled; require it in the approved
+        # configuration and reject a conflicting unified reasoning option.
+        raise DronaError('Sarvam requires reasoning_effort none')
     if 'cost_policy' in value: drona_cost.validate(value['cost_policy'], value)
     elif value['provider'] != 'local-protocol-fixture' or endpoint.hostname not in {'localhost', '127.0.0.1'}:
         raise DronaError('external provider requires explicit currency policy')
@@ -141,7 +147,15 @@ class Budget:
     def close(self): self.db.close()
 
 
-def _request_child(pipe, endpoint, key, payload, timeout, ca_file):
+def _headers(provider, key):
+    """Bearer is the OpenAI-compatible form; Sarvam also requires its native key header."""
+    headers = {"Authorization": "Bearer " + key, "Content-Type": "application/json"}
+    if provider == "sarvam":
+        headers["api-subscription-key"] = key
+    return headers
+
+
+def _request_child(pipe, endpoint, key, payload, timeout, ca_file, provider=None):
     """A separate owned process bounds DNS/TLS/read time by the parent deadline."""
     connection = None
     try:
@@ -150,7 +164,7 @@ def _request_child(pipe, endpoint, key, payload, timeout, ca_file):
         context.minimum_version = ssl.TLSVersion.TLSv1_3
         connection = http.client.HTTPSConnection(url.hostname, url.port or 443, context=context, timeout=timeout)
         connection.request("POST", url.path, body=payload,
-            headers={"Authorization": "Bearer " + key, "Content-Type": "application/json"})
+            headers=_headers(provider, key))
         response = connection.getresponse()
         # No redirect, environment proxy, tool execution, streaming or retries.
         raw = response.read(MAX_RESPONSE_BYTES + 1)
@@ -192,7 +206,8 @@ class ChatCompletions:
             context = multiprocessing.get_context("spawn")
             receive, send = context.Pipe(duplex=False)
             child = context.Process(target=_request_child, args=(send, self.config["endpoint"], key,
-                payload, self.config["deadline_seconds"], self.fixture_ca), daemon=True)
+                payload, self.config["deadline_seconds"], self.fixture_ca,
+                self.config["provider"]), daemon=True)
             child.start(); send.close(); record["worker_started"] = True
             record["outcome"] = "deadline_or_worker_failure"
             if not receive.poll(self.config["deadline_seconds"]): raise DronaError("absolute provider deadline")

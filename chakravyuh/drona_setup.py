@@ -20,7 +20,7 @@ def directory():
     return files.private(root, directory=True)
 
 
-PROVIDERS = {"fireworks": "Fireworks", "openrouter": "OpenRouter"}
+PROVIDERS = {"fireworks": "Fireworks", "openrouter": "OpenRouter", "sarvam": "Sarvam AI"}
 
 
 def read_key(read_secret=getpass.getpass, provider="fireworks"):
@@ -60,6 +60,9 @@ def main():
     parser.add_argument("--provider", choices=sorted(PROVIDERS), default="fireworks")
     args = parser.parse_args()
     try:
+        if args.command in ("replace-key", "remove-rejected-key") and args.provider != "fireworks":
+            raise runtime.RuntimeFailure(
+                "key recovery is implemented only for the historical Fireworks key")
         if args.command == "remove-rejected-key":
             from chakravyuh.drona_auth_recovery import remove_rejected_key
             remove_rejected_key(directory())

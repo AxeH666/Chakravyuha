@@ -1652,6 +1652,29 @@ integrity, Exhibition MVP and full V1. **Prerequisites:** preserve the reviewed
 head `e82b604` and the consumed 220-attempt/$1.76 ledger; no replay or reset.
 **Status:** DEFERRED / NON-BLOCKING.
 
+## PR #78 Sarvam provider-route residuals — 9 November 2026
+
+**What remains:** (1) bind the signed exhibition/validation ledger anchor to the
+selected `--root` and approved configuration hash (it currently binds signed
+attempts/reserved only, so an anchor from another root with identical counts is
+accepted); (2) add an integration test proving two `--root` values select two
+independent ledgers and that a root/ledger mismatch is rejected (current tests
+only assert argument forwarding); (3) provider/endpoint/secret-file
+cross-validation beyond the lowercase-provider and Sarvam-reasoning checks;
+(4) key replacement and rejected-key removal for a non-Fireworks provider
+(these commands now refuse a non-Fireworks provider rather than target the
+wrong key). **Why:** these are provenance, credential-binding and
+regression-coverage gaps, not spend-cap bypasses; the provider migration was
+independently reviewed, with one blocking test-coverage finding (fixed) and
+these four as non-blocking residuals. Item (3) is defense-in-depth against a
+copy-paste error sending a key to the wrong endpoint; the config is
+owner-authored and private, so it is non-blocking but should be resolved or
+explicitly accepted before the first paid Sarvam call. **Affected:** Sarvam live
+route, G18/G19 evidence integrity, Exhibition MVP and full V1.
+**Prerequisites:** preserve the OpenRouter ledger (225 attempts, $1.80
+reserved) and the new Sarvam root; no reset, replay or migration.
+**Status:** DEFERRED / NON-BLOCKING.
+
 ## Scoped Exhibition MVP live chain completed; residual G18/G19 — 5 November 2026
 
 **What remains:** the scoped live seven-layer chain now passes (attempt 225;

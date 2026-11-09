@@ -37,6 +37,76 @@ read, replaced or sent to OpenRouter.
 4. Record G18/G19 and the live-provider result. Until then they are **NOT
    TESTED**, and the full MVP is **not accepted**.
 
+## Sarvam AI provider route — 9 November 2026
+
+The OpenRouter key has no remaining credit and the owner cannot top it up. The
+owner authorized the same model (`deepseekv4.1-flash-1017`) through Sarvam AI at
+`https://api.sarvam.ai/v2/chat/completions`, with a separate USD 2 ceiling and a
+separate ledger. The OpenRouter ledger (225 attempts, $1.80 reserved) is
+preserved unchanged; there is no reset, replay or migration of its attempts.
+
+Sarvam V2 requires the `api-subscription-key` header (Bearer is also accepted).
+The approved configuration sets `reasoning_effort: none`; the transport rejects
+a Sarvam configuration without it. The configuration file is provider-neutral
+(`provider-live-config.json`) and is preferred over the historical
+`openrouter-live-config.json`; existing roots keep their exact approved config.
+
+Key entry (hidden prompt; no provider call):
+
+```sh
+cd /home/axehe/chakravyuha
+.venv/bin/python -m chakravyuh.drona_setup store-key --provider sarvam
+.venv/bin/python -m chakravyuh.drona_setup check --provider sarvam
+```
+
+The key is written to `.local/drona/sarvam-api-key` (0600) beneath the 0700
+ignored directory. Never paste it in chat.
+
+Fresh ledger (absolute path; the root must already exist and be private). The
+root must contain an owner-approved `provider-live-config.json` **before**
+`prepare`; without it `approved_configuration` falls back to the Fireworks
+default and `prepare` fails on the missing Fireworks key. A redacted template
+(no key values; `secret_file` must be absolute and beneath `.local`):
+
+```json
+{
+  "provider": "sarvam",
+  "model": "deepseekv4.1-flash-1017",
+  "endpoint": "https://api.sarvam.ai/v2/chat/completions",
+  "owner_approved": true,
+  "data_policy_approval": "Owner authorized synthetic, redacted evidence to Sarvam AI; USD 2 cap; no real secrets.",
+  "max_calls": 250,
+  "max_input_bytes": 16384,
+  "max_output_tokens": 2048,
+  "deadline_seconds": 30,
+  "secret_file": "/home/axehe/chakravyuha/.local/drona/sarvam-api-key",
+  "request_options": {"reasoning_effort": "none"},
+  "cost_policy": {
+    "limit_nano_usd": 2000000000,
+    "reservation_nano_usd": 8000000,
+    "input_token_ceiling": 32768,
+    "input_nano_usd_per_token": 175,
+    "cached_nano_usd_per_token": 4,
+    "output_nano_usd_per_token": 688,
+    "rate_source": "Sarvam AI DeepSeek V4.1 Flash 1017 pricing fetched 2026-11-09; INR 80/USD conservative conversion; reasoning billed as output"
+  }
+}
+```
+
+```sh
+mkdir -m 700 -p /home/axehe/chakravyuha/.local/drona/sarvam
+.venv/bin/python -m chakravyuh.drona_evaluation prepare \
+  --root /home/axehe/chakravyuha/.local/drona/sarvam
+```
+
+`prepare` makes no provider call. A paid pilot, cohort, validation or exhibition
+call still needs a fresh explicit owner authorization. The `--root` option is
+available on `drona_evaluation`, `drona_validation` and `exhibition_live`.
+`recover-auth` and `recover-json` now honour `--root`, but they remain
+implemented only for the historical Fireworks key and will fail on a Sarvam
+root; key replacement and rejected-key removal also refuse a non-Fireworks
+provider.
+
 ## Live attempt result — 5 November 2026
 
 The reviewed host-port transition created cohort

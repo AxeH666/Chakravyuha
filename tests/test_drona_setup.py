@@ -31,6 +31,19 @@ class DronaSetupTests(unittest.TestCase):
         self.assertEqual(target.parent.stat().st_mode & 0o777, 0o700)
         self.assertNotIn(secret, out.getvalue())
 
+    def test_sarvam_provider_stores_its_own_key_file(self):
+        secret = "sk_synthetic-sarvam-credential"
+        with patch("sys.stdin.isatty", return_value=True):
+            target = drona_setup.store_key(lambda _: secret, provider="sarvam")
+        self.assertEqual(target.name, "sarvam-api-key")
+        self.assertEqual(target.read_text(), secret)
+        self.assertEqual(target.stat().st_mode & 0o777, 0o600)
+
+    def test_unknown_provider_is_rejected_before_prompt(self):
+        with self.assertRaises(runtime.RuntimeFailure):
+            drona_setup.store_key(lambda _: self.fail("must not prompt"),
+                                  provider="unknown")
+
     def test_refuses_noninteractive_secret_capture(self):
         with patch("sys.stdin.isatty", return_value=False):
             with self.assertRaises(runtime.RuntimeFailure):
@@ -83,6 +96,20 @@ class DronaSetupTests(unittest.TestCase):
         target.chmod(0o644)
         with patch('sys.argv', ['drona_setup', 'check']), contextlib.redirect_stderr(output):
             self.assertEqual(drona_setup.main(), 1)
+
+    def test_destructive_recovery_refuses_a_non_fireworks_provider(self):
+        output = io.StringIO()
+        with patch('sys.argv', ['drona_setup', 'replace-key', '--provider', 'sarvam']), \
+                patch('chakravyuh.drona_auth_recovery.replace_key') as replace, \
+                contextlib.redirect_stderr(output):
+            self.assertEqual(drona_setup.main(), 1)
+        replace.assert_not_called()
+        self.assertIn('Credential setup unavailable', output.getvalue())
+        with patch('sys.argv', ['drona_setup', 'remove-rejected-key', '--provider', 'sarvam']), \
+                patch('chakravyuh.drona_auth_recovery.remove_rejected_key') as remove, \
+                contextlib.redirect_stderr(output):
+            self.assertEqual(drona_setup.main(), 1)
+        remove.assert_not_called()
 
     def test_remove_rejected_key_cli_uses_guarded_recovery_without_prompt(self):
         root = drona_setup.directory()

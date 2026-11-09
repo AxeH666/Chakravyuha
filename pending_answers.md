@@ -1,3 +1,21 @@
+## PA-19 — Sarvam AI provider route authorized; key entry pending, 9 November 2026
+
+**Answered: "go ahead with sarvam, do the necessary changes and let me know when
+I can add the key" (9 November 2026).** The owner cannot top up OpenRouter
+("my card is not working") and authorized the same model
+(`deepseekv4.1-flash-1017`) through Sarvam AI at
+`https://api.sarvam.ai/v2/chat/completions`, under a **separate USD 2 ceiling**
+and a **separate ledger** at `.local/drona/sarvam`. The OpenRouter ledger (225
+attempts, $1.80 reserved) is preserved unchanged; there is no reset, replay or
+migration. The provider route and hardening are implemented in PR #78; **no key
+is stored and no provider call has been made.** Key entry is
+`.venv/bin/python -m chakravyuh.drona_setup store-key --provider sarvam` (hidden
+prompt); the key must never appear in chat, source, logs or commits. A paid
+pilot/cohort still requires a fresh explicit owner authorization after the key
+is stored and `prepare --root /home/axehe/chakravyuha/.local/drona/sarvam` has
+created the new ledger. G18/G19, the Exhibition MVP for the Sarvam route and
+full V1 remain **INCOMPLETE / NOT TESTED**.
+
 ## PA-18 — OpenRouter live DRONA authorized; key still required, 4 November 2026
 
 **Answered: "authorized, go ahead" (4 November 2026).** The owner authorized the

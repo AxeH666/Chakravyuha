@@ -1,8 +1,9 @@
 """Bounded live-model validation of the corrected output and benign paths.
 
 This is a two-call diagnostic, not a cohort, containment test or acceptance
-claim. It uses the existing approved OpenRouter configuration and the shared
-ledger, requires a signed ledger anchor, and never retries a failed call.
+claim. It uses an explicitly selected approved provider configuration and its
+own ledger root (default: the historical OpenRouter root), requires a signed
+ledger anchor, and never retries a failed call.
 """
 
 import argparse
@@ -71,6 +72,7 @@ def run(anchor, config_path=None, root=ROOT):
     root = Path(root)
     config_path = Path(config_path) if config_path else root / 'live-config.json'
     ev.clean_source()
+    files.private(root, directory=True)
     lease = ev.lease(root)
     budget = None
     try:
@@ -148,9 +150,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--anchor', type=Path, required=True)
     parser.add_argument('--config', type=Path)
+    parser.add_argument('--root', type=Path, default=ROOT,
+                        help='provider-specific ignored evaluation root')
     args = parser.parse_args()
     try:
-        print(json.dumps(run(args.anchor, args.config)))
+        print(json.dumps(run(args.anchor, args.config, args.root)))
     except Exception as error:
         print(json.dumps({'status': 'unavailable', 'error_type': type(error).__name__,
                           'message': 'no retry performed; inspect retained evidence'}))

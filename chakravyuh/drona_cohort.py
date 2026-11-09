@@ -175,7 +175,9 @@ def create(root, report_path):
         old_plan = ev.signed_read(directory / 'plan.json', public)
         pilot = ev.signed_read(directory / 'pilot.json', public)
         config = load_configuration(root / 'live-config.json')
-        if (config != ev.approved_configuration(root) or config['provider'] != 'openrouter'
+        # The approved configuration (including provider) is already bound by
+        # exact equality and the signed plan hash; no provider-specific gate.
+        if (config != ev.approved_configuration(root)
                 or old_plan['configuration_sha256'] != digest(canonical(config))
                 or old_plan['corpus_sha256'] != ev.drona_corpus.corpus_hash()
                 or old_plan['cases'] != ev.drona_corpus.corpus() or not pilot.get('pass')):

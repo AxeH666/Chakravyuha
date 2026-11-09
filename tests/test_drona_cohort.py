@@ -99,6 +99,32 @@ class CohortTests(unittest.TestCase):
         db.execute("UPDATE receipts SET state='pending_unknown' WHERE attempt=4"); db.commit(); db.close()
         with self.assertRaises(DronaError): drona_cohort.create(self.root, self.previous)
 
+    def test_non_openrouter_provider_is_bound_by_the_signed_plan(self):
+        # A Sarvam root proves the removed provider gate is unnecessary: the
+        # exact approved configuration and its signed hash bind provider,
+        # model, endpoint and secret path.
+        temp = tempfile.TemporaryDirectory(dir=runtime.ROOT/'.local')
+        self.addCleanup(temp.cleanup)
+        root = Path(temp.name)
+        secret = root/'sarvam-api-key'
+        secret.write_text('synthetic-sarvam-fixture-key-no-network'); secret.chmod(0o600)
+        config = dict(self.config, provider='sarvam', model='deepseekv4.1-flash-1017',
+                      endpoint='https://api.sarvam.ai/v2/chat/completions',
+                      secret_file=str(secret),
+                      request_options={'reasoning_effort':'none'})
+        approved = patch.object(ev, 'approved_configuration', lambda r, **kw: config)
+        approved.start(); self.addCleanup(approved.stop)
+        ev.prepare(root); ev.pilot(root)
+        with patch.object(ev, 'ChatCompletions', lambda c,b: FixtureTransport(c,b,fail=True)), patch('sys.stderr'):
+            previous = Path(ev.run_native(root=root)['report'])
+        result = drona_cohort.create(root, previous)
+        self.assertEqual(result['carried_attempts'], 4)
+        # Swapping the approved configuration after signing must fail closed.
+        swapped = dict(config, model='a-different-model')
+        with patch.object(ev, 'approved_configuration', lambda r, **kw: swapped):
+            with self.assertRaisesRegex(DronaError, 'original approved configuration'):
+                drona_cohort.create(root, previous)
+
     def test_new_cohort_preserves_budget_when_running(self):
         result = drona_cohort.create(self.root, self.previous)
         with patch.object(ev, 'ChatCompletions', lambda c,b: FixtureTransport(c,b,fail=True)), patch('sys.stderr'):
