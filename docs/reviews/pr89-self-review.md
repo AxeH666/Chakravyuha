@@ -24,7 +24,9 @@ This is the author's self-review, not independent review.
    attempt.
 3. **Redaction:** the published evidence contains no raw family, instance,
    correlation or principal value and no API key. It contains only scenario
-   IDs, evidence hashes, report/config hashes and summaries.
+   IDs, evidence hashes, report/config hashes, provider usage figures and
+   author-written summaries; the private signed reports and ledgers remain in
+   the ignored `.local/drona/` roots.
 4. **Spending:** 12 calls, $0.108 reserved, $0.015522 usage-based, within the
    $0.12 authorization.
 5. **Honest result:** high reasoning completed 4/6, produced fewer supported
@@ -55,3 +57,21 @@ validation. The three locations were corrected, and the evidence now notes that
 `narrative_summary` is author-written and that empty claim/action arrays on
 unavailable rows mean no verified analysis. The numeric evidence is unchanged.
 This requires a fresh review of the corrected head.
+
+## Review trail
+
+- `f25ee71` — independent review BLOCKED on the `content: null` misstatement
+  for `confirmed_incident`; corrected at `50bd325`.
+- `50bd325` — independent review APPROVE WITH NON-BLOCKING (0 blocking). The
+  reviewer confirmed the corrected truncation description matches the retained
+  receipts, the evidence matches the signed reports/ledgers, redaction holds,
+  and spending is within authorization.
+- `247fedb` — author refinements for the non-blocking items: distinguished
+  reasoning tokens from truncated output on `confirmed_incident`, relabelled
+  the truncation count as analysis errors, corrected the self-review and
+  historical setup note.
+- Final head — adds per-row `reasoning_tokens` from the retained ledger
+  receipts, scopes the empty-array note to `analysis_only` rows, clarifies that
+  unavailable-row summaries derive from receipts, fixes the foothold wording
+  and table label, and marks the PR #88 PA-26 line as historical. Numeric
+  evidence is unchanged; a final independent review is required at this head.

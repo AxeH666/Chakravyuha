@@ -2436,10 +2436,10 @@ verification, existing-ledger refusal and preservation of the existing Sarvam
 fingerprint/ledger/attempt-217 report. `tests/test_drona_cost.py` was updated
 for the explicit-effort rule. Focused suite: 151 tests OK.
 
-**Status.** Offline validation PASS. No paid Sarvam call was made. The paired
-12-call live comparison (6 scenarios × high/none, ~$0.018 usage, $0.108
-reserved, $0.12 requested) awaits explicit owner approval (PA-26). Formal
-G18/G19/G20 and full V1 remain INCOMPLETE.
+**Status.** Offline validation PASS. No paid Sarvam call was made in PR #88. The
+paired 12-call live comparison (6 scenarios × high/none, ~$0.018 usage, $0.108
+reserved, $0.12 requested) was subsequently approved and executed under PA-26;
+see the section below. Formal G18/G19/G20 and full V1 remain INCOMPLETE.
 
 ## DRONA high-vs-none live comparison — 9 November 2026
 

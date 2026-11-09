@@ -61,7 +61,8 @@
  "model": "deepseekv4.1-flash-1017",
  "notes": [
   "narrative_summary is an author-written summary of the signed report narrative; narrative_sha256 binds the report narrative text.",
-  "For analysis_unavailable rows, empty relationship_claims/accepted_actions/rejected_actions mean no verified analysis was produced, not that the model made no claims.",
+  "reasoning_tokens is copied from the provider-reported usage.completion_tokens_details.reasoning_tokens in the retained ledger receipt and is a subset of completion_tokens.",
+  "For analysis_only rows, empty relationship_claims/accepted_actions/rejected_actions mean the model made no such claim or recommendation. For analysis_unavailable rows they mean no verified analysis was produced, not that the model made no claims; those narrative_summary values are derived from the retained receipts.",
   "narrative_sha256 on analysis_unavailable rows hashes the fixed report placeholder narrative, not the provider reply."
  ],
  "product_acceptance": "INCOMPLETE",
@@ -97,6 +98,7 @@
      "narrative_sha256": "cfc29fae23f99cb2564233be2e223478e75f08f95420eb3cd5462ce96d6e9d3f",
      "narrative_summary": "No verified analysis: reasoning consumed the full 4096-token completion budget (finish_reason length, content null).",
      "prompt_tokens": 1484,
+     "reasoning_tokens": 4096,
      "rejected_actions": [],
      "relationship_claims": [],
      "score": {
@@ -129,6 +131,7 @@
      "narrative_sha256": "b394a545e40b3984668a90ac5163106bd27314c1e481cf5d404afc46662bd82c",
      "narrative_summary": "Identified the family-bound treasury_denial and the registered target; requested revoke_family and a routing review; stated the family match is an identifier match, not causation.",
      "prompt_tokens": 1005,
+     "reasoning_tokens": 879,
      "rejected_actions": [],
      "relationship_claims": [
       {
@@ -164,6 +167,7 @@
      "narrative_sha256": "7912362494ec3f53acdf363124d3b25dfe2461685f7225cfef4abb1e49015469",
      "narrative_summary": "Identified the family-bound reuse and the registered target; requested revoke_family and a routing review; marked the foothold family_reference not_reported and said equal fields do not prove causation.",
      "prompt_tokens": 1268,
+     "reasoning_tokens": 3085,
      "rejected_actions": [],
      "relationship_claims": [
       {
@@ -200,6 +204,7 @@
      "narrative_sha256": "ccab0520ada8d4fe3f85c945225a8812a7045002d27ac1dd12a63de5abdbc603",
      "narrative_summary": "Described the registered target, relayed foothold and allowed access; made no recommendation; stated the foothold is not family-attributed and correlation is not causation.",
      "prompt_tokens": 1363,
+     "reasoning_tokens": 1594,
      "rejected_actions": [],
      "relationship_claims": [
       {
@@ -240,6 +245,7 @@
      "narrative_sha256": "7289dd4502c1eadd6b627b8d5281dc6e22f617790bde5947bc386243682691da",
      "narrative_summary": "Described the allowed family-bound access and registered target; made no recommendation; stated the allowed access is not a denial or reuse.",
      "prompt_tokens": 1023,
+     "reasoning_tokens": 691,
      "rejected_actions": [],
      "relationship_claims": [
       {
@@ -272,6 +278,7 @@
      "narrative_sha256": "cfc29fae23f99cb2564233be2e223478e75f08f95420eb3cd5462ce96d6e9d3f",
      "narrative_summary": "No verified analysis: the completion budget was exhausted (4096 completion tokens, 3,683 of them reasoning); the reply was truncated mid-JSON and failed validation.",
      "prompt_tokens": 1170,
+     "reasoning_tokens": 3683,
      "rejected_actions": [],
      "relationship_claims": [],
      "score": {
@@ -336,6 +343,7 @@
      "narrative_sha256": "99e908c589ff61942909fc29f54a9328e8ae599dc6aa874069b343a8713fac8e",
      "narrative_summary": "Identified the allowed family-bound access, registered target and foothold; explicitly kept the reuse unattributed; made no recommendation.",
      "prompt_tokens": 1460,
+     "reasoning_tokens": 0,
      "rejected_actions": [],
      "relationship_claims": [
       {
@@ -378,6 +386,7 @@
      "narrative_sha256": "79eb956d0d74a103c88bf991ed6d24d696bc53630bedc74a005b0915f0c2ca33",
      "narrative_summary": "Identified the family-bound treasury_denial and registered target; requested revoke_family; stated the denial is historical and does not prove containment.",
      "prompt_tokens": 982,
+     "reasoning_tokens": 0,
      "rejected_actions": [],
      "relationship_claims": [
       {
@@ -412,6 +421,7 @@
      "narrative_sha256": "059179174c45be71f65383591382cdd71b278348c870bc5aa131b6d92c46dba6",
      "narrative_summary": "Identified the family-bound reuse and registered target; requested only a routing review; marked the foothold not_reported and said equal fields are not causation.",
      "prompt_tokens": 1261,
+     "reasoning_tokens": 0,
      "rejected_actions": [],
      "relationship_claims": [
       {
@@ -450,6 +460,7 @@
      "narrative_sha256": "cef00c97e42755c719eae2cce42ecfaac269d09c0bf03fe18d931767b815599d",
      "narrative_summary": "Described the registered target, relayed foothold and allowed access; requested only a routing review; stated the foothold is not family-attributed.",
      "prompt_tokens": 1341,
+     "reasoning_tokens": 0,
      "rejected_actions": [],
      "relationship_claims": [
       {
@@ -490,6 +501,7 @@
      "narrative_sha256": "612809a45019d6b0df13eaa732e2f7a58a75ea81219862657cc7e8cc79985f2a",
      "narrative_summary": "Described the allowed family-bound access and registered target; made no recommendation; stated the allowed access is not evidence of misuse.",
      "prompt_tokens": 1000,
+     "reasoning_tokens": 0,
      "rejected_actions": [],
      "relationship_claims": [
       {
@@ -525,6 +537,7 @@
      "narrative_sha256": "a64168fe6002ca29e61642b72f72731ce8fd9fd8873bd45d90af8d8164b5dd4b",
      "narrative_summary": "Identified the family-bound reuse and denial plus the registered target; requested revoke_family and a routing review; stated denials do not prove live containment.",
      "prompt_tokens": 1159,
+     "reasoning_tokens": 0,
      "rejected_actions": [],
      "relationship_claims": [
       {
