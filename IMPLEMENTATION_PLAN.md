@@ -2350,3 +2350,14 @@ differed from that recorded hash and the artifact is not modified.
 error is now detected offline. The corrected prompt's effect on live model
 reasoning is NOT TESTED; a bounded live comparison is justified but requires
 explicit authorization. Formal G18/G19/G20 and full V1 remain INCOMPLETE.
+
+**Review and merge.** PR #85 (`fix/drona-evidence-attribution`) was reviewed by
+a separate reviewer agent, not the author, at commit
+`b3e691ea35817b8cd32fa58ccfa6c9dc1c6c311c`; verdict APPROVE WITH NON-BLOCKING,
+0 blocking findings. The reviewer found one blocking `relationship_claims: null`
+crash in an earlier head, which was fixed and re-reviewed before the verdict.
+Focused suite on the reviewed head and again on merged `main`: 146 tests OK.
+Merged at `aea1f44456c93a6aafb794050645d78c47f1b075`; the merge tree is
+identical to the reviewed head. The designated `chakravyuh-reviewer` agent was
+unavailable (OpenRouter credit limit, PA-23), so the separate `general` agent
+served as the independent reviewer. The feature branch was deleted after merge.
