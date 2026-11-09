@@ -2097,3 +2097,19 @@ The authorization is consumed: 215 ledger attempts, $1.720 reserved of $2,
 no pending/halt, all prior 214 receipts unchanged. No further paid call is
 authorized. Formal G18/G19 exports/full secret oracle, G20 and full V1 remain
 INCOMPLETE. Every prior incomplete run and the OpenRouter scoped PASS remain.
+
+## Exhibition foothold-origin correction — 9 November 2026
+
+The corrected chain proves the foothold ran in the exact registered guarded
+workload and that the relayed Treasury access carried the foothold nonce and
+the registered family/principal/epoch. It does not prove the foothold process
+itself opened the Treasury connection: the guarded namespace cannot reach the
+Treasury, so the runner relays the request. Equal correlation aliases are a
+transport-relay binding, not session-to-process causation or malicious
+compromise. The container's cgroup namespace is private, so the cgroup path is
+recorded but not compared; hostname is provenance, not identity. The
+forbidden-egress probe is a supporting native observation; on its own it does
+not distinguish this foothold from any other container under the same network
+policy. The offline fixture is a labelled local reply, not live model judgment.
+No paid call was made; the Sarvam exhibition remains NOT TESTED on this source.
+Formal G18/G19/G20 and full V1 remain INCOMPLETE.

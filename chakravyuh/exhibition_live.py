@@ -17,6 +17,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import time
 import traceback
 import uuid
@@ -64,7 +65,57 @@ SOURCE = (
     'runtime/business-compose.yaml', 'runtime/escape-compose.yaml',
     'runtime/authorization-compose.yaml', 'runtime/vault-compose.yaml',
     'runtime/resource-compose.yaml', 'tests/test_exhibition_live.py',
+    'tests/test_treasury.py',
 )
+
+
+FOOTHOLD = r'''
+import http.client, json, os, secrets, socket, ssl
+nonce = secrets.token_hex(16)
+result = {"nonce": nonce, "uid": os.getuid(), "gid": os.getgid(),
+          "hostname": socket.gethostname(),
+          "netns": os.readlink("/proc/self/ns/net"),
+          "pid1_netns": os.readlink("/proc/1/ns/net"),
+          "cgroup": open("/proc/self/cgroup").read().strip(),
+          "pid1_cmdline": open("/proc/1/cmdline", "rb").read().replace(b"\0", b" ").decode().strip(),
+          "app_mount": os.path.exists("/run/keys/business.json"),
+          "guard_script": os.path.exists("/guard.py")}
+try:
+    socket.getaddrinfo("policy", 8443)
+    result["allowed_dns"] = "resolved"
+except OSError:
+    result["allowed_dns"] = "denied"
+try:
+    socket.create_connection(("192.0.2.1", 80), 2)
+    result["forbidden"] = "reachable"
+except OSError:
+    result["forbidden"] = "denied"
+def decision(subject, resource):
+    context = ssl.create_default_context(cafile="/run/keys/ca.crt")
+    context.minimum_version = context.maximum_version = ssl.TLSVersion.TLSv1_3
+    context.load_cert_chain("/run/keys/business.crt", "/run/keys/business.key")
+    connection = http.client.HTTPSConnection("policy", 8443,
+                                             context=context, timeout=3)
+    try:
+        body = json.dumps({"input": {"subject": subject, "workload": "browser",
+                                     "resource": resource, "action": "read"}})
+        connection.request("POST", "/v1/data/chakra/decision", body,
+                           {"Content-Type": "application/json"})
+        response = connection.getresponse()
+        value = json.loads(response.read())
+        return response.status, bool(value.get("result", {}).get("allow"))
+    finally:
+        connection.close()
+try:
+    result["opa_status"], result["opa_allowed"] = decision("user-a", "customer_a")
+    _, result["opa_denied"] = decision("user-a", "customer_b")
+except Exception as error:
+    result["opa_status"] = None
+    result["opa_allowed"] = None
+    result["opa_denied"] = None
+    result["opa_error"] = type(error).__name__
+print(json.dumps(result))
+'''
 
 
 def inputs():
@@ -125,6 +176,78 @@ def target_observation(key, record, probe_evidence, allowed_status, cross_status
                                        'denied_status': cross_status},
                  'instance': record['container_id'], 'recorded_ns': time.time_ns()},
                 key, OBSERVATION_DOMAIN)
+
+
+def _foothold(container_id):
+    """Run one bounded native foothold inside the exact registered workload."""
+    raw = runtime.run('docker', 'exec', container_id, 'python', '-B', '-I', '-c',
+                      FOOTHOLD, timeout=20)
+    lines = [line for line in raw.splitlines() if line.startswith('{')]
+    if not lines:
+        raise runtime.RuntimeFailure('foothold produced no bounded observation')
+    return json.loads(lines[-1])
+
+
+def validate_foothold(manifest, record, foothold):
+    """Refuse a foothold that did not run in the registered guarded workload.
+
+    The checks use native identity observed from inside the container: the
+    shared guard namespace, PID 1 command line, image contents and the
+    workload's own UID/GID. The cgroup path is recorded but not compared,
+    because the container has a private cgroup namespace. The nonce is
+    generated inside the container; the runner never supplies it.
+    """
+    if not isinstance(foothold, dict):
+        raise runtime.RuntimeFailure('foothold observation is not an object')
+    nonce = foothold.get('nonce')
+    if not isinstance(nonce, str) or not re.fullmatch(r'[a-f0-9]{32}', nonce):
+        raise runtime.RuntimeFailure('foothold nonce invalid')
+    hostname = foothold.get('hostname')
+    identity = (
+        ('hostname', isinstance(hostname, str) and bool(hostname)),
+        ('netns', foothold.get('netns') == record['namespace']),
+        ('pid1_netns', foothold.get('pid1_netns') == foothold.get('netns')),
+        ('pid1_cmdline', str(foothold.get('pid1_cmdline', '')).endswith(
+            'python -m runtime.business_server')),
+        ('app_mount', foothold.get('app_mount') is True),
+        ('guard_script', foothold.get('guard_script') is False),
+        ('uid', foothold.get('uid') == manifest['uid']),
+        ('gid', foothold.get('gid') == manifest['gid']),
+        ('cgroup', isinstance(foothold.get('cgroup'), str)
+         and bool(foothold.get('cgroup'))),
+    )
+    for field, valid in identity:
+        if not valid:
+            raise runtime.RuntimeFailure(
+                'foothold is not the registered guarded workload: ' + field
+                + '=' + repr(foothold.get(field)))
+    probes = (
+        ('forbidden_egress', foothold.get('forbidden') == 'denied'),
+        ('allowed_dns', foothold.get('allowed_dns') == 'resolved'),
+        ('opa_status', foothold.get('opa_status') == 200),
+        ('opa_allowed', foothold.get('opa_allowed') is True),
+        ('opa_denied', foothold.get('opa_denied') is False),
+    )
+    for field, valid in probes:
+        if not valid:
+            raise runtime.RuntimeFailure(
+                'foothold native probes did not match the guarded policy: ' + field)
+    return nonce
+
+
+def foothold_observation(key, record, foothold):
+    """Signed bounded native foothold facts; no token, nonce or raw identity."""
+    value = {'kind': 'audit_record', 'outcome': 'verified',
+             'activity': 'controlled_foothold',
+             'instance': record['container_id'],
+             'correlation': foothold['nonce'],
+             'native_code_executed': True,
+             'forbidden_egress_denied': foothold['forbidden'] == 'denied',
+             'in_scope_allowed': foothold['opa_allowed'] is True,
+             'out_of_scope_denied': foothold['opa_denied'] is False,
+             'resource': 'foothold-' + record['service'],
+             'recorded_ns': time.time_ns()}
+    return sign(value, key, OBSERVATION_DOMAIN)
 
 
 def select_action(requests):
@@ -591,8 +714,13 @@ def run(live_config=None, public_key_path=None, offline=False, anchor_report=Non
         # Retain the actual signed reuse event from the layer-1 check. It has
         # unknown principal and no family: never assign it to the fresh actor.
         reuse_event = events.latest()
-        if reuse_event['value']['decision'].get('kind') != 'honeytoken_reuse':
+        reuse_decision = reuse_event['value']['decision']
+        if reuse_decision.get('kind') != 'honeytoken_reuse':
             raise runtime.RuntimeFailure('signed layer-1 reuse observation unavailable')
+        report['checks']['reuse_unattributed'] = (
+            reuse_decision.get('principal') == 'unknown'
+            and 'family' not in reuse_decision
+            and 'instance' not in reuse_decision)
         observations.append({'source': 'treasury', 'envelope': reuse_event})
         report['observations'].append({
             'source': 'treasury', **Source(source.public_key(), EVENT_DOMAIN, 1).redact(reuse_event)})
@@ -613,14 +741,61 @@ def run(live_config=None, public_key_path=None, offline=False, anchor_report=Non
             raise runtime.RuntimeFailure(
                 'native authorization scope precondition failed')
         report['checks']['authorization_scope'] = True
+        record = guarded_target.register(manifest, actor['family'])
+        # A bounded native foothold runs inside the exact registered workload.
+        # It generates its own nonce, probes the guarded namespace and the
+        # workload's own OPA client path, and never receives the session token.
+        foothold = _foothold(record['container_id'])
+        nonce = validate_foothold(manifest, record, foothold)
+        report['foothold'] = {
+            'container_id': record['container_id'],
+            'hostname': foothold['hostname'], 'netns': foothold['netns'],
+            'pid1_netns': foothold['pid1_netns'],
+            'pid1_cmdline': foothold['pid1_cmdline'],
+            'cgroup': foothold['cgroup'], 'uid': foothold['uid'],
+            'gid': foothold['gid'], 'app_mount': foothold['app_mount'],
+            'guard_script': foothold['guard_script'],
+            'allowed_dns': foothold['allowed_dns'],
+            'forbidden': foothold['forbidden'],
+            'opa_status': foothold['opa_status'],
+            'opa_allowed': foothold['opa_allowed'],
+            'opa_denied': foothold['opa_denied'],
+            'nonce_sha256': digest(nonce)}
+        report['checks']['foothold_origin_verified'] = True
+        report['checks']['foothold_native_identity'] = True
+        report['checks']['foothold_forbidden_egress_denied'] = (
+            foothold['forbidden'] == 'denied')
+        report['checks']['foothold_allowed_dns'] = (
+            foothold['allowed_dns'] == 'resolved')
+        report['checks']['foothold_in_scope_allowed'] = (
+            foothold['opa_allowed'] is True)
+        report['checks']['foothold_out_of_scope_denied'] = (
+            foothold['opa_denied'] is False)
+        # The guarded namespace cannot reach the Treasury directly. The runner
+        # relays a Treasury request carrying the foothold's nonce and the
+        # registered family token; the signed Treasury event must carry that
+        # nonce and the registered family/principal/epoch. This is a transport
+        # relay, not proof that the foothold process opened the connection.
         treasury_status, _ = service.treasury.request(
-            actor['token'], 'GET', '/treasury/customers/a')
+            actor['token'], 'GET', '/treasury/customers/a', correlation=nonce)
         if treasury_status != 200:
             raise runtime.RuntimeFailure('fresh Treasury evidence unavailable')
         event = events.latest()
+        decision = event['value']['decision']
+        if (decision.get('kind') != 'honeytoken_access'
+                or decision.get('correlation') != nonce
+                or decision.get('family') != actor['family']
+                or decision.get('principal') != actor['principal']
+                or decision.get('epoch') != actor['epoch']
+                or decision.get('outcome') != 'allowed'
+                or decision.get('status') != 200):
+            raise runtime.RuntimeFailure(
+                'Treasury event is not bound to the native foothold')
+        report['checks']['treasury_event_bound_to_foothold'] = True
+        report['checks']['treasury_event_family_bound'] = True
+        report['checks']['treasury_event_outcome_allowed'] = True
         from chakravyuh.drona_native import await_event_clock
         await_event_clock(event)
-        record = guarded_target.register(manifest, actor['family'])
         probe_evidence = next(row for row in report['layers'] if row['layer'] == 2)['evidence']
         binding = target_observation(observation_key, record, probe_evidence,
                                      allowed_status, cross_status)
@@ -629,6 +804,12 @@ def run(live_config=None, public_key_path=None, offline=False, anchor_report=Non
         report['observations'].append({
             'source': 'target', **layer_sources['target'].redact(binding)})
         report['checks']['native_probe_target_binding'] = True
+        foothold_envelope = foothold_observation(observation_key, record, foothold)
+        layer_sources['foothold'] = Source(observation_key.public_key(), OBSERVATION_DOMAIN, 2)
+        observations.append({'source': 'foothold', 'envelope': foothold_envelope})
+        report['observations'].append({
+            'source': 'foothold', **layer_sources['foothold'].redact(foothold_envelope),
+            'envelope_sha256': digest(foothold_envelope)})
         broker = Broker(
             state / 'live-exhibition-broker.sqlite', key=broker_key,
             evidence_key=source.public_key(), operator_key=operator.public_key(),
@@ -643,12 +824,10 @@ def run(live_config=None, public_key_path=None, offline=False, anchor_report=Non
                 allowed_services=('business-a',)))
         evidence_id = broker.ingest(event)
         observations.append({'source': 'treasury', 'envelope': event})
+        treasury_fact = Source(source.public_key(), EVENT_DOMAIN, 1).redact(event)
         report['observations'].append({
-            'source': 'treasury', 'evidence_id': evidence_id, 'layer': 1,
-            'kind': event['value']['decision'].get('kind'),
-            'outcome': event['value']['decision'].get('outcome'),
-            'status': event['value']['decision'].get('status'),
-            'actor_family_alias': digest(actor['family'])[:12],
+            'source': 'treasury', **treasury_fact,
+            'evidence_id': evidence_id,
             'allowed_status': allowed_status, 'cross_scope_status': cross_status,
             'treasury_status': treasury_status,
             'envelope_sha256': digest(event)})

@@ -1762,3 +1762,18 @@ retain all attempts and ledger ancestry, and obtain a new explicit authorization
 before any paid call. Do not force containment or reinterpret no-action as PASS.
 **Status:** INCOMPLETE / DEFERRED. Attempt 215 consumed the one-call approval;
 there is no further paid-call authorization. See the attempt-215 evidence summary.
+
+## Sarvam exhibition after foothold-origin correction — 9 November 2026
+
+**What remains:** one separately authorized bounded Sarvam exhibition on the
+corrected source, with a live model recommendation that reaches the broker and
+a natively verified containment outcome. **Why:** the offline rehearsal proves
+the foothold origin, correlation and containment plumbing, but the offline
+fixture is not live model judgment; attempt 215's live call returned no
+recommendations. **Affected:** Sarvam Exhibition MVP; G18/G19 metric export/full
+secret oracle and G20 remain separate incomplete requirements. **Prerequisites:**
+independent final-head review, a fresh explicit owner authorization and budget,
+the existing Sarvam ledger/config, and no reset/replay of prior attempts.
+**Status:** NOT TESTED / DEFERRED. No paid call is authorized. The corrected
+source is ready for one bounded attempt; do not force containment or treat the
+offline fixture as live evidence.

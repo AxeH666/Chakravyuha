@@ -1,3 +1,15 @@
+## PA-22 — Foothold-origin evidence correction authorized, 9 November 2026
+
+**Answer:** The owner authorized one focused offline PR to correct the remaining
+exhibition evidence gap: bind a controlled native foothold inside the registered
+guarded workload to the Treasury access and to the registered session family,
+preserve true allowed/denied/unattributed outcomes, and supply truthful bounded
+evidence to DRONA. No paid Sarvam call and no 210-case cohort rerun are
+authorized. The broker must remain independent; DRONA cannot approve or execute;
+the legitimate sibling workflow must remain available. Formal G18/G19/G20 and
+full V1 remain incomplete; a later live Sarvam attempt requires a separate
+decision.
+
 ## PA-21 — Exactly one corrected-source Sarvam exhibition authorized, 9 November 2026
 
 **Answer:** The owner authorized exactly one additional live Sarvam exhibition

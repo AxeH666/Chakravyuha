@@ -131,6 +131,8 @@ the same repository account.
 
 - `drona-json-compatibility.md`: retained HTTP200/schema-failed pilot, unchanged aggregate ledger, guarded JSON output configuration correction and crash disposition.
 
+- [Exhibition foothold-origin offline evidence](evidence/exhibition-foothold-origin-offline-2026-11-09.json): native foothold origin, Treasury correlation, unattributed reuse and containment plumbing; synthetic model reply, not live-provider evidence.
+
 - `desktop-port-helper-headroom.md`: measured startup correction for two temporary
   validation helpers, retained failed runs, three actual bootstraps, distinct
   artifact/pressure/trap native cohorts and unchanged security limits.

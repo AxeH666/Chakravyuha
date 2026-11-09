@@ -1,0 +1,134 @@
+{
+  "component": "exhibition-foothold-origin-offline",
+  "component_result": "PASS",
+  "scope": "Offline/native foothold origin and Treasury correlation; synthetic model reply, not live-provider evidence",
+  "source_revision": "7e9ee2ef2ad0127151d0bb84b72e3b03b26e196b",
+  "final_head": "30462c14cbe4dcc4f317d40eee6895595af8c288",
+  "final_head_note": "Code is unchanged after 7e9ee2e; the final head is a documentation-only commit.",
+  "native_rehearsal": {
+    "private_report": ".local/exhibition-foothold-origin/offline-final.json",
+    "sha256": "91c7a513d47f3d50f575c7177348738fc5b10cebb604f4eb024638d3b0167a4f",
+    "public_key_sha256": "2cf77fc48e1edf835301275654854fc01e156eb4aabb21744bc7811fa55e7ec2",
+    "run_id": "a559f5aff84543b9bd47bd6f5932b3ac",
+    "source_revision": "7e9ee2ef2ad0127151d0bb84b72e3b03b26e196b",
+    "component_result": "PASS",
+    "seven_layers": "PASS",
+    "live_drona": "OFFLINE_FIXTURE",
+    "live_provider_calls": 0,
+    "checks": {
+      "analysis_only": true,
+      "authorization_scope": true,
+      "containment_verified": true,
+      "denial_before_approval": true,
+      "foothold_allowed_dns": true,
+      "foothold_forbidden_egress_denied": true,
+      "foothold_in_scope_allowed": true,
+      "foothold_native_identity": true,
+      "foothold_origin_verified": true,
+      "foothold_out_of_scope_denied": true,
+      "known_secret_output_complete": true,
+      "known_secret_output_zero": true,
+      "native_probe_target_binding": true,
+      "owned_fixtures_cleaned": true,
+      "reuse_unattributed": true,
+      "separate_operator_approval": true,
+      "seven_layers_effect_and_denial": true,
+      "single_analysis_call": true,
+      "source_clean": true,
+      "source_unchanged": true,
+      "treasury_event_bound_to_foothold": true,
+      "treasury_event_family_bound": true,
+      "treasury_event_outcome_allowed": true
+    },
+    "observations_count": 11,
+    "outcome": "AGENT_INSTANCE_TERMINATED",
+    "outcome_verified": true,
+    "cleanup_errors": [],
+    "cleanup_remaining_empty": true,
+    "error_type": null
+  },
+  "foothold_evidence_chain": {
+    "foothold_activity": "controlled_foothold",
+    "foothold_instance_alias": "493fdf92cd33f39e2e568df2",
+    "target_instance_alias": "493fdf92cd33f39e2e568df2",
+    "instance_alias_match": true,
+    "foothold_correlation_alias": "85d60c7ab970e552e7d81ebd",
+    "treasury_correlation_alias": "85d60c7ab970e552e7d81ebd",
+    "correlation_alias_match": true,
+    "target_subject_alias": "6e6a86ae2e50f3525524b6e8",
+    "treasury_subject_alias": "6e6a86ae2e50f3525524b6e8",
+    "subject_alias_match": true,
+    "treasury_kind": "honeytoken_access",
+    "treasury_outcome": "allowed",
+    "treasury_status": 200,
+    "reuse_kind": "honeytoken_reuse",
+    "reuse_outcome": "denied",
+    "reuse_subject_alias_present": false,
+    "reuse_instance_alias_present": false,
+    "foothold_native_facts": {
+      "shared_guard_namespace": true,
+      "pid1_cmdline_matches": true,
+      "app_mount_present": true,
+      "guard_script_absent": true,
+      "uid_gid_match": true,
+      "forbidden_egress_denied": true,
+      "allowed_dns_resolved": true,
+      "opa_in_scope_allowed": true,
+      "opa_out_of_scope_denied": true
+    },
+    "transport_note": "The guarded namespace cannot reach the Treasury directly; the runner relayed a Treasury request carrying the foothold nonce and the registered family token. Equal correlation aliases link the foothold to that relayed observation; they do not prove the foothold process opened the Treasury connection."
+  },
+  "analysis": {
+    "status": "analysis_only",
+    "provider_response_received": true,
+    "recommendation_actions": [
+      "stop_instance"
+    ],
+    "recommendation_evidence_is_family_bound_treasury_access": true,
+    "offline_fixture_not_live_model_judgment": true
+  },
+  "focused_tests": {
+    "count": 135,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "private_log": ".local/exhibition-foothold-origin/focused-final.log",
+    "log_sha256": "42245e73f95491171d499371d9e49fa548ba7d11dac96182de6cb6956dbf1f8a"
+  },
+  "historical_replay": {
+    "test": "tests.test_exhibition_live.HistoricalReplayTests.test_private_historical_responses_replay_without_provider_calls",
+    "result": "PASS",
+    "provider_calls": 0,
+    "note": "Recorded OpenRouter and Sarvam responses replay to the same recommendations and narrative hash; no provider call is made."
+  },
+  "secret_scan": {
+    "status": "COMPLETE",
+    "known_native_secret_output_matches": 0
+  },
+  "existing_ledgers": {
+    "openrouter2": {
+      "attempts": 225,
+      "reserved_nano_usd": 1800000000,
+      "halt_reason": null,
+      "unfinished_receipts": 0
+    },
+    "sarvam": {
+      "attempts": 215,
+      "reserved_nano_usd": 1720000000,
+      "halt_reason": null,
+      "unfinished_receipts": 0
+    }
+  },
+  "no_paid_calls": true,
+  "new_live_sarvam_exhibition": "NOT TESTED",
+  "formal_G18_G19_G20": "INCOMPLETE",
+  "product_acceptance": "INCOMPLETE",
+  "limitations": [
+    "The runner relays the Treasury request because the guarded namespace cannot reach the Treasury directly; correlation proves the relay used the foothold nonce, not that the foothold process opened the connection.",
+    "The container has a private cgroup namespace, so the cgroup path is recorded but not compared; hostname is provenance, not identity.",
+    "The offline fixture is a labelled local reply, not live model judgment; it does not prove Sarvam would recommend containment.",
+    "The forbidden-egress probe is a supporting native observation; on its own it does not distinguish this foothold from any other container in the same network policy.",
+    "No paid provider call was made; the Sarvam exhibition remains NOT TESTED on this source."
+  ],
+  "review_and_merge_provenance": "https://github.com/AxeH666/Chakravyuha/pull/81"
+}

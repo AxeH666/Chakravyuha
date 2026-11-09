@@ -2197,3 +2197,72 @@ and full V1 remain INCOMPLETE; OpenRouter's historical scoped PASS is unchanged.
 Review and merge provenance for this evidence-only update:
 [PR #80](https://github.com/AxeH666/Chakravyuha/pull/80). All 13 retained private
 log hashes verified; four existing driver-none containers produced no logs.
+
+
+## Exhibition foothold-origin correction — 9 November 2026
+
+**Problem.** Attempt 215's signed evidence contained a native probe and a
+runner-generated Treasury access, but nothing bound the Treasury access to the
+registered workload or to a controlled foothold inside it. The model's
+"family-unbound" narrative was a model error (the `subject_alias` matched), but
+the chain also lacked a foothold-to-Treasury correlation. This correction
+addresses the evidence gap without forcing a recommendation.
+
+**Change.** `exhibition_live` now runs a bounded native foothold inside the
+exact registered guarded workload. The foothold generates its own 32-hex nonce,
+records native identity (shared guard namespace, PID 1 command line, app image
+mount, guard-script absence, UID/GID), and performs its own OPA in-scope
+(`user-a`/`customer_a` allowed) and out-of-scope (`user-a`/`customer_b` denied)
+queries plus allowed-DNS and forbidden-egress probes. The guarded namespace
+cannot reach the Treasury directly, so the runner relays a Treasury request
+carrying the foothold nonce and the registered family token. The signed
+`honeytoken_access` event must match that nonce, family, principal, epoch,
+`outcome: allowed` and `status: 200`. DRONA receives a finite
+`controlled_foothold` fact with the same `instance_alias` as the registered
+target and the same `correlation_alias` as the Treasury access; the
+`subject_alias` matches the target registration. Unattributed honeytoken reuse
+remains unattributed. The prompt explains the relay and does not instruct a
+containment recommendation.
+
+**Offline validation.** At `7e9ee2e`, 135 focused tests passed (0 failures,
+0 errors, 0 skips), including the historical response replays. A signed native
+offline rehearsal passed every check with 11 bounded observations: foothold
+origin, native identity, forbidden egress denied, allowed DNS, in-scope allowed,
+out-of-scope denied, Treasury event bound to foothold/family/allowed outcome,
+unattributed reuse, native probe/target binding, seven layers, pre-approval
+denial, separate synthetic operator approval, native
+`AGENT_INSTANCE_TERMINATED`, sibling continuity, secret scan and owned cleanup.
+The labelled offline fixture cited the family-bound Treasury access; this is
+plumbing evidence, not live model judgment. Redacted proof:
+`docs/evidence/exhibition-foothold-origin-offline-2026-11-09.json`; private
+report `.local/exhibition-foothold-origin/offline-final.json` (SHA-256
+`91c7a513d47f3d50f575c7177348738fc5b10cebb604f4eb024638d3b0167a4f`,
+public key SHA-256
+`2cf77fc48e1edf835301275654854fc01e156eb4aabb21744bc7811fa55e7ec2`).
+
+**Limitations.** The runner relays the Treasury request; equal correlation
+aliases prove the relay used the foothold nonce, not that the foothold process
+opened the Treasury connection. The container has a private cgroup namespace,
+so the cgroup path is recorded but not compared; hostname is provenance, not
+identity. The offline fixture is not live Sarvam behavior.
+
+**Verdicts.** The corrected source is ready for one separately authorized
+bounded Sarvam attempt. No paid call was made; the Sarvam exhibition remains
+NOT TESTED on this source. Formal G18/G19/G20 and full V1 remain INCOMPLETE.
+The OpenRouter scoped PASS and all prior incomplete runs are unchanged.
+
+**Independent review.** A separate reviewer agent (`chakravyuh-reviewer`, not a
+human and not the author) reviewed the exact pushed head
+`30462c14cbe4dcc4f317d40eee6895595af8c288` and returned **APPROVED WITH
+NON-BLOCKING FINDINGS**: 0 blocking findings, 135 focused tests passed, the
+signed report's signature/hashes/aliases/23 checks/cleanup verified, both
+provider ledgers unchanged (OpenRouter 225 attempts/$1.80, Sarvam 215
+attempts/$1.72), and no live Sarvam PASS claimed. Non-blocking findings: the
+forbidden-egress probe does not discriminate alone; the foothold OPA client is
+not byte-identical to the workload client; hostname is provenance, not identity;
+the native evidence was produced at `7e9ee2e` rather than the final head; the
+public summary initially omitted the historical-replay and secret-scan sections;
+and the review/merge provenance was still pending. The docs-only follow-up
+records the replay/secret-scan results, the evidence-versus-final-head note, the
+forbidden-egress nuance and the PR URL. Review and merge provenance:
+[PR #81](https://github.com/AxeH666/Chakravyuha/pull/81).
