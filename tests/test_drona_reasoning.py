@@ -112,6 +112,7 @@ class ReasoningTests(unittest.TestCase):
 
     def test_missing_or_malformed_attribution_fails_closed_without_exception(self):
         for changes, reason in [({'family': None}, 'cited_evidence_has_no_valid_family'),
+                                ({'family': 'not-hex'}, 'cited_evidence_has_no_valid_family'),
                                 ({'principal': []}, 'cited_evidence_has_no_valid_principal_epoch'),
                                 ({'epoch': True}, 'cited_evidence_has_no_valid_principal_epoch')]:
             event = dict(self.access['value']['decision'], **changes)
@@ -138,6 +139,17 @@ class ReasoningTests(unittest.TestCase):
         batch[0]['envelope']['value']['decision']['family'] = self.family
         with self.assertRaises(DronaError):
             Drona(self.sources).analyze(batch)
+
+    def test_null_claims_and_claim_ids_outside_the_citation_list_are_tolerated(self):
+        reuse, target = self.ids[:2]
+        base = {'narrative': 'x', 'uncertainty': 'x', 'evidence_ids': [reuse],
+                'recommendations': []}
+        self.assertIsNone(output(json.dumps(dict(base, relationship_claims=None)),
+                                 set(self.ids))['relationship_claims'])
+        parsed = output(json.dumps(dict(base, relationship_claims=[
+            {'relation': 'same_family_reference', 'evidence_ids': [reuse, target]}])),
+            set(self.ids))
+        self.assertEqual(parsed['relationship_claims'][0]['evidence_ids'], [reuse, target])
 
     def test_input_is_detached_before_untrusted_transport_runs(self):
         evidence = self.ids[0]
@@ -233,7 +245,10 @@ class Historical216Tests(unittest.TestCase):
                   {'relation':'same_correlation_value','evidence_ids':[reuse['evidence_id'],foothold['evidence_id']]}]
         self.assertEqual([c['status'] for c in assess_relationship_claims(claims, events)],
                          ['UNVERIFIABLE','CONTRADICTED'])
-        domains = {i:SOURCE_DOMAIN for i in events}
+        domains = {reuse['evidence_id']: SOURCE_DOMAIN,
+                   access['evidence_id']: SOURCE_DOMAIN,
+                   target['evidence_id']: OBSERVATION_DOMAIN,
+                   foothold['evidence_id']: OBSERVATION_DOMAIN}
         accepted, rejected = assess_recommendations(parsed['recommendations'], events, domains)
         self.assertEqual([r['action'] for r in accepted], ['request_routing_review'])
         self.assertEqual([r['reason'] for r in rejected], ['cited_evidence_has_no_valid_family'])

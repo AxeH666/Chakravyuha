@@ -186,6 +186,8 @@ def output(raw, evidence_ids):
                 or not isinstance(item["evidence_id"], str) or item["evidence_id"] not in value["evidence_ids"]):
             raise DronaError("untrusted recommendation rejected")
     claims = value.get('relationship_claims', [])
+    if claims is None:
+        claims = []
     if not isinstance(claims, list) or len(claims) > 8:
         raise DronaError('invalid relationship claims')
     for claim in claims:
@@ -194,7 +196,7 @@ def output(raw, evidence_ids):
                 or claim['relation'] not in RELATION_FIELDS
                 or not isinstance(claim['evidence_ids'], list)
                 or len(claim['evidence_ids']) != 2
-                or any(not isinstance(i, str) or i not in value['evidence_ids']
+                or any(not isinstance(i, str) or i not in evidence_ids
                        for i in claim['evidence_ids'])
                 or claim['evidence_ids'][0] == claim['evidence_ids'][1]):
             raise DronaError('invalid relationship claim')
@@ -253,6 +255,9 @@ def assess_recommendations(recommendations, events, domains):
             accepted.append(recommendation)
             continue
         evidence_id = recommendation['evidence_id']
+        if evidence_id not in events:
+            rejected.append(dict(recommendation, reason='cited_evidence_unknown'))
+            continue
         event = events[evidence_id]
         reason = None
         if (domains[evidence_id] != SOURCE_DOMAIN or event.get('kind') not in

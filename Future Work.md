@@ -1798,3 +1798,16 @@ components; PR #81's code head `30462c1` was already reviewed and approved.
 **Prerequisites:** restore OpenRouter credits for the reviewer model or obtain an
 explicit owner decision designating a replacement independent reviewer/model and
 its independence basis. **Status:** BLOCKED (external provider credit limit).
+
+## DRONA evidence-attribution live comparison — 9 November 2026
+
+**What remains:** a bounded live comparison of the corrected attribution facts
+and prompt against the attempt-216 failure. **Why:** the offline replay detects
+the unsupported `revoke_family` and the false relationship claims, but the
+model's free-text reasoning and recommendation quality under the corrected
+facts are not tested. **Affected:** Sarvam Exhibition MVP; G18/G19/G20 remain
+separate incomplete requirements. **Prerequisites:** explicit owner
+authorization and budget, the existing Sarvam ledger/config, no reset/replay of
+prior attempts, and a pre-declared comparison criterion that does not force a
+containment recommendation. **Status:** NOT TESTED / DEFERRED. No paid call is
+authorized.

@@ -867,7 +867,10 @@ def run(live_config=None, public_key_path=None, offline=False, anchor_report=Non
             'proposed_recommendations': analysis.get('proposed_recommendations'),
             'rejected_recommendations': analysis.get('rejected_recommendations'),
             'relationship_claim_assessments': analysis.get('relationship_claim_assessments'),
+            'facts': analysis.get('facts'),
+            'equal_signed_fields': analysis.get('equal_signed_fields'),
             'narrative_verified': analysis.get('narrative_verified'),
+            'narrative_notice': analysis.get('narrative_notice'),
             'narrative_sha256': (hashlib.sha256(
                 analysis.get('narrative', '').encode()).hexdigest()
                 if isinstance(analysis.get('narrative'), str) else None),
