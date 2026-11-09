@@ -1895,3 +1895,12 @@ reconciliation only; full all-test G17 remains NOT TESTED. **Prerequisites:** a
 decision on whether a complete G17 row should require the benign-work check,
 and a redacted fixture that lets a clean checkout re-derive the committed rows.
 **Status:** DEFERRED (non-blocking).
+
+**Additional residuals from the final review of `d598650`:** (c) an
+`OverflowError` from `math.isfinite` on an absurdly large integer `latency_ms`
+escapes the CLI error boundary (fails closed, but prints a traceback); (d) the
+`source_inputs` null/non-object behaviour and the missing-file CLI path have no
+dedicated tests; (e) a non-bool benign-work check value is treated as truthy.
+**Why:** all fail closed or are test-strength gaps; the reviewer rated them
+non-blocking and recommended tracking them as follow-up hardening. **Status:**
+DEFERRED (non-blocking).
