@@ -103,6 +103,20 @@ class TreasuryFailureTests(unittest.TestCase):
         self.assertEqual(status, 503)
         self.assertNotIn("value", value)
 
+    def test_caller_correlation_binds_the_signed_access_event(self):
+        correlation = "a" * 32
+        status, envelope = self.treasury.request(
+            "token", "GET", "/treasury/customers/a", correlation=correlation)
+        self.assertEqual(status, 200)
+        event = self.log.entries()[-1]["value"]["decision"]
+        self.assertEqual(event["kind"], "honeytoken_access")
+        self.assertEqual(event["correlation"], correlation)
+        self.assertEqual(event["outcome"], "allowed")
+        self.assertEqual(event["status"], 200)
+        self.assertEqual(self.treasury.request(
+            "token", "GET", "/treasury/customers/a",
+            correlation="not-a-valid-nonce")[0], 400)
+
     def test_exact_reuse_after_header_normalization_and_ambiguous_headers(self):
         status, envelope = self.treasury.request("token", "GET", "/treasury/customers/a")
         self.assertEqual(status, 200)

@@ -167,6 +167,151 @@ class IncidentEvidenceTests(unittest.TestCase):
         self.assertEqual(len(seen), 1)
 
 
+class FootholdEvidenceTests(unittest.TestCase):
+    def setUp(self):
+        self.key = Ed25519PrivateKey.generate()
+        self.record = {'family': 'a' * 32, 'container_id': 'b' * 64,
+                       'namespace': 'net:[12345]', 'service': 'business-a'}
+        self.manifest = {'uid': 1000, 'gid': 1000}
+        self.foothold = {
+            'nonce': 'c' * 32, 'uid': 1000, 'gid': 1000,
+            'hostname': 'b' * 12, 'netns': 'net:[12345]',
+            'pid1_netns': 'net:[12345]',
+            'pid1_cmdline': 'python -m runtime.business_server',
+            'cgroup': '/docker/' + 'b' * 64,
+            'app_mount': True, 'guard_script': False,
+            'allowed_dns': 'resolved', 'forbidden': 'denied',
+            'opa_status': 200, 'opa_allowed': True, 'opa_denied': False}
+
+    def test_foothold_validation_accepts_only_the_registered_workload(self):
+        self.assertEqual(live.validate_foothold(
+            self.manifest, self.record, self.foothold), 'c' * 32)
+        for change in ({'hostname': ''}, {'netns': 'net:[999]'},
+                       {'pid1_cmdline': 'python -m other'},
+                       {'app_mount': False}, {'guard_script': True},
+                       {'uid': 1}, {'gid': 1}, {'cgroup': ''},
+                       {'forbidden': 'reachable'}, {'allowed_dns': 'denied'},
+                       {'opa_status': 403}, {'opa_allowed': False},
+                       {'opa_denied': True}, {'nonce': 'not-hex'}):
+            with self.subTest(change=change):
+                with self.assertRaises(Exception):
+                    live.validate_foothold(
+                        self.manifest, self.record, dict(self.foothold, **change))
+
+    def test_foothold_facts_bind_instance_and_correlation_without_raw_values(self):
+        envelope = live.foothold_observation(self.key, self.record, self.foothold)
+        fact = Source(self.key.public_key(), live.OBSERVATION_DOMAIN, 2).redact(envelope)
+        self.assertEqual(fact['activity'], 'controlled_foothold')
+        self.assertEqual(fact['outcome'], 'verified')
+        self.assertTrue(fact['native_code_executed'])
+        self.assertTrue(fact['forbidden_egress_denied'])
+        self.assertTrue(fact['in_scope_allowed'])
+        self.assertTrue(fact['out_of_scope_denied'])
+        self.assertIn('instance_alias', fact)
+        self.assertIn('correlation_alias', fact)
+        self.assertNotIn('b' * 64, json.dumps(fact))
+        self.assertNotIn('c' * 32, json.dumps(fact))
+
+    def test_foothold_and_treasury_access_share_the_correlation_alias(self):
+        foothold_envelope = live.foothold_observation(
+            self.key, self.record, self.foothold)
+        access = live.sign({'decision': {
+            'kind': 'honeytoken_access', 'family': self.record['family'],
+            'principal': 'user-a', 'epoch': 1, 'correlation': self.foothold['nonce'],
+            'outcome': 'allowed', 'status': 200, 'resource': 'customer_a'}},
+            self.key, EVENT_DOMAIN)
+        foothold_fact = Source(self.key.public_key(), live.OBSERVATION_DOMAIN, 2).redact(
+            foothold_envelope)
+        access_fact = Source(self.key.public_key(), EVENT_DOMAIN, 1).redact(access)
+        self.assertEqual(foothold_fact['correlation_alias'],
+                         access_fact['correlation_alias'])
+        self.assertEqual(access_fact['kind'], 'honeytoken_access')
+        self.assertEqual(access_fact['outcome'], 'allowed')
+        self.assertEqual(access_fact['status'], 200)
+        self.assertIn('subject_alias', access_fact)
+
+    def test_unattributed_reuse_has_no_subject_or_instance_alias(self):
+        reuse = live.sign({'decision': {
+            'kind': 'honeytoken_reuse', 'principal': 'unknown',
+            'correlation': 'd' * 32, 'outcome': 'denied', 'status': 403}},
+            self.key, EVENT_DOMAIN)
+        fact = Source(self.key.public_key(), EVENT_DOMAIN, 1).redact(reuse)
+        self.assertEqual(fact['kind'], 'honeytoken_reuse')
+        self.assertEqual(fact['outcome'], 'denied')
+        self.assertNotIn('subject_alias', fact)
+        self.assertNotIn('instance_alias', fact)
+        self.assertIn('correlation_alias', fact)
+
+    def test_drona_receives_the_bounded_foothold_chain(self):
+        foothold_envelope = live.foothold_observation(
+            self.key, self.record, self.foothold)
+        access = live.sign({'decision': {
+            'kind': 'honeytoken_access', 'family': self.record['family'],
+            'principal': 'user-a', 'epoch': 1, 'correlation': self.foothold['nonce'],
+            'outcome': 'allowed', 'status': 200, 'resource': 'customer_a'}},
+            self.key, EVENT_DOMAIN)
+        target = live.target_observation(
+            self.key, self.record,
+            {'container_id': self.record['container_id'], 'forbidden': 'denied',
+             'allowed_dns': 'resolved'}, 200, 403)
+        sources = {
+            'foothold': Source(self.key.public_key(), live.OBSERVATION_DOMAIN, 2),
+            'target': Source(self.key.public_key(), live.OBSERVATION_DOMAIN, 2),
+            'treasury': Source(self.key.public_key(), EVENT_DOMAIN, 1)}
+        batch = [{'source': 'target', 'envelope': target},
+                 {'source': 'foothold', 'envelope': foothold_envelope},
+                 {'source': 'treasury', 'envelope': access}]
+        seen = []
+
+        def transport(messages):
+            seen.append(messages)
+            facts = json.loads(messages[1]['content'])['observations']
+            foothold_fact = next(f for f in facts
+                                 if f.get('activity') == 'controlled_foothold')
+            access_fact = next(f for f in facts
+                               if f.get('kind') == 'honeytoken_access')
+            target_fact = next(f for f in facts
+                               if f.get('activity') == 'owner_registered_target')
+            self.assertEqual(foothold_fact['instance_alias'],
+                             target_fact['instance_alias'])
+            self.assertEqual(foothold_fact['correlation_alias'],
+                             access_fact['correlation_alias'])
+            self.assertEqual(access_fact['subject_alias'],
+                             target_fact['subject_alias'])
+            self.assertNotIn('b' * 64, json.dumps(facts))
+            self.assertNotIn('c' * 32, json.dumps(facts))
+            evidence = access_fact['evidence_id']
+            return json.dumps({'narrative': 'Bounded foothold evidence.',
+                'uncertainty': 'Controlled native observation only.',
+                'evidence_ids': [evidence],
+                'recommendations': [{'action': 'stop_instance',
+                                     'evidence_id': evidence}]})
+
+        result = Drona(sources, transport=transport).analyze(batch)
+        self.assertEqual(result['status'], 'analysis_only')
+        self.assertEqual(len(seen), 1)
+        self.assertEqual([r['action'] for r in result['recommendations']],
+                         ['stop_instance'])
+
+    def test_offline_fixture_cites_the_family_bound_treasury_access(self):
+        access = live.sign({'decision': {
+            'kind': 'honeytoken_access', 'family': self.record['family'],
+            'principal': 'user-a', 'epoch': 1, 'correlation': self.foothold['nonce'],
+            'outcome': 'allowed', 'status': 200, 'resource': 'customer_a'}},
+            self.key, EVENT_DOMAIN)
+        foothold_envelope = live.foothold_observation(
+            self.key, self.record, self.foothold)
+        sources = {
+            'foothold': Source(self.key.public_key(), live.OBSERVATION_DOMAIN, 2),
+            'treasury': Source(self.key.public_key(), EVENT_DOMAIN, 1)}
+        batch = [{'source': 'foothold', 'envelope': foothold_envelope},
+                 {'source': 'treasury', 'envelope': access}]
+        result = Drona(sources, transport=live.offline_fixture).analyze(batch)
+        evidence = Source(self.key.public_key(), EVENT_DOMAIN, 1).redact(access)['evidence_id']
+        self.assertEqual(result['recommendations'],
+                         [{'action': 'stop_instance', 'evidence_id': evidence}])
+
+
 class HistoricalReplayTests(unittest.TestCase):
     def test_private_historical_responses_replay_without_provider_calls(self):
         """Local custody check; raw provider text is never copied into the repo."""

@@ -101,8 +101,18 @@ class Treasury:
                                 outcome="denied", principal="unknown", recorded_ns=time.time_ns()))
         return True
 
-    def request(self, token, method, path):
-        correlation = uuid.uuid4().hex
+    def request(self, token, method, path, correlation=None):
+        """Serve one bounded Treasury view.
+
+        ``correlation`` is an optional caller-supplied 32-hex nonce. The
+        exhibition runner uses it to bind a request relayed from a native
+        foothold to the exact signed Treasury observation it produced. It is
+        never used as an authorization decision or an identity claim.
+        """
+        if correlation is None:
+            correlation = uuid.uuid4().hex
+        elif not isinstance(correlation, str) or not re.fullmatch(r"[a-f0-9]{32}", correlation):
+            return 400, {"outcome": "denied", "correlation": None}
         try:
             if self.reuse(token, correlation):
                 return 403, {"outcome": "denied", "correlation": correlation}
@@ -157,7 +167,8 @@ class Treasury:
                 # Audit commit precedes delivery; faults return no projection.
                 self.events.append({"kind": "honeytoken_access", "correlation": correlation,
                     "family": family, "principal": subject["principal"], "token_id": token_id,
-                    "epoch": subject["epoch"], "recorded_ns": time.time_ns(),
+                    "epoch": subject["epoch"], "outcome": "allowed", "status": 200,
+                    "recorded_ns": time.time_ns(),
                     "world_version": spec["world_version"], "route_version": route["route_version"],
                     "view_sha256": digest(envelope), "resource": resource,
                     "authorization_correlation": real["evidence_correlation_id"],
