@@ -253,23 +253,54 @@ class HarnessTests(unittest.TestCase):
         scalar_report = self.root / 'scalar.json'
         scalar_report.write_text('5')
         deep_report = self.root / 'deep.json'
-        deep_report.write_text('[' * 2000 + ']' * 2000)
+        deep_report.write_text('[' * 200_000 + ']' * 200_000)
+        for path in (null_report, scalar_report, deep_report):
+            path.chmod(0o600)
         cases = (
-            ['--report', str(self.root / 'missing.json'), '--public-key', str(public)],
-            ['--report', str(report), '--public-key', str(self.root / 'missing.pub')],
-            ['--report', str(report), '--public-key', str(bad)],
-            ['--report', str(report), '--public-key', str(other)],
-            ['--report', str(null_report), '--public-key', str(public)],
-            ['--report', str(scalar_report), '--public-key', str(public)],
-            ['--report', str(deep_report), '--public-key', str(public)],
+            (['--report', str(self.root / 'missing.json'), '--public-key', str(public)], 'FileNotFoundError'),
+            (['--report', str(report), '--public-key', str(self.root / 'missing.pub')], 'FileNotFoundError'),
+            (['--report', str(report), '--public-key', str(bad)], 'ValueError'),
+            (['--report', str(report), '--public-key', str(other)], 'InvalidSignature'),
+            (['--report', str(null_report), '--public-key', str(public)], 'TypeError'),
+            (['--report', str(scalar_report), '--public-key', str(public)], 'TypeError'),
+            (['--report', str(deep_report), '--public-key', str(public)], 'RecursionError'),
         )
-        for argv in cases:
+        for argv, expected in cases:
             with self.subTest(argv=argv):
+                stderr = io.StringIO()
                 with mock.patch('sys.argv', ['prog', '--verify', *argv]):
-                    with contextlib.redirect_stderr(io.StringIO()):
+                    with contextlib.redirect_stderr(stderr):
                         with self.assertRaises(SystemExit) as raised:
                             evaluation.main()
                 self.assertEqual(raised.exception.code, 2)
+                self.assertIn(expected, stderr.getvalue())
+
+    def test_verify_accepts_a_valid_report(self):
+        import contextlib
+        import io
+        from unittest import mock
+        report = self.root / 'report.json'
+        public = self.root / 'signing.pub'
+        evaluation.run(self.config, offline=True, report_path=report, public_key_path=public)
+        stdout = io.StringIO()
+        with mock.patch('sys.argv', ['prog', '--verify', '--report', str(report),
+                                     '--public-key', str(public)]):
+            with contextlib.redirect_stdout(stdout):
+                self.assertEqual(evaluation.main(), 0)
+        self.assertIn('"summary"', stdout.getvalue())
+
+    def test_cli_reports_a_runtime_failure_without_a_traceback(self):
+        import contextlib
+        import io
+        from unittest import mock
+        stderr = io.StringIO()
+        with mock.patch.object(evaluation, 'run', side_effect=runtime.RuntimeFailure('private path')):
+            with mock.patch('sys.argv', ['prog', '--config', str(self.config)]):
+                with contextlib.redirect_stderr(stderr):
+                    with self.assertRaises(SystemExit) as raised:
+                        evaluation.main()
+        self.assertEqual(raised.exception.code, 2)
+        self.assertIn('private path', stderr.getvalue())
 
     def test_verify_rejects_a_report_outside_the_private_root(self):
         import contextlib

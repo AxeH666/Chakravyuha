@@ -218,7 +218,10 @@ def run(config_path, ledger_path=None, *, offline=False, transport=None,
                 if _existing_attempts(ledger):
                     raise DronaError('refusing to append to an existing evaluation ledger')
                 evaluation.clean_source()
-                budget = Budget(ledger, config)
+                try:
+                    budget = Budget(ledger, config)
+                except sqlite3.Error as error:
+                    raise DronaError('evaluation ledger could not be opened') from error
                 live = ChatCompletions(config, budget)
 
                 def transport(messages):
