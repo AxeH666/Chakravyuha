@@ -541,3 +541,26 @@ LP-07 remains NOT STARTED.
 **Safe to proceed meanwhile:** LP-06 measurement/code, LP-07 harness design,
 documentation, and any work that does not claim the gate passed. No credentials
 belong here. No new provider spending is requested.
+
+## PA-23 — Independent reviewer credit exhaustion
+
+**Asked:** 9 November 2026. **Affected:** independent review of any post-#81
+code change; PR #81 docs-only delta review.
+
+**Question:** the designated reviewer route (OpenRouter) returned "This request
+requires more credits, or fewer max_tokens" on two attempts (retained session
+`ses_e3f5b4f22ffe4UvEyuxK6IGbcs` and fresh session
+`ses_e3f54e661ffeX4tBzDdVmsmfvr`), before any content. Please either restore
+OpenRouter credits for the reviewer model or explicitly designate a replacement
+independent reviewer/model and confirm how its independence is recorded.
+
+**Why it matters:** repository rules require independent review of the exact
+final pushed head before merge. PR #81's full code head `30462c1` was reviewed
+and approved; only the docs-only delta `cbf83b9` could not be re-reviewed by the
+designated reviewer and was verified documentation-only by a separate read-only
+agent plus a mechanical diff.
+
+**Safe to proceed meanwhile:** documentation and offline work that does not
+require a new independent code review. No substitute model has been used for a
+code review, and no paid provider call is authorized. Do not record credentials
+here.

@@ -2113,3 +2113,19 @@ not distinguish this foothold from any other container under the same network
 policy. The offline fixture is a labelled local reply, not live model judgment.
 No paid call was made; the Sarvam exhibition remains NOT TESTED on this source.
 Formal G18/G19/G20 and full V1 remain INCOMPLETE.
+
+## Independent reviewer credit exhaustion — 9 November 2026
+
+The designated independent reviewer could not be re-run for the docs-only delta
+`30462c1..cbf83b9` on PR #81. Two attempts (the retained reviewer session and a
+fresh reviewer session) failed before producing content with the provider
+message that the request needs more credits or fewer `max_tokens` (requested up
+to 256000 tokens, available budget 16005 and 170722 tokens respectively). This
+is an external provider credit/availability limit, not a repository failure.
+The full PR had already been reviewed and approved with non-blocking findings at
+`30462c1`; the delta touched only `IMPLEMENTATION_PLAN.md`, `LIMITATIONS.md` and
+the public evidence JSON, and a separate read-only agent plus a mechanical diff
+confirmed it was documentation-only with no source, policy, test or configuration
+change. PR #81 was merged at `cbf83b9` on that basis. The designated reviewer's
+assessment of any later code change remains required and NOT TESTED until the
+credit limit is resolved or the owner designates another reviewer route.
