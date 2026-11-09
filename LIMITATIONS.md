@@ -2162,3 +2162,18 @@ are checked. The pre-check establishes attribution eligibility, not severity or
 malice; the broker and separate operator approval remain the enforcement
 authority. The corrected prompt's effect on live model reasoning is NOT TESTED.
 No paid call was made. Formal G18/G19/G20 and full V1 remain INCOMPLETE.
+
+## DRONA attribution live comparison — 9 November 2026
+
+Attempt 217 (one live Sarvam call, source `a2bce28`, PA-25) tested the corrected
+attribution facts on the same evidence shape that produced the attempt-216
+error. The model marked the reuse unattributed, made no disruptive
+recommendation, recommended only a routing review, and its three structured
+relationship claims were supported by the signed fields. This is one sample: it
+shows the earlier error did not recur, not that the model is generally reliable.
+The model's free-text narrative is still not machine-verified; only explicit
+structured claims and recommendation citations are checked. No containment was
+proposed, so the Sarvam containment outcome remains NOT TESTED. The attribution
+pre-check establishes eligibility, not severity or malice; the broker and
+separate operator approval remain the enforcement authority. Formal G18/G19/G20
+and full V1 remain INCOMPLETE.

@@ -1,0 +1,174 @@
+{
+ "actual_additional_provider_calls": 1,
+ "attempt": 217,
+ "authorized_additional_attempts": 1,
+ "automatic_retries": 0,
+ "billing_service": {
+  "layer6_after_revocation_status": 403,
+  "layer6_allowed_status": 200,
+  "layer6_fresh_session_status": 200,
+  "post_containment_continuity": "NOT EXERCISED; no containment occurred",
+  "timing": "before live model analysis"
+ },
+ "broker_approval_containment": {
+  "denial_before_approval": "NOT EXERCISED",
+  "native_outcome": "NOT EXERCISED",
+  "outcome_verified": false,
+  "requests": [
+   {
+    "action": "request_routing_review",
+    "state": "operator_review_required"
+   }
+  ],
+  "selected": null,
+  "separate_operator_approval": "NOT EXERCISED"
+ },
+ "checks": {
+  "analysis_only": true,
+  "authorization_scope": true,
+  "containment_verified": false,
+  "denial_before_approval": false,
+  "foothold_allowed_dns": true,
+  "foothold_forbidden_egress_denied": true,
+  "foothold_in_scope_allowed": true,
+  "foothold_native_identity": true,
+  "foothold_origin_verified": true,
+  "foothold_out_of_scope_denied": true,
+  "known_secret_output_complete": true,
+  "known_secret_output_zero": true,
+  "ledger_anchor": true,
+  "native_probe_target_binding": true,
+  "owned_fixtures_cleaned": true,
+  "reuse_unattributed": true,
+  "separate_operator_approval": false,
+  "seven_layers_effect_and_denial": true,
+  "single_analysis_call": true,
+  "source_clean": true,
+  "source_unchanged": true,
+  "treasury_event_bound_to_foothold": true,
+  "treasury_event_family_bound": true,
+  "treasury_event_outcome_allowed": true
+ },
+ "cleanup": {
+  "all_owned_resources_removed": true,
+  "errors": [],
+  "independently_rechecked_empty_instance_filters": true
+ },
+ "component": "sarvam-foothold-origin-live-exhibition",
+ "component_result": "INCOMPLETE",
+ "configuration_sha256": "01519cd34c7669c16ecc3139abd08c8a1c448fb6a68e851a20455ba82c54736b",
+ "formal_G18_G19_G20": "INCOMPLETE",
+ "further_paid_calls_authorized": false,
+ "live_drona": "LIVE_ANALYSIS",
+ "model": "deepseekv4.1-flash-1017",
+ "model_output": {
+  "accepted_recommendations": [
+   {
+    "action": "request_routing_review",
+    "state": "operator_review_required"
+   }
+  ],
+  "attribution_facts": {
+   "access_correlation_alias": "af59d63e9a40c6ca38763391",
+   "access_correlation_matches_foothold": true,
+   "access_family_action_citation": "requires_independent_broker_check",
+   "access_family_reference": "present",
+   "foothold_correlation_alias": "af59d63e9a40c6ca38763391",
+   "foothold_treasury_request_runner_relayed": true,
+   "registered_family_reference": "present",
+   "reuse_correlation_alias": "29784da797b324e1e989758a",
+   "reuse_correlation_differs_from_foothold": true,
+   "reuse_family_action_citation": "cited_evidence_has_no_valid_family",
+   "reuse_family_reference": "not_reported",
+   "reuse_has_no_subject_attribution": true
+  },
+  "narrative_factual_caveats": [],
+  "narrative_notice": "Model narrative is unverified; matching fields do not prove causation.",
+  "narrative_summary": "Model described the seven verified layer checks, the controlled native probe and the controlled foothold, explicitly marked the honeytoken_reuse as unattributed, and noted that equal correlation does not establish relay or causation. It recommended only a routing review and stated the records are historical tests, not proof of live containment.",
+  "narrative_verified": false,
+  "raw_recommendations": [
+   {
+    "action": "request_routing_review",
+    "evidence_id": "da3b71e5c90669ed023677090e82ed9abc70498de0ba9860b14d0e5361385546"
+   }
+  ],
+  "rejected_recommendations": [],
+  "relationship_claim_assessments": [
+   {
+    "evidence_ids": [
+     "ead3b3ced1587ec3acd591b9a61d06cd0d0f5eb2b4e984fb14798a1a3ce0a173",
+     "da3b71e5c90669ed023677090e82ed9abc70498de0ba9860b14d0e5361385546"
+    ],
+    "relation": "same_family_reference",
+    "status": "SUPPORTED_EQUAL_FIELD"
+   },
+   {
+    "evidence_ids": [
+     "18c60cc6e9efcdb8b8f2c552e8548d9b0301a7941cc14050df17a57c0c718299",
+     "ead3b3ced1587ec3acd591b9a61d06cd0d0f5eb2b4e984fb14798a1a3ce0a173"
+    ],
+    "relation": "same_instance_reference",
+    "status": "SUPPORTED_EQUAL_FIELD"
+   },
+   {
+    "evidence_ids": [
+     "1375e1a56bf5bd0a51ffd552faad987cf5b0ec87623849cd86c37f647f445022",
+     "da3b71e5c90669ed023677090e82ed9abc70498de0ba9860b14d0e5361385546"
+    ],
+    "relation": "same_correlation_value",
+    "status": "SUPPORTED_EQUAL_FIELD"
+   }
+  ]
+ },
+ "private_report": ".local/drona/sarvam/exhibition-217/report.json",
+ "private_report_sha256": "7e8cbb8ff1e59fd7392bdf4f2a16ac23e486b1d6fe733a615feebd9dad90d08b",
+ "product_acceptance": "INCOMPLETE",
+ "provider": "sarvam",
+ "provider_receipt": {
+  "finish_reason": "stop",
+  "http_status": 200,
+  "request_bytes": 10439,
+  "request_sha256": "6d1f61683c0b9c636883d0766fe0884e280a8be2052c617bcf1dd463530cdbf7",
+  "response_bytes": 3370,
+  "response_sha256": "a316e81500d947894d1c690bb10638afc129f528fb7d1b39fb7e2fb7edd9af94",
+  "response_truncated": false,
+  "response_utf8_lossless": true,
+  "usage": {
+   "billing_verified": false,
+   "cached_tokens": 0,
+   "completion_tokens": 991,
+   "prompt_tokens": 2803,
+   "status": "PROVIDER_REPORTED",
+   "total_tokens": 3794
+  },
+  "worker_cleanup_verified": true
+ },
+ "public_key_sha256": "9b5c2883fe4ba9612689c5994996e6a8784dd0637143a3336ff3ec2efebda773",
+ "reason": "The live model recommended only request_routing_review on the family-bound Treasury access and made no disruptive recommendation. It explicitly marked the honeytoken_reuse as unattributed and stated that equal correlation does not establish relay or causation. No stop_instance or quarantine_instance was proposed, so separate approval and native containment were not exercised.",
+ "review_and_merge_provenance": null,
+ "run_id": "6e53e61a44f342019be1cdd0ffbbff27",
+ "secret_scan": {
+  "full_G19_oracle": "INCOMPLETE",
+  "known_native_secret_matches": 0,
+  "status": "COMPLETE"
+ },
+ "seven_layers": "PASS",
+ "signed_anchor": ".local/drona/sarvam/exhibition-216/report.json",
+ "signed_anchor_sha256": "fa468c9820717b50aed80ca9843fb764d5003a527090d728e85d57b01bd5906d",
+ "source_inputs_sha256": "84c8a629f04a56a03fe869d657842b2902e822c482b394de9053a3f57259f7de",
+ "source_revision": "a2bce28cc221b1e29ec994faee3cc24c80dae9f8",
+ "spending": {
+  "after_attempts": 217,
+  "attempt_usage_based_cost_nano_usd": 1172333,
+  "before_attempts": 216,
+  "billing_verified": false,
+  "ceiling_nano_usd": 2000000000,
+  "cumulative_reserved_nano_usd": 1736000000,
+  "cumulative_usage_based_cost_nano_usd": 58861629,
+  "halt_reason": null,
+  "new_reserved_nano_usd": 8000000,
+  "pending_attempts": [],
+  "prior_216_receipt_prefix_unchanged": true
+ },
+ "v1_scorecard": "INCOMPLETE"
+}
