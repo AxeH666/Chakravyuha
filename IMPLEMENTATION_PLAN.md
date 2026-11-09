@@ -2266,3 +2266,46 @@ and the review/merge provenance was still pending. The docs-only follow-up
 records the replay/secret-scan results, the evidence-versus-final-head note, the
 forbidden-egress nuance and the PR URL. Review and merge provenance:
 [PR #81](https://github.com/AxeH666/Chakravyuha/pull/81).
+
+## Sarvam exhibition attempt 216 — 9 November 2026
+
+**Authorization.** The owner explicitly authorized one additional live call on
+the merged foothold-origin source. The call ran at `5a0fecd` under the existing
+Sarvam ledger and configuration, anchored on the signed attempt-215 report. One
+provider call was made (attempt 216, HTTP 200); no retry occurred.
+
+**Result.** `component_result: INCOMPLETE`. The model recommended
+`revoke_family` citing the unattributed `honeytoken_reuse` and
+`request_routing_review` citing the family-bound `honeytoken_access`. The
+independent broker rejected `revoke_family` (`independent_broker_rejected`)
+because the reuse has no `subject_alias`/`instance_alias`; the routing review
+went to `operator_review_required`. The model did not recommend `stop_instance`
+or `quarantine_instance`, so separate approval, pre-approval denial and native
+containment were not exercised (`containment_verified`, `denial_before_approval`
+and `separate_operator_approval` are false).
+
+**Model narrative errors.** The model said the reuse was attributed to the
+registered family and shared the foothold `correlation_alias`. Both statements
+are false: the reuse is unattributed and carries a different correlation alias
+(`24e6d310…` versus the foothold/Treasury `cd3a1c9f…`). The signed evidence
+fields are correct, and the broker's independent validation rejected the
+unsupported disruptive action. This is a model reasoning error, not a missing
+evidence field.
+
+**Verified positives.** All foothold checks passed: native identity, origin,
+in-scope allowed, out-of-scope denied, allowed DNS, forbidden egress denied,
+Treasury event bound to foothold/family/allowed outcome, unattributed reuse,
+native probe/target binding, seven layers, single analysis call, secret scan
+zero, owned cleanup empty, source clean and unchanged.
+
+**Spending.** Attempts 215 → 216; reserved $1.720 → $1.728 of $2; usage-based
+cost $0.000913 for this attempt, $0.057689 cumulative; no pending attempt or
+halt; the prior 215 receipts are unchanged. No further paid call is authorized.
+
+**Verdicts.** The corrected evidence chain works, but the live model did not
+produce a containment recommendation, so the Sarvam exhibition containment
+outcome remains NOT TESTED. Formal G18/G19/G20 and full V1 remain INCOMPLETE.
+Redacted proof:
+`docs/evidence/exhibition-sarvam-attempt-216-2026-11-09.json`; private signed
+report `.local/drona/sarvam/exhibition-216/report.json` (SHA-256
+`fa468c9820717b50aed80ca9843fb764d5003a527090d728e85d57b01bd5906d`).
