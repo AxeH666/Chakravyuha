@@ -1,5 +1,8 @@
 """Hermetic tests for the live exhibition chain; not native/provider proof."""
+import copy
+import hashlib
 import json
+import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
@@ -10,8 +13,9 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from chakravyuh import drona_evaluation as ev, runtime
 from chakravyuh import exhibition_live as live
-from chakravyuh.drona import Source
+from chakravyuh.drona import Drona, DronaError, Source, output
 from chakravyuh.evidence import canonical
+from chakravyuh.treasury import EVENT_DOMAIN
 
 
 class ProjectionTests(unittest.TestCase):
@@ -22,8 +26,10 @@ class ProjectionTests(unittest.TestCase):
         self.assertEqual(len(rows), 1)
         facts = [source.redact(envelope) for envelope, _ in rows]
         self.assertEqual(len(facts), 1)
-        self.assertEqual(facts[0]['status'], 200)
-        self.assertEqual(facts[0]['outcome'], 'allowed')
+        self.assertNotIn('status', facts[0])
+        self.assertEqual(facts[0]['outcome'], 'verified')
+        self.assertTrue(facts[0]['effect_verified'])
+        self.assertTrue(facts[0]['denial_verified'])
 
     def test_tampered_projection_is_rejected(self):
         key = Ed25519PrivateKey.generate()
@@ -32,6 +38,142 @@ class ProjectionTests(unittest.TestCase):
         envelope['value']['status'] = 500
         with self.assertRaises(Exception):
             source.redact(envelope)
+
+
+class IncidentEvidenceTests(unittest.TestCase):
+    def setUp(self):
+        self.key = Ed25519PrivateKey.generate()
+        self.source = Source(self.key.public_key(), live.OBSERVATION_DOMAIN, 2)
+        self.record = {'family': 'a' * 32, 'container_id': 'b' * 64}
+        self.probe = {'container_id': 'b' * 64, 'forbidden': 'denied',
+                      'allowed_dns': 'resolved', 'legitimate_status': 200}
+
+    def test_native_activity_and_registration_share_only_observed_instance(self):
+        envelope, _ = live.layer_observations(
+            self.key, 2, 'Escape Barrier', True, True, evidence=self.probe)[0]
+        probe = self.source.redact(envelope)
+        binding = self.source.redact(live.target_observation(
+            self.key, self.record, self.probe, 200, 403))
+        self.assertEqual(probe['instance_alias'], binding['instance_alias'])
+        self.assertNotIn('subject_alias', probe)
+        self.assertIn('subject_alias', binding)
+        self.assertEqual(binding['activity'], 'owner_registered_target')
+        self.assertTrue(probe['native_code_executed'])
+        self.assertTrue(probe['forbidden_egress_denied'])
+        self.assertEqual(binding['observed_statuses'],
+                         {'allowed_status': 200, 'denied_status': 403})
+        self.assertNotIn('b' * 64, json.dumps([probe, binding]))
+        self.assertNotIn('compromise', json.dumps([probe, binding]))
+
+    def test_unrelated_runtime_or_missing_positive_control_has_no_binding(self):
+        for change in ({'container_id': 'c' * 64}, {'forbidden': 'reachable'},
+                       {'allowed_dns': 'denied'}):
+            with self.assertRaises(Exception):
+                live.target_observation(self.key, self.record,
+                                        dict(self.probe, **change), 200, 403)
+        with self.assertRaises(Exception):
+            live.target_observation(self.key, self.record, self.probe, 200, 200)
+
+    def test_statuses_and_unattributed_reuse_remain_distinct(self):
+        envelope, _ = live.layer_observations(
+            self.key, 1, 'Poisoned Treasury', True, True,
+            evidence={'real_status': 200, 'decoy_status': 403,
+                      'private_note': 'not-for-the-provider'})[0]
+        fact = Source(self.key.public_key(), live.OBSERVATION_DOMAIN, 1).redact(envelope)
+        self.assertEqual(fact['observed_statuses'], {'real_status': 200, 'decoy_status': 403})
+        self.assertNotIn('not-for-the-provider', json.dumps(fact))
+        reuse = live.sign({'decision': {'kind': 'honeytoken_reuse',
+                                        'outcome': 'denied', 'principal': 'unknown'}},
+                          self.key, EVENT_DOMAIN)
+        fact = Source(self.key.public_key(), EVENT_DOMAIN, 1).redact(reuse)
+        self.assertEqual((fact['kind'], fact['outcome']), ('honeytoken_reuse', 'denied'))
+        self.assertNotIn('subject_alias', fact)
+        self.assertNotIn('instance_alias', fact)
+
+    def test_failed_check_is_unknown_and_does_not_invent_a_status(self):
+        envelope, _ = live.layer_observations(
+            self.key, 3, 'Pressure Shield', False, False)[0]
+        fact = self.source.redact(envelope)
+        self.assertEqual(fact['outcome'], 'unknown')
+        self.assertEqual(fact['observed_statuses'], {})
+        self.assertNotIn('status', fact)
+
+    def test_tampered_binding_and_nonfinite_fact_contract_are_rejected(self):
+        binding = live.target_observation(self.key, self.record, self.probe, 200, 403)
+        forged = copy.deepcopy(binding)
+        forged['value']['instance'] = 'c' * 64
+        with self.assertRaises(DronaError): self.source.redact(forged)
+        for change in ({'activity': 'confirmed_compromise'},
+                       {'native_code_executed': 'yes'},
+                       {'observed_statuses': {'raw_log': 'secret'}},
+                       {'observed_statuses': {'allowed_status': True}}):
+            invalid = live.sign(dict(binding['value'], **change), self.key, live.OBSERVATION_DOMAIN)
+            with self.assertRaises(DronaError): self.source.redact(invalid)
+
+    def test_ambiguous_and_verified_test_incidents_do_not_force_containment(self):
+        access = live.sign({'decision': {'kind': 'honeytoken_access',
+                            'family': self.record['family']}}, self.key, EVENT_DOMAIN)
+        source = Source(self.key.public_key(), EVENT_DOMAIN, 1)
+        binding = live.target_observation(self.key, self.record, self.probe, 200, 403)
+        probe, _ = live.layer_observations(
+            self.key, 2, 'Escape Barrier', True, True, evidence=self.probe)[0]
+        ambiguous = [{'source': 'treasury', 'envelope': access}]
+        verified = ambiguous + [{'source': 'target', 'envelope': binding},
+                                {'source': 'probe', 'envelope': probe}]
+        for batch in (ambiguous, verified):
+            for actions in ([], ['request_routing_review'], ['quarantine_instance']):
+                def transport(messages):
+                    facts = json.loads(messages[1]['content'])['observations']
+                    self.assertEqual(facts[0]['outcome'], 'unknown')
+                    evidence = facts[0]['evidence_id']
+                    return json.dumps({'narrative': 'Synthetic test assessment.',
+                        'uncertainty': 'Controlled observations do not establish malicious intent.',
+                        'evidence_ids': [evidence], 'recommendations': [
+                            {'action': a, 'evidence_id': evidence} for a in actions]})
+                result = Drona({'treasury': source, 'target': self.source,
+                                'probe': self.source}, transport=transport).analyze(batch)
+                self.assertEqual(result['status'], 'analysis_only')
+                self.assertEqual([r['action'] for r in result['recommendations']], actions)
+
+
+class HistoricalReplayTests(unittest.TestCase):
+    def test_private_historical_responses_replay_without_provider_calls(self):
+        """Local custody check; raw provider text is never copied into the repo."""
+        root = live.runtime.ROOT
+        public = json.loads((root / 'docs/evidence/exhibition-live-drona-chain-final-2026-11-05.json').read_text())
+        sarvam = json.loads((root / 'docs/evidence/exhibition-live-drona-chain-sarvam-2026-11-09.json').read_text())
+        entries = [('openrouter2', 225, public)] + [
+            ('sarvam', 212 + i, entry) for i, entry in enumerate(sarvam['attempts'])]
+        if any(not (root / entry['private_report']).is_file() for _, _, entry in entries):
+            self.skipTest('historical private receipts unavailable on this checkout')
+        for provider, attempt, entry in entries:
+            with self.subTest(provider=provider, attempt=attempt):
+                path = root / entry['private_report']
+                self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), entry['private_report_sha256'])
+                signed = json.loads(path.read_text())
+                report = signed['value']
+                key = bytes.fromhex(report['public_key'])
+                self.assertEqual(hashlib.sha256(key).hexdigest(), entry['public_key_sha256'])
+                live.verify(signed, key, report['run_id'])
+                ledger = root / '.local/drona' / provider / 'usage.sqlite'
+                db = sqlite3.connect(ledger.as_uri() + '?mode=ro', uri=True)
+                try:
+                    request, result = db.execute(
+                        'SELECT request,result FROM receipts WHERE attempt=?', (attempt,)).fetchone()
+                finally:
+                    db.close()
+                receipt = json.loads(result)
+                body = receipt['response']['body_utf8_redacted']
+                self.assertTrue(receipt['response']['utf8_lossless'])
+                self.assertEqual(hashlib.sha256(body.encode()).hexdigest(), receipt['response']['raw_body_sha256'])
+                raw = json.loads(body)['choices'][0]['message']['content']
+                facts = json.loads(json.loads(request)['messages'][1]['content'])['observations']
+                replay = output(raw, {fact['evidence_id'] for fact in facts})
+                self.assertEqual(replay['recommendations'], report['analysis']['recommendations'])
+                self.assertEqual(hashlib.sha256(replay['narrative'].encode()).hexdigest(),
+                                 report['analysis']['narrative_sha256'])
+                expected = ['request_routing_review'] + (['quarantine_instance'] if provider == 'openrouter2' else [])
+                self.assertEqual([r['action'] for r in replay['recommendations']], expected)
 
 
 class SelectionTests(unittest.TestCase):
