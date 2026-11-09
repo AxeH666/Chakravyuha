@@ -76,6 +76,31 @@ evaluator returns `calculation_status: PASS`, `statistics.complete: 4`.
 
 ## Why a historical native report
 
+**Fresh follow-up, 10 November 2026 (local date).** After the owner-approved
+Docker Desktop restart, a fresh native run at source
+`3df15bfb7c5843b2b4b2dc70fb6364dda5ce9b91`, project
+`chakravyuh-company-fd7a8495`, passed 44/44 business component checks. It ran
+1,000 samples per workload and variant across six workloads; 24,677 signed
+records and 6,106 committed operations were reported. The owned containers and
+networks were independently checked absent after cleanup. The verified bundle
+has `OBSERVED_RECORDS_ONLY` coverage, and the same four selected action rows
+evaluate G17 component completeness PASS, 4/4. The public key comes from the
+report and the checkpoint from the bundle, so independent key custody and
+whole-tail rollback protection are not established. This is not full G17.
+
+The private report, bundle and cohort are retained under ignored `.local`:
+`chakravyuh-company-fd7a8495/business-report.json` SHA-256
+`4690c0230a0c2583dabe42029cb48207d7f86828dba4124d93003c20942b0453`,
+`chakravyuh-company-fd7a8495/business-bundle.json` SHA-256
+`769d7bd3f7af28fcb3cb53eb509fd2a021c0338f92e62eb72c97c8a5ffe00950`, and
+`g17-current/g17-cohort.json` SHA-256
+`d0282e376e20897c2c24a309e0ae73347536f1ad5fce3844634bab909d4b0af6`.
+The first post-restart attempt failed before any observations; its private
+report and unknown cause are retained in `LIMITATIONS.md`. The successful
+run's equal-weight business latency was 35.779 ms protected versus 6.679 ms
+baseline p95, 435.729% overhead: FAIL for that component measurement, not a
+full G16 qualification.
+
 The local Docker daemon could not pull images during this session
 (`docker pull` and `docker info` hang; no local images remain), so a fresh
 native probe at current `main` could not run. The historical report is a real

@@ -2502,6 +2502,16 @@ INCOMPLETE.
 
 ## G17 security-action evidence completeness — component reconciliation, 9 November 2026
 
+**Fresh follow-up, 10 November 2026 (local date).** Docker Desktop recovered
+after an owner-approved restart; pinned image pull succeeded. A first fresh
+native probe failed during startup before observations, with cleanup verified
+and cause unknown. A subsequent diagnostic run at `3df15bf` passed 44/44
+component checks, retained 24,677 signed records, and cleaned up its owned
+fixture. The verified four-action G17 component cohort passed 4/4; full G17
+remains NOT TESTED. Its business latency comparison failed (435.729% p95
+overhead). Evidence paths, hashes and limitations are in
+`docs/g17-evidence-completeness.md` and `LIMITATIONS.md`.
+
 **Scope.** New component `chakravyuh/g17_evidence.py` plus
 `tests/test_g17_evidence.py`. It builds the locked 17-field evidence envelope
 from a verified native business-probe report and its signed evidence bundle, then

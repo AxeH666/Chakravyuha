@@ -1871,6 +1871,13 @@ DONE (4/4 covered actions PASS); full all-test G17 NOT TESTED.
 
 ## Local Docker image-pull failure — 9 November 2026
 
+**Update, 10 November 2026 (local date):** The daemon recovered after an
+owner-approved Docker Desktop restart, and the pinned Python image pull and a
+fresh native business probe succeeded. The original daemon failure's cause and
+the first post-restart probe's startup failure remain unknown; both are retained
+in `LIMITATIONS.md`. The image-pull blocker for this run is resolved. Full G17
+still requires the other action families described above.
+
 **What remains:** restore the local Docker daemon's ability to pull pinned base
 images so fresh native cohorts can run. **Why:** `docker pull` and `docker info`
 hang and no local images remain, so the business probe's build times out and a

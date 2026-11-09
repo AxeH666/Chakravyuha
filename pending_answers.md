@@ -657,4 +657,5 @@ byte-identical at current `main` (of their imports, `runtime.py` and
 `credential_inventory.py` differ); it is clearly labelled and does not close the
 full gate. Offline tests and documentation can continue.
 
-**Answer:** pending. No daemon restart was attempted.
+**Answer:** Approved by the owner on 10 November 2026 (local date). Docker
+Desktop was restarted; see the follow-up in `LIMITATIONS.md`.
