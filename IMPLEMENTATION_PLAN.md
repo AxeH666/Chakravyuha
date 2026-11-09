@@ -2436,7 +2436,40 @@ verification, existing-ledger refusal and preservation of the existing Sarvam
 fingerprint/ledger/attempt-217 report. `tests/test_drona_cost.py` was updated
 for the explicit-effort rule. Focused suite: 151 tests OK.
 
-**Status.** Offline validation PASS. No paid Sarvam call was made. The paired
-12-call live comparison (6 scenarios × high/none, ~$0.018 usage, $0.108
-reserved, $0.12 requested) awaits explicit owner approval (PA-26). Formal
-G18/G19/G20 and full V1 remain INCOMPLETE.
+**Status.** Offline validation PASS. No paid Sarvam call was made in PR #88. The
+paired 12-call live comparison (6 scenarios × high/none, ~$0.018 usage, $0.108
+reserved, $0.12 requested) was subsequently approved and executed under PA-26;
+see the section below. Formal G18/G19/G20 and full V1 remain INCOMPLETE.
+
+## DRONA high-vs-none live comparison — 9 November 2026
+
+**Scope.** PA-26 approved 12 calls ($0.12) for the fixed six-scenario comparison
+at source `09f048d`. Two fresh ledgers and signed reports were used:
+`.local/drona/sarvam-high/` and `.local/drona/sarvam-none-eval/`. The existing
+Sarvam configuration, fingerprint, ledger and attempt-217 evidence were not
+touched.
+
+**Result.** `high` completed 4/6 analyses; `unattributed_reuse` and
+`confirmed_incident` exhausted the 4096-token completion budget
+(`finish_reason: length`; the first returned `content: null`, the second
+truncated JSON that failed validation) and are `analysis_unavailable`.
+`none` completed 6/6. Both settings had 0 contradicted claims, 0 unknown claims,
+0 unsupported recommendations and 0 disruptive proposals on the ambiguous case.
+`high` produced 7 supported claims, 16,637 completion tokens, 101.4 s and
+$0.012201; `none` produced 12 supported claims, 3,822 tokens, 23.3 s and
+$0.003321. The two completed high analyses that contained a foothold kept it
+unattributed; all four completed analyses were factually consistent.
+
+**Interpretation.** In this sample high reasoning did not improve factual
+accuracy or decision quality; it was slower, costlier and truncated on two
+scenarios. The comparison is confounded by the 4096-token budget, so it does not
+establish that high reasoning is worse when given a sufficient allowance. A
+fair high-budget run (for example 8192 tokens) requires new owner authorization.
+
+**Spending.** 12 calls, $0.108 reserved, $0.015522 usage-based, no pending
+attempt or halt. The PA-26 authorization is consumed; no further paid call is
+authorized.
+
+**Verdicts.** Bounded comparison DONE. Formal G18/G19/G20 and full V1 remain
+INCOMPLETE. Redacted evidence:
+`docs/evidence/drona-reasoning-comparison-2026-11-09.json`.

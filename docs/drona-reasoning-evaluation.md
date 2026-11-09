@@ -142,9 +142,49 @@ Verify a retained report:
   --public-key .local/drona/sarvam-high/signing.pub
 ```
 
-## Proposed live comparison
+## Live comparison result (PA-26, 9 November 2026)
 
-The smallest useful comparison is a paired run of the same six scenarios under
+The owner approved the 12-call comparison. Both settings ran at source
+`09f048d` with the same six scenarios, 4096 completion tokens and a 60 s
+deadline; each used its own fresh ledger and signed report.
+
+| Measure | `high` | `none` |
+|---|---|---|
+| Completed analyses | 4 / 6 | 6 / 6 |
+| Analysis errors (truncated replies) | 2 | 0 |
+| Supported claims | 7 | 12 |
+| Contradicted / unknown claims | 0 / 0 | 0 / 0 |
+| Unsupported recommendations | 0 | 0 |
+| Disruptive proposals | 2 | 2 |
+| Disruptive on ambiguous case | 0 | 0 |
+| Completion tokens | 16,637 | 3,822 |
+| Total latency | 101.4 s | 23.3 s |
+| Usage-based cost | $0.012201 | $0.003321 |
+
+`high` exhausted the 4096-token completion budget on `unattributed_reuse` and
+`confirmed_incident` (`finish_reason: length`; `unattributed_reuse` returned
+`content: null`, `confirmed_incident` returned truncated JSON that failed
+validation), so those two analyses are unavailable. The four completed high-reasoning analyses were
+factually consistent: they marked the foothold's family reference `not_reported`
+where it was absent, treated equal fields as identifier matches rather than
+causation, and made no disruptive recommendation on the ambiguous case. The
+`none` baseline completed all six with more supported claims, no errors, and
+about 3.7× lower cost and 4.3× lower latency.
+
+**Interpretation.** In this sample high reasoning did not improve factual
+accuracy or decision quality. The result is confounded by truncation: a fair
+high-reasoning assessment needs a larger completion allowance (for example
+8192 tokens) and a new owner authorization. No containment was requested or
+exercised, and formal G18/G19/G20 remain INCOMPLETE.
+
+Redacted evidence:
+`docs/evidence/drona-reasoning-comparison-2026-11-09.json`. Private signed
+reports and ledgers remain under `.local/drona/sarvam-high/` and
+`.local/drona/sarvam-none-eval/`.
+
+## Original proposal
+
+The smallest useful comparison was a paired run of the same six scenarios under
 `high` and `none`:
 
 - 6 scenarios × 2 settings = 12 provider calls;
@@ -154,11 +194,9 @@ The smallest useful comparison is a paired run of the same six scenarios under
 - expected usage-based cost ≈ $0.018; reserved $0.108; requested authorization
   $0.12.
 
-No paid Sarvam call is authorized yet. The comparison requires explicit owner
-approval of this budget and evaluation (PA-26). A live run must not reset or
-replay the existing ledger: the harness refuses any ledger that already has
-attempts, and a failed or unavailable reply is retained as an incomplete result
-with no retry.
+A live run must not reset or replay the existing ledger: the harness refuses any
+ledger that already has attempts, and a failed or unavailable reply is retained
+as an incomplete result with no retry.
 
 ## Limits
 
@@ -182,7 +220,8 @@ with no retry.
   observations, so the signature attests harness output only; it is not
   independent custody.
 
-Before a live run, create the private root explicitly:
+Before a live run, create the private root explicitly (historical; the PA-26
+run already used these roots):
 
 ```bash
 install -d -m 700 .local/drona/sarvam-high .local/drona/sarvam-none-eval

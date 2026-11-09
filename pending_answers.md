@@ -623,3 +623,19 @@ recommendation.
 
 **Safe to proceed meanwhile:** offline tests and documentation. No paid Sarvam
 call is authorized until this is answered. Do not record credentials here.
+
+**Answer (9 November 2026):** the owner approved the comparison ("APPPOVED").
+
+**Executed:** 12 calls at source `09f048d`, two fresh ledgers and signed
+reports. `high` completed 4/6 analyses and exhausted the 4096-token budget on
+`unattributed_reuse` and `confirmed_incident`; `none` completed 6/6. Both had 0
+contradicted/unknown claims and 0 unsupported recommendations; `high` produced
+7 supported claims, 16,637 tokens, 101.4 s and $0.012201; `none` produced 12
+supported claims, 3,822 tokens, 23.3 s and $0.003321. In this sample high
+reasoning did not improve factual accuracy or decision quality. The comparison
+is confounded by the 4096-token truncation.
+
+**Budget:** 12 calls, $0.108 reserved, $0.015522 usage-based, no pending
+attempt or halt. The authorization is consumed; no further paid call is
+authorized. A high-budget follow-up requires a new explicit owner
+authorization.

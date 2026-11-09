@@ -1821,18 +1821,23 @@ DEFERRED. No further paid call is authorized.
 
 ## DRONA high-reasoning live comparison — 9 November 2026
 
-**What remains:** the paired 12-call live comparison of the six fixed scenarios
-under Sarvam `reasoning_effort: high` and `none`, and any broader reasoning or
-model comparison. Offline configuration, scoring and preservation checks are
-implemented and passing; no paid call has been made. **Why:** the objective is
-to measure whether high reasoning improves factual accuracy and decision
-quality, not to force containment. **Affected:** DRONA analysis quality; the
-Sarvam Exhibition MVP; G18/G19/G20 remain separate incomplete requirements.
-**Prerequisites:** explicit owner approval of the $0.12 authorization (PA-26),
-the separate `.local/drona/sarvam-high/` and `.local/drona/sarvam-none-eval/`
-ledgers, and a pre-declared criterion that does not reward containment.
-**Status:** BLOCKED (owner budget/evaluation approval). No further paid call is
-authorized.
+**Executed (PA-26):** 12 calls at source `09f048d`, two fresh ledgers and
+signed reports. `high` completed 4/6 analyses and exhausted the 4096-token
+budget on `unattributed_reuse` and `confirmed_incident`; `none` completed 6/6.
+Both had 0 contradicted/unknown claims and 0 unsupported recommendations; `high`
+cost $0.012201 and 101.4 s, `none` $0.003321 and 23.3 s. In this sample high
+reasoning did not improve factual accuracy or decision quality.
+
+**What remains:** a fair high-reasoning assessment with a larger completion
+allowance (for example 8192 tokens), and any broader reasoning or model
+comparison. **Why:** the 4096-token budget truncated two high-reasoning
+scenarios, so the comparison is confounded and does not establish that high
+reasoning is worse when given sufficient budget. **Affected:** DRONA analysis
+quality; the Sarvam Exhibition MVP; G18/G19/G20 remain separate incomplete
+requirements. **Prerequisites:** explicit owner authorization and budget for a
+new bounded run, fresh ledgers, and a pre-declared criterion that does not
+reward containment. **Status:** bounded comparison DONE; high-budget follow-up
+BLOCKED (owner authorization). No further paid call is authorized.
 
 ## DRONA reasoning-evaluation residuals — 9 November 2026
 
