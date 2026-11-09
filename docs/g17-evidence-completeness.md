@@ -30,8 +30,9 @@ with the existing `quantitative.evaluate("G17", cohort)` arithmetic.
   bundle and its checkpoint, and also requires `coverage ==
   OBSERVED_RECORDS_ONLY`; a tampered or gapped bundle fails closed.
 - `internally_consistent` requires the observation's `correlation_id` to appear
-  in the verified bundle with the same HTTP status; the index is built only when
-  the signature is verified.
+  in the verified bundle as an `authorization` entry with the same HTTP status,
+  resource, subject and action; the index is built only when the signature is
+  verified.
 - `exposure` separates `authorized_scope_bytes` from
   `unauthorized_scope_bytes` using the actor's granted scope and the recorded
   record size.

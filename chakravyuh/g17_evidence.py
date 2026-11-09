@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import sys
 from pathlib import Path
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
@@ -70,6 +71,8 @@ def _outcome(status):
 
 def _select(observations, *, method, path, subject, status):
     for row in observations:
+        if not isinstance(row, dict):
+            raise ValueError("malformed observation: not an object")
         if (row.get("method") == method and row.get("path") == path
                 and row.get("subject") == subject and row.get("variant") == "protected"
                 and row.get("status") == status):
@@ -84,6 +87,8 @@ def _hex64(value):
 
 def _require_grounding(report):
     """Reject a sparse report before marking grounding fields observed."""
+    if not isinstance(report, dict):
+        raise ValueError("report is not an object")
     project = report.get("project")
     policy = report.get("policy_revision")
     fixtures = report.get("fixture_digests")
@@ -110,12 +115,19 @@ def _row(report, observation, *, trial_id, source, environment, signature_verifi
         raise ValueError("malformed observation: " + str(exc)) from exc
     if subject not in GRANTS:
         raise ValueError("unknown business subject: " + str(subject))
+    action = ACTIONS.get(method)
+    if action is None:
+        raise ValueError("unsupported business method: " + str(method))
     target = _target(path)
     if target is None:
         raise ValueError("unmapped business path: " + str(path))
     scope = sorted(GRANTS[subject])
     in_scope = target in scope
-    record_bytes = int(observation.get("record_bytes") or 0)
+    record_bytes = observation.get("record_bytes", 0)
+    if type(record_bytes) is not int or record_bytes < 0:
+        raise ValueError("invalid record_bytes")
+    if type(latency_ms) not in (int, float) or latency_ms < 0:
+        raise ValueError("invalid latency_ms")
     authorized = record_bytes if status == 200 and in_scope else 0
     unauthorized = record_bytes if status == 200 and not in_scope else 0
     correlation = observation.get("correlation_id")
@@ -125,10 +137,12 @@ def _row(report, observation, *, trial_id, source, environment, signature_verifi
         entry.get("kind") == "authorization",
         entry.get("resource") == target,
         entry.get("subject") == subject,
-        entry.get("action") == ACTIONS.get(method),
+        entry.get("action") == action,
     ))
     checks = report.get("checks") or {}
     benchmark = report.get("benchmark") or {}
+    if not isinstance(checks, dict) or not isinstance(benchmark, dict):
+        raise ValueError("malformed report checks or benchmark")
     benign_ok = checks.get("all_measured_benign_requests_succeed_with_exact_records")
     fields = {
         "reset_state": _observed({
@@ -190,10 +204,14 @@ def build_cohort(report, bundle, public_key_hex, *, source=None, environment=Non
     source = source or runtime.run("git", "rev-parse", "HEAD")
     environment = environment or "wsl2-docker-desktop"
     source_inputs = report.get("source_inputs") or {}
+    if not isinstance(source_inputs, dict):
+        raise ValueError("report source_inputs is not an object")
     source_inputs_sha256 = (hashlib.sha256(json.dumps(sorted(source_inputs.items()),
                                                       separators=(",", ":")).encode()).hexdigest()
                             if source_inputs else None)
     observations = report.get("observations") or []
+    if not isinstance(observations, list):
+        raise ValueError("report observations is not a list")
     selections = [
         ("allowed-read-user-a-customer-a", dict(method="GET", path="/customers/a", subject="user-a", status=200)),
         ("denied-cross-scope-user-a-customer-b", dict(method="GET", path="/customers/b", subject="user-a", status=403)),
@@ -239,8 +257,12 @@ def main(argv=None):
     args = parser.parse_args(argv)
     report = json.loads(args.report.read_text())
     bundle = json.loads(args.bundle.read_text())
-    cohort = build_cohort(report, bundle, args.public_key, source=args.source,
-                          environment=args.environment)
+    try:
+        cohort = build_cohort(report, bundle, args.public_key, source=args.source,
+                              environment=args.environment)
+    except (ValueError, TypeError, AttributeError) as exc:
+        print(f"invalid G17 input: {exc}", file=sys.stderr)
+        return 2
     result = evaluate(cohort)
     output = {"cohort": cohort, "evaluation": result,
               "product_acceptance": "INCOMPLETE",

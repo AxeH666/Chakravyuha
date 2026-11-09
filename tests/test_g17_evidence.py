@@ -54,6 +54,16 @@ class G17EvidenceTests(unittest.TestCase):
                              "head": digest(entries[-1])}, self.key)
         self.bundle = {"schema_version": 1, "entries": entries, "checkpoint": checkpoint}
 
+    def resign(self, bundle):
+        entries = []
+        for index, entry in enumerate(bundle["entries"], 1):
+            body = dict(entry["value"], producer="transport", ordinal=index,
+                        previous=ZERO if index == 1 else digest(entries[-1]), stream="f" * 32)
+            entries.append(signed(body, self.key))
+        checkpoint = signed({"type": "checkpoint", "stream": "f" * 32, "count": len(entries),
+                             "head": digest(entries[-1])}, self.key)
+        return {"schema_version": 1, "entries": entries, "checkpoint": checkpoint}
+
     def cohort(self, report=None, bundle=None):
         return g17_evidence.build_cohort(report or self.report, bundle or self.bundle,
                                          self.public_hex, source="1" * 40,
@@ -130,18 +140,34 @@ class G17EvidenceTests(unittest.TestCase):
                 self.cohort(report=report)
 
     def test_bundle_entry_must_match_action_resource_and_subject(self):
-        for field, value in (("resource", "customer_b"), ("subject", "user-b"), ("action", "update")):
+        for field, value in (("resource", "customer_b"), ("subject", "user-b"),
+                             ("action", "update"), ("kind", "credential_use")):
             bundle = json.loads(json.dumps(self.bundle))
             bundle["entries"][0]["value"][field] = value
+            bundle = self.resign(bundle)
             cohort = self.cohort(bundle=bundle)
+            self.assertTrue(cohort["rows"][0]["native_signature_verified"], field)
             self.assertFalse(cohort["rows"][0]["internally_consistent"], field)
             self.assertEqual(g17_evidence.evaluate(cohort)["calculation_status"], "FAIL", field)
 
     def test_malformed_observation_is_rejected_cleanly(self):
-        for observation in ({"subject": "user-a"}, dict(self.report["observations"][0], subject="unknown")):
+        cases = [
+            {"subject": "user-a"},
+            dict(self.report["observations"][0], subject="unknown"),
+            dict(self.report["observations"][0], method="PATCH"),
+            dict(self.report["observations"][0], record_bytes=-5),
+            dict(self.report["observations"][0], record_bytes=1.5),
+            dict(self.report["observations"][0], latency_ms="fast"),
+        ]
+        for observation in cases:
             with self.assertRaises(ValueError):
                 g17_evidence._row(self.report, observation, trial_id="x", source="1" * 40,
                                   environment="test", signature_verified=True, indexed={})
+
+    def test_non_object_observations_are_rejected(self):
+        for observations in (["not-an-object"], {"a": 1}):
+            with self.assertRaises(ValueError):
+                self.cohort(report=dict(self.report, observations=observations))
 
     def test_benign_effect_not_confirmed(self):
         report = dict(self.report, checks={})

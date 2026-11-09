@@ -2514,7 +2514,8 @@ genuinely does not touch them, and a denied action records `policy_verdict`
 observed. `native_signature_verified` comes from `evidence.verify` over the
 bundle and checkpoint and also requires `OBSERVED_RECORDS_ONLY` coverage;
 `internally_consistent` requires the observation's correlation to appear in the
-verified bundle with the same status. A missing planned action fails closed.
+verified bundle as an `authorization` entry with the same status, resource,
+subject and action. A missing planned action fails closed.
 
 **Covered cohort.** Four native business/authorization actions: allowed read
 (`GET /customers/a`, user-a, 200), denied cross-scope (`GET /customers/b`,
