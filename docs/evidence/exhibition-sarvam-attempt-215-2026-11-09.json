@@ -104,5 +104,12 @@
   "further_paid_calls_authorized": false,
   "formal_G18_G19_G20": "INCOMPLETE",
   "product_acceptance": "INCOMPLETE",
-  "v1_scorecard": "INCOMPLETE"
+  "v1_scorecard": "INCOMPLETE",
+  "retained_runtime_logs": {
+    "private_logs_with_verified_hashes": 13,
+    "unavailable_driver_none": 4,
+    "capture_errors": 0,
+    "scope": "Existing bounded owned-container diagnostic capture; no claim of logs from disabled drivers"
+  },
+  "review_and_merge_provenance": "https://github.com/AxeH666/Chakravyuha/pull/80"
 }

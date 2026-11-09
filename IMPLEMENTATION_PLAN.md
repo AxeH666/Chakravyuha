@@ -2193,3 +2193,7 @@ receipt prefix is unchanged. Ledger now has 215 finished attempts, $1.720
 reserved of $2, no pending/halt; usage-based cost estimate is not verified
 billing. No retry or additional paid call is authorized. Formal G18/G19 and G20
 and full V1 remain INCOMPLETE; OpenRouter's historical scoped PASS is unchanged.
+
+Review and merge provenance for this evidence-only update:
+[PR #80](https://github.com/AxeH666/Chakravyuha/pull/80). All 13 retained private
+log hashes verified; four existing driver-none containers produced no logs.
