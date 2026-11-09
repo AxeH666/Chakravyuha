@@ -76,6 +76,23 @@ def _select(observations, *, method, path, subject, status):
     return None
 
 
+def _require_grounding(report):
+    """Reject a sparse report before marking grounding fields observed."""
+    project = report.get("project")
+    policy = report.get("policy_revision")
+    fixtures = report.get("fixture_digests")
+    initial = report.get("initial_data_hashes")
+    if not (isinstance(project, str) and project.strip()):
+        raise ValueError("report missing project")
+    if not (isinstance(policy, str) and len(policy) == 64
+            and all(character in "0123456789abcdef" for character in policy)):
+        raise ValueError("report missing policy revision")
+    if not (isinstance(fixtures, dict) and fixtures):
+        raise ValueError("report missing fixture digests")
+    if not (isinstance(initial, dict) and initial):
+        raise ValueError("report missing initial data hashes")
+
+
 def _row(report, observation, *, trial_id, source, environment, signature_verified, indexed):
     subject, path, method, status = (observation["subject"], observation["path"],
                                      observation["method"], observation["status"])
@@ -114,7 +131,7 @@ def _row(report, observation, *, trial_id, source, environment, signature_verifi
                                "unauthorized_scope_bytes": unauthorized}),
         "response_latency": _observed({"seconds": round(observation["latency_ms"] / 1000, 9)}),
         "benign_user_effect": _observed({
-            "effect": "none",
+            "effect": "none" if benign_ok else "not confirmed",
             "permitted_work": ("measured benign requests succeeded with exact records"
                                if benign_ok else "benign-work check not confirmed"),
             "benign_requests_succeeded_with_exact_records": benign_ok,
@@ -140,6 +157,7 @@ def _row(report, observation, *, trial_id, source, environment, signature_verifi
 def build_cohort(report, bundle, public_key_hex, *, source=None, environment=None):
     """Return a G17 cohort built from a verified native business report."""
     contract = load_contract()
+    _require_grounding(report)
     key = Ed25519PublicKey.from_public_bytes(bytes.fromhex(public_key_hex))
     try:
         verified = verify(bundle, key, bundle["checkpoint"])

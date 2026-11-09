@@ -2525,8 +2525,9 @@ consistency. `calculation_status: PASS`, `statistics.complete: 4`.
 
 **Provenance and limitation.** The native report and signed bundle are a
 historical business-probe run at `126562905`, the final local source named in the
-v1 acceptance report. The business-probe sources are byte-identical at current
-`main`; only `runtime.py` differs and it is not part of the evidence-field logic.
+v1 acceptance report. The eight named business-probe modules are byte-identical
+at current `main`; of their imports, `runtime.py` and `credential_inventory.py`
+differ, and neither derives the 17 evidence fields.
 The local Docker daemon could not pull images (`docker pull` and `docker info`
 hang; no local images remain), so a fresh native probe at current `main` could
 not run. This is recorded in `LIMITATIONS.md` and does not close the full gate.

@@ -111,6 +111,24 @@ class G17EvidenceTests(unittest.TestCase):
             g17_evidence._row(self.report, observation, trial_id="x", source="1" * 40,
                               environment="test", signature_verified=True, indexed={})
 
+    def test_sparse_report_fails_closed(self):
+        report = {"observations": self.report["observations"]}
+        with self.assertRaises(ValueError):
+            self.cohort(report=report)
+
+    def test_gapped_bundle_fails_coverage_and_g17(self):
+        entries = list(self.bundle["entries"])
+        body = {"kind": "sequence_rejected", "producer": "transport", "ordinal": len(entries) + 1,
+                "previous": digest(entries[-1]), "stream": "f" * 32, "sequence": 99}
+        entries.append(signed(body, self.key))
+        checkpoint = signed({"type": "checkpoint", "stream": "f" * 32, "count": len(entries),
+                             "head": digest(entries[-1])}, self.key)
+        bundle = {"schema_version": 1, "entries": entries, "checkpoint": checkpoint}
+        cohort = self.cohort(bundle=bundle)
+        self.assertEqual(cohort["bundle_coverage"], "UNKNOWN")
+        self.assertFalse(cohort["rows"][0]["native_signature_verified"])
+        self.assertEqual(g17_evidence.evaluate(cohort)["calculation_status"], "FAIL")
+
     def test_denied_action_records_policy_verdict(self):
         rows = {row["trial_id"]: row for row in self.cohort()["rows"]}
         denied = rows["denied-cross-scope-user-a-customer-b"]["evidence_fields"]["policy_verdict"]

@@ -2191,9 +2191,10 @@ partially responsive.
 probe's `lab.build` timed out after 180 s, the run failed with `RuntimeFailure`,
 and cleanup also failed. The G17 component reconciliation therefore uses a
 historical native business-probe report and signed bundle from `126562905`
-(the final local source named in the v1 acceptance report). The business-probe
-sources are byte-identical at current `main`; only `runtime.py` differs and it
-is not part of the evidence-field logic.
+(the final local source named in the v1 acceptance report). The eight named
+business-probe modules are byte-identical at current `main`; of their imports,
+`runtime.py` and `credential_inventory.py` differ, and neither derives the 17
+evidence fields.
 
 **Unresolved cause.** The daemon's image-pull path is unhealthy; the cause was
 not diagnosed further because a daemon restart could affect unrelated workloads

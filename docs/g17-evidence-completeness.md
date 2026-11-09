@@ -54,11 +54,11 @@ evaluator returns `calculation_status: PASS`, `statistics.complete: 4`.
 - Native report and signed bundle: a historical business-probe run at
   `126562905a669515611ac3e64270899abf9a4afa`, the final local source named in
   the v1 acceptance report.
-- The business-probe sources (`business_probe.py`, `business_lab.py`,
-  `evidence.py`, `authorization_probe.py`, `business.py`, `session_lab.py`,
-  `authorization_lab.py`, `evidence_lab.py`) are byte-identical at current
-  `main`; only `runtime.py` differs, and it is not part of the evidence-field
-  logic.
+- The eight named business-probe modules (`business_probe.py`,
+  `business_lab.py`, `evidence.py`, `authorization_probe.py`, `business.py`,
+  `session_lab.py`, `authorization_lab.py`, `evidence_lab.py`) are byte-identical
+  at current `main`. Of their imports, `runtime.py` and
+  `credential_inventory.py` differ; neither derives the 17 evidence fields.
 - Bundle integrity: `VERIFIED`; coverage: `OBSERVED_RECORDS_ONLY`.
 - The trusted checkpoint is embedded in the bundle, so whole-tail rollback
   protection is not established; signature, chain, count and head checks still

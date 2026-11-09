@@ -221,7 +221,7 @@
   "scope": "Four covered native business/authorization actions from a verified business-probe report and signed evidence bundle. Full all-test G17 remains NOT TESTED.",
   "signing_public_key_hex": "0f00edab9e4d706da5ad20148adee2cc10e8c765b504c82dcfdee9dfb7aa16cc",
   "source_inputs_sha256": "5cc68674a8f67dc3e8f3a2b4dd7ea6981651784b78012fec595bd4e9d88b84d6",
-  "source_provenance": "Historical native business-probe run at 126562905 (the final local source named in the v1 acceptance report). business_probe.py, business_lab.py, evidence.py, authorization_probe.py, business.py, session_lab.py, authorization_lab.py and evidence_lab.py are byte-identical at current HEAD; only runtime.py differs and it is not part of the evidence-field logic.",
+  "source_provenance": "Historical native business-probe run at 126562905 (the final local source named in the v1 acceptance report). The eight named business-probe modules are byte-identical at current HEAD; of their imports, runtime.py and credential_inventory.py differ, and neither derives the 17 evidence fields.",
   "source_revision": "126562905a669515611ac3e64270899abf9a4afa",
   "validator": "quantitative.evaluate(\"G17\", cohort); this is not an acceptance.validate_bundle envelope"
 }
