@@ -200,6 +200,7 @@ def output(raw, evidence_ids):
                        for i in claim['evidence_ids'])
                 or claim['evidence_ids'][0] == claim['evidence_ids'][1]):
             raise DronaError('invalid relationship claim')
+    value['relationship_claims'] = claims
     return value
 
 
@@ -331,7 +332,7 @@ class Drona:
                 recommendations=[], provider_response_received=False)
         proposed = result['recommendations']
         accepted, rejected = assess_recommendations(proposed, events, domains)
-        claims = result.get('relationship_claims', [])
+        claims = result.get('relationship_claims') or []
         return dict(manifest, narrative=result['narrative'], uncertainty=result['uncertainty'],
                     proposed_recommendations=proposed, recommendations=accepted,
                     rejected_recommendations=rejected, relationship_claims=claims,

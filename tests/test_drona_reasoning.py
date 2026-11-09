@@ -144,12 +144,23 @@ class ReasoningTests(unittest.TestCase):
         reuse, target = self.ids[:2]
         base = {'narrative': 'x', 'uncertainty': 'x', 'evidence_ids': [reuse],
                 'recommendations': []}
-        self.assertIsNone(output(json.dumps(dict(base, relationship_claims=None)),
-                                 set(self.ids))['relationship_claims'])
+        self.assertEqual(output(json.dumps(dict(base, relationship_claims=None)),
+                                set(self.ids))['relationship_claims'], [])
         parsed = output(json.dumps(dict(base, relationship_claims=[
             {'relation': 'same_family_reference', 'evidence_ids': [reuse, target]}])),
             set(self.ids))
         self.assertEqual(parsed['relationship_claims'][0]['evidence_ids'], [reuse, target])
+        def transport(_):
+            return json.dumps(dict(base, relationship_claims=None))
+        result = Drona(self.sources, transport=transport).analyze(self.batch)
+        self.assertEqual(result['status'], 'analysis_only')
+        self.assertEqual(result['relationship_claim_assessments'], [])
+
+    def test_unknown_citation_fails_closed_in_the_attribution_check(self):
+        accepted, rejected = assess_recommendations(
+            [{'action': 'revoke_family', 'evidence_id': '0' * 64}], {}, {})
+        self.assertEqual(accepted, [])
+        self.assertEqual(rejected[0]['reason'], 'cited_evidence_unknown')
 
     def test_input_is_detached_before_untrusted_transport_runs(self):
         evidence = self.ids[0]

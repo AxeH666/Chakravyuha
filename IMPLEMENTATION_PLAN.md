@@ -2334,8 +2334,10 @@ request and records proposed, accepted and rejected recommendations plus the
 relationship-claim assessments. The broker, approval and containment checks are
 unchanged and remain the final authority.
 
-**Validation.** 144 focused tests pass (0 failures/errors/skips), including the
-new `tests/test_drona_reasoning.py` set and the historical response replays.
+**Validation.** 146 focused tests pass in this environment (0 failures/errors),
+including the new `tests/test_drona_reasoning.py` set and the historical
+response replays; the attempt-216 replay skips when its private artifacts are
+absent.
 The attempt-216 replay re-verifies the signed report hash/signature, the
 original request/response hashes, the family/correlation aliases, and detects
 the unsupported `revoke_family` plus the two false relationship claims. No paid
