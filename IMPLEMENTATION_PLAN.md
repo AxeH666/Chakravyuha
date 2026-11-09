@@ -2250,3 +2250,19 @@ identity. The offline fixture is not live Sarvam behavior.
 bounded Sarvam attempt. No paid call was made; the Sarvam exhibition remains
 NOT TESTED on this source. Formal G18/G19/G20 and full V1 remain INCOMPLETE.
 The OpenRouter scoped PASS and all prior incomplete runs are unchanged.
+
+**Independent review.** A separate reviewer agent (`chakravyuh-reviewer`, not a
+human and not the author) reviewed the exact pushed head
+`30462c14cbe4dcc4f317d40eee6895595af8c288` and returned **APPROVED WITH
+NON-BLOCKING FINDINGS**: 0 blocking findings, 135 focused tests passed, the
+signed report's signature/hashes/aliases/23 checks/cleanup verified, both
+provider ledgers unchanged (OpenRouter 225 attempts/$1.80, Sarvam 215
+attempts/$1.72), and no live Sarvam PASS claimed. Non-blocking findings: the
+forbidden-egress probe does not discriminate alone; the foothold OPA client is
+not byte-identical to the workload client; hostname is provenance, not identity;
+the native evidence was produced at `7e9ee2e` rather than the final head; the
+public summary initially omitted the historical-replay and secret-scan sections;
+and the review/merge provenance was still pending. The docs-only follow-up
+records the replay/secret-scan results, the evidence-versus-final-head note, the
+forbidden-egress nuance and the PR URL. Review and merge provenance:
+[PR #81](https://github.com/AxeH666/Chakravyuha/pull/81).

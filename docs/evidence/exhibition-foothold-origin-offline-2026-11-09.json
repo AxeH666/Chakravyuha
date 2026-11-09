@@ -3,6 +3,8 @@
   "component_result": "PASS",
   "scope": "Offline/native foothold origin and Treasury correlation; synthetic model reply, not live-provider evidence",
   "source_revision": "7e9ee2ef2ad0127151d0bb84b72e3b03b26e196b",
+  "final_head": "30462c14cbe4dcc4f317d40eee6895595af8c288",
+  "final_head_note": "Code is unchanged after 7e9ee2e; the final head is a documentation-only commit.",
   "native_rehearsal": {
     "private_report": ".local/exhibition-foothold-origin/offline-final.json",
     "sha256": "91c7a513d47f3d50f575c7177348738fc5b10cebb604f4eb024638d3b0167a4f",
@@ -93,6 +95,16 @@
     "private_log": ".local/exhibition-foothold-origin/focused-final.log",
     "log_sha256": "42245e73f95491171d499371d9e49fa548ba7d11dac96182de6cb6956dbf1f8a"
   },
+  "historical_replay": {
+    "test": "tests.test_exhibition_live.HistoricalReplayTests.test_private_historical_responses_replay_without_provider_calls",
+    "result": "PASS",
+    "provider_calls": 0,
+    "note": "Recorded OpenRouter and Sarvam responses replay to the same recommendations and narrative hash; no provider call is made."
+  },
+  "secret_scan": {
+    "status": "COMPLETE",
+    "known_native_secret_output_matches": 0
+  },
   "existing_ledgers": {
     "openrouter2": {
       "attempts": 225,
@@ -115,7 +127,8 @@
     "The runner relays the Treasury request because the guarded namespace cannot reach the Treasury directly; correlation proves the relay used the foothold nonce, not that the foothold process opened the connection.",
     "The container has a private cgroup namespace, so the cgroup path is recorded but not compared; hostname is provenance, not identity.",
     "The offline fixture is a labelled local reply, not live model judgment; it does not prove Sarvam would recommend containment.",
+    "The forbidden-egress probe is a supporting native observation; on its own it does not distinguish this foothold from any other container in the same network policy.",
     "No paid provider call was made; the Sarvam exhibition remains NOT TESTED on this source."
   ],
-  "review_and_merge_provenance": "pending"
+  "review_and_merge_provenance": "https://github.com/AxeH666/Chakravyuha/pull/81"
 }
