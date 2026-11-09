@@ -148,9 +148,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--anchor', type=Path, required=True)
     parser.add_argument('--config', type=Path)
+    parser.add_argument('--root', type=Path, default=ROOT,
+                        help='provider-specific ignored evaluation root')
     args = parser.parse_args()
     try:
-        print(json.dumps(run(args.anchor, args.config)))
+        print(json.dumps(run(args.anchor, args.config, args.root)))
     except Exception as error:
         print(json.dumps({'status': 'unavailable', 'error_type': type(error).__name__,
                           'message': 'no retry performed; inspect retained evidence'}))

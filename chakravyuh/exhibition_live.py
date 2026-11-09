@@ -415,9 +415,10 @@ def _verify_ledger_anchor(anchor_path, snapshot):
             'reserved_nano_usd': snapshot['reserved']}
 
 
-def run(live_config=None, public_key_path=None, offline=False, anchor_report=None):
+def run(live_config=None, public_key_path=None, offline=False, anchor_report=None,
+        root=None):
     os.umask(0o077)
-    root = Path(ROOT)
+    root = Path(root) if root is not None else Path(ROOT)
     config_path = Path(live_config) if live_config else root / 'live-config.json'
     ledger = root / 'usage.sqlite'
     report = {'component': 'exhibition-live-drona-chain',
@@ -835,11 +836,13 @@ def main():
                         help='labelled local fixture reply; zero provider calls')
     parser.add_argument('--anchor', type=Path,
                         help='signed cohort report anchoring the shared ledger')
+    parser.add_argument('--root', type=Path,
+                        help='provider-specific ignored evaluation root')
     args = parser.parse_args()
     if args.offline:
-        return run(public_key_path=args.public_key, offline=True)
+        return run(public_key_path=args.public_key, offline=True, root=args.root)
     return run(live_config=args.live_config, public_key_path=args.public_key,
-               anchor_report=args.anchor)
+               anchor_report=args.anchor, root=args.root)
 
 
 if __name__ == '__main__':

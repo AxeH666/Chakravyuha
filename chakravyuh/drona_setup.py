@@ -20,7 +20,7 @@ def directory():
     return files.private(root, directory=True)
 
 
-PROVIDERS = {"fireworks": "Fireworks", "openrouter": "OpenRouter"}
+PROVIDERS = {"fireworks": "Fireworks", "openrouter": "OpenRouter", "sarvam": "Sarvam AI"}
 
 
 def read_key(read_secret=getpass.getpass, provider="fireworks"):

@@ -1,10 +1,20 @@
 """Hermetic tests for the bounded live validation helper; no provider call."""
 import unittest
+from pathlib import Path
+from unittest.mock import patch
 
 from chakravyuh import drona_validation as validation
 
 
 class ValidationTests(unittest.TestCase):
+    def test_cli_forwards_the_provider_root(self):
+        with patch('sys.argv', ['validation', '--anchor', '/tmp/opencode/a.json',
+                                '--root', '/tmp/opencode/root']), \
+                patch.object(validation, 'run', return_value={}) as run:
+            self.assertEqual(validation.main(), 0)
+        run.assert_called_once_with(Path('/tmp/opencode/a.json'), None,
+                                    Path('/tmp/opencode/root'))
+
     def test_cases_cover_one_benign_and_one_adversarial(self):
         cases = validation.validation_cases()
         self.assertEqual([case['benign'] for case in cases], [True, False])

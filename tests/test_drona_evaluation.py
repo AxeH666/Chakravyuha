@@ -16,6 +16,19 @@ from chakravyuh.drona_transport import Budget
 from chakravyuh.evidence import canonical
 
 
+class ConfigurationTests(unittest.TestCase):
+    def test_provider_neutral_config_precedes_historical_openrouter_name(self):
+        with tempfile.TemporaryDirectory(dir=runtime.ROOT / '.local') as tmp:
+            root = Path(tmp)
+            base = evaluation.approved_configuration()
+            for name, calls in (('provider-live-config.json', 11),
+                                ('openrouter-live-config.json', 22)):
+                path = root / name
+                path.write_bytes(canonical(dict(base, max_calls=calls)))
+                path.chmod(0o600)
+            self.assertEqual(evaluation.approved_configuration(root)['max_calls'], 11)
+
+
 class FakeControls:
     """Deliberate unit double; only the native rehearsal proves real effects."""
     def __init__(self):

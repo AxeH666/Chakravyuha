@@ -8,11 +8,19 @@ import unittest
 from chakravyuh import runtime
 from chakravyuh.drona import DronaError, decode
 from chakravyuh.drona_receipts import redacted_response, usage_record
-from chakravyuh.drona_transport import Budget, MAX_RESPONSE_BYTES
+from chakravyuh.drona_transport import Budget, MAX_RESPONSE_BYTES, _headers
 from tests.test_drona import fixture_config
 
 
 class ReceiptTests(unittest.TestCase):
+    def test_sarvam_gets_its_native_key_header_and_others_do_not(self):
+        sarvam = _headers("sarvam", "synthetic-key")
+        self.assertEqual(sarvam["Authorization"], "Bearer synthetic-key")
+        self.assertEqual(sarvam["api-subscription-key"], "synthetic-key")
+        openrouter = _headers("openrouter", "synthetic-key")
+        self.assertNotIn("api-subscription-key", openrouter)
+        self.assertEqual(openrouter["Authorization"], "Bearer synthetic-key")
+
     def test_raw_nested_mixed_unicode_and_encoded_credential_echoes_redacted(self):
         key = "synthetic-fixture/KEY-12345"
         mixed = ''.join(c if i % 2 else '\\u%04x' % ord(c) for i, c in enumerate(key))

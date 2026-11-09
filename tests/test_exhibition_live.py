@@ -260,6 +260,14 @@ class ChainTests(unittest.TestCase):
 
 
 class ReportTests(unittest.TestCase):
+    def test_cli_forwards_the_provider_root(self):
+        with patch('sys.argv', ['exhibition', '--offline', '--root',
+                                '/tmp/opencode/root']), \
+                patch.object(live, 'run', return_value=0) as run:
+            self.assertEqual(live.main(), 0)
+        run.assert_called_once_with(public_key_path=None, offline=True,
+                                    root=Path('/tmp/opencode/root'))
+
     def test_signed_anchor_must_match_the_exact_ledger(self):
         with tempfile.TemporaryDirectory(dir=runtime.ROOT / '.local') as tmp:
             key = Ed25519PrivateKey.generate()
