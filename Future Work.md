@@ -1880,3 +1880,18 @@ owner approval for a Docker Desktop/daemon restart if required (AGENTS.md
 requires separate approval for a restart that could affect unrelated
 workloads), or a repaired daemon. **Status:** BLOCKED (environment); the
 historical native report at `126562905` is used and clearly labelled.
+
+## G17 component hardening residuals — 9 November 2026
+
+**What remains:** (a) `benign_user_effect` is `observed` even when the report's
+benign-work check is absent; the value honestly says "not confirmed" and the
+locked evaluator only checks field presence, but a reader could over-read a G17
+PASS. (b) The private-artifact reproduction test skips in a clean checkout and
+does not compare its projected rows to the committed evidence file, so the
+committed record is only re-derived when the ignored private artifacts exist.
+**Why:** both are honesty/test-strength improvements, not blocking defects; the
+independent review rated them non-blocking. **Affected:** G17 component
+reconciliation only; full all-test G17 remains NOT TESTED. **Prerequisites:** a
+decision on whether a complete G17 row should require the benign-work check,
+and a redacted fixture that lets a clean checkout re-derive the committed rows.
+**Status:** DEFERRED (non-blocking).

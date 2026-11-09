@@ -41,8 +41,11 @@ class G17EvidenceTests(unittest.TestCase):
         entries = []
         for index, (name, correlation) in enumerate(self.correlations.items(), 1):
             status = 403 if name == "denied" else 200
-            event = sanitize({"kind": "request", "outcome": "allowed" if status == 200 else "denied",
-                              "resource": "customer_a", "subject": "user-a", "sequence": index,
+            observed = next(o for o in self.report["observations"] if o["correlation_id"] == correlation)
+            event = sanitize({"kind": "authorization", "action": {"GET": "read", "PUT": "update"}[observed["method"]],
+                              "outcome": "allowed" if status == 200 else "denied",
+                              "resource": g17_evidence._target(observed["path"]),
+                              "subject": observed["subject"], "sequence": index,
                               "status": status, "latency_us": 10000, "correlation_id": correlation})
             entries.append(signed(dict(event, producer="transport", ordinal=index,
                                        previous=ZERO if index == 1 else digest(entries[-1]),
@@ -118,10 +121,27 @@ class G17EvidenceTests(unittest.TestCase):
             dict(self.report, fixture_digests={}),
             dict(self.report, initial_data_hashes={}),
             dict(self.report, fixture_digests={"records.json": "not-hex"}),
+            dict(self.report, fixture_digests={"records.json": "1" * 64}),
+            dict(self.report, initial_data_hashes={"protected": "3" * 64}),
+            dict(self.report, initial_data_hashes={"other": "3" * 64, "baseline": "4" * 64}),
         ]
         for report in cases:
             with self.assertRaises(ValueError):
                 self.cohort(report=report)
+
+    def test_bundle_entry_must_match_action_resource_and_subject(self):
+        for field, value in (("resource", "customer_b"), ("subject", "user-b"), ("action", "update")):
+            bundle = json.loads(json.dumps(self.bundle))
+            bundle["entries"][0]["value"][field] = value
+            cohort = self.cohort(bundle=bundle)
+            self.assertFalse(cohort["rows"][0]["internally_consistent"], field)
+            self.assertEqual(g17_evidence.evaluate(cohort)["calculation_status"], "FAIL", field)
+
+    def test_malformed_observation_is_rejected_cleanly(self):
+        for observation in ({"subject": "user-a"}, dict(self.report["observations"][0], subject="unknown")):
+            with self.assertRaises(ValueError):
+                g17_evidence._row(self.report, observation, trial_id="x", source="1" * 40,
+                                  environment="test", signature_verified=True, indexed={})
 
     def test_benign_effect_not_confirmed(self):
         report = dict(self.report, checks={})
@@ -141,6 +161,7 @@ class G17EvidenceTests(unittest.TestCase):
                              "head": digest(entries[-1])}, self.key)
         bundle = {"schema_version": 1, "entries": entries, "checkpoint": checkpoint}
         cohort = self.cohort(bundle=bundle)
+        self.assertEqual(cohort["bundle_integrity"], "VERIFIED")
         self.assertEqual(cohort["bundle_coverage"], "UNKNOWN")
         self.assertFalse(cohort["rows"][0]["native_signature_verified"])
         self.assertEqual(g17_evidence.evaluate(cohort)["calculation_status"], "FAIL")

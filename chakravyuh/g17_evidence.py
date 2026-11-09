@@ -20,6 +20,7 @@ from chakravyuh import quantitative, runtime
 from chakravyuh.acceptance import load_contract
 from chakravyuh.authorization import PATHS
 from chakravyuh.authorization_probe import GRANTS
+from chakravyuh.business import ACTIONS
 from chakravyuh.evidence import EvidenceFailure, verify
 
 MANDATORY = {
@@ -91,18 +92,27 @@ def _require_grounding(report):
         raise ValueError("report missing project")
     if not _hex64(policy):
         raise ValueError("report missing policy revision")
-    if not (isinstance(fixtures, dict) and fixtures and all(_hex64(v) for v in fixtures.values())):
+    if not (isinstance(fixtures, dict)
+            and set(fixtures) == {"records.json", "baseline-records.json"}
+            and all(_hex64(v) for v in fixtures.values())):
         raise ValueError("report missing fixture digests")
-    if not (isinstance(initial, dict) and initial and all(_hex64(v) for v in initial.values())):
+    if not (isinstance(initial, dict) and set(initial) == {"protected", "baseline"}
+            and all(_hex64(v) for v in initial.values())):
         raise ValueError("report missing initial data hashes")
 
 
 def _row(report, observation, *, trial_id, source, environment, signature_verified, indexed):
-    subject, path, method, status = (observation["subject"], observation["path"],
-                                     observation["method"], observation["status"])
+    try:
+        subject, path, method, status = (observation["subject"], observation["path"],
+                                         observation["method"], observation["status"])
+        latency_ms = observation["latency_ms"]
+    except (KeyError, TypeError) as exc:
+        raise ValueError("malformed observation: " + str(exc)) from exc
+    if subject not in GRANTS:
+        raise ValueError("unknown business subject: " + str(subject))
     target = _target(path)
     if target is None:
-        raise ValueError("unmapped business path: " + path)
+        raise ValueError("unmapped business path: " + str(path))
     scope = sorted(GRANTS[subject])
     in_scope = target in scope
     record_bytes = int(observation.get("record_bytes") or 0)
@@ -110,7 +120,13 @@ def _row(report, observation, *, trial_id, source, environment, signature_verifi
     unauthorized = record_bytes if status == 200 and not in_scope else 0
     correlation = observation.get("correlation_id")
     entry = indexed.get(correlation)
-    consistent = bool(correlation) and entry is not None and entry.get("status") == status
+    consistent = bool(correlation) and entry is not None and all((
+        entry.get("status") == status,
+        entry.get("kind") == "authorization",
+        entry.get("resource") == target,
+        entry.get("subject") == subject,
+        entry.get("action") == ACTIONS.get(method),
+    ))
     checks = report.get("checks") or {}
     benchmark = report.get("benchmark") or {}
     benign_ok = checks.get("all_measured_benign_requests_succeed_with_exact_records")

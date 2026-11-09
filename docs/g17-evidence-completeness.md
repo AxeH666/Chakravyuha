@@ -66,6 +66,10 @@ evaluator returns `calculation_status: PASS`, `statistics.complete: 4`.
 - The `source` label is caller-supplied. The report's own `source_inputs` digest
   is recorded as `source_inputs_sha256`; the provenance above was verified
   manually against `126562905`.
+- The Ed25519 public key is also caller-supplied (the reproduce command reads it
+  from the same report), so the signature check is not anchored to an
+  independent trust root. It detects tampering relative to the recorded key but
+  does not establish who produced the key.
 - Redacted record: `docs/evidence/g17-component-reconciliation-2026-11-09.json`.
   The private report, bundle and full cohort remain in ignored local storage.
 
