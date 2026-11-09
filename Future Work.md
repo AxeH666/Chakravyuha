@@ -1833,3 +1833,15 @@ the separate `.local/drona/sarvam-high/` and `.local/drona/sarvam-none-eval/`
 ledgers, and a pre-declared criterion that does not reward containment.
 **Status:** BLOCKED (owner budget/evaluation approval). No further paid call is
 authorized.
+
+## DRONA reasoning-evaluation residuals — 9 November 2026
+
+**What remains:** (a) the ledger-refusal check and `Budget` open are not atomic,
+so a concurrent writer could append between them; (b) a mid-run crash leaves a
+partially spent ledger that the harness refuses on retry, with receipts but no
+report; (c) the report signer is the same ephemeral key as the synthetic
+observations, not independent custody. **Why:** these bound evidence integrity
+and recovery for the live comparison. **Affected:** the PA-26 comparison and
+any future reasoning evaluation. **Prerequisites:** a dedicated fresh ledger per
+run (already required), and, if independent custody is needed, a separately
+held signing key. **Status:** DEFERRED; low risk for a 6-call diagnostic.

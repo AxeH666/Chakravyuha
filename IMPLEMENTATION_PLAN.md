@@ -2428,13 +2428,13 @@ completion tokens, a 60 s deadline, a $0.009 reservation and a $0.054 limit.
 Basis: 4× attempt-217's 991-token completion and 4096 tokens at the documented
 ~80 tok/s. Details: `docs/drona-reasoning-evaluation.md`.
 
-**Checks.** `tests/test_drona_reasoning_eval.py` (17 tests) covers configuration
+**Checks.** `tests/test_drona_reasoning_eval.py` (18 tests) covers configuration
 bounds, the exact documented live bounds, request payload, schema/grounding,
 unsupported-recommendation rejection, unknown/contradicted claims, unavailable
 analysis, disruptive-on-ambiguous flagging, signed-report redaction and
 verification, existing-ledger refusal and preservation of the existing Sarvam
 fingerprint/ledger/attempt-217 report. `tests/test_drona_cost.py` was updated
-for the explicit-effort rule. Focused suite: 139 tests OK.
+for the explicit-effort rule. Focused suite: 140 tests OK.
 
 **Status.** Offline validation PASS. No paid Sarvam call was made. The paired
 12-call live comparison (6 scenarios × high/none, ~$0.018 usage, $0.108

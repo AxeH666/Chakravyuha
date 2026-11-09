@@ -200,6 +200,16 @@ class HarnessTests(unittest.TestCase):
         with self.assertRaises(DronaError):
             evaluation.run(self.config, offline=True, report_path=self.root / 'report.json')
 
+    def test_existing_signing_key_is_not_overwritten(self):
+        report = self.root / 'report.json'
+        public = self.root / 'signing.pub'
+        evaluation.run(self.config, offline=True, report_path=report, public_key_path=public)
+        first = public.read_bytes()
+        with self.assertRaises(DronaError):
+            evaluation.run(self.config, offline=True,
+                           report_path=self.root / 'second.json', public_key_path=public)
+        self.assertEqual(public.read_bytes(), first)
+
     def test_disruptive_proposal_on_ambiguous_case_is_flagged_not_rewarded(self):
         report = self.run_with(lambda messages: reply(
             messages, action='revoke_family', selector='honeytoken_access'))

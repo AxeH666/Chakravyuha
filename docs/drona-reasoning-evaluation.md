@@ -166,3 +166,21 @@ with no retry.
 - The offline fixture proves plumbing and scoring, not model quality.
 - The comparison measures factual accuracy and decision quality; it does not
   force containment and does not complete G18/G19/G20.
+- The ledger-refusal check and the `Budget` open are not atomic; a concurrent
+  writer could append between them. The dedicated new ledger and the `Budget`
+  fingerprint/`max_calls` checks bound the risk.
+- A crash after some paid attempts leaves a partially spent ledger that the
+  harness refuses on retry; receipts remain, but no report is produced. This is
+  consistent with the no-retry policy.
+- The global `max_output_tokens`/`deadline_seconds` ceilings apply to every
+  provider; no default was raised and each configuration's cost policy still
+  bounds spend.
+- The report signer is the same ephemeral key that signs the synthetic
+  observations, so the signature attests harness output only; it is not
+  independent custody.
+
+Before a live run, create the private root explicitly:
+
+```bash
+install -d -m 700 .local/drona/sarvam-high .local/drona/sarvam-none-eval
+```

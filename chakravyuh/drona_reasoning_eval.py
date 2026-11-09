@@ -14,6 +14,7 @@ import sqlite3
 import time
 from pathlib import Path
 
+from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey, Ed25519PublicKey
 
 from chakravyuh import backup_store as files
@@ -181,8 +182,11 @@ def run(config_path, ledger_path=None, *, offline=False, transport=None,
     if report_path is not None and public_key_path is None:
         raise DronaError('a signed report requires its public key path')
     if report_path is not None:
-        files.private(Path(report_path).absolute().parent, directory=True)
-        files.private(Path(public_key_path).absolute().parent, directory=True)
+        try:
+            files.private(Path(report_path).absolute().parent, directory=True)
+            files.private(Path(public_key_path).absolute().parent, directory=True)
+        except (runtime.RuntimeFailure, OSError) as error:
+            raise DronaError('private report directory required') from error
     config = load_configuration(Path(config_path).absolute())
     key = Ed25519PrivateKey.generate()
     cases = scenarios(key)
@@ -240,6 +244,7 @@ def run(config_path, ledger_path=None, *, offline=False, transport=None,
                    'narrative_sha256': (hashlib.sha256(analysis['narrative'].encode()).hexdigest()
                                         if isinstance(analysis.get('narrative'), str) else None),
                    'narrative_verified': analysis.get('narrative_verified'),
+                   'narrative_notice': analysis.get('narrative_notice'),
                    'latency_ms': round(elapsed, 3),
                    'http_status': result.get('http_status'),
                    'finish_reason': _finish_reason(result),
@@ -275,11 +280,12 @@ def run(config_path, ledger_path=None, *, offline=False, transport=None,
         if budget is not None:
             report['budget'] = evaluation.budget_snapshot(budget)
         if report_path is not None:
+            public = Path(public_key_path).absolute()
+            try:
+                files.write(public, (key.public_key().public_bytes_raw().hex() + '\n').encode())
+            except FileExistsError as error:
+                raise DronaError('refusing to overwrite an existing signing key') from error
             evaluation.signed_write(Path(report_path).absolute(), report, key)
-            if public_key_path is not None:
-                public = Path(public_key_path).absolute()
-                public.write_text(key.public_key().public_bytes_raw().hex() + '\n')
-                public.chmod(0o600)
         return report
     finally:
         if budget is not None:
@@ -298,9 +304,13 @@ def main():
     if args.verify:
         if args.report is None or args.public_key is None:
             parser.error('--verify requires --report and --public-key')
-        public = Ed25519PublicKey.from_public_bytes(
-            bytes.fromhex(Path(args.public_key).read_text().strip()))
-        print(canonical(evaluation.signed_read(Path(args.report).absolute(), public)).decode())
+        try:
+            public = Ed25519PublicKey.from_public_bytes(
+                bytes.fromhex(Path(args.public_key).read_text().strip()))
+            value = evaluation.signed_read(Path(args.report).absolute(), public)
+        except (OSError, ValueError, InvalidSignature) as error:
+            parser.error('invalid report or public key: ' + type(error).__name__)
+        print(canonical(value).decode())
         return 0
     if args.config is None:
         parser.error('--config is required')
