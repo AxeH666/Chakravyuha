@@ -172,7 +172,7 @@ def _finish_reason(result):
     try:
         body = json.loads(result['response']['body_utf8_redacted'])
         return body['choices'][0]['finish_reason']
-    except (KeyError, IndexError, TypeError, ValueError):
+    except (KeyError, IndexError, TypeError, ValueError, RecursionError):
         return None
 
 
@@ -207,6 +207,7 @@ def run(config_path, ledger_path=None, *, offline=False, transport=None,
               'actual_provider_mode': not offline and transport is None,
               'model_output_is_untrusted': True,
               'product_acceptance': 'INCOMPLETE', 'rows': []}
+    frozen_inputs = report['source_inputs']
     budget = None
     state = {}
     try:
@@ -287,6 +288,9 @@ def run(config_path, ledger_path=None, *, offline=False, transport=None,
             'latency_ms': round(sum(row['latency_ms'] for row in report['rows']), 3)}
         if budget is not None:
             report['budget'] = evaluation.budget_snapshot(budget)
+        report['source_unchanged'] = evaluation.inputs() == frozen_inputs
+        if not report['source_unchanged']:
+            raise DronaError('source changed during run')
         if report_path is not None:
             public = Path(public_key_path).absolute()
             signed = Path(report_path).absolute()
@@ -324,8 +328,11 @@ def main():
         if args.report is None or args.public_key is None:
             parser.error('--verify requires --report and --public-key')
         try:
+            raw_key = Path(args.public_key).read_bytes()
+            if len(raw_key) > 4096:
+                raise ValueError('public key too large')
             public = Ed25519PublicKey.from_public_bytes(
-                bytes.fromhex(Path(args.public_key).read_text().strip()))
+                bytes.fromhex(raw_key.decode().strip()))
             value = evaluation.signed_read(Path(args.report).absolute(), public)
         except (OSError, ValueError, TypeError, RecursionError,
                 InvalidSignature, runtime.RuntimeFailure) as error:

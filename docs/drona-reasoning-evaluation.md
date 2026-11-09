@@ -130,6 +130,7 @@ checks:
   uncertainty for later review;
 - a signed report requires its public key, and an existing evaluation ledger is
   refused rather than appended to;
+- the source inputs are re-verified before the report is written;
 - the existing Sarvam configuration fingerprint, ledger and attempt-217 signed
   report are unchanged.
 

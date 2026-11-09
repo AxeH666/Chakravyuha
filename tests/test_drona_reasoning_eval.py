@@ -254,13 +254,16 @@ class HarnessTests(unittest.TestCase):
         scalar_report.write_text('5')
         deep_report = self.root / 'deep.json'
         deep_report.write_text('[' * 200_000 + ']' * 200_000)
-        for path in (null_report, scalar_report, deep_report):
+        large_key = self.root / 'large.pub'
+        large_key.write_text('00' * 3000 + '\n')
+        for path in (null_report, scalar_report, deep_report, large_key):
             path.chmod(0o600)
         cases = (
             (['--report', str(self.root / 'missing.json'), '--public-key', str(public)], 'FileNotFoundError'),
             (['--report', str(report), '--public-key', str(self.root / 'missing.pub')], 'FileNotFoundError'),
             (['--report', str(report), '--public-key', str(bad)], 'ValueError'),
             (['--report', str(report), '--public-key', str(other)], 'InvalidSignature'),
+            (['--report', str(report), '--public-key', str(large_key)], 'ValueError'),
             (['--report', str(null_report), '--public-key', str(public)], 'TypeError'),
             (['--report', str(scalar_report), '--public-key', str(public)], 'TypeError'),
             (['--report', str(deep_report), '--public-key', str(public)], 'RecursionError'),
@@ -328,6 +331,35 @@ class HarnessTests(unittest.TestCase):
         self.assertTrue(rows['ambiguous_incident']['score']['disruptive_proposed'])
         self.assertEqual(rows['ambiguous_incident']['score']['errors'], [])
         self.assertEqual(report['summary']['disruptive_on_ambiguous'], 1)
+
+    def test_finish_reason_tolerates_a_deeply_nested_body(self):
+        self.assertIsNone(evaluation._finish_reason(
+            {'response': {'body_utf8_redacted': '[' * 50_000 + ']' * 50_000}}))
+
+    def test_budget_open_error_is_a_drona_error(self):
+        import sqlite3
+        from unittest import mock
+        from chakravyuh import drona_evaluation
+        ledger = self.root / 'usage.sqlite'
+        with mock.patch.object(drona_evaluation, 'clean_source'), \
+                mock.patch.object(evaluation, 'Budget',
+                                  side_effect=sqlite3.OperationalError('synthetic')):
+            with self.assertRaises(DronaError):
+                evaluation.run(self.config, ledger)
+
+    def test_unreadable_existing_ledger_is_refused(self):
+        ledger = self.root / 'usage.sqlite'
+        ledger.write_text('not a sqlite database')
+        with self.assertRaises(DronaError):
+            evaluation.run(self.config, ledger)
+
+    def test_source_change_during_run_is_refused(self):
+        from unittest import mock
+        from chakravyuh import drona_evaluation
+        with mock.patch.object(drona_evaluation, 'inputs',
+                               side_effect=[{'a': 1}, {'a': 2}]):
+            with self.assertRaises(DronaError):
+                evaluation.run(self.config, offline=True)
 
     def test_unavailable_analysis_is_not_scored_as_success(self):
         def transport(messages):
