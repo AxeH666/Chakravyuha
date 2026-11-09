@@ -1,3 +1,17 @@
+## PA-21 — Exactly one corrected-source Sarvam exhibition authorized, 9 November 2026
+
+**Answer:** The owner authorized exactly one additional live Sarvam exhibition
+attempt, with at most $0.008 reserved under the existing approved budget, using
+merged PR79, the existing Sarvam configuration and a new valid signed anchor.
+No forced containment and no silent retry were authorized.
+
+**Consumed:** attempt 215 at source `83080c3`. One HTTP 200 response, finish
+reason stop, valid JSON analysis and an empty recommendation list. No broker
+proposal, separate operator approval or native containment followed. Seven
+layers and cleanup passed; component result INCOMPLETE. Reservation increased
+from $1.712 to $1.720, prior 214 receipts remain unchanged, no halt/pending.
+No further paid call is authorized. Full G18/G19 and G20 remain incomplete.
+
 ## PA-20 — Exhibition evidence correction authorized, 9 November 2026
 
 **Answer:** The owner authorized one focused PR to correct signed, bounded
