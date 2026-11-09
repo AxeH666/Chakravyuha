@@ -183,11 +183,15 @@ def run(config_path, ledger_path=None, *, offline=False, transport=None,
     if report_path is not None and public_key_path is None:
         raise DronaError('a signed report requires its public key path')
     if report_path is not None:
+        public = Path(public_key_path).absolute()
+        signed = Path(report_path).absolute()
         try:
-            files.private(Path(report_path).absolute().parent, directory=True)
-            files.private(Path(public_key_path).absolute().parent, directory=True)
+            files.private(signed.parent, directory=True)
+            files.private(public.parent, directory=True)
         except (runtime.RuntimeFailure, OSError) as error:
             raise DronaError('private report directory required') from error
+        if os.path.lexists(public) or os.path.lexists(signed):
+            raise DronaError('refusing to overwrite an existing report or signing key')
     config = load_configuration(Path(config_path).absolute())
     key = Ed25519PrivateKey.generate()
     cases = scenarios(key)
@@ -285,11 +289,19 @@ def run(config_path, ledger_path=None, *, offline=False, transport=None,
             signed = Path(report_path).absolute()
             if os.path.lexists(public) or os.path.lexists(signed):
                 raise DronaError('refusing to overwrite an existing report or signing key')
+            created = []
             try:
                 files.write(public, (key.public_key().public_bytes_raw().hex() + '\n').encode())
-            except FileExistsError as error:
-                raise DronaError('refusing to overwrite an existing signing key') from error
-            evaluation.signed_write(signed, report, key)
+                created.append(public)
+                evaluation.signed_write(signed, report, key)
+                created.append(signed)
+            except OSError as error:
+                for path in created:
+                    try:
+                        path.unlink()
+                    except OSError:
+                        pass
+                raise DronaError('report custody write failed') from error
         return report
     finally:
         if budget is not None:
@@ -318,8 +330,11 @@ def main():
         return 0
     if args.config is None:
         parser.error('--config is required')
-    result = run(args.config, args.ledger, offline=args.offline,
-                 report_path=args.report, public_key_path=args.public_key)
+    try:
+        result = run(args.config, args.ledger, offline=args.offline,
+                     report_path=args.report, public_key_path=args.public_key)
+    except (DronaError, OSError) as error:
+        parser.error(str(error))
     print(canonical(result).decode())
 
 

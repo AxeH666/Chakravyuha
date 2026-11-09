@@ -171,7 +171,9 @@ with no retry.
   fingerprint/`max_calls` checks bound the risk.
 - A crash after some paid attempts leaves a partially spent ledger that the
   harness refuses on retry; receipts remain, but no report is produced. This is
-  consistent with the no-retry policy.
+  consistent with the no-retry policy. A crash between the key write and the
+  report write can also leave an orphan key or report; a retry then needs a
+  fresh destination path.
 - The global `max_output_tokens`/`deadline_seconds` ceilings apply to every
   provider; no default was raised and each configuration's cost policy still
   bounds spend.

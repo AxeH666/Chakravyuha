@@ -10,7 +10,7 @@ This is the author's self-review, not independent review.
 - `chakravyuh/drona_transport.py` — Sarvam explicit-effort rule; global
   `max_output_tokens`/`deadline_seconds` caps.
 - `chakravyuh/drona_reasoning_eval.py` — new fixed six-scenario harness.
-- `tests/test_drona_reasoning_eval.py` — new offline tests (20).
+- `tests/test_drona_reasoning_eval.py` — new offline tests (22).
 - `tests/test_drona_cost.py` — updated Sarvam effort test.
 - `docs/drona-reasoning-evaluation.md`, `docs/README.md`,
   `IMPLEMENTATION_PLAN.md`, `Future Work.md`, `pending_answers.md` — records.
@@ -50,12 +50,12 @@ This is the author's self-review, not independent review.
 
 ## Tests run
 
-- `tests.test_drona_reasoning_eval` — 20 OK.
+- `tests.test_drona_reasoning_eval` — 22 OK.
 - Focused suite (`test_drona`, `test_drona_cost`, `test_drona_reasoning`,
   `test_drona_reasoning_eval`, `test_drona_evaluation`, `test_drona_corpus`,
   `test_drona_cohort`, `test_drona_receipts`, `test_drona_json_recovery`,
   `test_drona_setup`, `test_drona_startup`, `test_drona_validation`,
-  `test_exhibition_drona`) — 142 OK.
+  `test_exhibition_drona`) — 144 OK.
 - `tests.test_exhibition_live` — 35 OK.
 - Offline harness CLI on `.local/drona/sarvam-high/live-config.json` — 6/6
   scenarios OK, 0 factual errors, 0 unsupported recommendations, 0 disruptive
@@ -88,7 +88,7 @@ findings. The author addressed the evidence-integrity and test-gap items:
 - NB-4: report/public-key parent directories must pass `files.private`.
 - NB-5: a test pins the exact documented 6-call / 4096-token / 60 s / $0.009 /
   $0.054 configuration and the 8,552,448 minimum reservation.
-- NB-6: the plan test count is updated to the actual 142.
+- NB-6: the plan test count is updated to the actual 144.
 - NB-7: the docs distinguish projection regression guards from model-behaviour
   metrics.
 - NB-8: `disruptive_on_ambiguous` is recorded per summary.
@@ -110,3 +110,22 @@ findings. The author addressed the remaining hygiene items:
   `docs/drona-reasoning-evaluation.md` and `Future Work.md`.
 
 These changes require a fresh independent review of the final pushed head.
+
+## Third-round corrections (author disposition)
+
+Final-head review of `8388dc1` returned APPROVE WITH NON-BLOCKING, 0 blocking
+findings. The author addressed the remaining items:
+
+- The report/key existence pre-check now runs before the scenario loop, so a
+  live run cannot spend paid calls before refusing an existing destination.
+- A failed report write removes only the files this run created, avoiding an
+  orphan key.
+- The non-verify CLI path reports `DronaError`/`OSError` as a bounded
+  `parser.error` instead of a traceback.
+- Tests cover the report-exists/key-absent branch and a `--verify` report
+  outside the private root.
+- The residual orphan-key/report case is recorded in the docs and
+  `Future Work.md`.
+
+Reviewed head for this round: `8388dc1`. These changes require a fresh
+independent review of the final pushed head.

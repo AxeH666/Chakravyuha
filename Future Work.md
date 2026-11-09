@@ -1840,7 +1840,9 @@ authorized.
 so a concurrent writer could append between them; (b) a mid-run crash leaves a
 partially spent ledger that the harness refuses on retry, with receipts but no
 report; (c) the report signer is the same ephemeral key as the synthetic
-observations, not independent custody. **Why:** these bound evidence integrity
+observations, not independent custody; (d) a crash between the key write and
+the report write can leave an orphan key or report, so a retry needs a fresh
+destination path. **Why:** these bound evidence integrity
 and recovery for the live comparison. **Affected:** the PA-26 comparison, PR
 #88, and G18/G19/G20 (all remain separate and incomplete). **Prerequisites:** a
 dedicated fresh ledger per run (already required), and, if independent custody

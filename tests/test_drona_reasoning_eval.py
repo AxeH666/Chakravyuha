@@ -210,6 +210,15 @@ class HarnessTests(unittest.TestCase):
                            report_path=self.root / 'second.json', public_key_path=public)
         self.assertEqual(public.read_bytes(), first)
 
+    def test_existing_report_blocks_before_any_key_is_written(self):
+        report = self.root / 'report.json'
+        report.write_text('existing')
+        public = self.root / 'signing.pub'
+        with self.assertRaises(DronaError):
+            evaluation.run(self.config, offline=True,
+                           report_path=report, public_key_path=public)
+        self.assertFalse(public.exists())
+
     def test_report_directory_must_be_private(self):
         shared = self.root / 'shared'
         shared.mkdir()
@@ -243,6 +252,25 @@ class HarnessTests(unittest.TestCase):
                         with self.assertRaises(SystemExit) as raised:
                             evaluation.main()
                 self.assertEqual(raised.exception.code, 2)
+
+    def test_verify_rejects_a_report_outside_the_private_root(self):
+        import contextlib
+        import io
+        from unittest import mock
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+        from chakravyuh import drona_evaluation
+        with tempfile.TemporaryDirectory() as outside:
+            key = Ed25519PrivateKey.generate()
+            report = Path(outside) / 'report.json'
+            public = Path(outside) / 'signing.pub'
+            drona_evaluation.signed_write(report, {'value': 1}, key)
+            public.write_text(key.public_key().public_bytes_raw().hex() + '\n')
+            with mock.patch('sys.argv', ['prog', '--verify', '--report', str(report),
+                                         '--public-key', str(public)]):
+                with contextlib.redirect_stderr(io.StringIO()):
+                    with self.assertRaises(SystemExit) as raised:
+                        evaluation.main()
+            self.assertEqual(raised.exception.code, 2)
 
     def test_disruptive_proposal_on_ambiguous_case_is_flagged_not_rewarded(self):
         report = self.run_with(lambda messages: reply(
