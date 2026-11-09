@@ -23,10 +23,11 @@ This is the author's self-review, not independent review.
 2. **Ledgers:** 6 attempts each, $0.054 reserved each, no halt, no pending
    attempt.
 3. **Redaction:** the published evidence contains no raw family, instance,
-   correlation or principal value and no API key. It contains only scenario
-   IDs, evidence hashes, report/config hashes, provider usage figures and
-   author-written summaries; the private signed reports and ledgers remain in
-   the ignored `.local/drona/` roots.
+   correlation or principal value and no API key. It contains scenario IDs,
+   evidence hashes, report/config/public-key hashes, private report paths,
+   provider usage figures, ledger and spending snapshots, author-written
+   summaries, and the interpretation/limitations text; the private signed
+   reports and ledgers remain in the ignored `.local/drona/` roots.
 4. **Spending:** 12 calls, $0.108 reserved, $0.015522 usage-based, within the
    $0.12 authorization.
 5. **Honest result:** high reasoning completed 4/6, produced fewer supported
@@ -60,18 +61,29 @@ This requires a fresh review of the corrected head.
 
 ## Review trail
 
-- `f25ee71` — independent review BLOCKED on the `content: null` misstatement
-  for `confirmed_incident`; corrected at `50bd325`.
-- `50bd325` — independent review APPROVE WITH NON-BLOCKING (0 blocking). The
-  reviewer confirmed the corrected truncation description matches the retained
-  receipts, the evidence matches the signed reports/ledgers, redaction holds,
-  and spending is within authorization.
-- `247fedb` — author refinements for the non-blocking items: distinguished
-  reasoning tokens from truncated output on `confirmed_incident`, relabelled
-  the truncation count as analysis errors, corrected the self-review and
-  historical setup note.
-- Final head — adds per-row `reasoning_tokens` from the retained ledger
-  receipts, scopes the empty-array note to `analysis_only` rows, clarifies that
-  unavailable-row summaries derive from receipts, fixes the foothold wording
-  and table label, and marks the PR #88 PA-26 line as historical. Numeric
-  evidence is unchanged; a final independent review is required at this head.
+All independent reviews were performed by a separate `general` agent; the
+designated `chakravyuh-reviewer` is unavailable per PA-23. The author is the
+implementing agent and did not review its own change.
+
+- `f25ee71` — independent review (separate `general` agent) BLOCKED on the
+  `content: null` misstatement for `confirmed_incident`; corrected at
+  `50bd325`.
+- `50bd325` — independent review (separate `general` agent) APPROVE WITH
+  NON-BLOCKING (0 blocking). The reviewer confirmed the corrected truncation
+  description matches the retained receipts, the evidence matches the signed
+  reports/ledgers, redaction holds, and spending is within authorization.
+- `247fedb` — independent review (separate `general` agent) APPROVE WITH
+  NON-BLOCKING (0 blocking) after the author distinguished reasoning tokens
+  from truncated output, relabelled the truncation count as analysis errors,
+  corrected the self-review and historical setup note.
+- `a6cffcc` — independent review (separate `general` agent) APPROVE WITH
+  NON-BLOCKING (0 blocking). The reviewer verified all 12 `reasoning_tokens`
+  values against the retained receipts, confirmed the evidence matches the
+  signed reports/ledgers, redaction and spending, and the truncation confound.
+  Six documentation-precision findings were raised, none blocking.
+- Final head — author addressed the six non-blocking findings: completed the
+  review trail with reviewer identity and verdicts, broadened the redaction
+  list, corrected the foothold overgeneralization, clarified the
+  `reasoning_tokens` provenance and empty-array note, and fixed the foothold
+  family-reference wording. Numeric evidence is unchanged; a final
+  confirmation review is required at this head.

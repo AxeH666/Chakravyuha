@@ -61,8 +61,8 @@
  "model": "deepseekv4.1-flash-1017",
  "notes": [
   "narrative_summary is an author-written summary of the signed report narrative; narrative_sha256 binds the report narrative text.",
-  "reasoning_tokens is copied from the provider-reported usage.completion_tokens_details.reasoning_tokens in the retained ledger receipt and is a subset of completion_tokens.",
-  "For analysis_only rows, empty relationship_claims/accepted_actions/rejected_actions mean the model made no such claim or recommendation. For analysis_unavailable rows they mean no verified analysis was produced, not that the model made no claims; those narrative_summary values are derived from the retained receipts.",
+  "reasoning_tokens is copied from the provider-reported usage.completion_tokens_details.reasoning_tokens in the retained ledger receipt. It never exceeds completion_tokens. The signed report binds prompt and completion tokens; reasoning_tokens is bound only by the retained receipt.",
+  "For analysis_only rows, an empty accepted_actions means no recommendation was accepted and an empty rejected_actions means none was rejected; no analysis_only row has an empty relationship_claims list. For analysis_unavailable rows, empty claim/action arrays mean no verified analysis was produced, not that the model made no claims; those narrative_summary values are derived from the retained receipts.",
   "narrative_sha256 on analysis_unavailable rows hashes the fixed report placeholder narrative, not the provider reply."
  ],
  "product_acceptance": "INCOMPLETE",

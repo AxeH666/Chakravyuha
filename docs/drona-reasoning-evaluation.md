@@ -165,11 +165,11 @@ deadline; each used its own fresh ledger and signed report.
 `confirmed_incident` (`finish_reason: length`; `unattributed_reuse` returned
 `content: null`, `confirmed_incident` returned truncated JSON that failed
 validation), so those two analyses are unavailable. The four completed high-reasoning analyses were
-factually consistent: they marked the foothold `not_reported` where it was
-absent, treated equal fields as identifier matches rather than causation, and
-made no disruptive recommendation on the ambiguous case. The `none` baseline
-completed all six with more supported claims, no errors, and about 3.7× lower
-cost and 4.3× lower latency.
+factually consistent: they marked the foothold's family reference `not_reported`
+where it was absent, treated equal fields as identifier matches rather than
+causation, and made no disruptive recommendation on the ambiguous case. The
+`none` baseline completed all six with more supported claims, no errors, and
+about 3.7× lower cost and 4.3× lower latency.
 
 **Interpretation.** In this sample high reasoning did not improve factual
 accuracy or decision quality. The result is confounded by truncation: a fair

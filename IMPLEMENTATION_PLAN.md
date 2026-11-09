@@ -2457,8 +2457,8 @@ truncated JSON that failed validation) and are `analysis_unavailable`.
 0 unsupported recommendations and 0 disruptive proposals on the ambiguous case.
 `high` produced 7 supported claims, 16,637 completion tokens, 101.4 s and
 $0.012201; `none` produced 12 supported claims, 3,822 tokens, 23.3 s and
-$0.003321. The four completed high analyses were factually consistent and kept
-the foothold unattributed.
+$0.003321. The two completed high analyses that contained a foothold kept it
+unattributed; all four completed analyses were factually consistent.
 
 **Interpretation.** In this sample high reasoning did not improve factual
 accuracy or decision quality; it was slower, costlier and truncated on two
