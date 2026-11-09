@@ -97,6 +97,15 @@ class DronaSetupTests(unittest.TestCase):
         with patch('sys.argv', ['drona_setup', 'check']), contextlib.redirect_stderr(output):
             self.assertEqual(drona_setup.main(), 1)
 
+    def test_destructive_recovery_refuses_a_non_fireworks_provider(self):
+        output = io.StringIO()
+        with patch('sys.argv', ['drona_setup', 'replace-key', '--provider', 'sarvam']), \
+                patch('chakravyuh.drona_auth_recovery.replace_key') as replace, \
+                contextlib.redirect_stderr(output):
+            self.assertEqual(drona_setup.main(), 1)
+        replace.assert_not_called()
+        self.assertIn('Credential setup unavailable', output.getvalue())
+
     def test_remove_rejected_key_cli_uses_guarded_recovery_without_prompt(self):
         root = drona_setup.directory()
         output = io.StringIO()

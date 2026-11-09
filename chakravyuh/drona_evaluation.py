@@ -414,10 +414,10 @@ def main():
         if args.command=='prepare': result=prepare(args.root)
         elif args.command=='recover-auth':
             from chakravyuh.drona_auth_recovery import recover
-            result=recover(ROOT)
+            result=recover(args.root)
         elif args.command=='recover-json':
             from chakravyuh.drona_json_recovery import recover
-            result=recover(ROOT)
+            result=recover(args.root)
         elif args.command=='new-cohort':
             if args.report is None: raise DronaError('historical report required')
             from chakravyuh.drona_cohort import create

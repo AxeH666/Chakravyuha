@@ -71,6 +71,7 @@ def run(anchor, config_path=None, root=ROOT):
     root = Path(root)
     config_path = Path(config_path) if config_path else root / 'live-config.json'
     ev.clean_source()
+    files.private(root, directory=True)
     lease = ev.lease(root)
     budget = None
     try:

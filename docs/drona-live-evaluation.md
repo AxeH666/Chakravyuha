@@ -139,6 +139,17 @@ This limitation may prevent completing the cohort; it never converts unknown
 outcomes into passes. The full offline rehearsal exercises operational scale
 without provider cost; actual model behavior still needs the paid cohort.
 
+## Provider-specific roots
+
+`drona_evaluation`, `drona_validation` and `exhibition_live` accept `--root` so
+a new provider can use its own ignored ledger without touching the OpenRouter
+root. The root must be an existing private directory beneath `.local`; the
+runner validates it before taking the run lease. `approved_configuration`
+prefers `provider-live-config.json` and falls back to the historical
+`openrouter-live-config.json`, so an existing root keeps its exact approved
+configuration. A provider change still requires a new root, a new signed plan
+and a fresh owner budget decision; it is not a migration of an existing ledger.
+
 ## OpenRouter fresh cohort after the interrupted run
 
 The owner authorized one new cohort using the same OpenRouter ledger. The

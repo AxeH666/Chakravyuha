@@ -455,6 +455,7 @@ def run(live_config=None, public_key_path=None, offline=False, anchor_report=Non
             if anchor_report is None:
                 raise runtime.RuntimeFailure(
                     'signed cohort anchor required for a live exhibition call')
+            files.private(root, directory=True)
             lease_fd = drona_evaluation.lease(root)
             config = load_configuration(config_path.absolute())
             from chakravyuh.drona_cohort import ledger as cohort_ledger

@@ -36,7 +36,7 @@ def configuration(value):
     if (not isinstance(value, dict) or not FIELDS <= set(value)
             or set(value) - FIELDS - {'cost_policy', 'request_options'} or value["owner_approved"] is not True):
         raise DronaError("explicit owner approval/configuration required")
-    if (not isinstance(value["provider"], str) or not re.fullmatch(r"[a-zA-Z0-9_.-]{1,64}", value["provider"])
+    if (not isinstance(value["provider"], str) or not re.fullmatch(r"[a-z0-9_.-]{1,64}", value["provider"])
             or not isinstance(value["model"], str) or not re.fullmatch(r"[a-zA-Z0-9_./:-]{1,160}", value["model"])
             or not isinstance(value["data_policy_approval"], str) or not 1 <= len(value["data_policy_approval"]) <= 256):
         raise DronaError("provider/model/data approval missing")
@@ -63,6 +63,11 @@ def configuration(value):
             or ('context_length_exceeded_behavior' in options and options['context_length_exceeded_behavior'] != 'error')
             or ('response_format' in options and options['response_format'] != {'type':'json_object'})):
         raise DronaError('unsupported bounded request options')
+    if value['provider'] == 'sarvam' and options.get('reasoning_effort') != 'none':
+        # Sarvam's DeepSeek route spends the completion budget on reasoning
+        # unless thinking is explicitly disabled; require it in the approved
+        # configuration rather than silently defaulting it.
+        raise DronaError('Sarvam requires reasoning_effort none')
     if 'cost_policy' in value: drona_cost.validate(value['cost_policy'], value)
     elif value['provider'] != 'local-protocol-fixture' or endpoint.hostname not in {'localhost', '127.0.0.1'}:
         raise DronaError('external provider requires explicit currency policy')

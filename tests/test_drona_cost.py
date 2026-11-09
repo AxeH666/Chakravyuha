@@ -94,6 +94,18 @@ class CostTests(unittest.TestCase):
         b.db.execute('DROP TRIGGER fail_insert'); b.reserve(raw)
         with self.assertRaises(DronaError): self.open().reserve(raw)
 
+    def test_sarvam_requires_explicit_reasoning_off_and_lowercase_provider(self):
+        with self.assertRaises(DronaError):
+            configuration(dict(self.config, provider='sarvam', request_options={}))
+        with self.assertRaises(DronaError):
+            configuration(dict(self.config, provider='sarvam',
+                               request_options={'reasoning_effort': 'low'}))
+        approved = configuration(dict(self.config, provider='sarvam',
+                                      request_options={'reasoning_effort': 'none'}))
+        self.assertEqual(approved['request_options'], {'reasoning_effort': 'none'})
+        with self.assertRaises(DronaError):
+            configuration(dict(self.config, provider='Sarvam'))
+
     def test_external_config_requires_cost_policy_and_price_change_cannot_reset(self):
         external = fixture_config(self.root, provider='external', endpoint='https://example.invalid/chat/completions')
         with self.assertRaises(DronaError): configuration(external)

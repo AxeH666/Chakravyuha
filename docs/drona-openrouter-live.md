@@ -37,6 +37,46 @@ read, replaced or sent to OpenRouter.
 4. Record G18/G19 and the live-provider result. Until then they are **NOT
    TESTED**, and the full MVP is **not accepted**.
 
+## Sarvam AI provider route — 9 November 2026
+
+The OpenRouter key has no remaining credit and the owner cannot top it up. The
+owner authorized the same model (`deepseekv4.1-flash-1017`) through Sarvam AI at
+`https://api.sarvam.ai/v2/chat/completions`, with a separate USD 2 ceiling and a
+separate ledger. The OpenRouter ledger (225 attempts, $1.80 reserved) is
+preserved unchanged; there is no reset, replay or migration of its attempts.
+
+Sarvam V2 requires the `api-subscription-key` header (Bearer is also accepted).
+The approved configuration sets `reasoning_effort: none`; the transport rejects
+a Sarvam configuration without it. The configuration file is provider-neutral
+(`provider-live-config.json`) and is preferred over the historical
+`openrouter-live-config.json`; existing roots keep their exact approved config.
+
+Key entry (hidden prompt; no provider call):
+
+```sh
+cd /home/axehe/chakravyuha
+.venv/bin/python -m chakravyuh.drona_setup store-key --provider sarvam
+.venv/bin/python -m chakravyuh.drona_setup check --provider sarvam
+```
+
+The key is written to `.local/drona/sarvam-api-key` (0600) beneath the 0700
+ignored directory. Never paste it in chat.
+
+Fresh ledger (absolute path; the root must already exist and be private):
+
+```sh
+mkdir -m 700 -p /home/axehe/chakravyuha/.local/drona/sarvam
+.venv/bin/python -m chakravyuh.drona_evaluation prepare \
+  --root /home/axehe/chakravyuha/.local/drona/sarvam
+```
+
+`prepare` makes no provider call. A paid pilot, cohort, validation or exhibition
+call still needs a fresh explicit owner authorization. The `--root` option is
+available on `drona_evaluation`, `drona_validation` and `exhibition_live`.
+`recover-auth` and `recover-json` now honour `--root`, but key replacement and
+rejected-key removal remain implemented only for the historical Fireworks key
+and refuse another provider.
+
 ## Live attempt result — 5 November 2026
 
 The reviewed host-port transition created cohort
