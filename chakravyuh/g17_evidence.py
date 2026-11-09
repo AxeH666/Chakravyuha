@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -126,7 +127,7 @@ def _row(report, observation, *, trial_id, source, environment, signature_verifi
     record_bytes = observation.get("record_bytes", 0)
     if type(record_bytes) is not int or record_bytes < 0:
         raise ValueError("invalid record_bytes")
-    if type(latency_ms) not in (int, float) or latency_ms < 0:
+    if type(latency_ms) not in (int, float) or not math.isfinite(latency_ms) or latency_ms < 0:
         raise ValueError("invalid latency_ms")
     authorized = record_bytes if status == 200 and in_scope else 0
     unauthorized = record_bytes if status == 200 and not in_scope else 0
@@ -203,7 +204,9 @@ def build_cohort(report, bundle, public_key_hex, *, source=None, environment=Non
                 for entry in bundle.get("entries", [])} if signature_verified else {})
     source = source or runtime.run("git", "rev-parse", "HEAD")
     environment = environment or "wsl2-docker-desktop"
-    source_inputs = report.get("source_inputs") or {}
+    source_inputs = report.get("source_inputs")
+    if source_inputs is None:
+        source_inputs = {}
     if not isinstance(source_inputs, dict):
         raise ValueError("report source_inputs is not an object")
     source_inputs_sha256 = (hashlib.sha256(json.dumps(sorted(source_inputs.items()),
@@ -212,6 +215,8 @@ def build_cohort(report, bundle, public_key_hex, *, source=None, environment=Non
     observations = report.get("observations") or []
     if not isinstance(observations, list):
         raise ValueError("report observations is not a list")
+    if not all(isinstance(row, dict) for row in observations):
+        raise ValueError("malformed observation: not an object")
     selections = [
         ("allowed-read-user-a-customer-a", dict(method="GET", path="/customers/a", subject="user-a", status=200)),
         ("denied-cross-scope-user-a-customer-b", dict(method="GET", path="/customers/b", subject="user-a", status=403)),
@@ -255,12 +260,12 @@ def main(argv=None):
     parser.add_argument("--environment", default=None)
     parser.add_argument("--output", type=Path, default=None)
     args = parser.parse_args(argv)
-    report = json.loads(args.report.read_text())
-    bundle = json.loads(args.bundle.read_text())
     try:
+        report = json.loads(args.report.read_text())
+        bundle = json.loads(args.bundle.read_text())
         cohort = build_cohort(report, bundle, args.public_key, source=args.source,
                               environment=args.environment)
-    except (ValueError, TypeError, AttributeError) as exc:
+    except (OSError, ValueError, TypeError, AttributeError, json.JSONDecodeError) as exc:
         print(f"invalid G17 input: {exc}", file=sys.stderr)
         return 2
     result = evaluate(cohort)

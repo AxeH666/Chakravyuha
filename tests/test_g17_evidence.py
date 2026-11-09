@@ -158,6 +158,8 @@ class G17EvidenceTests(unittest.TestCase):
             dict(self.report["observations"][0], record_bytes=-5),
             dict(self.report["observations"][0], record_bytes=1.5),
             dict(self.report["observations"][0], latency_ms="fast"),
+            dict(self.report["observations"][0], latency_ms=float("nan")),
+            dict(self.report["observations"][0], latency_ms=float("inf")),
         ]
         for observation in cases:
             with self.assertRaises(ValueError):
@@ -165,9 +167,26 @@ class G17EvidenceTests(unittest.TestCase):
                                   environment="test", signature_verified=True, indexed={})
 
     def test_non_object_observations_are_rejected(self):
-        for observations in (["not-an-object"], {"a": 1}):
+        for observations in (["not-an-object"], {"a": 1},
+                             [*self.report["observations"], "trailing"]):
             with self.assertRaises(ValueError):
                 self.cohort(report=dict(self.report, observations=observations))
+
+    def test_cli_rejects_malformed_input_cleanly(self):
+        import contextlib
+        import io
+        import tempfile
+        with tempfile.TemporaryDirectory() as directory:
+            report = Path(directory) / "report.json"
+            report.write_text("{not json")
+            bundle = Path(directory) / "bundle.json"
+            bundle.write_text("{}")
+            stderr = io.StringIO()
+            with contextlib.redirect_stderr(stderr):
+                code = g17_evidence.main(["--report", str(report), "--bundle", str(bundle),
+                                          "--public-key", self.public_hex])
+        self.assertEqual(code, 2)
+        self.assertIn("invalid G17 input", stderr.getvalue())
 
     def test_benign_effect_not_confirmed(self):
         report = dict(self.report, checks={})
