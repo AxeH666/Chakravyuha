@@ -652,8 +652,9 @@ working image-pull path. AGENTS.md requires separate owner approval for a daemon
 restart that could affect unrelated workloads.
 
 **Safe to proceed meanwhile:** the G17 component reconciliation uses a historical
-native report at `126562905` whose business-probe sources are byte-identical at
-current `main`; it is clearly labelled and does not close the full gate. Offline
-tests and documentation can continue.
+native report at `126562905` whose eight named business-probe modules are
+byte-identical at current `main` (of their imports, `runtime.py` and
+`credential_inventory.py` differ); it is clearly labelled and does not close the
+full gate. Offline tests and documentation can continue.
 
 **Answer:** pending. No daemon restart was attempted.

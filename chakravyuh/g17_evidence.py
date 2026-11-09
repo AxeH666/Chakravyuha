@@ -76,6 +76,11 @@ def _select(observations, *, method, path, subject, status):
     return None
 
 
+def _hex64(value):
+    return (isinstance(value, str) and len(value) == 64
+            and all(character in "0123456789abcdef" for character in value))
+
+
 def _require_grounding(report):
     """Reject a sparse report before marking grounding fields observed."""
     project = report.get("project")
@@ -84,12 +89,11 @@ def _require_grounding(report):
     initial = report.get("initial_data_hashes")
     if not (isinstance(project, str) and project.strip()):
         raise ValueError("report missing project")
-    if not (isinstance(policy, str) and len(policy) == 64
-            and all(character in "0123456789abcdef" for character in policy)):
+    if not _hex64(policy):
         raise ValueError("report missing policy revision")
-    if not (isinstance(fixtures, dict) and fixtures):
+    if not (isinstance(fixtures, dict) and fixtures and all(_hex64(v) for v in fixtures.values())):
         raise ValueError("report missing fixture digests")
-    if not (isinstance(initial, dict) and initial):
+    if not (isinstance(initial, dict) and initial and all(_hex64(v) for v in initial.values())):
         raise ValueError("report missing initial data hashes")
 
 

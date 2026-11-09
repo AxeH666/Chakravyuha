@@ -74,7 +74,8 @@ evaluator returns `calculation_status: PASS`, `statistics.complete: 4`.
 The local Docker daemon could not pull images during this session
 (`docker pull` and `docker info` hang; no local images remain), so a fresh
 native probe at current `main` could not run. The historical report is a real
-native capture whose business-probe sources are unchanged at current `main`.
+native capture whose eight named business-probe modules are unchanged at current
+`main` (of their imports, `runtime.py` and `credential_inventory.py` differ).
 This is recorded as a bounded environment limitation in `LIMITATIONS.md`; it is
 not a substitute for a fresh run and does not close the full gate.
 

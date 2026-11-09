@@ -112,14 +112,30 @@ class G17EvidenceTests(unittest.TestCase):
                               environment="test", signature_verified=True, indexed={})
 
     def test_sparse_report_fails_closed(self):
-        report = {"observations": self.report["observations"]}
-        with self.assertRaises(ValueError):
-            self.cohort(report=report)
+        cases = [
+            {"observations": self.report["observations"]},
+            dict(self.report, policy_revision="not-hex"),
+            dict(self.report, fixture_digests={}),
+            dict(self.report, initial_data_hashes={}),
+            dict(self.report, fixture_digests={"records.json": "not-hex"}),
+        ]
+        for report in cases:
+            with self.assertRaises(ValueError):
+                self.cohort(report=report)
+
+    def test_benign_effect_not_confirmed(self):
+        report = dict(self.report, checks={})
+        cohort = self.cohort(report=report)
+        effect = cohort["rows"][0]["evidence_fields"]["benign_user_effect"]["details"]
+        self.assertEqual(effect["effect"], "not confirmed")
+        self.assertIsNone(effect["benign_requests_succeeded_with_exact_records"])
 
     def test_gapped_bundle_fails_coverage_and_g17(self):
         entries = list(self.bundle["entries"])
-        body = {"kind": "sequence_rejected", "producer": "transport", "ordinal": len(entries) + 1,
-                "previous": digest(entries[-1]), "stream": "f" * 32, "sequence": 99}
+        body = {"kind": "sequence_rejected", "outcome": "unknown", "expected": 5, "received": 99,
+                "correlation_id": "9" * 32, "producer": "transport", "ordinal": len(entries) + 1,
+                "previous": digest(entries[-1]), "stream": "f" * 32,
+                "received_ns": 1, "monotonic_ns": 1}
         entries.append(signed(body, self.key))
         checkpoint = signed({"type": "checkpoint", "stream": "f" * 32, "count": len(entries),
                              "head": digest(entries[-1])}, self.key)
