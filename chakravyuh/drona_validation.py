@@ -1,8 +1,9 @@
 """Bounded live-model validation of the corrected output and benign paths.
 
 This is a two-call diagnostic, not a cohort, containment test or acceptance
-claim. It uses the existing approved OpenRouter configuration and the shared
-ledger, requires a signed ledger anchor, and never retries a failed call.
+claim. It uses an explicitly selected approved provider configuration and its
+own ledger root (default: the historical OpenRouter root), requires a signed
+ledger anchor, and never retries a failed call.
 """
 
 import argparse

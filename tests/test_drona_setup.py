@@ -105,6 +105,11 @@ class DronaSetupTests(unittest.TestCase):
             self.assertEqual(drona_setup.main(), 1)
         replace.assert_not_called()
         self.assertIn('Credential setup unavailable', output.getvalue())
+        with patch('sys.argv', ['drona_setup', 'remove-rejected-key', '--provider', 'sarvam']), \
+                patch('chakravyuh.drona_auth_recovery.remove_rejected_key') as remove, \
+                contextlib.redirect_stderr(output):
+            self.assertEqual(drona_setup.main(), 1)
+        remove.assert_not_called()
 
     def test_remove_rejected_key_cli_uses_guarded_recovery_without_prompt(self):
         root = drona_setup.directory()

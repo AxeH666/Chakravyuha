@@ -1,6 +1,7 @@
-"""One-shot live exhibition chain under the existing OpenRouter ledger.
+"""One-shot live exhibition chain under an explicitly selected ledger root.
 
-Sequence: seven real layer effects/denials -> bounded signed evidence -> one
+The default root is the historical OpenRouter ledger; `--root` selects a
+provider-specific ignored root. Sequence: seven real layer effects/denials -> bounded signed evidence -> one
 live DRONA assessment -> an evidence-bound recommendation -> the existing
 independent broker -> a separate (fixture) operator signature -> fresh native
 verification of the scoped effect. DRONA and its provider have no approval or

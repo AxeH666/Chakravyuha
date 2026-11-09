@@ -122,7 +122,7 @@ class CohortTests(unittest.TestCase):
         # Swapping the approved configuration after signing must fail closed.
         swapped = dict(config, model='a-different-model')
         with patch.object(ev, 'approved_configuration', lambda r, **kw: swapped):
-            with self.assertRaises(DronaError):
+            with self.assertRaisesRegex(DronaError, 'original approved configuration'):
                 drona_cohort.create(root, previous)
 
     def test_new_cohort_preserves_budget_when_running(self):

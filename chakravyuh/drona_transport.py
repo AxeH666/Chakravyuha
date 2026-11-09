@@ -63,10 +63,11 @@ def configuration(value):
             or ('context_length_exceeded_behavior' in options and options['context_length_exceeded_behavior'] != 'error')
             or ('response_format' in options and options['response_format'] != {'type':'json_object'})):
         raise DronaError('unsupported bounded request options')
-    if value['provider'] == 'sarvam' and options.get('reasoning_effort') != 'none':
+    if value['provider'] == 'sarvam' and (options.get('reasoning_effort') != 'none'
+                                          or 'reasoning' in options):
         # Sarvam's DeepSeek route spends the completion budget on reasoning
         # unless thinking is explicitly disabled; require it in the approved
-        # configuration rather than silently defaulting it.
+        # configuration and reject a conflicting unified reasoning option.
         raise DronaError('Sarvam requires reasoning_effort none')
     if 'cost_policy' in value: drona_cost.validate(value['cost_policy'], value)
     elif value['provider'] != 'local-protocol-fixture' or endpoint.hostname not in {'localhost', '127.0.0.1'}:

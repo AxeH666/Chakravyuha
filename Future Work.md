@@ -1663,12 +1663,17 @@ only assert argument forwarding); (3) provider/endpoint/secret-file
 cross-validation beyond the lowercase-provider and Sarvam-reasoning checks;
 (4) key replacement and rejected-key removal for a non-Fireworks provider
 (these commands now refuse a non-Fireworks provider rather than target the
-wrong key). **Why:** these are provenance and regression-coverage gaps, not
-spend-cap bypasses; the provider migration was independently reviewed with
-these as non-blocking findings. **Affected:** Sarvam live route, G18/G19
-evidence integrity, Exhibition MVP and full V1. **Prerequisites:** preserve the
-OpenRouter ledger (225 attempts, $1.80 reserved) and the new Sarvam root; no
-reset, replay or migration. **Status:** DEFERRED / NON-BLOCKING.
+wrong key). **Why:** these are provenance, credential-binding and
+regression-coverage gaps, not spend-cap bypasses; the provider migration was
+independently reviewed, with one blocking test-coverage finding (fixed) and
+these four as non-blocking residuals. Item (3) is defense-in-depth against a
+copy-paste error sending a key to the wrong endpoint; the config is
+owner-authored and private, so it is non-blocking but should be resolved or
+explicitly accepted before the first paid Sarvam call. **Affected:** Sarvam live
+route, G18/G19 evidence integrity, Exhibition MVP and full V1.
+**Prerequisites:** preserve the OpenRouter ledger (225 attempts, $1.80
+reserved) and the new Sarvam root; no reset, replay or migration.
+**Status:** DEFERRED / NON-BLOCKING.
 
 ## Scoped Exhibition MVP live chain completed; residual G18/G19 — 5 November 2026
 

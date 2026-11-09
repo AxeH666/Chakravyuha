@@ -62,7 +62,36 @@ cd /home/axehe/chakravyuha
 The key is written to `.local/drona/sarvam-api-key` (0600) beneath the 0700
 ignored directory. Never paste it in chat.
 
-Fresh ledger (absolute path; the root must already exist and be private):
+Fresh ledger (absolute path; the root must already exist and be private). The
+root must contain an owner-approved `provider-live-config.json` **before**
+`prepare`; without it `approved_configuration` falls back to the Fireworks
+default and `prepare` fails on the missing Fireworks key. A redacted template
+(no key values; `secret_file` must be absolute and beneath `.local`):
+
+```json
+{
+  "provider": "sarvam",
+  "model": "deepseekv4.1-flash-1017",
+  "endpoint": "https://api.sarvam.ai/v2/chat/completions",
+  "owner_approved": true,
+  "data_policy_approval": "Owner authorized synthetic, redacted evidence to Sarvam AI; USD 2 cap; no real secrets.",
+  "max_calls": 250,
+  "max_input_bytes": 16384,
+  "max_output_tokens": 2048,
+  "deadline_seconds": 30,
+  "secret_file": "/home/axehe/chakravyuha/.local/drona/sarvam-api-key",
+  "request_options": {"reasoning_effort": "none"},
+  "cost_policy": {
+    "limit_nano_usd": 2000000000,
+    "reservation_nano_usd": 8000000,
+    "input_token_ceiling": 32768,
+    "input_nano_usd_per_token": 175,
+    "cached_nano_usd_per_token": 4,
+    "output_nano_usd_per_token": 688,
+    "rate_source": "Sarvam AI DeepSeek V4.1 Flash 1017 pricing fetched 2026-11-09; INR 80/USD conservative conversion; reasoning billed as output"
+  }
+}
+```
 
 ```sh
 mkdir -m 700 -p /home/axehe/chakravyuha/.local/drona/sarvam
@@ -73,9 +102,10 @@ mkdir -m 700 -p /home/axehe/chakravyuha/.local/drona/sarvam
 `prepare` makes no provider call. A paid pilot, cohort, validation or exhibition
 call still needs a fresh explicit owner authorization. The `--root` option is
 available on `drona_evaluation`, `drona_validation` and `exhibition_live`.
-`recover-auth` and `recover-json` now honour `--root`, but key replacement and
-rejected-key removal remain implemented only for the historical Fireworks key
-and refuse another provider.
+`recover-auth` and `recover-json` now honour `--root`, but they remain
+implemented only for the historical Fireworks key and will fail on a Sarvam
+root; key replacement and rejected-key removal also refuse a non-Fireworks
+provider.
 
 ## Live attempt result — 5 November 2026
 

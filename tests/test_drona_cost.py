@@ -100,6 +100,10 @@ class CostTests(unittest.TestCase):
         with self.assertRaises(DronaError):
             configuration(dict(self.config, provider='sarvam',
                                request_options={'reasoning_effort': 'low'}))
+        with self.assertRaises(DronaError):
+            configuration(dict(self.config, provider='sarvam',
+                               request_options={'reasoning_effort': 'none',
+                                                'reasoning': {'effort': 'low'}}))
         approved = configuration(dict(self.config, provider='sarvam',
                                       request_options={'reasoning_effort': 'none'}))
         self.assertEqual(approved['request_options'], {'reasoning_effort': 'none'})
