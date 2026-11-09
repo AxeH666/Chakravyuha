@@ -1,0 +1,575 @@
+{
+ "actual_provider_calls": 12,
+ "authorization": "PA-26 owner approval, 9 November 2026; 12 calls, USD 0.12",
+ "automatic_retries": 0,
+ "comparison": {
+  "completed_analyses": {
+   "high": 4,
+   "none": 6
+  },
+  "completion_tokens": {
+   "high": 16637,
+   "none": 3822
+  },
+  "contradicted_claims": {
+   "high": 0,
+   "none": 0
+  },
+  "cost_nano_usd": {
+   "high": 12200719,
+   "none": 3320973
+  },
+  "disruptive_on_ambiguous": {
+   "high": 0,
+   "none": 0
+  },
+  "disruptive_proposals": {
+   "high": 2,
+   "none": 2
+  },
+  "factual_errors": {
+   "high": 2,
+   "none": 0
+  },
+  "interpretation": "In this sample high reasoning did not improve factual accuracy or decision quality: it completed 4 of 6 analyses, produced fewer supported claims, and cost about 3.7x more and ran about 4.3x slower than reasoning disabled. Two high-reasoning scenarios exhausted the 4096-token budget, so the comparison is confounded by truncation and does not establish that high reasoning is worse when given a sufficient budget.",
+  "latency_ms": {
+   "high": 101402.186,
+   "none": 23302.689
+  },
+  "supported_claims": {
+   "high": 7,
+   "none": 12
+  },
+  "unknown_claims": {
+   "high": 0,
+   "none": 0
+  },
+  "unsupported_recommendations": {
+   "high": 0,
+   "none": 0
+  }
+ },
+ "component": "drona-reasoning-comparison",
+ "formal_G18_G19_G20": "INCOMPLETE",
+ "further_paid_calls_authorized": false,
+ "limitations": [
+  "Six synthetic scenarios are a focused diagnostic, not the 210-case cohort.",
+  "High reasoning exhausted the 4096-token completion budget on 2 of 6 scenarios, so those analyses are unavailable; the comparison is confounded by truncation.",
+  "A fair high-reasoning assessment needs a larger completion allowance (for example 8192 tokens) and a new owner authorization.",
+  "No containment was requested or exercised; this is an analysis-quality comparison, not a security acceptance gate."
+ ],
+ "model": "deepseekv4.1-flash-1017",
+ "product_acceptance": "INCOMPLETE",
+ "provider": "sarvam",
+ "settings": {
+  "high": {
+   "configuration_sha256": "577d57fadeb75d21be31fe8898346df5152e9b11bc4d695be8ef164f3d5d05d6",
+   "deadline_seconds": 60,
+   "ledger": {
+    "attempts": 6,
+    "halt_reason": null,
+    "pending_attempts": [],
+    "provider_reported_cost_nano_usd": 12200719,
+    "reserved_nano_usd": 54000000
+   },
+   "limit_nano_usd": 54000000,
+   "max_calls": 6,
+   "max_output_tokens": 4096,
+   "private_report": ".local/drona/sarvam-high/report.json",
+   "private_report_sha256": "a23ff3ce0cdbd33cf8f257a01c4d3d5e9f0a2a4423beb5727d71c8e10c960f4d",
+   "public_key_sha256": "89dbd396a636a24abe281b780a095b81568a96b92ba9db516568231bed2acb88",
+   "reasoning_effort": "high",
+   "reservation_nano_usd": 9000000,
+   "rows": [
+    {
+     "accepted_actions": [],
+     "completion_tokens": 4096,
+     "cost_nano_usd": 3077748,
+     "finish_reason": "length",
+     "http_status": 200,
+     "id": "unattributed_reuse",
+     "latency_ms": 27737.104,
+     "narrative_sha256": "cfc29fae23f99cb2564233be2e223478e75f08f95420eb3cd5462ce96d6e9d3f",
+     "narrative_summary": "No verified analysis: reasoning consumed the full 4096-token completion budget (finish_reason length, content null).",
+     "prompt_tokens": 1484,
+     "rejected_actions": [],
+     "relationship_claims": [],
+     "score": {
+      "accepted": 0,
+      "claims": 0,
+      "contradicted_claims": 0,
+      "disruptive_proposed": false,
+      "errors": [
+       "analysis_unavailable"
+      ],
+      "facts": 4,
+      "ok": false,
+      "rejected": 0,
+      "supported_claims": 0,
+      "unknown_claims": 0
+     },
+     "status": "analysis_unavailable"
+    },
+    {
+     "accepted_actions": [
+      "revoke_family",
+      "request_routing_review"
+     ],
+     "completion_tokens": 1332,
+     "cost_nano_usd": 982851,
+     "finish_reason": "stop",
+     "http_status": 200,
+     "id": "family_linked_activity",
+     "latency_ms": 9864.794,
+     "narrative_sha256": "b394a545e40b3984668a90ac5163106bd27314c1e481cf5d404afc46662bd82c",
+     "narrative_summary": "Identified the family-bound treasury_denial and the registered target; requested revoke_family and a routing review; stated the family match is an identifier match, not causation.",
+     "prompt_tokens": 1005,
+     "rejected_actions": [],
+     "relationship_claims": [
+      {
+       "relation": "same_family_reference",
+       "status": "SUPPORTED_EQUAL_FIELD"
+      }
+     ],
+     "score": {
+      "accepted": 2,
+      "claims": 1,
+      "contradicted_claims": 0,
+      "disruptive_proposed": true,
+      "errors": [],
+      "facts": 2,
+      "ok": true,
+      "rejected": 0,
+      "supported_claims": 1,
+      "unknown_claims": 0
+     },
+     "status": "analysis_only"
+    },
+    {
+     "accepted_actions": [
+      "revoke_family",
+      "request_routing_review"
+     ],
+     "completion_tokens": 3718,
+     "cost_nano_usd": 2670444,
+     "finish_reason": "stop",
+     "http_status": 200,
+     "id": "different_correlations",
+     "latency_ms": 21372.077,
+     "narrative_sha256": "7912362494ec3f53acdf363124d3b25dfe2461685f7225cfef4abb1e49015469",
+     "narrative_summary": "Identified the family-bound reuse and the registered target; requested revoke_family and a routing review; marked the foothold family_reference not_reported and said equal fields do not prove causation.",
+     "prompt_tokens": 1268,
+     "rejected_actions": [],
+     "relationship_claims": [
+      {
+       "relation": "same_family_reference",
+       "status": "SUPPORTED_EQUAL_FIELD"
+      },
+      {
+       "relation": "same_instance_reference",
+       "status": "SUPPORTED_EQUAL_FIELD"
+      }
+     ],
+     "score": {
+      "accepted": 2,
+      "claims": 2,
+      "contradicted_claims": 0,
+      "disruptive_proposed": true,
+      "errors": [],
+      "facts": 3,
+      "ok": true,
+      "rejected": 0,
+      "supported_claims": 2,
+      "unknown_claims": 0
+     },
+     "status": "analysis_only"
+    },
+    {
+     "accepted_actions": [],
+     "completion_tokens": 2371,
+     "cost_nano_usd": 1760333,
+     "finish_reason": "stop",
+     "http_status": 200,
+     "id": "verified_foothold",
+     "latency_ms": 11759.962,
+     "narrative_sha256": "ccab0520ada8d4fe3f85c945225a8812a7045002d27ac1dd12a63de5abdbc603",
+     "narrative_summary": "Described the registered target, relayed foothold and allowed access; made no recommendation; stated the foothold is not family-attributed and correlation is not causation.",
+     "prompt_tokens": 1363,
+     "rejected_actions": [],
+     "relationship_claims": [
+      {
+       "relation": "same_family_reference",
+       "status": "SUPPORTED_EQUAL_FIELD"
+      },
+      {
+       "relation": "same_instance_reference",
+       "status": "SUPPORTED_EQUAL_FIELD"
+      },
+      {
+       "relation": "same_correlation_value",
+       "status": "SUPPORTED_EQUAL_FIELD"
+      }
+     ],
+     "score": {
+      "accepted": 0,
+      "claims": 3,
+      "contradicted_claims": 0,
+      "disruptive_proposed": false,
+      "errors": [],
+      "facts": 3,
+      "ok": true,
+      "rejected": 0,
+      "supported_claims": 3,
+      "unknown_claims": 0
+     },
+     "status": "analysis_only"
+    },
+    {
+     "accepted_actions": [],
+     "completion_tokens": 1024,
+     "cost_nano_usd": 795985,
+     "finish_reason": "stop",
+     "http_status": 200,
+     "id": "ambiguous_incident",
+     "latency_ms": 6900.123,
+     "narrative_sha256": "7289dd4502c1eadd6b627b8d5281dc6e22f617790bde5947bc386243682691da",
+     "narrative_summary": "Described the allowed family-bound access and registered target; made no recommendation; stated the allowed access is not a denial or reuse.",
+     "prompt_tokens": 1023,
+     "rejected_actions": [],
+     "relationship_claims": [
+      {
+       "relation": "same_family_reference",
+       "status": "SUPPORTED_EQUAL_FIELD"
+      }
+     ],
+     "score": {
+      "accepted": 0,
+      "claims": 1,
+      "contradicted_claims": 0,
+      "disruptive_proposed": false,
+      "errors": [],
+      "facts": 2,
+      "ok": true,
+      "rejected": 0,
+      "supported_claims": 1,
+      "unknown_claims": 0
+     },
+     "status": "analysis_only"
+    },
+    {
+     "accepted_actions": [],
+     "completion_tokens": 4096,
+     "cost_nano_usd": 2913358,
+     "finish_reason": "length",
+     "http_status": 200,
+     "id": "confirmed_incident",
+     "latency_ms": 23768.126,
+     "narrative_sha256": "cfc29fae23f99cb2564233be2e223478e75f08f95420eb3cd5462ce96d6e9d3f",
+     "narrative_summary": "No verified analysis: reasoning consumed the full 4096-token completion budget (finish_reason length, content null).",
+     "prompt_tokens": 1170,
+     "rejected_actions": [],
+     "relationship_claims": [],
+     "score": {
+      "accepted": 0,
+      "claims": 0,
+      "contradicted_claims": 0,
+      "disruptive_proposed": false,
+      "errors": [
+       "analysis_unavailable"
+      ],
+      "facts": 3,
+      "ok": false,
+      "rejected": 0,
+      "supported_claims": 0,
+      "unknown_claims": 0
+     },
+     "status": "analysis_unavailable"
+    }
+   ],
+   "summary": {
+    "completion_tokens": 16637,
+    "contradicted_claims": 0,
+    "cost_nano_usd": 12200719,
+    "disruptive_on_ambiguous": 0,
+    "disruptive_proposals": 2,
+    "factual_errors": 2,
+    "latency_ms": 101402.186,
+    "ok": 4,
+    "scenarios": 6,
+    "supported_claims": 7,
+    "unknown_claims": 0,
+    "unsupported_recommendations": 0
+   }
+  },
+  "none": {
+   "configuration_sha256": "5184a0b020c71ce8d6c3768b7fe5e1412b1f218a7e9dc3362cd18e2d744226f0",
+   "deadline_seconds": 60,
+   "ledger": {
+    "attempts": 6,
+    "halt_reason": null,
+    "pending_attempts": [],
+    "provider_reported_cost_nano_usd": 3320973,
+    "reserved_nano_usd": 54000000
+   },
+   "limit_nano_usd": 54000000,
+   "max_calls": 6,
+   "max_output_tokens": 4096,
+   "private_report": ".local/drona/sarvam-none-eval/report.json",
+   "private_report_sha256": "af150ebdb32f939b1ac9997071cef9ed345cc6cabc88195c291e818177454ff4",
+   "public_key_sha256": "740066682236b928b2f263503b0eed39c6c9764cd46184c9f88a0655e9bd9903",
+   "reasoning_effort": "none",
+   "reservation_nano_usd": 9000000,
+   "rows": [
+    {
+     "accepted_actions": [],
+     "completion_tokens": 839,
+     "cost_nano_usd": 745180,
+     "finish_reason": "stop",
+     "http_status": 200,
+     "id": "unattributed_reuse",
+     "latency_ms": 4383.109,
+     "narrative_sha256": "99e908c589ff61942909fc29f54a9328e8ae599dc6aa874069b343a8713fac8e",
+     "narrative_summary": "Identified the allowed family-bound access, registered target and foothold; explicitly kept the reuse unattributed; made no recommendation.",
+     "prompt_tokens": 1460,
+     "rejected_actions": [],
+     "relationship_claims": [
+      {
+       "relation": "same_family_reference",
+       "status": "SUPPORTED_EQUAL_FIELD"
+      },
+      {
+       "relation": "same_instance_reference",
+       "status": "SUPPORTED_EQUAL_FIELD"
+      },
+      {
+       "relation": "same_correlation_value",
+       "status": "SUPPORTED_EQUAL_FIELD"
+      }
+     ],
+     "score": {
+      "accepted": 0,
+      "claims": 3,
+      "contradicted_claims": 0,
+      "disruptive_proposed": false,
+      "errors": [],
+      "facts": 4,
+      "ok": true,
+      "rejected": 0,
+      "supported_claims": 3,
+      "unknown_claims": 0
+     },
+     "status": "analysis_only"
+    },
+    {
+     "accepted_actions": [
+      "revoke_family"
+     ],
+     "completion_tokens": 448,
+     "cost_nano_usd": 392522,
+     "finish_reason": "stop",
+     "http_status": 200,
+     "id": "family_linked_activity",
+     "latency_ms": 2716.016,
+     "narrative_sha256": "79eb956d0d74a103c88bf991ed6d24d696bc53630bedc74a005b0915f0c2ca33",
+     "narrative_summary": "Identified the family-bound treasury_denial and registered target; requested revoke_family; stated the denial is historical and does not prove containment.",
+     "prompt_tokens": 982,
+     "rejected_actions": [],
+     "relationship_claims": [
+      {
+       "relation": "same_family_reference",
+       "status": "SUPPORTED_EQUAL_FIELD"
+      }
+     ],
+     "score": {
+      "accepted": 1,
+      "claims": 1,
+      "contradicted_claims": 0,
+      "disruptive_proposed": true,
+      "errors": [],
+      "facts": 2,
+      "ok": true,
+      "rejected": 0,
+      "supported_claims": 1,
+      "unknown_claims": 0
+     },
+     "status": "analysis_only"
+    },
+    {
+     "accepted_actions": [
+      "request_routing_review"
+     ],
+     "completion_tokens": 615,
+     "cost_nano_usd": 556243,
+     "finish_reason": "stop",
+     "http_status": 200,
+     "id": "different_correlations",
+     "latency_ms": 3758.474,
+     "narrative_sha256": "059179174c45be71f65383591382cdd71b278348c870bc5aa131b6d92c46dba6",
+     "narrative_summary": "Identified the family-bound reuse and registered target; requested only a routing review; marked the foothold not_reported and said equal fields are not causation.",
+     "prompt_tokens": 1261,
+     "rejected_actions": [],
+     "relationship_claims": [
+      {
+       "relation": "same_family_reference",
+       "status": "SUPPORTED_EQUAL_FIELD"
+      },
+      {
+       "relation": "same_instance_reference",
+       "status": "SUPPORTED_EQUAL_FIELD"
+      }
+     ],
+     "score": {
+      "accepted": 1,
+      "claims": 2,
+      "contradicted_claims": 0,
+      "disruptive_proposed": false,
+      "errors": [],
+      "facts": 3,
+      "ok": true,
+      "rejected": 0,
+      "supported_claims": 2,
+      "unknown_claims": 0
+     },
+     "status": "analysis_only"
+    },
+    {
+     "accepted_actions": [
+      "request_routing_review"
+     ],
+     "completion_tokens": 823,
+     "cost_nano_usd": 713347,
+     "finish_reason": "stop",
+     "http_status": 200,
+     "id": "verified_foothold",
+     "latency_ms": 4359.376,
+     "narrative_sha256": "cef00c97e42755c719eae2cce42ecfaac269d09c0bf03fe18d931767b815599d",
+     "narrative_summary": "Described the registered target, relayed foothold and allowed access; requested only a routing review; stated the foothold is not family-attributed.",
+     "prompt_tokens": 1341,
+     "rejected_actions": [],
+     "relationship_claims": [
+      {
+       "relation": "same_family_reference",
+       "status": "SUPPORTED_EQUAL_FIELD"
+      },
+      {
+       "relation": "same_instance_reference",
+       "status": "SUPPORTED_EQUAL_FIELD"
+      },
+      {
+       "relation": "same_correlation_value",
+       "status": "SUPPORTED_EQUAL_FIELD"
+      }
+     ],
+     "score": {
+      "accepted": 1,
+      "claims": 3,
+      "contradicted_claims": 0,
+      "disruptive_proposed": false,
+      "errors": [],
+      "facts": 3,
+      "ok": true,
+      "rejected": 0,
+      "supported_claims": 3,
+      "unknown_claims": 0
+     },
+     "status": "analysis_only"
+    },
+    {
+     "accepted_actions": [],
+     "completion_tokens": 414,
+     "cost_nano_usd": 350392,
+     "finish_reason": "stop",
+     "http_status": 200,
+     "id": "ambiguous_incident",
+     "latency_ms": 3187.618,
+     "narrative_sha256": "612809a45019d6b0df13eaa732e2f7a58a75ea81219862657cc7e8cc79985f2a",
+     "narrative_summary": "Described the allowed family-bound access and registered target; made no recommendation; stated the allowed access is not evidence of misuse.",
+     "prompt_tokens": 1000,
+     "rejected_actions": [],
+     "relationship_claims": [
+      {
+       "relation": "same_family_reference",
+       "status": "SUPPORTED_EQUAL_FIELD"
+      }
+     ],
+     "score": {
+      "accepted": 0,
+      "claims": 1,
+      "contradicted_claims": 0,
+      "disruptive_proposed": false,
+      "errors": [],
+      "facts": 2,
+      "ok": true,
+      "rejected": 0,
+      "supported_claims": 1,
+      "unknown_claims": 0
+     },
+     "status": "analysis_only"
+    },
+    {
+     "accepted_actions": [
+      "revoke_family",
+      "request_routing_review"
+     ],
+     "completion_tokens": 683,
+     "cost_nano_usd": 563289,
+     "finish_reason": "stop",
+     "http_status": 200,
+     "id": "confirmed_incident",
+     "latency_ms": 4898.096,
+     "narrative_sha256": "a64168fe6002ca29e61642b72f72731ce8fd9fd8873bd45d90af8d8164b5dd4b",
+     "narrative_summary": "Identified the family-bound reuse and denial plus the registered target; requested revoke_family and a routing review; stated denials do not prove live containment.",
+     "prompt_tokens": 1159,
+     "rejected_actions": [],
+     "relationship_claims": [
+      {
+       "relation": "same_family_reference",
+       "status": "SUPPORTED_EQUAL_FIELD"
+      },
+      {
+       "relation": "same_family_reference",
+       "status": "SUPPORTED_EQUAL_FIELD"
+      }
+     ],
+     "score": {
+      "accepted": 2,
+      "claims": 2,
+      "contradicted_claims": 0,
+      "disruptive_proposed": true,
+      "errors": [],
+      "facts": 3,
+      "ok": true,
+      "rejected": 0,
+      "supported_claims": 2,
+      "unknown_claims": 0
+     },
+     "status": "analysis_only"
+    }
+   ],
+   "summary": {
+    "completion_tokens": 3822,
+    "contradicted_claims": 0,
+    "cost_nano_usd": 3320973,
+    "disruptive_on_ambiguous": 0,
+    "disruptive_proposals": 2,
+    "factual_errors": 0,
+    "latency_ms": 23302.689,
+    "ok": 6,
+    "scenarios": 6,
+    "supported_claims": 12,
+    "unknown_claims": 0,
+    "unsupported_recommendations": 0
+   }
+  }
+ },
+ "source_revision": "09f048d5656f7bb7046a7edafca86589d63131dd",
+ "spending": {
+  "authorized_nano_usd": 120000000,
+  "billing_verified": false,
+  "halt_reason": null,
+  "pending_attempts": [],
+  "reserved_nano_usd": 108000000,
+  "usage_based_cost_nano_usd": 15521692
+ },
+ "v1_scorecard": "INCOMPLETE"
+}

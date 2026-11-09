@@ -1,0 +1,46 @@
+# PR #89 self-review — DRONA high-vs-none live comparison evidence
+
+**Author:** implementing agent. **Date:** 9 November 2026. **Scope:** the
+redacted evidence and records for the PA-26 live comparison at source
+`09f048d`. No code changed.
+
+This is the author's self-review, not independent review.
+
+## What was run
+
+- 12 paid Sarvam calls: six fixed scenarios under `reasoning_effort: high` and
+  six under `none`, each with a fresh ledger and signed report.
+- Both runs used 4096 completion tokens, a 60 s deadline, a $0.009 reservation
+  and a $0.054 limit; the existing Sarvam config, fingerprint, ledger and
+  attempt-217 evidence were untouched.
+- No retry; two high-reasoning scenarios returned `finish_reason: length` and
+  are retained as `analysis_unavailable`.
+
+## Checks
+
+1. **Signed reports verify** with their public keys; `source_unchanged: True`
+   for both runs.
+2. **Ledgers:** 6 attempts each, $0.054 reserved each, no halt, no pending
+   attempt.
+3. **Redaction:** the published evidence contains no raw family, instance,
+   correlation or principal value and no API key. It contains only aliases,
+   evidence hashes, report/config hashes and summaries.
+4. **Spending:** 12 calls, $0.108 reserved, $0.015522 usage-based, within the
+   $0.12 authorization.
+5. **Honest result:** high reasoning completed 4/6, produced fewer supported
+   claims and was slower/costlier; the 4096-token truncation is stated as a
+   confound, not hidden.
+6. **Acceptance:** formal G18/G19/G20 and full V1 remain INCOMPLETE; no
+   containment was requested or exercised.
+
+## Known limits
+
+- Six synthetic scenarios are a diagnostic, not the 210-case cohort.
+- The high-reasoning result is confounded by the 4096-token budget; a fair
+  high-budget run needs new owner authorization.
+- Billing is provider-reported, not independently verified.
+
+## Verdict
+
+No blocking self-review finding. Ready for independent review at the pushed
+head.

@@ -137,7 +137,9 @@ the same repository account.
 
 - [Sarvam exhibition attempt 217](evidence/exhibition-sarvam-attempt-217-2026-11-09.json): one live call on the attribution-corrected source; model marked the reuse unattributed, made only a routing review, and its three relationship claims were supported; no containment, INCOMPLETE.
 
-- [drona-reasoning-evaluation.md](drona-reasoning-evaluation.md): attempt-217 reasoning setting, Sarvam documented reasoning/token accounting, bounded high-effort configuration, fixed six-scenario scoring, offline checks and the unapproved 12-call live comparison.
+- [drona-reasoning-evaluation.md](drona-reasoning-evaluation.md): attempt-217 reasoning setting, Sarvam documented reasoning/token accounting, bounded high-effort configuration, fixed six-scenario scoring, offline checks and the executed 12-call high-vs-none comparison.
+
+- [DRONA reasoning comparison evidence](evidence/drona-reasoning-comparison-2026-11-09.json): redacted 12-call high/none results, config/report hashes, ledger snapshots, spending and the truncation limitation; formal G18/G19/G20 remain INCOMPLETE.
 
 - `desktop-port-helper-headroom.md`: measured startup correction for two temporary
   validation helpers, retained failed runs, three actual bootstraps, distinct
