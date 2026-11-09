@@ -434,25 +434,28 @@ class CommittedEvidenceTests(unittest.TestCase):
         """The V1 artifact binds the exact revision it ran, not a moving tree.
 
         V2 extends the V1 sibling (`runtime/adv_business.py`,
-        `runtime/AdvBusiness.Dockerfile`), the driver and `.dockerignore`. The
-        retained V1 artifact must keep binding its recorded source, so those
-        declared files are checked against the recorded revision and every other
-        input is additionally required to match the working tree.
+        `runtime/AdvBusiness.Dockerfile`), the driver and `.dockerignore`. Later
+        reviewed PRs also changed `chakravyuh/runtime.py` (runtime startup and
+        secret-log handling). The retained V1 artifact must keep binding its
+        recorded source, so those declared files are checked against the
+        recorded revision and every other input is additionally required to
+        match the working tree.
         """
         import hashlib
         import subprocess
         value = verify(self.artifact, self.public)
         revision = value["source_revision"]
-        extended_by_v2 = {"runtime/adv_business.py", "runtime/adv_driver.py",
-                          "runtime/AdvBusiness.Dockerfile", ".dockerignore"}
+        extended_by_later = {"runtime/adv_business.py", "runtime/adv_driver.py",
+                             "runtime/AdvBusiness.Dockerfile", ".dockerignore",
+                             "chakravyuh/runtime.py"}
         for relative, digest in value["source_inputs"].items():
             blob = subprocess.run(["git", "-C", str(ROOT), "show", f"{revision}:{relative}"],
                                   capture_output=True, check=True).stdout
             self.assertEqual(hashlib.sha256(blob).hexdigest(), digest, relative)
-            if relative not in extended_by_v2:
+            if relative not in extended_by_later:
                 self.assertEqual(hashlib.sha256((ROOT / relative).read_bytes()).hexdigest(),
                                  digest, relative)
-        self.assertTrue(extended_by_v2 <= set(value["source_inputs"]))
+        self.assertTrue(extended_by_later <= set(value["source_inputs"]))
 
     def test_signing_key_file_matches_artifact_claim(self):
         value = verify(self.artifact, self.public)
