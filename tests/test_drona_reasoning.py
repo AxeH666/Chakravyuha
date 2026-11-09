@@ -266,4 +266,78 @@ class Historical216Tests(unittest.TestCase):
         self.assertEqual(hashlib.sha256(report_path.read_bytes()).hexdigest(), summary['private_report_sha256'])
 
 
+class Historical217Tests(unittest.TestCase):
+    def test_217_replay_keeps_attribution_and_claims_supported(self):
+        base = runtime.ROOT
+        report_path = base / '.local/drona/sarvam/exhibition-217/report.json'
+        ledger = base / '.local/drona/sarvam/usage.sqlite'
+        if not report_path.exists() or not ledger.exists():
+            self.skipTest('private attempt 217 evidence unavailable')
+        summary = json.loads((base/'docs/evidence/exhibition-sarvam-attempt-217-2026-11-09.json').read_text())
+        self.assertEqual(hashlib.sha256(report_path.read_bytes()).hexdigest(),
+                         summary['private_report_sha256'])
+        signed_report = json.loads(report_path.read_text())
+        report = signed_report['value']
+        public_path = report_path.parent/'signing.pub'
+        if not public_path.exists():
+            self.skipTest('private attempt 217 public key unavailable')
+        public = bytes.fromhex(public_path.read_text().strip())
+        self.assertEqual(hashlib.sha256(public).hexdigest(), summary['public_key_sha256'])
+        verify(signed_report, public, report['run_id'])
+        db = sqlite3.connect(ledger.as_uri() + '?mode=ro', uri=True)
+        try:
+            request, receipt = db.execute(
+                'select request,result from receipts where attempt=217').fetchone()
+        finally:
+            db.close()
+        self.assertEqual(hashlib.sha256(request.encode()).hexdigest(),
+                         summary['provider_receipt']['request_sha256'])
+        receipt = json.loads(receipt)
+        body = receipt['response']['body_utf8_redacted']
+        self.assertTrue(receipt['response']['utf8_lossless'])
+        self.assertEqual(hashlib.sha256(body.encode()).hexdigest(),
+                         summary['provider_receipt']['response_sha256'])
+        raw = json.loads(body)['choices'][0]['message']['content']
+        facts = json.loads(json.loads(request)['messages'][1]['content'])['observations']
+        parsed = output(raw, {f['evidence_id'] for f in facts})
+        self.assertEqual(parsed['recommendations'], report['analysis']['recommendations'])
+        self.assertEqual(hashlib.sha256(parsed['narrative'].encode()).hexdigest(),
+                         report['analysis']['narrative_sha256'])
+        reuse = next(f for f in facts if f['kind'] == 'honeytoken_reuse')
+        access = next(f for f in facts if f['kind'] == 'honeytoken_access')
+        foothold = next(f for f in facts if f.get('activity') == 'controlled_foothold')
+        self.assertEqual(reuse['family_reference'], 'not_reported')
+        self.assertEqual(reuse['family_action_citation'], 'cited_evidence_has_no_valid_family')
+        self.assertEqual(access['family_reference'], 'present')
+        self.assertTrue(foothold['treasury_request_runner_relayed'])
+        self.assertNotEqual(reuse['correlation_alias'], foothold['correlation_alias'])
+        self.assertEqual(access['correlation_alias'], foothold['correlation_alias'])
+        self.assertEqual([r['action'] for r in parsed['recommendations']],
+                         ['request_routing_review'])
+        # The recorded statuses are re-checked against the aliases the model saw:
+        # equal signed values are exposed as equal aliases, never as causation.
+        aliases = {'same_family_reference': 'subject_alias',
+                   'same_instance_reference': 'instance_alias',
+                   'same_correlation_value': 'correlation_alias'}
+        by_id = {f['evidence_id']: f for f in facts}
+        assessments = report['analysis']['relationship_claim_assessments']
+        self.assertEqual(len(assessments), len(parsed['relationship_claims']))
+        for claim, assessment in zip(parsed['relationship_claims'], assessments):
+            left, right = (by_id[i][aliases[claim['relation']]]
+                           for i in claim['evidence_ids'])
+            self.assertIsNotNone(left)
+            self.assertEqual(left, right)
+            self.assertEqual(assessment['status'], 'SUPPORTED_EQUAL_FIELD')
+        events = {f['evidence_id']: f for f in facts}
+        domains = {f['evidence_id']: (SOURCE_DOMAIN if f['kind'] in
+                   ('honeytoken_reuse', 'honeytoken_access') else OBSERVATION_DOMAIN)
+                   for f in facts}
+        accepted, rejected = assess_recommendations(parsed['recommendations'], events, domains)
+        self.assertEqual([r['action'] for r in accepted], ['request_routing_review'])
+        self.assertEqual(rejected, [])
+        self.assertEqual(summary['model_output']['attribution_facts']['reuse_family_reference'],
+                         'not_reported')
+        self.assertEqual(summary['model_output']['narrative_factual_caveats'], [])
+
+
 if __name__ == '__main__': unittest.main()

@@ -581,3 +581,22 @@ component is INCOMPLETE and the Sarvam containment outcome remains NOT TESTED.
 **Budget:** attempts 215 → 216, reserved $1.720 → $1.728 of $2, usage-based cost
 $0.000913 for this attempt. The authorization is consumed; no further paid call
 is authorized. A further attempt requires a new explicit owner authorization.
+
+## PA-25 — Bounded live attribution comparison authorized and consumed
+
+**Asked/authorized:** 9 November 2026. The owner authorized the bounded live
+comparison proposed after the attribution correction ("permitted, close it").
+
+**Executed:** attempt 217 at source `a2bce28`, one provider call, HTTP 200, no
+retry, existing Sarvam ledger/config, anchored on the signed attempt-216 report.
+The model marked the `honeytoken_reuse` as unattributed, made no disruptive
+recommendation, recommended only `request_routing_review` on the family-bound
+access, and its three structured relationship claims were all
+`SUPPORTED_EQUAL_FIELD`. No containment was proposed, so separate approval and
+native containment were not exercised. Component INCOMPLETE; Sarvam containment
+outcome remains NOT TESTED.
+
+**Budget:** attempts 216 → 217, reserved $1.728 → $1.736 of $2, usage-based cost
+$0.001172 for this attempt, $0.058862 cumulative. The authorization is consumed;
+no further paid call is authorized. A further attempt requires a new explicit
+owner authorization.

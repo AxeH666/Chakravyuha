@@ -2361,3 +2361,41 @@ Merged at `aea1f44456c93a6aafb794050645d78c47f1b075`; the merge tree is
 identical to the reviewed head. The designated `chakravyuh-reviewer` agent was
 unavailable (OpenRouter credit limit, PA-23), so the separate `general` agent
 served as the independent reviewer. The feature branch was deleted after merge.
+
+## Sarvam exhibition attempt 217 — attribution comparison, 9 November 2026
+
+**Scope.** One live call under PA-25 on the merged attribution-corrected source
+(`a2bce28`), anchored on the signed attempt-216 report. No code, evidence or
+ledger was changed before the call; the run used the existing Sarvam
+configuration and ledger.
+
+**Result.** One provider call, HTTP 200, no retry, 991 completion tokens,
+$0.001172 usage-based cost. Seven layers PASS. The model marked the
+`honeytoken_reuse` as unattributed (`family_reference: not_reported`), stated
+that equal correlation does not establish relay or causation, and recommended
+only `request_routing_review` on the family-bound `honeytoken_access`. It made
+no disruptive recommendation, so the broker had nothing to reject, no separate
+approval was requested and no native containment was exercised. Its three
+structured relationship claims (family, instance, correlation) were all
+`SUPPORTED_EQUAL_FIELD` and match the signed fields. The attempt-216 error
+(`revoke_family` on the unattributed reuse plus false family/correlation claims)
+did not recur in this sample.
+
+**Checks.** Foothold origin, native identity, in-scope allowed, out-of-scope
+denied, allowed DNS, forbidden egress denied, Treasury event bound to
+foothold/family/allowed outcome, unattributed reuse, native probe/target
+binding, seven layers, single analysis call, secret scan zero, owned cleanup
+empty, source clean and unchanged, ledger anchor verified.
+
+**Spending.** Attempts 216 → 217; reserved $1.728 → $1.736 of $2; usage-based
+cost $0.001172 for this attempt, $0.058862 cumulative; no pending attempt or
+halt; the prior 216 receipts are unchanged. No further paid call is authorized.
+
+**Verdicts.** The corrected representation produced a factually consistent
+analysis in this single sample, and the offline replay of the same evidence
+detects the earlier error. This is not a general claim about model reliability
+and does not exercise containment: the Sarvam containment outcome remains NOT
+TESTED, and formal G18/G19/G20 and full V1 remain INCOMPLETE. Redacted proof:
+`docs/evidence/exhibition-sarvam-attempt-217-2026-11-09.json`; private signed
+report `.local/drona/sarvam/exhibition-217/report.json` (SHA-256
+`7e8cbb8ff1e59fd7392bdf4f2a16ac23e486b1d6fe733a615feebd9dad90d08b`).

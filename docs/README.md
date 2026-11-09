@@ -135,6 +135,8 @@ the same repository account.
 
 - [Sarvam exhibition attempt 216](evidence/exhibition-sarvam-attempt-216-2026-11-09.json): one live call on the foothold-origin source; model recommended revoke_family on unattributed reuse (broker rejected) and routing review; no containment, INCOMPLETE.
 
+- [Sarvam exhibition attempt 217](evidence/exhibition-sarvam-attempt-217-2026-11-09.json): one live call on the attribution-corrected source; model marked the reuse unattributed, made only a routing review, and its three relationship claims were supported; no containment, INCOMPLETE.
+
 - `desktop-port-helper-headroom.md`: measured startup correction for two temporary
   validation helpers, retained failed runs, three actual bootstraps, distinct
   artifact/pressure/trap native cohorts and unchanged security limits.
