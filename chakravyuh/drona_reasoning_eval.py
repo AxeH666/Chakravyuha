@@ -324,7 +324,8 @@ def main():
             public = Ed25519PublicKey.from_public_bytes(
                 bytes.fromhex(Path(args.public_key).read_text().strip()))
             value = evaluation.signed_read(Path(args.report).absolute(), public)
-        except (OSError, ValueError, InvalidSignature, runtime.RuntimeFailure) as error:
+        except (OSError, ValueError, TypeError, RecursionError,
+                InvalidSignature, runtime.RuntimeFailure) as error:
             parser.error('invalid report or public key: ' + type(error).__name__)
         print(canonical(value).decode())
         return 0
@@ -333,7 +334,7 @@ def main():
     try:
         result = run(args.config, args.ledger, offline=args.offline,
                      report_path=args.report, public_key_path=args.public_key)
-    except (DronaError, OSError) as error:
+    except (DronaError, OSError, runtime.RuntimeFailure) as error:
         parser.error(str(error))
     print(canonical(result).decode())
 

@@ -219,6 +219,15 @@ class HarnessTests(unittest.TestCase):
                            report_path=report, public_key_path=public)
         self.assertFalse(public.exists())
 
+    def test_existing_report_is_refused_before_a_ledger_is_created(self):
+        report = self.root / 'report.json'
+        report.write_text('existing')
+        ledger = self.root / 'usage.sqlite'
+        with self.assertRaises(DronaError):
+            evaluation.run(self.config, ledger, report_path=report,
+                           public_key_path=self.root / 'signing.pub')
+        self.assertFalse(ledger.exists())
+
     def test_report_directory_must_be_private(self):
         shared = self.root / 'shared'
         shared.mkdir()
@@ -239,11 +248,20 @@ class HarnessTests(unittest.TestCase):
         bad.write_text('zz\n')
         other = self.root / 'other.pub'
         other.write_text('00' * 32 + '\n')
+        null_report = self.root / 'null.json'
+        null_report.write_text('null')
+        scalar_report = self.root / 'scalar.json'
+        scalar_report.write_text('5')
+        deep_report = self.root / 'deep.json'
+        deep_report.write_text('[' * 2000 + ']' * 2000)
         cases = (
             ['--report', str(self.root / 'missing.json'), '--public-key', str(public)],
             ['--report', str(report), '--public-key', str(self.root / 'missing.pub')],
             ['--report', str(report), '--public-key', str(bad)],
             ['--report', str(report), '--public-key', str(other)],
+            ['--report', str(null_report), '--public-key', str(public)],
+            ['--report', str(scalar_report), '--public-key', str(public)],
+            ['--report', str(deep_report), '--public-key', str(public)],
         )
         for argv in cases:
             with self.subTest(argv=argv):
