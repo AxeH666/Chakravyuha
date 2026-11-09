@@ -386,6 +386,7 @@ class CommittedEvidenceTests(unittest.TestCase):
             if relative not in extended_by_later:
                 self.assertEqual(hashlib.sha256((ROOT / relative).read_bytes()).hexdigest(),
                                  digest, f"{relative} (current tree)")
+        self.assertTrue(extended_by_later <= set(value["source_inputs"]))
 
     def test_committed_artifact_contains_no_local_paths_or_capabilities(self):
         text = self.artifact.read_text()

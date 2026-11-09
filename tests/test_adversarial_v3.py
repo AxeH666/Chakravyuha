@@ -385,6 +385,7 @@ class CommittedArtifactTests(unittest.TestCase):
             if relative not in extended_by_later:
                 self.assertEqual(hashlib.sha256((ROOT / relative).read_bytes()).hexdigest(),
                                  digest, f"{relative} (current tree)")
+        self.assertTrue(extended_by_later <= set(value["source_inputs"]))
 
     def test_artifact_and_docs_publish_no_secret_or_local_path(self):
         text = self.artifact.read_text()
