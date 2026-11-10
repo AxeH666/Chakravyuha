@@ -175,6 +175,7 @@ class ReasoningTests(unittest.TestCase):
 
 class BrokerIntegrationTests(unittest.TestCase):
     def test_attributable_denial_is_eligible_but_still_requires_approval(self):
+        (runtime.ROOT / '.local').mkdir(mode=0o700, exist_ok=True)
         with tempfile.TemporaryDirectory(dir=runtime.ROOT / '.local') as directory:
             source, operator, broker_key = (Ed25519PrivateKey.generate() for _ in range(3))
             family = 'a' * 32

@@ -2560,5 +2560,10 @@ production acceptance work or public publishing. The closure plan is
 commands, evidence map and candidate disposition. Docker-free recorded replay
 verifies committed native signatures and labels the unsigned live-provider
 summary separately. Initial focused tests: 76 PASS, including original private
-attempt-216/217 replays. Native rehearsal and final independent review pending.
+attempt-216/217 replays. Fresh native/offline rehearsal at `2bb19aa`: 23/23 PASS, same-workload stop,
+immediate sibling 200, protected access 403, zero paid calls and exact owned
+cleanup verified. Additional boundary suite 42/42 PASS (overlapping scope).
+Clean-clone replay passed; one test setup assumption was corrected with its
+initial failure retained. Final independent review pending; verdict and exact
+pushed head will be recorded on the closure PR before merge.
 Owner chose no license grant; PA-28 records the answer.

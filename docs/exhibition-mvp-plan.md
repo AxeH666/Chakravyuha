@@ -1,6 +1,7 @@
 # Seven-Layer Exhibition MVP — four-PR execution plan
 
-**Status:** active working plan. **Does not change** `CHAKRAVYUH_Final_Product_Spec_v1.0.md`,
+**Status:** historical four-PR implementation plan; all four components merged.
+Current release closure is recorded in [the release report](exhibition-release-report.md). **Does not change** `CHAKRAVYUH_Final_Product_Spec_v1.0.md`,
 `CHAKRAVYUH_Spec_Lock_and_Decision_Log_v1.0.md` or the
 `CHAKRAVYUH_Execution_Amendment_v1.1.md`. The original V1 acceptance scorecard
 (`docs/performance/v1-acceptance-report.md`) stays separate and remains

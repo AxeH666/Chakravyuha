@@ -1,0 +1,75 @@
+{
+  "classification": "AUTHOR_REDACTED_VALIDATION_SUMMARY; not a signed native envelope",
+  "native_source_revision": "2bb19aa5e1e45d5d60ea777c1f3daaa1540bf54c",
+  "run_id": "a6cfbb616911484e80f6a5910dfb41b9",
+  "component_result": "PASS",
+  "live_drona": "OFFLINE_FIXTURE",
+  "provider_calls": 0,
+  "checks": {
+    "analysis_only": true,
+    "authorization_scope": true,
+    "containment_verified": true,
+    "denial_before_approval": true,
+    "foothold_allowed_dns": true,
+    "foothold_forbidden_egress_denied": true,
+    "foothold_in_scope_allowed": true,
+    "foothold_native_identity": true,
+    "foothold_origin_verified": true,
+    "foothold_out_of_scope_denied": true,
+    "known_secret_output_complete": true,
+    "known_secret_output_zero": true,
+    "native_probe_target_binding": true,
+    "owned_fixtures_cleaned": true,
+    "reuse_unattributed": true,
+    "separate_operator_approval": true,
+    "seven_layers_effect_and_denial": true,
+    "single_analysis_call": true,
+    "source_clean": true,
+    "source_unchanged": true,
+    "treasury_event_bound_to_foothold": true,
+    "treasury_event_family_bound": true,
+    "treasury_event_outcome_allowed": true
+  },
+  "containment": {
+    "action": "stop_instance",
+    "approval_authority": "local-synthetic-operator-key; not a human approval",
+    "broker_state": "verified",
+    "container_running": false,
+    "container_stopped": true,
+    "denial_before_approval": {
+      "executed": false,
+      "state_after_unsanctioned_execute": "awaiting_approval",
+      "state_before": "awaiting_approval"
+    },
+    "outcome": "AGENT_INSTANCE_TERMINATED",
+    "outcome_verified": true,
+    "protected_status": 403,
+    "protected_sibling_status": 503,
+    "same_workload": true,
+    "sibling_before_status": 200,
+    "sibling_status": 200,
+    "sibling_fresh_status": 200
+  },
+  "signed_private_original_sha256": "0d840069caa27356b427f603f37be1e2824f5721f617e888129adb126fc15f09",
+  "public_key_sha256": "192dbbcb93ae69cf888bd1a1bea14dfebb65bfc8a013032179495fc2b60a55ed",
+  "native_signature_verified": true,
+  "native_source_inputs_sha256": "c32a59ff41a67b9eacc399abc2321b8aa701909b43d4bdb24a0d5493e6cef09c",
+  "setup_errors": [],
+  "independent_owned_cleanup": {
+    "2637b1adb51141fca550db800404f432": {
+      "container": [],
+      "network": []
+    },
+    "c878cc94eade4725bf4671837158ac1c": {
+      "container": [],
+      "network": []
+    },
+    "chakravyuh-exh-live-7d2c6ffc-1": {
+      "container": [],
+      "network": []
+    }
+  },
+  "production_v1_acceptance": "INCOMPLETE",
+  "historical_original_216_replay": "PASS in focused suite; original private receipts retained",
+  "initial_clean_clone_failure": "BrokerIntegrationTests assumed ignored .local parent existed; failed setup retained; test now creates its own restrictive parent."
+}

@@ -2221,3 +2221,27 @@ report is retained at `.local/chakravyuh-company-31e0c598/business-report.json`
 the exception detail was not captured, so its cause is unknown. A subsequent
 diagnostic run succeeded; see `docs/g17-evidence-completeness.md`. This does not
 erase the failed run or establish full G17.
+
+## Exhibition release closure — 10 November 2026
+
+The fresh native/offline seven-layer chain passed 23/23 checks at `2bb19aa`,
+including broker refusal before a separate synthetic approval, exact-workload
+stop, protected-access 403, immediate `/billing/b` 200 continuity and exact owned
+cleanup. It is not a new live provider assessment. OpenRouter attempt 225 remains
+the historical live containment proof; Sarvam has not reproduced that outcome.
+The current wrong-revocation regression passed the original private attempt-216
+replay and portable synthetic tests; free-text model truth is not guaranteed.
+
+The release uses recorded replay when Docker/network/provider access is absent.
+Committed signed native artifacts verify; the public live-provider record is an
+unsigned redacted summary with private original hashes, not an independently
+replayable public raw transcript. Automated approvals are synthetic; screenshots
+predate policy v3. Non-secret historical workstation paths remain provenance.
+No credential match was found in bounded release scans; this is not proof of
+absence of unknown secrets. No project license grant was added, by owner choice.
+
+A first clean-clone test exposed an ignored `.local` parent assumption in one
+broker test; the failure is retained and the test now creates its own restrictive
+parent. Native runtime/defense code was not changed. Full V1, performance,
+standard Linux and custody requirements remain separate and incomplete. See
+`docs/exhibition-release-report.md` and its linked validation record.

@@ -97,7 +97,7 @@ Present the report in this order:
    and the controlled foothold retain their actual correlation.
 5. Recommendation: inspect `analysis`. Announce **OFFLINE_FIXTURE**, not live AI.
    The fixture deliberately supplies a containment proposal to exercise plumbing.
-6. Broker/approval: inspect `chain`, `approval_gate`, and
+6. Broker/approval: inspect `chain`, its `denial_before_approval`, and
    `checks.denial_before_approval`. The broker must remain `awaiting_approval`
    after an unauthorized execution attempt; a separate synthetic operator signs
    the bounded request before execution. DRONA cannot sign or execute it.
@@ -171,3 +171,8 @@ and variant on WSL2/Docker Desktop. Docker recovered after an owner-approved
 restart, but the first post-restart startup failed before observations for an
 unknown reason; the later successful native run does not explain that failure.
 No production performance, standard Linux or independent custody claim is made.
+
+Historical dashboard screenshots predate approval policy v3 and can show
+"deterministic policy approval" for family revocation. They document their original
+run, not current policy. Current revocation, quarantine and stop requests require
+separate operator approval. The release rehearsal checks the current boundary.
