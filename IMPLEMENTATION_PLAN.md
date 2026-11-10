@@ -2550,3 +2550,15 @@ storage. Component documentation: `docs/g17-evidence-completeness.md`.
 **Verdicts.** G17 **COMPONENT PASS (4/4 covered actions)**; full all-test G17
 remains **NOT TESTED**. Product acceptance remains **INCOMPLETE**. No other gate
 status changed.
+
+## Exhibition release closure — 10 November 2026
+
+Owner-authorized bounded closure from `9668bb8` (PR #92), on one focused branch
+`release/exhibition-mvp-closure`. No new defenses, provider calls/model changes,
+production acceptance work or public publishing. The closure plan is
+`docs/exhibition-closure-plan.md`; walkthrough/release report own the public
+commands, evidence map and candidate disposition. Docker-free recorded replay
+verifies committed native signatures and labels the unsigned live-provider
+summary separately. Initial focused tests: 76 PASS, including original private
+attempt-216/217 replays. Native rehearsal and final independent review pending.
+Owner chose no license grant; PA-28 records the answer.
