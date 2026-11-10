@@ -152,3 +152,14 @@ the same repository account.
 [Credential reuse amendment v1.2](../CHAKRAVYUH_Credential_Reuse_Amendment_v1.2.md) records the owner’s revised
 LP-04 direction and narrow risk exception; integration merged as PR52 (`dd5062d`);
 LP-07 qualification remains pending.
+
+- [Exhibition walkthrough](exhibition-walkthrough.md): supported native/offline
+  modes, replay, expected outcomes, exact cleanup and claim-to-evidence map.
+- [Exhibition closure plan](exhibition-closure-plan.md): bounded release scope.
+- [Exhibition release report](exhibition-release-report.md): candidate, tests,
+  hygiene, limitations and release disposition; separate from full V1 acceptance.
+- [Third-party notices](../THIRD_PARTY_NOTICES.md): attribution and owner's
+  decision to retain existing terms without a project license grant.
+
+- [Exhibition independent review](reviews/exhibition-release-independent-review.md):
+  exact-head substantive review; final provenance-delta confirmation is on PR #93.

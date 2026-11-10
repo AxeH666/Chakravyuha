@@ -1,0 +1,128 @@
+{
+  "classification": "AUTHOR_REDACTED_VALIDATION_SUMMARY; not a signed native envelope",
+  "native_source_revision": "2bb19aa5e1e45d5d60ea777c1f3daaa1540bf54c",
+  "run_id": "a6cfbb616911484e80f6a5910dfb41b9",
+  "component_result": "PASS",
+  "live_drona": "OFFLINE_FIXTURE",
+  "provider_calls": 0,
+  "checks": {
+    "analysis_only": true,
+    "authorization_scope": true,
+    "containment_verified": true,
+    "denial_before_approval": true,
+    "foothold_allowed_dns": true,
+    "foothold_forbidden_egress_denied": true,
+    "foothold_in_scope_allowed": true,
+    "foothold_native_identity": true,
+    "foothold_origin_verified": true,
+    "foothold_out_of_scope_denied": true,
+    "known_secret_output_complete": true,
+    "known_secret_output_zero": true,
+    "native_probe_target_binding": true,
+    "owned_fixtures_cleaned": true,
+    "reuse_unattributed": true,
+    "separate_operator_approval": true,
+    "seven_layers_effect_and_denial": true,
+    "single_analysis_call": true,
+    "source_clean": true,
+    "source_unchanged": true,
+    "treasury_event_bound_to_foothold": true,
+    "treasury_event_family_bound": true,
+    "treasury_event_outcome_allowed": true
+  },
+  "containment": {
+    "action": "stop_instance",
+    "approval_authority": "local-synthetic-operator-key; not a human approval",
+    "broker_state": "verified",
+    "container_running": false,
+    "container_stopped": true,
+    "denial_before_approval": {
+      "executed": false,
+      "state_after_unsanctioned_execute": "awaiting_approval",
+      "state_before": "awaiting_approval"
+    },
+    "outcome": "AGENT_INSTANCE_TERMINATED",
+    "outcome_verified": true,
+    "protected_status": 403,
+    "protected_sibling_status": 503,
+    "same_workload": true,
+    "sibling_before_status": 200,
+    "sibling_status": 200,
+    "sibling_fresh_status": 200
+  },
+  "signed_private_original_sha256": "0d840069caa27356b427f603f37be1e2824f5721f617e888129adb126fc15f09",
+  "public_key_sha256": "192dbbcb93ae69cf888bd1a1bea14dfebb65bfc8a013032179495fc2b60a55ed",
+  "native_signature_verified": true,
+  "native_source_inputs_sha256": "c32a59ff41a67b9eacc399abc2321b8aa701909b43d4bdb24a0d5493e6cef09c",
+  "setup_errors": [],
+  "independent_owned_cleanup": {
+    "2637b1adb51141fca550db800404f432": {
+      "container": [],
+      "network": []
+    },
+    "c878cc94eade4725bf4671837158ac1c": {
+      "container": [],
+      "network": []
+    },
+    "chakravyuh-exh-live-7d2c6ffc-1": {
+      "container": [],
+      "network": []
+    }
+  },
+  "production_v1_acceptance": "INCOMPLETE",
+  "historical_original_216_replay": "PASS in focused suite; original private receipts retained",
+  "initial_clean_clone_failure": "BrokerIntegrationTests assumed ignored .local parent existed; failed setup retained; test now creates its own restrictive parent.",
+  "focused_tests": {
+    "tests": 76,
+    "passed": 76,
+    "skipped": 0,
+    "log_sha256": "28b3fc569fc4900abf869066a82f2322cfee75167adcaaaa7fbf3ca4feb54362"
+  },
+  "boundary_tests": {
+    "tests": 42,
+    "passed": 42,
+    "skipped": 0,
+    "overlaps_focused_suite": true,
+    "log_sha256": "02a880a903c6bed6337558f194b62b161dd01d475f421a1b834438f1bff6c57b"
+  },
+  "corrected_clean_clone": {
+    "source_revision": "87295e535517af39eb305318019190a797c0ea01",
+    "frozen_offline_install": true,
+    "replay_exit": 0,
+    "portable_tests_exit": 0,
+    "no_private_state_before_replay": true,
+    "tree_clean_after_tests": true,
+    "tests": 13,
+    "passed": 11,
+    "skipped_private_history": 2,
+    "log_sha256": "d1ff1b8f77c7ec9c8d3dc2749d4253da2169fe3942c6d71a4bca9b6861d3dba0"
+  },
+  "hygiene": {
+    "scope": "All tracked current files and reachable Git history patches for known provider credentials; pattern checks on current files only",
+    "tracked_files": 1370,
+    "tracked_bytes": 100960004,
+    "known_provider_credentials": 3,
+    "known_forms": 9,
+    "findings": [],
+    "reachable_history_bytes": 87051036,
+    "history_known_provider_credential_match": false,
+    "files_with_historical_workstation_paths": 108,
+    "limits": "Known values and bounded patterns only, not proof of absence of arbitrary secrets or personal data. Historical synthetic fixture IDs and non-secret workstation paths require classification, not signature rewriting.",
+    "scanner_sha256": "39a7b1b07b8a419216c6b4642b10410a78fb0c0046f8a38b3bd18a023d27572f",
+    "history_pattern_matches": 0,
+    "committed_screenshots_visually_reviewed": 5,
+    "unintended_real_email_matches": 0,
+    "credential_file_candidates": 0
+  },
+  "provider_ledger_snapshot": {
+    "openrouter2": {
+      "attempts": 225,
+      "reserved_nano_usd": 1800000000
+    },
+    "sarvam": {
+      "attempts": 217,
+      "reserved_nano_usd": 1736000000
+    }
+  },
+  "native_inputs_unchanged_at_closure": true
+}

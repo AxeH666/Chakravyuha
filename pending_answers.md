@@ -659,3 +659,16 @@ full gate. Offline tests and documentation can continue.
 
 **Answer:** Approved by the owner on 10 November 2026 (local date). Docker
 Desktop was restarted; see the follow-up in `LIMITATIONS.md`.
+
+## PA-28 — Exhibition release closure and project licensing, 10 November 2026
+
+**Answer:** The owner authorized bounded Exhibition MVP closure from main through
+PR #92: minimal orchestration/presentation, focused tests, independent review,
+merge/cleanup and a clean release candidate. No new paid calls, provider/model/
+reasoning changes, public publishing or external expenditure. Full production
+V1/G17–G20/custody/Linux/performance work is separate.
+
+Asked about the missing project license, the owner answered: **"Keep existing
+terms; disclose no license grant"**. No license or legal terms are added.
+Public visibility remains a later owner-approved action. Reproduction and
+attribution documentation can proceed safely under this decision.

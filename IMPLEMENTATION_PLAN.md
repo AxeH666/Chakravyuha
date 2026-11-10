@@ -2550,3 +2550,25 @@ storage. Component documentation: `docs/g17-evidence-completeness.md`.
 **Verdicts.** G17 **COMPONENT PASS (4/4 covered actions)**; full all-test G17
 remains **NOT TESTED**. Product acceptance remains **INCOMPLETE**. No other gate
 status changed.
+
+## Exhibition release closure — 10 November 2026
+
+Owner-authorized bounded closure from `9668bb8` (PR #92), on one focused branch
+`release/exhibition-mvp-closure`. No new defenses, provider calls/model changes,
+production acceptance work or public publishing. The closure plan is
+`docs/exhibition-closure-plan.md`; walkthrough/release report own the public
+commands, evidence map and candidate disposition. Docker-free recorded replay
+verifies committed native signatures and labels the unsigned live-provider
+summary separately. Initial focused tests: 76 PASS, including original private
+attempt-216/217 replays. Fresh native/offline rehearsal at `2bb19aa`: 23/23 PASS, same-workload stop,
+immediate sibling 200, protected access 403, zero paid calls and exact owned
+cleanup verified. Additional boundary suite 42/42 PASS (overlapping scope).
+Clean-clone replay passed; one test setup assumption was corrected with its
+initial failure retained. Corrected clean clone: 11 PASS / 2 private-only skips, clean tree.
+Self-review: `docs/reviews/exhibition-release-self-review.md`.
+Independent review PASS at `078a920a6d9ae525e84a2c691ec6c7338404167f`
+by separate Codex reviewer agent `/root/release_review`, no blocking findings;
+record: `docs/reviews/exhibition-release-independent-review.md`. Final-head
+confirmation of the documentation-only review/provenance delta and merge/cleanup
+are recorded on [PR #93](https://github.com/AxeH666/Chakravyuha/pull/93).
+Owner chose no license grant; PA-28 records the answer.

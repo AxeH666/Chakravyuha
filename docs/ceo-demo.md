@@ -63,7 +63,9 @@ into the dashboard approval dialog, verify the registered intent and execute.
 `AGENT_INSTANCE_TERMINATED` requires the owned instance actually stopped.
 `INTRUSION_NEUTRALIZED` means the remote process remains alive but protected access
 was revoked. A denied/unknown/expired outcome must stay visible; do not narrate it
-as success. Live-provider calls are disabled pending PA-01, not simulated as live.
+as success. This interactive flow uses local/offline analysis. The separate historical OpenRouter
+chain passed with synthetic approval; Sarvam has not reproduced that containment.
+No new paid call is authorized by this runbook.
 
 Disposable reset uses the same authenticated API, archives first and targets the
 registered instance only. It does not renew credentials or restore old routes:

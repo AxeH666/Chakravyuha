@@ -1905,3 +1905,22 @@ dedicated tests; (e) a non-bool benign-work check value is treated as truthy.
 **Why:** all fail closed or are test-strength gaps; the reviewer rated them
 non-blocking and recommended tracking them as follow-up hardening. **Status:**
 DEFERRED (non-blocking).
+
+## Exhibition release boundaries — 10 November 2026
+
+**DEFERRED (separate production-readiness scope):** complete G17/G18/G19/G20,
+performance optimization/full G16, standard-Linux qualification (PR25), independent
+custody/storage (PRs03/09), backup recovery/tamper qualification and full dashboard
+telemetry. Existing detailed items/history above remain authoritative. These are
+necessary for full locked V1 claims and need their existing environments/cohorts;
+they do not prevent an honestly replayed Exhibition MVP. No gate is removed.
+
+**NOT TESTED:** Sarvam reproduction of OpenRouter's containment outcome. Relevant
+exhibitions are incomplete; no new paid call/model experiment is authorized here.
+Prerequisite: separately approved usage and an actual evidence-bound native chain,
+if the owner later requests it. The release uses historical OpenRouter proof.
+
+**DEFERRED (publication action):** public repository visibility/tag/release until
+explicit owner approval. Candidate has no project license grant by owner choice.
+Any later upstream binary/image distribution requires review of its exact notices;
+this source/evidence release does not distribute those binaries.
