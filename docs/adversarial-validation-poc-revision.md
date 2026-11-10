@@ -1,5 +1,13 @@
 # Proposed PoC validation revision after V3
 
+> **Reading this historical record:** Dated status, prerequisites and results below
+> describe their original scope and point in time. Later evidence includes a
+> scoped live OpenRouter exhibition and a separate native offline rehearsal;
+> full V1 acceptance remains incomplete. Earlier scorecards and gate counts
+> apply to their stated source and date. See the [current project overview](project-overview.md)
+> and [exhibition release report](exhibition-release-report.md). Historical failures and
+> untested requirements are retained; this note does not upgrade any gate.
+
 **Status: APPROVED for P1–P3 execution by the owner.** 31 October 2026. Planning base: `main` at `b683480`. This revises the remaining V4–V10 work in [the approved adversarial validation plan](adversarial-validation-plan.md); it does not change the locked specification, its thresholds, the V0 contract or any R7 result. The revised P1–P3 PoC verdict is separate from completion of the original V0–V10 contract and from locked V1 production acceptance: a reduced-scope PoC PASS establishes neither. Recheck the base, source, fixtures and evidence before execution. No new external tools, live provider calls or publication are authorized by this plan.
 
 ## Evidence already available
