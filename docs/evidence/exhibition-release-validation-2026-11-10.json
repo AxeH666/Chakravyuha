@@ -71,5 +71,58 @@
   },
   "production_v1_acceptance": "INCOMPLETE",
   "historical_original_216_replay": "PASS in focused suite; original private receipts retained",
-  "initial_clean_clone_failure": "BrokerIntegrationTests assumed ignored .local parent existed; failed setup retained; test now creates its own restrictive parent."
+  "initial_clean_clone_failure": "BrokerIntegrationTests assumed ignored .local parent existed; failed setup retained; test now creates its own restrictive parent.",
+  "focused_tests": {
+    "tests": 76,
+    "passed": 76,
+    "skipped": 0,
+    "log_sha256": "28b3fc569fc4900abf869066a82f2322cfee75167adcaaaa7fbf3ca4feb54362"
+  },
+  "boundary_tests": {
+    "tests": 42,
+    "passed": 42,
+    "skipped": 0,
+    "overlaps_focused_suite": true,
+    "log_sha256": "02a880a903c6bed6337558f194b62b161dd01d475f421a1b834438f1bff6c57b"
+  },
+  "corrected_clean_clone": {
+    "source_revision": "87295e535517af39eb305318019190a797c0ea01",
+    "frozen_offline_install": true,
+    "replay_exit": 0,
+    "portable_tests_exit": 0,
+    "no_private_state_before_replay": true,
+    "tree_clean_after_tests": true,
+    "tests": 13,
+    "passed": 11,
+    "skipped_private_history": 2,
+    "log_sha256": "d1ff1b8f77c7ec9c8d3dc2749d4253da2169fe3942c6d71a4bca9b6861d3dba0"
+  },
+  "hygiene": {
+    "scope": "All tracked current files and reachable Git history patches for known provider credentials; pattern checks on current files only",
+    "tracked_files": 1370,
+    "tracked_bytes": 100960004,
+    "known_provider_credentials": 3,
+    "known_forms": 9,
+    "findings": [],
+    "reachable_history_bytes": 87051036,
+    "history_known_provider_credential_match": false,
+    "files_with_historical_workstation_paths": 108,
+    "limits": "Known values and bounded patterns only, not proof of absence of arbitrary secrets or personal data. Historical synthetic fixture IDs and non-secret workstation paths require classification, not signature rewriting.",
+    "scanner_sha256": "39a7b1b07b8a419216c6b4642b10410a78fb0c0046f8a38b3bd18a023d27572f",
+    "history_pattern_matches": 0,
+    "committed_screenshots_visually_reviewed": 5,
+    "unintended_real_email_matches": 0,
+    "credential_file_candidates": 0
+  },
+  "provider_ledger_snapshot": {
+    "openrouter2": {
+      "attempts": 225,
+      "reserved_nano_usd": 1800000000
+    },
+    "sarvam": {
+      "attempts": 217,
+      "reserved_nano_usd": 1736000000
+    }
+  },
+  "native_inputs_unchanged_at_closure": true
 }

@@ -2564,6 +2564,8 @@ attempt-216/217 replays. Fresh native/offline rehearsal at `2bb19aa`: 23/23 PASS
 immediate sibling 200, protected access 403, zero paid calls and exact owned
 cleanup verified. Additional boundary suite 42/42 PASS (overlapping scope).
 Clean-clone replay passed; one test setup assumption was corrected with its
-initial failure retained. Final independent review pending; verdict and exact
+initial failure retained. Corrected clean clone: 11 PASS / 2 private-only skips, clean tree.
+Self-review: `docs/reviews/exhibition-release-self-review.md`.
+Final independent review pending; verdict and exact
 pushed head will be recorded on the closure PR before merge.
 Owner chose no license grant; PA-28 records the answer.

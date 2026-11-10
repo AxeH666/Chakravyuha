@@ -109,8 +109,8 @@ A separate clean clone installed the frozen environment using `uv sync --frozen
 --offline` from the existing package cache and replayed without private state.
 Its first 13-test portable run retained one error: a broker test assumed ignored
 `.local/` existed (two expected private-history skips). The test now creates its
-own restrictive parent. Corrected clean-clone results are recorded in the
-validation record; private historical tests remain explicitly skipped there.
+own restrictive parent. The corrected run passed 11 runnable tests with two expected private-history
+skips (13 total), and the clone stayed clean; results are in the validation record; private historical tests remain explicitly skipped there.
 No failed run was relabeled or deleted.
 
 ## Remaining limitations
