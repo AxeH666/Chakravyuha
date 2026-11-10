@@ -1,5 +1,13 @@
 # DRONA Fireworks activation — 26 October 2026
 
+> **Reading this historical record:** Dated status, prerequisites and results below
+> describe their original scope and point in time. Later evidence includes a
+> scoped live OpenRouter exhibition and a separate native offline rehearsal;
+> full V1 acceptance remains incomplete. Earlier scorecards and gate counts
+> apply to their stated source and date. See the [current project overview](project-overview.md)
+> and [exhibition release report](exhibition-release-report.md). Historical failures and
+> untested requirements are retained; this note does not upgrade any gate.
+
 Owner-selected initial candidate: Fireworks GLM-5.3 Flash. Public documentation
 was checked on 26 October 2026 (Asia/Kolkata); account access and live compatibility
 remain NOT TESTED. This document is not an approval to spend or transmit data.

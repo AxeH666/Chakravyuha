@@ -1,3 +1,11 @@
+> **Reading this historical record:** Dated status, prerequisites and results below
+> describe their original scope and point in time. Later evidence includes a
+> scoped live OpenRouter exhibition and a separate native offline rehearsal;
+> full V1 acceptance remains incomplete. Earlier scorecards and gate counts
+> apply to their stated source and date. See the [current project overview](docs/project-overview.md)
+> and [exhibition release report](docs/exhibition-release-report.md). Historical failures and
+> untested requirements are retained; this note does not upgrade any gate.
+
 R7 final local qualification — **IN PROGRESS / ACCEPTANCE INCOMPLETE**. At
 `1265629`: all **15/15** signed A–T/BO probe groups PASS and all 36 IDs executed
 (33 component-PASS; H/R/BO-DRONA-COMPROMISED live-model NOT TESTED); session
@@ -2572,3 +2580,20 @@ record: `docs/reviews/exhibition-release-independent-review.md`. Final-head
 confirmation of the documentation-only review/provenance delta and merge/cleanup
 are recorded on [PR #93](https://github.com/AxeH666/Chakravyuha/pull/93).
 Owner chose no license grant; PA-28 records the answer.
+
+
+## Project overview and repository consistency sweep — 10 November 2026
+
+A documentation-only sweep inventories the tracked repository, checks local
+Markdown targets and JSON parseability, compiles the Python trees and reconciles
+current exhibition claims against dated acceptance, adversarial and provider
+records. It adds a plain-language investor/project overview, retains the original
+locked documents and evidence, and labels older status snapshots so they are not
+confused with later results. See `docs/project-consistency-sweep.md` and
+`docs/project-overview.md`. The 29 pre-existing PR37 review transcript links
+remain unchanged to preserve reviewer text; an index provides working source
+links and `Future Work.md` records the disposition. Full V1 remains INCOMPLETE;
+no paid calls, production deployments or changes to product controls were made.
+
+Author self-review, final independent review and merge disposition are recorded
+on the corresponding PR, with exact reviewed head and scoped evidence.

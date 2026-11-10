@@ -1,5 +1,13 @@
 # DRONA OpenRouter live assessment — authorization and key entry
 
+> **Reading this historical record:** Dated status, prerequisites and results below
+> describe their original scope and point in time. Later evidence includes a
+> scoped live OpenRouter exhibition and a separate native offline rehearsal;
+> full V1 acceptance remains incomplete. Earlier scorecards and gate counts
+> apply to their stated source and date. See the [current project overview](project-overview.md)
+> and [exhibition release report](exhibition-release-report.md). Historical failures and
+> untested requirements are retained; this note does not upgrade any gate.
+
 **Owner decision (4 November 2026):** OpenRouter DeepSeek V4.1 Flash 1017,
 maximum USD 2, no separate owner call-count limit. Synthetic, redacted evidence
 only. The key must arrive through the ignored local secret mechanism and must

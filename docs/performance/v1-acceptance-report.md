@@ -1,5 +1,13 @@
 # CHAKRAVYUH V1 acceptance report — 29 October 2026
 
+> **Reading this historical record:** Dated status, prerequisites and results below
+> describe their original scope and point in time. Later evidence includes a
+> scoped live OpenRouter exhibition and a separate native offline rehearsal;
+> full V1 acceptance remains incomplete. Earlier scorecards and gate counts
+> apply to their stated source and date. See the [current project overview](../project-overview.md)
+> and [exhibition release report](../exhibition-release-report.md). Historical failures and
+> untested requirements are retained; this note does not upgrade any gate.
+
 **Verdict: LOCAL DEMONSTRATION STRONG; V1 ACCEPTANCE INCOMPLETE.** At final
 local source `126562905a669515611ac3e64270899abf9a4afa`, the signed A–T/BO
 catalogue was executed (15/15 probe groups; 36/36 IDs) with 33 component-PASS

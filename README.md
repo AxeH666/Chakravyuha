@@ -11,6 +11,9 @@ separate approval before disruption.
 INCOMPLETE.** This is a controlled PoC, not a production security platform,
 certification, or claim that breaches are impossible.
 
+For an accessible introduction to the project, its evidence and commercial
+unknowns, read the [plain-language project overview](docs/project-overview.md).
+
 ## Start here
 
 Python 3.12+ and [uv](https://docs.astral.sh/uv/) are required. From a checkout:

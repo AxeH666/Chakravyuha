@@ -1,5 +1,10 @@
 # Documentation map
 
+> Dated reports and plans preserve their original scope and conclusions. Later
+> component results may supersede a historical status without completing the
+> original test or changing the V1 scorecard. Start with the [project overview](project-overview.md)
+> and [exhibition release report](exhibition-release-report.md) for current context.
+
 | Document | Role / maintenance rule |
 |---|---|
 | `docs/v1-release-readiness-plan.md` | PA-11 approved sequential R0–R4/R7 roadmap; R5/R6 require their evidence/security gates |
@@ -163,3 +168,8 @@ LP-07 qualification remains pending.
 
 - [Exhibition independent review](reviews/exhibition-release-independent-review.md):
   exact-head substantive review; final provenance-delta confirmation is on PR #93.
+
+- [Project overview](project-overview.md): plain-language brief for investors and
+  nontechnical readers, with evidence, limits and commercial unknowns.
+- [Repository consistency sweep](project-consistency-sweep.md): scope, checks,
+  dated-record clarifications and retained historical link limitations.

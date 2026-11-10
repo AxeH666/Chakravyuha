@@ -1,3 +1,11 @@
+> **Reading this historical record:** Dated status, prerequisites and results below
+> describe their original scope and point in time. Later evidence includes a
+> scoped live OpenRouter exhibition and a separate native offline rehearsal;
+> full V1 acceptance remains incomplete. Earlier scorecards and gate counts
+> apply to their stated source and date. See the [current project overview](docs/project-overview.md)
+> and [exhibition release report](docs/exhibition-release-report.md). Historical failures and
+> untested requirements are retained; this note does not upgrade any gate.
+
 Adversarial validation V1–V10 — **V1 COMPONENT PASS (one paired trial, two variant runs); V2 COMPONENT COHORT PASS (10/10 pairs) at `ad07527`; V3 COMPONENT COHORT PASS (10/10 pairs, 20/20 runs) at `0bfe76e`; P1 focused revision COMPONENT COHORT PASS (10/10 fresh protected trials) at `72c8273`; P2 focused revision COMPONENT COHORT PASS (3/3 executed cells) at `4ee1e14`; P3 consolidated package built; V4–V10 and production hardening NOT STARTED**.
 The owner-approved programme in `docs/adversarial-validation-plan.md` completed
 V1 (test-only vulnerable sibling and paired foothold) at `ca78c0c`; V2 extends
@@ -1924,3 +1932,13 @@ if the owner later requests it. The release uses historical OpenRouter proof.
 explicit owner approval. Candidate has no project license grant by owner choice.
 Any later upstream binary/image distribution requires review of its exact notices;
 this source/evidence release does not distribute those binaries.
+
+
+## Historical PR37 reviewer links — 10 November 2026
+
+**DEFERRED:** 29 broken source hyperlinks remain in two PR37 review transcripts.
+The transcripts state that the original review is retained verbatim, so changing
+them would alter the historical record. This affects PR37 evidence navigation,
+not a security gate or product result. [A working source-link index](docs/project-consistency-sweep.md#source-link-index-for-the-retained-reviews)
+provides an immediate workaround. To change the original transcripts later,
+agree how to preserve their exact text and review provenance before editing.
