@@ -4,7 +4,7 @@
 Date: 10 November 2026 (Asia/Kolkata). Full production V1 acceptance remains
 **INCOMPLETE**. Publication is not authorized and the repository remains private.
 Merge readiness additionally requires the frozen-head independent review recorded
-on the closure PR; a technical validation pass alone is not permission to merge.
+on [PR #93](https://github.com/AxeH666/Chakravyuha/pull/93); a technical validation pass alone is not permission to merge.
 
 ## What the MVP does and proves
 
@@ -171,7 +171,7 @@ binary images or provider models. A binary/image redistribution is outside scope
 
 Suggested tag: **`v0.1.0-exhibition-rc1`**. No tag, release, deployment, visibility
 change or upload is performed. The release candidate is the clean merged main
-commit of the single exhibition-closure PR; its exact SHA and frozen-head
+commit of [PR #93](https://github.com/AxeH666/Chakravyuha/pull/93); its exact SHA and frozen-head
 independent review are recorded on that PR and in the delivery message. Locate
 it after merge using `git log -1 --format=%H main`. This avoids embedding an
 impossible self-referential commit hash in this report.
@@ -181,3 +181,12 @@ hygiene before merge. Review comments are a separate AI reviewer using the same
 repository account, not a separate human/GitHub identity. The source stays frozen
 through review. After merge, remove the merged feature branch and confirm clean
 local/remote main. Public publishing remains the owner's separate decision.
+
+Substantive independent review: **PASS** at
+`078a920a6d9ae525e84a2c691ec6c7338404167f`, separate Codex reviewer agent,
+no blocking findings. [Review record](reviews/exhibition-release-independent-review.md).
+Final-head confirmation of this documentation-only provenance update and exact
+merge candidate SHA are retained on PR #93 before merge. The reviewer independently
+repeated 76 focused and 42 overlapping boundary tests and verified all 49 native
+input hashes. The final 1,371-file hygiene scan found zero matches; the earlier
+1,370-file committed scan snapshot is preserved as such.

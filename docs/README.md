@@ -160,3 +160,6 @@ LP-07 qualification remains pending.
   hygiene, limitations and release disposition; separate from full V1 acceptance.
 - [Third-party notices](../THIRD_PARTY_NOTICES.md): attribution and owner's
   decision to retain existing terms without a project license grant.
+
+- [Exhibition independent review](reviews/exhibition-release-independent-review.md):
+  exact-head substantive review; final provenance-delta confirmation is on PR #93.
