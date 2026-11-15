@@ -1969,3 +1969,15 @@ Prerequisite: a separate detection scope if the owner wants it.
 labelled offline fixture with zero paid calls. A live-provider variant needs the
 existing provider/model/endpoint, redacted-data handling and usage-budget
 approval. Affected requirement: live DRONA acceptance remains NOT TESTED.
+
+## Pre-existing adversarial V1 plan-binding failure — 15 November 2026
+
+**FAILED (pre-existing, not caused by the third-party integration).**
+`tests/test_adversarial_v1.py::test_committed_artifact_binds_contract_and_plan`
+fails on `main` at `ad5970c`: the signed V1 artifact records
+`plan_sha256 = 79c0aa32…`, but `docs/adversarial-validation-plan.md` was later
+changed by `533c5cb` and now hashes to `0cb33465…`. The artifact itself must not
+change. Affected requirement: V1 adversarial artifact binding. Prerequisite: a
+decision on whether the test should verify the plan blob at the recorded
+revision (like the source-inputs test) or declare the plan as later-extended;
+then a focused test-only correction. Not fixed here to keep this PR scoped.

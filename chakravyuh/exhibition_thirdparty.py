@@ -109,7 +109,12 @@ def _sibling_call(manifest, credential):
 
 
 def _foothold_observation(key, record, foothold):
-    """Signed bounded native foothold facts; no nonce, address or token."""
+    """Signed bounded native foothold facts; no address or token.
+
+    The foothold nonce is carried as the correlation so the signed observation
+    and the signed Treasury event can be tied together; it is a random value the
+    probe generated, not a credential.
+    """
     value = {"kind": "audit_record", "outcome": "verified",
              "activity": "controlled_foothold",
              "instance": record["container_id"],

@@ -436,10 +436,11 @@ class CommittedEvidenceTests(unittest.TestCase):
         V2 extends the V1 sibling (`runtime/adv_business.py`,
         `runtime/AdvBusiness.Dockerfile`), the driver and `.dockerignore`. Later
         reviewed PRs also changed `chakravyuh/runtime.py` (runtime startup and
-        secret-log handling). The retained V1 artifact must keep binding its
-        recorded source, so those declared files are checked against the
-        recorded revision and every other input is additionally required to
-        match the working tree.
+        secret-log handling) and `chakravyuh/business_lab.py` (third-party
+        Compose overlay ordering and readiness). The retained V1 artifact must
+        keep binding its recorded source, so those declared files are checked
+        against the recorded revision and every other input is additionally
+        required to match the working tree.
         """
         import hashlib
         import subprocess
@@ -447,7 +448,7 @@ class CommittedEvidenceTests(unittest.TestCase):
         revision = value["source_revision"]
         extended_by_later = {"runtime/adv_business.py", "runtime/adv_driver.py",
                              "runtime/AdvBusiness.Dockerfile", ".dockerignore",
-                             "chakravyuh/runtime.py"}
+                             "chakravyuh/runtime.py", "chakravyuh/business_lab.py"}
         for relative, digest in value["source_inputs"].items():
             blob = subprocess.run(["git", "-C", str(ROOT), "show", f"{revision}:{relative}"],
                                   capture_output=True, check=True).stdout

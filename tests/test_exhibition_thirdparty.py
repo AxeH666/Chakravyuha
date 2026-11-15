@@ -52,7 +52,7 @@ def foothold(**changes):
 
 
 def record():
-    return {"container_id": CONTAINER, "service": "business-a"}
+    return {"container_id": CONTAINER, "service": "business-b"}
 
 
 class ThirdPartyLabTests(unittest.TestCase):
@@ -71,7 +71,9 @@ class ThirdPartyLabTests(unittest.TestCase):
                     thirdparty_lab.validate_foothold(
                         MANIFEST, record(), foothold(**changes), NAMESPACE, HOSTNAME)
 
-    def test_foothold_refuses_a_different_registered_container(self):
+    def test_foothold_refuses_a_different_containers_hostname(self):
+        # The runner supplies the hostname Docker recorded for the registered
+        # container; a probe observed under any other hostname is refused.
         with self.assertRaises(runtime.RuntimeFailure):
             thirdparty_lab.validate_foothold(
                 MANIFEST, {"container_id": SIBLING, "service": "business-a"},
@@ -172,6 +174,7 @@ class ContainmentPredicateTests(unittest.TestCase):
                         {"forbidden_ipv6": {"outcome": "connected"}}):
             with self.subTest(changes=changes):
                 self.assertFalse(enforcement_ok(foothold(**changes), 3))
+
 
 class RegistryDouble:
     """Fault-isolation double only; native acceptance uses real PostgreSQL."""
