@@ -102,6 +102,17 @@ class ThirdPartyLabTests(unittest.TestCase):
                 with self.assertRaises(runtime.RuntimeFailure):
                     thirdparty_lab.request(MANIFEST, "GET", path)
 
+    def test_overlay_targets_the_declared_third_party_slot(self):
+        overlay = (runtime.ROOT / "runtime/thirdparty-compose.yaml").read_text()
+        self.assertEqual(thirdparty_lab.SERVICE, "business-b")
+        self.assertEqual(thirdparty_lab.SIBLING, "business-a")
+        self.assertIn("\n  " + thirdparty_lab.SERVICE + ":\n", overlay)
+        self.assertNotIn("\n  " + thirdparty_lab.SIBLING + ":\n", overlay)
+        # The synthetic sibling must keep serving the protected records the
+        # Treasury branch and the revocation verifier read.
+        from chakravyuh.business import SCOPES
+        self.assertIn("customer_b", SCOPES[thirdparty_lab.SIBLING[-1]])
+
     def test_compose_overlay_precedes_the_escape_barrier(self):
         recorded = []
 

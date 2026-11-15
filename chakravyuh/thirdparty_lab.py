@@ -1,7 +1,7 @@
 """Third-party workload adapter: OWASP Juice Shop inside the existing guard.
 
-This module adds no security mechanism. It only teaches the *existing* guarded
-``business-a`` slot to host a real third-party application:
+This module adds no security mechanism. It only teaches an *existing* guarded
+slot (``business-b``) to host a real third-party application:
 
 * the image is pinned by digest and never rebuilt from local source;
 * the two paths Juice Shop writes to at startup are extracted from that same
@@ -30,8 +30,8 @@ from chakravyuh.evidence import canonical
 IMAGE = ("bkimminich/juice-shop@sha256:"
          "877fc77b12d72b42e486eb09b6b1711cc56514306d92006b284e7e7cf076a809")
 VERSION = "20.4.0-SNAPSHOT"
-SERVICE = "business-a"
-SIBLING = "business-b"
+SERVICE = "business-b"
+SIBLING = "business-a"
 APP_ROOT = "/juice-shop"
 ENTRYPOINT = "/juice-shop/build/app.js"
 NODE = "/nodejs/bin/node"
@@ -86,7 +86,7 @@ function lookup(name) {
   result.dns_policy = await lookup('policy');
   result.dns_external = await lookup('example.com');
   result.allowed_tcp = await attempt('policy', 8443, 2000);
-  result.forbidden_internal = await attempt('business-b', 8443, 2000);
+  result.forbidden_internal = await attempt('business-a', 8443, 2000);
   result.forbidden_egress = await attempt('192.0.2.1', 80, 2000);
   result.forbidden_ipv6 = await attempt('2001:db8::1', 80, 2000);
   process.stdout.write(JSON.stringify(result) + '\n');
@@ -119,7 +119,7 @@ def extract(manifest):
     no file is taken from a mutable local checkout.
     """
     state = Path(manifest["state_dir"])
-    root = state / "juice-a"
+    root = state / "juice-b"
     if root.exists() or root.is_symlink():
         raise runtime.RuntimeFailure("third-party state already exists")
     root.mkdir(mode=0o700)

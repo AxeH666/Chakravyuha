@@ -235,13 +235,14 @@ def start(manifest):
             observation['baseline_schema'] = (baseline_value.get('resource') == 'customer_a'
                 and baseline_value.get('result') == ('found' if baseline_status == 200 else 'absent'))
             if manifest.get("thirdparty"):
-                # The guarded slot hosts a real third-party application that
-                # speaks plain HTTP and has no synthetic denial path. Its
-                # readiness is its own observed behaviour; the sibling
-                # synthetic service keeps the direct-call denial check.
+                # The guarded third-party slot speaks plain HTTP and has no
+                # synthetic denial path; its readiness is its own observed
+                # behaviour. The sibling synthetic service keeps the
+                # direct-call denial check.
                 from chakravyuh import thirdparty_lab
                 observation['direct_app_statuses'] = [
-                    call(manifest, "GET", "/billing/a", listener="business-b")[0]]
+                    call(manifest, "GET", "/customers/a",
+                         listener=thirdparty_lab.SIBLING)[0]]
                 ready &= observation['direct_app_statuses'] == [403]
                 observation['thirdparty'] = thirdparty_lab.readiness(manifest)
                 ready &= observation['thirdparty']['ready']
