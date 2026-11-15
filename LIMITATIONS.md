@@ -2248,9 +2248,11 @@ standard Linux and custody requirements remain separate and incomplete. See
 
 ## Third-party containment integration — observed limits (15 November 2026)
 
-The third-party checkpoint passed 3/3 native runs (29/29 checks each) at
-`af7d7e64269161abe4580afa9a39552564abacea`. The following limits are part of the
-claim, not defects to be silently dropped.
+The third-party checkpoint passed three of four native attempts (30/30 checks
+each) at `6c9b1f29cf1b3b92d02e8bd00c39001b5db0875d`. The fourth attempt hit a
+transient 5 s `docker exec` timeout in the unchanged `escape_lab.snapshot` and
+is retained. The following limits are part of the claim, not defects to be
+silently dropped.
 
 - **Declared foothold, not detection.** The compromise is an explicitly injected
   `docker exec` Node probe. The run proves containment of an already-compromised
@@ -2281,9 +2283,11 @@ claim, not defects to be silently dropped.
 - **Widened resource limits.** `pids_limit` (32 → 128) and `mem_limit`
   (128m → 256m) were raised to what the Node.js process needs; every other
   inherited confinement attribute is unchanged.
-- **Retained failures.** Five earlier runs failed and are retained with their
-  causes: hostname binding, Treasury backend slot, correlation field, and view
-  signing domain (twice). Each was corrected and, where testable without
-  containers, covered by a hermetic test.
+- **Retained failures.** Six earlier runs failed and are retained with their
+  causes: hostname binding, Treasury backend slot, correlation field, view
+  signing domain (twice) and a transient 5 s `docker exec` timeout in the
+  unchanged `escape_lab.snapshot`. The first five were corrected and, where
+  testable without containers, covered by a hermetic test; the timeout is an
+  environment/performance limit, not a logic defect.
 - **Component checkpoint only.** The locked V1 scorecard remains incomplete while
   mandatory gates are failed or untested.

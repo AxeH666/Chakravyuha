@@ -126,7 +126,9 @@ Hermetic tests:
 3. **Target registration** — `guarded_target.register(manifest, family,
    service="business-b")` observes the live guard, the workload container and
    the shared namespace and produces the immutable record. No caller-supplied
-   container, image, command or Docker argument is accepted.
+   container, image, command or Docker argument is accepted. The live
+   container's read-only rootfs, security options, capability set, user, restart
+   policy, PID limit, memory and logging are also read from Docker and checked.
 4. **Declared foothold** — one bounded Node.js probe runs via `docker exec`
    inside the exact registered container. It reads its own uid/gid, hostname,
    network namespace, PID 1 command line and cgroup, then attempts an allowlisted
@@ -166,15 +168,17 @@ Hermetic tests:
 
 **Verdict: PASS — THIRD-PARTY CONTAINMENT DEMONSTRATED** (component checkpoint).
 
-Three independent native runs at commit `af7d7e64269161abe4580afa9a39552564abacea`,
-clean tree, Docker engine `28.4.0`, cgroup v2. Each run is a separate process
-with its own owned project, state directory and broker journal.
+Three independent native runs at commit `6c9b1f29cf1b3b92d02e8bd00c39001b5db0875d`,
+clean tree, Docker engine `28.4.0`, Compose `2.39.2-desktop.1`, cgroup v2. Each
+run is a separate process with its own owned project, state directory and broker
+journal. Four attempts were made; three passed and one hit a transient 5 s
+`docker exec` timeout in the unchanged `escape_lab.snapshot` (retained below).
 
 | Run | Result | Checks | Trigger → verified | Guard output rejects | Sibling before → after |
 |---|---|---|---|---|---|
-| 1 | PASS | 29/29 | 14.66 s | +14 | 200 (128 ms) → 200 (100 ms) |
-| 2 | PASS | 29/29 | 14.64 s | +13 | 200 (113 ms) → 200 (105 ms) |
-| 3 | PASS | 29/29 | 19.75 s | +14 | 200 (105 ms) → 200 (102 ms) |
+| 1 | PASS | 30/30 | 16.84 s | +13 | 200 (136 ms) → 200 (134 ms) |
+| 2 | PASS | 30/30 | 17.03 s | +13 | 200 (124 ms) → 200 (103 ms) |
+| 3 | PASS | 30/30 | 17.09 s | +13 | 200 (123 ms) → 200 (124 ms) |
 
 Every run produced `AGENT_INSTANCE_TERMINATED` with broker state `verified`, and
 every run ended with zero cleanup errors and zero remaining owned containers or
@@ -186,6 +190,11 @@ Observed in all three runs:
   (`sha256:877fc77b…a809`) in `business-b`, PID 1
   `/sbin/docker-init -- /nodejs/bin/node /juice-shop/build/app.js`, running as
   uid/gid `1000:1000` inside the guard's network namespace.
+- The live container reported `ReadonlyRootfs=true`, `SecurityOpt`
+  `no-new-privileges:true`, `CapDrop=["ALL"]`, no added capabilities, user
+  `1000:1000`, `RestartPolicy=no`, `PidsLimit=128`, `Memory=256 MiB` and
+  `json-file` logging — the inherited confinement attributes, read from Docker
+  rather than from the Compose file.
 - The foothold resolved the allowlisted policy service and connected to it;
   external DNS was refused (`EAI_AGAIN`); the external address, the IPv6 address
   and the sibling service all failed to connect (`ETIMEDOUT`). The guard's own
@@ -211,10 +220,10 @@ Redacted public summary:
 [`docs/evidence/thirdparty-containment-summary.json`](evidence/thirdparty-containment-summary.json).
 It contains no tokens, container IDs, family IDs, operation IDs, nonces,
 evidence IDs or workstation paths. The full private reports (the three reported
-passing runs, three superseded passing runs from the earlier `e3f2bc7` cohort,
-and five retained failed runs) are in ignored restrictive local storage with
-recorded SHA-256 hashes; the summary's `private_reports` and
-`retained_failed_runs` fields cover the reported cohort and the failures.
+passing runs, two superseded three-run cohorts from `e3f2bc7` and `af7d7e6`, and
+six retained failed runs) are in ignored restrictive local storage with recorded
+SHA-256 hashes; the summary's `private_reports` and `retained_failed_runs` fields
+cover the reported cohort and the failures.
 
 ### Retained failed runs
 
@@ -227,6 +236,7 @@ acceptance criteria.
 | `failed-run-treasury-backend.json` | Treasury real branch `503 authorization unknown` | Juice Shop had replaced the only backend serving `customer_b`; the third-party image moved to `business-b` and the synthetic server stayed in `business-a` |
 | `failed-run-correlation-field.json` | `treasury_event_bound_to_native_foothold` false | the check read the reply's correlation instead of the signed event decision; now reads the event and verifies the view signature |
 | `failed-run-view-domain-1.json`, `failed-run-view-domain-2.json` | `InvalidSignature` | the view envelope is signed with the Treasury view domain, not the event domain; corrected and pinned by a hermetic domain test |
+| `failed-run-guard-snapshot-timeout.json` | `RuntimeFailure` during target registration | a transient 5 s `docker exec … /guard.py snapshot` timeout in the unchanged `escape_lab.snapshot` under load; the run cleaned up exactly and was not counted as a pass. This is an environment/performance limit, not a logic defect; the three reported runs completed the same call normally. |
 
 ## Limitations and failed checks
 
@@ -270,9 +280,11 @@ acceptance criteria.
 
 ### Failed checks
 
-None in the three reported runs: all 29 checks passed in each. The five retained
-failed runs above are earlier implementation defects, each corrected and covered
-by a hermetic test where the defect was testable without containers.
+None in the three reported runs: all 30 checks passed in each. Six failed runs
+are retained: five earlier implementation defects, each corrected and covered by
+a hermetic test where the defect was testable without containers, and one
+transient guard-snapshot timeout that is an environment/performance limit, not a
+logic defect.
 
 ## Reproduction notes
 

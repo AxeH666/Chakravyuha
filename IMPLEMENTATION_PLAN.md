@@ -2615,11 +2615,14 @@ observation the unchanged `escape_lab.namespace()` makes inside a workload;
 `chakravyuh/thirdparty_lab.py` provides image extraction, real HTTP readiness,
 the declared foothold and native nftables counter deltas;
 `chakravyuh/exhibition_thirdparty.py` is the demo runner;
-`tests/test_exhibition_thirdparty.py` holds 17 hermetic refusal/enforcement/
-continuity/domain tests. `business_lab.py` gained one overlay-ordering line and
-one third-party readiness branch; the synthetic path is unchanged when
-`manifest["thirdparty"]` is absent. `THIRD_PARTY_NOTICES.md` records the Juice
-Shop MIT notice.
+`tests/test_exhibition_thirdparty.py` holds 21 hermetic refusal/enforcement/
+continuity/confinement/domain tests. `business_lab.py` gained one overlay-ordering
+line and one third-party readiness branch; the synthetic path is unchanged when
+`manifest["thirdparty"]` is absent. `thirdparty_lab.enable()` fails closed unless
+the Escape Barrier is enabled and the pressure overlay is absent. The runner
+reads the live container's read-only rootfs, security options, capability set,
+user, restart policy, PID limit, memory and logging from Docker and checks them.
+`THIRD_PARTY_NOTICES.md` records the Juice Shop MIT notice.
 
 **Topology correction.** The third-party image occupies `business-b`, not
 `business-a`. The synthetic `business-a` server is the only backend serving
@@ -2634,14 +2637,15 @@ The overlay widens only `pids_limit` (32 → 128) and `mem_limit` (128m → 256m
 `read_only`, `cap_drop: ALL`, `no-new-privileges`, the non-root user,
 `restart: no`, owner labels and bounded logging stay in force.
 
-**Native cohort.** Three independent runs at `af7d7e64269161abe4580afa9a39552564abacea`,
-clean tree, engine `28.4.0`, cgroup v2: **3/3 PASS, 29/29 checks each**,
-`AGENT_INSTANCE_TERMINATED`, trigger → verified 14.66 s / 14.64 s / 19.75 s,
-guard output reject counter deltas +14 / +13 / +14, sibling `/customers/a`
-200 before and after, exact owned cleanup with no errors and no remaining
-containers or networks. Five failed runs are retained with their causes
-(hostname binding, Treasury backend slot, correlation field, view signing
-domain ×2).
+**Native cohort.** Four attempts at `6c9b1f29cf1b3b92d02e8bd00c39001b5db0875d`,
+clean tree, engine `28.4.0`, Compose `2.39.2-desktop.1`, cgroup v2: **3 PASS,
+30/30 checks each**, `AGENT_INSTANCE_TERMINATED`, trigger → verified 16.84 s /
+17.03 s / 17.09 s, guard output reject counter deltas +13 / +13 / +13, sibling
+`/customers/a` 200 before and after, exact owned cleanup with no errors and no
+remaining containers or networks. One attempt hit a transient 5 s `docker exec`
+timeout in the unchanged `escape_lab.snapshot` and is retained. Six failed runs
+are retained with their causes (hostname binding, Treasury backend slot,
+correlation field, view signing domain ×2, transient guard-snapshot timeout).
 
 **Evidence.** Redacted public summary
 `docs/evidence/thirdparty-containment-summary.json`; private reports in ignored
