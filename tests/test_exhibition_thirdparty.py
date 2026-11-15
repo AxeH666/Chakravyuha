@@ -102,6 +102,16 @@ class ThirdPartyLabTests(unittest.TestCase):
                 with self.assertRaises(runtime.RuntimeFailure):
                     thirdparty_lab.request(MANIFEST, "GET", path)
 
+    def test_treasury_view_and_event_domains_are_distinct(self):
+        from cryptography.exceptions import InvalidSignature
+        from chakravyuh.treasury import DOMAIN as VIEW_DOMAIN, EVENT_DOMAIN
+        key = Ed25519PrivateKey.generate()
+        value = {"schema": "treasury-view-v1", "family": "a" * 32}
+        signature = key.sign(VIEW_DOMAIN + canonical(value))
+        key.public_key().verify(signature, VIEW_DOMAIN + canonical(value))
+        with self.assertRaises(InvalidSignature):
+            key.public_key().verify(signature, EVENT_DOMAIN + canonical(value))
+
     def test_overlay_targets_the_declared_third_party_slot(self):
         overlay = (runtime.ROOT / "runtime/thirdparty-compose.yaml").read_text()
         self.assertEqual(thirdparty_lab.SERVICE, "business-b")

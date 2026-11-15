@@ -42,7 +42,8 @@ from chakravyuh.response_broker import APPROVAL_DOMAIN, Broker, POLICY_ID
 from chakravyuh.response_lab import RevocationVerifier
 from chakravyuh.router import Eligibility, Router
 from chakravyuh.router_lab import DecisionLog, RoutingService
-from chakravyuh.treasury import EVENT_DOMAIN, Treasury, TreasuryEvents
+from chakravyuh.treasury import (DOMAIN as TREASURY_VIEW_DOMAIN, EVENT_DOMAIN,
+                                 Treasury, TreasuryEvents)
 
 SOURCE = (
     "chakravyuh/exhibition_thirdparty.py", "chakravyuh/thirdparty_lab.py",
@@ -50,7 +51,8 @@ SOURCE = (
     "chakravyuh/escape_lab.py", "chakravyuh/escape_policy.py",
     "chakravyuh/escape_registry.py", "chakravyuh/response_broker.py",
     "chakravyuh/response_lab.py", "chakravyuh/drona.py",
-    "chakravyuh/exhibition_live.py", "runtime/network_guard.py",
+    "chakravyuh/exhibition_live.py", "chakravyuh/treasury.py",
+    "runtime/network_guard.py",
     "runtime/business-compose.yaml", "runtime/thirdparty-compose.yaml",
     "runtime/thirdparty-readlink", "runtime/escape-compose.yaml",
     "tests/test_exhibition_thirdparty.py",
@@ -334,7 +336,7 @@ def run(trials=1):
                     "Treasury view is not bound to the native foothold")
             source.public_key().verify(
                 bytes.fromhex(treasury_reply["signature"]),
-                EVENT_DOMAIN + canonical(treasury_reply["value"]))
+                TREASURY_VIEW_DOMAIN + canonical(treasury_reply["value"]))
             envelope = events.latest()
             decision = envelope["value"]["decision"]
             if (decision.get("kind") != "honeytoken_access"
