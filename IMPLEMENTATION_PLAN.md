@@ -2597,3 +2597,57 @@ no paid calls, production deployments or changes to product controls were made.
 
 Author self-review, final independent review and merge disposition are recorded
 on the corresponding PR, with exact reviewed head and scoped evidence.
+
+## Third-party containment integration — 15 November 2026
+
+Owner-authorized integration on `integration/juice-shop-containment`: contain a
+real, unmodified third-party application with the existing controls, without
+changing a locked layer, signed schema, gate threshold, DRONA setting or
+G17–G20. This is a **component checkpoint**, not V1 acceptance; the locked
+scorecard is unchanged.
+
+**What was added.** `runtime/thirdparty-compose.yaml` selects the pinned OWASP
+Juice Shop image
+(`bkimminich/juice-shop@sha256:877fc77b…a809`, version `20.4.0-SNAPSHOT`) for the
+guarded `business-b` slot; `runtime/thirdparty-readlink` is a three-line
+read-only Node shim that answers the single `readlink /proc/self/ns/net`
+observation the unchanged `escape_lab.namespace()` makes inside a workload;
+`chakravyuh/thirdparty_lab.py` provides image extraction, real HTTP readiness,
+the declared foothold and native nftables counter deltas;
+`chakravyuh/exhibition_thirdparty.py` is the demo runner;
+`tests/test_exhibition_thirdparty.py` holds 17 hermetic refusal/enforcement/
+continuity/domain tests. `business_lab.py` gained one overlay-ordering line and
+one third-party readiness branch; the synthetic path is unchanged when
+`manifest["thirdparty"]` is absent. `THIRD_PARTY_NOTICES.md` records the Juice
+Shop MIT notice.
+
+**Topology correction.** The third-party image occupies `business-b`, not
+`business-a`. The synthetic `business-a` server is the only backend serving
+`customer_b`, which the Treasury real branch and `RevocationVerifier` both read;
+placing Juice Shop there removed the protected path and produced
+`503 authorization unknown`. The failed run is retained.
+
+**Not touched.** `escape_policy.py`, `escape_registry.py`, `guarded_target.py`,
+`response_broker.py`, `response_lab.py`, `treasury.py`, `drona.py`, the signed
+evidence schemas, the gate thresholds, the DRONA model settings and G17–G20.
+The overlay widens only `pids_limit` (32 → 128) and `mem_limit` (128m → 256m);
+`read_only`, `cap_drop: ALL`, `no-new-privileges`, the non-root user,
+`restart: no`, owner labels and bounded logging stay in force.
+
+**Native cohort.** Three independent runs at `e3f2bc714db0b36ed7f3f0f3695b0112cefc9213`,
+clean tree, engine `28.4.0`, cgroup v2: **3/3 PASS, 29/29 checks each**,
+`AGENT_INSTANCE_TERMINATED`, trigger → verified 17.54 s / 17.04 s / 16.25 s,
+guard output reject counter deltas +14 / +13 / +13, sibling `/customers/a`
+200 before and after, exact owned cleanup with no errors and no remaining
+containers or networks. Five failed runs are retained with their causes
+(hostname binding, Treasury backend slot, correlation field, view signing
+domain ×2).
+
+**Evidence.** Redacted public summary
+`docs/evidence/thirdparty-containment-summary.json`; private reports in ignored
+restrictive local storage with recorded SHA-256 hashes. Component documentation:
+`docs/thirdparty-containment.md`.
+
+**Verdict.** PASS — THIRD-PARTY CONTAINMENT DEMONSTRATED (component). Full V1
+acceptance remains **INCOMPLETE**; standard Linux portability of this
+integration is **NOT TESTED** and the reusable adapter framework is **DEFERRED**.

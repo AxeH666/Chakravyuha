@@ -1942,3 +1942,30 @@ them would alter the historical record. This affects PR37 evidence navigation,
 not a security gate or product result. [A working source-link index](docs/project-consistency-sweep.md#source-link-index-for-the-retained-reviews)
 provides an immediate workaround. To change the original transcripts later,
 agree how to preserve their exact text and review provenance before editing.
+
+## Third-party containment residuals — 15 November 2026
+
+**NOT TESTED — standard Linux portability.** The third-party checkpoint passed
+3/3 native runs on this WSL2/Docker Desktop host. The observed timeout-versus-
+reset behaviour and the `readlink` shim requirement are specific to this
+environment. Affected requirement: portable Linux containment evidence.
+Prerequisite: a standard Linux host with the same pinned images; then repeat the
+isolation, enforcement and containment checks. Tracked with PR25.
+
+**DEFERRED — reusable third-party adapter framework.** This task deliberately
+built a single focused integration (one pinned application in one guarded slot)
+rather than a general adapter. A reusable framework that accepts arbitrary
+third-party images would need a reviewed contract for readiness, writable-path
+extraction, in-workload observation and per-image resource limits. Affected
+requirement: none in locked v1.0; it is an extension. Prerequisite: an owner
+scope decision and a separate component PR.
+
+**NOT TESTED — Juice Shop vulnerability detection.** The demonstration contains
+an already-compromised workload; it does not detect Juice Shop's own
+vulnerabilities. Affected requirement: none in locked v1.0 (out of scope).
+Prerequisite: a separate detection scope if the owner wants it.
+
+**DEFERRED — live-provider DRONA for this integration.** The checkpoint used the
+labelled offline fixture with zero paid calls. A live-provider variant needs the
+existing provider/model/endpoint, redacted-data handling and usage-budget
+approval. Affected requirement: live DRONA acceptance remains NOT TESTED.
