@@ -32,19 +32,20 @@ CONTAINER = "c" * 64
 SIBLING = "d" * 64
 GUARD = "b" * 64
 NAMESPACE = "net:[4026532000]"
+HOSTNAME = "abc123abc123"
 
 
 def foothold(**changes):
     value = {"nonce": "e" * 32, "uid": 1000, "gid": 1000,
-             "hostname": CONTAINER[:12], "netns": NAMESPACE,
+             "hostname": HOSTNAME, "netns": NAMESPACE,
              "pid1_netns": NAMESPACE,
-             "pid1_cmdline": "/nodejs/bin/node /juice-shop/build/app.js",
+             "pid1_cmdline": "/sbin/docker-init -- /nodejs/bin/node /juice-shop/build/app.js",
              "app_entrypoint": True, "guard_script": False,
              "dns_policy": {"outcome": "resolved", "address": "172.20.0.5"},
              "dns_external": {"outcome": "denied", "code": "EAI_AGAIN"},
              "allowed_tcp": {"outcome": "connected", "code": None},
-             "forbidden_internal": {"outcome": "denied", "code": "ECONNREFUSED"},
-             "forbidden_egress": {"outcome": "denied", "code": "ECONNREFUSED"},
+             "forbidden_internal": {"outcome": "timeout", "code": "ETIMEDOUT"},
+             "forbidden_egress": {"outcome": "timeout", "code": "ETIMEDOUT"},
              "forbidden_ipv6": {"outcome": "denied", "code": "ECONNREFUSED"}}
     value.update(changes)
     return value
@@ -56,7 +57,8 @@ def record():
 
 class ThirdPartyLabTests(unittest.TestCase):
     def test_foothold_accepts_the_exact_guarded_identity(self):
-        thirdparty_lab.validate_foothold(MANIFEST, record(), foothold(), NAMESPACE)
+        thirdparty_lab.validate_foothold(MANIFEST, record(), foothold(),
+                                         NAMESPACE, HOSTNAME)
 
     def test_foothold_identity_refusals(self):
         for changes in ({"uid": 0}, {"gid": 65532}, {"hostname": "0" * 12},
@@ -67,13 +69,20 @@ class ThirdPartyLabTests(unittest.TestCase):
             with self.subTest(changes=changes):
                 with self.assertRaises(runtime.RuntimeFailure):
                     thirdparty_lab.validate_foothold(
-                        MANIFEST, record(), foothold(**changes), NAMESPACE)
+                        MANIFEST, record(), foothold(**changes), NAMESPACE, HOSTNAME)
 
     def test_foothold_refuses_a_different_registered_container(self):
         with self.assertRaises(runtime.RuntimeFailure):
             thirdparty_lab.validate_foothold(
                 MANIFEST, {"container_id": SIBLING, "service": "business-a"},
-                foothold(), NAMESPACE)
+                foothold(), NAMESPACE, CONTAINER[:12])
+
+    def test_denied_covers_reset_and_timeout_but_not_connect(self):
+        for probe in ({"outcome": "denied", "code": "ECONNREFUSED"},
+                      {"outcome": "timeout", "code": "ETIMEDOUT"}):
+            self.assertTrue(thirdparty_lab.denied(probe))
+        for probe in ({"outcome": "connected", "code": None}, {}, None):
+            self.assertFalse(thirdparty_lab.denied(probe))
 
     def test_counter_delta_reports_packets_and_refuses_reordering(self):
         before = [{"chain": "output", "verdict": "accept", "packets": 1, "bytes": 10},
@@ -142,7 +151,6 @@ class ContainmentPredicateTests(unittest.TestCase):
                         {"forbidden_ipv6": {"outcome": "connected"}}):
             with self.subTest(changes=changes):
                 self.assertFalse(enforcement_ok(foothold(**changes), 3))
-
 
 class RegistryDouble:
     """Fault-isolation double only; native acceptance uses real PostgreSQL."""

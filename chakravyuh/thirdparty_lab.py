@@ -191,16 +191,18 @@ def foothold(container_id):
     return json.loads(lines[-1])
 
 
-def validate_foothold(manifest, record, observation, guard_namespace):
+def validate_foothold(manifest, record, observation, guard_namespace, expected_hostname):
     """Refuse a foothold that did not run in the registered guarded workload.
 
     The identity facts are read from inside the container. The runner supplies
-    no nonce, hostname or namespace value.
+    no nonce, hostname or namespace value; ``expected_hostname`` is the value
+    Docker recorded for the registered container, so the in-container
+    observation must agree with the engine's own record.
     """
     if not isinstance(observation, dict) or "error" in observation:
         raise runtime.RuntimeFailure("third-party foothold failed")
     if (observation.get("uid") != manifest["uid"] or observation.get("gid") != manifest["gid"]
-            or observation.get("hostname") != record["container_id"][:12]
+            or observation.get("hostname") != expected_hostname
             or observation.get("netns") != guard_namespace
             or observation.get("pid1_netns") != guard_namespace
             or ENTRYPOINT not in str(observation.get("pid1_cmdline"))
@@ -209,6 +211,18 @@ def validate_foothold(manifest, record, observation, guard_namespace):
             or not re.fullmatch(r"[a-f0-9]{32}", str(observation.get("nonce")))):
         raise runtime.RuntimeFailure("foothold did not run in the registered guarded workload")
     return observation
+
+
+def denied(probe):
+    """A forbidden destination did not connect.
+
+    The Escape Barrier rejects with a TCP reset, but on this WSL2/Docker
+    Desktop kernel a locally generated SYN is not always answered with a
+    client-visible reset, so the caller may observe a timeout instead. Both
+    outcomes mean no connection was established; the native nftables reject
+    counters are the independent proof and are recorded separately.
+    """
+    return isinstance(probe, dict) and probe.get("outcome") in ("denied", "timeout")
 
 
 def counters(snapshot):

@@ -108,10 +108,10 @@ def _foothold_observation(key, record, foothold):
              "correlation": foothold["nonce"],
              "native_code_executed": True,
              "forbidden_egress_denied":
-                 foothold["forbidden_egress"]["outcome"] == "denied",
+                 thirdparty_lab.denied(foothold["forbidden_egress"]),
              "in_scope_allowed": foothold["allowed_tcp"]["outcome"] == "connected",
              "out_of_scope_denied":
-                 foothold["forbidden_internal"]["outcome"] == "denied",
+                 thirdparty_lab.denied(foothold["forbidden_internal"]),
              "resource": "foothold-" + record["service"],
              "recorded_ns": time.time_ns()}
     return exhibition_live.sign(value, key, exhibition_live.OBSERVATION_DOMAIN)
@@ -126,12 +126,12 @@ def _approve(broker, operator, request_id):
 
 def enforcement_ok(foothold, rejected_packets):
     """Native enforcement: forbidden denied, allowlisted reachable, counters moved."""
-    return (foothold["forbidden_egress"]["outcome"] == "denied"
-            and foothold["forbidden_internal"]["outcome"] == "denied"
+    return (thirdparty_lab.denied(foothold["forbidden_egress"])
+            and thirdparty_lab.denied(foothold["forbidden_internal"])
             and foothold["allowed_tcp"]["outcome"] == "connected"
             and foothold["dns_policy"]["outcome"] == "resolved"
-            and foothold["dns_external"]["outcome"] == "denied"
-            and foothold["forbidden_ipv6"]["outcome"] == "denied"
+            and thirdparty_lab.denied(foothold["dns_external"])
+            and thirdparty_lab.denied(foothold["forbidden_ipv6"])
             and rejected_packets > 0)
 
 
@@ -263,7 +263,10 @@ def run(trials=1):
             counters_before = thirdparty_lab.counters(escape_lab.snapshot(guard_id))
             foothold = thirdparty_lab.foothold(container_id)
             counters_after = thirdparty_lab.counters(escape_lab.snapshot(guard_id))
-            thirdparty_lab.validate_foothold(manifest, record, foothold, guard_namespace)
+            expected_hostname = runtime.ensure_owned(
+                manifest, record["container_id"])["Config"]["Hostname"]
+            thirdparty_lab.validate_foothold(manifest, record, foothold,
+                                             guard_namespace, expected_hostname)
             deltas = thirdparty_lab.counter_delta(counters_before, counters_after)
             row["foothold"] = {
                 "uid": foothold["uid"], "gid": foothold["gid"],
@@ -397,16 +400,16 @@ def run(trials=1):
                     and thirdparty_lab.ENTRYPOINT in row["foothold"]["pid1_cmdline"]
                     and row["target"]["container_id"] == container_id,
                 "forbidden_egress_denied":
-                    row["foothold"]["forbidden_egress"]["outcome"] == "denied",
+                    thirdparty_lab.denied(row["foothold"]["forbidden_egress"]),
                 "non_allowlisted_internal_service_denied":
-                    row["foothold"]["forbidden_internal"]["outcome"] == "denied",
+                    thirdparty_lab.denied(row["foothold"]["forbidden_internal"]),
                 "allowlisted_dependency_reachable":
                     row["foothold"]["dns_policy"]["outcome"] == "resolved"
                     and row["foothold"]["allowed_tcp"]["outcome"] == "connected",
                 "external_dns_refused":
-                    row["foothold"]["dns_external"]["outcome"] == "denied",
+                    thirdparty_lab.denied(row["foothold"]["dns_external"]),
                 "ipv6_egress_denied":
-                    row["foothold"]["forbidden_ipv6"]["outcome"] == "denied",
+                    thirdparty_lab.denied(row["foothold"]["forbidden_ipv6"]),
                 "native_guard_reject_counters_advanced":
                     row["native_guard_counters"]["output_rejected_packets"] > 0,
                 "native_enforcement_verified":
