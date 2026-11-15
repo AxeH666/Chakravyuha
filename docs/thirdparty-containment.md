@@ -2,7 +2,8 @@
 
 Status: **component checkpoint** — see the result section for the exact cohort,
 commit and retained failures. This is not V1 acceptance and does not change the
-locked scorecard.
+locked scorecard. Merged as PR #95 (`967b6a0`) after independent review PASS at
+`9c90151`.
 
 ## Question this answers
 

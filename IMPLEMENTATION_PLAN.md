@@ -2655,3 +2655,16 @@ restrictive local storage with recorded SHA-256 hashes. Component documentation:
 **Verdict.** PASS — THIRD-PARTY CONTAINMENT DEMONSTRATED (component). Full V1
 acceptance remains **INCOMPLETE**; standard Linux portability of this
 integration is **NOT TESTED** and the reusable adapter framework is **DEFERRED**.
+
+**Merge disposition.** PR #95 merged into `main` as
+`967b6a0a986c5e683419344f268cbfa1fbbb1040` after independent review **PASS** at
+the final pushed head `9c90151f643223841f22b94ac66c4e800009a0a6` (three review
+rounds: PASS with a verification gate, BLOCKED on one stale `3/3` documentation
+claim, then PASS after that claim was corrected). The merged tree is identical to
+the reviewed head. Verification at the final head: focused suite 71/71, full
+suite 908 tests with only the pre-existing V1 plan-binding failure, all nine
+private-report hashes matching the public summary, the shim committed `100755`,
+and a clean clone passing the 21 hermetic tests. The feature branch and its local
+counterpart were deleted and remote-tracking references pruned; `main` is clean.
+The Exhibition MVP and every locked layer are byte-identical to the pre-merge
+`main`.
