@@ -90,6 +90,13 @@
         "cap_drop": [
           "ALL"
         ],
+        "log_config": {
+          "Config": {
+            "max-file": "2",
+            "max-size": "2m"
+          },
+          "Type": "json-file"
+        },
         "memory": 268435456,
         "pids_limit": 128,
         "readonly_rootfs": true,
@@ -216,6 +223,13 @@
         "cap_drop": [
           "ALL"
         ],
+        "log_config": {
+          "Config": {
+            "max-file": "2",
+            "max-size": "2m"
+          },
+          "Type": "json-file"
+        },
         "memory": 268435456,
         "pids_limit": 128,
         "readonly_rootfs": true,
@@ -342,6 +356,13 @@
         "cap_drop": [
           "ALL"
         ],
+        "log_config": {
+          "Config": {
+            "max-file": "2",
+            "max-size": "2m"
+          },
+          "Type": "json-file"
+        },
         "memory": 268435456,
         "pids_limit": 128,
         "readonly_rootfs": true,

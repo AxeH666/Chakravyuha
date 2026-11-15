@@ -1946,7 +1946,9 @@ agree how to preserve their exact text and review provenance before editing.
 ## Third-party containment residuals — 15 November 2026
 
 **NOT TESTED — standard Linux portability.** The third-party checkpoint passed
-3/3 native runs on this WSL2/Docker Desktop host. The observed timeout-versus-
+three of four native attempts on this WSL2/Docker Desktop host; one attempt hit a
+transient 5 s `docker exec` timeout in the unchanged `escape_lab.snapshot` and is
+retained. The observed timeout-versus-
 reset behaviour is specific to this environment; the `readlink` shim is not
 host-specific (the pinned image ships no coreutils or shell) and will be needed
 on a standard Linux host too. Affected requirement: portable Linux containment
@@ -1982,3 +1984,32 @@ change. Affected requirement: V1 adversarial artifact binding. Prerequisite: a
 decision on whether the test should verify the plan blob at the recorded
 revision (like the source-inputs test) or declare the plan as later-extended;
 then a focused test-only correction. Not fixed here to keep this PR scoped.
+
+## Third-party containment — non-blocking review residuals — 15 November 2026
+
+**DEFERRED (non-blocking).** The final-head independent review of PR #95 found no
+blocking security or correctness defect after the `Future Work.md` `3/3` claim was
+corrected. The following source-level suggestions were not applied, because any
+source change would invalidate the `source_inputs` of the native cohort at
+`6c9b1f2` and require a fresh cohort. They are recorded here rather than silently
+dropped:
+
+- `confinement_ok` asserts the `json-file` log driver but not the `max-size`/
+  `max-file` rotation bounds; the bounds are recorded in `_observe` and the
+  public summary. Affected requirement: none in locked v1.0.
+- `treasury_bound` assumes the event decision is a dict; a malformed event raises
+  and the outer handler fails the run closed. A total predicate would return
+  `False` instead.
+- `SOURCE` lists the main modules but not the runtime server entry points or the
+  session/authorization/evidence/vault/resource/pressure Compose files;
+  `source_revision` + `source_clean` still binds the whole commit.
+- `business_lab.compose` would still combine the third-party and pressure
+  overlays if a caller bypassed `thirdparty_lab.enable()`; the supported path is
+  fail-closed.
+- The `extract()` byte count uses `path.is_file()`, which follows symlinks; the
+  `chmod` loop already skips them.
+- `_observe` stores `LogConfig` directly; a defensive `or {}` would avoid an
+  `AttributeError` on a daemon that omits it.
+
+Prerequisite for any of these: a focused source change, a fresh native cohort and
+a new independent review. None affects the demonstrated containment path.

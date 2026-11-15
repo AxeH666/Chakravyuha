@@ -64,7 +64,7 @@ Added:
 - `runtime/thirdparty-compose.yaml` — a Compose overlay that selects the pinned
   Juice Shop image for `business-b` and replaces only the synthetic server's
   command, environment, mounts and two resource limits.
-- `runtime/thirdparty-readlink` — a three-line read-only Node shim mounted at
+- `runtime/thirdparty-readlink` — a small read-only Node shim mounted at
   `/usr/bin/readlink`. The existing `escape_lab.namespace()` observes a
   workload's network namespace by running `readlink /proc/self/ns/net` *inside*
   it; Juice Shop ships no coreutils or shell. The shim answers only that one
@@ -73,7 +73,7 @@ Added:
   declared foothold, and native nftables counter deltas.
 - `chakravyuh/exhibition_thirdparty.py` — the demo runner.
 - `tests/test_exhibition_thirdparty.py` — hermetic refusal/enforcement/
-  continuity predicates.
+  continuity/confinement/Treasury-binding predicates.
 
 Not touched: `escape_policy.py`, `escape_registry.py`, `guarded_target.py`,
 `response_broker.py`, `response_lab.py`, `treasury.py`, `drona.py`, the signed
@@ -236,7 +236,7 @@ acceptance criteria.
 | `failed-run-treasury-backend.json` | Treasury real branch `503 authorization unknown` | Juice Shop had replaced the only backend serving `customer_b`; the third-party image moved to `business-b` and the synthetic server stayed in `business-a` |
 | `failed-run-correlation-field.json` | `treasury_event_bound_to_native_foothold` false | the check read the reply's correlation instead of the signed event decision; now reads the event and verifies the view signature |
 | `failed-run-view-domain-1.json`, `failed-run-view-domain-2.json` | `InvalidSignature` | the view envelope is signed with the Treasury view domain, not the event domain; corrected and pinned by a hermetic domain test |
-| `failed-run-guard-snapshot-timeout.json` | `RuntimeFailure` during target registration | a transient 5 s `docker exec … /guard.py snapshot` timeout in the unchanged `escape_lab.snapshot` under load; the run cleaned up exactly and was not counted as a pass. This is an environment/performance limit, not a logic defect; the three reported runs completed the same call normally. |
+| `failed-run-guard-snapshot-timeout.json` | `RuntimeFailure` during target registration | a transient 5 s `docker exec … /guard.py snapshot` timeout in the unchanged `escape_lab.snapshot`; observed once, cause not proven. The run cleaned up exactly and was not counted as a pass. This is an environment/performance limit, not a logic defect; the three reported runs completed the same call normally. |
 
 ## Limitations and failed checks
 

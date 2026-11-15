@@ -2609,7 +2609,7 @@ scorecard is unchanged.
 **What was added.** `runtime/thirdparty-compose.yaml` selects the pinned OWASP
 Juice Shop image
 (`bkimminich/juice-shop@sha256:877fc77b…a809`, version `20.4.0-SNAPSHOT`) for the
-guarded `business-b` slot; `runtime/thirdparty-readlink` is a three-line
+guarded `business-b` slot; `runtime/thirdparty-readlink` is a small
 read-only Node shim that answers the single `readlink /proc/self/ns/net`
 observation the unchanged `escape_lab.namespace()` makes inside a workload;
 `chakravyuh/thirdparty_lab.py` provides image extraction, real HTTP readiness,

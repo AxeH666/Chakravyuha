@@ -26,7 +26,7 @@ unchanged.
 - **Focused regression:** `test_guarded_target`, `test_response_broker`,
   `test_escape_registry`, `test_business`, `test_treasury`, `test_exhibition`
   50/50 PASS.
-- **Full suite:** 904 tests, one pre-existing failure
+- **Full suite:** 908 tests, one pre-existing failure
   (`test_adversarial_v1…test_committed_artifact_binds_contract_and_plan`), which
   also fails on `main` at `ad5970c`; recorded in `Future Work.md`.
 
