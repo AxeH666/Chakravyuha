@@ -369,15 +369,18 @@ class CommittedArtifactTests(unittest.TestCase):
         """The V3 artifact binds its recorded revision, not a moving tree.
 
         Later reviewed PRs changed `chakravyuh/drona.py` (attribution and null
-        relationship-claim handling) and `chakravyuh/treasury.py` (foothold
-        evidence binding). Those declared files are checked against the
-        recorded revision; every other input must still match the working tree.
+        relationship-claim handling), `chakravyuh/treasury.py` (foothold
+        evidence binding) and `chakravyuh/business_lab.py` (third-party Compose
+        overlay ordering and readiness). Those declared files are checked
+        against the recorded revision; every other input must still match the
+        working tree.
         """
         import hashlib
         import subprocess
         value = v3.verify_artifact(self.artifact, self.public)
         revision = value["source_revision"]
-        extended_by_later = {"chakravyuh/drona.py", "chakravyuh/treasury.py"}
+        extended_by_later = {"chakravyuh/drona.py", "chakravyuh/treasury.py",
+                             "chakravyuh/business_lab.py"}
         for relative, digest in value["source_inputs"].items():
             blob = subprocess.run(["git", "-C", str(ROOT), "show", f"{revision}:{relative}"],
                                   capture_output=True, check=True).stdout

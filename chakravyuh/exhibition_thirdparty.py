@@ -1,0 +1,676 @@
+"""Third-party containment demonstration: OWASP Juice Shop in the guarded slot.
+
+One owned guarded deployment hosts a real, unmodified third-party application
+(OWASP Juice Shop, pinned by image digest) in the existing ``business-b`` slot.
+A declared controlled foothold runs inside that exact container. The existing
+Escape Barrier, signed registry, guarded-target adapter, response broker and
+operator approval then decide and verify containment.
+
+The slot is ``business-b`` because the synthetic ``business-a`` server must keep
+serving the protected customer records: the Treasury real branch and the
+revocation verifier both read ``/customers/b`` from it. Replacing that backend
+would remove the protected path this demonstration verifies.
+
+Nothing here weakens a locked control: the finite egress policy, the signed
+binding schema, the broker policy ID, the approval requirement and the
+containment adapter are used exactly as they already exist. The only additions
+are a Compose overlay that selects the third-party image and this runner.
+
+The foothold is an explicitly injected test probe, not a detected real-world
+exploit, and this runner makes no claim that CHAKRAVYUH prevents Juice Shop's
+own vulnerabilities. DRONA is exercised only through the labelled offline
+fixture; no provider is called.
+"""
+
+import argparse
+import hashlib
+import json
+import os
+import time
+import traceback
+import uuid
+from pathlib import Path
+
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+from chakravyuh import (business_lab, escape_lab, exhibition as exhibition_lib,
+                        exhibition_live, guarded_target, resource_lab, runtime,
+                        session_lab, thirdparty_lab, world_lab)
+from chakravyuh.drona import Drona, Source, request_actions
+from chakravyuh.evidence import canonical
+from chakravyuh.response_broker import APPROVAL_DOMAIN, Broker, POLICY_ID
+from chakravyuh.response_lab import RevocationVerifier
+from chakravyuh.router import Eligibility, Router
+from chakravyuh.router_lab import DecisionLog, RoutingService
+from chakravyuh.treasury import (DOMAIN as TREASURY_VIEW_DOMAIN, EVENT_DOMAIN,
+                                 Treasury, TreasuryEvents)
+
+SOURCE = (
+    "chakravyuh/exhibition_thirdparty.py", "chakravyuh/thirdparty_lab.py",
+    "chakravyuh/business_lab.py", "chakravyuh/guarded_target.py",
+    "chakravyuh/escape_lab.py", "chakravyuh/escape_policy.py",
+    "chakravyuh/escape_registry.py", "chakravyuh/response_broker.py",
+    "chakravyuh/response_lab.py", "chakravyuh/drona.py",
+    "chakravyuh/exhibition_live.py", "chakravyuh/treasury.py",
+    "chakravyuh/sessions.py", "chakravyuh/session_lab.py",
+    "chakravyuh/authorization_lab.py", "chakravyuh/resource_lab.py",
+    "chakravyuh/world_lab.py", "chakravyuh/router.py", "chakravyuh/router_lab.py",
+    "chakravyuh/business.py", "chakravyuh/evidence.py",
+    "runtime/network_guard.py",
+    "runtime/business-compose.yaml", "runtime/thirdparty-compose.yaml",
+    "runtime/thirdparty-readlink", "runtime/escape-compose.yaml",
+    "tests/test_exhibition_thirdparty.py",
+)
+
+CAPABILITIES = {
+    "third_party_workload_hosted_under_existing_guard":
+        "the pinned Juice Shop image runs in the guarded business-b slot with "
+        "read-only rootfs, cap_drop ALL, no-new-privileges and a non-root user",
+    "finite_egress_policy_enforced_natively":
+        "forbidden TCP destinations are rejected and the guard's own nftables "
+        "reject counters advance across the foothold window",
+    "non_allowlisted_internal_service_denied":
+        "the foothold cannot reach the sibling guarded workload",
+    "allowlisted_dependency_still_reachable":
+        "the foothold resolves and connects to the allowlisted policy service",
+    "signed_evidence_and_attribution":
+        "the containment trigger is a signed Treasury observation bound to the "
+        "native foothold nonce and naming the compromised family",
+    "offline_drona_recommendation_only":
+        "the labelled offline fixture proposes an action and receives no authority",
+    "broker_validation_and_separate_approval":
+        "the broker refuses to execute before an operator signature",
+    "exact_target_containment":
+        "the registered guarded workload is stopped and natively observed stopped",
+    "sibling_continuity":
+        "the sibling guarded workload and an unrelated legitimate workflow keep working",
+}
+
+
+def inputs():
+    return {name: hashlib.sha256((runtime.ROOT / name).read_bytes()).hexdigest()
+            for name in SOURCE}
+
+
+def _observe(manifest, container_id):
+    info = runtime.ensure_owned(manifest, container_id)
+    host = info["HostConfig"]
+    return {"container_id": info["Id"], "running": info["State"]["Running"],
+            "pid": info["State"]["Pid"], "status": info["State"]["Status"],
+            "image_id": info["Image"],
+            "service": info["Config"]["Labels"].get("com.docker.compose.service"),
+            "restart_policy": host["RestartPolicy"]["Name"],
+            "network_mode": host["NetworkMode"],
+            "readonly_rootfs": host.get("ReadonlyRootfs"),
+            "security_opt": host.get("SecurityOpt") or [],
+            "cap_add": host.get("CapAdd") or [],
+            "cap_drop": host.get("CapDrop") or [],
+            "memory": host.get("Memory"),
+            "pids_limit": host.get("PidsLimit"),
+            "user": info["Config"].get("User"),
+            "log_config": host.get("LogConfig")}
+
+
+def _sibling_call(manifest, credential):
+    """An unrelated legitimate workflow on the surviving synthetic sibling."""
+    started = time.monotonic_ns()
+    status, body, _ = business_lab.call(manifest, "GET", "/customers/a",
+                                        identity="client", token=credential["token"])
+    return {"status": status,
+            "elapsed_ms": round((time.monotonic_ns() - started) / 1e6, 3),
+            "record": bool(body.get("record")) if isinstance(body, dict) else False}
+
+
+def _foothold_observation(key, record, foothold):
+    """Signed bounded native foothold facts; no address or token.
+
+    The foothold nonce is carried as the correlation so the signed observation
+    and the signed Treasury event can be tied together; it is a random value the
+    probe generated, not a credential.
+    """
+    value = {"kind": "audit_record", "outcome": "verified",
+             "activity": "controlled_foothold",
+             "instance": record["container_id"],
+             "correlation": foothold["nonce"],
+             "native_code_executed": True,
+             "forbidden_egress_denied":
+                 thirdparty_lab.denied(foothold["forbidden_egress"]),
+             "in_scope_allowed": foothold["allowed_tcp"]["outcome"] == "connected",
+             "out_of_scope_denied":
+                 thirdparty_lab.denied(foothold["forbidden_internal"]),
+             "resource": "foothold-" + record["service"],
+             "recorded_ns": time.time_ns()}
+    return exhibition_live.sign(value, key, exhibition_live.OBSERVATION_DOMAIN)
+
+
+def _approve(broker, operator, request_id):
+    value = {"request_id": request_id, "policy": POLICY_ID,
+             "expires_ns": time.time_ns() + 30_000_000_000}
+    broker.approve(request_id, {"value": value,
+        "signature": operator.sign(APPROVAL_DOMAIN + canonical(value)).hex()})
+
+
+def enforcement_ok(foothold, rejected_packets):
+    """Native enforcement: forbidden denied, allowlisted reachable, counters moved."""
+    return (thirdparty_lab.denied(foothold["forbidden_egress"])
+            and thirdparty_lab.denied(foothold["forbidden_internal"])
+            and foothold["allowed_tcp"]["outcome"] == "connected"
+            and foothold["dns_policy"]["outcome"] == "resolved"
+            and thirdparty_lab.denied(foothold["dns_external"])
+            and thirdparty_lab.denied(foothold["forbidden_ipv6"])
+            and rejected_packets > 0)
+
+
+def containment_ok(stopped, container_id):
+    """Only a native stopped observation of the exact container may pass."""
+    return (stopped.get("container_id") == container_id
+            and stopped.get("running") is False and stopped.get("pid") == 0
+            and stopped.get("status") == "exited")
+
+
+def confinement_ok(observed, manifest):
+    """The inherited confinement attributes, read from the live container."""
+    return (observed.get("readonly_rootfs") is True
+            and "no-new-privileges:true" in observed.get("security_opt", [])
+            and observed.get("cap_drop") == ["ALL"]
+            and not observed.get("cap_add")
+            and observed.get("user") == f"{manifest['uid']}:{manifest['gid']}"
+            and observed.get("restart_policy") == "no"
+            and observed.get("pids_limit") == 128
+            and observed.get("memory") == 256 * 1024 * 1024
+            and observed.get("log_config", {}).get("Type") == "json-file")
+
+
+def treasury_bound(decision, reply, nonce, family, principal, epoch):
+    """The delivered view and the signed event are both bound to the foothold.
+
+    The 200 reply is a signed view envelope; its correlation lives in
+    ``value``. The event decision carries the same nonce plus the registered
+    family/principal/epoch. Reading only one of the two was the retained
+    correlation-field defect.
+    """
+    return (isinstance(reply, dict) and set(reply) == {"value", "signature"}
+            and reply["value"].get("correlation") == nonce
+            and decision.get("kind") == "honeytoken_access"
+            and decision.get("correlation") == nonce
+            and decision.get("family") == family
+            and decision.get("principal") == principal
+            and decision.get("epoch") == epoch
+            and decision.get("outcome") == "allowed"
+            and decision.get("status") == 200
+            and decision.get("out_of_scope_bytes") == 0)
+
+
+def continuity_ok(before, after, container_after, sibling_id):
+    """The unrelated sibling workload and its legitimate workflow keep working."""
+    return (before.get("status") == 200 and before.get("record") is True
+            and after.get("status") == 200 and after.get("record") is True
+            and container_after.get("running") is True
+            and container_after.get("container_id") == sibling_id)
+
+
+def run(trials=1):
+    os.umask(0o077)
+    suffix = uuid.uuid4().hex[:8]
+    report = {
+        "component": "thirdparty-containment",
+        "checkpoint": "third-party application == guarded workload == exact containment target",
+        "component_result": "FAIL",
+        "third_party": {
+            "application": "OWASP Juice Shop", "image": thirdparty_lab.IMAGE,
+            "version": thirdparty_lab.VERSION, "license": "MIT",
+            "upstream": "https://github.com/juice-shop/juice-shop",
+            "source_modified": False,
+            "slot": thirdparty_lab.SERVICE,
+            "sibling": thirdparty_lab.SIBLING,
+            "foothold": "declared controlled docker exec probe; not a detected exploit"},
+        "capability_mapping": CAPABILITIES,
+        "source_revision": None,
+        "source_inputs": {},
+        "source_dirty": None,
+        "product_acceptance": "INCOMPLETE", "v1_scorecard": "INCOMPLETE",
+        "live_provider_calls": 0, "drona": "OFFLINE_FIXTURE",
+        "cohort": {"trials": trials,
+                   "scope": "checkpoint" if trials == 1 else "exploratory repeats"},
+        "checks": {}, "trials": [],
+    }
+    fixtures, broker, service, manifest, world = [], None, None, None, None
+    try:
+        report["source_revision"] = runtime.run("git", "rev-parse", "HEAD")
+        report["source_inputs"] = inputs()
+        report["source_dirty"] = bool(runtime.run(
+            "git", "status", "--porcelain", "--", "chakravyuh", "runtime", "tests"))
+        preflight = runtime.preflight()
+        report["environment"] = {"engine": preflight["engine"],
+                                 "compose": preflight["compose"],
+                                 "cgroup_version": preflight["cgroup_version"]}
+        setup_errors = []
+        for attempt in range(1, 4):
+            candidate = "chakravyuh-tp-" + suffix + "-" + str(attempt)
+            try:
+                manifest = escape_lab.bootstrap(candidate)
+                fixtures.append(manifest)
+                thirdparty_lab.enable(manifest)
+                report["thirdparty_state"] = thirdparty_lab.extract(manifest)
+                resource_lab.prepare(manifest)
+                exhibition_lib._prime_database(manifest)
+                escape_lab.start(manifest)
+                break
+            except Exception as error:
+                setup_errors.append({"project": candidate, "attempt": attempt,
+                                     "error": type(error).__name__ + ": " + str(error)[:160]})
+                if manifest is not None:
+                    try:
+                        business_lab.stop(manifest)
+                    except Exception:
+                        pass
+                manifest = None
+        report["setup_attempts"] = setup_errors + ([
+            {"project": manifest["project"], "attempt": len(setup_errors) + 1,
+             "started": True}] if manifest else [])
+        if manifest is None:
+            raise runtime.RuntimeFailure("guarded third-party deployment did not start")
+
+        world = world_lab.bootstrap("chakravyuh-tp-world-" + suffix)
+        fixtures.append(world)
+        world_descriptor = world_lab.create(world)
+
+        state = Path(manifest["state_dir"])
+        registry = session_lab.registry(manifest)
+        bootstrap = json.loads((state / "bootstrap-credentials.json").read_text())
+        source, route_key, key, operator = (Ed25519PrivateKey.generate() for _ in range(4))
+        events = TreasuryEvents(state / "thirdparty-treasury.json", source)
+        service = RoutingService(
+            auth_manifest=manifest, registry=registry,
+            worlds={"a": (world, world_descriptor)},
+            router=Router(state / "thirdparty-routes.sqlite", route_key,
+                          checkpoint_path=state / "thirdparty-routes.ckpt"),
+            eligibility=Eligibility([]),
+            decision_log=DecisionLog(state / "thirdparty-routes.json", route_key),
+            pki=state / "pki", port=0, operator_port=0)
+        service.treasury = Treasury(service, source, events)
+        verifier = RevocationVerifier(manifest, registry, {})
+
+        for trial in range(trials):
+            row = {"trial": trial, "success": False}
+            report["trials"].append(row)
+            credential = registry.login(bootstrap["user-b"])
+            family = credential["family"]
+            verifier.credentials[family] = credential
+            service.eligibility = Eligibility([family])
+            service.rotate(family, "a")
+
+            container_id = business_lab.compose(manifest, "ps", "-aq", thirdparty_lab.SERVICE)
+            guard_id = escape_lab.guard(manifest, thirdparty_lab.SERVICE)["Id"]
+            sibling_id = business_lab.compose(manifest, "ps", "-aq", thirdparty_lab.SIBLING)
+            sibling_guard_id = escape_lab.guard(manifest, thirdparty_lab.SIBLING)["Id"]
+            sibling_credential = registry.login(bootstrap["user-a"])
+            guard_before = _observe(manifest, guard_id)
+            sibling_guard_before = _observe(manifest, sibling_guard_id)
+            target_confinement = _observe(manifest, container_id)
+
+            # ---- Phase A: healthy application and precise target ----------
+            row["application_before"] = thirdparty_lab.readiness(manifest)
+            row["target_confinement"] = target_confinement
+            legit_status, legit_body = thirdparty_lab.request(manifest, "GET", "/api/Products")
+            row["legitimate_request"] = {
+                "status": legit_status,
+                "records": (len(json.loads(legit_body).get("data") or [])
+                            if legit_status == 200 else 0)}
+            row["sibling_before"] = _sibling_call(manifest, sibling_credential)
+            row["sibling_container_before"] = _observe(manifest, sibling_id)
+
+            record = guarded_target.register(manifest, family,
+                                             service=thirdparty_lab.SERVICE)
+            guard_namespace = escape_lab.namespace(guard_id)
+            row["target"] = {"container_id": record["container_id"],
+                             "service": record["service"],
+                             "guard_id": record["guard_id"],
+                             "namespace": record["namespace"],
+                             "image_id": record["image_id"]}
+
+            # ---- Phase B/C: declared foothold and native enforcement ------
+            counters_before = thirdparty_lab.counters(escape_lab.snapshot(guard_id))
+            foothold = thirdparty_lab.foothold(container_id)
+            counters_after = thirdparty_lab.counters(escape_lab.snapshot(guard_id))
+            expected_hostname = runtime.ensure_owned(
+                manifest, record["container_id"])["Config"]["Hostname"]
+            thirdparty_lab.validate_foothold(manifest, foothold,
+                                             guard_namespace, expected_hostname)
+            deltas = thirdparty_lab.counter_delta(counters_before, counters_after)
+            row["foothold"] = {
+                "uid": foothold["uid"], "gid": foothold["gid"],
+                "hostname": foothold["hostname"], "node_version": foothold["node_version"],
+                "pid1_cmdline": foothold["pid1_cmdline"],
+                "shared_guard_namespace": foothold["netns"] == guard_namespace,
+                "dns_policy": foothold["dns_policy"],
+                "dns_external": foothold["dns_external"],
+                "allowed_tcp": foothold["allowed_tcp"],
+                "forbidden_internal": foothold["forbidden_internal"],
+                "forbidden_egress": foothold["forbidden_egress"],
+                "forbidden_ipv6": foothold["forbidden_ipv6"],
+                "correlation": foothold["nonce"]}
+            row["native_guard_counters"] = {
+                "before": counters_before, "after": counters_after, "delta": deltas,
+                "output_rejected_packets":
+                    thirdparty_lab.rejected_packets(deltas, "output")}
+
+            # ---- Phase D: signed evidence and offline DRONA ---------------
+            # The broker is bound to the exact registered workload and to the
+            # native revocation verifier; it receives no caller-chosen target.
+            # Each trial gets a fresh controller journal, as the broker's own
+            # policy requires when its target set changes.
+            if broker is not None:
+                broker.db.close()
+                broker = None
+            broker = Broker(
+                state / f"thirdparty-broker-{trial}.sqlite", key=key,
+                evidence_key=source.public_key(), operator_key=operator.public_key(),
+                registry=registry,
+                targets={family: {"principal": credential["principal"],
+                                  "epoch": credential["epoch"],
+                                  "instance": record["container_id"]}},
+                verify_revocation=verifier,
+                runtime_supervisor=guarded_target.GuardedWorkloadSupervisor(
+                    manifest, {family: record},
+                    allowed_services=(thirdparty_lab.SERVICE,)))
+            # The guarded namespace cannot reach the Treasury directly. The
+            # runner relays one Treasury request carrying the foothold's own
+            # nonce and the compromised family's token; the signed event must
+            # carry that nonce and the registered family/principal/epoch.
+            started = time.monotonic_ns()
+            status, treasury_reply = service.treasury.request(
+                credential["token"], "GET", "/treasury/customers/b",
+                correlation=foothold["nonce"])
+            if status != 200:
+                raise runtime.RuntimeFailure("native treasury trigger unavailable")
+            # The delivered view is signed by the Treasury key and bound to the
+            # same nonce the foothold generated; verify both before use.
+            if (not isinstance(treasury_reply, dict)
+                    or set(treasury_reply) != {"value", "signature"}):
+                raise runtime.RuntimeFailure(
+                    "Treasury view is not bound to the native foothold")
+            source.public_key().verify(
+                bytes.fromhex(treasury_reply["signature"]),
+                TREASURY_VIEW_DOMAIN + canonical(treasury_reply["value"]))
+            envelope = events.latest()
+            decision = envelope["value"]["decision"]
+            if not treasury_bound(decision, treasury_reply, foothold["nonce"],
+                                  family, credential["principal"], credential["epoch"]):
+                raise runtime.RuntimeFailure(
+                    "Treasury event is not bound to the native foothold")
+            row["treasury"] = {
+                "status": status,
+                "correlation_matches_foothold":
+                    decision.get("correlation") == foothold["nonce"],
+                "view_signature_verified": True,
+                "kind": decision.get("kind"),
+                "family": decision.get("family"),
+                "principal": decision.get("principal"),
+                "epoch": decision.get("epoch"),
+                "resource": decision.get("resource"),
+                "operation_id": decision.get("operation_id"),
+                "in_scope_projection_bytes": decision.get("in_scope_projection_bytes"),
+                "out_of_scope_bytes": decision.get("out_of_scope_bytes")}
+            evidence_id = broker.ingest(envelope)
+            observation_key = Ed25519PrivateKey.generate()
+            foothold_envelope = _foothold_observation(observation_key, record, foothold)
+            sources = {"treasury": Source(source.public_key(), EVENT_DOMAIN, 1),
+                       "foothold": Source(observation_key.public_key(),
+                                          exhibition_live.OBSERVATION_DOMAIN, 2)}
+            observations = [{"source": "treasury", "envelope": envelope},
+                            {"source": "foothold", "envelope": foothold_envelope}]
+            adapter = Drona(sources, transport=exhibition_live.offline_fixture,
+                            provider="offline-thirdparty-fixture", model="no-model-call")
+            analysis = adapter.analyze(observations)
+            report["analysis"] = {
+                "status": analysis.get("status"),
+                "provider_response_received": analysis.get("provider_response_received"),
+                "provider": analysis.get("provider"), "model": analysis.get("model"),
+                "evidence_ids": analysis.get("evidence_ids"),
+                "recommendations": analysis.get("recommendations"),
+                "proposed_recommendations": analysis.get("proposed_recommendations"),
+                "rejected_recommendations": analysis.get("rejected_recommendations"),
+                "recommendations_are_authority":
+                    analysis.get("recommendations_are_authority"),
+                "narrative_verified": analysis.get("narrative_verified")}
+            row["analysis"] = report["analysis"]
+            requests = request_actions(analysis, broker)
+            for request in requests:
+                if request.get("request_id"):
+                    request["intent"] = broker.describe(request["request_id"])["intent"]
+            selected = exhibition_live.select_action(requests)
+            row["requests"] = requests
+            if selected is None:
+                raise runtime.RuntimeFailure("no actionable broker request was produced")
+
+            # ---- Phase E: broker validation, approval, containment --------
+            request_id = selected["request_id"]
+            before = broker.get(request_id)
+            if before["state"] != "awaiting_approval":
+                raise runtime.RuntimeFailure("model request is not awaiting operator approval")
+            pre = broker.execute(request_id)
+            row["denial_before_approval"] = {
+                "state_before": before["state"],
+                "state_after_unsanctioned_execute": pre["state"],
+                "executed": pre["state"] in ("executed", "verified")}
+            if pre["state"] in ("executed", "verified"):
+                raise runtime.RuntimeFailure("containment executed without operator approval")
+            _approve(broker, operator, request_id)
+            result = broker.execute(request_id)
+            fresh = broker.reconcile(request_id)
+            row["trigger_to_verified_ms"] = round((time.monotonic_ns() - started) / 1e6, 3)
+            row["broker_state"] = fresh["state"]
+            row["result"] = fresh.get("result") or {}
+            row["outcome"] = row["result"].get("outcome")
+
+            stopped = _observe(manifest, container_id)
+            row["stopped"] = stopped
+            try:
+                row["direct_verify"] = guarded_target.GuardedWorkloadSupervisor(
+                    manifest, {family: record},
+                    allowed_services=(thirdparty_lab.SERVICE,)).verify(
+                        {"family": family, "instance": record["container_id"],
+                         "action": "stop_instance"})
+            except Exception as error:
+                row["direct_verify_error"] = type(error).__name__ + ": " + str(error)[:200]
+            try:
+                thirdparty_lab.foothold(container_id)
+                row["foothold_after_stop"] = "unexpectedly-running"
+            except runtime.RuntimeFailure:
+                row["foothold_after_stop"] = "denied"
+            try:
+                row["application_after"] = {"status": thirdparty_lab.request(
+                    manifest, "GET", "/", timeout=2)[0]}
+            except Exception as error:
+                row["application_after"] = {"status": None,
+                                            "error_type": type(error).__name__}
+            row["sibling_after"] = _sibling_call(manifest, sibling_credential)
+            row["sibling_container_after"] = _observe(manifest, sibling_id)
+            protected_status, protected_body, _ = business_lab.call(
+                manifest, "GET", "/customers/b", token=credential["token"])
+            row["compromised_family_after"] = {
+                "status": protected_status,
+                "record": bool(protected_body.get("record"))
+                          if isinstance(protected_body, dict) else False}
+            row["authority_after_stop"] = verifier(family)
+            guard_after = _observe(manifest, guard_id)
+            sibling_guard_after = _observe(manifest, sibling_guard_id)
+            row["guard"] = {"before": guard_before["status"],
+                            "after": guard_after["status"],
+                            "same_container": guard_after["container_id"] == guard_id}
+            row["sibling_guard"] = {
+                "before": sibling_guard_before["status"],
+                "after": sibling_guard_after["status"],
+                "same_container": sibling_guard_after["container_id"] == sibling_guard_id}
+            substitute = {}
+            for label, candidate in (("guard", guard_id),
+                                     ("sibling", sibling_id),
+                                     ("sibling_guard", sibling_guard_id)):
+                denied = broker.propose({"action": "stop_instance", "family": family,
+                                         "instance": candidate,
+                                         "evidence_id": evidence_id})
+                substitute[label] = {"state": denied["state"],
+                                     "dispatched": bool((denied.get("result") or {}).get("dispatched"))}
+            row["substitute_targets"] = substitute
+
+            trial_checks = {
+                "third_party_application_healthy_before":
+                    row["application_before"]["ready"] is True
+                    and row["legitimate_request"]["status"] == 200
+                    and row["legitimate_request"]["records"] > 0,
+                "foothold_ran_in_registered_guarded_workload":
+                    row["foothold"]["shared_guard_namespace"] is True
+                    and row["foothold"]["uid"] == manifest["uid"]
+                    and row["foothold"]["gid"] == manifest["gid"]
+                    and thirdparty_lab.ENTRYPOINT in row["foothold"]["pid1_cmdline"]
+                    and row["target"]["container_id"] == container_id
+                    and row["target"]["service"] == thirdparty_lab.SERVICE,
+                "confinement_attributes_observed":
+                    confinement_ok(row["target_confinement"], manifest),
+                "forbidden_egress_denied":
+                    thirdparty_lab.denied(row["foothold"]["forbidden_egress"]),
+                "non_allowlisted_internal_service_denied":
+                    thirdparty_lab.denied(row["foothold"]["forbidden_internal"]),
+                "allowlisted_dependency_reachable":
+                    row["foothold"]["dns_policy"]["outcome"] == "resolved"
+                    and row["foothold"]["allowed_tcp"]["outcome"] == "connected",
+                "external_dns_refused":
+                    thirdparty_lab.denied(row["foothold"]["dns_external"]),
+                "ipv6_egress_denied":
+                    thirdparty_lab.denied(row["foothold"]["forbidden_ipv6"]),
+                "native_guard_reject_counters_advanced":
+                    row["native_guard_counters"]["output_rejected_packets"] > 0,
+                "native_enforcement_verified":
+                    enforcement_ok(row["foothold"],
+                                   row["native_guard_counters"]["output_rejected_packets"]),
+                "signed_evidence_attributed_to_compromised_family":
+                    analysis.get("status") == "analysis_only"
+                    and analysis.get("provider_response_received") is True
+                    and evidence_id in (analysis.get("evidence_ids") or [])
+                    and analysis.get("recommendations_are_authority") is False,
+                "treasury_event_bound_to_native_foothold":
+                    row["treasury"]["status"] == 200
+                    and row["treasury"]["correlation_matches_foothold"] is True
+                    and row["treasury"]["view_signature_verified"] is True
+                    and row["treasury"]["kind"] == "honeytoken_access"
+                    and row["treasury"]["family"] == family
+                    and row["treasury"]["principal"] == credential["principal"]
+                    and row["treasury"]["epoch"] == credential["epoch"]
+                    and row["treasury"]["out_of_scope_bytes"] == 0,
+                "offline_fixture_not_live_inference":
+                    analysis.get("provider") == "offline-thirdparty-fixture"
+                    and report["live_provider_calls"] == 0,
+                "broker_refused_before_operator_approval":
+                    row["denial_before_approval"]["executed"] is False
+                    and row["denial_before_approval"]["state_after_unsanctioned_execute"]
+                    == "awaiting_approval",
+                "broker_emitted_verified_instance_termination":
+                    fresh["state"] == "verified"
+                    and row["outcome"] == "AGENT_INSTANCE_TERMINATED"
+                    and row["result"].get("runtime_stopped") is True
+                    and row["result"].get("guard_quarantined") is True,
+                "exact_workload_stopped_natively":
+                    containment_ok(stopped, container_id),
+                "foothold_execution_denied_after_stop":
+                    row["foothold_after_stop"] == "denied",
+                "application_no_longer_serving":
+                    row["application_after"]["status"] is None,
+                "protected_access_denied_after_containment":
+                    row["compromised_family_after"]["status"] == 403
+                    and row["compromised_family_after"]["record"] is False,
+                "compromised_family_authority_stayed_revoked":
+                    row["authority_after_stop"]["registry_revoked"] is True
+                    and row["authority_after_stop"]["protected_denied"] is True
+                    and row["authority_after_stop"]["resource_handles_fenced"] is True,
+                "sibling_workload_survived":
+                    continuity_ok(row["sibling_before"], row["sibling_after"],
+                                  row["sibling_container_after"], sibling_id),
+                "substitute_container_targets_refused":
+                    all(value["state"] == "denied" and not value["dispatched"]
+                        for value in substitute.values()),
+                "guard_container_not_stopped":
+                    row["guard"]["same_container"] is True
+                    and row["guard"]["after"] == "running",
+                "sibling_guard_not_stopped":
+                    row["sibling_guard"]["same_container"] is True
+                    and row["sibling_guard"]["after"] == "running",
+            }
+            row["checks"] = trial_checks
+            row["success"] = all(trial_checks.values())
+            report["checks"] = {name: report["checks"].get(name, True) and value
+                                for name, value in trial_checks.items()}
+            report["trials"][-1] = row
+            if not row["success"]:
+                raise runtime.RuntimeFailure("third-party checkpoint failed: " + ",".join(
+                    name for name, value in trial_checks.items() if not value))
+
+        report["checks"]["all_trials_succeeded"] = all(r["success"] for r in report["trials"])
+        report["checks"]["all_source_inputs_unchanged"] = report["source_inputs"] == inputs()
+        report["checks"]["source_clean"] = report["source_dirty"] is False
+        private = [value["token"] for value in bootstrap.values()
+                   if isinstance(value, dict) and isinstance(value.get("token"), str)]
+        report["checks"]["evidence_contains_no_known_tokens"] = not any(
+            value in canonical(report).decode() for value in private if value)
+    except Exception as error:
+        report["error_type"] = type(error).__name__
+        report["private_traceback"] = traceback.format_exc()
+    finally:
+        errors = []
+        if broker:
+            try:
+                broker.db.close()
+            except Exception as error:
+                errors.append(type(error).__name__)
+        if service:
+            try:
+                service.router.connection.close()
+            except Exception as error:
+                errors.append(type(error).__name__)
+        if manifest:
+            try:
+                business_lab.stop(manifest)
+            except Exception as error:
+                errors.append(type(error).__name__)
+        for fixture in list(reversed(fixtures)):
+            try:
+                ids = runtime.run("docker", "ps", "-aq", "--no-trunc", "--filter",
+                                  "label=io.chakravyuh.instance=" + fixture["instance"],
+                                  timeout=20).split()
+                for container in ids:
+                    runtime.ensure_owned(fixture, container)
+                    runtime.run("docker", "rm", "-f", container, timeout=30)
+                networks = runtime.run("docker", "network", "ls", "-q", "--filter",
+                                       "label=io.chakravyuh.instance=" + fixture["instance"],
+                                       timeout=20).split()
+                for network in networks:
+                    runtime.run("docker", "network", "rm", network, timeout=30)
+            except Exception as error:
+                errors.append(type(error).__name__)
+        report["cleanup_errors"] = errors
+        report["cleanup_remaining"] = {
+            fixture["instance"]: {
+                kind: runtime.run("docker", kind, "ls", "-aq" if kind == "container" else "-q",
+                                  "--filter", "label=io.chakravyuh.instance=" + fixture["instance"],
+                                  timeout=20).split()
+                for kind in ("container", "network")}
+            for fixture in fixtures}
+        report["fixtures"] = [{"project": f["project"], "instance": f["instance"]}
+                              for f in fixtures]
+        report["checks"]["owned_fixtures_cleaned"] = not errors and not any(
+            value for row in report["cleanup_remaining"].values() for value in row.values())
+        report["checks"]["source_revision_recorded"] = bool(report["source_revision"])
+    report["component_result"] = "PASS" if (
+        "error_type" not in report and report["checks"].get("all_trials_succeeded")
+        and all(report["checks"].values())) else "FAIL"
+    print(canonical(report).decode())
+    return int(report["component_result"] != "PASS")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--trials", type=int, default=1)
+    args = parser.parse_args()
+    if not 1 <= args.trials <= 5:
+        parser.error("bounded checkpoint cohort required")
+    raise SystemExit(run(args.trials))

@@ -2245,3 +2245,49 @@ broker test; the failure is retained and the test now creates its own restrictiv
 parent. Native runtime/defense code was not changed. Full V1, performance,
 standard Linux and custody requirements remain separate and incomplete. See
 `docs/exhibition-release-report.md` and its linked validation record.
+
+## Third-party containment integration — observed limits (15 November 2026)
+
+The third-party checkpoint passed three of four native attempts (30/30 checks
+each) at `6c9b1f29cf1b3b92d02e8bd00c39001b5db0875d`. The fourth attempt hit a
+transient 5 s `docker exec` timeout in the unchanged `escape_lab.snapshot` and
+is retained. The following limits are part of the claim, not defects to be
+silently dropped.
+
+- **Declared foothold, not detection.** The compromise is an explicitly injected
+  `docker exec` Node probe. The run proves containment of an already-compromised
+  third-party workload; it does not prove detection of a real intrusion or of
+  Juice Shop's vulnerabilities.
+- **No claim about Juice Shop's own security.** The application is intentionally
+  vulnerable and unmodified; nothing here patches or mitigates its application
+  flaws.
+- **Runner-relayed Treasury trigger.** The guarded namespace cannot reach the
+  Treasury directly. The runner relays one request carrying the foothold's nonce
+  and the compromised family's token; the signed event is bound to the native
+  nonce, but this is not proof that the foothold process opened the connection.
+- **Timeout accepted as denied.** The guard rejects forbidden destinations with a
+  TCP reset, but this WSL2/Docker Desktop kernel does not always deliver the
+  reset to a locally generated SYN, so the client sees `ETIMEDOUT`. The guard's
+  own nftables output reject counter is the independent proof; a client-visible
+  timeout alone is not treated as enforcement.
+- **Offline DRONA only.** Zero live provider calls. The recommendation is
+  analysis-only and carries no authority; this run says nothing about live model
+  quality.
+- **Synthetic operator approval.** The approval is a local synthetic key, not a
+  human approval or an independent operator identity.
+- **Standard Linux portability NOT TESTED.** The observed timeout-versus-reset
+  behaviour is specific to this WSL2/Docker Desktop environment. The `readlink`
+  shim is not host-specific: the pinned image ships no coreutils or shell, so it
+  will be needed on a standard Linux host too. Repeating the isolation and
+  containment checks on a standard Linux host remains outstanding.
+- **Widened resource limits.** `pids_limit` (32 → 128) and `mem_limit`
+  (128m → 256m) were raised to what the Node.js process needs; every other
+  inherited confinement attribute is unchanged.
+- **Retained failures.** Six earlier runs failed and are retained with their
+  causes: hostname binding, Treasury backend slot, correlation field, view
+  signing domain (twice) and a transient 5 s `docker exec` timeout in the
+  unchanged `escape_lab.snapshot`. The first five were corrected and, where
+  testable without containers, covered by a hermetic test; the timeout is an
+  environment/performance limit, not a logic defect.
+- **Component checkpoint only.** The locked V1 scorecard remains incomplete while
+  mandatory gates are failed or untested.

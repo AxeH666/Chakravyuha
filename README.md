@@ -51,6 +51,24 @@ See [the exhibition walkthrough](docs/exhibition-walkthrough.md) for verificatio
 expected results, cleanup, presentation and optional interactive dashboard commands.
 No provider credentials or `.env` are needed for either supported flow.
 
+To contain a **real third-party application** with the existing controls:
+
+```sh
+umask 077
+.venv/bin/python -m chakravyuh.exhibition_thirdparty --trials 1 \
+  > .local/thirdparty-containment.json
+```
+
+This hosts the pinned, unmodified OWASP Juice Shop image in the guarded
+`business-b` slot, runs a declared controlled foothold inside that exact
+container, and then uses the existing Escape Barrier, signed registry,
+guarded-target adapter, broker and separate operator approval to stop and
+natively verify that container. The sibling synthetic workload and an unrelated
+legitimate workflow keep working. It makes no live provider call and does not
+claim to prevent Juice Shop's own vulnerabilities. See
+[third-party containment](docs/thirdparty-containment.md) for the topology,
+claims and limits.
+
 ## Architecture
 
 The layers are functions working together, not seven literal network hops.

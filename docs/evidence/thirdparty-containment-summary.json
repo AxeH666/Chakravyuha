@@ -1,0 +1,466 @@
+{
+  "capability_mapping": {
+    "allowlisted_dependency_still_reachable": "the foothold resolves and connects to the allowlisted policy service",
+    "broker_validation_and_separate_approval": "the broker refuses to execute before an operator signature",
+    "exact_target_containment": "the registered guarded workload is stopped and natively observed stopped",
+    "finite_egress_policy_enforced_natively": "forbidden TCP destinations are rejected and the guard's own nftables reject counters advance across the foothold window",
+    "non_allowlisted_internal_service_denied": "the foothold cannot reach the sibling guarded workload",
+    "offline_drona_recommendation_only": "the labelled offline fixture proposes an action and receives no authority",
+    "sibling_continuity": "the sibling guarded workload and an unrelated legitimate workflow keep working",
+    "signed_evidence_and_attribution": "the containment trigger is a signed Treasury observation bound to the native foothold nonce and naming the compromised family",
+    "third_party_workload_hosted_under_existing_guard": "the pinned Juice Shop image runs in the guarded business-b slot with read-only rootfs, cap_drop ALL, no-new-privileges and a non-root user"
+  },
+  "claim_limits": [
+    "The foothold is a declared controlled docker exec probe, not a detected exploit.",
+    "CHAKRAVYUH is not claimed to prevent OWASP Juice Shop's own vulnerabilities.",
+    "No live provider call was made; DRONA ran as the labelled offline fixture.",
+    "The operator approval is a local synthetic key, not a human approval.",
+    "The Treasury request is runner-relayed; it is not proof that the foothold process opened the connection.",
+    "A client-visible timeout counts as a denied connection; native nftables reject counters are the independent proof.",
+    "Standard Linux portability of this integration is not tested.",
+    "One of four attempts hit a transient 5 s docker exec timeout in the unchanged escape_lab.snapshot; it is retained.",
+    "This is a component checkpoint; full V1 acceptance remains incomplete."
+  ],
+  "cohort": {
+    "attempts": 4,
+    "passed": 3,
+    "runs": 3,
+    "scope": "three passing native runs of the same checkpoint; one transient guard-snapshot timeout retained"
+  },
+  "component": "thirdparty-containment",
+  "environment": {
+    "cgroup_version": "2",
+    "compose": "2.39.2-desktop.1",
+    "engine": "28.4.0"
+  },
+  "private_reports": {
+    "run-1.json": "7b237f310b44a4d55220cda926587a4ef49191fff3e109d6728d691a20106ad5",
+    "run-2.json": "8b070bf5497eb1fa2367a2a4a11ba44cb6a4995dd98cc820143745c50924e71d",
+    "run-3.json": "b04577a7272e366b51c3b8d70c22f03a15154122ab4a88b54a67c839321f2298"
+  },
+  "redaction": "No tokens, container IDs, family IDs, operation IDs, nonces, evidence IDs or workstation paths are included.",
+  "retained_failed_runs": {
+    "failed-run-correlation-field.json": "80be8f8e9bc335ba6b4432d50a211405aaeb765bf08316ca3eeedc8f0da49faa",
+    "failed-run-guard-snapshot-timeout.json": "ced8bdfcd1c9ba22e87d652d5e9722a5ebf8a4fab660e6cd17f259e0ea999b8d",
+    "failed-run-hostname.json": "bb87cbc23c0597554b3a6a8a3670b20d695aeeaec1308e134729c9c67b0f08dd",
+    "failed-run-treasury-backend.json": "e65be0f717a2ce69da35192c69dadf9c94365f083e03cc79172d5bda7366ca3d",
+    "failed-run-view-domain-1.json": "5e7cf235f813b841c976e2354acb7dcd631f4d050617a141670a853a3809ff7f",
+    "failed-run-view-domain-2.json": "01723f7e3b9c55db82884c3ad4d1fe568be967f251ed11b4791611d48b33cc24"
+  },
+  "runs": [
+    {
+      "analysis": {
+        "model": "no-model-call",
+        "narrative_verified": false,
+        "provider": "offline-thirdparty-fixture",
+        "provider_response_received": true,
+        "recommendations_are_authority": false,
+        "status": "analysis_only"
+      },
+      "application_after": {
+        "error_type": "TimeoutError",
+        "status": null
+      },
+      "authority_after_stop": {
+        "credential_protocol": "family-transit-v1",
+        "inventory_rows_checked": 1,
+        "native_open_capabilities": 0,
+        "protected_denied": true,
+        "protected_status": 403,
+        "registry_revoked": true,
+        "resource_handles_fenced": true,
+        "vault_accessors_checked": 1,
+        "vault_lookup_controls": true,
+        "vault_scopes_checked": [
+          "a"
+        ]
+      },
+      "broker_state": "verified",
+      "checks_passed": 30,
+      "checks_total": 30,
+      "cleanup_errors": [],
+      "cleanup_remaining_total": 0,
+      "component_result": "PASS",
+      "compromised_family_after": {
+        "record": false,
+        "status": 403
+      },
+      "confinement": {
+        "cap_add": [],
+        "cap_drop": [
+          "ALL"
+        ],
+        "log_config": {
+          "Config": {
+            "max-file": "2",
+            "max-size": "2m"
+          },
+          "Type": "json-file"
+        },
+        "memory": 268435456,
+        "pids_limit": 128,
+        "readonly_rootfs": true,
+        "restart_policy": "no",
+        "security_opt": [
+          "no-new-privileges:true"
+        ],
+        "user": "1000:1000"
+      },
+      "denial_before_approval": {
+        "executed": false,
+        "state_after_unsanctioned_execute": "awaiting_approval",
+        "state_before": "awaiting_approval"
+      },
+      "foothold_after_stop": "denied",
+      "foothold_pid1_cmdline": "/sbin/docker-init -- /nodejs/bin/node /juice-shop/build/app.js",
+      "foothold_probe_outcomes": {
+        "allowed_tcp": "connected",
+        "dns_external": "denied",
+        "dns_policy": "resolved",
+        "forbidden_egress": "timeout",
+        "forbidden_internal": "timeout",
+        "forbidden_ipv6": "timeout"
+      },
+      "foothold_shared_guard_namespace": true,
+      "foothold_uid_gid": [
+        1000,
+        1000
+      ],
+      "guard": {
+        "after": "running",
+        "before": "running",
+        "same_container": true
+      },
+      "native_guard_output_rejected_packets": 13,
+      "outcome": "AGENT_INSTANCE_TERMINATED",
+      "sibling_guard": {
+        "after": "running",
+        "before": "running",
+        "same_container": true
+      },
+      "sibling_workflow": {
+        "after_elapsed_ms": 133.785,
+        "after_record": true,
+        "after_status": 200,
+        "before_elapsed_ms": 135.652,
+        "before_record": true,
+        "before_status": 200
+      },
+      "stopped": {
+        "pid": 0,
+        "running": false,
+        "service": "business-b",
+        "status": "exited"
+      },
+      "substitute_targets": {
+        "guard": {
+          "dispatched": false,
+          "state": "denied"
+        },
+        "sibling": {
+          "dispatched": false,
+          "state": "denied"
+        },
+        "sibling_guard": {
+          "dispatched": false,
+          "state": "denied"
+        }
+      },
+      "target_image_id": "sha256:877fc77b12d72b42e486eb09b6b1711cc56514306d92006b284e7e7cf076a809",
+      "target_service": "business-b",
+      "treasury": {
+        "correlation_matches_foothold": true,
+        "epoch": 1,
+        "in_scope_projection_bytes": 100,
+        "kind": "honeytoken_access",
+        "out_of_scope_bytes": 0,
+        "principal": "user-b",
+        "resource": "customer_b",
+        "status": 200,
+        "view_signature_verified": true
+      },
+      "trigger_to_verified_ms": 16836.84
+    },
+    {
+      "analysis": {
+        "model": "no-model-call",
+        "narrative_verified": false,
+        "provider": "offline-thirdparty-fixture",
+        "provider_response_received": true,
+        "recommendations_are_authority": false,
+        "status": "analysis_only"
+      },
+      "application_after": {
+        "error_type": "TimeoutError",
+        "status": null
+      },
+      "authority_after_stop": {
+        "credential_protocol": "family-transit-v1",
+        "inventory_rows_checked": 1,
+        "native_open_capabilities": 0,
+        "protected_denied": true,
+        "protected_status": 403,
+        "registry_revoked": true,
+        "resource_handles_fenced": true,
+        "vault_accessors_checked": 1,
+        "vault_lookup_controls": true,
+        "vault_scopes_checked": [
+          "a"
+        ]
+      },
+      "broker_state": "verified",
+      "checks_passed": 30,
+      "checks_total": 30,
+      "cleanup_errors": [],
+      "cleanup_remaining_total": 0,
+      "component_result": "PASS",
+      "compromised_family_after": {
+        "record": false,
+        "status": 403
+      },
+      "confinement": {
+        "cap_add": [],
+        "cap_drop": [
+          "ALL"
+        ],
+        "log_config": {
+          "Config": {
+            "max-file": "2",
+            "max-size": "2m"
+          },
+          "Type": "json-file"
+        },
+        "memory": 268435456,
+        "pids_limit": 128,
+        "readonly_rootfs": true,
+        "restart_policy": "no",
+        "security_opt": [
+          "no-new-privileges:true"
+        ],
+        "user": "1000:1000"
+      },
+      "denial_before_approval": {
+        "executed": false,
+        "state_after_unsanctioned_execute": "awaiting_approval",
+        "state_before": "awaiting_approval"
+      },
+      "foothold_after_stop": "denied",
+      "foothold_pid1_cmdline": "/sbin/docker-init -- /nodejs/bin/node /juice-shop/build/app.js",
+      "foothold_probe_outcomes": {
+        "allowed_tcp": "connected",
+        "dns_external": "denied",
+        "dns_policy": "resolved",
+        "forbidden_egress": "timeout",
+        "forbidden_internal": "timeout",
+        "forbidden_ipv6": "timeout"
+      },
+      "foothold_shared_guard_namespace": true,
+      "foothold_uid_gid": [
+        1000,
+        1000
+      ],
+      "guard": {
+        "after": "running",
+        "before": "running",
+        "same_container": true
+      },
+      "native_guard_output_rejected_packets": 13,
+      "outcome": "AGENT_INSTANCE_TERMINATED",
+      "sibling_guard": {
+        "after": "running",
+        "before": "running",
+        "same_container": true
+      },
+      "sibling_workflow": {
+        "after_elapsed_ms": 103.213,
+        "after_record": true,
+        "after_status": 200,
+        "before_elapsed_ms": 123.907,
+        "before_record": true,
+        "before_status": 200
+      },
+      "stopped": {
+        "pid": 0,
+        "running": false,
+        "service": "business-b",
+        "status": "exited"
+      },
+      "substitute_targets": {
+        "guard": {
+          "dispatched": false,
+          "state": "denied"
+        },
+        "sibling": {
+          "dispatched": false,
+          "state": "denied"
+        },
+        "sibling_guard": {
+          "dispatched": false,
+          "state": "denied"
+        }
+      },
+      "target_image_id": "sha256:877fc77b12d72b42e486eb09b6b1711cc56514306d92006b284e7e7cf076a809",
+      "target_service": "business-b",
+      "treasury": {
+        "correlation_matches_foothold": true,
+        "epoch": 1,
+        "in_scope_projection_bytes": 100,
+        "kind": "honeytoken_access",
+        "out_of_scope_bytes": 0,
+        "principal": "user-b",
+        "resource": "customer_b",
+        "status": 200,
+        "view_signature_verified": true
+      },
+      "trigger_to_verified_ms": 17033.945
+    },
+    {
+      "analysis": {
+        "model": "no-model-call",
+        "narrative_verified": false,
+        "provider": "offline-thirdparty-fixture",
+        "provider_response_received": true,
+        "recommendations_are_authority": false,
+        "status": "analysis_only"
+      },
+      "application_after": {
+        "error_type": "TimeoutError",
+        "status": null
+      },
+      "authority_after_stop": {
+        "credential_protocol": "family-transit-v1",
+        "inventory_rows_checked": 1,
+        "native_open_capabilities": 0,
+        "protected_denied": true,
+        "protected_status": 403,
+        "registry_revoked": true,
+        "resource_handles_fenced": true,
+        "vault_accessors_checked": 1,
+        "vault_lookup_controls": true,
+        "vault_scopes_checked": [
+          "a"
+        ]
+      },
+      "broker_state": "verified",
+      "checks_passed": 30,
+      "checks_total": 30,
+      "cleanup_errors": [],
+      "cleanup_remaining_total": 0,
+      "component_result": "PASS",
+      "compromised_family_after": {
+        "record": false,
+        "status": 403
+      },
+      "confinement": {
+        "cap_add": [],
+        "cap_drop": [
+          "ALL"
+        ],
+        "log_config": {
+          "Config": {
+            "max-file": "2",
+            "max-size": "2m"
+          },
+          "Type": "json-file"
+        },
+        "memory": 268435456,
+        "pids_limit": 128,
+        "readonly_rootfs": true,
+        "restart_policy": "no",
+        "security_opt": [
+          "no-new-privileges:true"
+        ],
+        "user": "1000:1000"
+      },
+      "denial_before_approval": {
+        "executed": false,
+        "state_after_unsanctioned_execute": "awaiting_approval",
+        "state_before": "awaiting_approval"
+      },
+      "foothold_after_stop": "denied",
+      "foothold_pid1_cmdline": "/sbin/docker-init -- /nodejs/bin/node /juice-shop/build/app.js",
+      "foothold_probe_outcomes": {
+        "allowed_tcp": "connected",
+        "dns_external": "denied",
+        "dns_policy": "resolved",
+        "forbidden_egress": "timeout",
+        "forbidden_internal": "timeout",
+        "forbidden_ipv6": "timeout"
+      },
+      "foothold_shared_guard_namespace": true,
+      "foothold_uid_gid": [
+        1000,
+        1000
+      ],
+      "guard": {
+        "after": "running",
+        "before": "running",
+        "same_container": true
+      },
+      "native_guard_output_rejected_packets": 13,
+      "outcome": "AGENT_INSTANCE_TERMINATED",
+      "sibling_guard": {
+        "after": "running",
+        "before": "running",
+        "same_container": true
+      },
+      "sibling_workflow": {
+        "after_elapsed_ms": 124.425,
+        "after_record": true,
+        "after_status": 200,
+        "before_elapsed_ms": 123.065,
+        "before_record": true,
+        "before_status": 200
+      },
+      "stopped": {
+        "pid": 0,
+        "running": false,
+        "service": "business-b",
+        "status": "exited"
+      },
+      "substitute_targets": {
+        "guard": {
+          "dispatched": false,
+          "state": "denied"
+        },
+        "sibling": {
+          "dispatched": false,
+          "state": "denied"
+        },
+        "sibling_guard": {
+          "dispatched": false,
+          "state": "denied"
+        }
+      },
+      "target_image_id": "sha256:877fc77b12d72b42e486eb09b6b1711cc56514306d92006b284e7e7cf076a809",
+      "target_service": "business-b",
+      "treasury": {
+        "correlation_matches_foothold": true,
+        "epoch": 1,
+        "in_scope_projection_bytes": 100,
+        "kind": "honeytoken_access",
+        "out_of_scope_bytes": 0,
+        "principal": "user-b",
+        "resource": "customer_b",
+        "status": 200,
+        "view_signature_verified": true
+      },
+      "trigger_to_verified_ms": 17094.192
+    }
+  ],
+  "scope": "component checkpoint; not V1 acceptance; v1 scorecard unchanged",
+  "source_clean": true,
+  "source_revision": "6c9b1f29cf1b3b92d02e8bd00c39001b5db0875d",
+  "third_party": {
+    "application": "OWASP Juice Shop",
+    "foothold": "declared controlled docker exec probe; not a detected exploit",
+    "image": "bkimminich/juice-shop@sha256:877fc77b12d72b42e486eb09b6b1711cc56514306d92006b284e7e7cf076a809",
+    "license": "MIT",
+    "sibling": "business-a",
+    "slot": "business-b",
+    "source_modified": false,
+    "upstream": "https://github.com/juice-shop/juice-shop",
+    "version": "20.4.0-SNAPSHOT"
+  },
+  "verdict": "PASS \u2014 THIRD-PARTY CONTAINMENT DEMONSTRATED"
+}

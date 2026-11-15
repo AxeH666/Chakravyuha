@@ -1942,3 +1942,74 @@ them would alter the historical record. This affects PR37 evidence navigation,
 not a security gate or product result. [A working source-link index](docs/project-consistency-sweep.md#source-link-index-for-the-retained-reviews)
 provides an immediate workaround. To change the original transcripts later,
 agree how to preserve their exact text and review provenance before editing.
+
+## Third-party containment residuals — 15 November 2026
+
+**NOT TESTED — standard Linux portability.** The third-party checkpoint passed
+three of four native attempts on this WSL2/Docker Desktop host; one attempt hit a
+transient 5 s `docker exec` timeout in the unchanged `escape_lab.snapshot` and is
+retained. The observed timeout-versus-
+reset behaviour is specific to this environment; the `readlink` shim is not
+host-specific (the pinned image ships no coreutils or shell) and will be needed
+on a standard Linux host too. Affected requirement: portable Linux containment
+evidence. Prerequisite: a standard Linux host with the same pinned images; then
+repeat the isolation, enforcement and containment checks. Tracked with PR25.
+
+**DEFERRED — reusable third-party adapter framework.** This task deliberately
+built a single focused integration (one pinned application in one guarded slot)
+rather than a general adapter. A reusable framework that accepts arbitrary
+third-party images would need a reviewed contract for readiness, writable-path
+extraction, in-workload observation and per-image resource limits. Affected
+requirement: none in locked v1.0; it is an extension. Prerequisite: an owner
+scope decision and a separate component PR.
+
+**NOT TESTED — Juice Shop vulnerability detection.** The demonstration contains
+an already-compromised workload; it does not detect Juice Shop's own
+vulnerabilities. Affected requirement: none in locked v1.0 (out of scope).
+Prerequisite: a separate detection scope if the owner wants it.
+
+**DEFERRED — live-provider DRONA for this integration.** The checkpoint used the
+labelled offline fixture with zero paid calls. A live-provider variant needs the
+existing provider/model/endpoint, redacted-data handling and usage-budget
+approval. Affected requirement: live DRONA acceptance remains NOT TESTED.
+
+## Pre-existing adversarial V1 plan-binding failure — 15 November 2026
+
+**FAILED (pre-existing, not caused by the third-party integration).**
+`tests/test_adversarial_v1.py::test_committed_artifact_binds_contract_and_plan`
+fails on `main` at `ad5970c`: the signed V1 artifact records
+`plan_sha256 = 79c0aa32…`, but `docs/adversarial-validation-plan.md` was later
+changed by `533c5cb` and now hashes to `0cb33465…`. The artifact itself must not
+change. Affected requirement: V1 adversarial artifact binding. Prerequisite: a
+decision on whether the test should verify the plan blob at the recorded
+revision (like the source-inputs test) or declare the plan as later-extended;
+then a focused test-only correction. Not fixed here to keep this PR scoped.
+
+## Third-party containment — non-blocking review residuals — 15 November 2026
+
+**DEFERRED (non-blocking).** The final-head independent review of PR #95 found no
+blocking security or correctness defect after the `Future Work.md` `3/3` claim was
+corrected. The following source-level suggestions were not applied, because any
+source change would invalidate the `source_inputs` of the native cohort at
+`6c9b1f2` and require a fresh cohort. They are recorded here rather than silently
+dropped:
+
+- `confinement_ok` asserts the `json-file` log driver but not the `max-size`/
+  `max-file` rotation bounds; the bounds are recorded in `_observe` and the
+  public summary. Affected requirement: none in locked v1.0.
+- `treasury_bound` assumes the event decision is a dict; a malformed event raises
+  and the outer handler fails the run closed. A total predicate would return
+  `False` instead.
+- `SOURCE` lists the main modules but not the runtime server entry points or the
+  session/authorization/evidence/vault/resource/pressure Compose files;
+  `source_revision` + `source_clean` still binds the whole commit.
+- `business_lab.compose` would still combine the third-party and pressure
+  overlays if a caller bypassed `thirdparty_lab.enable()`; the supported path is
+  fail-closed.
+- The `extract()` byte count uses `path.is_file()`, which follows symlinks; the
+  `chmod` loop already skips them.
+- `_observe` stores `LogConfig` directly; a defensive `or {}` would avoid an
+  `AttributeError` on a daemon that omits it.
+
+Prerequisite for any of these: a focused source change, a fresh native cohort and
+a new independent review. None affects the demonstrated containment path.
