@@ -44,6 +44,11 @@ def compose(manifest, *args):
         environment["CHAKRA_VAULT_PORT"] = str(manifest["vault_port"])
         extra = ["-f", str(runtime.ROOT / "runtime/vault-compose.yaml"),
                  "-f", str(runtime.ROOT / "runtime/resource-compose.yaml")]
+    # The third-party overlay must precede the Escape Barrier overlay: it
+    # replaces the synthetic server's command and mounts, while the barrier
+    # still appends its own resolv.conf mount and namespace binding.
+    if manifest.get("thirdparty"):
+        extra += ["-f", str(runtime.ROOT / "runtime/thirdparty-compose.yaml")]
     if manifest.get("escape_enabled"):
         extra += ["-f", str(runtime.ROOT / "runtime/escape-compose.yaml")]
     if manifest.get("pressure_enabled"):
@@ -198,7 +203,9 @@ def start(manifest):
             compose(manifest, 'stop', '--timeout', '1', 'business-a', 'business-b')
             raise
     session_lab.wait_ready(manifest)
-    deadline = time.monotonic() + 35
+    # A real third-party application needs longer than the synthetic server to
+    # finish its own startup; the bound stays finite.
+    deadline = time.monotonic() + (120 if manifest.get("thirdparty") else 35)
     observation = {}
     while time.monotonic() < deadline:
         observation = {}
@@ -227,8 +234,20 @@ def start(manifest):
             observation['baseline_status'] = baseline_status
             observation['baseline_schema'] = (baseline_value.get('resource') == 'customer_a'
                 and baseline_value.get('result') == ('found' if baseline_status == 200 else 'absent'))
-            observation['direct_app_statuses'] = [call(manifest, "GET", "/customers/a" if name.endswith("a") else "/billing/a", listener=name)[0] for name in APPS[:2]]
-            ready &= all(status == 403 for status in observation['direct_app_statuses'])
+            if manifest.get("thirdparty"):
+                # The guarded slot hosts a real third-party application that
+                # speaks plain HTTP and has no synthetic denial path. Its
+                # readiness is its own observed behaviour; the sibling
+                # synthetic service keeps the direct-call denial check.
+                from chakravyuh import thirdparty_lab
+                observation['direct_app_statuses'] = [
+                    call(manifest, "GET", "/billing/a", listener="business-b")[0]]
+                ready &= observation['direct_app_statuses'] == [403]
+                observation['thirdparty'] = thirdparty_lab.readiness(manifest)
+                ready &= observation['thirdparty']['ready']
+            else:
+                observation['direct_app_statuses'] = [call(manifest, "GET", "/customers/a" if name.endswith("a") else "/billing/a", listener=name)[0] for name in APPS[:2]]
+                ready &= all(status == 403 for status in observation['direct_app_statuses'])
             if ready:
                 return
         except (OSError, psycopg.Error, ValueError, http.client.HTTPException, runtime.RuntimeFailure) as exc:

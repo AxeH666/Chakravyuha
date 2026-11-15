@@ -1,0 +1,36 @@
+# Third-party workload overlay: OWASP Juice Shop in the guarded business-a slot.
+#
+# This file changes ONLY which image occupies the existing guarded slot. The
+# Escape Barrier, its finite egress policy, the signed registry schema and the
+# containment adapter are untouched. Every confinement attribute inherited from
+# runtime/business-compose.yaml (read-only rootfs, cap_drop ALL,
+# no-new-privileges, non-root user, restart:no, owner labels, logging bounds)
+# stays in force; the values below only widen two resource limits to what the
+# third-party Node.js process actually needs and replace the synthetic server's
+# command/mounts with the application's own.
+#
+# The image is pinned by digest. Juice Shop writes to data/ and frontend/dist/
+# at startup, so those two paths are host bind mounts extracted from the same
+# pinned image (see chakravyuh/thirdparty_lab.py); the root filesystem remains
+# read-only.
+services:
+  business-a:
+    image: bkimminich/juice-shop@sha256:877fc77b12d72b42e486eb09b6b1711cc56514306d92006b284e7e7cf076a809
+    entrypoint: !reset []
+    command: !reset []
+    environment:
+      PORT: '8443'
+      NODE_ENV: production
+    pids_limit: 128
+    mem_limit: 256m
+    tmpfs: !override
+      - /tmp:rw,noexec,nosuid,nodev,size=32m,mode=1777
+      - /juice-shop/logs:rw,noexec,nosuid,nodev,size=16m,mode=1777
+      - /juice-shop/ftp:rw,noexec,nosuid,nodev,size=16m,mode=1777
+    volumes: !override
+      - ${CHAKRA_STATE_DIR}/juice-a/data:/juice-shop/data:rw
+      - ${CHAKRA_STATE_DIR}/juice-a/dist:/juice-shop/frontend/dist:rw
+      # The existing Escape Barrier observes a workload's network namespace by
+      # running `readlink /proc/self/ns/net` inside it. Juice Shop ships no
+      # coreutils, so this read-only Node shim supplies that single observation.
+      - ./thirdparty-readlink:/usr/bin/readlink:ro

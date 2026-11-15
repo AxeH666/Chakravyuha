@@ -1,0 +1,16 @@
+#!/nodejs/bin/node
+// Read-only namespace observation shim for the guarded third-party workload.
+//
+// The existing Escape Barrier helper observes a workload's network namespace by
+// running `readlink /proc/self/ns/net` inside that workload. OWASP Juice Shop
+// ships no coreutils or shell, so this file provides exactly that one
+// observation and nothing else. It is bind-mounted read-only at
+// /usr/bin/readlink; it does not modify the image or the application source and
+// it cannot be replaced by the workload (read-only mount, no capabilities).
+const fs = require('fs');
+const target = process.argv[2];
+if (target !== '/proc/self/ns/net') {
+  process.stderr.write('unsupported\n');
+  process.exit(2);
+}
+process.stdout.write(fs.readlinkSync(target) + '\n');
