@@ -2634,10 +2634,10 @@ The overlay widens only `pids_limit` (32 → 128) and `mem_limit` (128m → 256m
 `read_only`, `cap_drop: ALL`, `no-new-privileges`, the non-root user,
 `restart: no`, owner labels and bounded logging stay in force.
 
-**Native cohort.** Three independent runs at `e3f2bc714db0b36ed7f3f0f3695b0112cefc9213`,
+**Native cohort.** Three independent runs at `af7d7e64269161abe4580afa9a39552564abacea`,
 clean tree, engine `28.4.0`, cgroup v2: **3/3 PASS, 29/29 checks each**,
-`AGENT_INSTANCE_TERMINATED`, trigger → verified 17.54 s / 17.04 s / 16.25 s,
-guard output reject counter deltas +14 / +13 / +13, sibling `/customers/a`
+`AGENT_INSTANCE_TERMINATED`, trigger → verified 14.66 s / 14.64 s / 19.75 s,
+guard output reject counter deltas +14 / +13 / +14, sibling `/customers/a`
 200 before and after, exact owned cleanup with no errors and no remaining
 containers or networks. Five failed runs are retained with their causes
 (hostname binding, Treasury backend slot, correlation field, view signing

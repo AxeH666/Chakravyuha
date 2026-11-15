@@ -166,15 +166,15 @@ Hermetic tests:
 
 **Verdict: PASS — THIRD-PARTY CONTAINMENT DEMONSTRATED** (component checkpoint).
 
-Three independent native runs at commit `e3f2bc714db0b36ed7f3f0f3695b0112cefc9213`,
+Three independent native runs at commit `af7d7e64269161abe4580afa9a39552564abacea`,
 clean tree, Docker engine `28.4.0`, cgroup v2. Each run is a separate process
 with its own owned project, state directory and broker journal.
 
 | Run | Result | Checks | Trigger → verified | Guard output rejects | Sibling before → after |
 |---|---|---|---|---|---|
-| 1 | PASS | 29/29 | 17.54 s | +14 | 200 (126 ms) → 200 (110 ms) |
-| 2 | PASS | 29/29 | 17.04 s | +13 | 200 (120 ms) → 200 (102 ms) |
-| 3 | PASS | 29/29 | 16.25 s | +13 | 200 (171 ms) → 200 (105 ms) |
+| 1 | PASS | 29/29 | 14.66 s | +14 | 200 (128 ms) → 200 (100 ms) |
+| 2 | PASS | 29/29 | 14.64 s | +13 | 200 (113 ms) → 200 (105 ms) |
+| 3 | PASS | 29/29 | 19.75 s | +14 | 200 (105 ms) → 200 (102 ms) |
 
 Every run produced `AGENT_INSTANCE_TERMINATED` with broker state `verified`, and
 every run ended with zero cleanup errors and zero remaining owned containers or

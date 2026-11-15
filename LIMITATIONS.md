@@ -2249,7 +2249,7 @@ standard Linux and custody requirements remain separate and incomplete. See
 ## Third-party containment integration — observed limits (15 November 2026)
 
 The third-party checkpoint passed 3/3 native runs (29/29 checks each) at
-`e3f2bc714db0b36ed7f3f0f3695b0112cefc9213`. The following limits are part of the
+`af7d7e64269161abe4580afa9a39552564abacea`. The following limits are part of the
 claim, not defects to be silently dropped.
 
 - **Declared foothold, not detection.** The compromise is an explicitly injected
