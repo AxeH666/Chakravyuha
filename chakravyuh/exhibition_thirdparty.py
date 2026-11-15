@@ -325,6 +325,16 @@ def run(trials=1):
                 correlation=foothold["nonce"])
             if status != 200:
                 raise runtime.RuntimeFailure("native treasury trigger unavailable")
+            # The delivered view is signed by the Treasury key and bound to the
+            # same nonce the foothold generated; verify both before use.
+            if (not isinstance(treasury_reply, dict)
+                    or set(treasury_reply) != {"value", "signature"}
+                    or treasury_reply["value"].get("correlation") != foothold["nonce"]):
+                raise runtime.RuntimeFailure(
+                    "Treasury view is not bound to the native foothold")
+            source.public_key().verify(
+                bytes.fromhex(treasury_reply["signature"]),
+                EVENT_DOMAIN + canonical(treasury_reply["value"]))
             envelope = events.latest()
             decision = envelope["value"]["decision"]
             if (decision.get("kind") != "honeytoken_access"
@@ -339,7 +349,8 @@ def run(trials=1):
             row["treasury"] = {
                 "status": status,
                 "correlation_matches_foothold":
-                    treasury_reply.get("correlation") == foothold["nonce"],
+                    decision.get("correlation") == foothold["nonce"],
+                "view_signature_verified": True,
                 "kind": decision.get("kind"),
                 "family": decision.get("family"),
                 "principal": decision.get("principal"),
@@ -486,6 +497,7 @@ def run(trials=1):
                 "treasury_event_bound_to_native_foothold":
                     row["treasury"]["status"] == 200
                     and row["treasury"]["correlation_matches_foothold"] is True
+                    and row["treasury"]["view_signature_verified"] is True
                     and row["treasury"]["kind"] == "honeytoken_access"
                     and row["treasury"]["family"] == family
                     and row["treasury"]["principal"] == credential["principal"]
