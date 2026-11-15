@@ -210,10 +210,11 @@ Observed in all three runs:
 Redacted public summary:
 [`docs/evidence/thirdparty-containment-summary.json`](evidence/thirdparty-containment-summary.json).
 It contains no tokens, container IDs, family IDs, operation IDs, nonces,
-evidence IDs or workstation paths. The full private reports (three passing runs
-plus five retained failed runs) are in ignored restrictive local storage with
-recorded SHA-256 hashes; see the summary's `private_reports` and
-`retained_failed_runs` fields.
+evidence IDs or workstation paths. The full private reports (the three reported
+passing runs, three superseded passing runs from the earlier `e3f2bc7` cohort,
+and five retained failed runs) are in ignored restrictive local storage with
+recorded SHA-256 hashes; the summary's `private_reports` and
+`retained_failed_runs` fields cover the reported cohort and the failures.
 
 ### Retained failed runs
 
@@ -254,10 +255,12 @@ acceptance criteria.
   nothing about live model quality.
 - **The operator approval is a local synthetic key.** It is not a human
   approval and not an independent operator identity.
-- **Standard Linux portability is not tested.** The timeout-versus-reset
-  behaviour and the `readlink` shim requirement are specific to this
-  WSL2/Docker Desktop environment. Repeating the isolation and containment
-  checks on a standard Linux host remains outstanding.
+- **Standard Linux portability is not tested.** The observed timeout-versus-reset
+  behaviour is specific to this WSL2/Docker Desktop kernel. The `readlink` shim
+  is not host-specific: the pinned Juice Shop image ships no coreutils or shell,
+  so the shim will be needed on a standard Linux host too. Repeating the
+  isolation and containment checks on a standard Linux host remains
+  outstanding.
 - **Resource limits were widened for the real application.** `pids_limit`
   (32 → 128) and `mem_limit` (128m → 256m) were raised to what the Node.js
   process needs. Every other inherited confinement attribute is unchanged.
@@ -283,3 +286,5 @@ by a hermetic test where the defect was testable without containers.
 - The operator approval is a local synthetic key, not a human approval.
 - Standard Linux portability of this integration is not tested; the observed
   timeout-versus-reset behaviour is specific to this WSL2/Docker Desktop kernel.
+  The `readlink` shim is required because the pinned image ships no coreutils or
+  shell, so it will be needed on a standard Linux host too.

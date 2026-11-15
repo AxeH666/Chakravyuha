@@ -1947,10 +1947,11 @@ agree how to preserve their exact text and review provenance before editing.
 
 **NOT TESTED — standard Linux portability.** The third-party checkpoint passed
 3/3 native runs on this WSL2/Docker Desktop host. The observed timeout-versus-
-reset behaviour and the `readlink` shim requirement are specific to this
-environment. Affected requirement: portable Linux containment evidence.
-Prerequisite: a standard Linux host with the same pinned images; then repeat the
-isolation, enforcement and containment checks. Tracked with PR25.
+reset behaviour is specific to this environment; the `readlink` shim is not
+host-specific (the pinned image ships no coreutils or shell) and will be needed
+on a standard Linux host too. Affected requirement: portable Linux containment
+evidence. Prerequisite: a standard Linux host with the same pinned images; then
+repeat the isolation, enforcement and containment checks. Tracked with PR25.
 
 **DEFERRED — reusable third-party adapter framework.** This task deliberately
 built a single focused integration (one pinned application in one guarded slot)

@@ -102,10 +102,18 @@ def enable(manifest):
 
     The flag only selects the Compose overlay and the readiness observation. It
     grants no authority and is persisted so ``runtime.load_manifest`` and the
-    existing manifest-equality checks stay exact.
+    existing manifest-equality checks stay exact. It fails closed unless the
+    Escape Barrier is enabled and the pressure overlay is absent: the pressure
+    overlay replaces ``business-b``'s mounts, and without the barrier the
+    third-party image would run unguarded.
     """
     if manifest.get("thirdparty"):
         raise runtime.RuntimeFailure("third-party workload already enabled")
+    if not manifest.get("escape_enabled"):
+        raise runtime.RuntimeFailure("third-party workload requires the Escape Barrier")
+    if manifest.get("pressure_enabled"):
+        raise runtime.RuntimeFailure(
+            "third-party workload cannot combine with the pressure overlay")
     from chakravyuh import backup_store as files
     manifest["thirdparty"] = True
     files.replace_private(Path(manifest["state_dir"]) / "manifest.json", canonical(manifest))
@@ -123,7 +131,12 @@ def extract(manifest):
     if root.exists() or root.is_symlink():
         raise runtime.RuntimeFailure("third-party state already exists")
     root.mkdir(mode=0o700)
-    container = runtime.run("docker", "create", IMAGE, timeout=180)
+    # Label the transient extraction container so the runner's instance-filtered
+    # cleanup can find it if this process is killed between create and remove.
+    container = runtime.run("docker", "create",
+                            "--label", "io.chakravyuh.owner=" + runtime.OWNER,
+                            "--label", "io.chakravyuh.instance=" + manifest["instance"],
+                            IMAGE, timeout=180)
     try:
         for name, source in WRITABLE:
             destination = root / name
@@ -132,6 +145,9 @@ def extract(manifest):
     finally:
         runtime.run("docker", "rm", "-f", container, timeout=60)
     for path in [root, *(root.rglob("*"))]:
+        # Never follow a symlink copied from the image onto a host path.
+        if path.is_symlink():
+            continue
         os.chmod(path, 0o700 if path.is_dir() else 0o600)
     return {"root": str(root), "paths": [name for name, _ in WRITABLE],
             "bytes": sum(path.stat().st_size for path in root.rglob("*") if path.is_file())}
@@ -191,7 +207,7 @@ def foothold(container_id):
     return json.loads(lines[-1])
 
 
-def validate_foothold(manifest, record, observation, guard_namespace, expected_hostname):
+def validate_foothold(manifest, observation, guard_namespace, expected_hostname):
     """Refuse a foothold that did not run in the registered guarded workload.
 
     The identity facts are read from inside the container. The runner supplies

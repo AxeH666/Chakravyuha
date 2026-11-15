@@ -2273,10 +2273,11 @@ claim, not defects to be silently dropped.
   quality.
 - **Synthetic operator approval.** The approval is a local synthetic key, not a
   human approval or an independent operator identity.
-- **Standard Linux portability NOT TESTED.** The timeout-versus-reset behaviour
-  and the `readlink` shim requirement are specific to this WSL2/Docker Desktop
-  environment. Repeating the isolation and containment checks on a standard
-  Linux host remains outstanding.
+- **Standard Linux portability NOT TESTED.** The observed timeout-versus-reset
+  behaviour is specific to this WSL2/Docker Desktop environment. The `readlink`
+  shim is not host-specific: the pinned image ships no coreutils or shell, so it
+  will be needed on a standard Linux host too. Repeating the isolation and
+  containment checks on a standard Linux host remains outstanding.
 - **Widened resource limits.** `pids_limit` (32 → 128) and `mem_limit`
   (128m → 256m) were raised to what the Node.js process needs; every other
   inherited confinement attribute is unchanged.

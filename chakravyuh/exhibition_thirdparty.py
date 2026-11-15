@@ -52,6 +52,10 @@ SOURCE = (
     "chakravyuh/escape_registry.py", "chakravyuh/response_broker.py",
     "chakravyuh/response_lab.py", "chakravyuh/drona.py",
     "chakravyuh/exhibition_live.py", "chakravyuh/treasury.py",
+    "chakravyuh/sessions.py", "chakravyuh/session_lab.py",
+    "chakravyuh/authorization_lab.py", "chakravyuh/resource_lab.py",
+    "chakravyuh/world_lab.py", "chakravyuh/router.py", "chakravyuh/router_lab.py",
+    "chakravyuh/business.py", "chakravyuh/evidence.py",
     "runtime/network_guard.py",
     "runtime/business-compose.yaml", "runtime/thirdparty-compose.yaml",
     "runtime/thirdparty-readlink", "runtime/escape-compose.yaml",
@@ -90,12 +94,21 @@ def inputs():
 
 def _observe(manifest, container_id):
     info = runtime.ensure_owned(manifest, container_id)
+    host = info["HostConfig"]
     return {"container_id": info["Id"], "running": info["State"]["Running"],
             "pid": info["State"]["Pid"], "status": info["State"]["Status"],
             "image_id": info["Image"],
             "service": info["Config"]["Labels"].get("com.docker.compose.service"),
-            "restart_policy": info["HostConfig"]["RestartPolicy"]["Name"],
-            "network_mode": info["HostConfig"]["NetworkMode"]}
+            "restart_policy": host["RestartPolicy"]["Name"],
+            "network_mode": host["NetworkMode"],
+            "readonly_rootfs": host.get("ReadonlyRootfs"),
+            "security_opt": host.get("SecurityOpt") or [],
+            "cap_add": host.get("CapAdd") or [],
+            "cap_drop": host.get("CapDrop") or [],
+            "memory": host.get("Memory"),
+            "pids_limit": host.get("PidsLimit"),
+            "user": info["Config"].get("User"),
+            "log_config": host.get("LogConfig")}
 
 
 def _sibling_call(manifest, credential):
@@ -155,6 +168,39 @@ def containment_ok(stopped, container_id):
             and stopped.get("status") == "exited")
 
 
+def confinement_ok(observed, manifest):
+    """The inherited confinement attributes, read from the live container."""
+    return (observed.get("readonly_rootfs") is True
+            and "no-new-privileges:true" in observed.get("security_opt", [])
+            and observed.get("cap_drop") == ["ALL"]
+            and not observed.get("cap_add")
+            and observed.get("user") == f"{manifest['uid']}:{manifest['gid']}"
+            and observed.get("restart_policy") == "no"
+            and observed.get("pids_limit") == 128
+            and observed.get("memory") == 256 * 1024 * 1024
+            and observed.get("log_config", {}).get("Type") == "json-file")
+
+
+def treasury_bound(decision, reply, nonce, family, principal, epoch):
+    """The delivered view and the signed event are both bound to the foothold.
+
+    The 200 reply is a signed view envelope; its correlation lives in
+    ``value``. The event decision carries the same nonce plus the registered
+    family/principal/epoch. Reading only one of the two was the retained
+    correlation-field defect.
+    """
+    return (isinstance(reply, dict) and set(reply) == {"value", "signature"}
+            and reply["value"].get("correlation") == nonce
+            and decision.get("kind") == "honeytoken_access"
+            and decision.get("correlation") == nonce
+            and decision.get("family") == family
+            and decision.get("principal") == principal
+            and decision.get("epoch") == epoch
+            and decision.get("outcome") == "allowed"
+            and decision.get("status") == 200
+            and decision.get("out_of_scope_bytes") == 0)
+
+
 def continuity_ok(before, after, container_after, sibling_id):
     """The unrelated sibling workload and its legitimate workflow keep working."""
     return (before.get("status") == 200 and before.get("record") is True
@@ -179,10 +225,9 @@ def run(trials=1):
             "sibling": thirdparty_lab.SIBLING,
             "foothold": "declared controlled docker exec probe; not a detected exploit"},
         "capability_mapping": CAPABILITIES,
-        "source_revision": runtime.run("git", "rev-parse", "HEAD"),
-        "source_inputs": inputs(),
-        "source_dirty": bool(runtime.run("git", "status", "--porcelain", "--",
-                                         "chakravyuh", "runtime", "tests")),
+        "source_revision": None,
+        "source_inputs": {},
+        "source_dirty": None,
         "product_acceptance": "INCOMPLETE", "v1_scorecard": "INCOMPLETE",
         "live_provider_calls": 0, "drona": "OFFLINE_FIXTURE",
         "cohort": {"trials": trials,
@@ -191,8 +236,13 @@ def run(trials=1):
     }
     fixtures, broker, service, manifest, world = [], None, None, None, None
     try:
+        report["source_revision"] = runtime.run("git", "rev-parse", "HEAD")
+        report["source_inputs"] = inputs()
+        report["source_dirty"] = bool(runtime.run(
+            "git", "status", "--porcelain", "--", "chakravyuh", "runtime", "tests"))
         preflight = runtime.preflight()
         report["environment"] = {"engine": preflight["engine"],
+                                 "compose": preflight["compose"],
                                  "cgroup_version": preflight["cgroup_version"]}
         setup_errors = []
         for attempt in range(1, 4):
@@ -257,9 +307,11 @@ def run(trials=1):
             sibling_credential = registry.login(bootstrap["user-a"])
             guard_before = _observe(manifest, guard_id)
             sibling_guard_before = _observe(manifest, sibling_guard_id)
+            target_confinement = _observe(manifest, container_id)
 
             # ---- Phase A: healthy application and precise target ----------
             row["application_before"] = thirdparty_lab.readiness(manifest)
+            row["target_confinement"] = target_confinement
             legit_status, legit_body = thirdparty_lab.request(manifest, "GET", "/api/Products")
             row["legitimate_request"] = {
                 "status": legit_status,
@@ -283,7 +335,7 @@ def run(trials=1):
             counters_after = thirdparty_lab.counters(escape_lab.snapshot(guard_id))
             expected_hostname = runtime.ensure_owned(
                 manifest, record["container_id"])["Config"]["Hostname"]
-            thirdparty_lab.validate_foothold(manifest, record, foothold,
+            thirdparty_lab.validate_foothold(manifest, foothold,
                                              guard_namespace, expected_hostname)
             deltas = thirdparty_lab.counter_delta(counters_before, counters_after)
             row["foothold"] = {
@@ -335,8 +387,7 @@ def run(trials=1):
             # The delivered view is signed by the Treasury key and bound to the
             # same nonce the foothold generated; verify both before use.
             if (not isinstance(treasury_reply, dict)
-                    or set(treasury_reply) != {"value", "signature"}
-                    or treasury_reply["value"].get("correlation") != foothold["nonce"]):
+                    or set(treasury_reply) != {"value", "signature"}):
                 raise runtime.RuntimeFailure(
                     "Treasury view is not bound to the native foothold")
             source.public_key().verify(
@@ -344,13 +395,8 @@ def run(trials=1):
                 TREASURY_VIEW_DOMAIN + canonical(treasury_reply["value"]))
             envelope = events.latest()
             decision = envelope["value"]["decision"]
-            if (decision.get("kind") != "honeytoken_access"
-                    or decision.get("correlation") != foothold["nonce"]
-                    or decision.get("family") != family
-                    or decision.get("principal") != credential["principal"]
-                    or decision.get("epoch") != credential["epoch"]
-                    or decision.get("outcome") != "allowed"
-                    or decision.get("status") != 200):
+            if not treasury_bound(decision, treasury_reply, foothold["nonce"],
+                                  family, credential["principal"], credential["epoch"]):
                 raise runtime.RuntimeFailure(
                     "Treasury event is not bound to the native foothold")
             row["treasury"] = {
@@ -480,6 +526,8 @@ def run(trials=1):
                     and thirdparty_lab.ENTRYPOINT in row["foothold"]["pid1_cmdline"]
                     and row["target"]["container_id"] == container_id
                     and row["target"]["service"] == thirdparty_lab.SERVICE,
+                "confinement_attributes_observed":
+                    confinement_ok(row["target_confinement"], manifest),
                 "forbidden_egress_denied":
                     thirdparty_lab.denied(row["foothold"]["forbidden_egress"]),
                 "non_allowlisted_internal_service_denied":
@@ -559,7 +607,7 @@ def run(trials=1):
 
         report["checks"]["all_trials_succeeded"] = all(r["success"] for r in report["trials"])
         report["checks"]["all_source_inputs_unchanged"] = report["source_inputs"] == inputs()
-        report["checks"]["source_clean"] = not report["source_dirty"]
+        report["checks"]["source_clean"] = report["source_dirty"] is False
         private = [value["token"] for value in bootstrap.values()
                    if isinstance(value, dict) and isinstance(value.get("token"), str)]
         report["checks"]["evidence_contains_no_known_tokens"] = not any(

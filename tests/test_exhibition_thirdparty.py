@@ -17,8 +17,9 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from chakravyuh import business_lab, runtime, thirdparty_lab
 from chakravyuh.evidence import canonical
-from chakravyuh.exhibition_thirdparty import (containment_ok, continuity_ok,
-                                              enforcement_ok)
+from chakravyuh.exhibition_thirdparty import (confinement_ok, containment_ok,
+                                              continuity_ok, enforcement_ok,
+                                              treasury_bound)
 from chakravyuh.response_broker import (APPROVAL_DOMAIN, POLICY_ID, Broker,
                                         BrokerDenied)
 from chakravyuh.treasury import EVENT_DOMAIN
@@ -51,13 +52,9 @@ def foothold(**changes):
     return value
 
 
-def record():
-    return {"container_id": CONTAINER, "service": "business-b"}
-
-
 class ThirdPartyLabTests(unittest.TestCase):
     def test_foothold_accepts_the_exact_guarded_identity(self):
-        thirdparty_lab.validate_foothold(MANIFEST, record(), foothold(),
+        thirdparty_lab.validate_foothold(MANIFEST, foothold(),
                                          NAMESPACE, HOSTNAME)
 
     def test_foothold_identity_refusals(self):
@@ -69,15 +66,14 @@ class ThirdPartyLabTests(unittest.TestCase):
             with self.subTest(changes=changes):
                 with self.assertRaises(runtime.RuntimeFailure):
                     thirdparty_lab.validate_foothold(
-                        MANIFEST, record(), foothold(**changes), NAMESPACE, HOSTNAME)
+                        MANIFEST, foothold(**changes), NAMESPACE, HOSTNAME)
 
     def test_foothold_refuses_a_different_containers_hostname(self):
         # The runner supplies the hostname Docker recorded for the registered
         # container; a probe observed under any other hostname is refused.
         with self.assertRaises(runtime.RuntimeFailure):
             thirdparty_lab.validate_foothold(
-                MANIFEST, {"container_id": SIBLING, "service": "business-a"},
-                foothold(), NAMESPACE, CONTAINER[:12])
+                MANIFEST, foothold(), NAMESPACE, CONTAINER[:12])
 
     def test_denied_covers_reset_and_timeout_but_not_connect(self):
         for probe in ({"outcome": "denied", "code": "ECONNREFUSED"},
@@ -175,6 +171,65 @@ class ContainmentPredicateTests(unittest.TestCase):
             with self.subTest(changes=changes):
                 self.assertFalse(enforcement_ok(foothold(**changes), 3))
 
+    def test_confinement_requires_the_live_attributes(self):
+        observed = {"readonly_rootfs": True,
+                    "security_opt": ["no-new-privileges:true"],
+                    "cap_add": [], "cap_drop": ["ALL"],
+                    "user": "1000:1000", "restart_policy": "no",
+                    "pids_limit": 128, "memory": 256 * 1024 * 1024,
+                    "log_config": {"Type": "json-file", "Config": {}}}
+        self.assertTrue(confinement_ok(observed, MANIFEST))
+        for changes in ({"readonly_rootfs": False},
+                        {"security_opt": []},
+                        {"cap_add": ["SYS_ADMIN"]},
+                        {"cap_drop": []},
+                        {"user": "0:0"},
+                        {"restart_policy": "always"},
+                        {"pids_limit": 0},
+                        {"memory": 0},
+                        {"log_config": {"Type": "none"}}):
+            with self.subTest(changes=changes):
+                self.assertFalse(confinement_ok(dict(observed, **changes), MANIFEST))
+
+
+class TreasuryBindingTests(unittest.TestCase):
+    NONCE = "e" * 32
+    FAMILY = "a" * 32
+
+    def decision(self, **changes):
+        value = {"kind": "honeytoken_access", "correlation": self.NONCE,
+                 "family": self.FAMILY, "principal": "user-b", "epoch": 1,
+                 "outcome": "allowed", "status": 200, "out_of_scope_bytes": 0}
+        value.update(changes)
+        return value
+
+    def reply(self, **changes):
+        value = {"correlation": self.NONCE}
+        value.update(changes)
+        return {"value": value, "signature": "00"}
+
+    def test_binding_requires_both_the_view_and_the_event(self):
+        self.assertTrue(treasury_bound(self.decision(), self.reply(), self.NONCE,
+                                       self.FAMILY, "user-b", 1))
+
+    def test_binding_refuses_a_reply_only_or_event_only_correlation(self):
+        # The retained defect read only the reply's correlation.
+        self.assertFalse(treasury_bound(self.decision(correlation="f" * 32),
+                                        self.reply(), self.NONCE, self.FAMILY,
+                                        "user-b", 1))
+        self.assertFalse(treasury_bound(self.decision(), self.reply(correlation="f" * 32),
+                                        self.NONCE, self.FAMILY, "user-b", 1))
+
+    def test_binding_refuses_wrong_family_principal_epoch_or_scope(self):
+        for changes in ({"family": "b" * 32}, {"principal": "user-a"},
+                        {"epoch": 2}, {"out_of_scope_bytes": 1},
+                        {"kind": "honeytoken_reuse"}, {"outcome": "denied"},
+                        {"status": 403}):
+            with self.subTest(changes=changes):
+                self.assertFalse(treasury_bound(self.decision(**changes),
+                                                self.reply(), self.NONCE,
+                                                self.FAMILY, "user-b", 1))
+
 
 class RegistryDouble:
     """Fault-isolation double only; native acceptance uses real PostgreSQL."""
@@ -221,7 +276,9 @@ class SupervisorDouble:
 
 class BrokerRefusalTests(unittest.TestCase):
     def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory(dir=runtime.ROOT / ".local")
+        parent = runtime.ROOT / ".local"
+        parent.mkdir(mode=0o700, exist_ok=True)
+        self.tmp = tempfile.TemporaryDirectory(dir=parent)
         self.addCleanup(self.tmp.cleanup)
         self.source, self.operator, self.key = (Ed25519PrivateKey.generate()
                                                 for _ in range(3))
