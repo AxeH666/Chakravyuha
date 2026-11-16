@@ -2668,3 +2668,14 @@ and a clean clone passing the 21 hermetic tests. The feature branch and its loca
 counterpart were deleted and remote-tracking references pruned; `main` is clean.
 The Exhibition MVP and every locked layer are byte-identical to the pre-merge
 `main`.
+
+## ChakraView Juice Shop threat radar — 16 November 2026
+
+Implementation in progress: one presentation-only component on
+`feature/chakraview-threat-radar`. Reuses PR #95's native runner and the existing
+loopback TLS authenticated API, with no broker or enforcement changes. Eight
+bounded observation stages form a signed, pinned-tail capture; the existing
+Seven-Layer View displays evidence markers, function states, offline DRONA,
+broker refusal, synthetic approval and native containment/continuity. Unobserved
+layers remain UNKNOWN. Final native/browser results and independent final-head
+review will be recorded before merge. V1 acceptance remains INCOMPLETE.

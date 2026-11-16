@@ -10,7 +10,7 @@ const screens = {
   'incident-reports': ['Incident Reports','Inspect and export signed historical observations. Missing evidence remains UNKNOWN.']
 };
 const layerNames = ['Poisoned Treasury','Escape Barrier','Pressure Shield','Trap Chamber','Hall of Mirrors','Rotating Gates','Silent Watchman'];
-let refreshEpoch = 0;
+let refreshEpoch = 0, radarSelection = null, radarLastHead = null, radarChanged = false, autoRefreshing = false;
 let token = '', role = 'viewer', incident = '', view = null, actions = [], busy = false;
 let previousRoutes = null, rotationCount = 0, animateRotation = false, approvalRequest = null, resetAttempted = false;
 function el(tag, cls='', text=null) { const n=document.createElement(tag);if(cls)n.className=cls;if(text!==null)n.textContent=String(text);return n; }
@@ -44,13 +44,14 @@ function setConnected(connected) {
   $('#login').hidden=Boolean(token);$('#refresh').disabled=busy||!token;
 }
 function clearSession(message) {
-  refreshEpoch++;busy=false;token='';view=null;actions=[];incident='';previousRoutes=null;approvalRequest=null;
+  refreshEpoch++;radarSelection=null;radarLastHead=null;busy=false;token='';view=null;actions=[];incident='';previousRoutes=null;approvalRequest=null;
   $('#access-token').value='';$('#approval-json').value='';$('#approval-dialog').close();
   $('#incident').replaceChildren(el('option','','No incident selected'));$('#snapshot-label').textContent='No evidence loaded';
   setConnected(false);notice(message);render();
 }
-async function refresh() {
+async function refresh(automatic=false) {
   if(!token)return;
+  const priorRadarHead=radarLastHead, priorMode=view?.radar?.mode;
   const epoch=++refreshEpoch;busy=true;setConnected(Boolean(view));
   try {
     const inventory=await request('/api/incidents');if(epoch!==refreshEpoch)return;role=inventory.role;
@@ -60,6 +61,8 @@ async function refresh() {
     const next=await request(root()+'view');if(epoch!==refreshEpoch)return;const result=await request(root()+'actions');if(epoch!==refreshEpoch)return;
     const routes=next.worlds.filter(w=>w.integrity==='owner router chain verified'&&w.state==='active').map(w=>w.route_version).sort().join(':');
     if(previousRoutes!==null && routes && routes!==previousRoutes){rotationCount++;animateRotation=true;}
+    const nextHead=next.radar?.events.at(-1)?.evidence_id||null;
+    radarChanged=nextHead!==radarLastHead;radarLastHead=nextHead;
     previousRoutes=routes;view=next;actions=result.actions;
     $('#snapshot-label').textContent='Snapshot · '+timestamp(view.observed_at_ns);
     setConnected(true);
@@ -67,7 +70,7 @@ async function refresh() {
     if(epoch!==refreshEpoch)return;view=null;actions=[];previousRoutes=null;$('#snapshot-label').textContent='Source unavailable — no current claim';
     notice(error.name==='AbortError'?'Request timed out. Authorized work may still be running; reconcile before retrying.':error.message);
     setConnected(false);
-  } finally {if(epoch===refreshEpoch){busy=false;$('#refresh').disabled=!token;render();}}
+  } finally {if(epoch===refreshEpoch){busy=false;$('#refresh').disabled=!token;if(!(automatic&&view?.radar&&priorRadarHead===radarLastHead&&priorMode===view.radar.mode))render();}}
 }
 function svgNode(tag,attrs={}) { const n=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));return n; }
 function chakra() {
@@ -79,6 +82,32 @@ function chakra() {
     const label=svgNode('text',{x:320,y:320-radius-11,'text-anchor':'middle',class:'orbit-label'});label.textContent=String(layer).padStart(2,'0');svg.append(label);
     if(animateRotation&&!matchMedia('(prefers-reduced-motion: reduce)').matches){ring.animate([{strokeDashoffset:0},{strokeDashoffset:(layer%2?1:-1)*72}],{duration:1400,easing:'ease-out'});}
   }
+  if(view?.radar){
+    const latestByLayer=new Map();
+    for(const event of view.radar.events)for(const layer of event.layers)latestByLayer.set(layer,event);
+    for(const ring of svg.querySelectorAll('.defense-ring')){
+      const event=latestByLayer.get(Number(ring.dataset.layer));
+      if(event)ring.setAttribute('data-state',event.outcome);
+    }
+    // Stable angular positions identify recorded events. Radius names a function,
+    // never movement through a boundary; review/approval stay in the outer lane.
+    const markers=[...view.radar.events];
+    if(view.radar.threat)markers.push({kind:view.radar.threat.label, outcome:view.radar.threat.state, evidence_id:view.radar.threat.evidence_id,layers:[],threat:true});
+    markers.forEach((event,index)=>{
+      const radius=event.layers.length?64+(event.layers[0]-1)*36:300;
+      const angle=(event.threat?150:-35+index*43)*Math.PI/180;
+      const marker=svgNode('g',{class:'threat-marker'+(event.threat?' workload-threat':''),tabindex:0,role:'button',
+        'aria-label':event.kind+' · '+event.outcome,'data-evidence-id':event.evidence_id,'data-state':event.outcome,
+        transform:`translate(${320+radius*Math.cos(angle)},${320+radius*Math.sin(angle)})`});
+      const halo=svgNode('circle',{r:14,class:'marker-halo'}),dot=svgNode('circle',{r:6,class:'marker-dot'});
+      const text=svgNode('text',{x:0,y:3,'text-anchor':'middle',class:'marker-index'});text.textContent=event.threat?'T':index+1;
+      marker.append(halo,dot,text);
+      const select=()=>{radarSelection=event.evidence_id;if(!location.hash.startsWith('#seven-layer'))location.hash='seven-layer';render();document.querySelector('#radar-detail')?.focus();};
+      marker.addEventListener('click',select);marker.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select();}});
+      if(radarChanged&&event===view.radar.events.at(-1)&&!matchMedia('(prefers-reduced-motion: reduce)').matches){halo.animate([{opacity:.2},{opacity:1},{opacity:.6}],{duration:1000});}
+      svg.append(marker);
+    });
+  }
   const core=svgNode('circle',{id:'drona-node',cx:320,cy:320,r:42,class:'drona-core'});svg.append(core);
   const title=svgNode('text',{x:320,y:318,'text-anchor':'middle',class:'drona-text'});title.textContent='DRONA';svg.append(title);
   const subtitle=svgNode('text',{x:320,y:334,'text-anchor':'middle',class:'drona-subtext'});subtitle.textContent=view?.analysis.status==='offline'?'OFFLINE ANALYSIS':'ANALYSIS ONLY';svg.append(subtitle);
@@ -89,7 +118,7 @@ function chakra() {
 function layerList() {
   const list=el('ol','layer-list');
   for(let number=7;number>=1;number--){const layer=view?.layers.find(l=>l.number===number),row=el('li'),body=el('div');
-    body.append(el('strong','',layerNames[number-1]),el('small','',layer?`${layer.records} signed records · ${layer.state==='observed'?'historical':'not sampled'}`:'Source unavailable'));
+    body.append(el('strong','',layerNames[number-1]),el('small','',layer?`${layer.records} signed records · ${layer.records?'recorded observations':'not sampled'}`:'Source unavailable'));
     if(layer?.evidence_ids.length)body.append(evidenceLink(layer.evidence_ids.at(-1)));
     row.append(el('span','layer-number',number),body,pill(layer?.state||'UNKNOWN',layer?.state||'unknown'));list.append(row);}
   return list;
@@ -134,6 +163,33 @@ async function download(format) {try{const report=await request(root()+(format==
 async function runScenario(scenario){if(busy||role!=='operator')return;busy=true;render();try{const result=await request(root()+'run','POST',{operation_id:crypto.randomUUID().replaceAll('-',''),scenario});notice('Scenario run '+short(result.run_id)+' is '+result.state+'. Refresh for native results.');}catch(error){notice(error.message);}finally{busy=false;await refresh();}}
 async function downloadRun(id){try{const raw=await request(root()+'scenario-reports/'+id,'GET',null,true);const url=URL.createObjectURL(new Blob([raw],{type:'application/json'}));const a=el('a');a.href=url;a.download='scenario-'+id+'.json';a.click();URL.revokeObjectURL(url);}catch(error){notice(error.message);}}
 async function reset() {if(busy||resetAttempted||!view?.controls.reset_expected_instance)return;if(!confirm('Archive this incident and replace only its registered disposable instance? Existing credentials and route bindings are not revived.'))return;resetAttempted=true;busy=true;render();try{const result=await request(root()+'reset','POST',{operation_id:crypto.randomUUID().replaceAll('-',''),expected_instance:view.controls.reset_expected_instance});notice('Reset returned '+result.state+'. Inspect native state before attempting another reset.');}catch(error){notice('Reset result unknown. The request may still finish; owner reconciliation is required before any retry.');}finally{busy=false;await refresh();}}
+function findEvidence(id){
+  const direct=view?.timeline.find(e=>e.evidence_id===id);if(direct)return direct;
+  return view?.supporting_evidence?.[id]||null;
+}
+function radarPanel(){
+  const radar=view.radar,p=panel('Juice Shop · live threat radar',radar.run_state.toUpperCase());
+  p.append(pill(radar.mode,radar.mode==='LIVE_CAPTURE'?'observed':'synthetic'),note(radar.warning),
+    el('p','','Automatic evidence refresh every 2 seconds. Markers are observations; outer-lane markers record review and approval. No layer traversal is inferred.'));
+  const analysis=radar.events.find(e=>e.stage==='analysis')?.facts;
+  const broker=[...radar.events].reverse().find(e=>['awaiting_approval','approved','verification'].includes(e.stage));
+  p.append(dataList({'Threat state':radar.threat?radar.threat.phase+' · '+radar.threat.state:'No declared foothold recorded',
+    'DRONA recommendation':analysis?.analysis.recommendations?.map(r=>r.action).join(', ')||'Not recorded',
+    'Broker decision':broker?broker.kind+' · '+broker.outcome:'Not recorded',
+    'Approval':radar.events.some(e=>e.stage==='approved')?'Synthetic operator signature accepted':'No accepted approval recorded',
+    'Verified outcome':radar.threat?.state==='verified'?radar.threat.outcome:'Not verified'}));
+  const track=el('div','radar-track');
+  for(const [index,event] of radar.events.entries()){
+    const row=button(`${index+1}. ${event.kind} · ${event.outcome}`,()=>{radarSelection=event.evidence_id;render();$('#radar-detail')?.focus();},'radar-event '+safeState(event.outcome));
+    row.dataset.evidenceId=event.evidence_id;track.append(row);
+  }
+  p.append(track.childNodes.length?track:empty('Waiting for recorded native evidence. Start the demo from its terminal.'));
+  const selected=findEvidence(radarSelection)||radar.events.at(-1);
+  if(selected){const detail=el('section','radar-detail');detail.id='radar-detail';detail.tabIndex=-1;
+    detail.append(el('h3','',selected.kind),pill(selected.outcome,selected.outcome),dataList({'Recorded':timestamp(selected.recorded_ns),'Integrity':selected.integrity,'Evidence SHA-256':selected.evidence_id}),
+      el('pre','',JSON.stringify(selected.facts,null,2)),evidenceLink(selected.evidence_id));p.append(detail);}
+  return p;
+}
 function render(){
   const screen=location.hash.slice(1).split('?')[0]||'overview',active=screens[screen]?screen:'overview',main=$('#main');main.replaceChildren();
   document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',false));$(`nav a[data-screen="${active}"]`).setAttribute('aria-current','page');
@@ -144,7 +200,7 @@ function render(){
     const cards=el('div','cards');cards.append(metric('Signed source records',Object.values(view.evidence_counts).reduce((a,b)=>a+b,0),'Historical records in the selected snapshot','observed'),metric('Recorded verifications',actions.filter(a=>a.state==='verified').length,'Reconcile before relying on current state','observed'),metric('Out-of-scope record bytes',view.exposure.status==='OBSERVED'?view.exposure.out_of_scope_bytes:'Unknown','Parsed record fields only; not whole-response disclosure proof'),metric('Live provider','Not tested','Offline analysis does not close live-model acceptance','unknown'));main.append(cards);
     const grid=el('div','grid'),a=panel('Chakra View','SEVEN LAYERS / ONE INCIDENT'),b=panel('Defense observations');a.append(chakra());b.append(layerList());grid.append(a,b);main.append(grid);const events=panel('Recent signed observations','LATEST 35 SHOWN');events.append(timeline());main.append(events);
   }else if(active==='seven-layer'){
-    const grid=el('div','grid'),a=panel('Chakra View','MOTION FOLLOWS VERIFIED ROUTE REVISIONS'),b=panel('Exactly seven defensive layers');a.append(chakra());b.append(layerList(),note('Observed means signed evidence exists. It is not a guarantee that a control is currently enforcing.'));grid.append(a,b);main.append(grid);
+    const grid=el('div','grid'),a=panel('Chakra View','EVIDENCE-BACKED THREAT RADAR'),b=panel('Exactly seven defensive layers');a.append(chakra());b.append(layerList(),note('Observed means signed evidence exists. It is not a guarantee that a control is currently enforcing.'));grid.append(a,b);main.append(grid);if(view.radar)main.append(radarPanel());
   }else if(active==='rotating-world'){
     main.append(note('Route bindings are independently verified and session state is checked separately. Rotation does not move a real shell or change protected business datasets.'));
     const grid=el('div','world-grid');for(const w of view.worlds){const card=panel('World '+(w.sandbox_label||'unavailable'),w.family_alias);card.append(pill(w.state,w.state==='active'?'observed':'unknown'),dataList({'World version':w.world_version,'Credential version':w.credential_version,'Route version':w.route_version,'Seed':w.decoy_seed,'Sandbox':w.sandbox_instance_id,'Session state':w.session_state,'Peer health':w.health,'Observed at':timestamp(w.observed_at_ns)}));grid.append(card);}main.append(grid.childNodes.length?grid:empty('No verified route binding in this incident.'));
@@ -154,6 +210,7 @@ function render(){
   }else if(active==='drona'){
     const grid=el('div','grid'),a=panel('Analysis chamber'),b=panel('Independent response authority');a.append(pill(view.analysis.status,view.analysis.status==='offline'?'unknown':'observed'),el('p','narrative',view.analysis.narrative),note(view.analysis.uncertainty||'Analysis is unverified.'));const facts=el('div','facts');for(const id of view.analysis.evidence_ids||[])facts.append(evidenceLink(id));a.append(facts,el('small','','Live provider acceptance: NOT TESTED. Analysis text is never an authorization grant.'));
     for(const rec of view.analysis.recommendations||[]){a.append(el('p','',`Untrusted recommendation: ${rec.action}`),evidenceLink(rec.evidence_id));}
+    if(view.radar)b.append(radarPanel());
     b.append(note('A local verified stop is AGENT_INSTANCE_TERMINATED. Remote access revocation is INTRUSION_NEUTRALIZED; it does not kill the remote process.'),actionList());grid.append(a,b);main.append(grid);
   }else if(active==='simulation'){
     const p=panel('Bounded scenario runner'),runner=view.scenario_runner;
@@ -168,7 +225,7 @@ function render(){
     const p=panel('Independent Cryptographic Vault');p.append(pill(view.vault.status,view.vault.status==='OBSERVED'?'observed':'unknown'),el('p','',view.vault.boundary),note(view.vault.note),dataList({'Standalone Vault stream':view.coverage.vault,'Network stream':view.coverage.network,'Independent custody':'NOT TESTED','Standard Linux':'NOT TESTED','Master keys':'Never exposed in this interface'}));main.append(p);const actionsPanel=panel('Recorded access-fence observations');actionsPanel.append(actionList());main.append(actionsPanel);
   }else{
     const p=panel('Signed incident export');const buttons=el('div','action-buttons');buttons.append(button('Download JSON',()=>download('json')),button('Download HTML',()=>download('html')));p.append(buttons,note('Exports are historical. Verify signatures and tails using separately pinned trust anchors. Parsed record-field totals are construction observations, not complete disclosure measurements.'),dataList({'Incident':incident,'Report digest':view.report_digest,'Record byte scope':view.exposure.scope,'In-scope record bytes':view.exposure.in_scope_bytes,'Out-of-scope record bytes':view.exposure.out_of_scope_bytes}));main.append(p);
-    const target=new URLSearchParams(location.hash.split('?')[1]||'').get('evidence');if(target){const row=view.timeline.find(e=>e.evidence_id===target),detail=panel('Selected evidence');detail.append(row?el('pre','',JSON.stringify(row,null,2)):empty('This evidence is outside the recent view. Use the signed export to inspect the full retained stream.'));main.append(detail);}
+    const target=new URLSearchParams(location.hash.split('?')[1]||'').get('evidence');if(target){const row=findEvidence(target),detail=panel('Selected evidence');detail.append(row?el('pre','',JSON.stringify(row,null,2)):empty('This evidence is outside the recent view. Use the signed export to inspect the full retained stream.'));main.append(detail);}
     const events=panel('Recent evidence timeline','FULL STREAMS IN EXPORT');events.append(timeline());main.append(events);
   }
 }
@@ -176,4 +233,5 @@ $('#connect-form').addEventListener('submit',async event=>{event.preventDefault(
 $('#disconnect').addEventListener('click',()=>clearSession('Disconnected. The token was removed from this tab’s memory.'));
 $('#refresh').addEventListener('click',()=>refresh());$('#incident').addEventListener('change',event=>{incident=event.target.value;previousRoutes=null;resetAttempted=false;refresh();});
 $('#cancel-approval').addEventListener('click',()=>$('#approval-dialog').close());$('#approval-form').addEventListener('submit',async event=>{event.preventDefault();let approval;try{approval=$('#approval-json').value;JSON.parse(approval);}catch{notice('Approval JSON is invalid.');return;}$('#approval-json').value='';$('#approval-dialog').close();await operate('approve',approvalRequest,{approval});});
+setInterval(async()=>{if(!token||busy||autoRefreshing||!view?.radar)return;autoRefreshing=true;try{await refresh(true);}finally{autoRefreshing=false;}},2000);
 window.addEventListener('hashchange',render);setConnected(false);render();
