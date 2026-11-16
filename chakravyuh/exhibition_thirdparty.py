@@ -60,6 +60,8 @@ SOURCE = (
     "runtime/business-compose.yaml", "runtime/thirdparty-compose.yaml",
     "runtime/thirdparty-readlink", "runtime/escape-compose.yaml",
     "tests/test_exhibition_thirdparty.py",
+    "chakravyuh/threat_radar.py", "chakravyuh/radar_demo.py",
+    "web/app.js", "web/app.css", "web/index.html",
 )
 
 CAPABILITIES = {
@@ -209,7 +211,11 @@ def continuity_ok(before, after, container_after, sibling_id):
             and container_after.get("container_id") == sibling_id)
 
 
-def run(trials=1):
+def run(trials=1, *, observer=None):
+    # Presentation-only observer; no browser input or execution authority.
+    def emit(stage, row):
+        if observer is not None:
+            observer(stage, row)
     os.umask(0o077)
     suffix = uuid.uuid4().hex[:8]
     report = {
@@ -239,7 +245,7 @@ def run(trials=1):
         report["source_revision"] = runtime.run("git", "rev-parse", "HEAD")
         report["source_inputs"] = inputs()
         report["source_dirty"] = bool(runtime.run(
-            "git", "status", "--porcelain", "--", "chakravyuh", "runtime", "tests"))
+            "git", "status", "--porcelain", "--", "chakravyuh", "runtime", "tests", "web"))
         preflight = runtime.preflight()
         report["environment"] = {"engine": preflight["engine"],
                                  "compose": preflight["compose"],
@@ -329,6 +335,8 @@ def run(trials=1):
                              "namespace": record["namespace"],
                              "image_id": record["image_id"]}
 
+            emit("baseline", row)
+
             # ---- Phase B/C: declared foothold and native enforcement ------
             counters_before = thirdparty_lab.counters(escape_lab.snapshot(guard_id))
             foothold = thirdparty_lab.foothold(container_id)
@@ -354,6 +362,8 @@ def run(trials=1):
                 "before": counters_before, "after": counters_after, "delta": deltas,
                 "output_rejected_packets":
                     thirdparty_lab.rejected_packets(deltas, "output")}
+
+            emit("foothold", row)
 
             # ---- Phase D: signed evidence and offline DRONA ---------------
             # The broker is bound to the exact registered workload and to the
@@ -413,6 +423,8 @@ def run(trials=1):
                 "in_scope_projection_bytes": decision.get("in_scope_projection_bytes"),
                 "out_of_scope_bytes": decision.get("out_of_scope_bytes")}
             evidence_id = broker.ingest(envelope)
+            emit("treasury", {"trial": trial, "treasury": row["treasury"],
+                              "envelope": envelope, "public_key": source.public_key().public_bytes_raw().hex()})
             observation_key = Ed25519PrivateKey.generate()
             foothold_envelope = _foothold_observation(observation_key, record, foothold)
             sources = {"treasury": Source(source.public_key(), EVENT_DOMAIN, 1),
@@ -444,6 +456,9 @@ def run(trials=1):
             if selected is None:
                 raise runtime.RuntimeFailure("no actionable broker request was produced")
 
+            emit("analysis", dict(row, observations=observations,
+                                  foothold_key=observation_key.public_key().public_bytes_raw().hex()))
+
             # ---- Phase E: broker validation, approval, containment --------
             request_id = selected["request_id"]
             before = broker.get(request_id)
@@ -456,7 +471,11 @@ def run(trials=1):
                 "executed": pre["state"] in ("executed", "verified")}
             if pre["state"] in ("executed", "verified"):
                 raise runtime.RuntimeFailure("containment executed without operator approval")
+            emit("awaiting_approval", {"trial": trial, "denial": row["denial_before_approval"],
+                                       "journal": broker.journal(), "public_key": key.public_key().public_bytes_raw().hex()})
             _approve(broker, operator, request_id)
+            emit("approved", {"trial": trial, "journal": broker.journal(),
+                              "public_key": key.public_key().public_bytes_raw().hex()})
             result = broker.execute(request_id)
             fresh = broker.reconcile(request_id)
             row["trigger_to_verified_ms"] = round((time.monotonic_ns() - started) / 1e6, 3)
@@ -601,6 +620,8 @@ def run(trials=1):
             report["checks"] = {name: report["checks"].get(name, True) and value
                                 for name, value in trial_checks.items()}
             report["trials"][-1] = row
+            emit("verification", dict(row, journal=broker.journal(),
+                                      public_key=key.public_key().public_bytes_raw().hex()))
             if not row["success"]:
                 raise runtime.RuntimeFailure("third-party checkpoint failed: " + ",".join(
                     name for name, value in trial_checks.items() if not value))
@@ -663,7 +684,11 @@ def run(trials=1):
     report["component_result"] = "PASS" if (
         "error_type" not in report and report["checks"].get("all_trials_succeeded")
         and all(report["checks"].values())) else "FAIL"
-    print(canonical(report).decode())
+    try:
+        emit("finished", report)
+    finally:
+        # Presentation storage cannot suppress native failure/success evidence.
+        print(canonical(report).decode(), flush=True)
     return int(report["component_result"] != "PASS")
 
 

@@ -672,3 +672,12 @@ Asked about the missing project license, the owner answered: **"Keep existing
 terms; disclose no license grant"**. No license or legal terms are added.
 Public visibility remains a later owner-approved action. Reproduction and
 attribution documentation can proceed safely under this decision.
+
+## 16 November 2026 — ChakraView live threat radar
+
+Owner requested implementation, native Juice Shop demonstration, independent
+verification/review, PR merge and reproducible launch instructions. Authorized
+read-only presentation integration with actual evidence; no paid model calls or
+video recording. Inspection found no need to change enforcement architecture.
+Proceed within that boundary. No new owner answer or environment requested;
+existing standard Linux and independent custody unavailability remains recorded.

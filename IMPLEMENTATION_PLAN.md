@@ -2668,3 +2668,41 @@ and a clean clone passing the 21 hermetic tests. The feature branch and its loca
 counterpart were deleted and remote-tracking references pruned; `main` is clean.
 The Exhibition MVP and every locked layer are byte-identical to the pre-merge
 `main`.
+
+## ChakraView Juice Shop threat radar — 16 November 2026
+
+**Component validation: PASS; V1 acceptance: INCOMPLETE.** PR [#96](https://github.com/AxeH666/Chakravyuha/pull/96)
+contains one presentation-only integration with PR #95. The PR is the canonical
+final-head review and merge record. No enforcement service, signed source schema,
+quantitative target or original PR #95 result was changed.
+
+The existing Seven-Layer View receives eight bounded signed observer stages and
+displays evidence markers, observed function states, recorded offline DRONA,
+broker refusal, synthetic approval, native stop and continuity. Only observed
+functions 1/2/4/6 receive states; 3/5/7 stay UNKNOWN. Loopback TLS and the existing
+viewer authorization remain in force. The launcher starts ChakraView before the
+native demo and switches to verified historical evidence after owned cleanup.
+
+Two native attempts at distinct source revisions both passed 30/30 checks.
+Initial source `2a137bc` passed 17/17 Chromium checks; corrected final source
+`a171ed2ede114401a1a837b33c75822103cb1467` passed 18/18, including complete raw
+report retention. Both retained eight signed stages and zero remaining owned
+containers/networks; no blanket retries or filtered failures. 54 focused tests
+and 47 exhibition regressions passed. Initial development unit error (missing
+incident id on the DashboardView adapter) was corrected before native runs.
+
+Independent reviewer `/root/radar_review` initially BLOCKED `2a137bc` on export
+key publication, frontend source cleanliness and native-result retention. All
+findings were fixed. Reviewer PASS at `a171ed2` includes independent 54-test
+verification plus a separate replay-only Chromium server: 15/15 checks, exact
+source JSON bytes, exported report signature verification and viewer execution
+403. One reviewer harness navigation-wait failure is retained alongside its
+corrected replay run; it was not a native/product failure. Final documentation
+head confirmation is recorded on PR #96 before merge.
+
+See `docs/evidence/chakraview-threat-radar-summary.json`,
+`docs/reviews/threat-radar-final-independent-review.md` and
+`docs/chakraview-threat-radar.md`. Native/browser raw reports, signed captures,
+keys/checkpoints and screenshots remain in restrictive ignored `.local` storage.
+DRONA is offline, approval synthetic, foothold declared and Treasury relayed.
+Local custody and standard Linux limits remain; zero paid calls and no video.

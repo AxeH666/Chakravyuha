@@ -1,0 +1,77 @@
+"""Launch existing ChakraView with a read-only native Juice Shop evidence feed."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import secrets
+import signal
+import time
+import uuid
+
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from chakravyuh import backup_store as files, runtime
+from chakravyuh.dashboard_lab import browser_pki
+from chakravyuh.operator_api import Account, Incident, OperatorAPI
+from chakravyuh.threat_radar import RadarJournal
+
+
+class RadarServer:
+    def __init__(self, journal, directory, port=0):
+        self.journal=journal; self.token=secrets.token_hex(32)
+        pki=browser_pki(directory)
+        account=Account('radar-viewer',hashlib.sha256(self.token.encode()).hexdigest(),'viewer',
+                        frozenset({journal.incident}),time.time_ns()+3_600_000_000_000)
+        self.api=OperatorAPI(directory,accounts=[account],incidents=[Incident(journal.incident,journal.report,view=journal.view)],
+                             audit_key=Ed25519PrivateKey.generate(),certificate=pki/'server.crt',
+                             private_key=pki/'server.key',port=port,dashboard=True)
+        files.write(directory/'viewer-token.txt',self.token.encode())
+        files.write(directory/'report.pub',journal.key.public_key().public_bytes_raw())
+        self.metadata=dict(endpoint=self.api.origin+'/#seven-layer',credentials=str(directory/'viewer-token.txt'),
+                           ca=str(pki/'ca.crt'),report_key=str(directory/'report.pub'),evidence=str(journal.directory),incident=journal.incident,
+                           public_key=str(journal.directory/'observer.pub'),checkpoint=str(journal.directory/'checkpoint.json'),
+                           access_lifetime_seconds=3600)
+        files.write(directory/'launch.json',self.metadata)
+        self.api.start()
+
+    def close(self):
+        self.api.close()
+
+
+def main():
+    os.umask(0o077)
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--port',type=int,default=0)
+    parser.add_argument('--start',action='store_true',help='Start immediately (default: press Enter after connecting)')
+    parser.add_argument('--replay',type=Path,help='Read an existing capture; no Docker or model calls')
+    parser.add_argument('--public-key',type=Path)
+    parser.add_argument('--checkpoint',type=Path,help='Owner-pinned signed tail; retain separately for rollback detection')
+    args=parser.parse_args()
+    if bool(args.replay) != bool(args.public_key and args.checkpoint):
+        parser.error('Replay requires --replay, --public-key and --checkpoint together')
+    directory=runtime.ROOT/'.local'/('radar-'+uuid.uuid4().hex[:12]);directory.mkdir(mode=0o700)
+    if args.replay:
+        journal=RadarJournal.replay(args.replay,args.public_key,args.checkpoint)
+    else:
+        capture=directory/'capture';capture.mkdir(mode=0o700)
+        journal=RadarJournal(capture,uuid.uuid4().hex)
+    server=RadarServer(journal,directory,args.port)
+    # SIGTERM takes the same cleanup path as Ctrl-C, including runner finally.
+    def stop(*_): raise KeyboardInterrupt
+    signal.signal(signal.SIGTERM,stop)
+    try:
+        print(json.dumps(server.metadata),flush=True)
+        if not args.replay:
+            if not args.start: input('Connect to ChakraView, then press Enter here to run Juice Shop: ')
+            from chakravyuh.exhibition_thirdparty import run
+            code=run(1,observer=journal.observe)
+            print('Native run exit: '+str(code)+'; evidence is now historical. Ctrl-C closes ChakraView.',flush=True)
+        while True: time.sleep(1)
+    except (KeyboardInterrupt,EOFError):
+        pass
+    finally:
+        journal.live=False
+        server.close()
+
+
+if __name__=='__main__': main()

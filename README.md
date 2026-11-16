@@ -69,6 +69,17 @@ claim to prevent Juice Shop's own vulnerabilities. See
 [third-party containment](docs/thirdparty-containment.md) for the topology,
 claims and limits.
 
+## Juice Shop in ChakraView
+
+```sh
+.venv/bin/python -m chakravyuh.radar_demo
+```
+
+Open the printed endpoint, connect with the token in the printed credentials
+file, then press Enter in the terminal. The Seven-Layer View follows fresh
+recorded native events and switches to verified historical evidence after cleanup.
+DRONA is offline and approval is synthetic. See [launch and replay instructions](docs/chakraview-threat-radar.md).
+
 ## Architecture
 
 The layers are functions working together, not seven literal network hops.
