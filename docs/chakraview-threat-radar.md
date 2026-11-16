@@ -103,3 +103,15 @@ the report wrapper, and the retained `public_key` plus pinned checkpoint for the
 original observer chain. Replay signs a fresh report wrapper without re-signing
 or replacing source observations. Exact signed supporting envelopes are supplied
 as canonical JSON text so browser number conversion cannot alter signed integers.
+
+
+## Verified result — 16 November 2026
+
+Corrected source `a171ed2`: 30/30 native checks, 18/18 Chromium checks, 54 focused
+tests and 47 exhibition regressions PASS. A separate reviewer independently
+verified the replay UI and exported signatures in Chromium (15/15 checks).
+Both native attempts are retained: the earlier source passed 30/30 native and
+17/17 browser checks. Both cleaned every owned fixture. The retained reviewer
+navigation-wait harness failure is documented separately from product results.
+See the [redacted evidence summary](evidence/chakraview-threat-radar-summary.json)
+and [PR #96](https://github.com/AxeH666/Chakravyuha/pull/96) for final review/merge.

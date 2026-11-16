@@ -25,3 +25,12 @@ state items. New tests verify published-key report exports, exact signed integer
 bytes, viewer refusal and preservation of native results when the observer fails.
 54 focused tests pass after these changes. The first committed native run passed
 30/30 checks and 17/17 Chromium checks; corrected-source native recheck pending.
+
+
+Final source validation: corrected source `a171ed2` passed 30/30 native checks,
+18/18 Chromium checks, complete raw-report retention and exact owned cleanup.
+54 focused tests and 47 exhibition regressions pass. Separate reviewer PASS at
+that exact pushed source includes a separate 15/15 replay-only browser check,
+exact signed originals, report verification and viewer 403. Public redacted
+[summary](../evidence/chakraview-threat-radar-summary.json) retains both native
+attempts and the reviewer harness failure. Final edits are documentation only.

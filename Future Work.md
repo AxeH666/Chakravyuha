@@ -2013,3 +2013,16 @@ dropped:
 
 Prerequisite for any of these: a focused source change, a fresh native cohort and
 a new independent review. None affects the demonstrated containment path.
+
+
+## ChakraView radar follow-up — 16 November 2026, PR #96
+
+**NOT TESTED — existing FW-10/FW-20 independent evidence custody and PR25
+standard Linux validation remain open.** The radar's local observer signatures,
+owner-pinned checkpoint and passing WSL2/Docker Desktop demo do not supply an
+independently controlled destination or a standard Linux host. These remain
+necessary for the affected evidence-integrity and portability acceptance gates.
+Prerequisites and retained history in the existing entries are unchanged; repeat
+the native demo and UI/evidence comparison on that host and preserve anchors
+independently when available. This is not a new blocker for the local read-only
+integration and does not remove any locked requirement.
