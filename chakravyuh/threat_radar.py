@@ -69,10 +69,14 @@ def projection(stage, row):
             facts['denial']=row['denial']
             if row['denial']['executed'] is not False: raise ValueError('unexpected pre-approval execution')
     elif stage == 'verification':
+        if 'journal' in row:
+            entries=row['journal'];key=Ed25519PublicKey.from_public_bytes(bytes.fromhex(row['public_key']))
+            verify_stream(entries,key,BROKER_DOMAIN,dict(count=len(entries),head=digest(entries[-1])))
         facts=dict(checks=row['checks'], result=row['result'], broker_state=row['broker_state'],
                    outcome=row['outcome'], stopped={k:row['stopped'][k] for k in ('running','pid','status','restart_policy')},
                    sibling_before=row['sibling_before'], sibling_after=row['sibling_after'],
                    protected_after=row['compromised_family_after'], authority=row['authority_after_stop'])
+        if 'journal' in row: facts.update(journal=row['journal'],source_key=row['public_key'])
         if not (row['success'] is True and all(row['checks'].values())
                 and row['broker_state']=='verified' and row['outcome']=='AGENT_INSTANCE_TERMINATED'
                 and row['result'].get('runtime_stopped') is True and row['result'].get('guard_quarantined') is True
@@ -171,8 +175,12 @@ class RadarJournal:
             facts=event['facts']
             originals=([facts['envelope']] if 'envelope' in facts else [])+facts.get('journal',[])
             if 'foothold_evidence' in facts: originals.append(facts['foothold_evidence'])
-            supporting.update({digest(original):original for original in originals})
+            supporting.update({digest(original):canonical(original).decode() for original in originals})
+            # Preserve signed integers exactly across the browser JSON boundary.
+            for field in ('envelope','foothold_evidence'):
+                if field in facts: facts[field]=canonical(facts[field]).decode()
+            if 'journal' in facts: facts['journal']=[canonical(e).decode() for e in facts['journal']]
         view.update(timeline=events,supporting_evidence=supporting,radar=dict(events=events,threat=threat,mode='LIVE_CAPTURE' if self.live else 'VERIFIED_HISTORICAL_REPLAY',
-                    run_state='running' if self.live else ('finished' if events and events[-1]['stage']=='finished' else 'incomplete'),
+                    run_state='running' if self.live else (('finished' if events[-1]['facts']['component_result']=='PASS' else 'failed') if events and events[-1]['stage']=='finished' else 'incomplete'),
                     warning='Declared controlled foothold, not a detected exploit. Rings show functions, not attacker traversal. Treasury is runner-relayed. DRONA is offline; approval uses a synthetic operator key. Local observer trust; independent custody NOT TESTED.'))
         return view

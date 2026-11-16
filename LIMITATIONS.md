@@ -2291,3 +2291,15 @@ silently dropped.
   environment/performance limit, not a logic defect.
 - **Component checkpoint only.** The locked V1 scorecard remains incomplete while
   mandatory gates are failed or untested.
+
+## ChakraView Juice Shop radar — 16 November 2026
+
+Read-only presentation uses a local runner-signed observation chain; it does not
+add intrusion sensing or independent evidence custody. The declared foothold,
+runner-relayed Treasury, offline DRONA and synthetic operator approval from PR #95
+remain explicit. Only layers 1/2/4/6 have observations in this incident; 3/5/7
+remain UNKNOWN. Existing standard Linux and custody deferrals remain open. A
+verified completed run becomes historical after owned cleanup. No full V1 gate
+or original quantitative target is changed. Initial independent-review evidence
+handling findings were corrected; final source/native review is recorded in
+`IMPLEMENTATION_PLAN.md` and `docs/reviews/threat-radar-*-review.md`.

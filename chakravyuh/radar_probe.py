@@ -24,13 +24,24 @@ def run():
     directory=runtime.ROOT/'.local'/('radar-browser-'+uuid.uuid4().hex[:12]);directory.mkdir(mode=0o700)
     checks={};report=dict(checks=checks,component_result='FAIL',source_revision=runtime.run('git','rev-parse','HEAD'),
                           live_provider_calls=0,product_acceptance='INCOMPLETE')
+    output=(directory/'server.out').open('w')
+    errors_log=(directory/'server.err').open('w')
     child=subprocess.Popen([str(runtime.ROOT/'.venv/bin/python'),'-m','chakravyuh.radar_demo'],
-        stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=(directory/'server.err').open('w'),text=True)
+        stdin=subprocess.PIPE,stdout=output,stderr=errors_log,text=True)
     def check(name, value):
         checks[name]=bool(value)
         if not value:raise ValueError(name)
     try:
-        metadata=json.loads(child.stdout.readline());report['launch']=metadata
+        deadline=time.monotonic()+30
+        metadata=None
+        while time.monotonic()<deadline:
+            lines=(directory/'server.out').read_text().splitlines()
+            if lines:
+                metadata=json.loads(lines[0]);break
+            if child.poll() is not None:raise ValueError('launcher startup failed')
+            time.sleep(.1)
+        if metadata is None:raise ValueError('launcher startup timeout')
+        report['launch']=metadata
         capture=Path(metadata['evidence']);token=files.private(Path(metadata['credentials'])).read_text()
         cert=x509.load_pem_x509_certificate((Path(metadata['ca']).parent/'server.crt').read_bytes())
         spki=base64.b64encode(hashlib.sha256(cert.public_key().public_bytes(serialization.Encoding.DER,serialization.PublicFormat.SubjectPublicKeyInfo)).digest()).decode()
@@ -68,6 +79,7 @@ def run():
                 page.wait_for_timeout(2500)
                 check('polling_preserves_selection',digest(events[0]) in page.locator('#radar-detail').inner_text())
                 check('seven_concentric_rings_and_independent_vault',page.locator('.defense-ring').count()==7 and page.locator('#chakra-view #independent-vault').count()==0)
+                page.evaluate('scrollTo(0,0)')
                 page.screenshot(path=str(directory/'desktop.png'),full_page=True)
                 page.set_viewport_size(dict(width=390,height=844));page.screenshot(path=str(directory/'mobile.png'),full_page=True)
                 check('mobile_no_horizontal_overflow',page.evaluate('document.documentElement.scrollWidth <= innerWidth'))
@@ -84,6 +96,14 @@ def run():
                     expect(page.locator('#connection')).to_have_text('Disconnected / evidence unknown',timeout=15000)
                     check('tamper_clears_success_and_markers',page.locator('.threat-marker').count()==0 and page.locator('.defense-ring[data-state="unknown"]').count()==7)
                 finally:files.replace_private(capture/'events.json',original)
+                # The full raw report must finish before terminating the server.
+                deadline=time.monotonic()+30
+                while 'Native run exit:' not in (directory/'server.out').read_text() and time.monotonic()<deadline:
+                    page.wait_for_timeout(100)
+                text=(directory/'server.out').read_text();start=text.find('{',text.find('\n')+1)
+                native,_=json.JSONDecoder().raw_decode(text[start:])
+                check('full_raw_native_report_retained',native['component_result']=='PASS' and all(native['checks'].values()))
+                report['native_checks']=len(native['checks'])
                 report['browser_errors']=errors;report['events']=len(events)
             finally:browser.close()
         report['component_result']='PASS'
@@ -92,11 +112,11 @@ def run():
     finally:
         if child.poll() is None:child.send_signal(signal.SIGINT)
         try:
-            remaining=child.communicate(timeout=60)[0]
-            files.write(directory/'server.out',remaining.encode())
+            child.communicate(timeout=60)
             report['launcher_exit']=child.returncode
         except subprocess.TimeoutExpired:
             report['cleanup']='launcher did not exit; inspect task-owned resources'
+        output.close();errors_log.close()
         files.write(directory/'result.json',report)
     print(canonical(dict(report,private_artifacts=str(directory))).decode())
     return int(report['component_result']!='PASS')

@@ -97,3 +97,9 @@ The probe launches Chromium and a real native Juice Shop run, compares UI marker
 IDs with verified captured event digests, checks live progression, offline and
 approval labels, native stop/continuity/cleanup, mobile layout and fail-closed
 source handling. It retains private screenshots and results, and records no video.
+
+Exports use the current launch's separately printed `report_key` public key for
+the report wrapper, and the retained `public_key` plus pinned checkpoint for the
+original observer chain. Replay signs a fresh report wrapper without re-signing
+or replacing source observations. Exact signed supporting envelopes are supplied
+as canonical JSON text so browser number conversion cannot alter signed integers.

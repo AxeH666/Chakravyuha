@@ -245,7 +245,7 @@ def run(trials=1, *, observer=None):
         report["source_revision"] = runtime.run("git", "rev-parse", "HEAD")
         report["source_inputs"] = inputs()
         report["source_dirty"] = bool(runtime.run(
-            "git", "status", "--porcelain", "--", "chakravyuh", "runtime", "tests"))
+            "git", "status", "--porcelain", "--", "chakravyuh", "runtime", "tests", "web"))
         preflight = runtime.preflight()
         report["environment"] = {"engine": preflight["engine"],
                                  "compose": preflight["compose"],
@@ -620,7 +620,8 @@ def run(trials=1, *, observer=None):
             report["checks"] = {name: report["checks"].get(name, True) and value
                                 for name, value in trial_checks.items()}
             report["trials"][-1] = row
-            emit("verification", row)
+            emit("verification", dict(row, journal=broker.journal(),
+                                      public_key=key.public_key().public_bytes_raw().hex()))
             if not row["success"]:
                 raise runtime.RuntimeFailure("third-party checkpoint failed: " + ",".join(
                     name for name, value in trial_checks.items() if not value))
@@ -683,8 +684,11 @@ def run(trials=1, *, observer=None):
     report["component_result"] = "PASS" if (
         "error_type" not in report and report["checks"].get("all_trials_succeeded")
         and all(report["checks"].values())) else "FAIL"
-    emit("finished", report)
-    print(canonical(report).decode())
+    try:
+        emit("finished", report)
+    finally:
+        # Presentation storage cannot suppress native failure/success evidence.
+        print(canonical(report).decode(), flush=True)
     return int(report["component_result"] != "PASS")
 
 

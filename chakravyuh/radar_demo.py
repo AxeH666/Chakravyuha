@@ -26,8 +26,9 @@ class RadarServer:
                              audit_key=Ed25519PrivateKey.generate(),certificate=pki/'server.crt',
                              private_key=pki/'server.key',port=port,dashboard=True)
         files.write(directory/'viewer-token.txt',self.token.encode())
+        files.write(directory/'report.pub',journal.key.public_key().public_bytes_raw())
         self.metadata=dict(endpoint=self.api.origin+'/#seven-layer',credentials=str(directory/'viewer-token.txt'),
-                           ca=str(pki/'ca.crt'),evidence=str(journal.directory),incident=journal.incident,
+                           ca=str(pki/'ca.crt'),report_key=str(directory/'report.pub'),evidence=str(journal.directory),incident=journal.incident,
                            public_key=str(journal.directory/'observer.pub'),checkpoint=str(journal.directory/'checkpoint.json'),
                            access_lifetime_seconds=3600)
         files.write(directory/'launch.json',self.metadata)

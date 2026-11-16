@@ -17,3 +17,11 @@ review remain pending. No paid provider calls or video recording.
 Limits: local runner trust, independent custody and standard Linux NOT TESTED;
 declared foothold and runner-relayed Treasury; offline model and synthetic
 operator; original PR #95 transient guard timeout retained. V1 incomplete.
+
+Initial independent review blocked three evidence issues; see the linked
+[initial review](threat-radar-initial-independent-review.md). All findings were
+corrected, including the nonblocking stdout, precision, accessibility and failed
+state items. New tests verify published-key report exports, exact signed integer
+bytes, viewer refusal and preservation of native results when the observer fails.
+54 focused tests pass after these changes. The first committed native run passed
+30/30 checks and 17/17 Chromium checks; corrected-source native recheck pending.

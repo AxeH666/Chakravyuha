@@ -74,7 +74,7 @@ async function refresh(automatic=false) {
 }
 function svgNode(tag,attrs={}) { const n=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));return n; }
 function chakra() {
-  const wrapper=el('div','chakra-wrap'),svg=svgNode('svg',{viewBox:'0 0 640 640',class:'chakra-svg',id:'chakra-view',role:'img','aria-label':'Seven concentric defensive layers with DRONA at the exact center','data-rotation-count':rotationCount});
+  const wrapper=el('div','chakra-wrap'),svg=svgNode('svg',{viewBox:'0 0 640 640',class:'chakra-svg',id:'chakra-view',role:view?.radar?'group':'img','aria-label':'Seven concentric defensive layers with DRONA at the exact center','data-rotation-count':rotationCount});
   for(let layer=7;layer>=1;layer--){
     const radius=64+(layer-1)*36,state=view?.layers.find(v=>v.number===layer)?.state||'unknown';
     const ring=svgNode('circle',{cx:320,cy:320,r:radius,class:'defense-ring','data-layer':layer,'data-state':state});
@@ -225,7 +225,7 @@ function render(){
     const p=panel('Independent Cryptographic Vault');p.append(pill(view.vault.status,view.vault.status==='OBSERVED'?'observed':'unknown'),el('p','',view.vault.boundary),note(view.vault.note),dataList({'Standalone Vault stream':view.coverage.vault,'Network stream':view.coverage.network,'Independent custody':'NOT TESTED','Standard Linux':'NOT TESTED','Master keys':'Never exposed in this interface'}));main.append(p);const actionsPanel=panel('Recorded access-fence observations');actionsPanel.append(actionList());main.append(actionsPanel);
   }else{
     const p=panel('Signed incident export');const buttons=el('div','action-buttons');buttons.append(button('Download JSON',()=>download('json')),button('Download HTML',()=>download('html')));p.append(buttons,note('Exports are historical. Verify signatures and tails using separately pinned trust anchors. Parsed record-field totals are construction observations, not complete disclosure measurements.'),dataList({'Incident':incident,'Report digest':view.report_digest,'Record byte scope':view.exposure.scope,'In-scope record bytes':view.exposure.in_scope_bytes,'Out-of-scope record bytes':view.exposure.out_of_scope_bytes}));main.append(p);
-    const target=new URLSearchParams(location.hash.split('?')[1]||'').get('evidence');if(target){const row=findEvidence(target),detail=panel('Selected evidence');detail.append(row?el('pre','',JSON.stringify(row,null,2)):empty('This evidence is outside the recent view. Use the signed export to inspect the full retained stream.'));main.append(detail);}
+    const target=new URLSearchParams(location.hash.split('?')[1]||'').get('evidence');if(target){const row=findEvidence(target),detail=panel('Selected evidence');detail.append(row?el('pre','',typeof row==='string'?row:JSON.stringify(row,null,2)):empty('This evidence is outside the recent view. Use the signed export to inspect the full retained stream.'));main.append(detail);}
     const events=panel('Recent evidence timeline','FULL STREAMS IN EXPORT');events.append(timeline());main.append(events);
   }
 }

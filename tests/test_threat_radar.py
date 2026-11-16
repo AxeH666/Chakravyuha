@@ -86,3 +86,50 @@ class RadarTests(unittest.TestCase):
         self.assertEqual(projection('verification',row)[0],'verified')
         for change in ({'success':False},{'stopped':dict(row['stopped'],running=True)}, {'checks':{'native':False}}, {'broker_state':'executing'}):
             with self.subTest(change=change):self.assertEqual(projection('verification',dict(row,**change))[0],'unknown')
+
+    def test_signed_originals_preserve_large_integer_bytes(self):
+        key=Ed25519PrivateKey.generate()
+        value=dict(sequence=1,previous='0'*64,decision=dict(kind='honeytoken_access',recorded_ns=1794801234567890123))
+        envelope=dict(value=value,signature=key.sign(EVENT_DOMAIN+canonical(value)).hex())
+        self.journal.observe('treasury',dict(treasury={},public_key=key.public_key().public_bytes_raw().hex(),envelope=envelope))
+        view=self.journal.view()
+        original=next(iter(view['supporting_evidence'].values()))
+        self.assertEqual(original,canonical(envelope).decode())
+        restored=json.loads(original)
+        key.public_key().verify(bytes.fromhex(restored['signature']),EVENT_DOMAIN+canonical(restored['value']))
+
+    def test_export_verifies_with_published_report_key_and_pinned_source_tail(self):
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+        from chakravyuh.incident_report import Source, verify
+        from chakravyuh.threat_radar import DOMAIN
+        from chakravyuh.radar_demo import RadarServer
+        self.record()
+        replay=RadarJournal.replay(self.directory,self.directory/'observer.pub',self.directory/'checkpoint.json')
+        server_directory=self.directory/'server';server_directory.mkdir(mode=0o700)
+        server=RadarServer(replay,server_directory)
+        try:
+            account=server.api.authenticate('Bearer '+server.token)
+            status,report,_=server.api.dispatch(account,'GET','/api/incidents/'+replay.incident+'/report',None)
+            self.assertEqual(status,200)
+            report_key=Ed25519PublicKey.from_public_bytes(Path(server.metadata['report_key']).read_bytes())
+            verified=verify(report,report_key,{'radar':Source(replay.public_key,DOMAIN,'runtime',lambda v:v['incident']==replay.incident)}, {'radar':replay.tail})
+            self.assertEqual(verified['integrity'],'VERIFIED')
+            from chakravyuh.operator_api import APIError
+            with self.assertRaises(APIError):
+                server.api.dispatch(account,'POST','/api/incidents/'+replay.incident+'/execute',{})
+        finally:server.close()
+
+    def test_failed_observer_cannot_suppress_native_failure_report(self):
+        import contextlib
+        import io
+        from unittest.mock import patch
+        from chakravyuh.exhibition_thirdparty import run
+        output=io.StringIO()
+        def failed_observer(*_):raise OSError('presentation storage unavailable')
+        with patch('chakravyuh.exhibition_thirdparty.runtime.run',return_value='test-revision'), \
+             patch('chakravyuh.exhibition_thirdparty.runtime.preflight',side_effect=RuntimeError('no runtime')), \
+             contextlib.redirect_stdout(output):
+            with self.assertRaises(OSError):run(observer=failed_observer)
+        report=json.loads(output.getvalue())
+        self.assertEqual(report['component_result'],'FAIL')
+        self.assertEqual(report['error_type'],'RuntimeError')
