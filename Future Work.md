@@ -2132,32 +2132,58 @@ component. Remaining work:
 ### Non-blocking review findings — 17 November 2026
 
 **DEFERRED (non-blocking).** The independent review of PR #98 at `7ba3235`
-found no blocking security or correctness defect. The following source-level
-suggestions were not applied because any source change would invalidate the
-native checkpoint's `source_inputs` at `0c5173d` and require a fresh run:
+found no blocking security or correctness defect. Source-level suggestions were
+not applied because a source change would invalidate the native checkpoint's
+`source_inputs` at `0c5173d` and require a fresh run; N11 is docs-only and is
+retained here for a later documentation touch. Each item states what remains,
+why it matters, the affected requirement and its prerequisite.
 
-- **N1:** policy+live can record component PASS with an unverified/absent live
-  analysis; require verified live analysis and `calls == 1`, or mark the run
-  incomplete.
-- **N2:** the trigger's policy identity is not bound into the broker's durable
-  request/approval; consider a signed policy-decision artifact or a versioned
-  broker payload.
-- **N3:** add an envelope size bound and catch `RecursionError`/`UnicodeError`
-  in `contain_first.py` so the "never raises" claim is strict.
-- **N4:** bind the foothold `resource` value, not just its presence.
-- **N5:** use `type(value) is int` for `epoch`, `status` and
-  `out_of_scope_bytes` to reject `True`/`False`/float aliases.
-- **N6:** scope the static capability map by trigger mode.
-- **N7:** record the effective analysis mode when `--live-root` makes the
-  fixture irrelevant.
-- **N8:** pass the executed action to `direct_verify` instead of hardcoding
-  `stop_instance`.
-- **N9:** add hermetic tests for cross-key/cross-domain envelopes, missing or
-  non-dict Treasury `decision`, extra Treasury fields, `resource` contradiction,
-  size/recursion refusal, and the runner's policy branch.
-- **N10:** publish a source-input digest map, private-report SHA-256 and a
-  read-only summarizer/verifier for the public evidence.
-- **N11:** document the opt-in policy mode in `README.md` and
-  `docs/thirdparty-containment.md`.
-- **N12:** informational import coupling; a neutral constants module would
-  decouple the evaluator from the live transport.
+- **N1 — policy+live analysis gate.** Remains: require verified live analysis
+  and `calls == 1`, or mark the run incomplete. Why: a future live policy run
+  could record PASS with `LIVE_PROVIDER_UNVERIFIED`. Affected: contain-first
+  live evidence. Prerequisite: a live policy run and a fresh clean head.
+- **N2 — policy identity in the broker journal.** Remains: bind the trigger's
+  `policy_id`/version into a signed decision artifact or a versioned broker
+  payload. Why: the broker journal alone cannot distinguish a deterministic
+  proposal from a model-driven one. Affected: broker provenance. Prerequisite:
+  a versioned broker-payload or artifact decision.
+- **N3 — evaluator robustness.** Remains: add an envelope size bound and catch
+  `RecursionError`/`UnicodeError` from `canonical`. Why: the "never raises"
+  claim is not strict for adversarial nesting, though the runner fails closed.
+  Affected: contain-first evaluator. Prerequisite: a source change and a fresh
+  native run.
+- **N4 — resource binding.** Remains: bind the foothold `resource` value, not
+  just its presence. Why: a signed observation naming another resource still
+  qualifies. Affected: contain-first predicate. Prerequisite: a source change
+  and a fresh native run.
+- **N5 — strict integer types.** Remains: use `type(value) is int` for `epoch`,
+  `status` and `out_of_scope_bytes`. Why: `False == 0`, `True == 1` and
+  `200.0 == 200` pass today; only a trusted signer can produce them. Affected:
+  contain-first predicate. Prerequisite: a source change and a fresh native run.
+- **N6 — mode-scoped capability map.** Remains: scope the static capability map
+  by trigger mode. Why: a model-mode run asserts policy-mode claims. Affected:
+  report accuracy. Prerequisite: a source change and a fresh native run.
+- **N7 — effective analysis mode.** Remains: record the effective mode when
+  `--live-root` makes the fixture irrelevant. Why: minor provenance clarity.
+  Affected: report accuracy. Prerequisite: a source change and a fresh native
+  run.
+- **N8 — direct-verify action.** Remains: pass the executed action to
+  `direct_verify` instead of hardcoding `stop_instance`. Why: reads as a
+  mismatch, though the adapter is action-agnostic for both stop actions.
+  Affected: report clarity. Prerequisite: a source change and a fresh native
+  run.
+- **N9 — test gaps.** Remains: add hermetic tests for cross-key/cross-domain
+  envelopes, missing/non-dict Treasury `decision`, extra Treasury fields,
+  `resource` contradiction, size/recursion refusal, and the runner's policy
+  branch. Why: the native checkpoint covers the runner path once. Affected:
+  contain-first tests. Prerequisite: a source change and a fresh native run.
+- **N10 — evidence reproducibility.** Remains: publish a source-input digest
+  map, private-report SHA-256 and a read-only summarizer/verifier. Why: the
+  public aliases are not mechanically reproducible. Affected: PRs03/09 custody.
+  Prerequisite: an independent evidence destination and a summarizer.
+- **N11 — mode documentation.** Remains: document the opt-in policy mode in
+  `README.md` and `docs/thirdparty-containment.md`. Why: the mode is documented
+  only in the plan. Affected: user documentation. Prerequisite: none; docs-only.
+- **N12 — import coupling.** Remains: move the domain constants to a neutral
+  module. Why: the evaluator imports from the live-provider module. Affected:
+  maintainability. Prerequisite: a source change and a fresh native run.

@@ -163,6 +163,8 @@ the same repository account.
 
 - [Contain-first trigger summary](evidence/contain-first-trigger-summary.json): one native checkpoint at `0c5173d` with the labelled offline review-only fixture; the deterministic trigger qualified, the broker refused before approval, the synthetic operator approved, the exact container stopped, the sibling stayed HTTP 200, and DRONA recommended review only after containment. Component PASS; V1 INCOMPLETE.
 
+- [Contain-first trigger independent review](reviews/contain-first-trigger-independent-review.md): BLOCKED at `7ba3235` only on the check denominator and a missing review record, with no blocking security or correctness defect; PASS at `f06075b` after the docs-only corrections, with N1–N12 deferred in `Future Work.md`.
+
 - `desktop-port-helper-headroom.md`: measured startup correction for two temporary
   validation helpers, retained failed runs, three actual bootstraps, distinct
   artifact/pressure/trap native cohorts and unchanged security limits.

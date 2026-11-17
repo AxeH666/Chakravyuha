@@ -1,9 +1,11 @@
 # Deterministic contain-first trigger — independent review
 
-**Reviewer:** separate `chakravyuh-reviewer` agent (independent of the
-implementing agent). **Date:** 17 November 2026. **PR:** #98. **Branch:**
-`feature/contain-first-trigger`. **Reviewed head:**
-`7ba32358195c7bac760304ab1a082c24e65f93b6`. **Base:** `main` at
+**Reviewer:** separate `chakravyuh-reviewer` agent running DeepSeek V4.1 Flash
+1017 (independent of the implementing agent; shared owner account, no separate
+human GitHub identity claimed). **Date:** 17 November 2026. **PR:** #98.
+**Branch:** `feature/contain-first-trigger`. **Reviewed head:**
+`7ba32358195c7bac760304ab1a082c24e65f93b6`; **final-head confirmation:**
+`f06075b1092a6522a8c092de81870ad1f981e2b2`. **Base:** `main` at
 `ef72f8a464f35e6c8a84a8f85188c0c766c5708c`.
 
 This is independent review, not the author's self-review. The reviewer's shell
@@ -27,8 +29,9 @@ source-level verdict is **PASS**.
 committed summary contains **35** checks (29 per-trial + 6 run-level), all
 `true`. The "30" figure matched the earlier model-mode cohort and was carried
 over. Resolution: corrected to 35 (29 per-trial + 6 run-level) in a docs-only
-commit. The private report and the public summary both contain 35 checks; the
-summary was generated from the private report, not hand-edited.
+commit. The private report and the public summary both contain 35 checks, all
+`true`; the summary's check names match the head code's `policy` +
+`review_only` check set.
 
 ### B2 — Ledger cited a non-existent independent review record
 
@@ -118,15 +121,24 @@ The implementing agent ran the reviewer's read-only program at `7ba3235`:
   `policy`, `source_dirty: false`, and `source_inputs` include
   `chakravyuh/contain_first.py` and `tests/test_contain_first.py`.
 - Focused tests: `tests.test_contain_first` 12/12 PASS;
-  `tests.test_exhibition_thirdparty` 21/21 PASS; related regression 81/81 PASS.
+  `tests.test_exhibition_thirdparty` 21/21 PASS. Related regression at
+  `f06075b`: `tests.test_exhibition_live`, `tests.test_response_broker`,
+  `tests.test_drona`, `tests.test_treasury` and `tests.test_threat_radar`
+  69/69 PASS (102/102 with the two focused modules). The four exhibition-suite
+  modules (`test_exhibition`, `test_exhibition_demo`, `test_exhibition_drona`,
+  `test_exhibition_replay`) were also run separately at `7ba3235`: 12/12 PASS.
 - Full suite: 941 tests, one pre-existing failure
   (`test_adversarial_v1…test_committed_artifact_binds_contract_and_plan`), also
   failing on `main` and recorded in `Future Work.md`.
 
 ## Re-review of the docs-only delta
 
-After the B1/B2 corrections, the final pushed head differs from `7ba3235` only
-in documentation files. The source, tests, runtime and web trees are unchanged,
-so the native checkpoint at `0c5173d` remains the tested source. The reviewer's
-source-level verdict is **PASS**; the docs-only delta was re-checked for the
-corrected denominator and the presence of this record.
+After the B1/B2 corrections, the final pushed head `f06075b` differs from
+`7ba3235` only in documentation files. The source, tests, runtime and web trees
+are unchanged, so the native checkpoint at `0c5173d` remains the tested source.
+The reviewer re-checked the corrected denominator and the presence of this
+record and returned **PASS at `f06075b1092a6522a8c092de81870ad1f981e2b2`**,
+with only the non-blocking precision items P1–P6 (final-head naming, evidenced
+wording, reviewer identity, test denominators, `Future Work.md` per-item fields
+and the document map). Those items are addressed in the final docs-only
+confirmation commit; they do not change any security or correctness conclusion.
