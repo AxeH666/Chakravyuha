@@ -2706,3 +2706,14 @@ See `docs/evidence/chakraview-threat-radar-summary.json`,
 keys/checkpoints and screenshots remain in restrictive ignored `.local` storage.
 DRONA is offline, approval synthetic, foothold declared and Treasury relayed.
 Local custody and standard Linux limits remain; zero paid calls and no video.
+
+## Juice Shop live-provider recording integration — 17 November 2026
+
+In progress on `feature/juice-shop-live-drona`: explicit one-attempt live mode
+reuses the existing bounded provider transport, private credentials, ledger and
+lease. No broker, approval, enforcement or signed source schema changes. The
+radar uses receipt-backed live/offline labels and retains failed/non-actionable
+analyses. Existing PR #95/#96 artifacts remain historical and unchanged. Owner
+paid-call authorization is recorded in `pending_answers.md`. Focused tests,
+final-head independent review and paid/native/browser recording evidence will
+be retained before component closure; full V1 acceptance stays INCOMPLETE.

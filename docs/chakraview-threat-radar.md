@@ -115,3 +115,33 @@ Both native attempts are retained: the earlier source passed 30/30 native and
 navigation-wait harness failure is documented separately from product results.
 See the [redacted evidence summary](evidence/chakraview-threat-radar-summary.json)
 and [PR #96](https://github.com/AxeH666/Chakravyuha/pull/96) for final review/merge.
+
+## Explicit live DRONA mode
+
+The default remains the offline fixture. With owner approval for the provider,
+redacted data handling and usage budget, select an existing private provider
+ledger explicitly:
+
+```sh
+.venv/bin/python -m chakravyuh.radar_demo --live-root /absolute/repository/.local/drona/sarvam
+```
+
+One invocation permits one trial and at most one paid attempt. The existing
+ledger/key/configuration and aggregate ceilings remain authoritative; pending or
+halted accounting blocks dispatch. Failures and non-actionable recommendations
+are retained. There is no automatic retry, offline fallback or forced model
+recommendation. Missing or rejected live output stops the action chain.
+
+The model receives redacted signed Treasury, native foothold/relay facts and an
+owner-registered target mapping. A live-only positive/cross-scope authorization
+precondition must observe 200/403 before dispatch. No secrets or raw logs enter
+the request. The response is checked against known synthetic secrets before any
+model recommendation reaches the existing broker.
+
+The radar marks live analysis only when the local observer's signed record
+includes the one-attempt receipt, HTTP 200, confirmed provider response, worker
+cleanup, accepted analysis schema and completed zero-match output secret scan.
+It distinguishes failed live attempts from offline fixtures. Recommendations,
+broker decisions, synthetic operator approval and verified native effects stay
+separate. A completed live capture becomes historical; one live call does not
+close the full live-model acceptance gates.

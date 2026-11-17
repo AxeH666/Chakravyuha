@@ -32,6 +32,18 @@ STAGES = {
 }
 
 
+def live_analysis_verified(analysis):
+    record=analysis.get('provider_record') or {}
+    receipt=record.get('receipt') or {}
+    return (analysis.get('mode')=='LIVE_PROVIDER' and record.get('mode')=='LIVE_PROVIDER'
+            and record.get('live_analysis_verified') is True and record.get('calls')==1
+            and receipt.get('http_status')==200 and receipt.get('provider_response_received') is True
+            and receipt.get('worker_cleanup_verified') is True and record.get('secret_output_matches')==0
+            and analysis.get('provider')!='local-protocol-fixture'
+            and analysis.get('status')=='analysis_only' and analysis.get('provider')==record.get('provider')
+            and analysis.get('model')==record.get('model'))
+
+
 def projection(stage, row):
     """Copy only named facts; credentials and raw probe text never enter the UI."""
     state = STAGES[stage][1]
@@ -56,8 +68,16 @@ def projection(stage, row):
         foothold=row['observations'][1]['envelope']
         Ed25519PublicKey.from_public_bytes(bytes.fromhex(row['foothold_key'])).verify(
             bytes.fromhex(foothold['signature']),OBSERVATION_DOMAIN+canonical(foothold['value']))
-        facts = dict(analysis=row['analysis'], requests=row['requests'], model_calls=0,
+        facts = dict(analysis=row['analysis'], requests=row['requests'], model_calls=(row['analysis'].get('provider_record') or {}).get('calls',0),
                      foothold_evidence=foothold,foothold_key=row['foothold_key'])
+        context=[]
+        for item in row['observations'][2:]:
+            original=item['envelope']
+            Ed25519PublicKey.from_public_bytes(bytes.fromhex(row['foothold_key'])).verify(
+                bytes.fromhex(original['signature']),OBSERVATION_DOMAIN+canonical(original['value']))
+            context.append(original)
+        if context:facts['context_evidence']=context
+        if row['analysis'].get('mode')=='LIVE_PROVIDER' and not live_analysis_verified(row['analysis']):state='unknown'
     elif stage in ('awaiting_approval', 'approved'):
         entries=row['journal']; key=Ed25519PublicKey.from_public_bytes(bytes.fromhex(row['public_key']))
         verify_stream(entries,key,BROKER_DOMAIN,dict(count=len(entries),head=digest(entries[-1])))
@@ -110,7 +130,7 @@ class RadarJournal:
         state,facts=projection(stage,row)
         with self.lock:
             value=dict(sequence=len(self.entries)+1,previous=self.tail['head'],recorded_ns=time.time_ns(),
-                       incident=self.incident,trial=row.get('trial',0),stage=stage,state=state,facts=facts)
+                       incident=self.incident,trial=row.get('trial',0),stage=stage,state=state,facts=copy.deepcopy(facts))
             envelope=dict(value=value,signature=self.key.sign(DOMAIN+canonical(value)).hex())
             self.entries.append(envelope); self.tail=dict(count=len(self.entries),head=digest(envelope))
             self._persist()
@@ -154,6 +174,8 @@ class RadarJournal:
         events=[]
         for envelope in snapshot['value']['artifacts']['radar']['entries']:
             v=envelope['value']; title,state,layers=STAGES[v['stage']]
+            if v['stage']=='analysis' and v['facts']['analysis'].get('mode')=='LIVE_PROVIDER':
+                title='DRONA live provider analysis' if live_analysis_verified(v['facts']['analysis']) else 'DRONA live analysis unavailable or unverified'
             events.append(dict(evidence_id=digest(envelope),source='radar',kind=title,stage=v['stage'],
                                outcome=v['state'],status=None,recorded_ns=v['recorded_ns'],layers=layers,
                                trial=v['trial'],facts=v['facts'],integrity='Local observer signature and chain verified'))
@@ -162,9 +184,13 @@ class RadarJournal:
             layer.update(state=rows[-1]['outcome'] if rows else 'unknown',records=len(rows),
                          evidence_ids=[e['evidence_id'] for e in rows],scope='Observed function; no traversal inferred')
         analysis=next((e['facts']['analysis'] for e in reversed(events) if e['stage']=='analysis'),None)
+        is_live=bool(analysis and live_analysis_verified(analysis))
+        live_attempt=bool(analysis and analysis.get('mode')=='LIVE_PROVIDER')
         if analysis:
-            view['analysis']=dict(analysis,status='offline',narrative='Recorded recommendation from the offline third-party fixture.',
-                                  uncertainty='Zero provider calls. Recommendations carry no authority; operator approval is synthetic.')
+            view['analysis']=dict(analysis,status='live_provider' if is_live else ('unavailable' if live_attempt else 'offline'),
+                narrative=analysis.get('narrative') or ('Recorded live provider analysis.' if is_live else 'Live provider analysis unavailable or unverified.' if live_attempt else 'Recorded offline fixture analysis.'),
+                uncertainty=analysis.get('uncertainty') or 'Recommendations carry no authority; operator approval is synthetic.')
+        view['analysis_mode']='LIVE_PROVIDER' if is_live else ('LIVE_UNVERIFIED' if live_attempt else 'OFFLINE_FIXTURE')
         threat=None
         if any(e['stage']=='foothold' for e in events):
             last=next(e for e in reversed(events) if e['stage']!='finished')
@@ -173,14 +199,15 @@ class RadarJournal:
         supporting={}
         for event in events:
             facts=event['facts']
-            originals=([facts['envelope']] if 'envelope' in facts else [])+facts.get('journal',[])
+            originals=([facts['envelope']] if 'envelope' in facts else [])+facts.get('journal',[])+facts.get('context_evidence',[])
             if 'foothold_evidence' in facts: originals.append(facts['foothold_evidence'])
             supporting.update({digest(original):canonical(original).decode() for original in originals})
             # Preserve signed integers exactly across the browser JSON boundary.
             for field in ('envelope','foothold_evidence'):
                 if field in facts: facts[field]=canonical(facts[field]).decode()
             if 'journal' in facts: facts['journal']=[canonical(e).decode() for e in facts['journal']]
+            if 'context_evidence' in facts:facts['context_evidence']=[canonical(e).decode() for e in facts['context_evidence']]
         view.update(timeline=events,supporting_evidence=supporting,radar=dict(events=events,threat=threat,mode='LIVE_CAPTURE' if self.live else 'VERIFIED_HISTORICAL_REPLAY',
                     run_state='running' if self.live else (('finished' if events[-1]['facts']['component_result']=='PASS' else 'failed') if events and events[-1]['stage']=='finished' else 'incomplete'),
-                    warning='Declared controlled foothold, not a detected exploit. Rings show functions, not attacker traversal. Treasury is runner-relayed. DRONA is offline; approval uses a synthetic operator key. Local observer trust; independent custody NOT TESTED.'))
+                    warning='Declared controlled foothold, not a detected exploit. Rings show functions, not attacker traversal. Treasury is runner-relayed. '+('DRONA used a receipt-verified live provider; ' if is_live else 'Live DRONA is unverified; ' if live_attempt else 'DRONA is offline; ')+'approval uses a synthetic operator key. Local observer trust; independent custody NOT TESTED.'))
         return view

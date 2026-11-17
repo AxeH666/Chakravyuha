@@ -681,3 +681,22 @@ read-only presentation integration with actual evidence; no paid model calls or
 video recording. Inspection found no need to change enforcement architecture.
 Proceed within that boundary. No new owner answer or environment requested;
 existing standard Linux and independent custody unavailability remains recorded.
+
+## 17 November 2026 — Live DRONA Juice Shop recording
+
+Owner explicitly authorized paid API calls and a new recording, with old/new
+files distinguished by live DRONA use. Asked for a spending cap for the existing
+Sarvam AI / DeepSeek V4.1 Flash route and previously approved minimal redacted
+evidence; owner answered **"no limit, make it work"**. This supersedes the earlier
+recording's no-paid-calls restriction. No credential is requested in chat.
+
+Implementation retains the existing provider/model/endpoint, private key path,
+USD 2 aggregate ledger ceiling, failed/unknown reservations and receipts. One
+invocation makes at most one attempt, with no automatic retry, ledger reset or
+provider substitution. Further invocations require meaningful diagnosis and
+retain all outcomes; owner approval is not an instruction to loop indefinitely.
+Only bounded synthetic/redacted facts leave the host. DRONA never approves or
+executes containment; broker policy, separate synthetic operator approval and
+native verification remain unchanged. Old video is correctly labelled
+`OLD_Without_Live_DRONA_Offline_Fixture`; a new successful live recording gets a
+`NEW_With_Live_DRONA` name only after its receipt and footage are verified.

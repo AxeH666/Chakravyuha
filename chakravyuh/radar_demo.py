@@ -42,11 +42,13 @@ def main():
     os.umask(0o077)
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--port',type=int,default=0)
+    parser.add_argument('--live-root',type=Path,help='explicit approved live-provider ledger; one attempt, no retries')
     parser.add_argument('--start',action='store_true',help='Start immediately (default: press Enter after connecting)')
     parser.add_argument('--replay',type=Path,help='Read an existing capture; no Docker or model calls')
     parser.add_argument('--public-key',type=Path)
     parser.add_argument('--checkpoint',type=Path,help='Owner-pinned signed tail; retain separately for rollback detection')
     args=parser.parse_args()
+    if args.replay and args.live_root:parser.error('Replay cannot make a live call')
     if bool(args.replay) != bool(args.public_key and args.checkpoint):
         parser.error('Replay requires --replay, --public-key and --checkpoint together')
     directory=runtime.ROOT/'.local'/('radar-'+uuid.uuid4().hex[:12]);directory.mkdir(mode=0o700)
@@ -64,7 +66,7 @@ def main():
         if not args.replay:
             if not args.start: input('Connect to ChakraView, then press Enter here to run Juice Shop: ')
             from chakravyuh.exhibition_thirdparty import run
-            code=run(1,observer=journal.observe)
+            code=run(1,observer=journal.observe,live_root=args.live_root)
             print('Native run exit: '+str(code)+'; evidence is now historical. Ctrl-C closes ChakraView.',flush=True)
         while True: time.sleep(1)
     except (KeyboardInterrupt,EOFError):

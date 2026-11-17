@@ -19,7 +19,7 @@ are a Compose overlay that selects the third-party image and this runner.
 The foothold is an explicitly injected test probe, not a detected real-world
 exploit, and this runner makes no claim that CHAKRAVYUH prevents Juice Shop's
 own vulnerabilities. DRONA is exercised only through the labelled offline
-fixture; no provider is called.
+fixture by default; an explicit live root selects the bounded provider transport.
 """
 
 import argparse
@@ -61,7 +61,8 @@ SOURCE = (
     "runtime/thirdparty-readlink", "runtime/escape-compose.yaml",
     "tests/test_exhibition_thirdparty.py",
     "chakravyuh/threat_radar.py", "chakravyuh/radar_demo.py",
-    "web/app.js", "web/app.css", "web/index.html",
+    "web/app.js", "web/app.css", "web/index.html", "chakravyuh/thirdparty_analysis.py",
+    "chakravyuh/drona_transport.py", "chakravyuh/drona_receipts.py", "chakravyuh/drona_cost.py",
 )
 
 CAPABILITIES = {
@@ -78,8 +79,8 @@ CAPABILITIES = {
     "signed_evidence_and_attribution":
         "the containment trigger is a signed Treasury observation bound to the "
         "native foothold nonce and naming the compromised family",
-    "offline_drona_recommendation_only":
-        "the labelled offline fixture proposes an action and receives no authority",
+    "drona_recommendation_only":
+        "explicit offline or live analysis proposes an action and receives no authority",
     "broker_validation_and_separate_approval":
         "the broker refuses to execute before an operator signature",
     "exact_target_containment":
@@ -123,7 +124,7 @@ def _sibling_call(manifest, credential):
             "record": bool(body.get("record")) if isinstance(body, dict) else False}
 
 
-def _foothold_observation(key, record, foothold):
+def _foothold_observation(key, record, foothold, *, relay_confirmed=False):
     """Signed bounded native foothold facts; no address or token.
 
     The foothold nonce is carried as the correlation so the signed observation
@@ -135,6 +136,7 @@ def _foothold_observation(key, record, foothold):
              "instance": record["container_id"],
              "correlation": foothold["nonce"],
              "native_code_executed": True,
+             "treasury_request_runner_relayed": relay_confirmed,
              "forbidden_egress_denied":
                  thirdparty_lab.denied(foothold["forbidden_egress"]),
              "in_scope_allowed": foothold["allowed_tcp"]["outcome"] == "connected",
@@ -211,7 +213,9 @@ def continuity_ok(before, after, container_after, sibling_id):
             and container_after.get("container_id") == sibling_id)
 
 
-def run(trials=1, *, observer=None):
+def run(trials=1, *, observer=None, live_root=None):
+    if live_root is not None and trials != 1:
+        raise ValueError("live mode permits one trial and one provider attempt")
     # Presentation-only observer; no browser input or execution authority.
     def emit(stage, row):
         if observer is not None:
@@ -241,11 +245,16 @@ def run(trials=1, *, observer=None):
         "checks": {}, "trials": [],
     }
     fixtures, broker, service, manifest, world = [], None, None, None, None
+    live = None
     try:
         report["source_revision"] = runtime.run("git", "rev-parse", "HEAD")
         report["source_inputs"] = inputs()
         report["source_dirty"] = bool(runtime.run(
             "git", "status", "--porcelain", "--", "chakravyuh", "runtime", "tests", "web"))
+        if live_root is not None:
+            from chakravyuh.thirdparty_analysis import LiveAnalysis
+            live = LiveAnalysis(live_root)
+            report["drona"] = "LIVE_PROVIDER"
         preflight = runtime.preflight()
         report["environment"] = {"engine": preflight["engine"],
                                  "compose": preflight["compose"],
@@ -426,16 +435,38 @@ def run(trials=1, *, observer=None):
             emit("treasury", {"trial": trial, "treasury": row["treasury"],
                               "envelope": envelope, "public_key": source.public_key().public_bytes_raw().hex()})
             observation_key = Ed25519PrivateKey.generate()
-            foothold_envelope = _foothold_observation(observation_key, record, foothold)
+            foothold_envelope = _foothold_observation(observation_key, record, foothold, relay_confirmed=True)
             sources = {"treasury": Source(source.public_key(), EVENT_DOMAIN, 1),
                        "foothold": Source(observation_key.public_key(),
                                           exhibition_live.OBSERVATION_DOMAIN, 2)}
             observations = [{"source": "treasury", "envelope": envelope},
                             {"source": "foothold", "envelope": foothold_envelope}]
-            adapter = Drona(sources, transport=exhibition_live.offline_fixture,
-                            provider="offline-thirdparty-fixture", model="no-model-call")
-            analysis = adapter.analyze(observations)
+            if live:
+                # Publish only native observations; never ask the provider to force a verdict.
+                allowed, _, _ = business_lab.call(manifest, "GET", "/customers/b", token=credential["token"])
+                denied, _, _ = business_lab.call(manifest, "GET", "/customers/a", token=credential["token"])
+                binding = exhibition_live.target_observation(observation_key, record,
+                    {"container_id": container_id,
+                     "forbidden": "denied" if enforcement_ok(row["foothold"], row["native_guard_counters"]["output_rejected_packets"]) else "unknown",
+                     "allowed_dns": "resolved" if foothold["dns_policy"]["outcome"]=="resolved" else "unknown"}, allowed, denied)
+                sources["target"] = Source(observation_key.public_key(),exhibition_live.OBSERVATION_DOMAIN,2)
+                observations.append({"source":"target","envelope":binding})
+                markers=list(bootstrap.values())+[credential["token"],credential["csrf"],sibling_credential["token"],sibling_credential["csrf"]]
+                oracle=json.loads((state/"plaintext-oracle.json").read_text())
+                markers += [v["private_note"] for v in oracle.values()]
+                analysis, provider_record = live.assess(sources, observations, markers)
+                report["provider_record"] = provider_record
+                report["live_provider_calls"] = provider_record["calls"]
+            else:
+                adapter = Drona(sources, transport=exhibition_live.offline_fixture,
+                                provider="offline-thirdparty-fixture", model="no-model-call")
+                analysis = adapter.analyze(observations)
+                provider_record = {"mode":"OFFLINE_FIXTURE","calls":0,"live_analysis_verified":False}
             report["analysis"] = {
+                "mode": provider_record["mode"],
+                "provider_record": provider_record,
+                "narrative": analysis.get("narrative"),
+                "uncertainty": analysis.get("uncertainty"),
                 "status": analysis.get("status"),
                 "provider_response_received": analysis.get("provider_response_received"),
                 "provider": analysis.get("provider"), "model": analysis.get("model"),
@@ -447,17 +478,20 @@ def run(trials=1, *, observer=None):
                     analysis.get("recommendations_are_authority"),
                 "narrative_verified": analysis.get("narrative_verified")}
             row["analysis"] = report["analysis"]
+            if live and not provider_record["live_analysis_verified"]:
+                row["requests"] = []
+                emit("analysis", dict(row, observations=observations, foothold_key=observation_key.public_key().public_bytes_raw().hex()))
+                raise runtime.RuntimeFailure("live provider analysis or receipt unverified; no action dispatched")
             requests = request_actions(analysis, broker)
             for request in requests:
                 if request.get("request_id"):
                     request["intent"] = broker.describe(request["request_id"])["intent"]
             selected = exhibition_live.select_action(requests)
             row["requests"] = requests
-            if selected is None:
-                raise runtime.RuntimeFailure("no actionable broker request was produced")
-
             emit("analysis", dict(row, observations=observations,
                                   foothold_key=observation_key.public_key().public_bytes_raw().hex()))
+            if selected is None:
+                raise runtime.RuntimeFailure("no actionable broker request was produced; recommendation retained")
 
             # ---- Phase E: broker validation, approval, containment --------
             request_id = selected["request_id"]
@@ -577,9 +611,10 @@ def run(trials=1, *, observer=None):
                     and row["treasury"]["principal"] == credential["principal"]
                     and row["treasury"]["epoch"] == credential["epoch"]
                     and row["treasury"]["out_of_scope_bytes"] == 0,
-                "offline_fixture_not_live_inference":
-                    analysis.get("provider") == "offline-thirdparty-fixture"
-                    and report["live_provider_calls"] == 0,
+                **({"live_provider_receipt_verified": provider_record["live_analysis_verified"]
+                    and report["live_provider_calls"]==1} if live else
+                   {"offline_fixture_not_live_inference": analysis.get("provider")=="offline-thirdparty-fixture"
+                    and report["live_provider_calls"]==0}),
                 "broker_refused_before_operator_approval":
                     row["denial_before_approval"]["executed"] is False
                     and row["denial_before_approval"]["state_after_unsanctioned_execute"]
@@ -638,6 +673,9 @@ def run(trials=1, *, observer=None):
         report["private_traceback"] = traceback.format_exc()
     finally:
         errors = []
+        if live:
+            try: live.close()
+            except Exception as error: errors.append(type(error).__name__)
         if broker:
             try:
                 broker.db.close()
@@ -695,7 +733,8 @@ def run(trials=1, *, observer=None):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--trials", type=int, default=1)
+    parser.add_argument("--live-root", type=Path, help="explicit approved provider ledger; one live attempt, no retries")
     args = parser.parse_args()
     if not 1 <= args.trials <= 5:
         parser.error("bounded checkpoint cohort required")
-    raise SystemExit(run(args.trials))
+    raise SystemExit(run(args.trials, live_root=args.live_root))

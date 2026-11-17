@@ -133,3 +133,25 @@ class RadarTests(unittest.TestCase):
         report=json.loads(output.getvalue())
         self.assertEqual(report['component_result'],'FAIL')
         self.assertEqual(report['error_type'],'RuntimeError')
+
+    def test_live_receipt_controls_mode_labels_and_preserves_originals(self):
+        from chakravyuh.exhibition_live import OBSERVATION_DOMAIN, sign
+        key=Ed25519PrivateKey.generate()
+        foil=sign(dict(kind='audit_record',outcome='verified',recorded_ns=1794801234567890123),key,OBSERVATION_DOMAIN)
+        receipt=dict(http_status=200,provider_response_received=True,worker_cleanup_verified=True)
+        a=dict(mode='LIVE_PROVIDER',provider='sarvam',model='unit-model',status='analysis_only',narrative='Untrusted live analysis.',recommendations=[],
+               provider_record=dict(mode='LIVE_PROVIDER',provider='sarvam',model='unit-model',calls=1,receipt=receipt,secret_output_matches=0,live_analysis_verified=True))
+        row=dict(analysis=a,requests=[],observations=[{},dict(envelope=foil)],foothold_key=key.public_key().public_bytes_raw().hex())
+        self.journal.observe('analysis',row)
+        view=self.journal.view()
+        self.assertEqual(view['analysis_mode'],'LIVE_PROVIDER')
+        self.assertEqual(view['analysis']['status'],'live_provider')
+        self.assertIn('DRONA live provider analysis',view['timeline'][-1]['kind'])
+        self.assertIn('receipt-verified live',view['radar']['warning'])
+        self.assertNotIn('DRONA is offline',view['radar']['warning'])
+        a['provider_record']['receipt']={}
+        self.journal.observe('analysis',row)
+        view=self.journal.view()
+        self.assertEqual(view['analysis_mode'],'LIVE_UNVERIFIED')
+        self.assertEqual(view['timeline'][-1]['outcome'],'unknown')
+        self.assertEqual(view['analysis']['status'],'unavailable')
