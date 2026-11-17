@@ -2760,3 +2760,43 @@ narrative location, cost basis, native check names). The reviewer's shell was
 denied, so the mechanical checks are recorded as primary-executed in that review
 document. The final documentation-only head confirmation is recorded on PR #97
 before merge.
+
+## Deterministic contain-first trigger — 17 November 2026
+
+**Implementation complete; native component checkpoint PASS; V1 acceptance: INCOMPLETE.**
+Branch `feature/contain-first-trigger` adds an experiment-only deterministic
+trigger (`chakravyuh/contain_first.py`) that evaluates already-signed native
+evidence and proposes `quarantine_instance` for the exact registered guarded
+workload. It does not execute, approve, register a target or call a model. The
+existing broker still validates the stored Treasury evidence and the exact
+registered instance, and a separate operator signature is still required before
+dispatch. `--trigger model` remains the default; `--trigger policy
+--analysis-fixture review_only` runs the contain-first demonstration without a
+paid provider call.
+
+The trigger requires both envelopes to verify under their owning keys/domains,
+the exact foothold producer schema, the registered instance, the same
+family/principal/epoch and foothold correlation in the Treasury event, a
+reachable allowlisted dependency, a runner-relayed Treasury request, and fresh
+non-future evidence. Any missing, malformed, ambiguous or contradictory field
+fails closed. It never proposes `revoke_family` and never names a second target.
+
+Native run at `0c5173d` (clean source, Docker 28.4.0, offline review-only
+fixture): all 30 checks PASS, `component_result: PASS`. The trigger qualified,
+the broker refused execution before approval (`awaiting_approval`), the synthetic
+operator signature was accepted, the exact container stopped (`running: false`,
+`pid: 0`, `status: exited`), the broker emitted `AGENT_INSTANCE_TERMINATED`, the
+sibling workload and its legitimate workflow stayed HTTP 200, and substitute
+guard/sibling targets were denied. DRONA ran after containment and recommended
+only `request_routing_review`; `recommendations_are_authority: false`. The
+policy-triggered path reached verified containment in 17,517.217 ms from the
+Treasury request start (includes the synthetic approval and native stop).
+
+Reversible network-only isolation is not available for this workload: both
+registered actions use the existing exact-workload stop. The broker still
+revokes the compromised family as part of the registered action. The operator
+approval is a local synthetic key, the foothold is declared, the Treasury
+request is runner-relayed, and no live provider call was made. Standard Linux
+portability and independent custody remain NOT TESTED. See
+`docs/evidence/contain-first-trigger-summary.json` and
+`docs/reviews/contain-first-trigger-independent-review.md`.

@@ -2104,3 +2104,27 @@ custody remain open. The live provider is an external API; only bounded
 synthetic/redacted facts leave the host, and reservation/rate-derived cost is not
 verified billing. This does not remove any locked requirement; full V1 acceptance
 stays INCOMPLETE.
+
+## Contain-first trigger — deferred completion — 17 November 2026
+
+**DEFERRED / NOT TESTED.** The deterministic trigger is an experiment-only
+component. Remaining work:
+
+- **Live DRONA analysis with the policy trigger.** The native checkpoint used the
+  labelled offline `review_only` fixture. A live provider run would need an
+  explicit owner-approved budget and the existing ledger/lease; the analysis
+  must still run after containment and must not influence the policy decision.
+  Affected: contain-first demonstration, live DRONA evidence. Prerequisite:
+  owner-approved live budget and a fresh clean head.
+- **Reversible network-only isolation.** The existing guarded-target adapter
+  implements both registered actions as the same exact-workload stop. A
+  reversible quarantine would require a new, separately reviewed adapter and
+  broker policy; it is not part of this experiment. Affected: containment
+  reversibility. Prerequisite: a versioned scope decision and new policy ID.
+- **Standard Linux validation.** The native checkpoint ran on WSL2/Docker
+  Desktop. Repeat the isolation/containment checks on standard Linux before
+  claiming portable behavior. Affected: PR25 portability. Prerequisite: an
+  available standard Linux host.
+- **Independent evidence custody.** The private report remains in ignored
+  `.local` storage. Affected: PRs03/09 custody. Prerequisite: an independently
+  controlled evidence destination.

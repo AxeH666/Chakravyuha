@@ -161,6 +161,8 @@ the same repository account.
 
 - [Juice Shop live DRONA final-head review](reviews/juice-shop-live-drona-final-head-independent-review.md): PASS at `32cb427` and again at `56cf5aa` after the recording-evidence precision corrections; reviewer shell denied, so the mechanical checks are recorded as primary-executed.
 
+- [Contain-first trigger summary](evidence/contain-first-trigger-summary.json): one native checkpoint at `0c5173d` with the labelled offline review-only fixture; the deterministic trigger qualified, the broker refused before approval, the synthetic operator approved, the exact container stopped, the sibling stayed HTTP 200, and DRONA recommended review only after containment. Component PASS; V1 INCOMPLETE.
+
 - `desktop-port-helper-headroom.md`: measured startup correction for two temporary
   validation helpers, retained failed runs, three actual bootstraps, distinct
   artifact/pressure/trap native cohorts and unchanged security limits.

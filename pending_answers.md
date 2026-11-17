@@ -714,3 +714,20 @@ The verified recording is
 `e669197477eedb431a5bf22cf87eea498a3a270733a496914e32c93731d323ce`); the
 `AnalysisOnly` suffix reflects the review-only outcome. No retry was made to
 force containment, and no ledger reset or refund occurred.
+
+## Contain-first trigger experiment — 17 November 2026
+
+**Owner request:** implement a bounded, experiment-only deterministic
+contain-first trigger so verified high-confidence native compromise evidence can
+drive containment without depending on the LLM recommendation, while preserving
+broker validation and independent operator approval.
+
+**Decision:** this does not change a locked security boundary. The product spec
+permits predefined containment for high-confidence policy violations; the
+broker policy, evidence domains, operator approval and native verification stay
+unchanged. The trigger is a separate evaluator that only proposes; it does not
+get execution authority. `--trigger model` remains the default. No paid model
+calls were authorized or made for this experiment; the labelled offline
+`review_only` fixture is used. Reversible network-only isolation is not
+available for this workload, so the existing exact-workload stop is used and
+documented. No new owner input is required to complete this component.
