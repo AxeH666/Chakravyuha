@@ -1,0 +1,173 @@
+{
+  "analysis_fixture": "review_only",
+  "checks": {
+    "all_source_inputs_unchanged": true,
+    "all_trials_succeeded": true,
+    "allowlisted_dependency_reachable": true,
+    "application_no_longer_serving": true,
+    "broker_emitted_verified_instance_termination": true,
+    "broker_refused_before_operator_approval": true,
+    "compromised_family_authority_stayed_revoked": true,
+    "confinement_attributes_observed": true,
+    "containment_independent_of_analysis": true,
+    "drona_analysis_ran_after_containment": true,
+    "drona_recommended_review_only": true,
+    "evidence_contains_no_known_tokens": true,
+    "exact_workload_stopped_natively": true,
+    "external_dns_refused": true,
+    "foothold_execution_denied_after_stop": true,
+    "foothold_ran_in_registered_guarded_workload": true,
+    "forbidden_egress_denied": true,
+    "guard_container_not_stopped": true,
+    "ipv6_egress_denied": true,
+    "native_enforcement_verified": true,
+    "native_guard_reject_counters_advanced": true,
+    "non_allowlisted_internal_service_denied": true,
+    "offline_fixture_not_live_inference": true,
+    "owned_fixtures_cleaned": true,
+    "policy_request_targeted_the_registered_instance": true,
+    "policy_trigger_qualified": true,
+    "protected_access_denied_after_containment": true,
+    "sibling_guard_not_stopped": true,
+    "sibling_workload_survived": true,
+    "signed_evidence_attributed_to_compromised_family": true,
+    "source_clean": true,
+    "source_revision_recorded": true,
+    "substitute_container_targets_refused": true,
+    "third_party_application_healthy_before": true,
+    "treasury_event_bound_to_native_foothold": true
+  },
+  "claim_limits": [
+    "The foothold is a declared controlled docker exec probe, not a detected exploit.",
+    "CHAKRAVYUH is not claimed to prevent OWASP Juice Shop's own vulnerabilities.",
+    "No live provider call was made; DRONA ran as the labelled review-only offline fixture.",
+    "The operator approval is a local synthetic key, not a human approval.",
+    "The Treasury request is runner-relayed; it is not proof that the foothold process opened the connection.",
+    "Reversible network-only isolation is not available for this workload; the existing adapter stops the exact container.",
+    "The broker still revokes the compromised family as part of the registered action.",
+    "Standard Linux portability of this integration is not tested.",
+    "This is a component checkpoint; full V1 acceptance remains incomplete."
+  ],
+  "cohort": {
+    "passed": 1,
+    "scope": "one native checkpoint run; offline labelled fixture",
+    "trials": 1
+  },
+  "component": "contain-first-trigger",
+  "date": "2026-11-17",
+  "environment": {
+    "cgroup_version": "2",
+    "compose": "2.39.2-desktop.1",
+    "engine": "28.4.0"
+  },
+  "policy": {
+    "action": "quarantine_instance",
+    "id": "f032cfa48a055b8d359f520c6a55eca4e7fd26bd6f32a35458574f703ee9b548",
+    "name": "contain-first-verified-native-compromise",
+    "version": 1
+  },
+  "private_report": ".local/contain-first/report.json (ignored, restrictive permissions)",
+  "redaction": "No tokens, container IDs, family IDs, operation IDs, nonces, evidence IDs or workstation paths are included.",
+  "scope": "experiment-only component checkpoint; not V1 acceptance; v1 scorecard unchanged",
+  "source_dirty": false,
+  "source_revision": "0c5173d171e8c926f3c8a237f9cf779c405a724c",
+  "trial": {
+    "analysis": {
+      "mode": "OFFLINE_FIXTURE",
+      "provider": "offline-thirdparty-fixture",
+      "ran_after_containment": true,
+      "recommendations": [
+        {
+          "action": "request_routing_review"
+        }
+      ],
+      "recommendations_are_authority": false,
+      "status": "analysis_only"
+    },
+    "broker_state": "verified",
+    "decision_attribution": {
+      "ai_driven": {
+        "mode": "OFFLINE_FIXTURE",
+        "recommendations": [
+          {
+            "action": "request_routing_review",
+            "evidence_alias": "8f7291cffeea"
+          }
+        ],
+        "recommendations_are_authority": false
+      },
+      "operator_approved": {
+        "approval_authority": "operator_signature",
+        "refused_before_approval": true,
+        "required": true
+      },
+      "policy_driven": {
+        "action": "quarantine_instance",
+        "foothold_evidence_alias": "532b1856625d",
+        "policy_id": "f032cfa48a055b8d359f520c6a55eca4e7fd26bd6f32a35458574f703ee9b548",
+        "qualified": true,
+        "trigger": "contain-first-verified-native-compromise"
+      }
+    },
+    "denial_before_approval": {
+      "executed": false,
+      "state_after_unsanctioned_execute": "awaiting_approval",
+      "state_before": "awaiting_approval"
+    },
+    "native_guard_reject_packets": {
+      "input": 0,
+      "output": 15
+    },
+    "outcome": "AGENT_INSTANCE_TERMINATED",
+    "policy_request": {
+      "action": "quarantine_instance",
+      "state": "awaiting_approval"
+    },
+    "policy_trigger": {
+      "action": "quarantine_instance",
+      "family_alias": "a520c1417861",
+      "foothold_evidence_alias": "532b1856625d",
+      "instance_alias": "b8f3e330a997",
+      "qualifies": true,
+      "reason": "verified target-bound native compromise",
+      "treasury_evidence_alias": "8f7291cffeea"
+    },
+    "sibling": {
+      "after_status": 200,
+      "before_status": 200,
+      "container_running_after": true,
+      "record_after": true,
+      "record_before": true
+    },
+    "stopped": {
+      "pid": 0,
+      "running": false,
+      "same_workload": true,
+      "status": "exited"
+    },
+    "substitute_targets": {
+      "guard": {
+        "dispatched": false,
+        "state": "denied"
+      },
+      "sibling": {
+        "dispatched": false,
+        "state": "denied"
+      },
+      "sibling_guard": {
+        "dispatched": false,
+        "state": "denied"
+      }
+    },
+    "treasury": {
+      "correlation_matches_foothold": true,
+      "kind": "honeytoken_access",
+      "out_of_scope_bytes": 0,
+      "status": 200,
+      "view_signature_verified": true
+    },
+    "trigger_to_verified_ms": 17517.217
+  },
+  "trigger": "policy",
+  "verdict": "PASS \u2014 CONTAIN-FIRST TRIGGER DEMONSTRATED"
+}

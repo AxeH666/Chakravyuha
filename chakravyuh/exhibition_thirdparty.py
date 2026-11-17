@@ -20,6 +20,13 @@ The foothold is an explicitly injected test probe, not a detected real-world
 exploit, and this runner makes no claim that CHAKRAVYUH prevents Juice Shop's
 own vulnerabilities. DRONA is exercised only through the labelled offline
 fixture by default; an explicit live root selects the bounded provider transport.
+
+``--trigger policy`` is an experiment-only contain-first path. A deterministic
+predicate over the same signed native evidence proposes quarantine of the exact
+registered workload, the broker still validates it, and a separate operator
+signature is still required. DRONA analysis then runs after containment and
+receives no execution authority. ``--trigger model`` keeps the original
+recommendation-driven order.
 """
 
 import argparse
@@ -33,9 +40,10 @@ from pathlib import Path
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
-from chakravyuh import (business_lab, escape_lab, exhibition as exhibition_lib,
-                        exhibition_live, guarded_target, resource_lab, runtime,
-                        session_lab, thirdparty_lab, world_lab)
+from chakravyuh import (business_lab, contain_first, escape_lab,
+                        exhibition as exhibition_lib, exhibition_live,
+                        guarded_target, resource_lab, runtime, session_lab,
+                        thirdparty_lab, world_lab)
 from chakravyuh.drona import Drona, Source, request_actions
 from chakravyuh.evidence import canonical
 from chakravyuh.response_broker import APPROVAL_DOMAIN, Broker, POLICY_ID
@@ -47,7 +55,8 @@ from chakravyuh.treasury import (DOMAIN as TREASURY_VIEW_DOMAIN, EVENT_DOMAIN,
 
 SOURCE = (
     "chakravyuh/exhibition_thirdparty.py", "chakravyuh/thirdparty_lab.py",
-    "chakravyuh/business_lab.py", "chakravyuh/guarded_target.py",
+    "chakravyuh/contain_first.py", "chakravyuh/business_lab.py",
+    "chakravyuh/guarded_target.py",
     "chakravyuh/escape_lab.py", "chakravyuh/escape_policy.py",
     "chakravyuh/escape_registry.py", "chakravyuh/response_broker.py",
     "chakravyuh/response_lab.py", "chakravyuh/drona.py",
@@ -60,6 +69,7 @@ SOURCE = (
     "runtime/business-compose.yaml", "runtime/thirdparty-compose.yaml",
     "runtime/thirdparty-readlink", "runtime/escape-compose.yaml",
     "tests/test_exhibition_thirdparty.py",
+    "tests/test_contain_first.py",
     "chakravyuh/threat_radar.py", "chakravyuh/radar_demo.py",
     "web/app.js", "web/app.css", "web/index.html", "chakravyuh/thirdparty_analysis.py",
     "chakravyuh/drona_transport.py", "chakravyuh/drona_receipts.py", "chakravyuh/drona_cost.py",
@@ -81,6 +91,11 @@ CAPABILITIES = {
         "native foothold nonce and naming the compromised family",
     "drona_recommendation_only":
         "explicit offline or live analysis proposes an action and receives no authority",
+    "deterministic_contain_first_trigger":
+        "a versioned predicate over verified, target-bound native evidence proposes "
+        "quarantine of the exact compromised workload without a model recommendation",
+    "analysis_separate_from_response":
+        "DRONA analysis runs after containment and receives no execution authority",
     "broker_validation_and_separate_approval":
         "the broker refuses to execute before an operator signature",
     "exact_target_containment":
@@ -213,19 +228,32 @@ def continuity_ok(before, after, container_after, sibling_id):
             and container_after.get("container_id") == sibling_id)
 
 
-def run(trials=1, *, observer=None, live_root=None):
+def run(trials=1, *, observer=None, live_root=None, trigger="model",
+        analysis_fixture="containment"):
+    if trigger not in ("model", "policy"):
+        raise ValueError("unknown containment trigger")
+    if analysis_fixture not in ("containment", "review_only"):
+        raise ValueError("unknown analysis fixture")
     if live_root is not None and trials != 1:
         raise ValueError("live mode permits one trial and one provider attempt")
     # Presentation-only observer; no browser input or execution authority.
     def emit(stage, row):
         if observer is not None:
             observer(stage, row)
+    fixture_transport = {"containment": exhibition_live.offline_fixture,
+                         "review_only": exhibition_live.review_only_fixture}[analysis_fixture]
     os.umask(0o077)
     suffix = uuid.uuid4().hex[:8]
     report = {
         "component": "thirdparty-containment",
         "checkpoint": "third-party application == guarded workload == exact containment target",
         "component_result": "FAIL",
+        "trigger": trigger,
+        "analysis_fixture": analysis_fixture,
+        "policy": {"name": contain_first.TRIGGER["name"],
+                   "id": contain_first.TRIGGER_ID,
+                   "version": contain_first.TRIGGER["version"],
+                   "action": contain_first.TRIGGER["action"]},
         "third_party": {
             "application": "OWASP Juice Shop", "image": thirdparty_lab.IMAGE,
             "version": thirdparty_lab.VERSION, "license": "MIT",
@@ -443,8 +471,11 @@ def run(trials=1, *, observer=None, live_root=None):
                                           exhibition_live.OBSERVATION_DOMAIN, 2)}
             observations = [{"source": "treasury", "envelope": envelope},
                             {"source": "foothold", "envelope": foothold_envelope}]
-            if live:
-                # Publish only native observations; never ask the provider to force a verdict.
+
+            def capture_target():
+                """Live target observation captured before containment."""
+                if not live or "target" in sources:
+                    return
                 allowed, _, _ = business_lab.call(manifest, "GET", "/customers/b", token=credential["token"])
                 denied, _, _ = business_lab.call(manifest, "GET", "/customers/a", token=credential["token"])
                 binding = exhibition_live.target_observation(observation_key, record,
@@ -453,75 +484,135 @@ def run(trials=1, *, observer=None, live_root=None):
                      "allowed_dns": "resolved" if foothold["dns_policy"]["outcome"]=="resolved" else "unknown"}, allowed, denied)
                 sources["target"] = Source(observation_key.public_key(),exhibition_live.OBSERVATION_DOMAIN,2)
                 observations.append({"source":"target","envelope":binding})
-                markers=list(bootstrap.values())+[credential["token"],credential["csrf"],sibling_credential["token"],sibling_credential["csrf"]]
-                oracle=json.loads((state/"plaintext-oracle.json").read_text())
-                markers += [v["private_note"] for v in oracle.values()]
-                report["live_provider_calls"] = None  # unresolved until durable accounting returns
-                analysis, provider_record = live.assess(sources, observations, markers)
-                report["provider_record"] = provider_record
-                report["live_provider_calls"] = provider_record["calls"]
-                # Only a durable receipt makes this a live attempt, not a request.
-                report["drona"] = ("LIVE_PROVIDER" if provider_record.get("receipt")
-                                   else "LIVE_PROVIDER_UNVERIFIED")
-            else:
-                adapter = Drona(sources, transport=exhibition_live.offline_fixture,
-                                provider="offline-thirdparty-fixture", model="no-model-call")
-                analysis = adapter.analyze(observations)
-                provider_record = {"mode":"OFFLINE_FIXTURE","calls":0,"live_analysis_verified":False}
-            report["analysis"] = {
-                "mode": provider_record["mode"],
-                "provider_record": provider_record,
-                "narrative": analysis.get("narrative"),
-                "uncertainty": analysis.get("uncertainty"),
-                "status": analysis.get("status"),
-                "provider_response_received": analysis.get("provider_response_received"),
-                "provider": analysis.get("provider"), "model": analysis.get("model"),
-                "evidence_ids": analysis.get("evidence_ids"),
-                "recommendations": analysis.get("recommendations"),
-                "proposed_recommendations": analysis.get("proposed_recommendations"),
-                "rejected_recommendations": analysis.get("rejected_recommendations"),
-                "recommendations_are_authority":
-                    analysis.get("recommendations_are_authority"),
-                "narrative_verified": analysis.get("narrative_verified")}
-            row["analysis"] = report["analysis"]
-            if live and not provider_record["live_analysis_verified"]:
-                row["requests"] = []
-                emit("analysis", dict(row, observations=observations, foothold_key=observation_key.public_key().public_bytes_raw().hex()))
-                raise runtime.RuntimeFailure("live provider analysis or receipt unverified; no action dispatched")
-            requests = request_actions(analysis, broker)
-            for request in requests:
-                if request.get("request_id"):
-                    request["intent"] = broker.describe(request["request_id"])["intent"]
-            selected = exhibition_live.select_action(requests)
-            row["requests"] = requests
-            emit("analysis", dict(row, observations=observations,
-                                  foothold_key=observation_key.public_key().public_bytes_raw().hex()))
-            if selected is None:
-                raise runtime.RuntimeFailure("no actionable broker request was produced; recommendation retained")
 
-            # ---- Phase E: broker validation, approval, containment --------
-            request_id = selected["request_id"]
-            before = broker.get(request_id)
-            if before["state"] != "awaiting_approval":
-                raise runtime.RuntimeFailure("model request is not awaiting operator approval")
-            pre = broker.execute(request_id)
-            row["denial_before_approval"] = {
-                "state_before": before["state"],
-                "state_after_unsanctioned_execute": pre["state"],
-                "executed": pre["state"] in ("executed", "verified")}
-            if pre["state"] in ("executed", "verified"):
-                raise runtime.RuntimeFailure("containment executed without operator approval")
-            emit("awaiting_approval", {"trial": trial, "denial": row["denial_before_approval"],
-                                       "journal": broker.journal(), "public_key": key.public_key().public_bytes_raw().hex()})
-            _approve(broker, operator, request_id)
-            emit("approved", {"trial": trial, "journal": broker.journal(),
-                              "public_key": key.public_key().public_bytes_raw().hex()})
-            result = broker.execute(request_id)
-            fresh = broker.reconcile(request_id)
-            row["trigger_to_verified_ms"] = round((time.monotonic_ns() - started) / 1e6, 3)
-            row["broker_state"] = fresh["state"]
-            row["result"] = fresh.get("result") or {}
-            row["outcome"] = row["result"].get("outcome")
+            def analyze():
+                """DRONA analysis; it never receives execution authority."""
+                if live:
+                    # Publish only native observations; never ask the provider to force a verdict.
+                    capture_target()
+                    markers=list(bootstrap.values())+[credential["token"],credential["csrf"],sibling_credential["token"],sibling_credential["csrf"]]
+                    oracle=json.loads((state/"plaintext-oracle.json").read_text())
+                    markers += [v["private_note"] for v in oracle.values()]
+                    report["live_provider_calls"] = None  # unresolved until durable accounting returns
+                    analysis, provider_record = live.assess(sources, observations, markers)
+                    report["provider_record"] = provider_record
+                    report["live_provider_calls"] = provider_record["calls"]
+                    # Only a durable receipt makes this a live attempt, not a request.
+                    report["drona"] = ("LIVE_PROVIDER" if provider_record.get("receipt")
+                                       else "LIVE_PROVIDER_UNVERIFIED")
+                else:
+                    adapter = Drona(sources, transport=fixture_transport,
+                                    provider="offline-thirdparty-fixture", model="no-model-call")
+                    analysis = adapter.analyze(observations)
+                    provider_record = {"mode":"OFFLINE_FIXTURE","calls":0,"live_analysis_verified":False}
+                report["analysis"] = {
+                    "mode": provider_record["mode"],
+                    "provider_record": provider_record,
+                    "narrative": analysis.get("narrative"),
+                    "uncertainty": analysis.get("uncertainty"),
+                    "status": analysis.get("status"),
+                    "provider_response_received": analysis.get("provider_response_received"),
+                    "provider": analysis.get("provider"), "model": analysis.get("model"),
+                    "evidence_ids": analysis.get("evidence_ids"),
+                    "recommendations": analysis.get("recommendations"),
+                    "proposed_recommendations": analysis.get("proposed_recommendations"),
+                    "rejected_recommendations": analysis.get("rejected_recommendations"),
+                    "recommendations_are_authority":
+                        analysis.get("recommendations_are_authority"),
+                    "narrative_verified": analysis.get("narrative_verified")}
+                row["analysis"] = report["analysis"]
+                return analysis, provider_record
+
+            def dispatch(request_id):
+                """Broker validation, deny-before-approval, approval, execution."""
+                before = broker.get(request_id)
+                if before["state"] != "awaiting_approval":
+                    raise runtime.RuntimeFailure(
+                        "request is not awaiting operator approval")
+                pre = broker.execute(request_id)
+                row["denial_before_approval"] = {
+                    "state_before": before["state"],
+                    "state_after_unsanctioned_execute": pre["state"],
+                    "executed": pre["state"] in ("executed", "verified")}
+                if pre["state"] in ("executed", "verified"):
+                    raise runtime.RuntimeFailure(
+                        "containment executed without operator approval")
+                emit("awaiting_approval", {"trial": trial,
+                                           "denial": row["denial_before_approval"],
+                                           "journal": broker.journal(),
+                                           "public_key": key.public_key().public_bytes_raw().hex()})
+                _approve(broker, operator, request_id)
+                emit("approved", {"trial": trial, "journal": broker.journal(),
+                                  "public_key": key.public_key().public_bytes_raw().hex()})
+                broker.execute(request_id)
+                fresh = broker.reconcile(request_id)
+                row["trigger_to_verified_ms"] = round(
+                    (time.monotonic_ns() - started) / 1e6, 3)
+                row["broker_state"] = fresh["state"]
+                row["result"] = fresh.get("result") or {}
+                row["outcome"] = row["result"].get("outcome")
+                return fresh
+
+            policy_decision = None
+            if trigger == "policy":
+                # ---- Phase D2: deterministic contain-first trigger --------
+                # The trigger reads only already-signed native evidence. It
+                # proposes the exact registered instance; the broker still
+                # validates the stored evidence and the operator still signs.
+                policy_decision = contain_first.evaluate(
+                    target={"family": family,
+                            "principal": credential["principal"],
+                            "epoch": credential["epoch"],
+                            "instance": record["container_id"]},
+                    treasury_envelope=envelope,
+                    foothold_envelope=foothold_envelope,
+                    treasury_key=source.public_key(),
+                    observer_key=observation_key.public_key())
+                row["policy_trigger"] = policy_decision
+                if policy_decision["qualifies"] is not True:
+                    raise runtime.RuntimeFailure(
+                        "deterministic trigger refused: " + policy_decision["reason"])
+                selected = broker.propose({
+                    "action": policy_decision["action"], "family": family,
+                    "instance": record["container_id"], "evidence_id": evidence_id})
+                row["policy_request"] = {
+                    "request_id": selected["request_id"],
+                    "action": policy_decision["action"],
+                    "state": selected["state"]}
+                if selected["state"] != "awaiting_approval":
+                    raise runtime.RuntimeFailure(
+                        "policy request is not awaiting operator approval")
+                # Capture any live target evidence before containment so the
+                # later analysis sees the compromise, not the revoked state.
+                capture_target()
+                fresh = dispatch(selected["request_id"])
+                # ---- Phase E: DRONA investigates after containment --------
+                analysis, provider_record = analyze()
+                row["requests"] = []
+                row["analysis_after_containment"] = True
+                if live and not provider_record["live_analysis_verified"]:
+                    row["analysis_unverified"] = True
+                emit("analysis", dict(row, observations=observations,
+                                      foothold_key=observation_key.public_key().public_bytes_raw().hex()))
+            else:
+                # ---- Phase D: DRONA recommendation only -------------------
+                analysis, provider_record = analyze()
+                if live and not provider_record["live_analysis_verified"]:
+                    row["requests"] = []
+                    emit("analysis", dict(row, observations=observations, foothold_key=observation_key.public_key().public_bytes_raw().hex()))
+                    raise runtime.RuntimeFailure("live provider analysis or receipt unverified; no action dispatched")
+                requests = request_actions(analysis, broker)
+                for request in requests:
+                    if request.get("request_id"):
+                        request["intent"] = broker.describe(request["request_id"])["intent"]
+                selected = exhibition_live.select_action(requests)
+                row["requests"] = requests
+                emit("analysis", dict(row, observations=observations,
+                                      foothold_key=observation_key.public_key().public_bytes_raw().hex()))
+                if selected is None:
+                    raise runtime.RuntimeFailure("no actionable broker request was produced; recommendation retained")
+                # ---- Phase E: broker validation, approval, containment ----
+                fresh = dispatch(selected["request_id"])
 
             stopped = _observe(manifest, container_id)
             row["stopped"] = stopped
@@ -573,6 +664,27 @@ def run(trials=1, *, observer=None, live_root=None):
                                      "dispatched": bool((denied.get("result") or {}).get("dispatched"))}
             row["substitute_targets"] = substitute
 
+            row["decision_attribution"] = {
+                "policy_driven": (
+                    {"trigger": policy_decision["policy"],
+                     "policy_id": policy_decision["policy_id"],
+                     "qualified": policy_decision["qualifies"],
+                     "action": policy_decision["action"],
+                     "foothold_evidence_sha256":
+                         policy_decision["foothold_evidence_sha256"]}
+                    if trigger == "policy" else "not used in this run"),
+                "ai_driven": {
+                    "mode": provider_record["mode"],
+                    "recommendations": analysis.get("recommendations"),
+                    "recommendations_are_authority":
+                        analysis.get("recommendations_are_authority")},
+                "operator_approved": {
+                    "required": True,
+                    "refused_before_approval":
+                        row["denial_before_approval"]["executed"] is False,
+                    "approval_authority": "operator_signature"},
+            }
+
             trial_checks = {
                 "third_party_application_healthy_before":
                     row["application_before"]["ready"] is True
@@ -604,10 +716,14 @@ def run(trials=1, *, observer=None, live_root=None):
                     enforcement_ok(row["foothold"],
                                    row["native_guard_counters"]["output_rejected_packets"]),
                 "signed_evidence_attributed_to_compromised_family":
-                    analysis.get("status") == "analysis_only"
-                    and analysis.get("provider_response_received") is True
-                    and evidence_id in (analysis.get("evidence_ids") or [])
-                    and analysis.get("recommendations_are_authority") is False,
+                    (policy_decision["treasury_evidence_id"] == evidence_id
+                     and policy_decision["family"] == family
+                     and policy_decision["instance"] == record["container_id"])
+                    if trigger == "policy" else
+                    (analysis.get("status") == "analysis_only"
+                     and analysis.get("provider_response_received") is True
+                     and evidence_id in (analysis.get("evidence_ids") or [])
+                     and analysis.get("recommendations_are_authority") is False),
                 "treasury_event_bound_to_native_foothold":
                     row["treasury"]["status"] == 200
                     and row["treasury"]["correlation_matches_foothold"] is True
@@ -618,9 +734,27 @@ def run(trials=1, *, observer=None, live_root=None):
                     and row["treasury"]["epoch"] == credential["epoch"]
                     and row["treasury"]["out_of_scope_bytes"] == 0,
                 **({"live_provider_receipt_verified": provider_record["live_analysis_verified"]
-                    and report["live_provider_calls"]==1} if live else
+                    and report["live_provider_calls"]==1} if live and trigger == "model" else
                    {"offline_fixture_not_live_inference": analysis.get("provider")=="offline-thirdparty-fixture"
-                    and report["live_provider_calls"]==0}),
+                    and report["live_provider_calls"]==0} if not live else
+                   {"analysis_attempt_recorded": report["live_provider_calls"] in (0, 1)}),
+                **({"policy_trigger_qualified":
+                        policy_decision["qualifies"] is True
+                        and policy_decision["policy_id"] == contain_first.TRIGGER_ID
+                        and policy_decision["action"] == "quarantine_instance",
+                    "policy_request_targeted_the_registered_instance":
+                        row["policy_request"]["action"] == "quarantine_instance"
+                        and row["policy_request"]["state"] == "awaiting_approval",
+                    "drona_analysis_ran_after_containment":
+                        row.get("analysis_after_containment") is True,
+                    "containment_independent_of_analysis":
+                        row["broker_state"] == "verified"
+                        and row["outcome"] == "AGENT_INSTANCE_TERMINATED"}
+                   if trigger == "policy" else {}),
+                **({"drona_recommended_review_only":
+                        [r.get("action") for r in (analysis.get("recommendations") or [])]
+                        == ["request_routing_review"]}
+                   if trigger == "policy" and analysis_fixture == "review_only" else {}),
                 "broker_refused_before_operator_approval":
                     row["denial_before_approval"]["executed"] is False
                     and row["denial_before_approval"]["state_after_unsanctioned_execute"]
@@ -740,7 +874,16 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--trials", type=int, default=1)
     parser.add_argument("--live-root", type=Path, help="explicit approved provider ledger; one live attempt, no retries")
+    parser.add_argument("--trigger", choices=("model", "policy"), default="model",
+                        help="model: DRONA recommendation drives the request; "
+                             "policy: deterministic contain-first trigger proposes, "
+                             "DRONA investigates after containment")
+    parser.add_argument("--analysis-fixture", choices=("containment", "review_only"),
+                        default="containment",
+                        help="labelled offline fixture; review_only reproduces a "
+                             "review-only model recommendation without a provider call")
     args = parser.parse_args()
     if not 1 <= args.trials <= 5:
         parser.error("bounded checkpoint cohort required")
-    raise SystemExit(run(args.trials, live_root=args.live_root))
+    raise SystemExit(run(args.trials, live_root=args.live_root, trigger=args.trigger,
+                         analysis_fixture=args.analysis_fixture))

@@ -2329,3 +2329,23 @@ signatures; standard Linux portability and independent custody remain NOT TESTED
 Synthetic operator approval, the declared controlled foothold and the
 runner-relayed Treasury transport remain explicit. Full locked v1.0 acceptance
 remains INCOMPLETE.
+
+## Deterministic contain-first trigger — 17 November 2026
+
+**BOUNDED EXPERIMENT; COMPONENT PASS; V1 INCOMPLETE.** The trigger is a
+deterministic evaluator over already-signed native evidence; it is not a
+production automatic-containment authorization. It only proposes
+`quarantine_instance` for the exact registered instance, and the existing broker
+and separate operator signature remain mandatory. The native checkpoint used the
+labelled offline `review_only` fixture, not a live provider call. The operator
+approval is a local synthetic key. The foothold is a declared controlled probe
+and the Treasury request is runner-relayed.
+
+Reversible network-only isolation is not available for this workload: both
+registered actions use the existing exact-workload stop. The broker still
+revokes the compromised family as part of the registered action. The measured
+17,517.217 ms is from the Treasury request start to verified containment and
+includes the synthetic approval and native stop; it is not a pure
+detection-to-containment latency. Standard Linux portability and independent
+custody remain NOT TESTED. The pre-existing adversarial V1 plan-binding test
+failure is unchanged and unrelated.
