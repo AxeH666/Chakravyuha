@@ -38,10 +38,11 @@ default. This is a component checkpoint; the V1 scorecard is unchanged.
 ## What was run
 
 - **Native checkpoint:** one run at `0c5173d`, clean source, engine `28.4.0`,
-  Compose `2.39.2-desktop.1`, cgroup v2, offline `review_only` fixture. All 30
-  checks PASS, `component_result: PASS`, zero cleanup errors and zero remaining
-  owned containers/networks. Trigger → verified 17,517.217 ms (includes the
-  synthetic approval and native stop). Guard output reject packets +15.
+  Compose `2.39.2-desktop.1`, cgroup v2, offline `review_only` fixture. All 35
+  checks PASS (29 per-trial + 6 run-level), `component_result: PASS`, zero
+  cleanup errors and zero remaining owned containers/networks. Trigger →
+  verified 17,517.217 ms (includes the synthetic approval and native stop).
+  Guard output reject packets +15.
 - **Focused tests:** `tests.test_contain_first` 12/12 PASS;
   `tests.test_exhibition_thirdparty` 21/21 PASS.
 - **Related regression:** `test_exhibition_live`, `test_response_broker`,

@@ -2128,3 +2128,36 @@ component. Remaining work:
 - **Independent evidence custody.** The private report remains in ignored
   `.local` storage. Affected: PRs03/09 custody. Prerequisite: an independently
   controlled evidence destination.
+
+### Non-blocking review findings — 17 November 2026
+
+**DEFERRED (non-blocking).** The independent review of PR #98 at `7ba3235`
+found no blocking security or correctness defect. The following source-level
+suggestions were not applied because any source change would invalidate the
+native checkpoint's `source_inputs` at `0c5173d` and require a fresh run:
+
+- **N1:** policy+live can record component PASS with an unverified/absent live
+  analysis; require verified live analysis and `calls == 1`, or mark the run
+  incomplete.
+- **N2:** the trigger's policy identity is not bound into the broker's durable
+  request/approval; consider a signed policy-decision artifact or a versioned
+  broker payload.
+- **N3:** add an envelope size bound and catch `RecursionError`/`UnicodeError`
+  in `contain_first.py` so the "never raises" claim is strict.
+- **N4:** bind the foothold `resource` value, not just its presence.
+- **N5:** use `type(value) is int` for `epoch`, `status` and
+  `out_of_scope_bytes` to reject `True`/`False`/float aliases.
+- **N6:** scope the static capability map by trigger mode.
+- **N7:** record the effective analysis mode when `--live-root` makes the
+  fixture irrelevant.
+- **N8:** pass the executed action to `direct_verify` instead of hardcoding
+  `stop_instance`.
+- **N9:** add hermetic tests for cross-key/cross-domain envelopes, missing or
+  non-dict Treasury `decision`, extra Treasury fields, `resource` contradiction,
+  size/recursion refusal, and the runner's policy branch.
+- **N10:** publish a source-input digest map, private-report SHA-256 and a
+  read-only summarizer/verifier for the public evidence.
+- **N11:** document the opt-in policy mode in `README.md` and
+  `docs/thirdparty-containment.md`.
+- **N12:** informational import coupling; a neutral constants module would
+  decouple the evaluator from the live transport.

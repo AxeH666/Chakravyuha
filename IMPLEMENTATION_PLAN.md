@@ -2782,7 +2782,8 @@ non-future evidence. Any missing, malformed, ambiguous or contradictory field
 fails closed. It never proposes `revoke_family` and never names a second target.
 
 Native run at `0c5173d` (clean source, Docker 28.4.0, offline review-only
-fixture): all 30 checks PASS, `component_result: PASS`. The trigger qualified,
+fixture): all 35 checks PASS (29 per-trial + 6 run-level),
+`component_result: PASS`. The trigger qualified,
 the broker refused execution before approval (`awaiting_approval`), the synthetic
 operator signature was accepted, the exact container stopped (`running: false`,
 `pid: 0`, `status: exited`), the broker emitted `AGENT_INSTANCE_TERMINATED`, the
