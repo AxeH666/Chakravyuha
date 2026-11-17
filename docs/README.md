@@ -155,6 +155,10 @@ the same repository account.
 
 - [DRONA reasoning comparison evidence](evidence/drona-reasoning-comparison-2026-11-09.json): redacted 12-call high/none results, config/report hashes, ledger snapshots, spending and the truncation limitation; formal G18/G19/G20 remain INCOMPLETE.
 
+- [Juice Shop live DRONA recording summary](evidence/juice-shop-live-drona-recording-summary.json): one receipt-verified live call (attempt 218) that returned a review-only recommendation; no containment dispatched, redacted usage/cost, cleanup and video hash; `AnalysisOnly` recording, not a containment demonstration.
+
+- [Juice Shop live DRONA second independent review](reviews/juice-shop-live-drona-second-independent-review.md): PASS at `13115a3` after the first review's BLOCKED unverified-text finding was closed; nonblocking N-a/N-b/N-d deferred. The [initial BLOCKED review](reviews/juice-shop-live-drona-initial-independent-review.md) is retained.
+
 - `desktop-port-helper-headroom.md`: measured startup correction for two temporary
   validation helpers, retained failed runs, three actual bootstraps, distinct
   artifact/pressure/trap native cohorts and unchanged security limits.

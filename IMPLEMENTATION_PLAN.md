@@ -2709,11 +2709,41 @@ Local custody and standard Linux limits remain; zero paid calls and no video.
 
 ## Juice Shop live-provider recording integration — 17 November 2026
 
-In progress on `feature/juice-shop-live-drona`: explicit one-attempt live mode
-reuses the existing bounded provider transport, private credentials, ledger and
-lease. No broker, approval, enforcement or signed source schema changes. The
-radar uses receipt-backed live/offline labels and retains failed/non-actionable
-analyses. Existing PR #95/#96 artifacts remain historical and unchanged. Owner
-paid-call authorization is recorded in `pending_answers.md`. Focused tests,
-final-head independent review and paid/native/browser recording evidence will
-be retained before component closure; full V1 acceptance stays INCOMPLETE.
+**Component validation: PASS; V1 acceptance: INCOMPLETE.** PR
+[#97](https://github.com/AxeH666/Chakravyuha/pull/97) adds an explicit
+one-attempt live mode that reuses the existing bounded provider transport,
+private credentials, ledger and lease. No broker, approval, enforcement or
+signed source schema changed. The radar uses receipt-backed live/offline labels
+and retains failed or non-actionable analyses.
+
+Independent review #1 **BLOCKED** `37f9c7f`: a zero-match secret scan with an
+unverified receipt still published provider text into signed evidence and the
+UI. The correction at `13115a3` withholds unverified live text at the adapter,
+again in the signed `projection`, and again in `view`, with tests for the
+unverified-receipt, scan-raise and signed-export paths. Independent re-review #2
+returned **PASS** at `13115a3`; its nonblocking findings N-a/N-b/N-d are recorded
+in `Future Work.md` for a later touch.
+
+One owner-authorized live call then ran at that reviewed head (attempt 218,
+HTTP 200, receipt verified, 1,495/720 tokens, provider-reported 756,985 nano-USD
+against an 8,000,000 nano-USD reservation, ledger 218 attempts / 1,744,000,000
+reserved / no halt). The model returned `request_routing_review` — a **review-only**
+recommendation. The runner correctly refused to build a broker request
+(`RuntimeFailure: no actionable broker request was produced; recommendation
+retained`). No containment was dispatched, no synthetic approval was reached and
+the full 30-check native containment cohort was not executed; the two applicable
+native checks (cleanup, source revision) passed and both run instances left zero
+owned containers/networks.
+
+The verified recording is
+`CHAKRAVYUH_NEW_With_Live_DRONA_AnalysisOnly_2026-11-17.mkv` (1920×1080, 30 FPS,
+80.866 s, full decode PASS, SHA-256
+`e669197477eedb431a5bf22cf87eea498a3a270733a496914e32c93731d323ce`). It is named
+`AnalysisOnly` because containment was not dispatched. The earlier
+`CHAKRAVYUH_OLD_Without_Live_DRONA_Offline_Fixture_2026-11-17.mkv` remains the
+offline-fixture recording. See
+`docs/evidence/juice-shop-live-drona-recording-summary.json`,
+`docs/reviews/juice-shop-live-drona-second-independent-review.md` and
+`docs/chakraview-threat-radar.md`. Reservation/rate-derived cost is not verified
+billing; standard Linux and independent custody remain NOT TESTED; full V1
+acceptance stays INCOMPLETE.

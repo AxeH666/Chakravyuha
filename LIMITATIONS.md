@@ -2304,17 +2304,27 @@ or original quantitative target is changed. Initial independent-review evidence
 handling findings were corrected; final source/native review is recorded in
 `IMPLEMENTATION_PLAN.md` and `docs/reviews/threat-radar-*-review.md`.
 
-Live DRONA Juice Shop runner (PR #97) — **LIVE-MODEL BEHAVIOUR NOT TESTED AT CODE REVIEW; V1 INCOMPLETE**.
+Live DRONA Juice Shop runner (PR #97) — **LIVE CALL EXECUTED, REVIEW-ONLY OUTCOME; CONTAINMENT NOT DEMONSTRATED; V1 INCOMPLETE**.
 The explicit one-attempt live adapter reuses the existing Sarvam ledger, private
 key, cost reservation, receipt writer and evaluation lease. It makes no automatic
 retry, provider fallback, ledger reset or refund, and it withholds unverified
-provider text from signed evidence, exports and the UI. These are hermetic
-properties, not a live-model result. At the time of the code review no paid call
-had been made, so live output quality, receipt/accounting deltas, the recorded
-native outcome and the video remain unverified. Reservation/rate-derived cost is
-not verified billing. The recording host is WSL2/Docker Desktop with local
-observer signatures; standard Linux portability and independent custody remain
-NOT TESTED. Synthetic operator approval, the declared controlled foothold and the
-runner-relayed Treasury transport remain explicit. A review-only model response
-is valid and is never relabelled as containment. Full locked v1.0 acceptance
+provider text from signed evidence, exports and the UI. One owner-authorized live
+call ran at reviewed head `13115a3` (attempt 218, HTTP 200, receipt verified,
+1,495/720 tokens, provider-reported 756,985 nano-USD against an 8,000,000
+nano-USD reservation, ledger 218 attempts / 1,744,000,000 reserved / no halt).
+The model returned `request_routing_review`; the runner refused dispatch
+(`RuntimeFailure: no actionable broker request was produced; recommendation
+retained`). No containment was dispatched, no synthetic approval was reached and
+the full 30-check native containment cohort was not executed; the two applicable
+native checks (cleanup, source revision) passed and both run instances left zero
+owned containers/networks. The verified recording is
+`CHAKRAVYUH_NEW_With_Live_DRONA_AnalysisOnly_2026-11-17.mkv` (1920×1080, 30 FPS,
+80.866 s, full decode PASS, SHA-256
+`e669197477eedb431a5bf22cf87eea498a3a270733a496914e32c93731d323ce`). A review-only
+model response is valid and is never relabelled as containment; no retry was made
+to force an actionable recommendation. Reservation/rate-derived cost is not
+verified billing. The recording host is WSL2/Docker Desktop with local observer
+signatures; standard Linux portability and independent custody remain NOT TESTED.
+Synthetic operator approval, the declared controlled foothold and the
+runner-relayed Treasury transport remain explicit. Full locked v1.0 acceptance
 remains INCOMPLETE.

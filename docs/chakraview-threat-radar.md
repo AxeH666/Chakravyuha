@@ -145,3 +145,44 @@ It distinguishes failed live attempts from offline fixtures. Recommendations,
 broker decisions, synthetic operator approval and verified native effects stay
 separate. A completed live capture becomes historical; one live call does not
 close the full live-model acceptance gates.
+
+## Live DRONA recording — 17 November 2026
+
+One owner-authorized live call ran on reviewed source
+`13115a36555f629743b4bb902c041f26f12543d3` (attempt 218, HTTP 200). The receipt
+was verified, the worker cleaned up, the zero-match output secret scan passed and
+the signed capture recorded live analysis. The model returned
+`request_routing_review`, a **review-only** recommendation. The runner therefore
+refused to build a broker request and raised
+`RuntimeFailure: no actionable broker request was produced; recommendation retained`.
+
+Consequences, stated plainly:
+
+- **No containment was dispatched.** No broker decision, no synthetic operator
+  approval and no native stop occurred. This recording is a live-analysis
+  demonstration, not a containment demonstration.
+- The model's narrative was verified and retained privately; it was not forced,
+  retried or replaced to manufacture an actionable recommendation.
+- Provider-reported usage was 1,495 prompt / 720 completion tokens. Provider-
+  reported cost was 756,985 nano-USD against an 8,000,000 nano-USD reservation;
+  the reservation was not refunded. This is provider-reported, **not verified
+  billing**. The ledger recorded 218 attempts, 1,744,000,000 nano-USD reserved and
+  no halt.
+- Both run instances left zero owned containers/networks; cleanup errors were
+  empty. The full 30-check native containment cohort was not executed because the
+  action chain stopped before dispatch; the two applicable native checks
+  (cleanup, source revision) passed.
+
+The recording is `CHAKRAVYUH_NEW_With_Live_DRONA_AnalysisOnly_2026-11-17.mkv`
+(1920×1080, 30 FPS, 80.866 s, full decode PASS, SHA-256
+`e669197477eedb431a5bf22cf87eea498a3a270733a496914e32c93731d323ce`). The name
+carries `AnalysisOnly` because containment was not dispatched. The earlier
+`CHAKRAVYUH_OLD_Without_Live_DRONA_Offline_Fixture_2026-11-17.mkv` remains the
+offline-fixture recording and is not live inference. See the
+[redacted evidence summary](evidence/juice-shop-live-drona-recording-summary.json)
+and the [second independent review](reviews/juice-shop-live-drona-second-independent-review.md).
+The first review's BLOCKED round is retained in
+[its own record](reviews/juice-shop-live-drona-initial-independent-review.md).
+
+Standard Linux portability, independent custody and live-model output quality
+beyond this single call remain NOT TESTED. Full v1.0 acceptance is INCOMPLETE.

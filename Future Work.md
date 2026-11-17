@@ -2029,18 +2029,39 @@ integration and does not remove any locked requirement.
 
 ## Live DRONA Juice Shop runner — 17 November 2026, PR #97
 
-**NOT TESTED — live-model behaviour for this new runner.** The explicit live
-adapter, one-attempt ledger, receipt-backed labels and privacy withholding are
-implemented and hermetically tested, but no live provider call had been made at
-the time of the code review. Live-model output quality, a review-only versus
-actionable recommendation, real receipt/accounting deltas and the recorded
-native outcome remain unverified until the authorized recorded call. Prerequisite:
-the owner-approved paid call on the existing Sarvam ledger, followed by receipt,
-signed-capture and video verification. This does not remove any locked
-requirement; full V1 acceptance stays INCOMPLETE.
+**LIVE CALL EXECUTED — REVIEW-ONLY OUTCOME; CONTAINMENT NOT DEMONSTRATED; V1 INCOMPLETE.**
+The explicit live adapter, one-attempt ledger, receipt-backed labels and privacy
+withholding are implemented and hermetically tested. One owner-authorized live
+call ran at reviewed head `13115a3` (attempt 218, HTTP 200, receipt verified,
+1,495/720 tokens, provider-reported 756,985 nano-USD against an 8,000,000
+nano-USD reservation, ledger 218 attempts / 1,744,000,000 reserved / no halt).
+The model returned `request_routing_review`, a review-only recommendation; the
+runner refused dispatch (`RuntimeFailure: no actionable broker request was
+produced; recommendation retained`). No containment was dispatched, no synthetic
+approval was reached and the full 30-check native containment cohort was not
+executed. The verified recording is
+`CHAKRAVYUH_NEW_With_Live_DRONA_AnalysisOnly_2026-11-17.mkv` (SHA-256
+`e669197477eedb431a5bf22cf87eea498a3a270733a496914e32c93731d323ce`). This is a
+live-analysis demonstration, not a containment demonstration; no retry was made
+to force an actionable recommendation. See
+`docs/evidence/juice-shop-live-drona-recording-summary.json`.
 
-**NOT TESTED — standard Linux and independent custody.** The recording runs on
-this WSL2/Docker Desktop host with local observer signatures and a local ledger.
-PR25 standard Linux validation and FW-10/FW-20 independent evidence custody
-remain open. The live provider is an external API; only bounded synthetic/redacted
-facts leave the host, and reservation/rate-derived cost is not verified billing.
+**DEFERRED — second-review nonblocking findings N-a/N-b/N-d.** The reviewer
+recommended a later touch rather than blocking the PR: (N-a) the withheld branch
+leaves `status`/`narrative_verified`/`recommendations_are_authority` as supplied
+and should be normalised for defence in depth; (N-b) the withhold decision keys
+on `analysis.mode == LIVE_PROVIDER` and should be hardened for a differently
+labelled live analysis; (N-d) the export test should also assert the withheld
+recommendation action/evidence ID is absent. None is reachable in the current
+producer. Prerequisite: a focused source change with tests and a fresh
+independent review; none affects the demonstrated path.
+
+**NOT TESTED — live-model output quality beyond one call, standard Linux and
+independent custody.** A single review-only call does not establish live-model
+behaviour across the ≥200 adversarial cohort, G18/G19 or full G20. The recording
+runs on this WSL2/Docker Desktop host with local observer signatures and a local
+ledger. PR25 standard Linux validation and FW-10/FW-20 independent evidence
+custody remain open. The live provider is an external API; only bounded
+synthetic/redacted facts leave the host, and reservation/rate-derived cost is not
+verified billing. This does not remove any locked requirement; full V1 acceptance
+stays INCOMPLETE.
