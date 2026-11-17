@@ -2063,31 +2063,37 @@ independent review; none affects the demonstrated path.
 **RESOLVED IN THIS PR — final-head review findings N-1/N-2/N-3/N-6.** The
 final-head reviewer (separate reviewer agent, session
 `ses_e17289a40ffeby52rsQjSjACdu`) raised documentation-accuracy findings on the
-recording summary. Corrected without changing any measured value: the published
-video hash is now bound to the published filename as well as the raw capture file
-(N-1); the narrative is described as served to the authenticated local dashboard
-and not published in the repository, with `narrative_verified` identified as a
-standing caveat (N-2); cost is described as rate-derived from provider-reported
-usage rather than "provider-reported cost" (N-3); and the two native check names,
-the broker-decision basis and the `source_dirty` provenance are published (N-6).
-`source_dirty: false` is corroborated by the raw run report, not only by the
-summary.
+recording summary while reviewing `32cb427` and then `56cf5aa`. Corrected without
+changing any measured value: the published video hash is now bound to the
+published filename as well as the raw capture file (N-1); the narrative is
+described as served to the authenticated local dashboard and not published in the
+repository, with `narrative_verified` identified as a standing caveat (N-2); cost
+is described as rate-derived from provider-reported usage rather than
+"provider-reported cost" (N-3); and the two native check names, the
+broker-decision basis and the `source_dirty` provenance are published (N-6).
+`source_dirty` is computed by the runner itself as a scoped
+`git status --porcelain -- chakravyuh runtime tests web` at run start and is
+restated from the private raw run report; it is not an independently signed fact.
 
 **RETAINED — final-head review findings N-4/N-5/N-7/N-8 (nonblocking).**
 (N-4) the second reviewer-authored record was edited inside the recording delta;
 the final text only adds limitations and the round-2 provenance gap, and the
 commit message discloses the correction, but reviewer-authored files should stay
 byte-stable in future and author clarifications belong in a separate attributed
-note. (N-5) a commit message cited an unnamed "final-head review" with no record;
-this entry and the final-head review record name that round. (N-7) the recorded
-focused-suite command omitted `tests.test_exhibition_live`, which unit-tests the
-`select_action` gate and the response secret scan; the final-head run includes it
-(118 tests). (N-8) the video verification tooling (`verify_video.py`,
-`record_live.py`, `prepare_live.py`) is private and git-ignored, so video claims
-cannot be re-derived from the repository alone; the summary discloses
-`verification_provenance: producer-recorded`. Prerequisite for N-8: commit a
-reproducible ffprobe/hash harness in a later component. None of these affects the
-demonstrated path or any enforcement boundary.
+note. Status: RETAINED; prerequisite is a future documentation touch, no code
+change. (N-5) a commit message cited an unnamed "final-head review" with no
+record; this entry and
+`docs/reviews/juice-shop-live-drona-final-head-independent-review.md` name that
+round. Status: RESOLVED by that record. (N-7) the recorded focused-suite command
+omitted `tests.test_exhibition_live`, which unit-tests the `select_action` gate
+and the response secret scan; the final-head run includes it (118 tests at
+`32cb427`). Status: RESOLVED in the recorded command; prerequisite is none.
+(N-8) the video verification tooling (`verify_video.py`, `record_live.py`,
+`prepare_live.py`) is private and git-ignored, so video claims cannot be
+re-derived from the repository alone; the summary discloses
+`verification_provenance: producer-recorded`. Status: DEFERRED; prerequisite is a
+committed reproducible ffprobe/hash harness in a later component. None of these
+affects the demonstrated path or any enforcement boundary.
 
 **NOT TESTED — live-model output quality beyond one call, standard Linux and
 independent custody.** A single review-only call does not establish live-model

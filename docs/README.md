@@ -159,6 +159,8 @@ the same repository account.
 
 - [Juice Shop live DRONA PASS review](reviews/juice-shop-live-drona-second-independent-review.md): PASS at `13115a3` after two earlier BLOCKED rounds (`84be482`, `37f9c7f`) closed the unverified-text publication finding; nonblocking N-a/N-b/N-d deferred. The [initial BLOCKED review](reviews/juice-shop-live-drona-initial-independent-review.md) is retained, and the `37f9c7f` round's record is only the self-review summary (retained provenance gap).
 
+- [Juice Shop live DRONA final-head review](reviews/juice-shop-live-drona-final-head-independent-review.md): PASS at `32cb427` and again at `56cf5aa` after the recording-evidence precision corrections; reviewer shell denied, so the mechanical checks are recorded as primary-executed.
+
 - `desktop-port-helper-headroom.md`: measured startup correction for two temporary
   validation helpers, retained failed runs, three actual bootstraps, distinct
   artifact/pressure/trap native cohorts and unchanged security limits.

@@ -186,7 +186,9 @@ offline-fixture recording and is not live inference. See the
 [redacted evidence summary](evidence/juice-shop-live-drona-recording-summary.json)
 and the [second independent review](reviews/juice-shop-live-drona-second-independent-review.md).
 The first review's BLOCKED round is retained in
-[its own record](reviews/juice-shop-live-drona-initial-independent-review.md).
+[its own record](reviews/juice-shop-live-drona-initial-independent-review.md), and
+the [final-head review](reviews/juice-shop-live-drona-final-head-independent-review.md)
+covers the recording delta at `32cb427` and the corrected head `56cf5aa`.
 
 Standard Linux portability, independent custody and live-model output quality
 beyond this single call remain NOT TESTED. Full v1.0 acceptance is INCOMPLETE.

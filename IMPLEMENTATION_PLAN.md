@@ -2742,12 +2742,21 @@ owned containers/networks.
 The verified recording is
 `CHAKRAVYUH_NEW_With_Live_DRONA_AnalysisOnly_2026-11-17.mkv` (1920×1080, 30 FPS,
 80.866 s, full decode PASS, SHA-256
-`e669197477eedb431a5bf22cf87eea498a3a270733a496914e32c93731d323ce`). It is named
+`e669197477eedb431a5bf22cf87eea498a3a270733a496914e32c93731d323ce`, verified on
+the published file as well as the raw capture). It is named
 `AnalysisOnly` because containment was not dispatched. The earlier
 `CHAKRAVYUH_OLD_Without_Live_DRONA_Offline_Fixture_2026-11-17.mkv` remains the
 offline-fixture recording. See
 `docs/evidence/juice-shop-live-drona-recording-summary.json`,
-`docs/reviews/juice-shop-live-drona-second-independent-review.md` and
+`docs/reviews/juice-shop-live-drona-second-independent-review.md`,
+`docs/reviews/juice-shop-live-drona-final-head-independent-review.md` and
 `docs/chakraview-threat-radar.md`. Reservation/rate-derived cost is not verified
 billing; standard Linux and independent custody remain NOT TESTED; full V1
 acceptance stays INCOMPLETE.
+
+Final-head review of the recording delta returned **PASS** at `32cb427` and again
+at `56cf5aa` after documentation-accuracy corrections (published-hash binding,
+narrative location, cost basis, native check names). The reviewer's shell was
+denied, so the mechanical checks are recorded as primary-executed in that review
+document. The final documentation-only head confirmation is recorded on PR #97
+before merge.
