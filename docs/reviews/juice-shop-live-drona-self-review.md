@@ -39,3 +39,12 @@ Live model behavior remains untested for this new runner until the authorized
 recorded call. A review-only recommendation is valid model output and cannot be
 relabelled containment. Synthetic approval, declared foothold, relay transport,
 local custody and standard Linux limits remain explicit; V1 stays incomplete.
+
+Initial independent review BLOCKED `84be482` on unsafe provider text reaching the
+signed observer/UI after scan rejection. Corrected: nonzero/unknown scans return
+fixed public unavailable text and empty recommendations/evidence; full rejected
+output stays private. Regression checks use actual observer capture and view,
+not merely the returned analysis dict. Requested-live mode is now recorded before
+preflight, and absent/unverified analyses cannot be relabelled offline. Paid
+accounting remains explicitly unresolved if assessment does not return a receipt.
+No paid call has occurred during implementation or review.

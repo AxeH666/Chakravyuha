@@ -239,7 +239,8 @@ def run(trials=1, *, observer=None, live_root=None):
         "source_inputs": {},
         "source_dirty": None,
         "product_acceptance": "INCOMPLETE", "v1_scorecard": "INCOMPLETE",
-        "live_provider_calls": 0, "drona": "OFFLINE_FIXTURE",
+        "live_provider_calls": 0, "drona": "LIVE_PROVIDER_REQUESTED" if live_root else "OFFLINE_FIXTURE",
+        "requested_analysis_mode": "LIVE_PROVIDER" if live_root else "OFFLINE_FIXTURE",
         "cohort": {"trials": trials,
                    "scope": "checkpoint" if trials == 1 else "exploratory repeats"},
         "checks": {}, "trials": [],
@@ -454,6 +455,7 @@ def run(trials=1, *, observer=None, live_root=None):
                 markers=list(bootstrap.values())+[credential["token"],credential["csrf"],sibling_credential["token"],sibling_credential["csrf"]]
                 oracle=json.loads((state/"plaintext-oracle.json").read_text())
                 markers += [v["private_note"] for v in oracle.values()]
+                report["live_provider_calls"] = None  # unresolved until durable accounting returns
                 analysis, provider_record = live.assess(sources, observations, markers)
                 report["provider_record"] = provider_record
                 report["live_provider_calls"] = provider_record["calls"]

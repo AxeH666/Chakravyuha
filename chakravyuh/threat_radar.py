@@ -105,7 +105,8 @@ def projection(stage, row):
         facts=dict(component_result=row['component_result'], checks=row['checks'], cleanup_errors=row['cleanup_errors'],
                    cleanup_remaining=row['cleanup_remaining'], source_revision=row['source_revision'],
                    source_inputs=row['source_inputs'], error_type=row.get('error_type'),
-                   live_provider_calls=row['live_provider_calls'])
+                   live_provider_calls=row['live_provider_calls'],
+                   requested_analysis_mode=row.get('requested_analysis_mode'),drona=row.get('drona'))
         if row['component_result'] != 'PASS': state='unknown'
     return state, facts
 
@@ -185,12 +186,13 @@ class RadarJournal:
                          evidence_ids=[e['evidence_id'] for e in rows],scope='Observed function; no traversal inferred')
         analysis=next((e['facts']['analysis'] for e in reversed(events) if e['stage']=='analysis'),None)
         is_live=bool(analysis and live_analysis_verified(analysis))
-        live_attempt=bool(analysis and analysis.get('mode')=='LIVE_PROVIDER')
+        requested_live=any(e['stage']=='finished' and e['facts'].get('requested_analysis_mode')=='LIVE_PROVIDER' for e in events)
+        live_attempt=bool((analysis and analysis.get('mode')=='LIVE_PROVIDER') or requested_live)
         if analysis:
             view['analysis']=dict(analysis,status='live_provider' if is_live else ('unavailable' if live_attempt else 'offline'),
                 narrative=analysis.get('narrative') or ('Recorded live provider analysis.' if is_live else 'Live provider analysis unavailable or unverified.' if live_attempt else 'Recorded offline fixture analysis.'),
                 uncertainty=analysis.get('uncertainty') or 'Recommendations carry no authority; operator approval is synthetic.')
-        view['analysis_mode']='LIVE_PROVIDER' if is_live else ('LIVE_UNVERIFIED' if live_attempt else 'OFFLINE_FIXTURE')
+        view['analysis_mode']='LIVE_PROVIDER' if is_live else ('LIVE_UNVERIFIED' if live_attempt else 'OFFLINE_FIXTURE' if analysis else 'UNAVAILABLE')
         threat=None
         if any(e['stage']=='foothold' for e in events):
             last=next(e for e in reversed(events) if e['stage']!='finished')
@@ -209,5 +211,5 @@ class RadarJournal:
             if 'context_evidence' in facts:facts['context_evidence']=[canonical(e).decode() for e in facts['context_evidence']]
         view.update(timeline=events,supporting_evidence=supporting,radar=dict(events=events,threat=threat,mode='LIVE_CAPTURE' if self.live else 'VERIFIED_HISTORICAL_REPLAY',
                     run_state='running' if self.live else (('finished' if events[-1]['facts']['component_result']=='PASS' else 'failed') if events and events[-1]['stage']=='finished' else 'incomplete'),
-                    warning='Declared controlled foothold, not a detected exploit. Rings show functions, not attacker traversal. Treasury is runner-relayed. '+('DRONA used a receipt-verified live provider; ' if is_live else 'Live DRONA is unverified; ' if live_attempt else 'DRONA is offline; ')+'approval uses a synthetic operator key. Local observer trust; independent custody NOT TESTED.'))
+                    warning='Declared controlled foothold, not a detected exploit. Rings show functions, not attacker traversal. Treasury is runner-relayed. '+('DRONA used a receipt-verified live provider; ' if is_live else 'Live DRONA is unverified; ' if live_attempt else 'DRONA is offline; ' if analysis else 'No DRONA analysis recorded; ')+'approval uses a synthetic operator key. Local observer trust; independent custody NOT TESTED.'))
         return view

@@ -39,7 +39,7 @@ class LiveThirdpartyTests(unittest.TestCase):
         self.assertEqual(con.execute('select attempts from budget').fetchone()[0],1)
         self.assertEqual(con.execute('select state from receipts').fetchone()[0],'pending_unknown')
 
-    def transport(self, bad_schema=False, status=200):
+    def transport(self, bad_schema=False, status=200, echo=None):
         def factory(config,budget):
             def call(messages):
                 raw=canonical(dict(model=config['model'],messages=messages,max_tokens=config['max_output_tokens'],stream=False,n=1))
@@ -47,7 +47,7 @@ class LiveThirdpartyTests(unittest.TestCase):
                     self.assertNotIn(marker,raw.decode())
                 attempt=budget.reserve(raw)
                 eid=json.loads(messages[1]['content'])['observations'][0]['evidence_id']
-                content='bad schema' if bad_schema else json.dumps(dict(narrative='Recorded scoped evidence.',uncertainty='Controlled test; independent approval required.',evidence_ids=[eid],recommendations=[dict(action='stop_instance',evidence_id=eid)]))
+                content='bad schema' if bad_schema else json.dumps(dict(narrative=echo or 'Recorded scoped evidence.',uncertainty='Controlled test; independent approval required.',evidence_ids=[eid],recommendations=[dict(action='stop_instance',evidence_id=eid)]))
                 body=canonical(dict(choices=[dict(message=dict(content=content),finish_reason='stop')]))
                 budget.finish(attempt,dict(http_status=status,provider_response_received=True,worker_cleanup_verified=True,response_truncated=False,response=redacted_response(body,'fixture-key'),usage=dict(status='PROVIDER_REPORTED',prompt_tokens=50,completion_tokens=20,total_tokens=70,cached_tokens=0)))
                 if status!=200:raise DronaError('fixture refusal')
@@ -87,3 +87,46 @@ class LiveThirdpartyTests(unittest.TestCase):
     def test_explicit_live_mode_cannot_multiply_trials(self):
         from chakravyuh.exhibition_thirdparty import run
         with self.assertRaisesRegex(ValueError,'one trial'):run(2,live_root=self.root)
+
+    def test_nonzero_and_unknown_secret_scans_withhold_text_and_recommendations(self):
+        marker='synthetic-protected-canary-must-stay-private'
+        for force_unknown in (False,True):
+            with self.subTest(force_unknown=force_unknown):
+                session=self.open()
+                import contextlib
+                with contextlib.ExitStack() as stack:
+                    stack.enter_context(patch('chakravyuh.thirdparty_analysis.ChatCompletions',side_effect=self.transport(echo=marker)))
+                    if force_unknown:stack.enter_context(patch('chakravyuh.thirdparty_analysis.exhibition_live.response_secret_scan',return_value=None))
+                    a,r=session.assess(self.fixture.sources,self.fixture.batch,[marker])
+                self.assertFalse(r['live_analysis_verified'])
+                self.assertEqual(r['secret_output_matches'],None if force_unknown else 1)
+                self.assertNotIn(marker,json.dumps(a))
+                self.assertEqual(a['recommendations'],[])
+                self.assertEqual(a['evidence_ids'],[])
+                self.assertEqual(a['status'],'analysis_unavailable')
+                stored=session.budget.db.execute('select result from receipts order by attempt desc limit 1').fetchone()[0]
+                self.assertIn(marker,stored)
+                from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+                from chakravyuh.exhibition_live import sign, OBSERVATION_DOMAIN
+                from chakravyuh.threat_radar import RadarJournal
+                directory=self.root/('observer-'+str(force_unknown));directory.mkdir(mode=0o700)
+                key=Ed25519PrivateKey.generate();foil=sign(dict(kind='audit_record',outcome='observed'),key,OBSERVATION_DOMAIN)
+                journal=RadarJournal(directory,'a'*32)
+                journal.observe('analysis',dict(analysis=dict(a,mode='LIVE_PROVIDER',provider_record=r),requests=[],
+                    observations=[{},dict(envelope=foil)],foothold_key=key.public_key().public_bytes_raw().hex()))
+                self.assertNotIn(marker,(directory/'events.json').read_text())
+                self.assertNotIn(marker,json.dumps(journal.view()))
+                session.close()
+
+    def test_live_preflight_failure_is_never_reported_as_offline(self):
+        import contextlib,io
+        from chakravyuh.exhibition_thirdparty import run
+        output=io.StringIO()
+        with patch('chakravyuh.thirdparty_analysis.LiveAnalysis',side_effect=ValueError('synthetic preflight refusal')), \
+             patch('chakravyuh.exhibition_thirdparty.runtime.run',return_value='fixture-revision'),contextlib.redirect_stdout(output):
+            code=run(live_root=self.root)
+        report=json.loads(output.getvalue())
+        self.assertEqual(code,1)
+        self.assertEqual(report['drona'],'LIVE_PROVIDER_REQUESTED')
+        self.assertEqual(report['requested_analysis_mode'],'LIVE_PROVIDER')
+        self.assertEqual(report['live_provider_calls'],0)
