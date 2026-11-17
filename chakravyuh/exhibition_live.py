@@ -305,6 +305,27 @@ def offline_fixture(messages):
                                            'evidence_id': evidence}]}).decode()
 
 
+def review_only_fixture(messages):
+    """A labelled synthetic reply that recommends review only.
+
+    It is not a provider response and not live inference. It reproduces the
+    shape of the live Sarvam recommendation that blocked the earlier
+    containment demonstration, so the deterministic policy trigger can be shown
+    to act without a model containment recommendation.
+    """
+    batch = json.loads(messages[1]['content'])
+    facts = batch['observations']
+    actionable = [fact for fact in facts
+                  if fact.get('kind') in ('honeytoken_access', 'honeytoken_reuse',
+                                          'treasury_denial')]
+    evidence = (actionable[-1] if actionable else facts[-1])['evidence_id']
+    return canonical({'narrative': 'Synthetic review-only fixture; no model was called.',
+                      'uncertainty': 'Review-only recommendation; independent policy decides.',
+                      'evidence_ids': [evidence],
+                      'recommendations': [{'action': 'request_routing_review',
+                                           'evidence_id': evidence}]}).decode()
+
+
 def _snapshot(budget):
     rows = budget.db.execute(
         'SELECT attempt,state,result FROM receipts ORDER BY attempt').fetchall()
