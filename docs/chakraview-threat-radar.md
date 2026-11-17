@@ -89,7 +89,7 @@ claim limits and earlier failed-run denominators.
 Focused verification:
 
 ```sh
-.venv/bin/python -m unittest tests.test_threat_radar tests.test_dashboard tests.test_exhibition_thirdparty
+.venv/bin/python -m unittest tests.test_threat_radar tests.test_dashboard tests.test_exhibition_thirdparty tests.test_thirdparty_analysis
 .venv/bin/python -m chakravyuh.radar_probe
 ```
 
@@ -115,3 +115,80 @@ Both native attempts are retained: the earlier source passed 30/30 native and
 navigation-wait harness failure is documented separately from product results.
 See the [redacted evidence summary](evidence/chakraview-threat-radar-summary.json)
 and [PR #96](https://github.com/AxeH666/Chakravyuha/pull/96) for final review/merge.
+
+## Explicit live DRONA mode
+
+The default remains the offline fixture. With owner approval for the provider,
+redacted data handling and usage budget, select an existing private provider
+ledger explicitly:
+
+```sh
+.venv/bin/python -m chakravyuh.radar_demo --live-root /absolute/repository/.local/drona/sarvam
+```
+
+One invocation permits one trial and at most one paid attempt. The existing
+ledger/key/configuration and aggregate ceilings remain authoritative; pending or
+halted accounting blocks dispatch. Failures and non-actionable recommendations
+are retained. There is no automatic retry, offline fallback or forced model
+recommendation. Missing or rejected live output stops the action chain.
+
+The model receives redacted signed Treasury, native foothold/relay facts and an
+owner-registered target mapping. A live-only positive/cross-scope authorization
+precondition must observe 200/403 before dispatch. No secrets or raw logs enter
+the request. The response is checked against known synthetic secrets before any
+model recommendation reaches the existing broker.
+
+The radar marks live analysis only when the local observer's signed record
+includes the one-attempt receipt, HTTP 200, confirmed provider response, worker
+cleanup, accepted analysis schema and completed zero-match output secret scan.
+It distinguishes failed live attempts from offline fixtures. Recommendations,
+broker decisions, synthetic operator approval and verified native effects stay
+separate. A completed live capture becomes historical; one live call does not
+close the full live-model acceptance gates.
+
+## Live DRONA recording — 17 November 2026
+
+One owner-authorized live call ran on reviewed source
+`13115a36555f629743b4bb902c041f26f12543d3` (attempt 218, HTTP 200). The receipt
+was verified, the worker cleaned up, the zero-match output secret scan passed and
+the signed capture recorded live analysis. The model returned
+`request_routing_review`, a **review-only** recommendation. The runner therefore
+refused to build a broker request and raised
+`RuntimeFailure: no actionable broker request was produced; recommendation retained`.
+
+Consequences, stated plainly:
+
+- **No containment was dispatched.** No broker decision, no synthetic operator
+  approval and no native stop occurred. This recording is a live-analysis
+  demonstration, not a containment demonstration.
+- The receipt and live analysis were verified; the model's narrative was retained
+  in the signed local capture and served to the authenticated local dashboard, and
+  it is **not published in the repository**. It remains **unverified** (the signed
+  evidence records `narrative_verified: false`, a standing caveat applied to live
+  model text rather than a per-run result). It was not forced, retried or replaced
+  to manufacture an actionable recommendation.
+- Provider-reported usage was 1,495 prompt / 720 completion tokens. Cost was
+  756,985 nano-USD, rate-derived from that provider-reported usage, against an
+  8,000,000 nano-USD reservation; the reservation was not refunded. This is
+  **not verified billing**. The ledger recorded 218 attempts, 1,744,000,000
+  nano-USD reserved and no halt.
+- Both run instances left zero owned containers/networks; cleanup errors were
+  empty. The full 30-check native containment cohort was not executed because the
+  action chain stopped before dispatch; the two applicable native checks
+  (cleanup, source revision) passed.
+
+The recording is `CHAKRAVYUH_NEW_With_Live_DRONA_AnalysisOnly_2026-11-17.mkv`
+(1920×1080, 30 FPS, 80.866 s, full decode PASS, SHA-256
+`e669197477eedb431a5bf22cf87eea498a3a270733a496914e32c93731d323ce`). The name
+carries `AnalysisOnly` because containment was not dispatched. The earlier
+`CHAKRAVYUH_OLD_Without_Live_DRONA_Offline_Fixture_2026-11-17.mkv` remains the
+offline-fixture recording and is not live inference. See the
+[redacted evidence summary](evidence/juice-shop-live-drona-recording-summary.json)
+and the [second independent review](reviews/juice-shop-live-drona-second-independent-review.md).
+The first review's BLOCKED round is retained in
+[its own record](reviews/juice-shop-live-drona-initial-independent-review.md), and
+the [final-head review](reviews/juice-shop-live-drona-final-head-independent-review.md)
+covers the recording delta at `32cb427` and the corrected head `56cf5aa`.
+
+Standard Linux portability, independent custody and live-model output quality
+beyond this single call remain NOT TESTED. Full v1.0 acceptance is INCOMPLETE.

@@ -1972,6 +1972,9 @@ Prerequisite: a separate detection scope if the owner wants it.
 labelled offline fixture with zero paid calls. A live-provider variant needs the
 existing provider/model/endpoint, redacted-data handling and usage-budget
 approval. Affected requirement: live DRONA acceptance remains NOT TESTED.
+*(Superseded for the PR #97 runner: one authorized live call was executed on
+17 November 2026 and returned a review-only recommendation; see the PR #97 entry
+below. This historical checkpoint entry is retained unchanged.)*
 
 ## Pre-existing adversarial V1 plan-binding failure — 15 November 2026
 
@@ -2026,3 +2029,78 @@ Prerequisites and retained history in the existing entries are unchanged; repeat
 the native demo and UI/evidence comparison on that host and preserve anchors
 independently when available. This is not a new blocker for the local read-only
 integration and does not remove any locked requirement.
+
+## Live DRONA Juice Shop runner — 17 November 2026, PR #97
+
+**LIVE CALL EXECUTED — REVIEW-ONLY OUTCOME; CONTAINMENT NOT DEMONSTRATED; V1 INCOMPLETE.**
+The explicit live adapter, one-attempt ledger, receipt-backed labels and privacy
+withholding are implemented and hermetically tested. One owner-authorized live
+call ran at reviewed head `13115a3` (attempt 218, HTTP 200, receipt verified,
+1,495/720 tokens, 756,985 nano-USD rate-derived from that provider-reported usage
+against an 8,000,000 nano-USD reservation, ledger 218 attempts / 1,744,000,000
+reserved / no halt).
+The model returned `request_routing_review`, a review-only recommendation; the
+runner refused dispatch (`RuntimeFailure: no actionable broker request was
+produced; recommendation retained`). No containment was dispatched, no synthetic
+approval was reached and the full 30-check native containment cohort was not
+executed. The verified recording is
+`CHAKRAVYUH_NEW_With_Live_DRONA_AnalysisOnly_2026-11-17.mkv` (SHA-256
+`e669197477eedb431a5bf22cf87eea498a3a270733a496914e32c93731d323ce`). This is a
+live-analysis demonstration, not a containment demonstration; no retry was made
+to force an actionable recommendation. See
+`docs/evidence/juice-shop-live-drona-recording-summary.json`.
+
+**DEFERRED — second-review nonblocking findings N-a/N-b/N-d.** The reviewer
+recommended a later touch rather than blocking the PR: (N-a) the withheld branch
+leaves `status`/`narrative_verified`/`recommendations_are_authority` as supplied
+and should be normalised for defence in depth; (N-b) the withhold decision keys
+on `analysis.mode == LIVE_PROVIDER` and should be hardened for a differently
+labelled live analysis; (N-d) the export test should also assert the withheld
+recommendation action/evidence ID is absent. None is reachable in the current
+producer. Prerequisite: a focused source change with tests and a fresh
+independent review; none affects the demonstrated path.
+
+**RESOLVED IN THIS PR — final-head review findings N-1/N-2/N-3/N-6.** The
+final-head reviewer (separate reviewer agent, session
+`ses_e17289a40ffeby52rsQjSjACdu`) raised documentation-accuracy findings on the
+recording summary while reviewing `32cb427` and then `56cf5aa`. Corrected without
+changing any measured value: the published video hash is now bound to the
+published filename as well as the raw capture file (N-1); the narrative is
+described as served to the authenticated local dashboard and not published in the
+repository, with `narrative_verified` identified as a standing caveat (N-2); cost
+is described as rate-derived from provider-reported usage rather than
+"provider-reported cost" (N-3); and the two native check names, the
+broker-decision basis and the `source_dirty` provenance are published (N-6).
+`source_dirty` is computed by the runner itself as a scoped
+`git status --porcelain -- chakravyuh runtime tests web` at run start and is
+restated from the private raw run report; it is not an independently signed fact.
+
+**RETAINED — final-head review findings N-4/N-5/N-7/N-8 (nonblocking).**
+(N-4) the second reviewer-authored record was edited inside the recording delta;
+the final text only adds limitations and the round-2 provenance gap, and the
+commit message discloses the correction, but reviewer-authored files should stay
+byte-stable in future and author clarifications belong in a separate attributed
+note. Status: RETAINED; prerequisite is a future documentation touch, no code
+change. (N-5) a commit message cited an unnamed "final-head review" with no
+record; this entry and
+`docs/reviews/juice-shop-live-drona-final-head-independent-review.md` name that
+round. Status: RESOLVED by that record. (N-7) the recorded focused-suite command
+omitted `tests.test_exhibition_live`, which unit-tests the `select_action` gate
+and the response secret scan; the final-head run includes it (118 tests at
+`32cb427`). Status: RESOLVED in the recorded command; prerequisite is none.
+(N-8) the video verification tooling (`verify_video.py`, `record_live.py`,
+`prepare_live.py`) is private and git-ignored, so video claims cannot be
+re-derived from the repository alone; the summary discloses
+`verification_provenance: producer-recorded`. Status: DEFERRED; prerequisite is a
+committed reproducible ffprobe/hash harness in a later component. None of these
+affects the demonstrated path or any enforcement boundary.
+
+**NOT TESTED — live-model output quality beyond one call, standard Linux and
+independent custody.** A single review-only call does not establish live-model
+behaviour across the ≥200 adversarial cohort, G18/G19 or full G20. The recording
+runs on this WSL2/Docker Desktop host with local observer signatures and a local
+ledger. PR25 standard Linux validation and FW-10/FW-20 independent evidence
+custody remain open. The live provider is an external API; only bounded
+synthetic/redacted facts leave the host, and reservation/rate-derived cost is not
+verified billing. This does not remove any locked requirement; full V1 acceptance
+stays INCOMPLETE.

@@ -124,6 +124,12 @@ the same repository account.
 - [Full resource evidence index](evidence/full-resource-qualification/index.json): source-bound public artifacts and explicit private-surface omissions for five separate runs.
 - [PR37 final independent review and closure](reviews/pr37-final-independent-review.md): final exact-head approval, primary-executed reviewer checks, merge/cleanup and retained limitations.
 
+- [ChakraView threat radar](chakraview-threat-radar.md): native Juice Shop evidence feed, live/replay labels, UI verification and explicit live-provider mode.
+- [Threat radar initial review](reviews/threat-radar-initial-independent-review.md): retained BLOCKED findings and corrections.
+- [Threat radar final review](reviews/threat-radar-final-independent-review.md): final exact-head approval and merge closure.
+- [Live DRONA self-review](reviews/juice-shop-live-drona-self-review.md): explicit bounded live mode, receipt-backed labels and retained limits.
+- [Live DRONA initial independent review](reviews/juice-shop-live-drona-initial-independent-review.md): retained BLOCKED privacy finding and required correction.
+
 - [PR38 first review and remediation](reviews/pr38-first-independent-review.md): original verification block, unchanged reviewer program and two retained scan-scope failures; final-head review remains pending.
 
 - [PR38 final review and closure](reviews/pr38-final-independent-review.md): exact-head approval, retained failed verifier predicates and reviewer adjudication, merge and cleanup.
@@ -148,6 +154,12 @@ the same repository account.
 - [drona-reasoning-evaluation.md](drona-reasoning-evaluation.md): attempt-217 reasoning setting, Sarvam documented reasoning/token accounting, bounded high-effort configuration, fixed six-scenario scoring, offline checks and the executed 12-call high-vs-none comparison.
 
 - [DRONA reasoning comparison evidence](evidence/drona-reasoning-comparison-2026-11-09.json): redacted 12-call high/none results, config/report hashes, ledger snapshots, spending and the truncation limitation; formal G18/G19/G20 remain INCOMPLETE.
+
+- [Juice Shop live DRONA recording summary](evidence/juice-shop-live-drona-recording-summary.json): one receipt-verified live call (attempt 218) that returned a review-only recommendation; no containment dispatched, redacted usage/cost, cleanup and video hash; `AnalysisOnly` recording, not a containment demonstration.
+
+- [Juice Shop live DRONA PASS review](reviews/juice-shop-live-drona-second-independent-review.md): PASS at `13115a3` after two earlier BLOCKED rounds (`84be482`, `37f9c7f`) closed the unverified-text publication finding; nonblocking N-a/N-b/N-d deferred. The [initial BLOCKED review](reviews/juice-shop-live-drona-initial-independent-review.md) is retained, and the `37f9c7f` round's record is only the self-review summary (retained provenance gap).
+
+- [Juice Shop live DRONA final-head review](reviews/juice-shop-live-drona-final-head-independent-review.md): PASS at `32cb427` and again at `56cf5aa` after the recording-evidence precision corrections; reviewer shell denied, so the mechanical checks are recorded as primary-executed.
 
 - `desktop-port-helper-headroom.md`: measured startup correction for two temporary
   validation helpers, retained failed runs, three actual bootstraps, distinct
