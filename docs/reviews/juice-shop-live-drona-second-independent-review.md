@@ -1,11 +1,27 @@
-# Second live DRONA review — 17 November 2026
+# Live DRONA review — PASS round, 17 November 2026
 
 Independent reviewer: separate Codex reviewer agent (session
 `ses_e174f5059ffe9QS2MPTKOQCE7z`), not the author.
 Exact pushed head: `13115a36555f629743b4bb902c041f26f12543d3`.
 Verdict: **PASS**, ready to merge at exactly this head.
 
-## Blocking finding from the first review — closed
+## Review history (three rounds)
+
+This is the second reviewer-authored record but the third review round. The
+earlier rounds are retained:
+
+1. `84be482b051cf9ba27f1fc0b791fe26cc32e236c` — **BLOCKED**. Unsafe provider
+   text reached the signed observer/UI after a rejected scan. Record:
+   [initial independent review](juice-shop-live-drona-initial-independent-review.md).
+2. `37f9c7f` — **BLOCKED**. A zero-match scan with an unverified receipt still
+   returned the provider narrative and recommendations, which were signed and
+   displayed. No separate reviewer-authored record was retained for this round;
+   its finding and correction are summarised in
+   [the self-review](juice-shop-live-drona-self-review.md). This missing
+   reviewer-authored record is a retained provenance gap, not a pass.
+3. `13115a3` — **PASS** (this record).
+
+## Blocking finding from round 2 — closed
 
 The first review BLOCKED `37f9c7f` because a zero-match secret scan with an
 unverified receipt still returned the provider narrative and recommendations,

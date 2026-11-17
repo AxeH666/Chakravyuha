@@ -13,7 +13,8 @@
     "full_video_decode": "PASS",
     "obs_recording_verified_before_release": true,
     "windows_foreground_verified": true,
-    "frames_extracted": 5
+    "frames_extracted": 5,
+    "verification_provenance": "producer-recorded; the independent reviewer did not inspect the video"
   },
   "live_provider": {
     "provider": "sarvam",

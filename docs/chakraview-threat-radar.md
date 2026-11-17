@@ -161,8 +161,10 @@ Consequences, stated plainly:
 - **No containment was dispatched.** No broker decision, no synthetic operator
   approval and no native stop occurred. This recording is a live-analysis
   demonstration, not a containment demonstration.
-- The model's narrative was verified and retained privately; it was not forced,
-  retried or replaced to manufacture an actionable recommendation.
+- The receipt and live analysis were verified; the model's narrative was retained
+  privately and remains **unverified** (the signed evidence records
+  `narrative_verified: false`). It was not forced, retried or replaced to
+  manufacture an actionable recommendation.
 - Provider-reported usage was 1,495 prompt / 720 completion tokens. Provider-
   reported cost was 756,985 nano-USD against an 8,000,000 nano-USD reservation;
   the reservation was not refunded. This is provider-reported, **not verified

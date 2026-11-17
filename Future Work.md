@@ -1972,6 +1972,9 @@ Prerequisite: a separate detection scope if the owner wants it.
 labelled offline fixture with zero paid calls. A live-provider variant needs the
 existing provider/model/endpoint, redacted-data handling and usage-budget
 approval. Affected requirement: live DRONA acceptance remains NOT TESTED.
+*(Superseded for the PR #97 runner: one authorized live call was executed on
+17 November 2026 and returned a review-only recommendation; see the PR #97 entry
+below. This historical checkpoint entry is retained unchanged.)*
 
 ## Pre-existing adversarial V1 plan-binding failure — 15 November 2026
 

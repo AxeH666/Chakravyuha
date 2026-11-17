@@ -157,7 +157,7 @@ the same repository account.
 
 - [Juice Shop live DRONA recording summary](evidence/juice-shop-live-drona-recording-summary.json): one receipt-verified live call (attempt 218) that returned a review-only recommendation; no containment dispatched, redacted usage/cost, cleanup and video hash; `AnalysisOnly` recording, not a containment demonstration.
 
-- [Juice Shop live DRONA second independent review](reviews/juice-shop-live-drona-second-independent-review.md): PASS at `13115a3` after the first review's BLOCKED unverified-text finding was closed; nonblocking N-a/N-b/N-d deferred. The [initial BLOCKED review](reviews/juice-shop-live-drona-initial-independent-review.md) is retained.
+- [Juice Shop live DRONA PASS review](reviews/juice-shop-live-drona-second-independent-review.md): PASS at `13115a3` after two earlier BLOCKED rounds (`84be482`, `37f9c7f`) closed the unverified-text publication finding; nonblocking N-a/N-b/N-d deferred. The [initial BLOCKED review](reviews/juice-shop-live-drona-initial-independent-review.md) is retained, and the `37f9c7f` round's record is only the self-review summary (retained provenance gap).
 
 - `desktop-port-helper-headroom.md`: measured startup correction for two temporary
   validation helpers, retained failed runs, three actual bootstraps, distinct

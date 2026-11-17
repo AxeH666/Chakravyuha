@@ -2709,20 +2709,23 @@ Local custody and standard Linux limits remain; zero paid calls and no video.
 
 ## Juice Shop live-provider recording integration — 17 November 2026
 
-**Component validation: PASS; V1 acceptance: INCOMPLETE.** PR
+**Implementation reviewed PASS; live run outcome FAIL (review-only, no dispatch); V1 acceptance: INCOMPLETE.** PR
 [#97](https://github.com/AxeH666/Chakravyuha/pull/97) adds an explicit
 one-attempt live mode that reuses the existing bounded provider transport,
 private credentials, ledger and lease. No broker, approval, enforcement or
 signed source schema changed. The radar uses receipt-backed live/offline labels
 and retains failed or non-actionable analyses.
 
-Independent review #1 **BLOCKED** `37f9c7f`: a zero-match secret scan with an
-unverified receipt still published provider text into signed evidence and the
-UI. The correction at `13115a3` withholds unverified live text at the adapter,
-again in the signed `projection`, and again in `view`, with tests for the
-unverified-receipt, scan-raise and signed-export paths. Independent re-review #2
-returned **PASS** at `13115a3`; its nonblocking findings N-a/N-b/N-d are recorded
-in `Future Work.md` for a later touch.
+Independent review round 1 **BLOCKED** `84be482`: unsafe provider text reached
+the signed observer/UI after a rejected scan. Round 2 **BLOCKED** `37f9c7f`: a
+zero-match secret scan with an unverified receipt still published provider text
+into signed evidence and the UI. The correction at `13115a3` withholds unverified
+live text at the adapter, again in the signed `projection`, and again in `view`,
+with tests for the unverified-receipt, scan-raise and signed-export paths.
+Independent review round 3 returned **PASS** at `13115a3`; its nonblocking
+findings N-a/N-b/N-d are recorded in `Future Work.md` for a later touch. Round 2
+has no separate reviewer-authored record (only the self-review summary), which is
+a retained provenance gap.
 
 One owner-authorized live call then ran at that reviewed head (attempt 218,
 HTTP 200, receipt verified, 1,495/720 tokens, provider-reported 756,985 nano-USD
