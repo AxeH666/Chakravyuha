@@ -2310,8 +2310,9 @@ key, cost reservation, receipt writer and evaluation lease. It makes no automati
 retry, provider fallback, ledger reset or refund, and it withholds unverified
 provider text from signed evidence, exports and the UI. One owner-authorized live
 call ran at reviewed head `13115a3` (attempt 218, HTTP 200, receipt verified,
-1,495/720 tokens, provider-reported 756,985 nano-USD against an 8,000,000
-nano-USD reservation, ledger 218 attempts / 1,744,000,000 reserved / no halt).
+1,495/720 tokens, 756,985 nano-USD rate-derived from that provider-reported usage
+against an 8,000,000 nano-USD reservation, ledger 218 attempts / 1,744,000,000
+reserved / no halt).
 The model returned `request_routing_review`; the runner refused dispatch
 (`RuntimeFailure: no actionable broker request was produced; recommendation
 retained`). No containment was dispatched, no synthetic approval was reached and

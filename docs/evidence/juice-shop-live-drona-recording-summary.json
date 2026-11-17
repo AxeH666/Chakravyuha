@@ -6,6 +6,9 @@
   "recording": {
     "file": "CHAKRAVYUH_NEW_With_Live_DRONA_AnalysisOnly_2026-11-17.mkv",
     "sha256": "e669197477eedb431a5bf22cf87eea498a3a270733a496914e32c93731d323ce",
+    "sha256_verified_on_published_file": true,
+    "capture_file": "2026-11-17 14-26-38.mkv",
+    "capture_file_sha256": "e669197477eedb431a5bf22cf87eea498a3a270733a496914e32c93731d323ce",
     "width": 1920,
     "height": 1080,
     "fps": "30/1",
@@ -35,6 +38,7 @@
     },
     "cost": {
       "provider_reported_cost_nano_usd": 756985,
+      "cost_basis": "rate-derived from provider-reported usage; not verified billing",
       "reservation_nano_usd": 8000000,
       "reservation_refunded": false,
       "billing_verified": false,
@@ -54,17 +58,25 @@
     "recommendation_is_review_only": true,
     "actionable_broker_request_produced": false,
     "narrative_verified": false,
-    "narrative_retained_privately": true
+    "narrative_verified_note": "narrative_verified is a standing caveat applied to live model text, not a per-run verification result",
+    "narrative_published_in_repository": false,
+    "narrative_served_to_authenticated_dashboard": true,
+    "narrative_storage": "signed local capture and authenticated local dashboard only; not published in the repository"
   },
   "outcome": {
     "component_result": "FAIL",
     "error_type": "RuntimeFailure",
     "reason": "no actionable broker request was produced; recommendation retained",
     "broker_decision": "none",
+    "broker_decision_note": "no broker request was built, so no broker decision exists; the signed finished facts record no broker decision",
     "synthetic_approval": "not reached",
     "native_containment": "not dispatched",
     "native_checks_passed": 2,
     "native_checks_total": 2,
+    "native_check_names": [
+      "owned_fixtures_cleaned",
+      "source_revision_recorded"
+    ],
     "full_containment_cohort_executed": false,
     "owned_cleanup_zero": true,
     "cleanup_errors": [],
@@ -81,7 +93,8 @@
     "Treasury runner-relayed",
     "Local observer trust; independent custody NOT TESTED",
     "Standard Linux portability NOT TESTED",
-    "Reservation/rate-derived cost is not verified billing",
+    "Cost is rate-derived from provider-reported usage, not verified billing",
+    "The model narrative is served to the authenticated local dashboard and is not published in the repository",
     "Full V1 acceptance remains INCOMPLETE"
   ],
   "retained": {

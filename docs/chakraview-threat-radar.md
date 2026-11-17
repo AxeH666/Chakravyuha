@@ -162,14 +162,16 @@ Consequences, stated plainly:
   approval and no native stop occurred. This recording is a live-analysis
   demonstration, not a containment demonstration.
 - The receipt and live analysis were verified; the model's narrative was retained
-  privately and remains **unverified** (the signed evidence records
-  `narrative_verified: false`). It was not forced, retried or replaced to
-  manufacture an actionable recommendation.
-- Provider-reported usage was 1,495 prompt / 720 completion tokens. Provider-
-  reported cost was 756,985 nano-USD against an 8,000,000 nano-USD reservation;
-  the reservation was not refunded. This is provider-reported, **not verified
-  billing**. The ledger recorded 218 attempts, 1,744,000,000 nano-USD reserved and
-  no halt.
+  in the signed local capture and served to the authenticated local dashboard, and
+  it is **not published in the repository**. It remains **unverified** (the signed
+  evidence records `narrative_verified: false`, a standing caveat applied to live
+  model text rather than a per-run result). It was not forced, retried or replaced
+  to manufacture an actionable recommendation.
+- Provider-reported usage was 1,495 prompt / 720 completion tokens. Cost was
+  756,985 nano-USD, rate-derived from that provider-reported usage, against an
+  8,000,000 nano-USD reservation; the reservation was not refunded. This is
+  **not verified billing**. The ledger recorded 218 attempts, 1,744,000,000
+  nano-USD reserved and no halt.
 - Both run instances left zero owned containers/networks; cleanup errors were
   empty. The full 30-check native containment cohort was not executed because the
   action chain stopped before dispatch; the two applicable native checks

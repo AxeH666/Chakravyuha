@@ -2036,8 +2036,9 @@ integration and does not remove any locked requirement.
 The explicit live adapter, one-attempt ledger, receipt-backed labels and privacy
 withholding are implemented and hermetically tested. One owner-authorized live
 call ran at reviewed head `13115a3` (attempt 218, HTTP 200, receipt verified,
-1,495/720 tokens, provider-reported 756,985 nano-USD against an 8,000,000
-nano-USD reservation, ledger 218 attempts / 1,744,000,000 reserved / no halt).
+1,495/720 tokens, 756,985 nano-USD rate-derived from that provider-reported usage
+against an 8,000,000 nano-USD reservation, ledger 218 attempts / 1,744,000,000
+reserved / no halt).
 The model returned `request_routing_review`, a review-only recommendation; the
 runner refused dispatch (`RuntimeFailure: no actionable broker request was
 produced; recommendation retained`). No containment was dispatched, no synthetic
@@ -2058,6 +2059,35 @@ labelled live analysis; (N-d) the export test should also assert the withheld
 recommendation action/evidence ID is absent. None is reachable in the current
 producer. Prerequisite: a focused source change with tests and a fresh
 independent review; none affects the demonstrated path.
+
+**RESOLVED IN THIS PR — final-head review findings N-1/N-2/N-3/N-6.** The
+final-head reviewer (separate reviewer agent, session
+`ses_e17289a40ffeby52rsQjSjACdu`) raised documentation-accuracy findings on the
+recording summary. Corrected without changing any measured value: the published
+video hash is now bound to the published filename as well as the raw capture file
+(N-1); the narrative is described as served to the authenticated local dashboard
+and not published in the repository, with `narrative_verified` identified as a
+standing caveat (N-2); cost is described as rate-derived from provider-reported
+usage rather than "provider-reported cost" (N-3); and the two native check names,
+the broker-decision basis and the `source_dirty` provenance are published (N-6).
+`source_dirty: false` is corroborated by the raw run report, not only by the
+summary.
+
+**RETAINED — final-head review findings N-4/N-5/N-7/N-8 (nonblocking).**
+(N-4) the second reviewer-authored record was edited inside the recording delta;
+the final text only adds limitations and the round-2 provenance gap, and the
+commit message discloses the correction, but reviewer-authored files should stay
+byte-stable in future and author clarifications belong in a separate attributed
+note. (N-5) a commit message cited an unnamed "final-head review" with no record;
+this entry and the final-head review record name that round. (N-7) the recorded
+focused-suite command omitted `tests.test_exhibition_live`, which unit-tests the
+`select_action` gate and the response secret scan; the final-head run includes it
+(118 tests). (N-8) the video verification tooling (`verify_video.py`,
+`record_live.py`, `prepare_live.py`) is private and git-ignored, so video claims
+cannot be re-derived from the repository alone; the summary discloses
+`verification_provenance: producer-recorded`. Prerequisite for N-8: commit a
+reproducible ffprobe/hash harness in a later component. None of these affects the
+demonstrated path or any enforcement boundary.
 
 **NOT TESTED — live-model output quality beyond one call, standard Linux and
 independent custody.** A single review-only call does not establish live-model

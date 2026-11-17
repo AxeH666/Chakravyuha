@@ -702,10 +702,11 @@ native verification remain unchanged. Old video is correctly labelled
 `NEW_With_Live_DRONA` name only after its receipt and footage are verified.
 
 **Outcome (17 November 2026):** one live call ran at reviewed head `13115a3`
-(attempt 218, HTTP 200, receipt verified, 1,495/720 tokens, provider-reported
-756,985 nano-USD against an 8,000,000 nano-USD reservation, ledger 218 attempts /
-1,744,000,000 reserved / no halt). The model returned `request_routing_review`, a
-review-only recommendation; the runner refused dispatch
+(attempt 218, HTTP 200, receipt verified, 1,495/720 tokens, 756,985 nano-USD
+rate-derived from that provider-reported usage against an 8,000,000 nano-USD
+reservation, ledger 218 attempts / 1,744,000,000 reserved / no halt). The model
+returned `request_routing_review`, a review-only recommendation; the runner
+refused dispatch
 (`RuntimeFailure: no actionable broker request was produced; recommendation
 retained`). No containment was dispatched and no synthetic approval was reached.
 The verified recording is
