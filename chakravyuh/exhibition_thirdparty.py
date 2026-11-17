@@ -255,7 +255,8 @@ def run(trials=1, *, observer=None, live_root=None):
         if live_root is not None:
             from chakravyuh.thirdparty_analysis import LiveAnalysis
             live = LiveAnalysis(live_root)
-            report["drona"] = "LIVE_PROVIDER"
+            # A constructed adapter is not a live attempt; keep REQUESTED until
+            # a durable receipt exists (set after live.assess below).
         preflight = runtime.preflight()
         report["environment"] = {"engine": preflight["engine"],
                                  "compose": preflight["compose"],
@@ -459,6 +460,9 @@ def run(trials=1, *, observer=None, live_root=None):
                 analysis, provider_record = live.assess(sources, observations, markers)
                 report["provider_record"] = provider_record
                 report["live_provider_calls"] = provider_record["calls"]
+                # Only a durable receipt makes this a live attempt, not a request.
+                report["drona"] = ("LIVE_PROVIDER" if provider_record.get("receipt")
+                                   else "LIVE_PROVIDER_UNVERIFIED")
             else:
                 adapter = Drona(sources, transport=exhibition_live.offline_fixture,
                                 provider="offline-thirdparty-fixture", model="no-model-call")

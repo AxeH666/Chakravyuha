@@ -68,7 +68,15 @@ def projection(stage, row):
         foothold=row['observations'][1]['envelope']
         Ed25519PublicKey.from_public_bytes(bytes.fromhex(row['foothold_key'])).verify(
             bytes.fromhex(foothold['signature']),OBSERVATION_DOMAIN+canonical(foothold['value']))
-        facts = dict(analysis=row['analysis'], requests=row['requests'], model_calls=(row['analysis'].get('provider_record') or {}).get('calls',0),
+        analysis=row['analysis']
+        live_unverified=analysis.get('mode')=='LIVE_PROVIDER' and not live_analysis_verified(analysis)
+        if live_unverified:
+            # Unverified provider text must never be signed, exported or shown.
+            analysis=dict(analysis,narrative='Live provider analysis unavailable or unverified.',
+                uncertainty='No recommendation accepted; original response retained privately.',
+                evidence_ids=[],recommendations=[],proposed_recommendations=[],rejected_recommendations=[])
+        facts = dict(analysis=analysis, requests=[] if live_unverified else row['requests'],
+                     model_calls=(row['analysis'].get('provider_record') or {}).get('calls',0),
                      foothold_evidence=foothold,foothold_key=row['foothold_key'])
         context=[]
         for item in row['observations'][2:]:
@@ -77,7 +85,7 @@ def projection(stage, row):
                 bytes.fromhex(original['signature']),OBSERVATION_DOMAIN+canonical(original['value']))
             context.append(original)
         if context:facts['context_evidence']=context
-        if row['analysis'].get('mode')=='LIVE_PROVIDER' and not live_analysis_verified(row['analysis']):state='unknown'
+        if live_unverified:state='unknown'
     elif stage in ('awaiting_approval', 'approved'):
         entries=row['journal']; key=Ed25519PublicKey.from_public_bytes(bytes.fromhex(row['public_key']))
         verify_stream(entries,key,BROKER_DOMAIN,dict(count=len(entries),head=digest(entries[-1])))
@@ -188,6 +196,12 @@ class RadarJournal:
         is_live=bool(analysis and live_analysis_verified(analysis))
         requested_live=any(e['stage']=='finished' and e['facts'].get('requested_analysis_mode')=='LIVE_PROVIDER' for e in events)
         live_attempt=bool((analysis and analysis.get('mode')=='LIVE_PROVIDER') or requested_live)
+        if analysis and live_attempt and not is_live:
+            # Defence in depth: a signed capture must never publish unverified
+            # provider text, recommendations or evidence IDs.
+            analysis=dict(analysis,narrative='Live provider analysis unavailable or unverified.',
+                uncertainty='No recommendation accepted; original response retained privately.',
+                evidence_ids=[],recommendations=[],proposed_recommendations=[],rejected_recommendations=[])
         if analysis:
             view['analysis']=dict(analysis,status='live_provider' if is_live else ('unavailable' if live_attempt else 'offline'),
                 narrative=analysis.get('narrative') or ('Recorded live provider analysis.' if is_live else 'Live provider analysis unavailable or unverified.' if live_attempt else 'Recorded offline fixture analysis.'),

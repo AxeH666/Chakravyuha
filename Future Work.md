@@ -2026,3 +2026,21 @@ Prerequisites and retained history in the existing entries are unchanged; repeat
 the native demo and UI/evidence comparison on that host and preserve anchors
 independently when available. This is not a new blocker for the local read-only
 integration and does not remove any locked requirement.
+
+## Live DRONA Juice Shop runner — 17 November 2026, PR #97
+
+**NOT TESTED — live-model behaviour for this new runner.** The explicit live
+adapter, one-attempt ledger, receipt-backed labels and privacy withholding are
+implemented and hermetically tested, but no live provider call had been made at
+the time of the code review. Live-model output quality, a review-only versus
+actionable recommendation, real receipt/accounting deltas and the recorded
+native outcome remain unverified until the authorized recorded call. Prerequisite:
+the owner-approved paid call on the existing Sarvam ledger, followed by receipt,
+signed-capture and video verification. This does not remove any locked
+requirement; full V1 acceptance stays INCOMPLETE.
+
+**NOT TESTED — standard Linux and independent custody.** The recording runs on
+this WSL2/Docker Desktop host with local observer signatures and a local ledger.
+PR25 standard Linux validation and FW-10/FW-20 independent evidence custody
+remain open. The live provider is an external API; only bounded synthetic/redacted
+facts leave the host, and reservation/rate-derived cost is not verified billing.

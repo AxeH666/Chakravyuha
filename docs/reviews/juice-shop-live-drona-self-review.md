@@ -29,9 +29,9 @@ facts are now detached before signing, so later caller mutations cannot rewrite
 prior signed entries. The initial failed test is retained in the development
 record; no paid attempt was made during it.
 
-Focused verification: 78 tests PASS after correction; JS syntax and diff checks
-PASS. Exhibition regressions and independent exact-head review follow before any
-paid recording. The old successful video was renamed
+Focused verification: 83 tests PASS after the second correction; JS syntax and
+diff checks PASS. Exhibition regressions (47) PASS. Independent exact-head review
+follows before any paid recording. The old successful video was renamed
 `CHAKRAVYUH_OLD_Without_Live_DRONA_Offline_Fixture_2026-11-17.mkv`; SHA-256 remains
 `cb3066b2aa6f0de99396a54f596034a71f0a7ca49e8a058f99258d6365603ebd`.
 
@@ -48,3 +48,14 @@ not merely the returned analysis dict. Requested-live mode is now recorded befor
 preflight, and absent/unverified analyses cannot be relabelled offline. Paid
 accounting remains explicitly unresolved if assessment does not return a receipt.
 No paid call has occurred during implementation or review.
+
+Second independent review BLOCKED `37f9c7f` on the remaining publication branch:
+a zero-match scan with an unverified receipt still returned the provider narrative
+and recommendations, which were signed and displayed. Corrected at the signing
+boundary: `assess` withholds text whenever the receipt is unverified, and
+`projection` replaces unverified live analysis with fixed unavailable text and
+empty recommendations/evidence/requests before signing. Tests now assert the
+actual signed `events.json`, `view()` and the signed export contain no unverified
+narrative or recommendation. The scan-raising case is tested; `drona` stays
+`LIVE_PROVIDER_REQUESTED` until a durable receipt exists. The UI distinguishes
+live, unverified and offline labels. No paid call has occurred.

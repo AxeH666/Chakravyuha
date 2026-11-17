@@ -39,7 +39,7 @@ class LiveThirdpartyTests(unittest.TestCase):
         self.assertEqual(con.execute('select attempts from budget').fetchone()[0],1)
         self.assertEqual(con.execute('select state from receipts').fetchone()[0],'pending_unknown')
 
-    def transport(self, bad_schema=False, status=200, echo=None):
+    def transport(self, bad_schema=False, status=200, echo=None, worker_cleanup_verified=True):
         def factory(config,budget):
             def call(messages):
                 raw=canonical(dict(model=config['model'],messages=messages,max_tokens=config['max_output_tokens'],stream=False,n=1))
@@ -49,7 +49,7 @@ class LiveThirdpartyTests(unittest.TestCase):
                 eid=json.loads(messages[1]['content'])['observations'][0]['evidence_id']
                 content='bad schema' if bad_schema else json.dumps(dict(narrative=echo or 'Recorded scoped evidence.',uncertainty='Controlled test; independent approval required.',evidence_ids=[eid],recommendations=[dict(action='stop_instance',evidence_id=eid)]))
                 body=canonical(dict(choices=[dict(message=dict(content=content),finish_reason='stop')]))
-                budget.finish(attempt,dict(http_status=status,provider_response_received=True,worker_cleanup_verified=True,response_truncated=False,response=redacted_response(body,'fixture-key'),usage=dict(status='PROVIDER_REPORTED',prompt_tokens=50,completion_tokens=20,total_tokens=70,cached_tokens=0)))
+                budget.finish(attempt,dict(http_status=status,provider_response_received=True,worker_cleanup_verified=worker_cleanup_verified,response_truncated=False,response=redacted_response(body,'fixture-key'),usage=dict(status='PROVIDER_REPORTED',prompt_tokens=50,completion_tokens=20,total_tokens=70,cached_tokens=0)))
                 if status!=200:raise DronaError('fixture refusal')
                 return content
             return call
@@ -117,6 +117,48 @@ class LiveThirdpartyTests(unittest.TestCase):
                 self.assertNotIn(marker,(directory/'events.json').read_text())
                 self.assertNotIn(marker,json.dumps(journal.view()))
                 session.close()
+
+    def test_zero_match_scan_with_unverified_receipt_withholds_text_and_recommendations(self):
+        marker='provider-controlled-text-must-not-publish'
+        session=self.open()
+        with patch('chakravyuh.thirdparty_analysis.ChatCompletions',
+                   side_effect=self.transport(echo=marker,worker_cleanup_verified=False)):
+            a,r=session.assess(self.fixture.sources,self.fixture.batch,[])
+        self.assertFalse(r['live_analysis_verified'])
+        self.assertEqual(r['secret_output_matches'],0)
+        self.assertNotIn(marker,json.dumps(a))
+        self.assertEqual(a['status'],'analysis_unavailable')
+        self.assertEqual(a['recommendations'],[])
+        self.assertEqual(a['proposed_recommendations'],[])
+        self.assertEqual(a['evidence_ids'],[])
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+        from chakravyuh.exhibition_live import sign, OBSERVATION_DOMAIN
+        from chakravyuh.threat_radar import RadarJournal
+        directory=self.root/'observer-unverified';directory.mkdir(mode=0o700)
+        key=Ed25519PrivateKey.generate();foil=sign(dict(kind='audit_record',outcome='observed'),key,OBSERVATION_DOMAIN)
+        journal=RadarJournal(directory,'d'*32)
+        journal.observe('analysis',dict(analysis=dict(a,mode='LIVE_PROVIDER',provider_record=r),requests=[],
+            observations=[{},dict(envelope=foil)],foothold_key=key.public_key().public_bytes_raw().hex()))
+        self.assertNotIn(marker,(directory/'events.json').read_text())
+        view=journal.view()
+        self.assertNotIn(marker,json.dumps(view))
+        self.assertEqual(view['analysis_mode'],'LIVE_UNVERIFIED')
+        self.assertEqual(view['analysis']['narrative'],'Live provider analysis unavailable or unverified.')
+        self.assertEqual(view['analysis']['recommendations'],[])
+        self.assertEqual(view['analysis']['evidence_ids'],[])
+        session.close()
+
+    def test_scan_exception_propagates_and_publishes_nothing(self):
+        marker='synthetic-canary-scan-raise'
+        session=self.open()
+        with patch('chakravyuh.thirdparty_analysis.ChatCompletions',side_effect=self.transport(echo=marker)), \
+             patch('chakravyuh.thirdparty_analysis.exhibition_live.response_secret_scan',
+                   side_effect=TypeError('scan unavailable')):
+            with self.assertRaises(TypeError):
+                session.assess(self.fixture.sources,self.fixture.batch,[marker])
+        stored=session.budget.db.execute('select result from receipts order by attempt desc limit 1').fetchone()[0]
+        self.assertIn(marker,stored)
+        session.close()
 
     def test_live_preflight_failure_is_never_reported_as_offline(self):
         import contextlib,io

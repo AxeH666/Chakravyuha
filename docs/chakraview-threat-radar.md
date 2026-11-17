@@ -89,7 +89,7 @@ claim limits and earlier failed-run denominators.
 Focused verification:
 
 ```sh
-.venv/bin/python -m unittest tests.test_threat_radar tests.test_dashboard tests.test_exhibition_thirdparty
+.venv/bin/python -m unittest tests.test_threat_radar tests.test_dashboard tests.test_exhibition_thirdparty tests.test_thirdparty_analysis
 .venv/bin/python -m chakravyuh.radar_probe
 ```
 

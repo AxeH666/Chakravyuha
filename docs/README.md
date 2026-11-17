@@ -124,6 +124,12 @@ the same repository account.
 - [Full resource evidence index](evidence/full-resource-qualification/index.json): source-bound public artifacts and explicit private-surface omissions for five separate runs.
 - [PR37 final independent review and closure](reviews/pr37-final-independent-review.md): final exact-head approval, primary-executed reviewer checks, merge/cleanup and retained limitations.
 
+- [ChakraView threat radar](chakraview-threat-radar.md): native Juice Shop evidence feed, live/replay labels, UI verification and explicit live-provider mode.
+- [Threat radar initial review](reviews/threat-radar-initial-independent-review.md): retained BLOCKED findings and corrections.
+- [Threat radar final review](reviews/threat-radar-final-independent-review.md): final exact-head approval and merge closure.
+- [Live DRONA self-review](reviews/juice-shop-live-drona-self-review.md): explicit bounded live mode, receipt-backed labels and retained limits.
+- [Live DRONA initial independent review](reviews/juice-shop-live-drona-initial-independent-review.md): retained BLOCKED privacy finding and required correction.
+
 - [PR38 first review and remediation](reviews/pr38-first-independent-review.md): original verification block, unchanged reviewer program and two retained scan-scope failures; final-head review remains pending.
 
 - [PR38 final review and closure](reviews/pr38-final-independent-review.md): exact-head approval, retained failed verifier predicates and reviewer adjudication, merge and cleanup.

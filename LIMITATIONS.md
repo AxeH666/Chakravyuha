@@ -2303,3 +2303,18 @@ verified completed run becomes historical after owned cleanup. No full V1 gate
 or original quantitative target is changed. Initial independent-review evidence
 handling findings were corrected; final source/native review is recorded in
 `IMPLEMENTATION_PLAN.md` and `docs/reviews/threat-radar-*-review.md`.
+
+Live DRONA Juice Shop runner (PR #97) — **LIVE-MODEL BEHAVIOUR NOT TESTED AT CODE REVIEW; V1 INCOMPLETE**.
+The explicit one-attempt live adapter reuses the existing Sarvam ledger, private
+key, cost reservation, receipt writer and evaluation lease. It makes no automatic
+retry, provider fallback, ledger reset or refund, and it withholds unverified
+provider text from signed evidence, exports and the UI. These are hermetic
+properties, not a live-model result. At the time of the code review no paid call
+had been made, so live output quality, receipt/accounting deltas, the recorded
+native outcome and the video remain unverified. Reservation/rate-derived cost is
+not verified billing. The recording host is WSL2/Docker Desktop with local
+observer signatures; standard Linux portability and independent custody remain
+NOT TESTED. Synthetic operator approval, the declared controlled foothold and the
+runner-relayed Treasury transport remain explicit. A review-only model response
+is valid and is never relabelled as containment. Full locked v1.0 acceptance
+remains INCOMPLETE.

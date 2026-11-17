@@ -45,11 +45,14 @@ class LiveAnalysis:
                       and receipt['worker_cleanup_verified'] is True
                       and analysis.get('status')=='analysis_only'
                       and scan==0 and not after['pending_attempts'] and not after['halt_reason'])
-        if scan != 0:
-            # Rejected provider text stays only in restrictive ledger evidence.
+        if not verified:
+            # Any unverified provider text stays only in restrictive ledger evidence.
+            # A zero-match scan alone is not enough: the receipt must also verify.
+            reason=('secret scan failed or unavailable' if scan != 0
+                    else 'analysis or receipt unverified')
             analysis=dict(status='analysis_unavailable',provider=self.config['provider'],model=self.config['model'],
                 provider_response_received=bool(receipt and receipt.get('provider_response_received')),
-                narrative='Live provider output withheld: secret scan failed or unavailable.',
+                narrative='Live provider output withheld: '+reason+'.',
                 uncertainty='No recommendation accepted. Original response retained privately.',
                 evidence_ids=[],recommendations=[],proposed_recommendations=[],rejected_recommendations=[],
                 recommendations_are_authority=False,narrative_verified=False)

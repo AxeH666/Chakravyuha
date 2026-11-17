@@ -139,7 +139,8 @@ class RadarTests(unittest.TestCase):
         key=Ed25519PrivateKey.generate()
         foil=sign(dict(kind='audit_record',outcome='verified',recorded_ns=1794801234567890123),key,OBSERVATION_DOMAIN)
         receipt=dict(http_status=200,provider_response_received=True,worker_cleanup_verified=True)
-        a=dict(mode='LIVE_PROVIDER',provider='sarvam',model='unit-model',status='analysis_only',narrative='Untrusted live analysis.',recommendations=[],
+        a=dict(mode='LIVE_PROVIDER',provider='sarvam',model='unit-model',status='analysis_only',narrative='Untrusted live analysis.',
+               evidence_ids=['eid-1'],recommendations=[dict(action='stop_instance',evidence_id='eid-1')],
                provider_record=dict(mode='LIVE_PROVIDER',provider='sarvam',model='unit-model',calls=1,receipt=receipt,secret_output_matches=0,live_analysis_verified=True))
         row=dict(analysis=a,requests=[],observations=[{},dict(envelope=foil)],foothold_key=key.public_key().public_bytes_raw().hex())
         self.journal.observe('analysis',row)
@@ -149,9 +150,39 @@ class RadarTests(unittest.TestCase):
         self.assertIn('DRONA live provider analysis',view['timeline'][-1]['kind'])
         self.assertIn('receipt-verified live',view['radar']['warning'])
         self.assertNotIn('DRONA is offline',view['radar']['warning'])
+        a['narrative']='UNVERIFIED-PROVIDER-TEXT'
         a['provider_record']['receipt']={}
         self.journal.observe('analysis',row)
         view=self.journal.view()
         self.assertEqual(view['analysis_mode'],'LIVE_UNVERIFIED')
         self.assertEqual(view['timeline'][-1]['outcome'],'unknown')
         self.assertEqual(view['analysis']['status'],'unavailable')
+        self.assertNotIn('UNVERIFIED-PROVIDER-TEXT',(self.directory/'events.json').read_text())
+        self.assertNotIn('UNVERIFIED-PROVIDER-TEXT',json.dumps(view))
+        self.assertEqual(view['analysis']['narrative'],'Live provider analysis unavailable or unverified.')
+        self.assertEqual(view['analysis']['recommendations'],[])
+        self.assertEqual(view['analysis']['evidence_ids'],[])
+        self.assertEqual(view['timeline'][-1]['facts']['requests'],[])
+
+    def test_unverified_live_text_is_absent_from_signed_export(self):
+        from chakravyuh.exhibition_live import OBSERVATION_DOMAIN, sign
+        from chakravyuh.radar_demo import RadarServer
+        key=Ed25519PrivateKey.generate()
+        foil=sign(dict(kind='audit_record',outcome='observed'),key,OBSERVATION_DOMAIN)
+        a=dict(mode='LIVE_PROVIDER',provider='sarvam',model='unit-model',status='analysis_only',
+               narrative='UNVERIFIED-EXPORT-TEXT',evidence_ids=['eid-1'],
+               recommendations=[dict(action='stop_instance',evidence_id='eid-1')],
+               provider_record=dict(mode='LIVE_PROVIDER',provider='sarvam',model='unit-model',calls=1,
+                   receipt={},secret_output_matches=0,live_analysis_verified=False))
+        row=dict(analysis=a,requests=[dict(action='stop_instance')],observations=[{},dict(envelope=foil)],
+                 foothold_key=key.public_key().public_bytes_raw().hex())
+        self.journal.observe('analysis',row)
+        replay=RadarJournal.replay(self.directory,self.directory/'observer.pub',self.directory/'checkpoint.json')
+        server_directory=self.directory/'server';server_directory.mkdir(mode=0o700)
+        server=RadarServer(replay,server_directory)
+        try:
+            account=server.api.authenticate('Bearer '+server.token)
+            status,report,_=server.api.dispatch(account,'GET','/api/incidents/'+replay.incident+'/report',None)
+            self.assertEqual(status,200)
+            self.assertNotIn('UNVERIFIED-EXPORT-TEXT',json.dumps(report))
+        finally:server.close()
