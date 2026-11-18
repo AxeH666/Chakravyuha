@@ -128,6 +128,14 @@ routes and coherent synthetic worlds; it cannot relocate an existing shell.
   DRONA can still make mistakes; its narrative is not generally verified.
 - **Sarvam:** later attribution was improved, but its exhibitions have **not**
   reproduced OpenRouter containment. No provider calls are needed for this release.
+- **Contain-first ChakraView:** the deterministic PR #98 trigger proposed
+  quarantine of the exact registered Juice Shop workload; the broker refused
+  execution before approval, a **simulated** local operator key approved, the
+  exact container stopped, and the unrelated sibling stayed HTTP 200 with its
+  container running. DRONA ran after containment as a labelled **offline**
+  fixture and recommended review only. The dashboard shows the policy decision,
+  broker refusal, approval, targeted stop, unrelated continuity and verified
+  outcome separately. [Redacted evidence](docs/evidence/contain-first-radar-summary.json).
 
 ## Limits reviewers should know
 

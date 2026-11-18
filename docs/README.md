@@ -165,6 +165,10 @@ the same repository account.
 
 - [Contain-first trigger independent review](reviews/contain-first-trigger-independent-review.md): BLOCKED at `7ba3235` only on the check denominator and a missing review record, with no blocking security or correctness defect; PASS at `f06075b` after the docs-only corrections, with N1–N12 deferred in `Future Work.md`.
 
+- [Contain-first ChakraView summary](evidence/contain-first-radar-summary.json): one native policy-triggered run at `a7fb3dd` with the labelled offline review-only fixture; the signed `policy_trigger` event, broker refusal, simulated approval, exact targeted stop, unrelated workload's continued HTTP 200 and post-containment review-only analysis are shown in ChakraView. Native 35/35, browser 20/20; component PASS; V1 INCOMPLETE.
+
+- [Contain-first ChakraView independent review](reviews/contain-first-radar-independent-review.md): independent review of the dashboard integration at the final pushed head; see the record for the verdict, findings and exact reviewed commit.
+
 - `desktop-port-helper-headroom.md`: measured startup correction for two temporary
   validation helpers, retained failed runs, three actual bootstraps, distinct
   artifact/pressure/trap native cohorts and unchanged security limits.

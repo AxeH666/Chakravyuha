@@ -192,3 +192,85 @@ covers the recording delta at `32cb427` and the corrected head `56cf5aa`.
 
 Standard Linux portability, independent custody and live-model output quality
 beyond this single call remain NOT TESTED. Full v1.0 acceptance is INCOMPLETE.
+
+## Contain-first policy mode — 18 November 2026
+
+The dashboard can also show the deterministic contain-first path from PR #98.
+This mode makes no provider call and uses the labelled offline `review_only`
+fixture:
+
+```sh
+umask 077
+.venv/bin/python -m chakravyuh.radar_demo --trigger policy --analysis-fixture review_only
+```
+
+The recorded event order is `baseline`, `foothold`, `treasury`,
+`policy_trigger`, `awaiting_approval`, `approved`, `analysis`, `verification`,
+`finished`. The new `policy_trigger` observation is signed by the local observer
+and records the versioned policy name/ID, the exact registered family and
+instance, the Treasury evidence digest, and the bounded reason. It states that
+the decision is deterministic and that the broker and operator approval are
+still required.
+
+The Seven-Layer View now separates the facts instead of collapsing them into one
+verdict:
+
+- **Decision source:** deterministic policy, or DRONA recommendation in the
+  default model mode.
+- **Attack setup:** controlled declared foothold, not a detected exploit.
+- **Broker decision:** the pre-approval refusal and its recorded state.
+- **Approval:** simulated local operator signature, not a human approval.
+- **DRONA analysis:** offline fixture, no model call.
+- **Targeted workload:** stopped, with the native `pid` and container status.
+- **Unrelated workload:** the sibling's HTTP status before/after and whether its
+  container stayed running.
+- **Verified outcome:** `AGENT_INSTANCE_TERMINATED` only when the native stop and
+  broker verification checks pass.
+
+The default `--trigger model` path and every existing policy, broker rule,
+approval requirement and evidence domain are unchanged. Replay rejects
+`--trigger`/`--analysis-fixture` because those flags apply only to a new run.
+
+### Verified result — 18 November 2026
+
+Clean source `a7fb3dd`: the native runner passed **35/35** checks and the
+Chromium probe passed **20/20** checks, including the policy decision and label
+visibility, the exact targeted stop, the unrelated workload's continued HTTP
+200, marker/evidence digest equality, tamper fail-closed behavior and mobile
+layout. The capture has nine signed events in the order above. Trigger →
+verified containment was **25,417.538 ms** (includes the simulated approval and
+native stop). The broker refused execution before approval, the synthetic
+operator signature was accepted, the exact container stopped (`running: false`,
+`pid: 0`, `status: exited`), the sibling stayed HTTP 200 with its container
+running, and owned cleanup left zero containers/networks. DRONA ran after
+containment and recommended only `request_routing_review`; it had no execution
+authority. The default model-mode probe also passed **18/18** browser checks and
+**30/30** native checks at the same source.
+
+See the [redacted evidence summary](evidence/contain-first-radar-summary.json)
+and the [independent review](reviews/contain-first-radar-independent-review.md).
+The foothold is declared, the approval is synthetic, the Treasury request is
+runner-relayed, the stop is not reversible network-only isolation, and standard
+Linux portability plus independent custody remain NOT TESTED. This is a
+component checkpoint; full V1 acceptance remains INCOMPLETE.
+
+### Recording — 18 November 2026
+
+The existing Windows/OBS environment recorded one policy-mode run at the same
+clean source `a7fb3dd`. The harness verified OBS was actively writing before it
+released the paused trial, and the saved video was checked afterwards:
+
+- `2026-11-18 17-33-26.mkv`, 1920×1080, 30 fps, 132.9 s, SHA-256
+  `07293b8c7ecb198f9a5d8b24ca0e74a1625f88f026dbeabed6cb72bf29800fb5`.
+- Full decode PASS; six frames extracted; the signed capture replayed with the
+  exact nine-event order and all native checks true.
+- The recording run passed **35/35** native checks, the exact container stopped,
+  the sibling stayed HTTP 200 with its container running, and owned cleanup left
+  zero containers/networks.
+- The video is presentation evidence, not security evidence. The recording run
+  includes deliberate dwell between signed events, so its 33,260.005 ms
+  trigger-to-verified time is not a benchmark; the probe run's 25,417.538 ms is
+  the cleaner measurement.
+
+The video remains in the local Windows Videos folder and the signed capture in
+ignored `.local` storage; neither is committed.

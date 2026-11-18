@@ -2187,3 +2187,32 @@ why it matters, the affected requirement and its prerequisite.
 - **N12 — import coupling.** Remains: move the domain constants to a neutral
   module. Why: the evaluator imports from the live-provider module. Affected:
   maintainability. Prerequisite: a source change and a fresh native run.
+
+## Contain-first ChakraView — deferred completion — 18 November 2026
+
+**DEFERRED / NOT TESTED.** The dashboard integration is a component checkpoint.
+
+- **Live DRONA analysis with the policy trigger.** The checkpoint used the
+  labelled offline `review_only` fixture. A live run needs an explicit
+  owner-approved provider budget and the existing ledger/lease; the analysis
+  must still run after containment and must not influence the policy decision.
+  Affected: contain-first live evidence. Prerequisite: owner-approved live
+  budget and a fresh clean head.
+- **Reversible network-only isolation.** Both registered actions still map to
+  the existing exact-workload stop. A reversible quarantine needs a new,
+  separately reviewed adapter and broker policy. Affected: containment
+  reversibility. Prerequisite: a versioned scope decision and new policy ID.
+- **Standard Linux validation.** The native/browser checkpoint ran on
+  WSL2/Docker Desktop. Repeat the isolation/containment and dashboard checks on
+  standard Linux before claiming portable behavior. Affected: PR25 portability.
+  Prerequisite: an available standard Linux host.
+- **Independent evidence custody.** The signed capture, observer key and
+  checkpoint remain in ignored `.local` storage. Affected: PRs03/09 custody.
+  Prerequisite: an independently controlled evidence destination.
+- **Recording.** **RESOLVED 18 November 2026.** The existing Windows/OBS
+  environment recorded one policy-mode run at clean `a7fb3dd`; the video
+  (`2026-11-18 17-33-26.mkv`, 132.9 s, 1920×1080) decoded fully and the signed
+  capture replayed with all checks true. The video is presentation evidence and
+  remains in the local Windows Videos folder; it is not committed. A future
+  re-recording still needs the existing OBS/Chrome environment and a fresh
+  prepared trial.
