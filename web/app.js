@@ -171,11 +171,11 @@ function radarPanel(){
   const radar=view.radar,p=panel('Juice Shop · live threat radar',radar.run_state.toUpperCase());
   p.append(pill(radar.mode,radar.mode==='LIVE_CAPTURE'?'observed':'synthetic'),note(radar.warning),
     el('p','','Automatic evidence refresh every 2 seconds. Markers are observations; outer-lane markers record review and approval. No layer traversal is inferred.'));
-  const event=stage=>[...radar.events].reverse().find(e=>e.stage===stage);
+  const lastEvent=stage=>[...radar.events].reverse().find(e=>e.stage===stage);
   const accepted=e=>!!e&&['observed','approved','verified'].includes(e.outcome);
-  const policyEvent=event('policy_trigger'),analysisEvent=event('analysis');
-  const footholdEvent=event('foothold'),brokerEvent=event('awaiting_approval');
-  const approvalEvent=event('approved'),verificationEvent=event('verification');
+  const policyEvent=lastEvent('policy_trigger'),analysisEvent=lastEvent('analysis');
+  const footholdEvent=lastEvent('foothold'),brokerEvent=lastEvent('awaiting_approval');
+  const approvalEvent=lastEvent('approved'),verificationEvent=lastEvent('verification');
   const policy=policyEvent?.facts,analysis=analysisEvent?.facts;
   const verification=verificationEvent?.facts;
   const stopped=verification?.stopped,sibling=verification?.sibling_container_after;
