@@ -171,23 +171,26 @@ function radarPanel(){
   const radar=view.radar,p=panel('Juice Shop · live threat radar',radar.run_state.toUpperCase());
   p.append(pill(radar.mode,radar.mode==='LIVE_CAPTURE'?'observed':'synthetic'),note(radar.warning),
     el('p','','Automatic evidence refresh every 2 seconds. Markers are observations; outer-lane markers record review and approval. No layer traversal is inferred.'));
-  const analysis=radar.events.find(e=>e.stage==='analysis')?.facts;
-  const policy=radar.events.find(e=>e.stage==='policy_trigger')?.facts;
-  const broker=[...radar.events].reverse().find(e=>e.stage==='awaiting_approval');
-  const approval=radar.events.find(e=>e.stage==='approved');
-  const verification=[...radar.events].reverse().find(e=>e.stage==='verification')?.facts;
+  const event=stage=>[...radar.events].reverse().find(e=>e.stage===stage);
+  const accepted=e=>!!e&&['observed','approved','verified'].includes(e.outcome);
+  const policyEvent=event('policy_trigger'),analysisEvent=event('analysis');
+  const footholdEvent=event('foothold'),brokerEvent=event('awaiting_approval');
+  const approvalEvent=event('approved'),verificationEvent=event('verification');
+  const policy=policyEvent?.facts,analysis=analysisEvent?.facts;
+  const verification=verificationEvent?.facts;
   const stopped=verification?.stopped,sibling=verification?.sibling_container_after;
+  const verified=verificationEvent?.outcome==='verified';
   p.append(dataList({
-    'Decision source':policy?'Deterministic policy · '+policy.policy.policy:'DRONA recommendation',
-    'Attack setup':'Controlled declared foothold (not a detected exploit)',
+    'Decision source':accepted(policyEvent)?'Deterministic policy · '+policy.policy.policy:accepted(analysisEvent)?'DRONA recommendation':'Not recorded',
+    'Attack setup':footholdEvent?'Controlled declared foothold (not a detected exploit)':'Not recorded',
     'Threat state':radar.threat?radar.threat.phase+' · '+radar.threat.state:'No declared foothold recorded',
-    'DRONA analysis':analysis?.analysis.mode==='LIVE_PROVIDER'?'Live provider (receipt checked)':'Offline fixture (no model call)',
-    'DRONA recommendation':analysis?.analysis.recommendations?.map(r=>r.action).join(', ')||'Not recorded',
-    'Broker decision':broker?broker.kind+' · '+broker.outcome:'Not recorded',
-    'Approval':approval?'Simulated operator signature (local synthetic key)':'No accepted approval recorded',
-    'Targeted workload':stopped?(stopped.running===false?'Stopped · pid '+stopped.pid+' · '+stopped.status:'Not stopped'):'Not verified',
-    'Unrelated workload':verification?`HTTP ${verification.sibling_before?.status??'Unknown'} → ${verification.sibling_after?.status??'Unknown'} · container ${sibling?.running===true?'running':sibling?.status??'unknown'}`:'Not recorded',
-    'Verified outcome':verification?.outcome||'Not verified'}));
+    'DRONA analysis':!analysisEvent?'Not recorded':analysisEvent.outcome==='unknown'?'Unverified; text withheld':view.analysis_mode==='LIVE_PROVIDER'?'Live provider (receipt checked)':view.analysis_mode==='OFFLINE_FIXTURE'?'Offline fixture (no model call)':'Not recorded',
+    'DRONA recommendation':accepted(analysisEvent)?(analysis.analysis.recommendations?.map(r=>r.action).join(', ')||'None recorded'):'Not recorded',
+    'Broker decision':brokerEvent?brokerEvent.kind+' · '+brokerEvent.outcome:'Not recorded',
+    'Approval':approvalEvent?.outcome==='approved'?'Simulated operator signature (local synthetic key)':'No accepted approval recorded',
+    'Targeted workload':verified&&stopped?(stopped.running===false?'Stopped · pid '+stopped.pid+' · '+stopped.status:'Not stopped'):'Not verified',
+    'Unrelated workload':verified?`HTTP ${verification.sibling_before?.status??'Unknown'} → ${verification.sibling_after?.status??'Unknown'} · container ${sibling?.running===true?'running':sibling?.status??'unknown'}`:'Not recorded',
+    'Verified outcome':verified?verification.outcome:'Not verified'}));
   const track=el('div','radar-track');
   for(const [index,event] of radar.events.entries()){
     const row=button(`${index+1}. ${event.kind} · ${event.outcome}`,()=>{radarSelection=event.evidence_id;render();$('#radar-detail')?.focus();},'radar-event '+safeState(event.outcome));

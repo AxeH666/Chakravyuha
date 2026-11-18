@@ -73,15 +73,20 @@ def projection(stage, row):
                     ('policy', 'policy_id', 'policy_version', 'action',
                      'qualifies', 'reason', 'family', 'instance',
                      'treasury_evidence_id', 'foothold_evidence_sha256')},
+            checks=decision.get('checks') or {},
             target=target,
             decision_source='deterministic policy (no model recommendation)',
             authority='proposal only; broker validation and operator approval still required')
+        checks = decision.get('checks') or {}
         if not (decision.get('qualifies') is True
                 and decision.get('policy_id') == contain_first.TRIGGER_ID
+                and decision.get('policy_version') == contain_first.TRIGGER['version']
                 and decision.get('action') == 'quarantine_instance'
                 and decision.get('family') == target.get('family')
                 and decision.get('instance') == target.get('instance')
-                and decision.get('treasury_evidence_id') == row.get('treasury_evidence_id')):
+                and decision.get('treasury_evidence_id') == row.get('treasury_evidence_id')
+                and decision.get('foothold_evidence_sha256') == row.get('foothold_evidence_sha256')
+                and checks and all(value is True for value in checks.values())):
             state = 'unknown'
     elif stage == 'analysis':
         from chakravyuh.exhibition_live import OBSERVATION_DOMAIN
@@ -206,6 +211,8 @@ class RadarJournal:
             v=envelope['value']; title,state,layers=STAGES[v['stage']]
             if v['stage']=='analysis' and v['facts']['analysis'].get('mode')=='LIVE_PROVIDER':
                 title='DRONA live provider analysis' if live_analysis_verified(v['facts']['analysis']) else 'DRONA live analysis unavailable or unverified'
+            if v['stage']=='policy_trigger' and v['state']!='observed':
+                title='Deterministic trigger not accepted · evidence mismatch'
             events.append(dict(evidence_id=digest(envelope),source='radar',kind=title,stage=v['stage'],
                                outcome=v['state'],status=None,recorded_ns=v['recorded_ns'],layers=layers,
                                trial=v['trial'],facts=v['facts'],integrity='Local observer signature and chain verified'))

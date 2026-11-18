@@ -94,23 +94,37 @@ class RadarTests(unittest.TestCase):
         decision=dict(policy=contain_first.TRIGGER['name'],policy_id=contain_first.TRIGGER_ID,
                       policy_version=contain_first.TRIGGER['version'],action='quarantine_instance',
                       qualifies=True,reason='verified target-bound native compromise',
+                      checks={'target_registered':True,'treasury_signature_verified':True},
                       family=family,instance=instance,treasury_evidence_id=evidence,
                       foothold_evidence_sha256='f'*64)
         row=dict(policy=decision,target=dict(family=family,instance=instance),
                  treasury_evidence_id=evidence,foothold_evidence_sha256='f'*64)
         self.assertEqual(projection('policy_trigger',row)[0],'observed')
         for change in ({'policy_id':'0'*64},{'action':'revoke_family'},{'qualifies':False},
-                       {'instance':'d'*64},{'family':'b'*32}):
+                       {'instance':'d'*64},{'family':'b'*32},
+                       {'policy_version':contain_first.TRIGGER['version']+1},
+                       {'foothold_evidence_sha256':'0'*64},
+                       {'checks':{'target_registered':False}},
+                       {'checks':{}}):
             with self.subTest(change=change):
                 changed=dict(row,policy=dict(decision,**change))
                 self.assertEqual(projection('policy_trigger',changed)[0],'unknown')
         changed=dict(row,treasury_evidence_id='0'*64)
+        self.assertEqual(projection('policy_trigger',changed)[0],'unknown')
+        changed=dict(row,foothold_evidence_sha256='0'*64)
         self.assertEqual(projection('policy_trigger',changed)[0],'unknown')
         self.journal.observe('policy_trigger',row)
         view=self.journal.view()
         self.assertEqual(view['timeline'][-1]['stage'],'policy_trigger')
         self.assertEqual(view['timeline'][-1]['facts']['decision_source'],
                          'deterministic policy (no model recommendation)')
+        self.assertEqual(view['timeline'][-1]['kind'],
+                         'Deterministic trigger qualified · exact workload')
+        self.journal.observe('policy_trigger',dict(row,policy=dict(decision,instance='d'*64)))
+        view=self.journal.view()
+        self.assertEqual(view['timeline'][-1]['outcome'],'unknown')
+        self.assertEqual(view['timeline'][-1]['kind'],
+                         'Deterministic trigger not accepted · evidence mismatch')
 
     def test_signed_originals_preserve_large_integer_bytes(self):
         key=Ed25519PrivateKey.generate()

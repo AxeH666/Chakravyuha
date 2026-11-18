@@ -60,6 +60,10 @@ def run(trigger='model', analysis_fixture='containment'):
                 page.goto(metadata['endpoint']);page.locator('#access-token').fill(token);page.locator('#connect-form button').click()
                 expect(page.locator('#connection')).to_have_text('Authenticated · viewer',timeout=40000)
                 check('starts_live_without_invented_threats',page.locator('.threat-marker').count()==0 and 'LIVE_CAPTURE' in page.locator('main').inner_text())
+                fresh=page.locator('main').inner_text()
+                check('fresh_view_does_not_assert_unrecorded_facts',
+                      all(t not in fresh for t in ['Deterministic policy','DRONA recommendation','Offline fixture','Stopped · pid','AGENT_INSTANCE_TERMINATED'])
+                      and 'Not recorded' in fresh and 'Not verified' in fresh)
                 child.stdin.write('\n');child.stdin.flush()
                 # Keep the prompt and full private runner report; no blanket retries.
                 deadline=time.monotonic()+600;seen=set()
