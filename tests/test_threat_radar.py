@@ -82,10 +82,49 @@ class RadarTests(unittest.TestCase):
     def test_reported_success_without_native_stop_does_not_show_contained(self):
         row=dict(checks={'native':True},success=True,result=dict(runtime_stopped=True,guard_quarantined=True),
                  broker_state='verified',outcome='AGENT_INSTANCE_TERMINATED',stopped=dict(running=False,pid=0,status='exited',restart_policy='no'),
-                 sibling_before={},sibling_after={},compromised_family_after={},authority_after_stop={})
+                 sibling_before={},sibling_after={},sibling_container_after=dict(running=True,status='running'),
+                 compromised_family_after={},authority_after_stop={})
         self.assertEqual(projection('verification',row)[0],'verified')
         for change in ({'success':False},{'stopped':dict(row['stopped'],running=True)}, {'checks':{'native':False}}, {'broker_state':'executing'}):
             with self.subTest(change=change):self.assertEqual(projection('verification',dict(row,**change))[0],'unknown')
+
+    def test_policy_trigger_is_recorded_and_tampering_is_unknown(self):
+        from chakravyuh import contain_first
+        family='a'*32;instance='c'*64;evidence='e'*64
+        decision=dict(policy=contain_first.TRIGGER['name'],policy_id=contain_first.TRIGGER_ID,
+                      policy_version=contain_first.TRIGGER['version'],action='quarantine_instance',
+                      qualifies=True,reason='verified target-bound native compromise',
+                      checks={'target_registered':True,'treasury_signature_verified':True},
+                      family=family,instance=instance,treasury_evidence_id=evidence,
+                      foothold_evidence_sha256='f'*64)
+        row=dict(policy=decision,target=dict(family=family,instance=instance),
+                 treasury_evidence_id=evidence,foothold_evidence_sha256='f'*64)
+        self.assertEqual(projection('policy_trigger',row)[0],'observed')
+        for change in ({'policy_id':'0'*64},{'action':'revoke_family'},{'qualifies':False},
+                       {'instance':'d'*64},{'family':'b'*32},
+                       {'policy_version':contain_first.TRIGGER['version']+1},
+                       {'foothold_evidence_sha256':'0'*64},
+                       {'checks':{'target_registered':False}},
+                       {'checks':{}}):
+            with self.subTest(change=change):
+                changed=dict(row,policy=dict(decision,**change))
+                self.assertEqual(projection('policy_trigger',changed)[0],'unknown')
+        changed=dict(row,treasury_evidence_id='0'*64)
+        self.assertEqual(projection('policy_trigger',changed)[0],'unknown')
+        changed=dict(row,foothold_evidence_sha256='0'*64)
+        self.assertEqual(projection('policy_trigger',changed)[0],'unknown')
+        self.journal.observe('policy_trigger',row)
+        view=self.journal.view()
+        self.assertEqual(view['timeline'][-1]['stage'],'policy_trigger')
+        self.assertEqual(view['timeline'][-1]['facts']['decision_source'],
+                         'deterministic policy (no model recommendation)')
+        self.assertEqual(view['timeline'][-1]['kind'],
+                         'Deterministic trigger qualified · exact workload')
+        self.journal.observe('policy_trigger',dict(row,policy=dict(decision,instance='d'*64)))
+        view=self.journal.view()
+        self.assertEqual(view['timeline'][-1]['outcome'],'unknown')
+        self.assertEqual(view['timeline'][-1]['kind'],
+                         'Deterministic trigger not accepted · evidence mismatch')
 
     def test_signed_originals_preserve_large_integer_bytes(self):
         key=Ed25519PrivateKey.generate()

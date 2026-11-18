@@ -171,13 +171,26 @@ function radarPanel(){
   const radar=view.radar,p=panel('Juice Shop · live threat radar',radar.run_state.toUpperCase());
   p.append(pill(radar.mode,radar.mode==='LIVE_CAPTURE'?'observed':'synthetic'),note(radar.warning),
     el('p','','Automatic evidence refresh every 2 seconds. Markers are observations; outer-lane markers record review and approval. No layer traversal is inferred.'));
-  const analysis=radar.events.find(e=>e.stage==='analysis')?.facts;
-  const broker=[...radar.events].reverse().find(e=>['awaiting_approval','approved','verification'].includes(e.stage));
-  p.append(dataList({'Threat state':radar.threat?radar.threat.phase+' · '+radar.threat.state:'No declared foothold recorded',
-    'DRONA recommendation':analysis?.analysis.recommendations?.map(r=>r.action).join(', ')||'Not recorded',
-    'Broker decision':broker?broker.kind+' · '+broker.outcome:'Not recorded',
-    'Approval':radar.events.some(e=>e.stage==='approved')?'Synthetic operator signature accepted':'No accepted approval recorded',
-    'Verified outcome':radar.threat?.state==='verified'?radar.threat.outcome:'Not verified'}));
+  const lastEvent=stage=>[...radar.events].reverse().find(e=>e.stage===stage);
+  const accepted=e=>!!e&&['observed','approved','verified'].includes(e.outcome);
+  const policyEvent=lastEvent('policy_trigger'),analysisEvent=lastEvent('analysis');
+  const footholdEvent=lastEvent('foothold'),brokerEvent=lastEvent('awaiting_approval');
+  const approvalEvent=lastEvent('approved'),verificationEvent=lastEvent('verification');
+  const policy=policyEvent?.facts,analysis=analysisEvent?.facts;
+  const verification=verificationEvent?.facts;
+  const stopped=verification?.stopped,sibling=verification?.sibling_container_after;
+  const verified=verificationEvent?.outcome==='verified';
+  p.append(dataList({
+    'Decision source':accepted(policyEvent)?'Deterministic policy · '+policy.policy.policy:accepted(analysisEvent)?'DRONA recommendation':'Not recorded',
+    'Attack setup':footholdEvent?'Controlled declared foothold (not a detected exploit)':'Not recorded',
+    'Threat state':radar.threat?radar.threat.phase+' · '+radar.threat.state:'No declared foothold recorded',
+    'DRONA analysis':!analysisEvent?'Not recorded':analysisEvent.outcome==='unknown'?'Unverified; text withheld':view.analysis_mode==='LIVE_PROVIDER'?'Live provider (receipt checked)':view.analysis_mode==='OFFLINE_FIXTURE'?'Offline fixture (no model call)':'Not recorded',
+    'DRONA recommendation':accepted(analysisEvent)?(analysis.analysis.recommendations?.map(r=>r.action).join(', ')||'None recorded'):'Not recorded',
+    'Broker decision':brokerEvent?brokerEvent.kind+' · '+brokerEvent.outcome:'Not recorded',
+    'Approval':approvalEvent?.outcome==='approved'?'Simulated operator signature (local synthetic key)':'No accepted approval recorded',
+    'Targeted workload':verified&&stopped?(stopped.running===false?'Stopped · pid '+stopped.pid+' · '+stopped.status:'Not stopped'):'Not verified',
+    'Unrelated workload':verified?`HTTP ${verification.sibling_before?.status??'Unknown'} → ${verification.sibling_after?.status??'Unknown'} · container ${sibling?.running===true?'running':sibling?.status??'unknown'}`:'Not recorded',
+    'Verified outcome':verified?verification.outcome:'Not verified'}));
   const track=el('div','radar-track');
   for(const [index,event] of radar.events.entries()){
     const row=button(`${index+1}. ${event.kind} · ${event.outcome}`,()=>{radarSelection=event.evidence_id;render();$('#radar-detail')?.focus();},'radar-event '+safeState(event.outcome));

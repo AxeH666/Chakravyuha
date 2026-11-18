@@ -24,6 +24,7 @@ STAGES = {
     'baseline': ('Guarded Juice Shop ready', 'observed', [4]),
     'foothold': ('Declared foothold · egress checked', 'blocked', [2]),
     'treasury': ('Signed Treasury observation · runner relay', 'observed', [1]),
+    'policy_trigger': ('Deterministic trigger qualified · exact workload', 'observed', []),
     'analysis': ('DRONA reviewed evidence · offline fixture', 'observed', []),
     'awaiting_approval': ('Broker refused execution before approval', 'blocked', []),
     'approved': ('Synthetic operator signature accepted', 'approved', []),
@@ -63,6 +64,30 @@ def projection(stage, row):
         key.verify(bytes.fromhex(row['envelope']['signature']), EVENT_DOMAIN + canonical(row['envelope']['value']))
         facts = dict(treasury=row['treasury'], envelope=row['envelope'], source_key=row['public_key'],
                      source_integrity='Treasury signature verified at capture', transport='runner-relayed')
+    elif stage == 'policy_trigger':
+        from chakravyuh import contain_first
+        decision = row['policy']
+        target = row['target']
+        facts = dict(
+            policy={key: decision.get(key) for key in
+                    ('policy', 'policy_id', 'policy_version', 'action',
+                     'qualifies', 'reason', 'family', 'instance',
+                     'treasury_evidence_id', 'foothold_evidence_sha256')},
+            checks=decision.get('checks') or {},
+            target=target,
+            decision_source='deterministic policy (no model recommendation)',
+            authority='proposal only; broker validation and operator approval still required')
+        checks = decision.get('checks') or {}
+        if not (decision.get('qualifies') is True
+                and decision.get('policy_id') == contain_first.TRIGGER_ID
+                and decision.get('policy_version') == contain_first.TRIGGER['version']
+                and decision.get('action') == 'quarantine_instance'
+                and decision.get('family') == target.get('family')
+                and decision.get('instance') == target.get('instance')
+                and decision.get('treasury_evidence_id') == row.get('treasury_evidence_id')
+                and decision.get('foothold_evidence_sha256') == row.get('foothold_evidence_sha256')
+                and checks and all(value is True for value in checks.values())):
+            state = 'unknown'
     elif stage == 'analysis':
         from chakravyuh.exhibition_live import OBSERVATION_DOMAIN
         foothold=row['observations'][1]['envelope']
@@ -103,6 +128,7 @@ def projection(stage, row):
         facts=dict(checks=row['checks'], result=row['result'], broker_state=row['broker_state'],
                    outcome=row['outcome'], stopped={k:row['stopped'][k] for k in ('running','pid','status','restart_policy')},
                    sibling_before=row['sibling_before'], sibling_after=row['sibling_after'],
+                   sibling_container_after={k:row['sibling_container_after'][k] for k in ('running','status')},
                    protected_after=row['compromised_family_after'], authority=row['authority_after_stop'])
         if 'journal' in row: facts.update(journal=row['journal'],source_key=row['public_key'])
         if not (row['success'] is True and all(row['checks'].values())
@@ -185,6 +211,8 @@ class RadarJournal:
             v=envelope['value']; title,state,layers=STAGES[v['stage']]
             if v['stage']=='analysis' and v['facts']['analysis'].get('mode')=='LIVE_PROVIDER':
                 title='DRONA live provider analysis' if live_analysis_verified(v['facts']['analysis']) else 'DRONA live analysis unavailable or unverified'
+            if v['stage']=='policy_trigger' and v['state']!='observed':
+                title='Deterministic trigger not accepted · evidence mismatch'
             events.append(dict(evidence_id=digest(envelope),source='radar',kind=title,stage=v['stage'],
                                outcome=v['state'],status=None,recorded_ns=v['recorded_ns'],layers=layers,
                                trial=v['trial'],facts=v['facts'],integrity='Local observer signature and chain verified'))

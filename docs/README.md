@@ -59,7 +59,7 @@
 | `docs/image-source-qualification.md` | Serial committed-source cold builds, checkout-mode/cache regressions and source/image comparison limits |
 | `docs/evidence-format.md` | Actual producer/validator contract and limitations; update with schema changes |
 | `docs/reviews/` | Self-review and independent-review provenance; identify tested commit and scope accurately |
-| `tools/independent_review.py` | Assembles and dispatches independent PR reviews with DeepSeek V4.1 Flash 1017 (Fireworks) per PA-04; requests retained under ignored `.local/review-requests/` |
+| `tools/independent_review.py` | Assembles and dispatches independent PR reviews with DeepSeek V4.1 Flash 1017 via OpenRouter per PA-09; requests retained under ignored `.local/review-requests/` |
 | `tools/edge_case_debug.py` | DeepSeek V4.1 Flash 1017 edge-case/concurrency/security-failure analysis requests; requests retained under ignored `.local/debug-requests/` |
 | `contracts/acceptance-v1.json` | Machine-readable locked inventory/thresholds; reviewed changes only, never test results |
 
@@ -164,6 +164,12 @@ the same repository account.
 - [Contain-first trigger summary](evidence/contain-first-trigger-summary.json): one native checkpoint at `0c5173d` with the labelled offline review-only fixture; the deterministic trigger qualified, the broker refused before approval, the synthetic operator approved, the exact container stopped, the sibling stayed HTTP 200, and DRONA recommended review only after containment. Component PASS; V1 INCOMPLETE.
 
 - [Contain-first trigger independent review](reviews/contain-first-trigger-independent-review.md): BLOCKED at `7ba3235` only on the check denominator and a missing review record, with no blocking security or correctness defect; PASS at `f06075b` after the docs-only corrections, with N1–N12 deferred in `Future Work.md`.
+
+- [Contain-first ChakraView summary](evidence/contain-first-radar-summary.json): native policy-triggered runs at `c722815` with the labelled offline review-only fixture; the signed `policy_trigger` event, broker refusal, simulated approval, exact targeted stop, unrelated workload's continued HTTP 200 and post-containment review-only analysis are shown in ChakraView. Native 35/35, browser 21/21; component PASS; V1 INCOMPLETE.
+
+- [Contain-first ChakraView independent review](reviews/contain-first-radar-independent-review.md): independent review of the dashboard integration at the final pushed head; see the record for the verdict, findings and exact reviewed commit.
+
+- [Contain-first ChakraView initial independent review](reviews/contain-first-radar-initial-independent-review.md): BLOCKED at `78aad9e` on the missing review record and a claim-integrity defect in the summary panel; the final-head review records the correction and re-verification.
 
 - `desktop-port-helper-headroom.md`: measured startup correction for two temporary
   validation helpers, retained failed runs, three actual bootstraps, distinct

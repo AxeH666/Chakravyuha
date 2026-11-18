@@ -2349,3 +2349,32 @@ includes the synthetic approval and native stop; it is not a pure
 detection-to-containment latency. Standard Linux portability and independent
 custody remain NOT TESTED. The pre-existing adversarial V1 plan-binding test
 failure is unchanged and unrelated.
+
+## Contain-first decision in ChakraView — 18 November 2026
+
+**BOUNDED COMPONENT CHECKPOINT; V1 INCOMPLETE.** The dashboard shows the
+PR #98 deterministic policy decision, but this is not production automatic
+containment. The trigger only proposes `quarantine_instance` for the exact
+registered instance; the existing broker and a separate operator signature
+remain mandatory. The native and browser checkpoint used the labelled offline
+`review_only` fixture, not a live provider call. The operator approval is a
+local synthetic key, the foothold is a declared controlled probe, and the
+Treasury request is runner-relayed.
+
+The measured 15,847.243 ms is from the Treasury request start to verified
+containment and includes the simulated approval and native stop; it is not a
+pure detection-to-containment latency. Reversible network-only isolation is not
+available for this workload: both registered actions use the existing
+exact-workload stop, and the broker still revokes the compromised family as part
+of the registered action. The dashboard is read-only and cannot approve or
+execute. Standard Linux portability and independent custody remain NOT TESTED.
+The pre-existing adversarial V1 plan-binding test failure is unchanged and
+unrelated.
+
+The Windows/OBS recording completed and verified (195.2 s, 1920×1080, full
+decode PASS, signed capture replayed with all checks true). The video is
+presentation evidence, not security evidence, and is not committed. The
+recording run's 34,397.333 ms trigger-to-verified time includes deliberate
+presentation dwell and is not a benchmark. An earlier recording attempt at the
+fixed head correctly failed `all_source_inputs_unchanged`; it is retained
+privately and is not presented as evidence.

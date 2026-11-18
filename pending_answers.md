@@ -731,3 +731,19 @@ calls were authorized or made for this experiment; the labelled offline
 `review_only` fixture is used. Reversible network-only isolation is not
 available for this workload, so the existing exact-workload stop is used and
 documented. No new owner input is required to complete this component.
+
+## Contain-first ChakraView integration — 18 November 2026
+
+**Owner request:** connect the actual attack, broker decision, approval,
+containment and verification events to ChakraView; show the targeted container
+stopped and the unrelated application continued; label simulated approval,
+controlled attack setup and offline DRONA; run tests and verify; record if the
+existing environment is available; request independent review before merge.
+
+**Decision:** this does not change a locked security boundary or add an AI
+agent. The dashboard remains read-only; the broker, operator approval, evidence
+domains and native verification are unchanged. The demonstration uses the
+labelled offline `review_only` fixture, so no paid model call is authorized or
+made. The existing Windows/OBS recording environment was checked and used only
+if it completed and the video verified. No new owner input is required to
+complete this component.

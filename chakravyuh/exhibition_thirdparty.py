@@ -582,6 +582,13 @@ def run(trials=1, *, observer=None, live_root=None, trigger="model",
                 if selected["state"] != "awaiting_approval":
                     raise runtime.RuntimeFailure(
                         "policy request is not awaiting operator approval")
+                emit("policy_trigger", {
+                    "trial": trial, "policy": policy_decision,
+                    "target": {"family": family,
+                               "instance": record["container_id"]},
+                    "treasury_evidence_id": evidence_id,
+                    "foothold_evidence_sha256":
+                        policy_decision["foothold_evidence_sha256"]})
                 # Capture any live target evidence before containment so the
                 # later analysis sees the compromise, not the revoked state.
                 capture_target()
