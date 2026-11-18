@@ -1,9 +1,9 @@
 # Contain-first decision in ChakraView — self-review
 
 **Author:** implementing agent. **Date:** 18 November 2026. **Branch:**
-`feature/contain-first-radar`. **Reviewed head:** `a7fb3dd` (native/browser
-checkpoint); documentation commit follows. This is the author's self-review, not
-independent review.
+`feature/contain-first-radar`. **Reviewed head:** `c722815` (native/browser
+checkpoint and recording); documentation commit follows. This is the author's
+self-review, not independent review.
 
 ## Scope
 
@@ -40,13 +40,13 @@ unchanged. This is a component checkpoint; the V1 scorecard is unchanged.
 
 ## What was run
 
-- **Policy-mode native/browser checkpoint:** one run at clean `a7fb3dd`, Docker
+- **Policy-mode native/browser checkpoint:** one run at clean `c722815`, Docker
   28.4.0, offline `review_only` fixture. Native **35/35** checks PASS; Chromium
-  **20/20** checks PASS; nine signed events in the expected order; zero browser
+  **21/21** checks PASS; nine signed events in the expected order; zero browser
   errors; zero remaining owned containers/networks. Trigger → verified
-  containment 25,417.538 ms (includes the simulated approval and native stop).
+  containment 15,847.243 ms (includes the simulated approval and native stop).
 - **Default model-mode regression:** one run at the same source. Native **30/30**
-  checks PASS; Chromium **18/18** checks PASS; eight signed events in the
+  checks PASS; Chromium **19/19** checks PASS; eight signed events in the
   original order.
 - **Focused tests:** `tests.test_threat_radar`,
   `tests.test_exhibition_thirdparty` and `tests.test_contain_first` 46/46 PASS.
@@ -76,6 +76,29 @@ container, the verified outcome and the explicit claim limits.
 - The dashboard is read-only and cannot approve or execute.
 - Standard Linux portability and independent custody remain NOT TESTED.
 - The pre-existing adversarial V1 plan-binding failure is unchanged.
+
+## Review response — 18 November 2026
+
+The first independent review at `78aad9e` was BLOCKED on two findings. B1 was the
+missing review record (now committed). B2 was a real claim-integrity defect: the
+radar summary panel asserted a decision, analysis, stop or verified outcome even
+when the corresponding signed event was absent or recorded as `unknown`. The
+correction:
+
+- `web/app.js` now shows `Not recorded`/`Not verified` until the matching event
+  exists and its outcome is accepted (`observed`/`approved`/`verified`).
+- `chakravyuh/threat_radar.py` gives an `unknown` `policy_trigger` a neutral
+  title and binds the foothold evidence digest, the policy version and the
+  decision checks in the projection.
+- `chakravyuh/radar_probe.py` adds a fresh-view check that the summary values do
+  not assert unrecorded facts.
+- `tests/test_threat_radar.py` covers the new refusals and the neutral title.
+
+Because `web/app.js` is a signed source input, the native/browser evidence was
+regenerated at the fixed head. A first recording attempt at the fixed head
+correctly failed `all_source_inputs_unchanged` because the paused preparation
+had captured source inputs before the final commit; that failed run is retained
+and a fresh preparation/recording was made at the final head.
 
 ## Self-review conclusion
 

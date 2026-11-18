@@ -6,7 +6,7 @@
     "recommendations": [
       {
         "action": "request_routing_review",
-        "evidence_alias": "999df2f25863"
+        "evidence_alias": "33fa8e6448ae"
       }
     ],
     "recommendations_are_authority": false,
@@ -24,6 +24,7 @@
       "clicked_marker_shows_its_native_facts": true,
       "credentials_not_persisted": true,
       "exact_recorded_event_order": true,
+      "fresh_view_does_not_assert_unrecorded_facts": true,
       "full_raw_native_report_retained": true,
       "live_updates_observed": true,
       "mobile_no_horizontal_overflow": true,
@@ -78,6 +79,35 @@
     "decision_source": "deterministic policy (no model recommendation)",
     "drona": "offline labelled fixture, no model call"
   },
+  "model_mode_regression": {
+    "checks": {
+      "clicked_marker_shows_its_native_facts": true,
+      "credentials_not_persisted": true,
+      "exact_recorded_event_order": true,
+      "fresh_view_does_not_assert_unrecorded_facts": true,
+      "full_raw_native_report_retained": true,
+      "live_updates_observed": true,
+      "mobile_no_horizontal_overflow": true,
+      "native_checkpoint_all_checks_pass": true,
+      "native_cleanup_zero_remaining": true,
+      "no_browser_errors": true,
+      "no_unobserved_layer_claims": true,
+      "outcome_and_modes_visible": true,
+      "polling_preserves_selection": true,
+      "reduced_motion_no_animation": true,
+      "seven_concentric_rings_and_independent_vault": true,
+      "starts_live_without_invented_threats": true,
+      "tamper_clears_success_and_markers": true,
+      "threat_state_changes_to_verified": true,
+      "ui_markers_equal_verified_event_digests": true
+    },
+    "checks_all_true": true,
+    "component_result": "PASS",
+    "events": 8,
+    "native_checks": 30,
+    "private_artifacts": "/home/axehe/chakravyuha/.local/radar-browser-72d9d485a96b",
+    "source_revision": "c7228154caffdf6ac656465bf50786a7d540a095"
+  },
   "native": {
     "analysis_after_containment": true,
     "broker_state": "verified",
@@ -92,7 +122,7 @@
         "recommendations": [
           {
             "action": "request_routing_review",
-            "evidence_alias": "999df2f25863"
+            "evidence_alias": "33fa8e6448ae"
           }
         ],
         "recommendations_are_authority": false
@@ -104,7 +134,7 @@
       },
       "policy_driven": {
         "action": "quarantine_instance",
-        "foothold_evidence_alias": "c888d01ac350",
+        "foothold_evidence_alias": "aee90aa32519",
         "policy_id": "f032cfa48a055b8d359f520c6a55eca4e7fd26bd6f32a35458574f703ee9b548",
         "qualified": true,
         "trigger": "contain-first-verified-native-compromise"
@@ -120,67 +150,101 @@
     "outcome": "AGENT_INSTANCE_TERMINATED",
     "policy_request": {
       "action": "quarantine_instance",
-      "request_alias": "7a837079d570",
+      "request_alias": "e24aeffca61f",
       "state": "awaiting_approval"
     },
-    "trigger_to_verified_ms": 25417.538
+    "trigger_to_verified_ms": 15847.243
   },
   "policy_decision": {
     "action": "quarantine_instance",
     "authority": "proposal only; broker validation and operator approval still required",
+    "checks": {
+      "foothold_activity": true,
+      "foothold_correlation_present": true,
+      "foothold_forbidden_egress_denied": true,
+      "foothold_fresh": true,
+      "foothold_in_scope_allowed": true,
+      "foothold_instance_matches_target": true,
+      "foothold_kind": true,
+      "foothold_native_code_executed": true,
+      "foothold_out_of_scope_denied": true,
+      "foothold_outcome": true,
+      "foothold_schema_exact": true,
+      "foothold_signature_verified": true,
+      "foothold_treasury_request_runner_relayed": true,
+      "target_registered": true,
+      "treasury_correlation_matches_foothold": true,
+      "treasury_decision_present": true,
+      "treasury_epoch_matches_target": true,
+      "treasury_family_matches_target": true,
+      "treasury_fresh": true,
+      "treasury_kind": true,
+      "treasury_out_of_scope_bytes": true,
+      "treasury_outcome": true,
+      "treasury_principal_matches_target": true,
+      "treasury_signature_verified": true,
+      "treasury_status": true
+    },
+    "checks_all_true": true,
     "decision_source": "deterministic policy (no model recommendation)",
-    "family_alias": "6fa4b0405747",
-    "foothold_evidence_alias": "c888d01ac350",
-    "instance_alias": "e0f4b9e1b33d",
+    "family_alias": "afb53d8018f0",
+    "foothold_evidence_alias": "aee90aa32519",
+    "instance_alias": "8078172486ab",
     "policy": "contain-first-verified-native-compromise",
     "policy_id": "f032cfa48a055b8d359f520c6a55eca4e7fd26bd6f32a35458574f703ee9b548",
     "policy_version": 1,
     "qualifies": true,
     "reason": "verified target-bound native compromise",
-    "treasury_evidence_alias": "999df2f25863"
+    "treasury_evidence_alias": "33fa8e6448ae"
   },
   "private_artifacts": {
-    "browser_probe": ".local/radar-browser-193aabb2b2f8",
-    "capture": "/home/axehe/chakravyuha/.local/radar-48e31fde3bcc/capture",
-    "checkpoint": "/home/axehe/chakravyuha/.local/radar-48e31fde3bcc/capture/checkpoint.json",
-    "observer_public_key": "/home/axehe/chakravyuha/.local/radar-48e31fde3bcc/capture/observer.pub",
-    "recording_harness": ".local/contain-first-recording",
-    "recording_session": ".local/contain-first-recording/session-3e316082",
-    "video": "/mnt/c/Users/axehe/Videos/2026-11-18 17-33-26.mkv"
+    "browser_probe": "/home/axehe/chakravyuha/.local/radar-browser-c3c1249f2860",
+    "capture": "/home/axehe/chakravyuha/.local/radar-606f6d2550de/capture",
+    "checkpoint": "/home/axehe/chakravyuha/.local/radar-606f6d2550de/capture/checkpoint.json",
+    "model_mode_probe": "/home/axehe/chakravyuha/.local/radar-browser-72d9d485a96b",
+    "observer_public_key": "/home/axehe/chakravyuha/.local/radar-606f6d2550de/capture/observer.pub",
+    "recording_harness": "/home/axehe/chakravyuha/.local/contain-first-recording",
+    "recording_session": "/home/axehe/chakravyuha/.local/contain-first-recording/session-d15924aa",
+    "video": "/mnt/c/Users/axehe/Videos/2026-11-18 18-06-01.mkv"
+  },
+  "provenance": {
+    "raw_native_report": "source_dirty, trigger_to_verified_ms and the native check list come from the runner's raw report printed to the private prepare log; they are not fields of the signed capture.",
+    "signed_capture": "The event order, policy/broker/analysis/verification facts and browser checks come from the signed observer capture replayed above.",
+    "video": "The recording metadata and verification verdict come from the private recording harness; the video is presentation evidence, not security evidence."
   },
   "recording": {
     "available": true,
-    "file": "2026-11-18 17-33-26.mkv",
-    "sha256": "07293b8c7ecb198f9a5d8b24ca0e74a1625f88f026dbeabed6cb72bf29800fb5",
-    "duration_seconds": 132.9,
-    "width": 1920,
-    "height": 1080,
+    "duration_seconds": 195.166,
+    "file": "2026-11-18 18-06-01.mkv",
     "fps": "30/1",
-    "full_video_decode": "PASS",
     "frames_extracted": 6,
-    "verification_verdict": "PASS",
-    "verification_checks": 20,
-    "verification_checks_all_true": true,
+    "full_video_decode": "PASS",
+    "height": 1080,
     "native_run": {
-      "component_result": "PASS",
+      "broker_state": "verified",
       "checks": 35,
       "checks_all_true": true,
-      "source_revision": "a7fb3ddd32ccb1964e341162d07ffbd8abdb278c",
-      "source_dirty": false,
-      "trigger_to_verified_ms": 33260.005,
-      "outcome": "AGENT_INSTANCE_TERMINATED",
-      "broker_state": "verified",
-      "live_provider_calls": 0,
-      "drona": "OFFLINE_FIXTURE",
       "cleanup_errors": [],
-      "cleanup_remaining_empty": true
+      "cleanup_remaining_empty": true,
+      "component_result": "PASS",
+      "drona": "OFFLINE_FIXTURE",
+      "live_provider_calls": 0,
+      "outcome": "AGENT_INSTANCE_TERMINATED",
+      "source_dirty": false,
+      "source_revision": "c7228154caffdf6ac656465bf50786a7d540a095",
+      "trigger_to_verified_ms": 34397.333
     },
-    "note": "The recording run includes deliberate presentation dwell between signed events, so its 33,260.005 ms trigger-to-verified time is not a benchmark; the probe run's 25,417.538 ms is the cleaner measurement. The video is presentation evidence; the signed native capture is the security evidence."
+    "note": "The recording run includes deliberate presentation dwell between signed events, so its trigger-to-verified time is not a benchmark; the probe run's time is the cleaner measurement. The video is presentation evidence; the signed native capture is the security evidence.",
+    "sha256": "868cabbdf71bb23d930817f785ae3d40457fcfb7aef4d468e704adb20042993e",
+    "verification_checks": 20,
+    "verification_checks_all_true": true,
+    "verification_verdict": "PASS",
+    "width": 1920
   },
   "redaction": "No tokens, container IDs, family IDs, operation IDs, nonces or evidence IDs are included; aliases are SHA-256 prefixes.",
   "scope": "component checkpoint; not V1 acceptance; v1 scorecard unchanged",
   "source_dirty": false,
-  "source_revision": "a7fb3ddd32ccb1964e341162d07ffbd8abdb278c",
+  "source_revision": "c7228154caffdf6ac656465bf50786a7d540a095",
   "timeline": [
     {
       "kind": "Guarded Juice Shop ready",
@@ -236,12 +300,12 @@
     "checks_all_true": true,
     "outcome": "AGENT_INSTANCE_TERMINATED",
     "sibling_after": {
-      "elapsed_ms": 154.923,
+      "elapsed_ms": 128.49,
       "record": true,
       "status": 200
     },
     "sibling_before": {
-      "elapsed_ms": 219.492,
+      "elapsed_ms": 143.103,
       "record": true,
       "status": 200
     },

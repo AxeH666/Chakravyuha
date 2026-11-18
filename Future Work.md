@@ -2210,9 +2210,10 @@ why it matters, the affected requirement and its prerequisite.
   checkpoint remain in ignored `.local` storage. Affected: PRs03/09 custody.
   Prerequisite: an independently controlled evidence destination.
 - **Recording.** **RESOLVED 18 November 2026.** The existing Windows/OBS
-  environment recorded one policy-mode run at clean `a7fb3dd`; the video
-  (`2026-11-18 17-33-26.mkv`, 132.9 s, 1920×1080) decoded fully and the signed
-  capture replayed with all checks true. The video is presentation evidence and
-  remains in the local Windows Videos folder; it is not committed. A future
-  re-recording still needs the existing OBS/Chrome environment and a fresh
-  prepared trial.
+  environment recorded one policy-mode run at clean `c722815`; the video
+  (`2026-11-18 18-06-01.mkv`, 195.2 s, 1920×1080) decoded fully and the signed
+  capture replayed with all checks true. An earlier attempt correctly failed
+  `all_source_inputs_unchanged` and is retained privately. The video is
+  presentation evidence and remains in the local Windows Videos folder; it is
+  not committed. A future re-recording still needs the existing OBS/Chrome
+  environment and a fresh prepared trial.

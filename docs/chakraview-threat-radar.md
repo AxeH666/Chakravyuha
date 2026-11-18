@@ -67,7 +67,9 @@ execution or event-ingestion endpoint is added to ChakraView.
 
 ## Evidence and limits
 
-The runner signs a bounded observation chain at eight measured boundaries. Its
+The runner signs a bounded observation chain at eight measured boundaries in the
+default model mode, and nine in the policy mode (the extra `policy_trigger`
+stage). Its
 Treasury event and broker journal signatures are checked before recording those
 stages and retained inside the signed observations. Native facts are attributed
 to the local runner observer, not recast as independently signed Docker receipts.
@@ -218,7 +220,8 @@ verdict:
 - **Decision source:** deterministic policy, or DRONA recommendation in the
   default model mode.
 - **Attack setup:** controlled declared foothold, not a detected exploit.
-- **Broker decision:** the pre-approval refusal and its recorded state.
+- **Broker decision:** the pre-approval refusal stage and its `blocked` outcome;
+  the exact `awaiting_approval` state is in the signed event detail.
 - **Approval:** simulated local operator signature, not a human approval.
 - **DRONA analysis:** offline fixture, no model call.
 - **Targeted workload:** stopped, with the native `pid` and container status.
@@ -233,19 +236,20 @@ approval requirement and evidence domain are unchanged. Replay rejects
 
 ### Verified result — 18 November 2026
 
-Clean source `a7fb3dd`: the native runner passed **35/35** checks and the
-Chromium probe passed **20/20** checks, including the policy decision and label
-visibility, the exact targeted stop, the unrelated workload's continued HTTP
-200, marker/evidence digest equality, tamper fail-closed behavior and mobile
-layout. The capture has nine signed events in the order above. Trigger →
-verified containment was **25,417.538 ms** (includes the simulated approval and
-native stop). The broker refused execution before approval, the synthetic
-operator signature was accepted, the exact container stopped (`running: false`,
-`pid: 0`, `status: exited`), the sibling stayed HTTP 200 with its container
-running, and owned cleanup left zero containers/networks. DRONA ran after
-containment and recommended only `request_routing_review`; it had no execution
-authority. The default model-mode probe also passed **18/18** browser checks and
-**30/30** native checks at the same source.
+Clean source `c722815`: the native runner passed **35/35** checks and the
+Chromium probe passed **21/21** checks, including the policy decision and label
+visibility, the fresh-view refusal to assert unrecorded facts, the exact
+targeted stop, the unrelated workload's continued HTTP 200, marker/evidence
+digest equality, tamper fail-closed behavior and mobile layout. The capture has
+nine signed events in the order above. Trigger → verified containment was
+**15,847.243 ms** (includes the simulated approval and native stop). The broker
+refused execution before approval, the synthetic operator signature was
+accepted, the exact container stopped (`running: false`, `pid: 0`,
+`status: exited`), the sibling stayed HTTP 200 with its container running, and
+owned cleanup left zero containers/networks. DRONA ran after containment and
+recommended only `request_routing_review`; it had no execution authority. The
+default model-mode probe also passed **19/19** browser checks and **30/30**
+native checks at the same source.
 
 See the [redacted evidence summary](evidence/contain-first-radar-summary.json)
 and the [independent review](reviews/contain-first-radar-independent-review.md).
@@ -257,20 +261,23 @@ component checkpoint; full V1 acceptance remains INCOMPLETE.
 ### Recording — 18 November 2026
 
 The existing Windows/OBS environment recorded one policy-mode run at the same
-clean source `a7fb3dd`. The harness verified OBS was actively writing before it
+clean source `c722815`. The harness verified OBS was actively writing before it
 released the paused trial, and the saved video was checked afterwards:
 
-- `2026-11-18 17-33-26.mkv`, 1920×1080, 30 fps, 132.9 s, SHA-256
-  `07293b8c7ecb198f9a5d8b24ca0e74a1625f88f026dbeabed6cb72bf29800fb5`.
+- `2026-11-18 18-06-01.mkv`, 1920×1080, 30 fps, 195.2 s, SHA-256
+  `868cabbdf71bb23d930817f785ae3d40457fcfb7aef4d468e704adb20042993e`.
 - Full decode PASS; six frames extracted; the signed capture replayed with the
   exact nine-event order and all native checks true.
 - The recording run passed **35/35** native checks, the exact container stopped,
   the sibling stayed HTTP 200 with its container running, and owned cleanup left
   zero containers/networks.
 - The video is presentation evidence, not security evidence. The recording run
-  includes deliberate dwell between signed events, so its 33,260.005 ms
-  trigger-to-verified time is not a benchmark; the probe run's 25,417.538 ms is
+  includes deliberate dwell between signed events, so its 34,397.333 ms
+  trigger-to-verified time is not a benchmark; the probe run's 15,847.243 ms is
   the cleaner measurement.
 
 The video remains in the local Windows Videos folder and the signed capture in
-ignored `.local` storage; neither is committed.
+ignored `.local` storage; neither is committed. An earlier recording attempt at
+the fixed head correctly failed `all_source_inputs_unchanged` because the paused
+preparation had captured source inputs before the final commit; that failed run
+is retained privately and is not presented as evidence.

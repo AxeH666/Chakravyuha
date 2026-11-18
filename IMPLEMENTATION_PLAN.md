@@ -2815,8 +2815,8 @@ workload continuity and verified outcome. No policy, broker rule, approval
 requirement, evidence domain or signed source schema changed. The default
 `--trigger model` path is unchanged.
 
-Native run at clean `a7fb3dd` (Docker 28.4.0, offline `review_only` fixture):
-**35/35** native checks PASS and **20/20** Chromium checks PASS. The capture has
+Native run at clean `c722815` (Docker 28.4.0, offline `review_only` fixture):
+**35/35** native checks PASS and **21/21** Chromium checks PASS. The capture has
 nine signed events in the order `baseline`, `foothold`, `treasury`,
 `policy_trigger`, `awaiting_approval`, `approved`, `analysis`, `verification`,
 `finished`. The deterministic trigger qualified on the exact registered
@@ -2826,18 +2826,25 @@ operator signature was accepted; the exact container stopped (`running: false`,
 container running; and owned cleanup left zero containers/networks. DRONA ran
 after containment and recommended only `request_routing_review` with
 `recommendations_are_authority: false`. Trigger → verified containment was
-25,417.538 ms (includes the simulated approval and native stop). The default
-model-mode probe also passed 18/18 browser and 30/30 native checks at the same
-source.
+15,847.243 ms (includes the simulated approval and native stop). The default
+model-mode probe also passed 19/19 browser and 30/30 native checks at the same
+source. The first independent review at `78aad9e` was BLOCKED on a missing
+review record and a claim-integrity defect in the summary panel; the panel now
+shows `Not recorded`/`Not verified` until the matching signed event exists and
+is accepted, and the projection binds the foothold digest, policy version and
+decision checks.
 
 The existing Windows/OBS environment also recorded one policy-mode run at the
 same clean source. The harness verified OBS was actively writing before it
-released the paused trial; the saved video (`2026-11-18 17-33-26.mkv`, 132.9 s,
+released the paused trial; the saved video (`2026-11-18 18-06-01.mkv`, 195.2 s,
 1920×1080, 30 fps) decoded fully, six frames were extracted, and the signed
 capture replayed with the exact nine-event order and all 35 native checks true.
-The recording run's 33,260.005 ms trigger-to-verified time includes deliberate
+The recording run's 34,397.333 ms trigger-to-verified time includes deliberate
 presentation dwell and is not a benchmark. The video is presentation evidence,
-not security evidence, and is not committed.
+not security evidence, and is not committed. An earlier recording attempt at
+the fixed head correctly failed `all_source_inputs_unchanged` because the
+paused preparation had captured source inputs before the final commit; that
+failed run is retained privately and is not presented as evidence.
 
 The foothold is declared, the approval is a local synthetic key, the Treasury
 request is runner-relayed, the stop is not reversible network-only isolation,
