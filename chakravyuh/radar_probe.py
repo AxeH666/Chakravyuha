@@ -19,14 +19,20 @@ from chakravyuh.incident_report import digest
 from chakravyuh.threat_radar import RadarJournal
 
 
-def run():
+def run(trigger='model', analysis_fixture='containment'):
+    if trigger not in ('model', 'policy'):
+        raise ValueError('unknown containment trigger')
+    if analysis_fixture not in ('containment', 'review_only'):
+        raise ValueError('unknown analysis fixture')
     os.umask(0o077)
     directory=runtime.ROOT/'.local'/('radar-browser-'+uuid.uuid4().hex[:12]);directory.mkdir(mode=0o700)
     checks={};report=dict(checks=checks,component_result='FAIL',source_revision=runtime.run('git','rev-parse','HEAD'),
-                          live_provider_calls=0,product_acceptance='INCOMPLETE')
+                          live_provider_calls=0,product_acceptance='INCOMPLETE',
+                          trigger=trigger,analysis_fixture=analysis_fixture)
     output=(directory/'server.out').open('w')
     errors_log=(directory/'server.err').open('w')
-    child=subprocess.Popen([str(runtime.ROOT/'.venv/bin/python'),'-m','chakravyuh.radar_demo'],
+    child=subprocess.Popen([str(runtime.ROOT/'.venv/bin/python'),'-m','chakravyuh.radar_demo',
+        '--trigger',trigger,'--analysis-fixture',analysis_fixture],
         stdin=subprocess.PIPE,stdout=output,stderr=errors_log,text=True)
     def check(name, value):
         checks[name]=bool(value)
@@ -66,13 +72,22 @@ def run():
                 expect(page.locator('main')).to_contain_text('VERIFIED_HISTORICAL_REPLAY',timeout=15000)
                 replay=RadarJournal.replay(capture,Path(metadata['public_key']),Path(metadata['checkpoint']))
                 events=replay.snapshot();view=replay.view();report['capture_tail']=replay.tail
-                check('exact_recorded_event_order', [e['value']['stage'] for e in events]==['baseline','foothold','treasury','analysis','awaiting_approval','approved','verification','finished'])
+                expected=(['baseline','foothold','treasury','policy_trigger','awaiting_approval','approved','analysis','verification','finished']
+                          if trigger=='policy' else
+                          ['baseline','foothold','treasury','analysis','awaiting_approval','approved','verification','finished'])
+                check('exact_recorded_event_order', [e['value']['stage'] for e in events]==expected)
                 check('ui_markers_equal_verified_event_digests',page.locator('.radar-event').evaluate_all('(nodes)=>nodes.map(n=>n.dataset.evidenceId)')==[digest(e) for e in events])
                 check('native_checkpoint_all_checks_pass',all(events[-1]['value']['facts']['checks'].values()) and events[-1]['value']['facts']['component_result']=='PASS')
                 check('native_cleanup_zero_remaining',not any(value for row in events[-1]['value']['facts']['cleanup_remaining'].values() for value in row.values()))
                 check('no_unobserved_layer_claims',page.locator('.defense-ring[data-state="unknown"]').count()==3)
                 check('threat_state_changes_to_verified',page.locator('.workload-threat').get_attribute('data-state')=='verified')
                 check('outcome_and_modes_visible',all(t in page.locator('main').inner_text() for t in ['AGENT_INSTANCE_TERMINATED','Synthetic operator signature accepted','offline','runner-relayed']))
+                if trigger=='policy':
+                    text=page.locator('main').inner_text()
+                    check('policy_decision_and_labels_visible',all(t in text for t in
+                        ['Deterministic policy','Controlled declared foothold','Simulated operator signature','Offline fixture']))
+                    check('target_stopped_and_unrelated_continued_visible',all(t in text for t in
+                        ['Stopped · pid 0 · exited','HTTP 200 → 200','container running']))
                 page.locator('.threat-marker').first.click()
                 expect(page.locator('#radar-detail')).to_contain_text(digest(events[0]))
                 check('clicked_marker_shows_its_native_facts','readonly_rootfs' in page.locator('#radar-detail pre').inner_text())
@@ -122,4 +137,10 @@ def run():
     return int(report['component_result']!='PASS')
 
 
-if __name__=='__main__':raise SystemExit(run())
+if __name__=='__main__':
+    import argparse
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--trigger',choices=('model','policy'),default='model')
+    parser.add_argument('--analysis-fixture',choices=('containment','review_only'),default='containment')
+    args=parser.parse_args()
+    raise SystemExit(run(args.trigger,args.analysis_fixture))

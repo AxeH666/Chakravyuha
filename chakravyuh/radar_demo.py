@@ -47,8 +47,18 @@ def main():
     parser.add_argument('--replay',type=Path,help='Read an existing capture; no Docker or model calls')
     parser.add_argument('--public-key',type=Path)
     parser.add_argument('--checkpoint',type=Path,help='Owner-pinned signed tail; retain separately for rollback detection')
+    parser.add_argument('--trigger',choices=('model','policy'),default='model',
+                        help='model: DRONA recommendation drives the request; '
+                             'policy: deterministic contain-first trigger proposes, '
+                             'DRONA investigates after containment')
+    parser.add_argument('--analysis-fixture',choices=('containment','review_only'),
+                        default='containment',
+                        help='labelled offline fixture; review_only reproduces a '
+                             'review-only recommendation without a provider call')
     args=parser.parse_args()
     if args.replay and args.live_root:parser.error('Replay cannot make a live call')
+    if args.replay and (args.trigger!='model' or args.analysis_fixture!='containment'):
+        parser.error('Replay uses the recorded capture; trigger/fixture flags apply to a new run')
     if bool(args.replay) != bool(args.public_key and args.checkpoint):
         parser.error('Replay requires --replay, --public-key and --checkpoint together')
     directory=runtime.ROOT/'.local'/('radar-'+uuid.uuid4().hex[:12]);directory.mkdir(mode=0o700)
@@ -66,7 +76,8 @@ def main():
         if not args.replay:
             if not args.start: input('Connect to ChakraView, then press Enter here to run Juice Shop: ')
             from chakravyuh.exhibition_thirdparty import run
-            code=run(1,observer=journal.observe,live_root=args.live_root)
+            code=run(1,observer=journal.observe,live_root=args.live_root,
+                     trigger=args.trigger,analysis_fixture=args.analysis_fixture)
             print('Native run exit: '+str(code)+'; evidence is now historical. Ctrl-C closes ChakraView.',flush=True)
         while True: time.sleep(1)
     except (KeyboardInterrupt,EOFError):
