@@ -10,7 +10,7 @@ const screens = {
   'incident-reports': ['Incident Reports','Inspect and export signed historical observations. Missing evidence remains UNKNOWN.']
 };
 const layerNames = ['Poisoned Treasury','Escape Barrier','Pressure Shield','Trap Chamber','Hall of Mirrors','Rotating Gates','Silent Watchman'];
-let refreshEpoch = 0, radarSelection = null, radarLastHead = null, radarChanged = false, autoRefreshing = false;
+let refreshEpoch = 0, lastSuccessEpoch = 0, radarSelection = null, radarLastHead = null, radarChanged = false, autoRefreshing = false;
 let token = '', role = 'viewer', incident = '', view = null, actions = [], busy = false;
 let previousRoutes = null, rotationCount = 0, animateRotation = false, approvalRequest = null, resetAttempted = false;
 function el(tag, cls='', text=null) { const n=document.createElement(tag);if(cls)n.className=cls;if(text!==null)n.textContent=String(text);return n; }
@@ -63,11 +63,11 @@ async function refresh(automatic=false) {
     if(previousRoutes!==null && routes && routes!==previousRoutes){rotationCount++;animateRotation=true;}
     const nextHead=next.radar?.events.at(-1)?.evidence_id||null;
     radarChanged=nextHead!==radarLastHead;radarLastHead=nextHead;
-    previousRoutes=routes;view=next;actions=result.actions;
+    previousRoutes=routes;view=next;actions=result.actions;lastSuccessEpoch=epoch;
     $('#snapshot-label').textContent='Snapshot · '+timestamp(view.observed_at_ns);
     setConnected(true);
   } catch(error) {
-    if(epoch!==refreshEpoch)return;view=null;actions=[];previousRoutes=null;$('#snapshot-label').textContent='Source unavailable — no current claim';
+    if(epoch<lastSuccessEpoch)return;view=null;actions=[];previousRoutes=null;$('#snapshot-label').textContent='Source unavailable — no current claim';
     notice(error.name==='AbortError'?'Request timed out. Authorized work may still be running; reconcile before retrying.':error.message);
     setConnected(false);
   } finally {if(epoch===refreshEpoch){busy=false;$('#refresh').disabled=!token;if(!automatic||view?.radar)render();}}
@@ -295,5 +295,5 @@ $('#connect-form').addEventListener('submit',async event=>{event.preventDefault(
 $('#disconnect').addEventListener('click',()=>clearSession('Disconnected. The token was removed from this tab’s memory.'));
 $('#refresh').addEventListener('click',()=>refresh());$('#incident').addEventListener('change',event=>{incident=event.target.value;previousRoutes=null;resetAttempted=false;refresh();});
 $('#cancel-approval').addEventListener('click',()=>$('#approval-dialog').close());$('#approval-form').addEventListener('submit',async event=>{event.preventDefault();let approval;try{approval=$('#approval-json').value;JSON.parse(approval);}catch{notice('Approval JSON is invalid.');return;}$('#approval-json').value='';$('#approval-dialog').close();await operate('approve',approvalRequest,{approval});});
-setInterval(async()=>{if(!token||busy||autoRefreshing||!view?.radar)return;autoRefreshing=true;try{await refresh(true);}finally{autoRefreshing=false;}},2000);
+setInterval(async()=>{if(!token||busy||autoRefreshing)return;autoRefreshing=true;try{await refresh(true);}finally{autoRefreshing=false;}},2000);
 window.addEventListener('hashchange',render);setConnected(false);render();
