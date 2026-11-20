@@ -285,6 +285,7 @@ def run(trials=1, *, observer=None, live_root=None, trigger="model",
     }
     fixtures, broker, service, manifest, world = [], None, None, None, None
     sampler = None
+    started_ns = time.monotonic_ns()
     live = None
     try:
         report["source_revision"] = runtime.run("git", "rev-parse", "HEAD")
@@ -346,6 +347,9 @@ def run(trials=1, *, observer=None, live_root=None, trigger="model",
             pki=state / "pki", port=0, operator_port=0)
         service.treasury = Treasury(service, source, events)
         verifier = RevocationVerifier(manifest, registry, {})
+
+        report["timing"] = {"boot_ms": round(
+            (time.monotonic_ns() - started_ns) / 1e6, 3)}
 
         for trial in range(trials):
             row = {"trial": trial, "success": False}
@@ -758,6 +762,8 @@ def run(trials=1, *, observer=None, live_root=None, trigger="model",
                     tail_target_ns=REHEARSAL_TAIL_NS,
                     min_requests=REHEARSAL_MIN_REQUESTS,
                     max_p95_ns=REHEARSAL_MAX_P95_NS)
+                row["rehearsal"]["incident_ms"] = round(
+                    (row["action_finished_ns"] - row["action_started_ns"]) / 1e6, 3)
                 report["rehearsal"] = row["rehearsal"]
             rehearsal = row.get("rehearsal") or {}
 
@@ -905,6 +911,7 @@ def run(trials=1, *, observer=None, live_root=None, trigger="model",
         report["private_traceback"] = traceback.format_exc()
     finally:
         errors = []
+        cleanup_started = time.monotonic_ns()
         if sampler is not None:
             try:
                 sampler.stop()
@@ -984,6 +991,8 @@ def run(trials=1, *, observer=None, live_root=None, trigger="model",
         report["checks"]["owned_fixtures_cleaned"] = not errors and not any(
             value for row in report["cleanup_remaining"].values() for value in row.values())
         report["checks"]["source_revision_recorded"] = bool(report["source_revision"])
+        report.setdefault("timing", {})["cleanup_ms"] = round(
+            (time.monotonic_ns() - cleanup_started) / 1e6, 3)
     report["component_result"] = "PASS" if (
         "error_type" not in report and report["checks"].get("all_trials_succeeded")
         and all(report["checks"].values())) else "FAIL"

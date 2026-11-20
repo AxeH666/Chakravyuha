@@ -368,10 +368,13 @@ class CommittedEvidenceTests(unittest.TestCase):
         V3 extends the same sibling (`runtime/adv_business.py`) with a guarded
         profile switch. Later reviewed PRs also changed
         `chakravyuh/credential_inventory.py` (R4 retirement and DRONA cohort
-        history) and `chakravyuh/business_lab.py` (third-party Compose overlay
-        ordering and readiness). The retained V2 artifact must keep binding its
-        recorded source, so those declared files are checked against the
-        recorded revision and every other input is additionally required to
+        history), `chakravyuh/business_lab.py` (third-party Compose overlay
+        ordering and readiness) and `runtime/authorization_server.py` (the
+        demonstration-release rehearsal keeps an idle downstream connection for
+        five seconds instead of one; connection liveness only, no admission,
+        budget or authorization change). The retained V2 artifact must keep
+        binding its recorded source, so those declared files are checked against
+        the recorded revision and every other input is additionally required to
         match the working tree. This mirrors the V1 precedent for
         later-extended files.
         """
@@ -381,7 +384,8 @@ class CommittedEvidenceTests(unittest.TestCase):
         revision = value["source_revision"]
         extended_by_later = {"runtime/adv_business.py", ".dockerignore",
                              "chakravyuh/credential_inventory.py",
-                             "chakravyuh/business_lab.py"}
+                             "chakravyuh/business_lab.py",
+                             "runtime/authorization_server.py"}
         for relative, digest in value["source_inputs"].items():
             blob = subprocess.run(["git", "-C", str(ROOT), "show", f"{revision}:{relative}"],
                                   capture_output=True, check=True).stdout

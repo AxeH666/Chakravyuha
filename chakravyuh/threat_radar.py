@@ -375,6 +375,7 @@ def projection(stage, row):
                                      for name in ('running', 'status')},
             protected_after=row.get('compromised_family_after'),
             authority=row.get('authority_after_stop'), binding=binding,
+            rehearsal=row.get('rehearsal'),
             analysis_status=(row.get('analysis') or {}).get('mode')
             if isinstance(row.get('analysis'), dict) else 'unavailable')
         if isinstance(entries, list) and entries:
