@@ -122,6 +122,16 @@ def run(trigger='model', analysis_fixture='containment'):
                 check('vault_and_remote_cards_present',
                       page.locator('#proof-VAULT-001').count()==1
                       and page.locator('#proof-REMOTE-001').count()==1)
+                l1=page.locator('#proof-L1-TREASURY-001').inner_text()
+                check('proof_card_provenance_visible',
+                      'Case L1-TREASURY-001' in l1 and 'Packaged' in l1
+                      and 'No independent evidence ID' in l1)
+                check('proof_panel_title_matches_aggregate',
+                      'cases verified (unsigned index)' in page.locator('main').inner_text())
+                remote_proof=page.locator('#proof-REMOTE-001').inner_text()
+                check('remote_outcome_facts_visible',
+                      all(t in remote_proof for t in
+                          ('before_status','after_status','process_running')))
                 check('outcomes_are_separate',
                       'Local registered instance' in page.locator('main').inner_text()
                       and 'Remote protected access' in page.locator('main').inner_text()

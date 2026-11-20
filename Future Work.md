@@ -2496,6 +2496,17 @@ The residual items do not block the demonstration package.
 
 ### AUD-16 — DEFERRED
 
+**Status at PR #105 (20 November 2026):** the viewer now shows event-time
+freshness with pending/fresh/stale/replay/failed/unknown states, keeps
+polling after a fault, renders the cleared state and cannot let a late
+success restore it. A present but unaccepted policy event shows "Unknown
+trigger provenance" instead of falling back to DRONA. Partial verification
+keeps recorded stop/continuity facts and shows the unverified reasons. The
+browser probe asserts proof-card provenance, the aggregate title, separate
+outcomes and remote observed facts. Remaining: a served browser assertion for
+the partial/failed and unknown-provenance paths, incident switching across two
+incidents, live-fresh recovery, and the L*-04 display facts.
+
 **Finding and severity:** **Low–Medium — stale/presentation state risks.** Unknown policy can fall back to DRONA attribution; partial/failed panel coverage incomplete; failed radar refresh clears view and stops auto-polling until manual refresh. Early video overlay asserts planned mode before events exist.
 
 **Affected evidence/components:** web/app.js refresh/renderRadar/setInterval; PR99 R3/R4/R7; retained initial/final reviews.
@@ -2566,7 +2577,7 @@ the viewer's incident selector is exercised with a single granted incident. A
 switch between two incidents in one session, including freshness and selection
 carry-over, is not tested. The proof record is attached as an operator-selected
 static file; generating the proof tour live inside the viewer is not
-implemented. The browser probe's twelve retained failed attempts include UI
+implemented. The browser probe's fifteen retained failed attempts include UI
 state races and setup transients; they remain hashed in
 `docs/evidence/chakraview-real-state.json` and are not removed from the
 denominator.

@@ -49,7 +49,7 @@
         "L1-02",
         "L1-03"
       ],
-      "scope": "synthetic decoy token denied while the real token read is the reachable protected control; attribution is runner-observed; L1-04 session-alias/data-class facts are package 4 cards",
+      "scope": "synthetic decoy token denied while the real token read is the reachable protected control; attribution is runner-observed; L1-04 session-alias/data-class facts are not in this record",
       "source": "exhibition",
       "source_gate_failed": [],
       "status": "verified",
