@@ -2,7 +2,7 @@
 
 **Author:** implementation agent (self-review; not independent review).
 **Date:** 20 November 2026. **PR:** #104. **Branch:** `feature/seven-layer-proof-tour`.
-**Source head reviewed:** `8dbd8c9` (source commits `ec66951`, `98ead66`, `0504ed5`, `8dbd8c9`).
+**Source head reviewed:** `e91c662` (source commits `ec66951`, `98ead66`, `0504ed5`, `8dbd8c9`, `e91c662`).
 **Base:** `main` at `ae2aa21` (PR #103 merged).
 This record and the evidence/documentation commit are packaging commits; the
 independent review of the final pushed head is recorded separately.
@@ -22,17 +22,17 @@ the two standalone checks. Coverage: L1–L7, VAULT-01, REMOTE-01, ACC-01/02.
   requirement-to-evidence map, including the partial and missing areas.
 - `docs/evidence/seven-layer-proof-tour.json`: redacted proof record from the
   three native producers, with raw-report hashes and per-case provenance.
-- `tests/test_proof_tour.py`: 20 tests for the complete match, missing source,
+- `tests/test_proof_tour.py`: 22 tests for the complete match, missing source,
   missing layer, failed effect, partial field, empty value, pressure scope,
   Vault failure, remote process kill and the separate local outcome.
 
 ## Verification performed
 
-- `tests/test_proof_tour`: 20 tests pass.
+- `tests/test_proof_tour`: 22 tests pass.
 - Focused layer modules (`test_treasury`, `test_escape_registry`,
   `test_pressure`, `test_trap_registry`, `test_router`, `test_vault_transport`,
   `test_exhibition_drona`): 91 tests pass.
-- Full regression: 991 tests, one failure, the known AUD-09 `plan_sha256`.
+- Full regression: 993 tests, one failure, the known AUD-09 `plan_sha256`.
 - Native seven-layer exhibition at `ec66951`: PASS, all seven layers effect and
   denial true, legitimate continuity, source clean, zero remaining fixtures.
 - Native Vault probe: PASS, 41/41 checks.

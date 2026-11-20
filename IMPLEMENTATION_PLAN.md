@@ -3019,7 +3019,7 @@ native producers PASS at `ec66951`; independent review requested at the final
 pushed head. V1 acceptance remains INCOMPLETE.
 
 Branch `feature/seven-layer-proof-tour` (PR #104), base `main` at `ae2aa21`
-(PR #103 merged). Source commits `ec66951`, `98ead66`, `0504ed5`, `8dbd8c9`; this documentation commit is
+(PR #103 merged). Source commits `ec66951`, `98ead66`, `0504ed5`, `8dbd8c9`, `e91c662`; this documentation commit is
 packaging-only.
 
 `chakravyuh/proof_tour.py` defines nine stable case IDs for the seven layers plus
@@ -3058,10 +3058,16 @@ absent source-summary data unknown, pins the Trap Chamber removed action and
 non-zero uid, and moves the record limits into `pack` so the committed artifact
 is exactly reproducible.
 
+A third review at `217ca7f` noted that a claimed ID can contain several clauses.
+`e91c662` names the unobserved clauses in each case note (L3-03 per-request
+preservation, L4-01 application transaction, L5-01 cross-request coherence),
+requires exact integer types, and adds the requirements/not-claimed partition
+test.
+
 The focused layer modules (`test_treasury`, `test_escape_registry`,
 `test_pressure`, `test_trap_registry`, `test_router`, `test_vault_transport`,
 `test_exhibition_drona`) pass, as does `test_proof_tour`. The full suite ran
-**991 tests with one failure**, the known AUD-09 `plan_sha256` item
+**993 tests with one failure**, the known AUD-09 `plan_sha256` item
 (owner-dispositioned to package 5).
 
 The map records the partial areas that stay outside each scoped case claim: L2
