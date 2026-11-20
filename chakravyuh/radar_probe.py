@@ -155,7 +155,8 @@ def run(trigger='model', analysis_fixture='containment'):
                 try:
                     files.replace_private(capture/'events.json',b'[]')
                     expect(page.locator('#connection')).to_have_text('Disconnected / evidence unknown',timeout=15000)
-                    page.wait_for_timeout(2400)
+                    expect(page.locator('.defense-ring[data-state="unknown"]')).to_have_count(7,timeout=15000)
+                    expect(page.locator('.threat-marker')).to_have_count(0,timeout=15000)
                     check('tamper_clears_success_and_markers',page.locator('.threat-marker').count()==0 and page.locator('.defense-ring[data-state="unknown"]').count()==7)
                 finally:files.replace_private(capture/'events.json',original)
                 expect(page.locator('#connection')).to_have_text('Authenticated · viewer',timeout=15000)
