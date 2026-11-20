@@ -143,8 +143,9 @@ class RadarTests(unittest.TestCase):
             row.pop("policy_request")
             row["decision_attribution"] = {"policy_driven": "not used in this run",
                                            "ai_driven": {"mode": "OFFLINE_FIXTURE"}}
-            row["requests"] = [{"request_id": request["request_id"], "action": action,
-                                "intent": {"instance": INSTANCE}}]
+            row["requests"] = [{"request_id": request["request_id"],
+                                "state": "awaiting_approval",
+                                "intent": {"action": action, "instance": INSTANCE}}]
         return row, broker, registry
 
     @staticmethod
@@ -215,8 +216,26 @@ class RadarTests(unittest.TestCase):
         self.assertEqual(state, 'verified')
         self.assertEqual(facts['binding']['action'], 'stop_instance')
         self.assertEqual(facts['binding']['generation'], 1)
-        wrong = dict(row, requests=[dict(row['requests'][0], action='revoke_family')])
-        self.assertEqual(projection('verification', wrong)[0], 'unknown')
+        # The runner carries the selected action only inside the intent record.
+        wrong_action = dict(row, requests=[dict(
+            row['requests'][0],
+            intent=dict(row['requests'][0]['intent'], action='revoke_family'))])
+        self.assertEqual(projection('verification', wrong_action)[0], 'unknown')
+        wrong_family = dict(row, containment_target={'family': 'b' * 32,
+                                                     'instance': INSTANCE})
+        self.assertEqual(projection('verification', wrong_family)[0], 'unknown')
+
+    def test_generation_change_between_dispatch_and_verification_is_unknown(self):
+        row, broker, _ = self.capture()
+        changed = [dict(value, detail=dict(value['detail'], epoch=2))
+                   if value['state'] == 'verified' else value
+                   for value in (entry['value'] for entry in row['journal'])]
+        row['journal'] = self.rebuild(broker, changed)
+        row['result'] = changed[-1]['detail']
+        state, facts = projection('verification', row)
+        self.assertEqual(state, 'unknown')
+        self.assertIn('journal generation changed between dispatch and verification',
+                      facts['unverified_reasons'])
 
     def test_malformed_analysis_mode_is_unknown_not_a_crash(self):
         row, _, _ = self.capture()

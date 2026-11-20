@@ -277,6 +277,24 @@ class ContainFirstBrokerTests(unittest.TestCase):
         self.assertEqual(result["result"]["outcome"], "AGENT_INSTANCE_TERMINATED")
         self.assertEqual(self.supervisor.executed, [INSTANCE])
 
+    def test_verified_detail_keeps_the_dispatch_epoch(self):
+        request = self.broker.propose({"action": "quarantine_instance",
+                                       "family": FAMILY, "instance": INSTANCE,
+                                       "evidence_id": self.evidence()})
+        self.approve(request)
+        verify = self.broker.verify_revocation
+
+        def advance(family):
+            result = verify(family)
+            self.broker._targets[FAMILY]["epoch"] = 2
+            return result
+
+        self.broker.verify_revocation = advance
+        result = self.broker.execute(request["request_id"])
+        self.assertEqual(result["state"], "verified")
+        self.assertEqual(result["result"]["epoch"], 1)
+        self.assertEqual(self.broker._targets[FAMILY]["epoch"], 2)
+
     def test_policy_proposal_cannot_name_another_instance(self):
         proposal = {"action": "quarantine_instance", "family": FAMILY,
                     "instance": OTHER_INSTANCE, "evidence_id": self.evidence()}

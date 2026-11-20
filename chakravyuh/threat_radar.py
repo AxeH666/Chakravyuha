@@ -157,7 +157,8 @@ def _journal_binding(row, entries):
             continue
         if instance is None:
             instance = (candidate.get('intent') or {}).get('instance')
-        expected_action = expected_action or candidate.get('action')
+        expected_action = (expected_action or candidate.get('action')
+                           or (candidate.get('intent') or {}).get('action'))
     if instance is not None:
         if detail.get('instance') != instance:
             reasons.append('journal instance differs from the registered target')
