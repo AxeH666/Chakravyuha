@@ -2469,14 +2469,15 @@ remaining fixtures), Vault probe PASS 41/41, remote exhibition PASS 7/7 with
 The map records what stays outside the scoped case claims: L2
 substitute-identity refusal (registry test only), L3 full Pressure Shield (the
 case is the 128 MiB container-memory slice) and legitimate continuity (package
-2), L4 denial-versus-absence (the fixture has no network namespace, so egress is
+2), L4 denial-versus-absence (the fixture uses an isolated network namespace with `network_mode: none`, so egress is
 observed as absence) and neighboring-workload non-disturbance (not asserted), L5
 ineligible-route and display facts, L6 expired/wrong-scope/old-session denials
 (no dedicated test), L7 wrong-pin/replay/time-inconsistency, and the L*-04
 ChakraView display facts (package 4). The packager gates every layer case on the
 exhibition's own component result and six checks, so a FAIL report with intact
-layer rows cannot yield a verified case. The Vault case discloses that a
-reachable stolen internal leaf can
+layer rows cannot yield a verified case. Each case claims only the
+sub-requirement its observations support; the record lists the rest in
+`not_claimed`. The Vault case discloses that a reachable stolen internal leaf can
 repeat the exact native action within the at-most-30-second window until expiry
 or verified revocation. The remote case is an owned simulation; neutralization
 means protected access was lost, not that the remote process was killed. G14 and

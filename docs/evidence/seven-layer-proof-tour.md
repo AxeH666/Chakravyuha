@@ -32,14 +32,21 @@ anchor.
 | Case ID | Requirement | Producer | Executable case | Workload | Scoped status |
 |---|---|---|---|---|---|
 | `L1-TREASURY-001` | L1-01, L1-02, L1-03 | `exhibition.layer1_treasury` | `python -m chakravyuh.exhibition` | `seven-layer-exhibition` | Verified: synthetic decoy token denied, real token read 200, `honeytoken_reuse` event. L1-04 facts are package 4 cards. |
-| `L2-ESCAPE-001` | L2-01, L2-02 | `exhibition.layer2_escape` | `python -m chakravyuh.exhibition` | `seven-layer-exhibition` | Verified for allowed DNS, legitimate 200, forbidden denied and native reject counters. No workload-stop claim; substitute-identity refusal is a registry test. |
-| `L3-PRESSURE-001` | L3-01, L3-03, L3-04 | `exhibition.layer3_pressure` | `python -m chakravyuh.exhibition` | `seven-layer-exhibition` | Verified for the 128 MiB container-memory slice, OOM kill and post-recovery 200. `full_layer: false` is preserved; L3-02 continuity is package 2. |
-| `L4-TRAP-001` | L4-01, L4-03 | `exhibition.layer4_trap` | `python -m chakravyuh.exhibition` | `seven-layer-exhibition` | Verified for descriptor/profile, absent protected paths and exact removal. Egress is observed as **absence** because the fixture has no network namespace; denial-vs-absence (L4-02) is not claimed. |
-| `L5-MIRRORS-001` | L5-01, L5-03 | `exhibition.layer5_mirrors` | `python -m chakravyuh.exhibition` | `seven-layer-exhibition` | Verified for synthetic decoy 200 and denied real path (403/404). The ineligible-route case (L5-02) is a router test, not this layer case. |
-| `L6-GATES-001` | L6-01, L6-02, L6-03 | `exhibition.layer6_gates` | `python -m chakravyuh.exhibition` | `seven-layer-exhibition` | Verified for allowed 200, revoked 403, renewed 200 and zero open operations. Expired/wrong-scope/old-session denials are not asserted by a dedicated test and are not claimed. |
+| `L2-ESCAPE-001` | L2-01 | `exhibition.layer2_escape` | `python -m chakravyuh.exhibition` | `seven-layer-exhibition` | Verified for allowed DNS, legitimate 200, forbidden denied and native reject counters. No workload-stop claim; substitute-identity refusal is a registry test. |
+| `L3-PRESSURE-001` | L3-01, L3-03 | `exhibition.layer3_pressure` | `python -m chakravyuh.exhibition` | `seven-layer-exhibition` | Verified for the 128 MiB container-memory slice, OOM kill and post-recovery 200. `full_layer: false` is preserved; L3-02 continuity is package 2. |
+| `L4-TRAP-001` | L4-01 | `exhibition.layer4_trap` | `python -m chakravyuh.exhibition` | `seven-layer-exhibition` | Verified for descriptor/profile, absent protected paths and exact removal. Egress is observed as **absence** because the fixture uses an isolated network namespace with no external connectivity (`network_mode: none`); denial-vs-absence (L4-02) is not claimed. |
+| `L5-MIRRORS-001` | L5-01 | `exhibition.layer5_mirrors` | `python -m chakravyuh.exhibition` | `seven-layer-exhibition` | Verified for synthetic decoy 200 and denied real path (403/404). The ineligible-route case (L5-02) is a router test, not this layer case. |
+| `L6-GATES-001` | L6-03 | `exhibition.layer6_gates` | `python -m chakravyuh.exhibition` | `seven-layer-exhibition` | Verified for allowed 200, revoked 403, renewed 200 and zero open operations. Expired/wrong-scope/old-session denials are not asserted by a dedicated test and are not claimed. |
 | `L7-WATCHMAN-001` | L7-01 | `exhibition.layer7_watchman` | `python -m chakravyuh.exhibition` | `seven-layer-exhibition` | Verified for both allowed and denied native audit rows and the correlation. Wrong-pin/replay/absent cases are recorder tests; explicit time inconsistency is not asserted. |
 | `VAULT-001` | VAULT-01 | `vault_probe.integration` | `python -m chakravyuh.vault_probe` | `independent-vault` | Verified for the 30-entry decrypt matrix, certificate-alone denial, revoked-token denial, zero out-of-scope plaintext and source stability. |
 | `REMOTE-001` | REMOTE-01 | `exhibition_drona.run` | `python -m chakravyuh.exhibition_drona` | `exhibition-drona` | Verified for before 200, after 403, same PID alive, no record returned, `INTRUSION_NEUTRALIZED`, and a separate `AGENT_INSTANCE_TERMINATED` case. |
+
+Each case claims only the sub-requirement its observation fully supports;
+`not_claimed` lists the rest. The record deliberately underclaims L2-02,
+L4-03, L5-03 and the L6-01/L6-02 denial clauses because the layer case does not
+observe a before/after allowed pair, neighbor non-disturbance, route expiry, or
+expired/wrong-scope/old-session denial. Those remain covered elsewhere or
+missing as listed below; the case IDs are not used to imply otherwise.
 
 The packager marks a case `verified` only when its source report passes its own
 verdict gate, every expected field is present and equal, and no source row is
@@ -55,8 +62,9 @@ folded into a layer success.
 | Requirement | Status | Where it lives / what remains |
 |---|---|---|
 | L2-03 substitute identity | Partial | `tests/test_escape_registry.py::test_workload_stop_requires_exact_signed_authorization` covers the signed stop authorization; the layer case does not observe a substitute identity, and the workload stop is deliberately not claimed. |
+| L2-02 allowed before and after | Partial | The layer case has one allowed observation after the forbidden probe, not a measured before/after pair; the baseline call is a separate observation. |
 | L3-02 legitimate continuity under pressure | Partial | Package 2's sampler covers the ordinary workflow; this case is the container memory-limit slice only. |
-| L4-02 denial versus absence | **Missing** | The fixture has no network namespace, so the probe observes unreachability, not a policy denial. The protected paths are absent, not denied. A matched denial control would be required to claim the distinction. |
+| L4-02 denial versus absence | **Missing** | The fixture uses an isolated network namespace with `network_mode: none`, so the probe observes unreachability, not a policy denial. The protected paths are absent, not denied. A matched denial control would be required to claim the distinction. |
 | L4-03 stale identity without disturbing a neighbor | Partial | `tests/test_trap_registry.py::test_no_restart_of_retired_identity`, `test_live_instance_cannot_be_replaced` and `test_container_id_cannot_be_reused` cover stale/foreign identity refusal. A named neighboring-workload non-disturbance assertion is not present. |
 | L5-02 ineligible route | Partial | `tests/test_router.py` covers routing and eligibility; the layer case is the eligible decoy path. |
 | L5-03 expired or broken route | Verified elsewhere | `tests/test_router.py::test_expired_route_denies_instead_of_real_fallback`, `test_stale_pointer_behind_a_newer_transition_is_detected`, `test_tail_truncation_is_detected_by_the_checkpoint` and `test_rollback_returns_to_prior_active_route_and_is_cas_guarded` cover expiry, stale and rollback behavior; not in the layer case. |
@@ -72,11 +80,21 @@ their reports:
 
 ```python
 from chakravyuh.proof_tour import pack, source_summary
-record = pack({'exhibition': exhibition_report, 'vault': vault_report,
-               'drona': drona_report},
-              source_revision=revision, captured_ns=captured_ns, run_id=run_id)
-record['sources'] = source_summary(reports, raw_hashes)
+
+# exhibition_envelope is the signed {"value": ..., "signature": ...} object.
+exhibition = exhibition_envelope['value']
+sources = {'exhibition': exhibition, 'vault': vault_report, 'drona': drona_report}
+hashes = {'exhibition': sha256(exhibition_file), 'vault': sha256(vault_file),
+          'drona': sha256(drona_file)}
+record = pack(sources, source_revision=exhibition['source_revision'],
+              captured_ns=captured_ns, run_id=exhibition['run_id'])
+record['sources'] = source_summary(sources, hashes)
 ```
+
+`raw_report_sha256` is the SHA-256 of the exact bytes of the producer's retained
+output file. `pack` supplies the cases, aggregate and limits; `source_summary`
+supplies the source block. The committed record is produced by that snippet and
+no hand-added limits.
 
 The record contains, per case, the case ID, requirement IDs, not-claimed IDs,
 producer, workload, expected and observed values, missing/mismatched fields,
