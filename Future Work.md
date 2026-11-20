@@ -2555,3 +2555,24 @@ and the map must not present a layer as fully proven.
 dispositions, then rerun the affected producers and re-review the proof record.
 **Acceptance impact:** partial for the demonstration; full v1.0 remains
 INCOMPLETE.
+
+## Demonstration release v1.1 — deferred ChakraView cases — 20 November 2026
+
+**Status: DEFERRED.** The browser probe runs one incident per served viewer, so
+the viewer's incident selector is exercised with a single granted incident. A
+switch between two incidents in one session, including freshness and selection
+carry-over, is not tested. The proof record is attached as an operator-selected
+static file; generating the proof tour live inside the viewer is not
+implemented. The browser probe's twelve retained failed attempts include UI
+state races and setup transients; they remain hashed in
+`docs/evidence/chakraview-real-state.json` and are not removed from the
+denominator.
+
+**Why it matters:** ACC-05's incident-switch and live-proof clauses remain
+partial; the core freshness, stale, disconnect, recovery, failed and unknown
+states are covered.
+
+**Prerequisites:** a second granted incident in the owned fixture and a live
+proof-record producer; then extend `radar_probe` and rerun the browser evidence.
+**Acceptance impact:** partial for the demonstration; full v1.0 remains
+INCOMPLETE.

@@ -590,7 +590,7 @@ class RadarJournal:
         latest_ns=max((event['recorded_ns'] for event in events), default=None)
         now_ns=time.time_ns(); stale_after=6_000_000_000
         if latest_ns is None:
-            status='unknown'
+            status='pending' if self.live else 'unknown'
         elif view['radar']['run_state']=='failed':
             status='failed'
         elif not self.live:

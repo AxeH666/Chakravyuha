@@ -1,0 +1,149 @@
+{
+  "browser_version": "156.0.8078.4",
+  "characterization_only": false,
+  "component": "chakraview-real-state",
+  "limits": [
+    "One host, one fixture set; standard Linux is NOT TESTED.",
+    "The envelope is not owner-frozen.",
+    "The remote outcome is an owned simulation; neutralization means access lost, not process killed.",
+    "The proof cards are scoped case claims and are separate from the incident capture.",
+    "G14 and G16 remain failed and separate from this UI evidence."
+  ],
+  "model_run": {
+    "browser_version": null,
+    "checks": 26,
+    "component_result": "PASS",
+    "events": 8,
+    "failed_checks": [],
+    "native_checks": 35,
+    "result_sha256": "c07166088ef613564f512ba61c1a77565bbc5728b30638a8531727af82e46e82"
+  },
+  "note": "Browser and native evidence for the ChakraView real-state package. Raw reports and screenshots are retained privately and identified by SHA-256. Retained failed attempts are listed individually and are not removed from the denominator.",
+  "policy_run": {
+    "checks": 29,
+    "component_result": "PASS",
+    "desktop_sha256": "89534fa0af5eac51d81dcea7abecb09b412a8bb637965b44c7b53ace169d3fda",
+    "events": 9,
+    "failed_checks": [],
+    "mobile_sha256": "287602730ecea17597903b77c3953af2e31d107f030aaac99138ba55048513d3",
+    "native_checks": 40,
+    "result_sha256": "54c92a466e8bf53b915c86164c366441a7e8e6ef8095f212c8e4dabb41c90be0",
+    "selected_checks": {
+      "credentials_not_persisted": true,
+      "freshness_expires_mid_run": true,
+      "mode_banner_replay": true,
+      "nine_proof_cards_verified": true,
+      "no_browser_errors": true,
+      "outcomes_are_separate": true,
+      "recovery_restores_verified_view": true,
+      "tamper_clears_success_and_markers": true,
+      "untrusted_proof_text_is_escaped": true,
+      "vault_and_remote_cards_present": true,
+      "viewer_is_read_only": true
+    }
+  },
+  "product_acceptance": "INCOMPLETE",
+  "retained_failed_attempts": [
+    {
+      "failed_checks": [
+        "native_checkpoint_all_checks_pass"
+      ],
+      "has_traceback": true,
+      "last_error": "ValueError: native_checkpoint_all_checks_pass",
+      "run": "pr4-probe-model.json",
+      "sha256": "746ced0f85348c95f518112cb8f12e8b5374ec7c7ffc68176e3bc67408a41f00"
+    },
+    {
+      "failed_checks": [
+        "native_checkpoint_all_checks_pass"
+      ],
+      "has_traceback": true,
+      "last_error": "ValueError: native_checkpoint_all_checks_pass",
+      "run": "pr4-probe.json",
+      "sha256": "f19110194e5720c792dc759caadf12af195274120ae618cc2f04bc07ad9b99ad"
+    },
+    {
+      "failed_checks": [
+        "freshness_expires_mid_run"
+      ],
+      "has_traceback": true,
+      "last_error": "ValueError: freshness_expires_mid_run",
+      "run": "pr4-probe10.json",
+      "sha256": "417ca55ca69347f2a4989b02f9e81ff340195187f5ebbb30e450bfbdfcb109b4"
+    },
+    {
+      "failed_checks": [
+        "freshness_expires_mid_run"
+      ],
+      "has_traceback": true,
+      "last_error": "ValueError: freshness_expires_mid_run",
+      "run": "pr4-probe11.json",
+      "sha256": "1bdcda36b164f299446ed04081ab968e6229725bfe5a8224c686c0785c8b6484"
+    },
+    {
+      "failed_checks": [
+        "freshness_expires_mid_run"
+      ],
+      "has_traceback": true,
+      "last_error": "ValueError: freshness_expires_mid_run",
+      "run": "pr4-probe2.json",
+      "sha256": "54719f76c261f3ed319e601246c0f7cba2bc4f84c41fe1389efff3d2f12ad6a5"
+    },
+    {
+      "failed_checks": [
+        "tamper_clears_success_and_markers"
+      ],
+      "has_traceback": true,
+      "last_error": "ValueError: tamper_clears_success_and_markers",
+      "run": "pr4-probe3.json",
+      "sha256": "bbf1bbe6bafa5f89f144cb5e08bb6398ac9f97ed2caa3c5c4c68d0ef3707a97b"
+    },
+    {
+      "failed_checks": [
+        "tamper_clears_success_and_markers"
+      ],
+      "has_traceback": true,
+      "last_error": "ValueError: tamper_clears_success_and_markers",
+      "run": "pr4-probe4.json",
+      "sha256": "9a4795e1c8babe843caf95c88dbc313dfd16ea854ac666c19b27c7e21fad1d45"
+    },
+    {
+      "failed_checks": [],
+      "has_traceback": true,
+      "last_error": "       - unexpected value \"3\"",
+      "run": "pr4-probe5.json",
+      "sha256": "61b227e0a94f42862763979523c588868a8cd1232507d36b6e3ec9e0c54806bb"
+    },
+    {
+      "failed_checks": [],
+      "has_traceback": true,
+      "last_error": "       - unexpected value \"3\"",
+      "run": "pr4-probe6.json",
+      "sha256": "f866d12c5bf4740c0e80802f327d759e30d0476a24bd4eacd330ad81f65fc0be"
+    },
+    {
+      "failed_checks": [],
+      "has_traceback": true,
+      "last_error": "       - unexpected value \"3\"",
+      "run": "pr4-probe7.json",
+      "sha256": "a13a8acc9d6da47d633972b4d4077594cc3bfc4bc6e1b31676e43883d26474de"
+    },
+    {
+      "failed_checks": [],
+      "has_traceback": true,
+      "last_error": "  - navigating to \"https://localhost:35391/#seven-layer\", waiting until \"load\"",
+      "run": "pr4-probe8.json",
+      "sha256": "64651751a0648ad01a7eda9e2dfb21008e2169d30df2f15d76a77733680c4124"
+    },
+    {
+      "failed_checks": [
+        "native_checkpoint_all_checks_pass"
+      ],
+      "has_traceback": true,
+      "last_error": "ValueError: native_checkpoint_all_checks_pass",
+      "run": "pr4-probe9.json",
+      "sha256": "1c93416cdbdb60ef5d98e2c4b2a47c1e452a80135977b00e575eca21087b5cd8"
+    }
+  ],
+  "source_revision": "d70a22d2ef2d558b1f4c6473d68bdb7cc4faa725"
+}

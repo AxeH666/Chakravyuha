@@ -360,6 +360,11 @@ class RadarTests(unittest.TestCase):
                     projection('verification', dict(row, rehearsal=summary))[0],
                     'unknown')
 
+    def test_empty_live_journal_is_pending(self):
+        view = self.journal.view()
+        self.assertEqual(view['freshness']['status'], 'pending')
+        self.assertIsNone(view['freshness']['event_ns'])
+
     def test_freshness_uses_the_latest_signed_event_and_can_expire(self):
         self.record()
         view = self.journal.view()

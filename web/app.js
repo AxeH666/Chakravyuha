@@ -173,7 +173,7 @@ function modeBanner(){
   if(f&&!['replay','failed','unknown'].includes(status)&&f.event_ns){
     if(Date.now()*1e6-Number(f.event_ns)>Number(f.stale_after_ns))status='stale';
   }
-  const label={fresh:'LIVE · fresh signed evidence',stale:'STALE · no fresh evidence',replay:'REPLAY · verified historical capture',failed:'FAILED · run did not pass',unknown:'UNKNOWN · no signed evidence'}[status]||'UNKNOWN';
+  const label={fresh:'LIVE · fresh signed evidence',stale:'STALE · no fresh evidence',pending:'PENDING · waiting for signed evidence',replay:'REPLAY · verified historical capture',failed:'FAILED · run did not pass',unknown:'UNKNOWN · no signed evidence'}[status]||'UNKNOWN';
   const banner=el('div','mode-banner');banner.id='mode-banner';banner.dataset.mode=mode;banner.dataset.freshness=status;
   banner.append(pill(label,status==='fresh'?'observed':status==='stale'?'stale':'unknown'),
     el('small','',`Mode ${mode} · latest event ${timestamp(f?.event_ns)} · stale after ${f?Math.round(Number(f.stale_after_ns)/1e9):'?'}s`));

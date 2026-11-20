@@ -3077,3 +3077,60 @@ ineligible-route and display facts, L6 expired/wrong-scope/old-session denials,
 L7 wrong-pin/replay/time-inconsistency, and the L*-04 ChakraView display facts.
 The Vault reusable-leaf exposure is disclosed. G14 and G16 remain failed and
 separate from this tour.
+
+## Demonstration Release v1.1 — package 4: ChakraView real state — 20 November 2026
+
+**Status:** implementation complete; browser probe PASS in both trigger modes at
+`d70a22d`; full regression run; independent review requested at the final pushed
+head. V1 acceptance remains INCOMPLETE.
+
+Branch `feature/chakraview-real-state` (PR #105), base `main` at `af23547`
+(PR #104 merged). Source commits `946e5fb`, `58f2e69`, `c6edf08`, `956d210`,
+`0f2ab8a`, `8885f10`, `d70a22d`, with the intermediary probe fixes; this
+documentation commit is packaging-only.
+
+ChakraView now describes the state its evidence supports:
+
+- **Freshness.** `observed_at_ns` is the latest signed event time, not the
+  server response time. The projection carries the event timestamp, the six
+  second stale threshold and a `fresh`/`stale`/`replay`/`failed`/`unknown`
+  status; the viewer recomputes the age on every render, so a repeated old
+  snapshot expires to STALE even while the server keeps returning it.
+- **Recovery.** A failed automatic refresh now renders the cleared state, keeps
+  polling, and a late in-flight success cannot restore a cleared view. A
+  restored source recovers on the next poll.
+- **Proof cards.** The nine case IDs from the attached package-3 proof record
+  render as seven layer cards, an independent Vault card and a remote
+  neutralization card. A missing or unrecognized case shows UNKNOWN. The cards
+  keep the case scope and not-claimed IDs visible.
+- **Two outcomes.** Local registered-instance termination and remote protected
+  access are separate panels; the remote panel states that the process may still
+  be running.
+- **Read-only and escaping.** The viewer role has no approval or execution
+  control; untrusted proof text is rendered as text, and a crafted payload
+  creates no element.
+
+The browser probe runs the served local viewer on the owned fixture and checks
+the live/proof/outcome state, the mid-run freshness expiry, the replay label,
+recovery after a source fault, read-only behaviour and a crafted proof payload.
+At `d70a22d`: policy `review_only` PASS with 29 browser checks, 40 native checks
+and nine events; model `containment` PASS with 26 browser checks, 35 native
+checks and eight events; Chromium 156.0.8078.4. Twelve earlier probe attempts
+are retained privately and hashed in
+`docs/evidence/chakraview-real-state.json`; they include UI state races, two
+transient setup failures and rehearsal 503s fixed by the connection-liveness
+changes below. They are not removed from the denominator.
+
+The authorizer and business fixtures now keep a downstream connection for 5 s
+idle, 120 s age and 256 requests, and the authorizer's backend pool stays within
+its hard 2 s/30 s/64-use bounds. This is connection liveness only: TLS,
+admission, budgets, deadlines, authorization and every enforcement decision are
+unchanged. The historical V1/V2/V3 artifact sets declare
+`runtime/business_server.py` as a later-changed input; their recorded-revision
+blob checks and signatures are unchanged.
+
+Full suite: **999 tests with one failure**, the known AUD-09 `plan_sha256` item
+(owner-dispositioned to package 5). Focused additions: four freshness/status
+projection tests and three separate-outcome tests. The envelope is not
+owner-frozen, the remote outcome is an owned simulation, and G14/G16 remain
+failed and separate.
