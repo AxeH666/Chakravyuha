@@ -31,7 +31,7 @@ anchor.
 
 | Case ID | Requirement | Producer | Executable case | Workload | Scoped status |
 |---|---|---|---|---|---|
-| `L1-TREASURY-001` | L1-01, L1-02, L1-03 | `exhibition.layer1_treasury` | `python -m chakravyuh.exhibition` | `seven-layer-exhibition` | Verified: synthetic decoy token denied, real token read 200, `honeytoken_reuse` event. L1-04 facts are package 4 cards. |
+| `L1-TREASURY-001` | L1-01, L1-02, L1-03 | `exhibition.layer1_treasury` | `python -m chakravyuh.exhibition` | `seven-layer-exhibition` | Verified: synthetic decoy token denied, real token read 200, `honeytoken_reuse` event. L1-04 facts are not in this record; tracked in Future Work. |
 | `L2-ESCAPE-001` | L2-01 | `exhibition.layer2_escape` | `python -m chakravyuh.exhibition` | `seven-layer-exhibition` | Verified for allowed DNS, legitimate 200, forbidden denied and native reject counters. No workload-stop claim; substitute-identity refusal is a registry test. |
 | `L3-PRESSURE-001` | L3-01, L3-03 | `exhibition.layer3_pressure` | `python -m chakravyuh.exhibition` | `seven-layer-exhibition` | Verified for the 128 MiB container-memory slice, OOM kill and post-recovery 200. `full_layer: false` is preserved; L3-02 continuity is package 2. |
 | `L4-TRAP-001` | L4-01 | `exhibition.layer4_trap` | `python -m chakravyuh.exhibition` | `seven-layer-exhibition` | Verified for descriptor/profile, absent protected paths and exact removal. Egress is observed as **absence** because the fixture uses an isolated network namespace with no external connectivity (`network_mode: none`); denial-vs-absence (L4-02) is not claimed. |
@@ -51,7 +51,7 @@ missing as listed below; the case IDs are not used to imply otherwise.
 Where a claimed ID contains several clauses, the `requirement_note` names the
 clauses the case does not observe: L3-03 per-request preservation, L4-01
 application transaction, L5-01 cross-request coherence, and the L3-04/L4-04/
-L5-04 display facts deferred to package 4.
+L5-04 display facts are not in this record; tracked in Future Work.
 
 The packager marks a case `verified` only when its source report passes its own
 verdict gate, every expected field is present and equal, and no source row is
@@ -76,7 +76,7 @@ folded into a layer success.
 | L5-03 expired or broken route | Verified elsewhere | `tests/test_router.py::test_expired_route_denies_instead_of_real_fallback`, `test_stale_pointer_behind_a_newer_transition_is_detected`, `test_tail_truncation_is_detected_by_the_checkpoint` and `test_rollback_returns_to_prior_active_route_and_is_cas_guarded` cover expiry, stale and rollback behavior; not in the layer case. |
 | L6-01/L6-02 expired, wrong-scope, old-session denials | **Missing** | The case covers revoked-family denial and fresh-family renewal. No dedicated test asserts expired or wrong-scope credential denial, and the requirements document reuses L6-01/L6-02 for both the success and denial clauses. |
 | L7-02/L7-03 wrong pin, replay, absent, time inconsistency | Partial | `tests/test_evidence.py` covers wrong pinned key, modified records, rollback, reordered chain and missing anchor; `tests/test_exhibition_replay.py` covers tampered replay. Explicit time inconsistency is not asserted. |
-| L1-04/L4-04/L5-04/L6-04/L7-04 display facts | Partial | The producer-side facts exist in the reports; the ChakraView cards that must show aliases, world versions, event IDs and timestamps are package 4. |
+| L1-04/L4-04/L5-04/L6-04/L7-04 display facts | Partial | The producer-side facts exist in the reports; the ChakraView cards show producer, workload, observed fields and packaging time, but the proof record does not carry aliases, world versions or event IDs; remaining work. |
 | Independent Vault reusable leaf | Disclosed | A reachable stolen internal leaf can repeat the exact native action within the at-most-30-second window until expiry or verified revocation. This is accepted exposure, not a case failure. |
 
 ## Producing the proof record
