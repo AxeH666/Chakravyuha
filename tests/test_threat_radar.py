@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 from chakravyuh.evidence import canonical
 import uuid
 
@@ -358,6 +359,43 @@ class RadarTests(unittest.TestCase):
                 self.assertEqual(
                     projection('verification', dict(row, rehearsal=summary))[0],
                     'unknown')
+
+    def test_empty_live_journal_is_pending(self):
+        view = self.journal.view()
+        self.assertEqual(view['freshness']['status'], 'pending')
+        self.assertIsNone(view['freshness']['event_ns'])
+
+    def test_freshness_uses_the_latest_signed_event_and_can_expire(self):
+        self.record()
+        view = self.journal.view()
+        latest = max(event['recorded_ns'] for event in view['timeline'])
+        self.assertEqual(view['observed_at_ns'], latest)
+        self.assertEqual(view['freshness']['event_ns'], latest)
+        self.assertEqual(view['freshness']['status'], 'fresh')
+        self.assertEqual(view['mode'], 'LIVE_CAPTURE')
+        with patch('chakravyuh.threat_radar.time.time_ns',
+                   return_value=latest + 7_000_000_000):
+            stale = self.journal.view()
+        self.assertEqual(stale['freshness']['status'], 'stale')
+        self.assertEqual(stale['observed_at_ns'], latest)
+
+    def test_replay_freshness_is_replay_not_live(self):
+        self.record()
+        replay = RadarJournal.replay(self.directory, self.directory/'observer.pub',
+                                     self.directory/'checkpoint.json')
+        view = replay.view()
+        self.assertEqual(view['freshness']['status'], 'replay')
+        self.assertEqual(view['mode'], 'VERIFIED_HISTORICAL_REPLAY')
+
+    def test_failed_run_freshness_is_failed(self):
+        self.journal.observe('finished', dict(
+            component_result='FAIL', checks={}, cleanup_errors=[],
+            cleanup_remaining={}, source_revision='x', source_inputs={},
+            error_type='RuntimeFailure', live_provider_calls=0,
+            requested_analysis_mode='OFFLINE_FIXTURE', drona='OFFLINE_FIXTURE'))
+        view = self.journal.view()
+        self.assertEqual(view['freshness']['status'], 'failed')
+        self.assertEqual(view['radar']['run_state'], 'failed')
 
     def test_absent_analysis_keeps_native_facts_but_is_not_success(self):
         row, _, _ = self.capture()

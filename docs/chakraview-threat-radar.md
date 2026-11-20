@@ -11,7 +11,7 @@ pinned images available:
 
 ```sh
 umask 077
-.venv/bin/python -m chakravyuh.radar_demo
+.venv/bin/python -m chakravyuh.radar_demo --proof-record docs/evidence/seven-layer-proof-tour.json
 ```
 
 1. Open the printed `endpoint` in your browser. The server uses a temporary local

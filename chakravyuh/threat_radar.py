@@ -587,4 +587,24 @@ class RadarJournal:
                     legacy_stages=sorted(legacy_stages),
                     warning='Declared controlled foothold, not a detected exploit. Rings show functions, not attacker traversal. Treasury is runner-relayed. '+('DRONA used a receipt-verified live provider; ' if is_live else 'Live DRONA is unverified; ' if live_attempt else 'DRONA is offline; ' if analysis else 'No DRONA analysis recorded; ')+'approval uses a synthetic operator key. Local observer trust; independent custody NOT TESTED.'
                     +(' Legacy capture: containment claims are unverified.' if legacy_stages else '')))
+        latest_ns=max((event['recorded_ns'] for event in events), default=None)
+        now_ns=time.time_ns(); stale_after=6_000_000_000
+        if latest_ns is None:
+            status='pending' if self.live else 'unknown'
+        elif view['radar']['run_state']=='failed':
+            status='failed'
+        elif not self.live:
+            status='replay'
+        elif now_ns-latest_ns>stale_after:
+            status='stale'
+        else:
+            status='fresh'
+        # Event time is preserved; the viewer recomputes age on every render so a
+        # repeated old snapshot cannot stay "live".
+        view['observed_at_ns']=latest_ns
+        view['freshness']={'basis':'latest_signed_event' if latest_ns else 'none',
+            'event_ns':latest_ns,'stale_after_ns':stale_after,
+            'age_ns':(now_ns-latest_ns) if latest_ns is not None else None,
+            'status':status,'server_ns':now_ns}
+        view['mode']=view['radar']['mode']
         return view

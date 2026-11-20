@@ -208,3 +208,5 @@ LP-07 qualification remains pending.
 
 - [Seven-layer proof tour](evidence/seven-layer-proof-tour.md) and [proof record](evidence/seven-layer-proof-tour.json): nine-case requirement map, native producer results, source-gated verification and the partial/missing areas.
 - [Proof-tour self-review](reviews/seven-layer-proof-tour-self-review.md): component self-review; the independent review is recorded separately.
+
+- [ChakraView real state](evidence/chakraview-real-state.json) and [self-review](reviews/chakraview-real-state-self-review.md): event-time freshness, stale/replay/failed/unknown states, proof cards, separate local/remote outcomes, browser evidence and the retained failed attempts.

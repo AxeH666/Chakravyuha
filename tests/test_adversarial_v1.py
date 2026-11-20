@@ -446,9 +446,12 @@ class CommittedEvidenceTests(unittest.TestCase):
         import subprocess
         value = verify(self.artifact, self.public)
         revision = value["source_revision"]
+        # Demonstration release: the business fixture keeps its downstream
+        # connection for 5 s / 120 s / 256 requests (liveness only).
         extended_by_later = {"runtime/adv_business.py", "runtime/adv_driver.py",
                              "runtime/AdvBusiness.Dockerfile", ".dockerignore",
-                             "chakravyuh/runtime.py", "chakravyuh/business_lab.py"}
+                             "chakravyuh/runtime.py", "chakravyuh/business_lab.py",
+                             "runtime/business_server.py"}
         for relative, digest in value["source_inputs"].items():
             blob = subprocess.run(["git", "-C", str(ROOT), "show", f"{revision}:{relative}"],
                                   capture_output=True, check=True).stdout

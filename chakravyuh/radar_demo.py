@@ -16,13 +16,40 @@ from chakravyuh.operator_api import Account, Incident, OperatorAPI
 from chakravyuh.threat_radar import RadarJournal
 
 
+def _outcomes(view, proof):
+    """Two separate outcomes: local termination and remote access loss."""
+    local = None
+    for event in view.get('radar', {}).get('events', []):
+        if event.get('stage') == 'verification':
+            local = {'state': event.get('outcome'),
+                     'label': 'Local registered instance termination',
+                     'evidence_id': event.get('evidence_id')}
+    remote = None
+    if isinstance(proof, dict):
+        case = next((row for row in proof.get('cases', [])
+                     if row.get('case_id') == 'REMOTE-001'), None)
+        if case:
+            remote = {'state': case.get('status'),
+                      'label': 'Remote access neutralization',
+                      'case_id': case.get('case_id'),
+                      'observed': case.get('observed')}
+    return {'local': local, 'remote': remote, 'separate': True}
+
+
 class RadarServer:
-    def __init__(self, journal, directory, port=0):
+    def __init__(self, journal, directory, port=0, proof_record=None):
         self.journal=journal; self.token=secrets.token_hex(32)
         pki=browser_pki(directory)
         account=Account('radar-viewer',hashlib.sha256(self.token.encode()).hexdigest(),'viewer',
                         frozenset({journal.incident}),time.time_ns()+3_600_000_000_000)
-        self.api=OperatorAPI(directory,accounts=[account],incidents=[Incident(journal.incident,journal.report,view=journal.view)],
+        base_view=journal.view
+        def view():
+            result=base_view()
+            if proof_record is not None:
+                result['proof']=proof_record
+            result['outcomes']=_outcomes(result,proof_record)
+            return result
+        self.api=OperatorAPI(directory,accounts=[account],incidents=[Incident(journal.incident,journal.report,view=view)],
                              audit_key=Ed25519PrivateKey.generate(),certificate=pki/'server.crt',
                              private_key=pki/'server.key',port=port,dashboard=True)
         files.write(directory/'viewer-token.txt',self.token.encode())
@@ -47,6 +74,8 @@ def main():
     parser.add_argument('--replay',type=Path,help='Read an existing capture; no Docker or model calls')
     parser.add_argument('--public-key',type=Path)
     parser.add_argument('--checkpoint',type=Path,help='Owner-pinned signed tail; retain separately for rollback detection')
+    parser.add_argument('--proof-record',type=Path,
+                        help='operator-selected seven-layer proof record; read-only evidence, never an action input')
     parser.add_argument('--trigger',choices=('model','policy'),default='model',
                         help='model: DRONA recommendation drives the request; '
                              'policy: deterministic contain-first trigger proposes, '
@@ -61,13 +90,22 @@ def main():
         parser.error('Replay uses the recorded capture; trigger/fixture flags apply to a new run')
     if bool(args.replay) != bool(args.public_key and args.checkpoint):
         parser.error('Replay requires --replay, --public-key and --checkpoint together')
+    proof_record=None
+    if args.proof_record is not None:
+        try:
+            proof_record=json.loads(args.proof_record.read_text())
+        except (OSError,ValueError):
+            parser.error('proof record is not readable JSON')
+        if (not isinstance(proof_record,dict)
+                or proof_record.get('component')!='seven-layer-proof-tour'):
+            parser.error('proof record is not a seven-layer proof tour')
     directory=runtime.ROOT/'.local'/('radar-'+uuid.uuid4().hex[:12]);directory.mkdir(mode=0o700)
     if args.replay:
         journal=RadarJournal.replay(args.replay,args.public_key,args.checkpoint)
     else:
         capture=directory/'capture';capture.mkdir(mode=0o700)
         journal=RadarJournal(capture,uuid.uuid4().hex)
-    server=RadarServer(journal,directory,args.port)
+    server=RadarServer(journal,directory,args.port,proof_record)
     # SIGTERM takes the same cleanup path as Ctrl-C, including runner finally.
     def stop(*_): raise KeyboardInterrupt
     signal.signal(signal.SIGTERM,stop)

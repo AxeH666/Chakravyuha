@@ -2473,7 +2473,7 @@ case is the 128 MiB container-memory slice) and legitimate continuity (package
 observed as absence) and neighboring-workload non-disturbance (not asserted), L5
 ineligible-route and display facts, L6 expired/wrong-scope/old-session denials
 (no dedicated test), L7 wrong-pin/replay/time-inconsistency, and the L*-04
-ChakraView display facts (package 4). The packager gates every layer case on the
+ChakraView display facts (not in the record; tracked in Future Work). The packager gates every layer case on the
 exhibition's own component result and six checks, so a FAIL report with intact
 layer rows cannot yield a verified case. Each case claims only the
 sub-requirement its observations support; the record lists the rest in
@@ -2482,3 +2482,54 @@ repeat the exact native action within the at-most-30-second window until expiry
 or verified revocation. The remote case is an owned simulation; neutralization
 means protected access was lost, not that the remote process was killed. G14 and
 G16 remain failed and are reported separately.
+
+## ChakraView real state — 20 November 2026
+
+**BROWSER AND NATIVE COMPONENT EVIDENCE; V1 INCOMPLETE.** ChakraView now bases
+live status on the latest signed event rather than the server's response time,
+and recomputes the age on every render, so a repeated old snapshot expires to
+STALE. Replay, failed and unknown states are labelled separately. A failed
+refresh clears the claim, keeps polling and renders the cleared state; a
+restored source recovers on the next poll (verified in replay, not on fresh live
+evidence). Partial verification now keeps the recorded stop and continuity facts
+and shows the unverified reasons; an unknown trigger provenance stays unknown
+instead of falling back to DRONA. The nine proof-tour cases render as seven
+layer cards plus independent Vault and remote cards, with producer, workload,
+observed fields, packaging time, scope and not-claimed IDs; two outcome panels
+keep local termination and remote access loss separate, and the remote card
+shows its observed before/after and process facts. The served viewer is
+read-only and untrusted proof text is rendered as text. The proof record is an
+unsigned operator-selected index with no independent evidence ID or pin, and
+the L*-04 display facts (session alias, world version, event ID) are not in it.
+
+Policy `review_only` at `a9d4191`: PASS with 32 browser checks, 40 native checks,
+nine events and Chromium 156.0.8078.4. Model `containment` at `0f2ab8a`: PASS
+with 26 browser checks, 35 native checks and eight events; its browser version
+was not recorded. The redacted record with screenshot and result hashes is
+`docs/evidence/chakraview-real-state.json`; screenshots and raw reports remain
+private.
+
+**Retained failed attempts.** Fifteen probe attempts are retained and hashed, not
+dropped from the denominator: four `native_checkpoint_all_checks_pass` failures
+(source dirtiness or a transient rehearsal 503), three
+`freshness_expires_mid_run` failures (two were setup transients reported at the
+first check), two `tamper_clears_success_and_markers` failures, three
+cleared-ring tracebacks, one second-server navigation failure, one fresh-view
+scope failure and one crafted-payload placement failure. The final retry passed;
+the transient Envoy 503 remains a bounded availability limitation. The 503s
+were traced to the authorizer and business fixtures closing downstream
+connections during the one-second cadence; both now keep a connection for 5 s
+idle, 120 s age and 256 requests, and the authorizer's backend pool stays within
+its hard 2 s/30 s/64-use bounds. This is connection liveness only: TLS,
+admission, budgets, deadlines, authorization and every enforcement decision are
+unchanged. The historical V1/V2/V3 artifacts declare
+`runtime/business_server.py` as a later-changed input; their recorded blobs and
+signatures are unchanged.
+
+**Not tested or not claimed.** One host and one fixture set; the envelope is not
+owner-frozen. The remote outcome is an owned simulation and means protected
+access was lost, not that the remote process was killed. The proof cards are
+scoped case claims, separate from the guarded incident capture. G14 and G16
+remain failed and are reported separately. The model browser run was at `0f2ab8a`, before the final assertion and
+card changes; it was not rerun at the final source. Standard Linux and
+independent custody remain NOT TESTED.

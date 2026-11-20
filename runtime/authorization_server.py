@@ -203,10 +203,12 @@ class Handler(PersistentHandler):
 
 
 class Server(TLSServer):
-    # Keep an idle downstream connection through a one-second sampling cadence.
-    # This is connection liveness only: TLS, admission, budgets, deadlines and
-    # every authorization decision are unchanged.
+    # Keep a downstream connection through the one-second sampling cadence and
+    # a bounded demo run. This is connection liveness only: TLS, admission,
+    # budgets, deadlines and every authorization decision are unchanged.
     idle_seconds = 5
+    connection_seconds = 120
+    max_requests = 256
 
     @contextmanager
     def admit(self, token, stage):
@@ -250,7 +252,7 @@ if __name__ == "__main__":
     server.backends = config.get("business_backends")
     backend_hosts = set(server.backends.values()) if server.backends else {'fixture'}
     server.backend_pools = {host: HTTPSPool(host, 8443, server.outbound,
-        idle_seconds=.3, max_age=20, max_uses=32) for host in backend_hosts}
+        idle_seconds=2, max_age=30, max_uses=64) for host in backend_hosts}
     for pool in server.backend_pools.values():
         atexit.register(pool.close)
     server.registry = Registry({"host": "/run/pg", "dbname": "chakra", "user": "session_service",

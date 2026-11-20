@@ -93,7 +93,7 @@ CASES = (
         },
         'scope': ('synthetic decoy token denied while the real token read is the '
                   'reachable protected control; attribution is runner-observed; '
-                  'L1-04 session-alias/data-class facts are package 4 cards'),
+                  'L1-04 session-alias/data-class facts are not in this record'),
     },
     {
         'case_id': 'L2-ESCAPE-001',

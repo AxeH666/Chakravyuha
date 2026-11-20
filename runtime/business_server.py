@@ -126,6 +126,10 @@ class Handler(PersistentHandler):
 if __name__ == "__main__":
     config = json.loads(Path("/run/keys/business.json").read_text())
     server = TLSServer(("0.0.0.0", 8443), Handler)
+    # Keep a downstream connection through the one-second sampling cadence and a
+    # bounded demo run. Connection liveness only; authorization and data rules
+    # are unchanged.
+    server.idle_seconds, server.connection_seconds, server.max_requests = 5, 120, 256
     server.scope, server.baseline = config["scope"], config["variant"] == "baseline"
     server.encrypted = config.get("encrypted_resources", False)
     server.pressure = config.get('pressure_boundary') == 'bounded-executor-v1'
