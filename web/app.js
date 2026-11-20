@@ -70,7 +70,7 @@ async function refresh(automatic=false) {
     if(epoch<lastSuccessEpoch)return;view=null;actions=[];previousRoutes=null;$('#snapshot-label').textContent='Source unavailable — no current claim';
     notice(error.name==='AbortError'?'Request timed out. Authorized work may still be running; reconcile before retrying.':error.message);
     setConnected(false);
-  } finally {if(epoch===refreshEpoch){busy=false;$('#refresh').disabled=!token;if(!automatic||view?.radar)render();}}
+  } finally {if(epoch===refreshEpoch){busy=false;$('#refresh').disabled=!token;if(!automatic||!view||view?.radar)render();}}
 }
 function svgNode(tag,attrs={}) { const n=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));return n; }
 function chakra() {
