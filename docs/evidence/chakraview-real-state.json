@@ -7,6 +7,7 @@
     "The envelope is not owner-frozen.",
     "The remote outcome is an owned simulation; neutralization means access lost, not process killed.",
     "The proof cards are scoped case claims and are separate from the incident capture.",
+    "Incident switching across two incidents is not tested.",
     "G14 and G16 remain failed and separate from this UI evidence."
   ],
   "model_run": {
@@ -16,18 +17,19 @@
     "events": 8,
     "failed_checks": [],
     "native_checks": 35,
-    "result_sha256": "c07166088ef613564f512ba61c1a77565bbc5728b30638a8531727af82e46e82"
+    "result_sha256": "c07166088ef613564f512ba61c1a77565bbc5728b30638a8531727af82e46e82",
+    "source_revision": "0f2ab8afa6452031bc589b7a7f602869476f35f1"
   },
   "note": "Browser and native evidence for the ChakraView real-state package. Raw reports and screenshots are retained privately and identified by SHA-256. Retained failed attempts are listed individually and are not removed from the denominator.",
   "policy_run": {
     "checks": 29,
     "component_result": "PASS",
-    "desktop_sha256": "89534fa0af5eac51d81dcea7abecb09b412a8bb637965b44c7b53ace169d3fda",
+    "desktop_sha256": "68f5da8c987cc7dd66fc4730666d047fdf443f935c437125ac0421d0c8d25aad",
     "events": 9,
     "failed_checks": [],
-    "mobile_sha256": "287602730ecea17597903b77c3953af2e31d107f030aaac99138ba55048513d3",
+    "mobile_sha256": "d3994dab415ee467db510aa8a45159d0d3fc57acb9f11df228599bd363c9dde7",
     "native_checks": 40,
-    "result_sha256": "54c92a466e8bf53b915c86164c366441a7e8e6ef8095f212c8e4dabb41c90be0",
+    "result_sha256": "12534ecf6c910a20447d167697fb927886dcd251a64673dc1ad6e2b8527f3944",
     "selected_checks": {
       "credentials_not_persisted": true,
       "freshness_expires_mid_run": true,
@@ -40,7 +42,8 @@
       "untrusted_proof_text_is_escaped": true,
       "vault_and_remote_cards_present": true,
       "viewer_is_read_only": true
-    }
+    },
+    "source_revision": "4055753d6fb3a617986b3f9bbc70939911676007"
   },
   "product_acceptance": "INCOMPLETE",
   "retained_failed_attempts": [
@@ -145,5 +148,5 @@
       "sha256": "1c93416cdbdb60ef5d98e2c4b2a47c1e452a80135977b00e575eca21087b5cd8"
     }
   ],
-  "source_revision": "d70a22d2ef2d558b1f4c6473d68bdb7cc4faa725"
+  "source_revision": "4055753d6fb3a617986b3f9bbc70939911676007"
 }
