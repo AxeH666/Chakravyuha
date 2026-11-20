@@ -252,7 +252,7 @@ if __name__ == "__main__":
     server.backends = config.get("business_backends")
     backend_hosts = set(server.backends.values()) if server.backends else {'fixture'}
     server.backend_pools = {host: HTTPSPool(host, 8443, server.outbound,
-        idle_seconds=5, max_age=60, max_uses=128) for host in backend_hosts}
+        idle_seconds=2, max_age=30, max_uses=64) for host in backend_hosts}
     for pool in server.backend_pools.values():
         atexit.register(pool.close)
     server.registry = Registry({"host": "/run/pg", "dbname": "chakra", "user": "session_service",
