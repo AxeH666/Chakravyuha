@@ -2,7 +2,7 @@
 
 **Author:** implementation agent (self-review; not independent review).
 **Date:** 20 November 2026. **PR:** #104. **Branch:** `feature/seven-layer-proof-tour`.
-**Source head reviewed:** `e91c662` (source commits `ec66951`, `98ead66`, `0504ed5`, `8dbd8c9`, `e91c662`).
+**Source head reviewed:** `5fead40` (source commits `ec66951`, `98ead66`, `0504ed5`, `8dbd8c9`, `e91c662`, `5fead40`).
 **Base:** `main` at `ae2aa21` (PR #103 merged).
 This record and the evidence/documentation commit are packaging commits; the
 independent review of the final pushed head is recorded separately.

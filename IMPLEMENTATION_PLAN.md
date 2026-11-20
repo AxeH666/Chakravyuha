@@ -3019,7 +3019,7 @@ native producers PASS at `ec66951`; independent review requested at the final
 pushed head. V1 acceptance remains INCOMPLETE.
 
 Branch `feature/seven-layer-proof-tour` (PR #104), base `main` at `ae2aa21`
-(PR #103 merged). Source commits `ec66951`, `98ead66`, `0504ed5`, `8dbd8c9`, `e91c662`; this documentation commit is
+(PR #103 merged). Source commits `ec66951`, `98ead66`, `0504ed5`, `8dbd8c9`, `e91c662`, `5fead40`; this documentation commit is
 packaging-only.
 
 `chakravyuh/proof_tour.py` defines nine stable case IDs for the seven layers plus
