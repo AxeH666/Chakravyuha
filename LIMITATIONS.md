@@ -2398,8 +2398,11 @@ Characterization at `a7d611c`, one host, one fixture set, zero provider calls:
 
 The policy run's boot time was 93.9 s and its cleanup time 8.96 s;
 trigger-to-verified was 17,358.844 ms after subtracting the rehearsal lead wait.
-The overlap column counts requests in flight during `broker.execute` and
-`reconcile`, not the broader pre-approval-to-post-verification window. These are
+Approval-to-verified is measured at the post-execution native verification, while
+trigger-to-verified is measured at broker reconciliation; the two therefore end
+at different points and are not interchangeable. The overlap column counts
+requests in flight during `broker.execute` and `reconcile`, not the broader
+pre-approval-to-post-verification window. These are
 characterization observations for the proposed envelope, not a frozen acceptance
 cohort and not a capacity claim. The five rehearsal checks are part of
 verification contract v2, and the projection cross-checks each boolean against
