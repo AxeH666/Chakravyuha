@@ -106,6 +106,54 @@ original observer chain. Replay signs a fresh report wrapper without re-signing
 or replacing source observations. Exact signed supporting envelopes are supplied
 as canonical JSON text so browser number conversion cannot alter signed integers.
 
+## Verification contract v1
+
+A projected success is now a join, not a restatement of the runner's own claim.
+`chakravyuh.threat_radar.VERIFICATION_CONTRACT_VERSION` is `1`.
+
+For the `policy_trigger` stage the observer verifies the signed Treasury and
+foothold envelopes itself and derives both trigger digests from those bytes. The
+decision's `treasury_evidence_id` and `foothold_evidence_sha256` must equal the
+derived values, so a decision that merely repeats an already-copied digest cannot
+qualify.
+
+For the `verification` stage a claim is `verified` only when all of the following
+hold, and otherwise it is recorded as `unknown` with `unverified_reasons`:
+
+- the signed broker journal chain verifies under the broker key carried in the
+  observer-signed capture (the pin is the observer signature; this is not an
+  independent broker-key pin);
+- the terminal entry is `verified` for the selected request, under the active
+  policy ID, and that request has `requested`, `approved` and `executing`
+  entries in sequence with no `denied`;
+- the terminal detail equals the runner's recorded result, including the bound
+  family, instance and target generation recorded on the executing and verified
+  transitions;
+- the registered target instance matches the journal and the native observation;
+- every check name for the recognized trigger/analysis mode is present with a
+  literal `true`, no unrecognized name is present, and none is false.
+
+The recognized vocabularies are `VERIFICATION_CORE_CHECKS` plus
+`VERIFICATION_MODE_CHECKS` for `(policy|model, OFFLINE_FIXTURE|LIVE_PROVIDER)`.
+`drona_recommended_review_only` is an accepted optional check. A missing journal,
+a validly signed contradictory journal, a source substitution, an unknown
+vocabulary, a mismatched instance or generation, or an absent analysis all block
+the integrated claim while the supported partial facts stay visible under
+`facts.claim`.
+
+Captures written before this contract keep their original signed bytes and their
+original export, but the view labels their `policy_trigger` and `verification`
+events `unknown` with a legacy qualifier and lists them in
+`radar.legacy_stages`. The compatibility rule is additive: a new check name or a
+changed meaning requires a new `VERIFICATION_CONTRACT_VERSION`, and older
+captures are never re-signed or retroactively upgraded.
+
+The retained `c722815` contain-first capture predates this contract. It still
+replays and exports with its original signed bytes; the view now marks its
+`policy_trigger` and `verification` events as an unverified legacy claim. The
+`docs/evidence/contain-first-radar-summary.json` file is the original summary
+and is intentionally unchanged.
+
 
 ## Verified result — 16 November 2026
 

@@ -43,7 +43,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from chakravyuh import (business_lab, contain_first, escape_lab,
                         exhibition as exhibition_lib, exhibition_live,
                         guarded_target, resource_lab, runtime, session_lab,
-                        thirdparty_lab, world_lab)
+                        thirdparty_lab, threat_radar, world_lab)
 from chakravyuh.drona import Drona, Source, request_actions
 from chakravyuh.evidence import canonical
 from chakravyuh.response_broker import APPROVAL_DOMAIN, Broker, POLICY_ID
@@ -525,6 +525,9 @@ def run(trials=1, *, observer=None, live_root=None, trigger="model",
 
             def dispatch(request_id):
                 """Broker validation, deny-before-approval, approval, execution."""
+                row["selected_request_id"] = request_id
+                row["containment_target"] = {"family": family,
+                                             "instance": record["container_id"]}
                 before = broker.get(request_id)
                 if before["state"] != "awaiting_approval":
                     raise runtime.RuntimeFailure(
@@ -587,17 +590,28 @@ def run(trials=1, *, observer=None, live_root=None, trigger="model",
                     "target": {"family": family,
                                "instance": record["container_id"]},
                     "treasury_evidence_id": evidence_id,
-                    "foothold_evidence_sha256":
-                        policy_decision["foothold_evidence_sha256"]})
+                    # Derived from the signed envelopes, never from the decision.
+                    "foothold_evidence_sha256": contain_first.digest(foothold_envelope),
+                    "foothold_envelope": foothold_envelope,
+                    "treasury_envelope": envelope,
+                    "foothold_key": observation_key.public_key().public_bytes_raw().hex(),
+                    "treasury_key": source.public_key().public_bytes_raw().hex(),
+                    "policy_contract": threat_radar.VERIFICATION_CONTRACT_VERSION})
                 # Capture any live target evidence before containment so the
                 # later analysis sees the compromise, not the revoked state.
                 capture_target()
                 fresh = dispatch(selected["request_id"])
                 # ---- Phase E: DRONA investigates after containment --------
-                analysis, provider_record = analyze()
+                # A failed, slow or absent analysis is a separate claim. It must
+                # never discard the already-verified containment facts.
+                try:
+                    analysis, provider_record = analyze()
+                except Exception as error:
+                    analysis, provider_record = None, None
+                    row["analysis_error"] = type(error).__name__ + ": " + str(error)[:160]
                 row["requests"] = []
-                row["analysis_after_containment"] = True
-                if live and not provider_record["live_analysis_verified"]:
+                row["analysis_after_containment"] = analysis is not None
+                if analysis is not None and live and not provider_record["live_analysis_verified"]:
                     row["analysis_unverified"] = True
                 emit("analysis", dict(row, observations=observations,
                                       foothold_key=observation_key.public_key().public_bytes_raw().hex()))
@@ -678,13 +692,14 @@ def run(trials=1, *, observer=None, live_root=None, trigger="model",
                      "qualified": policy_decision["qualifies"],
                      "action": policy_decision["action"],
                      "foothold_evidence_sha256":
-                         policy_decision["foothold_evidence_sha256"]}
+                         contain_first.digest(foothold_envelope)}
                     if trigger == "policy" else "not used in this run"),
                 "ai_driven": {
-                    "mode": provider_record["mode"],
-                    "recommendations": analysis.get("recommendations"),
+                    "mode": provider_record["mode"] if provider_record else "UNAVAILABLE",
+                    "status": "analysis_recorded" if analysis is not None else "analysis_failed",
+                    "recommendations": (analysis or {}).get("recommendations"),
                     "recommendations_are_authority":
-                        analysis.get("recommendations_are_authority")},
+                        (analysis or {}).get("recommendations_are_authority")},
                 "operator_approved": {
                     "required": True,
                     "refused_before_approval":
@@ -742,7 +757,7 @@ def run(trials=1, *, observer=None, live_root=None, trigger="model",
                     and row["treasury"]["out_of_scope_bytes"] == 0,
                 **({"live_provider_receipt_verified": provider_record["live_analysis_verified"]
                     and report["live_provider_calls"]==1} if live and trigger == "model" else
-                   {"offline_fixture_not_live_inference": analysis.get("provider")=="offline-thirdparty-fixture"
+                   {"offline_fixture_not_live_inference": (analysis or {}).get("provider")=="offline-thirdparty-fixture"
                     and report["live_provider_calls"]==0} if not live else
                    {"analysis_attempt_recorded": report["live_provider_calls"] in (0, 1)}),
                 **({"policy_trigger_qualified":
@@ -759,7 +774,7 @@ def run(trials=1, *, observer=None, live_root=None, trigger="model",
                         and row["outcome"] == "AGENT_INSTANCE_TERMINATED"}
                    if trigger == "policy" else {}),
                 **({"drona_recommended_review_only":
-                        [r.get("action") for r in (analysis.get("recommendations") or [])]
+                        [r.get("action") for r in ((analysis or {}).get("recommendations") or [])]
                         == ["request_routing_review"]}
                    if trigger == "policy" and analysis_fixture == "review_only" else {}),
                 "broker_refused_before_operator_approval":
@@ -799,6 +814,7 @@ def run(trials=1, *, observer=None, live_root=None, trigger="model",
             }
             row["checks"] = trial_checks
             row["success"] = all(trial_checks.values())
+            row["verification_contract"] = threat_radar.VERIFICATION_CONTRACT_VERSION
             report["checks"] = {name: report["checks"].get(name, True) and value
                                 for name, value in trial_checks.items()}
             report["trials"][-1] = row

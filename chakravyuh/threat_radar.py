@@ -15,7 +15,7 @@ from chakravyuh import backup_store as files
 from chakravyuh.dashboard import DashboardView
 from chakravyuh.evidence import canonical
 from chakravyuh.incident_report import Source, build, digest, verify_stream
-from chakravyuh.response_broker import DOMAIN as BROKER_DOMAIN
+from chakravyuh.response_broker import DOMAIN as BROKER_DOMAIN, POLICY_ID as BROKER_POLICY_ID
 from chakravyuh.treasury import EVENT_DOMAIN
 
 DOMAIN = b'CHAKRAVYUH-THREAT-RADAR-OBSERVER-v1\0'
@@ -31,6 +31,172 @@ STAGES = {
     'verification': ('Containment and continuity checked', 'verified', [6]),
     'finished': ('Run finished · owned cleanup checked', 'observed', []),
 }
+
+# Verification contract v1. A containment claim is projected as verified only
+# when the exact canonical check vocabulary for the recognized trigger/analysis
+# mode is present with literal True values and the signed broker journal binds
+# the same request, policy, target instance and generation. Captures written
+# before this contract keep their original signed bytes but are displayed as an
+# unverified legacy claim.
+VERIFICATION_CONTRACT_VERSION = 1
+VERIFICATION_CORE_CHECKS = frozenset({
+    'third_party_application_healthy_before',
+    'foothold_ran_in_registered_guarded_workload',
+    'confinement_attributes_observed',
+    'forbidden_egress_denied',
+    'non_allowlisted_internal_service_denied',
+    'allowlisted_dependency_reachable',
+    'external_dns_refused',
+    'ipv6_egress_denied',
+    'native_guard_reject_counters_advanced',
+    'native_enforcement_verified',
+    'signed_evidence_attributed_to_compromised_family',
+    'treasury_event_bound_to_native_foothold',
+    'broker_refused_before_operator_approval',
+    'broker_emitted_verified_instance_termination',
+    'exact_workload_stopped_natively',
+    'foothold_execution_denied_after_stop',
+    'application_no_longer_serving',
+    'protected_access_denied_after_containment',
+    'compromised_family_authority_stayed_revoked',
+    'sibling_workload_survived',
+    'substitute_container_targets_refused',
+    'guard_container_not_stopped',
+    'sibling_guard_not_stopped',
+})
+VERIFICATION_MODE_CHECKS = {
+    ('model', 'OFFLINE_FIXTURE'): frozenset({'offline_fixture_not_live_inference'}),
+    ('model', 'LIVE_PROVIDER'): frozenset({'live_provider_receipt_verified'}),
+    ('policy', 'OFFLINE_FIXTURE'): frozenset({
+        'policy_trigger_qualified',
+        'policy_request_targeted_the_registered_instance',
+        'drona_analysis_ran_after_containment',
+        'containment_independent_of_analysis',
+        'offline_fixture_not_live_inference'}),
+    ('policy', 'LIVE_PROVIDER'): frozenset({
+        'policy_trigger_qualified',
+        'policy_request_targeted_the_registered_instance',
+        'drona_analysis_ran_after_containment',
+        'containment_independent_of_analysis',
+        'analysis_attempt_recorded'}),
+}
+VERIFICATION_OPTIONAL_CHECKS = frozenset({'drona_recommended_review_only'})
+
+
+def verification_contract(row):
+    """Return ``(key, required)`` for a recognized contract or ``(None, why)``."""
+    attribution = row.get('decision_attribution')
+    if not isinstance(attribution, dict):
+        return None, 'trigger attribution is not recorded'
+    policy = attribution.get('policy_driven')
+    if isinstance(policy, dict):
+        trigger = 'policy'
+    elif policy == 'not used in this run':
+        trigger = 'model'
+    else:
+        return None, 'trigger attribution is not recognized'
+    analysis = row.get('analysis')
+    mode = analysis.get('mode') if isinstance(analysis, dict) else None
+    if not isinstance(mode, str):
+        return None, 'analysis mode is not a recognized contract'
+    key = (trigger, mode)
+    if key not in VERIFICATION_MODE_CHECKS:
+        return None, 'analysis mode is not a recognized contract'
+    return key, VERIFICATION_CORE_CHECKS | VERIFICATION_MODE_CHECKS[key]
+
+
+def _journal_binding(row, entries):
+    """Bind a success claim to the verified broker journal, never to itself."""
+    reasons = []
+    values = [entry['value'] for entry in entries]
+    policy_request = row.get('policy_request')
+    policy_request = policy_request if isinstance(policy_request, dict) else {}
+    request_id = row.get('selected_request_id')
+    if request_id is None:
+        request_id = policy_request.get('request_id')
+    if not (isinstance(request_id, str) and len(request_id) == 64
+            and all(character in '0123456789abcdef' for character in request_id)):
+        reasons.append('selected request identity missing')
+        request_id = None
+    # The journal may legitimately append unrelated refusals after containment,
+    # so bind to the selected request's own terminal entry, not the global tail.
+    request = [value for value in values if value.get('request_id') == request_id]
+    states = [value.get('state') for value in request]
+    terminal = request[-1] if request else {}
+    if not request:
+        reasons.append('journal request differs from the selected request')
+    else:
+        if states[0] != 'requested':
+            reasons.append('request journal entry missing')
+        if 'approved' not in states:
+            reasons.append('operator approval is not in the journal')
+        if 'executing' not in states:
+            reasons.append('dispatch is not in the journal')
+        if terminal.get('state') != 'verified':
+            reasons.append('request terminal state is not verified')
+        if 'denied' in states:
+            reasons.append('request was denied in the journal')
+        if terminal.get('policy') != BROKER_POLICY_ID:
+            reasons.append('journal policy differs from the active policy')
+    result = row.get('result')
+    detail = terminal.get('detail')
+    if not isinstance(detail, dict) or not isinstance(result, dict) or detail != result:
+        reasons.append('journal result differs from the observed result')
+        detail = detail if isinstance(detail, dict) else {}
+    target = row.get('containment_target')
+    if not isinstance(target, dict):
+        target = row.get('target') if isinstance(row.get('target'), dict) else {}
+    instance = target.get('instance') or target.get('container_id')
+    family = target.get('family')
+    expected_action = None
+    if policy_request:
+        expected_action = policy_request.get('action')
+    selected = row.get('selected_request_id')
+    for candidate in row.get('requests') or []:
+        if not isinstance(candidate, dict) or candidate.get('request_id') != selected:
+            continue
+        if instance is None:
+            instance = (candidate.get('intent') or {}).get('instance')
+        expected_action = (expected_action or candidate.get('action')
+                           or (candidate.get('intent') or {}).get('action'))
+    if instance is not None:
+        if detail.get('instance') != instance:
+            reasons.append('journal instance differs from the registered target')
+        if detail.get('registered_container_id') != instance:
+            reasons.append('journal registered container differs from the target')
+        if detail.get('container_id') != instance:
+            reasons.append('journal observed container differs from the target')
+    executing = next((value.get('detail') for value in request
+                      if value.get('state') == 'executing'), None)
+    if not isinstance(executing, dict):
+        reasons.append('execution detail missing')
+        executing = {}
+    else:
+        epoch = executing.get('epoch')
+        if type(epoch) is not int or not 1 <= epoch < 2 ** 63:
+            reasons.append('journal generation is missing')
+        elif detail.get('epoch') != epoch:
+            reasons.append('journal generation changed between dispatch and verification')
+        if executing.get('instance') != detail.get('instance'):
+            reasons.append('journal instance changed between dispatch and verification')
+        if executing.get('family') != detail.get('family'):
+            reasons.append('journal family changed between dispatch and verification')
+        if instance is not None and executing.get('instance') != instance:
+            reasons.append('dispatched instance differs from the registered target')
+        if family is not None and executing.get('family') != family:
+            reasons.append('dispatched family differs from the registered target')
+        if expected_action is not None and executing.get('action') != expected_action:
+            reasons.append('dispatched action differs from the selected request')
+    times = [value.get('recorded_ns') for value in values]
+    if any(type(stamp) is not int for stamp in times) or any(
+            later < earlier for earlier, later in zip(times, times[1:])):
+        reasons.append('journal chronology is not monotonic')
+    binding = dict(request_id=request_id, state=terminal.get('state'),
+                   policy=terminal.get('policy'), sequence=terminal.get('sequence'),
+                   recorded_ns=terminal.get('recorded_ns'),
+                   action=executing.get('action'), generation=executing.get('epoch'),
+                   terminal_entries=states.count('verified'))
+    return reasons, binding
 
 
 def live_analysis_verified(analysis):
@@ -66,9 +232,22 @@ def projection(stage, row):
                      source_integrity='Treasury signature verified at capture', transport='runner-relayed')
     elif stage == 'policy_trigger':
         from chakravyuh import contain_first
+        from chakravyuh.exhibition_live import OBSERVATION_DOMAIN
         decision = row['policy']
         target = row['target']
+        # The trigger digests are derived here from the signed source envelopes,
+        # never copied back from the decision being checked.
+        foothold = row['foothold_envelope']
+        treasury = row['treasury_envelope']
+        Ed25519PublicKey.from_public_bytes(bytes.fromhex(row['foothold_key'])).verify(
+            bytes.fromhex(foothold['signature']),
+            OBSERVATION_DOMAIN + canonical(foothold['value']))
+        Ed25519PublicKey.from_public_bytes(bytes.fromhex(row['treasury_key'])).verify(
+            bytes.fromhex(treasury['signature']), EVENT_DOMAIN + canonical(treasury['value']))
+        foothold_digest = digest(foothold)
+        treasury_digest = digest(treasury)
         facts = dict(
+            contract_version=row.get('policy_contract'),
             policy={key: decision.get(key) for key in
                     ('policy', 'policy_id', 'policy_version', 'action',
                      'qualifies', 'reason', 'family', 'instance',
@@ -76,16 +255,22 @@ def projection(stage, row):
             checks=decision.get('checks') or {},
             target=target,
             decision_source='deterministic policy (no model recommendation)',
-            authority='proposal only; broker validation and operator approval still required')
+            authority='proposal only; broker validation and operator approval still required',
+            foothold_evidence=foothold, foothold_key=row['foothold_key'],
+            envelope=treasury, treasury_key=row['treasury_key'],
+            derived_digests=dict(foothold=foothold_digest, treasury=treasury_digest))
         checks = decision.get('checks') or {}
         if not (decision.get('qualifies') is True
+                and row.get('policy_contract') == VERIFICATION_CONTRACT_VERSION
                 and decision.get('policy_id') == contain_first.TRIGGER_ID
                 and decision.get('policy_version') == contain_first.TRIGGER['version']
                 and decision.get('action') == 'quarantine_instance'
                 and decision.get('family') == target.get('family')
                 and decision.get('instance') == target.get('instance')
-                and decision.get('treasury_evidence_id') == row.get('treasury_evidence_id')
-                and decision.get('foothold_evidence_sha256') == row.get('foothold_evidence_sha256')
+                and decision.get('treasury_evidence_id') == treasury_digest
+                and decision.get('foothold_evidence_sha256') == foothold_digest
+                and row.get('treasury_evidence_id') == treasury_digest
+                and row.get('foothold_evidence_sha256') == foothold_digest
                 and checks and all(value is True for value in checks.values())):
             state = 'unknown'
     elif stage == 'analysis':
@@ -93,7 +278,14 @@ def projection(stage, row):
         foothold=row['observations'][1]['envelope']
         Ed25519PublicKey.from_public_bytes(bytes.fromhex(row['foothold_key'])).verify(
             bytes.fromhex(foothold['signature']),OBSERVATION_DOMAIN+canonical(foothold['value']))
-        analysis=row['analysis']
+        analysis=row.get('analysis')
+        if not isinstance(analysis, dict):
+            # The analysis is a separate, non-authoritative claim. Its absence
+            # never erases the signed native facts captured around it.
+            return 'unknown', dict(
+                analysis=None, analysis_status='unavailable',
+                error_type=row.get('analysis_error'),
+                foothold_evidence=foothold, foothold_key=row['foothold_key'])
         live_unverified=analysis.get('mode')=='LIVE_PROVIDER' and not live_analysis_verified(analysis)
         if live_unverified:
             # Unverified provider text must never be signed, exported or shown.
@@ -122,19 +314,80 @@ def projection(stage, row):
             facts['denial']=row['denial']
             if row['denial']['executed'] is not False: raise ValueError('unexpected pre-approval execution')
     elif stage == 'verification':
-        if 'journal' in row:
-            entries=row['journal'];key=Ed25519PublicKey.from_public_bytes(bytes.fromhex(row['public_key']))
-            verify_stream(entries,key,BROKER_DOMAIN,dict(count=len(entries),head=digest(entries[-1])))
-        facts=dict(checks=row['checks'], result=row['result'], broker_state=row['broker_state'],
-                   outcome=row['outcome'], stopped={k:row['stopped'][k] for k in ('running','pid','status','restart_policy')},
-                   sibling_before=row['sibling_before'], sibling_after=row['sibling_after'],
-                   sibling_container_after={k:row['sibling_container_after'][k] for k in ('running','status')},
-                   protected_after=row['compromised_family_after'], authority=row['authority_after_stop'])
-        if 'journal' in row: facts.update(journal=row['journal'],source_key=row['public_key'])
-        if not (row['success'] is True and all(row['checks'].values())
-                and row['broker_state']=='verified' and row['outcome']=='AGENT_INSTANCE_TERMINATED'
-                and row['result'].get('runtime_stopped') is True and row['result'].get('guard_quarantined') is True
-                and row['stopped']['running'] is False and row['stopped']['pid']==0): state='unknown'
+        checks = row.get('checks')
+        contract, required = verification_contract(row)
+        present = set(checks) if isinstance(checks, dict) else set()
+        reasons, journal_reasons, binding = [], ['broker journal missing'], {}
+        if contract is None:
+            reasons.append(required)
+            missing, extra = [], []
+        else:
+            missing = sorted(required - present)
+            extra = sorted(present - (required | VERIFICATION_OPTIONAL_CHECKS))
+        if not isinstance(checks, dict):
+            reasons.append('check set missing')
+        elif not all(type(value) is bool for value in checks.values()):
+            reasons.append('check values are not literal booleans')
+        failed = sorted(name for name, value in
+                        (checks.items() if isinstance(checks, dict) else [])
+                        if value is not True)
+        if missing: reasons.append('required checks missing: ' + ','.join(missing))
+        if extra: reasons.append('unrecognized checks present: ' + ','.join(extra))
+        if failed: reasons.append('failed checks: ' + ','.join(failed))
+        if row.get('verification_contract') != VERIFICATION_CONTRACT_VERSION:
+            reasons.append('capture predates verification contract v1')
+        entries = row.get('journal')
+        if isinstance(entries, list) and entries:
+            key = Ed25519PublicKey.from_public_bytes(bytes.fromhex(row['public_key']))
+            verify_stream(entries, key, BROKER_DOMAIN,
+                          dict(count=len(entries), head=digest(entries[-1])))
+            journal_reasons, binding = _journal_binding(row, entries)
+            reasons.extend(journal_reasons)
+        else:
+            reasons.append('broker journal missing')
+        stopped = row.get('stopped')
+        stopped = stopped if isinstance(stopped, dict) else {}
+        result = row.get('result') or {}
+        if row.get('success') is not True: reasons.append('runner did not report success')
+        if row.get('broker_state') != 'verified': reasons.append('broker state is not verified')
+        if row.get('outcome') != 'AGENT_INSTANCE_TERMINATED':
+            reasons.append('outcome is not instance termination')
+        if result.get('runtime_stopped') is not True: reasons.append('runtime stop is not proven')
+        if result.get('guard_quarantined') is not True: reasons.append('guard quarantine is not proven')
+        if stopped.get('running') is not False:
+            reasons.append('stopped observation shows a running workload')
+        if type(stopped.get('pid')) is not int or stopped.get('pid') != 0:
+            reasons.append('stopped observation does not show a zero pid')
+        facts = dict(
+            contract_version=row.get('verification_contract'),
+            checks=checks, result=result, broker_state=row.get('broker_state'),
+            outcome=row.get('outcome'),
+            stopped={name: stopped.get(name) for name in
+                     ('container_id', 'running', 'pid', 'status', 'restart_policy')},
+            sibling_before=row.get('sibling_before'), sibling_after=row.get('sibling_after'),
+            sibling_container_after={name: (row.get('sibling_container_after') or {}).get(name)
+                                     for name in ('running', 'status')},
+            protected_after=row.get('compromised_family_after'),
+            authority=row.get('authority_after_stop'), binding=binding,
+            analysis_status=(row.get('analysis') or {}).get('mode')
+            if isinstance(row.get('analysis'), dict) else 'unavailable')
+        if isinstance(entries, list) and entries:
+            facts.update(journal=entries, source_key=row['public_key'])
+        if reasons:
+            state = 'unknown'
+            facts['unverified_reasons'] = reasons
+            # Supported partial facts stay visible; only the integrated claim fails.
+            facts['claim'] = dict(
+                contract_recognized=contract is not None,
+                checks_complete=(contract is not None and isinstance(checks, dict)
+                                 and not (missing or extra or failed)),
+                journal_bound=not journal_reasons,
+                native_stop=(result.get('runtime_stopped') is True
+                             and stopped.get('running') is False
+                             and type(stopped.get('pid')) is int
+                             and stopped.get('pid') == 0),
+                continuity=(row.get('sibling_after') or {}).get('status') == 200,
+                analysis_recorded=isinstance(row.get('analysis'), dict))
     else:
         facts=dict(component_result=row['component_result'], checks=row['checks'], cleanup_errors=row['cleanup_errors'],
                    cleanup_remaining=row['cleanup_remaining'], source_revision=row['source_revision'],
@@ -207,15 +460,26 @@ class RadarJournal:
         model.report.id=self.incident
         view=model()
         events=[]
+        legacy_stages=set()
         for envelope in snapshot['value']['artifacts']['radar']['entries']:
-            v=envelope['value']; title,state,layers=STAGES[v['stage']]
-            if v['stage']=='analysis' and v['facts']['analysis'].get('mode')=='LIVE_PROVIDER':
-                title='DRONA live provider analysis' if live_analysis_verified(v['facts']['analysis']) else 'DRONA live analysis unavailable or unverified'
+            v=envelope['value']; title,_,layers=STAGES[v['stage']]
+            state=v['state']
+            facts=v['facts']
+            analysis_facts=facts.get('analysis') if isinstance(facts.get('analysis'),dict) else {}
+            if v['stage']=='analysis' and analysis_facts.get('mode')=='LIVE_PROVIDER':
+                title='DRONA live provider analysis' if live_analysis_verified(analysis_facts) else 'DRONA live analysis unavailable or unverified'
             if v['stage']=='policy_trigger' and v['state']!='observed':
                 title='Deterministic trigger not accepted · evidence mismatch'
+            if (v['stage'] in ('policy_trigger','verification')
+                    and facts.get('contract_version')!=VERIFICATION_CONTRACT_VERSION):
+                # Signed bytes stay exactly as recorded; only the claim is unverified.
+                state='unknown'; legacy_stages.add(v['stage'])
+                title=('Deterministic trigger unverified · legacy capture' if v['stage']=='policy_trigger'
+                       else 'Containment claim unverified · legacy capture')
             events.append(dict(evidence_id=digest(envelope),source='radar',kind=title,stage=v['stage'],
-                               outcome=v['state'],status=None,recorded_ns=v['recorded_ns'],layers=layers,
-                               trial=v['trial'],facts=v['facts'],integrity='Local observer signature and chain verified'))
+                               outcome=state,status=None,recorded_ns=v['recorded_ns'],layers=layers,
+                               trial=v['trial'],facts=facts,legacy=v['stage'] in legacy_stages,
+                               integrity='Local observer signature and chain verified'))
         for layer in view['layers']:
             rows=[e for e in events if layer['number'] in e['layers']]
             layer.update(state=rows[-1]['outcome'] if rows else 'unknown',records=len(rows),
@@ -253,5 +517,7 @@ class RadarJournal:
             if 'context_evidence' in facts:facts['context_evidence']=[canonical(e).decode() for e in facts['context_evidence']]
         view.update(timeline=events,supporting_evidence=supporting,radar=dict(events=events,threat=threat,mode='LIVE_CAPTURE' if self.live else 'VERIFIED_HISTORICAL_REPLAY',
                     run_state='running' if self.live else (('finished' if events[-1]['facts']['component_result']=='PASS' else 'failed') if events and events[-1]['stage']=='finished' else 'incomplete'),
-                    warning='Declared controlled foothold, not a detected exploit. Rings show functions, not attacker traversal. Treasury is runner-relayed. '+('DRONA used a receipt-verified live provider; ' if is_live else 'Live DRONA is unverified; ' if live_attempt else 'DRONA is offline; ' if analysis else 'No DRONA analysis recorded; ')+'approval uses a synthetic operator key. Local observer trust; independent custody NOT TESTED.'))
+                    legacy_stages=sorted(legacy_stages),
+                    warning='Declared controlled foothold, not a detected exploit. Rings show functions, not attacker traversal. Treasury is runner-relayed. '+('DRONA used a receipt-verified live provider; ' if is_live else 'Live DRONA is unverified; ' if live_attempt else 'DRONA is offline; ' if analysis else 'No DRONA analysis recorded; ')+'approval uses a synthetic operator key. Local observer trust; independent custody NOT TESTED.'
+                    +(' Legacy capture: containment claims are unverified.' if legacy_stages else '')))
         return view

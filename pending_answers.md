@@ -747,3 +747,48 @@ labelled offline `review_only` fixture, so no paid model call is authorized or
 made. The existing Windows/OBS recording environment was checked and used only
 if it completed and the video verified. No new owner input is required to
 complete this component.
+
+## 20 November 2026 — Demonstration Release v1.1 approval and constraints
+
+**Owner request:** review and approve `CHAKRAVYUH_Demonstration_Release_Requirements_v1.1.md`
+and `CHAKRAVYUH_Demonstration_Release_Implementation_Plan_v1.1.md`, then implement
+the sequential component packages under `AGENTS.md`.
+
+**Answers given in session (all six startup decisions):**
+
+1. **Approval:** both v1.1 documents approved; sequential component branches/PRs
+   against fresh `main`, merged after independent review. The acceptance build,
+   recording and public-release decisions stay separate.
+2. **Data/route limits:** require ZDR-eligible routing with data collection denied
+   and no prompt training. External context is limited to authorized repository
+   source plus synthetic or redacted findings; secrets, private reports, provider
+   ledgers and unrelated user data stay local.
+3. **Budget:** USD 20 soft cap for OpenRouter coding and reviewer sessions, with a
+   report at 50%. No automatic retry loop to consume budget. The existing USD 2
+   runtime DRONA ledger is a separate budget and is not used here; all runtime
+   DRONA work for this release is offline fixtures with zero provider requests.
+4. **Independent review:** a fresh `chakravyuh-reviewer` subagent session reviews
+   each PR's final pushed commit. It is recorded as an agent reviewer, never as a
+   human or a separate GitHub identity.
+5. **AUD-09:** historical-as-recorded binding. Package 5 uses a test-only change
+   that resolves the exact historical plan blob from authenticated revision
+   `ca78c0ce` and compares its bytes to the signed `79c0aa32` digest. A missing
+   object or mismatch fails with a precise explanation. The signed artifact, the
+   audit's 941-pass/1-fail record and the original failure are preserved.
+6. **Presentation:** recording-first from an accepted full evidence run, with
+   captions. The draft demo budgets are confirmed: 1 request/s per named workflow,
+   one in flight, 30 s sibling sampling before and after dispatch, 2 s per request,
+   nearest-rank p95 <= 1 s with >= 60 requests, 180 s startup, 45 s from synthetic
+   approval to outcome, 120 s cleanup, 5 s UI positive update, 6 s live staleness.
+   Characterization results must come back to the owner before the acceptance
+   cohort is frozen.
+
+**What proceeds safely:** packages 1-6 in order, each with focused tests, a
+self-review, an independent review of the exact pushed head, merge and branch
+cleanup. Native work stays on owned synthetic fixtures with exact ownership
+labels and verified cleanup.
+
+**Still owner-gated:** the frozen acceptance cohort and budget re-confirmation
+after characterization, the recording, the exact distributable package, and any
+public release. Full v1.0 acceptance remains incomplete; G08 original-v1, G12,
+G14 and G16 remain retained failures.

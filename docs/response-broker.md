@@ -27,6 +27,17 @@ real state without replaying an arbitrary effect. The registry checks the
 expected epoch under its native family lock, so a changed epoch cannot be
 revoked by a stale broker dispatch.
 
+The `executing` and `verified` journal details record the bound `family`,
+`instance` and target `epoch` so a reader can compare the dispatched generation
+with the verified one instead of trusting the caller's row. The verified detail
+uses the epoch recorded at dispatch — the same generation passed to
+`registry.revoke(expected_epoch=...)` — so a later owner `advance_target` cannot
+relabel an already-dispatched action as having run under the new generation. The
+radar's executing/verified equality therefore describes one dispatch rather than
+two different generations. These fields carry no authority: they are written
+inside the same transaction as the state change and do not change the policy ID,
+approval requirement or execution path.
+
 `RevocationVerifier` independently queries session rows, open database
 capabilities and Vault accessors, with reachable positive lookup controls, then
 makes a fresh protected request. Missing/contradictory handles cannot produce

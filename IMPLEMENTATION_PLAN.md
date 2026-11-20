@@ -2864,3 +2864,67 @@ historical reviewer provenance. The audit retains the 942-test run with one
 `plan_sha256` failure. AUD-01–AUD-17 remain tracked and full V1 acceptance
 remains incomplete. [Audit](docs/audits/CHAKRAVYUH_SYSTEM_AUDIT.md) ·
 [Test record](docs/audits/TEST_EXECUTION.md) · [PR review](https://github.com/AxeH666/Chakravyuha/pull/100#issuecomment-7031495142)
+
+## Demonstration Release v1.1 — package 1: verified-evidence join — 20 November 2026
+
+**Status:** implementation complete; focused and full regression run; independent
+review **PASS** at `d347f77`; merged into `main` when this PR closed. V1
+acceptance remains INCOMPLETE.
+
+Branch `feature/verified-evidence-join` (PR #102), base `main` at `071e8b7`.
+Source commits `c118400`, `ed40504`, `d69b9d9`, `e2e6754`, `0819c06`. This
+documentation commit is packaging-only: it changes no file under `chakravyuh`,
+`runtime`, `tests` or `web`, so the executed source inputs are exactly the
+reviewed `0819c06` tree.
+
+The ChakraView projection no longer restates the runner's success claim. The
+`policy_trigger` stage verifies both source envelopes and derives the Treasury
+and foothold digests from their bytes, so a decision's copied digest can no
+longer satisfy the comparison. The `verification` stage requires the pinned
+broker chain, the selected request's own terminal `verified` entry with
+`requested`/`approved`/`executing` history, an exact result match including the
+bound family, instance and target generation, and the exact canonical check
+vocabulary for the recognized `(trigger, analysis mode)` with literal `true`
+values. Anything else projects `unknown` with `unverified_reasons` while the
+supported partial facts stay visible under `facts.claim`.
+
+A failed or absent DRONA analysis is now a separate, non-authoritative claim: it
+no longer discards verified containment facts, and the integrated claim stays
+unknown until the planned analysis exists. Captures written before
+`VERIFICATION_CONTRACT_VERSION = 1` keep their signed bytes and exports but are
+displayed as an unverified legacy claim and listed in `radar.legacy_stages`.
+The broker journal now records the bound family, instance and dispatch
+generation on the executing and verified transitions.
+
+Focused modules `test_threat_radar`, `test_contain_first`,
+`test_exhibition_thirdparty`, `test_response_broker`, `test_response_policy` and
+`test_adversarial_v3` pass (109 tests). The full suite ran **954 tests with one
+failure**, the known AUD-09 `plan_sha256` item, which the owner dispositioned to
+package 5 (historical-as-recorded binding).
+
+Both trigger modes were exercised natively at `0819c06` with zero provider
+calls. Policy mode (`review_only`): PASS, broker `verified`,
+`AGENT_INSTANCE_TERMINATED`, stopped `running=false pid=0 exited`, sibling HTTP
+200 and running, 29 literal-true checks, generation 1, owned cleanup zero
+remaining. Model mode (`containment`): PASS, same native stop and continuity,
+24 literal-true checks, binding action `stop_instance` read from the production
+`intent` record. Each run produced a nine- and eight-event signed viewer stream
+respectively, with `verification=verified` and contract 1. The policy export
+verified `VERIFIED` against the pinned observer key and checkpoint, with the
+derived policy digests equal to the decision digests.
+
+Two failed native attempts are retained privately: `c118400` raised
+`KeyError: 'container_id'` because the policy branch reused `row["target"]`, and
+the first post-fix stream projected `unknown` because substitute-target refusals
+are appended after containment. Both are corrected and covered by regression
+tests. AUD-06's reproduced paths are closed; the journal-tail pin, duplicate
+approval and model-mode attempt-count items are recorded as residual hardening
+in `Future Work.md`. AUD-07 stays open beyond the guarded-instance claim.
+`chakravyuh/response_broker.py` is declared as extended by a later reviewed
+change in `tests/test_adversarial_v3.py`; the artifact, its recorded-revision
+blob check and the original signed bytes are unchanged. The retained `c722815`
+capture is now displayed as a legacy-unverified claim with its signed bytes
+intact. Self-review: `docs/reviews/verified-evidence-join-self-review.md`.
+Independent review: `docs/reviews/verified-evidence-join-independent-review.md`
+(reviewer agent, `openrouter/deepseek/deepseek-v4.1-flash-1017`, read-only tools;
+shared owner GitHub account not claimed as a separate human reviewer).

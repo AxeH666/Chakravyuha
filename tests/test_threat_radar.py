@@ -10,10 +10,16 @@ import uuid
 from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from chakravyuh import backup_store as files, runtime
-from chakravyuh.threat_radar import RadarJournal, projection
-from chakravyuh.incident_report import ReportDenied
+from chakravyuh.threat_radar import (RadarJournal, projection, verification_contract,
+                                     VERIFICATION_CONTRACT_VERSION,
+                                     VERIFICATION_CORE_CHECKS, VERIFICATION_MODE_CHECKS)
+from chakravyuh.incident_report import ReportDenied, digest
+from chakravyuh.response_broker import APPROVAL_DOMAIN, DOMAIN as BROKER_DOMAIN, POLICY_ID, Broker
 from chakravyuh.treasury import EVENT_DOMAIN
+from chakravyuh.exhibition_live import OBSERVATION_DOMAIN
 from tests.test_exhibition_thirdparty import foothold
+from tests.test_contain_first import (FAMILY, INSTANCE, NOW, _Registry, _Supervisor,
+                                      foothold_value, signed, treasury_event)
 
 
 class RadarTests(unittest.TestCase):
@@ -79,50 +85,314 @@ class RadarTests(unittest.TestCase):
         row['journal'][0]['value']['state']='approved'
         with self.assertRaises(InvalidSignature):self.journal.observe('approved',row)
 
-    def test_reported_success_without_native_stop_does_not_show_contained(self):
-        row=dict(checks={'native':True},success=True,result=dict(runtime_stopped=True,guard_quarantined=True),
-                 broker_state='verified',outcome='AGENT_INSTANCE_TERMINATED',stopped=dict(running=False,pid=0,status='exited',restart_policy='no'),
-                 sibling_before={},sibling_after={},sibling_container_after=dict(running=True,status='running'),
-                 compromised_family_after={},authority_after_stop={})
-        self.assertEqual(projection('verification',row)[0],'verified')
-        for change in ({'success':False},{'stopped':dict(row['stopped'],running=True)}, {'checks':{'native':False}}, {'broker_state':'executing'}):
-            with self.subTest(change=change):self.assertEqual(projection('verification',dict(row,**change))[0],'unknown')
+    REQUIRED = VERIFICATION_CORE_CHECKS | VERIFICATION_MODE_CHECKS[('policy', 'OFFLINE_FIXTURE')]
 
-    def test_policy_trigger_is_recorded_and_tampering_is_unknown(self):
+    def capture(self, *, approve=True, broker_key=None, action="quarantine_instance",
+                model=False):
+        """One real broker request over fault-isolation doubles.
+
+        Returns the projection row a runner would emit, the broker and its
+        registry so a test can prove no duplicate native effect occurred.
+        """
+        treasury_key = Ed25519PrivateKey.generate()
+        broker_key = broker_key or Ed25519PrivateKey.generate()
+        operator = Ed25519PrivateKey.generate()
+        registry, supervisor = _Registry(), _Supervisor()
+        broker = Broker(
+            self.directory / ('broker-' + uuid.uuid4().hex + '.sqlite'), key=broker_key,
+            evidence_key=treasury_key.public_key(),
+            operator_key=operator.public_key(), registry=registry,
+            targets={FAMILY: {"principal": "user-b", "epoch": 1, "instance": INSTANCE}},
+            verify_revocation=lambda family: {"registry_revoked": True,
+                                              "protected_denied": True,
+                                              "resource_handles_fenced": True},
+            runtime_supervisor=supervisor, now_ns=lambda: NOW)
+        self.addCleanup(broker.db.close)
+        evidence_id = broker.ingest(signed(treasury_event(), treasury_key, EVENT_DOMAIN))
+        request = broker.propose({"action": action, "family": FAMILY,
+                                  "instance": INSTANCE, "evidence_id": evidence_id})
+        if approve:
+            broker.approve(request["request_id"], signed(
+                {"request_id": request["request_id"], "policy": POLICY_ID,
+                 "expires_ns": NOW + 10_000_000_000}, operator, APPROVAL_DOMAIN))
+        broker.execute(request["request_id"])
+        observed = broker.get(request["request_id"])
+        required = (VERIFICATION_CORE_CHECKS | VERIFICATION_MODE_CHECKS[('model', 'OFFLINE_FIXTURE')]
+                    if model else self.REQUIRED)
+        row = dict(
+            success=approve, broker_state=observed["state"],
+            outcome=(observed.get("result") or {}).get("outcome"),
+            result=observed.get("result"),
+            stopped=dict(running=False, pid=0, status="exited",
+                         restart_policy="no", container_id=INSTANCE),
+            sibling_before={}, sibling_after={"status": 200},
+            sibling_container_after=dict(running=True, status="running"),
+            compromised_family_after={}, authority_after_stop={},
+            checks={name: True for name in required},
+            selected_request_id=request["request_id"],
+            policy_request={"request_id": request["request_id"],
+                            "action": action, "state": "awaiting_approval"},
+            containment_target={"family": FAMILY, "instance": INSTANCE},
+            analysis={"mode": "OFFLINE_FIXTURE"},
+            decision_attribution={"policy_driven": {"trigger": "contain-first"},
+                                  "ai_driven": {"mode": "OFFLINE_FIXTURE"}},
+            journal=broker.journal(),
+            public_key=broker_key.public_key().public_bytes_raw().hex(),
+            verification_contract=VERIFICATION_CONTRACT_VERSION)
+        if model:
+            row.pop("policy_request")
+            row["decision_attribution"] = {"policy_driven": "not used in this run",
+                                           "ai_driven": {"mode": "OFFLINE_FIXTURE"}}
+            row["requests"] = [{"request_id": request["request_id"],
+                                "state": "awaiting_approval",
+                                "intent": {"action": action, "instance": INSTANCE}}]
+        return row, broker, registry
+
+    @staticmethod
+    def rebuild(broker, values):
+        """Re-sign a journal chain so a negative case is validly signed."""
+        entries, previous = [], '0' * 64
+        for number, value in enumerate(values, 1):
+            value = dict(value, sequence=number, previous=previous)
+            envelope = {"value": value,
+                        "signature": broker.key.sign(BROKER_DOMAIN + canonical(value)).hex()}
+            entries.append(envelope)
+            previous = digest(envelope)
+        return entries
+
+    def test_verification_binds_the_signed_journal_and_never_repeats_an_effect(self):
+        row, broker, registry = self.capture()
+        state, facts = projection('verification', row)
+        self.assertEqual(state, 'verified')
+        self.assertEqual(facts['binding']['request_id'], row['selected_request_id'])
+        self.assertEqual(facts['binding']['generation'], 1)
+        self.assertEqual(facts['binding']['action'], 'quarantine_instance')
+        self.assertEqual(facts['contract_version'], VERIFICATION_CONTRACT_VERSION)
+        self.assertNotIn('unverified_reasons', facts)
+        broker.execute(row['selected_request_id'])
+        broker.reconcile(row['selected_request_id'])
+        self.assertEqual(registry.calls, 1)
+
+    def test_trailing_unrelated_refusal_does_not_break_the_bound_request(self):
+        # The runner refuses substitute targets after containment, so the global
+        # journal tail is a denial while the selected request is still verified.
+        row, broker, registry = self.capture()
+        broker.propose({"action": "stop_instance", "family": FAMILY,
+                        "instance": "d" * 64, "evidence_id": "e" * 64})
+        row['journal'] = broker.journal()
+        self.assertEqual(row['journal'][-1]['value']['state'], 'denied')
+        state, facts = projection('verification', row)
+        self.assertEqual(state, 'verified')
+        self.assertEqual(facts['binding']['state'], 'verified')
+
+    def test_journal_history_must_show_approval_dispatch_and_no_denial(self):
+        row, broker, _ = self.capture()
+        values = [entry['value'] for entry in row['journal']]
+        without_approval = [value for value in values if value['state'] != 'approved']
+        row['journal'] = self.rebuild(broker, without_approval)
+        state, facts = projection('verification', row)
+        self.assertEqual(state, 'unknown')
+        self.assertIn('operator approval is not in the journal', facts['unverified_reasons'])
+        denied = [dict(value, state='denied') if value['state'] == 'requested' else value
+                  for value in values]
+        row['journal'] = self.rebuild(broker, denied)
+        state, facts = projection('verification', row)
+        self.assertEqual(state, 'unknown')
+        self.assertIn('request was denied in the journal', facts['unverified_reasons'])
+        row['journal'] = self.rebuild(broker, [dict(value, policy='0' * 64)
+                                               for value in values])
+        state, facts = projection('verification', row)
+        self.assertEqual(state, 'unknown')
+        self.assertIn('journal policy differs from the active policy',
+                      facts['unverified_reasons'])
+
+    def test_model_mode_row_binds_action_family_and_instance(self):
+        row, _, _ = self.capture(model=True, action="stop_instance")
+        key, required = verification_contract(row)
+        self.assertEqual(key, ('model', 'OFFLINE_FIXTURE'))
+        self.assertEqual(required, VERIFICATION_CORE_CHECKS
+                         | VERIFICATION_MODE_CHECKS[('model', 'OFFLINE_FIXTURE')])
+        state, facts = projection('verification', row)
+        self.assertEqual(state, 'verified')
+        self.assertEqual(facts['binding']['action'], 'stop_instance')
+        self.assertEqual(facts['binding']['generation'], 1)
+        # The runner carries the selected action only inside the intent record.
+        wrong_action = dict(row, requests=[dict(
+            row['requests'][0],
+            intent=dict(row['requests'][0]['intent'], action='revoke_family'))])
+        self.assertEqual(projection('verification', wrong_action)[0], 'unknown')
+        wrong_family = dict(row, containment_target={'family': 'b' * 32,
+                                                     'instance': INSTANCE})
+        self.assertEqual(projection('verification', wrong_family)[0], 'unknown')
+
+    def test_generation_change_between_dispatch_and_verification_is_unknown(self):
+        row, broker, _ = self.capture()
+        changed = [dict(value, detail=dict(value['detail'], epoch=2))
+                   if value['state'] == 'verified' else value
+                   for value in (entry['value'] for entry in row['journal'])]
+        row['journal'] = self.rebuild(broker, changed)
+        row['result'] = changed[-1]['detail']
+        state, facts = projection('verification', row)
+        self.assertEqual(state, 'unknown')
+        self.assertIn('journal generation changed between dispatch and verification',
+                      facts['unverified_reasons'])
+
+    def test_malformed_analysis_mode_is_unknown_not_a_crash(self):
+        row, _, _ = self.capture()
+        state, facts = projection('verification', dict(row, analysis={'mode': ['x']}))
+        self.assertEqual(state, 'unknown')
+        self.assertIn('analysis mode is not a recognized contract',
+                      facts['unverified_reasons'])
+
+    def test_missing_or_contradictory_journal_is_never_success(self):
+        key = Ed25519PrivateKey.generate()
+        row, _, _ = self.capture(broker_key=key)
+        missing = {name: value for name, value in row.items() if name != 'journal'}
+        state, facts = projection('verification', missing)
+        self.assertEqual(state, 'unknown')
+        self.assertIn('broker journal missing', facts['unverified_reasons'])
+        contradictory, _, _ = self.capture(approve=False, broker_key=key)
+        forged = dict(row, journal=contradictory['journal'],
+                      selected_request_id=contradictory['selected_request_id'])
+        state, facts = projection('verification', forged)
+        self.assertEqual(state, 'unknown')
+        self.assertIn('request terminal state is not verified', facts['unverified_reasons'])
+        self.assertTrue(facts['claim']['native_stop'])
+        self.assertFalse(facts['claim']['journal_bound'])
+
+    def test_substituted_journal_signature_is_refused(self):
+        row, _, _ = self.capture()
+        other = Ed25519PrivateKey.generate()
+        row['journal'][-1] = signed(row['journal'][-1]['value'], other, BROKER_DOMAIN)
+        with self.assertRaises(InvalidSignature):
+            projection('verification', row)
+
+    def test_empty_short_extra_and_non_boolean_check_sets_are_unknown(self):
+        row, _, _ = self.capture()
+        for change in ({}, {'native': True},
+                       {name: True for name in self.REQUIRED} | {'invented': True}):
+            with self.subTest(names=sorted(change)[:3]):
+                self.assertEqual(
+                    projection('verification', dict(row, checks=change))[0], 'unknown')
+        truthy = dict(row['checks'])
+        truthy['exact_workload_stopped_natively'] = 1
+        self.assertEqual(
+            projection('verification', dict(row, checks=truthy))[0], 'unknown')
+
+    def test_wrong_target_generation_result_or_contract_is_unknown(self):
+        row, _, _ = self.capture()
+        for change in (
+                {'containment_target': {'family': FAMILY, 'instance': 'd' * 64}},
+                {'selected_request_id': 'a' * 64},
+                {'policy_request': {'request_id': row['selected_request_id'],
+                                    'action': 'stop_instance', 'state': 'awaiting_approval'}},
+                {'stopped': dict(row['stopped'], pid=4321)},
+                {'stopped': dict(row['stopped'], pid=False)},
+                {'result': dict(row['result'], epoch=2)},
+                {'result': dict(row['result'], instance='d' * 64)},
+                {'outcome': 'INTRUSION_NEUTRALIZED'},
+                {'broker_state': 'executed'},
+                {'success': False},
+                {'verification_contract': 0},
+                {'analysis': {'mode': 'LIVE_PROVIDER'}}):
+            with self.subTest(change=sorted(change)):
+                self.assertEqual(
+                    projection('verification', dict(row, **change))[0], 'unknown')
+
+    def test_absent_analysis_keeps_native_facts_but_is_not_success(self):
+        row, _, _ = self.capture()
+        state, facts = projection('verification', dict(row, analysis=None))
+        self.assertEqual(state, 'unknown')
+        self.assertEqual(facts['analysis_status'], 'unavailable')
+        self.assertTrue(facts['claim']['native_stop'])
+        self.assertTrue(facts['claim']['journal_bound'])
+        self.assertFalse(facts['claim']['contract_recognized'])
+        self.assertFalse(facts['claim']['analysis_recorded'])
+        self.assertFalse(facts['claim']['checks_complete'])
+        key = Ed25519PrivateKey.generate()
+        foil = signed(foothold_value(recorded_ns=NOW), key, OBSERVATION_DOMAIN)
+        state, analysis = projection('analysis', dict(
+            observations=[{}, {'envelope': foil}],
+            foothold_key=key.public_key().public_bytes_raw().hex(),
+            analysis_error='TimeoutError: slow'))
+        self.assertEqual(state, 'unknown')
+        self.assertEqual(analysis['analysis_status'], 'unavailable')
+        self.assertEqual(analysis['error_type'], 'TimeoutError: slow')
+
+    def test_legacy_capture_is_shown_as_unverified_not_verified(self):
+        row, _, _ = self.capture()
+        legacy = {name: value for name, value in row.items() if name != 'verification_contract'}
+        self.journal.observe('verification', legacy)
+        view = self.journal.view()
+        event = view['timeline'][-1]
+        self.assertEqual(event['outcome'], 'unknown')
+        self.assertTrue(event['legacy'])
+        self.assertIn('legacy capture', event['kind'])
+        self.assertIn('verification', view['radar']['legacy_stages'])
+        self.assertIn('containment claims are unverified', view['radar']['warning'])
+
+    def policy_row(self):
         from chakravyuh import contain_first
-        family='a'*32;instance='c'*64;evidence='e'*64
-        decision=dict(policy=contain_first.TRIGGER['name'],policy_id=contain_first.TRIGGER_ID,
-                      policy_version=contain_first.TRIGGER['version'],action='quarantine_instance',
-                      qualifies=True,reason='verified target-bound native compromise',
-                      checks={'target_registered':True,'treasury_signature_verified':True},
-                      family=family,instance=instance,treasury_evidence_id=evidence,
-                      foothold_evidence_sha256='f'*64)
-        row=dict(policy=decision,target=dict(family=family,instance=instance),
-                 treasury_evidence_id=evidence,foothold_evidence_sha256='f'*64)
-        self.assertEqual(projection('policy_trigger',row)[0],'observed')
-        for change in ({'policy_id':'0'*64},{'action':'revoke_family'},{'qualifies':False},
-                       {'instance':'d'*64},{'family':'b'*32},
-                       {'policy_version':contain_first.TRIGGER['version']+1},
-                       {'foothold_evidence_sha256':'0'*64},
-                       {'checks':{'target_registered':False}},
-                       {'checks':{}}):
-            with self.subTest(change=change):
-                changed=dict(row,policy=dict(decision,**change))
-                self.assertEqual(projection('policy_trigger',changed)[0],'unknown')
-        changed=dict(row,treasury_evidence_id='0'*64)
-        self.assertEqual(projection('policy_trigger',changed)[0],'unknown')
-        changed=dict(row,foothold_evidence_sha256='0'*64)
-        self.assertEqual(projection('policy_trigger',changed)[0],'unknown')
-        self.journal.observe('policy_trigger',row)
-        view=self.journal.view()
-        self.assertEqual(view['timeline'][-1]['stage'],'policy_trigger')
+        treasury, observer = Ed25519PrivateKey.generate(), Ed25519PrivateKey.generate()
+        treasury_envelope = signed(treasury_event(recorded_ns=NOW), treasury, EVENT_DOMAIN)
+        foothold_envelope = signed(foothold_value(recorded_ns=NOW), observer,
+                                   OBSERVATION_DOMAIN)
+        decision = contain_first.evaluate(
+            target={"family": FAMILY, "principal": "user-b", "epoch": 1,
+                    "instance": INSTANCE},
+            treasury_envelope=treasury_envelope, foothold_envelope=foothold_envelope,
+            treasury_key=treasury.public_key(), observer_key=observer.public_key(),
+            now_ns=lambda: NOW)
+        self.assertTrue(decision['qualifies'])
+        return dict(
+            policy=decision, target={"family": FAMILY, "instance": INSTANCE},
+            treasury_evidence_id=digest(treasury_envelope),
+            foothold_evidence_sha256=digest(foothold_envelope),
+            foothold_envelope=foothold_envelope, treasury_envelope=treasury_envelope,
+            foothold_key=observer.public_key().public_bytes_raw().hex(),
+            treasury_key=treasury.public_key().public_bytes_raw().hex(),
+            policy_contract=VERIFICATION_CONTRACT_VERSION)
+
+    def test_policy_trigger_binds_derived_digests_and_tampering_is_unknown(self):
+        from chakravyuh import contain_first
+        row = self.policy_row()
+        self.assertEqual(projection('policy_trigger', row)[0], 'observed')
+        decision = row['policy']
+        for change in (
+                {'policy': dict(decision, policy_version=contain_first.TRIGGER['version'] + 1)},
+                {'policy': dict(decision, policy_id='0' * 64)},
+                {'policy': dict(decision, action='revoke_family')},
+                {'policy': dict(decision, qualifies=False)},
+                {'policy': dict(decision, instance='d' * 64)},
+                {'policy': dict(decision, family='b' * 32)},
+                {'policy': dict(decision, treasury_evidence_id='0' * 64)},
+                {'policy': dict(decision, foothold_evidence_sha256='0' * 64)},
+                {'policy': dict(decision, checks={'target_registered': False})},
+                {'policy': dict(decision, checks={})},
+                {'treasury_evidence_id': '0' * 64},
+                {'foothold_evidence_sha256': '0' * 64},
+                {'policy_contract': 0}):
+            with self.subTest(change=sorted(change)):
+                self.assertEqual(
+                    projection('policy_trigger', dict(row, **change))[0], 'unknown')
+        # A different but validly signed foothold must not satisfy the decision.
+        other = Ed25519PrivateKey.generate()
+        replacement = signed(foothold_value(resource='other', recorded_ns=NOW),
+                             other, OBSERVATION_DOMAIN)
+        substituted = dict(row, foothold_envelope=replacement,
+                           foothold_key=other.public_key().public_bytes_raw().hex(),
+                           foothold_evidence_sha256=digest(replacement))
+        self.assertEqual(projection('policy_trigger', substituted)[0], 'unknown')
+        self.journal.observe('policy_trigger', row)
+        view = self.journal.view()
+        self.assertEqual(view['timeline'][-1]['stage'], 'policy_trigger')
         self.assertEqual(view['timeline'][-1]['facts']['decision_source'],
                          'deterministic policy (no model recommendation)')
         self.assertEqual(view['timeline'][-1]['kind'],
                          'Deterministic trigger qualified · exact workload')
-        self.journal.observe('policy_trigger',dict(row,policy=dict(decision,instance='d'*64)))
-        view=self.journal.view()
-        self.assertEqual(view['timeline'][-1]['outcome'],'unknown')
+        self.journal.observe('policy_trigger', dict(row, policy=dict(decision, instance='d' * 64)))
+        view = self.journal.view()
+        self.assertEqual(view['timeline'][-1]['outcome'], 'unknown')
         self.assertEqual(view['timeline'][-1]['kind'],
                          'Deterministic trigger not accepted · evidence mismatch')
 
