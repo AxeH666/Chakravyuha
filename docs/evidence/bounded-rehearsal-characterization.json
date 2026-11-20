@@ -4,9 +4,9 @@
   "full_suite": {
     "failure": "test_adversarial_v1...test_committed_artifact_binds_contract_and_plan (AUD-09 plan_sha256)",
     "failures": 1,
-    "log_sha256": "1cc8f9e78f6e133c0f9d83f0c5abef32a65ab38c9a583d7eac6209b4c2ce4d59",
-    "source_revision": "41d70e7749907436abfbeb77de2a4991ad594ed0",
-    "tests": 970
+    "log_sha256": "8e509d7d029d414819b46bc346f826bf93e7e11cb1071f491f16748e8bcc2881",
+    "source_revision": "9737f321c7fbfa52317f31759f372435f04f3456",
+    "tests": 971
   },
   "limits": [
     "One host and one fixture set; standard Linux is NOT TESTED.",

@@ -2937,7 +2937,7 @@ head. V1 acceptance remains INCOMPLETE.
 
 Branch `feature/bounded-rehearsal-sampling` (PR #103), base `main` at `1fbc217`
 (PR #102 merged). Source commits `c8cea04`, `e89bc9f`, `5c309c2`, `a4012ea`,
-`5da3fba`, `996de3e`, `a7d611c`, `d115b14`, `41d70e7`; this documentation
+`5da3fba`, `996de3e`, `a7d611c`, `d115b14`, `41d70e7`, `9737f32`; this documentation
 commit is packaging-only.
 
 The guarded runner now samples the unaffected `business-a` ordinary workflow at
@@ -2979,8 +2979,8 @@ one-second idle lifetime, exactly the sampling interval. The authorizer now
 keeps idle connections for five seconds — connection liveness only, with TLS,
 admission, budgets, deadlines and every authorization decision unchanged. The
 failed runs and private logs are retained;
-`runtime/authorization_server.py` is declared as extended in the V2 artifact's
-later-change list.
+`runtime/authorization_server.py` is declared in the `extended_by_later` set in
+`tests/test_adversarial_v2.py`.
 
 Independent review at `c21b491` returned BLOCKED on five measurement gaps: the
 overlap window was too broad to prove execute/reconcile overlap, the projection
@@ -3004,7 +3004,7 @@ with raw-report hashes is
 
 Focused modules `test_sampling` (13 tests), `test_threat_radar`,
 `test_contain_first`, `test_exhibition_thirdparty`, `test_adversarial_v2` and
-the related broker/verification modules pass. The full suite ran **970 tests
+the related broker/verification modules pass. The full suite ran **971 tests
 with one failure**, the known AUD-09 `plan_sha256` item (owner-dispositioned to
 package 5). The Pressure Shield's native limit trial was not re-run; the
 reconciliation helper is unit-tested and has no runner caller, and the native

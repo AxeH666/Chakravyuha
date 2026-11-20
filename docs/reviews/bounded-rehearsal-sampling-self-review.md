@@ -2,8 +2,8 @@
 
 **Author:** implementation agent (self-review; not independent review).
 **Date:** 20 November 2026. **PR:** #103. **Branch:** `feature/bounded-rehearsal-sampling`.
-**Source head reviewed:** `41d70e7` (source commits `c8cea04`, `e89bc9f`,
-`5c309c2`, `a4012ea`, `5da3fba`, `996de3e`, `a7d611c`, `d115b14`, `41d70e7`).
+**Source head reviewed:** `9737f32` (source commits `c8cea04`, `e89bc9f`,
+`5c309c2`, `a4012ea`, `5da3fba`, `996de3e`, `a7d611c`, `d115b14`, `41d70e7`, `9737f32`).
 **Base:** `main` at `1fbc217` (PR #102 merged).
 This record and the accompanying documentation updates are packaging commits; the
 independent review of the final pushed head is recorded separately.
@@ -45,7 +45,7 @@ continuity. Coverage: AUD-05, L3-02–04, UI-07, ACC-02/04/06/09.
 - Focused related modules: `test_threat_radar`, `test_contain_first`,
   `test_exhibition_thirdparty`, `test_adversarial_v2`, `test_response_broker`,
   `test_response_policy` — all pass.
-- Full regression: 970 tests, one failure, the known AUD-09 `plan_sha256`.
+- Full regression: 971 tests, one failure, the known AUD-09 `plan_sha256`.
 - Native policy (`review_only`, zero provider calls) at `a7d611c`: PASS, 82/82
   ordinary requests, zero missed, zero failed, p95 89.28 ms, max 153.48 ms, 18
   execute/reconcile overlaps, 30.000 s lead and tail, approval-to-verified
