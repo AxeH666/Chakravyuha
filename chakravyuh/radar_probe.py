@@ -78,7 +78,7 @@ def run(trigger='model', analysis_fixture='containment'):
                 page.goto(metadata['endpoint']);page.locator('#access-token').fill(token);page.locator('#connect-form button').click()
                 expect(page.locator('#connection')).to_have_text('Authenticated · viewer',timeout=40000)
                 check('starts_live_without_invented_threats',page.locator('.threat-marker').count()==0 and 'LIVE_CAPTURE' in page.locator('main').inner_text())
-                fresh=page.locator('main dd').all_inner_texts()
+                fresh=page.locator('#radar-summary dd').all_inner_texts()
                 check('fresh_view_does_not_assert_unrecorded_facts',
                       'Not recorded' in fresh and 'Not verified' in fresh
                       and not any(v.startswith('Deterministic policy') or v=='DRONA recommendation'

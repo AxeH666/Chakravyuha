@@ -232,7 +232,7 @@ function outcomesPanel(){
   return p;
 }
 function radarPanel(){
-  const radar=view.radar,p=panel('Juice Shop · live threat radar',radar.run_state.toUpperCase());
+  const radar=view.radar,p=panel('Juice Shop · live threat radar',radar.run_state.toUpperCase());p.id='radar-summary';
   p.append(pill(radar.mode,radar.mode==='LIVE_CAPTURE'?'observed':'synthetic'),note(radar.warning),
     el('p','','Automatic evidence refresh every 2 seconds. Markers are observations; outer-lane markers record review and approval. No layer traversal is inferred.'));
   const lastEvent=stage=>[...radar.events].reverse().find(e=>e.stage===stage);
