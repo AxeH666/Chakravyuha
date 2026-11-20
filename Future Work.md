@@ -2531,7 +2531,7 @@ following layer sub-requirements remain partial or missing and are not claimed:
   signed-stop test; no native layer observation of a substituted target.
 - **L3-02 legitimate continuity under pressure:** package 2's sampler, not the
   layer case; the layer case is the container memory-limit slice.
-- **L4-02 denial versus absence:** the fixture has no network namespace, so
+- **L4-02 denial versus absence:** the fixture uses an isolated network namespace with `network_mode: none`, so
   egress is observed as absence; a matched denial control is required before the
   distinction can be claimed.
 - **L4-03 neighboring-workload non-disturbance:** no named assertion.
@@ -2541,6 +2541,11 @@ following layer sub-requirements remain partial or missing and are not claimed:
   clauses.
 - **L7-02/L7-03 explicit time inconsistency:** not asserted; wrong-pin, replay
   and absent-data cases are covered by the recorder tests.
+- **L3-03 per-request preservation, L4-01 application transaction, L5-01
+  cross-request coherence:** the proof cases disclaim these clauses; the
+  observed fields cover the configured limit, the start/stop lifecycle and one
+  decoy response. A per-request or multi-request observation would be required
+  to claim them.
 - **L1-04/L4-04/L5-04/L6-04/L7-04 ChakraView display facts:** package 4 cards.
 
 **Why it matters:** ACC-01/02 cannot be claimed complete while these are open,

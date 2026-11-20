@@ -232,6 +232,9 @@ CASES = (
         'name': 'Silent Watchman',
         'requirements': ('L7-01',),
         'not_claimed': ('L7-02', 'L7-03', 'L7-04'),
+        'requirement_note': ('the case observes the allowed and denied audit rows; '
+                             'the producer/domain/sequence/pin verification clause is '
+                             'covered by the recorder tests, not this case'),
         'producer': 'chakravyuh.exhibition.layer7_watchman',
         'source': 'exhibition',
         'expected': {

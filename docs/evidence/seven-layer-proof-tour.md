@@ -68,6 +68,7 @@ folded into a layer success.
 |---|---|---|
 | L2-03 substitute identity | Partial | `tests/test_escape_registry.py::test_workload_stop_requires_exact_signed_authorization` covers the signed stop authorization; the layer case does not observe a substitute identity, and the workload stop is deliberately not claimed. |
 | L2-02 allowed before and after | Partial | The layer case has one allowed observation after the forbidden probe, not a measured before/after pair; the baseline call is a separate observation. |
+| L3-03 per-request preservation, L4-01 application transaction, L5-01 cross-request coherence | Partial | The case notes disclaim these clauses; the observed fields cover the configured limit, the start/stop lifecycle and one decoy response. |
 | L3-02 legitimate continuity under pressure | Partial | Package 2's sampler covers the ordinary workflow; this case is the container memory-limit slice only. |
 | L4-02 denial versus absence | **Missing** | The fixture uses an isolated network namespace with `network_mode: none`, so the probe observes unreachability, not a policy denial. The protected paths are absent, not denied. A matched denial control would be required to claim the distinction. |
 | L4-03 stale identity without disturbing a neighbor | Partial | `tests/test_trap_registry.py::test_no_restart_of_retired_identity`, `test_live_instance_cannot_be_replaced` and `test_container_id_cannot_be_reused` cover stale/foreign identity refusal. A named neighboring-workload non-disturbance assertion is not present. |

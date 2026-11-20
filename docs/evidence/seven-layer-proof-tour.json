@@ -338,7 +338,7 @@
         "producer_source_revision": "ec66951f6d6074be5be12b7c28906fb2373e86a8",
         "source_revision": "ec66951f6d6074be5be12b7c28906fb2373e86a8"
       },
-      "requirement_note": "",
+      "requirement_note": "the case observes the allowed and denied audit rows; the producer/domain/sequence/pin verification clause is covered by the recorder tests, not this case",
       "requirements": [
         "L7-01"
       ],
