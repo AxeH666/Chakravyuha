@@ -10,6 +10,19 @@ existing producers; the packager never executes a scenario.
 `chakravyuh/exhibition.py` (layers 1–7), `chakravyuh/vault_probe.py`,
 `chakravyuh/exhibition_drona.py`. **Evidence ID prefix:** each case ID.
 
+## Native result at `ec66951`
+
+The three producers were run separately on the owned fixtures. The exhibition
+reported PASS with all seven layers `effect` and `denial` true, legitimate
+continuity true, source clean and zero remaining fixtures (89.5 s). The Vault
+probe reported PASS with 41/41 checks. The remote exhibition reported PASS with
+7/7 checks, `INTRUSION_NEUTRALIZED` while the remote PID stayed alive, and a
+separate `AGENT_INSTANCE_TERMINATED` case. The packager verified all nine cases
+with no missing or mismatched fields. Raw report hashes and per-case provenance
+are in [the proof record](seven-layer-proof-tour.json); the raw reports remain
+private.
+
+
 ## Cases
 
 | Case ID | Requirement | Producer | Executable case | Workload | Scoped status |

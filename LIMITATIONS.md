@@ -2454,3 +2454,25 @@ component's evidence. The 30-second lead and tail extend a native run by about
 fixture set were exercised; standard Linux, independent custody and any latency
 or capacity claim beyond this fixture are NOT TESTED. G14 and G16 remain failed
 and are reported separately from this demonstration envelope.
+
+## Seven-layer proof tour — 20 November 2026
+
+**CASE-LEVEL VERIFIED RECORD; NOT FULL V1 ACCEPTANCE.** The proof-tour packager
+maps nine cases to their existing producers and verifies only complete exact
+observations. Native producers at `ec66951`: seven-layer exhibition PASS (all
+layers effect and denial true, legitimate continuity, source clean, zero
+remaining fixtures), Vault probe PASS 41/41, remote exhibition PASS 7/7 with
+`INTRUSION_NEUTRALIZED` while the remote PID stayed alive and a separate
+`AGENT_INSTANCE_TERMINATED` case. The redacted record with raw hashes is
+`docs/evidence/seven-layer-proof-tour.json`; raw reports are private.
+
+The map records what stays outside the scoped case claims: L2 substitute-identity
+refusal (registry test only), L3 full Pressure Shield (the case is the 128 MiB
+container-memory slice), L4 neighboring-workload non-disturbance (not asserted),
+L5 explicit route expiry (stale/broken/rollback covered), L6 expired/wrong-scope/
+old-session denials (session suites, not the case), and L7 explicit time
+inconsistency. The Vault case discloses that a reachable stolen internal leaf can
+repeat the exact native action within the at-most-30-second window until expiry
+or verified revocation. The remote case is an owned simulation; neutralization
+means protected access was lost, not that the remote process was killed. G14 and
+G16 remain failed and are reported separately.
