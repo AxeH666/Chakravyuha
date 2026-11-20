@@ -32,13 +32,14 @@ STAGES = {
     'finished': ('Run finished · owned cleanup checked', 'observed', []),
 }
 
-# Verification contract v1. A containment claim is projected as verified only
+# Verification contract v2. A containment claim is projected as verified only
 # when the exact canonical check vocabulary for the recognized trigger/analysis
 # mode is present with literal True values and the signed broker journal binds
-# the same request, policy, target instance and generation. Captures written
+# the same request, policy, target instance and generation. v2 adds the bounded
+# rehearsal checks, so contract-v1 captures display as legacy. Captures written
 # before this contract keep their original signed bytes but are displayed as an
 # unverified legacy claim.
-VERIFICATION_CONTRACT_VERSION = 1
+VERIFICATION_CONTRACT_VERSION = 2
 VERIFICATION_CORE_CHECKS = frozenset({
     'third_party_application_healthy_before',
     'foothold_ran_in_registered_guarded_workload',
@@ -63,6 +64,11 @@ VERIFICATION_CORE_CHECKS = frozenset({
     'substitute_container_targets_refused',
     'guard_container_not_stopped',
     'sibling_guard_not_stopped',
+    'sibling_rehearsal_accounted_every_slot',
+    'sibling_rehearsal_measured_lead_and_tail',
+    'sibling_rehearsal_overlapped_the_action',
+    'sibling_rehearsal_no_unexpected_failures',
+    'sibling_rehearsal_p95_within_envelope',
 })
 VERIFICATION_MODE_CHECKS = {
     ('model', 'OFFLINE_FIXTURE'): frozenset({'offline_fixture_not_live_inference'}),

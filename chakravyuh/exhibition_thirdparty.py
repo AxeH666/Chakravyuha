@@ -42,8 +42,8 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from chakravyuh import (business_lab, contain_first, escape_lab,
                         exhibition as exhibition_lib, exhibition_live,
-                        guarded_target, resource_lab, runtime, session_lab,
-                        thirdparty_lab, threat_radar, world_lab)
+                        guarded_target, resource_lab, runtime, sampling,
+                        session_lab, thirdparty_lab, threat_radar, world_lab)
 from chakravyuh.drona import Drona, Source, request_actions
 from chakravyuh.evidence import canonical
 from chakravyuh.response_broker import APPROVAL_DOMAIN, Broker, POLICY_ID
@@ -73,7 +73,16 @@ SOURCE = (
     "chakravyuh/threat_radar.py", "chakravyuh/radar_demo.py",
     "web/app.js", "web/app.css", "web/index.html", "chakravyuh/thirdparty_analysis.py",
     "chakravyuh/drona_transport.py", "chakravyuh/drona_receipts.py", "chakravyuh/drona_cost.py",
+    "chakravyuh/sampling.py",
 )
+
+# Bounded rehearsal envelope. The sampler runs one ordinary request per slot
+# with at most one in flight, for at least this long before and after dispatch.
+REHEARSAL_INTERVAL_NS = 1_000_000_000
+REHEARSAL_LEAD_NS = 30_000_000_000
+REHEARSAL_TAIL_NS = 30_000_000_000
+REHEARSAL_MIN_REQUESTS = 60
+REHEARSAL_MAX_P95_NS = 1_000_000_000
 
 CAPABILITIES = {
     "third_party_workload_hosted_under_existing_guard":
@@ -274,6 +283,7 @@ def run(trials=1, *, observer=None, live_root=None, trigger="model",
         "checks": {}, "trials": [],
     }
     fixtures, broker, service, manifest, world = [], None, None, None, None
+    sampler = None
     live = None
     try:
         report["source_revision"] = runtime.run("git", "rev-parse", "HEAD")
@@ -375,6 +385,24 @@ def run(trials=1, *, observer=None, live_root=None, trigger="model",
                              "image_id": record["image_id"]}
 
             emit("baseline", row)
+
+            # ---- Bounded rehearsal: sample the unaffected workflow --------
+            # The sampler is measurement only. It calls the same ordinary
+            # workflow the continuity check uses, one request in flight, and
+            # records every scheduled slot including ones it could not start.
+            def sample_sibling():
+                try:
+                    status, body, _ = business_lab.call(
+                        manifest, "GET", "/customers/a",
+                        identity="client", token=sibling_credential["token"])
+                except Exception:
+                    return None, False
+                return status, (status == 200 and isinstance(body, dict)
+                                and bool(body.get("record")))
+
+            sampler = sampling.Sampler("business-a-customer-a", sample_sibling,
+                                       interval_ns=REHEARSAL_INTERVAL_NS)
+            sampler.start()
 
             # ---- Phase B/C: declared foothold and native enforcement ------
             counters_before = thirdparty_lab.counters(escape_lab.snapshot(guard_id))
@@ -528,6 +556,11 @@ def run(trials=1, *, observer=None, live_root=None, trigger="model",
                 row["selected_request_id"] = request_id
                 row["containment_target"] = {"family": family,
                                              "instance": record["container_id"]}
+                if sampler is not None:
+                    # Guarantee the pre-dispatch sampling window without
+                    # extending the enforcement operation itself.
+                    sampler.wait_until(sampler.started_ns + REHEARSAL_LEAD_NS)
+                    row["action_started_ns"] = time.monotonic_ns()
                 before = broker.get(request_id)
                 if before["state"] != "awaiting_approval":
                     raise runtime.RuntimeFailure(
@@ -684,6 +717,8 @@ def run(trials=1, *, observer=None, live_root=None, trigger="model",
                 substitute[label] = {"state": denied["state"],
                                      "dispatched": bool((denied.get("result") or {}).get("dispatched"))}
             row["substitute_targets"] = substitute
+            if sampler is not None:
+                row["action_finished_ns"] = time.monotonic_ns()
 
             row["decision_attribution"] = {
                 "policy_driven": (
@@ -706,6 +741,22 @@ def run(trials=1, *, observer=None, live_root=None, trigger="model",
                         row["denial_before_approval"]["executed"] is False,
                     "approval_authority": "operator_signature"},
             }
+
+            if sampler is not None and row.get("action_started_ns") is not None:
+                sampler.wait_until(row["action_finished_ns"] + REHEARSAL_TAIL_NS)
+                sampler.stop()
+                row["rehearsal"] = sampling.stats(
+                    sampler.records,
+                    action=(row["action_started_ns"], row["action_finished_ns"]),
+                    window=(sampler.started_ns, sampler.stopped_ns))
+                row["rehearsal"].update(
+                    workflow=sampler.workflow, interval_ns=sampler.interval_ns,
+                    lead_target_ns=REHEARSAL_LEAD_NS,
+                    tail_target_ns=REHEARSAL_TAIL_NS,
+                    min_requests=REHEARSAL_MIN_REQUESTS,
+                    max_p95_ns=REHEARSAL_MAX_P95_NS)
+                report["rehearsal"] = row["rehearsal"]
+            rehearsal = row.get("rehearsal") or {}
 
             trial_checks = {
                 "third_party_application_healthy_before":
@@ -802,6 +853,21 @@ def run(trials=1, *, observer=None, live_root=None, trigger="model",
                 "sibling_workload_survived":
                     continuity_ok(row["sibling_before"], row["sibling_after"],
                                   row["sibling_container_after"], sibling_id),
+                "sibling_rehearsal_accounted_every_slot":
+                    rehearsal.get("accounting_ok") is True
+                    and rehearsal.get("attempted", 0) >= REHEARSAL_MIN_REQUESTS,
+                "sibling_rehearsal_measured_lead_and_tail":
+                    type(rehearsal.get("lead_ns")) is int
+                    and rehearsal["lead_ns"] >= REHEARSAL_LEAD_NS
+                    and type(rehearsal.get("tail_ns")) is int
+                    and rehearsal["tail_ns"] >= REHEARSAL_TAIL_NS,
+                "sibling_rehearsal_overlapped_the_action":
+                    rehearsal.get("overlap_requests", 0) >= 1,
+                "sibling_rehearsal_no_unexpected_failures":
+                    rehearsal.get("failed") == 0,
+                "sibling_rehearsal_p95_within_envelope":
+                    type(rehearsal.get("p95_ns")) is int
+                    and rehearsal["p95_ns"] <= REHEARSAL_MAX_P95_NS,
                 "substitute_container_targets_refused":
                     all(value["state"] == "denied" and not value["dispatched"]
                         for value in substitute.values()),
@@ -836,6 +902,19 @@ def run(trials=1, *, observer=None, live_root=None, trigger="model",
         report["private_traceback"] = traceback.format_exc()
     finally:
         errors = []
+        if sampler is not None:
+            try:
+                sampler.stop()
+            except Exception as error:
+                errors.append(type(error).__name__)
+            # A partial run still retains its measured denominator.
+            if "rehearsal" not in report and sampler.records:
+                report["rehearsal"] = sampling.stats(
+                    sampler.records,
+                    window=(sampler.started_ns, sampler.stopped_ns))
+                report["rehearsal"].update(
+                    workflow=sampler.workflow, interval_ns=sampler.interval_ns,
+                    partial=True)
         if live:
             try: live.close()
             except Exception as error: errors.append(type(error).__name__)

@@ -106,10 +106,10 @@ original observer chain. Replay signs a fresh report wrapper without re-signing
 or replacing source observations. Exact signed supporting envelopes are supplied
 as canonical JSON text so browser number conversion cannot alter signed integers.
 
-## Verification contract v1
+## Verification contract v2
 
 A projected success is now a join, not a restatement of the runner's own claim.
-`chakravyuh.threat_radar.VERIFICATION_CONTRACT_VERSION` is `1`.
+`chakravyuh.threat_radar.VERIFICATION_CONTRACT_VERSION` is `2`.
 
 For the `policy_trigger` stage the observer verifies the signed Treasury and
 foothold envelopes itself and derives both trigger digests from those bytes. The
@@ -135,7 +135,12 @@ hold, and otherwise it is recorded as `unknown` with `unverified_reasons`:
 
 The recognized vocabularies are `VERIFICATION_CORE_CHECKS` plus
 `VERIFICATION_MODE_CHECKS` for `(policy|model, OFFLINE_FIXTURE|LIVE_PROVIDER)`.
-`drona_recommended_review_only` is an accepted optional check. A missing journal,
+`drona_recommended_review_only` is an accepted optional check. Version 2 adds
+the five bounded-rehearsal checks: every scheduled ordinary-workflow slot is
+accounted for, at least 60 ordinary requests were attempted, the measured lead
+and tail are at least 30 seconds each, at least one ordinary request overlapped
+the action, no ordinary request failed unexpectedly, and the nearest-rank p95 is
+at most one second. A missing journal,
 a validly signed contradictory journal, a source substitution, an unknown
 vocabulary, a mismatched instance or generation, or an absent analysis all block
 the integrated claim while the supported partial facts stay visible under
