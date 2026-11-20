@@ -3086,7 +3086,7 @@ requested at the final pushed head. V1 acceptance remains INCOMPLETE.
 
 Branch `feature/chakraview-real-state` (PR #105), base `main` at `af23547`
 (PR #104 merged). Source commits `946e5fb`, `58f2e69`, `c6edf08`, `956d210`,
-`0f2ab8a`, `8885f10`, `d70a22d`, `09d8b32`, `9f0020d`, with the intermediary
+`0f2ab8a`, `8885f10`, `d70a22d`, `09d8b32`, `9f0020d`, `a9d4191`, with the intermediary
 probe fixes; this
 documentation commit is packaging-only.
 
@@ -3118,7 +3118,7 @@ ChakraView now describes the state its evidence supports:
 The browser probe runs the served local viewer on the owned fixture and checks
 the live/proof/outcome state, the mid-run freshness expiry, the replay label,
 recovery after a source fault, read-only behaviour and a crafted proof payload.
-Policy `review_only` at `9f0020d`: PASS with 29 browser checks, 40 native checks,
+Policy `review_only` at `a9d4191`: PASS with 32 browser checks, 40 native checks,
 nine events and Chromium 156.0.8078.4. Model `containment` at `0f2ab8a`: PASS
 with 26 browser checks, 35 native checks and eight events; its browser version
 was not recorded. Fifteen probe attempts are retained privately and hashed in

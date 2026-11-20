@@ -2502,7 +2502,7 @@ read-only and untrusted proof text is rendered as text. The proof record is an
 unsigned operator-selected index with no independent evidence ID or pin, and
 the L*-04 display facts (session alias, world version, event ID) are not in it.
 
-Policy `review_only` at `9f0020d`: PASS with 29 browser checks, 40 native checks,
+Policy `review_only` at `a9d4191`: PASS with 32 browser checks, 40 native checks,
 nine events and Chromium 156.0.8078.4. Model `containment` at `0f2ab8a`: PASS
 with 26 browser checks, 35 native checks and eight events; its browser version
 was not recorded. The redacted record with screenshot and result hashes is
