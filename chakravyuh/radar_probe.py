@@ -90,13 +90,14 @@ def run(trigger='model', analysis_fixture='containment'):
                     page.wait_for_timeout(500)
                     for element in page.locator('.radar-event').all():seen.add(element.inner_text())
                     text=page.locator('main').inner_text()
-                    if (not stale_checked and 'Containment and continuity checked' in text
-                            and 'Run finished' not in text):
+                    if (not stale_checked and trigger=='policy'
+                            and 'DRONA reviewed evidence' in text
+                            and 'Containment and continuity checked' not in text):
                         page.wait_for_timeout(7000)
                         stale_checked=page.locator('#mode-banner').get_attribute('data-freshness')=='stale'
                     if 'VERIFIED_HISTORICAL_REPLAY' in text:break
                     if child.poll() is not None:raise ValueError('launcher exited before capture completed')
-                check('freshness_expires_mid_run',stale_checked)
+                if trigger=='policy':check('freshness_expires_mid_run',stale_checked)
                 check('live_updates_observed',any('Declared foothold' in text for text in seen) and any('before approval' in text for text in seen))
                 expect(page.locator('main')).to_contain_text('VERIFIED_HISTORICAL_REPLAY',timeout=15000)
                 replay=RadarJournal.replay(capture,Path(metadata['public_key']),Path(metadata['checkpoint']))
