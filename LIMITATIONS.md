@@ -2502,19 +2502,21 @@ read-only and untrusted proof text is rendered as text. The proof record is an
 unsigned operator-selected index with no independent evidence ID or pin, and
 the L*-04 display facts (session alias, world version, event ID) are not in it.
 
-Policy `review_only` at `4055753`: PASS with 29 browser checks, 40 native checks,
+Policy `review_only` at `9f0020d`: PASS with 29 browser checks, 40 native checks,
 nine events and Chromium 156.0.8078.4. Model `containment` at `0f2ab8a`: PASS
 with 26 browser checks, 35 native checks and eight events; its browser version
 was not recorded. The redacted record with screenshot and result hashes is
 `docs/evidence/chakraview-real-state.json`; screenshots and raw reports remain
 private.
 
-**Retained failed attempts.** Twelve earlier probe attempts are retained and
-hashed, not dropped from the denominator: three
-`native_checkpoint_all_checks_pass` failures (source dirtiness or rehearsal
-503s), three `freshness_expires_mid_run` failures (two were setup transients
-reported at the first check), two `tamper_clears_success_and_markers` failures,
-three cleared-ring tracebacks and one second-server navigation failure. The 503s
+**Retained failed attempts.** Fifteen probe attempts are retained and hashed, not
+dropped from the denominator: four `native_checkpoint_all_checks_pass` failures
+(source dirtiness or a transient rehearsal 503), three
+`freshness_expires_mid_run` failures (two were setup transients reported at the
+first check), two `tamper_clears_success_and_markers` failures, three
+cleared-ring tracebacks, one second-server navigation failure, one fresh-view
+scope failure and one crafted-payload placement failure. The final retry passed;
+the transient Envoy 503 remains a bounded availability limitation. The 503s
 were traced to the authorizer and business fixtures closing downstream
 connections during the one-second cadence; both now keep a connection for 5 s
 idle, 120 s age and 256 requests, and the authorizer's backend pool stays within

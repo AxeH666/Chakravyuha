@@ -2,7 +2,7 @@
 
 **Author:** implementation agent (self-review; not independent review).
 **Date:** 20 November 2026. **PR:** #105. **Branch:** `feature/chakraview-real-state`.
-**Source head reviewed:** policy at `4055753`, model at `0f2ab8a` (key commits
+**Source head reviewed:** policy at `9f0020d`, model at `0f2ab8a` (key commits
 `946e5fb`, `58f2e69`, `c6edf08`, `956d210`, `0f2ab8a`, `8885f10`, `d70a22d`
 plus probe fixes).
 **Base:** `main` at `af23547` (PR #104 merged).
@@ -41,15 +41,17 @@ Coverage: AUD-06, AUD-16, UI-01–08, PUB-01/02/04, ACC-05.
   expiry, replay and failed status.
 - `tests/test_radar_demo`: 3 tests for the separate outcomes and missing proof.
 - Full regression: 1000 tests, one failure, the known AUD-09 `plan_sha256`.
-- Browser probe policy `review_only` at `4055753`: PASS, 29 browser checks, 40
+- Browser probe policy `review_only` at `9f0020d`: PASS, 29 browser checks, 40
   native checks, nine events, Chromium 156.0.8078.4.
 - Browser probe model `containment` at `0f2ab8a`: PASS, 26 browser checks, 35
   native checks, eight events; browser version not recorded.
-- Twelve earlier probe attempts retained and hashed: three native-checkpoint
-  failures (source dirtiness or 503s), three freshness failures (two setup
-  transients), two tamper failures, three cleared-ring tracebacks and one
-  second-server navigation failure. Screenshots, page output and raw reports are
-  retained privately.
+- Fifteen probe attempts retained and hashed: four native-checkpoint failures
+  (source dirtiness or a transient 503), three freshness failures (two setup
+  transients), two tamper failures, three cleared-ring tracebacks, one
+  second-server navigation failure, one fresh-view scope failure and one
+  crafted-payload placement failure. The final retry passed; the transient 503
+  remains a bounded availability limitation. Screenshots, page output and raw
+  reports are retained privately.
 - Daemon inventory returned to baseline after every run.
 
 ## Risks and limitations accepted
