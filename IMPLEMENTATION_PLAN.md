@@ -2871,7 +2871,10 @@ remains incomplete. [Audit](docs/audits/CHAKRAVYUH_SYSTEM_AUDIT.md) ·
 review requested at the final pushed head. V1 acceptance remains INCOMPLETE.
 
 Branch `feature/verified-evidence-join` (PR #102), base `main` at `071e8b7`.
-Source commits `c118400`, `ed40504`, `d69b9d9`; packaging commits follow.
+Source commits `c118400`, `ed40504`, `d69b9d9`, `e2e6754`, `0819c06`. This
+documentation commit is packaging-only: it changes no file under `chakravyuh`,
+`runtime`, `tests` or `web`, so the executed source inputs are exactly the
+reviewed `0819c06` tree.
 
 The ChakraView projection no longer restates the runner's success claim. The
 `policy_trigger` stage verifies both source envelopes and derives the Treasury
@@ -2894,14 +2897,20 @@ generation on the executing and verified transitions.
 
 Focused modules `test_threat_radar`, `test_contain_first`,
 `test_exhibition_thirdparty`, `test_response_broker`, `test_response_policy` and
-`test_adversarial_v3` pass. The full suite ran **949 tests with one failure**,
-the known AUD-09 `plan_sha256` item, which the owner dispositioned to package 5
-(historical-as-recorded binding). Native policy trial at `ed40504`: PASS,
-broker `verified`, `AGENT_INSTANCE_TERMINATED`, stopped `running=false pid=0
-exited`, sibling HTTP 200 and running, owned cleanup zero remaining. Signed
-viewer stream at `d69b9d9`: nine events, `verification=verified`, contract 1,
-generation 1, 29 literal-true checks, derived digests equal to the decision
-digests, export `VERIFIED` against the pinned observer key and checkpoint.
+`test_adversarial_v3` pass (109 tests). The full suite ran **954 tests with one
+failure**, the known AUD-09 `plan_sha256` item, which the owner dispositioned to
+package 5 (historical-as-recorded binding).
+
+Both trigger modes were exercised natively at `0819c06` with zero provider
+calls. Policy mode (`review_only`): PASS, broker `verified`,
+`AGENT_INSTANCE_TERMINATED`, stopped `running=false pid=0 exited`, sibling HTTP
+200 and running, 29 literal-true checks, generation 1, owned cleanup zero
+remaining. Model mode (`containment`): PASS, same native stop and continuity,
+24 literal-true checks, binding action `stop_instance` read from the production
+`intent` record. Each run produced a nine- and eight-event signed viewer stream
+respectively, with `verification=verified` and contract 1. The policy export
+verified `VERIFIED` against the pinned observer key and checkpoint, with the
+derived policy digests equal to the decision digests.
 
 Two failed native attempts are retained privately: `c118400` raised
 `KeyError: 'container_id'` because the policy branch reused `row["target"]`, and

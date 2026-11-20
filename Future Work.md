@@ -2333,8 +2333,12 @@ pinned broker tail — add a broker-signed journal checkpoint; (2) duplicate
 `approved` entries are tolerated (not producible by the current broker, which
 guards state transitions) — add a defence-in-depth uniqueness check; (3) the
 model-mode `analysis_attempt_recorded` check records an attempt envelope rather
-than a provider call count. None of these produces a false success on the
-current producer; they are hardening, not regressions.
+than a provider call count; (4) the broker's `"scope": "registered-family-access"`
+stamp in the verified detail is overwritten by a verifier-supplied `scope` key —
+today's verifier string is honest and narrower, but a future adapter's value
+would be carried unqualified, so give the broker's stamp precedence. None of
+these produces a false success on the current producer; they are hardening, not
+regressions.
 
 **Demonstration impact:** **Reduced.** The reproduced defect no longer blocks a
 policy- or model-mode integrated success claim that passes the contract join.

@@ -2,7 +2,8 @@
 
 **Author:** implementation agent (self-review; not independent review).
 **Date:** 20 November 2026. **PR:** #102. **Branch:** `feature/verified-evidence-join`.
-**Source head reviewed:** `d69b9d94eae9c372b1f6393e989094778c89d60e`.
+**Source head reviewed:** `0819c067ea6d6632be459ad2923ef07dc57a16c2` (source
+commits `c118400`, `ed40504`, `d69b9d9`, `e2e6754`, `0819c06`).
 **Base:** `main` at `071e8b755c9868f0366ea505a74a2a63af694b71`.
 This record and the accompanying documentation updates are packaging commits; the
 independent review of the final pushed head is recorded separately.
@@ -45,18 +46,26 @@ UI-04–06, ACC-03/05.
 
 - Focused modules: `test_threat_radar` (24 tests), `test_contain_first`,
   `test_exhibition_thirdparty`, `test_response_broker`, `test_response_policy`,
-  `test_adversarial_v3` — all pass.
-- Full regression: 949 tests, one failure, the known AUD-09 `plan_sha256`
+  `test_adversarial_v3` — 109 tests, all pass.
+- Full regression: 954 tests, one failure, the known AUD-09 `plan_sha256`
   (owner-approved historical binding disposition; package 5).
-- Native integrated policy trial at `ed40504`: PASS, broker `verified`,
-  `AGENT_INSTANCE_TERMINATED`, stopped `running=false pid=0 exited`, sibling
-  HTTP 200 and running, owned cleanup zero remaining.
-- Signed viewer stream at `d69b9d9`: nine events, `verification=verified`,
-  contract 1, generation 1, 29 literal-true checks, derived digests equal to the
-  decision digests, export `VERIFIED` with the pinned observer key and tail.
+- Native integrated policy trial at `0819c06` (`review_only`, zero provider
+  calls): PASS, broker `verified`, `AGENT_INSTANCE_TERMINATED`, stopped
+  `running=false pid=0 exited`, sibling HTTP 200 and running, 29 literal-true
+  checks, owned cleanup zero remaining.
+- Native integrated model trial at `0819c06` (`containment`, zero provider
+  calls): PASS, 24 literal-true checks, binding action `stop_instance` read from
+  the production `intent` record, same native stop and continuity, cleanup zero
+  remaining.
+- Signed viewer streams at `0819c06`: nine events (policy) and eight events
+  (model), both `verification=verified`, contract 1, generation 1. The policy
+  export verified `VERIFIED` with the pinned observer key and tail, and its
+  derived policy digests equal the decision digests.
 - A first native attempt at `c118400` failed `KeyError: 'container_id'`; the
   failed report is retained privately and its cleanup was verified. A second
   attempt exposed the trailing-refusal journal ordering, fixed at `d69b9d9`.
+  The reviewer then found the model-mode action check never fired on the
+  production row shape; fixed at `0819c06` with a production-shape test.
 
 ## Risks and limitations accepted
 
