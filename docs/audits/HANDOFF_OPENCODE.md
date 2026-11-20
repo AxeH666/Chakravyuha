@@ -1,5 +1,10 @@
 # OpenCode handoff — finish the comprehensive system audit
 
+> Historical handoff from 18 November 2026. PR #100 merged the completed
+> audit on 20 November. For the final deliverables, test results, reviewer
+> provenance, and open findings, use the [documentation map](../README.md).
+> The performance bullet below carries a correction from the final audit.
+
 18 November 2026. User stopped this Codex session to continue in OpenCode because of credits. **Do not restart implementation. Finish the audit and documentation only.**
 
 ## Exact saved state
@@ -62,7 +67,7 @@ Private raw logs are under **.local/system-audit-2026-11-18/** (0700 directory; 
 - Both registered guarded workload actions stop exact container. General reversible network-only isolation/recovery NOT IMPLEMENTED there. Escape Barrier lower-level active/quarantine modes do not equal an integrated reversible broker recovery workflow.
 - Existing third-party runner adds guard_quarantined/native stop/follow-up/sibling checks beyond generic broker. Current capture consistency reverified; no fresh native enforcement.
 - Historical full scorecard has four retained FAIL gates G08/G12/G14/G16; G01/G09/G10/G11/G17/G18/G19/G20 remain not fully qualified. Eight historical PASS gates have local/source/component limits. Later G17 component4/4 and live cohorts do not close all-test/current-head acceptance.
-- Latest retained business p95 **48.956658ms/9.138324ms**, **435.729% overhead**, FAIL against20%. Historical capacity/benign failures preserved.
+- Corrected against the final audit. The business component measured p95 **35.779 ms protected / 6.679 ms baseline** (**435.729% overhead**). The separate LP07 resource cohort measured **48.956658 ms / 6.347474 ms** (about **671% overhead**). Both fail the unchanged 20% target. [G16 traceability](SECURITY_REQUIREMENTS_TRACEABILITY.md#scorecard-gates-g01g20).
 - Retained PR99 probe trigger_to_verified_ms **15847.243**; recording34397.333ms includes intentional presentation dwell. Counter starts exhibition_thirdparty.py:430 before Treasury request and includes signature/emission/policy/broker/approval/reconcile; not just evaluate time. Single15.847s sample exceeds15s numerically if used as G01 interval but cannot establish complete100-run gate verdict. **Do not call it a latency PASS or silently omit it.**
 - Missing general detector/unfamiliar-attack evidence, independent evidence/backup custody, production signer/identity lifecycle, standard-Linux portability and v1.2 restore/measurement adoption proof.
 

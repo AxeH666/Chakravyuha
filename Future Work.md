@@ -1943,6 +1943,11 @@ not a security gate or product result. [A working source-link index](docs/projec
 provides an immediate workaround. To change the original transcripts later,
 agree how to preserve their exact text and review provenance before editing.
 
+**RESOLVED for navigation:** All 29 destinations now point to the respective
+reviewed commits. The [first review](docs/reviews/pr37-first-independent-review.md)
+and [final review](docs/reviews/pr37-final-independent-review.md) link back to
+their original Markdown in Git. Their verdicts and evidence are preserved.
+
 ## Third-party containment residuals — 15 November 2026
 
 **NOT TESTED — standard Linux portability.** The third-party checkpoint passed
@@ -2184,6 +2189,8 @@ why it matters, the affected requirement and its prerequisite.
 - **N11 — mode documentation.** Remains: document the opt-in policy mode in
   `README.md` and `docs/thirdparty-containment.md`. Why: the mode is documented
   only in the plan. Affected: user documentation. Prerequisite: none; docs-only.
+  **Resolved for documentation:** Both guides now explain how to select the
+  offline policy mode and what the retained run verified.
 - **N12 — import coupling.** Remains: move the domain constants to a neutral
   module. Why: the evaluator imports from the live-provider module. Affected:
   maintainability. Prerequisite: a source change and a fresh native run.
@@ -2217,6 +2224,18 @@ why it matters, the affected requirement and its prerequisite.
   presentation evidence and remains in the local Windows Videos folder; it is
   not committed. A future re-recording still needs the existing OBS/Chrome
   environment and a fresh prepared trial.
+
+The initial review items below retain their original identifiers. They also
+address final review R6, which tracked their absence from this list.
+[Initial review](docs/reviews/contain-first-radar-initial-independent-review.md)
+
+| Finding | Status | Remaining work and prerequisite |
+|---|---|---|
+| PR99 initial N3 | DEFERRED | Separate policy-decision provenance from the runner's signed assertion. Requires the versioned policy provenance decision tracked by PR98 N2/N10 and AUD-08. |
+| PR99 initial N5 | DEFERRED | Add hermetic coverage for emitter event order, row shape and replay-flag refusal. Requires a test change and review against the existing native/browser evidence. |
+| PR99 initial N6 | DEFERRED / NOT TESTED | The radar guide now scopes zero calls to the documented offline command. Live policy-mode evidence still requires an approved budget and the existing ledger and lease. |
+| PR99 initial N8 | DEFERRED | Qualify or correct the overlay's early decision and approval captions before using a clipped recording as evidence. Depends on separately scoped presentation work. |
+| PR99 initial N9 | Documented | The radar guide now describes the observer event vocabulary change and the risk to older verifiers. Any further compatibility qualification remains under AUD-17. |
 
 ## System audit findings AUD-01–AUD-17 — 20 November 2026
 

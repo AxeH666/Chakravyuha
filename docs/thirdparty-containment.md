@@ -107,6 +107,12 @@ creates its own owned project, verifies cleanup of every owned container and
 network, and prints one canonical JSON report. Exit code is non-zero when any
 check fails.
 
+The default trigger uses the offline model fixture. For the opt-in deterministic
+policy trigger, use `--trigger policy --analysis-fixture review_only` with the
+same runner. That trigger proposes containment for the registered workload,
+the broker requires the separate simulated approval, and DRONA runs afterward
+in offline review-only mode. [Policy-mode dashboard run and evidence](chakraview-threat-radar.md#contain-first-policy-mode--18-november-2026).
+
 Hermetic tests:
 
 ```sh

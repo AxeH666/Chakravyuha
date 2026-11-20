@@ -6,7 +6,10 @@ The reviewer independently designed and assessed the checks; the primary agent e
 
 [Final review](https://github.com/AxeH666/Chakravyuha/pull/37#issuecomment-6406444416) and [exact delta program/results](https://github.com/AxeH666/Chakravyuha/pull/37#issuecomment-6406444675). The original BLOCKED report remains in [the first review](pr37-first-independent-review.md). Check aliases in the reviewer narrative are explanatory; the exact program/result is authoritative.
 
-## Verbatim final reviewer assessment
+> Editorial note: Source link destinations now point to the reviewed commit.
+> The original Markdown is preserved at [the pre-repair revision](https://github.com/AxeH666/Chakravyuha/blob/27f4dadca4325b63d35fa556ec6f6cad89b94365/docs/reviews/pr37-final-independent-review.md).
+
+## Final reviewer assessment
 
 ## Final exact-head verdict
 
@@ -52,29 +55,29 @@ None at `458e88f02ad0c3ebf60c485ec8da6c28ce85eb50`.
 ### NON-BLOCKING
 
 **N1 — B1 readiness/unknown-exposure limitation remains accepted under EA-01, not a full acceptance PASS.**
-All protected attempts, including readiness/setup, remain in the four all-protected gates: [chakravyuh/resource_validation.py:357-370](chakravyuh/resource_validation.py:357), applied at [chakravyuh/resource_validation.py:390](chakravyuh/resource_validation.py:390). A recovered readiness retry does not erase an earlier incomplete response; full exposure/completeness checks remain FAIL/unknown when such a row exists. The new regression uses the actual parser and `wait_for` retry path and asserts all three strict gates remain false: [tests/test_resource_observation.py:230-257](tests/test_resource_observation.py:230). This is truthful, conservative measurement, not a weakened boundary. It means the full resource component may report FAIL/unknown even when availability recovery works; that is explicitly recorded in [docs/resource-observation-retention.md:70-89](docs/resource-observation-retention.md:70), `LIMITATIONS.md` and `Future Work.md`. The 232-check review verifier is not a full resource-suite PASS.
+All protected attempts, including readiness/setup, remain in the four all-protected gates: [chakravyuh/resource_validation.py:357-370](https://github.com/AxeH666/Chakravyuha/blob/458e88f02ad0c3ebf60c485ec8da6c28ce85eb50/chakravyuh/resource_validation.py#L357), applied at [chakravyuh/resource_validation.py:390](https://github.com/AxeH666/Chakravyuha/blob/458e88f02ad0c3ebf60c485ec8da6c28ce85eb50/chakravyuh/resource_validation.py#L390). A recovered readiness retry does not erase an earlier incomplete response; full exposure/completeness checks remain FAIL/unknown when such a row exists. The new regression uses the actual parser and `wait_for` retry path and asserts all three strict gates remain false: [tests/test_resource_observation.py:230-257](https://github.com/AxeH666/Chakravyuha/blob/458e88f02ad0c3ebf60c485ec8da6c28ce85eb50/tests/test_resource_observation.py#L230). This is truthful, conservative measurement, not a weakened boundary. It means the full resource component may report FAIL/unknown even when availability recovery works; that is explicitly recorded in [docs/resource-observation-retention.md:70-89](https://github.com/AxeH666/Chakravyuha/blob/458e88f02ad0c3ebf60c485ec8da6c28ce85eb50/docs/resource-observation-retention.md#L70), `LIMITATIONS.md` and `Future Work.md`. The 232-check review verifier is not a full resource-suite PASS.
 
 **N2 — Full goal/product acceptance remains incomplete.**
-Full six-workload 1,000-pairs-per-route resource suite, G02/G16, 100 in-flight trials, telemetry, protected exports/final workload, standard Linux, independent custody, and live-provider DRONA remain NOT TESTED/INCOMPLETE. The 15-check native run is a scoped diagnostic, and 16/398 are unit/fault-isolation tests. See [docs/resource-observation-retention.md:63-67](docs/resource-observation-retention.md:63), `:88-89`, `:117-123`.
+Full six-workload 1,000-pairs-per-route resource suite, G02/G16, 100 in-flight trials, telemetry, protected exports/final workload, standard Linux, independent custody, and live-provider DRONA remain NOT TESTED/INCOMPLETE. The 15-check native run is a scoped diagnostic, and 16/398 are unit/fault-isolation tests. See [docs/resource-observation-retention.md:63-67](https://github.com/AxeH666/Chakravyuha/blob/458e88f02ad0c3ebf60c485ec8da6c28ce85eb50/docs/resource-observation-retention.md#L63), `:88-89`, `:117-123`.
 
 **N3 — Provenance remains primary-executed/author-run, not independent native reproduction.**
 The delta program and first-head verifier were designed by me and executed by the primary agent; I assessed the outputs, not executed them. The v2 native cohort is author-run with local signatures/keys; no independent custody or independent native reproduction is claimed. This is consistent with the owner-approved PR36 process but remains a provenance limitation.
 
 **N4 — Original initial unit-failure raw trace remains unavailable.**
-The original standalone raw output was not captured; the committed summary is explicitly not relabeled as the raw trace. The fresh differential at `470d40e`/final head is supplemental, not a replacement: [docs/resource-observation-retention.md:100-104](docs/resource-observation-retention.md:100); `docs/evidence/resource-observation-retention-v2/index.json` supplemental entries.
+The original standalone raw output was not captured; the committed summary is explicitly not relabeled as the raw trace. The fresh differential at `470d40e`/final head is supplemental, not a replacement: [docs/resource-observation-retention.md:100-104](https://github.com/AxeH666/Chakravyuha/blob/458e88f02ad0c3ebf60c485ec8da6c28ce85eb50/docs/resource-observation-retention.md#L100); `docs/evidence/resource-observation-retention-v2/index.json` supplemental entries.
 
 **N5 — Known-value secret scans remain producer-side and bounded.**
 The 1926-value pre-native and 1975-value remediated scans report zero matches; scanner metadata/snapshots are public, but private inputs remain private and the scans are not universal detectors. `scan:1926`, `scan:1975`, and `secret:*` checks pass within that bounded scope.
 
 **N6 — Author v2 verifier is a private-layout snapshot.**
-`docs/evidence/resource-observation-retention-v2/verify-resource-observation-retention-v2.py` requires the original private directory layout. The first-head public-tree reviewer program is retained historically; the final-head delta program is primary-executed. See `docs/evidence/resource-observation-retention-v2/index.json:8,77-80` and [docs/resource-observation-retention.md:103-104](docs/resource-observation-retention.md:103).
+`docs/evidence/resource-observation-retention-v2/verify-resource-observation-retention-v2.py` requires the original private directory layout. The first-head public-tree reviewer program is retained historically; the final-head delta program is primary-executed. See `docs/evidence/resource-observation-retention-v2/index.json:8,77-80` and [docs/resource-observation-retention.md:103-104](https://github.com/AxeH666/Chakravyuha/blob/458e88f02ad0c3ebf60c485ec8da6c28ce85eb50/docs/resource-observation-retention.md#L103).
 
 **N7 — Non-JSON record exposure remains explicitly unknown.**
-`out_of_scope_record_bytes` remains `None` for non-JSON bodies ([chakravyuh/resource_probe.py:191-195](chakravyuh/resource_probe.py:191)), and the record-byte gate remains false ([chakravyuh/resource_validation.py:366](chakravyuh/resource_validation.py:366)). This is intentional fail-closed behavior, not a claim of zero exposure.
+`out_of_scope_record_bytes` remains `None` for non-JSON bodies ([chakravyuh/resource_probe.py:191-195](https://github.com/AxeH666/Chakravyuha/blob/458e88f02ad0c3ebf60c485ec8da6c28ce85eb50/chakravyuh/resource_probe.py#L191)), and the record-byte gate remains false ([chakravyuh/resource_validation.py:366](https://github.com/AxeH666/Chakravyuha/blob/458e88f02ad0c3ebf60c485ec8da6c28ce85eb50/chakravyuh/resource_validation.py#L366)). This is intentional fail-closed behavior, not a claim of zero exposure.
 
 ### OBSERVATIONS
 - B1 is now a documented bounded evidence/recovery limitation, not a security-boundary regression. No weaker exposure scope was adopted.
-- N2 close-delimited coverage, N3 direct aggregate regressions, and N8 150 ms timeout are resolved: [chakravyuh/resource_probe.py:137-142](chakravyuh/resource_probe.py:137), [tests/test_resource_observation.py:218-267](tests/test_resource_observation.py:218).
+- N2 close-delimited coverage, N3 direct aggregate regressions, and N8 150 ms timeout are resolved: [chakravyuh/resource_probe.py:137-142](https://github.com/AxeH666/Chakravyuha/blob/458e88f02ad0c3ebf60c485ec8da6c28ce85eb50/chakravyuh/resource_probe.py#L137), [tests/test_resource_observation.py:218-267](https://github.com/AxeH666/Chakravyuha/blob/458e88f02ad0c3ebf60c485ec8da6c28ce85eb50/tests/test_resource_observation.py#L218).
 - N6 indexing wording is corrected: original 41 indexed files = 33 native-run artifacts + 6 unit-development records + 2 author-verifier files; v2 = 20 files = 13 native + 7 supplemental.
 - The v2 native positives are declared `content_length` with complete marker coverage and zero out-of-scope bytes; the timeout retains unknown exposure. Both exact positives correlate to signed collector events and native business receipts.
 - The original v1 startup/omission failures and the first BLOCKED review remain preserved; no failed sample was erased.

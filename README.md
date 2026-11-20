@@ -80,6 +80,17 @@ file, then press Enter in the terminal. The Seven-Layer View follows fresh
 recorded native events and switches to verified historical evidence after cleanup.
 DRONA is offline and approval is synthetic. See [launch and replay instructions](docs/chakraview-threat-radar.md).
 
+The dashboard defaults to the model fixture. To demonstrate the deterministic
+policy trigger and offline review-only analysis, run the existing dashboard
+with these options:
+
+```sh
+.venv/bin/python -m chakravyuh.radar_demo --trigger policy --analysis-fixture review_only
+```
+
+The broker still requires the separate simulated operator signature, and DRONA
+analyzes the evidence after the verified stop. [Policy-mode evidence and scope](docs/chakraview-threat-radar.md#contain-first-policy-mode--18-november-2026).
+
 ## Architecture
 
 The layers are functions working together, not seven literal network hops.
@@ -156,6 +167,7 @@ and the unchanged [V1 scorecard](docs/performance/v1-acceptance-report.md).
 ## Review and project records
 
 - [Exhibition release report](docs/exhibition-release-report.md): validation, hygiene, candidate and release disposition.
+- [Reviewed system audit](docs/audits/CHAKRAVYUH_SYSTEM_AUDIT.md) and [release readiness assessment](docs/audits/RELEASE_READINESS.md) record the November 18 findings and open risks.
 - [Walkthrough](docs/exhibition-walkthrough.md): commands, presentation, fallback and evidence.
 - [Recorded dashboard walkthrough](docs/evidence/pr26-demo-pack/index.html): historical screenshots and reports.
 - [Documentation map](docs/README.md), [implementation ledger](IMPLEMENTATION_PLAN.md), [locked scope](CHAKRAVYUH_Final_Product_Spec_v1.0.md).
