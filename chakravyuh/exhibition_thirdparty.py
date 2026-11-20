@@ -79,7 +79,7 @@ SOURCE = (
 
 # Bounded rehearsal envelope. The sampler runs one ordinary request per slot
 # with at most one in flight, for at least this long before and after dispatch.
-REHEARSAL_INTERVAL_NS = 1_000_000_000
+REHEARSAL_INTERVAL_NS = threat_radar.REHEARSAL_INTERVAL_NS
 REHEARSAL_LEAD_NS = threat_radar.REHEARSAL_LEAD_NS
 REHEARSAL_TAIL_NS = threat_radar.REHEARSAL_TAIL_NS
 REHEARSAL_MIN_REQUESTS = threat_radar.REHEARSAL_MIN_REQUESTS

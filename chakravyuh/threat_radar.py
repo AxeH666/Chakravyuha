@@ -94,7 +94,9 @@ REHEARSAL_MIN_REQUESTS = 60
 REHEARSAL_LEAD_NS = 30_000_000_000
 REHEARSAL_TAIL_NS = 30_000_000_000
 REHEARSAL_MAX_P95_NS = 1_000_000_000
+REHEARSAL_INTERVAL_NS = 1_000_000_000
 REHEARSAL_TARGETS = {
+    'interval_ns': REHEARSAL_INTERVAL_NS,
     'min_requests': REHEARSAL_MIN_REQUESTS,
     'lead_target_ns': REHEARSAL_LEAD_NS,
     'tail_target_ns': REHEARSAL_TAIL_NS,
@@ -239,14 +241,16 @@ def _rehearsal_reasons(rehearsal, checks):
             rehearsal.get('accounting_ok') is True
             and rehearsal.get('accounting_complete') is True
             and rehearsal.get('missed') == 0
-            and rehearsal.get('attempted', 0) >= REHEARSAL_MIN_REQUESTS,
+            and type(rehearsal.get('attempted')) is int
+            and rehearsal['attempted'] >= REHEARSAL_MIN_REQUESTS,
         'sibling_rehearsal_measured_lead_and_tail':
             type(rehearsal.get('lead_ns')) is int
             and rehearsal['lead_ns'] >= REHEARSAL_LEAD_NS
             and type(rehearsal.get('tail_ns')) is int
             and rehearsal['tail_ns'] >= REHEARSAL_TAIL_NS,
         'sibling_rehearsal_overlapped_execution':
-            rehearsal.get('execution_overlap_requests', 0) >= 1,
+            type(rehearsal.get('execution_overlap_requests')) is int
+            and rehearsal['execution_overlap_requests'] >= 1,
         'sibling_rehearsal_no_unexpected_failures':
             rehearsal.get('failed') == 0,
         'sibling_rehearsal_p95_within_envelope':
