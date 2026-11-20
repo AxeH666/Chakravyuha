@@ -395,10 +395,12 @@ def run(trials=1, *, observer=None, live_root=None, trigger="model",
                     status, body, _ = business_lab.call(
                         manifest, "GET", "/customers/a",
                         identity="client", token=sibling_credential["token"])
-                except Exception:
-                    return None, False
-                return status, (status == 200 and isinstance(body, dict)
-                                and bool(body.get("record")))
+                except Exception as error:
+                    return None, False, type(error).__name__
+                if status == 200 and isinstance(body, dict) and body.get("record"):
+                    return status, True
+                detail = body.get("error") if isinstance(body, dict) else None
+                return status, False, detail or "unexpected response"
 
             sampler = sampling.Sampler("business-a-customer-a", sample_sibling,
                                        interval_ns=REHEARSAL_INTERVAL_NS)
