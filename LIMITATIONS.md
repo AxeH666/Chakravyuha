@@ -2378,3 +2378,79 @@ recording run's 34,397.333 ms trigger-to-verified time includes deliberate
 presentation dwell and is not a benchmark. An earlier recording attempt at the
 fixed head correctly failed `all_source_inputs_unchanged`; it is retained
 privately and is not presented as evidence.
+
+## Bounded rehearsal sampling — 20 November 2026
+
+**BOUNDED COMPONENT CHECKPOINT; CHARACTERIZATION, NOT ACCEPTANCE; V1 INCOMPLETE.**
+The guarded runner now samples the unaffected `business-a` ordinary workflow at
+one scheduled slot per second with at most one request in flight. It records
+every slot, including slots it could not start because the previous request
+overran, and reports the nearest-rank p95, maximum, individual latencies, action
+overlap, lead, tail, boot, incident and cleanup times. The sampler is
+measurement only; it never approves, dispatches or retries.
+
+Characterization at `a7d611c`, one host, one fixture set, zero provider calls:
+
+| Run | Attempted | Missed | Failed | p95 | Max | Execute overlap | Lead | Tail | Approval→verified |
+|---|---|---|---|---|---|---|---|---|---|
+| policy, `review_only` | 82/82 | 0 | 0 | 89.28 ms | 153.48 ms | 18 | 30.000 s | 30.000 s | 21,507 ms |
+| model, `containment` | 81/81 | 0 | 0 | 86.40 ms | 165.06 ms | 17 | 30.000 s | 30.000 s | 20,530 ms |
+
+The policy run's boot time was 93.9 s and its cleanup time 8.96 s;
+trigger-to-verified was 17,358.844 ms after subtracting the rehearsal lead wait.
+Approval-to-verified is measured at the post-execution native verification, while
+trigger-to-verified is measured at broker reconciliation; the two therefore end
+at different points and are not interchangeable. The overlap column counts
+requests in flight during `broker.execute` and `reconcile`, not the broader
+pre-approval-to-post-verification window. A final-source policy run at
+`41d70e7` repeated the envelope: 82/82 attempted with zero missed and failed,
+p95 98.90 ms, 17 execution overlaps, approval-to-verified 21,470 ms, PASS with
+zero cleanup remaining. These are
+characterization observations for the proposed envelope, not a frozen acceptance
+cohort and not a capacity claim. The five rehearsal checks are part of
+verification contract v2, and the projection cross-checks each boolean against
+the measured summary; a missing, incomplete or contradictory summary projects
+`unknown`. Contract-v1 captures keep their signed bytes but display as
+legacy-unverified.
+
+**Retained failure and diagnosis.** Four native rehearsal runs failed
+`sibling_rehearsal_no_unexpected_failures` on fast, non-JSON 503 responses (4, 3,
+2 and 7 of their requests); the last retained run had 7 out of 82. The edge access log showed Envoy generated them itself with no
+correlation header, consistent with Envoy reusing a downstream connection the
+authorizer had just closed after its one-second idle lifetime, exactly the
+sampling interval. The authorizer now keeps idle downstream connections for five
+seconds. That is connection liveness only: TLS, admission, budgets, deadlines,
+authorization decisions and every enforcement control are unchanged. Idle
+retention is bounded to two idle connections per server. The failed runs and
+their private logs are retained; no failed sample was filtered. The change is
+declared in the `extended_by_later` set in `tests/test_adversarial_v2.py`
+because `runtime/authorization_server.py` is a recorded V2 source input.
+
+**Review corrections.** Independent review of `c21b491` found that the original
+overlap window could not prove execute/reconcile overlap, the projection did not
+require the rehearsal summary, the partial-run summary could raise and skip
+cleanup, the accounting check was true by construction, and the 45-second
+approval-to-verified stage was unmeasured while trigger-to-verified included the
+lead wait. `a7d611c` adds the narrower execution window, the validated summary,
+expected-slot and contiguity accounting, a cleanup-safe partial summary, and
+separate approval-to-verified and lead-adjusted trigger-to-verified timings.
+
+A second review of `0c439aa` found two remaining fail-open paths: the projection
+read the rehearsal thresholds from the capture being checked, so a
+self-consistent summary could lower them, and a non-dict check set raised instead
+of projecting `unknown`. `d115b14` moves the locked thresholds into the
+projection, rejects a summary whose declared targets differ, and returns a
+bounded reason for a malformed check set. The redacted characterization record
+with raw-report, capture, checkpoint and suite-log hashes is
+`docs/evidence/bounded-rehearsal-characterization.json`; the raw reports remain
+private.
+
+**Not tested or not claimed.** The Pressure Shield's native bounded limit trial
+was not re-run in this component; `sampling.pressure_stats` provides a
+reconciliation helper for its existing cancellation row shape, is unit-tested,
+and has no runner caller. The native pressure cohort remains the owning pressure
+component's evidence. The 30-second lead and tail extend a native run by about
+60 seconds and are not part of the enforcement operation. Only one host and one
+fixture set were exercised; standard Linux, independent custody and any latency
+or capacity claim beyond this fixture are NOT TESTED. G14 and G16 remain failed
+and are reported separately from this demonstration envelope.

@@ -1,0 +1,119 @@
+{
+  "characterization_only": true,
+  "component": "bounded-rehearsal-characterization",
+  "full_suite": {
+    "failure": "test_adversarial_v1...test_committed_artifact_binds_contract_and_plan (AUD-09 plan_sha256)",
+    "failures": 1,
+    "log_sha256": "8e509d7d029d414819b46bc346f826bf93e7e11cb1071f491f16748e8bcc2881",
+    "source_revision": "9737f321c7fbfa52317f31759f372435f04f3456",
+    "tests": 971
+  },
+  "limits": [
+    "One host and one fixture set; standard Linux is NOT TESTED.",
+    "The envelope is not owner-frozen; these are characterization observations.",
+    "The Pressure Shield native limit trial was not re-run.",
+    "G14 and G16 remain failed and are separate from this envelope.",
+    "Four earlier runs failed on fast Envoy-generated 503s (4, 3, 2 and 7 of their requests; the last had 7 of 82). The diagnosis is consistent with a one-second idle connection lifetime matching the sampling cadence; the failed reports are retained."
+  ],
+  "model_run": {
+    "accounting_complete": true,
+    "approval_to_verified_ms": 20529.902,
+    "attempted": 81,
+    "boot_ms": 85893.006,
+    "checks": 29,
+    "checks_all_true": true,
+    "cleanup_ms": 9067.124,
+    "component_result": "PASS",
+    "execution_overlap_requests": 17,
+    "expected_slots": 81,
+    "failed": 0,
+    "lead_ns": 30000243262,
+    "max_ns": 165062002,
+    "missed": 0,
+    "p95_ns": 86401947,
+    "raw_report_sha256": "bdf97360c05cc47b2c9974951d2a02b5450d44a25f6e534bd1b7d3cafc00f3f0",
+    "source_dirty": false,
+    "source_revision": "a7d611c1f8da9065328a2df2b028e0a364eab5c2",
+    "tail_ns": 30000390011,
+    "trigger_to_verified_ms": 16586.546,
+    "verification_contract": 2
+  },
+  "note": "Characterization of the bounded rehearsal envelope. Raw reports are retained privately and identified only by SHA-256. Not an acceptance cohort, not a capacity claim, and not a G14/G16 result.",
+  "policy_run": {
+    "accounting_complete": true,
+    "approval_to_verified_ms": 21507.285,
+    "attempted": 82,
+    "boot_ms": 93919.248,
+    "checks": 34,
+    "checks_all_true": true,
+    "cleanup_ms": 8957.269,
+    "component_result": "PASS",
+    "execution_overlap_requests": 18,
+    "expected_slots": 82,
+    "failed": 0,
+    "lead_ns": 30000150557,
+    "max_ns": 153477089,
+    "missed": 0,
+    "p95_ns": 89282720,
+    "raw_report_sha256": "f3d2e843f957f5f737e153d5bdebf6b1b24c608fc1f5825e5a3e6993bfa82fcc",
+    "source_dirty": false,
+    "source_revision": "a7d611c1f8da9065328a2df2b028e0a364eab5c2",
+    "tail_ns": 30000421067,
+    "trigger_to_verified_ms": 17358.844,
+    "verification_contract": 2
+  },
+  "policy_run_final": {
+    "accounting_complete": true,
+    "approval_to_verified_ms": 21469.814,
+    "attempted": 82,
+    "boot_ms": 84734.056,
+    "checks": 34,
+    "checks_all_true": true,
+    "cleanup_ms": 7094.934,
+    "cleanup_remaining_empty": true,
+    "component_result": "PASS",
+    "execution_overlap_requests": 17,
+    "expected_slots": 82,
+    "failed": 0,
+    "lead_ns": 30000136148,
+    "max_ns": 143147939,
+    "missed": 0,
+    "p95_ns": 98904161,
+    "raw_report_sha256": "229c48b1bc0761ec312513f51abd6401b46f9d375c2e5335e2922f038bdae1c0",
+    "source_dirty": false,
+    "source_revision": "41d70e7749907436abfbeb77de2a4991ad594ed0",
+    "tail_ns": 30000292303,
+    "trigger_to_verified_ms": 17430.295,
+    "verification_contract": 2
+  },
+  "product_acceptance": "INCOMPLETE",
+  "retained_failed_runs": [
+    {
+      "run": "policy-p2",
+      "sha256": "c635a12f3498257573a531b36d3caec44dbb68736d3fe18bd3ae8a9313eae2a9"
+    },
+    {
+      "run": "policy-p2b",
+      "sha256": "fddd9aae26af03add452af15f4177c45a7aef982a16a8d6b2905ac823a5ca7b2"
+    },
+    {
+      "run": "policy-p2c",
+      "sha256": "fd233f0b774e10d817f4f8eae24011292bdc9f030e665a93aee8da339038b434"
+    },
+    {
+      "run": "policy-p2d",
+      "sha256": "cd5fe769a7b9f0c7c927bfda05ab2c7b525d85101344a167725fe13b8cdfe2ad"
+    }
+  ],
+  "viewer_stream": {
+    "capture_sha256": "df0b3588325e74b5daf3de6df2fe206f3555dbd9d074e4f829ef987445069dbb",
+    "checkpoint_sha256": "ad9059e472b5695ec311f37944143e7da82892ea977a246841eb574cd5aa57f0",
+    "checks": 34,
+    "contract_version": 2,
+    "execution_overlap_requests": 17,
+    "observer_key_sha256": "487537b674a79e2e7310dc956ecfb5487fdb0df83d7d66f7764a46853475ddf8",
+    "p95_ns": 98904161,
+    "source_revision": "41d70e7749907436abfbeb77de2a4991ad594ed0",
+    "verification_state": "verified"
+  }
+}

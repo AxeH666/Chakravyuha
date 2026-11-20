@@ -2305,6 +2305,26 @@ Source baseline: `7a88668a90e377e160bfc3e6736260959be44bfe`. The [system audit](
 
 **Remaining work and prerequisites:** Define a demonstration operating envelope and rehearse it with parallel legitimate work; retain every failed sample. Later profile within security constraints, qualify capacity/recovery. **P0** for stable-demo reliability qualification; **P1** for full targets.
 
+**Status at PR #103 (20 November 2026):** the guarded runner now samples the
+unaffected `business-a` workflow at one scheduled slot per second with at most
+one request in flight and records every slot, latency, execute/reconcile overlap,
+lead, tail, boot, incident and cleanup time. Characterization at `a7d611c`, one
+host and one fixture set with zero provider calls: policy `review_only` 82/82
+attempted with zero missed and zero failed, p95 89.28 ms, max 153.48 ms, 18
+execution overlaps, approval-to-verified 21,507 ms; model `containment` 81/81,
+p95 86.40 ms, max 165.06 ms, 17 overlaps, approval-to-verified 20,530 ms. Both
+runs used 30.000 s lead and tail. The five rehearsal checks are part of
+verification contract v2 and the projection cross-checks each boolean against
+the measured summary. `d115b14` moves the locked thresholds into the projection
+so a capture cannot lower them, and rejects a malformed check set with a bounded
+reason. Four earlier runs failed on fast non-JSON 503s (up to 7 of 82 requests)
+that the edge log shows Envoy generated itself, consistent with Envoy reusing a
+downstream connection the authorizer closed after its one-second idle lifetime,
+exactly the sampling interval; the fixture's idle lifetime is now five seconds
+(connection liveness only) and the failed runs and logs are retained. The
+envelope remains **not owner-frozen** and these are characterization
+observations, not an acceptance cohort or a capacity claim.
+
 **Demonstration impact:** **Yes until the bounded stable envelope is evidenced/dispositioned.** A low-load demonstration need not claim the locked latency PASS.
 
 **Production / full V1 impact:** **Yes**; G14/G16 remain failed.

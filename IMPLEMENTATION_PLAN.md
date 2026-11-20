@@ -2928,3 +2928,86 @@ intact. Self-review: `docs/reviews/verified-evidence-join-self-review.md`.
 Independent review: `docs/reviews/verified-evidence-join-independent-review.md`
 (reviewer agent, `openrouter/deepseek/deepseek-v4.1-flash-1017`, read-only tools;
 shared owner GitHub account not claimed as a separate human reviewer).
+
+## Demonstration Release v1.1 — package 2: bounded rehearsal sampling — 20 November 2026
+
+**Status:** implementation complete; focused and full regression run; two-mode
+native characterization done; independent review requested at the final pushed
+head. V1 acceptance remains INCOMPLETE.
+
+Branch `feature/bounded-rehearsal-sampling` (PR #103), base `main` at `1fbc217`
+(PR #102 merged). Source commits `c8cea04`, `e89bc9f`, `5c309c2`, `a4012ea`,
+`5da3fba`, `996de3e`, `a7d611c`, `d115b14`, `41d70e7`, `9737f32`; this documentation
+commit is packaging-only.
+
+The guarded runner now samples the unaffected `business-a` ordinary workflow at
+one scheduled slot per second with at most one request in flight. The sampler
+records every slot, including overruns, and reports the nearest-rank p95, the
+maximum, the individual latencies, the action-overlap count, the lead and tail,
+and the boot, incident and cleanup times. The sampler is measurement only: it
+never approves, dispatches or retries, and a failed or partial run still retains
+its measured denominator. The per-trial summary travels in the signed
+verification facts.
+
+The five rehearsal checks join the integrated claim, so the verification
+contract moves to v2: every slot accounted, at least 60 ordinary requests, at
+least 30 s lead and tail, at least one request overlapping the action, no
+unexpected ordinary failure, and p95 at most one second. Contract-v1 captures
+keep their signed bytes and exports but display as legacy-unverified.
+
+Characterization at `a7d611c` (one host, one fixture set, zero provider calls):
+policy `review_only` 82/82 attempted with zero missed and zero failed, p95
+89.28 ms, max 153.48 ms, 18 requests overlapping the execute/reconcile window,
+30.000 s lead and tail, approval-to-verified 21,507.285 ms,
+trigger-to-verified 17,358.844 ms, boot 93.9 s and cleanup 8.96 s; model
+`containment` 81/81, p95 86.40 ms, max 165.06 ms, 17 execution overlaps,
+approval-to-verified 20,529.902 ms, trigger-to-verified 16,586.546 ms. These are
+characterization observations, not a frozen acceptance cohort. The five
+rehearsal checks are part of verification contract v2, and the projection
+cross-checks each boolean against the measured summary, so a missing,
+incomplete or contradictory summary projects `unknown`.
+
+A final-source policy run at `41d70e7` repeated the envelope: 82/82 attempted
+with zero missed and failed, p95 98.90 ms, 17 execution overlaps,
+approval-to-verified 21,470 ms, PASS with zero cleanup remaining.
+
+Four earlier native rehearsal runs failed on fast, non-JSON 503 responses (4, 3,
+2 and 7 of their requests); the last retained run had 7 of 82. The edge log
+showed Envoy generated them itself, consistent with
+Envoy reusing a downstream connection the authorizer had just closed after its
+one-second idle lifetime, exactly the sampling interval. The authorizer now
+keeps idle connections for five seconds — connection liveness only, with TLS,
+admission, budgets, deadlines and every authorization decision unchanged. The
+failed runs and private logs are retained;
+`runtime/authorization_server.py` is declared in the `extended_by_later` set in
+`tests/test_adversarial_v2.py`.
+
+Independent review at `c21b491` returned BLOCKED on five measurement gaps: the
+overlap window was too broad to prove execute/reconcile overlap, the projection
+did not require or cross-check the rehearsal summary, the partial-run summary
+could raise and skip owned cleanup, the slot-accounting check was true by
+construction, and the owner-confirmed approval-to-verified stage was not
+measured while trigger-to-verified included the lead wait. `a7d611c` addresses
+all five: a separate execute/reconcile overlap window and renamed check, a
+validated rehearsal summary with negative tests, expected-slot and contiguity
+accounting, a cleanup-safe partial summary, and separate approval-to-verified
+and lead-adjusted trigger-to-verified timings.
+
+A second review at `0c439aa` found two remaining fail-open paths in the
+projection: the rehearsal thresholds were read from the capture being checked,
+so a self-consistent summary could lower them, and a non-dict check set raised
+instead of projecting `unknown`. `d115b14` moves the locked thresholds into the
+projection, rejects a summary whose declared targets differ, and returns a
+bounded reason for a malformed check set. The redacted characterization record
+with raw-report hashes is
+`docs/evidence/bounded-rehearsal-characterization.json`.
+
+Focused modules `test_sampling` (13 tests), `test_threat_radar`,
+`test_contain_first`, `test_exhibition_thirdparty`, `test_adversarial_v2` and
+the related broker/verification modules pass. The full suite ran **971 tests
+with one failure**, the known AUD-09 `plan_sha256` item (owner-dispositioned to
+package 5). The Pressure Shield's native limit trial was not re-run; the
+reconciliation helper is unit-tested and has no runner caller, and the native
+pressure cohort remains the pressure component's evidence. G14 and G16 remain failed and are reported
+separately from the demonstration envelope. The owner must confirm the
+characterized envelope and pin set before the acceptance cohort.

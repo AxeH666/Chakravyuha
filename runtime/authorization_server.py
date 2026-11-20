@@ -203,6 +203,11 @@ class Handler(PersistentHandler):
 
 
 class Server(TLSServer):
+    # Keep an idle downstream connection through a one-second sampling cadence.
+    # This is connection liveness only: TLS, admission, budgets, deadlines and
+    # every authorization decision are unchanged.
+    idle_seconds = 5
+
     @contextmanager
     def admit(self, token, stage):
         with ExitStack() as stack:

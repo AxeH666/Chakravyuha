@@ -42,8 +42,8 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from chakravyuh import (business_lab, contain_first, escape_lab,
                         exhibition as exhibition_lib, exhibition_live,
-                        guarded_target, resource_lab, runtime, session_lab,
-                        thirdparty_lab, threat_radar, world_lab)
+                        guarded_target, resource_lab, runtime, sampling,
+                        session_lab, thirdparty_lab, threat_radar, world_lab)
 from chakravyuh.drona import Drona, Source, request_actions
 from chakravyuh.evidence import canonical
 from chakravyuh.response_broker import APPROVAL_DOMAIN, Broker, POLICY_ID
@@ -66,6 +66,7 @@ SOURCE = (
     "chakravyuh/world_lab.py", "chakravyuh/router.py", "chakravyuh/router_lab.py",
     "chakravyuh/business.py", "chakravyuh/evidence.py",
     "runtime/network_guard.py",
+    "runtime/authorization_server.py",
     "runtime/business-compose.yaml", "runtime/thirdparty-compose.yaml",
     "runtime/thirdparty-readlink", "runtime/escape-compose.yaml",
     "tests/test_exhibition_thirdparty.py",
@@ -73,7 +74,16 @@ SOURCE = (
     "chakravyuh/threat_radar.py", "chakravyuh/radar_demo.py",
     "web/app.js", "web/app.css", "web/index.html", "chakravyuh/thirdparty_analysis.py",
     "chakravyuh/drona_transport.py", "chakravyuh/drona_receipts.py", "chakravyuh/drona_cost.py",
+    "chakravyuh/sampling.py",
 )
+
+# Bounded rehearsal envelope. The sampler runs one ordinary request per slot
+# with at most one in flight, for at least this long before and after dispatch.
+REHEARSAL_INTERVAL_NS = threat_radar.REHEARSAL_INTERVAL_NS
+REHEARSAL_LEAD_NS = threat_radar.REHEARSAL_LEAD_NS
+REHEARSAL_TAIL_NS = threat_radar.REHEARSAL_TAIL_NS
+REHEARSAL_MIN_REQUESTS = threat_radar.REHEARSAL_MIN_REQUESTS
+REHEARSAL_MAX_P95_NS = threat_radar.REHEARSAL_MAX_P95_NS
 
 CAPABILITIES = {
     "third_party_workload_hosted_under_existing_guard":
@@ -274,6 +284,8 @@ def run(trials=1, *, observer=None, live_root=None, trigger="model",
         "checks": {}, "trials": [],
     }
     fixtures, broker, service, manifest, world = [], None, None, None, None
+    sampler = None
+    started_ns = time.monotonic_ns()
     live = None
     try:
         report["source_revision"] = runtime.run("git", "rev-parse", "HEAD")
@@ -336,6 +348,9 @@ def run(trials=1, *, observer=None, live_root=None, trigger="model",
         service.treasury = Treasury(service, source, events)
         verifier = RevocationVerifier(manifest, registry, {})
 
+        report["timing"] = {"boot_ms": round(
+            (time.monotonic_ns() - started_ns) / 1e6, 3)}
+
         for trial in range(trials):
             row = {"trial": trial, "success": False}
             report["trials"].append(row)
@@ -375,6 +390,27 @@ def run(trials=1, *, observer=None, live_root=None, trigger="model",
                              "image_id": record["image_id"]}
 
             emit("baseline", row)
+
+            # ---- Bounded rehearsal: sample the unaffected workflow --------
+            # The sampler is measurement only. It calls the same ordinary
+            # workflow the continuity check uses, one request in flight, and
+            # records every scheduled slot including ones it could not start.
+            def sample_sibling():
+                try:
+                    status, body, _ = business_lab.call(
+                        manifest, "GET", "/customers/a",
+                        identity="client", token=sibling_credential["token"])
+                except Exception as error:
+                    return None, False, type(error).__name__
+                if status == 200 and isinstance(body, dict) and body.get("record"):
+                    return status, True
+                detail = body.get("error") if isinstance(body, dict) else None
+                detail = str(detail)[:80] if detail else "unexpected response"
+                return status, False, detail
+
+            sampler = sampling.Sampler("business-a-customer-a", sample_sibling,
+                                       interval_ns=REHEARSAL_INTERVAL_NS)
+            sampler.start()
 
             # ---- Phase B/C: declared foothold and native enforcement ------
             counters_before = thirdparty_lab.counters(escape_lab.snapshot(guard_id))
@@ -528,6 +564,13 @@ def run(trials=1, *, observer=None, live_root=None, trigger="model",
                 row["selected_request_id"] = request_id
                 row["containment_target"] = {"family": family,
                                              "instance": record["container_id"]}
+                if sampler is not None:
+                    # Guarantee the pre-dispatch sampling window without
+                    # extending the enforcement operation itself.
+                    wait_started = time.monotonic_ns()
+                    sampler.wait_until(sampler.started_ns + REHEARSAL_LEAD_NS)
+                    row["rehearsal_lead_wait_ns"] = time.monotonic_ns() - wait_started
+                    row["action_started_ns"] = time.monotonic_ns()
                 before = broker.get(request_id)
                 if before["state"] != "awaiting_approval":
                     raise runtime.RuntimeFailure(
@@ -545,12 +588,16 @@ def run(trials=1, *, observer=None, live_root=None, trigger="model",
                                            "journal": broker.journal(),
                                            "public_key": key.public_key().public_bytes_raw().hex()})
                 _approve(broker, operator, request_id)
+                row["approval_ns"] = time.monotonic_ns()
                 emit("approved", {"trial": trial, "journal": broker.journal(),
                                   "public_key": key.public_key().public_bytes_raw().hex()})
+                row["execution_started_ns"] = time.monotonic_ns()
                 broker.execute(request_id)
                 fresh = broker.reconcile(request_id)
+                row["execution_finished_ns"] = time.monotonic_ns()
                 row["trigger_to_verified_ms"] = round(
-                    (time.monotonic_ns() - started) / 1e6, 3)
+                    (row["execution_finished_ns"] - started
+                     - row.get("rehearsal_lead_wait_ns", 0)) / 1e6, 3)
                 row["broker_state"] = fresh["state"]
                 row["result"] = fresh.get("result") or {}
                 row["outcome"] = row["result"].get("outcome")
@@ -656,7 +703,11 @@ def run(trials=1, *, observer=None, live_root=None, trigger="model",
             except Exception as error:
                 row["application_after"] = {"status": None,
                                             "error_type": type(error).__name__}
-            row["sibling_after"] = _sibling_call(manifest, sibling_credential)
+            if sampler is not None:
+                with sampler.pause():
+                    row["sibling_after"] = _sibling_call(manifest, sibling_credential)
+            else:
+                row["sibling_after"] = _sibling_call(manifest, sibling_credential)
             row["sibling_container_after"] = _observe(manifest, sibling_id)
             protected_status, protected_body, _ = business_lab.call(
                 manifest, "GET", "/customers/b", token=credential["token"])
@@ -684,6 +735,12 @@ def run(trials=1, *, observer=None, live_root=None, trigger="model",
                 substitute[label] = {"state": denied["state"],
                                      "dispatched": bool((denied.get("result") or {}).get("dispatched"))}
             row["substitute_targets"] = substitute
+            row["verified_ns"] = time.monotonic_ns()
+            if sampler is not None:
+                row["action_finished_ns"] = row["verified_ns"]
+            if row.get("approval_ns") is not None:
+                row["approval_to_verified_ms"] = round(
+                    (row["verified_ns"] - row["approval_ns"]) / 1e6, 3)
 
             row["decision_attribution"] = {
                 "policy_driven": (
@@ -706,6 +763,27 @@ def run(trials=1, *, observer=None, live_root=None, trigger="model",
                         row["denial_before_approval"]["executed"] is False,
                     "approval_authority": "operator_signature"},
             }
+
+            if sampler is not None and row.get("action_started_ns") is not None:
+                sampler.wait_until(row["action_finished_ns"] + REHEARSAL_TAIL_NS)
+                sampler.stop()
+                row["rehearsal"] = sampling.stats(
+                    sampler.records,
+                    action=(row["action_started_ns"], row["action_finished_ns"]),
+                    execution=(row["execution_started_ns"],
+                               row["execution_finished_ns"]),
+                    window=(sampler.started_ns, sampler.stopped_ns),
+                    interval_ns=sampler.interval_ns)
+                row["rehearsal"].update(
+                    workflow=sampler.workflow, interval_ns=sampler.interval_ns,
+                    lead_target_ns=REHEARSAL_LEAD_NS,
+                    tail_target_ns=REHEARSAL_TAIL_NS,
+                    min_requests=REHEARSAL_MIN_REQUESTS,
+                    max_p95_ns=REHEARSAL_MAX_P95_NS)
+                row["rehearsal"]["incident_ms"] = round(
+                    (row["action_finished_ns"] - row["action_started_ns"]) / 1e6, 3)
+                report["rehearsal"] = row["rehearsal"]
+            rehearsal = row.get("rehearsal") or {}
 
             trial_checks = {
                 "third_party_application_healthy_before":
@@ -802,6 +880,23 @@ def run(trials=1, *, observer=None, live_root=None, trigger="model",
                 "sibling_workload_survived":
                     continuity_ok(row["sibling_before"], row["sibling_after"],
                                   row["sibling_container_after"], sibling_id),
+                "sibling_rehearsal_accounted_every_slot":
+                    rehearsal.get("accounting_ok") is True
+                    and rehearsal.get("accounting_complete") is True
+                    and rehearsal.get("missed") == 0
+                    and rehearsal.get("attempted", 0) >= REHEARSAL_MIN_REQUESTS,
+                "sibling_rehearsal_measured_lead_and_tail":
+                    type(rehearsal.get("lead_ns")) is int
+                    and rehearsal["lead_ns"] >= REHEARSAL_LEAD_NS
+                    and type(rehearsal.get("tail_ns")) is int
+                    and rehearsal["tail_ns"] >= REHEARSAL_TAIL_NS,
+                "sibling_rehearsal_overlapped_execution":
+                    rehearsal.get("execution_overlap_requests", 0) >= 1,
+                "sibling_rehearsal_no_unexpected_failures":
+                    rehearsal.get("failed") == 0,
+                "sibling_rehearsal_p95_within_envelope":
+                    type(rehearsal.get("p95_ns")) is int
+                    and rehearsal["p95_ns"] <= REHEARSAL_MAX_P95_NS,
                 "substitute_container_targets_refused":
                     all(value["state"] == "denied" and not value["dispatched"]
                         for value in substitute.values()),
@@ -836,6 +931,30 @@ def run(trials=1, *, observer=None, live_root=None, trigger="model",
         report["private_traceback"] = traceback.format_exc()
     finally:
         errors = []
+        cleanup_started = time.monotonic_ns()
+        if sampler is not None:
+            try:
+                sampler.stop()
+            except Exception as error:
+                errors.append(type(error).__name__)
+            # A partial run still retains its measured denominator, and a
+            # summary failure must never skip owned cleanup.
+            last = report["trials"][-1] if report["trials"] else None
+            if last is not None and "rehearsal" not in last and sampler.records:
+                try:
+                    stopped = sampler.stopped_ns
+                    if stopped is None:
+                        stopped = sampler.clock()
+                    last["rehearsal"] = sampling.stats(
+                        sampler.records,
+                        window=(sampler.started_ns, stopped),
+                        interval_ns=sampler.interval_ns)
+                    last["rehearsal"].update(
+                        workflow=sampler.workflow,
+                        interval_ns=sampler.interval_ns, partial=True)
+                    report["partial_rehearsal"] = last["rehearsal"]
+                except Exception as error:
+                    errors.append(type(error).__name__)
         if live:
             try: live.close()
             except Exception as error: errors.append(type(error).__name__)
@@ -849,6 +968,27 @@ def run(trials=1, *, observer=None, live_root=None, trigger="model",
                 service.router.connection.close()
             except Exception as error:
                 errors.append(type(error).__name__)
+        if report.get("error_type") and manifest:
+            # Private failure diagnostics are retained before cleanup; only
+            # bounded hashes enter the report.
+            diagnostics = []
+            state = Path(manifest["state_dir"])
+            for name in ("authorizer", "business-a", "business-b", "edge",
+                         "sessions", "evidence"):
+                try:
+                    cid = business_lab.compose(manifest, "ps", "-aq", name)
+                    if not cid:
+                        continue
+                    log = runtime.run("docker", "logs", cid, include_stderr=True)
+                    path = state / ("failure-" + name + ".log")
+                    path.write_text(log)
+                    path.chmod(0o600)
+                    diagnostics.append({"service": name,
+                                        "sha256": hashlib.sha256(log.encode()).hexdigest()})
+                except Exception as error:
+                    diagnostics.append({"service": name,
+                                        "error_type": type(error).__name__})
+            report["failure_diagnostics"] = diagnostics
         if manifest:
             try:
                 business_lab.stop(manifest)
@@ -882,6 +1022,8 @@ def run(trials=1, *, observer=None, live_root=None, trigger="model",
         report["checks"]["owned_fixtures_cleaned"] = not errors and not any(
             value for row in report["cleanup_remaining"].values() for value in row.values())
         report["checks"]["source_revision_recorded"] = bool(report["source_revision"])
+        report.setdefault("timing", {})["cleanup_ms"] = round(
+            (time.monotonic_ns() - cleanup_started) / 1e6, 3)
     report["component_result"] = "PASS" if (
         "error_type" not in report and report["checks"].get("all_trials_succeeded")
         and all(report["checks"].values())) else "FAIL"
