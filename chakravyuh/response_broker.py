@@ -338,7 +338,9 @@ class Broker:
                 if not changed:
                     self.db.execute("ROLLBACK")
                     return self.get(request_id)
-                self._event(request_id, "executing", {"action": payload["action"]})
+                self._event(request_id, "executing", {"action": payload["action"],
+                    "family": payload["family"], "instance": payload["instance"],
+                    "epoch": self._targets[payload["family"]]["epoch"]})
                 self.db.execute("COMMIT")
             except Exception:
                 if self.db.in_transaction: self.db.execute("ROLLBACK")
@@ -394,7 +396,9 @@ class Broker:
                 else:
                     result["outcome"] = "INTRUSION_NEUTRALIZED"
                     result["remote_process"] = "potentially running; access neutralized only"
-                self._transition(request_id, "verified", {"scope": "registered-family-access", **result})
+                self._transition(request_id, "verified", {"scope": "registered-family-access", **result,
+                    "family": payload["family"], "instance": payload["instance"],
+                    "epoch": self._targets[payload["family"]]["epoch"]})
             elif row["state"] == "verified":
                 self._transition(request_id, "executed", {"reason": "fresh_verification_contradicts_previous", **result})
             return self.get(request_id)

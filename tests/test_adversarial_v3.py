@@ -370,8 +370,11 @@ class CommittedArtifactTests(unittest.TestCase):
 
         Later reviewed PRs changed `chakravyuh/drona.py` (attribution and null
         relationship-claim handling), `chakravyuh/treasury.py` (foothold
-        evidence binding) and `chakravyuh/business_lab.py` (third-party Compose
-        overlay ordering and readiness). Those declared files are checked
+        evidence binding), `chakravyuh/business_lab.py` (third-party Compose
+        overlay ordering and readiness) and `chakravyuh/response_broker.py`
+        (the demonstration-release verified-evidence join: the broker journal
+        now records the bound family, instance and target generation on the
+        executing and verified transitions). Those declared files are checked
         against the recorded revision; every other input must still match the
         working tree.
         """
@@ -380,7 +383,8 @@ class CommittedArtifactTests(unittest.TestCase):
         value = v3.verify_artifact(self.artifact, self.public)
         revision = value["source_revision"]
         extended_by_later = {"chakravyuh/drona.py", "chakravyuh/treasury.py",
-                             "chakravyuh/business_lab.py"}
+                             "chakravyuh/business_lab.py",
+                             "chakravyuh/response_broker.py"}
         for relative, digest in value["source_inputs"].items():
             blob = subprocess.run(["git", "-C", str(ROOT), "show", f"{revision}:{relative}"],
                                   capture_output=True, check=True).stdout

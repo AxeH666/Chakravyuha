@@ -215,7 +215,8 @@ class _Supervisor:
     def verify(self, payload):
         return {"runtime_stopped": True, "same_workload": True,
                 "guard_quarantined": True, "quarantine_sequence": 1,
-                "container_id": payload["instance"]}
+                "container_id": payload["instance"],
+                "registered_container_id": payload["instance"]}
 
 
 class ContainFirstBrokerTests(unittest.TestCase):
