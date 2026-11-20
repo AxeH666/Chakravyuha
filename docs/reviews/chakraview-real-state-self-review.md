@@ -2,8 +2,9 @@
 
 **Author:** implementation agent (self-review; not independent review).
 **Date:** 20 November 2026. **PR:** #105. **Branch:** `feature/chakraview-real-state`.
-**Source head reviewed:** `d70a22d` (key commits `946e5fb`, `58f2e69`,
-`c6edf08`, `956d210`, `0f2ab8a`, `8885f10`, `d70a22d` plus probe fixes).
+**Source head reviewed:** policy at `4055753`, model at `0f2ab8a` (key commits
+`946e5fb`, `58f2e69`, `c6edf08`, `956d210`, `0f2ab8a`, `8885f10`, `d70a22d`
+plus probe fixes).
 **Base:** `main` at `af23547` (PR #104 merged).
 This record and the documentation/evidence commit are packaging commits; the
 independent review of the final pushed head is recorded separately.
@@ -36,21 +37,29 @@ Coverage: AUD-06, AUD-16, UI-01–08, PUB-01/02/04, ACC-05.
 
 ## Verification performed
 
-- `tests/test_threat_radar`: 31 tests, including event-time freshness, stale
+- `tests/test_threat_radar`: 32 tests, including event-time freshness, stale
   expiry, replay and failed status.
 - `tests/test_radar_demo`: 3 tests for the separate outcomes and missing proof.
-- Full regression: 999 tests, one failure, the known AUD-09 `plan_sha256`.
-- Browser probe policy `review_only` at `d70a22d`: PASS, 29 browser checks, 40
+- Full regression: 1000 tests, one failure, the known AUD-09 `plan_sha256`.
+- Browser probe policy `review_only` at `4055753`: PASS, 29 browser checks, 40
   native checks, nine events, Chromium 156.0.8078.4.
-- Browser probe model `containment`: PASS, 26 browser checks, 35 native checks,
-  eight events.
-- Twelve earlier probe attempts retained and hashed, including UI races, setup
-  transients and rehearsal 503s. Screenshots, page output and raw reports are
+- Browser probe model `containment` at `0f2ab8a`: PASS, 26 browser checks, 35
+  native checks, eight events; browser version not recorded.
+- Twelve earlier probe attempts retained and hashed: three native-checkpoint
+  failures (source dirtiness or 503s), three freshness failures (two setup
+  transients), two tamper failures, three cleared-ring tracebacks and one
+  second-server navigation failure. Screenshots, page output and raw reports are
   retained privately.
 - Daemon inventory returned to baseline after every run.
 
 ## Risks and limitations accepted
 
+- The proof record is an unsigned operator-selected index with no independent
+  evidence ID or pin, and the L*-04 display facts are not in it.
+- Partial verification now shows recorded stop/continuity facts and unverified
+  reasons; unknown trigger provenance stays unknown.
+- Recovery is verified in replay, not on fresh live evidence; live-fresh
+  recovery is NOT TESTED.
 - One host and one fixture set; the envelope is not owner-frozen.
 - The remote outcome is an owned simulation; neutralization means access lost,
   not process killed.

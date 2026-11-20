@@ -180,26 +180,42 @@ function modeBanner(){
   return banner;
 }
 function proofPanel(){
-  const proof=view?.proof,p=panel('Verified proof tour',proof?`package 3 · ${short(proof.source_revision)}`:'not attached');
-  if(!proof||!Array.isArray(proof.cases)){p.append(note('No proof record attached. Every layer card remains UNKNOWN.'));return p;}
+  const proof=view?.proof;
+  const title=proof&&Array.isArray(proof.cases)
+    ?(proof.aggregate?.all_verified?'Proof tour · cases verified (unsigned index)':'Proof tour · incomplete')
+    :'Proof tour · not attached';
+  const p=panel(title,proof?`operator-selected record · ${short(proof.source_revision)}`:'no record');
+  const cardFor=(label,c,id)=>{
+    const card=el('article','proof-card');card.id='proof-'+id;card.dataset.state=c?.status||'unknown';
+    card.append(el('h3','',label),pill(c?.status||'unknown',c?.status||'unknown'));
+    if(!c){card.append(el('p','','No case in the attached record.'));return card;}
+    const req=Array.isArray(c.requirements)?c.requirements:[],not=Array.isArray(c.not_claimed)?c.not_claimed:[];
+    card.append(el('small','',`Case ${c.case_id} · ${c.producer||'producer unknown'} · ${c.workload||'workload unknown'}`),
+      el('small','',`Requirements ${req.join(', ')||'none'}; not claimed ${not.join(', ')||'none'}`),
+      el('p','',c.scope||'No scope recorded.'));
+    const observed=Object.entries(c.observed||{});
+    if(observed.length){const facts=el('dl','data-list');for(const [k,v] of observed)facts.append(el('dt','',k.split('.').pop()),el('dd','',v===null?'Unknown':String(v)));card.append(facts);}
+    if(c.provenance?.captured_ns)card.append(el('small','',`Packaged ${timestamp(c.provenance.captured_ns)}`));
+    card.append(el('small','','No independent evidence ID or pin in this unsigned operator-selected index.'));
+    return card;
+  };
+  if(!proof||!Array.isArray(proof.cases)){
+    p.append(note('No proof record attached. Every layer card remains UNKNOWN.'));
+    const grid=el('div','proof-grid');
+    for(let layer=7;layer>=1;layer--)grid.append(cardFor(`Layer ${layer} · ${layerNames[layer-1]}`,null,`L${layer}-unknown`));
+    p.append(grid);return p;
+  }
   const grid=el('div','proof-grid');
-  for(const c of proof.cases.filter(c=>c.layer!==null).sort((a,b)=>b.layer-a.layer)){
-    const card=el('article','proof-card');card.id='proof-'+c.case_id;card.dataset.state=c.status;
-    card.append(el('h3','',`Layer ${c.layer} · ${c.name}`),pill(c.status,c.status),
-      el('small','',c.requirements.join(', ')+(c.not_claimed&&c.not_claimed.length?' · not claimed: '+c.not_claimed.join(', '):'')),
-      el('p','',c.scope));
-    grid.append(card);
+  for(let layer=7;layer>=1;layer--){
+    const c=proof.cases.find(row=>row.layer===layer&&row.case_id);
+    grid.append(cardFor(`Layer ${layer} · ${layerNames[layer-1]}`,c,c?c.case_id:`L${layer}-unknown`));
   }
   p.append(grid);
   const extra=el('div','proof-grid');
-  for(const [label,id] of [['Independent Vault','VAULT-001'],['Remote access neutralization','REMOTE-001']]){
-    const c=proof.cases.find(row=>row.case_id===id),card=el('article','proof-card');
-    card.id='proof-'+id;card.dataset.state=c?.status||'unknown';
-    card.append(el('h3','',label),pill(c?.status||'unknown',c?.status||'unknown'),el('p','',c?.scope||'No proof record for this check.'));
-    extra.append(card);
-  }
+  extra.append(cardFor('Independent Vault',proof.cases.find(r=>r.case_id==='VAULT-001'),'VAULT-001'));
+  extra.append(cardFor('Remote access neutralization',proof.cases.find(r=>r.case_id==='REMOTE-001'),'REMOTE-001'));
   p.append(extra);
-  p.append(note('Layer cards are scoped case claims, not a traversal or a current protection guarantee. Each case names what it does not claim.'));
+  p.append(note('Layer cards are scoped case claims from an unsigned operator-selected record, not a traversal or a current protection guarantee. Each case names what it does not claim.'));
   return p;
 }
 function outcomesPanel(){
@@ -210,6 +226,7 @@ function outcomesPanel(){
   if(local?.evidence_id)localCard.append(evidenceLink(local.evidence_id));
   const remoteCard=panel('Remote protected access',remote?.state||'unknown');
   remoteCard.append(pill(remote?.state||'unknown',remote?.state||'unknown'),el('p','','INTRUSION_NEUTRALIZED means protected access was lost; the remote process may still be running. It is not a remote process kill.'));
+  if(remote?.observed){const facts=el('dl','data-list');for(const [k,v] of Object.entries(remote.observed))facts.append(el('dt','',k.split('.').pop()),el('dd','',v===null?'Unknown':String(v)));remoteCard.append(facts);}
   if(remote?.case_id)remoteCard.append(el('small','',`Proof case ${remote.case_id}`));
   grid.append(localCard,remoteCard);p.append(grid,note('The two outcomes are retained separately. Do not infer one from the other.'));
   return p;
@@ -227,17 +244,21 @@ function radarPanel(){
   const verification=verificationEvent?.facts;
   const stopped=verification?.stopped,sibling=verification?.sibling_container_after;
   const verified=verificationEvent?.outcome==='verified';
+  const freshness=view?.freshness;
+  const liveStale=!!(freshness&&!['replay','failed','unknown'].includes(freshness.status)
+    &&freshness.event_ns&&Date.now()*1e6-Number(freshness.event_ns)>Number(freshness.stale_after_ns));
   p.append(dataList({
-    'Decision source':accepted(policyEvent)?'Deterministic policy · '+policy.policy.policy:accepted(analysisEvent)?'DRONA recommendation':'Not recorded',
+    'Decision source':policyEvent?(accepted(policyEvent)?'Deterministic policy · '+policy.policy.policy:'Unknown trigger provenance'):accepted(analysisEvent)?'DRONA recommendation':'Not recorded',
     'Attack setup':footholdEvent?'Controlled declared foothold (not a detected exploit)':'Not recorded',
     'Threat state':radar.threat?radar.threat.phase+' · '+radar.threat.state:'No declared foothold recorded',
     'DRONA analysis':!analysisEvent?'Not recorded':analysisEvent.outcome==='unknown'?'Unverified; text withheld':view.analysis_mode==='LIVE_PROVIDER'?'Live provider (receipt checked)':view.analysis_mode==='OFFLINE_FIXTURE'?'Offline fixture (no model call)':'Not recorded',
     'DRONA recommendation':accepted(analysisEvent)?(analysis.analysis.recommendations?.map(r=>r.action).join(', ')||'None recorded'):'Not recorded',
     'Broker decision':brokerEvent?brokerEvent.kind+' · '+brokerEvent.outcome:'Not recorded',
     'Approval':approvalEvent?.outcome==='approved'?'Simulated operator signature (local synthetic key)':'No accepted approval recorded',
-    'Targeted workload':verified&&stopped?(stopped.running===false?'Stopped · pid '+stopped.pid+' · '+stopped.status:'Not stopped'):'Not verified',
-    'Unrelated workload':verified?`HTTP ${verification.sibling_before?.status??'Unknown'} → ${verification.sibling_after?.status??'Unknown'} · container ${sibling?.running===true?'running':sibling?.status??'unknown'}`:'Not recorded',
-    'Verified outcome':verified?verification.outcome:'Not verified'}));
+    'Targeted workload':stopped?(stopped.running===false?'Stopped · pid '+stopped.pid+' · '+stopped.status:'Running · pid '+stopped.pid+' · '+stopped.status):'Not recorded',
+    'Unrelated workload':verification&&verification.sibling_before?`HTTP ${verification.sibling_before?.status??'Unknown'} → ${verification.sibling_after?.status??'Unknown'} · container ${sibling?.running===true?'running':sibling?.status??'unknown'}`:'Not recorded',
+    'Verified outcome':verified?(liveStale?verification.outcome+' · recorded; live status stale':verification.outcome):(verificationEvent?.outcome==='unknown'?'Not verified · '+((verification?.unverified_reasons||[]).join('; ')||'evidence incomplete'):'Not verified')}));
+  if(liveStale)p.append(note('Live evidence is stale. Recorded outcomes remain historical; do not treat them as a current guarantee.'));
   const track=el('div','radar-track');
   for(const [index,event] of radar.events.entries()){
     const row=button(`${index+1}. ${event.kind} · ${event.outcome}`,()=>{radarSelection=event.evidence_id;render();$('#radar-detail')?.focus();},'radar-event '+safeState(event.outcome));

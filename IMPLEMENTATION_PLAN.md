@@ -3080,9 +3080,9 @@ separate from this tour.
 
 ## Demonstration Release v1.1 — package 4: ChakraView real state — 20 November 2026
 
-**Status:** implementation complete; browser probe PASS in both trigger modes at
-`d70a22d`; full regression run; independent review requested at the final pushed
-head. V1 acceptance remains INCOMPLETE.
+**Status:** implementation complete; policy browser probe PASS at `4055753` and
+model browser probe PASS at `0f2ab8a`; full regression run; independent review
+requested at the final pushed head. V1 acceptance remains INCOMPLETE.
 
 Branch `feature/chakraview-real-state` (PR #105), base `main` at `af23547`
 (PR #104 merged). Source commits `946e5fb`, `58f2e69`, `c6edf08`, `956d210`,
@@ -3102,7 +3102,11 @@ ChakraView now describes the state its evidence supports:
 - **Proof cards.** The nine case IDs from the attached package-3 proof record
   render as seven layer cards, an independent Vault card and a remote
   neutralization card. A missing or unrecognized case shows UNKNOWN. The cards
-  keep the case scope and not-claimed IDs visible.
+  keep the case scope and not-claimed IDs visible, along with the producer,
+  workload, observed fields and packaging time. The record carries no
+  independent evidence ID or pin, so the panel is labelled an unsigned
+  operator-selected index. The L*-04 display facts (session alias, world
+  version, event ID) are not in the record and remain deferred.
 - **Two outcomes.** Local registered-instance termination and remote protected
   access are separate panels; the remote panel states that the process may still
   be running.
@@ -3113,13 +3117,16 @@ ChakraView now describes the state its evidence supports:
 The browser probe runs the served local viewer on the owned fixture and checks
 the live/proof/outcome state, the mid-run freshness expiry, the replay label,
 recovery after a source fault, read-only behaviour and a crafted proof payload.
-At `d70a22d`: policy `review_only` PASS with 29 browser checks, 40 native checks
-and nine events; model `containment` PASS with 26 browser checks, 35 native
-checks and eight events; Chromium 156.0.8078.4. Twelve earlier probe attempts
-are retained privately and hashed in
-`docs/evidence/chakraview-real-state.json`; they include UI state races, two
-transient setup failures and rehearsal 503s fixed by the connection-liveness
-changes below. They are not removed from the denominator.
+Policy `review_only` at `4055753`: PASS with 29 browser checks, 40 native checks,
+nine events and Chromium 156.0.8078.4. Model `containment` at `0f2ab8a`: PASS
+with 26 browser checks, 35 native checks and eight events; its browser version
+was not recorded. Twelve earlier probe attempts are retained privately and
+hashed in `docs/evidence/chakraview-real-state.json`: three
+`native_checkpoint_all_checks_pass` failures (source dirtiness or rehearsal
+503s), three `freshness_expires_mid_run` failures (two were setup transients
+reported at the first check), two `tamper_clears_success_and_markers` failures,
+three cleared-ring tracebacks and one second-server navigation failure. They are
+not removed from the denominator.
 
 The authorizer and business fixtures now keep a downstream connection for 5 s
 idle, 120 s age and 256 requests, and the authorizer's backend pool stays within
@@ -3129,7 +3136,7 @@ unchanged. The historical V1/V2/V3 artifact sets declare
 `runtime/business_server.py` as a later-changed input; their recorded-revision
 blob checks and signatures are unchanged.
 
-Full suite: **999 tests with one failure**, the known AUD-09 `plan_sha256` item
+Full suite: **1000 tests with one failure**, the known AUD-09 `plan_sha256` item
 (owner-dispositioned to package 5). Focused additions: four freshness/status
 projection tests and three separate-outcome tests. The envelope is not
 owner-frozen, the remote outcome is an owned simulation, and G14/G16 remain

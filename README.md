@@ -72,7 +72,7 @@ claims and limits.
 ## Juice Shop in ChakraView
 
 ```sh
-.venv/bin/python -m chakravyuh.radar_demo
+.venv/bin/python -m chakravyuh.radar_demo --proof-record docs/evidence/seven-layer-proof-tour.json
 ```
 
 Open the printed endpoint, connect with the token in the printed credentials
@@ -85,7 +85,8 @@ policy trigger and offline review-only analysis, run the existing dashboard
 with these options:
 
 ```sh
-.venv/bin/python -m chakravyuh.radar_demo --trigger policy --analysis-fixture review_only
+.venv/bin/python -m chakravyuh.radar_demo --trigger policy --analysis-fixture review_only \
+  --proof-record docs/evidence/seven-layer-proof-tour.json
 ```
 
 The broker still requires the separate simulated operator signature. In the

@@ -2490,22 +2490,31 @@ live status on the latest signed event rather than the server's response time,
 and recomputes the age on every render, so a repeated old snapshot expires to
 STALE. Replay, failed and unknown states are labelled separately. A failed
 refresh clears the claim, keeps polling and renders the cleared state; a
-restored source recovers on the next poll. The nine proof-tour cases render as
-seven layer cards plus independent Vault and remote cards, with their scope and
-not-claimed IDs; two outcome panels keep local termination and remote access
-loss separate. The served viewer is read-only and untrusted proof text is
-rendered as text.
+restored source recovers on the next poll (verified in replay, not on fresh live
+evidence). Partial verification now keeps the recorded stop and continuity facts
+and shows the unverified reasons; an unknown trigger provenance stays unknown
+instead of falling back to DRONA. The nine proof-tour cases render as seven
+layer cards plus independent Vault and remote cards, with producer, workload,
+observed fields, packaging time, scope and not-claimed IDs; two outcome panels
+keep local termination and remote access loss separate, and the remote card
+shows its observed before/after and process facts. The served viewer is
+read-only and untrusted proof text is rendered as text. The proof record is an
+unsigned operator-selected index with no independent evidence ID or pin, and
+the L*-04 display facts (session alias, world version, event ID) are not in it.
 
-At `d70a22d`: policy `review_only` PASS with 29 browser checks, 40 native checks
-and nine events; model `containment` PASS with 26 browser checks, 35 native
-checks and eight events; Chromium 156.0.8078.4. The redacted record with
-screenshot and result hashes is `docs/evidence/chakraview-real-state.json`;
-screenshots and raw reports remain private.
+Policy `review_only` at `4055753`: PASS with 29 browser checks, 40 native checks,
+nine events and Chromium 156.0.8078.4. Model `containment` at `0f2ab8a`: PASS
+with 26 browser checks, 35 native checks and eight events; its browser version
+was not recorded. The redacted record with screenshot and result hashes is
+`docs/evidence/chakraview-real-state.json`; screenshots and raw reports remain
+private.
 
 **Retained failed attempts.** Twelve earlier probe attempts are retained and
-hashed, not dropped from the denominator: UI state races on the freshness and
-fault checks, two traceback runs on the cleared-ring state, two transient
-`required network service absent` setup failures, and rehearsal 503s. The 503s
+hashed, not dropped from the denominator: three
+`native_checkpoint_all_checks_pass` failures (source dirtiness or rehearsal
+503s), three `freshness_expires_mid_run` failures (two were setup transients
+reported at the first check), two `tamper_clears_success_and_markers` failures,
+three cleared-ring tracebacks and one second-server navigation failure. The 503s
 were traced to the authorizer and business fixtures closing downstream
 connections during the one-second cadence; both now keep a connection for 5 s
 idle, 120 s age and 256 requests, and the authorizer's backend pool stays within

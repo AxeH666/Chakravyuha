@@ -2546,7 +2546,10 @@ following layer sub-requirements remain partial or missing and are not claimed:
   observed fields cover the configured limit, the start/stop lifecycle and one
   decoy response. A per-request or multi-request observation would be required
   to claim them.
-- **L1-04/L4-04/L5-04/L6-04/L7-04 ChakraView display facts:** package 4 cards.
+- **L1-04/L4-04/L5-04/L6-04/L7-04 ChakraView display facts:** package 4 renders
+  the producer, workload, observed fields and packaging time, but the proof
+  record does not carry the session alias, world version or event ID these
+  sub-requirements ask for. Remaining work, not delivered.
 
 **Why it matters:** ACC-01/02 cannot be claimed complete while these are open,
 and the map must not present a layer as fully proven.
@@ -2569,8 +2572,8 @@ state races and setup transients; they remain hashed in
 denominator.
 
 **Why it matters:** ACC-05's incident-switch and live-proof clauses remain
-partial; the core freshness, stale, disconnect, recovery, failed and unknown
-states are covered.
+partial; freshness, stale, disconnect and replay recovery are covered, but
+live-fresh recovery and the served failed/partial states are NOT TESTED.
 
 **Prerequisites:** a second granted incident in the owned fixture and a live
 proof-record producer; then extend `radar_probe` and rerun the browser evidence.
