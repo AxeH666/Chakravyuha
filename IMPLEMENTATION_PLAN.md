@@ -3081,8 +3081,9 @@ separate from this tour.
 ## Demonstration Release v1.1 — package 4: ChakraView real state — 20 November 2026
 
 **Status:** implementation complete; policy browser probe PASS at `a9d4191` and
-model browser probe PASS at `0f2ab8a`; full regression run; independent review
-requested at the final pushed head. V1 acceptance remains INCOMPLETE.
+model browser probe PASS at `0f2ab8a`; independent review PASS at `32e3342`;
+packaging confirmed at `f50afd2`; merged as `a4f102d`. V1 acceptance remains
+INCOMPLETE.
 
 Branch `feature/chakraview-real-state` (PR #105), base `main` at `af23547`
 (PR #104 merged). Source commits `946e5fb`, `58f2e69`, `c6edf08`, `956d210`,

@@ -210,3 +210,4 @@ LP-07 qualification remains pending.
 - [Proof-tour self-review](reviews/seven-layer-proof-tour-self-review.md): component self-review; the independent review is recorded separately.
 
 - [ChakraView real state](evidence/chakraview-real-state.json) and [self-review](reviews/chakraview-real-state-self-review.md): event-time freshness, stale/replay/failed/unknown states, proof cards, separate local/remote outcomes, browser evidence and the retained failed attempts.
+- [ChakraView real-state independent review](reviews/chakraview-real-state-independent-review.md): PASS at `32e3342`, the two earlier BLOCKED rounds and the accepted conditions.

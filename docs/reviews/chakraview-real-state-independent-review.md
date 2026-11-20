@@ -51,12 +51,13 @@ L*-04 display gap, the untested live-fresh recovery and the transient Envoy 503.
 - The proof record is an unsigned operator-selected index; the cards say so and
   carry no evidence ID or pin.
 - The served partial/failed and unknown-provenance browser assertions are NOT
-  TESTED and tracked in `Future Work.md` (AUD-16/R4).
+  TESTED and tracked in `Future Work.md` (AUD-16, review round 4).
 - The model browser path was not rerun at the final source.
 - The model run predates the strengthened assertions; the policy run covers the
   final UI source.
-- G14 and G16 remain failed; AUD-09 remains red; standard Linux and independent
-  custody remain NOT TESTED.
+- G14 and G16 remain failed; the single failing test is AUD-09
+  `plan_sha256`, owner-dispositioned to package 5; standard Linux and
+  independent custody remain NOT TESTED.
 
 ## Non-blocking notes
 
