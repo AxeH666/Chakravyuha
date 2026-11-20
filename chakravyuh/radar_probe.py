@@ -71,6 +71,7 @@ def run(trigger='model', analysis_fixture='containment'):
         os.environ.setdefault('PLAYWRIGHT_BROWSERS_PATH',str(runtime.ROOT/'.local/playwright-browsers'))
         with sync_playwright() as pw:
             browser=pw.chromium.launch(args=['--ignore-certificate-errors-spki-list='+spki])
+            report['browser_version']=browser.version
             try:
                 page=browser.new_page(viewport=dict(width=1440,height=1100),reduced_motion='reduce');errors=[]
                 page.on('pageerror',lambda error:errors.append(str(error)))
