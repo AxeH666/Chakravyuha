@@ -2521,3 +2521,32 @@ The residual items do not block the demonstration package.
 **Production / full V1 impact:** **Yes for production assurance/maintenance program.**
 
 **Full finding:** [risk register AUD-17](docs/audits/RISK_REGISTER.md).
+
+## Demonstration release v1.1 — deferred layer requirements — 20 November 2026
+
+**Status: DEFERRED.** Package 3's proof tour verifies nine scoped cases, but the
+following layer sub-requirements remain partial or missing and are not claimed:
+
+- **L2-03 substitute-identity refusal:** covered only by the escape-registry
+  signed-stop test; no native layer observation of a substituted target.
+- **L3-02 legitimate continuity under pressure:** package 2's sampler, not the
+  layer case; the layer case is the container memory-limit slice.
+- **L4-02 denial versus absence:** the fixture has no network namespace, so
+  egress is observed as absence; a matched denial control is required before the
+  distinction can be claimed.
+- **L4-03 neighboring-workload non-disturbance:** no named assertion.
+- **L5-02 ineligible route:** router tests, not the layer case.
+- **L6-01/L6-02 expired, wrong-scope and old-session denials:** no dedicated
+  test; the requirements document also reuses L6-01/L6-02 for success and denial
+  clauses.
+- **L7-02/L7-03 explicit time inconsistency:** not asserted; wrong-pin, replay
+  and absent-data cases are covered by the recorder tests.
+- **L1-04/L4-04/L5-04/L6-04/L7-04 ChakraView display facts:** package 4 cards.
+
+**Why it matters:** ACC-01/02 cannot be claimed complete while these are open,
+and the map must not present a layer as fully proven.
+
+**Prerequisites:** add the missing native observations or explicit owner
+dispositions, then rerun the affected producers and re-review the proof record.
+**Acceptance impact:** partial for the demonstration; full v1.0 remains
+INCOMPLETE.
