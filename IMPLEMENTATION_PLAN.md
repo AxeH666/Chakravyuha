@@ -2937,8 +2937,8 @@ head. V1 acceptance remains INCOMPLETE.
 
 Branch `feature/bounded-rehearsal-sampling` (PR #103), base `main` at `1fbc217`
 (PR #102 merged). Source commits `c8cea04`, `e89bc9f`, `5c309c2`, `a4012ea`,
-`5da3fba`, `996de3e`, `a7d611c`, `d115b14`; this documentation commit is
-packaging-only.
+`5da3fba`, `996de3e`, `a7d611c`, `d115b14`, `41d70e7`; this documentation
+commit is packaging-only.
 
 The guarded runner now samples the unaffected `business-a` ordinary workflow at
 one scheduled slot per second with at most one request in flight. The sampler
@@ -2967,8 +2967,13 @@ rehearsal checks are part of verification contract v2, and the projection
 cross-checks each boolean against the measured summary, so a missing,
 incomplete or contradictory summary projects `unknown`.
 
-The first three native rehearsal runs failed with 7 fast, non-JSON 503 responses
-out of 82. The edge log showed Envoy generated them itself, consistent with
+A final-source policy run at `41d70e7` repeated the envelope: 82/82 attempted
+with zero missed and failed, p95 98.90 ms, 17 execution overlaps,
+approval-to-verified 21,470 ms, PASS with zero cleanup remaining.
+
+Four earlier native rehearsal runs failed on fast, non-JSON 503 responses (4, 3,
+2 and 7 of their requests); the last retained run had 7 of 82. The edge log
+showed Envoy generated them itself, consistent with
 Envoy reusing a downstream connection the authorizer had just closed after its
 one-second idle lifetime, exactly the sampling interval. The authorizer now
 keeps idle connections for five seconds — connection liveness only, with TLS,

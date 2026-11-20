@@ -4,7 +4,8 @@
   "full_suite": {
     "failure": "test_adversarial_v1...test_committed_artifact_binds_contract_and_plan (AUD-09 plan_sha256)",
     "failures": 1,
-    "log_sha256": "060705eded7d090c8d68186b30f443dce5a7b7151bc8dc75ef1cf34053331a2a",
+    "log_sha256": "1cc8f9e78f6e133c0f9d83f0c5abef32a65ab38c9a583d7eac6209b4c2ce4d59",
+    "source_revision": "41d70e7749907436abfbeb77de2a4991ad594ed0",
     "tests": 970
   },
   "limits": [
@@ -12,7 +13,7 @@
     "The envelope is not owner-frozen; these are characterization observations.",
     "The Pressure Shield native limit trial was not re-run.",
     "G14 and G16 remain failed and are separate from this envelope.",
-    "Three earlier runs failed on seven Envoy-generated 503s; the diagnosis is consistent with a one-second idle connection lifetime matching the sampling cadence, and the failed reports are retained."
+    "Four earlier runs failed on fast Envoy-generated 503s (4, 3, 2 and 7 of their requests; the last had 7 of 82). The diagnosis is consistent with a one-second idle connection lifetime matching the sampling cadence; the failed reports are retained."
   ],
   "model_run": {
     "accounting_complete": true,
@@ -61,6 +62,30 @@
     "trigger_to_verified_ms": 17358.844,
     "verification_contract": 2
   },
+  "policy_run_final": {
+    "accounting_complete": true,
+    "approval_to_verified_ms": 21469.814,
+    "attempted": 82,
+    "boot_ms": 84734.056,
+    "checks": 34,
+    "checks_all_true": true,
+    "cleanup_ms": 7094.934,
+    "cleanup_remaining_empty": true,
+    "component_result": "PASS",
+    "execution_overlap_requests": 17,
+    "expected_slots": 82,
+    "failed": 0,
+    "lead_ns": 30000136148,
+    "max_ns": 143147939,
+    "missed": 0,
+    "p95_ns": 98904161,
+    "raw_report_sha256": "229c48b1bc0761ec312513f51abd6401b46f9d375c2e5335e2922f038bdae1c0",
+    "source_dirty": false,
+    "source_revision": "41d70e7749907436abfbeb77de2a4991ad594ed0",
+    "tail_ns": 30000292303,
+    "trigger_to_verified_ms": 17430.295,
+    "verification_contract": 2
+  },
   "product_acceptance": "INCOMPLETE",
   "retained_failed_runs": [
     {
@@ -81,14 +106,14 @@
     }
   ],
   "viewer_stream": {
-    "capture_sha256": "a7288636ec40da4e6a1170717474d7cccd692c92ade1bf662d7e5f06b68f7b7c",
-    "checkpoint_sha256": "79c174a49a250367a80e9e844b96f07f57ecf34ee8514b4b9903cde66dd95c9a",
+    "capture_sha256": "df0b3588325e74b5daf3de6df2fe206f3555dbd9d074e4f829ef987445069dbb",
+    "checkpoint_sha256": "ad9059e472b5695ec311f37944143e7da82892ea977a246841eb574cd5aa57f0",
     "checks": 34,
     "contract_version": 2,
-    "execution_overlap_requests": 16,
-    "observer_key_sha256": "5bff76aeb114f67f71b09296e9d1334c4b574f4df51ac20814764a37b65bee0a",
-    "p95_ns": 106132880,
-    "source_revision": "d115b14",
+    "execution_overlap_requests": 17,
+    "observer_key_sha256": "487537b674a79e2e7310dc956ecfb5487fdb0df83d7d66f7764a46853475ddf8",
+    "p95_ns": 98904161,
+    "source_revision": "41d70e7749907436abfbeb77de2a4991ad594ed0",
     "verification_state": "verified"
   }
 }

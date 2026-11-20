@@ -2,8 +2,8 @@
 
 **Author:** implementation agent (self-review; not independent review).
 **Date:** 20 November 2026. **PR:** #103. **Branch:** `feature/bounded-rehearsal-sampling`.
-**Source head reviewed:** `d115b14` (source commits `c8cea04`, `e89bc9f`,
-`5c309c2`, `a4012ea`, `5da3fba`, `996de3e`, `a7d611c`, `d115b14`).
+**Source head reviewed:** `41d70e7` (source commits `c8cea04`, `e89bc9f`,
+`5c309c2`, `a4012ea`, `5da3fba`, `996de3e`, `a7d611c`, `d115b14`, `41d70e7`).
 **Base:** `main` at `1fbc217` (PR #102 merged).
 This record and the accompanying documentation updates are packaging commits; the
 independent review of the final pushed head is recorded separately.
@@ -54,7 +54,10 @@ continuity. Coverage: AUD-05, L3-02–04, UI-07, ACC-02/04/06/09.
 - Native model (`containment`, zero provider calls) at `a7d611c`: PASS, 81/81,
   p95 86.40 ms, max 165.06 ms, 17 overlaps, approval-to-verified 20,530 ms,
   trigger-to-verified 16,586.546 ms, cleanup zero.
-- Signed viewer stream at `d115b14`: contract 2, 34 literal-true checks,
+- A final-source policy run at `41d70e7` repeated the envelope: 82/82 attempted,
+  zero missed and failed, p95 98.90 ms, 17 execution overlaps,
+  approval-to-verified 21,470 ms, PASS with zero cleanup remaining.
+- Signed viewer stream at `41d70e7`: contract 2, 34 literal-true checks,
   `verified`, export `VERIFIED`; the signed verification facts carry the
   rehearsal summary.
 - Redacted characterization record with raw-report and suite-log hashes:
@@ -86,15 +89,18 @@ so a self-consistent summary could lower them, and a non-dict check set raised
 instead of projecting `unknown`. `d115b14` moves the locked thresholds into the
 projection, rejects a summary whose declared targets differ, and returns a
 bounded reason for a malformed check set, with negative tests for both.
+`41d70e7` also pins the one-second interval in the target set and type-checks
+the summary's integer values.
 
 ## Failed attempts and diagnosis
 
-Three native rehearsal runs failed `sibling_rehearsal_no_unexpected_failures`
-with 7 fast, non-JSON 503 responses out of 82. The retained edge log showed Envoy
-generated them itself with no correlation header, consistent with Envoy reusing
-a downstream connection the authorizer had just closed after its one-second idle
-lifetime, exactly the sampling interval. The five-second idle lifetime removed
-the failures in the next run. The failed runs and private logs are retained;
+Four native rehearsal runs failed `sibling_rehearsal_no_unexpected_failures`
+with 4, 3, 2 and 7 fast, non-JSON 503 responses respectively; the last had 7 out
+of 82. The retained edge log showed Envoy generated them itself with no
+correlation header, consistent with Envoy reusing a downstream connection the
+authorizer had just closed after its one-second idle lifetime, exactly the
+sampling interval. The next run passed after the five-second idle lifetime,
+consistent with the diagnosis. The failed runs and private logs are retained;
 no sample was filtered.
 
 ## Risks and limitations accepted

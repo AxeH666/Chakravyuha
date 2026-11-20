@@ -2402,7 +2402,10 @@ Approval-to-verified is measured at the post-execution native verification, whil
 trigger-to-verified is measured at broker reconciliation; the two therefore end
 at different points and are not interchangeable. The overlap column counts
 requests in flight during `broker.execute` and `reconcile`, not the broader
-pre-approval-to-post-verification window. These are
+pre-approval-to-post-verification window. A final-source policy run at
+`41d70e7` repeated the envelope: 82/82 attempted with zero missed and failed,
+p95 98.90 ms, 17 execution overlaps, approval-to-verified 21,470 ms, PASS with
+zero cleanup remaining. These are
 characterization observations for the proposed envelope, not a frozen acceptance
 cohort and not a capacity claim. The five rehearsal checks are part of
 verification contract v2, and the projection cross-checks each boolean against
@@ -2410,9 +2413,9 @@ the measured summary; a missing, incomplete or contradictory summary projects
 `unknown`. Contract-v1 captures keep their signed bytes but display as
 legacy-unverified.
 
-**Retained failure and diagnosis.** The first three native rehearsal runs failed
-`sibling_rehearsal_no_unexpected_failures` with 7 fast, non-JSON 503 responses
-out of 82. The edge access log showed Envoy generated them itself with no
+**Retained failure and diagnosis.** Four native rehearsal runs failed
+`sibling_rehearsal_no_unexpected_failures` on fast, non-JSON 503 responses (4, 3,
+2 and 7 of their requests); the last retained run had 7 out of 82. The edge access log showed Envoy generated them itself with no
 correlation header, consistent with Envoy reusing a downstream connection the
 authorizer had just closed after its one-second idle lifetime, exactly the
 sampling interval. The authorizer now keeps idle downstream connections for five
