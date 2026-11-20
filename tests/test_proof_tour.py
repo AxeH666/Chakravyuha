@@ -32,8 +32,16 @@ LAYERS = {
 
 def sources():
     return {
-        'exhibition': {'layers': [dict(layer=number, **row)
-                                  for number, row in LAYERS.items()]},
+        'exhibition': {
+            'component_result': 'PASS',
+            'checks': {'seven_layers_present': True,
+                       'every_layer_effect_and_denial': True,
+                       'legitimate_user_continuity': True,
+                       'owned_fixtures_cleaned': True,
+                       'source_clean': True,
+                       'source_inputs_unchanged': True},
+            'layers': [dict(layer=number, **row)
+                       for number, row in LAYERS.items()]},
         'vault': {'component_result': 'PASS', 'checks': {
             'exact_30_entry_decrypt_matrix': True,
             'client_certificate_alone_does_not_grant_decrypt': True,
@@ -72,6 +80,51 @@ class ProofTourTests(unittest.TestCase):
         self.assertEqual(report['aggregate']['unknown'], 9)
         self.assertFalse(report['aggregate']['all_verified'])
         self.assertTrue(all(row['status'] == 'unknown' for row in report['cases']))
+
+    def test_failed_exhibition_verdict_blocks_every_layer_case(self):
+        data = sources()
+        data['exhibition']['component_result'] = 'FAIL'
+        data['exhibition']['checks']['owned_fixtures_cleaned'] = False
+        report = self.pack(data)
+        layers = [row for row in report['cases'] if row['layer'] is not None]
+        self.assertEqual(len(layers), 7)
+        self.assertTrue(all(row['status'] == 'failed' for row in layers))
+        self.assertTrue(all('checks.owned_fixtures_cleaned'
+                            in row['source_gate_failed'] for row in layers))
+        self.assertEqual(case(report, 'VAULT-001')['status'], 'verified')
+
+    def test_duplicate_layer_row_is_failed(self):
+        data = sources()
+        data['exhibition']['layers'].append(dict(data['exhibition']['layers'][0]))
+        report = self.pack(data)
+        self.assertEqual(case(report, 'L1-TREASURY-001')['status'], 'failed')
+        self.assertIn('duplicate source rows',
+                      case(report, 'L1-TREASURY-001')['mismatched'])
+
+    def test_pack_none_is_unknown(self):
+        report = pack(None, source_revision='a' * 40, captured_ns=1)
+        self.assertEqual(report['aggregate']['unknown'], 9)
+
+    def test_empty_container_is_not_present(self):
+        data = sources()
+        next(row for row in data['exhibition']['layers']
+             if row['layer'] == 2)['evidence']['container_id'] = []
+        report = self.pack(data)
+        self.assertEqual(case(report, 'L2-ESCAPE-001')['status'], 'failed')
+
+    def test_committed_record_has_nine_verified_cases(self):
+        import json
+        from pathlib import Path
+        record = json.loads(
+            Path('docs/evidence/seven-layer-proof-tour.json').read_text())
+        self.assertEqual(record['aggregate']['verified'], 9)
+        self.assertTrue(record['aggregate']['all_verified'])
+        self.assertEqual([row['case_id'] for row in record['cases']],
+                         [case['case_id'] for case in CASES])
+        self.assertTrue(all(row['status'] == 'verified'
+                            for row in record['cases']))
+        self.assertTrue(all(not row['source_gate_failed']
+                            for row in record['cases']))
 
     def test_missing_layer_is_unknown(self):
         data = sources()

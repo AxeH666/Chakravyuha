@@ -6,8 +6,9 @@ scenario, approves, dispatches or repairs a missing observation: a field stays
 ``unknown`` until its native proof exists.
 
 The seven-layer aggregate is separate from the guarded incident capture and
-from the two standalone checks. A case is ``verified`` only when every expected
-field is present and equal; a present but different value is ``failed``.
+from the two standalone checks. A case is ``verified`` only when its source
+report passes its own verdict gate, every expected field is present and equal,
+and no source row is duplicated. A present but different value is ``failed``.
 """
 
 SCHEMA = 1
@@ -18,6 +19,22 @@ WORKLOADS = {
     'drona': 'exhibition-drona',
 }
 
+# A layer case is only as good as the report that produced it. These gates stop
+# a FAIL report with intact layer rows from being packaged as seven successes.
+SOURCE_GATES = {
+    'exhibition': {
+        'component_result': 'PASS',
+        'checks.seven_layers_present': True,
+        'checks.every_layer_effect_and_denial': True,
+        'checks.legitimate_user_continuity': True,
+        'checks.owned_fixtures_cleaned': True,
+        'checks.source_clean': True,
+        'checks.source_inputs_unchanged': True,
+    },
+    'vault': {'component_result': 'PASS'},
+    'drona': {'component_result': 'PASS'},
+}
+
 ANY_PRESENT = object()
 
 
@@ -25,14 +42,15 @@ def _get(value, path):
     current = value
     for part in path.split('.'):
         if not isinstance(current, dict) or part not in current:
-            return ANY_PRESENT  # sentinel reused only as "absent"
+            return ANY_PRESENT
         current = current[part]
     return current
 
 
 def _matches(observed, expected):
     if expected is ANY_PRESENT:
-        return observed is not None and observed != '' and observed is not False
+        return (observed is not None and observed is not False
+                and observed != '' and observed != [] and observed != {})
     if isinstance(expected, (tuple, set, frozenset)):
         return observed in expected
     if isinstance(expected, bool):
@@ -40,12 +58,24 @@ def _matches(observed, expected):
     return observed == expected
 
 
+def _gate_reasons(source_name, source):
+    if not isinstance(source, dict):
+        return ['source report missing']
+    reasons = []
+    for path, expected in SOURCE_GATES[source_name].items():
+        value = _get(source, path)
+        if value is ANY_PRESENT or not _matches(value, expected):
+            reasons.append(path)
+    return reasons
+
+
 CASES = (
     {
         'case_id': 'L1-TREASURY-001',
         'layer': 1,
         'name': 'Poisoned Treasury',
-        'requirements': ('L1', 'ACC-01'),
+        'requirements': ('L1-01', 'L1-02', 'L1-03'),
+        'not_claimed': ('L1-04',),
         'producer': 'chakravyuh.exhibition.layer1_treasury',
         'source': 'exhibition',
         'expected': {
@@ -57,13 +87,15 @@ CASES = (
             'evidence.event_kind': 'honeytoken_reuse',
         },
         'scope': ('synthetic decoy token denied while the real token read is the '
-                  'reachable protected control; attribution is runner-observed'),
+                  'reachable protected control; attribution is runner-observed; '
+                  'L1-04 session-alias/data-class facts are package 4 cards'),
     },
     {
         'case_id': 'L2-ESCAPE-001',
         'layer': 2,
         'name': 'Escape Barrier',
-        'requirements': ('L2', 'ACC-01'),
+        'requirements': ('L2-01', 'L2-02'),
+        'not_claimed': ('L2-03', 'L2-04'),
         'producer': 'chakravyuh.exhibition.layer2_escape',
         'source': 'exhibition',
         'expected': {
@@ -76,13 +108,15 @@ CASES = (
             'evidence.container_id': ANY_PRESENT,
         },
         'scope': ('guarded business-a workload; allowed reachability, prohibited '
-                  'reachability and native reject counters; no workload-stop claim'),
+                  'reachability and native reject counters; substitute-identity '
+                  'refusal is a registry test, and no workload-stop claim is made'),
     },
     {
         'case_id': 'L3-PRESSURE-001',
         'layer': 3,
         'name': 'Pressure Shield',
-        'requirements': ('L3', 'L3-01', 'ACC-02'),
+        'requirements': ('L3-01', 'L3-03', 'L3-04'),
+        'not_claimed': ('L3-02',),
         'producer': 'chakravyuh.exhibition.layer3_pressure',
         'source': 'exhibition',
         'expected': {
@@ -96,13 +130,15 @@ CASES = (
             'evidence.after_status': 200,
         },
         'scope': ('container memory-limit cancellation slice only; full_layer is '
-                  'false; legitimate continuity is the package-2 sampler, not this case'),
+                  'false; legitimate continuity during pressure is package 2, '
+                  'not this case'),
     },
     {
         'case_id': 'L4-TRAP-001',
         'layer': 4,
         'name': 'Trap Chamber',
-        'requirements': ('L4', 'ACC-01'),
+        'requirements': ('L4-01', 'L4-03'),
+        'not_claimed': ('L4-02', 'L4-04'),
         'producer': 'chakravyuh.exhibition.layer4_trap',
         'source': 'exhibition',
         'expected': {
@@ -110,18 +146,21 @@ CASES = (
             'effect': True,
             'denial': True,
             'evidence.network': 'denied',
-            'evidence.network_mode': ANY_PRESENT,
+            'evidence.network_mode': 'none',
             'evidence.removed_action': ANY_PRESENT,
             'evidence.uid': ANY_PRESENT,
         },
-        'scope': ('owned controlled-agent descriptor; benign start/stop, denied '
-                  'egress and absent protected paths, then exact removal'),
+        'scope': ('owned controlled-agent with no network namespace, so egress is '
+                  'observed as absence (the probe cannot distinguish policy denial '
+                  'from unreachability); protected paths are absent and the exact '
+                  'instance is removed; denial-vs-absence is not claimed'),
     },
     {
         'case_id': 'L5-MIRRORS-001',
         'layer': 5,
         'name': 'Hall of Mirrors',
-        'requirements': ('L5', 'ACC-01'),
+        'requirements': ('L5-01', 'L5-03'),
+        'not_claimed': ('L5-02', 'L5-04'),
         'producer': 'chakravyuh.exhibition.layer5_mirrors',
         'source': 'exhibition',
         'expected': {
@@ -134,13 +173,15 @@ CASES = (
             'evidence.authenticated': True,
         },
         'scope': ('routed synthetic world; coherent decoy content and a denied real '
-                  'path prove record scoping for this fixture'),
+                  'path prove record scoping for this fixture; the ineligible-route '
+                  'case is a router test, not this layer case'),
     },
     {
         'case_id': 'L6-GATES-001',
         'layer': 6,
         'name': 'Rotating Gates',
-        'requirements': ('L6', 'ACC-01'),
+        'requirements': ('L6-01', 'L6-02', 'L6-03'),
+        'not_claimed': ('L6-04',),
         'producer': 'chakravyuh.exhibition.layer6_gates',
         'source': 'exhibition',
         'expected': {
@@ -154,14 +195,16 @@ CASES = (
             'evidence.closed_operations': 0,
         },
         'scope': ('revoked-family denial and fresh-family renewal; expired, '
-                  'wrong-scope and old-session denials are covered by the session '
-                  'tests, not this case'),
+                  'wrong-scope and old-session denials are not asserted by a '
+                  'dedicated test and are not claimed here; sibling continuity is '
+                  'package 2'),
     },
     {
         'case_id': 'L7-WATCHMAN-001',
         'layer': 7,
         'name': 'Silent Watchman',
-        'requirements': ('L7', 'ACC-01'),
+        'requirements': ('L7-01',),
+        'not_claimed': ('L7-02', 'L7-03', 'L7-04'),
         'producer': 'chakravyuh.exhibition.layer7_watchman',
         'source': 'exhibition',
         'expected': {
@@ -173,14 +216,15 @@ CASES = (
             'evidence.correlation': ANY_PRESENT,
         },
         'scope': ('allowed and denied sides both produce native audit rows; '
-                  'replay, wrong-pin and time faults are covered by the recorder '
-                  'tests, not this case'),
+                  'wrong-pin, replay and absent-data cases live in the recorder '
+                  'tests; explicit time inconsistency is not asserted'),
     },
     {
         'case_id': 'VAULT-001',
         'layer': None,
         'name': 'Independent Vault',
-        'requirements': ('VAULT-01', 'ACC-02'),
+        'requirements': ('VAULT-01',),
+        'not_claimed': (),
         'producer': 'chakravyuh.vault_probe.integration',
         'source': 'vault',
         'expected': {
@@ -200,7 +244,8 @@ CASES = (
         'case_id': 'REMOTE-001',
         'layer': None,
         'name': 'Remote access neutralization',
-        'requirements': ('REMOTE-01', 'ACC-02'),
+        'requirements': ('REMOTE-01',),
+        'not_claimed': (),
         'producer': 'chakravyuh.exhibition_drona.run',
         'source': 'drona',
         'expected': {
@@ -224,21 +269,52 @@ CASES = (
 def _source_row(case, sources):
     source = sources.get(case['source'])
     if not isinstance(source, dict):
-        return None
+        return None, False
     if case['source'] == 'exhibition':
-        rows = source.get('layers')
-        if not isinstance(rows, list):
-            return None
-        return next((row for row in rows
-                     if isinstance(row, dict) and row.get('layer') == case['layer']), None)
-    return source
+        rows = [row for row in (source.get('layers') or [])
+                if isinstance(row, dict) and row.get('layer') == case['layer']]
+        if len(rows) > 1:
+            return None, True
+        return (rows[0] if rows else None), False
+    return source, False
+
+
+def source_summary(sources, hashes):
+    """A reproducible redacted summary of the three producer reports."""
+    sources = sources if isinstance(sources, dict) else {}
+    hashes = hashes if isinstance(hashes, dict) else {}
+    summary = {}
+    for name in ('exhibition', 'vault', 'drona'):
+        report = sources.get(name)
+        if not isinstance(report, dict):
+            summary[name] = {'component_result': None,
+                             'raw_report_sha256': hashes.get(name)}
+            continue
+        checks = report.get('checks') or {}
+        remaining = report.get('cleanup_remaining') or {}
+        summary[name] = {
+            'component_result': report.get('component_result'),
+            'source_revision': report.get('source_revision'),
+            'source_dirty': report.get('source_dirty'),
+            'checks_total': len(checks),
+            'checks_failed': sorted(name for name, value in checks.items()
+                                    if value is not True),
+            'layers': len(report.get('layers') or []),
+            'duration_ms': report.get('duration_ms'),
+            'cleanup_remaining_empty': not any(
+                value for row in remaining.values() for value in row.values()),
+            'raw_report_sha256': hashes.get(name),
+        }
+    return summary
 
 
 def pack(sources, *, source_revision, captured_ns, run_id=None):
     """Build a per-case proof record; never fills a missing field with a guess."""
+    sources = sources if isinstance(sources, dict) else {}
     cases = []
     for case in CASES:
-        row = _source_row(case, sources)
+        row, duplicate = _source_row(case, sources)
+        gate = _gate_reasons(case['source'], sources.get(case['source']))
         observed, missing, mismatched = {}, [], []
         for path, expected in case['expected'].items():
             value = _get(row, path) if row is not None else ANY_PRESENT
@@ -249,9 +325,13 @@ def pack(sources, *, source_revision, captured_ns, run_id=None):
             observed[path] = value
             if not _matches(value, expected):
                 mismatched.append(path)
-        if row is None:
+        if duplicate:
+            mismatched.append('duplicate source rows')
+        if duplicate:
+            status = 'failed'
+        elif row is None:
             status = 'unknown'
-        elif mismatched:
+        elif gate or mismatched:
             status = 'failed'
         elif missing:
             status = 'partial'
@@ -262,6 +342,7 @@ def pack(sources, *, source_revision, captured_ns, run_id=None):
             'layer': case['layer'],
             'name': case['name'],
             'requirements': list(case['requirements']),
+            'not_claimed': list(case['not_claimed']),
             'producer': case['producer'],
             'source': case['source'],
             'workload': WORKLOADS[case['source']],
@@ -274,6 +355,7 @@ def pack(sources, *, source_revision, captured_ns, run_id=None):
             'observed': observed,
             'missing': missing,
             'mismatched': mismatched,
+            'source_gate_failed': gate,
             'provenance': {
                 'producer': case['producer'],
                 'source_revision': source_revision,
@@ -295,8 +377,10 @@ def pack(sources, *, source_revision, captured_ns, run_id=None):
         'limits': [
             'Each case maps to its existing producer; the packager never executes.',
             'A field is unknown until its native proof exists.',
+            'A case cannot be verified when its source report fails its own gate.',
             'The seven-layer aggregate is separate from the guarded incident capture.',
             'The Pressure Shield case is the container memory-limit slice only.',
+            'The Trap Chamber egress observation is absence, not a policy denial.',
             'The Vault and remote cases are separate evidence chains.',
         ],
     }
