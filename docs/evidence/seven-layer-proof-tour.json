@@ -142,7 +142,7 @@
         "producer_source_revision": "ec66951f6d6074be5be12b7c28906fb2373e86a8",
         "source_revision": "ec66951f6d6074be5be12b7c28906fb2373e86a8"
       },
-      "requirement_note": "the case observes the configured limit and its preserved before/after observations; L3-04 display facts and L3-02 continuity are outside it",
+      "requirement_note": "the case observes the configured limit, OOM counters and before/after status; L3-03 per-request preservation, L3-04 display facts and L3-02 continuity are outside it",
       "requirements": [
         "L3-01",
         "L3-03"
@@ -191,7 +191,7 @@
         "producer_source_revision": "ec66951f6d6074be5be12b7c28906fb2373e86a8",
         "source_revision": "ec66951f6d6074be5be12b7c28906fb2373e86a8"
       },
-      "requirement_note": "the case observes an isolated network namespace with no external connectivity and the exact owned removal; stale/substituted identity refusal and neighboring non-disturbance are not in the layer case",
+      "requirement_note": "the case observes an isolated network namespace with no external connectivity and the exact owned removal; L4-01 benign authorized operation is the start/stop lifecycle, not an application transaction, and stale identity or neighbor non-disturbance are not in the layer case",
       "requirements": [
         "L4-01"
       ],
@@ -242,7 +242,7 @@
         "producer_source_revision": "ec66951f6d6074be5be12b7c28906fb2373e86a8",
         "source_revision": "ec66951f6d6074be5be12b7c28906fb2373e86a8"
       },
-      "requirement_note": "the case observes the eligible decoy path; the ineligible route and expiry are router tests and are not in the layer case",
+      "requirement_note": "the case observes one eligible decoy response and the real-path denial; cross-request coherence is not claimed, and the ineligible route and expiry are router tests",
       "requirements": [
         "L5-01"
       ],

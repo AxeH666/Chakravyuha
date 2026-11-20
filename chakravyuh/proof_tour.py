@@ -58,6 +58,8 @@ def _matches(observed, expected):
         return observed in expected
     if isinstance(expected, bool):
         return observed is expected
+    if type(expected) is int:
+        return type(observed) is int and observed == expected
     return observed == expected
 
 
@@ -123,9 +125,10 @@ CASES = (
         'name': 'Pressure Shield',
         'requirements': ('L3-01', 'L3-03'),
         'not_claimed': ('L3-02', 'L3-04'),
-        'requirement_note': ('the case observes the configured limit and its '
-                             'preserved before/after observations; L3-04 display '
-                             'facts and L3-02 continuity are outside it'),
+        'requirement_note': ('the case observes the configured limit, OOM counters '
+                             'and before/after status; L3-03 per-request '
+                             'preservation, L3-04 display facts and L3-02 '
+                             'continuity are outside it'),
         'producer': 'chakravyuh.exhibition.layer3_pressure',
         'source': 'exhibition',
         'expected': {
@@ -150,8 +153,10 @@ CASES = (
         'not_claimed': ('L4-02', 'L4-03', 'L4-04'),
         'requirement_note': ('the case observes an isolated network namespace with '
                              'no external connectivity and the exact owned removal; '
-                             'stale/substituted identity refusal and neighboring '
-                             'non-disturbance are not in the layer case'),
+                             'L4-01 benign authorized operation is the start/stop '
+                             'lifecycle, not an application transaction, and stale '
+                             'identity or neighbor non-disturbance are not in the '
+                             'layer case'),
         'producer': 'chakravyuh.exhibition.layer4_trap',
         'source': 'exhibition',
         'expected': {
@@ -174,9 +179,10 @@ CASES = (
         'name': 'Hall of Mirrors',
         'requirements': ('L5-01',),
         'not_claimed': ('L5-02', 'L5-03', 'L5-04'),
-        'requirement_note': ('the case observes the eligible decoy path; the '
-                             'ineligible route and expiry are router tests and are '
-                             'not in the layer case'),
+        'requirement_note': ('the case observes one eligible decoy response and the '
+                             'real-path denial; cross-request coherence is not '
+                             'claimed, and the ineligible route and expiry are '
+                             'router tests'),
         'producer': 'chakravyuh.exhibition.layer5_mirrors',
         'source': 'exhibition',
         'expected': {

@@ -125,6 +125,26 @@ class ProofTourTests(unittest.TestCase):
                 self.assertIn(requirement, by_id[case_id]['not_claimed'])
                 self.assertNotIn(requirement, by_id[case_id]['requirements'])
 
+    def test_requirements_and_not_claimed_partition_each_layer(self):
+        for case in CASES:
+            with self.subTest(case=case['case_id']):
+                self.assertFalse(set(case['requirements'])
+                                 & set(case['not_claimed']))
+                if case['layer'] is not None:
+                    combined = (set(case['requirements'])
+                                | set(case['not_claimed']))
+                    expected = {f'L{case["layer"]}-0{number}'
+                                for number in range(1, 5)}
+                    self.assertEqual(combined, expected)
+
+    def test_source_summary_reports_failed_checks(self):
+        from chakravyuh.proof_tour import source_summary
+        summary = source_summary({'vault': {
+            'component_result': 'FAIL',
+            'checks': {'a': True, 'b': False}}}, {})
+        self.assertEqual(summary['vault']['checks_total'], 2)
+        self.assertEqual(summary['vault']['checks_failed'], ['b'])
+
     def test_duplicate_layer_row_is_failed(self):
         data = sources()
         data['exhibition']['layers'].append(dict(data['exhibition']['layers'][0]))

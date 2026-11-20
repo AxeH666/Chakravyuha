@@ -48,6 +48,11 @@ observe a before/after allowed pair, neighbor non-disturbance, route expiry, or
 expired/wrong-scope/old-session denial. Those remain covered elsewhere or
 missing as listed below; the case IDs are not used to imply otherwise.
 
+Where a claimed ID contains several clauses, the `requirement_note` names the
+clauses the case does not observe: L3-03 per-request preservation, L4-01
+application transaction, L5-01 cross-request coherence, and the L3-04/L4-04/
+L5-04 display facts deferred to package 4.
+
 The packager marks a case `verified` only when its source report passes its own
 verdict gate, every expected field is present and equal, and no source row is
 duplicated. A missing field is `partial` (or `unknown` when the whole source is
