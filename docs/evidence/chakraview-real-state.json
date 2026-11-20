@@ -23,14 +23,14 @@
   },
   "note": "Browser and native evidence for the ChakraView real-state package. Raw reports and screenshots are retained privately and identified by SHA-256. Retained failed attempts are listed individually and are not removed from the denominator.",
   "policy_run": {
-    "checks": 29,
+    "checks": 32,
     "component_result": "PASS",
-    "desktop_sha256": "089a2deb0d109595c368f159769839aae286ba558b97f7147643d30d859de78c",
+    "desktop_sha256": "a8f78970e4d9176d26f7950e8f28c1c25c7c3b4dedbe94385d7f4959ebb8eaf2",
     "events": 9,
     "failed_checks": [],
-    "mobile_sha256": "3926259788b889be8857026f15cd7596c139c0db9cddb51a2ac73afac2dbbb5c",
+    "mobile_sha256": "3cd2eed49372cb1451ffd2184eb93b611ae12d969368846bc5502bcc16f60824",
     "native_checks": 40,
-    "result_sha256": "8ef4509f6479285f8076cd8bd2e378c1742e126209c4ba166a427548009486f6",
+    "result_sha256": "5ec962c2a3bc1fd197c5d26f9c72e25fd601ab0307f9705b23ce97c28be7a5c4",
     "selected_checks": {
       "credentials_not_persisted": true,
       "freshness_expires_mid_run": true,
@@ -38,13 +38,16 @@
       "nine_proof_cards_verified": true,
       "no_browser_errors": true,
       "outcomes_are_separate": true,
+      "proof_card_provenance_visible": true,
+      "proof_panel_title_matches_aggregate": true,
       "recovery_restores_verified_view": true,
+      "remote_outcome_facts_visible": true,
       "tamper_clears_success_and_markers": true,
       "untrusted_proof_text_is_escaped": true,
       "vault_and_remote_cards_present": true,
       "viewer_is_read_only": true
     },
-    "source_revision": "9f0020dc28e993535ab80c6af12a401a56ff3e4f"
+    "source_revision": "e7bbda024999b88583179438f635d56f1c91a6e0"
   },
   "product_acceptance": "INCOMPLETE",
   "retained_failed_attempts": [
@@ -176,5 +179,5 @@
       "sha256": "1c93416cdbdb60ef5d98e2c4b2a47c1e452a80135977b00e575eca21087b5cd8"
     }
   ],
-  "source_revision": "9f0020dc28e993535ab80c6af12a401a56ff3e4f"
+  "source_revision": "e7bbda024999b88583179438f635d56f1c91a6e0"
 }
