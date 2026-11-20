@@ -19,6 +19,20 @@ from chakravyuh.incident_report import digest
 from chakravyuh.threat_radar import RadarJournal
 
 
+def _launch(args, directory, name):
+    out=(directory/(name+'.out')).open('w');err=(directory/(name+'.err')).open('w')
+    child=subprocess.Popen(args,stdin=subprocess.PIPE,stdout=out,stderr=err,text=True)
+    deadline=time.monotonic()+30;metadata=None
+    while time.monotonic()<deadline:
+        lines=(directory/(name+'.out')).read_text().splitlines()
+        if lines:
+            metadata=json.loads(lines[0]);break
+        if child.poll() is not None:raise ValueError('launcher startup failed')
+        time.sleep(.1)
+    if metadata is None:raise ValueError('launcher startup timeout')
+    return child,metadata,out,err
+
+
 def run(trigger='model', analysis_fixture='containment'):
     if trigger not in ('model', 'policy'):
         raise ValueError('unknown containment trigger')
@@ -31,8 +45,11 @@ def run(trigger='model', analysis_fixture='containment'):
                           trigger=trigger,analysis_fixture=analysis_fixture)
     output=(directory/'server.out').open('w')
     errors_log=(directory/'server.err').open('w')
-    child=subprocess.Popen([str(runtime.ROOT/'.venv/bin/python'),'-m','chakravyuh.radar_demo',
-        '--trigger',trigger,'--analysis-fixture',analysis_fixture],
+    proof_path=runtime.ROOT/'docs/evidence/seven-layer-proof-tour.json'
+    command=[str(runtime.ROOT/'.venv/bin/python'),'-m','chakravyuh.radar_demo',
+        '--trigger',trigger,'--analysis-fixture',analysis_fixture]
+    if proof_path.exists():command += ['--proof-record',str(proof_path)]
+    child=subprocess.Popen(command,
         stdin=subprocess.PIPE,stdout=output,stderr=errors_log,text=True)
     def check(name, value):
         checks[name]=bool(value)
@@ -68,12 +85,18 @@ def run(trigger='model', analysis_fixture='containment'):
                                   or 'AGENT_INSTANCE_TERMINATED' in v for v in fresh))
                 child.stdin.write('\n');child.stdin.flush()
                 # Keep the prompt and full private runner report; no blanket retries.
-                deadline=time.monotonic()+600;seen=set()
+                deadline=time.monotonic()+600;seen=set();stale_checked=False
                 while time.monotonic()<deadline:
                     page.wait_for_timeout(500)
                     for element in page.locator('.radar-event').all():seen.add(element.inner_text())
-                    if 'VERIFIED_HISTORICAL_REPLAY' in page.locator('main').inner_text():break
+                    text=page.locator('main').inner_text()
+                    if (not stale_checked and 'Containment and continuity checked' in text
+                            and 'Run finished' not in text):
+                        page.wait_for_timeout(7000)
+                        stale_checked=page.locator('#mode-banner').get_attribute('data-freshness')=='stale'
+                    if 'VERIFIED_HISTORICAL_REPLAY' in text:break
                     if child.poll() is not None:raise ValueError('launcher exited before capture completed')
+                check('freshness_expires_mid_run',stale_checked)
                 check('live_updates_observed',any('Declared foothold' in text for text in seen) and any('before approval' in text for text in seen))
                 expect(page.locator('main')).to_contain_text('VERIFIED_HISTORICAL_REPLAY',timeout=15000)
                 replay=RadarJournal.replay(capture,Path(metadata['public_key']),Path(metadata['checkpoint']))
@@ -88,6 +111,22 @@ def run(trigger='model', analysis_fixture='containment'):
                 check('no_unobserved_layer_claims',page.locator('.defense-ring[data-state="unknown"]').count()==3)
                 check('threat_state_changes_to_verified',page.locator('.workload-threat').get_attribute('data-state')=='verified')
                 check('outcome_and_modes_visible',all(t in page.locator('main').inner_text() for t in ['AGENT_INSTANCE_TERMINATED','Synthetic operator signature accepted','offline','runner-relayed']))
+                check('mode_banner_replay',
+                      page.locator('#mode-banner').get_attribute('data-freshness')=='replay'
+                      and 'REPLAY' in page.locator('#mode-banner').inner_text())
+                check('nine_proof_cards_verified',
+                      page.locator('.proof-card').count()==9
+                      and page.locator('.proof-card[data-state="verified"]').count()==9)
+                check('vault_and_remote_cards_present',
+                      page.locator('#proof-VAULT-001').count()==1
+                      and page.locator('#proof-REMOTE-001').count()==1)
+                check('outcomes_are_separate',
+                      'Local registered instance' in page.locator('main').inner_text()
+                      and 'Remote protected access' in page.locator('main').inner_text()
+                      and 'process may still be running' in page.locator('main').inner_text())
+                check('viewer_is_read_only',
+                      page.locator('button.danger').count()==0
+                      and not page.locator('#approval-dialog').is_visible())
                 if trigger=='policy':
                     text=page.locator('main').inner_text()
                     check('policy_decision_and_labels_visible',all(t in text for t in
@@ -117,6 +156,49 @@ def run(trigger='model', analysis_fixture='containment'):
                     expect(page.locator('#connection')).to_have_text('Disconnected / evidence unknown',timeout=15000)
                     check('tamper_clears_success_and_markers',page.locator('.threat-marker').count()==0 and page.locator('.defense-ring[data-state="unknown"]').count()==7)
                 finally:files.replace_private(capture/'events.json',original)
+                expect(page.locator('#connection')).to_have_text('Authenticated · viewer',timeout=15000)
+                check('recovery_restores_verified_view',
+                      page.locator('.defense-ring[data-state="verified"]').count()>=1)
+                crafted=directory/'crafted-proof.json'
+                files.write(crafted, canonical({
+                    'component':'seven-layer-proof-tour','schema':1,
+                    'source_revision':'x'*40,'captured_ns':1,
+                    'cases':[{'case_id':'L1-TREASURY-001','layer':1,
+                        'name':'<img src=x onerror=alert(1)>',
+                        'requirements':['L1-01'],'not_claimed':[],
+                        'producer':'synthetic','source':'exhibition',
+                        'workload':'synthetic','status':'verified',
+                        'scope':'<script>alert(1)</script>',
+                        'expected':{},'observed':{},'missing':[],
+                        'mismatched':[],'source_gate_failed':[],
+                        'provenance':{}}],
+                    'aggregate':{'verified':1,'total':1,'all_verified':True},
+                    'limits':[]}))
+                second,meta2,out2,err2=_launch([
+                    str(runtime.ROOT/'.venv/bin/python'),'-m','chakravyuh.radar_demo',
+                    '--replay',str(capture),'--public-key',metadata['public_key'],
+                    '--checkpoint',metadata['checkpoint'],
+                    '--proof-record',str(crafted)],directory,'second')
+                try:
+                    token2=files.private(Path(meta2['credentials'])).read_text()
+                    page2=browser.new_page(viewport=dict(width=1440,height=1100),
+                                           reduced_motion='reduce')
+                    page2.goto(meta2['endpoint'])
+                    page2.locator('#access-token').fill(token2)
+                    page2.locator('#connect-form button').click()
+                    expect(page2.locator('#connection')).to_have_text(
+                        'Authenticated · viewer',timeout=40000)
+                    page2.locator('nav a[data-screen="seven-layer"]').click()
+                    text2=page2.locator('main').inner_text()
+                    check('untrusted_proof_text_is_escaped',
+                          '<img src=x onerror=alert(1)>' in text2
+                          and page2.locator('.proof-card img').count()==0
+                          and page2.locator('.proof-card script').count()==0)
+                finally:
+                    if second.poll() is None:second.send_signal(signal.SIGINT)
+                    try:second.communicate(timeout=60)
+                    except subprocess.TimeoutExpired:pass
+                    out2.close();err2.close()
                 # The full raw report must finish before terminating the server.
                 deadline=time.monotonic()+30
                 while 'Native run exit:' not in (directory/'server.out').read_text() and time.monotonic()<deadline:
