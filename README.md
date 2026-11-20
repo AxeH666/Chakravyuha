@@ -88,8 +88,9 @@ with these options:
 .venv/bin/python -m chakravyuh.radar_demo --trigger policy --analysis-fixture review_only
 ```
 
-The broker still requires the separate simulated operator signature, and DRONA
-analyzes the evidence after the verified stop. [Policy-mode evidence and scope](docs/chakraview-threat-radar.md#contain-first-policy-mode--18-november-2026).
+The broker still requires the separate simulated operator signature. In the
+retained successful run, DRONA analyzed the evidence after the verified stop.
+[Policy-mode evidence and scope](docs/chakraview-threat-radar.md#contain-first-policy-mode--18-november-2026).
 
 ## Architecture
 
