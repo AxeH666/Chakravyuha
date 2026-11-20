@@ -2315,7 +2315,9 @@ execution overlaps, approval-to-verified 21,507 ms; model `containment` 81/81,
 p95 86.40 ms, max 165.06 ms, 17 overlaps, approval-to-verified 20,530 ms. Both
 runs used 30.000 s lead and tail. The five rehearsal checks are part of
 verification contract v2 and the projection cross-checks each boolean against
-the measured summary. Three earlier runs failed on 7 fast non-JSON 503s that the
+the measured summary. `d115b14` moves the locked thresholds into the projection
+so a capture cannot lower them, and rejects a malformed check set with a bounded
+reason. Three earlier runs failed on 7 fast non-JSON 503s that the
 edge log shows Envoy generated itself, consistent with Envoy reusing a
 downstream connection the authorizer closed after its one-second idle lifetime,
 exactly the sampling interval; the fixture's idle lifetime is now five seconds

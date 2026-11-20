@@ -2937,7 +2937,8 @@ head. V1 acceptance remains INCOMPLETE.
 
 Branch `feature/bounded-rehearsal-sampling` (PR #103), base `main` at `1fbc217`
 (PR #102 merged). Source commits `c8cea04`, `e89bc9f`, `5c309c2`, `a4012ea`,
-`5da3fba`, `996de3e`, `a7d611c`; this documentation commit is packaging-only.
+`5da3fba`, `996de3e`, `a7d611c`, `d115b14`; this documentation commit is
+packaging-only.
 
 The guarded runner now samples the unaffected `business-a` ordinary workflow at
 one scheduled slot per second with at most one request in flight. The sampler
@@ -2987,9 +2988,18 @@ validated rehearsal summary with negative tests, expected-slot and contiguity
 accounting, a cleanup-safe partial summary, and separate approval-to-verified
 and lead-adjusted trigger-to-verified timings.
 
-Focused modules `test_sampling` (12 tests), `test_threat_radar`,
+A second review at `0c439aa` found two remaining fail-open paths in the
+projection: the rehearsal thresholds were read from the capture being checked,
+so a self-consistent summary could lower them, and a non-dict check set raised
+instead of projecting `unknown`. `d115b14` moves the locked thresholds into the
+projection, rejects a summary whose declared targets differ, and returns a
+bounded reason for a malformed check set. The redacted characterization record
+with raw-report hashes is
+`docs/evidence/bounded-rehearsal-characterization.json`.
+
+Focused modules `test_sampling` (13 tests), `test_threat_radar`,
 `test_contain_first`, `test_exhibition_thirdparty`, `test_adversarial_v2` and
-the related broker/verification modules pass. The full suite ran **967 tests
+the related broker/verification modules pass. The full suite ran **970 tests
 with one failure**, the known AUD-09 `plan_sha256` item (owner-dispositioned to
 package 5). The Pressure Shield's native limit trial was not re-run; the
 reconciliation helper is unit-tested and has no runner caller, and the native

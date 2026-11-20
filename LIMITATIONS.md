@@ -2414,10 +2414,11 @@ correlation header, consistent with Envoy reusing a downstream connection the
 authorizer had just closed after its one-second idle lifetime, exactly the
 sampling interval. The authorizer now keeps idle downstream connections for five
 seconds. That is connection liveness only: TLS, admission, budgets, deadlines,
-authorization decisions and every enforcement control are unchanged. The failed
-runs and their private logs are retained; no failed sample was filtered. The
-change is declared in the V2 artifact's later-change list because
-`runtime/authorization_server.py` is a recorded V2 source input.
+authorization decisions and every enforcement control are unchanged. Idle
+retention is bounded to two idle connections per server. The failed runs and
+their private logs are retained; no failed sample was filtered. The change is
+declared in the `extended_by_later` set in `tests/test_adversarial_v2.py`
+because `runtime/authorization_server.py` is a recorded V2 source input.
 
 **Review corrections.** Independent review of `c21b491` found that the original
 overlap window could not prove execute/reconcile overlap, the projection did not
@@ -2427,6 +2428,16 @@ approval-to-verified stage was unmeasured while trigger-to-verified included the
 lead wait. `a7d611c` adds the narrower execution window, the validated summary,
 expected-slot and contiguity accounting, a cleanup-safe partial summary, and
 separate approval-to-verified and lead-adjusted trigger-to-verified timings.
+
+A second review of `0c439aa` found two remaining fail-open paths: the projection
+read the rehearsal thresholds from the capture being checked, so a
+self-consistent summary could lower them, and a non-dict check set raised instead
+of projecting `unknown`. `d115b14` moves the locked thresholds into the
+projection, rejects a summary whose declared targets differ, and returns a
+bounded reason for a malformed check set. The redacted characterization record
+with raw-report, capture, checkpoint and suite-log hashes is
+`docs/evidence/bounded-rehearsal-characterization.json`; the raw reports remain
+private.
 
 **Not tested or not claimed.** The Pressure Shield's native bounded limit trial
 was not re-run in this component; `sampling.pressure_stats` provides a

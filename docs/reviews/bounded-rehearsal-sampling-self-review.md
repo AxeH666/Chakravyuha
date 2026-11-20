@@ -2,8 +2,8 @@
 
 **Author:** implementation agent (self-review; not independent review).
 **Date:** 20 November 2026. **PR:** #103. **Branch:** `feature/bounded-rehearsal-sampling`.
-**Source head reviewed:** `a7d611c` (source commits `c8cea04`, `e89bc9f`,
-`5c309c2`, `a4012ea`, `5da3fba`, `996de3e`, `a7d611c`).
+**Source head reviewed:** `d115b14` (source commits `c8cea04`, `e89bc9f`,
+`5c309c2`, `a4012ea`, `5da3fba`, `996de3e`, `a7d611c`, `d115b14`).
 **Base:** `main` at `1fbc217` (PR #102 merged).
 This record and the accompanying documentation updates are packaging commits; the
 independent review of the final pushed head is recorded separately.
@@ -38,14 +38,14 @@ continuity. Coverage: AUD-05, L3-02–04, UI-07, ACC-02/04/06/09.
 
 ## Verification performed
 
-- `tests/test_sampling`: 12 tests covering nearest-rank p95, accounting,
-  contiguity, overlap, lead/tail from the sampling window, individual failures
-  and missed slots, exception-as-failure, one-in-flight, `wait_until`, and
-  argument refusal.
+- `tests/test_sampling`: 13 tests covering nearest-rank p95, accounting,
+  contiguity, broad and narrow overlap, lead/tail from the sampling window,
+  individual failures and missed slots, exception-as-failure, one-in-flight,
+  `wait_until`, and argument refusal.
 - Focused related modules: `test_threat_radar`, `test_contain_first`,
   `test_exhibition_thirdparty`, `test_adversarial_v2`, `test_response_broker`,
   `test_response_policy` — all pass.
-- Full regression: 967 tests, one failure, the known AUD-09 `plan_sha256`.
+- Full regression: 970 tests, one failure, the known AUD-09 `plan_sha256`.
 - Native policy (`review_only`, zero provider calls) at `a7d611c`: PASS, 82/82
   ordinary requests, zero missed, zero failed, p95 89.28 ms, max 153.48 ms, 18
   execute/reconcile overlaps, 30.000 s lead and tail, approval-to-verified
@@ -54,8 +54,11 @@ continuity. Coverage: AUD-05, L3-02–04, UI-07, ACC-02/04/06/09.
 - Native model (`containment`, zero provider calls) at `a7d611c`: PASS, 81/81,
   p95 86.40 ms, max 165.06 ms, 17 overlaps, approval-to-verified 20,530 ms,
   trigger-to-verified 16,586.546 ms, cleanup zero.
-- Signed viewer stream: contract 2, 34 literal-true checks, `verified`, export
-  `VERIFIED`; the signed verification facts carry the rehearsal summary.
+- Signed viewer stream at `d115b14`: contract 2, 34 literal-true checks,
+  `verified`, export `VERIFIED`; the signed verification facts carry the
+  rehearsal summary.
+- Redacted characterization record with raw-report and suite-log hashes:
+  `docs/evidence/bounded-rehearsal-characterization.json`.
 - Daemon inventory returned to baseline after every run.
 
 ## Review corrections
@@ -76,6 +79,13 @@ five are fixed at `a7d611c`:
 5. The owner-confirmed 45-second approval-to-verified stage was unmeasured while
    trigger-to-verified included the lead wait. Approval-to-verified and
    lead-adjusted trigger-to-verified are now separate measurements.
+
+A second review at `0c439aa` found two remaining fail-open paths in the
+projection: the rehearsal thresholds were read from the capture being checked,
+so a self-consistent summary could lower them, and a non-dict check set raised
+instead of projecting `unknown`. `d115b14` moves the locked thresholds into the
+projection, rejects a summary whose declared targets differ, and returns a
+bounded reason for a malformed check set, with negative tests for both.
 
 ## Failed attempts and diagnosis
 
