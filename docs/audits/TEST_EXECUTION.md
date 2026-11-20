@@ -181,7 +181,11 @@ The following were deliberately not executed. Absence of execution is not eviden
 - No new native Docker fixture, scenario cohort, containment trial, escape trial, pressure cohort or supervisor cohort.
 - No browser/Playwright run, screenshot capture or UI regression.
 - No fresh full video decode or visual overlay review.
-- No live DRONA/provider/model call; no paid usage; no new budget.
+- No live DRONA/provider/model call or paid usage in the original Codex audit
+  execution. The later OpenCode final review used OpenRouter inference, as
+  disclosed in the [review provenance correction](INDEPENDENT_REVIEW.md#fresh-final-challenge);
+  the original statement did not account for that separate review session. No
+  paid calls were made for the present documentation PR.
 - No external attack, vulnerability scan, CVE scan or penetration test.
 - No standard-Linux validation host or VM run.
 - No independent evidence/backup destination, off-system anchor or custody test.

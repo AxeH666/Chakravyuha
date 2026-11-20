@@ -53,6 +53,17 @@ No substantive disagreement remains between the reviewer's completed findings an
 
 ## Fresh final challenge
 
+**Provenance correction, 20 November 2026:** The no-network/paid-calls wording
+in the following historical paragraph is inaccurate if read as including model
+inference. The local OpenCode session ledger identifies the matching reviewer
+session `ses_e112b1222ffeJQkIifFqSadkcb` as OpenRouter model
+`deepseek/deepseek-v4.1-flash-1017`, with recorded cost `0.3381545279999999`.
+That is session-reported accounting, not independently verified billing. The
+record supports a read-only review, not a claim of zero-cost model inference.
+The earlier Codex reviewer described above is a separate review. This correction
+does not establish any new authorization for paid calls; none were made for
+the present documentation PR.
+
 A fresh independent challenge of the **completed** audit deliverables was performed by a separate read-only reviewer agent (`chakravyuh-reviewer`) within allowed tools. It did not edit files, run native tests, or make network/paid calls. It reviewed all deliverables against the frozen source, contracts and committed evidence.
 
 **Scope:** factual accuracy of the central architecture/security claims; status-label discipline; traceability completeness (D01–D15, AR01–AR12, 36 scenario IDs and `GROUPS`, 20 gates, extras/depth/adverse cases, 17 evidence fields); link integrity; absence of published secrets; honesty of the independent-review record.

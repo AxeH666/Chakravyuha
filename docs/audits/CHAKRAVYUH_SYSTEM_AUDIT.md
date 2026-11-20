@@ -2,6 +2,13 @@
 
 Audit date: 18 November 2026 (Asia/Kolkata). Audited source: **7a88668a90e377e160bfc3e6736260959be44bfe**, main, AxeH666/Chakravyuha. PR98 merge **80597e4405cf78f809630eb5bb131d3b7e7562ab** and PR99 merge **7a88668** are present. Initial working tree was clean; remote main matched. Audit outputs are documentation only. No implementation, policy, cryptographic protocol, locked requirement, historical artifact or failing test was changed. No branch, PR, merge, dependency installation, external attack or paid provider call was made for this audit.
 
+**20 November 2026 provenance correction:** The last sentence above describes
+the original Codex audit session, but its paid-call claim does not cover the
+later OpenCode final audit review. The local session ledger records that
+reviewer's OpenRouter inference and a cost value; see the attributed correction
+in [the review record](INDEPENDENT_REVIEW.md#fresh-final-challenge). No paid
+calls were made for the present documentation PR.
+
 ## Executive assessment
 
 CHAKRAVYUH is a substantial, functioning local synthetic security PoC. Its enforcement is more than dashboard animation: the source implements independent authorization, scoped encrypted resource access, actual container confinement and firewall control, credential and operation fencing, coherent decoys, signed evidence, broker-mediated containment and operator views. Retained native evidence demonstrates controlled local termination and remote protected-access cutoff, with an unaffected sibling in specified cases.
