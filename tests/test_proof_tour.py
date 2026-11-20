@@ -105,6 +105,13 @@ class ProofTourTests(unittest.TestCase):
         report = self.pack(data)
         self.assertEqual(case(report, 'L2-ESCAPE-001')['status'], 'failed')
 
+    def test_present_but_false_value_is_not_accepted(self):
+        data = sources()
+        next(row for row in data['exhibition']['layers']
+             if row['layer'] == 2)['evidence']['container_id'] = False
+        report = self.pack(data)
+        self.assertEqual(case(report, 'L2-ESCAPE-001')['status'], 'failed')
+
     def test_pressure_scope_must_stay_the_declared_slice(self):
         data = sources()
         next(row for row in data['exhibition']['layers']

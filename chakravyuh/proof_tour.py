@@ -32,7 +32,7 @@ def _get(value, path):
 
 def _matches(observed, expected):
     if expected is ANY_PRESENT:
-        return observed is not None and observed != ''
+        return observed is not None and observed != '' and observed is not False
     if isinstance(expected, (tuple, set, frozenset)):
         return observed in expected
     if isinstance(expected, bool):
