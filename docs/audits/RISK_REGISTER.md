@@ -26,6 +26,12 @@ Severity is realistic impact under the stated preconditions. **No Critical, dire
 
 ## Existing review residuals retained by identifier
 
+The tables record the audit-date disposition. Subsequent documentation work
+covered PR98 N11 and the documentation portions of PR99 R6, R9 and R10. See
+the [radar guide](../chakraview-threat-radar.md#contain-first-policy-mode--18-november-2026)
+and [Future Work](../../Future%20Work.md#contain-first-chakraview--deferred-completion--18-november-2026)
+for the current tracking and remaining work.
+
 This section reconciles identifiers without editing Future Work or historical reviewer reports. Unless explicitly stated resolved/partial, entries remain **DEFERRED**, with the prerequisites recorded below. It is an audit cross-index, not silent closure of old work.
 
 | PR98 finding | Current audit disposition | Risk / prerequisite |

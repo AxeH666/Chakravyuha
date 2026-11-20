@@ -51,23 +51,23 @@ change or paid usage was needed.
 
 ## Historical review links
 
-All 29 unresolved links found by the bounded inline-link check are in
+The November 10 sweep found the 29 links described below. A subsequent
+documentation repair updated all 29 destinations to the source at the exact
+commit each reviewer assessed. The reviews link to their original Markdown in
+Git and retain the reviewer wording and verdicts.
+
+All 29 unresolved links found by the original bounded inline-link check were in
 [the first PR37 independent review](reviews/pr37-first-independent-review.md)
 (18) and [the final PR37 independent review](reviews/pr37-final-independent-review.md)
-(11). Their narrative uses repository-root paths and `:line` notation as Markdown
-link targets, which do not resolve relative to the review document on GitHub;
-one of the original references also contains a path typo. These documents retain
-reviewer verdicts and an explicit verbatim-history claim. Their text and targets
-were not rewritten. Readers can locate the cited file and line from the visible
-link text in the repository; the affected reviews remain available and the
-findings/verdicts are preserved. This finding does not affect the new overview's
-links or the committed signed evidence.
+(11). The original destinations used repository-root paths and `:line` notation,
+which GitHub did not resolve relative to the review document. One path also had
+a typo. The sweep preserved both transcripts as written and supplied the index
+below. The repaired review links now provide direct access to the reviewed source.
 
 ### Source-link index for the retained reviews
 
-The links below provide a working route to the same current files. Line numbers
-are historical references and may move as source changes. The original review
-text remains unchanged.
+This index links to current files for convenience. Use the repaired links in
+the transcripts for the exact historical commits and line numbers.
 
 | Referenced file | Current source |
 |---|---|

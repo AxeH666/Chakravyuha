@@ -2831,8 +2831,10 @@ model-mode probe also passed 19/19 browser and 30/30 native checks at the same
 source. The first independent review at `78aad9e` was BLOCKED on a missing
 review record and a claim-integrity defect in the summary panel; the panel now
 shows `Not recorded`/`Not verified` until the matching signed event exists and
-is accepted, and the projection binds the foothold digest, policy version and
-decision checks.
+is accepted. The projection checks the policy version, decision checks and
+foothold digest for internal consistency. The producer supplies the decision's
+own digest in the emitted row, so independent envelope binding remains open
+under R1 in the final review.
 
 The existing Windows/OBS environment also recorded one policy-mode run at the
 same clean source. The harness verified OBS was actively writing before it
@@ -2853,3 +2855,12 @@ custody remain NOT TESTED. See
 `docs/evidence/contain-first-radar-summary.json`,
 `docs/chakraview-threat-radar.md` and
 `docs/reviews/contain-first-radar-independent-review.md`.
+
+## System audit baseline — 20 November 2026
+
+PR #100 merged the reviewed audit of `7a88668` as `27f4dad`. Independent
+documentation review passed at `252a6f9` after an attributed correction to
+historical reviewer provenance. The audit retains the 942-test run with one
+`plan_sha256` failure. AUD-01–AUD-17 remain tracked and full V1 acceptance
+remains incomplete. [Audit](docs/audits/CHAKRAVYUH_SYSTEM_AUDIT.md) ·
+[Test record](docs/audits/TEST_EXECUTION.md) · [PR review](https://github.com/AxeH666/Chakravyuha/pull/100#issuecomment-7031495142)

@@ -198,8 +198,8 @@ beyond this single call remain NOT TESTED. Full v1.0 acceptance is INCOMPLETE.
 ## Contain-first policy mode — 18 November 2026
 
 The dashboard can also show the deterministic contain-first path from PR #98.
-This mode makes no provider call and uses the labelled offline `review_only`
-fixture:
+The following command uses the labelled offline `review_only` fixture and makes
+zero provider calls:
 
 ```sh
 umask 077
@@ -210,9 +210,17 @@ The recorded event order is `baseline`, `foothold`, `treasury`,
 `policy_trigger`, `awaiting_approval`, `approved`, `analysis`, `verification`,
 `finished`. The new `policy_trigger` observation is signed by the local observer
 and records the versioned policy name/ID, the exact registered family and
-instance, the Treasury evidence digest, and the bounded reason. It states that
+instance, the Treasury and foothold evidence digests, the predicate `checks`,
+and the bounded reason. The foothold digest comparison checks internal
+consistency in the current producer. It reads the decision's own digest back
+from the emitted row. The event states that
 the decision is deterministic and that the broker and operator approval are
 still required.
+
+This extends the radar observer's signed event vocabulary with `policy_trigger`.
+A verifier pinned to the earlier stage list may reject the new event. The
+Treasury, broker and foothold source schemas retain their existing formats.
+[Final review findings R1, R9 and R10](reviews/contain-first-radar-independent-review.md).
 
 The Seven-Layer View now separates the facts instead of collapsing them into one
 verdict:

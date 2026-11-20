@@ -6,6 +6,9 @@ Status as of 10 November 2026. This describes the repository's Exhibition MVP
 and its longer-term direction. It is not an investment prospectus or a claim that
 the software is ready for a customer environment.
 
+For findings recorded after this overview, see the [18 November system audit](audits/CHAKRAVYUH_SYSTEM_AUDIT.md)
+and its [release readiness assessment](audits/RELEASE_READINESS.md).
+
 ## The idea in one minute
 
 CHAKRAVYUH is an experimental cybersecurity system designed for a difficult

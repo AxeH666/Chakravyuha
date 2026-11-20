@@ -93,9 +93,12 @@ Read-only `RadarJournal.replay/snapshot/view` over three local captures. Saved o
 |---|---|---|---|---|---|---|
 | Policy `.local/radar-606f6d2550de/capture` | 9 | finished | VERIFIED_HISTORICAL_REPLAY | yes | yes | `1065f2e3…` |
 | Model `.local/radar-878141b93fa1/capture` | 8 | finished | VERIFIED_HISTORICAL_REPLAY | yes | yes | `8138dcf9…` |
-| Recording `.local/contain-first-recording/session-d15924aa/capture` | 9 | finished | verified | chain/checkpoint verify | — | `f039f621…` |
+| Recording `.local/contain-first-recording/session-d15924aa/capture` | 9 | finished | Not recorded | NOT RUN | NOT RUN | `f039f621…` |
 
-Original local key/checkpoint chains verify. A modified last event and a wrong key were rejected in both policy and model captures. This is historical replay; no native or browser execution was performed.
+Original local key/checkpoint chains verify in all three captures. The recording
+replay reported native verification state `verified`. The saved replay does
+not report a display mode for that capture. A modified last event and a wrong
+key were rejected in the policy and model captures. These were historical replays.
 
 ## 5. Recording and video bytes
 

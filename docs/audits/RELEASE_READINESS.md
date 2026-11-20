@@ -61,12 +61,12 @@ Production use requires all of the following. None is satisfied by this audit.
 
 1. **Independent evidence and backup custody.** Same-owner control of producer keys, logs, checkpoints and restore destinations defeats independent audit and rollback claims (AUD-03; FW-10/FW-20, PRs03/09).
 2. **Production identity, signer and key lifecycle.** No per-human signer enrollment, approval accountability, key rotation/revocation or CA operations are demonstrated (AUD-02, AUD-11).
-3. **General detection and safe autonomous response.** No unfamiliar-attack benchmark, no general telemetry ingestion, and no measured benign/hostile precision or false-containment rate (AUD-04; G12/G18 NOT TESTED/FAIL).
+3. **General detection and safe autonomous response.** Qualification needs an unfamiliar-attack benchmark, broader telemetry and measured detection and false-containment rates. G12 retains the policy-v2 safety failure, and full G18 remains unqualified (AUD-04).
 4. **Availability and capacity qualification.** G14/G16 remain FAIL; sustained retention, HA/SLO and recovery races are incomplete (AUD-05, AUD-12).
 5. **Standard-Linux portability.** Critical isolation, containment and recovery repeats are NOT TESTED on a standard Linux host (AUD-13; PR25/FW-01).
 6. **Reversible network-only containment.** The registered guarded workload actions stop the exact container; a general reversible quarantine/re-enable transaction is NOT IMPLEMENTED there (AUD-07).
 7. **Complete security-action evidence.** Full G17 all-action reconciliation and off-system anchors are incomplete (AUD-14).
-8. **Live external DRONA evaluation.** G18/G19/G20 live qualification is NOT TESTED; no new paid budget is authorized (AUD-08, AUD-14).
+8. **DRONA qualification.** G18 and G19 lack full live qualification. G20 requires the full critical suite with DRONA unavailable. The retained 21/21 offline component probe covers a subset (AUD-08, AUD-14).
 9. **Supply-chain and dependency assurance.** No CVE/image scan or production build attestation was performed (AUD-17).
 
 ## Known failures and unknowns
@@ -77,7 +77,7 @@ Production use requires all of the following. None is satisfied by this audit.
 - G08 original-v1 — reusable-leaf replay accepted under v1.2, not a PASS (AUD-01).
 - G12 — retained policy-v2 benign-mistake loss-of-access safety finding (AUD-04).
 - G14 — legitimate workflow completion below 99% under load (AUD-05).
-- G16 — protected p95 overhead far above 20% in both retained records (AUD-05).
+- G16 — protected p95 overhead far above 20% in all three retained measurements summarized in [G16 traceability](SECURITY_REQUIREMENTS_TRACEABILITY.md#scorecard-gates-g01g20) (AUD-05).
 - Historical dashboard/UI reconciliation probe failure and retained startup failure (AUD-10, AUD-16).
 
 **Unknowns:**
@@ -99,12 +99,10 @@ Production use requires all of the following. None is satisfied by this audit.
 
 ## Documentation integration status
 
-**20 November 2026 update:** This documentation change indexes the audit in
-`docs/README.md` and registers AUD-01–AUD-17 in `Future Work.md`. The following
-paragraph records the earlier state at the time of the audit; it does not describe
-the status of this documentation change or constitute approval of a merge.
-
-These audit documents are **uncommitted, provisional audit outputs**. They are not yet indexed in `docs/README.md`, and the AUD-01–AUD-17 deferred items are not yet registered in `Future Work.md`. This audit deliberately changed no file outside `docs/audits/`, per the task boundary. Before any merge or publication, the owner should decide whether to index these documents and record the deferred AUD items in their owning records. Until then, this register must not be treated as an approved or merged project record.
+The audit began as a local draft on 18 November 2026. PR #100 merged the
+reviewed documentation on 20 November and registered AUD-01–AUD-17 as open
+follow-up. The audit evidence remains scoped to source `7a88668`.
+[Documentation map](../README.md) · [Future Work](../../Future%20Work.md#system-audit-findings-aud-01aud-17--20-november-2026)
 
 ## What this assessment does not do
 
