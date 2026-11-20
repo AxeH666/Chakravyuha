@@ -93,6 +93,38 @@ class ProofTourTests(unittest.TestCase):
                             in row['source_gate_failed'] for row in layers))
         self.assertEqual(case(report, 'VAULT-001')['status'], 'verified')
 
+    def test_a_single_failed_check_is_enough_to_block_the_layer_cases(self):
+        data = sources()
+        data['exhibition']['checks']['owned_fixtures_cleaned'] = False
+        report = self.pack(data)
+        layers = [row for row in report['cases'] if row['layer'] is not None]
+        self.assertTrue(all(row['status'] == 'failed' for row in layers))
+
+    def test_missing_check_is_not_a_pass(self):
+        data = sources()
+        del data['exhibition']['checks']['source_clean']
+        report = self.pack(data)
+        layers = [row for row in report['cases'] if row['layer'] is not None]
+        self.assertTrue(all(row['status'] == 'failed' for row in layers))
+
+    def test_source_summary_marks_absent_cleanup_unknown(self):
+        from chakravyuh.proof_tour import source_summary
+        summary = source_summary({'vault': {'component_result': 'PASS',
+                                            'checks': {}}}, {})
+        self.assertIsNone(summary['vault']['cleanup_remaining_empty'])
+        self.assertEqual(summary['vault']['checks_total'], 0)
+        self.assertEqual(summary['vault']['checks_failed'], [])
+
+    def test_partial_requirements_are_not_claimed(self):
+        by_id = {case['case_id']: case for case in CASES}
+        for case_id, requirement in (('L3-PRESSURE-001', 'L3-04'),
+                                     ('L4-TRAP-001', 'L4-02'),
+                                     ('L5-MIRRORS-001', 'L5-03'),
+                                     ('L6-GATES-001', 'L6-01')):
+            with self.subTest(case=case_id, requirement=requirement):
+                self.assertIn(requirement, by_id[case_id]['not_claimed'])
+                self.assertNotIn(requirement, by_id[case_id]['requirements'])
+
     def test_duplicate_layer_row_is_failed(self):
         data = sources()
         data['exhibition']['layers'].append(dict(data['exhibition']['layers'][0]))

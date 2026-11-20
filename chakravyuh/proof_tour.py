@@ -36,6 +36,7 @@ SOURCE_GATES = {
 }
 
 ANY_PRESENT = object()
+NONZERO_INT = object()
 
 
 def _get(value, path):
@@ -48,6 +49,8 @@ def _get(value, path):
 
 
 def _matches(observed, expected):
+    if expected is NONZERO_INT:
+        return type(observed) is int and observed != 0
     if expected is ANY_PRESENT:
         return (observed is not None and observed is not False
                 and observed != '' and observed != [] and observed != {})
@@ -94,8 +97,11 @@ CASES = (
         'case_id': 'L2-ESCAPE-001',
         'layer': 2,
         'name': 'Escape Barrier',
-        'requirements': ('L2-01', 'L2-02'),
-        'not_claimed': ('L2-03', 'L2-04'),
+        'requirements': ('L2-01',),
+        'not_claimed': ('L2-02', 'L2-03', 'L2-04'),
+        'requirement_note': ('the case has one allowed observation after the '
+                             'forbidden probe, not a measured before/after pair, '
+                             'so L2-02 is not claimed'),
         'producer': 'chakravyuh.exhibition.layer2_escape',
         'source': 'exhibition',
         'expected': {
@@ -115,8 +121,11 @@ CASES = (
         'case_id': 'L3-PRESSURE-001',
         'layer': 3,
         'name': 'Pressure Shield',
-        'requirements': ('L3-01', 'L3-03', 'L3-04'),
-        'not_claimed': ('L3-02',),
+        'requirements': ('L3-01', 'L3-03'),
+        'not_claimed': ('L3-02', 'L3-04'),
+        'requirement_note': ('the case observes the configured limit and its '
+                             'preserved before/after observations; L3-04 display '
+                             'facts and L3-02 continuity are outside it'),
         'producer': 'chakravyuh.exhibition.layer3_pressure',
         'source': 'exhibition',
         'expected': {
@@ -137,8 +146,12 @@ CASES = (
         'case_id': 'L4-TRAP-001',
         'layer': 4,
         'name': 'Trap Chamber',
-        'requirements': ('L4-01', 'L4-03'),
-        'not_claimed': ('L4-02', 'L4-04'),
+        'requirements': ('L4-01',),
+        'not_claimed': ('L4-02', 'L4-03', 'L4-04'),
+        'requirement_note': ('the case observes an isolated network namespace with '
+                             'no external connectivity and the exact owned removal; '
+                             'stale/substituted identity refusal and neighboring '
+                             'non-disturbance are not in the layer case'),
         'producer': 'chakravyuh.exhibition.layer4_trap',
         'source': 'exhibition',
         'expected': {
@@ -147,20 +160,23 @@ CASES = (
             'denial': True,
             'evidence.network': 'denied',
             'evidence.network_mode': 'none',
-            'evidence.removed_action': ANY_PRESENT,
-            'evidence.uid': ANY_PRESENT,
+            'evidence.removed_action': 'removed',
+            'evidence.uid': NONZERO_INT,
         },
-        'scope': ('owned controlled-agent with no network namespace, so egress is '
-                  'observed as absence (the probe cannot distinguish policy denial '
-                  'from unreachability); protected paths are absent and the exact '
-                  'instance is removed; denial-vs-absence is not claimed'),
+        'scope': ('owned controlled-agent in an isolated network namespace with no '
+                  'external connectivity (network_mode none), so egress is observed '
+                  'as absence; the probe cannot distinguish policy denial from '
+                  'unreachability, and protected paths are absent, not denied'),
     },
     {
         'case_id': 'L5-MIRRORS-001',
         'layer': 5,
         'name': 'Hall of Mirrors',
-        'requirements': ('L5-01', 'L5-03'),
-        'not_claimed': ('L5-02', 'L5-04'),
+        'requirements': ('L5-01',),
+        'not_claimed': ('L5-02', 'L5-03', 'L5-04'),
+        'requirement_note': ('the case observes the eligible decoy path; the '
+                             'ineligible route and expiry are router tests and are '
+                             'not in the layer case'),
         'producer': 'chakravyuh.exhibition.layer5_mirrors',
         'source': 'exhibition',
         'expected': {
@@ -180,8 +196,13 @@ CASES = (
         'case_id': 'L6-GATES-001',
         'layer': 6,
         'name': 'Rotating Gates',
-        'requirements': ('L6-01', 'L6-02', 'L6-03'),
-        'not_claimed': ('L6-04',),
+        'requirements': ('L6-03',),
+        'not_claimed': ('L6-01', 'L6-02', 'L6-04'),
+        'requirement_note': ('the requirements document reuses L6-01/L6-02 for the '
+                             'success and denial clauses; the case observes the '
+                             'in-scope success and renewal but not the expired, '
+                             'wrong-scope or old-session denials, so those IDs are '
+                             'not claimed'),
         'producer': 'chakravyuh.exhibition.layer6_gates',
         'source': 'exhibition',
         'expected': {
@@ -290,19 +311,26 @@ def source_summary(sources, hashes):
             summary[name] = {'component_result': None,
                              'raw_report_sha256': hashes.get(name)}
             continue
-        checks = report.get('checks') or {}
-        remaining = report.get('cleanup_remaining') or {}
+        checks = report.get('checks')
+        remaining = report.get('cleanup_remaining')
+        checks_total = len(checks) if isinstance(checks, dict) else None
+        checks_failed = (sorted(name for name, value in checks.items()
+                                if value is not True)
+                         if isinstance(checks, dict) else None)
+        cleanup_empty = None
+        if isinstance(remaining, dict) and all(
+                isinstance(row, dict) for row in remaining.values()):
+            cleanup_empty = not any(value for row in remaining.values()
+                                    for value in row.values())
         summary[name] = {
             'component_result': report.get('component_result'),
             'source_revision': report.get('source_revision'),
             'source_dirty': report.get('source_dirty'),
-            'checks_total': len(checks),
-            'checks_failed': sorted(name for name, value in checks.items()
-                                    if value is not True),
+            'checks_total': checks_total,
+            'checks_failed': checks_failed,
             'layers': len(report.get('layers') or []),
             'duration_ms': report.get('duration_ms'),
-            'cleanup_remaining_empty': not any(
-                value for row in remaining.values() for value in row.values()),
+            'cleanup_remaining_empty': cleanup_empty,
             'raw_report_sha256': hashes.get(name),
         }
     return summary
@@ -337,18 +365,24 @@ def pack(sources, *, source_revision, captured_ns, run_id=None):
             status = 'partial'
         else:
             status = 'verified'
+        source = sources.get(case['source'])
+        producer_run_id = source.get('run_id') if isinstance(source, dict) else None
+        producer_revision = (source.get('source_revision')
+                             if isinstance(source, dict) else None)
         cases.append({
             'case_id': case['case_id'],
             'layer': case['layer'],
             'name': case['name'],
             'requirements': list(case['requirements']),
             'not_claimed': list(case['not_claimed']),
+            'requirement_note': case.get('requirement_note', ''),
             'producer': case['producer'],
             'source': case['source'],
             'workload': WORKLOADS[case['source']],
             'status': status,
             'scope': case['scope'],
             'expected': {path: ('present' if expected is ANY_PRESENT
+                                else 'nonzero integer' if expected is NONZERO_INT
                                 else list(expected) if isinstance(expected, (tuple, set))
                                 else expected)
                          for path, expected in case['expected'].items()},
@@ -359,8 +393,10 @@ def pack(sources, *, source_revision, captured_ns, run_id=None):
             'provenance': {
                 'producer': case['producer'],
                 'source_revision': source_revision,
+                'packaging_run_id': run_id,
+                'producer_run_id': producer_run_id,
+                'producer_source_revision': producer_revision,
                 'captured_ns': captured_ns,
-                'run_id': run_id,
             },
         })
     counts = {name: sum(1 for case in cases if case['status'] == name)
@@ -382,5 +418,8 @@ def pack(sources, *, source_revision, captured_ns, run_id=None):
             'The Pressure Shield case is the container memory-limit slice only.',
             'The Trap Chamber egress observation is absence, not a policy denial.',
             'The Vault and remote cases are separate evidence chains.',
+            'Raw producer reports are retained privately and identified by SHA-256.',
+            'The layer cases use the owned synthetic exhibition fixture.',
+            'G14 and G16 remain failed and are separate from this tour.',
         ],
     }
