@@ -90,9 +90,13 @@ following dispositions are added, not substituted.
 | AUD-06 / R9 | **Closed.** `VERIFICATION_CONTRACT_VERSION = 1` plus a display-only legacy downgrade and `radar.legacy_stages`. Signed bytes and exports are unchanged. | A future vocabulary change needs its own version and review. |
 | AUD-06 residual | **Bounded, recorded.** The journal tail passed to `verify_stream` is derived from the captured entries, so a stale-but-consistent snapshot cannot be detected without an independently pinned broker tail. Model-mode family, instance and intent-action agreement are now bound by `containment_target` and `test_model_mode_row_binds_action_family_and_instance` against the production row shape. The broker's `scope` stamp in the verified detail can be overwritten by a verifier-supplied `scope` key; today's verifier string is honest and narrower, so this is cosmetic. | Broker-signed journal checkpoint; `scope` precedence; see Future Work AUD-06. |
 
-Integrated evidence at PR #102: native policy run PASS at `ed40504` with verified
-cleanup; signed nine-event viewer stream at `d69b9d9` with `verification=verified`,
-contract 1, generation 1 and 29 literal-true checks; export `VERIFIED` against the
-pinned observer key and checkpoint. The earlier `c722815` capture predates the
-contract and is now displayed as a legacy-unverified claim; its signed bytes are
-unchanged.
+Integrated evidence at PR #102, source head `0819c06` with verified cleanup in
+both modes: policy (`review_only`) PASS with a nine-event stream,
+`verification=verified`, contract 1, generation 1 and 29 literal-true checks;
+model (`containment`) PASS with an eight-event stream, 24 literal-true checks and
+binding action `stop_instance` read from the production `intent` record; policy
+export `VERIFIED` against the pinned observer key and checkpoint. The earlier
+`c722815` capture predates the contract and is now displayed as a
+legacy-unverified claim; its signed bytes are unchanged. Independent review
+passed at `d347f77`; see
+[the review record](../reviews/verified-evidence-join-independent-review.md).

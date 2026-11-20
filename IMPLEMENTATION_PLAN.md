@@ -2868,7 +2868,8 @@ remains incomplete. [Audit](docs/audits/CHAKRAVYUH_SYSTEM_AUDIT.md) ·
 ## Demonstration Release v1.1 — package 1: verified-evidence join — 20 November 2026
 
 **Status:** implementation complete; focused and full regression run; independent
-review requested at the final pushed head. V1 acceptance remains INCOMPLETE.
+review **PASS** at `d347f77`; merged into `main` when this PR closed. V1
+acceptance remains INCOMPLETE.
 
 Branch `feature/verified-evidence-join` (PR #102), base `main` at `071e8b7`.
 Source commits `c118400`, `ed40504`, `d69b9d9`, `e2e6754`, `0819c06`. This
@@ -2924,3 +2925,6 @@ change in `tests/test_adversarial_v3.py`; the artifact, its recorded-revision
 blob check and the original signed bytes are unchanged. The retained `c722815`
 capture is now displayed as a legacy-unverified claim with its signed bytes
 intact. Self-review: `docs/reviews/verified-evidence-join-self-review.md`.
+Independent review: `docs/reviews/verified-evidence-join-independent-review.md`
+(reviewer agent, `openrouter/deepseek/deepseek-v4.1-flash-1017`, read-only tools;
+shared owner GitHub account not claimed as a separate human reviewer).
