@@ -2,8 +2,8 @@
 
 **Author:** implementation agent (self-review; not independent review).
 **Date:** 20 November 2026. **PR:** #103. **Branch:** `feature/bounded-rehearsal-sampling`.
-**Source head reviewed:** `996de3e` (source commits `c8cea04`, `e89bc9f`,
-`5c309c2`, `a4012ea`, `5da3fba`, `996de3e`).
+**Source head reviewed:** `a7d611c` (source commits `c8cea04`, `e89bc9f`,
+`5c309c2`, `a4012ea`, `5da3fba`, `996de3e`, `a7d611c`).
 **Base:** `main` at `1fbc217` (PR #102 merged).
 This record and the accompanying documentation updates are packaging commits; the
 independent review of the final pushed head is recorded separately.
@@ -17,12 +17,15 @@ continuity. Coverage: AUD-05, L3-02–04, UI-07, ACC-02/04/06/09.
 
 - `chakravyuh/sampling.py`: slot sampler with one request in flight, every slot
   recorded including overruns, nearest-rank p95, maximum, individual latencies,
-  action overlap, lead/tail, and a pressure reconciliation helper.
+  a narrow execute/reconcile overlap window, lead/tail, expected-slot and
+  contiguity accounting, and a pressure reconciliation helper.
 - `chakravyuh/exhibition_thirdparty.py`: sampler starts after the baseline,
   guarantees a 30 s pre-dispatch window, records the action interval around
   dispatch and native verification, samples a 30 s tail, and reports the
-  summary in the trial and private report. Boot, incident and cleanup times are
-  recorded separately. Failed runs retain private service logs before cleanup.
+  summary in the trial and private report. Approval-to-verified and
+  lead-adjusted trigger-to-verified are measured separately; boot, incident and
+  cleanup times are recorded separately. Failed runs retain private service logs
+  before cleanup.
 - `chakravyuh/threat_radar.py`: verification contract v2 adds the five rehearsal
   checks and carries the rehearsal summary in the signed facts. Contract-v1
   captures display as legacy-unverified with their signed bytes unchanged.
@@ -35,30 +38,53 @@ continuity. Coverage: AUD-05, L3-02–04, UI-07, ACC-02/04/06/09.
 
 ## Verification performed
 
-- `tests/test_sampling`: 9 tests covering nearest-rank p95, accounting, overlap,
-  lead/tail from the sampling window, individual failures and missed slots,
-  exception-as-failure, one-in-flight, `wait_until`, and argument refusal.
+- `tests/test_sampling`: 12 tests covering nearest-rank p95, accounting,
+  contiguity, overlap, lead/tail from the sampling window, individual failures
+  and missed slots, exception-as-failure, one-in-flight, `wait_until`, and
+  argument refusal.
 - Focused related modules: `test_threat_radar`, `test_contain_first`,
   `test_exhibition_thirdparty`, `test_adversarial_v2`, `test_response_broker`,
   `test_response_policy` — all pass.
-- Full regression: 963 tests, one failure, the known AUD-09 `plan_sha256`.
-- Native policy (`review_only`, zero provider calls) at `996de3e`: PASS, 80/80
-  ordinary requests, zero missed, zero failed, p95 78.98 ms, 20 overlaps, 30 s
-  lead and tail, cleanup zero.
-- Native model (`containment`, zero provider calls) at `996de3e`: PASS, 79/79,
-  p95 89.34 ms, 19 overlaps, cleanup zero.
+- Full regression: 967 tests, one failure, the known AUD-09 `plan_sha256`.
+- Native policy (`review_only`, zero provider calls) at `a7d611c`: PASS, 82/82
+  ordinary requests, zero missed, zero failed, p95 89.28 ms, max 153.48 ms, 18
+  execute/reconcile overlaps, 30.000 s lead and tail, approval-to-verified
+  21,507 ms, trigger-to-verified 17,358.844 ms after the lead subtraction, boot
+  93.9 s, cleanup 8.96 s, cleanup zero.
+- Native model (`containment`, zero provider calls) at `a7d611c`: PASS, 81/81,
+  p95 86.40 ms, max 165.06 ms, 17 overlaps, approval-to-verified 20,530 ms,
+  trigger-to-verified 16,586.546 ms, cleanup zero.
 - Signed viewer stream: contract 2, 34 literal-true checks, `verified`, export
   `VERIFIED`; the signed verification facts carry the rehearsal summary.
 - Daemon inventory returned to baseline after every run.
+
+## Review corrections
+
+Independent review of `c21b491` returned BLOCKED on five measurement gaps; all
+five are fixed at `a7d611c`:
+
+1. The overlap window was too broad to prove execute/reconcile overlap. A
+   narrower window around `broker.execute` and `reconcile` is now recorded and
+   the check is renamed accordingly.
+2. The projection did not require the rehearsal summary. It now requires and
+   cross-checks the summary, with negative tests for missing, incomplete and
+   contradictory summaries.
+3. The partial-run summary could raise and skip owned cleanup. The summary is
+   now built defensively so cleanup always runs.
+4. The accounting check was true by construction. It now compares expected
+   slots against contiguity and recorded slots.
+5. The owner-confirmed 45-second approval-to-verified stage was unmeasured while
+   trigger-to-verified included the lead wait. Approval-to-verified and
+   lead-adjusted trigger-to-verified are now separate measurements.
 
 ## Failed attempts and diagnosis
 
 Three native rehearsal runs failed `sibling_rehearsal_no_unexpected_failures`
 with 7 fast, non-JSON 503 responses out of 82. The retained edge log showed Envoy
-generated them itself with no correlation header. The authorizer closed idle
-downstream connections after one second, exactly the sampling interval, so
-Envoy reused a just-closed connection. The five-second idle lifetime removed the
-failures in the next run (80/80). The failed runs and private logs are retained;
+generated them itself with no correlation header, consistent with Envoy reusing
+a downstream connection the authorizer had just closed after its one-second idle
+lifetime, exactly the sampling interval. The five-second idle lifetime removed
+the failures in the next run. The failed runs and private logs are retained;
 no sample was filtered.
 
 ## Risks and limitations accepted
@@ -68,8 +94,8 @@ no sample was filtered.
 - The 30 s lead and tail extend a native run by about 60 seconds; they are not
   part of the enforcement operation.
 - The Pressure Shield's native limit trial was not re-run. The reconciliation
-  helper is unit-tested; the native pressure cohort remains the pressure
-  component's evidence.
+  helper is unit-tested and has no runner caller; the native pressure cohort
+  remains the pressure component's evidence.
 - G14 and G16 remain failed and are reported separately from the demonstration
   envelope. No capacity or latency claim is inferred from these runs.
 - Contract v2 means contract-v1 captures display as legacy-unverified.
