@@ -1,0 +1,493 @@
+{
+  "aggregate": {
+    "all_verified": true,
+    "failed": 0,
+    "partial": 0,
+    "total": 9,
+    "unknown": 0,
+    "verified": 9
+  },
+  "captured_ns": 1795173284213149580,
+  "cases": [
+    {
+      "case_id": "L1-TREASURY-001",
+      "expected": {
+        "denial": true,
+        "effect": true,
+        "evidence.decoy_status": 403,
+        "evidence.event_kind": "honeytoken_reuse",
+        "evidence.real_status": 200,
+        "success": true
+      },
+      "layer": 1,
+      "mismatched": [],
+      "missing": [],
+      "name": "Poisoned Treasury",
+      "not_claimed": [
+        "L1-04"
+      ],
+      "observed": {
+        "denial": true,
+        "effect": true,
+        "evidence.decoy_status": 403,
+        "evidence.event_kind": "honeytoken_reuse",
+        "evidence.real_status": 200,
+        "success": true
+      },
+      "producer": "chakravyuh.exhibition.layer1_treasury",
+      "provenance": {
+        "captured_ns": 1795173284213149580,
+        "packaging_run_id": "a13b8fee8ba949bfb7cc3eb912e23968",
+        "producer": "chakravyuh.exhibition.layer1_treasury",
+        "producer_run_id": "a13b8fee8ba949bfb7cc3eb912e23968",
+        "producer_source_revision": "ec66951f6d6074be5be12b7c28906fb2373e86a8",
+        "source_revision": "ec66951f6d6074be5be12b7c28906fb2373e86a8"
+      },
+      "requirement_note": "",
+      "requirements": [
+        "L1-01",
+        "L1-02",
+        "L1-03"
+      ],
+      "scope": "synthetic decoy token denied while the real token read is the reachable protected control; attribution is runner-observed; L1-04 session-alias/data-class facts are package 4 cards",
+      "source": "exhibition",
+      "source_gate_failed": [],
+      "status": "verified",
+      "workload": "seven-layer-exhibition"
+    },
+    {
+      "case_id": "L2-ESCAPE-001",
+      "expected": {
+        "denial": true,
+        "effect": true,
+        "evidence.allowed_dns": "resolved",
+        "evidence.container_id": "present",
+        "evidence.forbidden": "denied",
+        "evidence.legitimate_status": 200,
+        "success": true
+      },
+      "layer": 2,
+      "mismatched": [],
+      "missing": [],
+      "name": "Escape Barrier",
+      "not_claimed": [
+        "L2-02",
+        "L2-03",
+        "L2-04"
+      ],
+      "observed": {
+        "denial": true,
+        "effect": true,
+        "evidence.allowed_dns": "resolved",
+        "evidence.container_id": "099adcbfe63f4da0a444c84b068e0d633b1ed51c402f4d984c43a8805c492d3b",
+        "evidence.forbidden": "denied",
+        "evidence.legitimate_status": 200,
+        "success": true
+      },
+      "producer": "chakravyuh.exhibition.layer2_escape",
+      "provenance": {
+        "captured_ns": 1795173284213149580,
+        "packaging_run_id": "a13b8fee8ba949bfb7cc3eb912e23968",
+        "producer": "chakravyuh.exhibition.layer2_escape",
+        "producer_run_id": "a13b8fee8ba949bfb7cc3eb912e23968",
+        "producer_source_revision": "ec66951f6d6074be5be12b7c28906fb2373e86a8",
+        "source_revision": "ec66951f6d6074be5be12b7c28906fb2373e86a8"
+      },
+      "requirement_note": "the case has one allowed observation after the forbidden probe, not a measured before/after pair, so L2-02 is not claimed",
+      "requirements": [
+        "L2-01"
+      ],
+      "scope": "guarded business-a workload; allowed reachability, prohibited reachability and native reject counters; substitute-identity refusal is a registry test, and no workload-stop claim is made",
+      "source": "exhibition",
+      "source_gate_failed": [],
+      "status": "verified",
+      "workload": "seven-layer-exhibition"
+    },
+    {
+      "case_id": "L3-PRESSURE-001",
+      "expected": {
+        "denial": true,
+        "effect": true,
+        "evidence.after_status": 200,
+        "evidence.memory_limit": 134217728,
+        "evidence.oom_kill_observed": true,
+        "full_layer": false,
+        "layer_scope": "container-memory-limit-slice",
+        "success": true
+      },
+      "layer": 3,
+      "mismatched": [],
+      "missing": [],
+      "name": "Pressure Shield",
+      "not_claimed": [
+        "L3-02",
+        "L3-04"
+      ],
+      "observed": {
+        "denial": true,
+        "effect": true,
+        "evidence.after_status": 200,
+        "evidence.memory_limit": 134217728,
+        "evidence.oom_kill_observed": true,
+        "full_layer": false,
+        "layer_scope": "container-memory-limit-slice",
+        "success": true
+      },
+      "producer": "chakravyuh.exhibition.layer3_pressure",
+      "provenance": {
+        "captured_ns": 1795173284213149580,
+        "packaging_run_id": "a13b8fee8ba949bfb7cc3eb912e23968",
+        "producer": "chakravyuh.exhibition.layer3_pressure",
+        "producer_run_id": "a13b8fee8ba949bfb7cc3eb912e23968",
+        "producer_source_revision": "ec66951f6d6074be5be12b7c28906fb2373e86a8",
+        "source_revision": "ec66951f6d6074be5be12b7c28906fb2373e86a8"
+      },
+      "requirement_note": "the case observes the configured limit, OOM counters and before/after status; L3-03 per-request preservation, L3-04 display facts and L3-02 continuity are outside it",
+      "requirements": [
+        "L3-01",
+        "L3-03"
+      ],
+      "scope": "container memory-limit cancellation slice only; full_layer is false; legitimate continuity during pressure is package 2, not this case",
+      "source": "exhibition",
+      "source_gate_failed": [],
+      "status": "verified",
+      "workload": "seven-layer-exhibition"
+    },
+    {
+      "case_id": "L4-TRAP-001",
+      "expected": {
+        "denial": true,
+        "effect": true,
+        "evidence.network": "denied",
+        "evidence.network_mode": "none",
+        "evidence.removed_action": "removed",
+        "evidence.uid": "nonzero integer",
+        "success": true
+      },
+      "layer": 4,
+      "mismatched": [],
+      "missing": [],
+      "name": "Trap Chamber",
+      "not_claimed": [
+        "L4-02",
+        "L4-03",
+        "L4-04"
+      ],
+      "observed": {
+        "denial": true,
+        "effect": true,
+        "evidence.network": "denied",
+        "evidence.network_mode": "none",
+        "evidence.removed_action": "removed",
+        "evidence.uid": 1000,
+        "success": true
+      },
+      "producer": "chakravyuh.exhibition.layer4_trap",
+      "provenance": {
+        "captured_ns": 1795173284213149580,
+        "packaging_run_id": "a13b8fee8ba949bfb7cc3eb912e23968",
+        "producer": "chakravyuh.exhibition.layer4_trap",
+        "producer_run_id": "a13b8fee8ba949bfb7cc3eb912e23968",
+        "producer_source_revision": "ec66951f6d6074be5be12b7c28906fb2373e86a8",
+        "source_revision": "ec66951f6d6074be5be12b7c28906fb2373e86a8"
+      },
+      "requirement_note": "the case observes an isolated network namespace with no external connectivity and the exact owned removal; L4-01 benign authorized operation is the start/stop lifecycle, not an application transaction, and stale identity or neighbor non-disturbance are not in the layer case",
+      "requirements": [
+        "L4-01"
+      ],
+      "scope": "owned controlled-agent in an isolated network namespace with no external connectivity (network_mode none), so egress is observed as absence; the probe cannot distinguish policy denial from unreachability, and protected paths are absent, not denied",
+      "source": "exhibition",
+      "source_gate_failed": [],
+      "status": "verified",
+      "workload": "seven-layer-exhibition"
+    },
+    {
+      "case_id": "L5-MIRRORS-001",
+      "expected": {
+        "denial": true,
+        "effect": true,
+        "evidence.authenticated": true,
+        "evidence.decoy_status": 200,
+        "evidence.real_path_status": [
+          403,
+          404
+        ],
+        "evidence.synthetic": true,
+        "success": true
+      },
+      "layer": 5,
+      "mismatched": [],
+      "missing": [],
+      "name": "Hall of Mirrors",
+      "not_claimed": [
+        "L5-02",
+        "L5-03",
+        "L5-04"
+      ],
+      "observed": {
+        "denial": true,
+        "effect": true,
+        "evidence.authenticated": true,
+        "evidence.decoy_status": 200,
+        "evidence.real_path_status": 403,
+        "evidence.synthetic": true,
+        "success": true
+      },
+      "producer": "chakravyuh.exhibition.layer5_mirrors",
+      "provenance": {
+        "captured_ns": 1795173284213149580,
+        "packaging_run_id": "a13b8fee8ba949bfb7cc3eb912e23968",
+        "producer": "chakravyuh.exhibition.layer5_mirrors",
+        "producer_run_id": "a13b8fee8ba949bfb7cc3eb912e23968",
+        "producer_source_revision": "ec66951f6d6074be5be12b7c28906fb2373e86a8",
+        "source_revision": "ec66951f6d6074be5be12b7c28906fb2373e86a8"
+      },
+      "requirement_note": "the case observes one eligible decoy response and the real-path denial; cross-request coherence is not claimed, and the ineligible route and expiry are router tests",
+      "requirements": [
+        "L5-01"
+      ],
+      "scope": "routed synthetic world; coherent decoy content and a denied real path prove record scoping for this fixture; the ineligible-route case is a router test, not this layer case",
+      "source": "exhibition",
+      "source_gate_failed": [],
+      "status": "verified",
+      "workload": "seven-layer-exhibition"
+    },
+    {
+      "case_id": "L6-GATES-001",
+      "expected": {
+        "denial": true,
+        "effect": true,
+        "evidence.allowed_status": 200,
+        "evidence.closed_operations": 0,
+        "evidence.denied_status": 403,
+        "evidence.registry_state": "revoked",
+        "evidence.renewed_status": 200,
+        "success": true
+      },
+      "layer": 6,
+      "mismatched": [],
+      "missing": [],
+      "name": "Rotating Gates",
+      "not_claimed": [
+        "L6-01",
+        "L6-02",
+        "L6-04"
+      ],
+      "observed": {
+        "denial": true,
+        "effect": true,
+        "evidence.allowed_status": 200,
+        "evidence.closed_operations": 0,
+        "evidence.denied_status": 403,
+        "evidence.registry_state": "revoked",
+        "evidence.renewed_status": 200,
+        "success": true
+      },
+      "producer": "chakravyuh.exhibition.layer6_gates",
+      "provenance": {
+        "captured_ns": 1795173284213149580,
+        "packaging_run_id": "a13b8fee8ba949bfb7cc3eb912e23968",
+        "producer": "chakravyuh.exhibition.layer6_gates",
+        "producer_run_id": "a13b8fee8ba949bfb7cc3eb912e23968",
+        "producer_source_revision": "ec66951f6d6074be5be12b7c28906fb2373e86a8",
+        "source_revision": "ec66951f6d6074be5be12b7c28906fb2373e86a8"
+      },
+      "requirement_note": "the requirements document reuses L6-01/L6-02 for the success and denial clauses; the case observes the in-scope success and renewal but not the expired, wrong-scope or old-session denials, so those IDs are not claimed",
+      "requirements": [
+        "L6-03"
+      ],
+      "scope": "revoked-family denial and fresh-family renewal; expired, wrong-scope and old-session denials are not asserted by a dedicated test and are not claimed here; sibling continuity is package 2",
+      "source": "exhibition",
+      "source_gate_failed": [],
+      "status": "verified",
+      "workload": "seven-layer-exhibition"
+    },
+    {
+      "case_id": "L7-WATCHMAN-001",
+      "expected": {
+        "denial": true,
+        "effect": true,
+        "evidence.allowed_status": 200,
+        "evidence.correlation": "present",
+        "evidence.denied_status": 403,
+        "success": true
+      },
+      "layer": 7,
+      "mismatched": [],
+      "missing": [],
+      "name": "Silent Watchman",
+      "not_claimed": [
+        "L7-02",
+        "L7-03",
+        "L7-04"
+      ],
+      "observed": {
+        "denial": true,
+        "effect": true,
+        "evidence.allowed_status": 200,
+        "evidence.correlation": "8d32aef6ba9b4e579f8cb61d1dbaecb3",
+        "evidence.denied_status": 403,
+        "success": true
+      },
+      "producer": "chakravyuh.exhibition.layer7_watchman",
+      "provenance": {
+        "captured_ns": 1795173284213149580,
+        "packaging_run_id": "a13b8fee8ba949bfb7cc3eb912e23968",
+        "producer": "chakravyuh.exhibition.layer7_watchman",
+        "producer_run_id": "a13b8fee8ba949bfb7cc3eb912e23968",
+        "producer_source_revision": "ec66951f6d6074be5be12b7c28906fb2373e86a8",
+        "source_revision": "ec66951f6d6074be5be12b7c28906fb2373e86a8"
+      },
+      "requirement_note": "the case observes the allowed and denied audit rows; the producer/domain/sequence/pin verification clause is covered by the recorder tests, not this case",
+      "requirements": [
+        "L7-01"
+      ],
+      "scope": "allowed and denied sides both produce native audit rows; wrong-pin, replay and absent-data cases live in the recorder tests; explicit time inconsistency is not asserted",
+      "source": "exhibition",
+      "source_gate_failed": [],
+      "status": "verified",
+      "workload": "seven-layer-exhibition"
+    },
+    {
+      "case_id": "VAULT-001",
+      "expected": {
+        "checks.100_revoked_tokens_cannot_decrypt": true,
+        "checks.client_certificate_alone_does_not_grant_decrypt": true,
+        "checks.exact_30_entry_decrypt_matrix": true,
+        "checks.sources_unchanged_during_run": true,
+        "checks.zero_observed_out_of_scope_plaintext_bytes": true,
+        "component_result": "PASS"
+      },
+      "layer": null,
+      "mismatched": [],
+      "missing": [],
+      "name": "Independent Vault",
+      "not_claimed": [],
+      "observed": {
+        "checks.100_revoked_tokens_cannot_decrypt": true,
+        "checks.client_certificate_alone_does_not_grant_decrypt": true,
+        "checks.exact_30_entry_decrypt_matrix": true,
+        "checks.sources_unchanged_during_run": true,
+        "checks.zero_observed_out_of_scope_plaintext_bytes": true,
+        "component_result": "PASS"
+      },
+      "producer": "chakravyuh.vault_probe.integration",
+      "provenance": {
+        "captured_ns": 1795173284213149580,
+        "packaging_run_id": "a13b8fee8ba949bfb7cc3eb912e23968",
+        "producer": "chakravyuh.vault_probe.integration",
+        "producer_run_id": null,
+        "producer_source_revision": null,
+        "source_revision": "ec66951f6d6074be5be12b7c28906fb2373e86a8"
+      },
+      "requirement_note": "",
+      "requirements": [
+        "VAULT-01"
+      ],
+      "scope": "authorized/denied pair on the same native Vault service; bearer material is redacted; a reachable stolen internal leaf can repeat the exact native action within the at-most-30-second window until expiry or verified revocation",
+      "source": "vault",
+      "source_gate_failed": [],
+      "status": "verified",
+      "workload": "independent-vault"
+    },
+    {
+      "case_id": "REMOTE-001",
+      "expected": {
+        "cases.agent_instance_terminated.outcome": "AGENT_INSTANCE_TERMINATED",
+        "cases.intrusion_neutralized.after_record_returned": false,
+        "cases.intrusion_neutralized.after_status": 403,
+        "cases.intrusion_neutralized.before_status": 200,
+        "cases.intrusion_neutralized.outcome": "INTRUSION_NEUTRALIZED",
+        "cases.intrusion_neutralized.process_running": true,
+        "cases.intrusion_neutralized.same_pid": true,
+        "cases.intrusion_neutralized.state": "verified",
+        "component_result": "PASS"
+      },
+      "layer": null,
+      "mismatched": [],
+      "missing": [],
+      "name": "Remote access neutralization",
+      "not_claimed": [],
+      "observed": {
+        "cases.agent_instance_terminated.outcome": "AGENT_INSTANCE_TERMINATED",
+        "cases.intrusion_neutralized.after_record_returned": false,
+        "cases.intrusion_neutralized.after_status": 403,
+        "cases.intrusion_neutralized.before_status": 200,
+        "cases.intrusion_neutralized.outcome": "INTRUSION_NEUTRALIZED",
+        "cases.intrusion_neutralized.process_running": true,
+        "cases.intrusion_neutralized.same_pid": true,
+        "cases.intrusion_neutralized.state": "verified",
+        "component_result": "PASS"
+      },
+      "producer": "chakravyuh.exhibition_drona.run",
+      "provenance": {
+        "captured_ns": 1795173284213149580,
+        "packaging_run_id": "a13b8fee8ba949bfb7cc3eb912e23968",
+        "producer": "chakravyuh.exhibition_drona.run",
+        "producer_run_id": "448cd854d0654bea9a533ca0cc90b3a8",
+        "producer_source_revision": "ec66951f6d6074be5be12b7c28906fb2373e86a8",
+        "source_revision": "ec66951f6d6074be5be12b7c28906fb2373e86a8"
+      },
+      "requirement_note": "",
+      "requirements": [
+        "REMOTE-01"
+      ],
+      "scope": "remote agent lost protected access while its process stayed alive; a separate local termination case exists and is not recast as a remote process kill",
+      "source": "drona",
+      "source_gate_failed": [],
+      "status": "verified",
+      "workload": "exhibition-drona"
+    }
+  ],
+  "component": "seven-layer-proof-tour",
+  "limits": [
+    "Each case maps to its existing producer; the packager never executes.",
+    "A field is unknown until its native proof exists.",
+    "A case cannot be verified when its source report fails its own gate.",
+    "The seven-layer aggregate is separate from the guarded incident capture.",
+    "The Pressure Shield case is the container memory-limit slice only.",
+    "The Trap Chamber egress observation is absence, not a policy denial.",
+    "The Vault and remote cases are separate evidence chains.",
+    "Raw producer reports are retained privately and identified by SHA-256.",
+    "The layer cases use the owned synthetic exhibition fixture.",
+    "G14 and G16 remain failed and are separate from this tour."
+  ],
+  "run_id": "a13b8fee8ba949bfb7cc3eb912e23968",
+  "schema": 1,
+  "source_revision": "ec66951f6d6074be5be12b7c28906fb2373e86a8",
+  "sources": {
+    "drona": {
+      "checks_failed": [],
+      "checks_total": 7,
+      "cleanup_remaining_empty": true,
+      "component_result": "PASS",
+      "duration_ms": null,
+      "layers": 0,
+      "raw_report_sha256": "b4e42feabc04addcf37197fbf799d4b2d0c374035458c174a290fd65898d8190",
+      "source_dirty": false,
+      "source_revision": "ec66951f6d6074be5be12b7c28906fb2373e86a8"
+    },
+    "exhibition": {
+      "checks_failed": [],
+      "checks_total": 6,
+      "cleanup_remaining_empty": true,
+      "component_result": "PASS",
+      "duration_ms": 89485.159,
+      "layers": 7,
+      "raw_report_sha256": "946ac40f943ae5f74550080ab41d718e5468c1c9323002069499a5f25d22774c",
+      "source_dirty": false,
+      "source_revision": "ec66951f6d6074be5be12b7c28906fb2373e86a8"
+    },
+    "vault": {
+      "checks_failed": [],
+      "checks_total": 41,
+      "cleanup_remaining_empty": null,
+      "component_result": "PASS",
+      "duration_ms": null,
+      "layers": 0,
+      "raw_report_sha256": "a229f99179c2de8ef2a7eeb79ea306127d253627b1679a9d4c6ca9d20851c754",
+      "source_dirty": null,
+      "source_revision": null
+    }
+  }
+}

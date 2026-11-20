@@ -205,3 +205,6 @@ LP-07 qualification remains pending.
   nontechnical readers, with evidence, limits and commercial unknowns.
 - [Repository consistency sweep](project-consistency-sweep.md): scope, checks,
   dated-record clarifications and retained historical link limitations.
+
+- [Seven-layer proof tour](evidence/seven-layer-proof-tour.md) and [proof record](evidence/seven-layer-proof-tour.json): nine-case requirement map, native producer results, source-gated verification and the partial/missing areas.
+- [Proof-tour self-review](reviews/seven-layer-proof-tour-self-review.md): component self-review; the independent review is recorded separately.

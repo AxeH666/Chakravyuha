@@ -3011,3 +3011,69 @@ reconciliation helper is unit-tested and has no runner caller, and the native
 pressure cohort remains the pressure component's evidence. G14 and G16 remain failed and are reported
 separately from the demonstration envelope. The owner must confirm the
 characterized envelope and pin set before the acceptance cohort.
+
+## Demonstration Release v1.1 — package 3: seven-layer proof tour — 20 November 2026
+
+**Status:** implementation complete; focused and full regression run; three
+native producers PASS at `ec66951`; independent review requested at the final
+pushed head. V1 acceptance remains INCOMPLETE.
+
+Branch `feature/seven-layer-proof-tour` (PR #104), base `main` at `ae2aa21`
+(PR #103 merged). Source commits `ec66951`, `98ead66`, `0504ed5`, `8dbd8c9`, `e91c662`, `5fead40`; this documentation commit is
+packaging-only.
+
+`chakravyuh/proof_tour.py` defines nine stable case IDs for the seven layers plus
+the independent Vault and remote neutralization checks. Each case names its
+requirement IDs, existing producer, workload, expected and observed fields, scope
+and provenance. The packager never executes: a missing field is `partial` or
+`unknown`, a present but different value is `failed`, and only a complete exact
+match is `verified`. The required requirement-to-evidence map is
+`docs/evidence/seven-layer-proof-tour.md`.
+
+Native producers at `ec66951`, one host, zero provider calls: the seven-layer
+exhibition PASS with every layer `effect` and `denial` true, legitimate
+continuity true, source clean and zero remaining fixtures (89.5 s); the Vault
+probe PASS with 41/41 checks; the remote exhibition PASS with 7/7 checks,
+`INTRUSION_NEUTRALIZED` while the remote PID stayed alive and a separate
+`AGENT_INSTANCE_TERMINATED` case. The packager verified all nine cases with no
+missing or mismatched fields. The redacted proof record with raw-report hashes
+and per-case provenance is `docs/evidence/seven-layer-proof-tour.json`; the raw
+reports remain private.
+
+Independent review at `98ead66` found that the layer cases were verified from
+their rows alone, so a FAIL exhibition report with intact rows could still yield
+seven verified cases; that the Trap Chamber case described the absence of a
+network namespace as denied egress; and that the records misstated the source
+head, test count and artifact provenance. `0504ed5` gates every layer case on
+the exhibition's own component result and six checks, records the Trap Chamber
+observation as absence, rejects duplicate rows and empty containers, regenerates
+the record with the source-gate field, and adds the sub-requirement and
+not-claimed IDs.
+
+A second review at `8caea66` found the record attributed L4-03, L5-03 and the
+L6-01/L6-02 denial clauses to verified cases while the map called them partial,
+elsewhere or missing. `8dbd8c9` makes each case claim only the sub-requirement
+its observations support, lists the rest in `not_claimed` with a note, marks
+absent source-summary data unknown, pins the Trap Chamber removed action and
+non-zero uid, and moves the record limits into `pack` so the committed artifact
+is exactly reproducible.
+
+A third review at `217ca7f` noted that a claimed ID can contain several clauses.
+`e91c662` names the unobserved clauses in each case note (L3-03 per-request
+preservation, L4-01 application transaction, L5-01 cross-request coherence),
+requires exact integer types, and adds the requirements/not-claimed partition
+test.
+
+The focused layer modules (`test_treasury`, `test_escape_registry`,
+`test_pressure`, `test_trap_registry`, `test_router`, `test_vault_transport`,
+`test_exhibition_drona`) pass, as does `test_proof_tour`. The full suite ran
+**993 tests with one failure**, the known AUD-09 `plan_sha256` item
+(owner-dispositioned to package 5).
+
+The map records the partial areas that stay outside each scoped case claim: L2
+substitute-identity refusal, L3 full Pressure Shield and legitimate continuity,
+L4 denial-versus-absence and neighboring-workload non-disturbance, L5
+ineligible-route and display facts, L6 expired/wrong-scope/old-session denials,
+L7 wrong-pin/replay/time-inconsistency, and the L*-04 ChakraView display facts.
+The Vault reusable-leaf exposure is disclosed. G14 and G16 remain failed and
+separate from this tour.
