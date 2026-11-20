@@ -152,7 +152,14 @@ def stats(records, *, action=None, window=None):
         "succeeded": len(attempted) - len(failed),
         "failure_statuses": sorted({row.get("status") for row in failed
                                     if row.get("status") is not None}),
+        "failures": [dict(slot=row.get("slot"),
+                          scheduled_ns=row.get("scheduled_ns"),
+                          status=row.get("status"), error=row.get("error"),
+                          elapsed_ns=row.get("elapsed_ns")) for row in failed],
         "missed_reasons": sorted({row.get("missed") for row in missed}),
+        "missed_slots": [dict(slot=row.get("slot"),
+                              scheduled_ns=row.get("scheduled_ns"),
+                              reason=row.get("missed")) for row in missed],
         "latency_ns": latencies,
         "p95_ns": nearest_rank(latencies, 0.95),
         "max_ns": max(latencies) if latencies else None,
@@ -167,10 +174,10 @@ def stats(records, *, action=None, window=None):
         started, stopped = window
         summary["window_ns"] = stopped - started if started is not None else None
     if action:
-        first = summary["first_scheduled_ns"]
-        last = summary["last_scheduled_ns"]
+        first = window[0] if window else summary["first_scheduled_ns"]
+        last = window[1] if window else summary["last_scheduled_ns"]
         summary["lead_ns"] = action[0] - first if first is not None else None
-        summary["tail_ns"] = (last - action[1] if last is not None else None)
+        summary["tail_ns"] = last - action[1] if last is not None else None
     return summary
 
 

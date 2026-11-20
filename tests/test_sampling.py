@@ -41,8 +41,11 @@ class StatsTests(unittest.TestCase):
         self.assertEqual(summary["overlap_requests"], 2)
         self.assertEqual(summary["overlap_ns"], 50 + 50)
         self.assertEqual(summary["lead_ns"], 1_050)
-        self.assertEqual(summary["tail_ns"], 950)
+        self.assertEqual(summary["tail_ns"], 1_450)
         self.assertEqual(summary["window_ns"], 4_500)
+        self.assertEqual(len(summary["failures"]), 1)
+        self.assertEqual(summary["failures"][0]["status"], 500)
+        self.assertEqual(summary["missed_slots"][0]["reason"], "overrun")
 
     def test_empty_and_all_missed_records_do_not_crash(self):
         summary = stats([])
