@@ -348,6 +348,17 @@ class RadarTests(unittest.TestCase):
         self.assertTrue(any('locked envelope' in reason
                             for reason in facts['unverified_reasons']))
 
+    def test_rehearsal_summary_values_must_have_the_locked_types(self):
+        row, _, _ = self.capture()
+        for change in ({'interval_ns': 2_000_000_000},
+                       {'attempted': '82'},
+                       {'execution_overlap_requests': '17'}):
+            with self.subTest(change=sorted(change)):
+                summary = dict(row['rehearsal'], **change)
+                self.assertEqual(
+                    projection('verification', dict(row, rehearsal=summary))[0],
+                    'unknown')
+
     def test_absent_analysis_keeps_native_facts_but_is_not_success(self):
         row, _, _ = self.capture()
         state, facts = projection('verification', dict(row, analysis=None))
