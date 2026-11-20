@@ -93,7 +93,7 @@ Production use requires all of the following. None is satisfied by this audit.
 1. **Disposition AUD-09** with a reviewed test-only binding decision that preserves the signed artifact and the retained failure. *(Owner selected historical-as-recorded binding; package 5 implements it. Still red at PR #102.)*
 2. **Fix or explicitly bound AUD-06** so success displays cannot contradict a signed journal. *(PR #102 implements the join: envelope-derived digests, request-anchored journal binding, exact per-mode checks, analysis-failure preservation and legacy downgrade. Residual hardening tracked in Future Work.)*
 3. **Publish a reproducible evidence package** (AUD-10): source-bound recipe, exact input hashes, raw-report selection and retained failures.
-4. **Define and rehearse a bounded demonstration envelope** (AUD-05) with parallel legitimate work, retaining every failed sample.
+4. **Define and rehearse a bounded demonstration envelope** (AUD-05) with parallel legitimate work, retaining every failed sample. *(PR #103 adds the slot sampler, the sibling-continuity checks and a two-mode characterization: 80/80 and 79/79 ordinary requests, zero misses and failures, p95 79–127 ms. The envelope is not yet owner-frozen, and the native pressure cohort remains separate.)*
 5. **Keep AUD-01/AUD-02/AUD-08 disclosures prominent** in every demonstration and document.
 6. **Plan the requirements-document phase** using this audit as factual input: reconcile owner decisions and original-v1 versus v1.2 exposure, and separate prevention, observation, detection, authorization, execution and verification.
 

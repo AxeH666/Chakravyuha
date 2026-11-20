@@ -2378,3 +2378,50 @@ recording run's 34,397.333 ms trigger-to-verified time includes deliberate
 presentation dwell and is not a benchmark. An earlier recording attempt at the
 fixed head correctly failed `all_source_inputs_unchanged`; it is retained
 privately and is not presented as evidence.
+
+## Bounded rehearsal sampling — 20 November 2026
+
+**BOUNDED COMPONENT CHECKPOINT; CHARACTERIZATION, NOT ACCEPTANCE; V1 INCOMPLETE.**
+The guarded runner now samples the unaffected `business-a` ordinary workflow at
+one scheduled slot per second with at most one request in flight. It records
+every slot, including slots it could not start because the previous request
+overran, and reports the nearest-rank p95, maximum, individual latencies, action
+overlap, lead, tail, boot, incident and cleanup times. The sampler is
+measurement only; it never approves, dispatches or retries.
+
+Characterization at `996de3e`, one host, one fixture set, zero provider calls:
+
+| Run | Slots | Attempted | Missed | Failed | p95 | Max | Overlap | Lead | Tail |
+|---|---|---|---|---|---|---|---|---|---|
+| policy, `review_only` | 80 | 80 | 0 | 0 | 78.98 ms | 119.41 ms | 20 | 30.000 s | 30.000 s |
+| model, `containment` | 79 | 79 | 0 | 0 | 89.34 ms | 177.70 ms | 19 | 30.000 s | 30.000 s |
+
+A later policy run at the same source reported p95 126.99 ms and max 443.32 ms,
+which shows the run-to-run spread on this host. Boot was 86.0 s and cleanup
+8.6 s in that run; the incident interval was 19.3 s. These are characterization
+observations for the proposed envelope, not a frozen acceptance cohort and not a
+capacity claim. The five rehearsal checks are part of verification contract v2,
+so contract-v1 captures keep their signed bytes but display as
+legacy-unverified.
+
+**Retained failure and diagnosis.** The first three native rehearsal runs failed
+`sibling_rehearsal_no_unexpected_failures` with 7 fast, non-JSON 503 responses
+out of 82. The edge access log showed Envoy generated them itself with no
+correlation header, and the authorizer closed idle downstream connections after
+one second, exactly the sampling interval, so Envoy reused a connection the
+authorizer had just closed. The authorizer now keeps idle downstream connections
+for five seconds. That is connection liveness only: TLS, admission, budgets,
+deadlines, authorization decisions and every enforcement control are unchanged.
+The failed runs and their private logs are retained; no failed sample was
+filtered. The change is declared in the V2 artifact's later-change list because
+`runtime/authorization_server.py` is a recorded V2 source input.
+
+**Not tested or not claimed.** The Pressure Shield's native bounded limit trial
+was not re-run in this component; `sampling.pressure_stats` reconciles its
+existing cancellation rows and is unit-tested, but the native pressure cohort
+remains the owning pressure component's evidence. The 30-second lead and tail
+extend a native run by about 60 seconds and are not part of the enforcement
+operation. Only one host and one fixture set were exercised; standard Linux,
+independent custody and any latency or capacity claim beyond this fixture are
+NOT TESTED. G14 and G16 remain failed and are reported separately from this
+demonstration envelope.

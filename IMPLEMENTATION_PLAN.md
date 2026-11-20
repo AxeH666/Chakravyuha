@@ -2928,3 +2928,55 @@ intact. Self-review: `docs/reviews/verified-evidence-join-self-review.md`.
 Independent review: `docs/reviews/verified-evidence-join-independent-review.md`
 (reviewer agent, `openrouter/deepseek/deepseek-v4.1-flash-1017`, read-only tools;
 shared owner GitHub account not claimed as a separate human reviewer).
+
+## Demonstration Release v1.1 — package 2: bounded rehearsal sampling — 20 November 2026
+
+**Status:** implementation complete; focused and full regression run; two-mode
+native characterization done; independent review requested at the final pushed
+head. V1 acceptance remains INCOMPLETE.
+
+Branch `feature/bounded-rehearsal-sampling` (PR #103), base `main` at `1fbc217`
+(PR #102 merged). Source commits `c8cea04`, `e89bc9f`, `5c309c2`, `a4012ea`,
+`5da3fba`, `996de3e`; this documentation commit is packaging-only.
+
+The guarded runner now samples the unaffected `business-a` ordinary workflow at
+one scheduled slot per second with at most one request in flight. The sampler
+records every slot, including overruns, and reports the nearest-rank p95, the
+maximum, the individual latencies, the action-overlap count, the lead and tail,
+and the boot, incident and cleanup times. The sampler is measurement only: it
+never approves, dispatches or retries, and a failed or partial run still retains
+its measured denominator. The per-trial summary travels in the signed
+verification facts.
+
+The five rehearsal checks join the integrated claim, so the verification
+contract moves to v2: every slot accounted, at least 60 ordinary requests, at
+least 30 s lead and tail, at least one request overlapping the action, no
+unexpected ordinary failure, and p95 at most one second. Contract-v1 captures
+keep their signed bytes and exports but display as legacy-unverified.
+
+Characterization at `996de3e` (one host, one fixture set, zero provider calls):
+policy `review_only` 80/80 attempted with zero missed and zero failed, p95
+78.98 ms, max 119.41 ms, 20 overlapping requests, 30.000 s lead and tail; model
+`containment` 79/79, p95 89.34 ms, max 177.70 ms, 19 overlapping requests. A
+later policy run reported p95 126.99 ms, max 443.32 ms, boot 86.0 s, incident
+19.3 s and cleanup 8.6 s. These are characterization observations, not a frozen
+acceptance cohort.
+
+The first three native rehearsal runs failed with 7 fast, non-JSON 503 responses
+out of 82. The edge log showed Envoy generated them itself, and the authorizer
+closed idle downstream connections after one second, exactly the sampling
+interval. The authorizer now keeps idle connections for five seconds —
+connection liveness only, with TLS, admission, budgets, deadlines and every
+authorization decision unchanged. The failed runs and private logs are retained;
+`runtime/authorization_server.py` is declared as extended in the V2 artifact's
+later-change list.
+
+Focused modules `test_sampling` (9 tests), `test_threat_radar`,
+`test_contain_first`, `test_exhibition_thirdparty`, `test_adversarial_v2` and
+the related broker/verification modules pass. The full suite ran **963 tests
+with one failure**, the known AUD-09 `plan_sha256` item (owner-dispositioned to
+package 5). The Pressure Shield's native limit trial was not re-run; the
+reconciliation helper is unit-tested and the native pressure cohort remains the
+pressure component's evidence. G14 and G16 remain failed and are reported
+separately from the demonstration envelope. The owner must confirm the
+characterized envelope and pin set before the acceptance cohort.
