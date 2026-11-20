@@ -150,6 +150,18 @@ class RadarTests(unittest.TestCase):
         broker.reconcile(row['selected_request_id'])
         self.assertEqual(registry.calls, 1)
 
+    def test_trailing_unrelated_refusal_does_not_break_the_bound_request(self):
+        # The runner refuses substitute targets after containment, so the global
+        # journal tail is a denial while the selected request is still verified.
+        row, broker, registry = self.capture()
+        broker.propose({"action": "stop_instance", "family": FAMILY,
+                        "instance": "d" * 64, "evidence_id": "e" * 64})
+        row['journal'] = broker.journal()
+        self.assertEqual(row['journal'][-1]['value']['state'], 'denied')
+        state, facts = projection('verification', row)
+        self.assertEqual(state, 'verified')
+        self.assertEqual(facts['binding']['state'], 'verified')
+
     def test_missing_or_contradictory_journal_is_never_success(self):
         key = Ed25519PrivateKey.generate()
         row, _, _ = self.capture(broker_key=key)
@@ -162,7 +174,7 @@ class RadarTests(unittest.TestCase):
                       selected_request_id=contradictory['selected_request_id'])
         state, facts = projection('verification', forged)
         self.assertEqual(state, 'unknown')
-        self.assertIn('terminal journal state is not verified', facts['unverified_reasons'])
+        self.assertIn('request terminal state is not verified', facts['unverified_reasons'])
         self.assertTrue(facts['claim']['native_stop'])
         self.assertFalse(facts['claim']['journal_bound'])
 

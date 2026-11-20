@@ -107,7 +107,6 @@ def _journal_binding(row, entries):
     """Bind a success claim to the verified broker journal, never to itself."""
     reasons = []
     values = [entry['value'] for entry in entries]
-    terminal = values[-1]
     policy_request = row.get('policy_request')
     policy_request = policy_request if isinstance(policy_request, dict) else {}
     request_id = row.get('selected_request_id')
@@ -117,24 +116,26 @@ def _journal_binding(row, entries):
             and all(character in '0123456789abcdef' for character in request_id)):
         reasons.append('selected request identity missing')
         request_id = None
-    if terminal.get('state') != 'verified':
-        reasons.append('terminal journal state is not verified')
-    if terminal.get('policy') != BROKER_POLICY_ID:
-        reasons.append('journal policy differs from the active policy')
-    if request_id is not None and terminal.get('request_id') != request_id:
-        reasons.append('journal request differs from the selected request')
+    # The journal may legitimately append unrelated refusals after containment,
+    # so bind to the selected request's own terminal entry, not the global tail.
     request = [value for value in values if value.get('request_id') == request_id]
     states = [value.get('state') for value in request]
-    if not states or states[0] != 'requested':
-        reasons.append('request journal entry missing')
-    if 'approved' not in states:
-        reasons.append('operator approval is not in the journal')
-    if 'executing' not in states:
-        reasons.append('dispatch is not in the journal')
-    if states[-1:] != ['verified']:
-        reasons.append('request terminal entry is not verified')
-    if 'denied' in states:
-        reasons.append('request was denied in the journal')
+    terminal = request[-1] if request else {}
+    if not request:
+        reasons.append('journal request differs from the selected request')
+    else:
+        if states[0] != 'requested':
+            reasons.append('request journal entry missing')
+        if 'approved' not in states:
+            reasons.append('operator approval is not in the journal')
+        if 'executing' not in states:
+            reasons.append('dispatch is not in the journal')
+        if terminal.get('state') != 'verified':
+            reasons.append('request terminal state is not verified')
+        if 'denied' in states:
+            reasons.append('request was denied in the journal')
+        if terminal.get('policy') != BROKER_POLICY_ID:
+            reasons.append('journal policy differs from the active policy')
     result = row.get('result')
     detail = terminal.get('detail')
     if not isinstance(detail, dict) or not isinstance(result, dict) or detail != result:
