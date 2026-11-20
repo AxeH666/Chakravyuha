@@ -88,6 +88,22 @@ class StatsTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 nearest_rank([1], value)
 
+    def test_execution_overlap_is_narrower_than_action_overlap(self):
+        records = [
+            dict(slot=0, scheduled_ns=0, started_ns=0, finished_ns=100,
+                 elapsed_ns=100, status=200, ok=True, missed=None),
+            dict(slot=1, scheduled_ns=1_000, started_ns=1_000,
+                 finished_ns=1_100, elapsed_ns=100, status=200, ok=True,
+                 missed=None),
+            dict(slot=2, scheduled_ns=2_000, started_ns=2_000,
+                 finished_ns=2_100, elapsed_ns=100, status=200, ok=True,
+                 missed=None),
+        ]
+        summary = stats(records, action=(500, 2_500), execution=(1_500, 2_500))
+        self.assertEqual(summary["overlap_slots"], [1, 2])
+        self.assertEqual(summary["execution_overlap_slots"], [2])
+        self.assertEqual(summary["execution_overlap_requests"], 1)
+
     def test_pressure_stats_keep_the_limit_actor_separate(self):
         operations = [
             dict(scenario="wrong-peer", status=403, elapsed_ms=2.0),

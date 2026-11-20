@@ -80,10 +80,10 @@ SOURCE = (
 # Bounded rehearsal envelope. The sampler runs one ordinary request per slot
 # with at most one in flight, for at least this long before and after dispatch.
 REHEARSAL_INTERVAL_NS = 1_000_000_000
-REHEARSAL_LEAD_NS = 30_000_000_000
-REHEARSAL_TAIL_NS = 30_000_000_000
-REHEARSAL_MIN_REQUESTS = 60
-REHEARSAL_MAX_P95_NS = 1_000_000_000
+REHEARSAL_LEAD_NS = threat_radar.REHEARSAL_LEAD_NS
+REHEARSAL_TAIL_NS = threat_radar.REHEARSAL_TAIL_NS
+REHEARSAL_MIN_REQUESTS = threat_radar.REHEARSAL_MIN_REQUESTS
+REHEARSAL_MAX_P95_NS = threat_radar.REHEARSAL_MAX_P95_NS
 
 CAPABILITIES = {
     "third_party_workload_hosted_under_existing_guard":
@@ -968,7 +968,7 @@ def run(trials=1, *, observer=None, live_root=None, trigger="model",
                 service.router.connection.close()
             except Exception as error:
                 errors.append(type(error).__name__)
-        if report["component_result"] != "PASS" and manifest:
+        if report.get("error_type") and manifest:
             # Private failure diagnostics are retained before cleanup; only
             # bounded hashes enter the report.
             diagnostics = []

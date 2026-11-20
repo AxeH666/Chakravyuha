@@ -330,6 +330,24 @@ class RadarTests(unittest.TestCase):
         self.assertEqual(
             projection('verification', dict(row, rehearsal=incomplete))[0], 'unknown')
 
+    def test_rehearsal_checks_must_be_a_check_set(self):
+        row, _, _ = self.capture()
+        for bad in ([True], "all true", 7, None):
+            with self.subTest(checks=bad):
+                state, facts = projection('verification', dict(row, checks=bad))
+                self.assertEqual(state, 'unknown')
+        self.assertTrue(facts.get('unverified_reasons'))
+
+    def test_rehearsal_cannot_lower_the_locked_envelope(self):
+        row, _, _ = self.capture()
+        lowered = dict(row['rehearsal'], min_requests=0, lead_target_ns=0,
+                       tail_target_ns=0, max_p95_ns=10 ** 18, attempted=0,
+                       lead_ns=0, tail_ns=0, p95_ns=0)
+        state, facts = projection('verification', dict(row, rehearsal=lowered))
+        self.assertEqual(state, 'unknown')
+        self.assertTrue(any('locked envelope' in reason
+                            for reason in facts['unverified_reasons']))
+
     def test_absent_analysis_keeps_native_facts_but_is_not_success(self):
         row, _, _ = self.capture()
         state, facts = projection('verification', dict(row, analysis=None))
