@@ -2473,7 +2473,7 @@ case is the 128 MiB container-memory slice) and legitimate continuity (package
 observed as absence) and neighboring-workload non-disturbance (not asserted), L5
 ineligible-route and display facts, L6 expired/wrong-scope/old-session denials
 (no dedicated test), L7 wrong-pin/replay/time-inconsistency, and the L*-04
-ChakraView display facts (package 4). The packager gates every layer case on the
+ChakraView display facts (not in the record; tracked in Future Work). The packager gates every layer case on the
 exhibition's own component result and six checks, so a FAIL report with intact
 layer rows cannot yield a verified case. Each case claims only the
 sub-requirement its observations support; the record lists the rest in
@@ -2530,5 +2530,6 @@ signatures are unchanged.
 owner-frozen. The remote outcome is an owned simulation and means protected
 access was lost, not that the remote process was killed. The proof cards are
 scoped case claims, separate from the guarded incident capture. G14 and G16
-remain failed and are reported separately. Standard Linux and independent
-custody remain NOT TESTED.
+remain failed and are reported separately. The model browser run was at `0f2ab8a`, before the final assertion and
+card changes; it was not rerun at the final source. Standard Linux and
+independent custody remain NOT TESTED.

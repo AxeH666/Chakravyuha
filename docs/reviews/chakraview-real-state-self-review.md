@@ -62,6 +62,8 @@ Coverage: AUD-06, AUD-16, UI-01–08, PUB-01/02/04, ACC-05.
   reasons; unknown trigger provenance stays unknown.
 - Recovery is verified in replay, not on fresh live evidence; live-fresh
   recovery is NOT TESTED.
+- The model browser run was at `0f2ab8a`, before the final assertion and
+  card changes; it was not rerun at the final source.
 - One host and one fixture set; the envelope is not owner-frozen.
 - The remote outcome is an owned simulation; neutralization means access lost,
   not process killed.

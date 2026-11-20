@@ -3080,7 +3080,7 @@ separate from this tour.
 
 ## Demonstration Release v1.1 — package 4: ChakraView real state — 20 November 2026
 
-**Status:** implementation complete; policy browser probe PASS at `9f0020d` and
+**Status:** implementation complete; policy browser probe PASS at `a9d4191` and
 model browser probe PASS at `0f2ab8a`; full regression run; independent review
 requested at the final pushed head. V1 acceptance remains INCOMPLETE.
 

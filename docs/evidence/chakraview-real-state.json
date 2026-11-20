@@ -9,7 +9,8 @@
     "The proof cards are an unsigned operator-selected index with no evidence ID or pin.",
     "Incident switching across two incidents is not tested; live-fresh recovery is NOT TESTED.",
     "G14 and G16 remain failed and separate from this UI evidence.",
-    "The L*-04 display facts are not in the proof record."
+    "The L*-04 display facts are not in the proof record.",
+    "The model browser run was at 0f2ab8a, before the final assertion and card changes; it was not rerun at the final source."
   ],
   "model_run": {
     "browser_version": null,
