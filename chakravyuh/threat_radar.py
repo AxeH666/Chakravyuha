@@ -140,8 +140,11 @@ def _journal_binding(row, entries):
     if not isinstance(detail, dict) or not isinstance(result, dict) or detail != result:
         reasons.append('journal result differs from the observed result')
         detail = detail if isinstance(detail, dict) else {}
-    target = row.get('target') if isinstance(row.get('target'), dict) else {}
-    instance = target.get('instance')
+    target = row.get('containment_target')
+    if not isinstance(target, dict):
+        target = row.get('target') if isinstance(row.get('target'), dict) else {}
+    instance = target.get('instance') or target.get('container_id')
+    family = target.get('family')
     expected_action = None
     if policy_request:
         expected_action = policy_request.get('action')
@@ -176,7 +179,7 @@ def _journal_binding(row, entries):
             reasons.append('journal family changed between dispatch and verification')
         if instance is not None and executing.get('instance') != instance:
             reasons.append('dispatched instance differs from the registered target')
-        if target.get('family') is not None and executing.get('family') != target.get('family'):
+        if family is not None and executing.get('family') != family:
             reasons.append('dispatched family differs from the registered target')
         if expected_action is not None and executing.get('action') != expected_action:
             reasons.append('dispatched action differs from the selected request')
