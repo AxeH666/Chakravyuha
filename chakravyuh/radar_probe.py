@@ -194,19 +194,26 @@ def run(trigger='model', analysis_fixture='containment'):
                     '--proof-record',str(crafted)],directory,'second')
                 try:
                     token2=files.private(Path(meta2['credentials'])).read_text()
-                    page2=browser.new_page(viewport=dict(width=1440,height=1100),
-                                           reduced_motion='reduce')
-                    page2.goto(meta2['endpoint'])
-                    page2.locator('#access-token').fill(token2)
-                    page2.locator('#connect-form button').click()
-                    expect(page2.locator('#connection')).to_have_text(
-                        'Authenticated · viewer',timeout=40000)
-                    page2.locator('nav a[data-screen="seven-layer"]').click()
-                    text2=page2.locator('main').inner_text()
-                    check('untrusted_proof_text_is_escaped',
-                          '<img src=x onerror=alert(1)>' in text2
-                          and page2.locator('.proof-card img').count()==0
-                          and page2.locator('.proof-card script').count()==0)
+                    cert2=x509.load_pem_x509_certificate((Path(meta2['ca']).parent/'server.crt').read_bytes())
+                    spki2=base64.b64encode(hashlib.sha256(cert2.public_key().public_bytes(
+                        serialization.Encoding.DER,serialization.PublicFormat.SubjectPublicKeyInfo)).digest()).decode()
+                    browser2=pw.chromium.launch(args=['--ignore-certificate-errors-spki-list='+spki2])
+                    try:
+                        page2=browser2.new_page(viewport=dict(width=1440,height=1100),
+                                                reduced_motion='reduce')
+                        page2.goto(meta2['endpoint'])
+                        page2.locator('#access-token').fill(token2)
+                        page2.locator('#connect-form button').click()
+                        expect(page2.locator('#connection')).to_have_text(
+                            'Authenticated · viewer',timeout=40000)
+                        page2.locator('nav a[data-screen="seven-layer"]').click()
+                        text2=page2.locator('main').inner_text()
+                        check('untrusted_proof_text_is_escaped',
+                              '<img src=x onerror=alert(1)>' in text2
+                              and page2.locator('.proof-card img').count()==0
+                              and page2.locator('.proof-card script').count()==0)
+                    finally:
+                        browser2.close()
                 finally:
                     if second.poll() is None:second.send_signal(signal.SIGINT)
                     try:second.communicate(timeout=60)
