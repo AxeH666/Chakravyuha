@@ -3121,7 +3121,7 @@ recovery after a source fault, read-only behaviour and a crafted proof payload.
 Policy `review_only` at `a9d4191`: PASS with 32 browser checks, 40 native checks,
 nine events and Chromium 156.0.8078.4. Model `containment` at `0f2ab8a`: PASS
 with 26 browser checks, 35 native checks and eight events; its browser version
-was not recorded. Fifteen probe attempts are retained privately and hashed in
+was not recorded and it was not rerun at the final source. Fifteen probe attempts are retained privately and hashed in
 `docs/evidence/chakraview-real-state.json`: four
 `native_checkpoint_all_checks_pass` failures (source dirtiness or a transient
 rehearsal 503), three `freshness_expires_mid_run` failures (two were setup
