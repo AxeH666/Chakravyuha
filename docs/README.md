@@ -7,6 +7,14 @@
 
 | Document | Role / maintenance rule |
 |---|---|
+| [System audit](audits/CHAKRAVYUH_SYSTEM_AUDIT.md) | Reviewed audit baseline at `7a88668`: architecture, security claims, observations and limitations; full V1 acceptance remains incomplete |
+| [Audit traceability](audits/SECURITY_REQUIREMENTS_TRACEABILITY.md) | Existing requirements, source, tests and evidence status; not a new requirements baseline |
+| [Audit risk register](audits/RISK_REGISTER.md) | AUD-01–AUD-17 severity, evidence, release impact and proposed follow-up; open work is indexed in `Future Work.md` |
+| [Audit release readiness](audits/RELEASE_READINESS.md) | Bounded demonstration claims and recommended dispositions; not a release or production approval |
+| [Audit test execution](audits/TEST_EXECUTION.md) | Executed tests and retained failure, replay scope and tests not run |
+| [Audit independent review](audits/INDEPENDENT_REVIEW.md) | Reviewer findings, corrections, disagreements and limits of independent review |
+| [Audit source inventory](audits/evidence/source-inventory.json) | Hashes and source symbols for the audited revision; an inventory, not a coverage or security attestation |
+| [Audit OpenCode handoff](audits/HANDOFF_OPENCODE.md) | Historical intermediate handoff; its then-missing-deliverable status is superseded by the completed audit files |
 | `docs/v1-release-readiness-plan.md` | PA-11 approved sequential R0–R4/R7 roadmap; R5/R6 require their evidence/security gates |
 | `docs/exhibition-mvp-plan.md` | Owner-confirmed four-PR exhibition plan (PR1 containment checkpoint, PR2 seven layers, PR3 DRONA/both outcomes, PR4 demonstrations and export); separate from the V1 scorecard |
 | `docs/chakraview-threat-radar.md` | Launch ChakraView with the native Juice Shop runner; live/replay labels, evidence trust and UI verification |
