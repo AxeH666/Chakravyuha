@@ -930,6 +930,26 @@ def run(trials=1, *, observer=None, live_root=None, trigger="model",
                 service.router.connection.close()
             except Exception as error:
                 errors.append(type(error).__name__)
+        if report["component_result"] != "PASS" and manifest:
+            # Private failure diagnostics are retained before cleanup; only
+            # bounded hashes enter the report.
+            diagnostics = []
+            state = Path(manifest["state_dir"])
+            for name in ("authorizer", "business-a", "edge", "sessions", "evidence"):
+                try:
+                    cid = business_lab.compose(manifest, "ps", "-aq", name)
+                    if not cid:
+                        continue
+                    log = runtime.run("docker", "logs", cid, include_stderr=True)
+                    path = state / ("failure-" + name + ".log")
+                    path.write_text(log)
+                    path.chmod(0o600)
+                    diagnostics.append({"service": name,
+                                        "sha256": hashlib.sha256(log.encode()).hexdigest()})
+                except Exception as error:
+                    diagnostics.append({"service": name,
+                                        "error_type": type(error).__name__})
+            report["failure_diagnostics"] = diagnostics
         if manifest:
             try:
                 business_lab.stop(manifest)
