@@ -2217,3 +2217,245 @@ why it matters, the affected requirement and its prerequisite.
   presentation evidence and remains in the local Windows Videos folder; it is
   not committed. A future re-recording still needs the existing OBS/Chrome
   environment and a fresh prepared trial.
+
+## System audit findings AUD-01–AUD-17 — 20 November 2026
+
+Source baseline: `7a88668a90e377e160bfc3e6736260959be44bfe`. The [system audit](docs/audits/CHAKRAVYUH_SYSTEM_AUDIT.md), [risk register](docs/audits/RISK_REGISTER.md) and [traceability](docs/audits/SECURITY_REQUIREMENTS_TRACEABILITY.md) retain full findings, evidence, affected requirements and priorities. These entries register outstanding follow-up; they do not authorize implementation or change locked acceptance. Demo blockers below are audit recommendations or claim-specific boundaries, not retroactive reversals of earlier component PASS verdicts. Full V1 remains INCOMPLETE. Existing owner acceptance of AUD-01 remains in force.
+
+### AUD-01 — DEFERRED
+
+**Finding and severity:** **High — accepted exposure.** Selective theft of a reusable internal Vault leaf plus reachable Vault permits repeated exact-resource/action use, including any accepted ciphertext/key version in that scope, without new OPA/registry checks until ≤30s native expiry or verified revoke. Multiple leaves expose the union of scopes.
+
+**Affected evidence/components:** Credential amendment v1.2 and PA-10; resource_vault.configure family-v1 roles; credential_inventory.CredentialManager; authorization_server.py default binding. Historical native equivalent-leaf replay; literal theft from a running operation NOT TESTED.
+
+**Remaining work and prerequisites:** Explicitly preserve exposure accounting and original G08 FAIL; qualify theft/revocation/backup closure and obtain a production credential-risk decision. Do not assume TTL is containment. **P1**; no protocol change authorized here.
+
+**Demonstration impact:** No, for the already accepted synthetic exception with clear disclosure; blocks a claim that every stolen crypto bearer is continuously reauthorized.
+
+**Production / full V1 impact:** **Yes.** Original-v1 G08 failed; v1.2 adoption items3/6 incomplete.
+
+**Full finding:** [risk register AUD-01](docs/audits/RISK_REGISTER.md).
+
+### AUD-02 — DEFERRED
+
+**Finding and severity:** **High — production authorization gap.** Demonstration approver is generated and controlled by the runner; separate keys do not create independent human authorization. One configured operator public key has no proved per-human lifecycle.
+
+**Affected evidence/components:** exhibition_thirdparty._approve/run.dispatch; response_broker.Broker.approve/_verify_stored_approval; operator_api.Account. Approval signs request_id/policy/expires_ns only.
+
+**Remaining work and prerequisites:** Label simulated approval; before production define identity enrollment, approval accountability, key revocation/rotation and separation from executor. **P1**.
+
+**Demonstration impact:** No for explicitly synthetic approval; **yes** for any human-approved claim.
+
+**Production / full V1 impact:** **Yes.**
+
+**Full finding:** [risk register AUD-02](docs/audits/RISK_REGISTER.md).
+
+### AUD-03 — BLOCKED
+
+**Finding and severity:** **High — custody/rollback gap.** Same owner controls producer/signing keys, local logs and checkpoints; trusted-owner compromise can replace or recreate history/anchors. Raw signing/unseal custody is locally readable by that owner.
+
+**Affected evidence/components:** evidence.verify/protected_copy; trap/escape registries; incident_report.verify; vault_lab operator-custody.json; backup_store.roots. FW-10/FW-20, PRs03/09.
+
+**Remaining work and prerequisites:** Independently controlled evidence/backup destination and anchors, recovery and tamper qualification; signer lifecycle. Preserve unavailable-environment status. **P1**.
+
+**Demonstration impact:** No for a local trust claim; **yes** for independent custody/audit claims.
+
+**Production / full V1 impact:** **Yes**; G11/off-system acceptance open.
+
+**Full finding:** [risk register AUD-03](docs/audits/RISK_REGISTER.md).
+
+### AUD-04 — DEFERRED
+
+**Finding and severity:** **High for autonomous deployment — missing detection/generalization evidence.** Legitimate decoy access/denials can be mistaken for compromise; unseen in-scope abuse may produce no qualifying signal. Stopping a real application affects its legitimate dependencies.
+
+**Affected evidence/components:** Treasury.request/reuse; drona.assess_recommendations; contain_first.evaluate; declared thirdparty_lab.foothold; retained policy-v2 benign mistake effect and G12 finding.
+
+**Remaining work and prerequisites:** Separate observed violations from intent, measure benign/hostile outcomes and operator impact with actual inputs; keep autonomous release prohibited without qualifying evidence. **P1**.
+
+**Demonstration impact:** No for a declared attack fixture with synthetic approval; **yes** for reliable real-world detection or safe unattended response claims.
+
+**Production / full V1 impact:** **Yes.** Novel-attack performance NOT TESTED; generic ingestion/detection absent.
+
+**Full finding:** [risk register AUD-04](docs/audits/RISK_REGISTER.md).
+
+### AUD-05 — DEFERRED
+
+**Finding and severity:** **High — reliability/performance failures.** Protected-path overhead and overload drops can deny legitimate use; security fail-closed dependency loss also causes outages.
+
+**Affected evidence/components:** Retained G14/G16 failures; LP07 protected p95 48.956658/6.347474ms (~671% overhead) and separate business component 35.779/6.679ms =435.729% overhead; pressure/cohort evidence in LIMITATIONS and v1-acceptance-report.
+
+**Remaining work and prerequisites:** Define a demonstration operating envelope and rehearse it with parallel legitimate work; retain every failed sample. Later profile within security constraints, qualify capacity/recovery. **P0** for stable-demo reliability qualification; **P1** for full targets.
+
+**Demonstration impact:** **Yes until the bounded stable envelope is evidenced/dispositioned.** A low-load demonstration need not claim the locked latency PASS.
+
+**Production / full V1 impact:** **Yes**; G14/G16 remain failed.
+
+**Full finding:** [risk register AUD-05](docs/audits/RISK_REGISTER.md).
+
+### AUD-06 — DEFERRED
+
+**Finding and severity:** **Medium — reproduced integrity gap.** Radar can render verification state verified from a runner success row even when a valid signed broker journal ends awaiting_approval. A buggy/compromised trusted producer can show success unsupported by its included source.
+
+**Affected evidence/components:** threat_radar.projection verification branch; independent probe RP-1, reproduced with a valid locally signed chain and contradictory row. Also policy circular digest/check-set gaps (PR99 R1/R2). Current producer's replayed captures are consistent.
+
+**Remaining work and prerequisites:** Bind projection to the matching journal request/policy/state/result/target and actual foothold envelope; cover contradictory/partial/failed views. **P0**.
+
+**Demonstration impact:** **Yes for stable evidence-backed success claims until fixed or explicitly bounded/dispositioned.** No external exploit demonstrated.
+
+**Production / full V1 impact:** **Yes.**
+
+**Full finding:** [risk register AUD-06](docs/audits/RISK_REGISTER.md).
+
+### AUD-07 — DEFERRED
+
+**Finding and severity:** **Medium — reproduced contract gap.** Generic broker can verify local termination for quarantine_instance with guard_quarantined false. The stopped-instance outcome may be true while network quarantine is unproved.
+
+**Affected evidence/components:** response_broker.Broker.reconcile; guarded_target.verify returns both fields; RP-2 uses test doubles. Current exhibition_thirdparty trial and radar separately require guard_quarantined.
+
+**Remaining work and prerequisites:** Make verification obligations explicit per registered adapter/action and qualify loss/drift of network proof. **P1** before expanding adapter use.
+
+**Demonstration impact:** No for existing third-party aggregate checks; **yes** for claiming the broker alone proves quarantine.
+
+**Production / full V1 impact:** **Yes for generalized quarantine assurance.** No native escape was demonstrated.
+
+**Full finding:** [risk register AUD-07](docs/audits/RISK_REGISTER.md).
+
+### AUD-08 — DEFERRED
+
+**Finding and severity:** **Medium — provenance/causation gap.** Declared native foothold, same nonce and signed runner relay do not prove the compromised application initiated Treasury activity. Trigger ID is absent from broker approval/journal payload; policy+live aggregate can PASS with unverified analysis.
+
+**Affected evidence/components:** exhibition_thirdparty._foothold_observation/run; contain_first.evaluate; PR98 N1/N2/N4/N10; PR99 R1.
+
+**Remaining work and prerequisites:** State relay and synthetic origins prominently; bind decision provenance and source inputs in reviewable artifacts; require verified analysis before a live-analysis PASS claim. **P1**.
+
+**Demonstration impact:** No for disclosed relay/offline scenario; **yes** for application-originated attack or successful live-policy-analysis claims.
+
+**Production / full V1 impact:** **Yes for those claims**; general observation adapter not implemented.
+
+**Full finding:** [risk register AUD-08](docs/audits/RISK_REGISTER.md).
+
+### AUD-09 — DEFERRED
+
+**Finding and severity:** **Medium — verified regression failure.** Historical plan-binding test compares signed old-plan digest to later plan; full suite is red. It can obscure other regressions and prevents an honest all-tests-green release assertion.
+
+**Affected evidence/components:** test_adversarial_v1.CommittedEvidenceTests.test_committed_artifact_binds_contract_and_plan; artifact binds ca78c0ce, plan later extended by533c5cb. Full hash evidence in TEST_EXECUTION.
+
+**Remaining work and prerequisites:** Decide historical/current binding and make a reviewed test-only correction preserving signed evidence and old failure. **P0**. No correction in this audit.
+
+**Demonstration impact:** **Yes until reviewed disposition/correction**; does not invalidate the original signature or prove failed containment.
+
+**Production / full V1 impact:** **Yes for regression/reproducibility acceptance.**
+
+**Full finding:** [risk register AUD-09](docs/audits/RISK_REGISTER.md).
+
+### AUD-10 — DEFERRED
+
+**Finding and severity:** **Medium — release evidence not independently reproducible.** Public summaries are unsigned/redacted, aliases omit source maps, private reports/tooling/recording depend on this workstation. Video QA defaults to an older raw report.
+
+**Affected evidence/components:** PR98 N10; PR99 R5/R8; committed contain-first summaries; private prepare.log=a7fb3dd versus prepare3.log=c722815. Audit verified capture/video hash but did not rerun decode.
+
+**Remaining work and prerequisites:** Publish a redacted source-bound verification/summarization recipe, exact input hashes and raw-report selection; retain failures. **P0** for stable demonstration package.
+
+**Demonstration impact:** **Yes for a reproducible stable release package**; local presentation can still be honestly shown.
+
+**Production / full V1 impact:** **Yes for reliable evidence operations.**
+
+**Full finding:** [risk register AUD-10](docs/audits/RISK_REGISTER.md).
+
+### AUD-11 — DEFERRED
+
+**Finding and severity:** **Medium — operational key/identity lifecycle absent.** Short-lived fixture TLS certificates and raw local signing keys have no demonstrated production rotation/revocation/enrollment. Single-owner CA/unseal shares are not operational separation.
+
+**Affected evidence/components:** runtime.bootstrap, vault_lab.configure/provision; evidence_lab.bootstrap; trap/escape/artifact signing custody.
+
+**Remaining work and prerequisites:** Define lifecycle/expiry/recovery ownership and test rotation/revocation; keep present local fixture interpretation. **P1**.
+
+**Demonstration impact:** No with fresh disposable fixtures; stale retained credentials cannot be assumed reusable.
+
+**Production / full V1 impact:** **Yes.**
+
+**Full finding:** [risk register AUD-11](docs/audits/RISK_REGISTER.md).
+
+### AUD-12 — DEFERRED
+
+**Finding and severity:** **Medium — bounded capacity and recovery limits.** Collector/journal/credential/runner limits can make the system unavailable; restart and lost reply keep unknown work pending and may need operator recovery. General sustained retention/HA is not established.
+
+**Affected evidence/components:** evidence.Recorder.append100000; broker._event16384; operator/runner bounds; CredentialManager MAX_FAMILIES32/MAX_HANDLES128/MAX_HISTORY4096/MAX_WAITERS8; Future Work readiness entries.
+
+**Remaining work and prerequisites:** Exercise stated capacity and recovery boundaries; document operating envelope and archive/reconciliation procedure without dropping unknown authority. **P1**.
+
+**Demonstration impact:** Conditional: **blocks sessions exceeding measured envelope**, not the small retained fixture.
+
+**Production / full V1 impact:** **Yes.**
+
+**Full finding:** [risk register AUD-12](docs/audits/RISK_REGISTER.md).
+
+### AUD-13 — BLOCKED
+
+**Finding and severity:** **Medium — platform/integration scope gap.** WSL2/Docker Desktop results do not establish standard-Linux behavior or arbitrary app compatibility; controller/guard/daemon are trusted privileged boundaries.
+
+**Affected evidence/components:** runtime.preflight; linux_profile; guarded_target registration; thirdparty_compose/enable; PR25/FW-01 and third-party deferred framework.
+
+**Remaining work and prerequisites:** Repeat critical native proof on standard Linux when available; qualify each integration's mounts, identity, dependencies and recovery. **P1**. No host/daemon changes here.
+
+**Demonstration impact:** No for explicitly WSL2 local demo; **yes** for portable Linux claims.
+
+**Production / full V1 impact:** **Yes.**
+
+**Full finding:** [risk register AUD-13](docs/audits/RISK_REGISTER.md).
+
+### AUD-14 — DEFERRED
+
+**Finding and severity:** **Medium — incomplete security acceptance.** Full action evidence, all prompt/offline cases, independently protected restores and quantitative cohorts not closed; source drift prevents promoting old component results to current acceptance.
+
+**Affected evidence/components:** G01/G09/G10/G11/G17/G18/G19/G20; scenario_runner GROUPS; scorecard and Future Work. G17 component4/4 does not cover all security actions.
+
+**Remaining work and prerequisites:** Close traceability gaps against exact source and full denominators; preserve local/native/live/replay distinctions. **P1**.
+
+**Demonstration impact:** No for a specifically bounded demo; **yes** for full V1 PASS.
+
+**Production / full V1 impact:** **Yes.**
+
+**Full finding:** [risk register AUD-14](docs/audits/RISK_REGISTER.md).
+
+### AUD-15 — DEFERRED
+
+**Finding and severity:** **Low–Medium — evaluator robustness/schema precision.** Deep nesting can raise before a bounded refusal, resource content is not bound and numeric equality accepts bool/float lookalikes in selected checks. Trusted signer needed for semantic variants; unsigned pathological input can cause refusal-path availability failure.
+
+**Affected evidence/components:** contain_first._verified/evaluate/_safe_digest; PR98 N3/N4/N5/N9. No authority bypass demonstrated.
+
+**Remaining work and prerequisites:** Bound input/canonicalization and enforce exact types/resource/negative cases in a future reviewed change. **P2**, or P1 before exposing a new ingestion endpoint.
+
+**Demonstration impact:** No on current trusted fixture path.
+
+**Production / full V1 impact:** **Yes before untrusted generalized input support.**
+
+**Full finding:** [risk register AUD-15](docs/audits/RISK_REGISTER.md).
+
+### AUD-16 — DEFERRED
+
+**Finding and severity:** **Low–Medium — stale/presentation state risks.** Unknown policy can fall back to DRONA attribution; partial/failed panel coverage incomplete; failed radar refresh clears view and stops auto-polling until manual refresh. Early video overlay asserts planned mode before events exist.
+
+**Affected evidence/components:** web/app.js refresh/renderRadar/setInterval; PR99 R3/R4/R7; retained initial/final reviews.
+
+**Remaining work and prerequisites:** Explicit trigger/mode and freshness semantics, broader state tests, recovery UX and captions tied to run mode. **P2**; claim correction before sharing clipped recording.
+
+**Demonstration impact:** Conditional on presentation: no unsupported success/decision claim may be used.
+
+**Production / full V1 impact:** **Yes for unattended operational UI use.**
+
+**Full finding:** [risk register AUD-16](docs/audits/RISK_REGISTER.md).
+
+### AUD-17 — DEFERRED
+
+**Finding and severity:** **Low–Medium — maintenance and audit unknowns.** Provider endpoints/models, supply-chain vulnerabilities and remote-only review discussion were not qualified live. Additive radar vocabulary has no explicit compatibility version; deferred items are scattered.
+
+**Affected evidence/components:** GitHub connector404; PR99 R6/R9/R10; uv.lock/runtime images, docs and review records.
+
+**Remaining work and prerequisites:** Consolidate source/version-bound evidence and deferred IDs; perform dependency/image and compatibility review for the intended release. **P2**.
+
+**Demonstration impact:** No universal dependency-clean or complete-remote-review claim allowed; no demonstrated vulnerability inferred from lack of scan.
+
+**Production / full V1 impact:** **Yes for production assurance/maintenance program.**
+
+**Full finding:** [risk register AUD-17](docs/audits/RISK_REGISTER.md).
