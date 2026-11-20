@@ -10,7 +10,8 @@ import uuid
 from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from chakravyuh import backup_store as files, runtime
-from chakravyuh.threat_radar import (RadarJournal, projection, VERIFICATION_CONTRACT_VERSION,
+from chakravyuh.threat_radar import (RadarJournal, projection, verification_contract,
+                                     VERIFICATION_CONTRACT_VERSION,
                                      VERIFICATION_CORE_CHECKS, VERIFICATION_MODE_CHECKS)
 from chakravyuh.incident_report import ReportDenied, digest
 from chakravyuh.response_broker import APPROVAL_DOMAIN, DOMAIN as BROKER_DOMAIN, POLICY_ID, Broker
@@ -86,7 +87,8 @@ class RadarTests(unittest.TestCase):
 
     REQUIRED = VERIFICATION_CORE_CHECKS | VERIFICATION_MODE_CHECKS[('policy', 'OFFLINE_FIXTURE')]
 
-    def capture(self, *, approve=True, broker_key=None):
+    def capture(self, *, approve=True, broker_key=None, action="quarantine_instance",
+                model=False):
         """One real broker request over fault-isolation doubles.
 
         Returns the projection row a runner would emit, the broker and its
@@ -107,7 +109,7 @@ class RadarTests(unittest.TestCase):
             runtime_supervisor=supervisor, now_ns=lambda: NOW)
         self.addCleanup(broker.db.close)
         evidence_id = broker.ingest(signed(treasury_event(), treasury_key, EVENT_DOMAIN))
-        request = broker.propose({"action": "quarantine_instance", "family": FAMILY,
+        request = broker.propose({"action": action, "family": FAMILY,
                                   "instance": INSTANCE, "evidence_id": evidence_id})
         if approve:
             broker.approve(request["request_id"], signed(
@@ -115,6 +117,8 @@ class RadarTests(unittest.TestCase):
                  "expires_ns": NOW + 10_000_000_000}, operator, APPROVAL_DOMAIN))
         broker.execute(request["request_id"])
         observed = broker.get(request["request_id"])
+        required = (VERIFICATION_CORE_CHECKS | VERIFICATION_MODE_CHECKS[('model', 'OFFLINE_FIXTURE')]
+                    if model else self.REQUIRED)
         row = dict(
             success=approve, broker_state=observed["state"],
             outcome=(observed.get("result") or {}).get("outcome"),
@@ -124,18 +128,36 @@ class RadarTests(unittest.TestCase):
             sibling_before={}, sibling_after={"status": 200},
             sibling_container_after=dict(running=True, status="running"),
             compromised_family_after={}, authority_after_stop={},
-            checks={name: True for name in self.REQUIRED},
+            checks={name: True for name in required},
             selected_request_id=request["request_id"],
             policy_request={"request_id": request["request_id"],
-                            "action": "quarantine_instance", "state": "awaiting_approval"},
-            target={"family": FAMILY, "instance": INSTANCE},
+                            "action": action, "state": "awaiting_approval"},
+            containment_target={"family": FAMILY, "instance": INSTANCE},
             analysis={"mode": "OFFLINE_FIXTURE"},
             decision_attribution={"policy_driven": {"trigger": "contain-first"},
                                   "ai_driven": {"mode": "OFFLINE_FIXTURE"}},
             journal=broker.journal(),
             public_key=broker_key.public_key().public_bytes_raw().hex(),
             verification_contract=VERIFICATION_CONTRACT_VERSION)
+        if model:
+            row.pop("policy_request")
+            row["decision_attribution"] = {"policy_driven": "not used in this run",
+                                           "ai_driven": {"mode": "OFFLINE_FIXTURE"}}
+            row["requests"] = [{"request_id": request["request_id"], "action": action,
+                                "intent": {"instance": INSTANCE}}]
         return row, broker, registry
+
+    @staticmethod
+    def rebuild(broker, values):
+        """Re-sign a journal chain so a negative case is validly signed."""
+        entries, previous = [], '0' * 64
+        for number, value in enumerate(values, 1):
+            value = dict(value, sequence=number, previous=previous)
+            envelope = {"value": value,
+                        "signature": broker.key.sign(BROKER_DOMAIN + canonical(value)).hex()}
+            entries.append(envelope)
+            previous = digest(envelope)
+        return entries
 
     def test_verification_binds_the_signed_journal_and_never_repeats_an_effect(self):
         row, broker, registry = self.capture()
@@ -161,6 +183,47 @@ class RadarTests(unittest.TestCase):
         state, facts = projection('verification', row)
         self.assertEqual(state, 'verified')
         self.assertEqual(facts['binding']['state'], 'verified')
+
+    def test_journal_history_must_show_approval_dispatch_and_no_denial(self):
+        row, broker, _ = self.capture()
+        values = [entry['value'] for entry in row['journal']]
+        without_approval = [value for value in values if value['state'] != 'approved']
+        row['journal'] = self.rebuild(broker, without_approval)
+        state, facts = projection('verification', row)
+        self.assertEqual(state, 'unknown')
+        self.assertIn('operator approval is not in the journal', facts['unverified_reasons'])
+        denied = [dict(value, state='denied') if value['state'] == 'requested' else value
+                  for value in values]
+        row['journal'] = self.rebuild(broker, denied)
+        state, facts = projection('verification', row)
+        self.assertEqual(state, 'unknown')
+        self.assertIn('request was denied in the journal', facts['unverified_reasons'])
+        row['journal'] = self.rebuild(broker, [dict(value, policy='0' * 64)
+                                               for value in values])
+        state, facts = projection('verification', row)
+        self.assertEqual(state, 'unknown')
+        self.assertIn('journal policy differs from the active policy',
+                      facts['unverified_reasons'])
+
+    def test_model_mode_row_binds_action_family_and_instance(self):
+        row, _, _ = self.capture(model=True, action="stop_instance")
+        key, required = verification_contract(row)
+        self.assertEqual(key, ('model', 'OFFLINE_FIXTURE'))
+        self.assertEqual(required, VERIFICATION_CORE_CHECKS
+                         | VERIFICATION_MODE_CHECKS[('model', 'OFFLINE_FIXTURE')])
+        state, facts = projection('verification', row)
+        self.assertEqual(state, 'verified')
+        self.assertEqual(facts['binding']['action'], 'stop_instance')
+        self.assertEqual(facts['binding']['generation'], 1)
+        wrong = dict(row, requests=[dict(row['requests'][0], action='revoke_family')])
+        self.assertEqual(projection('verification', wrong)[0], 'unknown')
+
+    def test_malformed_analysis_mode_is_unknown_not_a_crash(self):
+        row, _, _ = self.capture()
+        state, facts = projection('verification', dict(row, analysis={'mode': ['x']}))
+        self.assertEqual(state, 'unknown')
+        self.assertIn('analysis mode is not a recognized contract',
+                      facts['unverified_reasons'])
 
     def test_missing_or_contradictory_journal_is_never_success(self):
         key = Ed25519PrivateKey.generate()
@@ -200,11 +263,12 @@ class RadarTests(unittest.TestCase):
     def test_wrong_target_generation_result_or_contract_is_unknown(self):
         row, _, _ = self.capture()
         for change in (
-                {'target': {'family': FAMILY, 'instance': 'd' * 64}},
+                {'containment_target': {'family': FAMILY, 'instance': 'd' * 64}},
                 {'selected_request_id': 'a' * 64},
                 {'policy_request': {'request_id': row['selected_request_id'],
                                     'action': 'stop_instance', 'state': 'awaiting_approval'}},
                 {'stopped': dict(row['stopped'], pid=4321)},
+                {'stopped': dict(row['stopped'], pid=False)},
                 {'result': dict(row['result'], epoch=2)},
                 {'result': dict(row['result'], instance='d' * 64)},
                 {'outcome': 'INTRUSION_NEUTRALIZED'},

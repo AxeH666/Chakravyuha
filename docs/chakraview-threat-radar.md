@@ -120,7 +120,9 @@ qualify.
 For the `verification` stage a claim is `verified` only when all of the following
 hold, and otherwise it is recorded as `unknown` with `unverified_reasons`:
 
-- the signed broker journal chain verifies under the pinned broker key;
+- the signed broker journal chain verifies under the broker key carried in the
+  observer-signed capture (the pin is the observer signature; this is not an
+  independent broker-key pin);
 - the terminal entry is `verified` for the selected request, under the active
   policy ID, and that request has `requested`, `approved` and `executing`
   entries in sequence with no `denied`;
@@ -145,6 +147,12 @@ events `unknown` with a legacy qualifier and lists them in
 `radar.legacy_stages`. The compatibility rule is additive: a new check name or a
 changed meaning requires a new `VERIFICATION_CONTRACT_VERSION`, and older
 captures are never re-signed or retroactively upgraded.
+
+The retained `c722815` contain-first capture predates this contract. It still
+replays and exports with its original signed bytes; the view now marks its
+`policy_trigger` and `verification` events as an unverified legacy claim. The
+`docs/evidence/contain-first-radar-summary.json` file is the original summary
+and is intentionally unchanged.
 
 
 ## Verified result — 16 November 2026

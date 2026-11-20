@@ -2319,9 +2319,28 @@ Source baseline: `7a88668a90e377e160bfc3e6736260959be44bfe`. The [system audit](
 
 **Remaining work and prerequisites:** Bind projection to the matching journal request/policy/state/result/target and actual foothold envelope; cover contradictory/partial/failed views. **P0**.
 
-**Demonstration impact:** **Yes for stable evidence-backed success claims until fixed or explicitly bounded/dispositioned.** No external exploit demonstrated.
+**Status at PR #102 (20 November 2026):** the reproduced contradictory-journal
+and circular-digest paths are closed. The projection now verifies both policy
+source envelopes and derives their digests, requires the selected request's own
+verified terminal journal entry with requested/approved/executing history, an
+exact result and bound family/instance/generation, and the exact per-mode check
+vocabulary with literal booleans. Analysis failure is recorded separately and
+legacy captures display as unverified without altering signed bytes.
 
-**Production / full V1 impact:** **Yes.**
+**Residual work:** (1) the journal tail is derived from the captured entries, so
+a stale-but-consistent snapshot cannot be detected without an independently
+pinned broker tail — add a broker-signed journal checkpoint; (2) duplicate
+`approved` entries are tolerated (not producible by the current broker, which
+guards state transitions) — add a defence-in-depth uniqueness check; (3) the
+model-mode `analysis_attempt_recorded` check records an attempt envelope rather
+than a provider call count. None of these produces a false success on the
+current producer; they are hardening, not regressions.
+
+**Demonstration impact:** **Reduced.** The reproduced defect no longer blocks a
+policy- or model-mode integrated success claim that passes the contract join.
+The residual items do not block the demonstration package.
+
+**Production / full V1 impact:** **Yes** for the residual generalized claims.
 
 **Full finding:** [risk register AUD-06](docs/audits/RISK_REGISTER.md).
 

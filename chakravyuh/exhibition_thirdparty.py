@@ -526,6 +526,8 @@ def run(trials=1, *, observer=None, live_root=None, trigger="model",
             def dispatch(request_id):
                 """Broker validation, deny-before-approval, approval, execution."""
                 row["selected_request_id"] = request_id
+                row["containment_target"] = {"family": family,
+                                             "instance": record["container_id"]}
                 before = broker.get(request_id)
                 if before["state"] != "awaiting_approval":
                     raise runtime.RuntimeFailure(
@@ -595,8 +597,6 @@ def run(trials=1, *, observer=None, live_root=None, trigger="model",
                     "foothold_key": observation_key.public_key().public_bytes_raw().hex(),
                     "treasury_key": source.public_key().public_bytes_raw().hex(),
                     "policy_contract": threat_radar.VERIFICATION_CONTRACT_VERSION})
-                row["containment_target"] = {"family": family,
-                                             "instance": record["container_id"]}
                 # Capture any live target evidence before containment so the
                 # later analysis sees the compromise, not the revoked state.
                 capture_target()

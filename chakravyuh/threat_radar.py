@@ -97,6 +97,8 @@ def verification_contract(row):
         return None, 'trigger attribution is not recognized'
     analysis = row.get('analysis')
     mode = analysis.get('mode') if isinstance(analysis, dict) else None
+    if not isinstance(mode, str):
+        return None, 'analysis mode is not a recognized contract'
     key = (trigger, mode)
     if key not in VERIFICATION_MODE_CHECKS:
         return None, 'analysis mode is not a recognized contract'
@@ -342,7 +344,8 @@ def projection(stage, row):
             reasons.extend(journal_reasons)
         else:
             reasons.append('broker journal missing')
-        stopped = row.get('stopped') or {}
+        stopped = row.get('stopped')
+        stopped = stopped if isinstance(stopped, dict) else {}
         result = row.get('result') or {}
         if row.get('success') is not True: reasons.append('runner did not report success')
         if row.get('broker_state') != 'verified': reasons.append('broker state is not verified')
@@ -352,13 +355,14 @@ def projection(stage, row):
         if result.get('guard_quarantined') is not True: reasons.append('guard quarantine is not proven')
         if stopped.get('running') is not False:
             reasons.append('stopped observation shows a running workload')
-        if stopped.get('pid') != 0: reasons.append('stopped observation shows a live pid')
+        if type(stopped.get('pid')) is not int or stopped.get('pid') != 0:
+            reasons.append('stopped observation does not show a zero pid')
         facts = dict(
             contract_version=row.get('verification_contract'),
             checks=checks, result=result, broker_state=row.get('broker_state'),
             outcome=row.get('outcome'),
             stopped={name: stopped.get(name) for name in
-                     ('running', 'pid', 'status', 'restart_policy')},
+                     ('container_id', 'running', 'pid', 'status', 'restart_policy')},
             sibling_before=row.get('sibling_before'), sibling_after=row.get('sibling_after'),
             sibling_container_after={name: (row.get('sibling_container_after') or {}).get(name)
                                      for name in ('running', 'status')},
@@ -378,7 +382,9 @@ def projection(stage, row):
                                  and not (missing or extra or failed)),
                 journal_bound=not journal_reasons,
                 native_stop=(result.get('runtime_stopped') is True
-                             and stopped.get('running') is False and stopped.get('pid') == 0),
+                             and stopped.get('running') is False
+                             and type(stopped.get('pid')) is int
+                             and stopped.get('pid') == 0),
                 continuity=(row.get('sibling_after') or {}).get('status') == 200,
                 analysis_recorded=isinstance(row.get('analysis'), dict))
     else:

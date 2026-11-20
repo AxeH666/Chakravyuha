@@ -362,6 +362,16 @@ class Broker:
                 return self.get(request_id)
             return self.reconcile(request_id)
 
+    def _dispatch_epoch(self, request_id, fallback):
+        """The generation recorded when this request was dispatched."""
+        row = self.db.execute(
+            "SELECT json_extract(envelope,'$.value.detail.epoch') FROM journal "
+            "WHERE json_extract(envelope,'$.value.request_id')=? "
+            "AND json_extract(envelope,'$.value.state')='executing' "
+            "ORDER BY sequence LIMIT 1", (request_id,)).fetchone()
+        epoch = row[0] if row else None
+        return epoch if type(epoch) is int and 1 <= epoch < 2 ** 63 else fallback
+
     def _verify_stored_approval(self, request_id, raw):
         envelope = json.loads(raw)
         value = envelope["value"]
@@ -398,7 +408,8 @@ class Broker:
                     result["remote_process"] = "potentially running; access neutralized only"
                 self._transition(request_id, "verified", {"scope": "registered-family-access", **result,
                     "family": payload["family"], "instance": payload["instance"],
-                    "epoch": self._targets[payload["family"]]["epoch"]})
+                    "epoch": self._dispatch_epoch(
+                        request_id, self._targets[payload["family"]]["epoch"])})
             elif row["state"] == "verified":
                 self._transition(request_id, "executed", {"reason": "fresh_verification_contradicts_previous", **result})
             return self.get(request_id)
