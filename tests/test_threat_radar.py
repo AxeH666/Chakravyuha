@@ -138,7 +138,19 @@ class RadarTests(unittest.TestCase):
                                   "ai_driven": {"mode": "OFFLINE_FIXTURE"}},
             journal=broker.journal(),
             public_key=broker_key.public_key().public_bytes_raw().hex(),
-            verification_contract=VERIFICATION_CONTRACT_VERSION)
+            verification_contract=VERIFICATION_CONTRACT_VERSION,
+            rehearsal=dict(
+                workflow="business-a-customer-a", interval_ns=1_000_000_000,
+                slots=80, attempted=80, missed=0, failed=0, succeeded=80,
+                p95_ns=100_000_000, max_ns=150_000_000,
+                lead_ns=30_000_000_000, tail_ns=30_000_000_000,
+                overlap_requests=10, overlap_ns=1_000_000_000,
+                execution_overlap_requests=5, execution_overlap_ns=100_000_000,
+                accounting_ok=True, accounting_complete=True,
+                min_requests=60, max_p95_ns=1_000_000_000,
+                lead_target_ns=30_000_000_000,
+                tail_target_ns=30_000_000_000,
+                failures=[], missed_slots=[], latency_ns=[100_000_000]))
         if model:
             row.pop("policy_request")
             row["decision_attribution"] = {"policy_driven": "not used in this run",
@@ -298,6 +310,25 @@ class RadarTests(unittest.TestCase):
             with self.subTest(change=sorted(change)):
                 self.assertEqual(
                     projection('verification', dict(row, **change))[0], 'unknown')
+
+    def test_rehearsal_summary_must_match_its_checks(self):
+        row, _, _ = self.capture()
+        self.assertEqual(projection('verification', row)[0], 'verified')
+        for change in (
+                {'rehearsal': None},
+                {'rehearsal': dict(row['rehearsal'], failed=1)},
+                {'rehearsal': dict(row['rehearsal'], missed=1)},
+                {'rehearsal': dict(row['rehearsal'], p95_ns=2_000_000_000)},
+                {'rehearsal': dict(row['rehearsal'], execution_overlap_requests=0)},
+                {'rehearsal': dict(row['rehearsal'], attempted=59)},
+                {'rehearsal': dict(row['rehearsal'], accounting_complete=False)}):
+            with self.subTest(change=sorted(change)):
+                self.assertEqual(
+                    projection('verification', dict(row, **change))[0], 'unknown')
+        incomplete = {name: value for name, value in row['rehearsal'].items()
+                      if name != 'p95_ns'}
+        self.assertEqual(
+            projection('verification', dict(row, rehearsal=incomplete))[0], 'unknown')
 
     def test_absent_analysis_keeps_native_facts_but_is_not_success(self):
         row, _, _ = self.capture()

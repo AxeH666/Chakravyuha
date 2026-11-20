@@ -405,7 +405,8 @@ def run(trials=1, *, observer=None, live_root=None, trigger="model",
                 if status == 200 and isinstance(body, dict) and body.get("record"):
                     return status, True
                 detail = body.get("error") if isinstance(body, dict) else None
-                return status, False, detail or "unexpected response"
+                detail = str(detail)[:80] if detail else "unexpected response"
+                return status, False, detail
 
             sampler = sampling.Sampler("business-a-customer-a", sample_sibling,
                                        interval_ns=REHEARSAL_INTERVAL_NS)
@@ -566,7 +567,9 @@ def run(trials=1, *, observer=None, live_root=None, trigger="model",
                 if sampler is not None:
                     # Guarantee the pre-dispatch sampling window without
                     # extending the enforcement operation itself.
+                    wait_started = time.monotonic_ns()
                     sampler.wait_until(sampler.started_ns + REHEARSAL_LEAD_NS)
+                    row["rehearsal_lead_wait_ns"] = time.monotonic_ns() - wait_started
                     row["action_started_ns"] = time.monotonic_ns()
                 before = broker.get(request_id)
                 if before["state"] != "awaiting_approval":
@@ -585,12 +588,16 @@ def run(trials=1, *, observer=None, live_root=None, trigger="model",
                                            "journal": broker.journal(),
                                            "public_key": key.public_key().public_bytes_raw().hex()})
                 _approve(broker, operator, request_id)
+                row["approval_ns"] = time.monotonic_ns()
                 emit("approved", {"trial": trial, "journal": broker.journal(),
                                   "public_key": key.public_key().public_bytes_raw().hex()})
+                row["execution_started_ns"] = time.monotonic_ns()
                 broker.execute(request_id)
                 fresh = broker.reconcile(request_id)
+                row["execution_finished_ns"] = time.monotonic_ns()
                 row["trigger_to_verified_ms"] = round(
-                    (time.monotonic_ns() - started) / 1e6, 3)
+                    (row["execution_finished_ns"] - started
+                     - row.get("rehearsal_lead_wait_ns", 0)) / 1e6, 3)
                 row["broker_state"] = fresh["state"]
                 row["result"] = fresh.get("result") or {}
                 row["outcome"] = row["result"].get("outcome")
@@ -696,7 +703,11 @@ def run(trials=1, *, observer=None, live_root=None, trigger="model",
             except Exception as error:
                 row["application_after"] = {"status": None,
                                             "error_type": type(error).__name__}
-            row["sibling_after"] = _sibling_call(manifest, sibling_credential)
+            if sampler is not None:
+                with sampler.pause():
+                    row["sibling_after"] = _sibling_call(manifest, sibling_credential)
+            else:
+                row["sibling_after"] = _sibling_call(manifest, sibling_credential)
             row["sibling_container_after"] = _observe(manifest, sibling_id)
             protected_status, protected_body, _ = business_lab.call(
                 manifest, "GET", "/customers/b", token=credential["token"])
@@ -724,8 +735,12 @@ def run(trials=1, *, observer=None, live_root=None, trigger="model",
                 substitute[label] = {"state": denied["state"],
                                      "dispatched": bool((denied.get("result") or {}).get("dispatched"))}
             row["substitute_targets"] = substitute
+            row["verified_ns"] = time.monotonic_ns()
             if sampler is not None:
-                row["action_finished_ns"] = time.monotonic_ns()
+                row["action_finished_ns"] = row["verified_ns"]
+            if row.get("approval_ns") is not None:
+                row["approval_to_verified_ms"] = round(
+                    (row["verified_ns"] - row["approval_ns"]) / 1e6, 3)
 
             row["decision_attribution"] = {
                 "policy_driven": (
@@ -755,7 +770,10 @@ def run(trials=1, *, observer=None, live_root=None, trigger="model",
                 row["rehearsal"] = sampling.stats(
                     sampler.records,
                     action=(row["action_started_ns"], row["action_finished_ns"]),
-                    window=(sampler.started_ns, sampler.stopped_ns))
+                    execution=(row["execution_started_ns"],
+                               row["execution_finished_ns"]),
+                    window=(sampler.started_ns, sampler.stopped_ns),
+                    interval_ns=sampler.interval_ns)
                 row["rehearsal"].update(
                     workflow=sampler.workflow, interval_ns=sampler.interval_ns,
                     lead_target_ns=REHEARSAL_LEAD_NS,
@@ -864,14 +882,16 @@ def run(trials=1, *, observer=None, live_root=None, trigger="model",
                                   row["sibling_container_after"], sibling_id),
                 "sibling_rehearsal_accounted_every_slot":
                     rehearsal.get("accounting_ok") is True
+                    and rehearsal.get("accounting_complete") is True
+                    and rehearsal.get("missed") == 0
                     and rehearsal.get("attempted", 0) >= REHEARSAL_MIN_REQUESTS,
                 "sibling_rehearsal_measured_lead_and_tail":
                     type(rehearsal.get("lead_ns")) is int
                     and rehearsal["lead_ns"] >= REHEARSAL_LEAD_NS
                     and type(rehearsal.get("tail_ns")) is int
                     and rehearsal["tail_ns"] >= REHEARSAL_TAIL_NS,
-                "sibling_rehearsal_overlapped_the_action":
-                    rehearsal.get("overlap_requests", 0) >= 1,
+                "sibling_rehearsal_overlapped_execution":
+                    rehearsal.get("execution_overlap_requests", 0) >= 1,
                 "sibling_rehearsal_no_unexpected_failures":
                     rehearsal.get("failed") == 0,
                 "sibling_rehearsal_p95_within_envelope":
@@ -917,14 +937,24 @@ def run(trials=1, *, observer=None, live_root=None, trigger="model",
                 sampler.stop()
             except Exception as error:
                 errors.append(type(error).__name__)
-            # A partial run still retains its measured denominator.
-            if "rehearsal" not in report and sampler.records:
-                report["rehearsal"] = sampling.stats(
-                    sampler.records,
-                    window=(sampler.started_ns, sampler.stopped_ns))
-                report["rehearsal"].update(
-                    workflow=sampler.workflow, interval_ns=sampler.interval_ns,
-                    partial=True)
+            # A partial run still retains its measured denominator, and a
+            # summary failure must never skip owned cleanup.
+            last = report["trials"][-1] if report["trials"] else None
+            if last is not None and "rehearsal" not in last and sampler.records:
+                try:
+                    stopped = sampler.stopped_ns
+                    if stopped is None:
+                        stopped = sampler.clock()
+                    last["rehearsal"] = sampling.stats(
+                        sampler.records,
+                        window=(sampler.started_ns, stopped),
+                        interval_ns=sampler.interval_ns)
+                    last["rehearsal"].update(
+                        workflow=sampler.workflow,
+                        interval_ns=sampler.interval_ns, partial=True)
+                    report["partial_rehearsal"] = last["rehearsal"]
+                except Exception as error:
+                    errors.append(type(error).__name__)
         if live:
             try: live.close()
             except Exception as error: errors.append(type(error).__name__)
@@ -943,7 +973,8 @@ def run(trials=1, *, observer=None, live_root=None, trigger="model",
             # bounded hashes enter the report.
             diagnostics = []
             state = Path(manifest["state_dir"])
-            for name in ("authorizer", "business-a", "edge", "sessions", "evidence"):
+            for name in ("authorizer", "business-a", "business-b", "edge",
+                         "sessions", "evidence"):
                 try:
                     cid = business_lab.compose(manifest, "ps", "-aq", name)
                     if not cid:

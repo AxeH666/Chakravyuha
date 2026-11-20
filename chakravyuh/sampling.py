@@ -13,6 +13,7 @@ so a failed sample is retained rather than replaced.
 import math
 import threading
 import time
+from contextlib import contextmanager
 
 INTERVAL_NS = 1_000_000_000
 MAX_SLOTS = 10_000
@@ -20,6 +21,8 @@ MAX_SLOTS = 10_000
 
 def nearest_rank(values, percentile):
     """Nearest-rank percentile; no interpolation and no dropped samples."""
+    if not 0 < percentile <= 1:
+        raise ValueError("percentile must be in (0, 1]")
     if not values:
         return None
     ordered = sorted(values)
@@ -44,6 +47,7 @@ class Sampler:
         self.started_ns = None
         self.stopped_ns = None
         self._lock = threading.RLock()
+        self._call_lock = threading.Lock()
         self._stop = threading.Event()
         self._thread = None
 
@@ -51,6 +55,8 @@ class Sampler:
         with self._lock:
             if self._thread is not None:
                 raise ValueError("sampler already started")
+            if self.stopped_ns is not None:
+                raise ValueError("sampler already stopped")
             self.started_ns = self.clock()
             self._thread = threading.Thread(
                 target=self._run, name="sampler-" + self.workflow, daemon=True)
@@ -70,6 +76,12 @@ class Sampler:
             self.stopped_ns = self.clock()
             self._thread = None
         return self
+
+    @contextmanager
+    def pause(self):
+        """Hold the workflow gate so no scheduled call is in flight."""
+        with self._call_lock:
+            yield
 
     def wait_until(self, target_ns):
         """Block the caller until the monotonic deadline; never shortens it."""
@@ -105,7 +117,8 @@ class Sampler:
             started = self.clock()
             status, ok, error = None, False, None
             try:
-                result = self.call()
+                with self._call_lock:
+                    result = self.call()
                 if isinstance(result, tuple) and len(result) == 2:
                     status, ok = result
                 elif isinstance(result, tuple) and len(result) == 3:
@@ -123,25 +136,27 @@ class Sampler:
             next_slot += self.interval_ns
 
 
-def stats(records, *, action=None, window=None):
-    """Summarize slot accounting, latency and action overlap."""
+def _overlap(attempted, start, end):
+    slots, total = [], 0
+    for row in attempted:
+        first, last = row.get("started_ns"), row.get("finished_ns")
+        if first is None or last is None:
+            continue
+        left, right = max(first, start), min(last, end)
+        if right > left:
+            slots.append(row["slot"])
+            total += right - left
+    return slots, total
+
+
+def stats(records, *, action=None, execution=None, window=None,
+          interval_ns=None):
+    """Summarize slot accounting, latency, action and execution overlap."""
     attempted = [row for row in records if row.get("missed") is None]
     missed = [row for row in records if row.get("missed") is not None]
     failed = [row for row in attempted if row.get("ok") is not True]
     latencies = [row["elapsed_ns"] for row in attempted
                  if type(row.get("elapsed_ns")) is int]
-    overlap = []
-    overlap_ns = 0
-    if action:
-        start, end = action
-        for row in attempted:
-            first, last = row.get("started_ns"), row.get("finished_ns")
-            if first is None or last is None:
-                continue
-            left, right = max(first, start), min(last, end)
-            if right >= left:
-                overlap.append(row["slot"])
-                overlap_ns += right - left
     scheduled = [row["scheduled_ns"] for row in records
                  if type(row.get("scheduled_ns")) is int]
     summary = {
@@ -151,28 +166,51 @@ def stats(records, *, action=None, window=None):
         "failed": len(failed),
         "succeeded": len(attempted) - len(failed),
         "failure_statuses": sorted({row.get("status") for row in failed
-                                    if row.get("status") is not None}),
+                                    if row.get("status") is not None},
+                                   key=str),
         "failures": [dict(slot=row.get("slot"),
                           scheduled_ns=row.get("scheduled_ns"),
                           status=row.get("status"), error=row.get("error"),
                           elapsed_ns=row.get("elapsed_ns")) for row in failed],
-        "missed_reasons": sorted({row.get("missed") for row in missed}),
+        "missed_reasons": sorted({row.get("missed") for row in missed},
+                                 key=str),
         "missed_slots": [dict(slot=row.get("slot"),
                               scheduled_ns=row.get("scheduled_ns"),
                               reason=row.get("missed")) for row in missed],
         "latency_ns": latencies,
         "p95_ns": nearest_rank(latencies, 0.95),
         "max_ns": max(latencies) if latencies else None,
-        "overlap_requests": len(overlap),
-        "overlap_slots": overlap,
-        "overlap_ns": overlap_ns,
         "accounting_ok": len(attempted) + len(missed) == len(records),
         "first_scheduled_ns": min(scheduled) if scheduled else None,
         "last_scheduled_ns": max(scheduled) if scheduled else None,
     }
+    if action:
+        slots, total = _overlap(attempted, action[0], action[1])
+        summary.update(overlap_slots=slots, overlap_requests=len(slots),
+                       overlap_ns=total)
+    if execution:
+        slots, total = _overlap(attempted, execution[0], execution[1])
+        summary.update(execution_overlap_slots=slots,
+                       execution_overlap_requests=len(slots),
+                       execution_overlap_ns=total)
     if window:
         started, stopped = window
-        summary["window_ns"] = stopped - started if started is not None else None
+        summary["window_ns"] = (stopped - started
+                                if started is not None and stopped is not None
+                                else None)
+        if (interval_ns and started is not None and stopped is not None
+                and stopped >= started):
+            summary["expected_slots"] = (stopped - started) // interval_ns + 1
+            # The stop can fall between two slots, so one boundary slot may
+            # legitimately be absent; an interior gap is always a dropped record.
+            recorded = sorted(row["slot"] for row in records
+                              if type(row.get("slot")) is int)
+            summary["accounting_complete"] = (
+                recorded == list(range(len(recorded)))
+                and len(recorded) >= summary["expected_slots"] - 1)
+    if "accounting_complete" not in summary:
+        summary["expected_slots"] = None
+        summary["accounting_complete"] = summary["accounting_ok"]
     if action:
         first = window[0] if window else summary["first_scheduled_ns"]
         last = window[1] if window else summary["last_scheduled_ns"]
@@ -202,10 +240,11 @@ def pressure_stats(operations, *, expected=None):
     return {
         "attempts": len(operations),
         "scenarios": sorted({row.get("scenario") for row in operations
-                             if row.get("scenario") is not None}),
+                             if row.get("scenario") is not None}, key=str),
         "unexpected_effects": unexpected,
         "expected_limit_effects": sum(
-            1 for row in operations if row.get("status") == 503),
+            1 for row in operations if row.get("scenario") == "lock-cancellation"
+            and row.get("status") == 503),
         "latency_ms": latencies,
         "p95_ms": nearest_rank(latencies, 0.95),
         "max_ms": max(latencies) if latencies else None,

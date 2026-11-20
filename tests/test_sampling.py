@@ -59,6 +59,35 @@ class StatsTests(unittest.TestCase):
         self.assertIsNone(summary["p95_ns"])
         self.assertIsNone(summary["max_ns"])
 
+    def test_expected_slots_and_contiguity_detect_dropped_records(self):
+        records = [dict(slot=i, scheduled_ns=i * 1_000_000,
+                        started_ns=i * 1_000_000,
+                        finished_ns=i * 1_000_000 + 10, elapsed_ns=10,
+                        status=200, ok=True, missed=None) for i in range(5)]
+        summary = stats(records, window=(0, 4_000_000), interval_ns=1_000_000)
+        self.assertEqual(summary["expected_slots"], 5)
+        self.assertTrue(summary["accounting_complete"])
+        dropped = stats(records[:3], window=(0, 4_000_000),
+                        interval_ns=1_000_000)
+        self.assertFalse(dropped["accounting_complete"])
+        gap = stats([records[0], records[2], records[3], records[4]],
+                    window=(0, 4_000_000), interval_ns=1_000_000)
+        self.assertFalse(gap["accounting_complete"])
+
+    def test_window_without_stop_does_not_crash(self):
+        summary = stats([dict(slot=0, scheduled_ns=0, started_ns=0,
+                              finished_ns=1, elapsed_ns=1, status=200,
+                              ok=True, missed=None)],
+                        window=(0, None), interval_ns=1_000_000)
+        self.assertIsNone(summary["window_ns"])
+        self.assertIsNone(summary["expected_slots"])
+        self.assertTrue(summary["accounting_complete"])
+
+    def test_nearest_rank_rejects_an_invalid_percentile(self):
+        for value in (0, -0.1, 1.1):
+            with self.assertRaises(ValueError):
+                nearest_rank([1], value)
+
     def test_pressure_stats_keep_the_limit_actor_separate(self):
         operations = [
             dict(scenario="wrong-peer", status=403, elapsed_ms=2.0),
@@ -75,6 +104,10 @@ class StatsTests(unittest.TestCase):
                                     elapsed_ms=9.0)]
         self.assertEqual(pressure_stats(broken)["unexpected_effects"],
                          ["lock-cancellation"])
+        unexpected_timeout = [dict(scenario="wrong-peer", status=503,
+                                   elapsed_ms=1.0)]
+        self.assertEqual(
+            pressure_stats(unexpected_timeout)["expected_limit_effects"], 0)
 
 
 class SamplerTests(unittest.TestCase):

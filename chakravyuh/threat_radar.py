@@ -66,7 +66,7 @@ VERIFICATION_CORE_CHECKS = frozenset({
     'sibling_guard_not_stopped',
     'sibling_rehearsal_accounted_every_slot',
     'sibling_rehearsal_measured_lead_and_tail',
-    'sibling_rehearsal_overlapped_the_action',
+    'sibling_rehearsal_overlapped_execution',
     'sibling_rehearsal_no_unexpected_failures',
     'sibling_rehearsal_p95_within_envelope',
 })
@@ -203,6 +203,43 @@ def _journal_binding(row, entries):
                    action=executing.get('action'), generation=executing.get('epoch'),
                    terminal_entries=states.count('verified'))
     return reasons, binding
+
+
+def _rehearsal_reasons(rehearsal, checks):
+    """The five rehearsal booleans must agree with the measured summary."""
+    if not isinstance(rehearsal, dict):
+        return ['bounded rehearsal summary missing']
+    required = ('attempted', 'missed', 'failed', 'p95_ns', 'lead_ns', 'tail_ns',
+                'execution_overlap_requests', 'accounting_ok',
+                'accounting_complete', 'min_requests', 'max_p95_ns',
+                'lead_target_ns', 'tail_target_ns')
+    missing = [name for name in required if name not in rehearsal]
+    if missing:
+        return ['bounded rehearsal summary incomplete: ' + ','.join(sorted(missing))]
+    reasons = []
+    expected = {
+        'sibling_rehearsal_accounted_every_slot':
+            rehearsal.get('accounting_ok') is True
+            and rehearsal.get('accounting_complete') is True
+            and rehearsal.get('missed') == 0
+            and rehearsal.get('attempted', 0) >= rehearsal.get('min_requests', 0),
+        'sibling_rehearsal_measured_lead_and_tail':
+            type(rehearsal.get('lead_ns')) is int
+            and rehearsal['lead_ns'] >= rehearsal.get('lead_target_ns', 0)
+            and type(rehearsal.get('tail_ns')) is int
+            and rehearsal['tail_ns'] >= rehearsal.get('tail_target_ns', 0),
+        'sibling_rehearsal_overlapped_execution':
+            rehearsal.get('execution_overlap_requests', 0) >= 1,
+        'sibling_rehearsal_no_unexpected_failures':
+            rehearsal.get('failed') == 0,
+        'sibling_rehearsal_p95_within_envelope':
+            type(rehearsal.get('p95_ns')) is int
+            and rehearsal['p95_ns'] <= rehearsal.get('max_p95_ns', 0),
+    }
+    for name, holds in expected.items():
+        if checks.get(name) is not holds:
+            reasons.append('rehearsal check disagrees with the measured summary: ' + name)
+    return reasons
 
 
 def live_analysis_verified(analysis):
@@ -342,6 +379,8 @@ def projection(stage, row):
         if failed: reasons.append('failed checks: ' + ','.join(failed))
         if row.get('verification_contract') != VERIFICATION_CONTRACT_VERSION:
             reasons.append('capture predates verification contract v1')
+        if row.get('verification_contract') == VERIFICATION_CONTRACT_VERSION:
+            reasons.extend(_rehearsal_reasons(row.get('rehearsal'), checks or {}))
         entries = row.get('journal')
         if isinstance(entries, list) and entries:
             key = Ed25519PublicKey.from_public_bytes(bytes.fromhex(row['public_key']))
