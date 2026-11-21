@@ -2693,3 +2693,29 @@ final; the failure path remains unit-tested.
 not independent custody, off-machine backup or standard-Linux behavior.
 Runtime DRONA remained offline; G14/G16, the frozen cohort, recording and
 release remain separate and incomplete.
+
+## Post-Package-6 remediation — component 4 continuity limits — 21 November 2026
+
+**Component result.** A real local TLS reproduction shows the historical
+one-second idle did not preserve a connection across a 1.2 s gap above the
+one-second idle, while the current five-second bounded setting preserves it
+across the 1.05 s sampling cadence. Four native
+candidate runs at `88c04dc` (two policy, two model) retained every scheduled
+slot: 80–82 attempted per run, zero failed or missed, nearest-rank p95
+83.14–92.67 ms, 15–17 actual execution overlaps and zero owned resources after
+cleanup. Full suite: 1,059 tests, 0 failures.
+
+**Retained 503 history.** The four Package 2 503 cohorts and the Package 4
+transient remain retained with their original hashes. They are not erased or
+converted into clean samples. No 503 occurred in this four-run series.
+
+**Envelope bound.** Four candidate runs on one WSL2/Docker Desktop host, one
+fixture set and one source are characterization, not the owner-frozen
+acceptance cohort. The local TLS check cannot reproduce every Envoy/proxy
+behavior. A recurring unexplained ordinary failure still blocks the frozen
+envelope; longer required candidate runs must retain every slot and failure.
+
+**Scope.** Connection liveness only; TLS verification, admission, budgets,
+deadlines and authorization are unchanged. G14/G16 remain failed and separate.
+Standard-Linux qualification, independent custody, the frozen cohort,
+recording and release remain separate and incomplete.

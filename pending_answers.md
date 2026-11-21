@@ -886,3 +886,19 @@ full-suite tests, 0 failures**. This authorizes ordinary merge/cleanup for the
 remaining remediation PRs after independent PASS and merge-readiness checks. It
 does not convert any failed/untested gate into a pass, and the public release
 still requires an explicit distributable review.
+
+## 21 November 2026 — Post-Package-6 remediation component 4
+
+**Component:** legitimate-workflow continuity (AUD-05, REL-01/04, ACC-04/06).
+Branch `feature/legitimate-workflow-continuity`, base `aff4eb6`.
+
+**Result:** source `88c04dc`; real local TLS test reproduces the old
+one-second close and confirms the five-second liveness setting; four native
+candidate runs PASS (policy 81/80 slots, model 81/82; zero failed/missed; p95
+83.14–92.67 ms; 15–17 execution overlaps; zero owned resources). Full suite
+1,059 tests, zero failures. Historical 503 cohorts retained; envelope not
+frozen; no 503 in this series.
+
+**Owner gate:** merge after independent review PASS. The frozen acceptance
+cohort, G14/G16, recording and release remain separate. This component does
+not claim a capacity or locked-overhead PASS.

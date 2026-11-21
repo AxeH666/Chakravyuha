@@ -2325,6 +2325,17 @@ exactly the sampling interval; the fixture's idle lifetime is now five seconds
 envelope remains **not owner-frozen** and these are characterization
 observations, not an acceptance cohort or a capacity claim.
 
+**Status at post-Package-6 component 4 (21 November 2026):** a real local TLS
+test at `88c04dc` reproduces the old one-second idle refusal to preserve a
+connection across the one-second cadence and confirms the current five-second
+setting does. Four native candidate runs (two policy, two model) retained
+80–82 slots each with zero failed/missed, p95 83.14–92.67 ms, 15–17 actual
+execution overlaps and zero owned resources; no 503 occurred in this series.
+The four historical 503 cohorts remain retained. The envelope is still **not
+owner-frozen**; longer required candidate runs must prove availability and a
+recurring unexplained failure still blocks the envelope. See
+`docs/evidence/legitimate-workflow-continuity.json`.
+
 **Demonstration impact:** **Yes until the bounded stable envelope is evidenced/dispositioned.** A low-load demonstration need not claim the locked latency PASS.
 
 **Production / full V1 impact:** **Yes**; G14/G16 remain failed.
