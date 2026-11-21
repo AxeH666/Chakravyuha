@@ -670,9 +670,12 @@ def run(trials=1, *, observer=None, live_root=None, trigger="model",
             else:
                 # ---- Phase D: DRONA recommendation only -------------------
                 analysis, provider_record = analyze()
+                # The signed advice event must precede the broker proposal it
+                # informs; emit it before request_actions creates any request.
+                row["requests"] = []
+                emit("analysis", dict(row, observations=observations,
+                                      foothold_key=observation_key.public_key().public_bytes_raw().hex()))
                 if live and not provider_record["live_analysis_verified"]:
-                    row["requests"] = []
-                    emit("analysis", dict(row, observations=observations, foothold_key=observation_key.public_key().public_bytes_raw().hex()))
                     raise runtime.RuntimeFailure("live provider analysis or receipt unverified; no action dispatched")
                 requests = request_actions(analysis, broker)
                 for request in requests:
@@ -680,8 +683,6 @@ def run(trials=1, *, observer=None, live_root=None, trigger="model",
                         request["intent"] = broker.describe(request["request_id"])["intent"]
                 selected = exhibition_live.select_action(requests)
                 row["requests"] = requests
-                emit("analysis", dict(row, observations=observations,
-                                      foothold_key=observation_key.public_key().public_bytes_raw().hex()))
                 if selected is None:
                     raise runtime.RuntimeFailure("no actionable broker request was produced; recommendation retained")
                 # ---- Phase E: broker validation, approval, containment ----
