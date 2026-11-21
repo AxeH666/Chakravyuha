@@ -1,0 +1,53 @@
+{
+  "schema": "chakravyuh-post-package-6-component-3-evidence-v1",
+  "component": "owned fixture lifecycle and attempt ledger",
+  "issue_ids": ["OPS-01", "QA-ATT-01", "ACC-02", "ACC-09"],
+  "base_main": "2cf5c544c64465c3b71f6f18a07487bdc8264cc6",
+  "tested_source": "0655e0fc46efdba1c32f73e7f7904c7a742710ff",
+  "source_commits": ["39acb81", "0655e0f"],
+  "source_dirty": false,
+  "product_acceptance": "INCOMPLETE",
+  "runtime_drona": "OFFLINE_FIXTURE_ZERO_PROVIDER_CALLS",
+  "test_results": {
+    "full_suite": {"tests": 1054, "failures": 0, "command": ".venv/bin/python -m unittest discover -s tests -v"},
+    "ledger_tests": {"tests": 5, "failures": 0, "module": "tests.test_attempts"}
+  },
+  "native_success": {
+    "attempt_id": "f7f5eeb2169a433898b82666c0eadb39",
+    "source_revision": "0655e0f",
+    "engine": "28.4.0",
+    "lease": "chakravyuh-tp-9e841d28",
+    "component_result": "PASS",
+    "listeners": ["world-ingress unix socket (owner-local path)"],
+    "inventory_phases": [
+      {"phase": "ready", "containers": 17, "networks": 2},
+      {"phase": "running", "containers": 17, "networks": 2},
+      {"phase": "final", "containers": 0, "networks": 0}
+    ],
+    "cleanup_status": "complete",
+    "error_type": null,
+    "private_report_sha256": "c322bb581d96e44e779dd0f38e9e704ec3d55bcc37557ddc428cab87b35d7d09",
+    "private_view_sha256": "db53ee659b6f1c8db76e473df24a108a6452dd9cf5511ba80a0b088319bc43e9",
+    "private_ledger_sha256": "5adac8f682b7accb25ce906434b6eda29aecff1d6596c66a2aac1f746874fd80"
+  },
+  "failure_paths": [
+    {"path": "preflight/startup failure", "evidence": "tests.test_threat_radar.RadarTests.test_failed_observer_cannot_suppress_native_failure_report asserts attempt_id and attempt_ledger_recorded on a FAIL report", "status": "PASS"},
+    {"path": "interruption", "evidence": "tests.test_attempts.AttemptLedgerTests.test_interruption_still_writes_attempt_ledger raises KeyboardInterrupt from preflight and finds a finished ledger with cleanup complete and unavailable inventory", "status": "PASS"},
+    {"path": "inventory unavailable", "evidence": "tests.test_attempts.AttemptLedgerTests.test_unavailable_inventory_is_recorded_without_raising records inventory_status=unavailable without raising", "status": "PASS"},
+    {"path": "uncertain cleanup", "evidence": "tests.test_attempts.AttemptLedgerTests.test_finish_retains_cleanup_uncertainty_even_without_inventory records cleanup_status=uncertain", "status": "PASS"}
+  ],
+  "retained_package4_attempts": {
+    "source_record": "docs/evidence/chakraview-real-state.json",
+    "ledger": "docs/evidence/chakraview-retained-attempt-ledger.json",
+    "count": 15,
+    "ids": "PR4-ATT-01 through PR4-ATT-15",
+    "known": "source class, fixture class and failure class from the retained record",
+    "unknown": "individual root cause where the PR105 handoff did not assign one"
+  },
+  "retained_limitations": [
+    "The historical PR4 attempt IDs map to the reported PR105 source and fixture classes; the exact per-attempt development head and individual root cause remain unknown where the handoff did not record them.",
+    "Startup failure and interruption are ledger-tested with local doubles, not a fresh native startup-failure or SIGINT trial on this component. A later native acceptance run must retain those paths in the same ledger.",
+    "The ledger proves ownership labels and clean final inventory; it does not establish independent custody or standard-Linux behavior.",
+    "Runtime DRONA remained offline with zero provider calls; G14/G16, the frozen cohort, recording and release remain separate gates."
+  ]
+}

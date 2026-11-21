@@ -2651,3 +2651,38 @@ matching-incident verified evidence restores the selected view. This remains
 provider analysis, G14/G16, standard-Linux qualification, independent custody,
 the frozen acceptance cohort, recording and public release remain separate and
 incomplete gates.
+
+## Post-Package-6 remediation — component 3 fixture lifecycle limits — 21 November 2026
+
+**Component result.** The private attempt ledger starts before preflight and
+records engine, lease, listeners and exact owned containers/networks during
+ready and running phases, then a final inventory after cleanup. Native policy
+`review_only` at `0655e0f` passed with 17 owned containers and 2 networks
+observed during the trial and 0/0 after cleanup; the report carries the
+attempt ID and `attempt_ledger_recorded`. Full suite: 1,054 tests, 0 failures.
+
+**Historical attempts.** The 15 PR4 browser attempts now map to stable
+`PR4-ATT-01..15` IDs in a separate evidence file. Source and fixture classes
+are from the retained record; the exact per-attempt development head and
+individual root cause remain **UNKNOWN** where the PR105 handoff did not assign
+them. They are not counted as 15 independent product defects.
+
+**Failure-path bound.** Preflight/startup failure and interruption are
+exercised with local doubles: the failure-report test asserts the attempt ID
+and ledger check, and the KeyboardInterrupt test finds a finished ledger with
+complete cleanup and unavailable inventory. A fresh native startup-failure and
+a SIGINT trial with real Docker resources are **NOT TESTED** for this
+component; they remain for the frozen acceptance/cleanup cohort. The ledger
+records unavailable inventory and uncertain cleanup explicitly; it does not
+turn either into a pass.
+
+**Pinned-artifact correction.** The first full-suite attempt at this component
+changed the pinned `chakraview-real-state.json` and failed the release-manifest
+hash. The historical file was restored byte-for-byte and the new mapping moved
+to `docs/evidence/chakraview-retained-attempt-ledger.json`; the pinned test and
+full suite then passed. The failed run is retained.
+
+**Scope.** The ledger establishes ownership labels and clean final inventory,
+not independent custody, off-machine backup or standard-Linux behavior.
+Runtime DRONA remained offline; G14/G16, the frozen cohort, recording and
+release remain separate and incomplete.

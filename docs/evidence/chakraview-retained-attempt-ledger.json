@@ -1,0 +1,224 @@
+{
+  "schema": "chakravyuh-retained-attempt-ledger-v1",
+  "source_record": "docs/evidence/chakraview-real-state.json",
+  "note": "These historical PR105 attempts predate the durable attempt ledger. Stable PR4-ATT IDs are assigned for tracking; source, fixture and failure class are taken from the retained records, while individual root causes remain unknown where the handoff did not assign them.",
+  "attempts": [
+    {
+      "attempt_id": "PR4-ATT-01",
+      "run": "pr4-probe-final3.json",
+      "sha256": "84414036a494beb0039db8fbe4ac71aa0e38ed0d8966fc0a895e0530a6d2d9a2",
+      "source_revision": "a9d4191",
+      "source_uncertainty": "exact per-attempt development head not recorded; this is the reported PR105 test source",
+      "fixture": "policy-review_only",
+      "failure_class": "fresh-view",
+      "failed_checks": [
+        "fresh_view_does_not_assert_unrecorded_facts"
+      ],
+      "last_error": "ValueError: fresh_view_does_not_assert_unrecorded_facts",
+      "root_cause": "unknown; individual disposition not assigned in the PR105 handoff",
+      "disposition": "retained; final PR105 policy/model run passed; not counted as an independent product defect"
+    },
+    {
+      "attempt_id": "PR4-ATT-02",
+      "run": "pr4-probe-final4.json",
+      "sha256": "5b2f60e5cccccc51a942355ecd89bb6a85696e2b2d4cb697a7ac59c797ae7db5",
+      "source_revision": "a9d4191",
+      "source_uncertainty": "exact per-attempt development head not recorded; this is the reported PR105 test source",
+      "fixture": "policy-review_only",
+      "failure_class": "escaped-proof",
+      "failed_checks": [
+        "untrusted_proof_text_is_escaped"
+      ],
+      "last_error": "ValueError: untrusted_proof_text_is_escaped",
+      "root_cause": "unknown; individual disposition not assigned in the PR105 handoff",
+      "disposition": "retained; final PR105 policy/model run passed; not counted as an independent product defect"
+    },
+    {
+      "attempt_id": "PR4-ATT-03",
+      "run": "pr4-probe-final5.json",
+      "sha256": "c181696e8769740f343a2d19cd5cb64cd1ad2144019eeb8218bb9e4d544a8c2d",
+      "source_revision": "a9d4191",
+      "source_uncertainty": "exact per-attempt development head not recorded; this is the reported PR105 test source",
+      "fixture": "policy-review_only",
+      "failure_class": "native-checkpoint/source-dirtiness/503",
+      "failed_checks": [
+        "native_checkpoint_all_checks_pass"
+      ],
+      "last_error": "ValueError: native_checkpoint_all_checks_pass",
+      "root_cause": "unknown; individual disposition not assigned in the PR105 handoff",
+      "disposition": "retained; final PR105 policy/model run passed; not counted as an independent product defect"
+    },
+    {
+      "attempt_id": "PR4-ATT-04",
+      "run": "pr4-probe-model.json",
+      "sha256": "746ced0f85348c95f518112cb8f12e8b5374ec7c7ffc68176e3bc67408a41f00",
+      "source_revision": "0f2ab8a",
+      "source_uncertainty": "exact per-attempt development head not recorded; this is the reported PR105 model test source",
+      "fixture": "model-containment",
+      "failure_class": "native-checkpoint/source-dirtiness/503",
+      "failed_checks": [
+        "native_checkpoint_all_checks_pass"
+      ],
+      "last_error": "ValueError: native_checkpoint_all_checks_pass",
+      "root_cause": "unknown; individual disposition not assigned in the PR105 handoff",
+      "disposition": "retained; final PR105 policy/model run passed; not counted as an independent product defect"
+    },
+    {
+      "attempt_id": "PR4-ATT-05",
+      "run": "pr4-probe.json",
+      "sha256": "f19110194e5720c792dc759caadf12af195274120ae618cc2f04bc07ad9b99ad",
+      "source_revision": "a9d4191",
+      "source_uncertainty": "exact per-attempt development head not recorded; this is the reported PR105 test source",
+      "fixture": "policy-review_only",
+      "failure_class": "native-checkpoint/source-dirtiness/503",
+      "failed_checks": [
+        "native_checkpoint_all_checks_pass"
+      ],
+      "last_error": "ValueError: native_checkpoint_all_checks_pass",
+      "root_cause": "unknown; individual disposition not assigned in the PR105 handoff",
+      "disposition": "retained; final PR105 policy/model run passed; not counted as an independent product defect"
+    },
+    {
+      "attempt_id": "PR4-ATT-06",
+      "run": "pr4-probe10.json",
+      "sha256": "417ca55ca69347f2a4989b02f9e81ff340195187f5ebbb30e450bfbdfcb109b4",
+      "source_revision": "a9d4191",
+      "source_uncertainty": "exact per-attempt development head not recorded; this is the reported PR105 test source",
+      "fixture": "policy-review_only",
+      "failure_class": "freshness",
+      "failed_checks": [
+        "freshness_expires_mid_run"
+      ],
+      "last_error": "ValueError: freshness_expires_mid_run",
+      "root_cause": "unknown; individual disposition not assigned in the PR105 handoff",
+      "disposition": "retained; final PR105 policy/model run passed; not counted as an independent product defect"
+    },
+    {
+      "attempt_id": "PR4-ATT-07",
+      "run": "pr4-probe11.json",
+      "sha256": "1bdcda36b164f299446ed04081ab968e6229725bfe5a8224c686c0785c8b6484",
+      "source_revision": "a9d4191",
+      "source_uncertainty": "exact per-attempt development head not recorded; this is the reported PR105 test source",
+      "fixture": "policy-review_only",
+      "failure_class": "freshness",
+      "failed_checks": [
+        "freshness_expires_mid_run"
+      ],
+      "last_error": "ValueError: freshness_expires_mid_run",
+      "root_cause": "unknown; individual disposition not assigned in the PR105 handoff",
+      "disposition": "retained; final PR105 policy/model run passed; not counted as an independent product defect"
+    },
+    {
+      "attempt_id": "PR4-ATT-08",
+      "run": "pr4-probe2.json",
+      "sha256": "54719f76c261f3ed319e601246c0f7cba2bc4f84c41fe1389efff3d2f12ad6a5",
+      "source_revision": "a9d4191",
+      "source_uncertainty": "exact per-attempt development head not recorded; this is the reported PR105 test source",
+      "fixture": "policy-review_only",
+      "failure_class": "freshness",
+      "failed_checks": [
+        "freshness_expires_mid_run"
+      ],
+      "last_error": "ValueError: freshness_expires_mid_run",
+      "root_cause": "unknown; individual disposition not assigned in the PR105 handoff",
+      "disposition": "retained; final PR105 policy/model run passed; not counted as an independent product defect"
+    },
+    {
+      "attempt_id": "PR4-ATT-09",
+      "run": "pr4-probe3.json",
+      "sha256": "bbf1bbe6bafa5f89f144cb5e08bb6398ac9f97ed2caa3c5c4c68d0ef3707a97b",
+      "source_revision": "a9d4191",
+      "source_uncertainty": "exact per-attempt development head not recorded; this is the reported PR105 test source",
+      "fixture": "policy-review_only",
+      "failure_class": "tamper",
+      "failed_checks": [
+        "tamper_clears_success_and_markers"
+      ],
+      "last_error": "ValueError: tamper_clears_success_and_markers",
+      "root_cause": "unknown; individual disposition not assigned in the PR105 handoff",
+      "disposition": "retained; final PR105 policy/model run passed; not counted as an independent product defect"
+    },
+    {
+      "attempt_id": "PR4-ATT-10",
+      "run": "pr4-probe4.json",
+      "sha256": "9a4795e1c8babe843caf95c88dbc313dfd16ea854ac666c19b27c7e21fad1d45",
+      "source_revision": "a9d4191",
+      "source_uncertainty": "exact per-attempt development head not recorded; this is the reported PR105 test source",
+      "fixture": "policy-review_only",
+      "failure_class": "tamper",
+      "failed_checks": [
+        "tamper_clears_success_and_markers"
+      ],
+      "last_error": "ValueError: tamper_clears_success_and_markers",
+      "root_cause": "unknown; individual disposition not assigned in the PR105 handoff",
+      "disposition": "retained; final PR105 policy/model run passed; not counted as an independent product defect"
+    },
+    {
+      "attempt_id": "PR4-ATT-11",
+      "run": "pr4-probe5.json",
+      "sha256": "61b227e0a94f42862763979523c588868a8cd1232507d36b6e3ec9e0c54806bb",
+      "source_revision": "a9d4191",
+      "source_uncertainty": "exact per-attempt development head not recorded; this is the reported PR105 test source",
+      "fixture": "policy-review_only",
+      "failure_class": "cleared-ring-traceback",
+      "failed_checks": [],
+      "last_error": "       - unexpected value \"3\"",
+      "root_cause": "unknown; individual disposition not assigned in the PR105 handoff",
+      "disposition": "retained; final PR105 policy/model run passed; not counted as an independent product defect"
+    },
+    {
+      "attempt_id": "PR4-ATT-12",
+      "run": "pr4-probe6.json",
+      "sha256": "f866d12c5bf4740c0e80802f327d759e30d0476a24bd4eacd330ad81f65fc0be",
+      "source_revision": "a9d4191",
+      "source_uncertainty": "exact per-attempt development head not recorded; this is the reported PR105 test source",
+      "fixture": "policy-review_only",
+      "failure_class": "cleared-ring-traceback",
+      "failed_checks": [],
+      "last_error": "       - unexpected value \"3\"",
+      "root_cause": "unknown; individual disposition not assigned in the PR105 handoff",
+      "disposition": "retained; final PR105 policy/model run passed; not counted as an independent product defect"
+    },
+    {
+      "attempt_id": "PR4-ATT-13",
+      "run": "pr4-probe7.json",
+      "sha256": "a13a8acc9d6da47d633972b4d4077594cc3bfc4bc6e1b31676e43883d26474de",
+      "source_revision": "a9d4191",
+      "source_uncertainty": "exact per-attempt development head not recorded; this is the reported PR105 test source",
+      "fixture": "policy-review_only",
+      "failure_class": "cleared-ring-traceback",
+      "failed_checks": [],
+      "last_error": "       - unexpected value \"3\"",
+      "root_cause": "unknown; individual disposition not assigned in the PR105 handoff",
+      "disposition": "retained; final PR105 policy/model run passed; not counted as an independent product defect"
+    },
+    {
+      "attempt_id": "PR4-ATT-14",
+      "run": "pr4-probe8.json",
+      "sha256": "64651751a0648ad01a7eda9e2dfb21008e2169d30df2f15d76a77733680c4124",
+      "source_revision": "a9d4191",
+      "source_uncertainty": "exact per-attempt development head not recorded; this is the reported PR105 test source",
+      "fixture": "policy-review_only",
+      "failure_class": "navigation",
+      "failed_checks": [],
+      "last_error": "  - navigating to \"https://localhost:35391/#seven-layer\", waiting until \"load\"",
+      "root_cause": "unknown; individual disposition not assigned in the PR105 handoff",
+      "disposition": "retained; final PR105 policy/model run passed; not counted as an independent product defect"
+    },
+    {
+      "attempt_id": "PR4-ATT-15",
+      "run": "pr4-probe9.json",
+      "sha256": "1c93416cdbdb60ef5d98e2c4b2a47c1e452a80135977b00e575eca21087b5cd8",
+      "source_revision": "a9d4191",
+      "source_uncertainty": "exact per-attempt development head not recorded; this is the reported PR105 test source",
+      "fixture": "policy-review_only",
+      "failure_class": "native-checkpoint/source-dirtiness/503",
+      "failed_checks": [
+        "native_checkpoint_all_checks_pass"
+      ],
+      "last_error": "ValueError: native_checkpoint_all_checks_pass",
+      "root_cause": "unknown; individual disposition not assigned in the PR105 handoff",
+      "disposition": "retained; final PR105 policy/model run passed; not counted as an independent product defect"
+    }
+  ]
+}

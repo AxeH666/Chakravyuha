@@ -857,3 +857,22 @@ verified at `bb03c2b` with **61 focused tests OK** and **1,049 full-suite
 tests, 0 failures**. Merge approval does not approve UI-RES-05 L*-04 fields,
 verified live-success recovery, the frozen acceptance cohort, recording,
 public release or any locked V1 gate.
+
+## 21 November 2026 — Post-Package-6 remediation component 3
+
+**Component:** owned fixture lifecycle and attempt ledger (OPS-01, QA-ATT-01,
+ACC-02/09). Branch `feature/fixture-attempt-ledger`, base `2cf5c54`.
+
+**Result:** source `0655e0f`; native policy success with attempt
+`f7f5eeb2…`, engine 28.4.0, 17 owned containers/2 networks during the run and
+0/0 after cleanup; generated failure/interruption paths ledger-tested.
+Full suite 1,054 tests, zero failures. The first full-suite run failed a pinned
+release-manifest hash after an evidence edit; the pinned file was restored
+byte-for-byte and the mapping moved to a separate file. The failed run is
+retained.
+
+**Remaining owner gate:** independent review of the exact pushed head, then
+explicit owner approval before merge. Native startup-failure and SIGINT paths,
+historical PR4 root causes, independent custody and standard-Linux remain
+deferred/NOT TESTED. Full V1, acceptance freeze, recording and release remain
+separate.
