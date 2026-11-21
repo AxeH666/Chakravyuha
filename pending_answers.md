@@ -877,3 +877,12 @@ explicit owner approval before merge. Native startup-failure and SIGINT paths,
 historical PR4 root causes, independent custody and standard-Linux remain
 deferred/NOT TESTED. Full V1, acceptance freeze, recording and release remain
 separate.
+
+**Owner answer (21 November 2026):** do not wait for per-PR merge permission;
+finish the remaining remediation. PR #110 merged as
+`bdcaee2d2df3036c935401f77f792ae98978eb83`; local and remote feature branches
+were deleted. Post-merge `main` at `bdcaee2`: 80 focused tests OK and **1,057
+full-suite tests, 0 failures**. This authorizes ordinary merge/cleanup for the
+remaining remediation PRs after independent PASS and merge-readiness checks. It
+does not convert any failed/untested gate into a pass, and the public release
+still requires an explicit distributable review.

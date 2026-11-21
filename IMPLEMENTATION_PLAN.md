@@ -3407,8 +3407,10 @@ Independent review is recorded separately after the final pushed head.
 
 **Status:** implementation complete; focused and full regression run; native
 success ledger and local failure/interruption paths verified at `f44e2db`;
-independent review requested at the final pushed head; merge awaits explicit
-owner approval. V1 acceptance and the frozen cohort remain INCOMPLETE.
+independent review PASS at `e3307a1`; owner-approved PR #110 merged as
+`bdcaee2` and the branch was deleted. Post-merge `main` at `bdcaee2`: 80
+focused tests OK and **1,057 full-suite tests, 0 failures**. V1 acceptance and
+the frozen cohort remain INCOMPLETE.
 
 Branch `feature/fixture-attempt-ledger`, base `main` at `2cf5c54`
 (post-PR-109 ledger). Source commits `39acb81`, `0655e0f`, `f44e2db`; the later
