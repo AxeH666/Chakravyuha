@@ -33,6 +33,13 @@ SUMMARY_SCHEMA = "release-summary-v1"
 DOMAIN = b"CHAKRAVYUH-RELEASE-MANIFEST-v1\0"
 SUMMARY_DOMAIN = b"CHAKRAVYUH-RELEASE-SUMMARY-v1\0"
 
+MANIFEST_FIELDS = frozenset({
+    "schema", "product", "product_acceptance", "source", "configuration",
+    "artifacts", "artifacts_required", "attempts", "attempts_required",
+    "chronology", "retained_failures", "recipe", "replay", "pins",
+    "fixtures", "limits",
+})
+
 KINDS = frozenset({"signed_native", "redacted_summary", "runner_observation",
                    "private_source"})
 SOURCES = frozenset({"primary_signed", "redacted_derivative",
@@ -66,6 +73,13 @@ def digest(value):
 def file_sha256(path):
     with Path(path).open("rb") as stream:
         return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def _bounded_file_sha256(path):
+    path = Path(path)
+    require(path.is_file() and not path.is_symlink(), "artifact must be a regular file")
+    require(path.stat().st_size <= MAX_BYTES, "artifact size")
+    return file_sha256(path)
 
 
 def require(condition, message):
@@ -153,6 +167,15 @@ def _validate_relative(path):
     require(not candidate.is_absolute(), "artifact path must be relative")
     require(".." not in candidate.parts and "." not in candidate.parts,
             "artifact path must not contain dot segments")
+    require(str(candidate) == path, "artifact path must be canonical")
+    return candidate
+
+
+def _resolve_under(root, relative):
+    root = Path(root).resolve()
+    candidate = (root / relative).resolve()
+    require(candidate == root or root in candidate.parents,
+            "artifact path escapes root")
     return candidate
 
 
@@ -190,6 +213,9 @@ def _validate_artifact(root, artifact):
         require("identity_field" not in artifact, "artifact identity field")
     verify = artifact.get("verify", "none")
     require(verify in {"none", "ed25519", "evidence_stream"}, "artifact verify mode")
+    if kind == "signed_native" or source == "primary_signed":
+        require(verify in {"ed25519", "evidence_stream"},
+                "signed artifact must be verified")
     if verify in {"ed25519", "evidence_stream"}:
         require(kind in {"signed_native", "runner_observation"}, "signed artifact kind")
         require(source == "primary_signed", "signed artifact source")
@@ -217,9 +243,9 @@ def _validate_artifact(root, artifact):
         require(artifact.get("checkpoint_sha256") is None,
                 "unsigned artifact checkpoint pin")
     if included:
-        path = Path(root) / relative
+        path = _resolve_under(root, relative)
         require(path.is_file() and not path.is_symlink(), "included artifact missing")
-        return file_sha256(path)
+        return _bounded_file_sha256(path)
     require(kind == "private_source", "only a private source may be excluded")
     require(source == "not_included", "excluded artifact source")
     require(isinstance(artifact.get("sha256"), str)
@@ -289,9 +315,9 @@ def _validate_configuration(root, configuration, *, fill=False):
                 "image digest")
     if fill:
         for item in (contract, *normalized):
-            path = Path(root) / item["path"]
+            path = _resolve_under(root, Path(item["path"]))
             require(path.is_file() and not path.is_symlink(), "configuration file missing")
-            item["sha256"] = file_sha256(path)
+            item["sha256"] = _bounded_file_sha256(path)
         configuration = {"contract": contract, "dependencies": normalized,
                          "images": [dict(image) for image in images]}
     return configuration
@@ -317,7 +343,7 @@ def _validate_retained_failure(root, retained, artifacts):
     expected = retained.get("sha256")
     require(isinstance(expected, str) and HEX64.fullmatch(expected) is not None,
             "retained failure hash")
-    document = read_json(Path(root) / artifact["path"])
+    document = read_json(_resolve_under(root, Path(artifact["path"])))
     records = document
     for segment in pointer.split("."):
         require(isinstance(records, dict) and segment in records,
@@ -460,8 +486,8 @@ def _signature_ok(envelope, public_key, domain):
         return False
 
 
-def verify_manifest(path, public_key, trusted_pins, *, root, replay=None,
-                    expected_schema=SCHEMA):
+def verify_manifest(path, public_key, trusted_pins, *, root, expected=None,
+                    replay=None, expected_schema=SCHEMA):
     """Verify a manifest offline. Returns a fail-closed result dictionary."""
     checks = {}
     reasons = []
@@ -477,6 +503,9 @@ def verify_manifest(path, public_key, trusted_pins, *, root, replay=None,
         if not checks["schema"]:
             reasons.append("unsupported manifest schema")
             return _result(checks, reasons, artifacts_report)
+        checks["manifest_fields"] = set(value) == MANIFEST_FIELDS
+        if not checks["manifest_fields"]:
+            reasons.append("unexpected manifest fields")
         checks["product_acceptance"] = value.get("product_acceptance") == "INCOMPLETE"
         if not checks["product_acceptance"]:
             reasons.append("product acceptance overclaim")
@@ -516,6 +545,10 @@ def verify_manifest(path, public_key, trusted_pins, *, root, replay=None,
                                            value.get("artifacts"))
         checks.update(retained_checks["checks"])
         reasons.extend(retained_checks["reasons"])
+
+        expected_checks = _verify_expected(value, expected)
+        checks.update(expected_checks["checks"])
+        reasons.extend(expected_checks["reasons"])
 
         recipe = value.get("recipe")
         checks["recipe"] = (isinstance(recipe, dict)
@@ -588,10 +621,10 @@ def _verify_configuration(root, configuration):
     except ManifestError:
         return False
     for item in (normalized["contract"], *normalized["dependencies"]):
-        path = Path(root) / item["path"]
+        path = _resolve_under(root, Path(item["path"]))
         try:
-            actual = file_sha256(path)
-        except OSError:
+            actual = _bounded_file_sha256(path)
+        except ManifestError:
             return False
         if actual != item["sha256"]:
             return False
@@ -624,6 +657,15 @@ def _verify_artifacts(root, artifacts, artifacts_required, trusted_pins):
         reasons.append("duplicate artifact id")
     if not checks["artifact_paths_unique"]:
         reasons.append("duplicate artifact path")
+    pinned = set(trusted_pins) if isinstance(trusted_pins, dict) else set()
+    checks["trusted_pins_known"] = pinned <= set(ids)
+    if not checks["trusted_pins_known"]:
+        reasons.append("trusted pin for absent artifact")
+    checks["trusted_pins_verified_artifacts"] = all(
+        by_id[identifier].get("verify") in {"ed25519", "evidence_stream"}
+        for identifier in pinned if identifier in by_id)
+    if not checks["trusted_pins_verified_artifacts"]:
+        reasons.append("trusted pin for unverified artifact")
     checks["artifacts_required_present"] = (isinstance(artifacts_required, list)
                                             and bool(artifacts_required)
                                             and len(artifacts_required) == len(set(artifacts_required))
@@ -637,8 +679,9 @@ def _verify_artifacts(root, artifacts, artifacts_required, trusted_pins):
                 "sha256": artifact.get("sha256"), "result": "UNKNOWN"}
         if artifact.get("included", True):
             try:
-                actual = file_sha256(Path(root) / artifact["path"])
-            except OSError:
+                actual = _bounded_file_sha256(
+                    _resolve_under(root, Path(artifact["path"])))
+            except (ManifestError, OSError):
                 actual = None
             if actual != artifact.get("sha256"):
                 reasons.append(f"artifact hash mismatch: {identifier}")
@@ -686,7 +729,7 @@ def _verify_signed_artifact(root, artifact, trusted_pins):
     if key_bytes is None:
         return {"ok": False, "reason": reason}
     try:
-        envelope = read_json(Path(root) / artifact["path"])
+        envelope = read_json(_resolve_under(root, Path(artifact["path"])))
         public_key = Ed25519PublicKey.from_public_bytes(key_bytes)
         domain = _domain_bytes(artifact["domain"])
         if not _signature_ok(envelope, public_key, domain):
@@ -723,7 +766,8 @@ def _domain_bytes(name):
 def _pinned_key(root, artifact, trusted_pins):
     identifier = artifact["id"]
     try:
-        key_bytes = _public_key_bytes(_bounded_read(Path(root) / artifact["public_key_path"]))
+        key_bytes = _public_key_bytes(_bounded_read(
+            _resolve_under(root, Path(artifact["public_key_path"]))))
     except ManifestError:
         return None, "public key unavailable"
     key_sha = hashlib.sha256(key_bytes).hexdigest()
@@ -734,8 +778,8 @@ def _pinned_key(root, artifact, trusted_pins):
         return None, "trusted pin missing or mismatched"
     if "checkpoint_sha256" in artifact:
         try:
-            checkpoint_sha = hashlib.sha256(
-                _bounded_read(Path(root) / artifact["checkpoint_path"])).hexdigest()
+            checkpoint_sha = hashlib.sha256(_bounded_read(
+                _resolve_under(root, Path(artifact["checkpoint_path"])))).hexdigest()
         except ManifestError:
             return None, "checkpoint unavailable"
         if checkpoint_sha != artifact["checkpoint_sha256"]:
@@ -754,8 +798,8 @@ def _verify_evidence_stream(root, artifact, trusted_pins):
     if key_bytes is None:
         return {"ok": False, "reason": reason}
     try:
-        bundle = read_json(Path(root) / artifact["path"])
-        checkpoint = read_json(Path(root) / artifact["checkpoint_path"])
+        bundle = read_json(_resolve_under(root, Path(artifact["path"])))
+        checkpoint = read_json(_resolve_under(root, Path(artifact["checkpoint_path"])))
         public_key = Ed25519PublicKey.from_public_bytes(key_bytes)
         result = evidence.verify(bundle, public_key, checkpoint)
         if result.get("integrity") != "VERIFIED":
@@ -841,6 +885,35 @@ def _default_replay():
     return replay()
 
 
+def _verify_expected(value, expected):
+    """Anchor completeness in an expectation set supplied outside the manifest."""
+    if not isinstance(expected, dict) or set(expected) != {
+            "artifacts", "attempts", "retained_failures"}:
+        return {"checks": {"external_expectations": False},
+                "reasons": ["external expectations missing"]}
+    actual = {
+        "artifacts": [item.get("id") for item in value.get("artifacts", [])
+                      if isinstance(item, dict)],
+        "attempts": [item.get("id") for item in value.get("attempts", [])
+                     if isinstance(item, dict)],
+        "retained_failures": [item.get("id") for item in value.get("retained_failures", [])
+                              if isinstance(item, dict)],
+    }
+    checks = {}
+    reasons = []
+    for key, observed in actual.items():
+        wanted = expected.get(key)
+        ok = (isinstance(wanted, list) and bool(wanted)
+              and all(isinstance(item, str) and item for item in wanted)
+              and len(wanted) == len(set(wanted))
+              and len(wanted) == len(observed)
+              and set(wanted) == set(observed))
+        checks[f"expected_{key}"] = ok
+        if not ok:
+            reasons.append(f"expected {key} mismatch")
+    return {"checks": checks, "reasons": reasons}
+
+
 def _verify_replay(replay, binding):
     checks = {}
     reasons = []
@@ -908,9 +981,14 @@ def verify_summary(summary, public_key):
     provenance = isinstance(value.get("provenance"), str) and bool(value["provenance"])
     limits = (isinstance(value.get("limits"), list) and bool(value["limits"])
               and all(isinstance(item, str) and item for item in value["limits"]))
+    artifacts = value.get("artifacts", [])
+    allowlisted = (isinstance(artifacts, list)
+                   and all(isinstance(item, dict) and set(item) <= SUMMARY_FIELDS
+                           for item in artifacts))
     checks = {"signature": signature, "schema": schema,
               "product_acceptance": acceptance, "source_manifest_sha256": source_digest,
-              "provenance": provenance, "limits": limits}
+              "provenance": provenance, "limits": limits,
+              "artifact_fields": allowlisted}
     return {
         "result": "PASS" if all(checks.values()) else "FAILED",
         "checks": checks,
@@ -924,6 +1002,7 @@ def _parse_pins(items):
     for item in items:
         identifier, separator, rest = item.partition("=")
         require(separator and identifier and rest, "pin argument")
+        require(identifier not in pins, "duplicate pin argument")
         key_sha, _, checkpoint_sha = rest.partition(":")
         require(HEX64.fullmatch(key_sha) is not None, "pin argument key")
         pins[identifier] = {"public_key_sha256": key_sha}
@@ -940,6 +1019,8 @@ def main(argv=None):
     verify = sub.add_parser("verify", help="verify a manifest offline")
     verify.add_argument("manifest")
     verify.add_argument("--public-key", required=True)
+    verify.add_argument("--expect", required=True,
+                        help="external expectation set (artifact/attempt/retained IDs)")
     verify.add_argument("--pin", action="append", default=[],
                         help="artifact-id=public_key_sha256[:checkpoint_sha256]")
     verify.add_argument("--root", default=".")
@@ -947,9 +1028,11 @@ def main(argv=None):
     if args.command == "verify":
         try:
             pins = _parse_pins(args.pin)
+            expected = read_json(args.expect)
             public_key = Ed25519PublicKey.from_public_bytes(
                 _public_key_bytes(Path(args.public_key).read_bytes()))
-            result = verify_manifest(args.manifest, public_key, pins, root=args.root)
+            result = verify_manifest(args.manifest, public_key, pins,
+                                     root=args.root, expected=expected)
         except (ManifestError, ValueError, OSError) as exc:
             result = {"result": "FAILED", "reasons": [str(exc)],
                       "product_acceptance": "INCOMPLETE",

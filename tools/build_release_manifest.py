@@ -262,6 +262,7 @@ def recipe(pin_map):
             ".venv/bin/python -m chakravyuh.release_manifest verify "
             "docs/evidence/release-manifest.json "
             "--public-key docs/evidence/release-manifest.pub "
+            "--expect docs/evidence/release-expectations.json "
             + " ".join(pin_args),
             ".venv/bin/python -m unittest tests.test_release_manifest -v",
             ".venv/bin/python -m chakravyuh.exhibition_replay > /dev/null",
@@ -310,6 +311,11 @@ def activation_suite(key, public_key, fixed, replay_result):
     temporary = Path(tempfile.mkdtemp(prefix="release-manifest-", dir="/tmp/opencode"))
     candidate_path = temporary / "candidate.json"
     write_json(candidate_path, candidate)
+    candidate_expected = {
+        "artifacts": fixed["artifacts_required"],
+        "attempts": ["candidate", "candidate-2"],
+        "retained_failures": [item["id"] for item in fixed["retained_failures"]],
+    }
     attempts = []
 
     def resign(value):
@@ -344,10 +350,11 @@ def activation_suite(key, public_key, fixed, replay_result):
         if not ok:
             raise SystemExit(f"activation check failed: {identifier}: {result}")
 
-    def verify(path, pin_map=None, replay_callable=None):
+    def verify(path, pin_map=None, replay_callable=None, expected=None):
         return manifest.verify_manifest(
             path, public_key, pin_map if pin_map is not None else fixed["pins"],
-            root=ROOT, replay=replay_callable or (lambda: replay_result))
+            root=ROOT, expected=expected or candidate_expected,
+            replay=replay_callable or (lambda: replay_result))
 
     run("verify-positive", "signed candidate, pinned keys/checkpoint, replay digest",
         lambda: verify(candidate_path), "", should_pass=True)
@@ -363,6 +370,24 @@ def activation_suite(key, public_key, fixed, replay_result):
         lambda: verify(mutated(lambda value: (
             value["attempts"].pop(),
             value["chronology"].pop()))), "required retained attempt missing")
+    run("reject-absent-pinned-artifact",
+        "pinned artifact removed from artifacts and required list; external pin remains",
+        lambda: verify(
+            mutated(lambda value: (
+                value.update(artifacts=[
+                    item for item in value["artifacts"]
+                    if item["id"] != "quantitative-scorecard"]),
+                value.update(artifacts_required=[
+                    item for item in value["artifacts_required"]
+                    if item != "quantitative-scorecard"]))),
+            expected={**candidate_expected,
+                      "artifacts": [item for item in candidate_expected["artifacts"]
+                                     if item != "quantitative-scorecard"]}),
+        "trusted pin for absent artifact")
+    run("reject-downgraded-signature",
+        "signed artifact downgraded to verify none",
+        lambda: verify(mutated(lambda value: _downgrade(value))),
+        "signed artifact must be verified")
     run("reject-wrong-checkpoint", "trusted checkpoint pin changed",
         lambda: verify(candidate_path, {
             **fixed["pins"],
@@ -384,6 +409,14 @@ def activation_suite(key, public_key, fixed, replay_result):
     return attempts
 
 
+def _downgrade(value):
+    item = next(entry for entry in value["artifacts"]
+                if entry["id"] == "exhibition-layers")
+    for key in ("domain", "public_key_path", "public_key_sha256"):
+        item.pop(key, None)
+    item["verify"] = "none"
+
+
 def _corrupt(path, directory):
     target = Path(directory) / "corrupt.json"
     target.write_bytes(Path(path).read_bytes()[:17])
@@ -395,6 +428,8 @@ def main(argv=None):
     parser.add_argument("--init-key", action="store_true",
                         help="create the ignored local signing key")
     parser.add_argument("--output", type=Path, default=OUTPUT)
+    parser.add_argument("--expect-output", type=Path,
+                        default=Path("/tmp/opencode/release-expectations.json"))
     parser.add_argument("--public-key", type=Path, default=PUBLIC_PATH)
     parser.add_argument("--key", type=Path, default=KEY_PATH)
     args = parser.parse_args(argv)
@@ -462,13 +497,20 @@ def main(argv=None):
         source=fixed["source"],
     )
     write_json(args.output, envelope)
+    final_expected = {
+        "artifacts": fixed["artifacts_required"],
+        "attempts": [attempt["id"] for attempt in attempts],
+        "retained_failures": [item["id"] for item in fixed["retained_failures"]],
+    }
+    write_json(args.expect_output, final_expected)
     result = manifest.verify_manifest(
-        args.output, public, pin_map, root=ROOT,
+        args.output, public, pin_map, root=ROOT, expected=final_expected,
         replay=lambda: replay_result)
     if result["result"] != "PASS":
         raise SystemExit(f"final manifest failed verification: {result}")
     print(json.dumps({
         "output": str(args.output),
+        "expectations": str(args.expect_output),
         "source": source,
         "manifest_public_key_sha256": public_sha,
         "replay_sha256": replay_digest,

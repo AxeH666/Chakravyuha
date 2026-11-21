@@ -5,8 +5,11 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
-from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from cryptography.hazmat.primitives.asymmetric.ed25519 import (
+    Ed25519PrivateKey, Ed25519PublicKey,
+)
 
 from chakravyuh import evidence
 from chakravyuh import release_manifest as manifest
@@ -181,6 +184,11 @@ class ManifestCase(unittest.TestCase):
                              "stream": {"public_key_sha256": self.stream_key_sha,
                                         "checkpoint_sha256": self.stream_checkpoint_sha}},
             "root": self.root,
+            "expected": {
+                "artifacts": ["signed", "summary", "private", "stream"],
+                "attempts": ["run-1", "run-2"],
+                "retained_failures": ["retained-1"],
+            },
             "replay": lambda: self.replay_result,
         }
         arguments.update(overrides)
@@ -245,6 +253,45 @@ class ManifestCase(unittest.TestCase):
         result = self.verify(path, trusted_pins={})
         self.assertEqual(result["result"], "FAILED")
         self.assertTrue(any("trusted pin missing" in reason for reason in result["reasons"]))
+
+    def test_missing_external_expectations_is_refused(self):
+        path = self.write(self.build())
+        result = self.verify(path, expected=None)
+        self.assertEqual(result["result"], "FAILED")
+        self.assertIn("external expectations missing", result["reasons"])
+
+    def test_absent_pinned_artifact_is_refused(self):
+        envelope = self.build()
+        envelope["value"]["artifacts"] = [
+            artifact for artifact in envelope["value"]["artifacts"]
+            if artifact["id"] != "signed"]
+        envelope["value"]["artifacts_required"] = [
+            identifier for identifier in envelope["value"]["artifacts_required"]
+            if identifier != "signed"]
+        result = self.verify(self.write(self.resign(envelope)), expected={
+            "artifacts": ["summary", "private", "stream"],
+            "attempts": ["run-1", "run-2"],
+            "retained_failures": ["retained-1"],
+        })
+        self.assertEqual(result["result"], "FAILED")
+        self.assertIn("trusted pin for absent artifact", result["reasons"])
+
+    def test_downgraded_signature_is_refused(self):
+        envelope = self.build()
+        artifact = next(item for item in envelope["value"]["artifacts"]
+                        if item["id"] == "signed")
+        for key in ("domain", "public_key_path", "public_key_sha256",
+                    "checkpoint_path", "checkpoint_sha256"):
+            artifact.pop(key, None)
+        artifact["verify"] = "none"
+        result = self.verify(self.write(self.resign(envelope)))
+        self.assertEqual(result["result"], "FAILED")
+        self.assertIn("signed artifact must be verified", result["reasons"])
+
+    def test_oversized_artifact_is_refused(self):
+        with patch.object(manifest, "MAX_BYTES", 64):
+            with self.assertRaisesRegex(manifest.ManifestError, "artifact size"):
+                self.build()
 
     def test_substituted_artifact_is_refused(self):
         path = self.write(self.build())
@@ -370,6 +417,63 @@ class ManifestCase(unittest.TestCase):
                 allowlist=["id", "path"],
                 provenance="allowlisted fields",
                 limits=["No custody."])
+
+    def test_summary_verification_rejects_unsafe_fields(self):
+        envelope = self.build()
+        key = Ed25519PrivateKey.generate()
+        summary = manifest.redacted_export(
+            envelope, key, allowlist=["id", "sha256"],
+            provenance="allowlisted fields",
+            limits=["No custody."])
+        summary["value"]["artifacts"][0]["path"] = "private/raw.json"
+        summary["signature"] = key.sign(
+            manifest.SUMMARY_DOMAIN + manifest.canonical(summary["value"])).hex()
+        result = manifest.verify_summary(summary, key.public_key())
+        self.assertEqual(result["result"], "FAILED")
+        self.assertFalse(result["checks"]["artifact_fields"])
+
+    def test_duplicate_cli_pin_is_refused(self):
+        with self.assertRaisesRegex(manifest.ManifestError, "duplicate pin"):
+            manifest._parse_pins(["signed=" + "a" * 64,
+                                  "signed=" + "b" * 64])
+
+
+class CommittedManifestTests(unittest.TestCase):
+    """The committed manifest is a primary deliverable; keep it regression-tested."""
+
+    ROOT = Path(__file__).resolve().parents[1]
+    PINS = {
+        "exhibition-layers": {
+            "public_key_sha256":
+                "97969e6345e326f3f698e1ace9a45d69f36138f5fac7ca87d227afc2237589d5"},
+        "exhibition-cohort": {
+            "public_key_sha256":
+                "375087db5f7b18c86972bdb0c56f73b0400df2e45473e4b2332c0a946ddbec58"},
+        "demo-pack-manifest": {
+            "public_key_sha256":
+                "cbc5e40135fac93bb2267d603d697a09c6da720b60ee87552368b415ee876b08"},
+        "quantitative-scorecard": {
+            "public_key_sha256":
+                "2f111db262809251830351733661a5606c4eeb71107a97eba1a7a3d92bc3f594"},
+        "evidence-stream": {
+            "public_key_sha256":
+                "617ee153f178a4dafbb714a87eca400ac9cb5ce8c04738847f61f5608da3ac9e",
+            "checkpoint_sha256":
+                "5379bca80774c2902db3bbcb7837ee8f492d66760f10b88289673067d9164c69"},
+    }
+
+    def test_committed_manifest_verifies_with_documented_pins(self):
+        public = Ed25519PublicKey.from_public_bytes(
+            (self.ROOT / "docs/evidence/release-manifest.pub").read_bytes())
+        expected = manifest.read_json(
+            self.ROOT / "docs/evidence/release-expectations.json")
+        result = manifest.verify_manifest(
+            self.ROOT / "docs/evidence/release-manifest.json",
+            public, self.PINS, root=self.ROOT, expected=expected)
+        self.assertEqual(result["result"], "PASS", result["reasons"])
+        self.assertEqual(result["product_acceptance"], "INCOMPLETE")
+        self.assertEqual(result["custody"],
+                         "not established by this verifier")
 
 
 if __name__ == "__main__":
