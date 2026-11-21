@@ -831,3 +831,19 @@ branches were deleted and stale references pruned. Post-merge `main` was
 verified at `1243e79` with **103 focused tests OK** and **1,048 full-suite
 tests, 0 failures**. Merge approval does not approve the frozen acceptance
 cohort, recording, public release or any locked V1 gate.
+
+## 21 November 2026 — Post-Package-6 remediation component 2
+
+**Component:** ChakraView incident and proof integrity (AUD-16, UI-RES-01–07,
+PR99 R3/R4). Branch `feature/chakraview-incident-integrity`, base `e9cdb25`.
+
+**Result:** source `7f1583b`; served browser policy PASS (41 browser / 40
+native / 9 events) and model PASS (38 / 35 / 8), Chromium 156.0.8078.4, clean
+native source and zero owned resources. Focused 61 tests OK; full suite 1,049
+tests, zero failures. The first policy probe failed mobile overflow; the
+failed report is retained and the wrapping was corrected.
+
+**Remaining owner gate:** independent review of the exact pushed head, then
+explicit owner approval before merge. UI-RES-05 full L*-04 fields and verified
+live-success recovery remain deferred/NOT TESTED and are not presented as
+passes. Full V1, acceptance freeze, recording and release remain separate.

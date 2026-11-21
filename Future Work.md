@@ -2573,6 +2573,17 @@ incidents, live-fresh recovery, and the L*-04 display facts.
 
 **Remaining work and prerequisites:** Explicit trigger/mode and freshness semantics, broader state tests, recovery UX and captions tied to run mode. **P2**; claim correction before sharing clipped recording.
 
+**Status at post-Package-6 component 2 (21 November 2026):** the served viewer
+now clears incident state before a selection change, discards delayed
+responses from the previous incident, keeps partial verification facts visible
+with unknown trigger provenance rather than DRONA attribution, labels packaged
+proof cards and binds proof records to the selected incident by record digest,
+and passes failed/partial/unknown/missing/stale/disconnect/tamper/switch/
+recovery browser cases in both offline modes. The full per-layer L*-04 field
+checklist remains **DEFERRED** to component 6. The unsigned proof index remains
+selection metadata, not a signature. The verified live-success stale/recovery
+shape remains **NOT TESTED**.
+
 **Demonstration impact:** Conditional on presentation: no unsupported success/decision claim may be used.
 
 **Production / full V1 impact:** **Yes for unattended operational UI use.**
