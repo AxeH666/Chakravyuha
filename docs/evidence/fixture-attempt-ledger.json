@@ -1,0 +1,100 @@
+{
+  "schema": "chakravyuh-post-package-6-component-3-evidence-v1",
+  "component": "owned fixture lifecycle and attempt ledger",
+  "issue_ids": [
+    "OPS-01",
+    "QA-ATT-01",
+    "ACC-02",
+    "ACC-09"
+  ],
+  "base_main": "2cf5c544c64465c3b71f6f18a07487bdc8264cc6",
+  "tested_source": "f44e2db60a414fb9b17fe7108affac2ef23b427d",
+  "source_commits": [
+    "39acb81",
+    "0655e0f",
+    "f44e2db"
+  ],
+  "source_dirty": false,
+  "product_acceptance": "INCOMPLETE",
+  "runtime_drona": "OFFLINE_FIXTURE_ZERO_PROVIDER_CALLS",
+  "test_results": {
+    "full_suite": {
+      "tests": 1057,
+      "failures": 0,
+      "command": ".venv/bin/python -m unittest discover -s tests -v"
+    },
+    "ledger_tests": {
+      "tests": 8,
+      "failures": 0,
+      "module": "tests.test_attempts"
+    }
+  },
+  "native_success": {
+    "attempt_id": "937f511f27c54285906d6143f45eabd1",
+    "source_revision": "f44e2db",
+    "engine": "28.4.0",
+    "lease": "chakravyuh-tp-66cdd051",
+    "component_result": "PASS",
+    "listeners": [
+      "world-ingress unix socket (owner-local path)"
+    ],
+    "inventory_phases": [
+      {
+        "phase": "ready",
+        "containers": 17,
+        "networks": 2
+      },
+      {
+        "phase": "running",
+        "containers": 17,
+        "networks": 2
+      },
+      {
+        "phase": "final",
+        "containers": 0,
+        "networks": 0
+      }
+    ],
+    "cleanup_status": "complete",
+    "error_type": null,
+    "private_report_sha256": "4241aad82f9f82ba0a42a43de2730a4eb7c1087c80b3ac484919cd637bb3874a",
+    "private_view_sha256": "02a6879d1044bf988635840255e4bc6e5a8dbf309bcbfa22fa3dbad51a159067",
+    "private_ledger_sha256": "43a3651f6966d3864e1e521bb405c4db349fb994f93b7ea6c12cce59e1588fe7"
+  },
+  "failure_paths": [
+    {
+      "path": "preflight/startup failure",
+      "evidence": "tests.test_threat_radar.RadarTests.test_failed_observer_cannot_suppress_native_failure_report asserts attempt_id and attempt_ledger_recorded on a FAIL report",
+      "status": "PASS"
+    },
+    {
+      "path": "interruption",
+      "evidence": "tests.test_attempts.AttemptLedgerTests.test_interruption_still_writes_attempt_ledger raises KeyboardInterrupt from preflight and finds a terminal interrupted ledger with error_type=KeyboardInterrupt, cleanup complete and unavailable inventory",
+      "status": "PASS"
+    },
+    {
+      "path": "inventory unavailable",
+      "evidence": "tests.test_attempts.AttemptLedgerTests.test_unavailable_inventory_is_recorded_without_raising records inventory_status=unavailable without raising",
+      "status": "PASS"
+    },
+    {
+      "path": "uncertain cleanup",
+      "evidence": "tests.test_attempts.AttemptLedgerTests.test_finish_retains_cleanup_uncertainty_even_without_inventory records cleanup_status=uncertain",
+      "status": "PASS"
+    }
+  ],
+  "retained_package4_attempts": {
+    "source_record": "docs/evidence/chakraview-real-state.json",
+    "ledger": "docs/evidence/chakraview-retained-attempt-ledger.json",
+    "count": 15,
+    "ids": "PR4-ATT-01 through PR4-ATT-15",
+    "known": "source is the reported PR105 test source; fixture class is inferred from run/mode; failure class is from the retained checks",
+    "unknown": "individual root cause where the PR105 handoff did not assign one"
+  },
+  "retained_limitations": [
+    "The historical PR4 attempt IDs map to the reported PR105 source and fixture classes; the exact per-attempt development head and individual root cause remain unknown where the handoff did not record them.",
+    "Startup failure and interruption are ledger-tested with local doubles, not a fresh native startup-failure or SIGINT trial on this component. A later native acceptance run must retain those paths in the same ledger.",
+    "The ledger proves ownership labels and clean final inventory; it does not establish independent custody or standard-Linux behavior.",
+    "Runtime DRONA remained offline with zero provider calls; G14/G16, the frozen cohort, recording and release remain separate gates."
+  ]
+}

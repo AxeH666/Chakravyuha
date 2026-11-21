@@ -3402,3 +3402,62 @@ cohort, recording and release remain separate gates.
 
 Self-review: `docs/reviews/chakraview-incident-integrity-self-review.md`.
 Independent review is recorded separately after the final pushed head.
+
+## Post-Package-6 remediation — component 3: owned fixture lifecycle and attempt ledger — 21 November 2026
+
+**Status:** implementation complete; focused and full regression run; native
+success ledger and local failure/interruption paths verified at `f44e2db`;
+independent review requested at the final pushed head; merge awaits explicit
+owner approval. V1 acceptance and the frozen cohort remain INCOMPLETE.
+
+Branch `feature/fixture-attempt-ledger`, base `main` at `2cf5c54`
+(post-PR-109 ledger). Source commits `39acb81`, `0655e0f`, `f44e2db`; the later
+documentation/evidence commit is packaging-only. Coverage: OPS-01, QA-ATT-01,
+ACC-02/09.
+
+`chakravyuh/attempts.py` creates a private owner-local attempt record before
+preflight. It binds the component, source revision/dirty state, lease,
+engine, listeners, and exact owned containers/networks by instance and Compose
+project labels. Inventory observations are retained for `ready`, `running`
+and `final` phases; an unavailable inventory is recorded explicitly instead
+of failing the attempt. The runner writes the ledger in its cleanup path for
+success, startup failure and interruption, includes `attempt_id` in the
+report, and adds an `attempt_ledger_recorded` check. The retained PR4 browser
+attempts are mapped to stable `PR4-ATT-01..15` IDs with known source/fixture/
+failure class and explicit unknown root causes in
+`docs/evidence/chakraview-retained-attempt-ledger.json`.
+
+**Verification.** `tests.test_attempts`: 8 tests, including preflight-before
+file creation, unavailable inventory, instance/project query construction,
+uncertain cleanup, missing cleanup, complete cleanup, cleanup-snapshot failure
+and KeyboardInterrupt. The existing failure-report test now asserts
+`attempt_id` and `attempt_ledger_recorded`. Full suite at `f44e2db`: **1,057
+tests, 0 failures**. Native policy `review_only` at `f44e2db`: PASS with
+attempt `937f511f…`, engine 28.4.0, lease `chakravyuh-tp-66cdd051`,
+world-ingress listener, 17 containers/2 networks in both ready and running
+phases, final 0/0, cleanup complete, zero remaining. The private ledger,
+report and viewer hashes are recorded in
+`docs/evidence/fixture-attempt-ledger.json`.
+
+**Review fix.** Independent review at `aee4407` found that the final cleanup
+inventory query was unguarded and could skip ledger finish, and that
+interruption was not labelled. `f44e2db` contains the fix, records
+`cleanup_remaining_status`, marks KeyboardInterrupt/SystemExit as
+`interrupted`, isolates test ledgers and adds the query/cleanup tests.
+
+The first full-suite attempt at this component failed the committed
+release-manifest pin after the retained-attempt mapping was written into the
+pinned `chakraview-real-state.json`. The historical file was restored
+byte-for-byte and the mapping moved to a separate evidence file; the pinned
+manifest test and full suite then passed. The failed run is retained.
+
+**Limits.** The historical PR4 attempts map to reported source/fixture classes;
+exact per-attempt heads and individual root causes remain unknown where the
+PR105 handoff did not record them. Startup failure and interruption are
+ledger-tested with local doubles, not a fresh native startup-failure or SIGINT
+trial on this component. The ledger proves labels/final inventory, not
+independent custody or standard-Linux behavior. G14/G16, frozen acceptance,
+recording and release remain separate gates.
+
+Self-review: `docs/reviews/fixture-attempt-ledger-self-review.md`.
+Independent review is recorded separately after the final pushed head.

@@ -2661,3 +2661,21 @@ live-fresh recovery and the served failed/partial states are NOT TESTED.
 proof-record producer; then extend `radar_probe` and rerun the browser evidence.
 **Acceptance impact:** partial for the demonstration; full v1.0 remains
 INCOMPLETE.
+
+### OPS-01 / QA-ATT-01 — attempt ledger and retained-attempt attachment — 21 November 2026
+
+**Status: PARTIAL / DEFERRED for native failure paths.** Component 3 at
+`0655e0f` adds a private durable attempt ledger before preflight, records
+engine/lease/listeners and ready/running/final owned container-network
+inventory, emits a ledger result on success, startup failure and interruption
+via the cleanup path, and maps the 15 retained PR4 browser attempts to stable
+`PR4-ATT-01..15` IDs with known source/fixture/failure class and explicit
+unknown root causes.
+
+**What remains:** a fresh native startup-failure trial and a SIGINT/interruption
+trial with real Docker resources must retain the same ledger fields and prove
+cleanup; the historical per-attempt development heads and individual root
+causes remain unknown where the PR105 handoff did not record them. The ledger
+does not establish independent custody or standard-Linux behavior. Run these
+in the frozen cleanup/acceptance cohort before claiming ACC-02/09 closure for
+interruption and startup failure.
