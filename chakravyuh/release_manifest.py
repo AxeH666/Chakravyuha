@@ -40,6 +40,8 @@ SOURCES = frozenset({"primary_signed", "redacted_derivative",
 STATUSES = frozenset({"PASS", "FAILED", "NOT_TESTED"})
 IDENTITY_FIELDS = frozenset({"run_id", "cohort_id", "stream"})
 REPLAY_MODES = frozenset({"RECORDED_EVIDENCE_REPLAY"})
+SUMMARY_FIELDS = frozenset({"id", "kind", "source", "source_revision", "run_id",
+                            "identity_field", "sha256", "note"})
 HEX40 = re.compile(r"[0-9a-f]{40}\Z")
 HEX64 = re.compile(r"[0-9a-f]{64}\Z")
 HEX32 = re.compile(r"[0-9a-f]{16,64}\Z")
@@ -868,6 +870,7 @@ def redacted_export(manifest, key, *, allowlist, provenance, limits):
     require(isinstance(allowlist, list) and allowlist, "allowlist")
     require(all(isinstance(field, str) and field for field in allowlist),
             "allowlist field")
+    require(set(allowlist) <= SUMMARY_FIELDS, "unsafe summary field")
     require(isinstance(provenance, str) and provenance, "summary provenance")
     require(isinstance(limits, list) and limits
             and all(isinstance(item, str) and item for item in limits),

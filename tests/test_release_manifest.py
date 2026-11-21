@@ -362,6 +362,15 @@ class ManifestCase(unittest.TestCase):
         result = manifest.verify_summary(summary, Ed25519PrivateKey.generate().public_key())
         self.assertEqual(result["result"], "FAILED")
 
+    def test_summary_refuses_private_paths(self):
+        envelope = self.build()
+        with self.assertRaisesRegex(manifest.ManifestError, "unsafe summary field"):
+            manifest.redacted_export(
+                envelope, Ed25519PrivateKey.generate(),
+                allowlist=["id", "path"],
+                provenance="allowlisted fields",
+                limits=["No custody."])
+
 
 if __name__ == "__main__":
     unittest.main()
