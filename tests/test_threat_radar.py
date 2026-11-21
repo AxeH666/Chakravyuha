@@ -233,6 +233,8 @@ class RadarTests(unittest.TestCase):
         self.assertEqual(facts['binding']['generation'], 1)
         self.assertEqual(facts['binding']['action'], 'quarantine_instance')
         self.assertEqual(facts['contract_version'], VERIFICATION_CONTRACT_VERSION)
+        self.assertEqual(facts['analysis_mode'], 'OFFLINE_FIXTURE')
+        self.assertEqual(facts['analysis_status'], 'analysis_only')
         self.assertNotIn('unverified_reasons', facts)
         broker.execute(row['selected_request_id'])
         broker.reconcile(row['selected_request_id'])
@@ -414,6 +416,13 @@ class RadarTests(unittest.TestCase):
         self.assertEqual(state, 'unknown')
         self.assertIn('journal does not contain exactly one operator approval',
                       facts['unverified_reasons'])
+        forged = values[:approved + 1] + [
+            dict(values[approved], detail={'authority': 'forged'})] + values[approved + 1:]
+        self.replace_journal(row, broker, forged)
+        state, facts = projection('verification', row)
+        self.assertEqual(state, 'unknown')
+        self.assertIn('unrecognized approval authority in the journal',
+                      facts['unverified_reasons'])
         self.replace_journal(row, broker, values + [values[-1]])
         state, facts = projection('verification', row)
         self.assertEqual(state, 'unknown')
@@ -470,10 +479,15 @@ class RadarTests(unittest.TestCase):
                 {'analysis_completed': False},
                 {'analysis_after_containment': False},
                 {'live_provider_calls': 1},
+                {'live_provider_calls': False},
                 {'analysis': dict(
                     row['analysis'],
                     provider_record=dict(row['analysis']['provider_record'],
                                          calls=1))},
+                {'analysis': dict(
+                    row['analysis'],
+                    provider_record=dict(row['analysis']['provider_record'],
+                                         calls=False))},
                 {'analysis': dict(row['analysis'], status='review_only')},
                 {'analysis': dict(row['analysis'],
                                   recommendations_are_authority=True)}):
@@ -501,6 +515,10 @@ class RadarTests(unittest.TestCase):
         self.assertEqual(projection('baseline', {})[0], 'unknown')
         self.assertEqual(projection('foothold', {
             'foothold': 'bad', 'native_guard_counters': {}})[0], 'unknown')
+        self.assertEqual(projection('awaiting_approval', {
+            'journal': [], 'public_key': 'a' * 64})[0], 'unknown')
+        self.assertEqual(projection('analysis', {
+            'observations': [], 'foothold_key': 'a' * 64})[0], 'unknown')
         self.assertEqual(projection('verification', [])[0], 'unknown')
         row, broker, _ = self.capture()
         bad_entry = {'value': 'not-an-object',
@@ -577,6 +595,34 @@ class RadarTests(unittest.TestCase):
         self.assertIn(1, containment_order_reasons([model, model_analysis]))
         self.assertEqual(containment_order_reasons(
             [dict(model_analysis, recorded_ns=50), model]), {})
+
+    def test_observer_signed_order_verdict_cannot_export_verified(self):
+        row, _, _ = self.capture()
+        self.journal.observe('verification', row)
+        entry = self.journal.snapshot()[-1]['value']
+        self.assertEqual(entry['state'], 'unknown')
+        self.assertIn('analysis event is missing from the signed capture',
+                      entry['facts']['unverified_reasons'])
+        report = self.journal.report()
+        exported = report['value']['artifacts']['radar']['entries'][-1]['value']
+        self.assertEqual(exported['state'], 'unknown')
+        view = self.journal.view()
+        self.assertEqual(next(event for event in view['timeline']
+                              if event['stage'] == 'verification')['outcome'],
+                         'unknown')
+
+    def test_observer_signs_verified_only_with_prior_analysis(self):
+        row, _, _ = self.capture()
+        key = Ed25519PrivateKey.generate()
+        foil = signed(foothold_value(recorded_ns=NOW), key, OBSERVATION_DOMAIN)
+        self.journal.observe('analysis', dict(
+            observations=[{}, {'envelope': foil}], requests=[],
+            foothold_key=key.public_key().public_bytes_raw().hex(),
+            analysis={'mode': 'OFFLINE_FIXTURE'}))
+        self.journal.observe('verification', row)
+        entry = self.journal.snapshot()[-1]['value']
+        self.assertEqual(entry['state'], 'verified')
+        self.assertNotIn('unverified_reasons', entry['facts'])
 
     def test_view_marks_an_out_of_order_analysis_claim_unknown(self):
         row, _, _ = self.capture()
@@ -756,6 +802,14 @@ class RadarTests(unittest.TestCase):
             with self.subTest(change=sorted(change)):
                 self.assertEqual(
                     projection('policy_trigger', dict(row, **change))[0], 'unknown')
+        state, facts = projection('policy_trigger', row,
+                                  now_ns=lambda: NOW + 121_000_000_000)
+        self.assertEqual(state, 'unknown')
+        self.assertIn('trigger decision is stale or future-dated at observation',
+                      facts['unverified_reasons'])
+        state, facts = projection('policy_trigger', row,
+                                  now_ns=lambda: NOW - 1)
+        self.assertEqual(state, 'unknown')
         # A different but validly signed foothold must not satisfy the decision.
         other = Ed25519PrivateKey.generate()
         replacement = signed(foothold_value(resource='other', recorded_ns=NOW),
@@ -764,14 +818,16 @@ class RadarTests(unittest.TestCase):
                            foothold_key=other.public_key().public_bytes_raw().hex(),
                            foothold_evidence_sha256=digest(replacement))
         self.assertEqual(projection('policy_trigger', substituted)[0], 'unknown')
-        self.journal.observe('policy_trigger', row)
+        with patch('chakravyuh.threat_radar.time.time_ns', return_value=NOW):
+            self.journal.observe('policy_trigger', row)
         view = self.journal.view()
         self.assertEqual(view['timeline'][-1]['stage'], 'policy_trigger')
         self.assertEqual(view['timeline'][-1]['facts']['decision_source'],
                          'deterministic policy (no model recommendation)')
         self.assertEqual(view['timeline'][-1]['kind'],
                          'Deterministic trigger qualified · exact workload')
-        self.journal.observe('policy_trigger', dict(row, policy=dict(decision, instance='d' * 64)))
+        with patch('chakravyuh.threat_radar.time.time_ns', return_value=NOW):
+            self.journal.observe('policy_trigger', dict(row, policy=dict(decision, instance='d' * 64)))
         view = self.journal.view()
         self.assertEqual(view['timeline'][-1]['outcome'], 'unknown')
         self.assertEqual(view['timeline'][-1]['kind'],

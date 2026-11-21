@@ -263,6 +263,14 @@ def _journal_binding(row, entries, target, action):
         reasons.append('operator approval is not in the journal')
     if len(operator) != 1:
         reasons.append('journal does not contain exactly one operator approval')
+    for index in approvals:
+        detail = request[index].get('detail', {})
+        if detail.get('authority') == 'operator-signature':
+            continue
+        if (detail.get('reason') != 'pre_dispatch_dependency_unavailable'
+                or detail.get('dispatched') is not False):
+            reasons.append('unrecognized approval authority in the journal')
+            break
     executions = positions.get('executing', [])
     if not executions:
         reasons.append('dispatch is not in the journal')
@@ -454,14 +462,16 @@ def _analysis_reasons(row, trigger, analysis, intent):
     if mode == 'OFFLINE_FIXTURE':
         if analysis.get('provider') != 'offline-thirdparty-fixture':
             reasons.append('offline analysis provider is not the pinned fixture')
-        if record.get('calls') != 0 or record.get('live_analysis_verified') is True:
+        if type(record.get('calls')) is not int or record['calls'] != 0:
             reasons.append('offline analysis is not a zero-call fixture')
-        if row.get('live_provider_calls') != 0:
+        if record.get('live_analysis_verified') is True:
+            reasons.append('offline analysis is marked live-verified')
+        if type(row.get('live_provider_calls')) is not int or row['live_provider_calls'] != 0:
             reasons.append('live provider calls are not zero')
     elif mode == 'LIVE_PROVIDER':
         if not live_analysis_verified(analysis):
             reasons.append('live provider analysis is not receipt-verified')
-        if row.get('live_provider_calls') != 1:
+        if type(row.get('live_provider_calls')) is not int or row['live_provider_calls'] != 1:
             reasons.append('live provider call count is not exactly one')
     else:
         reasons.append('analysis mode is not a recognized contract')
@@ -592,24 +602,25 @@ def live_analysis_verified(analysis):
             and analysis.get('model')==record.get('model'))
 
 
-def projection(stage, row):
+def projection(stage, row, *, now_ns=None):
     """Validate a capture before projecting it; malformed input stays inert."""
     if stage not in STAGES:
         raise ValueError('unknown radar stage')
     if not isinstance(row, dict):
         return 'unknown', {'validation_error': 'capture row is not an object'}
     try:
-        return _projection(stage, row)
+        return _projection(stage, row, now_ns=now_ns)
     except RadarStageMismatch:
         raise
-    except (KeyError, TypeError, AttributeError, ValueError, RecursionError) as error:
+    except (KeyError, TypeError, AttributeError, ValueError, IndexError,
+            RecursionError) as error:
         return 'unknown', {
             'validation_error': f'{stage} capture is malformed: {type(error).__name__}',
             'unverified_reasons': [f'{stage} capture is malformed or incomplete'],
         }
 
 
-def _projection(stage, row):
+def _projection(stage, row, *, now_ns=None):
     """Copy only named facts; credentials and raw probe text never enter the UI."""
     state = STAGES[stage][1]
     if stage == 'baseline':
@@ -692,6 +703,17 @@ def _projection(stage, row):
         if (type(decision.get('decided_ns')) is not int
                 or decision.get('decided_ns') < 0):
             reasons.append('trigger decision time is malformed')
+        elif now_ns is not None:
+            try:
+                observed_now = now_ns()
+            except Exception:
+                observed_now = None
+            if type(observed_now) is not int:
+                reasons.append('observation time is malformed')
+            else:
+                age = observed_now - decision['decided_ns']
+                if not 0 <= age <= contain_first.TRIGGER['max_evidence_age_seconds'] * 1_000_000_000:
+                    reasons.append('trigger decision is stale or future-dated at observation')
         if row.get('policy_contract') != VERIFICATION_CONTRACT_VERSION:
             reasons.append('trigger capture does not match the verification contract')
         if (row.get('treasury_evidence_id') != treasury_digest
@@ -817,7 +839,7 @@ def _projection(stage, row):
             authority=row.get('authority_after_stop'), binding=binding,
             rehearsal=row.get('rehearsal'),
             analysis_mode=(analysis.get('mode') if isinstance(analysis, dict) else None),
-            analysis_status=(analysis.get('mode') if isinstance(analysis, dict) else 'unavailable'),
+            analysis_status=(analysis.get('status') if isinstance(analysis, dict) else 'unavailable'),
             analysis_outcome=('unavailable' if not isinstance(analysis, dict) else
                               'completed' if row.get('analysis_completed') is True else
                               'attempted' if row.get('analysis_attempted') is True else
@@ -882,8 +904,29 @@ class RadarJournal:
             else: files.write(path,canonical(value))
 
     def observe(self, stage, row):
-        state,facts=projection(stage,row)
+        state,facts=projection(stage,row,now_ns=time.time_ns)
         with self.lock:
+            if stage == 'verification':
+                prior=[dict(stage=entry['value']['stage'],
+                            outcome=entry['value']['state'],
+                            facts=entry['value']['facts'],
+                            recorded_ns=entry['value']['recorded_ns'],
+                            trial=entry['value'].get('trial',0))
+                       for entry in self.entries]
+                provisional=dict(stage=stage,outcome=state,facts=facts,
+                                 recorded_ns=time.time_ns(),
+                                 trial=row.get('trial',0))
+                ordering=containment_order_reasons(
+                    prior+[provisional]).get(provisional['trial'],[])
+                if ordering:
+                    # The ordering verdict is part of the signed claim. The
+                    # viewer must not be the only place that withholds success.
+                    state='unknown'
+                    facts=dict(facts)
+                    facts['ordering_reasons']=ordering
+                    reasons=list(facts.get('unverified_reasons') or [])
+                    reasons.extend(ordering)
+                    facts['unverified_reasons']=reasons
             value=dict(sequence=len(self.entries)+1,previous=self.tail['head'],recorded_ns=time.time_ns(),
                        incident=self.incident,trial=row.get('trial',0),stage=stage,state=state,facts=copy.deepcopy(facts))
             envelope=dict(value=value,signature=self.key.sign(DOMAIN+canonical(value)).hex())
