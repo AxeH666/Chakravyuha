@@ -2368,6 +2368,31 @@ The residual items do not block the demonstration package.
 
 **Full finding:** [risk register AUD-06](docs/audits/RISK_REGISTER.md).
 
+**Status at post-Package-6 remediation component 1 (21 November 2026):**
+`065636f` re-evaluates the deterministic trigger from the signed envelopes
+instead of trusting its check set, enforces the exact target/request/action/
+generation and ordered authority history, rejects ambiguous duplicate terminal
+claims, corroborates the terminal checks against captured native facts, adds a
+broker-signed journal checkpoint, retains it in signed evidence, makes malformed
+captures inert, and proves model advice before the proposal and policy analysis
+after reconciliation in the signed observer order. SEC-RES-01 through
+SEC-RES-05 and PR99 R1/R2 are materially addressed for the current fixture:
+the checkpoint detects truncated/mismatched tails; duplicate operator approvals
+are bounded; analysis attempt/completion/verified status is distinct; broker
+scope precedes verifier scope; and non-dict intent is refused. Both offline
+native paths PASS at `065636f` (34/34 policy, 29/29 model, zero failed sampled
+slots, zero owned resources). Private failed attempts are retained and hashed
+in `docs/evidence/containment-evidence-authority.json`.
+
+**Remaining AUD-06/SEC-RES prerequisites:** the checkpoint does not detect a
+stale-but-consistent prefix or a full historical replay without an independent
+live broker-tail query; replay remains bounded by the signed capture and the
+viewer freshness state. AUD-07's reversible/general quarantine claim remains
+open. Live-provider analysis, standard-Linux reproduction and independent
+custody remain NOT TESTED. A future journal-format or adapter change requires
+the same contract review. The component remains **DEFERRED** for those broader
+claims; the current guarded demonstration path is not blocked by them.
+
 ### AUD-07 — DEFERRED
 
 **Finding and severity:** **Medium — reproduced contract gap.** Generic broker can verify local termination for quarantine_instance with guard_quarantined false. The stopped-instance outcome may be true while network quarantine is unproved.

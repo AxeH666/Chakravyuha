@@ -792,3 +792,31 @@ labels and verified cleanup.
 after characterization, the recording, the exact distributable package, and any
 public release. Full v1.0 acceptance remains incomplete; G08 original-v1, G12,
 G14 and G16 remain retained failures.
+
+## 21 November 2026 — Post-Package-6 remediation launch and component 1
+
+**Owner request:** work in `/home/axehe/chakravyuha`, follow
+`CHAKRAVYUH_Post_Package_6_Remediation_Guide.md` as the execution checklist,
+resume an active component or start the first unfinished component from
+verified `main`, keep one component/branch/active PR, run required checks and
+independent review of the exact pushed head, and **ask before each merge**.
+Keep runtime DRONA offline, retain every failed attempt, preserve locked
+G01–G20, and keep the acceptance freeze, recording and public release on their
+separate owner gates. Five meaningful unsuccessful attempts on the same
+blocker stop that issue; record the attempts, uncertainty, cleanup and what
+would unblock it.
+
+**Verified start:** local and remote `main` both
+`6e11c20afc9ff28ea4585741c2e30bf2cbf7af0c`; no open PR; no feature branches;
+owner draft documents preserved untracked.
+
+**Component 1 result:** branch `feature/containment-evidence-authority`, base
+`6e11c20`, source `065636f`, both offline native paths PASS at that revision
+with zero provider calls and zero owned resources. Full suite 1,046 tests, zero
+failures. Retained failures and hashes are recorded in
+`docs/evidence/containment-evidence-authority.json`.
+
+**Owner decision requested:** approval to merge this component after independent
+review of the exact pushed head. Until that approval is recorded here, the PR
+stays open. The merge does not approve the frozen acceptance cohort, recording,
+public release or any locked V1 gate.

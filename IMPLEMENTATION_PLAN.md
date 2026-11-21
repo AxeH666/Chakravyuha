@@ -3251,3 +3251,74 @@ CLI verification of the committed manifest returns `PASS`. Independent review
 is recorded in `docs/reviews/package6-independent-review.md` (round 2 PASS at
 `bb04e6f`; round 3 PASS at `918e569`, extended to `74d281b`; merged as
 `d039f2f`).
+
+## Post-Package-6 remediation — component 1: containment evidence and authority — 21 November 2026
+
+**Status:** implementation complete; focused and full regression run; both
+offline native positive paths PASS at `065636f`; independent review requested
+at the final pushed head; merge awaits explicit owner approval. V1 acceptance
+and the frozen demonstration cohort remain INCOMPLETE.
+
+Branch `feature/containment-evidence-authority`, base `main` at `6e11c20`
+(PR #107 merged). Source commits `f180c9f`, `7eb46e8`, `065636f`; the later
+documentation/evidence commit is packaging-only. Coverage: AUD-06,
+SEC-RES-01 through SEC-RES-05, PR99 R1/R2, and the current-fixture parts of
+AUD-08/AUD-15.
+
+`threat_radar.projection` now re-evaluates the deterministic trigger from the
+signed Treasury/foothold envelopes and the exact registered target instead of
+trusting the decision's check set. It binds the selected request, exact
+target, action, dispatch generation, terminal result and ordered authority
+history: one operator approval before dispatch, no denied/stale selected
+history, no ambiguous duplicate terminal claims, and later unrelated journal
+events remain valid. A broker-signed journal count/head checkpoint is verified
+and retained in the signed verification facts. The claimed terminal checks are
+corroborated against the captured native stop, guard quarantine, registry
+revocation, handle fence, protected follow-up, foothold denial, application
+state, preserved guards/sibling, substitute-target refusals, pre-approval
+refusal and sibling continuity. Analysis attempt, completion, mode and live
+receipt verification remain distinct. The signed observer sequence now proves
+policy analysis after reconciliation and model advice before the broker
+proposal. Malformed captures project `unknown` instead of raising.
+
+`response_broker` adds the broker-signed checkpoint and gives the broker's
+scope stamp precedence over verifier-supplied scope text. The runner emits the
+complete target registration, analysis lifecycle fields, provider call count
+and checkpoint, and emits model advice before creating proposals. The native
+model run exposed that the previous emission order could not prove advice
+precedence; `065636f` fixes it.
+
+**Verification.** `test_threat_radar` 40 tests and `test_response_broker` 10
+tests; focused modules 84 tests OK; full suite at `065636f`: **1,046 tests, 0
+failures**. Native policy `review_only` at `065636f`: PASS, 34/34 checks,
+81/81 sampled slots, zero failed/missed, p95 102.87 ms, 18 execution overlaps,
+boot 114.4 s, cleanup 9.0 s, zero owned resources; signed verification
+`verified`, 12 journal entries, one approval, one terminal verified entry and
+a verified checkpoint. Native model `containment` at `065636f`: PASS, 29/29
+checks, 82/82 slots, zero failed/missed, p95 88.22 ms, 17 execution overlaps,
+boot 117.0 s, cleanup 9.0 s, zero owned resources; signed analysis precedes
+`awaiting_approval`/`approved`, verification `verified`, action
+`stop_instance`, one approval, one terminal verified entry and a verified
+checkpoint. Both reports record `source_dirty: false`.
+
+**Retained failures.** Policy attempt 1 failed on a runner check that read the
+provider record from the wrong object; corrected. A policy run at `7eb46e8`
+hit one transient 503 in the ordinary sibling workflow and correctly
+projected `unknown`. Three model runs failed before any trial on host fixture
+startup (`EBADF`, guards-not-ready, Docker/runtime timeouts, remote disconnect)
+with zero owned resources remaining. A model run before the order fix passed
+the runner checks but the signed-order check projected `unknown` because the
+analysis event followed the proposal; the runner was corrected and both paths
+reran. All private reports and hashes are retained; the redacted record is
+`docs/evidence/containment-evidence-authority.json`.
+
+**Limits.** The checkpoint binds the captured chain at capture time; a
+stale-but-consistent prefix/replay is bounded by the signed capture and viewer
+freshness, not by an independent live broker-tail query. AUD-07 remains open
+beyond the guarded exact-stop claim. Live-provider analysis is NOT TESTED and
+runtime DRONA made zero provider calls. One host and one fixture set were
+used; standard-Linux qualification, independent custody, the frozen
+acceptance cohort, recording and public release remain separate owner gates.
+
+Self-review: `docs/reviews/containment-evidence-authority-self-review.md`.
+Independent review is recorded separately after the final pushed head.
