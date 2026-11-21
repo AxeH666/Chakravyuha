@@ -3,14 +3,14 @@
 **Author:** implementing agent (self-review, not independent review).
 **Date:** 21 November 2026.
 **Branch:** `feature/package-6-acceptance`; base `main` at `3639746`.
-**Implementation commit:** `55db0d7`. **Manifest commit:** `4ecbfba`.
-**Manifest source binding:** commit `55db0d7`, tree `1218b2bb`, clean.
+**Implementation commit:** `6899a68`. **Manifest commit:** `0bced91`.
+**Manifest source binding:** commit `6899a68`, tree `1e7f1326`, clean.
 
 ## Scope reviewed
 
 - `chakravyuh/release_manifest.py` — signed `release-manifest-v1` build,
   fail-closed verification, signed `release-summary-v1` export and CLI.
-- `tests/test_release_manifest.py` — 19 hermetic tests in a temporary git
+- `tests/test_release_manifest.py` — 20 hermetic tests in a temporary git
   repository under `/tmp/opencode`.
 - `tools/build_release_manifest.py` — clean-source build, local image identity
   capture, activation suite and final verification.
@@ -43,6 +43,7 @@
 - **Replay:** the verifier recomputes the offline replay digest and rejects a
   rollback or mode mismatch. Replay remains historical, not fresh enforcement.
 - **Redacted export:** separately signed; skips excluded private artifacts;
+  restricts the allowlist to safe metadata fields (no paths or key locations);
   carries source manifest digest, source binding, counts, provenance and
   limits; never rewrites the original envelope.
 - **Fail-closed:** unknown schema/domain, malformed JSON, duplicate keys,
@@ -51,10 +52,10 @@
 
 ## Evidence
 
-- `tests.test_release_manifest`: 19 tests OK.
-- Full suite: 1026 tests, 0 failures, exit 0; log
-  `.local/package6/full-suite.log`, SHA-256
-  `2dab9bfc71c66b098c0e728de65eee9366a6d7389241c1810e4ba5f025043a12`.
+- `tests.test_release_manifest`: 20 tests OK.
+- Full suite: 1027 tests, 0 failures, exit 0; log
+  `.local/package6/full-suite-final2.log`, SHA-256
+  `99bd53780577db516c98111b340dbdcde0f29cd7da9bccaf8dc34a463efd6d3c`.
 - CLI verification of the committed manifest with the documented pins:
   `PASS`, `product_acceptance: INCOMPLETE`,
   `custody: not established by this verifier`.
