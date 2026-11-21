@@ -3244,6 +3244,9 @@ re-signed candidate and records the real attempt times in the manifest. Full
 suite: **1036 tests, 0 failures**, retained privately at
 `.local/package6/full-suite-final4.log` (SHA-256
 `8c792094e398430ab3ab784ef9cb85ab0b23e778469c5e46226c0a9372273e60`).
+Post-merge `main` at `db9168a`: **1036 tests, 0 failures**, retained at
+`.local/package6/full-suite-main.log` (SHA-256
+`0e7773c47a13081b4dc76600cde317a5168a96b6436038940f7d39cdbefccf03`).
 CLI verification of the committed manifest returns `PASS`. Independent review
 is recorded in `docs/reviews/package6-independent-review.md` (round 2 PASS at
 `bb04e6f`; round 3 PASS at `918e569`, extended to `74d281b`; merged as
