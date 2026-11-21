@@ -3146,3 +3146,36 @@ Full suite: **1000 tests with one failure**, the known AUD-09 `plan_sha256` item
 projection tests and three separate-outcome tests. The envelope is not
 owner-frozen, the remote outcome is an owned simulation, and G14/G16 remain
 failed and separate.
+
+## Demonstration Release v1.1 — package 5: AUD-09 disposition — 21 November 2026
+
+**Status:** implementation complete; focused and full regression green;
+independent review requested at the final pushed head. V1 acceptance remains
+INCOMPLETE.
+
+Branch `feature/aud09-historical-binding` (PR #106), base `main` at `33c3a11`
+(PR #105 merged). Source commit `edfd400`; this
+documentation commit is packaging-only.
+
+The owner selected **historical-as-recorded binding**. The signed V1 artifact
+binds `docs/adversarial-validation-plan.md` at its recorded revision
+`ca78c0ce4cc2e57b2caf0e72c4aa29335a062814`; the exact blob at that revision
+hashes to the signed `79c0aa32…`, while the current plan was later extended
+(`0cb33465…`). The test now resolves the historical blob with
+`git show <revision>:<path>` and compares its exact bytes to the signed hash.
+The contract assertion remains a current-tree check.
+
+Failure modes are explicit: a missing commit or object raises "unavailable"; a
+revision that is not a full 40-character id is refused; a digest from another
+revision does not satisfy the binding; and a shallow or pruned checkout fails
+loudly rather than passing. Five local unit tests exercise the exact historical
+bytes, a moving working tree, a missing revision, a missing path, a short
+revision and a hash from another revision; no container is started.
+
+Results: before, 1000 tests with the AUD-09 `plan_sha256` failure; after,
+`tests.test_adversarial_v1` 46 tests OK and the full suite **1005 tests, 0
+failures**. The artifact bytes, signature, recorded revision and contract are
+unchanged; the audit's 941-pass/one-fail run remains in
+`docs/audits/TEST_EXECUTION.md`. The disposition is recorded in
+`docs/audits/AUD09_DISPOSITION.md`. The check requires authenticated history,
+and standard Linux/independent custody remain NOT TESTED.

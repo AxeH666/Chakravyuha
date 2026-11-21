@@ -2396,17 +2396,19 @@ The residual items do not block the demonstration package.
 
 **Full finding:** [risk register AUD-08](docs/audits/RISK_REGISTER.md).
 
-### AUD-09 — DEFERRED
+### AUD-09 — RESOLVED (historical binding, PR #106)
 
 **Finding and severity:** **Medium — verified regression failure.** Historical plan-binding test compares signed old-plan digest to later plan; full suite is red. It can obscure other regressions and prevents an honest all-tests-green release assertion.
 
 **Affected evidence/components:** test_adversarial_v1.CommittedEvidenceTests.test_committed_artifact_binds_contract_and_plan; artifact binds ca78c0ce, plan later extended by533c5cb. Full hash evidence in TEST_EXECUTION.
 
-**Remaining work and prerequisites:** Decide historical/current binding and make a reviewed test-only correction preserving signed evidence and old failure. **P0**. No correction in this audit.
+**Status at PR #106 (21 November 2026):** the owner selected historical-as-recorded binding; the test resolves the plan blob at `ca78c0ce` and compares its exact bytes to the signed `79c0aa32`. The artifact, signature and original failure are unchanged. The candidate suite is 1005 tests, 0 failures. See [the disposition](docs/audits/AUD09_DISPOSITION.md).
 
-**Demonstration impact:** **Yes until reviewed disposition/correction**; does not invalidate the original signature or prove failed containment.
+**Remaining work and prerequisites:** none for the regression item; the check requires authenticated history. **P0 closed.**
 
-**Production / full V1 impact:** **Yes for regression/reproducibility acceptance.**
+**Demonstration impact:** No; the suite is green at the candidate.
+
+**Production / full V1 impact:** No for this item; full v1.0 remains INCOMPLETE.
 
 **Full finding:** [risk register AUD-09](docs/audits/RISK_REGISTER.md).
 
