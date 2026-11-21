@@ -12,3 +12,4 @@
 .proof-card{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px}
 .proof-card h3{margin-bottom:8px}.proof-card[data-state=verified]{border-color:#2f6b58}.proof-card[data-state=failed]{border-color:#7a3a44}.proof-card[data-state=partial],.proof-card[data-state=unknown]{border-color:#6a5a33}
 @media(max-width:760px){.proof-grid{grid-template-columns:1fr}.mode-banner{flex-direction:column;align-items:flex-start}}
+.note,.proof-card,.proof-card small{overflow-wrap:anywhere}
