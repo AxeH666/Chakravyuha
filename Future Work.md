@@ -2412,15 +2412,17 @@ The residual items do not block the demonstration package.
 
 **Full finding:** [risk register AUD-09](docs/audits/RISK_REGISTER.md).
 
-### AUD-10 — DEFERRED
+### AUD-10 — PARTIALLY RESOLVED (package 6)
 
 **Finding and severity:** **Medium — release evidence not independently reproducible.** Public summaries are unsigned/redacted, aliases omit source maps, private reports/tooling/recording depend on this workstation. Video QA defaults to an older raw report.
 
 **Affected evidence/components:** PR98 N10; PR99 R5/R8; committed contain-first summaries; private prepare.log=a7fb3dd versus prepare3.log=c722815. Audit verified capture/video hash but did not rerun decode.
 
-**Remaining work and prerequisites:** Publish a redacted source-bound verification/summarization recipe, exact input hashes and raw-report selection; retain failures. **P0** for stable demonstration package.
+**Status at package 6 (21 November 2026):** the signed `release-manifest-v1` at `docs/evidence/release-manifest.json` binds 11 selected artifacts, the exact clean source commit/tree, the acceptance contract, `uv.lock`, `pyproject.toml`, local image IDs, fixture aliases/case counts, 21 retained failures with stable IDs, eight real verification attempts, trusted key/checkpoint pins and the offline replay digest. The verifier rejects unknown schema/domain, missing pins, wrong checkpoints, omitted required artifacts/attempts, substituted identity or bytes, corrupt bytes, broken evidence chains, tampered configuration/retained records and replay rollback. Recipe: [docs/release-manifest.md](docs/release-manifest.md); pins: [docs/audits/RELEASE_TRUST_PINS.md](docs/audits/RELEASE_TRUST_PINS.md). Focused tests: 19. Independent review and full-suite result are recorded in the PR.
 
-**Demonstration impact:** **Yes for a reproducible stable release package**; local presentation can still be honestly shown.
+**Remaining work and prerequisites:** independent reviewer reproduction from a fresh checkout at the exact reviewed head; standard Linux validation; independent custody/backup destination (AUD-03, PRs03/09); video QA still defaults to an older raw report and the full recording has not been re-decoded under this package. Offline replay does not establish custody or fresh enforcement. **P0 closed for the stable demonstration package; production evidence operations remain open.**
+
+**Demonstration impact:** **Reduced**; a stable package now has a source-bound recipe, but private originals and image rebuilds remain outside offline verification.
 
 **Production / full V1 impact:** **Yes for reliable evidence operations.**
 

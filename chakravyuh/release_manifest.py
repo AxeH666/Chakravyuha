@@ -199,6 +199,7 @@ def _validate_artifact(root, artifact):
                 "public key pin")
         checkpoint = artifact.get("checkpoint_path")
         if verify == "evidence_stream":
+            require(artifact["domain"] == "evidence", "evidence stream domain")
             require(checkpoint is not None, "evidence stream checkpoint")
         if checkpoint is not None:
             _validate_relative(checkpoint)
@@ -477,6 +478,9 @@ def verify_manifest(path, public_key, trusted_pins, *, root, replay=None,
         checks["product_acceptance"] = value.get("product_acceptance") == "INCOMPLETE"
         if not checks["product_acceptance"]:
             reasons.append("product acceptance overclaim")
+        checks["product"] = value.get("product") == "CHAKRAVYUH"
+        if not checks["product"]:
+            reasons.append("product identity mismatch")
 
         source = value.get("source")
         checks["source_binding"] = _verify_source(root, source)
@@ -521,6 +525,9 @@ def verify_manifest(path, public_key, trusted_pins, *, root, replay=None,
         checks["fixtures"] = isinstance(value.get("fixtures"), dict) and bool(value["fixtures"])
         if not checks["fixtures"]:
             reasons.append("fixtures missing")
+        checks["pins"] = isinstance(value.get("pins"), dict)
+        if not checks["pins"]:
+            reasons.append("pins missing")
         checks["limits"] = (isinstance(value.get("limits"), list)
                             and bool(value["limits"])
                             and all(isinstance(item, str) and item
@@ -896,9 +903,11 @@ def verify_summary(summary, public_key):
     source_digest = (isinstance(value.get("source_manifest_sha256"), str)
                      and HEX64.fullmatch(value["source_manifest_sha256"]) is not None)
     provenance = isinstance(value.get("provenance"), str) and bool(value["provenance"])
+    limits = (isinstance(value.get("limits"), list) and bool(value["limits"])
+              and all(isinstance(item, str) and item for item in value["limits"]))
     checks = {"signature": signature, "schema": schema,
               "product_acceptance": acceptance, "source_manifest_sha256": source_digest,
-              "provenance": provenance}
+              "provenance": provenance, "limits": limits}
     return {
         "result": "PASS" if all(checks.values()) else "FAILED",
         "checks": checks,

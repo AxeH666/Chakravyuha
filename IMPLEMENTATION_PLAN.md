@@ -3184,3 +3184,50 @@ disposition is recorded in `docs/audits/AUD09_DISPOSITION.md`. The check require
 authenticated history, and standard Linux/independent custody remain NOT TESTED.
 Independent review: `docs/reviews/aud09-historical-binding-independent-review.md`
 (PASS at `932777e`; one earlier BLOCKED round retained).
+
+## Demonstration Release v1.1 — package 6: independently reproducible evidence — 21 November 2026
+
+**Status:** implementation complete; focused tests green; full regression
+pending; independent review pending. V1 acceptance remains INCOMPLETE.
+
+Branch `feature/package-6-acceptance`, base `main` at `3639746` (PR #106
+merged). Implementation commit `7be8f271`; signed manifest commit `4d9f894`.
+The manifest records source commit `7be8f271` with tree `c1d0a905` and a clean
+working tree; the manifest commit follows it by design.
+
+**What is bound.** `chakravyuh/release_manifest.py` builds and verifies a
+signed `release-manifest-v1` envelope. It binds the source commit/tree/branch/
+dirty state; the acceptance contract, `uv.lock`, `pyproject.toml` and local
+image IDs; 11 selected artifacts by path and SHA-256; signed-report identity
+(`run_id`, `cohort_id` or evidence `stream`); signature domains and public-key
+pins; the `pr03` signed evidence checkpoint and its file hash; 21 retained
+failed attempts with stable IDs and canonical record hashes; eight real
+build-time verification attempts with nanosecond chronology; fixture aliases,
+case counts, limits and the offline replay digest.
+
+**Fail-closed behavior.** Unknown schema (`release-manifest-v2`) and unknown
+domains are rejected. So are missing trusted pins, wrong checkpoints, omitted
+required artifacts or attempts, duplicate/ambiguous paths, substituted
+artifact bytes, substituted signed identity, corrupt bytes, broken evidence
+chains, tampered configuration/dependency files, tampered retained-failure
+records and replay rollback. A pin shipped only inside the bundle is not
+treated as proof of origin.
+
+**Public material.** `docs/evidence/release-manifest.json` and
+`docs/evidence/release-manifest.pub` are committed; the private signing key is
+in ignored `.local/release-manifest/signing.key` (mode `0600`). The reviewed
+pin record is `docs/audits/RELEASE_TRUST_PINS.md`; the recipe is
+`docs/release-manifest.md`. The manifest public-key fingerprint is
+`678d9bb5…`. The replay digest is
+`09e34a35079448360bce51950f37e7923491be84fcb45fb491b24d173480d2a0`.
+
+**Retained limits.** The verifier establishes integrity and chronology, not
+independent custody. Image IDs are build-host observations and are not rebuilt
+offline. Redacted summaries remain derivatives; the live-provider original
+stays private. Product acceptance remains `INCOMPLETE`. Standard Linux
+reproduction and independent custody remain NOT TESTED.
+
+**Evidence.** `tests/test_release_manifest.py` has 19 focused tests; the build
+script exercises the positive check and the required negatives against a
+re-signed candidate and records the real attempt times in the manifest. Full
+suite result and independent review are recorded below when complete.
