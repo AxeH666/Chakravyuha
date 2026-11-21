@@ -828,6 +828,8 @@ def _projection(stage, row):
                                if isinstance(analysis, dict) else None))
         if isinstance(entries, list) and entries:
             facts.update(journal=entries, source_key=row['public_key'])
+        if isinstance(row.get('journal_checkpoint'), dict):
+            facts['journal_checkpoint'] = row['journal_checkpoint']
         if reasons:
             state = 'unknown'
             facts['unverified_reasons'] = reasons
@@ -981,11 +983,14 @@ class RadarJournal:
             facts=event['facts']
             originals=([facts['envelope']] if 'envelope' in facts else [])+facts.get('journal',[])+facts.get('context_evidence',[])
             if 'foothold_evidence' in facts: originals.append(facts['foothold_evidence'])
+            if 'journal_checkpoint' in facts: originals.append(facts['journal_checkpoint'])
             supporting.update({digest(original):canonical(original).decode() for original in originals})
             # Preserve signed integers exactly across the browser JSON boundary.
             for field in ('envelope','foothold_evidence'):
                 if field in facts: facts[field]=canonical(facts[field]).decode()
             if 'journal' in facts: facts['journal']=[canonical(e).decode() for e in facts['journal']]
+            if 'journal_checkpoint' in facts:
+                facts['journal_checkpoint']=canonical(facts['journal_checkpoint']).decode()
             if 'context_evidence' in facts:facts['context_evidence']=[canonical(e).decode() for e in facts['context_evidence']]
         view.update(timeline=events,supporting_evidence=supporting,radar=dict(events=events,threat=threat,mode='LIVE_CAPTURE' if self.live else 'VERIFIED_HISTORICAL_REPLAY',
                     run_state='running' if self.live else (('finished' if events[-1]['facts']['component_result']=='PASS' else 'failed') if events and events[-1]['stage']=='finished' else 'incomplete'),

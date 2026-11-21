@@ -523,7 +523,9 @@ class RadarTests(unittest.TestCase):
 
     def test_journal_checkpoint_binds_the_captured_tail(self):
         row, broker, _ = self.capture()
-        self.assertEqual(projection('verification', row)[0], 'verified')
+        state, facts = projection('verification', row)
+        self.assertEqual(state, 'verified')
+        self.assertEqual(facts['journal_checkpoint'], row['journal_checkpoint'])
         missing = {name: value for name, value in row.items()
                    if name != 'journal_checkpoint'}
         state, facts = projection('verification', missing)
