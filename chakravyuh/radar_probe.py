@@ -279,6 +279,20 @@ def run(trigger='model', analysis_fixture='containment'):
                 missing_dir = switch_dir / 'missing-capture'
                 missing_dir.mkdir(mode=0o700)
                 missing_journal = RadarJournal(missing_dir, uuid.uuid4().hex)
+                live_dir = switch_dir / 'live-capture'
+                live_dir.mkdir(mode=0o700)
+                live_journal = RadarJournal(live_dir, uuid.uuid4().hex)
+                live_row = dict(
+                    trial=0,
+                    foothold={
+                        'shared_guard_namespace': True,
+                        'forbidden_egress': {'outcome': 'timeout', 'code': 'ETIMEDOUT'},
+                        'forbidden_internal': {'outcome': 'timeout', 'code': 'ETIMEDOUT'},
+                        'dns_external': {'outcome': 'denied', 'code': 'EAI_AGAIN'},
+                        'forbidden_ipv6': {'outcome': 'denied', 'code': 'ECONNREFUSED'},
+                        'allowed_tcp': {'outcome': 'connected', 'code': None},
+                        'dns_policy': {'outcome': 'resolved', 'address': '172.20.0.5'}},
+                    native_guard_counters={'output_rejected_packets': 1})
                 delay = {'primary': 0.0}
                 primary_view = replay.view
                 def delayed_primary_view():
@@ -290,7 +304,8 @@ def run(trigger='model', analysis_fixture='containment'):
                     replay, switch_dir, proof_record=proof_record,
                     extra_incidents=[(second_journal, None),
                                      (partial_journal, None),
-                                     (missing_journal, None)])
+                                     (missing_journal, None),
+                                     (live_journal, None)])
                 try:
                     meta3 = switch_server.metadata
                     token3 = files.private(Path(meta3['credentials'])).read_text()
@@ -311,11 +326,12 @@ def run(trigger='model', analysis_fixture='containment'):
                         expect(page3.locator('#connection')).to_have_text(
                             'Authenticated · viewer', timeout=40000)
                         page3.wait_for_function(
-                            "() => document.querySelectorAll('#incident option').length === 4")
+                            "() => document.querySelectorAll('#incident option').length === 5")
                         primary_id = replay.incident
                         second_id = second_journal.incident
                         partial_id = partial_journal.incident
                         missing_id = missing_journal.incident
+                        live_id = live_journal.incident
                         select = page3.locator('#incident')
                         select.select_option(primary_id)
                         expect(page3.locator('.defense-ring[data-state="verified"]')
@@ -359,6 +375,22 @@ def run(trigger='model', analysis_fixture='containment'):
                               page3.locator('.defense-ring[data-state="verified"]').count() == 0
                               and page3.locator('.proof-card[data-state="packaged"]').count() == 0
                               and 'Not verified' in page3.locator('main').inner_text())
+                        live_journal.observe('foothold', live_row)
+                        select.select_option(live_id)
+                        expect(page3.locator('#mode-banner')).to_have_attribute(
+                            'data-freshness', 'fresh', timeout=10000)
+                        page3.wait_for_timeout(7500)
+                        expect(page3.locator('#mode-banner')).to_have_attribute(
+                            'data-freshness', 'stale', timeout=10000)
+                        check('live_evidence_expires_and_is_not_a_current_guarantee',
+                              page3.locator('.defense-ring[data-state="verified"]').count() == 0)
+                        live_journal.observe('foothold', live_row)
+                        expect(page3.locator('#mode-banner')).to_have_attribute(
+                            'data-freshness', 'fresh', timeout=10000)
+                        check('live_fresh_recovery_on_new_signed_event',
+                              page3.locator('.defense-ring[data-state="blocked"]').count() == 1
+                              and page3.locator('.defense-ring[data-state="verified"]').count() == 0
+                              and page3.locator('.proof-card[data-state="packaged"]').count() == 0)
                     finally:
                         browser3.close()
                 finally:
