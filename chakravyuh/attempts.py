@@ -108,17 +108,22 @@ class AttemptLedger:
 
     def finish(self, status, *, error_type=None, cleanup_errors=None,
                cleanup_remaining=None, inventory=None):
-        remaining = cleanup_remaining if isinstance(cleanup_remaining, dict) else {}
-        uncertain = bool(cleanup_errors) or any(
-            value for row in remaining.values()
-            if isinstance(row, dict) for value in row.values())
+        if not isinstance(cleanup_remaining, dict):
+            remaining = {}
+            cleanup_status = 'unavailable'
+        else:
+            remaining = cleanup_remaining
+            uncertain = bool(cleanup_errors) or any(
+                value for row in remaining.values()
+                if isinstance(row, dict) for value in row.values())
+            cleanup_status = 'uncertain' if uncertain else 'complete'
         fields = dict(
             status=status,
             finished_ns=time.time_ns(),
             error_type=error_type,
             cleanup_errors=list(cleanup_errors or []),
             cleanup_remaining=remaining,
-            cleanup_status='uncertain' if uncertain else 'complete',
+            cleanup_status=cleanup_status,
             inventory_after_status=('observed' if inventory is not None
                                     else 'unavailable'))
         if inventory is not None:

@@ -875,7 +875,9 @@ class RadarTests(unittest.TestCase):
         with patch('chakravyuh.exhibition_thirdparty.runtime.run',return_value='test-revision'), \
              patch('chakravyuh.exhibition_thirdparty.runtime.preflight',side_effect=RuntimeError('no runtime')), \
              contextlib.redirect_stdout(output):
-            with self.assertRaises(OSError):run(observer=failed_observer)
+            with self.assertRaises(OSError):run(
+                observer=failed_observer,
+                attempt_directory=self.directory/'attempts')
         report=json.loads(output.getvalue())
         self.assertEqual(report['component_result'],'FAIL')
         self.assertEqual(report['error_type'],'RuntimeError')

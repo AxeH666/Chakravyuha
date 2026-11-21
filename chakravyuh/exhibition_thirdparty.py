@@ -240,8 +240,26 @@ def continuity_ok(before, after, container_after, sibling_id):
             and container_after.get("container_id") == sibling_id)
 
 
+def cleanup_snapshot(fixtures):
+    """Return owned leftovers without letting a Docker failure escape cleanup."""
+    try:
+        remaining = {
+            fixture["instance"]: {
+                kind: runtime.run(
+                    "docker", kind, "ls",
+                    "-aq" if kind == "container" else "-q",
+                    "--filter",
+                    "label=io.chakravyuh.instance=" + fixture["instance"],
+                    timeout=20).split()
+                for kind in ("container", "network")}
+            for fixture in fixtures}
+        return remaining, "observed", None
+    except Exception as error:
+        return {}, "unavailable", type(error).__name__
+
+
 def run(trials=1, *, observer=None, live_root=None, trigger="model",
-        analysis_fixture="containment"):
+        analysis_fixture="containment", attempt_directory=None):
     if trigger not in ("model", "policy"):
         raise ValueError("unknown containment trigger")
     if analysis_fixture not in ("containment", "review_only"):
@@ -302,7 +320,7 @@ def run(trials=1, *, observer=None, live_root=None, trigger="model",
             source_dirty=report["source_dirty"],
             command="chakravyuh.exhibition_thirdparty.run",
             trigger=trigger, analysis_fixture=analysis_fixture,
-            lease="chakravyuh-tp-" + suffix)
+            lease="chakravyuh-tp-" + suffix, directory=attempt_directory)
         report["attempt_id"] = ledger.attempt_id
         if live_root is not None:
             from chakravyuh.thirdparty_analysis import LiveAnalysis
@@ -967,6 +985,10 @@ def run(trials=1, *, observer=None, live_root=None, trigger="model",
     except Exception as error:
         report["error_type"] = type(error).__name__
         report["private_traceback"] = traceback.format_exc()
+    except BaseException as error:
+        report["error_type"] = type(error).__name__
+        report["private_traceback"] = traceback.format_exc()
+        raise
     finally:
         errors = []
         cleanup_started = time.monotonic_ns()
@@ -1048,13 +1070,11 @@ def run(trials=1, *, observer=None, live_root=None, trigger="model",
             except Exception as error:
                 errors.append(type(error).__name__)
         report["cleanup_errors"] = errors
-        report["cleanup_remaining"] = {
-            fixture["instance"]: {
-                kind: runtime.run("docker", kind, "ls", "-aq" if kind == "container" else "-q",
-                                  "--filter", "label=io.chakravyuh.instance=" + fixture["instance"],
-                                  timeout=20).split()
-                for kind in ("container", "network")}
-            for fixture in fixtures}
+        remaining, remaining_status, remaining_error = cleanup_snapshot(fixtures)
+        if remaining_error:
+            errors.append("cleanup_inventory_" + remaining_error)
+        report["cleanup_remaining"] = remaining
+        report["cleanup_remaining_status"] = remaining_status
         report["fixtures"] = [{"project": f["project"], "instance": f["instance"]}
                               for f in fixtures]
         if ledger is not None:
@@ -1066,9 +1086,12 @@ def run(trials=1, *, observer=None, live_root=None, trigger="model",
             except Exception:
                 after = None
             try:
+                error_type = report.get("error_type")
+                ledger_status = ("interrupted" if error_type in ("KeyboardInterrupt", "SystemExit")
+                                 else "failed" if error_type else "finished")
                 ledger.finish(
-                    "finished",
-                    error_type=report.get("error_type"),
+                    ledger_status,
+                    error_type=error_type,
                     cleanup_errors=report.get("cleanup_errors"),
                     cleanup_remaining=report.get("cleanup_remaining"),
                     inventory=after)

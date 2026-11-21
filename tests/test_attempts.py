@@ -58,6 +58,41 @@ class AttemptLedgerTests(unittest.TestCase):
         self.assertEqual(ledger.value['error_type'], 'RuntimeFailure')
         self.assertIn('cleanup_remaining', ledger.value)
 
+    def test_finish_missing_cleanup_is_unavailable(self):
+        ledger = self.ledger()
+        ledger.finish('finished', cleanup_remaining=None, inventory=None)
+        self.assertEqual(ledger.value['cleanup_status'], 'unavailable')
+
+    def test_inventory_queries_instance_and_project_labels(self):
+        ledger = self.ledger()
+        calls = []
+        def fake(*args, **kwargs):
+            calls.append(args)
+            if args[:2] == ('docker', 'ps'):
+                return 'id name 127.0.0.1:1->1/tcp'
+            if args[:2] == ('docker', 'network'):
+                return 'net1'
+            raise AssertionError('unexpected command')
+        with patch('chakravyuh.attempts.runtime.run', side_effect=fake):
+            ledger.record_inventory(
+                [{'instance': 'a' * 32, 'project': 'chakravyuh-tp-test'}],
+                engine='unit-engine', phase='running')
+        labels = [args[args.index('--filter') + 1] for args in calls]
+        self.assertIn('label=io.chakravyuh.instance=' + 'a' * 32, labels)
+        self.assertIn('label=com.docker.compose.project=chakravyuh-tp-test', labels)
+        self.assertEqual(len([args for args in calls if args[:2] == ('docker', 'ps')]), 2)
+        self.assertEqual(len([args for args in calls if args[:2] == ('docker', 'network')]), 2)
+        self.assertEqual(ledger.value['inventory_status'], 'observed')
+
+    def test_cleanup_snapshot_failure_is_contained(self):
+        from chakravyuh.exhibition_thirdparty import cleanup_snapshot
+        with patch('chakravyuh.exhibition_thirdparty.runtime.run',
+                   side_effect=OSError('docker unavailable')):
+            remaining, status, error = cleanup_snapshot([{'instance': 'a' * 32}])
+        self.assertEqual(remaining, {})
+        self.assertEqual(status, 'unavailable')
+        self.assertEqual(error, 'OSError')
+
     def test_finish_marks_complete_when_cleanup_is_empty(self):
         ledger = self.ledger()
         ledger.finish('finished', cleanup_errors=[],
@@ -68,19 +103,17 @@ class AttemptLedgerTests(unittest.TestCase):
 
     def test_interruption_still_writes_attempt_ledger(self):
         from chakravyuh.exhibition_thirdparty import run
-        base = runtime.ROOT / '.local' / 'attempts'
-        before = {path.name for path in base.glob('*.json')} if base.exists() else set()
         with patch('chakravyuh.exhibition_thirdparty.runtime.preflight',
                    side_effect=KeyboardInterrupt), \
                 patch.object(AttemptLedger, 'record_inventory', return_value=None):
             with self.assertRaises(KeyboardInterrupt):
-                run(observer=None)
-        after = {path.name for path in base.glob('*.json')}
-        new = sorted(after - before)
-        self.assertTrue(new)
-        data = json.loads((base / new[-1]).read_text())
+                run(observer=None, attempt_directory=self.directory)
+        records = list(self.directory.glob('*.json'))
+        self.assertEqual(len(records), 1)
+        data = json.loads(records[0].read_text())
         self.assertEqual(data['component'], 'thirdparty-containment')
-        self.assertEqual(data['status'], 'finished')
+        self.assertEqual(data['status'], 'interrupted')
+        self.assertEqual(data['error_type'], 'KeyboardInterrupt')
         self.assertEqual(data['inventory_after_status'], 'unavailable')
         self.assertEqual(data['cleanup_status'], 'complete')
 
