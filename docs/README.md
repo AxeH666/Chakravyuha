@@ -13,6 +13,8 @@
 | [Audit release readiness](audits/RELEASE_READINESS.md) | Bounded demonstration claims and recommended dispositions; not a release or production approval |
 | [Audit test execution](audits/TEST_EXECUTION.md) | Executed tests and retained failure, replay scope and tests not run |
 | [Audit independent review](audits/INDEPENDENT_REVIEW.md) | Reviewer findings, corrections, disagreements and limits of independent review |
+| [Release trust pins](audits/RELEASE_TRUST_PINS.md) | Reviewed public-key and checkpoint pins for the offline release manifest; cross-check against the PR record |
+| [Release manifest recipe](release-manifest.md) | Offline, source-bound verification of committed evidence; negative checks, redacted export and explicit custody limits |
 | [Audit source inventory](audits/evidence/source-inventory.json) | Hashes and source symbols for the audited revision; an inventory, not a coverage or security attestation |
 | [Audit OpenCode handoff](audits/HANDOFF_OPENCODE.md) | Historical intermediate handoff; its then-missing-deliverable status is superseded by the completed audit files |
 | `docs/v1-release-readiness-plan.md` | PA-11 approved sequential R0–R4/R7 roadmap; R5/R6 require their evidence/security gates |
