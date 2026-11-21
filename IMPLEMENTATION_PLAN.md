@@ -3187,12 +3187,12 @@ Independent review: `docs/reviews/aud09-historical-binding-independent-review.md
 
 ## Demonstration Release v1.1 — package 6: independently reproducible evidence — 21 November 2026
 
-**Status:** implementation complete; focused tests green; full regression
-pending; independent review pending. V1 acceptance remains INCOMPLETE.
+**Status:** implementation complete; focused and full regression green;
+independent review pending. V1 acceptance remains INCOMPLETE.
 
 Branch `feature/package-6-acceptance`, base `main` at `3639746` (PR #106
-merged). Implementation commit `7be8f271`; signed manifest commit `4d9f894`.
-The manifest records source commit `7be8f271` with tree `c1d0a905` and a clean
+merged). Implementation commit `55db0d7`; signed manifest commit `4ecbfba`.
+The manifest records source commit `55db0d7` with tree `1218b2bb` and a clean
 working tree; the manifest commit follows it by design.
 
 **What is bound.** `chakravyuh/release_manifest.py` builds and verifies a
@@ -3230,4 +3230,8 @@ reproduction and independent custody remain NOT TESTED.
 **Evidence.** `tests/test_release_manifest.py` has 19 focused tests; the build
 script exercises the positive check and the required negatives against a
 re-signed candidate and records the real attempt times in the manifest. Full
-suite result and independent review are recorded below when complete.
+suite: **1026 tests, 0 failures**, retained privately at
+`.local/package6/full-suite.log` (SHA-256
+`2dab9bfc71c66b098c0e728de65eee9366a6d7389241c1810e4ba5f025043a12`).
+CLI verification of the committed manifest returns `PASS`. Independent review
+is recorded in `docs/reviews/package6-independent-review.md` when complete.
