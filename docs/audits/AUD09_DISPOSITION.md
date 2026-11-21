@@ -1,7 +1,8 @@
 # AUD-09 disposition — historical-as-recorded plan binding
 
-**Status:** resolved by a test-only change (independent review recorded separately);
-the historical artifact, its signature and the original failure are preserved.
+**Status:** implemented by a test-only change; independent review of the final
+pushed head is pending. The historical artifact, its signature and the original
+failure are preserved.
 **Date:** 21 November 2026.
 **PR:** #106. **Owner decision:** historical-as-recorded binding, 20 November
 2026 (`pending_answers.md`).
@@ -48,7 +49,10 @@ a non-commit object and a hash from another revision. No container is started.
   0 failures**.
 - The full-suite log is retained privately at `.local/aud09/full-suite.log`
   (git-ignored) with SHA-256
-  `c9f30f274c7b49dcb595971487b9e037e7afe78bcccf56d211ce78858a303cc1`.
+  `b4b4fa1d4e422807a5534a75da317f491a59a1feefd299db9dcc6072b75142e4`.
+- The source-inputs test now uses the same hardened helper, so every historical
+  lookup in the changed file disables replacement refs and carries the timeout
+  and gpgsign flag.
 - The artifact bytes, signature, recorded revision and contract are unchanged.
 
 ## Limits

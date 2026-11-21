@@ -3179,6 +3179,6 @@ failures**. The artifact bytes, signature, recorded revision and contract are
 unchanged; the audit's 941-pass/one-fail run remains in
 `docs/audits/TEST_EXECUTION.md`. The full-suite log is retained privately at
 `.local/aud09/full-suite.log` (git-ignored) with SHA-256
-`c9f30f274c7b49dcb595971487b9e037e7afe78bcccf56d211ce78858a303cc1`. The
+`b4b4fa1d4e422807a5534a75da317f491a59a1feefd299db9dcc6072b75142e4`. The
 disposition is recorded in `docs/audits/AUD09_DISPOSITION.md`. The check requires
 authenticated history, and standard Linux/independent custody remain NOT TESTED.

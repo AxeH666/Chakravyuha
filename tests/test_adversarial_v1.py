@@ -418,14 +418,24 @@ class SiblingCommandTests(unittest.TestCase):
 
 
 def historical_git_environment():
-    """Environment for historical git lookups.
+    """Minimal, hostile-resistant environment for historical git lookups.
 
     Replacement refs would let `git show` resolve a different object than the
-    recorded commit, so they are disabled. Signing is irrelevant to reads but
-    is disabled explicitly so a host configuration cannot change behaviour.
+    recorded commit, so they are disabled. Repository-redirecting and
+    config-injecting variables are dropped so the caller's environment cannot
+    change which object is read. Signing is irrelevant to reads but is disabled
+    explicitly so a host configuration cannot change behaviour.
     """
     environment = dict(os.environ)
+    for key in ("GIT_DIR", "GIT_WORK_TREE", "GIT_OBJECT_DIRECTORY",
+                "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_INDEX_FILE",
+                "GIT_NAMESPACE", "GIT_COMMON_DIR", "GIT_CEILING_DIRECTORIES"):
+        environment.pop(key, None)
+    for key in [key for key in environment if key.startswith("GIT_CONFIG")]:
+        environment.pop(key)
     environment["GIT_NO_REPLACE_OBJECTS"] = "1"
+    environment["GIT_CONFIG_NOSYSTEM"] = "1"
+    environment["GIT_CONFIG_GLOBAL"] = os.devnull
     return environment
 
 
@@ -497,8 +507,7 @@ class CommittedEvidenceTests(unittest.TestCase):
                              "chakravyuh/runtime.py", "chakravyuh/business_lab.py",
                              "runtime/business_server.py"}
         for relative, digest in value["source_inputs"].items():
-            blob = subprocess.run(["git", "-C", str(ROOT), "show", f"{revision}:{relative}"],
-                                  capture_output=True, check=True).stdout
+            blob = historical_blob(ROOT, revision, relative)
             self.assertEqual(hashlib.sha256(blob).hexdigest(), digest, relative)
             if relative not in extended_by_later:
                 self.assertEqual(hashlib.sha256((ROOT / relative).read_bytes()).hexdigest(),
@@ -547,7 +556,9 @@ class HistoricalPlanBindingTests(unittest.TestCase):
     """AUD-09: local unit data for missing/mismatched history; no containers."""
 
     def setUp(self):
-        self.temporary = tempfile.TemporaryDirectory(prefix="aud09-")
+        preferred = Path("/tmp/opencode")
+        self.temporary = tempfile.TemporaryDirectory(
+            prefix="aud09-", dir=str(preferred) if preferred.is_dir() else None)
         self.addCleanup(self.temporary.cleanup)
         self.repo = Path(self.temporary.name)
         self.git("init", "-q")
