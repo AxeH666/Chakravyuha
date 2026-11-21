@@ -164,7 +164,7 @@ async function operate(operation,requestId,extra={}) {
   finally{busy=false;await refresh();}
 }
 function openApproval(action) { approvalRequest=action.request_id;$('#approval-intent').textContent=`${action.intent.action} · family ${action.intent.family_alias} · instance ${action.intent.instance||'none'} · request ${action.request_id}`;$('#approval-json').value='';$('#approval-dialog').showModal(); }
-async function download(format) {try{const report=await request(root()+(format==='json'?'report':'report.html'),'GET',null,true);const blob=new Blob([report],{type:format==='json'?'application/json':'text/html'});const url=URL.createObjectURL(blob);const a=el('a');a.href=url;a.download=`chakravyuh-${incident}.${format}`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);notice('Downloaded a historical snapshot. Verify with separately pinned source keys and tails.');}catch(error){notice('Export unavailable; no verified bundle was downloaded.');}}
+async function download(format) {const selectedIncident=incident;try{const report=await request('/api/incidents/'+selectedIncident+'/'+(format==='json'?'report':'report.html'),'GET',null,true);const blob=new Blob([report],{type:format==='json'?'application/json':'text/html'});const url=URL.createObjectURL(blob);const a=el('a');a.href=url;a.download=`chakravyuh-${selectedIncident}.${format}`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);notice('Downloaded a historical snapshot. Verify with separately pinned source keys and tails.');}catch(error){notice('Export unavailable; no verified bundle was downloaded.');}}
 async function runScenario(scenario){if(busy||role!=='operator')return;busy=true;render();try{const result=await request(root()+'run','POST',{operation_id:crypto.randomUUID().replaceAll('-',''),scenario});notice('Scenario run '+short(result.run_id)+' is '+result.state+'. Refresh for native results.');}catch(error){notice(error.message);}finally{busy=false;await refresh();}}
 async function downloadRun(id){try{const raw=await request(root()+'scenario-reports/'+id,'GET',null,true);const url=URL.createObjectURL(new Blob([raw],{type:'application/json'}));const a=el('a');a.href=url;a.download='scenario-'+id+'.json';a.click();URL.revokeObjectURL(url);}catch(error){notice(error.message);}}
 async function reset() {if(busy||resetAttempted||!view?.controls.reset_expected_instance)return;if(!confirm('Archive this incident and replace only its registered disposable instance? Existing credentials and route bindings are not revived.'))return;resetAttempted=true;busy=true;render();try{const result=await request(root()+'reset','POST',{operation_id:crypto.randomUUID().replaceAll('-',''),expected_instance:view.controls.reset_expected_instance});notice('Reset returned '+result.state+'. Inspect native state before attempting another reset.');}catch(error){notice('Reset result unknown. The request may still finish; owner reconciliation is required before any retry.');}finally{busy=false;await refresh();}}
@@ -186,10 +186,13 @@ function modeBanner(){
 }
 function proofPanel(){
   const attached=view?.proof;
-  const bound=!!(attached&&attached.incident===incident&&typeof attached.record_sha256==='string');
+  const recordId=typeof attached?.record_sha256==='string'&&/^[a-f0-9]{64}$/.test(attached.record_sha256);
+  const bound=!!(attached&&attached.incident===incident&&recordId);
   const proof=bound?attached:null;
+  const allCasesVerified=!!(proof&&Array.isArray(proof.cases)&&proof.cases.length
+    &&proof.cases.every(c=>c.status==='verified'));
   const title=proof&&Array.isArray(proof.cases)
-    ?(proof.aggregate?.all_verified?'Proof tour · packaged cases verified (unsigned selection)':'Proof tour · packaged cases incomplete')
+    ?(proof.aggregate?.all_verified&&allCasesVerified?'Proof tour · packaged cases verified (unsigned selection)':'Proof tour · packaged cases incomplete')
     :'Proof tour · not bound to this incident';
   const p=panel(title,proof?`selection metadata · record ${short(proof.record_sha256)}`:'no bound record');
   if(attached&&!bound)p.append(note('A proof record is present but is not bound to the selected incident or has no recorded identity. Its cases are not used.'));
@@ -233,9 +236,9 @@ function outcomesPanel(){
   localCard.append(pill(local?.state||'unknown',local?.state||'unknown'),el('p','','A verified local stop is AGENT_INSTANCE_TERMINATED and is proven by the native stop.'));
   if(local?.evidence_id)localCard.append(evidenceLink(local.evidence_id));
   const remoteCard=panel('Remote protected access',remote?.state||'unknown');
-  remoteCard.append(pill(remote?.state||'unknown',remote?.state||'unknown'),el('p','','INTRUSION_NEUTRALIZED means protected access was lost; the remote process may still be running. It is not a remote process kill.'));
+  remoteCard.append(pill(remote?.state==='verified'?'packaged verified':remote?.state||'unknown',remote?.state==='verified'?'observed':remote?.state||'unknown'),el('p','','INTRUSION_NEUTRALIZED means protected access was lost; the remote process may still be running. It is not a remote process kill.'));
   if(remote?.observed){const facts=el('dl','data-list');for(const [k,v] of Object.entries(remote.observed))facts.append(el('dt','',k.split('.').pop()),el('dd','',v===null?'Unknown':String(v)));remoteCard.append(facts);}
-  if(remote?.case_id)remoteCard.append(el('small','',`Proof case ${remote.case_id}`));
+  if(remote?.case_id)remoteCard.append(el('small','',`Proof case ${remote.case_id} · packaged unsigned selection; not a signed current-incident claim`));
   grid.append(localCard,remoteCard);p.append(grid,note('The two outcomes are retained separately. Do not infer one from the other.'));
   return p;
 }

@@ -117,7 +117,9 @@ def main():
     proof_record=None
     if args.proof_record is not None:
         try:
-            proof_record=json.loads(args.proof_record.read_text())
+            raw=args.proof_record.read_text()
+            if len(raw)>1_000_000:parser.error('proof record exceeds bound')
+            proof_record=json.loads(raw)
         except (OSError,ValueError):
             parser.error('proof record is not readable JSON')
         if (not isinstance(proof_record,dict)
