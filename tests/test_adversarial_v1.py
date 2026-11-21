@@ -4,6 +4,9 @@ from __future__ import annotations
 
 import inspect
 import json
+import hashlib
+import os
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -414,6 +417,59 @@ class SiblingCommandTests(unittest.TestCase):
                 validate_command(value)
 
 
+def historical_git_environment():
+    """Minimal, hostile-resistant environment for historical git lookups.
+
+    Replacement refs would let `git show` resolve a different object than the
+    recorded commit, so they are disabled. Repository-redirecting and
+    config-injecting variables are dropped so the caller's environment cannot
+    change which object is read. Signing is irrelevant to reads but is disabled
+    explicitly so a host configuration cannot change behaviour.
+    """
+    environment = dict(os.environ)
+    for key in ("GIT_DIR", "GIT_WORK_TREE", "GIT_OBJECT_DIRECTORY",
+                "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_INDEX_FILE",
+                "GIT_NAMESPACE", "GIT_COMMON_DIR", "GIT_CEILING_DIRECTORIES"):
+        environment.pop(key, None)
+    for key in [key for key in environment if key.startswith("GIT_CONFIG")]:
+        environment.pop(key)
+    environment["GIT_NO_REPLACE_OBJECTS"] = "1"
+    environment["GIT_CONFIG_NOSYSTEM"] = "1"
+    environment["GIT_CONFIG_GLOBAL"] = os.devnull
+    return environment
+
+
+def historical_blob(repo, revision, relative):
+    """Exact bytes of a path at a historical commit; never the working tree.
+
+    AUD-09: the signed V1 artifact binds the plan at its recorded revision. A
+    missing commit/object or a shallow checkout fails loudly; it is never a
+    pass, and a hash from another revision cannot satisfy the binding.
+    """
+    if (not isinstance(revision, str) or len(revision) != 40
+            or any(character not in "0123456789abcdef" for character in revision)):
+        raise AssertionError(
+            f"recorded revision is not a full 40-character commit id: {revision!r}")
+    environment = historical_git_environment()
+    present = subprocess.run(
+        ["git", "-c", "commit.gpgsign=false", "-C", str(repo),
+         "cat-file", "-e", f"{revision}^{{commit}}"],
+        capture_output=True, text=True, env=environment, timeout=60)
+    if present.returncode != 0:
+        raise AssertionError(
+            f"historical commit {revision} is unavailable; fetch the authenticated "
+            "history or run from a full checkout. A missing revision is not a pass.")
+    blob = subprocess.run(
+        ["git", "-c", "commit.gpgsign=false", "-C", str(repo),
+         "show", f"{revision}:{relative}"],
+        capture_output=True, env=environment, timeout=60)
+    if blob.returncode != 0:
+        raise AssertionError(
+            f"historical object {revision}:{relative} is unavailable; a missing "
+            "object is not a pass.")
+    return blob.stdout
+
+
 class CommittedEvidenceTests(unittest.TestCase):
     def setUp(self):
         self.artifact = ROOT / "docs" / "evidence" / "adversarial-validation-v1-foothold.json"
@@ -442,8 +498,6 @@ class CommittedEvidenceTests(unittest.TestCase):
         against the recorded revision and every other input is additionally
         required to match the working tree.
         """
-        import hashlib
-        import subprocess
         value = verify(self.artifact, self.public)
         revision = value["source_revision"]
         # Demonstration release: the business fixture keeps its downstream
@@ -453,8 +507,7 @@ class CommittedEvidenceTests(unittest.TestCase):
                              "chakravyuh/runtime.py", "chakravyuh/business_lab.py",
                              "runtime/business_server.py"}
         for relative, digest in value["source_inputs"].items():
-            blob = subprocess.run(["git", "-C", str(ROOT), "show", f"{revision}:{relative}"],
-                                  capture_output=True, check=True).stdout
+            blob = historical_blob(ROOT, revision, relative)
             self.assertEqual(hashlib.sha256(blob).hexdigest(), digest, relative)
             if relative not in extended_by_later:
                 self.assertEqual(hashlib.sha256((ROOT / relative).read_bytes()).hexdigest(),
@@ -466,18 +519,101 @@ class CommittedEvidenceTests(unittest.TestCase):
         self.assertEqual(self.public.read_text().strip(), value["signing_public_key_hex"])
 
     def test_committed_artifact_binds_contract_and_plan(self):
-        import hashlib
+        """AUD-09 historical-as-recorded binding (owner decision, 20 Nov 2026).
+
+        The signed artifact binds the plan at its recorded revision, not the
+        later-extended current file. The contract remains a current-tree check.
+        """
         value = verify(self.artifact, self.public)
-        for relative, field in (("contracts/adversarial-validation-v1.json", "contract_sha256"),
-                                ("docs/adversarial-validation-plan.md", "plan_sha256")):
-            self.assertEqual(hashlib.sha256((ROOT / relative).read_bytes()).hexdigest(),
-                             value[field], field)
+        self.assertEqual(
+            hashlib.sha256((ROOT / "contracts/adversarial-validation-v1.json").read_bytes()).hexdigest(),
+            value["contract_sha256"], "contract_sha256")
+        revision = value["source_revision"]
+        blob = historical_blob(ROOT, revision, "docs/adversarial-validation-plan.md")
+        self.assertEqual(
+            hashlib.sha256(blob).hexdigest(), value["plan_sha256"],
+            f"plan_sha256 does not match {revision}:docs/adversarial-validation-plan.md; "
+            "the artifact binds its historical plan, and a hash from another revision "
+            "must not pass")
+        # Positive control: the binding must be exercised, not trivially satisfied.
+        # If the current plan still hashed to the signed value, the historical
+        # lookup would prove nothing and a regression could hide behind it.
+        current = hashlib.sha256(
+            (ROOT / "docs/adversarial-validation-plan.md").read_bytes()).hexdigest()
+        self.assertNotEqual(
+            current, value["plan_sha256"],
+            "the current plan unexpectedly matches the signed historical digest; "
+            "the historical binding is not being exercised")
 
     def test_committed_artifact_does_not_claim_product_acceptance(self):
         value = verify(self.artifact, self.public)
         self.assertNotEqual(value.get("product_acceptance"), "PASS")
         self.assertFalse(value.get("attack_executed") is False)
         self.assertIn("not exploited", value.get("claim", ""))
+
+
+class HistoricalPlanBindingTests(unittest.TestCase):
+    """AUD-09: local unit data for missing/mismatched history; no containers."""
+
+    def setUp(self):
+        preferred = Path("/tmp/opencode")
+        self.temporary = tempfile.TemporaryDirectory(
+            prefix="aud09-", dir=str(preferred) if preferred.is_dir() else None)
+        self.addCleanup(self.temporary.cleanup)
+        self.repo = Path(self.temporary.name)
+        self.git("init", "-q")
+        self.git("config", "user.email", "aud09@example.invalid")
+        self.git("config", "user.name", "aud09")
+        (self.repo / "plan.md").write_text("historical plan\n")
+        self.git("add", "plan.md")
+        self.git("commit", "-q", "-m", "historical")
+        self.revision = self.git("rev-parse", "HEAD").strip()
+        self.digest = hashlib.sha256(b"historical plan\n").hexdigest()
+
+    def git(self, *args):
+        return subprocess.run(
+            ["git", "-c", "commit.gpgsign=false", "-C", str(self.repo), *args],
+            capture_output=True, text=True, check=True,
+            env=historical_git_environment(), timeout=60).stdout
+
+    def test_exact_historical_bytes_not_the_moving_tree(self):
+        (self.repo / "plan.md").write_text("later plan\n")
+        self.assertEqual(
+            hashlib.sha256(historical_blob(self.repo, self.revision, "plan.md")).hexdigest(),
+            self.digest)
+
+    def test_missing_revision_is_not_a_pass(self):
+        with self.assertRaisesRegex(AssertionError, "unavailable"):
+            historical_blob(self.repo, "0" * 40, "plan.md")
+
+    def test_missing_path_is_not_a_pass(self):
+        with self.assertRaisesRegex(AssertionError, "unavailable"):
+            historical_blob(self.repo, self.revision, "missing.md")
+
+    def test_short_revision_is_refused(self):
+        with self.assertRaisesRegex(AssertionError, "full 40-character"):
+            historical_blob(self.repo, self.revision[:12], "plan.md")
+
+    def test_non_hex_revision_is_refused(self):
+        with self.assertRaisesRegex(AssertionError, "full 40-character"):
+            historical_blob(self.repo, "z" * 40, "plan.md")
+
+    def test_non_commit_object_is_refused(self):
+        blob = self.git("rev-parse", "HEAD:plan.md").strip()
+        self.assertNotEqual(blob, self.revision)
+        with self.assertRaisesRegex(AssertionError, "unavailable"):
+            historical_blob(self.repo, blob, "plan.md")
+
+    def test_hash_from_another_revision_does_not_satisfy_the_binding(self):
+        (self.repo / "plan.md").write_text("later plan\n")
+        self.git("commit", "-qam", "later")
+        later = self.git("rev-parse", "HEAD").strip()
+        self.assertNotEqual(
+            hashlib.sha256(historical_blob(self.repo, later, "plan.md")).hexdigest(),
+            self.digest)
+        self.assertEqual(
+            hashlib.sha256(historical_blob(self.repo, self.revision, "plan.md")).hexdigest(),
+            self.digest)
 
 
 if __name__ == "__main__":

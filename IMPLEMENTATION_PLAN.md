@@ -2367,7 +2367,7 @@ a separate reviewer agent, not the author, at commit
 `b3e691ea35817b8cd32fa58ccfa6c9dc1c6c311c`; verdict APPROVE WITH NON-BLOCKING,
 0 blocking findings. The reviewer found one blocking `relationship_claims: null`
 crash in an earlier head, which was fixed and re-reviewed before the verdict.
-Focused suite on the reviewed head and again on merged `main`: 146 tests OK.
+Focused suite on the reviewed head and again on merged `main`: 148 tests OK.
 Merged at `aea1f44456c93a6aafb794050645d78c47f1b075`; the merge tree is
 identical to the reviewed head. The designated `chakravyuh-reviewer` agent was
 unavailable (OpenRouter credit limit, PA-23), so the separate `general` agent
@@ -3146,3 +3146,41 @@ Full suite: **1000 tests with one failure**, the known AUD-09 `plan_sha256` item
 projection tests and three separate-outcome tests. The envelope is not
 owner-frozen, the remote outcome is an owned simulation, and G14/G16 remain
 failed and separate.
+
+## Demonstration Release v1.1 — package 5: AUD-09 disposition — 21 November 2026
+
+**Status:** implementation complete; focused and full regression green;
+independent review PASS at `932777e`; packaging confirmation pending. V1
+acceptance remains INCOMPLETE.
+
+Branch `feature/aud09-historical-binding` (PR #106), base `main` at `33c3a11`
+(PR #105 merged). Source commit `edfd400`; this
+documentation commit is packaging-only.
+
+The owner selected **historical-as-recorded binding**. The signed V1 artifact
+binds `docs/adversarial-validation-plan.md` at its recorded revision
+`ca78c0ce4cc2e57b2caf0e72c4aa29335a062814`; the exact blob at that revision
+hashes to the signed `79c0aa32…`, while the current plan was later extended
+(`0cb33465…`). The test now resolves the historical blob with
+`git show <revision>:<path>` and compares its exact bytes to the signed hash.
+The contract assertion remains a current-tree check.
+
+Failure modes are explicit: a missing commit or object raises "unavailable"; a
+revision that is not a full 40-character id is refused; a non-hex 40-character
+revision and a non-commit object are refused; a digest from another revision
+does not satisfy the binding; replacement refs are disabled so the lookup cannot
+be redirected; and a shallow or pruned checkout fails loudly rather than
+passing. A positive control asserts the current plan differs from the signed
+digest. Seven local unit tests exercise these cases; no container is started.
+
+Results: before, 1000 tests with the AUD-09 `plan_sha256` failure; after,
+`tests.test_adversarial_v1` 48 tests OK and the full suite **1007 tests, 0
+failures**. The artifact bytes, signature, recorded revision and contract are
+unchanged; the audit's 941-pass/one-fail run remains in
+`docs/audits/TEST_EXECUTION.md`. The full-suite log is retained privately at
+`.local/aud09/full-suite.log` (git-ignored) with SHA-256
+`b4b4fa1d4e422807a5534a75da317f491a59a1feefd299db9dcc6072b75142e4`. The
+disposition is recorded in `docs/audits/AUD09_DISPOSITION.md`. The check requires
+authenticated history, and standard Linux/independent custody remain NOT TESTED.
+Independent review: `docs/reviews/aud09-historical-binding-independent-review.md`
+(PASS at `932777e`; one earlier BLOCKED round retained).

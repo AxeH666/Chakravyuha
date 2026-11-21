@@ -31,7 +31,7 @@ Resolve or obtain an explicit bounded disposition before calling a demonstration
 
 | Priority | Risk | Blocker | Why it blocks a stable claim |
 |---|---|---|---|
-| P0 | AUD-09 | Full suite is red on `plan_sha256` | An all-tests-green release assertion is impossible while a real regression remains. The artifact is not tampered; the test compares a historical digest to a later plan. A reviewed test-only binding decision is needed. |
+| P0 | AUD-09 | Full suite is red on `plan_sha256` | An all-tests-green release assertion is impossible while a real regression remains. The artifact is not tampered; the test compares a historical digest to a later plan. A reviewed test-only binding decision is needed. *(Resolved in PR #106; independent review PASS at `932777e`. Retained as the 18 November audit record.)* |
 | P0 | AUD-06 | Radar can show `verified` from a contradictory runner row (RP-1) | A stable evidence-backed success claim needs source-to-display binding. Current producer captures are consistent, but the generic invariant is contradicted. |
 | P0 | AUD-10 | Public evidence is not independently reproducible | Summaries are unsigned/redacted, aliases omit source maps, private tooling/reports depend on this workstation, and video QA defaults to an older raw report. A stable package needs a source-bound, hash-pinned recipe. |
 | P0 | AUD-05 | Availability/performance envelope is not qualified | Retained G14/G16 failures and legitimate 503/drop risk mean a live demonstration can fail under load. A bounded operating envelope must be evidenced or explicitly disclosed. |
@@ -73,7 +73,7 @@ Production use requires all of the following. None is satisfied by this audit.
 
 **Retained failures (not repaired, not hidden):**
 
-- `test_adversarial_v1.CommittedEvidenceTests.test_committed_artifact_binds_contract_and_plan` — `plan_sha256` mismatch (AUD-09).
+- `test_adversarial_v1.CommittedEvidenceTests.test_committed_artifact_binds_contract_and_plan` — `plan_sha256` mismatch (AUD-09). *(Resolved in PR #106; independent review PASS at `932777e`. Retained as the 18 November audit record.)*
 - G08 original-v1 — reusable-leaf replay accepted under v1.2, not a PASS (AUD-01).
 - G12 — retained policy-v2 benign-mistake loss-of-access safety finding (AUD-04).
 - G14 — legitimate workflow completion below 99% under load (AUD-05).
@@ -90,7 +90,7 @@ Production use requires all of the following. None is satisfied by this audit.
 
 ## Priorities
 
-1. **Disposition AUD-09** with a reviewed test-only binding decision that preserves the signed artifact and the retained failure. *(Owner selected historical-as-recorded binding; package 5 implements it. Still red at PR #102.)*
+1. **Disposition AUD-09** with a reviewed test-only binding decision that preserves the signed artifact and the retained failure. *(Owner selected historical-as-recorded binding; PR #106 implements it. The candidate suite is green; the historical artifact and original failure are preserved. See [the disposition](AUD09_DISPOSITION.md).)*
 2. **Fix or explicitly bound AUD-06** so success displays cannot contradict a signed journal. *(PR #102 implements the join: envelope-derived digests, request-anchored journal binding, exact per-mode checks, analysis-failure preservation and legacy downgrade. PR #105 routes the viewer through the verified join and package-3 proof results, with event-time freshness, replay labels and separate local/remote outcomes. Residual hardening tracked in Future Work.)*
 3. **Publish a reproducible evidence package** (AUD-10): source-bound recipe, exact input hashes, raw-report selection and retained failures.
 4. **Define and rehearse a bounded demonstration envelope** (AUD-05) with parallel legitimate work, retaining every failed sample. *(PR #103 adds the slot sampler, the sibling-continuity checks and a two-mode characterization at `a7d611c`: 82/82 and 81/81 ordinary requests, zero misses and failures, p95 86–89 ms, 30 s lead and tail, approval-to-verified 20.5–21.5 s. Four earlier runs failed on fast Envoy-generated 503s (up to 7 of 82), consistent with a one-second idle connection lifetime matching the sampling cadence; the retained runs are hashed in `docs/evidence/bounded-rehearsal-characterization.json`. The envelope is not yet owner-frozen, and the native pressure cohort remains separate.)*
