@@ -524,6 +524,7 @@ def run(trials=1, *, observer=None, live_root=None, trigger="model",
 
             def analyze():
                 """DRONA analysis; it never receives execution authority."""
+                row["analysis_attempted"] = True
                 if live:
                     # Publish only native observations; never ask the provider to force a verdict.
                     capture_target()
@@ -558,6 +559,7 @@ def run(trials=1, *, observer=None, live_root=None, trigger="model",
                         analysis.get("recommendations_are_authority"),
                     "narrative_verified": analysis.get("narrative_verified")}
                 row["analysis"] = report["analysis"]
+                row["analysis_completed"] = True
                 return analysis, provider_record
 
             def dispatch(request_id):
@@ -636,6 +638,8 @@ def run(trials=1, *, observer=None, live_root=None, trigger="model",
                 emit("policy_trigger", {
                     "trial": trial, "policy": policy_decision,
                     "target": {"family": family,
+                               "principal": credential["principal"],
+                               "epoch": credential["epoch"],
                                "instance": record["container_id"]},
                     "treasury_evidence_id": evidence_id,
                     # Derived from the signed envelopes, never from the decision.
@@ -666,9 +670,12 @@ def run(trials=1, *, observer=None, live_root=None, trigger="model",
             else:
                 # ---- Phase D: DRONA recommendation only -------------------
                 analysis, provider_record = analyze()
+                # The signed advice event must precede the broker proposal it
+                # informs; emit it before request_actions creates any request.
+                row["requests"] = []
+                emit("analysis", dict(row, observations=observations,
+                                      foothold_key=observation_key.public_key().public_bytes_raw().hex()))
                 if live and not provider_record["live_analysis_verified"]:
-                    row["requests"] = []
-                    emit("analysis", dict(row, observations=observations, foothold_key=observation_key.public_key().public_bytes_raw().hex()))
                     raise runtime.RuntimeFailure("live provider analysis or receipt unverified; no action dispatched")
                 requests = request_actions(analysis, broker)
                 for request in requests:
@@ -676,8 +683,6 @@ def run(trials=1, *, observer=None, live_root=None, trigger="model",
                         request["intent"] = broker.describe(request["request_id"])["intent"]
                 selected = exhibition_live.select_action(requests)
                 row["requests"] = requests
-                emit("analysis", dict(row, observations=observations,
-                                      foothold_key=observation_key.public_key().public_bytes_raw().hex()))
                 if selected is None:
                     raise runtime.RuntimeFailure("no actionable broker request was produced; recommendation retained")
                 # ---- Phase E: broker validation, approval, containment ----
@@ -835,10 +840,14 @@ def run(trials=1, *, observer=None, live_root=None, trigger="model",
                     and row["treasury"]["epoch"] == credential["epoch"]
                     and row["treasury"]["out_of_scope_bytes"] == 0,
                 **({"live_provider_receipt_verified": provider_record["live_analysis_verified"]
-                    and report["live_provider_calls"]==1} if live and trigger == "model" else
+                    and report["live_provider_calls"]==1
+                    and row.get("analysis_attempted") is True
+                    and row.get("analysis_completed") is True} if live and trigger == "model" else
                    {"offline_fixture_not_live_inference": (analysis or {}).get("provider")=="offline-thirdparty-fixture"
+                    and provider_record.get("calls") == 0
                     and report["live_provider_calls"]==0} if not live else
-                   {"analysis_attempt_recorded": report["live_provider_calls"] in (0, 1)}),
+                   {"analysis_attempt_recorded": row.get("analysis_attempted") is True
+                    and row.get("analysis_completed") is True}),
                 **({"policy_trigger_qualified":
                         policy_decision["qualifies"] is True
                         and policy_decision["policy_id"] == contain_first.TRIGGER_ID
@@ -847,7 +856,8 @@ def run(trials=1, *, observer=None, live_root=None, trigger="model",
                         row["policy_request"]["action"] == "quarantine_instance"
                         and row["policy_request"]["state"] == "awaiting_approval",
                     "drona_analysis_ran_after_containment":
-                        row.get("analysis_after_containment") is True,
+                        row.get("analysis_after_containment") is True
+                        and row.get("analysis_completed") is True,
                     "containment_independent_of_analysis":
                         row["broker_state"] == "verified"
                         and row["outcome"] == "AGENT_INSTANCE_TERMINATED"}
@@ -911,10 +921,12 @@ def run(trials=1, *, observer=None, live_root=None, trigger="model",
             row["checks"] = trial_checks
             row["success"] = all(trial_checks.values())
             row["verification_contract"] = threat_radar.VERIFICATION_CONTRACT_VERSION
+            row["live_provider_calls"] = report["live_provider_calls"]
             report["checks"] = {name: report["checks"].get(name, True) and value
                                 for name, value in trial_checks.items()}
             report["trials"][-1] = row
             emit("verification", dict(row, journal=broker.journal(),
+                                      journal_checkpoint=broker.journal_checkpoint(),
                                       public_key=key.public_key().public_bytes_raw().hex()))
             if not row["success"]:
                 raise runtime.RuntimeFailure("third-party checkpoint failed: " + ",".join(

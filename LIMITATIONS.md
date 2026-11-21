@@ -2553,3 +2553,64 @@ manifest signing key is locally held; the pin record must be cross-checked
 against the reviewed PR record because a pin shipped only inside the same
 bundle is not proof of origin. Standard Linux reproduction and independent
 custody remain NOT TESTED. Full v1.0 acceptance remains INCOMPLETE.
+
+## Post-Package-6 remediation — component 1 containment evidence limits — 21 November 2026
+
+**Component result.** The strengthened projection and broker binding passed
+focused and full tests and both native offline positive paths at `390410c`.
+The native policy and model reports each record `source_dirty: false`, literal
+true checks, one operator approval, one terminal verified entry, a verified
+broker checkpoint and zero owned resources remaining. The signed verification
+claim also contains the policy/model ordering verdict, so the served report and
+export cannot retain verified while the viewer withholds it. No unauthorized,
+preapproval or repeated effect was observed. The redacted record is
+`docs/evidence/containment-evidence-authority.json`; raw reports remain in
+restricted local storage.
+
+**Journal-tail bound.** The broker-signed count/head checkpoint binds the
+captured journal to the broker's signed state at capture time and rejects a
+truncated or mismatched capture. A stale-but-consistent prefix snapshot and a
+full historical replay can still be presented as a capture; the viewer labels
+replay and applies its signed-event freshness state. The projection does not
+perform an independent live broker-tail query. This is a bounded evidence
+limitation, not a false-success path: a mismatched tail cannot project
+verified.
+
+**Host startup instability.** Three model native attempts failed before any
+trial during fixture startup: world-ingress `EBADF`; then nine internal setup
+failures spanning guards-not-ready, runtime command timeouts, Docker exit 1 and
+remote disconnects. All owned containers and networks were reconciled to zero.
+The same source subsequently passed the model path on its first setup attempt.
+The failures are retained with hashes; the host is the qualified WSL2/Docker
+Desktop environment and standard-Linux behavior remains NOT TESTED.
+
+**Ordinary-workflow transient.** A policy run at `7eb46e8` retained one 503
+in the ordinary sibling sampler (slot 32 of 87), and a model run at `390410c`
+retained one 503 (slot 39 of 80). The projection correctly produced `unknown`
+in both; the failed attempts are retained and belong to the REL-01/REL-04
+availability class. They are not converted into passes by the later clean
+runs.
+
+**Signed-order correction.** Independent review at `d5bb70d` found that the
+policy/model ordering verdict existed only in `view()` while the signed report
+retained `verified`. `390410c` computes the verdict in `RadarJournal.observe`
+against prior signed events and writes the demotion and bounded reasons into
+the signed facts. A synthetic verification-first capture at `390410c` signs
+`state=unknown` and its report and view both show unknown. The retained
+pre-fix model capture at `7eb46e8` keeps its original signed bytes by design;
+new captures cannot reproduce the split.
+
+**Analysis and provider bound.** Runtime DRONA remained offline with zero
+provider calls. Offline fixture analysis is required to be a zero-call pinned
+provider and is kept distinct from live receipt verification. Live-provider
+analysis remains NOT TESTED; its branches are covered by focused doubles only.
+
+**Test-hardening bound.** A doubles-based full-run test for the runner's
+emission order is still absent. The signed-observer regression, focused tests
+and native model run cover the behavior; this remains a non-blocking test gap.
+
+**Scope.** The component does not close AUD-07's broader quarantine claim.
+Full V1 acceptance, the frozen acceptance envelope, independent custody,
+standard-Linux qualification, recording and public release remain separate and
+incomplete. The owner-approved progress rule permits this bounded component
+result to continue without relabeling any failed or untested gate as passed.

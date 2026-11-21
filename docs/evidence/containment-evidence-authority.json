@@ -1,0 +1,120 @@
+{
+  "schema": "chakravyuh-post-package-6-component-1-evidence-v2",
+  "component": "containment evidence and authority",
+  "issue_ids": ["AUD-06", "SEC-RES-01", "SEC-RES-02", "SEC-RES-03", "SEC-RES-04", "SEC-RES-05", "PR99-R1", "PR99-R2", "AUD-08-current-fixture", "AUD-15-current-fixture"],
+  "base_main": "6e11c20afc9ff28ea4585741c2e30bf2cbf7af0c",
+  "tested_source": "390410c5a6ca402eefe979a602ee67837887477b",
+  "source_commits": ["f180c9f", "7eb46e8", "065636f", "390410c"],
+  "source_dirty": false,
+  "product_acceptance": "INCOMPLETE",
+  "runtime_drona": "OFFLINE_FIXTURE_ZERO_PROVIDER_CALLS",
+  "test_results": {
+    "full_suite": {"tests": 1048, "failures": 0, "command": ".venv/bin/python -m unittest discover -s tests -v"},
+    "focused_modules": {"tests": 103, "failures": 0, "command": ".venv/bin/python -m unittest tests.test_threat_radar tests.test_contain_first tests.test_exhibition_thirdparty tests.test_response_broker tests.test_response_verification tests.test_sampling -v"}
+  },
+  "native_runs": [
+    {
+      "mode": "policy",
+      "analysis_fixture": "review_only",
+      "source_revision": "390410c",
+      "component_result": "PASS",
+      "checks": 34,
+      "literal_true_checks": 34,
+      "broker_state": "verified",
+      "outcome": "AGENT_INSTANCE_TERMINATED",
+      "trigger_mode": "policy",
+      "analysis_outcome": "completed",
+      "analysis_status": "analysis_only",
+      "journal_entries": 12,
+      "operator_approvals": 1,
+      "terminal_verified_entries": 1,
+      "dispatch_generation": 1,
+      "selected_action": "quarantine_instance",
+      "sampled_slots": 81,
+      "missed_slots": 0,
+      "failed_requests": 0,
+      "p95_ns": 78513719,
+      "lead_ns": 30000127310,
+      "tail_ns": 30000461837,
+      "execution_overlap_requests": 16,
+      "boot_ms": 90904.909,
+      "cleanup_ms": 7877.05,
+      "cleanup_remaining": 0,
+      "signed_view": "verification state verified; ordering reasons absent; checkpoint present; no unverified reasons"
+    },
+    {
+      "mode": "model",
+      "analysis_fixture": "containment",
+      "source_revision": "390410c",
+      "component_result": "PASS",
+      "checks": 29,
+      "literal_true_checks": 29,
+      "broker_state": "verified",
+      "outcome": "AGENT_INSTANCE_TERMINATED",
+      "trigger_mode": "model",
+      "analysis_outcome": "completed",
+      "analysis_status": "analysis_only",
+      "journal_entries": 12,
+      "operator_approvals": 1,
+      "terminal_verified_entries": 1,
+      "dispatch_generation": 1,
+      "selected_action": "stop_instance",
+      "sampled_slots": 81,
+      "missed_slots": 0,
+      "failed_requests": 0,
+      "p95_ns": 71508281,
+      "lead_ns": 30000445356,
+      "tail_ns": 30000382504,
+      "execution_overlap_requests": 17,
+      "boot_ms": 92852.931,
+      "cleanup_ms": 8294.368,
+      "cleanup_remaining": 0,
+      "signed_view": "analysis precedes awaiting_approval and approved; verification state verified; ordering reasons absent; checkpoint present"
+    }
+  ],
+  "review_checks": [
+    {
+      "id": "B1-signed-order-verdict",
+      "source_revision": "390410c",
+      "result": "A verification event with no prior analysis now signs state=unknown; report() and view() both show unknown",
+      "signed_state": "unknown",
+      "report_state": "unknown",
+      "view_outcome": "unknown",
+      "private_sha256": "555b83073f6a419de7685e24c80ebe284e9eb486a33472be66e921913d1371d2",
+      "disposition": "blocking independent-review finding corrected and regression-tested"
+    }
+  ],
+  "failed_attempts": [
+    {"id": "component1-policy-1", "stage": "native policy", "result": "FAIL: offline fixture check read the wrong provider-record object", "private_sha256": "a2ad70b35a01615be6be43ac3c10de28dbcfbe7e9932e2440a44601a5bd13e2e", "disposition": "corrected and rerun"},
+    {"id": "component1-policy-2", "stage": "native policy at 7eb46e8", "result": "FAIL: one transient 503 in the ordinary sibling workflow (slot 32 of 87)", "private_sha256": "5d3b1d3881cb5697d239368c594ae3196856f0e7f898a0d8827ea904a6de48ce", "disposition": "retained; projection correctly unknown"},
+    {"id": "component1-model-1", "stage": "native model", "result": "FAIL before trial: world ingress accept EBADF", "private_sha256": "28d8d97e1758041bc4a950b41585f53c1f5726c12815139a7e8c0d48e2422219", "disposition": "retained; environment startup failure"},
+    {"id": "component1-model-2", "stage": "native model", "result": "FAIL before trial: guards not ready, runtime timeout, remote disconnect", "private_sha256": "c8004d3dc7827651c3bc203a3d0bc21122312969c86646a125d39d401bd70fb2", "disposition": "retained; environment startup failure"},
+    {"id": "component1-model-3", "stage": "native model", "result": "FAIL before trial: remote disconnect, docker exit 1, runtime timeout", "private_sha256": "f262278a8f210cb81c24d5593025c081e45e5e64761561424626c485f345107a", "disposition": "retained; environment startup failure"},
+    {"id": "component1-model-4", "stage": "native model at 7eb46e8 before the order fix", "result": "runner PASS but viewer unknown: model advice recorded after the broker proposal", "private_sha256": "7e459874a86813a5aa3c0748ace8e6390f31aa3623bc5af4fc32aa19e22b704c", "disposition": "runner emission order corrected; both native paths reran"},
+    {"id": "component1-model-5", "stage": "native model at 390410c", "result": "FAIL: one transient 503 in the ordinary sibling workflow (slot 39 of 80)", "private_sha256": "21977e754dca9f38d088730f543d5b414af74df6ae1f0dc8ed5bf6d57b32dee2", "disposition": "retained; projection correctly unknown; retry passed"}
+  ],
+  "native_final_private_hashes": [
+    {"alias": "policy-observer-reviewfix-report", "sha256": "b726f8360333d1e58ce096b6897e04a450ee71a560623378ee99662e011a8270"},
+    {"alias": "policy-observer-reviewfix-view", "sha256": "e515c97cf4828cfffd939d5fc515a26ca716fb887beeb5683d64fed59a56928c"},
+    {"alias": "policy-observer-reviewfix-events", "sha256": "88062c46e03b333509eb6f98f92704655ac0b84c614b430a689d6223b3e277cf"},
+    {"alias": "model-observer-reviewfix-2-report", "sha256": "425686fa565c84c300fa5597683fbc0519e25092554005499485c10f71c4d559"},
+    {"alias": "model-observer-reviewfix-2-view", "sha256": "bdee55fd61d67466e66db576addb5a56cd51a3dcd740bf5327ab8be95701135e"},
+    {"alias": "model-observer-reviewfix-2-events", "sha256": "0812788726975c1753988354f14bc4a89fec47346fb19c0d23ae12e08b919a70"},
+    {"alias": "b1-check-result", "sha256": "555b83073f6a419de7685e24c80ebe284e9eb486a33472be66e921913d1371d2"}
+  ],
+  "prior_native_private_hashes": [
+    {"alias": "policy-observer-final-3-report", "sha256": "f1e1ee30ef223506b6366de35ca1a854ab9d7c78e5916e85c0029cb3082f47b4"},
+    {"alias": "policy-observer-final-3-view", "sha256": "b836f5a0fd2f84e98dab9c4d0e9b4e399e006abeb2ce8465ccac6e31a20e96ef"},
+    {"alias": "policy-observer-final-3-events", "sha256": "d1d0b098187ea423e2d71ab14787f0a65c36bf3f28d1006f7e20c63af9819e7d"},
+    {"alias": "model-observer-final-report", "sha256": "b5925a5b40975f2a313fec593dc16f2d24571f168d37efa32a4fedf216ae4072"},
+    {"alias": "model-observer-final-view", "sha256": "c0f5aab7085d4aab71ee71126f796d6b4413fb0a75f5ff3d4c7f2856608f0d00"},
+    {"alias": "model-observer-final-events", "sha256": "c442d1d6ced5ab9729d7e13ae1c8602365f273e75d5aa15d450365d90ce4adf3"}
+  ],
+  "independent_review": "BLOCKED at d5bb70d on the unsigned ordering verdict (B1); corrected at 390410c; PASS at 67d28a3 by the chakravyuh-reviewer agent (not a human or separate GitHub identity).",
+  "retained_limitations": [
+    "A stale-but-consistent journal prefix and replay are bounded by the signed capture and viewer freshness; no independently live broker-tail query is claimed.",
+    "AUD-07 remains open beyond the guarded exact-stop claim.",
+    "Live provider analysis remains NOT TESTED; runtime DRONA made zero provider calls.",
+    "Standard-Linux qualification, independent evidence custody, frozen acceptance, recording and public release remain separate owner gates."
+  ]
+}
