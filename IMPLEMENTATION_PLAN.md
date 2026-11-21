@@ -3256,8 +3256,8 @@ is recorded in `docs/reviews/package6-independent-review.md` (round 2 PASS at
 
 **Status:** implementation complete; focused and full regression run; both
 offline native positive paths PASS at `390410c`; independent review of
-`d5bb70d` returned BLOCKED on the unsigned ordering verdict and the
-correction is at `390410c`; re-review at the final pushed head is pending;
+`d5bb70d` returned BLOCKED on the unsigned ordering verdict; the correction
+is at `390410c` and re-review of the pushed head `67d28a3` returned PASS;
 merge awaits explicit owner approval. V1 acceptance and the frozen
 demonstration cohort remain INCOMPLETE.
 
@@ -3337,5 +3337,6 @@ the signed-observer regression, focused tests and native model run cover the
 behavior.
 
 Self-review: `docs/reviews/containment-evidence-authority-self-review.md`.
-Independent review of `d5bb70d` is retained; re-review of the corrected final
-head is recorded separately.
+Independent review: `docs/reviews/containment-evidence-authority-independent-review.md`
+(BLOCKED at `d5bb70d`, PASS at `67d28a3`; reviewer agent, not a human or a
+separate GitHub identity).

@@ -2397,14 +2397,15 @@ run cover the behavior. A future journal-format or adapter change requires the
 same contract review. The component remains **DEFERRED** for those broader
 claims; the current guarded demonstration path is not blocked by them.
 
-**Remaining AUD-06/SEC-RES prerequisites:** the checkpoint does not detect a
-stale-but-consistent prefix or a full historical replay without an independent
-live broker-tail query; replay remains bounded by the signed capture and the
-viewer freshness state. AUD-07's reversible/general quarantine claim remains
-open. Live-provider analysis, standard-Linux reproduction and independent
-custody remain NOT TESTED. A future journal-format or adapter change requires
-the same contract review. The component remains **DEFERRED** for those broader
-claims; the current guarded demonstration path is not blocked by them.
+**Independent-review residuals (non-blocking, 21 November 2026):** the
+trigger freshness bound is 2 × 120 s at observation and should be stated
+precisely or replaced with a direct envelope-age check; `live_analysis_verified`
+keeps type-lax live call/secret-count comparisons (live remains NOT TESTED);
+a signed-path test for the model "analysis before verification but after
+proposal" shape is still absent; a pre-fix capture's `report()` retains its
+historical signed verified bytes and needs a future legacy annotation; and
+`projection(..., now_ns=None)` skips the observation-staleness check for future
+callers. These are recorded hardening items, not current false-success paths.
 
 ### AUD-07 — DEFERRED
 

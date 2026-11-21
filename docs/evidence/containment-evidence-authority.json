@@ -110,7 +110,7 @@
     {"alias": "model-observer-final-view", "sha256": "c0f5aab7085d4aab71ee71126f796d6b4413fb0a75f5ff3d4c7f2856608f0d00"},
     {"alias": "model-observer-final-events", "sha256": "c442d1d6ced5ab9729d7e13ae1c8602365f273e75d5aa15d450365d90ce4adf3"}
   ],
-  "independent_review": "BLOCKED at d5bb70d on the unsigned ordering verdict (B1); corrected at 390410c; re-review pending at the final pushed head.",
+  "independent_review": "BLOCKED at d5bb70d on the unsigned ordering verdict (B1); corrected at 390410c; PASS at 67d28a3 by the chakravyuh-reviewer agent (not a human or separate GitHub identity).",
   "retained_limitations": [
     "A stale-but-consistent journal prefix and replay are bounded by the signed capture and viewer freshness; no independently live broker-tail query is claimed.",
     "AUD-07 remains open beyond the guarded exact-stop claim.",

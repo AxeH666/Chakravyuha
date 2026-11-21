@@ -813,10 +813,11 @@ owner draft documents preserved untracked.
 **Component 1 result:** branch `feature/containment-evidence-authority`, base
 `6e11c20`, source `390410c`, both offline native paths PASS at that revision
 with zero provider calls and zero owned resources. Full suite 1,048 tests, zero
-failures. Independent review of `d5bb70d` returned BLOCKED on the unsigned
-ordering verdict; `390410c` corrects it and re-review is pending. Retained
-failures and hashes are recorded in
-`docs/evidence/containment-evidence-authority.json`.
+failures. Independent review returned BLOCKED at `d5bb70d` on the unsigned
+ordering verdict and **PASS** at `67d28a3` after the signed-claim correction.
+Retained failures and hashes are recorded in
+`docs/evidence/containment-evidence-authority.json`; the review is recorded in
+`docs/reviews/containment-evidence-authority-independent-review.md`.
 
 **Owner decision requested:** approval to merge this component after independent
 review of the exact pushed head. Until that approval is recorded here, the PR
