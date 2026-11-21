@@ -1,7 +1,7 @@
 {
   "schema": "chakravyuh-retained-attempt-ledger-v1",
   "source_record": "docs/evidence/chakraview-real-state.json",
-  "note": "These historical PR105 attempts predate the durable attempt ledger. Stable PR4-ATT IDs are assigned for tracking; source, fixture and failure class are taken from the retained records, while individual root causes remain unknown where the handoff did not assign them.",
+  "note": "These historical PR105 attempts predate the durable attempt ledger. Stable PR4-ATT IDs are assigned for tracking. Source is the reported PR105 test source; fixture class is inferred from the run/mode; failure class is taken from the retained checks. The exact per-attempt development head and individual root cause remain unknown where the handoff did not record them.",
   "attempts": [
     {
       "attempt_id": "PR4-ATT-01",

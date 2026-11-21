@@ -3406,12 +3406,12 @@ Independent review is recorded separately after the final pushed head.
 ## Post-Package-6 remediation — component 3: owned fixture lifecycle and attempt ledger — 21 November 2026
 
 **Status:** implementation complete; focused and full regression run; native
-success ledger and local failure/interruption paths verified at `0655e0f`;
+success ledger and local failure/interruption paths verified at `f44e2db`;
 independent review requested at the final pushed head; merge awaits explicit
 owner approval. V1 acceptance and the frozen cohort remain INCOMPLETE.
 
 Branch `feature/fixture-attempt-ledger`, base `main` at `2cf5c54`
-(post-PR-109 ledger). Source commits `39acb81`, `0655e0f`; the later
+(post-PR-109 ledger). Source commits `39acb81`, `0655e0f`, `f44e2db`; the later
 documentation/evidence commit is packaging-only. Coverage: OPS-01, QA-ATT-01,
 ACC-02/09.
 
@@ -3427,22 +3427,29 @@ attempts are mapped to stable `PR4-ATT-01..15` IDs with known source/fixture/
 failure class and explicit unknown root causes in
 `docs/evidence/chakraview-retained-attempt-ledger.json`.
 
-**Verification.** `tests.test_attempts`: 5 tests, including preflight-before
-file creation, unavailable inventory, uncertain cleanup, complete cleanup and
-KeyboardInterrupt. The existing failure-report test now asserts
-`attempt_id` and `attempt_ledger_recorded`. Full suite at `0655e0f`: **1,054
-tests, 0 failures**. Native policy `review_only` at `0655e0f`: PASS with
-attempt `f7f5eeb2…`, engine 28.4.0, lease `chakravyuh-tp-9e841d28`,
+**Verification.** `tests.test_attempts`: 8 tests, including preflight-before
+file creation, unavailable inventory, instance/project query construction,
+uncertain cleanup, missing cleanup, complete cleanup, cleanup-snapshot failure
+and KeyboardInterrupt. The existing failure-report test now asserts
+`attempt_id` and `attempt_ledger_recorded`. Full suite at `f44e2db`: **1,057
+tests, 0 failures**. Native policy `review_only` at `f44e2db`: PASS with
+attempt `937f511f…`, engine 28.4.0, lease `chakravyuh-tp-66cdd051`,
 world-ingress listener, 17 containers/2 networks in both ready and running
 phases, final 0/0, cleanup complete, zero remaining. The private ledger,
 report and viewer hashes are recorded in
 `docs/evidence/fixture-attempt-ledger.json`.
 
-**Retained failure.** The first full-suite attempt at this component failed
-the committed release-manifest pin after the retained-attempt mapping was
-written into the pinned `chakraview-real-state.json`. The historical file was
-restored byte-for-byte and the mapping moved to a separate evidence file; the
-pinned manifest test and full suite then passed. The failed run is retained.
+**Review fix.** Independent review at `aee4407` found that the final cleanup
+inventory query was unguarded and could skip ledger finish, and that
+interruption was not labelled. `f44e2db` contains the fix, records
+`cleanup_remaining_status`, marks KeyboardInterrupt/SystemExit as
+`interrupted`, isolates test ledgers and adds the query/cleanup tests.
+
+The first full-suite attempt at this component failed the committed
+release-manifest pin after the retained-attempt mapping was written into the
+pinned `chakraview-real-state.json`. The historical file was restored
+byte-for-byte and the mapping moved to a separate evidence file; the pinned
+manifest test and full suite then passed. The failed run is retained.
 
 **Limits.** The historical PR4 attempts map to reported source/fixture classes;
 exact per-attempt heads and individual root causes remain unknown where the

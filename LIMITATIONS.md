@@ -2657,9 +2657,9 @@ incomplete gates.
 **Component result.** The private attempt ledger starts before preflight and
 records engine, lease, listeners and exact owned containers/networks during
 ready and running phases, then a final inventory after cleanup. Native policy
-`review_only` at `0655e0f` passed with 17 owned containers and 2 networks
+`review_only` at `f44e2db` passed with 17 owned containers and 2 networks
 observed during the trial and 0/0 after cleanup; the report carries the
-attempt ID and `attempt_ledger_recorded`. Full suite: 1,054 tests, 0 failures.
+attempt ID and `attempt_ledger_recorded`. Full suite: 1,057 tests, 0 failures.
 
 **Historical attempts.** The 15 PR4 browser attempts now map to stable
 `PR4-ATT-01..15` IDs in a separate evidence file. Source and fixture classes
@@ -2681,6 +2681,13 @@ changed the pinned `chakraview-real-state.json` and failed the release-manifest
 hash. The historical file was restored byte-for-byte and the new mapping moved
 to `docs/evidence/chakraview-retained-attempt-ledger.json`; the pinned test and
 full suite then passed. The failed run is retained.
+
+Independent review at `aee4407` found that the final cleanup query could raise
+before ledger finish and that interruption was not labelled. `f44e2db`
+contains the query and records `cleanup_remaining_status`; KeyboardInterrupt
+and SystemExit produce `status=interrupted` with `error_type=KeyboardInterrupt`.
+The final native run at `f44e2db` passed with 17/2 running inventory and 0/0
+final; the failure path remains unit-tested.
 
 **Scope.** The ledger establishes ownership labels and clean final inventory,
 not independent custody, off-machine backup or standard-Linux behavior.

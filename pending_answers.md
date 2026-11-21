@@ -863,10 +863,11 @@ public release or any locked V1 gate.
 **Component:** owned fixture lifecycle and attempt ledger (OPS-01, QA-ATT-01,
 ACC-02/09). Branch `feature/fixture-attempt-ledger`, base `2cf5c54`.
 
-**Result:** source `0655e0f`; native policy success with attempt
-`f7f5eeb2…`, engine 28.4.0, 17 owned containers/2 networks during the run and
-0/0 after cleanup; generated failure/interruption paths ledger-tested.
-Full suite 1,054 tests, zero failures. The first full-suite run failed a pinned
+**Result:** source `f44e2db`; native policy success with attempt
+`937f511f…`, engine 28.4.0, 17 owned containers/2 networks during the run and
+0/0 after cleanup; failure/interruption paths ledger-tested. Independent review
+of `aee4407` found a cleanup-query hole and unlabelled interruption; `f44e2db`
+corrects both. Full suite 1,057 tests, zero failures. The first full-suite run failed a pinned
 release-manifest hash after an evidence edit; the pinned file was restored
 byte-for-byte and the mapping moved to a separate file. The failed run is
 retained.
