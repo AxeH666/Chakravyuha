@@ -1,5 +1,5 @@
 {
-  "signature": "24fb529549ba5a80f4f154015441f2635bb098c9a79754c1a04a1d51081f93042203766afea09a7e8c4aff6788771e82daa57c9bb3d4f98e6eff8bf800d87f03",
+  "signature": "4cd9fe68f39c54bba094c85f89f2324009f8fbde64fea261ddc02c15ca2893e0f538ae2acc3c5c59ea1e3e51649762307db33c18177ad07c249179147bcb1809",
   "value": {
     "artifacts": [
       {
@@ -150,73 +150,73 @@
     ],
     "attempts": [
       {
-        "finished_ns": 1795246607676510335,
+        "finished_ns": 1795248139477064418,
         "id": "verify-positive",
         "note": "signed candidate, pinned keys/checkpoint, replay digest; expected PASS; observed PASS: no reasons",
-        "started_ns": 1795246607634768928,
+        "started_ns": 1795248139451845218,
         "status": "PASS"
       },
       {
-        "finished_ns": 1795246607679701154,
+        "finished_ns": 1795248139478452698,
         "id": "reject-unsupported-version",
         "note": "schema changed to release-manifest-v2; expected rejection (unsupported manifest schema); observed FAILED: unsupported manifest schema",
-        "started_ns": 1795246607676520004,
+        "started_ns": 1795248139477072527,
         "status": "PASS"
       },
       {
-        "finished_ns": 1795246607706860857,
+        "finished_ns": 1795248139496817848,
         "id": "reject-omitted-report",
         "note": "required artifact removed and manifest re-signed; expected rejection (required artifact missing); observed FAILED: required artifact missing; retained failure invalid: retained failure artifact; retained failure invalid: retained failure artifact; retained failure invalid: retained failure artifact; retained failure invalid: retained failure artifact; expected artifacts mismatch",
-        "started_ns": 1795246607679710269,
+        "started_ns": 1795248139478462205,
         "status": "PASS"
       },
       {
-        "finished_ns": 1795246607733392604,
+        "finished_ns": 1795248139515040336,
         "id": "reject-omitted-attempt",
         "note": "required retained attempt removed and re-signed; expected rejection (required retained attempt missing); observed FAILED: required retained attempt missing; expected attempts mismatch",
-        "started_ns": 1795246607706870779,
+        "started_ns": 1795248139496828432,
         "status": "PASS"
       },
       {
-        "finished_ns": 1795246607750282031,
+        "finished_ns": 1795248139531651454,
         "id": "reject-absent-pinned-artifact",
         "note": "pinned artifact removed from artifacts and required list; external pin remains; expected rejection (trusted pin for absent artifact); observed FAILED: trusted pin for absent artifact; retained failure invalid: retained failure artifact; retained failure invalid: retained failure artifact",
-        "started_ns": 1795246607733401787,
+        "started_ns": 1795248139515049721,
         "status": "PASS"
       },
       {
-        "finished_ns": 1795246607766061434,
+        "finished_ns": 1795248139543599776,
         "id": "reject-downgraded-signature",
         "note": "signed artifact downgraded to verify none; expected rejection (signed artifact must be verified); observed FAILED: signed artifact must be verified",
-        "started_ns": 1795246607750291020,
+        "started_ns": 1795248139531660961,
         "status": "PASS"
       },
       {
-        "finished_ns": 1795246607783549500,
+        "finished_ns": 1795248139561513990,
         "id": "reject-wrong-checkpoint",
         "note": "trusted checkpoint pin changed; expected rejection (trusted checkpoint missing or mismatched); observed FAILED: trusted checkpoint missing or mismatched: evidence-stream",
-        "started_ns": 1795246607766069646,
+        "started_ns": 1795248139543607778,
         "status": "PASS"
       },
       {
-        "finished_ns": 1795246607802067500,
+        "finished_ns": 1795248139583019423,
         "id": "reject-substituted-identity",
         "note": "signed report identity changed and re-signed; expected rejection (signed identity mismatch); observed FAILED: signed identity mismatch: exhibition-layers",
-        "started_ns": 1795246607783558480,
+        "started_ns": 1795248139561522947,
         "status": "PASS"
       },
       {
-        "finished_ns": 1795246607802639835,
+        "finished_ns": 1795248139583249538,
         "id": "reject-corrupt-bytes",
         "note": "truncated manifest bytes; expected rejection (invalid JSON document); observed FAILED: invalid JSON document",
-        "started_ns": 1795246607802075872,
+        "started_ns": 1795248139583029101,
         "status": "PASS"
       },
       {
-        "finished_ns": 1795246607820061757,
+        "finished_ns": 1795248139601095751,
         "id": "reject-replay-rollback",
         "note": "replay result digest changed; expected rejection (rollback); observed FAILED: replay result digest mismatch (possible rollback)",
-        "started_ns": 1795246607802646706,
+        "started_ns": 1795248139583255533,
         "status": "PASS"
       }
     ],
@@ -501,9 +501,9 @@
     "schema": "release-manifest-v1",
     "source": {
       "branch": "feature/package-6-acceptance",
-      "commit": "7c4437bc0037073a5b5da2189d5284db5fd2f465",
+      "commit": "ef91bda73519c652b34e68e20180356e64612734",
       "dirty": false,
-      "tree": "beb309d8dd7775aecb84e7bf37e742a67949510f"
+      "tree": "b5b1d216cf6ef49001ca1e67e38476a47ac22697"
     }
   }
 }
