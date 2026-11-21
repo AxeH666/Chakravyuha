@@ -879,6 +879,8 @@ class RadarTests(unittest.TestCase):
         report=json.loads(output.getvalue())
         self.assertEqual(report['component_result'],'FAIL')
         self.assertEqual(report['error_type'],'RuntimeError')
+        self.assertTrue(report.get('attempt_id'))
+        self.assertTrue(report['checks'].get('attempt_ledger_recorded'))
 
     def test_live_receipt_controls_mode_labels_and_preserves_originals(self):
         from chakravyuh.exhibition_live import OBSERVATION_DOMAIN, sign

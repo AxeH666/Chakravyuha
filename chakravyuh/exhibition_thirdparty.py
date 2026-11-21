@@ -44,6 +44,7 @@ from chakravyuh import (business_lab, contain_first, escape_lab,
                         exhibition as exhibition_lib, exhibition_live,
                         guarded_target, resource_lab, runtime, sampling,
                         session_lab, thirdparty_lab, threat_radar, world_lab)
+from chakravyuh.attempts import AttemptLedger
 from chakravyuh.drona import Drona, Source, request_actions
 from chakravyuh.evidence import canonical
 from chakravyuh.response_broker import APPROVAL_DOMAIN, Broker, POLICY_ID
@@ -288,17 +289,29 @@ def run(trials=1, *, observer=None, live_root=None, trigger="model",
     sampler = None
     started_ns = time.monotonic_ns()
     live = None
+    ledger = None
+    listeners = []
     try:
         report["source_revision"] = runtime.run("git", "rev-parse", "HEAD")
         report["source_inputs"] = inputs()
         report["source_dirty"] = bool(runtime.run(
             "git", "status", "--porcelain", "--", "chakravyuh", "runtime", "tests", "web"))
+        ledger = AttemptLedger(
+            "thirdparty-containment",
+            source_revision=report["source_revision"],
+            source_dirty=report["source_dirty"],
+            command="chakravyuh.exhibition_thirdparty.run",
+            trigger=trigger, analysis_fixture=analysis_fixture,
+            lease="chakravyuh-tp-" + suffix)
+        report["attempt_id"] = ledger.attempt_id
         if live_root is not None:
             from chakravyuh.thirdparty_analysis import LiveAnalysis
             live = LiveAnalysis(live_root)
             # A constructed adapter is not a live attempt; keep REQUESTED until
             # a durable receipt exists (set after live.assess below).
         preflight = runtime.preflight()
+        ledger.update(engine=preflight["engine"], compose=preflight["compose"],
+                      cgroup_version=preflight["cgroup_version"])
         report["environment"] = {"engine": preflight["engine"],
                                  "compose": preflight["compose"],
                                  "cgroup_version": preflight["cgroup_version"]}
@@ -348,6 +361,16 @@ def run(trials=1, *, observer=None, live_root=None, trigger="model",
             pki=state / "pki", port=0, operator_port=0)
         service.treasury = Treasury(service, source, events)
         verifier = RevocationVerifier(manifest, registry, {})
+
+        listeners = []
+        for server in getattr(service, "_servers", []):
+            address = server.server_address
+            listeners.append({"owner": "router", "address": address[0],
+                              "port": address[1]})
+        listeners.append({"owner": "world-ingress",
+                          "path": str(Path(world["state_dir"]) / "world-ingress" / "world.sock")})
+        ledger.record_inventory(fixtures, engine=preflight.get("engine"),
+                                listeners=listeners)
 
         report["timing"] = {"boot_ms": round(
             (time.monotonic_ns() - started_ns) / 1e6, 3)}
@@ -1032,6 +1055,26 @@ def run(trials=1, *, observer=None, live_root=None, trigger="model",
             for fixture in fixtures}
         report["fixtures"] = [{"project": f["project"], "instance": f["instance"]}
                               for f in fixtures]
+        if ledger is not None:
+            try:
+                after = ledger.record_inventory(
+                    fixtures,
+                    engine=(report.get("environment") or {}).get("engine"),
+                    listeners=listeners)
+            except Exception:
+                after = None
+            try:
+                ledger.finish(
+                    "finished",
+                    error_type=report.get("error_type"),
+                    cleanup_errors=report.get("cleanup_errors"),
+                    cleanup_remaining=report.get("cleanup_remaining"),
+                    inventory=after)
+                report["checks"]["attempt_ledger_recorded"] = True
+            except Exception:
+                report["checks"]["attempt_ledger_recorded"] = False
+        else:
+            report["checks"]["attempt_ledger_recorded"] = False
         report["checks"]["owned_fixtures_cleaned"] = not errors and not any(
             value for row in report["cleanup_remaining"].values() for value in row.values())
         report["checks"]["source_revision_recorded"] = bool(report["source_revision"])
@@ -1040,6 +1083,12 @@ def run(trials=1, *, observer=None, live_root=None, trigger="model",
     report["component_result"] = "PASS" if (
         "error_type" not in report and report["checks"].get("all_trials_succeeded")
         and all(report["checks"].values())) else "FAIL"
+    if ledger is not None:
+        try:
+            ledger.update(status="pass" if report["component_result"] == "PASS"
+                          else "fail")
+        except Exception:
+            pass
     try:
         emit("finished", report)
     finally:
