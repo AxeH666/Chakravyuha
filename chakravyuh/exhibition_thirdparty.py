@@ -370,7 +370,7 @@ def run(trials=1, *, observer=None, live_root=None, trigger="model",
         listeners.append({"owner": "world-ingress",
                           "path": str(Path(world["state_dir"]) / "world-ingress" / "world.sock")})
         ledger.record_inventory(fixtures, engine=preflight.get("engine"),
-                                listeners=listeners)
+                                listeners=listeners, phase="ready")
 
         report["timing"] = {"boot_ms": round(
             (time.monotonic_ns() - started_ns) / 1e6, 3)}
@@ -395,6 +395,8 @@ def run(trials=1, *, observer=None, live_root=None, trigger="model",
 
             # ---- Phase A: healthy application and precise target ----------
             row["application_before"] = thirdparty_lab.readiness(manifest)
+            ledger.record_inventory(fixtures, engine=preflight.get("engine"),
+                                    listeners=listeners, phase="running")
             row["target_confinement"] = target_confinement
             legit_status, legit_body = thirdparty_lab.request(manifest, "GET", "/api/Products")
             row["legitimate_request"] = {
@@ -1060,7 +1062,7 @@ def run(trials=1, *, observer=None, live_root=None, trigger="model",
                 after = ledger.record_inventory(
                     fixtures,
                     engine=(report.get("environment") or {}).get("engine"),
-                    listeners=listeners)
+                    listeners=listeners, phase="final")
             except Exception:
                 after = None
             try:

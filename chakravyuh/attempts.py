@@ -57,28 +57,52 @@ class AttemptLedger:
         self._write()
         return self.value
 
-    def record_inventory(self, fixtures, *, engine=None, listeners=None):
+    def record_inventory(self, fixtures, *, engine=None, listeners=None,
+                         phase='observed'):
         """Record exact owned containers/networks; never fail the attempt."""
         try:
             inventory = {}
             for fixture in fixtures:
-                label = 'label=io.chakravyuh.instance=' + fixture['instance']
-                containers = runtime.run(
-                    'docker', 'ps', '-a', '--no-trunc',
-                    '--format', '{{.ID}} {{.Names}}', '--filter', label,
-                    timeout=20).splitlines()
-                networks = runtime.run(
-                    'docker', 'network', 'ls', '-q', '--filter', label,
-                    timeout=20).split()
-                inventory[fixture['instance']] = {
-                    'containers': containers, 'networks': networks}
+                instance = fixture['instance']
+                project = fixture.get('project')
+                labels = ['label=io.chakravyuh.instance=' + instance]
+                if project:
+                    labels.append('label=com.docker.compose.project=' + project)
+                containers, networks = set(), set()
+                for label in labels:
+                    containers.update(runtime.run(
+                        'docker', 'ps', '-a', '--no-trunc',
+                        '--format', '{{.ID}} {{.Names}} {{.Ports}}',
+                        '--filter', label, timeout=20).splitlines())
+                    networks.update(runtime.run(
+                        'docker', 'network', 'ls', '-q', '--filter', label,
+                        timeout=20).split())
+                inventory[instance] = {
+                    'containers': sorted(containers),
+                    'networks': sorted(networks)}
+            observation = {
+                'phase': phase,
+                'observed_ns': time.time_ns(),
+                'engine': engine,
+                'listeners': list(listeners or []),
+                'inventory': inventory,
+            }
+            observations = list(self.value.get('inventory_observations') or [])
+            observations.append(observation)
             self.update(engine=engine, listeners=list(listeners or []),
                         inventory=inventory, inventory_status='observed',
+                        inventory_observations=observations,
                         inventory_checked_ns=time.time_ns())
             return inventory
         except Exception as error:
+            observations = list(self.value.get('inventory_observations') or [])
+            observations.append({
+                'phase': phase, 'observed_ns': time.time_ns(),
+                'engine': engine, 'listeners': list(listeners or []),
+                'status': 'unavailable', 'error': type(error).__name__})
             self.update(engine=engine, listeners=list(listeners or []),
                         inventory_status='unavailable',
+                        inventory_observations=observations,
                         inventory_error=type(error).__name__)
             return None
 
