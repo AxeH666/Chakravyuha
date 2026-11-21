@@ -2369,20 +2369,33 @@ The residual items do not block the demonstration package.
 **Full finding:** [risk register AUD-06](docs/audits/RISK_REGISTER.md).
 
 **Status at post-Package-6 remediation component 1 (21 November 2026):**
-`065636f` re-evaluates the deterministic trigger from the signed envelopes
+`390410c` re-evaluates the deterministic trigger from the signed envelopes
 instead of trusting its check set, enforces the exact target/request/action/
-generation and ordered authority history, rejects ambiguous duplicate terminal
+generation and ordered authority history, limits duplicate approval entries to
+the broker's pre-dispatch dependency state, rejects ambiguous duplicate terminal
 claims, corroborates the terminal checks against captured native facts, adds a
 broker-signed journal checkpoint, retains it in signed evidence, makes malformed
-captures inert, and proves model advice before the proposal and policy analysis
-after reconciliation in the signed observer order. SEC-RES-01 through
-SEC-RES-05 and PR99 R1/R2 are materially addressed for the current fixture:
-the checkpoint detects truncated/mismatched tails; duplicate operator approvals
-are bounded; analysis attempt/completion/verified status is distinct; broker
-scope precedes verifier scope; and non-dict intent is refused. Both offline
-native paths PASS at `065636f` (34/34 policy, 29/29 model, zero failed sampled
-slots, zero owned resources). Private failed attempts are retained and hashed
-in `docs/evidence/containment-evidence-authority.json`.
+captures inert, and writes the model-advice-before-proposal and
+policy-analysis-after-reconciliation verdict into the signed claim (not only
+the viewer). SEC-RES-01 through SEC-RES-05 and PR99 R1/R2 are materially
+addressed for the current fixture: the checkpoint detects truncated/mismatched
+tails; duplicate operator approvals are bounded; analysis
+attempt/completion/status/verified is distinct; broker scope precedes verifier
+scope; and non-dict intent is refused. Both offline native paths PASS at
+`390410c` (34/34 policy, 29/29 model, zero failed sampled slots, zero owned
+resources). Private failed attempts are retained and hashed in
+`docs/evidence/containment-evidence-authority.json`.
+
+**Remaining AUD-06/SEC-RES prerequisites:** the checkpoint does not detect a
+stale-but-consistent prefix or a full historical replay without an independent
+live broker-tail query; replay remains bounded by the signed capture and the
+viewer freshness state. AUD-07's reversible/general quarantine claim remains
+open. Live-provider analysis, standard-Linux reproduction and independent
+custody remain NOT TESTED. A doubles-based full-run test for the runner's
+emission order is still absent; the signed-observer regression and native model
+run cover the behavior. A future journal-format or adapter change requires the
+same contract review. The component remains **DEFERRED** for those broader
+claims; the current guarded demonstration path is not blocked by them.
 
 **Remaining AUD-06/SEC-RES prerequisites:** the checkpoint does not detect a
 stale-but-consistent prefix or a full historical replay without an independent
@@ -2412,6 +2425,15 @@ claims; the current guarded demonstration path is not blocked by them.
 **Finding and severity:** **Medium — provenance/causation gap.** Declared native foothold, same nonce and signed runner relay do not prove the compromised application initiated Treasury activity. Trigger ID is absent from broker approval/journal payload; policy+live aggregate can PASS with unverified analysis.
 
 **Affected evidence/components:** exhibition_thirdparty._foothold_observation/run; contain_first.evaluate; PR98 N1/N2/N4/N10; PR99 R1.
+
+**Status at post-Package-6 component 1 (21 November 2026):** the radar now
+re-evaluates the deterministic trigger from the signed Treasury and foothold
+envelopes and binds the selected request, target, action and generation. The
+runner-relayed Treasury input and declared synthetic foothold remain explicitly
+disclosed; this does not prove application-originated activity or discovery of
+an exploit. Live-provider analysis remains NOT TESTED. The current-fixture
+provenance path is bounded; the broader application-originated claim remains
+**DEFERRED**.
 
 **Remaining work and prerequisites:** State relay and synthetic origins prominently; bind decision provenance and source inputs in reviewable artifacts; require verified analysis before a live-analysis PASS claim. **P1**.
 
@@ -2514,6 +2536,14 @@ claims; the current guarded demonstration path is not blocked by them.
 **Finding and severity:** **Low–Medium — evaluator robustness/schema precision.** Deep nesting can raise before a bounded refusal, resource content is not bound and numeric equality accepts bool/float lookalikes in selected checks. Trusted signer needed for semantic variants; unsigned pathological input can cause refusal-path availability failure.
 
 **Affected evidence/components:** contain_first._verified/evaluate/_safe_digest; PR98 N3/N4/N5/N9. No authority bypass demonstrated.
+
+**Status at post-Package-6 component 1 (21 November 2026):** the current
+fixture now refuses non-dict request intent, missing or malformed capture
+fields and short observation lists by projecting `unknown`; the trigger
+requires the exact producer check vocabulary with literal booleans and rejects
+type-lax call counts. Deeply nested generic ingestion, resource-content
+binding and a generalized untrusted feed remain open. The current-fixture
+negative path is bounded; the generalized-input item remains **DEFERRED**.
 
 **Remaining work and prerequisites:** Bound input/canonicalization and enforce exact types/resource/negative cases in a future reviewed change. **P2**, or P1 before exposing a new ingestion endpoint.
 

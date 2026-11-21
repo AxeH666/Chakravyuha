@@ -811,9 +811,11 @@ would unblock it.
 owner draft documents preserved untracked.
 
 **Component 1 result:** branch `feature/containment-evidence-authority`, base
-`6e11c20`, source `065636f`, both offline native paths PASS at that revision
-with zero provider calls and zero owned resources. Full suite 1,046 tests, zero
-failures. Retained failures and hashes are recorded in
+`6e11c20`, source `390410c`, both offline native paths PASS at that revision
+with zero provider calls and zero owned resources. Full suite 1,048 tests, zero
+failures. Independent review of `d5bb70d` returned BLOCKED on the unsigned
+ordering verdict; `390410c` corrects it and re-review is pending. Retained
+failures and hashes are recorded in
 `docs/evidence/containment-evidence-authority.json`.
 
 **Owner decision requested:** approval to merge this component after independent
