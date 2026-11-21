@@ -166,7 +166,7 @@ class LiveThirdpartyTests(unittest.TestCase):
         output=io.StringIO()
         with patch('chakravyuh.thirdparty_analysis.LiveAnalysis',side_effect=ValueError('synthetic preflight refusal')), \
              patch('chakravyuh.exhibition_thirdparty.runtime.run',return_value='fixture-revision'),contextlib.redirect_stdout(output):
-            code=run(live_root=self.root)
+            code=run(live_root=self.root, attempt_directory=self.root/'attempts')
         report=json.loads(output.getvalue())
         self.assertEqual(code,1)
         self.assertEqual(report['drona'],'LIVE_PROVIDER_REQUESTED')

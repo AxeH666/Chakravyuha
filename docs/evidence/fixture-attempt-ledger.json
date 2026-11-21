@@ -69,7 +69,7 @@
     },
     {
       "path": "interruption",
-      "evidence": "tests.test_attempts.AttemptLedgerTests.test_interruption_still_writes_attempt_ledger raises KeyboardInterrupt from preflight and finds a finished ledger with cleanup complete and unavailable inventory",
+      "evidence": "tests.test_attempts.AttemptLedgerTests.test_interruption_still_writes_attempt_ledger raises KeyboardInterrupt from preflight and finds a terminal interrupted ledger with error_type=KeyboardInterrupt, cleanup complete and unavailable inventory",
       "status": "PASS"
     },
     {
@@ -88,7 +88,7 @@
     "ledger": "docs/evidence/chakraview-retained-attempt-ledger.json",
     "count": 15,
     "ids": "PR4-ATT-01 through PR4-ATT-15",
-    "known": "source class, fixture class and failure class from the retained record",
+    "known": "source is the reported PR105 test source; fixture class is inferred from run/mode; failure class is from the retained checks",
     "unknown": "individual root cause where the PR105 handoff did not assign one"
   },
   "retained_limitations": [

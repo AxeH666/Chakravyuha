@@ -2662,15 +2662,15 @@ observed during the trial and 0/0 after cleanup; the report carries the
 attempt ID and `attempt_ledger_recorded`. Full suite: 1,057 tests, 0 failures.
 
 **Historical attempts.** The 15 PR4 browser attempts now map to stable
-`PR4-ATT-01..15` IDs in a separate evidence file. Source and fixture classes
-are from the retained record; the exact per-attempt development head and
-individual root cause remain **UNKNOWN** where the PR105 handoff did not assign
-them. They are not counted as 15 independent product defects.
+`PR4-ATT-01..15` IDs in a separate evidence file. Source is the reported PR105 test source;
+fixture class is inferred from run/mode and failure class from the retained
+checks; the exact per-attempt development head and individual root cause remain
+**UNKNOWN** where the PR105 handoff did not assign them. They are not counted as 15 independent product defects.
 
 **Failure-path bound.** Preflight/startup failure and interruption are
 exercised with local doubles: the failure-report test asserts the attempt ID
-and ledger check, and the KeyboardInterrupt test finds a finished ledger with
-complete cleanup and unavailable inventory. A fresh native startup-failure and
+and ledger check, and the KeyboardInterrupt test finds a terminal interrupted ledger with
+`error_type=KeyboardInterrupt`, complete cleanup and unavailable inventory. A fresh native startup-failure and
 a SIGINT trial with real Docker resources are **NOT TESTED** for this
 component; they remain for the frozen acceptance/cleanup cohort. The ledger
 records unavailable inventory and uncertain cleanup explicitly; it does not
