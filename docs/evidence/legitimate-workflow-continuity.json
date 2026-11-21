@@ -1,36 +1,384 @@
 {
   "schema": "chakravyuh-post-package-6-component-4-evidence-v1",
   "component": "legitimate-workflow continuity",
-  "issue_ids": ["AUD-05", "REL-01", "REL-04", "ACC-04", "ACC-06"],
+  "issue_ids": [
+    "AUD-05",
+    "REL-01",
+    "REL-04",
+    "ACC-04",
+    "ACC-06"
+  ],
   "base_main": "aff4eb6d07a1b03b04d55affa8144107903e67ee",
   "tested_source": "88c04dcd17625e819c6a378ec4d363e07ab4628b",
-  "source_commits": ["88c04dc"],
+  "source_commits": [
+    "88c04dc"
+  ],
   "source_dirty": false,
   "product_acceptance": "INCOMPLETE",
   "runtime_drona": "OFFLINE_FIXTURE_ZERO_PROVIDER_CALLS",
   "test_results": {
-    "full_suite": {"tests": 1059, "failures": 0, "command": ".venv/bin/python -m unittest discover -s tests -v"},
-    "continuity_tests": {"tests": 2, "failures": 0, "module": "tests.test_continuity"}
+    "full_suite": {
+      "tests": 1059,
+      "failures": 0,
+      "command": ".venv/bin/python -m unittest discover -s tests -v"
+    },
+    "continuity_tests": {
+      "tests": 2,
+      "failures": 0,
+      "module": "tests.test_continuity"
+    }
   },
   "liveness_check": {
-    "authorizer_constants": {"idle_seconds": 5, "connection_seconds": 120, "max_requests": 256},
-    "old_idle_reproduction": "a real local TLS connection with idle_seconds=1 does not preserve the same connection across a 1.05 s cadence (client reconnects or fails)",
-    "current_idle_result": "idle_seconds=5 preserves the same connection across the 1.05 s cadence",
+    "authorizer_constants": {
+      "idle_seconds": 5,
+      "connection_seconds": 120,
+      "max_requests": 256
+    },
+    "old_idle_reproduction": "a real local TLS connection with idle_seconds=1 does not preserve the same connection across a 1.2 s gap above the one-second idle (client reconnects or fails)",
+    "current_idle_result": "idle_seconds=5 preserves the same connection across a 1.05 s cadence",
     "scope": "local TLS liveness only; no admission, budget, TLS verification, authorization or deadline rule changed"
   },
   "candidate_runs": [
-    {"run": "policy-1", "mode": "policy", "fixture": "review_only", "source_revision": "88c04dc", "result": "PASS", "attempt_id": "f196e0e84e1543e287a38b47108f18e3", "attempted": 81, "missed": 0, "failed": 0, "p95_ns": 92668263, "execution_overlap_requests": 17, "cleanup_remaining": 0, "private_sha256": "f1aebf64edf89af4c515f771add866d6e2a9b91d4bf12be26b75b0e7b4bda616"},
-    {"run": "policy-2", "mode": "policy", "fixture": "review_only", "source_revision": "88c04dc", "result": "PASS", "attempt_id": "879c3f60dc6c451f94444e5f49c7b080", "attempted": 80, "missed": 0, "failed": 0, "p95_ns": 88083685, "execution_overlap_requests": 15, "cleanup_remaining": 0, "private_sha256": "84c6092ad3ebdbb68560c9f90394369f524d0b9655934bad4ba0661b515e45a0"},
-    {"run": "model-1", "mode": "model", "fixture": "containment", "source_revision": "88c04dc", "result": "PASS", "attempt_id": "309aa9af08884599acb1479eac320e37", "attempted": 81, "missed": 0, "failed": 0, "p95_ns": 83141475, "execution_overlap_requests": 16, "cleanup_remaining": 0, "private_sha256": "cff476e5a15581e3961692f15ae12f9409f4cef509f1ef623293d5b00aeff3d5"},
-    {"run": "model-2", "mode": "model", "fixture": "containment", "source_revision": "88c04dc", "result": "PASS", "attempt_id": "fe33e1b7a9184e8985272f27f77ef7cf", "attempted": 82, "missed": 0, "failed": 0, "p95_ns": 88652377, "execution_overlap_requests": 17, "cleanup_remaining": 0, "private_sha256": "6230a9b13b1db1b3333c5bb4a187126602b839573ef73a336294d724000ddeaa"}
+    {
+      "run": "policy-1",
+      "mode": "policy",
+      "fixture": "review_only",
+      "source_revision": "88c04dc",
+      "result": "PASS",
+      "attempt_id": "f196e0e84e1543e287a38b47108f18e3",
+      "attempted": 81,
+      "missed": 0,
+      "failed": 0,
+      "p95_ns": 92668263,
+      "execution_overlap_requests": 17,
+      "cleanup_remaining": 0,
+      "private_sha256": "f1aebf64edf89af4c515f771add866d6e2a9b91d4bf12be26b75b0e7b4bda616",
+      "source_dirty": false,
+      "sibling_identity": {
+        "workflow": "business-a-customer-a",
+        "container_id": "17d816db74ae792ba91bf7c9d37805dcccc9513acaad40d24bc4d5b65621a2c6",
+        "container_running": true,
+        "before": {
+          "elapsed_ms": 184.454,
+          "record": true,
+          "status": 200
+        },
+        "after": {
+          "elapsed_ms": 52.508,
+          "record": true,
+          "status": 200
+        },
+        "checks": {
+          "sibling_workload_survived": true,
+          "sibling_rehearsal_accounted_every_slot": true,
+          "sibling_rehearsal_measured_lead_and_tail": true,
+          "sibling_rehearsal_overlapped_execution": true,
+          "sibling_rehearsal_no_unexpected_failures": true,
+          "sibling_rehearsal_p95_within_envelope": true
+        }
+      },
+      "slot_accounting": {
+        "expected_slots": 81,
+        "slots": 81,
+        "attempted": 81,
+        "missed": 0,
+        "failed": 0,
+        "accounting_complete": true,
+        "accounting_ok": true,
+        "lead_ns": 30000108827,
+        "tail_ns": 30000577332,
+        "execution_overlap_requests": 17,
+        "overlap_requests": 21,
+        "p95_ns": 92668263
+      },
+      "attempt_ledger": {
+        "sha256": "00809b653e954ed13e2b1dacfb7d9851ac78a1d67b2d688994e51eec6aa26d30",
+        "engine": "28.4.0",
+        "lease": "chakravyuh-tp-1d6d1102",
+        "listeners": [
+          {
+            "owner": "world-ingress",
+            "path": "/home/axehe/chakravyuha/.local/chakravyuh-tp-world-1d6d1102/world-ingress/world.sock"
+          }
+        ],
+        "phases": {
+          "ready": {
+            "containers": 17,
+            "networks": 2
+          },
+          "running": {
+            "containers": 17,
+            "networks": 2
+          },
+          "final": {
+            "containers": 0,
+            "networks": 0
+          }
+        },
+        "cleanup_status": "complete",
+        "inventory_after_status": "observed"
+      }
+    },
+    {
+      "run": "policy-2",
+      "mode": "policy",
+      "fixture": "review_only",
+      "source_revision": "88c04dc",
+      "result": "PASS",
+      "attempt_id": "879c3f60dc6c451f94444e5f49c7b080",
+      "attempted": 80,
+      "missed": 0,
+      "failed": 0,
+      "p95_ns": 88083685,
+      "execution_overlap_requests": 15,
+      "cleanup_remaining": 0,
+      "private_sha256": "84c6092ad3ebdbb68560c9f90394369f524d0b9655934bad4ba0661b515e45a0",
+      "source_dirty": false,
+      "sibling_identity": {
+        "workflow": "business-a-customer-a",
+        "container_id": "89224972ec5474c87d6ff4c1b3910be71b6a03adf5e47db42a1a192e88c18f6f",
+        "container_running": true,
+        "before": {
+          "elapsed_ms": 206.189,
+          "record": true,
+          "status": 200
+        },
+        "after": {
+          "elapsed_ms": 41.43,
+          "record": true,
+          "status": 200
+        },
+        "checks": {
+          "sibling_workload_survived": true,
+          "sibling_rehearsal_accounted_every_slot": true,
+          "sibling_rehearsal_measured_lead_and_tail": true,
+          "sibling_rehearsal_overlapped_execution": true,
+          "sibling_rehearsal_no_unexpected_failures": true,
+          "sibling_rehearsal_p95_within_envelope": true
+        }
+      },
+      "slot_accounting": {
+        "expected_slots": 80,
+        "slots": 80,
+        "attempted": 80,
+        "missed": 0,
+        "failed": 0,
+        "accounting_complete": true,
+        "accounting_ok": true,
+        "lead_ns": 30000146270,
+        "tail_ns": 30000487768,
+        "execution_overlap_requests": 15,
+        "overlap_requests": 20,
+        "p95_ns": 88083685
+      },
+      "attempt_ledger": {
+        "sha256": "a723d714793215674027239ec8c1220684811e5b67c04cd31e38841371c92d9d",
+        "engine": "28.4.0",
+        "lease": "chakravyuh-tp-43338c63",
+        "listeners": [
+          {
+            "owner": "world-ingress",
+            "path": "/home/axehe/chakravyuha/.local/chakravyuh-tp-world-43338c63/world-ingress/world.sock"
+          }
+        ],
+        "phases": {
+          "ready": {
+            "containers": 17,
+            "networks": 2
+          },
+          "running": {
+            "containers": 17,
+            "networks": 2
+          },
+          "final": {
+            "containers": 0,
+            "networks": 0
+          }
+        },
+        "cleanup_status": "complete",
+        "inventory_after_status": "observed"
+      }
+    },
+    {
+      "run": "model-1",
+      "mode": "model",
+      "fixture": "containment",
+      "source_revision": "88c04dc",
+      "result": "PASS",
+      "attempt_id": "309aa9af08884599acb1479eac320e37",
+      "attempted": 81,
+      "missed": 0,
+      "failed": 0,
+      "p95_ns": 83141475,
+      "execution_overlap_requests": 16,
+      "cleanup_remaining": 0,
+      "private_sha256": "cff476e5a15581e3961692f15ae12f9409f4cef509f1ef623293d5b00aeff3d5",
+      "source_dirty": false,
+      "sibling_identity": {
+        "workflow": "business-a-customer-a",
+        "container_id": "f9cf1fa65ab1b7efaf029d47521788e8ce0d1f7fdf02d51f02e49649ee26f301",
+        "container_running": true,
+        "before": {
+          "elapsed_ms": 201.013,
+          "record": true,
+          "status": 200
+        },
+        "after": {
+          "elapsed_ms": 40.365,
+          "record": true,
+          "status": 200
+        },
+        "checks": {
+          "sibling_workload_survived": true,
+          "sibling_rehearsal_accounted_every_slot": true,
+          "sibling_rehearsal_measured_lead_and_tail": true,
+          "sibling_rehearsal_overlapped_execution": true,
+          "sibling_rehearsal_no_unexpected_failures": true,
+          "sibling_rehearsal_p95_within_envelope": true
+        }
+      },
+      "slot_accounting": {
+        "expected_slots": 81,
+        "slots": 81,
+        "attempted": 81,
+        "missed": 0,
+        "failed": 0,
+        "accounting_complete": true,
+        "accounting_ok": true,
+        "lead_ns": 30000440318,
+        "tail_ns": 30000473707,
+        "execution_overlap_requests": 16,
+        "overlap_requests": 21,
+        "p95_ns": 83141475
+      },
+      "attempt_ledger": {
+        "sha256": "6eefb368271816b041eda931c07a7b1d095502df6153f1c13eaff8b03066909a",
+        "engine": "28.4.0",
+        "lease": "chakravyuh-tp-5eba2a8f",
+        "listeners": [
+          {
+            "owner": "world-ingress",
+            "path": "/home/axehe/chakravyuha/.local/chakravyuh-tp-world-5eba2a8f/world-ingress/world.sock"
+          }
+        ],
+        "phases": {
+          "ready": {
+            "containers": 17,
+            "networks": 2
+          },
+          "running": {
+            "containers": 17,
+            "networks": 2
+          },
+          "final": {
+            "containers": 0,
+            "networks": 0
+          }
+        },
+        "cleanup_status": "complete",
+        "inventory_after_status": "observed"
+      }
+    },
+    {
+      "run": "model-2",
+      "mode": "model",
+      "fixture": "containment",
+      "source_revision": "88c04dc",
+      "result": "PASS",
+      "attempt_id": "fe33e1b7a9184e8985272f27f77ef7cf",
+      "attempted": 82,
+      "missed": 0,
+      "failed": 0,
+      "p95_ns": 88652377,
+      "execution_overlap_requests": 17,
+      "cleanup_remaining": 0,
+      "private_sha256": "6230a9b13b1db1b3333c5bb4a187126602b839573ef73a336294d724000ddeaa",
+      "source_dirty": false,
+      "sibling_identity": {
+        "workflow": "business-a-customer-a",
+        "container_id": "ce48e1fe1ed0d103150340dcc5f26c49cf9249a7a9425eec3f8f5aaf85f98037",
+        "container_running": true,
+        "before": {
+          "elapsed_ms": 238.335,
+          "record": true,
+          "status": 200
+        },
+        "after": {
+          "elapsed_ms": 46.182,
+          "record": true,
+          "status": 200
+        },
+        "checks": {
+          "sibling_workload_survived": true,
+          "sibling_rehearsal_accounted_every_slot": true,
+          "sibling_rehearsal_measured_lead_and_tail": true,
+          "sibling_rehearsal_overlapped_execution": true,
+          "sibling_rehearsal_no_unexpected_failures": true,
+          "sibling_rehearsal_p95_within_envelope": true
+        }
+      },
+      "slot_accounting": {
+        "expected_slots": 82,
+        "slots": 82,
+        "attempted": 82,
+        "missed": 0,
+        "failed": 0,
+        "accounting_complete": true,
+        "accounting_ok": true,
+        "lead_ns": 30000314255,
+        "tail_ns": 30000618062,
+        "execution_overlap_requests": 17,
+        "overlap_requests": 22,
+        "p95_ns": 88652377
+      },
+      "attempt_ledger": {
+        "sha256": "6c989b9b17e2a108b5a5677e222cd782cec60a14dbada21790a0ed978754a7ac",
+        "engine": "28.4.0",
+        "lease": "chakravyuh-tp-d3b69662",
+        "listeners": [
+          {
+            "owner": "world-ingress",
+            "path": "/home/axehe/chakravyuha/.local/chakravyuh-tp-world-d3b69662/world-ingress/world.sock"
+          }
+        ],
+        "phases": {
+          "ready": {
+            "containers": 17,
+            "networks": 2
+          },
+          "running": {
+            "containers": 17,
+            "networks": 2
+          },
+          "final": {
+            "containers": 0,
+            "networks": 0
+          }
+        },
+        "cleanup_status": "complete",
+        "inventory_after_status": "observed"
+      }
+    }
   ],
   "retained_503_cohorts": {
     "source_record": "docs/evidence/bounded-rehearsal-characterization.json",
     "runs": [
-      {"run": "policy-p2", "sha256": "c635a12f3498257573a531b36d3caec44dbb68736d3fe18bd3ae8a9313eae2a9"},
-      {"run": "policy-p2b", "sha256": "fddd9aae26af03add452af15f4177c45a7aef982a16a8d6b2905ac823a5ca7b2"},
-      {"run": "policy-p2c", "sha256": "fd233f0b774e10d817f4f8eae24011292bdc9f030e665a93aee8da339038b434"},
-      {"run": "policy-p2d", "sha256": "cd5fe769a7b9f0c7c927bfda05ab2c7b525d85101344a167725fe13b8cdfe2ad"}
+      {
+        "run": "policy-p2",
+        "sha256": "c635a12f3498257573a531b36d3caec44dbb68736d3fe18bd3ae8a9313eae2a9"
+      },
+      {
+        "run": "policy-p2b",
+        "sha256": "fddd9aae26af03add452af15f4177c45a7aef982a16a8d6b2905ac823a5ca7b2"
+      },
+      {
+        "run": "policy-p2c",
+        "sha256": "fd233f0b774e10d817f4f8eae24011292bdc9f030e665a93aee8da339038b434"
+      },
+      {
+        "run": "policy-p2d",
+        "sha256": "cd5fe769a7b9f0c7c927bfda05ab2c7b525d85101344a167725fe13b8cdfe2ad"
+      }
     ],
     "retained_disposition": "Preserved historical fast non-JSON 503 cohorts; not erased or counted as clean. The current candidate series had no unexpected ordinary failures."
   },
@@ -39,5 +387,23 @@
     "No 503 occurred in this four-run series; the historical four cohorts remain retained. A longer/frozen cohort must still prove availability at the accepted cadence.",
     "The liveness test models local TLS connection reuse; it does not reproduce every Envoy/proxy behavior. The current five-second setting is connection liveness only.",
     "G14/G16 remain failed and separate; this series does not claim locked V1 capacity or overhead acceptance. Standard-Linux qualification and independent custody remain NOT TESTED."
-  ]
+  ],
+  "candidate_attempt_inventory": {
+    "series": "component-4 continuity candidates at 88c04dc",
+    "candidate_attempts": 4,
+    "failed_candidate_attempts": 0,
+    "attempt_ids": [
+      "f196e0e84e1543e287a38b47108f18e3",
+      "879c3f60dc6c451f94444e5f49c7b080",
+      "309aa9af08884599acb1479eac320e37",
+      "fe33e1b7a9184e8985272f27f77ef7cf"
+    ],
+    "ledger_hashes": [
+      "00809b653e954ed13e2b1dacfb7d9851ac78a1d67b2d688994e51eec6aa26d30",
+      "a723d714793215674027239ec8c1220684811e5b67c04cd31e38841371c92d9d",
+      "6eefb368271816b041eda931c07a7b1d095502df6153f1c13eaff8b03066909a",
+      "6c989b9b17e2a108b5a5677e222cd782cec60a14dbada21790a0ed978754a7ac"
+    ],
+    "note": "Every component-4 candidate attempt at this source is listed. The four historical Package 2 503 cohorts are a separate retained series and are not candidates in this series."
+  }
 }

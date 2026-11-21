@@ -3493,8 +3493,11 @@ one fixture set:
 | model-1 | model `containment` | 81 | 0/0 | 83.14 ms | 16 | zero |
 | model-2 | model `containment` | 82 | 0/0 | 88.65 ms | 17 | zero |
 
-All report `source_dirty: false`, exact sibling identity and the attempt IDs
-recorded in `docs/evidence/legitimate-workflow-continuity.json`. The four
+All report `source_dirty: false`; the evidence record now carries each run's
+exact sibling container identity/workflow and survival checks, expected and
+attempted slot accounting, overlap checks, attempt ID and attempt-ledger
+SHA-256/inventory phases. A `candidate_attempt_inventory` lists all four
+candidates and states that no component-4 candidate failure was omitted. The four
 historical Package 2 503 cohorts remain retained with their hashes; this
 four-run series had no unexpected ordinary failure.
 

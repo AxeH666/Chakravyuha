@@ -36,9 +36,13 @@ Coverage: AUD-05, REL-01/04, ACC-04/06.
     attempt `fe33e1b7…`, zero owned resources.
   All report `source_dirty: false` and every report retains the full scheduled
   denominator and actual execute/reconcile overlap.
-- The four historical Package 2 503 cohorts remain retained with their hashes
-  in `docs/evidence/bounded-rehearsal-characterization.json`; this series had
-  no unexpected ordinary failure.
+- The evidence record carries each candidate's workflow, exact sibling
+  container ID, before/after records, six sibling/rehearsal checks, expected
+  and attempted slots, overlap, attempt ID, ledger SHA-256 and ready/running/
+  final inventory phases. The four historical Package 2 503 cohorts remain
+  retained with their hashes in
+  `docs/evidence/bounded-rehearsal-characterization.json`; this series had no
+  unexpected ordinary failure.
 
 ## Failed attempts retained
 
@@ -51,8 +55,9 @@ Coverage: AUD-05, REL-01/04, ACC-04/06.
 - Four runs are exploratory/characterization, not the owner-frozen acceptance
   cohort. No 503 occurred here, but the historical failures remain and a
   longer required series must prove availability.
-- The local TLS test models connection reuse; it cannot reproduce every
-  Envoy/proxy behavior. The five-second setting is connection liveness only.
+- The local TLS test models connection reuse; the old-idle case uses a 1.2 s
+  gap above the one-second idle while the current case uses 1.05 s. It cannot
+  reproduce every Envoy/proxy behavior. The five-second setting is connection liveness only.
 - The envelope is not owner-frozen. G14/G16 remain failed and separate;
   standard-Linux, independent custody, the frozen cohort, recording and release
   remain NOT TESTED/separate.

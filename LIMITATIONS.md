@@ -2697,8 +2697,9 @@ release remain separate and incomplete.
 ## Post-Package-6 remediation — component 4 continuity limits — 21 November 2026
 
 **Component result.** A real local TLS reproduction shows the historical
-one-second idle did not preserve a connection through the one-second sampling
-cadence, while the current five-second bounded setting does. Four native
+one-second idle did not preserve a connection across a 1.2 s gap above the
+one-second idle, while the current five-second bounded setting preserves it
+across the 1.05 s sampling cadence. Four native
 candidate runs at `88c04dc` (two policy, two model) retained every scheduled
 slot: 80–82 attempted per run, zero failed or missed, nearest-rank p95
 83.14–92.67 ms, 15–17 actual execution overlaps and zero owned resources after
