@@ -16,6 +16,7 @@ from playwright.sync_api import sync_playwright, expect
 from chakravyuh import backup_store as files, runtime
 from chakravyuh.evidence import canonical
 from chakravyuh.incident_report import digest
+from chakravyuh.radar_demo import RadarServer
 from chakravyuh.threat_radar import RadarJournal
 
 
@@ -116,9 +117,10 @@ def run(trigger='model', analysis_fixture='containment'):
                 check('mode_banner_replay',
                       page.locator('#mode-banner').get_attribute('data-freshness')=='replay'
                       and 'REPLAY' in page.locator('#mode-banner').inner_text())
-                check('nine_proof_cards_verified',
+                check('nine_packaged_cards',
                       page.locator('.proof-card').count()==9
-                      and page.locator('.proof-card[data-state="verified"]').count()==9)
+                      and page.locator('.proof-card[data-state="packaged"]').count()==9
+                      and page.locator('.proof-card').filter(has_text='packaged verified').count()==9)
                 check('vault_and_remote_cards_present',
                       page.locator('#proof-VAULT-001').count()==1
                       and page.locator('#proof-REMOTE-001').count()==1)
@@ -127,9 +129,13 @@ def run(trigger='model', analysis_fixture='containment'):
                       'Case L1-TREASURY-001' in l1
                       and 'chakravyuh.exhibition.layer1_treasury' in l1
                       and 'seven-layer-exhibition' in l1
-                      and 'Packaged' in l1 and 'No independent evidence ID' in l1)
+                      and 'Packaged' in l1 and 'No independent evidence ID' in l1
+                      and 'not a signed claim about this incident' in l1)
                 check('proof_panel_title_matches_aggregate',
-                      'cases verified (unsigned index)' in page.locator('main').inner_text())
+                      'packaged cases verified (unsigned selection)' in page.locator('main').inner_text())
+                check('proof_record_identity_visible',
+                      'Record SHA-256' in page.locator('main').inner_text()
+                      and 'selected incident' in page.locator('main').inner_text())
                 remote_proof=page.locator('#proof-REMOTE-001').inner_text()
                 check('remote_outcome_facts_visible',
                       all(t in remote_proof for t in
@@ -233,6 +239,130 @@ def run(trigger='model', analysis_fixture='containment'):
                     try:second.communicate(timeout=60)
                     except subprocess.TimeoutExpired:pass
                     out2.close();err2.close()
+                # ---- Served incident switching and delayed-response isolation ----
+                proof_record = json.loads(proof_path.read_text()) if proof_path.exists() else None
+                switch_dir = directory / 'switch-server'
+                switch_dir.mkdir(mode=0o700)
+                os.chmod(switch_dir, 0o700)
+                second_dir = switch_dir / 'second-capture'
+                second_dir.mkdir(mode=0o700)
+                second_journal = RadarJournal(second_dir, uuid.uuid4().hex)
+                second_journal.observe('finished', dict(
+                    component_result='FAIL', checks={}, cleanup_errors=[],
+                    cleanup_remaining={}, source_revision='synthetic-switch-fixture',
+                    source_inputs={}, error_type='None', live_provider_calls=0,
+                    requested_analysis_mode='OFFLINE_FIXTURE',
+                    drona='OFFLINE_FIXTURE'))
+                partial_dir = switch_dir / 'partial-capture'
+                partial_dir.mkdir(mode=0o700)
+                partial_journal = RadarJournal(partial_dir, uuid.uuid4().hex)
+                partial_journal.observe('policy_trigger', {})
+                partial_journal.observe('verification', dict(
+                    trial=0, success=False, broker_state='executed',
+                    outcome='INCOMPLETE',
+                    result=dict(runtime_stopped=True, guard_quarantined=False,
+                                registry_revoked=False, protected_denied=False,
+                                resource_handles_fenced=False, same_workload=True,
+                                family='a' * 32, instance='d' * 64,
+                                registered_container_id='d' * 64,
+                                container_id='d' * 64,
+                                scope='registered-family-access'),
+                    stopped=dict(container_id='d' * 64, running=False, pid=0,
+                                 status='exited', restart_policy='no'),
+                    containment_target=dict(family='a' * 32, instance='d' * 64),
+                    target=dict(container_id='d' * 64), checks={},
+                    analysis={'mode': 'OFFLINE_FIXTURE'},
+                    decision_attribution={
+                        'policy_driven': 'not used in this run',
+                        'ai_driven': {'mode': 'OFFLINE_FIXTURE'}},
+                    selected_request_id='e' * 64))
+                missing_dir = switch_dir / 'missing-capture'
+                missing_dir.mkdir(mode=0o700)
+                missing_journal = RadarJournal(missing_dir, uuid.uuid4().hex)
+                delay = {'primary': 0.0}
+                primary_view = replay.view
+                def delayed_primary_view():
+                    if delay['primary']:
+                        time.sleep(delay['primary'])
+                    return primary_view()
+                replay.view = delayed_primary_view
+                switch_server = RadarServer(
+                    replay, switch_dir, proof_record=proof_record,
+                    extra_incidents=[(second_journal, None),
+                                     (partial_journal, None),
+                                     (missing_journal, None)])
+                try:
+                    meta3 = switch_server.metadata
+                    token3 = files.private(Path(meta3['credentials'])).read_text()
+                    cert3 = x509.load_pem_x509_certificate(
+                        (Path(meta3['ca']).parent / 'server.crt').read_bytes())
+                    spki3 = base64.b64encode(hashlib.sha256(
+                        cert3.public_key().public_bytes(
+                            serialization.Encoding.DER,
+                            serialization.PublicFormat.SubjectPublicKeyInfo)).digest()).decode()
+                    browser3 = pw.chromium.launch(
+                        args=['--ignore-certificate-errors-spki-list=' + spki3])
+                    try:
+                        page3 = browser3.new_page(viewport=dict(width=1440, height=1100),
+                                                  reduced_motion='reduce')
+                        page3.goto(meta3['endpoint'])
+                        page3.locator('#access-token').fill(token3)
+                        page3.locator('#connect-form button').click()
+                        expect(page3.locator('#connection')).to_have_text(
+                            'Authenticated · viewer', timeout=40000)
+                        page3.wait_for_function(
+                            "() => document.querySelectorAll('#incident option').length === 4")
+                        primary_id = replay.incident
+                        second_id = second_journal.incident
+                        partial_id = partial_journal.incident
+                        missing_id = missing_journal.incident
+                        select = page3.locator('#incident')
+                        select.select_option(primary_id)
+                        expect(page3.locator('.defense-ring[data-state="verified"]')
+                               ).to_have_count(1, timeout=15000)
+                        check('switch_primary_loaded',
+                              page3.locator('.proof-card[data-state="packaged"]').count() == 9)
+                        delay['primary'] = 1.5
+                        page3.locator('#refresh').click()
+                        page3.wait_for_timeout(100)
+                        select.select_option(second_id)
+                        expect(page3.locator('main')).to_contain_text('FAILED', timeout=10000)
+                        check('switched_incident_clears_previous_success',
+                              page3.locator('.defense-ring[data-state="verified"]').count() == 0
+                              and page3.locator('.proof-card[data-state="packaged"]').count() == 0
+                              and 'not bound to this incident' in page3.locator('main').inner_text())
+                        page3.wait_for_timeout(2200)
+                        check('delayed_previous_incident_cannot_set_selected_state',
+                              page3.locator('.defense-ring[data-state="verified"]').count() == 0
+                              and page3.locator('.proof-card[data-state="packaged"]').count() == 0
+                              and page3.locator('#incident').input_value() == second_id)
+                        delay['primary'] = 0.0
+                        select.select_option(primary_id)
+                        expect(page3.locator('.defense-ring[data-state="verified"]')
+                               ).to_have_count(1, timeout=15000)
+                        check('switch_back_restores_only_matching_fresh_view',
+                              page3.locator('.defense-ring[data-state="verified"]').count() == 1
+                              and page3.locator('.proof-card[data-state="packaged"]').count() == 9)
+                        select.select_option(partial_id)
+                        expect(page3.locator('main')).to_contain_text(
+                            'Unknown trigger provenance', timeout=10000)
+                        check('partial_unknown_provenance_is_not_drona',
+                              page3.locator('dd').filter(has_text='DRONA recommendation').count() == 0
+                              and 'Not verified' in page3.locator('main').inner_text()
+                              and 'Stopped · pid 0' in page3.locator('main').inner_text()
+                              and page3.locator('.proof-card[data-state="packaged"]').count() == 0
+                              and 'not bound to this incident' in page3.locator('main').inner_text())
+                        select.select_option(missing_id)
+                        expect(page3.locator('main')).to_contain_text(
+                            'Waiting for recorded native evidence', timeout=10000)
+                        check('missing_incident_has_no_invented_state',
+                              page3.locator('.defense-ring[data-state="verified"]').count() == 0
+                              and page3.locator('.proof-card[data-state="packaged"]').count() == 0
+                              and 'Not verified' in page3.locator('main').inner_text())
+                    finally:
+                        browser3.close()
+                finally:
+                    switch_server.close()
                 # The full raw report must finish before terminating the server.
                 deadline=time.monotonic()+30
                 while 'Native run exit:' not in (directory/'server.out').read_text() and time.monotonic()<deadline:

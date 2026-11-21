@@ -12,12 +12,23 @@ import uuid
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from chakravyuh import backup_store as files, runtime
 from chakravyuh.dashboard_lab import browser_pki
+from chakravyuh.evidence import canonical
 from chakravyuh.operator_api import Account, Incident, OperatorAPI
 from chakravyuh.threat_radar import RadarJournal
 
 
+def _hex_id(value, length):
+    return (isinstance(value, str) and len(value) == length
+            and all(character in '0123456789abcdef' for character in value))
+
+
 def _outcomes(view, proof):
-    """Two separate outcomes: local termination and remote access loss."""
+    """Two separate outcomes: local termination and remote access loss.
+
+    The remote outcome is used only when the proof record is explicitly bound
+    to the selected incident and carries a record identity. An unsigned proof
+    index is selection metadata, never proof for another incident.
+    """
     local = None
     for event in view.get('radar', {}).get('events', []):
         if event.get('stage') == 'verification':
@@ -25,7 +36,10 @@ def _outcomes(view, proof):
                      'label': 'Local registered instance termination',
                      'evidence_id': event.get('evidence_id')}
     remote = None
-    if isinstance(proof, dict):
+    bound = (isinstance(proof, dict)
+             and proof.get('incident') == view.get('incident_id')
+             and _hex_id(proof.get('record_sha256'), 64))
+    if bound:
         case = next((row for row in proof.get('cases', [])
                      if row.get('case_id') == 'REMOTE-001'), None)
         if case:
@@ -37,25 +51,35 @@ def _outcomes(view, proof):
 
 
 class RadarServer:
-    def __init__(self, journal, directory, port=0, proof_record=None):
+    def __init__(self, journal, directory, port=0, proof_record=None,
+                 extra_incidents=None):
         self.journal=journal; self.token=secrets.token_hex(32)
         pki=browser_pki(directory)
+        incidents=[(journal,proof_record)]+list(extra_incidents or [])
         account=Account('radar-viewer',hashlib.sha256(self.token.encode()).hexdigest(),'viewer',
-                        frozenset({journal.incident}),time.time_ns()+3_600_000_000_000)
-        base_view=journal.view
-        def view():
-            result=base_view()
-            if proof_record is not None:
-                result['proof']=proof_record
-            result['outcomes']=_outcomes(result,proof_record)
-            return result
-        self.api=OperatorAPI(directory,accounts=[account],incidents=[Incident(journal.incident,journal.report,view=view)],
+                        frozenset(j.incident for j,_ in incidents),time.time_ns()+3_600_000_000_000)
+        def view_for(source, proof):
+            def view():
+                result=source.view()
+                bound=None
+                if isinstance(proof, dict):
+                    bound=dict(proof)
+                    bound['record_sha256']=hashlib.sha256(canonical(proof)).hexdigest()
+                    bound['incident']=source.incident
+                    result['proof']=bound
+                result['outcomes']=_outcomes(result,bound)
+                return result
+            return view
+        registered=[Incident(source.incident,source.report,view=view_for(source,proof))
+                    for source,proof in incidents]
+        self.api=OperatorAPI(directory,accounts=[account],incidents=registered,
                              audit_key=Ed25519PrivateKey.generate(),certificate=pki/'server.crt',
                              private_key=pki/'server.key',port=port,dashboard=True)
         files.write(directory/'viewer-token.txt',self.token.encode())
         files.write(directory/'report.pub',journal.key.public_key().public_bytes_raw())
         self.metadata=dict(endpoint=self.api.origin+'/#seven-layer',credentials=str(directory/'viewer-token.txt'),
                            ca=str(pki/'ca.crt'),report_key=str(directory/'report.pub'),evidence=str(journal.directory),incident=journal.incident,
+                           incidents=[source.incident for source,_ in incidents],
                            public_key=str(journal.directory/'observer.pub'),checkpoint=str(journal.directory/'checkpoint.json'),
                            access_lifetime_seconds=3600)
         files.write(directory/'launch.json',self.metadata)

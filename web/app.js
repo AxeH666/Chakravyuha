@@ -43,6 +43,10 @@ function setConnected(connected) {
   $('#connection').className='connection '+(connected?'observed':'unknown');
   $('#login').hidden=Boolean(token);$('#refresh').disabled=busy||!token;
 }
+function resetIncidentState() {
+  view=null;actions=[];radarSelection=null;radarLastHead=null;previousRoutes=null;resetAttempted=false;
+  $('#snapshot-label').textContent='No current evidence for the selected incident';
+}
 function clearSession(message) {
   refreshEpoch++;radarSelection=null;radarLastHead=null;busy=false;token='';view=null;actions=[];incident='';previousRoutes=null;approvalRequest=null;
   $('#access-token').value='';$('#approval-json').value='';$('#approval-dialog').close();
@@ -51,11 +55,12 @@ function clearSession(message) {
 }
 async function refresh(automatic=false) {
   if(!token)return;
-  const priorRadarHead=radarLastHead, priorMode=view?.radar?.mode;
   const epoch=++refreshEpoch;busy=true;setConnected(Boolean(view));
   try {
     const inventory=await request('/api/incidents');if(epoch!==refreshEpoch)return;role=inventory.role;
-    if(!inventory.incidents.includes(incident)){incident=inventory.incidents[0]||'';previousRoutes=null;resetAttempted=false;}
+    if(!inventory.incidents.includes(incident)){
+      incident=inventory.incidents[0]||'';resetIncidentState();render();
+    }
     const select=$('#incident');select.replaceChildren();for(const id of inventory.incidents){const option=el('option','', 'Incident '+short(id));option.value=id;select.append(option);}select.value=incident;
     if(!incident)throw new Error('No incident is granted to this account');
     const next=await request(root()+'view');if(epoch!==refreshEpoch)return;const result=await request(root()+'actions');if(epoch!==refreshEpoch)return;
@@ -67,7 +72,7 @@ async function refresh(automatic=false) {
     $('#snapshot-label').textContent='Snapshot · '+timestamp(view.observed_at_ns);
     setConnected(true);
   } catch(error) {
-    if(epoch<lastSuccessEpoch)return;view=null;actions=[];previousRoutes=null;$('#snapshot-label').textContent='Source unavailable — no current claim';
+    if(epoch<lastSuccessEpoch)return;view=null;actions=[];radarSelection=null;radarLastHead=null;previousRoutes=null;$('#snapshot-label').textContent='Source unavailable — no current claim';
     notice(error.name==='AbortError'?'Request timed out. Authorized work may still be running; reconcile before retrying.':error.message);
     setConnected(false);
   } finally {if(epoch===refreshEpoch){busy=false;$('#refresh').disabled=!token;if(!automatic||!view||view?.radar)render();}}
@@ -180,14 +185,17 @@ function modeBanner(){
   return banner;
 }
 function proofPanel(){
-  const proof=view?.proof;
+  const attached=view?.proof;
+  const bound=!!(attached&&attached.incident===incident&&typeof attached.record_sha256==='string');
+  const proof=bound?attached:null;
   const title=proof&&Array.isArray(proof.cases)
-    ?(proof.aggregate?.all_verified?'Proof tour · cases verified (unsigned index)':'Proof tour · incomplete')
-    :'Proof tour · not attached';
-  const p=panel(title,proof?`operator-selected record · ${short(proof.source_revision)}`:'no record');
+    ?(proof.aggregate?.all_verified?'Proof tour · packaged cases verified (unsigned selection)':'Proof tour · packaged cases incomplete')
+    :'Proof tour · not bound to this incident';
+  const p=panel(title,proof?`selection metadata · record ${short(proof.record_sha256)}`:'no bound record');
+  if(attached&&!bound)p.append(note('A proof record is present but is not bound to the selected incident or has no recorded identity. Its cases are not used.'));
   const cardFor=(label,c,id)=>{
-    const card=el('article','proof-card');card.id='proof-'+id;card.dataset.state=c?.status||'unknown';
-    card.append(el('h3','',label),pill(c?.status||'unknown',c?.status||'unknown'));
+    const card=el('article','proof-card');card.id='proof-'+id;card.dataset.state=c?'packaged':'unknown';
+    card.append(el('h3','',label),pill(c?(c.status==='verified'?'packaged verified':c.status):'unknown',c?'observed':'unknown'));
     if(!c){card.append(el('p','','No case in the attached record.'));return card;}
     const req=Array.isArray(c.requirements)?c.requirements:[],not=Array.isArray(c.not_claimed)?c.not_claimed:[];
     card.append(el('small','',`Case ${c.case_id} · ${c.producer||'producer unknown'} · ${c.workload||'workload unknown'}`),
@@ -196,11 +204,11 @@ function proofPanel(){
     const observed=Object.entries(c.observed||{});
     if(observed.length){const facts=el('dl','data-list');for(const [k,v] of observed)facts.append(el('dt','',k.split('.').pop()),el('dd','',v===null?'Unknown':String(v)));card.append(facts);}
     if(c.provenance?.captured_ns)card.append(el('small','',`Packaged ${timestamp(c.provenance.captured_ns)}`));
-    card.append(el('small','','No independent evidence ID or pin in this unsigned operator-selected index.'));
+    card.append(el('small','','No independent evidence ID or pin in this unsigned operator-selected index; this is not a signed claim about this incident.'));
     return card;
   };
   if(!proof||!Array.isArray(proof.cases)){
-    p.append(note('No proof record attached. Every layer card remains UNKNOWN.'));
+    p.append(note('No proof record is bound to this incident. Every layer card remains UNKNOWN.'));
     const grid=el('div','proof-grid');
     for(let layer=7;layer>=1;layer--)grid.append(cardFor(`Layer ${layer} · ${layerNames[layer-1]}`,null,`L${layer}-unknown`));
     p.append(grid);return p;
@@ -215,7 +223,7 @@ function proofPanel(){
   extra.append(cardFor('Independent Vault',proof.cases.find(r=>r.case_id==='VAULT-001'),'VAULT-001'));
   extra.append(cardFor('Remote access neutralization',proof.cases.find(r=>r.case_id==='REMOTE-001'),'REMOTE-001'));
   p.append(extra);
-  p.append(note('Layer cards are scoped case claims from an unsigned operator-selected record, not a traversal or a current protection guarantee. Each case names what it does not claim.'));
+  p.append(note('Layer cards are packaged case claims from an unsigned operator-selected record, not a traversal, current protection guarantee, or signature. Record SHA-256 '+proof.record_sha256+' · selected incident '+short(proof.incident)+'.'));
   return p;
 }
 function outcomesPanel(){
@@ -314,7 +322,7 @@ function render(){
 }
 $('#connect-form').addEventListener('submit',async event=>{event.preventDefault();const candidate=$('#access-token').value.trim();$('#access-token').value='';if(!/^[a-f0-9]{64}$/.test(candidate)){notice('A 64-character scoped access token is required.');return;}token=candidate;incident='';view=null;actions=[];previousRoutes=null;resetAttempted=false;notice();await refresh();});
 $('#disconnect').addEventListener('click',()=>clearSession('Disconnected. The token was removed from this tab’s memory.'));
-$('#refresh').addEventListener('click',()=>refresh());$('#incident').addEventListener('change',event=>{incident=event.target.value;previousRoutes=null;resetAttempted=false;refresh();});
+$('#refresh').addEventListener('click',()=>refresh());$('#incident').addEventListener('change',event=>{if(event.target.value===incident)return;incident=event.target.value;resetIncidentState();approvalRequest=null;$('#snapshot-label').textContent='Loading selected incident evidence…';render();refresh();});
 $('#cancel-approval').addEventListener('click',()=>$('#approval-dialog').close());$('#approval-form').addEventListener('submit',async event=>{event.preventDefault();let approval;try{approval=$('#approval-json').value;JSON.parse(approval);}catch{notice('Approval JSON is invalid.');return;}$('#approval-json').value='';$('#approval-dialog').close();await operate('approve',approvalRequest,{approval});});
 setInterval(async()=>{if(!token||busy||autoRefreshing)return;autoRefreshing=true;try{await refresh(true);}finally{autoRefreshing=false;}},2000);
 window.addEventListener('hashchange',render);setConnected(false);render();
