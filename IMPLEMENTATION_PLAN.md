@@ -3150,8 +3150,8 @@ failed and separate.
 ## Demonstration Release v1.1 — package 5: AUD-09 disposition — 21 November 2026
 
 **Status:** implementation complete; focused and full regression green;
-independent review requested at the final pushed head. V1 acceptance remains
-INCOMPLETE.
+independent review PASS at `932777e`; packaging confirmation pending. V1
+acceptance remains INCOMPLETE.
 
 Branch `feature/aud09-historical-binding` (PR #106), base `main` at `33c3a11`
 (PR #105 merged). Source commit `edfd400`; this
@@ -3182,3 +3182,5 @@ unchanged; the audit's 941-pass/one-fail run remains in
 `b4b4fa1d4e422807a5534a75da317f491a59a1feefd299db9dcc6072b75142e4`. The
 disposition is recorded in `docs/audits/AUD09_DISPOSITION.md`. The check requires
 authenticated history, and standard Linux/independent custody remain NOT TESTED.
+Independent review: `docs/reviews/aud09-historical-binding-independent-review.md`
+(PASS at `932777e`; one earlier BLOCKED round retained).

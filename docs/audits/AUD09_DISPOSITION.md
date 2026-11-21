@@ -1,8 +1,9 @@
 # AUD-09 disposition — historical-as-recorded plan binding
 
-**Status:** implemented by a test-only change; independent review of the final
-pushed head is pending. The historical artifact, its signature and the original
-failure are preserved.
+**Status:** resolved by a test-only change; independent review PASS at
+`932777e` (recorded in
+`docs/reviews/aud09-historical-binding-independent-review.md`). The historical
+artifact, its signature and the original failure are preserved.
 **Date:** 21 November 2026.
 **PR:** #106. **Owner decision:** historical-as-recorded binding, 20 November
 2026 (`pending_answers.md`).

@@ -31,7 +31,7 @@ Resolve or obtain an explicit bounded disposition before calling a demonstration
 
 | Priority | Risk | Blocker | Why it blocks a stable claim |
 |---|---|---|---|
-| P0 | AUD-09 | Full suite is red on `plan_sha256` | An all-tests-green release assertion is impossible while a real regression remains. The artifact is not tampered; the test compares a historical digest to a later plan. A reviewed test-only binding decision is needed. *(Resolved in PR #106; retained as the 18 November audit record.)* |
+| P0 | AUD-09 | Full suite is red on `plan_sha256` | An all-tests-green release assertion is impossible while a real regression remains. The artifact is not tampered; the test compares a historical digest to a later plan. A reviewed test-only binding decision is needed. *(Resolved in PR #106; independent review PASS at `932777e`. Retained as the 18 November audit record.)* |
 | P0 | AUD-06 | Radar can show `verified` from a contradictory runner row (RP-1) | A stable evidence-backed success claim needs source-to-display binding. Current producer captures are consistent, but the generic invariant is contradicted. |
 | P0 | AUD-10 | Public evidence is not independently reproducible | Summaries are unsigned/redacted, aliases omit source maps, private tooling/reports depend on this workstation, and video QA defaults to an older raw report. A stable package needs a source-bound, hash-pinned recipe. |
 | P0 | AUD-05 | Availability/performance envelope is not qualified | Retained G14/G16 failures and legitimate 503/drop risk mean a live demonstration can fail under load. A bounded operating envelope must be evidenced or explicitly disclosed. |
@@ -73,7 +73,7 @@ Production use requires all of the following. None is satisfied by this audit.
 
 **Retained failures (not repaired, not hidden):**
 
-- `test_adversarial_v1.CommittedEvidenceTests.test_committed_artifact_binds_contract_and_plan` — `plan_sha256` mismatch (AUD-09). *(Resolved in PR #106; retained as the 18 November audit record.)*
+- `test_adversarial_v1.CommittedEvidenceTests.test_committed_artifact_binds_contract_and_plan` — `plan_sha256` mismatch (AUD-09). *(Resolved in PR #106; independent review PASS at `932777e`. Retained as the 18 November audit record.)*
 - G08 original-v1 — reusable-leaf replay accepted under v1.2, not a PASS (AUD-01).
 - G12 — retained policy-v2 benign-mistake loss-of-access safety finding (AUD-04).
 - G14 — legitimate workflow completion below 99% under load (AUD-05).

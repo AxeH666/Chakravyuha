@@ -5,7 +5,8 @@
 **Source head reviewed:** `edfd400`.
 **Base:** `main` at `33c3a11` (PR #105 merged).
 This record and the disposition are packaging commits; the independent review of
-the final pushed head is recorded separately.
+the final pushed head is recorded in
+[the independent review](aud09-historical-binding-independent-review.md).
 
 ## Scope
 

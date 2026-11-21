@@ -212,4 +212,4 @@ LP-07 qualification remains pending.
 - [ChakraView real state](evidence/chakraview-real-state.json) and [self-review](reviews/chakraview-real-state-self-review.md): event-time freshness, stale/replay/failed/unknown states, proof cards, separate local/remote outcomes, browser evidence and the retained failed attempts.
 - [ChakraView real-state independent review](reviews/chakraview-real-state-independent-review.md): PASS at `32e3342`, the two earlier BLOCKED rounds and the accepted conditions.
 
-- [AUD-09 disposition](audits/AUD09_DISPOSITION.md) and [self-review](reviews/aud09-historical-binding-self-review.md): owner-approved historical plan binding, explicit missing-history failure modes and the green candidate suite.
+- [AUD-09 disposition](audits/AUD09_DISPOSITION.md), [self-review](reviews/aud09-historical-binding-self-review.md) and [independent review](reviews/aud09-historical-binding-independent-review.md): owner-approved historical plan binding, explicit missing-history failure modes, the green candidate suite and the PASS at `932777e`.
