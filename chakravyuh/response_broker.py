@@ -25,6 +25,7 @@ from chakravyuh.treasury import EVENT_DOMAIN as SOURCE_DOMAIN
 
 DOMAIN = b"CHAKRAVYUH-RESPONSE-BROKER-v1\0"
 APPROVAL_DOMAIN = b"CHAKRAVYUH-RESPONSE-APPROVAL-v1\0"
+CHECKPOINT_DOMAIN = b"CHAKRAVYUH-RESPONSE-BROKER-CHECKPOINT-v1\0"
 POLICY = {"version": 3, "actions": ["revoke_family", "stop_instance", "quarantine_instance"],
           "automatic": [], "automatic_denials_required": 3, "max_evidence_age_seconds": 120,
           "runtime_requires_operator_approval": True}
@@ -406,7 +407,8 @@ class Broker:
                 else:
                     result["outcome"] = "INTRUSION_NEUTRALIZED"
                     result["remote_process"] = "potentially running; access neutralized only"
-                self._transition(request_id, "verified", {"scope": "registered-family-access", **result,
+                self._transition(request_id, "verified", {**result,
+                    "scope": "registered-family-access",
                     "family": payload["family"], "instance": payload["instance"],
                     "epoch": self._dispatch_epoch(
                         request_id, self._targets[payload["family"]]["epoch"])})
@@ -457,3 +459,16 @@ class Broker:
     def journal(self):
         with self.lock:
             return [json.loads(r[0]) for r in self.db.execute("SELECT envelope FROM journal ORDER BY sequence")]
+
+    def journal_checkpoint(self):
+        """Broker-signed count/head so a captured journal cannot be truncated."""
+        with self.lock:
+            row = self.db.execute(
+                "SELECT envelope FROM journal ORDER BY sequence DESC LIMIT 1").fetchone()
+            count = self.db.execute("SELECT COUNT(*) FROM journal").fetchone()[0]
+            value = {"count": count,
+                     "head": hashlib.sha256(row["envelope"].encode()).hexdigest()
+                     if row else "0" * 64,
+                     "policy": POLICY_ID, "recorded_ns": self.now_ns()}
+            return {"value": value,
+                    "signature": self.key.sign(CHECKPOINT_DOMAIN + canonical(value)).hex()}

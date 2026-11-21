@@ -12,7 +12,9 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from chakravyuh import runtime
 from chakravyuh.evidence import canonical
-from chakravyuh.response_broker import Broker, BrokerDenied, APPROVAL_DOMAIN, POLICY_ID
+from chakravyuh.incident_report import digest
+from chakravyuh.response_broker import (Broker, BrokerDenied, APPROVAL_DOMAIN,
+                                        CHECKPOINT_DOMAIN, POLICY_ID)
 from chakravyuh.treasury import EVENT_DOMAIN as DOMAIN
 
 
@@ -156,6 +158,36 @@ class BrokerPolicyTests(unittest.TestCase):
             list(pool.map(lambda r: self.broker.execute(r["request_id"]), requests))
         self.assertEqual(len({r["request_id"] for r in requests}), 1)
         self.assertEqual(self.registry.calls, 1)
+
+
+    def test_verifier_scope_cannot_replace_the_broker_scope(self):
+        self.broker.verify_revocation = lambda family: {
+            "registry_revoked": True, "protected_denied": True,
+            "resource_handles_fenced": True, "scope": "unbounded"}
+        request = self.broker.propose(self.proposal())
+        self.approve(request)
+        self.assertEqual(self.broker.execute(request["request_id"])["state"], "verified")
+        detail = self.broker.journal()[-1]["value"]["detail"]
+        self.assertEqual(detail["scope"], "registered-family-access")
+
+    def test_journal_checkpoint_binds_the_signed_tail(self):
+        request = self.broker.propose(self.proposal())
+        self.approve(request)
+        self.broker.execute(request["request_id"])
+        entries = self.broker.journal()
+        checkpoint = self.broker.journal_checkpoint()
+        self.assertEqual(set(checkpoint), {"value", "signature"})
+        self.assertEqual(checkpoint["value"]["count"], len(entries))
+        self.assertEqual(checkpoint["value"]["head"], digest(entries[-1]))
+        self.assertEqual(checkpoint["value"]["policy"], POLICY_ID)
+        self.key.public_key().verify(
+            bytes.fromhex(checkpoint["signature"]),
+            CHECKPOINT_DOMAIN + canonical(checkpoint["value"]))
+        self.broker.propose(self.proposal(action="stop_instance",
+                                          evidence_id=self.broker.ingest(self.event())))
+        fresh = self.broker.journal_checkpoint()
+        self.assertGreater(fresh["value"]["count"], checkpoint["value"]["count"])
+        self.assertNotEqual(fresh["value"]["head"], checkpoint["value"]["head"])
 
 
 if __name__ == "__main__":
