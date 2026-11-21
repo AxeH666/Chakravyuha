@@ -2614,3 +2614,40 @@ Full V1 acceptance, the frozen acceptance envelope, independent custody,
 standard-Linux qualification, recording and public release remain separate and
 incomplete. The owner-approved progress rule permits this bounded component
 result to continue without relabeling any failed or untested gate as passed.
+
+## Post-Package-6 remediation — component 2 ChakraView integrity limits — 21 November 2026
+
+**Component result.** The served viewer now clears incident state before a
+selection change, discards delayed responses from the previous incident, and
+binds proof records to the selected incident by record digest. Both offline
+browser modes passed at `5916fe5` (policy 42 browser / 40 native / 9 events;
+model 39 / 35 / 8), with Chromium 156.0.8078.4 and clean native source. The
+first policy probe failed mobile horizontal overflow after the proof digest
+note; a later policy probe failed a case-sensitive comparison against the
+uppercase package pill. Both failed reports are retained; the CSS wrapping and
+comparison were corrected before the passing runs.
+
+**Proof index.** The seven-layer proof record remains an unsigned
+operator-selected index. The view now attaches the selected incident and a
+SHA-256 of the record bytes and renders cards as packaged, not as a signed
+current-incident claim. That identifies the selection; it does not authenticate
+the index or its producer reports. Source report hashes remain in the record's
+private provenance.
+
+**UI-RES-05.** The full per-layer L*-04 detail-field checklist is not supplied
+by the cards. Observed values and not-claimed clauses are visible, but missing
+session alias, world version, event ID and other per-layer fields are not
+rendered as individual unknown fields. This remains **DEFERRED** to
+remediation component 6, which owns complete layer proofs and card facts.
+
+**Live recovery.** The served live case proves a signed blocked foothold event
+expires to stale and recovers to fresh on a new signed event. A live verified
+containment success becoming stale and then recovering from fresh verified
+evidence is not separately exercised; the replay switch test proves only that
+matching-incident verified evidence restores the selected view. This remains
+**NOT TESTED** for the verified live shape.
+
+**Scope.** Runtime DRONA remained offline with zero provider calls. Live
+provider analysis, G14/G16, standard-Linux qualification, independent custody,
+the frozen acceptance cohort, recording and public release remain separate and
+incomplete gates.
