@@ -432,6 +432,31 @@ class ManifestCase(unittest.TestCase):
         self.assertEqual(result["result"], "FAILED")
         self.assertFalse(result["checks"]["artifact_fields"])
 
+    def test_checkpoint_pin_without_checkpoint_is_refused(self):
+        envelope = self.build()
+        artifact = next(item for item in envelope["value"]["artifacts"]
+                        if item["id"] == "signed")
+        for key in ("checkpoint_path", "checkpoint_sha256"):
+            artifact.pop(key, None)
+        result = self.verify(self.write(self.resign(envelope)))
+        self.assertEqual(result["result"], "FAILED")
+        self.assertTrue(any("trusted checkpoint for artifact without checkpoint" in reason
+                            for reason in result["reasons"]))
+
+    def test_summary_extra_top_level_field_is_refused(self):
+        envelope = self.build()
+        key = Ed25519PrivateKey.generate()
+        summary = manifest.redacted_export(
+            envelope, key, allowlist=["id", "sha256"],
+            provenance="allowlisted fields",
+            limits=["No custody."])
+        summary["value"]["extra_claim"] = "PASS"
+        summary["signature"] = key.sign(
+            manifest.SUMMARY_DOMAIN + manifest.canonical(summary["value"])).hex()
+        result = manifest.verify_summary(summary, key.public_key())
+        self.assertEqual(result["result"], "FAILED")
+        self.assertFalse(result["checks"]["summary_fields"])
+
     def test_duplicate_cli_pin_is_refused(self):
         with self.assertRaisesRegex(manifest.ManifestError, "duplicate pin"):
             manifest._parse_pins(["signed=" + "a" * 64,

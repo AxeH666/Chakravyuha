@@ -49,6 +49,11 @@ IDENTITY_FIELDS = frozenset({"run_id", "cohort_id", "stream"})
 REPLAY_MODES = frozenset({"RECORDED_EVIDENCE_REPLAY"})
 SUMMARY_FIELDS = frozenset({"id", "kind", "source", "source_revision", "run_id",
                             "identity_field", "sha256", "note"})
+SUMMARY_TOP_FIELDS = frozenset({
+    "schema", "product", "product_acceptance", "source",
+    "source_manifest_sha256", "artifact_count", "retained_failure_count",
+    "artifacts", "provenance", "limits", "custody",
+})
 HEX40 = re.compile(r"[0-9a-f]{40}\Z")
 HEX64 = re.compile(r"[0-9a-f]{64}\Z")
 HEX32 = re.compile(r"[0-9a-f]{16,64}\Z")
@@ -786,6 +791,8 @@ def _pinned_key(root, artifact, trusted_pins):
             return None, "checkpoint mismatch"
         if trusted.get("checkpoint_sha256") != checkpoint_sha:
             return None, "trusted checkpoint missing or mismatched"
+    elif trusted.get("checkpoint_sha256") is not None:
+        return None, "trusted checkpoint for artifact without checkpoint"
     return key_bytes, ""
 
 
@@ -985,10 +992,11 @@ def verify_summary(summary, public_key):
     allowlisted = (isinstance(artifacts, list)
                    and all(isinstance(item, dict) and set(item) <= SUMMARY_FIELDS
                            for item in artifacts))
+    exact_fields = set(value) == SUMMARY_TOP_FIELDS
     checks = {"signature": signature, "schema": schema,
               "product_acceptance": acceptance, "source_manifest_sha256": source_digest,
               "provenance": provenance, "limits": limits,
-              "artifact_fields": allowlisted}
+              "artifact_fields": allowlisted, "summary_fields": exact_fields}
     return {
         "result": "PASS" if all(checks.values()) else "FAILED",
         "checks": checks,
@@ -1030,7 +1038,7 @@ def main(argv=None):
             pins = _parse_pins(args.pin)
             expected = read_json(args.expect)
             public_key = Ed25519PublicKey.from_public_bytes(
-                _public_key_bytes(Path(args.public_key).read_bytes()))
+                _public_key_bytes(_bounded_read(Path(args.public_key))))
             result = verify_manifest(args.manifest, public_key, pins,
                                      root=args.root, expected=expected)
         except (ManifestError, ValueError, OSError) as exc:
