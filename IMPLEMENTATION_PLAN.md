@@ -3257,9 +3257,12 @@ is recorded in `docs/reviews/package6-independent-review.md` (round 2 PASS at
 **Status:** implementation complete; focused and full regression run; both
 offline native positive paths PASS at `390410c`; independent review of
 `d5bb70d` returned BLOCKED on the unsigned ordering verdict; the correction
-is at `390410c` and re-review of the pushed head `67d28a3` returned PASS;
-merge awaits explicit owner approval. V1 acceptance and the frozen
-demonstration cohort remain INCOMPLETE.
+is at `390410c`; re-review of `67d28a3` returned PASS and the final packaging
+head `58a6fe4` was confirmed. The owner approved the merge; PR #108 merged as
+`1243e79`, and the feature branch was deleted locally and remotely. Post-merge
+`main` at `1243e79`: 103 focused tests OK and **1,048 full-suite tests, 0
+failures**. V1 acceptance and the frozen demonstration cohort remain
+INCOMPLETE.
 
 Branch `feature/containment-evidence-authority`, base `main` at `6e11c20`
 (PR #107 merged). Source commits `f180c9f`, `7eb46e8`, `065636f`, `390410c`;

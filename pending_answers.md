@@ -823,3 +823,11 @@ Retained failures and hashes are recorded in
 review of the exact pushed head. Until that approval is recorded here, the PR
 stays open. The merge does not approve the frozen acceptance cohort, recording,
 public release or any locked V1 gate.
+
+**Owner answer (21 November 2026):** approved the merge at exact head
+`58a6fe4`. PR #108 merged into `main` as
+`1243e79a29eb8e172f2746a4f8f947baafe9eaa8`; the remote and local feature
+branches were deleted and stale references pruned. Post-merge `main` was
+verified at `1243e79` with **103 focused tests OK** and **1,048 full-suite
+tests, 0 failures**. Merge approval does not approve the frozen acceptance
+cohort, recording, public release or any locked V1 gate.
