@@ -100,7 +100,8 @@ Remaining non-blocking notes:
 4. The full 1036-test suite was not re-run by the reviewer; the retained log
    hash `8c792094…` is recorded.
 
-**Verdict:** PASS at `918e569`, with the above non-blocking notes. This record
-is added in a docs-only commit; the final head requires a docs-only
-confirmation before merge.
+**Verdict:** PASS at `918e569`, with the above non-blocking notes. The PASS was
+extended to the docs-only head `74d281b` after confirming that only the plan
+and review record changed. PR #107 merged as `d039f2f`; the remote and local
+feature branches were deleted and the remote-tracking reference pruned.
 
