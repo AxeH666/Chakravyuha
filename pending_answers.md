@@ -837,11 +837,12 @@ cohort, recording, public release or any locked V1 gate.
 **Component:** ChakraView incident and proof integrity (AUD-16, UI-RES-01–07,
 PR99 R3/R4). Branch `feature/chakraview-incident-integrity`, base `e9cdb25`.
 
-**Result:** source `7f1583b`; served browser policy PASS (41 browser / 40
-native / 9 events) and model PASS (38 / 35 / 8), Chromium 156.0.8078.4, clean
+**Result:** source `5916fe5`; served browser policy PASS (42 browser / 40
+native / 9 events) and model PASS (39 / 35 / 8), Chromium 156.0.8078.4, clean
 native source and zero owned resources. Focused 61 tests OK; full suite 1,049
-tests, zero failures. The first policy probe failed mobile overflow; the
-failed report is retained and the wrapping was corrected.
+tests, zero failures. The first policy probe failed mobile overflow and a
+later one failed a case-sensitive uppercase comparison; both failed reports
+are retained and the corrections were verified.
 
 **Remaining owner gate:** independent review of the exact pushed head, then
 explicit owner approval before merge. UI-RES-05 full L*-04 fields and verified

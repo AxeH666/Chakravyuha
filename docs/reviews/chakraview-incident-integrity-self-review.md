@@ -3,7 +3,7 @@
 **Author:** implementation agent (self-review; not independent review).
 **Date:** 21 November 2026. **Branch:** `feature/chakraview-incident-integrity`.
 **Base:** `main` at `e9cdb25` (post-PR-108 ledger).
-**Source head reviewed:** `7f1583b` (commits `930ed53`, `c952013`, `7f1583b`).
+**Source head reviewed:** `5916fe5` (commits `930ed53`, `c952013`, `7f1583b`, `1791e86`, `5916fe5`).
 The later documentation/evidence commit is packaging-only. Independent review
 of the final pushed head is recorded separately.
 
@@ -27,7 +27,9 @@ integrity. Coverage: AUD-16, UI-RES-01 through UI-RES-07, PR99 R3/R4.
   immediately; discards delayed prior-incident responses via the existing
   refresh epoch; clears selection and head on refresh failure. Proof panel
   requires the record to be bound to the selected incident and labels cards
-  packaged/unsigned.
+  packaged/unsigned. Exports capture the incident before the request and use
+  it for both URL and filename. The remote outcome is labeled packaged and
+  requires a 64-hex record identity.
 - `web/app.css`: wraps long proof-record identities on narrow screens.
 - `tests/test_radar_demo.py`: asserts remote outcomes are ignored for a record
   bound to another incident or lacking a valid 64-hex identity.
@@ -36,11 +38,11 @@ integrity. Coverage: AUD-16, UI-RES-01 through UI-RES-07, PR99 R3/R4.
 
 - Focused modules `test_radar_demo`, `test_operator`, `test_threat_radar`,
   `test_dashboard`: **61 tests OK**.
-- Full suite at `7f1583b`: **1,049 tests, zero failures**.
-- Served policy `review_only` at `7f1583b`: PASS, **41 browser checks / 40
+- Full suite at `5916fe5`: **1,049 tests, zero failures**.
+- Served policy `review_only` at `5916fe5`: PASS, **42 browser checks / 40
   native checks / 9 events**, Chromium 156.0.8078.4, `source_dirty: false`,
   zero owned resources.
-- Served model `containment` at `7f1583b`: PASS, **38 browser checks / 35
+- Served model `containment` at `5916fe5`: PASS, **39 browser checks / 35
   native checks / 8 events**, same browser, clean source, zero owned
   resources.
 - Served cases include exact event order, no unrecorded fresh facts, stale
@@ -61,7 +63,11 @@ integrity. Coverage: AUD-16, UI-RES-01 through UI-RES-07, PR99 R3/R4.
 2. A policy probe passed at `c952013` (39 browser / 40 native / 9 events) and a
    model probe passed at `c952013` (36 / 35 / 8); both are retained as prior
    sources after the live-recovery check was added.
-3. No native safety failure, unauthorized effect or false green was observed.
+3. A served policy probe at `1791e86` failed the remote-binding check because
+   the comparison was lowercase while the stylesheet renders the package pill
+   uppercase. The failed report is retained; the comparison was lowercased
+   and both modes reran. No native safety failure, unauthorized effect or false
+   green was observed.
 
 ## Risks and limitations accepted
 

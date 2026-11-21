@@ -2620,11 +2620,12 @@ result to continue without relabeling any failed or untested gate as passed.
 **Component result.** The served viewer now clears incident state before a
 selection change, discards delayed responses from the previous incident, and
 binds proof records to the selected incident by record digest. Both offline
-browser modes passed at `7f1583b` (policy 41 browser / 40 native / 9 events;
-model 38 / 35 / 8), with Chromium 156.0.8078.4 and clean native source. The
+browser modes passed at `5916fe5` (policy 42 browser / 40 native / 9 events;
+model 39 / 35 / 8), with Chromium 156.0.8078.4 and clean native source. The
 first policy probe failed mobile horizontal overflow after the proof digest
-note; the failed report is retained and the CSS wrapping was corrected before
-the passing run.
+note; a later policy probe failed a case-sensitive comparison against the
+uppercase package pill. Both failed reports are retained; the CSS wrapping and
+comparison were corrected before the passing runs.
 
 **Proof index.** The seven-layer proof record remains an unsigned
 operator-selected index. The view now attaches the selected incident and a

@@ -3347,12 +3347,12 @@ separate GitHub identity).
 ## Post-Package-6 remediation — component 2: ChakraView incident and proof integrity — 21 November 2026
 
 **Status:** implementation complete; focused and full regression run; both
-offline browser modes PASS at `7f1583b`; independent review requested at the
+offline browser modes PASS at `5916fe5`; independent review requested at the
 final pushed head; merge awaits explicit owner approval. V1 acceptance and the
 frozen demonstration cohort remain INCOMPLETE.
 
 Branch `feature/chakraview-incident-integrity`, base `main` at `e9cdb25`
-(post-PR-108 ledger). Source commits `930ed53`, `c952013`, `7f1583b`; the
+(post-PR-108 ledger). Source commits `930ed53`, `c952013`, `7f1583b`, `1791e86`, `5916fe5`; the
 later documentation/evidence commit is packaging-only. Coverage: AUD-16,
 UI-RES-01 through UI-RES-07, PR99 R3/R4.
 
@@ -3366,24 +3366,28 @@ current signed incident claim, and states that the index is unsigned.
 state when the incident selection changes, renders the cleared state before
 the new request, and discards delayed responses from the previous incident via
 the existing refresh epoch. A failed refresh and a failed selected-incident
-load also clear selection state.
+load also clear selection state. Downloads capture the selected incident
+before the request and use the same identity for the URL and filename.
 
 **Verification.** Focused modules `test_radar_demo`, `test_operator`,
 `test_threat_radar` and `test_dashboard`: **61 tests OK**. Full suite at
-`7f1583b`: **1,049 tests, 0 failures**. Served browser policy `review_only`:
-PASS, **41 browser checks / 40 native checks / 9 events**, Chromium
-156.0.8078.4. Served browser model `containment`: PASS, **38 browser checks /
+`5916fe5`: **1,049 tests, 0 failures**. Served browser policy `review_only`:
+PASS, **42 browser checks / 40 native checks / 9 events**, Chromium
+156.0.8078.4. Served browser model `containment`: PASS, **39 browser checks /
 35 native checks / 8 events**, same browser. Both native reports record source
-`7f1583b` with `source_dirty: false` and zero owned resources.
+`5916fe5` with `source_dirty: false` and zero owned resources.
 
 The served cases include: exact recorded order, fresh no-unrecorded-facts,
 stale mid-run expiry, replay label, tamper clearing, recovery, failed second
 incident, selected-incident switching, delayed previous-incident response,
 partial verification with unknown trigger provenance, missing incident,
 live signed evidence expiry and fresh recovery, packaged proof binding,
-read-only viewer and escaped untrusted text. The first browser attempt failed
-mobile horizontal overflow after the proof digest note; CSS wrapping was fixed
-and the probe reran. The failed report is retained.
+bound remote outcome, read-only viewer and escaped untrusted text. The first
+browser attempt failed mobile horizontal overflow after the proof digest note;
+CSS wrapping was fixed and the probe reran. A later attempt failed the
+remote-binding check because the rendered package pill is uppercase; the
+comparison was lowercased and both modes reran. Both failed reports are
+retained.
 
 **Limits.** UI-RES-05's full per-layer L*-04 field checklist remains deferred
 to remediation component 6; the cards list observed values and not-claimed
