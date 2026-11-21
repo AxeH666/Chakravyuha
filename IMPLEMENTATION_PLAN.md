@@ -3191,8 +3191,8 @@ Independent review: `docs/reviews/aud09-historical-binding-independent-review.md
 independent review pending. V1 acceptance remains INCOMPLETE.
 
 Branch `feature/package-6-acceptance`, base `main` at `3639746` (PR #106
-merged). Implementation commit `6899a68`; signed manifest commit `0bced91`.
-The manifest records source commit `6899a68` with tree `1e7f1326` and a clean
+merged). Implementation commit `7c4437b`; signed manifest commit `f61c34d`.
+The manifest records source commit `7c4437b` with tree `beb309d8` and a clean
 working tree; the manifest commit follows it by design.
 
 **What is bound.** `chakravyuh/release_manifest.py` builds and verifies a
@@ -3201,7 +3201,7 @@ dirty state; the acceptance contract, `uv.lock`, `pyproject.toml` and local
 image IDs; 11 selected artifacts by path and SHA-256; signed-report identity
 (`run_id`, `cohort_id` or evidence `stream`); signature domains and public-key
 pins; the `pr03` signed evidence checkpoint and its file hash; 21 retained
-failed attempts with stable IDs and canonical record hashes; eight real
+failed attempts with stable IDs and canonical record hashes; ten real
 build-time verification attempts with nanosecond chronology; fixture aliases,
 case counts, limits and the offline replay digest.
 
@@ -3221,17 +3221,27 @@ pin record is `docs/audits/RELEASE_TRUST_PINS.md`; the recipe is
 `678d9bb5…`. The replay digest is
 `09e34a35079448360bce51950f37e7923491be84fcb45fb491b24d173480d2a0`.
 
+**Review fixes.** Independent review at `94d12d0` was BLOCKED on five
+fail-closed gaps: absent/unverified trusted pins were ignored, signed
+artifacts could be downgraded to `verify: none`, attempt/retained completeness
+was self-referential, artifact/configuration hashing was unbounded, and the
+committed manifest had no regression test. The final code requires external
+expectation sets, rejects unknown pins and signed downgrades, bounds every
+hash, enforces canonical contained paths and exact manifest/summary fields,
+and tests the committed manifest. The review record is retained at
+`docs/reviews/package6-independent-review.md` after re-review.
+
 **Retained limits.** The verifier establishes integrity and chronology, not
 independent custody. Image IDs are build-host observations and are not rebuilt
 offline. Redacted summaries remain derivatives; the live-provider original
 stays private. Product acceptance remains `INCOMPLETE`. Standard Linux
 reproduction and independent custody remain NOT TESTED.
 
-**Evidence.** `tests/test_release_manifest.py` has 20 focused tests; the build
+**Evidence.** `tests/test_release_manifest.py` has 27 focused tests; the build
 script exercises the positive check and the required negatives against a
 re-signed candidate and records the real attempt times in the manifest. Full
-suite: **1027 tests, 0 failures**, retained privately at
-`.local/package6/full-suite-final2.log` (SHA-256
-`99bd53780577db516c98111b340dbdcde0f29cd7da9bccaf8dc34a463efd6d3c`).
+suite: **1034 tests, 0 failures**, retained privately at
+`.local/package6/full-suite-final3.log` (SHA-256
+`2dd28ae3ce53aecb481d1c8bd5419737265efe8cdfb54c99c41d99ae267fd3b6`).
 CLI verification of the committed manifest returns `PASS`. Independent review
 is recorded in `docs/reviews/package6-independent-review.md` when complete.

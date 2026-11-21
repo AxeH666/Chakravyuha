@@ -49,6 +49,7 @@ From a fresh checkout of the reviewed manifest commit, with the repository
 .venv/bin/python -m chakravyuh.release_manifest verify \
   docs/evidence/release-manifest.json \
   --public-key docs/evidence/release-manifest.pub \
+  --expect docs/evidence/release-expectations.json \
   --pin exhibition-layers=<key-sha256> \
   --pin exhibition-cohort=<key-sha256> \
   --pin demo-pack-manifest=<key-sha256> \
@@ -61,7 +62,10 @@ reason, and always reports `product_acceptance: INCOMPLETE` and
 `custody: not established by this verifier`.
 
 The replay digest is checked automatically; the reviewer does not pass a
-private replay result. `chakravyuh.exhibition_replay` must remain runnable with
+private replay result. The expectation file anchors the exact artifact,
+attempt and retained-failure sets; its SHA-256 is recorded in the reviewed
+pin record. A manifest that quietly drops an item fails even if it is
+re-signed. `chakravyuh.exhibition_replay` must remain runnable with
 no network or subprocess access.
 
 ## Version and domain behavior
@@ -82,8 +86,8 @@ The package test suite exercises each of these against a re-signed manifest:
 
 | Negative | Expected rejection |
 |---|---|
-| omitted report | `required artifact missing` |
-| omitted attempt | `required retained attempt missing` |
+| omitted report | `required artifact missing` / `expected artifacts mismatch` |
+| omitted attempt | `required retained attempt missing` / `expected attempts mismatch` |
 | wrong checkpoint | `trusted checkpoint missing or mismatched` |
 | substituted incident/target identity | `signed identity mismatch` |
 | substituted artifact bytes | `artifact hash mismatch` |
@@ -91,9 +95,13 @@ The package test suite exercises each of these against a re-signed manifest:
 | unsupported version | `unsupported manifest schema` |
 | replay rollback | `replay result digest mismatch (possible rollback)` |
 | missing trusted pin | `trusted pin missing or mismatched` |
+| pin for an absent/unverified artifact | `trusted pin for absent artifact` / `trusted pin for unverified artifact` |
+| signed artifact downgraded to `verify: none` | `signed artifact must be verified` |
 | tampered configuration | `configuration file hash mismatch` |
 | tampered retained failure | `retained failure hash mismatch` |
 | broken evidence chain | `evidence stream unverified` |
+| oversized artifact/configuration | `artifact size` |
+| missing external expectations | `external expectations missing` |
 
 Run them with:
 

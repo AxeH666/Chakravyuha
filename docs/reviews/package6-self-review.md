@@ -3,14 +3,14 @@
 **Author:** implementing agent (self-review, not independent review).
 **Date:** 21 November 2026.
 **Branch:** `feature/package-6-acceptance`; base `main` at `3639746`.
-**Implementation commit:** `6899a68`. **Manifest commit:** `0bced91`.
-**Manifest source binding:** commit `6899a68`, tree `1e7f1326`, clean.
+**Implementation commit:** `7c4437b`. **Manifest commit:** `f61c34d`.
+**Manifest source binding:** commit `7c4437b`, tree `beb309d8`, clean.
 
 ## Scope reviewed
 
 - `chakravyuh/release_manifest.py` — signed `release-manifest-v1` build,
   fail-closed verification, signed `release-summary-v1` export and CLI.
-- `tests/test_release_manifest.py` — 20 hermetic tests in a temporary git
+- `tests/test_release_manifest.py` — 27 hermetic tests in a temporary git
   repository under `/tmp/opencode`.
 - `tools/build_release_manifest.py` — clean-source build, local image identity
   capture, activation suite and final verification.
@@ -37,9 +37,10 @@
 - **Retained failures:** 21 records across three evidence sets have stable IDs,
   explicit pointers/indices and canonical record hashes; changing or reordering
   a record fails verification.
-- **Attempts:** eight real build-time checks have nanosecond chronology:
+- **Attempts:** ten real build-time checks have nanosecond chronology:
   positive verification, unsupported version, omitted report, omitted attempt,
-  wrong checkpoint, substituted identity, corrupt bytes and replay rollback.
+  absent pinned artifact, downgraded signature, wrong checkpoint, substituted
+  identity, corrupt bytes and replay rollback.
 - **Replay:** the verifier recomputes the offline replay digest and rejects a
   rollback or mode mismatch. Replay remains historical, not fresh enforcement.
 - **Redacted export:** separately signed; skips excluded private artifacts;
@@ -52,13 +53,18 @@
 
 ## Evidence
 
-- `tests.test_release_manifest`: 20 tests OK.
-- Full suite: 1027 tests, 0 failures, exit 0; log
-  `.local/package6/full-suite-final2.log`, SHA-256
-  `99bd53780577db516c98111b340dbdcde0f29cd7da9bccaf8dc34a463efd6d3c`.
+- `tests.test_release_manifest`: 27 tests OK.
+- Full suite: 1034 tests, 0 failures, exit 0; log
+  `.local/package6/full-suite-final3.log`, SHA-256
+  `2dd28ae3ce53aecb481d1c8bd5419737265efe8cdfb54c99c41d99ae267fd3b6`.
 - CLI verification of the committed manifest with the documented pins:
   `PASS`, `product_acceptance: INCOMPLETE`,
   `custody: not established by this verifier`.
+- CLI negatives: wrong public-key pin exits 1 with `FAILED`; a detached
+  worktree with one appended byte in `exhibition-pr2-seven-layers.json` exits 1
+  with `artifact hash mismatch`.
+- The committed manifest is verified by
+  `CommittedManifestTests.test_committed_manifest_verifies_with_documented_pins`.
 - Manifest public-key fingerprint:
   `678d9bb50927e27c0ac18b92a302285a0cf27d0547ac6a19d424a3fa4e951b5b`.
 - Replay digest:
@@ -80,6 +86,6 @@
 
 ## Verdict
 
-No blocking defect found in self-review. Ready for independent review at the
-final pushed head. This record does not replace that review and does not
+The five blocking findings from the first independent review are addressed
+and covered by focused tests. Ready for re-review at the final pushed head. This record does not replace that review and does not
 establish product acceptance or custody.

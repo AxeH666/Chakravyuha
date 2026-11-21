@@ -2539,9 +2539,9 @@ independent custody remain NOT TESTED.
 **Verified by the manifest.** The signed offline manifest at
 `docs/evidence/release-manifest.json` binds 11 selected artifacts, the exact
 source commit/tree, configuration and dependency hashes, local image IDs, 21
-retained failures, eight build-time verification attempts and the replay
-digest. The positive check and the required negative checks pass; the manifest
-reports `product_acceptance: INCOMPLETE` and
+retained failures, ten build-time verification attempts, external expectation
+sets and the replay digest. The positive check and the required negative checks
+pass; the manifest reports `product_acceptance: INCOMPLETE` and
 `custody: not established by this verifier`.
 
 **Remaining limitations.** Offline replay verifies committed signatures,

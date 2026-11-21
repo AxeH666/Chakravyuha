@@ -1,6 +1,6 @@
 # Release trust pins
 
-This record is the human-reviewed pin source for the offline release manifest.
+This record is the reviewed pin and expectation source for the offline release manifest. The independent reviewer cross-checks it against the PR record.
 The manifest is signed with the key whose fingerprint is below. The verifier
 requires these pins as explicit arguments; it does not trust pins copied from
 the manifest itself.
@@ -27,6 +27,16 @@ and the reviewed record disagree, stop and treat the bundle as unverified.
 | `quantitative-scorecard` | `docs/evidence/pr23-scorecard-final.pub` (hex text) | `2f111db262809251830351733661a5606c4eeb71107a97eba1a7a3d92bc3f594` |
 | `evidence-stream` | `docs/evidence/pr03-signing.pub` (raw) | `617ee153f178a4dafbb714a87eca400ac9cb5ce8c04738847f61f5608da3ac9e` |
 
+## Expectation set
+
+| File | SHA-256 |
+|---|---|
+| `docs/evidence/release-expectations.json` | `d9364e5a0c5ee83a2f683c351b3aa6010a2d201c39fff6af9254299790e8ffb5` |
+
+The expectation file lists the exact artifact, verification-attempt and
+retained-failure IDs. It is an input to the verifier, not a trusted pin by
+itself; compare its hash with this reviewed record.
+
 ## Checkpoint pin
 
 | Artifact | Checkpoint file | SHA-256 of checkpoint file |
@@ -43,6 +53,7 @@ sha256sum docs/evidence/release-manifest.pub
 .venv/bin/python -m chakravyuh.release_manifest verify \
   docs/evidence/release-manifest.json \
   --public-key docs/evidence/release-manifest.pub \
+  --expect docs/evidence/release-expectations.json \
   --pin exhibition-layers=97969e6345e326f3f698e1ace9a45d69f36138f5fac7ca87d227afc2237589d5 \
   --pin exhibition-cohort=375087db5f7b18c86972bdb0c56f73b0400df2e45473e4b2332c0a946ddbec58 \
   --pin demo-pack-manifest=cbc5e40135fac93bb2267d603d697a09c6da720b60ee87552368b415ee876b08 \
