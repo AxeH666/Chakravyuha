@@ -2367,7 +2367,7 @@ a separate reviewer agent, not the author, at commit
 `b3e691ea35817b8cd32fa58ccfa6c9dc1c6c311c`; verdict APPROVE WITH NON-BLOCKING,
 0 blocking findings. The reviewer found one blocking `relationship_claims: null`
 crash in an earlier head, which was fixed and re-reviewed before the verdict.
-Focused suite on the reviewed head and again on merged `main`: 146 tests OK.
+Focused suite on the reviewed head and again on merged `main`: 148 tests OK.
 Merged at `aea1f44456c93a6aafb794050645d78c47f1b075`; the merge tree is
 identical to the reviewed head. The designated `chakravyuh-reviewer` agent was
 unavailable (OpenRouter credit limit, PA-23), so the separate `general` agent
@@ -3166,16 +3166,19 @@ hashes to the signed `79c0aa32…`, while the current plan was later extended
 The contract assertion remains a current-tree check.
 
 Failure modes are explicit: a missing commit or object raises "unavailable"; a
-revision that is not a full 40-character id is refused; a digest from another
-revision does not satisfy the binding; and a shallow or pruned checkout fails
-loudly rather than passing. Five local unit tests exercise the exact historical
-bytes, a moving working tree, a missing revision, a missing path, a short
-revision and a hash from another revision; no container is started.
+revision that is not a full 40-character id is refused; a non-hex 40-character
+revision and a non-commit object are refused; a digest from another revision
+does not satisfy the binding; replacement refs are disabled so the lookup cannot
+be redirected; and a shallow or pruned checkout fails loudly rather than
+passing. A positive control asserts the current plan differs from the signed
+digest. Seven local unit tests exercise these cases; no container is started.
 
 Results: before, 1000 tests with the AUD-09 `plan_sha256` failure; after,
-`tests.test_adversarial_v1` 46 tests OK and the full suite **1005 tests, 0
+`tests.test_adversarial_v1` 48 tests OK and the full suite **1007 tests, 0
 failures**. The artifact bytes, signature, recorded revision and contract are
 unchanged; the audit's 941-pass/one-fail run remains in
-`docs/audits/TEST_EXECUTION.md`. The disposition is recorded in
-`docs/audits/AUD09_DISPOSITION.md`. The check requires authenticated history,
-and standard Linux/independent custody remain NOT TESTED.
+`docs/audits/TEST_EXECUTION.md`. The full-suite log is retained privately at
+`.local/aud09/full-suite.log` (git-ignored) with SHA-256
+`c9f30f274c7b49dcb595971487b9e037e7afe78bcccf56d211ce78858a303cc1`. The
+disposition is recorded in `docs/audits/AUD09_DISPOSITION.md`. The check requires
+authenticated history, and standard Linux/independent custody remain NOT TESTED.

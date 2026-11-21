@@ -21,17 +21,22 @@ ACC-07.
 - Replaced the plan comparison in
   `CommittedEvidenceTests.test_committed_artifact_binds_contract_and_plan` with
   the historical binding; the contract remains a current-tree check.
-- Added `HistoricalPlanBindingTests` with five local unit cases: exact historical
-  bytes after the tree moves, a missing revision, a missing path, a short
-  revision, and a hash from another revision.
+- Added `HistoricalPlanBindingTests` with seven local unit cases: exact
+  historical bytes after the tree moves, a missing revision, a missing path, a
+  short revision, a non-hex 40-character revision, a non-commit object, and a
+  hash from another revision.
+- Disabled replacement refs (`GIT_NO_REPLACE_OBJECTS=1`) and signing in the
+  historical lookups, and added a positive control asserting the current plan
+  differs from the signed digest, so the binding is exercised rather than
+  trivially satisfied.
 - The signed artifact, its signature, the recorded revision, the contract and
   the audit's original failure are unchanged.
 
 ## Verification performed
 
-- `tests.test_adversarial_v1`: 46 tests OK, including the historical binding and
-  the five negative cases.
-- Full regression: 1005 tests, 0 failures (the first green run at the candidate).
+- `tests.test_adversarial_v1`: 48 tests OK, including the historical binding and
+  the seven negative cases.
+- Full regression: 1007 tests, 0 failures (the first green run at the candidate).
 - Historical proof: `git show ca78c0ce:docs/adversarial-validation-plan.md`
   hashes to `79c0aa3208244e8c146428cc0c09e16c70255f5cf6b612b787688bab3efcec3f`;
   the current plan hashes to `0cb33465…` and is intentionally different.

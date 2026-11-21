@@ -5,6 +5,7 @@ from __future__ import annotations
 import inspect
 import json
 import hashlib
+import os
 import subprocess
 import tempfile
 import unittest
@@ -416,6 +417,18 @@ class SiblingCommandTests(unittest.TestCase):
                 validate_command(value)
 
 
+def historical_git_environment():
+    """Environment for historical git lookups.
+
+    Replacement refs would let `git show` resolve a different object than the
+    recorded commit, so they are disabled. Signing is irrelevant to reads but
+    is disabled explicitly so a host configuration cannot change behaviour.
+    """
+    environment = dict(os.environ)
+    environment["GIT_NO_REPLACE_OBJECTS"] = "1"
+    return environment
+
+
 def historical_blob(repo, revision, relative):
     """Exact bytes of a path at a historical commit; never the working tree.
 
@@ -427,16 +440,19 @@ def historical_blob(repo, revision, relative):
             or any(character not in "0123456789abcdef" for character in revision)):
         raise AssertionError(
             f"recorded revision is not a full 40-character commit id: {revision!r}")
+    environment = historical_git_environment()
     present = subprocess.run(
-        ["git", "-C", str(repo), "cat-file", "-e", f"{revision}^{{commit}}"],
-        capture_output=True, text=True)
+        ["git", "-c", "commit.gpgsign=false", "-C", str(repo),
+         "cat-file", "-e", f"{revision}^{{commit}}"],
+        capture_output=True, text=True, env=environment, timeout=60)
     if present.returncode != 0:
         raise AssertionError(
             f"historical commit {revision} is unavailable; fetch the authenticated "
             "history or run from a full checkout. A missing revision is not a pass.")
     blob = subprocess.run(
-        ["git", "-C", str(repo), "show", f"{revision}:{relative}"],
-        capture_output=True)
+        ["git", "-c", "commit.gpgsign=false", "-C", str(repo),
+         "show", f"{revision}:{relative}"],
+        capture_output=True, env=environment, timeout=60)
     if blob.returncode != 0:
         raise AssertionError(
             f"historical object {revision}:{relative} is unavailable; a missing "
@@ -472,8 +488,6 @@ class CommittedEvidenceTests(unittest.TestCase):
         against the recorded revision and every other input is additionally
         required to match the working tree.
         """
-        import hashlib
-        import subprocess
         value = verify(self.artifact, self.public)
         revision = value["source_revision"]
         # Demonstration release: the business fixture keeps its downstream
@@ -512,6 +526,15 @@ class CommittedEvidenceTests(unittest.TestCase):
             f"plan_sha256 does not match {revision}:docs/adversarial-validation-plan.md; "
             "the artifact binds its historical plan, and a hash from another revision "
             "must not pass")
+        # Positive control: the binding must be exercised, not trivially satisfied.
+        # If the current plan still hashed to the signed value, the historical
+        # lookup would prove nothing and a regression could hide behind it.
+        current = hashlib.sha256(
+            (ROOT / "docs/adversarial-validation-plan.md").read_bytes()).hexdigest()
+        self.assertNotEqual(
+            current, value["plan_sha256"],
+            "the current plan unexpectedly matches the signed historical digest; "
+            "the historical binding is not being exercised")
 
     def test_committed_artifact_does_not_claim_product_acceptance(self):
         value = verify(self.artifact, self.public)
@@ -537,8 +560,10 @@ class HistoricalPlanBindingTests(unittest.TestCase):
         self.digest = hashlib.sha256(b"historical plan\n").hexdigest()
 
     def git(self, *args):
-        return subprocess.run(["git", "-C", str(self.repo), *args],
-                              capture_output=True, text=True, check=True).stdout
+        return subprocess.run(
+            ["git", "-c", "commit.gpgsign=false", "-C", str(self.repo), *args],
+            capture_output=True, text=True, check=True,
+            env=historical_git_environment(), timeout=60).stdout
 
     def test_exact_historical_bytes_not_the_moving_tree(self):
         (self.repo / "plan.md").write_text("later plan\n")
@@ -557,6 +582,16 @@ class HistoricalPlanBindingTests(unittest.TestCase):
     def test_short_revision_is_refused(self):
         with self.assertRaisesRegex(AssertionError, "full 40-character"):
             historical_blob(self.repo, self.revision[:12], "plan.md")
+
+    def test_non_hex_revision_is_refused(self):
+        with self.assertRaisesRegex(AssertionError, "full 40-character"):
+            historical_blob(self.repo, "z" * 40, "plan.md")
+
+    def test_non_commit_object_is_refused(self):
+        blob = self.git("rev-parse", "HEAD:plan.md").strip()
+        self.assertNotEqual(blob, self.revision)
+        with self.assertRaisesRegex(AssertionError, "unavailable"):
+            historical_blob(self.repo, blob, "plan.md")
 
     def test_hash_from_another_revision_does_not_satisfy_the_binding(self):
         (self.repo / "plan.md").write_text("later plan\n")

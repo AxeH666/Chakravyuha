@@ -2402,7 +2402,7 @@ The residual items do not block the demonstration package.
 
 **Affected evidence/components:** test_adversarial_v1.CommittedEvidenceTests.test_committed_artifact_binds_contract_and_plan; artifact binds ca78c0ce, plan later extended by533c5cb. Full hash evidence in TEST_EXECUTION.
 
-**Status at PR #106 (21 November 2026):** the owner selected historical-as-recorded binding; the test resolves the plan blob at `ca78c0ce` and compares its exact bytes to the signed `79c0aa32`. The artifact, signature and original failure are unchanged. The candidate suite is 1005 tests, 0 failures. See [the disposition](docs/audits/AUD09_DISPOSITION.md).
+**Status at PR #106 (21 November 2026):** the owner selected historical-as-recorded binding; the test resolves the plan blob at `ca78c0ce` and compares its exact bytes to the signed `79c0aa32`. The artifact, signature and original failure are unchanged. The candidate suite is 1007 tests, 0 failures. See [the disposition](docs/audits/AUD09_DISPOSITION.md).
 
 **Remaining work and prerequisites:** none for the regression item; the check requires authenticated history. **P0 closed.**
 

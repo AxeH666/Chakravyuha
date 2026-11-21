@@ -1,7 +1,8 @@
 # AUD-09 disposition — historical-as-recorded plan binding
 
-**Status:** resolved by a reviewed test-only change; the historical artifact, its
-signature and the original failure are preserved. **Date:** 21 November 2026.
+**Status:** resolved by a test-only change (independent review recorded separately);
+the historical artifact, its signature and the original failure are preserved.
+**Date:** 21 November 2026.
 **PR:** #106. **Owner decision:** historical-as-recorded binding, 20 November
 2026 (`pending_answers.md`).
 
@@ -27,19 +28,27 @@ Failure modes are explicit:
 
 - a missing commit or object raises "unavailable" and cannot pass;
 - a revision that is not a full 40-character id is refused;
+- a non-hex 40-character revision and a non-commit object are refused;
 - a digest from another revision does not satisfy the binding;
-- a shallow or pruned checkout without the authenticated history fails loudly.
+- a shallow or pruned checkout without the authenticated history fails loudly;
+- replacement refs are disabled (`GIT_NO_REPLACE_OBJECTS=1`) so the lookup
+  cannot be redirected to a different object;
+- a positive control asserts the current plan differs from the signed digest,
+  so the historical binding is exercised rather than trivially satisfied.
 
-Five local unit tests exercise the exact historical bytes, a moving working
-tree, a missing revision, a missing path, a short revision and a hash from
-another revision. No container is started.
+Seven local unit tests exercise the exact historical bytes, a moving working
+tree, a missing revision, a missing path, a short revision, a non-hex revision,
+a non-commit object and a hash from another revision. No container is started.
 
 ## Results
 
 - Before: the audit's historical suite recorded 941 passes and one failure
   (`plan_sha256`), retained in `docs/audits/TEST_EXECUTION.md`.
-- Candidate: `tests.test_adversarial_v1` 46 tests OK; full suite **1005 tests,
+- Candidate: `tests.test_adversarial_v1` 48 tests OK; full suite **1007 tests,
   0 failures**.
+- The full-suite log is retained privately at `.local/aud09/full-suite.log`
+  (git-ignored) with SHA-256
+  `c9f30f274c7b49dcb595971487b9e037e7afe78bcccf56d211ce78858a303cc1`.
 - The artifact bytes, signature, recorded revision and contract are unchanged.
 
 ## Limits
