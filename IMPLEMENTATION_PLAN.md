@@ -3509,3 +3509,46 @@ failed and separate; standard-Linux and independent custody remain NOT TESTED.
 
 Self-review: `docs/reviews/legitimate-workflow-continuity-self-review.md`.
 Independent review is recorded separately after the final pushed head.
+
+## Post-Package-6 remediation — component 5: Pressure Shield paired native proof — 21 November 2026
+
+**Status:** implementation/evidence complete; focused and full regression run;
+one native paired trial PASS at `86da935`; independent review requested at the
+final pushed head; merge is authorized after independent PASS. The envelope is
+not owner-frozen; V1 acceptance remains INCOMPLETE.
+
+Branch `feature/pressure-shield-paired-native`, base `main` at `60ed4a6`
+(post-PR-111 ledger). Source commit `86da935`; the documentation/evidence
+commit is packaging-only. Coverage: REL-02, L3-01 through L3-04.
+
+`pressure_probe.py` now supports `--continuity`/`--continuity-only`. In the
+native sacrificial-resource and compromised-business pressure cases it runs
+the ordinary-workflow sampler at one request per second with 30 s lead/tail,
+records every scheduled slot, and requires slot accounting, actual overlap
+with the native limit window, zero unexpected failures and p95 within the
+proposed envelope. The existing pressure checks still prove CPU throttling,
+PIDs denial, tmpfs ENOSPC, cgroup OOM kill, memory/swap/CPU/PIDs settings,
+protected-database isolation, recovery and exact-record service restoration.
+
+**Verification.** Full suite at `86da935`: **1,060 tests, 0 failures**;
+focused pressure/sampling tests 19 OK. The native
+`--continuity-only` trial PASS with **25/25** checks:
+
+| Case | Workflow | Attempted | Missed/failed | p95 | Execution overlaps | Lead/tail |
+|---|---|---|---|---|---|---|
+| sacrificial | pressure-resource-customer-b | 68 | 0/0 | 81.39 ms | 8 | 30 s / 30 s |
+| compromised business | pressure-compromised-billing-a | 67 | 0/0 | 76.13 ms | 7 | 30 s / 30 s |
+
+The limit actors are recorded separately from the sampled workflows. Both
+fixture projects and the fresh restore report zero remaining resources;
+recovery checks pass. The private report hash and full check/effect list are in
+`docs/evidence/pressure-shield-paired-native.json`.
+
+**Limits.** One native trial on one host; not the frozen cohort. The sampler
+uses the proposed envelope and does not claim G14/G16 or frozen capacity. The
+trap/business-a limit actors are separate from the sampled workflows. Runtime
+DRONA remained offline; standard-Linux, independent custody, frozen
+acceptance, recording and release remain separate.
+
+Self-review: `docs/reviews/pressure-shield-paired-native-self-review.md`.
+Independent review is recorded separately after the final pushed head.

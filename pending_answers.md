@@ -907,3 +907,17 @@ not claim a capacity or locked-overhead PASS.
 PR #111 merged as `00a5bf7ea49feaad5ad739e02e13e26697d112e0`; branches
 deleted. Post-merge `main` at `00a5bf7`: 10 focused tests OK and **1,059
 full-suite tests, 0 failures**. Envelope remains unfrozen; G14/G16 unchanged.
+
+## 21 November 2026 — Post-Package-6 remediation component 5
+
+**Component:** Pressure Shield paired native proof (REL-02, L3-01–04).
+Branch `feature/pressure-shield-paired-native`, base `60ed4a6`.
+
+**Result:** source `86da935`; native `--continuity-only` PASS 25/25, with
+68/67 scheduled slots, zero missed/failed, p95 81.39/76.13 ms, 8/7 execution
+overlaps, 30 s lead/tail, native cgroup effects, recovery and zero remaining
+resources. Full suite 1,060 tests, zero failures.
+
+**Owner gate:** merge after independent review PASS. The frozen cohort,
+G14/G16, standard-Linux, custody, recording and release remain separate. This
+one trial does not claim a frozen envelope or capacity acceptance.

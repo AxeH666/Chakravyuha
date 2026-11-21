@@ -2690,3 +2690,16 @@ causes remain unknown where the PR105 handoff did not record them. The ledger
 does not establish independent custody or standard-Linux behavior. Run these
 in the frozen cleanup/acceptance cohort before claiming ACC-02/09 closure for
 interruption and startup failure.
+
+### REL-02 / L3 Pressure Shield paired native proof — 21 November 2026
+
+**Status: PARTIAL / DEFERRED for the frozen cohort.** Component 5 at `86da935`
+adds a continuity mode that runs the ordinary-workflow sampler in the same
+native trial as the cgroup pressure cases. One trial passed 25/25 checks with
+68/67 scheduled slots, zero missed/failed, 8/7 execution overlaps, 30 s
+lead/tail and both fixture projects clean after recovery. The full check and
+effect list is in `docs/evidence/pressure-shield-paired-native.json`.
+
+**What remains:** repeat the paired trial in the owner-frozen candidate cohort
+with the exact host/fixture/pins and required repetitions. This one trial does
+not close G14/G16, frozen capacity, standard-Linux or independent custody.
