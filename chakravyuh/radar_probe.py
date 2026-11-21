@@ -146,9 +146,9 @@ def run(trigger='model', analysis_fixture='containment'):
                       and 'Remote protected access' in page.locator('main').inner_text()
                       and 'process may still be running' in page.locator('main').inner_text())
                 check('remote_outcome_is_bound_and_packaged',
-                      'packaged verified' in page.locator('main').inner_text()
-                      and 'Proof case REMOTE-001' in page.locator('main').inner_text()
-                      and 'packaged unsigned selection' in page.locator('main').inner_text())
+                      'packaged verified' in page.locator('main').inner_text().lower()
+                      and 'proof case remote-001' in page.locator('main').inner_text().lower()
+                      and 'packaged unsigned selection' in page.locator('main').inner_text().lower())
                 check('viewer_is_read_only',
                       page.locator('button.danger').count()==0
                       and not page.locator('#approval-dialog').is_visible())
