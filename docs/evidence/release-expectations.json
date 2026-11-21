@@ -1,0 +1,50 @@
+{
+  "artifacts": [
+    "exhibition-layers",
+    "exhibition-cohort",
+    "demo-pack-manifest",
+    "quantitative-scorecard",
+    "evidence-stream",
+    "seven-layer-tour",
+    "chakraview-real-state",
+    "bounded-rehearsal",
+    "historical-drona-chain",
+    "demo-desktop",
+    "demo-outcomes"
+  ],
+  "attempts": [
+    "verify-positive",
+    "reject-unsupported-version",
+    "reject-omitted-report",
+    "reject-omitted-attempt",
+    "reject-absent-pinned-artifact",
+    "reject-downgraded-signature",
+    "reject-wrong-checkpoint",
+    "reject-substituted-identity",
+    "reject-corrupt-bytes",
+    "reject-replay-rollback"
+  ],
+  "retained_failures": [
+    "chakraview-pr4-probe-final3",
+    "chakraview-pr4-probe-final4",
+    "chakraview-pr4-probe-final5",
+    "chakraview-pr4-probe-model",
+    "chakraview-pr4-probe",
+    "chakraview-pr4-probe10",
+    "chakraview-pr4-probe11",
+    "chakraview-pr4-probe2",
+    "chakraview-pr4-probe3",
+    "chakraview-pr4-probe4",
+    "chakraview-pr4-probe5",
+    "chakraview-pr4-probe6",
+    "chakraview-pr4-probe7",
+    "chakraview-pr4-probe8",
+    "chakraview-pr4-probe9",
+    "rehearsal-policy-p2",
+    "rehearsal-policy-p2b",
+    "rehearsal-policy-p2c",
+    "rehearsal-policy-p2d",
+    "scorecard-pr13-retained-failure",
+    "scorecard-pr16-concurrent-router"
+  ]
+}

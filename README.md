@@ -171,6 +171,7 @@ and the unchanged [V1 scorecard](docs/performance/v1-acceptance-report.md).
 - [Exhibition release report](docs/exhibition-release-report.md): validation, hygiene, candidate and release disposition.
 - [Reviewed system audit](docs/audits/CHAKRAVYUH_SYSTEM_AUDIT.md) and [release readiness assessment](docs/audits/RELEASE_READINESS.md) record the November 18 findings and open risks.
 - [Walkthrough](docs/exhibition-walkthrough.md): commands, presentation, fallback and evidence.
+- [Offline release manifest](docs/release-manifest.md): source-bound verification recipe, trust pins, negative checks and explicit custody limits.
 - [Recorded dashboard walkthrough](docs/evidence/pr26-demo-pack/index.html): historical screenshots and reports.
 - [Documentation map](docs/README.md), [implementation ledger](IMPLEMENTATION_PLAN.md), [locked scope](CHAKRAVYUH_Final_Product_Spec_v1.0.md).
 - [Third-party attribution and licensing](THIRD_PARTY_NOTICES.md).

@@ -2533,3 +2533,23 @@ scoped case claims, separate from the guarded incident capture. G14 and G16
 remain failed and are reported separately. The model browser run was at `0f2ab8a`, before the final assertion and
 card changes; it was not rerun at the final source. Standard Linux and
 independent custody remain NOT TESTED.
+
+## Demonstration Release v1.1 — package 6 reproducibility limits — 21 November 2026
+
+**Verified by the manifest.** The signed offline manifest at
+`docs/evidence/release-manifest.json` binds 11 selected artifacts, the exact
+source commit/tree, configuration and dependency hashes, local image IDs, 21
+retained failures, ten build-time verification attempts, external expectation
+sets and the replay digest. The positive check and the required negative checks
+pass; the manifest reports `product_acceptance: INCOMPLETE` and
+`custody: not established by this verifier`.
+
+**Remaining limitations.** Offline replay verifies committed signatures,
+hashes and chronology; it does not re-run enforcement, prove current remote
+access state or establish independent custody. The image IDs are build-host
+observations and are not rebuilt by the verifier. The live-provider DRONA
+chain is an unsigned redacted summary; its original remains private. The
+manifest signing key is locally held; the pin record must be cross-checked
+against the reviewed PR record because a pin shipped only inside the same
+bundle is not proof of origin. Standard Linux reproduction and independent
+custody remain NOT TESTED. Full v1.0 acceptance remains INCOMPLETE.
