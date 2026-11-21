@@ -902,3 +902,8 @@ frozen; no 503 in this series.
 **Owner gate:** merge after independent review PASS. The frozen acceptance
 cohort, G14/G16, recording and release remain separate. This component does
 not claim a capacity or locked-overhead PASS.
+
+**Component 4 merge (21 November 2026):** independent PASS at `81393b5`;
+PR #111 merged as `00a5bf7ea49feaad5ad739e02e13e26697d112e0`; branches
+deleted. Post-merge `main` at `00a5bf7`: 10 focused tests OK and **1,059
+full-suite tests, 0 failures**. Envelope remains unfrozen; G14/G16 unchanged.
