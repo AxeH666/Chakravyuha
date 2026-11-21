@@ -848,3 +848,12 @@ are retained and the corrections were verified.
 explicit owner approval before merge. UI-RES-05 full L*-04 fields and verified
 live-success recovery remain deferred/NOT TESTED and are not presented as
 passes. Full V1, acceptance freeze, recording and release remain separate.
+
+**Owner answer (21 November 2026):** approved the component 2 merge at exact
+head `7d4b4e7`. PR #109 merged into `main` as
+`bb03c2b1c2e8dfd4dc4352513dfbb74b983dc38a`; the remote and local feature
+branches were deleted and stale references pruned. Post-merge `main` was
+verified at `bb03c2b` with **61 focused tests OK** and **1,049 full-suite
+tests, 0 failures**. Merge approval does not approve UI-RES-05 L*-04 fields,
+verified live-success recovery, the frozen acceptance cohort, recording,
+public release or any locked V1 gate.

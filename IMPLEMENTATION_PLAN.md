@@ -3347,9 +3347,11 @@ separate GitHub identity).
 ## Post-Package-6 remediation — component 2: ChakraView incident and proof integrity — 21 November 2026
 
 **Status:** implementation complete; focused and full regression run; both
-offline browser modes PASS at `5916fe5`; independent review requested at the
-final pushed head; merge awaits explicit owner approval. V1 acceptance and the
-frozen demonstration cohort remain INCOMPLETE.
+offline browser modes PASS at `5916fe5`; independent review PASS at `7d4b4e7`;
+owner-approved PR #109 merged as `bb03c2b` and the branch was deleted.
+Post-merge `main` at `bb03c2b`: 61 focused tests OK and **1,049 full-suite
+tests, 0 failures**. V1 acceptance and the frozen demonstration cohort remain
+INCOMPLETE.
 
 Branch `feature/chakraview-incident-integrity`, base `main` at `e9cdb25`
 (post-PR-108 ledger). Source commits `930ed53`, `c952013`, `7f1583b`, `1791e86`, `5916fe5`; the
