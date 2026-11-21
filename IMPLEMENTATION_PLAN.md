@@ -3463,3 +3463,46 @@ recording and release remain separate gates.
 
 Self-review: `docs/reviews/fixture-attempt-ledger-self-review.md`.
 Independent review is recorded separately after the final pushed head.
+
+## Post-Package-6 remediation — component 4: legitimate-workflow continuity — 21 November 2026
+
+**Status:** implementation/evidence complete; focused and full regression run;
+four native candidate runs PASS at `88c04dc`; independent review requested at
+the final pushed head; merge is authorized after independent PASS. The
+envelope is not owner-frozen; V1 acceptance remains INCOMPLETE.
+
+Branch `feature/legitimate-workflow-continuity`, base `main` at `aff4eb6`
+(post-PR-110 ledger). Source commit `88c04dc`; the documentation/evidence
+commit is packaging-only. Coverage: AUD-05, REL-01/04, ACC-04/06.
+
+`tests/test_continuity.py` reproduces the historical one-second idle behavior
+with a real local TLS connection: the same connection is not preserved across
+the one-second cadence, while the current authorizer `idle_seconds=5`,
+`connection_seconds=120`, `max_requests=256` settings preserve it. This is
+connection liveness only; no admission, budget, TLS verification,
+authorization or deadline rule changed.
+
+**Verification.** Full suite at `88c04dc`: **1,059 tests, 0 failures**;
+continuity tests 2 OK. Four native candidate runs at `88c04dc`, one host and
+one fixture set:
+
+| Run | Mode | Attempted | Failed/missed | p95 | Execution overlaps | Cleanup |
+|---|---|---|---|---|---|---|
+| policy-1 | policy `review_only` | 81 | 0/0 | 92.67 ms | 17 | zero |
+| policy-2 | policy `review_only` | 80 | 0/0 | 88.08 ms | 15 | zero |
+| model-1 | model `containment` | 81 | 0/0 | 83.14 ms | 16 | zero |
+| model-2 | model `containment` | 82 | 0/0 | 88.65 ms | 17 | zero |
+
+All report `source_dirty: false`, exact sibling identity and the attempt IDs
+recorded in `docs/evidence/legitimate-workflow-continuity.json`. The four
+historical Package 2 503 cohorts remain retained with their hashes; this
+four-run series had no unexpected ordinary failure.
+
+**Limits.** Four runs are exploratory/characterization, not the owner-frozen
+acceptance cohort. No 503 occurred here, but the historical cohorts remain and
+a longer frozen series must still prove availability at the accepted cadence.
+The local TLS test cannot reproduce every Envoy/proxy behavior. G14/G16 remain
+failed and separate; standard-Linux and independent custody remain NOT TESTED.
+
+Self-review: `docs/reviews/legitimate-workflow-continuity-self-review.md`.
+Independent review is recorded separately after the final pushed head.
