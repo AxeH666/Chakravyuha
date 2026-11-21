@@ -3150,8 +3150,8 @@ failed and separate.
 ## Demonstration Release v1.1 — package 5: AUD-09 disposition — 21 November 2026
 
 **Status:** implementation complete; focused and full regression green;
-independent review PASS at `932777e`; packaging confirmation pending. V1
-acceptance remains INCOMPLETE.
+independent review PASS at `932777e`; packaging CONFIRMED at `5e3b275`; merged
+as `393352a`. V1 acceptance remains INCOMPLETE.
 
 Branch `feature/aud09-historical-binding` (PR #106), base `main` at `33c3a11`
 (PR #105 merged). Source commit `edfd400`; this
