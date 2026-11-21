@@ -3,14 +3,14 @@
 **Author:** implementing agent (self-review, not independent review).
 **Date:** 21 November 2026.
 **Branch:** `feature/package-6-acceptance`; base `main` at `3639746`.
-**Implementation commit:** `7c4437b`. **Manifest commit:** `f61c34d`.
-**Manifest source binding:** commit `7c4437b`, tree `beb309d8`, clean.
+**Implementation commit:** `ef91bda`. **Manifest commit:** `93e396b`.
+**Manifest source binding:** commit `ef91bda`, tree `b5b1d216`, clean.
 
 ## Scope reviewed
 
 - `chakravyuh/release_manifest.py` — signed `release-manifest-v1` build,
   fail-closed verification, signed `release-summary-v1` export and CLI.
-- `tests/test_release_manifest.py` — 27 hermetic tests in a temporary git
+- `tests/test_release_manifest.py` — 29 hermetic tests in a temporary git
   repository under `/tmp/opencode`.
 - `tools/build_release_manifest.py` — clean-source build, local image identity
   capture, activation suite and final verification.
@@ -53,10 +53,10 @@
 
 ## Evidence
 
-- `tests.test_release_manifest`: 27 tests OK.
-- Full suite: 1034 tests, 0 failures, exit 0; log
-  `.local/package6/full-suite-final3.log`, SHA-256
-  `2dd28ae3ce53aecb481d1c8bd5419737265efe8cdfb54c99c41d99ae267fd3b6`.
+- `tests.test_release_manifest`: 29 tests OK.
+- Full suite: 1036 tests, 0 failures, exit 0; log
+  `.local/package6/full-suite-final4.log`, SHA-256
+  `8c792094e398430ab3ab784ef9cb85ab0b23e778469c5e46226c0a9372273e60`.
 - CLI verification of the committed manifest with the documented pins:
   `PASS`, `product_acceptance: INCOMPLETE`,
   `custody: not established by this verifier`.

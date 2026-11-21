@@ -3191,8 +3191,8 @@ Independent review: `docs/reviews/aud09-historical-binding-independent-review.md
 independent review pending. V1 acceptance remains INCOMPLETE.
 
 Branch `feature/package-6-acceptance`, base `main` at `3639746` (PR #106
-merged). Implementation commit `7c4437b`; signed manifest commit `f61c34d`.
-The manifest records source commit `7c4437b` with tree `beb309d8` and a clean
+merged). Implementation commit `ef91bda`; signed manifest commit `93e396b`.
+The manifest records source commit `ef91bda` with tree `b5b1d216` and a clean
 working tree; the manifest commit follows it by design.
 
 **What is bound.** `chakravyuh/release_manifest.py` builds and verifies a
@@ -3237,11 +3237,11 @@ offline. Redacted summaries remain derivatives; the live-provider original
 stays private. Product acceptance remains `INCOMPLETE`. Standard Linux
 reproduction and independent custody remain NOT TESTED.
 
-**Evidence.** `tests/test_release_manifest.py` has 27 focused tests; the build
+**Evidence.** `tests/test_release_manifest.py` has 29 focused tests; the build
 script exercises the positive check and the required negatives against a
 re-signed candidate and records the real attempt times in the manifest. Full
-suite: **1034 tests, 0 failures**, retained privately at
-`.local/package6/full-suite-final3.log` (SHA-256
-`2dd28ae3ce53aecb481d1c8bd5419737265efe8cdfb54c99c41d99ae267fd3b6`).
+suite: **1036 tests, 0 failures**, retained privately at
+`.local/package6/full-suite-final4.log` (SHA-256
+`8c792094e398430ab3ab784ef9cb85ab0b23e778469c5e46226c0a9372273e60`).
 CLI verification of the committed manifest returns `PASS`. Independent review
 is recorded in `docs/reviews/package6-independent-review.md` when complete.

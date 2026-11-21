@@ -46,6 +46,34 @@ CLI pins, and adds the committed-manifest regression test plus focused negatives
 The manifest was rebuilt at source `7c4437b` (tree `beb309d8`) with ten
 verification attempts and the reviewed expectation set.
 
-## Round 2 — re-review
+## Round 2 — `bb04e6f` — PASS
 
-Recorded after the re-review of the final pushed head.
+A separate execution-capable reviewer agent reproduced the package from a
+detached worktree:
+
+- Focused suite: 27 tests OK, including the committed-manifest test.
+- CLI positive with `--expect` and the five documented pins: exit 0, `PASS`,
+  `product_acceptance: INCOMPLETE`, `custody: not established by this verifier`.
+- CLI negatives: wrong pin, tampered artifact, altered/missing expectation
+  file, duplicate pin, wrong checkpoint and wrong manifest key all failed.
+- B1–B5 were confirmed fixed by code inspection and execution.
+
+Non-blocking findings retained:
+
+1. A trusted checkpoint pin was ignored if the artifact declared no checkpoint;
+   this required the release key and a visible mode change, but was a hardening
+   gap.
+2. The CLI public-key read was unbounded.
+3. Summary top-level fields were not exact.
+4. The round-2 record was a stub at the reviewed head.
+5. Excluded private artifacts, fixture/count cross-checks, scorecard identity
+   and working-tree-vs-blob hashing remain bounded notes.
+6. Test coverage lacked dedicated cases for an unverified-artifact pin, exact
+   manifest fields and the ignored-checkpoint-pin case.
+
+**Verdict:** PASS at `bb04e6f`, with the above non-blocking findings.
+
+## Round 3 — final head — re-review
+
+Recorded after the final re-review of the hardening commit and documentation.
+
