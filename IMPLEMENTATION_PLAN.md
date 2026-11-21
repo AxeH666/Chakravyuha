@@ -3188,7 +3188,8 @@ Independent review: `docs/reviews/aud09-historical-binding-independent-review.md
 ## Demonstration Release v1.1 — package 6: independently reproducible evidence — 21 November 2026
 
 **Status:** implementation complete; focused and full regression green;
-independent review pending. V1 acceptance remains INCOMPLETE.
+independent review PASS at `918e569`; final docs-only confirmation pending.
+V1 acceptance remains INCOMPLETE.
 
 Branch `feature/package-6-acceptance`, base `main` at `3639746` (PR #106
 merged). Implementation commit `ef91bda`; signed manifest commit `93e396b`.
@@ -3244,4 +3245,5 @@ suite: **1036 tests, 0 failures**, retained privately at
 `.local/package6/full-suite-final4.log` (SHA-256
 `8c792094e398430ab3ab784ef9cb85ab0b23e778469c5e46226c0a9372273e60`).
 CLI verification of the committed manifest returns `PASS`. Independent review
-is recorded in `docs/reviews/package6-independent-review.md` when complete.
+is recorded in `docs/reviews/package6-independent-review.md` (round 2 PASS at
+`bb04e6f`; round 3 PASS at `918e569`; final docs-only confirmation pending).

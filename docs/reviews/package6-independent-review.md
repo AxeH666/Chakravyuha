@@ -73,7 +73,34 @@ Non-blocking findings retained:
 
 **Verdict:** PASS at `bb04e6f`, with the above non-blocking findings.
 
-## Round 3 — final head — re-review
+## Round 3 — `918e569` — PASS
 
-Recorded after the final re-review of the hardening commit and documentation.
+The execution-capable reviewer reproduced the final hardening at `918e569`:
+
+- Fresh detached worktree; clean tree; manifest source `ef91bda`, tree
+  `b5b1d216`; manifest commit `93e396b`; docs commit `918e569`.
+- Focused suite: 29 tests OK, including the committed-manifest,
+  checkpoint-pin-without-checkpoint and summary-extra-field tests.
+- CLI positive with `--expect` and the five documented pins: exit 0, `PASS`,
+  `INCOMPLETE`, custody not established; all 43 checks true.
+- Closed non-blocking cases: a checkpoint pin on an artifact without a
+  checkpoint fails; a re-signed summary with an extra top-level field fails;
+  a 33 MiB CLI public-key file fails with `artifact size`; wrong pin and
+  tampered artifact still fail.
+
+Remaining non-blocking notes:
+
+1. The checkpoint-pin fix depends on the caller supplying the checkpoint; the
+   documented pin record and command do so. Anchoring expected verify modes
+   externally would close the omission case.
+2. `verify_summary` enforces exact top-level fields but not their values; it is
+   a derivative and always reports custody not established.
+3. Excluded private artifacts, fixture/count cross-checks, scorecard identity
+   and working-tree-vs-blob hashing remain bounded notes.
+4. The full 1036-test suite was not re-run by the reviewer; the retained log
+   hash `8c792094…` is recorded.
+
+**Verdict:** PASS at `918e569`, with the above non-blocking notes. This record
+is added in a docs-only commit; the final head requires a docs-only
+confirmation before merge.
 
