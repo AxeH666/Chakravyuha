@@ -160,9 +160,8 @@ def layer6_gates(manifest, registry, bootstrap):
     replacement, generation = gate_evidence.renew_observed(registry, credential)
     old_status, _, _ = business_lab.call(manifest, "GET", "/billing/b", token=credential["token"])
     renewed_status, _, _ = business_lab.call(manifest, "GET", "/billing/b", token=replacement["token"])
-    receipt = registry.revoke(family=replacement["family"], expected_epoch=replacement["epoch"])
+    receipt, fencing = gate_evidence.revoke_observed(manifest, registry, replacement, "billing_b")
     denied_status, _, _ = business_lab.call(manifest, "GET", "/billing/b", token=replacement["token"])
-    fencing = gate_evidence.observe_fence(manifest, registry, replacement)
     return {"effect": allowed_status == 200 and renewed_status == 200 and generation["verified"],
             "denial": old_status == 403 and denied_status == 403 and fencing["verified"],
             "evidence": {"allowed_status": allowed_status, "denied_status": denied_status,
