@@ -3598,3 +3598,60 @@ recording and release remain separate.
 
 Self-review: `docs/reviews/complete-layer-proof-cards-self-review.md`.
 Independent review is recorded separately after the final pushed head.
+
+## Post-Package-6 remediation — component 7: candidate acceptance pack — 22 November 2026
+
+**Status:** candidate pack built and verified; independent fresh-checkout
+review requested at the final pushed head. Merge is authorized after
+independent PASS, with the bounded limitations assessed. This is a candidate
+pack, not the owner-frozen cohort; V1 acceptance remains INCOMPLETE.
+
+Branch `feature/candidate-evidence-reproduction`, base `main` at `74b16f6`
+(post-PR-113 ledger). Candidate source `914f76d` (attempt inventory, evidence
+summary, builder); packaging commits `b2f2c08` (pack + tests) and `8e46ff0`
+(test-argument fix). Coverage: AUD-10, EVID-01, QA-ATT-01, ACC-08/10A and the
+recording-input recipe.
+
+`docs/evidence/candidate-manifest.json` is a second signed
+`release-manifest-v1` evidence set. It binds 20 artifacts, 14 re-signed
+verification attempts and 15 retained failures (11 candidate-stage, 4
+historical Package 2 cohorts) to source
+`914f76d`/tree `226601c`. The artifacts include the five historical signed
+Package 6 artifacts with pins/checkpoint, the two static recording inputs, the
+Package 6 manifest/expectations/pins, all six component evidence records, the
+attempt inventory, the clause matrix and the candidate summary. The Package 6
+manifest is bound and verified separately; it was not rewritten or re-signed.
+
+`candidate-attempt-inventory.json` records 12 final remediation candidate
+attempts, 15 retained failures (11 candidate-stage plus 4 historical Package 2
+cohorts), 15 retained PR4 historical attempts, prior source observations and
+four non-execution failures. `candidate-evidence-summary.json` records tested sources,
+case counts (including 8 verified / 19 partial / 3 not-claimed clauses),
+decisions, recording inputs/status and limits. `docs/audits/CANDIDATE_TRUST_PINS.md`
+carries the manifest/expectations hashes, public-key fingerprint and five
+artifact pins.
+
+**Verification.** Candidate verify: **PASS**, 52 checks true, no reasons,
+`product_acceptance: INCOMPLETE`, `custody: not established by this verifier`.
+Package 6 verify: **PASS, 43/43**. `tests.test_candidate_pack` plus
+`tests.test_release_manifest`: 48 tests OK. Full suite at `8e46ff0`: **1,079
+tests, 0 failures**. A fresh detached worktree with no `.local` directory
+reproduced the candidate verification PASS. The 14 recorded verification
+attempts cover positive plus 13 re-signed negatives: required artifact
+missing, hash mismatch, signed identity substitution, unsupported schema,
+replay rollback, missing pin, omitted attempt, corrupt JSON, duplicate
+artifact, configuration tamper, source rollback, dirty source and omitted
+expectation.
+
+**Limits.** Candidate only; the owner-frozen cohort, required repetitions,
+host/fixture pins and stage-clock thresholds remain unfrozen. Pins are
+cross-checked against the reviewed Package 6 record, not independently
+obtained; independent custody and a second trusted channel are unavailable.
+The pack reuses the Package 6 release key. Component evidence is a redacted
+derivative. The recording is NOT PRODUCED and remains owner-gated. G14/G16,
+standard-Linux, the 19 partial/3 unclaimed clauses, recording, release and
+full v1.0 acceptance remain separate/incomplete.
+
+Self-review: `docs/reviews/candidate-evidence-reproduction-self-review.md`.
+Candidate claim record: `docs/evidence/candidate-acceptance-pack.md`.
+Independent review is recorded separately after the final pushed head.

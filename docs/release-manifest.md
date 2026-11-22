@@ -145,6 +145,32 @@ The manifest records the commit that contained the evidence and tooling; the
 manifest commit itself is necessarily one commit later. Verify the reviewed
 remote head and the manifest commit separately.
 
+## Post-Package-6 candidate pack
+
+`docs/evidence/candidate-manifest.json` is a second signed
+`release-manifest-v1` evidence set for the remediation candidate. It binds 20
+artifacts, 14 verification attempts and 15 retained failures (11
+candidate-stage, 4 historical) to
+source `914f76d`, and verifies the five historical signed artifacts with the
+same key/checkpoint pins. It does **not** rewrite or replace the Package 6
+manifest, which is bound and verified separately.
+
+Verify it from a fresh checkout with:
+
+```bash
+.venv/bin/python -m chakravyuh.release_manifest verify \
+  docs/evidence/candidate-manifest.json \
+  --public-key docs/evidence/release-manifest.pub \
+  --expect docs/evidence/candidate-expectations.json \
+  <five --pin arguments from docs/audits/CANDIDATE_TRUST_PINS.md>
+```
+
+Expected: `PASS`, `product_acceptance: INCOMPLETE`, custody not established.
+The candidate pack reuses the Package 6 key; independent custody and a second
+trusted channel remain unavailable. See
+[CANDIDATE_TRUST_PINS.md](audits/CANDIDATE_TRUST_PINS.md) and the
+[candidate acceptance pack](evidence/candidate-acceptance-pack.md).
+
 ## Limits
 
 - Offline replay verifies committed signatures, hashes and chronology. It does

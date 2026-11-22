@@ -1,0 +1,32 @@
+{
+  "artifact_pins": {
+    "demo-pack-manifest": {
+      "public_key_sha256": "cbc5e40135fac93bb2267d603d697a09c6da720b60ee87552368b415ee876b08"
+    },
+    "evidence-stream": {
+      "checkpoint_sha256": "5379bca80774c2902db3bbcb7837ee8f492d66760f10b88289673067d9164c69",
+      "public_key_sha256": "617ee153f178a4dafbb714a87eca400ac9cb5ce8c04738847f61f5608da3ac9e"
+    },
+    "exhibition-cohort": {
+      "public_key_sha256": "375087db5f7b18c86972bdb0c56f73b0400df2e45473e4b2332c0a946ddbec58"
+    },
+    "exhibition-layers": {
+      "public_key_sha256": "97969e6345e326f3f698e1ace9a45d69f36138f5fac7ca87d227afc2237589d5"
+    },
+    "quantitative-scorecard": {
+      "public_key_sha256": "2f111db262809251830351733661a5606c4eeb71107a97eba1a7a3d92bc3f594"
+    }
+  },
+  "candidate_expectations_sha256": "0b6619095e2b84e411184b86201f2b0be0d1eb08b7fb00390c6c5789951c0b3b",
+  "candidate_manifest_sha256": "2540ed69fa278c4354a9d4375155be5c8c421934de196ec4684ef2f241070fb3",
+  "manifest_public_key": "docs/evidence/release-manifest.pub",
+  "manifest_public_key_sha256": "678d9bb50927e27c0ac18b92a302285a0cf27d0547ac6a19d424a3fa4e951b5b",
+  "note": "A pin shipped only inside this bundle is not proof of origin; cross-check it with the reviewed record or another trusted channel.",
+  "schema": "candidate-pins-v1",
+  "source": {
+    "branch": "HEAD",
+    "commit": "914f76d0981db9d6cd82cbe5ce1480c9c57a06cb",
+    "dirty": false,
+    "tree": "226601cefbe659ac43a823fa6379b46ffdd2ac18"
+  }
+}

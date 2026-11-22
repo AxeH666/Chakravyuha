@@ -1,0 +1,628 @@
+{
+  "signature": "48538aa479c2807dcab3e373224b5eee758020a40bb80e0eb68b32cac8d0b91d598e1bbfbc7111d22386d66cde8b564afc628612b2eebb4cbda950fe969ae104",
+  "value": {
+    "artifacts": [
+      {
+        "domain": "exhibition",
+        "id": "exhibition-layers",
+        "identity_field": "run_id",
+        "included": true,
+        "kind": "signed_native",
+        "path": "docs/evidence/exhibition-pr2-seven-layers.json",
+        "public_key_path": "docs/evidence/exhibition-pr2-signing.pub",
+        "public_key_sha256": "97969e6345e326f3f698e1ace9a45d69f36138f5fac7ca87d227afc2237589d5",
+        "run_id": "ebb426ff768a4383b0d8714509d73a05",
+        "sha256": "9a9d4ff6f386bd9da7ff57b40d36430b9068870b52a0a2950ceb6133e394d919",
+        "source": "primary_signed",
+        "source_revision": "1bd056fa30d18afd062b27352b6e2c5d2e563439",
+        "verify": "ed25519"
+      },
+      {
+        "domain": "exhibition_cohort",
+        "id": "exhibition-cohort",
+        "identity_field": "cohort_id",
+        "included": true,
+        "kind": "signed_native",
+        "path": "docs/evidence/exhibition-pr4-export.json",
+        "public_key_path": "docs/evidence/exhibition-pr4-signing.pub",
+        "public_key_sha256": "375087db5f7b18c86972bdb0c56f73b0400df2e45473e4b2332c0a946ddbec58",
+        "run_id": "806708fa4e1f414bad86c4694f4913a6",
+        "sha256": "36ba8a8c0ef33d74a11ea420a93e65c26b3a27f6d733f48406dee02b28aa4b02",
+        "source": "primary_signed",
+        "source_revision": "a24d0cd3602c94fbf70934d9c1d1b98400111677",
+        "verify": "ed25519"
+      },
+      {
+        "domain": "demo_pack",
+        "id": "demo-pack-manifest",
+        "identity_field": "run_id",
+        "included": true,
+        "kind": "signed_native",
+        "path": "docs/evidence/pr26-demo-pack/manifest.json",
+        "public_key_path": "docs/evidence/pr26-demo-signing.pub",
+        "public_key_sha256": "cbc5e40135fac93bb2267d603d697a09c6da720b60ee87552368b415ee876b08",
+        "run_id": "59700da1abd94ff8807fda2032683e61",
+        "sha256": "31ab0a4c78381497dfff98aac3c36e711d1a3351bf3d5d5cd712fc7e5651c00e",
+        "source": "primary_signed",
+        "source_revision": "01ece3bcc845d85dd1b8098034aeb956dae0f2ff",
+        "verify": "ed25519"
+      },
+      {
+        "domain": "quantitative_scorecard",
+        "id": "quantitative-scorecard",
+        "included": true,
+        "kind": "signed_native",
+        "path": "docs/evidence/pr23-scorecard-final.json",
+        "public_key_path": "docs/evidence/pr23-scorecard-final.pub",
+        "public_key_sha256": "2f111db262809251830351733661a5606c4eeb71107a97eba1a7a3d92bc3f594",
+        "sha256": "fb87bcd5f0ab69692209641f9baf0cb1ee5e74b72d1607a00093417a42f44bba",
+        "source": "primary_signed",
+        "source_revision": "fd371dbf4e72b51d9ea10c79fdb30986a81583ff",
+        "verify": "ed25519"
+      },
+      {
+        "checkpoint_path": "docs/evidence/pr03-checkpoint.json",
+        "checkpoint_sha256": "5379bca80774c2902db3bbcb7837ee8f492d66760f10b88289673067d9164c69",
+        "domain": "evidence",
+        "id": "evidence-stream",
+        "identity_field": "stream",
+        "included": true,
+        "kind": "signed_native",
+        "note": "Producer revision is not recorded in this historical artifact; source_revision is the commit that added it.",
+        "path": "docs/evidence/pr03-bundle.json",
+        "public_key_path": "docs/evidence/pr03-signing.pub",
+        "public_key_sha256": "617ee153f178a4dafbb714a87eca400ac9cb5ce8c04738847f61f5608da3ac9e",
+        "run_id": "36770566b3ce467985e42216afd8e112",
+        "sha256": "c2a0e430ac32e6970fa74d7501beeb96c4fc41fa15130a05a078fc786822e1f8",
+        "source": "primary_signed",
+        "source_revision": "ca6fd73df930688705eeba1341ce2d0c4b47d884",
+        "verify": "evidence_stream"
+      },
+      {
+        "id": "demo-desktop",
+        "included": true,
+        "kind": "runner_observation",
+        "note": "Recording input; the signed demo pack also binds its hash.",
+        "path": "docs/evidence/pr26-demo-pack/desktop.png",
+        "sha256": "780d024b6c0cf5fe3ae84c59d72086e0a22470fdd6a44625ad30fc00f415de7c",
+        "source": "runner_observation",
+        "source_revision": "01ece3bcc845d85dd1b8098034aeb956dae0f2ff"
+      },
+      {
+        "id": "demo-outcomes",
+        "included": true,
+        "kind": "runner_observation",
+        "note": "Recording input; the signed demo pack also binds its hash.",
+        "path": "docs/evidence/pr26-demo-pack/outcomes.png",
+        "sha256": "e50473306829af01a5d1123427b838b7b18b7b5b7c67ea9c5250bd49faff1215",
+        "source": "runner_observation",
+        "source_revision": "01ece3bcc845d85dd1b8098034aeb956dae0f2ff"
+      },
+      {
+        "id": "candidate-attempt-inventory",
+        "included": true,
+        "kind": "redacted_summary",
+        "note": "Share-safe execution attempt inventory; private bytes remain in ignored local storage.",
+        "path": "docs/evidence/candidate-attempt-inventory.json",
+        "sha256": "01b1f1e3f1461413caed9b5cef028f8fd4bcc56ce0e7c50870b4af61aec53bac",
+        "source": "redacted_derivative",
+        "source_revision": "914f76d0981db9d6cd82cbe5ce1480c9c57a06cb"
+      },
+      {
+        "id": "candidate-evidence-summary",
+        "included": true,
+        "kind": "redacted_summary",
+        "note": "Candidate sources, case counts, decisions, recording inputs and limits.",
+        "path": "docs/evidence/candidate-evidence-summary.json",
+        "sha256": "deedda65cc907ebe2f38be86e6ef4d66a22e9938f5f4017f0815c6ea23a6c3bb",
+        "source": "redacted_derivative",
+        "source_revision": "914f76d0981db9d6cd82cbe5ce1480c9c57a06cb"
+      },
+      {
+        "id": "layer-clause-matrix",
+        "included": true,
+        "kind": "redacted_summary",
+        "path": "docs/evidence/layer-clause-matrix.md",
+        "sha256": "24ec8650e519304ad7da4f85b2b8b51424530404bdd23675f573e82d2c398be7",
+        "source": "redacted_derivative",
+        "source_revision": "3e5f80a5468c9f9da80f3dd4b7932646c7dcfce0"
+      },
+      {
+        "id": "containment-evidence-authority",
+        "included": true,
+        "kind": "redacted_summary",
+        "path": "docs/evidence/containment-evidence-authority.json",
+        "sha256": "a7d6b946b3b8ef89a869a97c1048010b60b06421a119bed894b9494c48f0f8f4",
+        "source": "redacted_derivative",
+        "source_revision": "390410c5a6ca402eefe979a602ee67837887477b"
+      },
+      {
+        "id": "chakraview-incident-integrity",
+        "included": true,
+        "kind": "redacted_summary",
+        "path": "docs/evidence/chakraview-incident-integrity.json",
+        "sha256": "bbe0245c22f73210d5fd09e8b7533cf777d7f42b00e906b7c5a5d77d2aa01153",
+        "source": "redacted_derivative",
+        "source_revision": "5916fe55b9dc3251f55baf8cdd589cbc2c3186ed"
+      },
+      {
+        "id": "fixture-attempt-ledger",
+        "included": true,
+        "kind": "redacted_summary",
+        "path": "docs/evidence/fixture-attempt-ledger.json",
+        "sha256": "5d71b560fe566a0674d535e77b6a82e30c70debdd0a923307c41cdaa541ea726",
+        "source": "redacted_derivative",
+        "source_revision": "f44e2db60a414fb9b17fe7108affac2ef23b427d"
+      },
+      {
+        "id": "chakraview-retained-attempt-ledger",
+        "included": true,
+        "kind": "redacted_summary",
+        "path": "docs/evidence/chakraview-retained-attempt-ledger.json",
+        "sha256": "c5a234eb099690cbb58de1804938ce365c3e79e4e363a6dc5f06fd08162fcdbc",
+        "source": "redacted_derivative",
+        "source_revision": "f44e2db60a414fb9b17fe7108affac2ef23b427d"
+      },
+      {
+        "id": "legitimate-workflow-continuity",
+        "included": true,
+        "kind": "redacted_summary",
+        "path": "docs/evidence/legitimate-workflow-continuity.json",
+        "sha256": "dbf23e378b30ad00094a138553ee5f71ef4861241a5af969fadf617cde09fa46",
+        "source": "redacted_derivative",
+        "source_revision": "88c04dcd17625e819c6a378ec4d363e07ab4628b"
+      },
+      {
+        "id": "pressure-shield-paired-native",
+        "included": true,
+        "kind": "redacted_summary",
+        "path": "docs/evidence/pressure-shield-paired-native.json",
+        "sha256": "656104b2b5172c67f6330e3709738861367d541d9e36fb7f32e982919a78c688",
+        "source": "redacted_derivative",
+        "source_revision": "fa7166d7b67976c35189cb245a597623b9a59a12"
+      },
+      {
+        "id": "layer-proof-card-facts",
+        "included": true,
+        "kind": "redacted_summary",
+        "path": "docs/evidence/layer-proof-card-facts.json",
+        "sha256": "dd95aeb54cdaf2b244c2fa49e67ed77b7549e5ea39035b79ca4c29d7d31cd1c2",
+        "source": "redacted_derivative",
+        "source_revision": "3e5f80a5468c9f9da80f3dd4b7932646c7dcfce0"
+      },
+      {
+        "id": "package6-manifest",
+        "included": true,
+        "kind": "redacted_summary",
+        "note": "Historical signed Package 6 manifest; the candidate recipe verifies it separately, never rewrites it.",
+        "path": "docs/evidence/release-manifest.json",
+        "sha256": "5ce88c68106bbb13bc80a96e89be0fe8de51119cf8085279a5cd5df2112e226a",
+        "source": "redacted_derivative",
+        "source_revision": "ef91bda73519c652b34e68e20180356e64612734"
+      },
+      {
+        "id": "package6-expectations",
+        "included": true,
+        "kind": "redacted_summary",
+        "path": "docs/evidence/release-expectations.json",
+        "sha256": "d9364e5a0c5ee83a2f683c351b3aa6010a2d201c39fff6af9254299790e8ffb5",
+        "source": "redacted_derivative",
+        "source_revision": "ef91bda73519c652b34e68e20180356e64612734"
+      },
+      {
+        "id": "package6-pins",
+        "included": true,
+        "kind": "redacted_summary",
+        "path": "docs/audits/RELEASE_TRUST_PINS.md",
+        "sha256": "3e1d550fd312996cd0ab83af1e78903cc8e053722d78ca58016e6ab0a6816c63",
+        "source": "redacted_derivative",
+        "source_revision": "ef91bda73519c652b34e68e20180356e64612734"
+      }
+    ],
+    "artifacts_required": [
+      "exhibition-layers",
+      "exhibition-cohort",
+      "demo-pack-manifest",
+      "quantitative-scorecard",
+      "evidence-stream",
+      "demo-desktop",
+      "demo-outcomes",
+      "candidate-attempt-inventory",
+      "candidate-evidence-summary",
+      "layer-clause-matrix",
+      "containment-evidence-authority",
+      "chakraview-incident-integrity",
+      "fixture-attempt-ledger",
+      "chakraview-retained-attempt-ledger",
+      "legitimate-workflow-continuity",
+      "pressure-shield-paired-native",
+      "layer-proof-card-facts",
+      "package6-manifest",
+      "package6-expectations",
+      "package6-pins"
+    ],
+    "attempts": [
+      {
+        "finished_ns": 1795327507962966114,
+        "id": "candidate-verify-positive",
+        "note": "signed candidate, pinned historical keys/checkpoint, replay digest; expected PASS; observed PASS: no reasons",
+        "started_ns": 1795327507896806251,
+        "status": "PASS"
+      },
+      {
+        "finished_ns": 1795327507987794105,
+        "id": "candidate-missing-artifact",
+        "note": "artifact removed while still required; expected rejection (required artifact missing); observed FAILED: required artifact missing; expected artifacts mismatch",
+        "started_ns": 1795327507962976636,
+        "status": "PASS"
+      },
+      {
+        "finished_ns": 1795327508012101280,
+        "id": "candidate-modified-artifact",
+        "note": "artifact SHA-256 changed after signing; expected rejection (artifact hash mismatch); observed FAILED: artifact hash mismatch: exhibition-layers",
+        "started_ns": 1795327507987808017,
+        "status": "PASS"
+      },
+      {
+        "finished_ns": 1795327508038951230,
+        "id": "candidate-substituted-identity",
+        "note": "signed artifact run identity changed; expected rejection (signed identity mismatch); observed FAILED: signed identity mismatch: exhibition-layers",
+        "started_ns": 1795327508012115784,
+        "status": "PASS"
+      },
+      {
+        "finished_ns": 1795327508040927121,
+        "id": "candidate-incompatible-schema",
+        "note": "unsupported manifest schema; expected rejection (unsupported manifest schema); observed FAILED: unsupported manifest schema",
+        "started_ns": 1795327508038964109,
+        "status": "PASS"
+      },
+      {
+        "finished_ns": 1795327508065465929,
+        "id": "candidate-replay-rollback",
+        "note": "replay digest replaced with another value; expected rejection (replay result digest mismatch); observed FAILED: replay result digest mismatch (possible rollback)",
+        "started_ns": 1795327508041036226,
+        "status": "PASS"
+      },
+      {
+        "finished_ns": 1795327508088742986,
+        "id": "candidate-missing-pin",
+        "note": "trusted pin for a signed artifact removed; expected rejection (trusted pin missing or mismatched); observed FAILED: trusted pin missing or mismatched: exhibition-layers",
+        "started_ns": 1795327508065479376,
+        "status": "PASS"
+      },
+      {
+        "finished_ns": 1795327508112746927,
+        "id": "candidate-omitted-attempt",
+        "note": "verification attempt removed while required; expected rejection (required retained attempt missing); observed FAILED: required retained attempt missing; chronology mismatch; expected attempts mismatch",
+        "started_ns": 1795327508088755500,
+        "status": "PASS"
+      },
+      {
+        "finished_ns": 1795327508112993546,
+        "id": "candidate-corrupt-bytes",
+        "note": "manifest is not valid JSON; expected rejection (invalid JSON document); observed FAILED: invalid JSON document",
+        "started_ns": 1795327508112758104,
+        "status": "PASS"
+      },
+      {
+        "finished_ns": 1795327508140061174,
+        "id": "candidate-duplicate-artifact",
+        "note": "duplicate artifact id; expected rejection (duplicate artifact id); observed FAILED: duplicate artifact id; duplicate artifact path; expected artifacts mismatch",
+        "started_ns": 1795327508113000589,
+        "status": "PASS"
+      },
+      {
+        "finished_ns": 1795327508170990184,
+        "id": "candidate-tampered-configuration",
+        "note": "contract hash changed after signing; expected rejection (configuration file hash mismatch); observed FAILED: configuration file hash mismatch",
+        "started_ns": 1795327508140072578,
+        "status": "PASS"
+      },
+      {
+        "finished_ns": 1795327508203134039,
+        "id": "candidate-rolled-back-source",
+        "note": "source commit/tree pair does not match; expected rejection (source binding mismatch); observed FAILED: source binding mismatch",
+        "started_ns": 1795327508171003035,
+        "status": "PASS"
+      },
+      {
+        "finished_ns": 1795327508222835069,
+        "id": "candidate-dirty-source",
+        "note": "recorded source marked dirty; expected rejection (source binding mismatch); observed FAILED: source binding mismatch",
+        "started_ns": 1795327508203144723,
+        "status": "PASS"
+      },
+      {
+        "finished_ns": 1795327508254843713,
+        "id": "candidate-omitted-expectation",
+        "note": "external expectation set omits an artifact; expected rejection (expected artifacts mismatch); observed FAILED: expected artifacts mismatch",
+        "started_ns": 1795327508222846814,
+        "status": "PASS"
+      }
+    ],
+    "attempts_required": [
+      "candidate-verify-positive",
+      "candidate-missing-artifact",
+      "candidate-modified-artifact",
+      "candidate-substituted-identity",
+      "candidate-incompatible-schema",
+      "candidate-replay-rollback",
+      "candidate-missing-pin",
+      "candidate-omitted-attempt",
+      "candidate-corrupt-bytes",
+      "candidate-duplicate-artifact",
+      "candidate-tampered-configuration",
+      "candidate-rolled-back-source",
+      "candidate-dirty-source",
+      "candidate-omitted-expectation"
+    ],
+    "chronology": [
+      "candidate-verify-positive",
+      "candidate-missing-artifact",
+      "candidate-modified-artifact",
+      "candidate-substituted-identity",
+      "candidate-incompatible-schema",
+      "candidate-replay-rollback",
+      "candidate-missing-pin",
+      "candidate-omitted-attempt",
+      "candidate-corrupt-bytes",
+      "candidate-duplicate-artifact",
+      "candidate-tampered-configuration",
+      "candidate-rolled-back-source",
+      "candidate-dirty-source",
+      "candidate-omitted-expectation"
+    ],
+    "configuration": {
+      "contract": {
+        "path": "contracts/acceptance-v1.json",
+        "sha256": "e0cde762b305106ed6c8cc0bc4bc839fdc1c5f0fad5c7f43dfe861670efd3b99"
+      },
+      "dependencies": [
+        {
+          "path": "uv.lock",
+          "sha256": "bffa05b7c2168606274f98f1a62ad9e22063ccc8a2c504c6adbc4c101a5e2bf9"
+        },
+        {
+          "path": "pyproject.toml",
+          "sha256": "cd3a854553d79ac0248424e87adfb3a2df610f095228ebd59cd5144bf426d48a"
+        }
+      ],
+      "images": [
+        {
+          "digest": "sha256:c774e8830694b93e6fdacb2d876868f496a3d7fa17de6daebe041ea7f03b6761",
+          "note": "local image ID recorded at build time; offline verification does not rebuild it",
+          "reference": "chakravyuh-runtime:pr02"
+        },
+        {
+          "digest": "sha256:939ba39c0d94504cb72f17eef882c17900a64c33dca9ecc9114e287d4ef5f821",
+          "note": "local image ID recorded at build time; offline verification does not rebuild it",
+          "reference": "chakravyuh-evidence:pr03"
+        },
+        {
+          "digest": "sha256:8e18b1db2058a53008927aa6c17ab4aebcda6a5f56656d544525bc84d3535b0b",
+          "note": "local image ID recorded at build time; offline verification does not rebuild it",
+          "reference": "chakravyuh-pqc:pr24"
+        },
+        {
+          "digest": "sha256:e7b4647d4107cab5941383d95d78d6bad5ad65b47b525450f6ebf3f77a352387",
+          "note": "local image ID recorded at build time; offline verification does not rebuild it",
+          "reference": "chakravyuh-network-guard:pr12"
+        },
+        {
+          "digest": "sha256:9f75c5cd441f93c5698c9775a9506be95a8bc6a27b386f807da36cf27a27f916",
+          "note": "local image ID recorded at build time; offline verification does not rebuild it",
+          "reference": "chakravyuh-lab-dns:pr12"
+        }
+      ]
+    },
+    "fixtures": {
+      "analysis_fixtures": [
+        "review_only",
+        "containment"
+      ],
+      "browser_alias": "chromium",
+      "browser_version": "156.0.8078.4",
+      "candidate": "post-Package-6 remediation acceptance pack",
+      "case_counts": {
+        "component1_native_modes": 2,
+        "component2_browser_modes": 2,
+        "component2_recorded_events": 9,
+        "component3_native_success_attempts": 1,
+        "component3_retained_package4_attempts": 15,
+        "component4_candidate_runs": 4,
+        "component5_paired_pressure_cases": 2,
+        "component6_browser_modes": 2,
+        "component6_clause_status": {
+          "not_claimed": 3,
+          "partial": 19,
+          "verified": 8
+        },
+        "component6_clauses": 30,
+        "package6_manifest_checks": 43,
+        "retained_failures_breakdown": {
+          "candidate_stage": 11,
+          "historical_package2_cohorts": 4
+        }
+      },
+      "package6_reference": {
+        "artifacts": 11,
+        "attempts": 10,
+        "expectations": "docs/evidence/release-expectations.json",
+        "expectations_sha256": "d9364e5a0c5ee83a2f683c351b3aa6010a2d201c39fff6af9254299790e8ffb5",
+        "manifest": "docs/evidence/release-manifest.json",
+        "manifest_sha256": "5ce88c68106bbb13bc80a96e89be0fe8de51119cf8085279a5cd5df2112e226a",
+        "note": "The Package 6 manifest remains a separate historical acceptance pack. This candidate pack does not rewrite or re-sign it.",
+        "retained_failures": 21,
+        "source_commit": "ef91bda73519c652b34e68e20180356e64612734"
+      },
+      "policy_trigger": "synthetic-protected-read",
+      "recording_inputs": [
+        "demo-desktop",
+        "demo-outcomes"
+      ],
+      "recording_status": "NOT PRODUCED",
+      "runtime_drona": "OFFLINE_FIXTURE_ZERO_PROVIDER_CALLS"
+    },
+    "limits": [
+      "Candidate pack only; the owner-frozen acceptance cohort and its required repetitions have not been run.",
+      "The pack binds share-safe redacted summaries; it does not turn them into primary signed producer evidence.",
+      "Independent custody, a second trusted channel and standard-Linux qualification are not established.",
+      "The recording is not produced; static inputs are bound only for a later separately approved ACC-10B review.",
+      "G14/G16 remain failed and complete v1.0 product acceptance is INCOMPLETE."
+    ],
+    "pins": {
+      "demo-pack-manifest": {
+        "public_key_sha256": "cbc5e40135fac93bb2267d603d697a09c6da720b60ee87552368b415ee876b08"
+      },
+      "evidence-stream": {
+        "checkpoint_sha256": "5379bca80774c2902db3bbcb7837ee8f492d66760f10b88289673067d9164c69",
+        "public_key_sha256": "617ee153f178a4dafbb714a87eca400ac9cb5ce8c04738847f61f5608da3ac9e"
+      },
+      "exhibition-cohort": {
+        "public_key_sha256": "375087db5f7b18c86972bdb0c56f73b0400df2e45473e4b2332c0a946ddbec58"
+      },
+      "exhibition-layers": {
+        "public_key_sha256": "97969e6345e326f3f698e1ace9a45d69f36138f5fac7ca87d227afc2237589d5"
+      },
+      "quantitative-scorecard": {
+        "public_key_sha256": "2f111db262809251830351733661a5606c4eeb71107a97eba1a7a3d92bc3f594"
+      }
+    },
+    "product": "CHAKRAVYUH",
+    "product_acceptance": "INCOMPLETE",
+    "recipe": {
+      "commands": [
+        "sha256sum docs/evidence/release-manifest.pub",
+        ".venv/bin/python -m chakravyuh.release_manifest verify docs/evidence/candidate-manifest.json --public-key docs/evidence/release-manifest.pub --expect docs/evidence/candidate-expectations.json --pin exhibition-layers=97969e6345e326f3f698e1ace9a45d69f36138f5fac7ca87d227afc2237589d5 --pin exhibition-cohort=375087db5f7b18c86972bdb0c56f73b0400df2e45473e4b2332c0a946ddbec58 --pin demo-pack-manifest=cbc5e40135fac93bb2267d603d697a09c6da720b60ee87552368b415ee876b08 --pin quantitative-scorecard=2f111db262809251830351733661a5606c4eeb71107a97eba1a7a3d92bc3f594 --pin evidence-stream=617ee153f178a4dafbb714a87eca400ac9cb5ce8c04738847f61f5608da3ac9e:5379bca80774c2902db3bbcb7837ee8f492d66760f10b88289673067d9164c69",
+        ".venv/bin/python -m chakravyuh.release_manifest verify docs/evidence/release-manifest.json --public-key docs/evidence/release-manifest.pub --expect docs/evidence/release-expectations.json --pin exhibition-layers=97969e6345e326f3f698e1ace9a45d69f36138f5fac7ca87d227afc2237589d5 --pin exhibition-cohort=375087db5f7b18c86972bdb0c56f73b0400df2e45473e4b2332c0a946ddbec58 --pin demo-pack-manifest=cbc5e40135fac93bb2267d603d697a09c6da720b60ee87552368b415ee876b08 --pin quantitative-scorecard=2f111db262809251830351733661a5606c4eeb71107a97eba1a7a3d92bc3f594 --pin evidence-stream=617ee153f178a4dafbb714a87eca400ac9cb5ce8c04738847f61f5608da3ac9e:5379bca80774c2902db3bbcb7837ee8f492d66760f10b88289673067d9164c69",
+        ".venv/bin/python -m unittest tests.test_candidate_pack -v",
+        ".venv/bin/python -m chakravyuh.exhibition_replay > /dev/null"
+      ],
+      "notes": [
+        "Run from a fresh checkout of the reviewed candidate-pack commit with authenticated history and the repository-pinned .venv.",
+        "Cross-check the public-key fingerprint, candidate manifest hash, expectation hash and every artifact pin with the reviewed record or another trusted channel.",
+        "Pins inside this bundle are integrity-protected by the signature but do not establish origin by themselves.",
+        "The Package 6 manifest is verified separately and remains the historical acceptance record."
+      ]
+    },
+    "replay": {
+      "mode": "RECORDED_EVIDENCE_REPLAY",
+      "result_sha256": "09e34a35079448360bce51950f37e7923491be84fcb45fb491b24d173480d2a0"
+    },
+    "retained_failures": [
+      {
+        "artifact": "candidate-attempt-inventory",
+        "id": "candidate-c1-retained-01",
+        "index": 0,
+        "pointer": "retained_failures",
+        "sha256": "aad3c77d85f1b41a005ed5a399ced9904a0f3ba15d1ec4fe27e4a9c7fc7e51b8"
+      },
+      {
+        "artifact": "candidate-attempt-inventory",
+        "id": "candidate-c1-retained-02",
+        "index": 1,
+        "pointer": "retained_failures",
+        "sha256": "4cae0bca0bb24b24d7c3a12c4eae1465146bc2f16a442cc8cd4e2b02ff180590"
+      },
+      {
+        "artifact": "candidate-attempt-inventory",
+        "id": "candidate-c1-retained-03",
+        "index": 2,
+        "pointer": "retained_failures",
+        "sha256": "97d8c6df398a50b9f9f1116a91881284ecb97166dd7cd221df26e24ceae638d5"
+      },
+      {
+        "artifact": "candidate-attempt-inventory",
+        "id": "candidate-c1-retained-04",
+        "index": 3,
+        "pointer": "retained_failures",
+        "sha256": "833635e2082b0b467baefe35903e03f37c9eaaf480d14f1fb0aa266fc249c636"
+      },
+      {
+        "artifact": "candidate-attempt-inventory",
+        "id": "candidate-c1-retained-05",
+        "index": 4,
+        "pointer": "retained_failures",
+        "sha256": "7945468cfcad79991d8680b9d75712ca850ed693f605d69809372ff27ec04b50"
+      },
+      {
+        "artifact": "candidate-attempt-inventory",
+        "id": "candidate-c1-retained-06",
+        "index": 5,
+        "pointer": "retained_failures",
+        "sha256": "b87101f4cd1d91504d7e0cdee2c47fbe4cfbeeea7bec1a1e3fdff91aa11e42dd"
+      },
+      {
+        "artifact": "candidate-attempt-inventory",
+        "id": "candidate-c1-retained-07",
+        "index": 6,
+        "pointer": "retained_failures",
+        "sha256": "b9d3a6a4771765d683b7c0a339b110279715dc0f309de2074246a3c98c60707b"
+      },
+      {
+        "artifact": "candidate-attempt-inventory",
+        "id": "candidate-c2-retained-01",
+        "index": 7,
+        "pointer": "retained_failures",
+        "sha256": "dcb2b1db29f4535c0fc295e11eba10d13539b997ccd6eb10df997ad7d22f12ac"
+      },
+      {
+        "artifact": "candidate-attempt-inventory",
+        "id": "candidate-c2-retained-02",
+        "index": 8,
+        "pointer": "retained_failures",
+        "sha256": "bdefe8c30c01f798090d2b6a3856b4f901031f66b38bb0a7c89567cf6335e4d8"
+      },
+      {
+        "artifact": "candidate-attempt-inventory",
+        "id": "candidate-c4-retained-01",
+        "index": 9,
+        "pointer": "retained_failures",
+        "sha256": "3ea24e06f47e21c11660ac84ca337bbecf236b88bcc8e15598c6d381227bc99f"
+      },
+      {
+        "artifact": "candidate-attempt-inventory",
+        "id": "candidate-c4-retained-02",
+        "index": 10,
+        "pointer": "retained_failures",
+        "sha256": "b1d8ad3732c431b4f1f5ad012a8ee9187e83178e6aaa31bfcf9d28f10e7ba2c5"
+      },
+      {
+        "artifact": "candidate-attempt-inventory",
+        "id": "candidate-c4-retained-03",
+        "index": 11,
+        "pointer": "retained_failures",
+        "sha256": "816f69a3c2d8a20d7ea030499f1f50ed167648f11ae9890cb94d676cf1ebde8c"
+      },
+      {
+        "artifact": "candidate-attempt-inventory",
+        "id": "candidate-c4-retained-04",
+        "index": 12,
+        "pointer": "retained_failures",
+        "sha256": "da90a344ffabb285d12e76ed7b95f1e6c4109e0dc7940fc4398dde9860e91c8e"
+      },
+      {
+        "artifact": "candidate-attempt-inventory",
+        "id": "candidate-c6-retained-01",
+        "index": 13,
+        "pointer": "retained_failures",
+        "sha256": "4b3635e84b19f95ddc20d58dc4348f26d2b9bb0685f617cb308177bd7ea9ec88"
+      },
+      {
+        "artifact": "candidate-attempt-inventory",
+        "id": "candidate-c6-retained-02",
+        "index": 14,
+        "pointer": "retained_failures",
+        "sha256": "6b8965bc6b2143d80d6fda2af65e189c39c8a667f0ef2168294321e3e49fced4"
+      }
+    ],
+    "schema": "release-manifest-v1",
+    "source": {
+      "branch": "HEAD",
+      "commit": "914f76d0981db9d6cd82cbe5ce1480c9c57a06cb",
+      "dirty": false,
+      "tree": "226601cefbe659ac43a823fa6379b46ffdd2ac18"
+    }
+  }
+}

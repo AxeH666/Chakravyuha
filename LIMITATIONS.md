@@ -2772,3 +2772,34 @@ claim; this component does not provide one.
 REMOTE-01 remain the existing separate cases; the v1.2 reusable-leaf
 disclosure is retained. G14/G16, standard-Linux, independent custody, frozen
 acceptance, recording and release remain separate and incomplete.
+
+## Post-Package-6 remediation — component 7 candidate-pack limits — 22 November 2026
+
+**Component result.** A second signed `release-manifest-v1` candidate pack at
+source `914f76d` binds 20 artifacts, 14 verification attempts and 15 retained
+candidate failures. Candidate verify: **PASS**, 52 checks, no reasons; Package 6
+manifest verify: **PASS, 43/43**; full suite at `8e46ff0`: **1,079 tests, 0
+failures**; `tests.test_candidate_pack` 19 tests OK. A fresh detached worktree
+with no `.local` directory reproduced the candidate PASS.
+
+**Coverage bound.** The pack records 12 final remediation candidate attempts,
+15 retained failures (11 candidate-stage, 4 historical Package 2
+cohorts) and 15 retained PR4 historical attempts. It is not a claim that every historical development attempt in the repository is listed;
+pre-remediation attempts remain bound by the Package 6 manifest and its
+retained-failure set.
+
+**Trust bound.** The manifest reuses the Package 6 release key. Pins,
+expectations and public keys are bound and cross-checked against the reviewed
+Package 6 record, but independent custody and a second trusted channel are
+unavailable. A pin shipped only in this bundle is not proof of origin.
+
+**Evidence bound.** Component evidence is a share-safe redacted derivative;
+private reports and ledgers remain in ignored local storage. Offline
+verification does not re-run enforcement or establish fresh native effects.
+The recording is NOT PRODUCED; static inputs are bound for a later separately
+approved ACC-10B review.
+
+**Acceptance bound.** This is a candidate pack, not the owner-frozen cohort.
+The required repetitions, host/fixture freeze, stage-clock thresholds,
+standard-Linux qualification, G14/G16, the 19 partial/3 unclaimed clauses,
+recording, public release and full v1.0 acceptance remain open or separate.

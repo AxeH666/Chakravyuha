@@ -1,0 +1,363 @@
+{
+  "candidate_attempts": [
+    {
+      "checks": 34,
+      "component": 1,
+      "evidence": "docs/evidence/containment-evidence-authority.json",
+      "id": "C1-NATIVE-POLICY",
+      "mode": "policy",
+      "source_revision": "390410c5a6ca402eefe979a602ee67837887477b",
+      "status": "PASS"
+    },
+    {
+      "checks": 29,
+      "component": 1,
+      "evidence": "docs/evidence/containment-evidence-authority.json",
+      "id": "C1-NATIVE-MODEL",
+      "mode": "model",
+      "source_revision": "390410c5a6ca402eefe979a602ee67837887477b",
+      "status": "PASS"
+    },
+    {
+      "browser_checks": 42,
+      "component": 2,
+      "events": 9,
+      "evidence": "docs/evidence/chakraview-incident-integrity.json",
+      "id": "C2-BROWSER-POLICY",
+      "mode": "policy",
+      "native_checks": 40,
+      "source_revision": "5916fe55b9dc3251f55baf8cdd589cbc2c3186ed",
+      "status": "PASS"
+    },
+    {
+      "browser_checks": 39,
+      "component": 2,
+      "events": 8,
+      "evidence": "docs/evidence/chakraview-incident-integrity.json",
+      "id": "C2-BROWSER-MODEL",
+      "mode": "model",
+      "native_checks": 35,
+      "source_revision": "5916fe55b9dc3251f55baf8cdd589cbc2c3186ed",
+      "status": "PASS"
+    },
+    {
+      "attempt_id": "937f511f27c54285906d6143f45eabd1",
+      "checks": "attempt ledger recorded; cleanup complete",
+      "component": 3,
+      "evidence": "docs/evidence/fixture-attempt-ledger.json",
+      "id": "C3-NATIVE-SUCCESS",
+      "mode": "native policy review_only",
+      "source_revision": "f44e2db60a414fb9b17fe7108affac2ef23b427d",
+      "status": "PASS"
+    },
+    {
+      "attempt_id": "f196e0e84e1543e287a38b47108f18e3",
+      "attempted": 81,
+      "component": 4,
+      "evidence": "docs/evidence/legitimate-workflow-continuity.json",
+      "execution_overlap_requests": 17,
+      "failed": 0,
+      "id": "C4-POLICY-1",
+      "missed": 0,
+      "mode": "policy review_only",
+      "p95_ns": 92668263,
+      "private_sha256": "f1aebf64edf89af4c515f771add866d6e2a9b91d4bf12be26b75b0e7b4bda616",
+      "source_revision": "88c04dcd17625e819c6a378ec4d363e07ab4628b",
+      "status": "PASS"
+    },
+    {
+      "attempt_id": "879c3f60dc6c451f94444e5f49c7b080",
+      "attempted": 80,
+      "component": 4,
+      "evidence": "docs/evidence/legitimate-workflow-continuity.json",
+      "execution_overlap_requests": 15,
+      "failed": 0,
+      "id": "C4-POLICY-2",
+      "missed": 0,
+      "mode": "policy review_only",
+      "p95_ns": 88083685,
+      "private_sha256": "84c6092ad3ebdbb68560c9f90394369f524d0b9655934bad4ba0661b515e45a0",
+      "source_revision": "88c04dcd17625e819c6a378ec4d363e07ab4628b",
+      "status": "PASS"
+    },
+    {
+      "attempt_id": "309aa9af08884599acb1479eac320e37",
+      "attempted": 81,
+      "component": 4,
+      "evidence": "docs/evidence/legitimate-workflow-continuity.json",
+      "execution_overlap_requests": 16,
+      "failed": 0,
+      "id": "C4-MODEL-1",
+      "missed": 0,
+      "mode": "model containment",
+      "p95_ns": 83141475,
+      "private_sha256": "cff476e5a15581e3961692f15ae12f9409f4cef509f1ef623293d5b00aeff3d5",
+      "source_revision": "88c04dcd17625e819c6a378ec4d363e07ab4628b",
+      "status": "PASS"
+    },
+    {
+      "attempt_id": "fe33e1b7a9184e8985272f27f77ef7cf",
+      "attempted": 82,
+      "component": 4,
+      "evidence": "docs/evidence/legitimate-workflow-continuity.json",
+      "execution_overlap_requests": 17,
+      "failed": 0,
+      "id": "C4-MODEL-2",
+      "missed": 0,
+      "mode": "model containment",
+      "p95_ns": 88652377,
+      "private_sha256": "6230a9b13b1db1b3333c5bb4a187126602b839573ef73a336294d724000ddeaa",
+      "source_revision": "88c04dcd17625e819c6a378ec4d363e07ab4628b",
+      "status": "PASS"
+    },
+    {
+      "checks": 28,
+      "component": 5,
+      "evidence": "docs/evidence/pressure-shield-paired-native.json",
+      "id": "C5-PRESSURE-PAIRED",
+      "mode": "native pressure continuity-only",
+      "private_report_sha256": "06b63f970011c7fa862f4c407232da5d302ec061de1489d3dc3773a097c6a84f",
+      "source_revision": "fa7166d7b67976c35189cb245a597623b9a59a12",
+      "status": "PASS"
+    },
+    {
+      "browser_checks": 45,
+      "component": 6,
+      "events": 9,
+      "evidence": "docs/evidence/layer-proof-card-facts.json",
+      "id": "C6-BROWSER-POLICY",
+      "mode": "policy review_only",
+      "native_checks": 41,
+      "private_sha256": "bf3e62d2838b88409c4c65a9c3c4d2f166d7d2cefd285ec0c95712281d37a1e7",
+      "source_revision": "3e5f80a5468c9f9da80f3dd4b7932646c7dcfce0",
+      "status": "PASS"
+    },
+    {
+      "browser_checks": 42,
+      "component": 6,
+      "events": 8,
+      "evidence": "docs/evidence/layer-proof-card-facts.json",
+      "id": "C6-BROWSER-MODEL",
+      "mode": "model containment",
+      "native_checks": 36,
+      "private_sha256": "bfb437650644029ba0c7fc20184b3b492959c885170115fecfe54e368a3243ec",
+      "source_revision": "3e5f80a5468c9f9da80f3dd4b7932646c7dcfce0",
+      "status": "PASS"
+    }
+  ],
+  "component": "post-Package-6 remediation candidate",
+  "counts": {
+    "candidate_attempts": 12,
+    "candidate_failed_attempts": 0,
+    "non_execution_failures": 4,
+    "prior_source_attempts": 2,
+    "retained_candidate_stage_failures": 11,
+    "retained_failures": 15,
+    "retained_historical_attempts": 15,
+    "retained_historical_package2_cohorts": 4
+  },
+  "limits": [
+    "This inventory records the remediation candidate, not every historical development attempt in the repository.",
+    "Private report and ledger bytes remain in ignored local storage; only their SHA-256 receipts are share-safe.",
+    "Pre-remediation retained failures remain in the Package 6 manifest and its expectation set.",
+    "Runtime DRONA remained offline; no provider call is claimed or required.",
+    "Non-execution failures are recorded separately and are not counted as candidate execution attempts."
+  ],
+  "non_execution_failures": [
+    {
+      "component": 3,
+      "disposition": "retained; corrected; full suite then passed",
+      "evidence": "IMPLEMENTATION_PLAN.md and docs/reviews/fixture-attempt-ledger-self-review.md",
+      "id": "C3-FULL-SUITE-PIN-FAILURE",
+      "result": "FAIL: committed release-manifest pin mismatch; historical file restored byte-for-byte and the mapping moved to a separate file",
+      "stage": "full-suite run after the retained-attempt map was written into the pinned chakraview-real-state.json"
+    },
+    {
+      "component": 7,
+      "disposition": "retained; builder run from a clean detached worktree with the ignored key path",
+      "evidence": "docs/reviews/candidate-evidence-reproduction-self-review.md",
+      "id": "C7-BUILD-DIRTY-SOURCE",
+      "result": "REFUSED: untracked owner drafts made the source tree report dirty; no pack produced",
+      "stage": "candidate-pack builder in the main checkout"
+    },
+    {
+      "component": 7,
+      "disposition": "retained; two placeholder attempts used and the build rerun",
+      "evidence": "docs/reviews/candidate-evidence-reproduction-self-review.md",
+      "id": "C7-ACTIVATION-ONE-ATTEMPT",
+      "result": "FAILED fixture setup: only one attempt existed, so removal produced 'attempts missing' rather than the required-attempt reason; no pack produced",
+      "stage": "candidate activation omitted-attempt negative"
+    },
+    {
+      "component": 7,
+      "disposition": "retained; argv separated; focused test passed",
+      "evidence": "docs/reviews/candidate-evidence-reproduction-self-review.md",
+      "id": "C7-FRESH-TEST-ARGV",
+      "result": "FAILED: --pin and its value were passed as one argv string; verifier exited with argparse usage error",
+      "stage": "fresh-worktree test"
+    }
+  ],
+  "prior_source_attempts": [
+    {
+      "disposition": "retained as prior source; live recovery check added afterward",
+      "id": "component2-policy-2",
+      "private_sha256": "07fa961b91b0fd17a64dbcff5f6e3b7e0f254f613ebaeb5a695901c71a2373f0",
+      "result": "PASS 39 browser / 40 native / 9 events",
+      "stage": "served policy probe at c952013"
+    },
+    {
+      "disposition": "retained as prior source; live recovery check added afterward",
+      "id": "component2-model-1",
+      "private_sha256": "81035a9ada78779a19765ec97ba82de2099204af980a61e7976ac6c8db85e896",
+      "result": "PASS 36 browser / 35 native / 8 events",
+      "stage": "served model probe at c952013"
+    }
+  ],
+  "retained_failures": [
+    {
+      "disposition": "corrected and rerun",
+      "id": "C1-RETAINED-01",
+      "private_sha256": "a2ad70b35a01615be6be43ac3c10de28dbcfbe7e9932e2440a44601a5bd13e2e",
+      "result": "FAIL: offline fixture check read the wrong provider-record object",
+      "source_id": "component1-policy-1",
+      "stage": "native policy"
+    },
+    {
+      "disposition": "retained; projection correctly unknown",
+      "id": "C1-RETAINED-02",
+      "private_sha256": "5d3b1d3881cb5697d239368c594ae3196856f0e7f898a0d8827ea904a6de48ce",
+      "result": "FAIL: one transient 503 in the ordinary sibling workflow (slot 32 of 87)",
+      "source_id": "component1-policy-2",
+      "stage": "native policy at 7eb46e8"
+    },
+    {
+      "disposition": "retained; environment startup failure",
+      "id": "C1-RETAINED-03",
+      "private_sha256": "28d8d97e1758041bc4a950b41585f53c1f5726c12815139a7e8c0d48e2422219",
+      "result": "FAIL before trial: world ingress accept EBADF",
+      "source_id": "component1-model-1",
+      "stage": "native model"
+    },
+    {
+      "disposition": "retained; environment startup failure",
+      "id": "C1-RETAINED-04",
+      "private_sha256": "c8004d3dc7827651c3bc203a3d0bc21122312969c86646a125d39d401bd70fb2",
+      "result": "FAIL before trial: guards not ready, runtime timeout, remote disconnect",
+      "source_id": "component1-model-2",
+      "stage": "native model"
+    },
+    {
+      "disposition": "retained; environment startup failure",
+      "id": "C1-RETAINED-05",
+      "private_sha256": "f262278a8f210cb81c24d5593025c081e45e5e64761561424626c485f345107a",
+      "result": "FAIL before trial: remote disconnect, docker exit 1, runtime timeout",
+      "source_id": "component1-model-3",
+      "stage": "native model"
+    },
+    {
+      "disposition": "runner emission order corrected; both native paths reran",
+      "id": "C1-RETAINED-06",
+      "private_sha256": "7e459874a86813a5aa3c0748ace8e6390f31aa3623bc5af4fc32aa19e22b704c",
+      "result": "runner PASS but viewer unknown: model advice recorded after the broker proposal",
+      "source_id": "component1-model-4",
+      "stage": "native model at 7eb46e8 before the order fix"
+    },
+    {
+      "disposition": "retained; projection correctly unknown; retry passed",
+      "id": "C1-RETAINED-07",
+      "private_sha256": "21977e754dca9f38d088730f543d5b414af74df6ae1f0dc8ed5bf6d57b32dee2",
+      "result": "FAIL: one transient 503 in the ordinary sibling workflow (slot 39 of 80)",
+      "source_id": "component1-model-5",
+      "stage": "native model at 390410c"
+    },
+    {
+      "disposition": "long note/proof text wrapping added; rerun passed",
+      "id": "C2-RETAINED-01",
+      "private_sha256": "056d40aa4a16ddcf5d07d98b2dde74e78af2a20bc2470b4430f54945ba6deb1c",
+      "result": "FAIL: mobile layout overflow after adding the proof-record digest note",
+      "source_id": "component2-policy-1",
+      "stage": "served policy probe"
+    },
+    {
+      "disposition": "lowercased the comparison; rerun passed",
+      "id": "C2-RETAINED-02",
+      "private_sha256": "6f87976340dc8d7df667e0e957d1234ab3fe52a9ca2368627440f058af06fcc8",
+      "result": "FAIL: remote binding check compared lowercase text against the stylesheet-rendered uppercase package pill",
+      "source_id": "component2-policy-3",
+      "stage": "served policy probe at 1791e86"
+    },
+    {
+      "disposition": "retained historical failure; not erased or counted clean",
+      "id": "C4-RETAINED-01",
+      "private_sha256": "c635a12f3498257573a531b36d3caec44dbb68736d3fe18bd3ae8a9313eae2a9",
+      "result": "retained failed ordinary-workflow requests; see bounded-rehearsal-characterization.json",
+      "source_id": "policy-p2",
+      "stage": "historical Package 2 ordinary-workflow 503 cohort"
+    },
+    {
+      "disposition": "retained historical failure; not erased or counted clean",
+      "id": "C4-RETAINED-02",
+      "private_sha256": "fddd9aae26af03add452af15f4177c45a7aef982a16a8d6b2905ac823a5ca7b2",
+      "result": "retained failed ordinary-workflow requests; see bounded-rehearsal-characterization.json",
+      "source_id": "policy-p2b",
+      "stage": "historical Package 2 ordinary-workflow 503 cohort"
+    },
+    {
+      "disposition": "retained historical failure; not erased or counted clean",
+      "id": "C4-RETAINED-03",
+      "private_sha256": "fd233f0b774e10d817f4f8eae24011292bdc9f030e665a93aee8da339038b434",
+      "result": "retained failed ordinary-workflow requests; see bounded-rehearsal-characterization.json",
+      "source_id": "policy-p2c",
+      "stage": "historical Package 2 ordinary-workflow 503 cohort"
+    },
+    {
+      "disposition": "retained historical failure; not erased or counted clean",
+      "id": "C4-RETAINED-04",
+      "private_sha256": "cd5fe769a7b9f0c7c927bfda05ab2c7b525d85101344a167725fe13b8cdfe2ad",
+      "result": "retained failed ordinary-workflow requests; see bounded-rehearsal-characterization.json",
+      "source_id": "policy-p2d",
+      "stage": "historical Package 2 ordinary-workflow 503 cohort"
+    },
+    {
+      "disposition": "retained; retry passed",
+      "id": "C6-RETAINED-01",
+      "private_sha256": "0d79596536c64c69d28883b69c889940c69403f35371859ad98f2e3de55ca455",
+      "result": "FAIL: one transient 503 in the ordinary workflow; native checkpoint false",
+      "source_id": "component6-policy-1",
+      "stage": "served policy probe at e39ff0a"
+    },
+    {
+      "disposition": "retained; retry passed",
+      "id": "C6-RETAINED-02",
+      "private_sha256": "7e5b98efd47907d9e639323470ad4d1436b0e8c77b1805dc41fc1493f0c0f2e4",
+      "result": "FAIL: one transient 503 in the ordinary workflow; native checkpoint false",
+      "source_id": "component6-policy-2",
+      "stage": "served policy probe at 3e5f80a"
+    }
+  ],
+  "retained_historical_attempts": {
+    "artifact": "docs/evidence/chakraview-retained-attempt-ledger.json",
+    "count": 15,
+    "ids": [
+      "PR4-ATT-01",
+      "PR4-ATT-02",
+      "PR4-ATT-03",
+      "PR4-ATT-04",
+      "PR4-ATT-05",
+      "PR4-ATT-06",
+      "PR4-ATT-07",
+      "PR4-ATT-08",
+      "PR4-ATT-09",
+      "PR4-ATT-10",
+      "PR4-ATT-11",
+      "PR4-ATT-12",
+      "PR4-ATT-13",
+      "PR4-ATT-14",
+      "PR4-ATT-15"
+    ],
+    "note": "Fifteen PR105 browser attempts retained before the durable ledger existed; exact per-attempt development heads and individual root causes remain unknown where the handoff did not record them."
+  },
+  "runtime_drona": "OFFLINE_FIXTURE_ZERO_PROVIDER_CALLS",
+  "schema": "chakravyuh-candidate-attempt-inventory-v1",
+  "scope": "Every post-Package-6 remediation candidate execution attempt recorded in component evidence, plus the retained historical failures those components carry. Pre-remediation Package 6 attempts remain bound by docs/evidence/release-manifest.json and are not re-labelled here."
+}
