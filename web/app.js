@@ -209,6 +209,7 @@ function proofPanel(){
   const bound=!!(attached&&attached.incident===incident&&recordId);
   const proof=bound?attached:null;
   const pinned=proof?.record_pin_verified===true;
+  const historicalMatrix=pinned&&proof.record_sha256==='43374ba92ae06a9e06fd4b37e521b279ea3714494e35538d22abe3161cfcebad';
   const allCasesVerified=!!(pinned&&Array.isArray(proof.cases)&&proof.cases.length
     &&proof.cases.every(c=>c?.status==='verified'));
   const title=proof&&Array.isArray(proof.cases)
@@ -225,7 +226,7 @@ function proofPanel(){
     const clauses=[...new Set([...req,...not])];
     card.append(el('small','',`Case ${c.case_id} · ${c.producer||'producer unknown'} · ${c.workload||'workload unknown'}`),
       el('small','',`Case requirements ${req.join(', ')||'none'}; case-local not claimed ${not.join(', ')||'none'}`),
-      el('small','',pinned?`Clause status (matrix): ${clauses.map(id=>`${id} ${clauseStatus[id]||'unknown'}`).join(', ')||'none'}`:'Clause status: unknown'),
+      el('small','',historicalMatrix?`Clause status (matrix): ${clauses.map(id=>`${id} ${clauseStatus[id]||'unknown'}`).join(', ')||'none'}`:'Clause status: unknown'),
       el('p','',c.scope||'No scope recorded.'));
     const observed=Object.entries(c.observed||{});
     if(observed.length){const facts=el('dl','data-list');for(const [k,v] of observed)facts.append(el('dt','',k.split('.').pop()),el('dd','',v===null?'Unknown':String(v)));card.append(facts);}
