@@ -39,7 +39,7 @@ def pin_arguments(pins):
         value = pin["public_key_sha256"]
         if pin.get("checkpoint_sha256"):
             value += ":" + pin["checkpoint_sha256"]
-        values.append(f"--pin {identifier}={value}")
+        values.extend(["--pin", f"{identifier}={value}"])
     return values
 
 
