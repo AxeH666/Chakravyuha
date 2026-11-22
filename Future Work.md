@@ -2482,7 +2482,7 @@ provenance path is bounded; the broader application-originated claim remains
 **Remaining work and prerequisites:** independent reviewer reproduction from a fresh checkout at the exact reviewed head; standard Linux validation; independent custody/backup destination (AUD-03, PRs03/09); video QA still defaults to an older raw report and the full recording has not been re-decoded under this package. Offline replay does not establish custody or fresh enforcement. **P0 closed for the stable demonstration package; production evidence operations remain open.**
 
 **Status at post-Package-6 component 7 (22 November 2026):** a second signed
-candidate pack at source `36b570c` now binds 20 candidate/historical artifacts,
+candidate pack at source `914f76d` now binds 20 candidate/historical artifacts,
 14 verification attempts, 15 retained failures (11 candidate-stage, 4
 historical Package 2 cohorts) and the static
 recording inputs. Candidate verify PASS 52/52, Package 6 verify PASS 43/43, and

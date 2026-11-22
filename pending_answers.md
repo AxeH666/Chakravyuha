@@ -958,7 +958,7 @@ standard-Linux/frozen cohort/recording/release claim.
 EVID-01, QA-ATT-01, ACC-08/10A, recording-input recipe). Branch
 `feature/candidate-evidence-reproduction`, base `74b16f6`.
 
-**Result:** candidate source `36b570c`. A second signed
+**Result:** candidate source `914f76d`. A second signed
 `release-manifest-v1` pack binds 20 artifacts, 14 verification attempts and 15
 retained failures (11 candidate-stage, 4 historical Package 2 cohorts). Candidate verify PASS 52/52; Package 6 verify PASS
 43/43; fresh detached worktree with no `.local` reproduced PASS; full suite

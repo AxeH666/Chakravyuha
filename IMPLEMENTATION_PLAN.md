@@ -3607,7 +3607,7 @@ independent PASS, with the bounded limitations assessed. This is a candidate
 pack, not the owner-frozen cohort; V1 acceptance remains INCOMPLETE.
 
 Branch `feature/candidate-evidence-reproduction`, base `main` at `74b16f6`
-(post-PR-113 ledger). Candidate source `36b570c` (attempt inventory, evidence
+(post-PR-113 ledger). Candidate source `914f76d` (attempt inventory, evidence
 summary, builder); packaging commits `b2f2c08` (pack + tests) and `8e46ff0`
 (test-argument fix). Coverage: AUD-10, EVID-01, QA-ATT-01, ACC-08/10A and the
 recording-input recipe.
@@ -3616,7 +3616,7 @@ recording-input recipe.
 `release-manifest-v1` evidence set. It binds 20 artifacts, 14 re-signed
 verification attempts and 15 retained failures (11 candidate-stage, 4
 historical Package 2 cohorts) to source
-`36b570c`/tree `fcc593e`. The artifacts include the five historical signed
+`914f76d`/tree `226601c`. The artifacts include the five historical signed
 Package 6 artifacts with pins/checkpoint, the two static recording inputs, the
 Package 6 manifest/expectations/pins, all six component evidence records, the
 attempt inventory, the clause matrix and the candidate summary. The Package 6

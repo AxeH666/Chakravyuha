@@ -2776,7 +2776,7 @@ acceptance, recording and release remain separate and incomplete.
 ## Post-Package-6 remediation — component 7 candidate-pack limits — 22 November 2026
 
 **Component result.** A second signed `release-manifest-v1` candidate pack at
-source `36b570c` binds 20 artifacts, 14 verification attempts and 15 retained
+source `914f76d` binds 20 artifacts, 14 verification attempts and 15 retained
 candidate failures. Candidate verify: **PASS**, 52 checks, no reasons; Package 6
 manifest verify: **PASS, 43/43**; full suite at `8e46ff0`: **1,079 tests, 0
 failures**; `tests.test_candidate_pack` 19 tests OK. A fresh detached worktree

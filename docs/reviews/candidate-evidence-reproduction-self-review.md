@@ -4,9 +4,10 @@
 **Date:** 22 November 2026. **Branch:**
 `feature/candidate-evidence-reproduction`.
 **Base:** `main` at `74b16f6` (post-PR-113 ledger).
-**Tested source:** `36b570c` (inventory, summary, builder), with
-packaging-only commits `b2f2c08` (pack + tests) and `8e46ff0` (test-argument
-fix). Independent review is recorded separately.
+**Tested source:** `914f76d` (inventory, summary, builder, count corrections),
+with packaging-only commits `b2f2c08` (first pack + tests), `8e46ff0`
+(test-argument fix), `5ade7b0` (first docs/records), `37a952c` (rebuilt pack)
+and the final records commit. Independent review is recorded separately.
 
 ## Scope
 
@@ -48,7 +49,7 @@ were not modified or re-signed.
 - Package 6 manifest verify: **PASS, 43/43 checks**.
 - Offline replay: `RECORDED_EVIDENCE_REPLAY`.
 - `tests.test_candidate_pack` + `tests.test_release_manifest`: **48 tests OK**.
-- Full suite at `8e46ff0`: **1,079 tests, 0 failures**.
+- Full suite at the final tested head: **1,079 tests, 0 failures**.
 - Fresh detached worktree at the pack source with no `.local` directory:
   candidate verify **PASS**.
 - 14 signed verification attempts: positive plus 13 negative mutations, all
@@ -59,6 +60,10 @@ were not modified or re-signed.
 - An initial builder run failed because the main checkout contained untracked
   owner drafts, so the source was not clean. It produced no pack. The builder
   now supports an ignored key path and is run from a clean detached worktree.
+- The first independent review found low-severity count labels inside the
+  signed pack (served-cases vs recorded-events, historical cohorts mixed into
+  the candidate-failure total, and no machine anchor for the reviewed pin
+  document). The pack was rebuilt and re-signed; the old head is retained.
 - An initial activation build failed the omitted-attempt negative because the
   fixture had only one attempt. The placeholder was changed to two attempts;
   the failed build produced no pack and is not counted as clean.
