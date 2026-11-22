@@ -22,7 +22,7 @@ from pathlib import Path
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
-from chakravyuh import (business_lab, escape_lab, evidence_lab, resource_lab,
+from chakravyuh import (business_lab, escape_lab, evidence_lab, gate_evidence, resource_lab,
                         runtime, session_lab, trap_lab, trap_registry, world_lab)
 from chakravyuh.evidence import canonical
 from chakravyuh.router import Eligibility, Router
@@ -32,6 +32,7 @@ from chakravyuh.treasury import Treasury, TreasuryEvents
 DOMAIN = b"CHAKRAVYUH-EXHIBITION-REPORT-v1\n"
 SOURCE = (
     "chakravyuh/exhibition.py", "chakravyuh/guarded_target.py",
+    "chakravyuh/gate_evidence.py", "chakravyuh/response_lab.py",
     "chakravyuh/escape_lab.py", "chakravyuh/escape_policy.py",
     "chakravyuh/escape_registry.py", "chakravyuh/trap_lab.py",
     "chakravyuh/trap_registry.py", "chakravyuh/treasury.py",
@@ -156,17 +157,17 @@ def layer6_gates(manifest, registry, bootstrap):
     credential = registry.login(bootstrap["user-b"])
     allowed_status, _, _ = business_lab.call(manifest, "GET", "/billing/b",
                                             token=credential["token"])
-    receipt = registry.revoke(family=credential["family"],
-                              expected_epoch=credential["epoch"])
-    denied_status, _, _ = business_lab.call(manifest, "GET", "/billing/b",
-                                            token=credential["token"])
-    fresh = registry.login(bootstrap["user-b"])
-    renewed_status, _, _ = business_lab.call(manifest, "GET", "/billing/b",
-                                             token=fresh["token"])
-    return {"effect": allowed_status == 200 and renewed_status == 200,
-            "denial": denied_status == 403,
+    replacement, generation = gate_evidence.renew_observed(registry, credential)
+    old_status, _, _ = business_lab.call(manifest, "GET", "/billing/b", token=credential["token"])
+    renewed_status, _, _ = business_lab.call(manifest, "GET", "/billing/b", token=replacement["token"])
+    receipt = registry.revoke(family=replacement["family"], expected_epoch=replacement["epoch"])
+    denied_status, _, _ = business_lab.call(manifest, "GET", "/billing/b", token=replacement["token"])
+    fencing = gate_evidence.observe_fence(manifest, registry, replacement)
+    return {"effect": allowed_status == 200 and renewed_status == 200 and generation["verified"],
+            "denial": old_status == 403 and denied_status == 403 and fencing["verified"],
             "evidence": {"allowed_status": allowed_status, "denied_status": denied_status,
-                         "renewed_status": renewed_status,
+                         "renewed_status": renewed_status, "old_status_after_renewal": old_status,
+                         "generation": generation, "handle_fencing": fencing,
                          "registry_state": receipt.get("registry_state"),
                          "closed_operations": receipt.get("active_operations")}}
 
