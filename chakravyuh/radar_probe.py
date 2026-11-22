@@ -130,7 +130,15 @@ def run(trigger='model', analysis_fixture='containment'):
                       and 'chakravyuh.exhibition.layer1_treasury' in l1
                       and 'seven-layer-exhibition' in l1
                       and 'Packaged' in l1 and 'No independent evidence ID' in l1
-                      and 'not a signed claim about this incident' in l1)
+                      and 'not a signed claim about this incident' in l1
+                      and 'Required card fields' in l1
+                      and 'Session alias' in l1
+                      and 'Unknown / not supplied' in l1)
+                l4=page.locator('#proof-L4-TRAP-001').inner_text()
+                check('layer_card_required_fields_visible',
+                      'Runtime descriptor alias' in l4
+                      and 'Observed confinement' in l4
+                      and 'Unknown / not supplied' in l4)
                 check('proof_panel_title_matches_aggregate',
                       'packaged cases verified (unsigned selection)' in page.locator('main').inner_text())
                 check('proof_record_identity_visible',

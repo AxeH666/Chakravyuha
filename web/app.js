@@ -10,6 +10,15 @@ const screens = {
   'incident-reports': ['Incident Reports','Inspect and export signed historical observations. Missing evidence remains UNKNOWN.']
 };
 const layerNames = ['Poisoned Treasury','Escape Barrier','Pressure Shield','Trap Chamber','Hall of Mirrors','Rotating Gates','Silent Watchman'];
+const layerDetailFields = {
+  1: [['Session alias','session_alias'],['Data class','data_class'],['Allowed result','evidence.real_status'],['Denied result','evidence.decoy_status'],['Event ID','event_id'],['Producer','producer'],['Verification','verification']],
+  2: [['Guarded workload alias','workload_alias'],['Destination class','destination_class'],['Permitted observation','evidence.legitimate_status'],['Blocked observation','evidence.forbidden'],['Guard verification','guard_verification']],
+  3: [['Limited resource','limited_resource'],['Observed effect','evidence.oom_kill_observed'],['Limit actor','limit_actor'],['Recovery','evidence.after_status'],['Ordinary-workflow continuity','continuity']],
+  4: [['Runtime descriptor alias','runtime_descriptor_alias'],['Observed confinement','evidence.network_mode'],['Permitted result','evidence.removed_action'],['Prohibited result','evidence.network'],['Lifecycle state','lifecycle_state']],
+  5: [['Eligibility decision','eligibility'],['Routed result','evidence.decoy_status'],['World version','world_version'],['Expired or broken route','route_state']],
+  6: [['Tested scope','tested_scope'],['Lifecycle','lifecycle'],['Expiry/epoch/generation','generation'],['Verified outcome','verified_outcome']],
+  7: [['Provenance','provenance'],['Event ID','event_id'],['Timestamp','timestamp'],['Live or replay','mode'],['Integrity','integrity'],['Verification reference','verification']]
+};
 let refreshEpoch = 0, lastSuccessEpoch = 0, radarSelection = null, radarLastHead = null, radarChanged = false, autoRefreshing = false;
 let token = '', role = 'viewer', incident = '', view = null, actions = [], busy = false;
 let previousRoutes = null, rotationCount = 0, animateRotation = false, approvalRequest = null, resetAttempted = false;
@@ -206,6 +215,12 @@ function proofPanel(){
       el('p','',c.scope||'No scope recorded.'));
     const observed=Object.entries(c.observed||{});
     if(observed.length){const facts=el('dl','data-list');for(const [k,v] of observed)facts.append(el('dt','',k.split('.').pop()),el('dd','',v===null?'Unknown':String(v)));card.append(facts);}
+    const required=layerDetailFields[c.layer]||[];
+    if(required.length){const details=el('dl','data-list');for(const [label,key] of required){
+      let value=key==='producer'?c.producer:key==='verification'?c.status:(c.observed?.[key]??c.details?.[key]);
+      if(value===undefined||value===null||value==='')value='Unknown / not supplied';
+      details.append(el('dt','',label),el('dd','',String(value)));
+    }card.append(el('small','','Required card fields; missing values are not estimated'),details);}
     if(c.provenance?.captured_ns)card.append(el('small','',`Packaged ${timestamp(c.provenance.captured_ns)}`));
     card.append(el('small','','No independent evidence ID or pin in this unsigned operator-selected index; this is not a signed claim about this incident.'));
     return card;
