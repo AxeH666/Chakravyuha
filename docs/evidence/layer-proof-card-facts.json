@@ -14,9 +14,10 @@
     "REMOTE-01"
   ],
   "base_main": "8166280",
-  "tested_source": "e39ff0a8e90b829f47824349412fb6d8d5704182",
+  "tested_source": "df95d60345d798d738e5801977e0fe74d52c6edb",
   "source_commits": [
-    "e39ff0a"
+    "e39ff0a",
+    "df95d60"
   ],
   "source_dirty": false,
   "product_acceptance": "INCOMPLETE",
@@ -34,45 +35,48 @@
       "fixture": "review_only",
       "result": "PASS",
       "native_checks": 41,
-      "browser_checks": 43,
+      "browser_checks": 45,
       "events": 9,
       "browser": "Chromium 156.0.8078.4",
-      "private_sha256": "d91dd386781fa35b746cfeed9cf7ae9aa99c04bae1468827e6e15d152e84572d"
+      "private_sha256": "c0ae6799d1fa32488fec2e78e3b85e96a70ef25cfd2cc8b696d03f45fe6f51ef"
     },
     {
       "mode": "model",
       "fixture": "containment",
       "result": "PASS",
       "native_checks": 36,
-      "browser_checks": 40,
+      "browser_checks": 42,
       "events": 8,
       "browser": "Chromium 156.0.8078.4",
-      "private_sha256": "3b979263cdcf4e825c602b9bc081d57c3c0bced442953e992dab4cc3e28a0449"
+      "private_sha256": "94edbe9ee5ad29de27764de840f674f57adda6b91860d3d0c393ac6dce13249d"
     }
   ],
   "card_facts": {
-    "required_fields_rendered": "L1-L7 cards render the v1.1 L*-04-style required field checklist",
+    "required_fields_rendered": "L1-L7 cards render a label-level required-field checklist; UI-RES-05 remains partial",
     "missing_value_label": "Unknown / not supplied",
     "producer_and_verification": "producer from case, verification from packaged status",
     "not_claimed_visible": true,
-    "pinned_proof_record_rewritten": false
+    "pinned_proof_record_rewritten": false,
+    "missing_fields": [
+      "L3-04 memory-cancellation vs application-throttling distinction",
+      "L4-04 Trap Chamber profile vs third-party guard profile",
+      "L6-04 v1.2 leaf exception and pending handle verification",
+      "L7-04 source-signed vs signed-aggregate vs runner-observation distinction and an independent verifier reference"
+    ]
   },
   "clause_matrix": {
     "path": "docs/evidence/layer-clause-matrix.md",
-    "verified": 12,
-    "partial": 15,
+    "verified": 9,
+    "partial": 18,
     "not_claimed": 3,
     "verified_ids": [
       "L1-01",
       "L1-02",
       "L1-03",
-      "L2-01",
       "L3-01",
       "L3-02",
       "L3-03",
       "L4-01",
-      "L6-03",
-      "L7-01",
       "VAULT-01",
       "REMOTE-01"
     ],
@@ -83,6 +87,7 @@
     ],
     "partial_ids": [
       "L1-04",
+      "L2-01",
       "L2-03",
       "L2-04",
       "L3-04",
@@ -93,7 +98,9 @@
       "L5-04",
       "L6-01",
       "L6-02",
+      "L6-03",
       "L6-04",
+      "L7-01",
       "L7-02",
       "L7-03",
       "L7-04"
@@ -113,7 +120,19 @@
       "stage": "served policy probe at e39ff0a",
       "result": "FAIL: one transient 503 in the ordinary workflow; native checkpoint false",
       "private_sha256": "0d79596536c64c69d28883b69c889940c69403f35371859ad98f2e3de55ca455",
-      "disposition": "retained; retry passed"
+      "disposition": "retained; retry passed",
+      "cleanup_errors": [],
+      "cleanup_remaining": {
+        "438c6f1508c24935a74cf78560902649": {
+          "container": [],
+          "network": []
+        },
+        "779031e785e94da7a80a2b09a3127d6c": {
+          "container": [],
+          "network": []
+        }
+      },
+      "cleanup_status": "complete"
     }
   ],
   "limits": [

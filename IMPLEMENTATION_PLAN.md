@@ -3556,18 +3556,18 @@ Independent review is recorded separately after the final pushed head.
 
 ## Post-Package-6 remediation — component 6: layer card facts and clause matrix — 22 November 2026
 
-**Status:** partial implementation/evidence; browser modes PASS at `e39ff0a`;
+**Status:** partial implementation/evidence; browser modes PASS at `df95d60`;
 three clauses remain **not claimed** and fifteen partial; independent review
 requested at the final pushed head. Merge is authorized after independent
 PASS only if the reviewer accepts the bounded limitation. V1 acceptance and
 the frozen cohort remain INCOMPLETE.
 
 Branch `feature/complete-layer-proof-cards`, base `main` at `8166280`
-(post-PR-112 ledger). Source commit `e39ff0a`; the documentation/evidence
+(post-PR-112 ledger). Source commits `e39ff0a`, `df95d60`; the documentation/evidence
 commit is packaging-only. Coverage: PROOF-01–07, UI-RES-05, VAULT-01,
 REMOTE-01.
 
-`web/app.js` now renders a required-field checklist for each L1–L7 proof card:
+`web/app.js` now renders a label-level required-field checklist for each L1–L7 proof card (UI-RES-05 remains partial):
 session/data/event fields for Treasury, workload/destination/guard fields for
 Escape Barrier, resource/effect/actor/recovery/continuity for Pressure Shield,
 descriptor/confinement/lifecycle for Trap Chamber, eligibility/route/world for
@@ -3577,15 +3577,16 @@ provenance/event/time/mode/integrity for Silent Watchman. Missing values show
 proof record is unchanged.
 
 `docs/evidence/layer-clause-matrix.md` maps every L1–L7, VAULT-01 and
-REMOTE-01 clause to its named case/producer and status. Current state: 12
-verified, 15 partial, 3 not claimed. L2-02 (before/after allowed pair), L4-02
+REMOTE-01 clause to its named case/producer and status. Current state: 9
+verified, 18 partial, 3 not claimed. L2-02 (before/after allowed pair), L4-02
 (active denial versus absence) and L5-03 (expired/broken route) remain **not
 claimed**. Component 5 supplies L3-02/L3-03 through its paired native trial.
 
-**Verification.** Full suite at `e39ff0a`: **1,060 tests, 0 failures**. Served
-browser policy: PASS, 43 browser / 41 native / 9 events; model: PASS, 40 / 36
-/ 8, Chromium 156.0.8078.4. The new checks assert L1 and L4 required fields
-and the unknown label. The first policy probe failed the known transient 503
+**Verification.** Full suite at `df95d60`: **1,060 tests, 0 failures**. Served
+browser policy: PASS, 45 browser / 41 native / 9 events; model: PASS, 42 / 36
+/ 8, Chromium 156.0.8078.4. The new checks assert L1/L4 required fields, the L4
+observed-absence wording, L5 clause status, the L7 unknown verification
+reference and the unknown label. The first policy probe failed the known transient 503
 and is retained; the retry passed.
 
 **Limits.** This component does not close the unclaimed/partial clauses. The

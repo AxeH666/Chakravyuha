@@ -2748,19 +2748,19 @@ incomplete.
 
 ## Post-Package-6 remediation — component 6 layer card facts limits — 22 November 2026
 
-**Component result.** The served cards now show the v1.1 L*-04-style required
-field checklist for each layer. Missing fields display `Unknown / not
-supplied`; they are not fabricated. Both browser modes pass at `e39ff0a`
-(policy 43 browser / 41 native / 9 events; model 40 / 36 / 8), full suite
+**Component result.** The served cards now show a label-level required-field checklist for each layer; UI-RES-05 remains
+partial. Missing fields display `Unknown / not
+supplied`; they are not fabricated. Both browser modes pass at `df95d60`
+(policy 45 browser / 41 native / 9 events; model 42 / 36 / 8), full suite
 1,060 tests, 0 failures. One policy probe failed the known transient 503 and
 is retained.
 
 **Clause status.** The matrix in `docs/evidence/layer-clause-matrix.md` maps
-all 30 clauses: **12 verified, 15 partial, 3 not claimed**.
+all 30 clauses: **9 verified, 18 partial, 3 not claimed**.
 L2-02 (a measured allowed before/after pair), L4-02 (active policy denial
 versus observed absence) and L5-03 (expired or broken decoy route) remain
-**not claimed**. Fifteen other clauses remain partial where the named case
-has card fields or separate producer/test evidence but not the full clause.
+**not claimed**. Eighteen clauses remain partial where the named case has card fields or
+separate producer/test evidence but not the full clause.
 
 **Pinned record.** The seven-layer proof record is a pinned historical artifact
 and was not rewritten or rerun on this source. Its `not_claimed` clauses stay

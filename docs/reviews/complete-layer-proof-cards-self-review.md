@@ -3,7 +3,7 @@
 **Author:** implementation agent (self-review; not independent review).
 **Date:** 22 November 2026. **Branch:** `feature/complete-layer-proof-cards`.
 **Base:** `main` at `8166280`.
-**Source head reviewed:** `e39ff0a`. The documentation/evidence commit is
+**Source head reviewed:** `df95d60` (commits `e39ff0a`, `df95d60`). The documentation/evidence commit is
 packaging-only. Independent review is recorded separately.
 
 ## Scope
@@ -20,28 +20,29 @@ increment; it does not close the unclaimed clauses.
   route/world; scope/lifecycle/generation; provenance/event/time/mode/
   integrity). Missing values show `Unknown / not supplied`; they are not
   estimated. The pinned proof record is unchanged.
-- `chakravyuh/radar_probe.py`: asserts the L1 and L4 required-field checklists
-  and the unknown label in the served viewer.
+- `chakravyuh/radar_probe.py`: asserts the L1 and L4 required-field checklists,
+  the L4 observed-absence wording, the L5 clause status, the L7 unknown
+  verification reference and the unknown label in the served viewer.
 - `docs/evidence/layer-clause-matrix.md`: maps all 30 clauses to case/producer
-  and status; explicitly keeps L2-02, L4-02 and L5-03 not claimed and 15
+  and status; explicitly keeps L2-02, L4-02 and L5-03 not claimed and 18
   clauses partial.
 - Component 5's paired pressure trial supplies L3-02/L3-03 separately.
 
 ## Verification performed
 
-- Full suite at `e39ff0a`: **1,060 tests, zero failures**.
-- Served policy `review_only`: PASS, 43 browser / 41 native / 9 events,
+- Full suite at `df95d60`: **1,060 tests, zero failures**.
+- Served policy `review_only`: PASS, 45 browser / 41 native / 9 events,
   Chromium 156.0.8078.4, clean source, zero owned resources.
 - Served model `containment`: PASS, 40 browser / 36 native / 8 events, same
   browser, clean source, zero owned resources.
 - The first policy probe failed the known transient 503 (native checkpoint
   false); the failed report is retained; the retry passed.
-- The new card checks pass for L1 and L4 (`Required card fields`, `Session
-  alias`, `Runtime descriptor alias`, `Unknown / not supplied`).
+- The new card checks pass for L1, L4, L5 and L7, including the L4
+  observed-absence wording and the L7 unknown verification reference.
 
 ## Failed attempts retained
 
-1. Policy browser probe at `e39ff0a` hit one transient 503 in the ordinary
+1. The first policy browser probe at `e39ff0a` hit one transient 503 in the ordinary
    workflow and failed `native_checkpoint_all_checks_pass`. Retained; the retry
    passed. It is not counted as clean.
 2. No other failed component-6 attempt in this series.

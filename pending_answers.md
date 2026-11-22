@@ -935,10 +935,10 @@ remain open.
 VAULT-01, REMOTE-01). Branch `feature/complete-layer-proof-cards`, base
 `8166280`.
 
-**Result:** source `e39ff0a`; card checklists for L1–L7 show required fields
+**Result:** source `df95d60`; card checklists for L1–L7 show required fields
 and `Unknown / not supplied` for missing values; clause matrix maps 30 clauses
-(12 verified, 15 partial, 3 not claimed). Browser policy PASS 43/41/9 and model
-PASS 40/36/8; full suite 1,060 tests, zero failures. First policy probe hit the
+(9 verified, 18 partial, 3 not claimed). Browser policy PASS 45/41/9 and model
+PASS 42/36/8; full suite 1,060 tests, zero failures. First policy probe hit the
 known transient 503 and is retained.
 
 **Owner gate:** merge after independent review PASS, with the bounded
