@@ -1,0 +1,92 @@
+{
+  "candidate": "post-Package-6 remediation acceptance pack",
+  "case_counts": {
+    "component1_native_modes": 2,
+    "component2_browser_modes": 2,
+    "component2_served_cases": 9,
+    "component3_native_success_attempts": 1,
+    "component3_retained_package4_attempts": 15,
+    "component4_candidate_runs": 4,
+    "component5_paired_pressure_cases": 2,
+    "component6_browser_modes": 2,
+    "component6_clause_status": {
+      "not_claimed": 3,
+      "partial": 19,
+      "verified": 8
+    },
+    "component6_clauses": 30,
+    "package6_manifest_checks": 43
+  },
+  "decisions": [
+    {
+      "date": "2026-11-21",
+      "decision": "Owner authorized completing the remaining remediation merges after independent PASS at the exact pushed head; this does not convert any failed or untested gate into a pass."
+    },
+    {
+      "date": "2026-11-22",
+      "decision": "Component 6 accepted as a bounded partial increment: 8 verified / 19 partial / 3 not claimed. L2-02, L4-02 and L5-03 remain not claimed."
+    },
+    {
+      "date": "2026-11-22",
+      "decision": "The candidate envelope is not owner-frozen; the frozen cohort, recording and public release remain separate owner gates."
+    }
+  ],
+  "historical_reference": {
+    "artifacts": 11,
+    "attempts": 10,
+    "expectations": "docs/evidence/release-expectations.json",
+    "expectations_sha256": "d9364e5a0c5ee83a2f683c351b3aa6010a2d201c39fff6af9254299790e8ffb5",
+    "manifest": "docs/evidence/release-manifest.json",
+    "manifest_sha256": "5ce88c68106bbb13bc80a96e89be0fe8de51119cf8085279a5cd5df2112e226a",
+    "note": "The Package 6 manifest remains a separate historical acceptance pack. This candidate pack does not rewrite or re-sign it.",
+    "retained_failures": 21,
+    "source_commit": "ef91bda73519c652b34e68e20180356e64612734"
+  },
+  "limits": [
+    "This is a candidate pack, not the owner-frozen acceptance cohort. It does not add required repetitions or freeze thresholds.",
+    "Independent custody, a second trusted channel, standard-Linux qualification, G14/G16 and complete v1.0 acceptance remain NOT TESTED or open.",
+    "Component evidence is share-safe redacted summary material, not primary signed producer output; original private reports and ledgers remain ignored local files.",
+    "The recording is not produced; static recording inputs are bound for later ACC-10B work only.",
+    "The manifest public key is the existing Package 6 release key; independent custody of the private key is not established."
+  ],
+  "product": "CHAKRAVYUH",
+  "product_acceptance": "INCOMPLETE",
+  "recording_inputs": [
+    {
+      "id": "demo-desktop",
+      "kind": "runner_observation",
+      "path": "docs/evidence/pr26-demo-pack/desktop.png",
+      "sha256": "780d024b6c0cf5fe3ae84c59d72086e0a22470fdd6a44625ad30fc00f415de7c",
+      "source_revision": "01ece3bcc845d85dd1b8098034aeb956dae0f2ff"
+    },
+    {
+      "id": "demo-outcomes",
+      "kind": "runner_observation",
+      "path": "docs/evidence/pr26-demo-pack/outcomes.png",
+      "sha256": "e50473306829af01a5d1123427b838b7b18b7b5b7c67ea9c5250bd49faff1215",
+      "source_revision": "01ece3bcc845d85dd1b8098034aeb956dae0f2ff"
+    }
+  ],
+  "recording_status": {
+    "gate": "owner recording approval and a separate ACC-10B review",
+    "note": "The candidate pack binds the existing static recording inputs only; it does not claim a recording, video decode, captions, chronology or public release.",
+    "state": "NOT PRODUCED"
+  },
+  "runtime_drona": "OFFLINE_FIXTURE_ZERO_PROVIDER_CALLS",
+  "schema": "chakravyuh-candidate-evidence-summary-v1",
+  "tested_sources": {
+    "component1_containment_authority": "390410c5a6ca402eefe979a602ee67837887477b",
+    "component2_incident_integrity": "5916fe55b9dc3251f55baf8cdd589cbc2c3186ed",
+    "component3_attempt_ledger": "f44e2db60a414fb9b17fe7108affac2ef23b427d",
+    "component4_workflow_continuity": "88c04dcd17625e819c6a378ec4d363e07ab4628b",
+    "component5_pressure_paired": "fa7166d7b67976c35189cb245a597623b9a59a12",
+    "component6_layer_facts": "3e5f80a5468c9f9da80f3dd4b7932646c7dcfce0"
+  },
+  "trust_material": {
+    "checkpoint": "docs/evidence/pr03-checkpoint.json",
+    "checkpoint_sha256": "5379bca80774c2902db3bbcb7837ee8f492d66760f10b88289673067d9164c69",
+    "manifest_public_key": "docs/evidence/release-manifest.pub",
+    "manifest_public_key_sha256": "678d9bb50927e27c0ac18b92a302285a0cf27d0547ac6a19d424a3fa4e951b5b",
+    "package6_pins": "docs/audits/RELEASE_TRUST_PINS.md"
+  }
+}
