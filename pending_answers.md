@@ -944,3 +944,10 @@ known transient 503 and is retained.
 **Owner gate:** merge after independent review PASS, with the bounded
 limitation assessed. L2-02/L4-02/L5-03 remain not claimed; no frozen cohort,
 G14/G16, standard-Linux, custody, recording or release claim.
+
+**Component 6 merge (22 November 2026):** independent PASS at `1a48014`;
+PR #113 merged as `8b8fdb451cdbb2b3b1415071f26dede92ace9ed5`; branches
+deleted. Post-merge `main` at `8b8fdb4`: 51 targeted tests and **1,060
+full-suite tests, 0 failures**. The bounded 8 verified / 19 partial / 3 not
+claimed disposition is accepted; no clause closure or G14/G16/custody/
+standard-Linux/frozen cohort/recording/release claim.
