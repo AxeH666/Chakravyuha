@@ -3,7 +3,7 @@
 **Author:** implementation agent (self-review; not independent review).
 **Date:** 22 November 2026. **Branch:** `feature/complete-layer-proof-cards`.
 **Base:** `main` at `8166280`.
-**Source head reviewed:** `df95d60` (commits `e39ff0a`, `df95d60`). The documentation/evidence commit is
+**Source head reviewed:** `3e5f80a` (commits `e39ff0a`, `df95d60`, `3e5f80a`). The documentation/evidence commit is
 packaging-only. Independent review is recorded separately.
 
 ## Scope
@@ -24,13 +24,14 @@ increment; it does not close the unclaimed clauses.
   the L4 observed-absence wording, the L5 clause status, the L7 unknown
   verification reference and the unknown label in the served viewer.
 - `docs/evidence/layer-clause-matrix.md`: maps all 30 clauses to case/producer
-  and status; explicitly keeps L2-02, L4-02 and L5-03 not claimed and 18
+  and status; explicitly keeps L2-02, L4-02 and L5-03 not claimed and 19
   clauses partial.
-- Component 5's paired pressure trial supplies L3-02/L3-03 separately.
+- Component 5's paired pressure trial supplies L3-03 verified and L3-02
+  partial evidence separately.
 
 ## Verification performed
 
-- Full suite at `df95d60`: **1,060 tests, zero failures**.
+- Full suite at `3e5f80a`: **1,060 tests, zero failures**.
 - Served policy `review_only`: PASS, 45 browser / 41 native / 9 events,
   Chromium 156.0.8078.4, clean source, zero owned resources.
 - Served model `containment`: PASS, 42 browser / 36 native / 8 events, same
@@ -45,7 +46,9 @@ increment; it does not close the unclaimed clauses.
 1. The first policy browser probe at `e39ff0a` hit one transient 503 in the ordinary
    workflow and failed `native_checkpoint_all_checks_pass`. Retained; the retry
    passed. It is not counted as clean.
-2. No other failed component-6 attempt in this series.
+2. A later policy probe at `3e5f80a` also hit one transient 503; it is
+   retained and the retry passed.
+3. No other failed component-6 attempt in this series.
 
 ## Risks and limitations accepted
 
@@ -53,7 +56,7 @@ increment; it does not close the unclaimed clauses.
   source. The matrix uses its recorded observations plus component 5.
 - L2-02, L4-02 and L5-03 remain not claimed. A written scope decision or new
   native proof is required.
-- Eighteen clauses remain partial. Card fields and separate tests are visible,
+- Nineteen clauses remain partial. Card fields and separate tests are visible,
   but the full clause is not in the named case.
 - The proof index remains unsigned selection metadata. VAULT-01/REMOTE-01
   remain the existing separate cases; the v1.2 reusable-leaf disclosure is

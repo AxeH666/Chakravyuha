@@ -2750,16 +2750,16 @@ incomplete.
 
 **Component result.** The served cards now show a label-level required-field checklist for each layer; UI-RES-05 remains
 partial. Missing fields display `Unknown / not
-supplied`; they are not fabricated. Both browser modes pass at `df95d60`
+supplied`; they are not fabricated. Both browser modes pass at `3e5f80a`
 (policy 45 browser / 41 native / 9 events; model 42 / 36 / 8), full suite
 1,060 tests, 0 failures. One policy probe failed the known transient 503 and
 is retained.
 
 **Clause status.** The matrix in `docs/evidence/layer-clause-matrix.md` maps
-all 30 clauses: **9 verified, 18 partial, 3 not claimed**.
+all 30 clauses: **8 verified, 19 partial, 3 not claimed**.
 L2-02 (a measured allowed before/after pair), L4-02 (active policy denial
 versus observed absence) and L5-03 (expired or broken decoy route) remain
-**not claimed**. Eighteen clauses remain partial where the named case has card fields or
+**not claimed**. Nineteen clauses remain partial where the named case has card fields or
 separate producer/test evidence but not the full clause.
 
 **Pinned record.** The seven-layer proof record is a pinned historical artifact
