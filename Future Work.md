@@ -2481,6 +2481,17 @@ provenance path is bounded; the broader application-originated claim remains
 
 **Remaining work and prerequisites:** independent reviewer reproduction from a fresh checkout at the exact reviewed head; standard Linux validation; independent custody/backup destination (AUD-03, PRs03/09); video QA still defaults to an older raw report and the full recording has not been re-decoded under this package. Offline replay does not establish custody or fresh enforcement. **P0 closed for the stable demonstration package; production evidence operations remain open.**
 
+**Status at post-Package-6 component 7 (22 November 2026):** a second signed
+candidate pack at source `36b570c` now binds 20 candidate/historical artifacts,
+14 verification attempts, 15 retained candidate failures and the static
+recording inputs. Candidate verify PASS 52/52, Package 6 verify PASS 43/43, and
+a fresh detached worktree with no `.local` directory reproduced the candidate
+PASS. The Package 6 manifest remains unchanged. Independent fresh-checkout
+review at the exact candidate-pack head, independent custody, standard-Linux
+qualification, a produced recording and the owner-frozen cohort remain open.
+See `docs/evidence/candidate-acceptance-pack.md` and
+`docs/audits/CANDIDATE_TRUST_PINS.md`.
+
 **Demonstration impact:** **Reduced**; a stable package now has a source-bound recipe, but private originals and image rebuilds remain outside offline verification.
 
 **Production / full V1 impact:** **Yes for reliable evidence operations.**

@@ -951,3 +951,20 @@ deleted. Post-merge `main` at `8b8fdb4`: 51 targeted tests and **1,060
 full-suite tests, 0 failures**. The bounded 8 verified / 19 partial / 3 not
 claimed disposition is accepted; no clause closure or G14/G16/custody/
 standard-Linux/frozen cohort/recording/release claim.
+
+## 22 November 2026 — Post-Package-6 remediation component 7
+
+**Component:** candidate evidence and independent reproduction (AUD-10,
+EVID-01, QA-ATT-01, ACC-08/10A, recording-input recipe). Branch
+`feature/candidate-evidence-reproduction`, base `74b16f6`.
+
+**Result:** candidate source `36b570c`. A second signed
+`release-manifest-v1` pack binds 20 artifacts, 14 verification attempts and 15
+retained candidate failures. Candidate verify PASS 52/52; Package 6 verify PASS
+43/43; fresh detached worktree with no `.local` reproduced PASS; full suite
+1,079 tests, zero failures. The pack leaves the Package 6 manifest unchanged.
+
+**Owner gate:** merge after independent review PASS, with the candidate-only,
+custody, key-reuse, redacted-derivative and recording-not-produced limits
+assessed. The frozen cohort, G14/G16, standard-Linux, recording and release
+remain separate.
