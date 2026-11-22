@@ -2723,13 +2723,13 @@ recording and release remain separate and incomplete.
 ## Post-Package-6 remediation — component 5 Pressure Shield limits — 21 November 2026
 
 **Component result.** One native `--continuity-only` pressure trial at
-`86da935` paired the cgroup limits with the ordinary sampler: 68/68 and 67/67
-scheduled slots attempted, zero missed/failed, p95 81.39/76.13 ms, 8/7 actual
-execution overlaps, 30 s lead/tail. Native CPU throttling, PIDs denial, tmpfs
+`fa7166d` paired the cgroup limits with the ordinary sampler: 67/67 and 68/68
+scheduled slots attempted, zero missed/failed, p95 86.88/77.50 ms, 7/8 actual
+execution overlaps, measured 30 s lead/tail. Native CPU throttling, PIDs denial, tmpfs
 ENOSPC, cgroup OOM kill, memory/swap/CPU/PIDs settings, protected-database
-isolation, exact-record recovery and fresh restore all passed. 25/25 checks;
-both fixture projects report zero remaining; full suite 1,060 tests, 0
-failures.
+isolation, exact-record recovery and fresh restore all passed. 28/28 checks;
+both fixture projects report zero container/network remainders and cleanup
+failure forces FAIL; full suite 1,060 tests, 0 failures.
 
 **Limit-actor separation.** The sacrificial case samples user-b/customer_b
 while the trap decoy is the limited actor; the compromised case samples

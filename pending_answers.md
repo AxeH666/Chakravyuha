@@ -913,10 +913,11 @@ full-suite tests, 0 failures**. Envelope remains unfrozen; G14/G16 unchanged.
 **Component:** Pressure Shield paired native proof (REL-02, L3-01–04).
 Branch `feature/pressure-shield-paired-native`, base `60ed4a6`.
 
-**Result:** source `86da935`; native `--continuity-only` PASS 25/25, with
-68/67 scheduled slots, zero missed/failed, p95 81.39/76.13 ms, 8/7 execution
-overlaps, 30 s lead/tail, native cgroup effects, recovery and zero remaining
-resources. Full suite 1,060 tests, zero failures.
+**Result:** source `fa7166d`; native `--continuity-only` PASS 28/28, with
+67/68 scheduled slots, zero missed/failed, p95 86.88/77.50 ms, 7/8 execution
+overlaps, measured 30 s lead/tail, native cgroup effects, recovery and zero
+container/network remainders. Full suite 1,060 tests, zero failures; focused
+20 tests OK.
 
 **Owner gate:** merge after independent review PASS. The frozen cohort,
 G14/G16, standard-Linux, custody, recording and release remain separate. This
