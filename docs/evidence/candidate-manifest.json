@@ -1,5 +1,5 @@
 {
-  "signature": "7f814111b8711ffe8e1345d25729ebefc4b0fa3a07e2351e15be6cbc2530ed12f8a0c0e3f61ca72a0a39945778ef16d2c707b6a1ed274726d5c8f8f12f27c70c",
+  "signature": "48538aa479c2807dcab3e373224b5eee758020a40bb80e0eb68b32cac8d0b91d598e1bbfbc7111d22386d66cde8b564afc628612b2eebb4cbda950fe969ae104",
   "value": {
     "artifacts": [
       {
@@ -104,9 +104,9 @@
         "kind": "redacted_summary",
         "note": "Share-safe execution attempt inventory; private bytes remain in ignored local storage.",
         "path": "docs/evidence/candidate-attempt-inventory.json",
-        "sha256": "36ea77dd8967270474bff10666d5b574ae4d4dc459bc6144203b6169f1a2e61b",
+        "sha256": "01b1f1e3f1461413caed9b5cef028f8fd4bcc56ce0e7c50870b4af61aec53bac",
         "source": "redacted_derivative",
-        "source_revision": "36b570c012db44ae74f160cf9e368116cf2c4e4f"
+        "source_revision": "914f76d0981db9d6cd82cbe5ce1480c9c57a06cb"
       },
       {
         "id": "candidate-evidence-summary",
@@ -114,9 +114,9 @@
         "kind": "redacted_summary",
         "note": "Candidate sources, case counts, decisions, recording inputs and limits.",
         "path": "docs/evidence/candidate-evidence-summary.json",
-        "sha256": "5abd4a65f39e7386097442a79044733c7f8ea6b630229400ac9c9c1b07a41bd1",
+        "sha256": "deedda65cc907ebe2f38be86e6ef4d66a22e9938f5f4017f0815c6ea23a6c3bb",
         "source": "redacted_derivative",
-        "source_revision": "36b570c012db44ae74f160cf9e368116cf2c4e4f"
+        "source_revision": "914f76d0981db9d6cd82cbe5ce1480c9c57a06cb"
       },
       {
         "id": "layer-clause-matrix",
@@ -243,101 +243,101 @@
     ],
     "attempts": [
       {
-        "finished_ns": 1795326311074760579,
+        "finished_ns": 1795327507962966114,
         "id": "candidate-verify-positive",
         "note": "signed candidate, pinned historical keys/checkpoint, replay digest; expected PASS; observed PASS: no reasons",
-        "started_ns": 1795326311025509993,
+        "started_ns": 1795327507896806251,
         "status": "PASS"
       },
       {
-        "finished_ns": 1795326311095434089,
+        "finished_ns": 1795327507987794105,
         "id": "candidate-missing-artifact",
         "note": "artifact removed while still required; expected rejection (required artifact missing); observed FAILED: required artifact missing; expected artifacts mismatch",
-        "started_ns": 1795326311074769828,
+        "started_ns": 1795327507962976636,
         "status": "PASS"
       },
       {
-        "finished_ns": 1795326311115867754,
+        "finished_ns": 1795327508012101280,
         "id": "candidate-modified-artifact",
         "note": "artifact SHA-256 changed after signing; expected rejection (artifact hash mismatch); observed FAILED: artifact hash mismatch: exhibition-layers",
-        "started_ns": 1795326311095447744,
+        "started_ns": 1795327507987808017,
         "status": "PASS"
       },
       {
-        "finished_ns": 1795326311136281150,
+        "finished_ns": 1795327508038951230,
         "id": "candidate-substituted-identity",
         "note": "signed artifact run identity changed; expected rejection (signed identity mismatch); observed FAILED: signed identity mismatch: exhibition-layers",
-        "started_ns": 1795326311115878512,
+        "started_ns": 1795327508012115784,
         "status": "PASS"
       },
       {
-        "finished_ns": 1795326311137946920,
+        "finished_ns": 1795327508040927121,
         "id": "candidate-incompatible-schema",
         "note": "unsupported manifest schema; expected rejection (unsupported manifest schema); observed FAILED: unsupported manifest schema",
-        "started_ns": 1795326311136292660,
+        "started_ns": 1795327508038964109,
         "status": "PASS"
       },
       {
-        "finished_ns": 1795326311158071255,
+        "finished_ns": 1795327508065465929,
         "id": "candidate-replay-rollback",
         "note": "replay digest replaced with another value; expected rejection (replay result digest mismatch); observed FAILED: replay result digest mismatch (possible rollback)",
-        "started_ns": 1795326311137955001,
+        "started_ns": 1795327508041036226,
         "status": "PASS"
       },
       {
-        "finished_ns": 1795326311175545313,
+        "finished_ns": 1795327508088742986,
         "id": "candidate-missing-pin",
         "note": "trusted pin for a signed artifact removed; expected rejection (trusted pin missing or mismatched); observed FAILED: trusted pin missing or mismatched: exhibition-layers",
-        "started_ns": 1795326311158082303,
+        "started_ns": 1795327508065479376,
         "status": "PASS"
       },
       {
-        "finished_ns": 1795326311196688652,
+        "finished_ns": 1795327508112746927,
         "id": "candidate-omitted-attempt",
         "note": "verification attempt removed while required; expected rejection (required retained attempt missing); observed FAILED: required retained attempt missing; chronology mismatch; expected attempts mismatch",
-        "started_ns": 1795326311175555556,
+        "started_ns": 1795327508088755500,
         "status": "PASS"
       },
       {
-        "finished_ns": 1795326311197397378,
+        "finished_ns": 1795327508112993546,
         "id": "candidate-corrupt-bytes",
         "note": "manifest is not valid JSON; expected rejection (invalid JSON document); observed FAILED: invalid JSON document",
-        "started_ns": 1795326311196699352,
+        "started_ns": 1795327508112758104,
         "status": "PASS"
       },
       {
-        "finished_ns": 1795326311217178768,
+        "finished_ns": 1795327508140061174,
         "id": "candidate-duplicate-artifact",
         "note": "duplicate artifact id; expected rejection (duplicate artifact id); observed FAILED: duplicate artifact id; duplicate artifact path; expected artifacts mismatch",
-        "started_ns": 1795326311197404448,
+        "started_ns": 1795327508113000589,
         "status": "PASS"
       },
       {
-        "finished_ns": 1795326311239253715,
+        "finished_ns": 1795327508170990184,
         "id": "candidate-tampered-configuration",
         "note": "contract hash changed after signing; expected rejection (configuration file hash mismatch); observed FAILED: configuration file hash mismatch",
-        "started_ns": 1795326311217187761,
+        "started_ns": 1795327508140072578,
         "status": "PASS"
       },
       {
-        "finished_ns": 1795326311258791314,
+        "finished_ns": 1795327508203134039,
         "id": "candidate-rolled-back-source",
         "note": "source commit/tree pair does not match; expected rejection (source binding mismatch); observed FAILED: source binding mismatch",
-        "started_ns": 1795326311239262282,
+        "started_ns": 1795327508171003035,
         "status": "PASS"
       },
       {
-        "finished_ns": 1795326311271239493,
+        "finished_ns": 1795327508222835069,
         "id": "candidate-dirty-source",
         "note": "recorded source marked dirty; expected rejection (source binding mismatch); observed FAILED: source binding mismatch",
-        "started_ns": 1795326311258799782,
+        "started_ns": 1795327508203144723,
         "status": "PASS"
       },
       {
-        "finished_ns": 1795326311287012782,
+        "finished_ns": 1795327508254843713,
         "id": "candidate-omitted-expectation",
         "note": "external expectation set omits an artifact; expected rejection (expected artifacts mismatch); observed FAILED: expected artifacts mismatch",
-        "started_ns": 1795326311271247525,
+        "started_ns": 1795327508222846814,
         "status": "PASS"
       }
     ],
@@ -427,7 +427,7 @@
       "case_counts": {
         "component1_native_modes": 2,
         "component2_browser_modes": 2,
-        "component2_served_cases": 9,
+        "component2_recorded_events": 9,
         "component3_native_success_attempts": 1,
         "component3_retained_package4_attempts": 15,
         "component4_candidate_runs": 4,
@@ -439,7 +439,11 @@
           "verified": 8
         },
         "component6_clauses": 30,
-        "package6_manifest_checks": 43
+        "package6_manifest_checks": 43,
+        "retained_failures_breakdown": {
+          "candidate_stage": 11,
+          "historical_package2_cohorts": 4
+        }
       },
       "package6_reference": {
         "artifacts": 11,
@@ -616,9 +620,9 @@
     "schema": "release-manifest-v1",
     "source": {
       "branch": "HEAD",
-      "commit": "36b570c012db44ae74f160cf9e368116cf2c4e4f",
+      "commit": "914f76d0981db9d6cd82cbe5ce1480c9c57a06cb",
       "dirty": false,
-      "tree": "fcc593e6f6630c5ba292006df42d2921dfc7fb55"
+      "tree": "226601cefbe659ac43a823fa6379b46ffdd2ac18"
     }
   }
 }

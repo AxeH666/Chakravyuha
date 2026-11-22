@@ -15,12 +15,12 @@ rewrite, re-sign or replace the historical Package 6 manifest.
 | Item | Value |
 |---|---|
 | Candidate manifest | `docs/evidence/candidate-manifest.json` |
-| SHA-256 | `cd34ae958779fc6a0d7a183529b08da3d124de5dccd5ed2ed44a74a173ca1f49` |
+| SHA-256 | `2540ed69fa278c4354a9d4375155be5c8c421934de196ec4684ef2f241070fb3` |
 | Candidate expectations | `docs/evidence/candidate-expectations.json` |
 | SHA-256 | `0b6619095e2b84e411184b86201f2b0be0d1eb08b7fb00390c6c5789951c0b3b` |
 | Machine pin record | `docs/evidence/candidate-pins.json` |
-| Source commit | `36b570c012db44ae74f160cf9e368116cf2c4e4f` |
-| Source tree | `fcc593e6f6630c5ba292006df42d2921dfc7fb55` |
+| Source commit | `914f76d0981db9d6cd82cbe5ce1480c9c57a06cb` |
+| Source tree | `226601cefbe659ac43a823fa6379b46ffdd2ac18` |
 | Recorded source dirty | `false` |
 | Artifacts / verification attempts / retained failures | 20 / 14 / 15 (11 candidate-stage, 4 historical Package 2 cohorts) |
 

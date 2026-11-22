@@ -18,15 +18,15 @@
     }
   },
   "candidate_expectations_sha256": "0b6619095e2b84e411184b86201f2b0be0d1eb08b7fb00390c6c5789951c0b3b",
-  "candidate_manifest_sha256": "cd34ae958779fc6a0d7a183529b08da3d124de5dccd5ed2ed44a74a173ca1f49",
+  "candidate_manifest_sha256": "2540ed69fa278c4354a9d4375155be5c8c421934de196ec4684ef2f241070fb3",
   "manifest_public_key": "docs/evidence/release-manifest.pub",
   "manifest_public_key_sha256": "678d9bb50927e27c0ac18b92a302285a0cf27d0547ac6a19d424a3fa4e951b5b",
   "note": "A pin shipped only inside this bundle is not proof of origin; cross-check it with the reviewed record or another trusted channel.",
   "schema": "candidate-pins-v1",
   "source": {
     "branch": "HEAD",
-    "commit": "36b570c012db44ae74f160cf9e368116cf2c4e4f",
+    "commit": "914f76d0981db9d6cd82cbe5ce1480c9c57a06cb",
     "dirty": false,
-    "tree": "fcc593e6f6630c5ba292006df42d2921dfc7fb55"
+    "tree": "226601cefbe659ac43a823fa6379b46ffdd2ac18"
   }
 }
