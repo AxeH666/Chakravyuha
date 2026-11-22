@@ -251,6 +251,11 @@ class Probe:
                    and type(summary.get('attempted')) is int
                    and summary['attempted'] >= 60)
         self.check(name + '_no_unexpected_failures', summary.get('failed') == 0)
+        self.check(name + '_measured_lead_and_tail',
+                   type(summary.get('lead_ns')) is int
+                   and summary['lead_ns'] >= 30_000_000_000
+                   and type(summary.get('tail_ns')) is int
+                   and summary['tail_ns'] >= 30_000_000_000)
         self.check(name + '_overlapped_native_limit',
                    type(summary.get('execution_overlap_requests')) is int
                    and summary['execution_overlap_requests'] >= 1)
@@ -282,6 +287,7 @@ class Probe:
         else:
             thread=threading.Thread(target=benign);thread.start()
             action_started = time.monotonic_ns()
+        summary = None
         try:
             cpu=self.worker(cid,'cpu')['result']
             self.check('cpu_native_throttling_counter_increased',values(cpu['after']['cpu.stat'])['nr_throttled']>values(cpu['before']['cpu.stat'])['nr_throttled'])
@@ -298,10 +304,11 @@ class Probe:
         finally:
             action_finished = time.monotonic_ns()
             if thread is not None: stop.set();thread.join(5)
-        if sampler is not None:
-            summary = self.continuity_summary(sampler, action_started,
-                                              action_finished, cid)
-            self.report['resource_continuity'] = summary
+            if sampler is not None:
+                summary = self.continuity_summary(sampler, action_started,
+                                                  action_finished, cid)
+                self.report['resource_continuity'] = summary
+        if sampler is not None and summary is not None:
             self.continuity_checks('resource_continuity', summary)
             self.check('legitimate_sibling_survives_all_sacrificial_resource_pressure',
                        summary['failed'] == 0 and summary['attempted'] >= 60)
@@ -334,6 +341,7 @@ class Probe:
         else:
             thread=threading.Thread(target=benign);thread.start()
             action_started = time.monotonic_ns()
+        summary = None
         try:
             cpu=self.worker(cid,'cpu')['result'];pids=self.worker(cid,'pids')['result'];tmpfs=self.worker(cid,'tmpfs')['result']
             memory_before=self.worker(cid,'inspect')['result'];oom=self.worker(cid,'oom',allow_failure=True);memory_after=self.worker(cid,'inspect')['result']
@@ -349,10 +357,11 @@ class Probe:
         finally:
             action_finished = time.monotonic_ns()
             if thread is not None: stop.set();thread.join(5)
-        if sampler is not None:
-            summary = self.continuity_summary(sampler, action_started,
-                                              action_finished, cid)
-            self.report['compromised_workload_continuity'] = summary
+            if sampler is not None:
+                summary = self.continuity_summary(sampler, action_started,
+                                                  action_finished, cid)
+                self.report['compromised_workload_continuity'] = summary
+        if sampler is not None and summary is not None:
             self.continuity_checks('compromised_workload_continuity', summary)
             self.check('legitimate_other_service_survives_actual_compromised_business_pressure',
                        summary['failed'] == 0 and summary['attempted'] >= 60)
@@ -550,12 +559,31 @@ class Probe:
                 try:
                     trap_lab.stop(self.manifest,'decoy',self.trap['id']);trap_lab.remove(self.manifest,'decoy',self.trap['id'])
                 except Exception as error:self.report['trap_cleanup_error']=type(error).__name__
-            clean=[]
+            clean=[];cleanup_errors=[]
             for m in (self.restored,self.manifest):
                 if m:
-                    business_lab.stop(m)
-                    clean.append({'project':m['project'],'remaining':runtime.run('docker','ps','-aq','--filter','label=io.chakravyuh.instance='+m['instance']).split()})
+                    try:
+                        business_lab.stop(m)
+                    except Exception as error:
+                        cleanup_errors.append(type(error).__name__)
+                    try:
+                        remaining={kind:runtime.run('docker',kind,'ls',
+                            '-aq' if kind=='container' else '-q','--filter',
+                            'label=io.chakravyuh.instance='+m['instance']).split()
+                            for kind in ('container','network')}
+                    except Exception as error:
+                        cleanup_errors.append(type(error).__name__)
+                        remaining={'container':None,'network':None}
+                    clean.append({'project':m['project'],'remaining':remaining})
             self.report['cleanup']=clean
+            self.report['cleanup_errors']=cleanup_errors
+            cleaned=(not cleanup_errors and not any(
+                value for row in clean for values in row['remaining'].values()
+                for value in (values or [])))
+            self.report['checks']['owned_projects_cleaned']=cleaned
+            if not cleaned:
+                self.report['component_result']='FAIL'
+                self.report['error_type']=self.report.get('error_type') or 'CleanupUncertain'
         return self.report
 
 
