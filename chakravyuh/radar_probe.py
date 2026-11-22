@@ -48,7 +48,10 @@ def run(trigger='model', analysis_fixture='containment'):
     errors_log=(directory/'server.err').open('w')
     proof_path=runtime.ROOT/'docs/evidence/seven-layer-proof-tour.json'
     proof_record=json.loads(proof_path.read_text()) if proof_path.is_file() else None
-    proof_sha256=digest(proof_record) if proof_record is not None else None
+    # The expected identity comes from the reviewed historical proof, not the
+    # file being tested. Substitution must fail the browser qualification.
+    proof_sha256=('43374ba92ae06a9e06fd4b37e521b279ea3714494e35538d22abe3161cfcebad'
+                  if proof_record is not None else None)
     command=[str(runtime.ROOT/'.venv/bin/python'),'-m','chakravyuh.radar_demo',
         '--trigger',trigger,'--analysis-fixture',analysis_fixture]
     if proof_sha256 is not None:

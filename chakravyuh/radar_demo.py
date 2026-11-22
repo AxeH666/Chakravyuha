@@ -140,6 +140,10 @@ def main():
         if (not isinstance(proof_record,dict)
                 or proof_record.get('component')!='seven-layer-proof-tour'):
             parser.error('proof record is not a seven-layer proof tour')
+        try:
+            digest(proof_record)
+        except (TypeError, ValueError, RecursionError):
+            parser.error('proof record is not valid canonical JSON')
     directory=runtime.ROOT/'.local'/('radar-'+uuid.uuid4().hex[:12]);directory.mkdir(mode=0o700)
     if args.replay:
         journal=RadarJournal.replay(args.replay,args.public_key,args.checkpoint)
