@@ -1,8 +1,8 @@
 # Layer clause matrix — post-Package-6 component 6
 
 **Source of case facts:** the seven-layer proof record
-`docs/evidence/seven-layer-proof-tour.json` (historical signed/pinned record,
-not rewritten) and the component-5 paired pressure evidence
+`docs/evidence/seven-layer-proof-tour.json` (historical pinned, unsigned
+operator-selected record; not rewritten) and the component-5 paired pressure evidence
 `docs/evidence/pressure-shield-paired-native.json`.
 **Card-fact source:** the served viewer's required-field checklist in
 `web/app.js`; missing values display as `Unknown / not supplied`.
@@ -15,12 +15,12 @@ into a pass. Full v1.0 and the frozen demonstration cohort remain incomplete.
 | L1-02 | L1-TREASURY-001 | verified | Planted-token reuse denied; event kind and runner-relayed attribution. |
 | L1-03 | L1-TREASURY-001 | verified | Decoy 403 and real 200 at the protected boundary. |
 | L1-04 | L1-TREASURY-001 card | partial | Session alias, data class and event ID are now explicit card fields but are not supplied by the pinned record; they display unknown. |
-| L2-01 | L2-ESCAPE-001 / `exhibition.layer2_escape` | verified | Forbidden connection denied with native reject-counter delta and allowed DNS. |
+| L2-01 | L2-ESCAPE-001 / `exhibition.layer2_escape` | partial | Forbidden connection denied and allowed DNS observed; the native reject-counter delta is in the private producer path, not the redacted case fields. |
 | L2-02 | L2-ESCAPE-001 | **not claimed** | Only one allowed observation after the probe; no measured before/after pair in this case. |
 | L2-03 | L2-ESCAPE-001 / registry test | partial | Guard/workload identity is observed; substitute-identity refusal remains a registry test, not this layer observation. |
 | L2-04 | L2-ESCAPE-001 card | partial | Required permitted/blocked/destination fields are explicit; missing aliases display unknown. Workload stop is separate. |
 | L3-01 | L3-PRESSURE-001 / `exhibition.layer3_pressure` | verified | Container memory limit and native OOM effect. |
-| L3-02 | component-5 paired trial / `pressure_probe` | verified | Ordinary workflow survived 67/67 and 68/68 scheduled slots during the native pressure cases with 30 s lead/tail. |
+| L3-02 | component-5 paired trial / `pressure_probe` | verified | Ordinary workflow survived 67/67 and 68/68 scheduled slots during the native pressure cases with 30 s lead/tail, and recovery checks passed; one trial, not the frozen cohort. |
 | L3-03 | component-5 paired trial | verified | Every scheduled slot and native limit effect retained; zero missed/failed. |
 | L3-04 | L3-PRESSURE-001 card + component-5 record | partial | Card fields are explicit; limited resource/actor/recovery are separate evidence and are not all in the pinned case. |
 | L4-01 | L4-TRAP-001 / `exhibition.layer4_trap` | verified | Start/stop lifecycle on the exact owned instance. |
@@ -33,9 +33,9 @@ into a pass. Full v1.0 and the frozen demonstration cohort remain incomplete.
 | L5-04 | L5-MIRRORS-001 card | partial | Eligibility/route/world fields are explicit; missing values display unknown. |
 | L6-01 | L6-GATES-001 / `exhibition.layer6_gates` | partial | In-scope success and renewed-family success observed; expired/wrong-scope denials are not in this case. |
 | L6-02 | L6-GATES-001 | partial | Renewal observed; old-session denial is not separately mapped. |
-| L6-03 | L6-GATES-001 | verified | Revoked-family denial, native registry state and zero closed operations. |
+| L6-03 | L6-GATES-001 | partial | Revoked-family denial, native registry state and zero closed operations; the unaffected legitimate-workflow half is not in this case. |
 | L6-04 | L6-GATES-001 card | partial | Tested scope/lifecycle/generation fields are explicit; missing values display unknown. |
-| L7-01 | L7-WATCHMAN-001 / `exhibition.layer7_watchman` | verified | Allowed and denied native audit rows with correlation. |
+| L7-01 | L7-WATCHMAN-001 / `exhibition.layer7_watchman` | partial | Allowed and denied native audit rows with correlation; the signed producer/domain/sequence/link/pin half is covered by recorder tests, not this case. |
 | L7-02 | recorder tests | partial | Wrong-pin/modified/missing-link refusals are recorder tests, not this layer case. |
 | L7-03 | recorder tests | partial | Missing/delayed/inconsistent observations are not mapped to this case. |
 | L7-04 | L7-WATCHMAN-001 card | partial | Provenance/event/time/mode/integrity fields are explicit; missing values display unknown. |
@@ -44,11 +44,23 @@ into a pass. Full v1.0 and the frozen demonstration cohort remain incomplete.
 
 ## Unclaimed and partial clauses
 
-L2-02, L4-02 and L5-03 remain **not claimed**. L1-04, L2-03/L2-04,
-L3-04, L4-03/L4-04, L5-01/L5-02/L5-04, L6-01/L6-02/L6-04 and
-L7-02/L7-03/L7-04 remain **partial** where the card fields or separate
+L2-02, L4-02 and L5-03 remain **not claimed**. L1-04, L2-01, L2-03/L2-04,
+L3-04, L4-03/L4-04, L5-01/L5-02/L5-04, L6-01/L6-02/L6-03/L6-04 and
+L7-01/L7-02/L7-03/L7-04 remain **partial** where the card fields or separate
 producer exist but the full clause does not. These are retained as explicit
 gaps in `Future Work.md` and are not displayed as verified.
+
+## Partial evidence references
+
+`partial` means a separate producer, test or card field exists but the full
+named clause is not asserted by the case. Exact partial references include
+`tests/test_escape_registry.py` (L2-03 substitute identity),
+`tests/test_trap_registry.py` (L4-03 lifecycle/stale identity),
+`tests/test_router.py` (L5-02 ineligible route), `tests/test_evidence.py`
+(L7-02/L7-03 recorder pin/link/missing evidence) and the component-5
+`docs/evidence/pressure-shield-paired-native.json` (L3 supplement). The
+case-local `not_claimed` list remains visible; the clause-status line on each
+card carries the matrix status.
 
 ## Claim boundary
 
