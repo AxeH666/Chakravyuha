@@ -17,7 +17,8 @@ from datetime import datetime
 from pathlib import Path
 
 import psycopg
-from chakravyuh import artifact_lab, backup_lab, business_lab, evidence_lab, pressure_lab as lab
+from chakravyuh import (artifact_lab, backup_lab, business_lab, evidence_lab,
+                        pressure_lab as lab, sampling)
 from chakravyuh import resource_lab, runtime, session_lab, trap_lab
 from chakravyuh.authorization import PATHS, request, tls_context
 from chakravyuh.evidence import canonical
@@ -35,8 +36,10 @@ def values(text):
 
 
 class Probe:
-    def __init__(self, samples=0, recovery=True):
+    def __init__(self, samples=0, recovery=True, continuity=False,
+                 continuity_only=False):
         self.samples, self.recovery = samples, recovery
+        self.continuity, self.continuity_only = continuity, continuity_only
         self.manifest=None;self.trap=None;self.restored=None
         self.project='chakravyuh-pressure-'+uuid.uuid4().hex[:8]
         self.report={'component':'pressure-shield','component_result':'FAIL','project':self.project,
@@ -214,6 +217,52 @@ class Probe:
         self.check('all_180_revoked_retries_denied_without_budget_authority',len(denials)==180 and all(row['status']==403 for row in denials))
         self.check('fresh_family_of_same_principal_survives_revoked_retry_flood',len(benign)==20 and all(row['status']==200 and row['exact'] for row in benign))
 
+    def continuity_sampler(self, subject, target, workflow):
+        def call():
+            try:
+                status, value, _ = self.call(subject, target)
+                return status, value.get('record') == self.oracle[target]
+            except Exception:
+                return None, False
+        return sampling.Sampler(workflow, call).start()
+
+    def continuity_summary(self, sampler, action_started, action_finished, actor):
+        sampler.wait_until(action_finished + 30_000_000_000)
+        sampler.stop()
+        summary = sampling.stats(
+            sampler.records,
+            action=(action_started, action_finished),
+            execution=(action_started, action_finished),
+            window=(sampler.started_ns, sampler.stopped_ns),
+            interval_ns=sampler.interval_ns)
+        summary.update(workflow=sampler.workflow,
+                       interval_ns=sampler.interval_ns,
+                       lead_target_ns=30_000_000_000,
+                       tail_target_ns=30_000_000_000,
+                       min_requests=60, max_p95_ns=1_000_000_000,
+                       limit_actor=actor)
+        return summary
+
+    def continuity_checks(self, name, summary):
+        self.check(name + '_accounted_every_slot',
+                   summary.get('accounting_ok') is True
+                   and summary.get('accounting_complete') is True
+                   and summary.get('missed') == 0
+                   and type(summary.get('attempted')) is int
+                   and summary['attempted'] >= 60)
+        self.check(name + '_no_unexpected_failures', summary.get('failed') == 0)
+        self.check(name + '_measured_lead_and_tail',
+                   type(summary.get('lead_ns')) is int
+                   and summary['lead_ns'] >= 30_000_000_000
+                   and type(summary.get('tail_ns')) is int
+                   and summary['tail_ns'] >= 30_000_000_000)
+        self.check(name + '_overlapped_native_limit',
+                   type(summary.get('execution_overlap_requests')) is int
+                   and summary['execution_overlap_requests'] >= 1)
+        self.check(name + '_p95_within_envelope',
+                   type(summary.get('p95_ns')) is int
+                   and summary['p95_ns'] <= 1_000_000_000)
+
     def resources(self):
         self.phase('native_cgroups_with_benign_work')
         self.trap=trap_lab.create(self.manifest,'decoy');cid=self.trap['container_id']
@@ -228,7 +277,17 @@ class Probe:
                     rows.append({'status':status,'exact':value.get('record')==self.oracle['customer_b'],'elapsed_ms':ms,'correlation':value.get('evidence_correlation_id')})
                 except Exception as error:rows.append({'error_type':type(error).__name__})
                 stop.wait(.1)
-        thread=threading.Thread(target=benign);thread.start()
+        sampler = (self.continuity_sampler(
+            'user-b', 'customer_b', 'pressure-resource-customer-b')
+                   if self.continuity else None)
+        thread = None
+        if sampler is not None:
+            sampler.wait_until(sampler.started_ns + 30_000_000_000)
+            action_started = time.monotonic_ns()
+        else:
+            thread=threading.Thread(target=benign);thread.start()
+            action_started = time.monotonic_ns()
+        summary = None
         try:
             cpu=self.worker(cid,'cpu')['result']
             self.check('cpu_native_throttling_counter_increased',values(cpu['after']['cpu.stat'])['nr_throttled']>values(cpu['before']['cpu.stat'])['nr_throttled'])
@@ -242,8 +301,19 @@ class Probe:
             self.check('actual_cgroup_OOM_kills_bounded_allocation',oom['exit']!=0 and values(after['memory.events'])['oom_kill']>values(before['memory.events'])['oom_kill'])
             self.check('native_memory_swap_cpu_and_pids_limits',after['memory.max']==str(128*1024*1024) and after['memory.swap.max']=='0' and after['pids.max']=='32' and after['cpu.max']=='50000 100000')
             self.report['resources']={'cpu':cpu,'pids':pids,'tmpfs':tmpfs,'oom':{'before':before,'exec':oom,'after':after},'container_state':runtime.ensure_owned(self.manifest,cid)['State']}
-        finally:stop.set();thread.join(5)
-        self.check('legitimate_sibling_survives_all_sacrificial_resource_pressure',len(rows)>=5 and all(r.get('status')==200 and r.get('exact') for r in rows))
+        finally:
+            action_finished = time.monotonic_ns()
+            if thread is not None: stop.set();thread.join(5)
+            if sampler is not None:
+                summary = self.continuity_summary(sampler, action_started,
+                                                  action_finished, cid)
+                self.report['resource_continuity'] = summary
+        if sampler is not None and summary is not None:
+            self.continuity_checks('resource_continuity', summary)
+            self.check('legitimate_sibling_survives_all_sacrificial_resource_pressure',
+                       summary['failed'] == 0 and summary['attempted'] >= 60)
+        else:
+            self.check('legitimate_sibling_survives_all_sacrificial_resource_pressure',len(rows)>=5 and all(r.get('status')==200 and r.get('exact') for r in rows))
         trap_lab.stop(self.manifest,'decoy',self.trap['id']);trap_lab.remove(self.manifest,'decoy',self.trap['id']);self.trap=None
 
     def compromised_workload_pressure(self):
@@ -261,7 +331,17 @@ class Probe:
                     rows.append({'status':status,'exact':value.get('record')==self.oracle['billing_a'],'elapsed_ms':ms,'correlation':value.get('evidence_correlation_id')})
                 except Exception as error:rows.append({'error_type':type(error).__name__})
                 stop.wait(.1)
-        thread=threading.Thread(target=benign);thread.start()
+        sampler = (self.continuity_sampler(
+            'service-b', 'billing_a', 'pressure-compromised-billing-a')
+                   if self.continuity else None)
+        thread = None
+        if sampler is not None:
+            sampler.wait_until(sampler.started_ns + 30_000_000_000)
+            action_started = time.monotonic_ns()
+        else:
+            thread=threading.Thread(target=benign);thread.start()
+            action_started = time.monotonic_ns()
+        summary = None
         try:
             cpu=self.worker(cid,'cpu')['result'];pids=self.worker(cid,'pids')['result'];tmpfs=self.worker(cid,'tmpfs')['result']
             memory_before=self.worker(cid,'inspect')['result'];oom=self.worker(cid,'oom',allow_failure=True);memory_after=self.worker(cid,'inspect')['result']
@@ -274,8 +354,19 @@ class Probe:
             self.report['compromised_workload_pressure']={'container_id':cid,'cpu':cpu,'pids':pids,'tmpfs':tmpfs,
                 'memory_before':memory_before,'oom':oom,'memory_after':memory_after,'database_memory_before':before,'database_memory_after':after,
                 'container_state':runtime.ensure_owned(self.manifest,cid)['State']}
-        finally:stop.set();thread.join(5)
-        self.check('legitimate_other_service_survives_actual_compromised_business_pressure',len(rows)>=5 and all(r.get('status')==200 and r.get('exact') for r in rows))
+        finally:
+            action_finished = time.monotonic_ns()
+            if thread is not None: stop.set();thread.join(5)
+            if sampler is not None:
+                summary = self.continuity_summary(sampler, action_started,
+                                                  action_finished, cid)
+                self.report['compromised_workload_continuity'] = summary
+        if sampler is not None and summary is not None:
+            self.continuity_checks('compromised_workload_continuity', summary)
+            self.check('legitimate_other_service_survives_actual_compromised_business_pressure',
+                       summary['failed'] == 0 and summary['attempted'] >= 60)
+        else:
+            self.check('legitimate_other_service_survives_actual_compromised_business_pressure',len(rows)>=5 and all(r.get('status')==200 and r.get('exact') for r in rows))
         self.login('user-a')
         status,value,_=self.call('user-a','customer_a')
         self.check('same_business_container_recovers_with_exact_record_after_child_OOM',runtime.ensure_owned(self.manifest,cid)['State']['Running'] and status==200 and value.get('record')==self.oracle['customer_a'])
@@ -435,12 +526,15 @@ class Probe:
             self.baseline=json.loads((self.state/'baseline-records.json').read_text())
             self.contexts={name:tls_context(self.state/'pki',name) for name in ('client','service-a','service-b')}
             backup_lab.prepare(self.manifest);artifact_lab.seed(self.manifest);self.report['phase']='start';lab.start(self.manifest)
-            self.business();self.cancellation();self.revoked_quota_immunity();self.transport();self.resources();self.compromised_workload_pressure();self.speed()
-            self.latency_profile()
-            if self.samples:
-                from chakravyuh.resource_benchmark import benchmark
-                benchmark(self,self.samples)
-            self.evidence()
+            if self.continuity_only:
+                self.resources();self.compromised_workload_pressure()
+            else:
+                self.business();self.cancellation();self.revoked_quota_immunity();self.transport();self.resources();self.compromised_workload_pressure();self.speed()
+                self.latency_profile()
+                if self.samples:
+                    from chakravyuh.resource_benchmark import benchmark
+                    benchmark(self,self.samples)
+                self.evidence()
             if self.recovery:self.restore()
             self.check('sources_unchanged_during_run',inputs()==self.report['source_inputs'])
             self.report['component_result']='PASS'
@@ -465,17 +559,40 @@ class Probe:
                 try:
                     trap_lab.stop(self.manifest,'decoy',self.trap['id']);trap_lab.remove(self.manifest,'decoy',self.trap['id'])
                 except Exception as error:self.report['trap_cleanup_error']=type(error).__name__
-            clean=[]
+            clean=[];cleanup_errors=[]
             for m in (self.restored,self.manifest):
                 if m:
-                    business_lab.stop(m)
-                    clean.append({'project':m['project'],'remaining':runtime.run('docker','ps','-aq','--filter','label=io.chakravyuh.instance='+m['instance']).split()})
+                    try:
+                        business_lab.stop(m)
+                    except Exception as error:
+                        cleanup_errors.append(type(error).__name__)
+                    try:
+                        remaining={kind:runtime.run('docker',kind,'ls',
+                            '-aq' if kind=='container' else '-q','--filter',
+                            'label=io.chakravyuh.instance='+m['instance']).split()
+                            for kind in ('container','network')}
+                    except Exception as error:
+                        cleanup_errors.append(type(error).__name__)
+                        remaining={'container':None,'network':None}
+                    clean.append({'project':m['project'],'remaining':remaining})
             self.report['cleanup']=clean
+            self.report['cleanup_errors']=cleanup_errors
+            cleaned=(not cleanup_errors and not any(
+                value for row in clean for values in row['remaining'].values()
+                for value in (values or [])))
+            self.report['checks']['owned_projects_cleaned']=cleaned
+            if not cleaned:
+                self.report['component_result']='FAIL'
+                self.report['error_type']=self.report.get('error_type') or 'CleanupUncertain'
         return self.report
 
 
 if __name__=='__main__':
     import argparse
     parser=argparse.ArgumentParser();parser.add_argument('--samples',type=int,default=0);parser.add_argument('--no-recovery',action='store_true')
-    args=parser.parse_args();result=Probe(args.samples,not args.no_recovery).run();print(json.dumps(result,indent=2))
+    parser.add_argument('--continuity',action='store_true',help='pair the ordinary-workflow sampler with the native pressure limits')
+    parser.add_argument('--continuity-only',action='store_true',help='run only the paired pressure/sampler cases')
+    args=parser.parse_args();result=Probe(args.samples,not args.no_recovery,
+        continuity=args.continuity or args.continuity_only,
+        continuity_only=args.continuity_only).run();print(json.dumps(result,indent=2))
     raise SystemExit(0 if result['component_result']=='PASS' else 1)

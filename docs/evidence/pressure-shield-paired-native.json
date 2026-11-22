@@ -1,0 +1,154 @@
+{
+  "schema": "chakravyuh-post-package-6-component-5-evidence-v1",
+  "component": "Pressure Shield paired native proof",
+  "issue_ids": [
+    "REL-02",
+    "L3-01",
+    "L3-02",
+    "L3-03",
+    "L3-04"
+  ],
+  "base_main": "60ed4a6d07a1b03b04d55affa8144107903e67ee",
+  "tested_source": "fa7166d",
+  "source_commits": [
+    "86da935",
+    "fa7166d"
+  ],
+  "source_dirty": false,
+  "product_acceptance": "INCOMPLETE",
+  "runtime_drona": "OFFLINE_FIXTURE_ZERO_PROVIDER_CALLS",
+  "test_results": {
+    "full_suite": {
+      "tests": 1060,
+      "failures": 0,
+      "command": ".venv/bin/python -m unittest discover -s tests -v"
+    },
+    "pressure_focused": {
+      "tests": 20,
+      "failures": 0,
+      "modules": [
+        "tests.test_pressure",
+        "tests.test_pressure_failure_evidence",
+        "tests.test_sampling"
+      ]
+    }
+  },
+  "native_trial": {
+    "command": ".venv/bin/python -m chakravyuh.pressure_probe --continuity-only",
+    "project": "chakravyuh-pressure-fd4e2773",
+    "component_result": "PASS",
+    "checks": 28,
+    "literal_true_checks": 28,
+    "cleanup": [
+      {
+        "project": "chakravyuh-pressure-fd4e2773-fresh",
+        "remaining": {
+          "container": [],
+          "network": []
+        }
+      },
+      {
+        "project": "chakravyuh-pressure-fd4e2773",
+        "remaining": {
+          "container": [],
+          "network": []
+        }
+      }
+    ],
+    "native_effects": {
+      "cpu_throttled_counter": true,
+      "pids_denial_and_children_exited": true,
+      "tmpfs_ENOSPC_and_cleanup": true,
+      "cgroup_OOM_kill": true,
+      "memory_swap_cpu_pids_limits": true,
+      "protected_database_no_sibling_OOM": true,
+      "same_business_container_recovers_exact_record": true,
+      "fresh_restore_preserves_pressure_and_network": true,
+      "fresh_restore_exact_record": true,
+      "restored_old_token_denied_source_token_valid": true
+    },
+    "private_report_sha256": "06b63f970011c7fa862f4c407232da5d302ec061de1489d3dc3773a097c6a84f",
+    "check_names": [
+      "actual_bounded_tmpfs_ENOSPC_and_cleanup",
+      "actual_cgroup_OOM_kills_bounded_allocation",
+      "actual_pids_denial_and_counter_then_children_exit",
+      "compromised_business_allocation_really_OOM_killed",
+      "compromised_business_cpu_is_natively_throttled",
+      "compromised_business_process_count_enforced",
+      "compromised_business_temporary_storage_enforced",
+      "compromised_workload_continuity_accounted_every_slot",
+      "compromised_workload_continuity_measured_lead_and_tail",
+      "compromised_workload_continuity_no_unexpected_failures",
+      "compromised_workload_continuity_overlapped_native_limit",
+      "compromised_workload_continuity_p95_within_envelope",
+      "cpu_native_throttling_counter_increased",
+      "fresh_pressure_restore_exact_record",
+      "fresh_restore_preserves_required_pressure_and_network",
+      "legitimate_other_service_survives_actual_compromised_business_pressure",
+      "legitimate_sibling_survives_all_sacrificial_resource_pressure",
+      "native_memory_swap_cpu_and_pids_limits",
+      "owned_projects_cleaned",
+      "protected_database_has_no_sibling_OOM_from_app_pressure",
+      "resource_continuity_accounted_every_slot",
+      "resource_continuity_measured_lead_and_tail",
+      "resource_continuity_no_unexpected_failures",
+      "resource_continuity_overlapped_native_limit",
+      "resource_continuity_p95_within_envelope",
+      "restored_old_token_denied_while_source_same_token_valid",
+      "same_business_container_recovers_with_exact_record_after_child_OOM",
+      "sources_unchanged_during_run"
+    ]
+  },
+  "paired_continuity": [
+    {
+      "case": "sacrificial_resource_pressure",
+      "workflow": "pressure-resource-customer-b",
+      "limit_actor": "trap-decoy container edefce909f6f663e780c34ba09169f30d6b9724717817c5803a6745f5fdc5b80",
+      "attempted": 67,
+      "missed": 0,
+      "failed": 0,
+      "p95_ns": 86877064,
+      "execution_overlap_requests": 7,
+      "overlap_requests": 7,
+      "lead_ns": 30000060035,
+      "tail_ns": 30000664564,
+      "accounting_ok": true,
+      "accounting_complete": true,
+      "checks_all_true": [
+        "resource_continuity_accounted_every_slot",
+        "resource_continuity_no_unexpected_failures",
+        "resource_continuity_overlapped_native_limit",
+        "resource_continuity_p95_within_envelope",
+        "legitimate_sibling_survives_all_sacrificial_resource_pressure"
+      ]
+    },
+    {
+      "case": "compromised_business_pressure",
+      "workflow": "pressure-compromised-billing-a",
+      "limit_actor": "business-a container 4d3079e3101ba29ee9f85340c83405d69cabeef70a78acc64a9039cb7fd9b549",
+      "attempted": 68,
+      "missed": 0,
+      "failed": 0,
+      "p95_ns": 77498204,
+      "execution_overlap_requests": 8,
+      "overlap_requests": 8,
+      "lead_ns": 30000161360,
+      "tail_ns": 30000275835,
+      "accounting_ok": true,
+      "accounting_complete": true,
+      "checks_all_true": [
+        "compromised_workload_continuity_accounted_every_slot",
+        "compromised_workload_continuity_no_unexpected_failures",
+        "compromised_workload_continuity_overlapped_native_limit",
+        "compromised_workload_continuity_p95_within_envelope",
+        "legitimate_other_service_survives_actual_compromised_business_pressure"
+      ]
+    }
+  ],
+  "limits": [
+    "One paired native trial on one WSL2/Docker Desktop host; not the owner-frozen acceptance cohort.",
+    "The sacrificial case samples user-b/customer_b while the trap decoy is limited; the compromised case samples service-b/billing_a while business-a is limited. The limit actor is recorded separately and is not the sampled workflow.",
+    "The sampler uses the proposed 1 request/s, 30 s lead/tail, >=60 attempts, p95 <=1 s; it does not claim G14/G16 or a frozen capacity envelope.",
+    "Runtime DRONA remained offline. Standard-Linux qualification, independent custody, frozen acceptance, recording and release remain separate and NOT TESTED."
+  ]
+}
