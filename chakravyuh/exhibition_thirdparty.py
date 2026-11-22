@@ -40,7 +40,7 @@ from pathlib import Path
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
-from chakravyuh import (business_lab, contain_first, escape_lab,
+from chakravyuh import (authorization, business_lab, contain_first, escape_lab,
                         exhibition as exhibition_lib, exhibition_live,
                         guarded_target, resource_lab, runtime, sampling,
                         session_lab, thirdparty_lab, threat_radar, world_lab)
@@ -153,8 +153,10 @@ def _expected_customer(state):
 def _sibling_call(manifest, credential, expected):
     """Verify the seeded response and elapsed deadline without exporting the record."""
     started = time.monotonic_ns()
-    status, body, _ = business_lab.call(manifest, "GET", "/customers/a",
-                                        identity="client", token=credential["token"], timeout=2)
+    context = authorization.tls_context(Path(manifest["state_dir"]) / "pki", "client")
+    status, body, _ = authorization.request(
+        context, "localhost", "GET", "/customers/a", port=manifest["ports"]["edge"],
+        headers={"Authorization": "Bearer " + credential["token"]}, strict_json=False, timeout=2)
     elapsed = time.monotonic_ns() - started
     exact = isinstance(body, dict) and body.get("record") == expected
     on_time = elapsed <= 2_000_000_000

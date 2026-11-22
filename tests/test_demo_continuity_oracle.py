@@ -18,8 +18,9 @@ class ContinuityOracleTests(unittest.TestCase):
             (expected, 2_000_000_001, False),
         ):
             with self.subTest(record=record, elapsed=elapsed):
-                with patch.object(runner.business_lab, "call", return_value=(200, {"record": record}, {})) as call:
-                    with patch.object(runner.time, "monotonic_ns", side_effect=(0, elapsed)):
-                        result = runner._sibling_call({}, {"token": "fixture"}, expected)
+                with patch.object(runner.authorization, "request", return_value=(200, {"record": record}, {})) as call:
+                    with patch.object(runner.authorization, "tls_context"), patch.object(
+                            runner.time, "monotonic_ns", side_effect=(0, elapsed)):
+                        result = runner._sibling_call({"ports": {"edge": 8443}, "state_dir": "fixture"}, {"token": "fixture"}, expected)
                 self.assertIs(result["record"], ok)
                 self.assertEqual(call.call_args.kwargs["timeout"], 2)

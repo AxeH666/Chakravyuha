@@ -154,12 +154,12 @@ def stop(manifest):
     compose(manifest, "down", "--timeout", "3")
 
 
-def call(manifest, method, path, *, listener="edge", identity="client", token=None, headers=None, body=None, context=None, timeout=4):
+def call(manifest, method, path, *, listener="edge", identity="client", token=None, headers=None, body=None, context=None):
     outgoing = dict(headers or {})
     if token:
         outgoing["Authorization"] = "Bearer " + token
     return request(context or tls_context(Path(manifest["state_dir"]) / "pki", identity), "localhost", method, path,
-                   port=manifest["ports"][listener], headers=outgoing, body=body, strict_json=False, timeout=timeout)
+                   port=manifest["ports"][listener], headers=outgoing, body=body, strict_json=False, timeout=4)
 
 
 def main():
