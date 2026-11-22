@@ -294,14 +294,16 @@ def main(argv=None):
     fixed["artifacts_required"] = [item["id"] for item in fixed["artifacts"]]
 
     placeholder = [{"id": "candidate", "status": "PASS",
-                    "started_ns": 1, "finished_ns": 2}]
+                    "started_ns": 1, "finished_ns": 2},
+                   {"id": "candidate-2", "status": "PASS",
+                    "started_ns": 3, "finished_ns": 4}]
     candidate = manifest.build_manifest(
         ROOT, key,
         artifacts=fixed["artifacts"],
         artifacts_required=fixed["artifacts_required"],
         attempts=placeholder,
-        attempts_required=["candidate"],
-        chronology=["candidate"],
+        attempts_required=["candidate", "candidate-2"],
+        chronology=["candidate", "candidate-2"],
         retained_failures=fixed["retained_failures"],
         recipe=fixed["recipe"],
         pins=fixed["pins"],
@@ -316,7 +318,7 @@ def main(argv=None):
     write_json(candidate_path, candidate)
     expected = {
         "artifacts": fixed["artifacts_required"],
-        "attempts": ["candidate"],
+        "attempts": ["candidate", "candidate-2"],
         "retained_failures": [item["id"] for item in fixed["retained_failures"]],
     }
     attempts = []
@@ -433,7 +435,7 @@ def main(argv=None):
         "external expectation set omits an artifact",
         lambda: verify(candidate_path, expected_value={
             "artifacts": fixed["artifacts_required"][:-1],
-            "attempts": ["candidate"],
+            "attempts": ["candidate", "candidate-2"],
             "retained_failures": [item["id"] for item in fixed["retained_failures"]],
         }),
         "expected artifacts mismatch")
