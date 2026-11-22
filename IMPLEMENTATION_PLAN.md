@@ -3557,7 +3557,7 @@ Independent review is recorded separately after the final pushed head.
 ## Post-Package-6 remediation — component 6: layer card facts and clause matrix — 22 November 2026
 
 **Status:** partial implementation/evidence; browser modes PASS at `df95d60`;
-three clauses remain **not claimed** and fifteen partial; independent review
+three clauses remain **not claimed** and eighteen partial; independent review
 requested at the final pushed head. Merge is authorized after independent
 PASS only if the reviewer accepts the bounded limitation. V1 acceptance and
 the frozen cohort remain INCOMPLETE.

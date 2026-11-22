@@ -138,9 +138,8 @@
   "limits": [
     "The pinned seven-layer proof record is not rewritten; the new card checklist reads its existing observed/not_claimed fields and labels missing values unknown.",
     "L2-02 (before/after allowed pair), L4-02 (active denial versus absence) and L5-03 (expired/broken route) remain NOT CLAIMED. A written scope decision or new native proof is required before any narrower claim.",
-    "Fifteen clauses remain partial where separate producer/test evidence or card fields exist but the full clause is not in the named case.",
-    "The seven-layer producers were not rerun on this source; the proof record remains the historical pinned record. The browser probes ran at e39ff0a with clean native source.",
-    "The proof index remains unsigned selection metadata. VAULT-01 and REMOTE-01 remain the existing separate signed/native cases; the v1.2 reusable-leaf disclosure is retained.",
+    "Eighteen clauses remain partial where separate producer/test evidence or card fields exist but the full clause is not in the named case.",
+    "The seven-layer producers were not rerun on this source; the proof record remains the historical pinned record. The browser probes ran at df95d60 with clean native source.",
     "G14/G16, standard-Linux, independent custody, frozen acceptance, recording and release remain separate and incomplete."
   ]
 }

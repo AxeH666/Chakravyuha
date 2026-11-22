@@ -33,7 +33,7 @@ increment; it does not close the unclaimed clauses.
 - Full suite at `df95d60`: **1,060 tests, zero failures**.
 - Served policy `review_only`: PASS, 45 browser / 41 native / 9 events,
   Chromium 156.0.8078.4, clean source, zero owned resources.
-- Served model `containment`: PASS, 40 browser / 36 native / 8 events, same
+- Served model `containment`: PASS, 42 browser / 36 native / 8 events, same
   browser, clean source, zero owned resources.
 - The first policy probe failed the known transient 503 (native checkpoint
   false); the failed report is retained; the retry passed.
@@ -53,7 +53,7 @@ increment; it does not close the unclaimed clauses.
   source. The matrix uses its recorded observations plus component 5.
 - L2-02, L4-02 and L5-03 remain not claimed. A written scope decision or new
   native proof is required.
-- Fifteen clauses remain partial. Card fields and separate tests are visible,
+- Eighteen clauses remain partial. Card fields and separate tests are visible,
   but the full clause is not in the named case.
 - The proof index remains unsigned selection metadata. VAULT-01/REMOTE-01
   remain the existing separate cases; the v1.2 reusable-leaf disclosure is
