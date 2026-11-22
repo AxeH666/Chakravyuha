@@ -3,7 +3,7 @@
   "case_counts": {
     "component1_native_modes": 2,
     "component2_browser_modes": 2,
-    "component2_served_cases": 9,
+    "component2_recorded_events": 9,
     "component3_native_success_attempts": 1,
     "component3_retained_package4_attempts": 15,
     "component4_candidate_runs": 4,
@@ -15,7 +15,11 @@
       "verified": 8
     },
     "component6_clauses": 30,
-    "package6_manifest_checks": 43
+    "package6_manifest_checks": 43,
+    "retained_failures_breakdown": {
+      "candidate_stage": 11,
+      "historical_package2_cohorts": 4
+    }
   },
   "decisions": [
     {
@@ -47,7 +51,8 @@
     "Independent custody, a second trusted channel, standard-Linux qualification, G14/G16 and complete v1.0 acceptance remain NOT TESTED or open.",
     "Component evidence is share-safe redacted summary material, not primary signed producer output; original private reports and ledgers remain ignored local files.",
     "The recording is not produced; static recording inputs are bound for later ACC-10B work only.",
-    "The manifest public key is the existing Package 6 release key; independent custody of the private key is not established."
+    "The manifest public key is the existing Package 6 release key; independent custody of the private key is not established.",
+    "Component evidence may retain owner-local absolute paths; it is not a fully host-path-redacted public artifact."
   ],
   "product": "CHAKRAVYUH",
   "product_acceptance": "INCOMPLETE",
@@ -74,6 +79,7 @@
   },
   "runtime_drona": "OFFLINE_FIXTURE_ZERO_PROVIDER_CALLS",
   "schema": "chakravyuh-candidate-evidence-summary-v1",
+  "share_safe_note": "Component evidence is redacted of credentials and secrets but may retain owner-local absolute paths used as provenance; treat it as share-safe only within the approved review context.",
   "tested_sources": {
     "component1_containment_authority": "390410c5a6ca402eefe979a602ee67837887477b",
     "component2_incident_integrity": "5916fe55b9dc3251f55baf8cdd589cbc2c3186ed",

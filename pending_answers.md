@@ -960,7 +960,7 @@ EVID-01, QA-ATT-01, ACC-08/10A, recording-input recipe). Branch
 
 **Result:** candidate source `36b570c`. A second signed
 `release-manifest-v1` pack binds 20 artifacts, 14 verification attempts and 15
-retained candidate failures. Candidate verify PASS 52/52; Package 6 verify PASS
+retained failures (11 candidate-stage, 4 historical Package 2 cohorts). Candidate verify PASS 52/52; Package 6 verify PASS
 43/43; fresh detached worktree with no `.local` reproduced PASS; full suite
 1,079 tests, zero failures. The pack leaves the Package 6 manifest unchanged.
 

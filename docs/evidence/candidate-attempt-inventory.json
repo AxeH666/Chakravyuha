@@ -149,14 +149,53 @@
   "counts": {
     "candidate_attempts": 12,
     "candidate_failed_attempts": 0,
+    "non_execution_failures": 4,
+    "prior_source_attempts": 2,
+    "retained_candidate_stage_failures": 11,
     "retained_failures": 15,
-    "retained_historical_attempts": 15
+    "retained_historical_attempts": 15,
+    "retained_historical_package2_cohorts": 4
   },
   "limits": [
     "This inventory records the remediation candidate, not every historical development attempt in the repository.",
     "Private report and ledger bytes remain in ignored local storage; only their SHA-256 receipts are share-safe.",
     "Pre-remediation retained failures remain in the Package 6 manifest and its expectation set.",
-    "Runtime DRONA remained offline; no provider call is claimed or required."
+    "Runtime DRONA remained offline; no provider call is claimed or required.",
+    "Non-execution failures are recorded separately and are not counted as candidate execution attempts."
+  ],
+  "non_execution_failures": [
+    {
+      "component": 3,
+      "disposition": "retained; corrected; full suite then passed",
+      "evidence": "IMPLEMENTATION_PLAN.md and docs/reviews/fixture-attempt-ledger-self-review.md",
+      "id": "C3-FULL-SUITE-PIN-FAILURE",
+      "result": "FAIL: committed release-manifest pin mismatch; historical file restored byte-for-byte and the mapping moved to a separate file",
+      "stage": "full-suite run after the retained-attempt map was written into the pinned chakraview-real-state.json"
+    },
+    {
+      "component": 7,
+      "disposition": "retained; builder run from a clean detached worktree with the ignored key path",
+      "evidence": "docs/reviews/candidate-evidence-reproduction-self-review.md",
+      "id": "C7-BUILD-DIRTY-SOURCE",
+      "result": "REFUSED: untracked owner drafts made the source tree report dirty; no pack produced",
+      "stage": "candidate-pack builder in the main checkout"
+    },
+    {
+      "component": 7,
+      "disposition": "retained; two placeholder attempts used and the build rerun",
+      "evidence": "docs/reviews/candidate-evidence-reproduction-self-review.md",
+      "id": "C7-ACTIVATION-ONE-ATTEMPT",
+      "result": "FAILED fixture setup: only one attempt existed, so removal produced 'attempts missing' rather than the required-attempt reason; no pack produced",
+      "stage": "candidate activation omitted-attempt negative"
+    },
+    {
+      "component": 7,
+      "disposition": "retained; argv separated; focused test passed",
+      "evidence": "docs/reviews/candidate-evidence-reproduction-self-review.md",
+      "id": "C7-FRESH-TEST-ARGV",
+      "result": "FAILED: --pin and its value were passed as one argv string; verifier exited with argparse usage error",
+      "stage": "fresh-worktree test"
+    }
   ],
   "prior_source_attempts": [
     {

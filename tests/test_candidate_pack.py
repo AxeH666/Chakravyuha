@@ -80,6 +80,11 @@ class CommittedCandidatePackTests(unittest.TestCase):
         self.assertEqual(value["pins"], self.pins)
         self.assertEqual(value["source"],
                          self.pins_record["source"])
+        record = (ROOT / "docs/audits/CANDIDATE_TRUST_PINS.md").read_text()
+        for digest in (self.pins_record["candidate_manifest_sha256"],
+                       self.pins_record["candidate_expectations_sha256"],
+                       self.pins_record["manifest_public_key_sha256"]):
+            self.assertIn(digest, record)
 
     def test_expected_sets_match_manifest(self):
         value = read(PACK)["value"]

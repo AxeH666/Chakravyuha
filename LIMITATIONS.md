@@ -2783,8 +2783,8 @@ failures**; `tests.test_candidate_pack` 19 tests OK. A fresh detached worktree
 with no `.local` directory reproduced the candidate PASS.
 
 **Coverage bound.** The pack records 12 final remediation candidate attempts,
-15 retained failures and 15 retained PR4 historical attempts. It is not a
-claim that every historical development attempt in the repository is listed;
+15 retained failures (11 candidate-stage, 4 historical Package 2
+cohorts) and 15 retained PR4 historical attempts. It is not a claim that every historical development attempt in the repository is listed;
 pre-remediation attempts remain bound by the Package 6 manifest and its
 retained-failure set.
 

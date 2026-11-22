@@ -2483,7 +2483,8 @@ provenance path is bounded; the broader application-originated claim remains
 
 **Status at post-Package-6 component 7 (22 November 2026):** a second signed
 candidate pack at source `36b570c` now binds 20 candidate/historical artifacts,
-14 verification attempts, 15 retained candidate failures and the static
+14 verification attempts, 15 retained failures (11 candidate-stage, 4
+historical Package 2 cohorts) and the static
 recording inputs. Candidate verify PASS 52/52, Package 6 verify PASS 43/43, and
 a fresh detached worktree with no `.local` directory reproduced the candidate
 PASS. The Package 6 manifest remains unchanged. Independent fresh-checkout

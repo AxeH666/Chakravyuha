@@ -20,7 +20,7 @@ historical Package 6 manifest unchanged and verifies that manifest separately.
 | Source tree | `fcc593e6f6630c5ba292006df42d2921dfc7fb55` |
 | Artifacts | 20 |
 | Verification attempts | 14 |
-| Retained candidate failures | 15 |
+| Retained failures | 15 (11 candidate-stage, 4 historical Package 2 cohorts) |
 | Retained historical PR4 attempts | 15 (`PR4-ATT-01..15`) |
 | Product acceptance | `INCOMPLETE` |
 | Custody | not established |
@@ -44,7 +44,8 @@ The component evidence covers:
 ## Case counts
 
 - Component 1: 2 native modes (policy, model).
-- Component 2: 2 browser modes, 9 served incidents/cases.
+- Component 2: 2 browser modes; 17 policy and 4 model served cases; 9 and 8
+  recorded events.
 - Component 3: 1 native success attempt; 15 retained Package 4 browser attempts.
 - Component 4: 4 candidate runs (2 policy, 2 model), 80–82 scheduled slots each.
 - Component 5: 2 paired native pressure cases (67/68 slots, 7/8 overlaps).

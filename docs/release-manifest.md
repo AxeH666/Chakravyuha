@@ -149,7 +149,8 @@ remote head and the manifest commit separately.
 
 `docs/evidence/candidate-manifest.json` is a second signed
 `release-manifest-v1` evidence set for the remediation candidate. It binds 20
-artifacts, 14 verification attempts and 15 retained candidate failures to
+artifacts, 14 verification attempts and 15 retained failures (11
+candidate-stage, 4 historical) to
 source `36b570c`, and verifies the five historical signed artifacts with the
 same key/checkpoint pins. It does **not** rewrite or replace the Package 6
 manifest, which is bound and verified separately.

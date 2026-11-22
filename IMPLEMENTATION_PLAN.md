@@ -3614,7 +3614,8 @@ recording-input recipe.
 
 `docs/evidence/candidate-manifest.json` is a second signed
 `release-manifest-v1` evidence set. It binds 20 artifacts, 14 re-signed
-verification attempts and 15 retained candidate failures to source
+verification attempts and 15 retained failures (11 candidate-stage, 4
+historical Package 2 cohorts) to source
 `36b570c`/tree `fcc593e`. The artifacts include the five historical signed
 Package 6 artifacts with pins/checkpoint, the two static recording inputs, the
 Package 6 manifest/expectations/pins, all six component evidence records, the
@@ -3622,8 +3623,9 @@ attempt inventory, the clause matrix and the candidate summary. The Package 6
 manifest is bound and verified separately; it was not rewritten or re-signed.
 
 `candidate-attempt-inventory.json` records 12 final remediation candidate
-attempts, 15 retained failures, 15 retained PR4 historical attempts and prior
-source observations. `candidate-evidence-summary.json` records tested sources,
+attempts, 15 retained failures (11 candidate-stage plus 4 historical Package 2
+cohorts), 15 retained PR4 historical attempts, prior source observations and
+four non-execution failures. `candidate-evidence-summary.json` records tested sources,
 case counts (including 8 verified / 19 partial / 3 not-claimed clauses),
 decisions, recording inputs/status and limits. `docs/audits/CANDIDATE_TRUST_PINS.md`
 carries the manifest/expectations hashes, public-key fingerprint and five

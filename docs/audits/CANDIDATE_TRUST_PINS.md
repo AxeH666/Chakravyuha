@@ -22,7 +22,7 @@ rewrite, re-sign or replace the historical Package 6 manifest.
 | Source commit | `36b570c012db44ae74f160cf9e368116cf2c4e4f` |
 | Source tree | `fcc593e6f6630c5ba292006df42d2921dfc7fb55` |
 | Recorded source dirty | `false` |
-| Artifacts / verification attempts / retained failures | 20 / 14 / 15 |
+| Artifacts / verification attempts / retained failures | 20 / 14 / 15 (11 candidate-stage, 4 historical Package 2 cohorts) |
 
 ## Manifest signing key
 
