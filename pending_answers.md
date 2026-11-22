@@ -928,3 +928,19 @@ PR #112 merged as `ed5fbd05409dfede1a82ee6d7e44e2f8f0f2fe83`; branches
 deleted. Post-merge `main` at `ed5fbd0`: 20 focused pressure/sampling tests
 OK. The paired trial remains one host/one trial; frozen cohort and G14/G16
 remain open.
+
+## 22 November 2026 — Post-Package-6 remediation component 6
+
+**Component:** complete layer proofs and card facts (PROOF-01–07, UI-RES-05,
+VAULT-01, REMOTE-01). Branch `feature/complete-layer-proof-cards`, base
+`8166280`.
+
+**Result:** source `e39ff0a`; card checklists for L1–L7 show required fields
+and `Unknown / not supplied` for missing values; clause matrix maps 30 clauses
+(12 verified, 15 partial, 3 not claimed). Browser policy PASS 43/41/9 and model
+PASS 40/36/8; full suite 1,060 tests, zero failures. First policy probe hit the
+known transient 503 and is retained.
+
+**Owner gate:** merge after independent review PASS, with the bounded
+limitation assessed. L2-02/L4-02/L5-03 remain not claimed; no frozen cohort,
+G14/G16, standard-Linux, custody, recording or release claim.

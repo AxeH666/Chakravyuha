@@ -1,0 +1,127 @@
+{
+  "schema": "chakravyuh-post-package-6-component-6-evidence-v1",
+  "component": "complete layer proofs and card facts (partial increment)",
+  "issue_ids": [
+    "PROOF-01",
+    "PROOF-02",
+    "PROOF-03",
+    "PROOF-04",
+    "PROOF-05",
+    "PROOF-06",
+    "PROOF-07",
+    "UI-RES-05",
+    "VAULT-01",
+    "REMOTE-01"
+  ],
+  "base_main": "8166280",
+  "tested_source": "e39ff0a8e90b829f47824349412fb6d8d5704182",
+  "source_commits": [
+    "e39ff0a"
+  ],
+  "source_dirty": false,
+  "product_acceptance": "INCOMPLETE",
+  "runtime_drona": "OFFLINE_FIXTURE_ZERO_PROVIDER_CALLS",
+  "test_results": {
+    "full_suite": {
+      "tests": 1060,
+      "failures": 0,
+      "command": ".venv/bin/python -m unittest discover -s tests -v"
+    }
+  },
+  "browser_probes": [
+    {
+      "mode": "policy",
+      "fixture": "review_only",
+      "result": "PASS",
+      "native_checks": 41,
+      "browser_checks": 43,
+      "events": 9,
+      "browser": "Chromium 156.0.8078.4",
+      "private_sha256": "d91dd386781fa35b746cfeed9cf7ae9aa99c04bae1468827e6e15d152e84572d"
+    },
+    {
+      "mode": "model",
+      "fixture": "containment",
+      "result": "PASS",
+      "native_checks": 36,
+      "browser_checks": 40,
+      "events": 8,
+      "browser": "Chromium 156.0.8078.4",
+      "private_sha256": "3b979263cdcf4e825c602b9bc081d57c3c0bced442953e992dab4cc3e28a0449"
+    }
+  ],
+  "card_facts": {
+    "required_fields_rendered": "L1-L7 cards render the v1.1 L*-04-style required field checklist",
+    "missing_value_label": "Unknown / not supplied",
+    "producer_and_verification": "producer from case, verification from packaged status",
+    "not_claimed_visible": true,
+    "pinned_proof_record_rewritten": false
+  },
+  "clause_matrix": {
+    "path": "docs/evidence/layer-clause-matrix.md",
+    "verified": 12,
+    "partial": 15,
+    "not_claimed": 3,
+    "verified_ids": [
+      "L1-01",
+      "L1-02",
+      "L1-03",
+      "L2-01",
+      "L3-01",
+      "L3-02",
+      "L3-03",
+      "L4-01",
+      "L6-03",
+      "L7-01",
+      "VAULT-01",
+      "REMOTE-01"
+    ],
+    "not_claimed_ids": [
+      "L2-02",
+      "L4-02",
+      "L5-03"
+    ],
+    "partial_ids": [
+      "L1-04",
+      "L2-03",
+      "L2-04",
+      "L3-04",
+      "L4-03",
+      "L4-04",
+      "L5-01",
+      "L5-02",
+      "L5-04",
+      "L6-01",
+      "L6-02",
+      "L6-04",
+      "L7-02",
+      "L7-03",
+      "L7-04"
+    ]
+  },
+  "pressure_supplement": {
+    "path": "docs/evidence/pressure-shield-paired-native.json",
+    "closes": [
+      "L3-02",
+      "L3-03"
+    ],
+    "scope": "one paired native trial; not the frozen cohort"
+  },
+  "failed_attempts": [
+    {
+      "id": "component6-policy-1",
+      "stage": "served policy probe at e39ff0a",
+      "result": "FAIL: one transient 503 in the ordinary workflow; native checkpoint false",
+      "private_sha256": "0d79596536c64c69d28883b69c889940c69403f35371859ad98f2e3de55ca455",
+      "disposition": "retained; retry passed"
+    }
+  ],
+  "limits": [
+    "The pinned seven-layer proof record is not rewritten; the new card checklist reads its existing observed/not_claimed fields and labels missing values unknown.",
+    "L2-02 (before/after allowed pair), L4-02 (active denial versus absence) and L5-03 (expired/broken route) remain NOT CLAIMED. A written scope decision or new native proof is required before any narrower claim.",
+    "Fifteen clauses remain partial where separate producer/test evidence or card fields exist but the full clause is not in the named case.",
+    "The seven-layer producers were not rerun on this source; the proof record remains the historical pinned record. The browser probes ran at e39ff0a with clean native source.",
+    "The proof index remains unsigned selection metadata. VAULT-01 and REMOTE-01 remain the existing separate signed/native cases; the v1.2 reusable-leaf disclosure is retained.",
+    "G14/G16, standard-Linux, independent custody, frozen acceptance, recording and release remain separate and incomplete."
+  ]
+}
