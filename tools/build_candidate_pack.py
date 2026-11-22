@@ -268,9 +268,11 @@ def main(argv=None):
     parser.add_argument("--output", type=Path, default=OUTPUT)
     parser.add_argument("--expect-output", type=Path, default=EXPECT_OUTPUT)
     parser.add_argument("--pins-output", type=Path, default=PINS_OUTPUT)
+    parser.add_argument("--key", type=Path, default=KEY_PATH,
+                        help="ignored local signing key; the default is in this checkout")
     args = parser.parse_args(argv)
 
-    key = Ed25519PrivateKey.from_private_bytes(KEY_PATH.read_bytes())
+    key = Ed25519PrivateKey.from_private_bytes(args.key.read_bytes())
     public_key = Ed25519PublicKey.from_public_bytes(
         manifest._public_key_bytes(PUBLIC_PATH.read_bytes()))
     source = manifest.source_binding(ROOT)
