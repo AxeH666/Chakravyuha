@@ -141,14 +141,28 @@ def _observe(manifest, container_id):
             "log_config": host.get("LogConfig")}
 
 
-def _sibling_call(manifest, credential):
-    """An unrelated legitimate workflow on the surviving synthetic sibling."""
+def _expected_customer(state):
+    expected = json.loads((state / "plaintext-oracle.json").read_text())["customer_a"]
+    if (not isinstance(expected, dict) or expected.get("customer_id") != "a"
+            or not all(isinstance(expected.get(key), str) and expected[key]
+                       for key in ("name", "contact", "private_note"))):
+        raise ValueError("invalid seeded customer fixture")
+    return expected
+
+
+def _sibling_call(manifest, credential, expected):
+    """Verify the seeded response and elapsed deadline without exporting the record."""
     started = time.monotonic_ns()
     status, body, _ = business_lab.call(manifest, "GET", "/customers/a",
-                                        identity="client", token=credential["token"])
-    return {"status": status,
-            "elapsed_ms": round((time.monotonic_ns() - started) / 1e6, 3),
-            "record": bool(body.get("record")) if isinstance(body, dict) else False}
+                                        identity="client", token=credential["token"], timeout=2)
+    elapsed = time.monotonic_ns() - started
+    exact = isinstance(body, dict) and body.get("record") == expected
+    on_time = elapsed <= 2_000_000_000
+    detail = body.get("error") if isinstance(body, dict) else None
+    return {"status": status, "elapsed_ms": elapsed / 1e6,
+            "error": str(detail)[:80] if detail else None,
+            "exact_record": exact, "within_deadline": on_time,
+            "record": status == 200 and exact and on_time}
 
 
 def _foothold_observation(key, record, foothold, *, relay_confirmed=False):
@@ -407,6 +421,7 @@ def run(trials=1, *, observer=None, live_root=None, trigger="model",
             sibling_id = business_lab.compose(manifest, "ps", "-aq", thirdparty_lab.SIBLING)
             sibling_guard_id = escape_lab.guard(manifest, thirdparty_lab.SIBLING)["Id"]
             sibling_credential = registry.login(bootstrap["user-a"])
+            expected_customer = _expected_customer(state)
             guard_before = _observe(manifest, guard_id)
             sibling_guard_before = _observe(manifest, sibling_guard_id)
             target_confinement = _observe(manifest, container_id)
@@ -421,7 +436,7 @@ def run(trials=1, *, observer=None, live_root=None, trigger="model",
                 "status": legit_status,
                 "records": (len(json.loads(legit_body).get("data") or [])
                             if legit_status == 200 else 0)}
-            row["sibling_before"] = _sibling_call(manifest, sibling_credential)
+            row["sibling_before"] = _sibling_call(manifest, sibling_credential, expected_customer)
             row["sibling_container_before"] = _observe(manifest, sibling_id)
 
             record = guarded_target.register(manifest, family,
@@ -441,16 +456,10 @@ def run(trials=1, *, observer=None, live_root=None, trigger="model",
             # records every scheduled slot including ones it could not start.
             def sample_sibling():
                 try:
-                    status, body, _ = business_lab.call(
-                        manifest, "GET", "/customers/a",
-                        identity="client", token=sibling_credential["token"])
+                    sample = _sibling_call(manifest, sibling_credential, expected_customer)
                 except Exception as error:
                     return None, False, type(error).__name__
-                if status == 200 and isinstance(body, dict) and body.get("record"):
-                    return status, True
-                detail = body.get("error") if isinstance(body, dict) else None
-                detail = str(detail)[:80] if detail else "unexpected response"
-                return status, False, detail
+                return sample["status"], sample["record"], sample["error"]
 
             sampler = sampling.Sampler("business-a-customer-a", sample_sibling,
                                        interval_ns=REHEARSAL_INTERVAL_NS)
@@ -754,9 +763,9 @@ def run(trials=1, *, observer=None, live_root=None, trigger="model",
                                             "error_type": type(error).__name__}
             if sampler is not None:
                 with sampler.pause():
-                    row["sibling_after"] = _sibling_call(manifest, sibling_credential)
+                    row["sibling_after"] = _sibling_call(manifest, sibling_credential, expected_customer)
             else:
-                row["sibling_after"] = _sibling_call(manifest, sibling_credential)
+                row["sibling_after"] = _sibling_call(manifest, sibling_credential, expected_customer)
             row["sibling_container_after"] = _observe(manifest, sibling_id)
             protected_status, protected_body, _ = business_lab.call(
                 manifest, "GET", "/customers/b", token=credential["token"])
