@@ -1,5 +1,6 @@
 """Launch existing ChakraView with a read-only native Juice Shop evidence feed."""
 import argparse
+import copy
 import hashlib
 import json
 import os
@@ -12,7 +13,7 @@ import uuid
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from chakravyuh import backup_store as files, runtime
 from chakravyuh.dashboard_lab import browser_pki
-from chakravyuh.evidence import canonical
+from chakravyuh.evidence import digest
 from chakravyuh.operator_api import Account, Incident, OperatorAPI
 from chakravyuh.threat_radar import RadarJournal
 
@@ -22,12 +23,21 @@ def _hex_id(value, length):
             and all(character in '0123456789abcdef' for character in value))
 
 
+def _bind_proof(proof, incident, expected_sha256):
+    if not isinstance(proof, dict):
+        return None
+    bound = copy.deepcopy(proof)
+    record_sha256 = digest(bound)
+    bound.update(incident=incident, record_sha256=record_sha256,
+                 record_pin_verified=record_sha256 == expected_sha256)
+    return bound
+
+
 def _outcomes(view, proof):
     """Two separate outcomes: local termination and remote access loss.
 
-    The remote outcome is used only when the proof record is explicitly bound
-    to the selected incident and carries a record identity. An unsigned proof
-    index is selection metadata, never proof for another incident.
+    The remote outcome comes from the pinned historical proof selected for
+    this view. An unpinned attachment is display-only selection metadata.
     """
     local = None
     for event in view.get('radar', {}).get('events', []):
@@ -38,11 +48,13 @@ def _outcomes(view, proof):
     remote = None
     bound = (isinstance(proof, dict)
              and proof.get('incident') == view.get('incident_id')
+             and proof.get('record_pin_verified') is True
              and _hex_id(proof.get('record_sha256'), 64))
-    if bound:
-        case = next((row for row in proof.get('cases', [])
-                     if row.get('case_id') == 'REMOTE-001'), None)
-        if case:
+    if bound and isinstance(proof.get('cases'), list):
+        remote_cases = [row for row in proof['cases']
+                        if isinstance(row, dict) and row.get('case_id') == 'REMOTE-001']
+        if len(remote_cases) == 1:
+            case = remote_cases[0]
             remote = {'state': case.get('status'),
                       'label': 'Remote access neutralization',
                       'case_id': case.get('case_id'),
@@ -52,20 +64,18 @@ def _outcomes(view, proof):
 
 class RadarServer:
     def __init__(self, journal, directory, port=0, proof_record=None,
-                 extra_incidents=None):
+                 extra_incidents=None, *, expected_proof_sha256=None):
         self.journal=journal; self.token=secrets.token_hex(32)
         pki=browser_pki(directory)
         incidents=[(journal,proof_record)]+list(extra_incidents or [])
         account=Account('radar-viewer',hashlib.sha256(self.token.encode()).hexdigest(),'viewer',
                         frozenset(j.incident for j,_ in incidents),time.time_ns()+3_600_000_000_000)
         def view_for(source, proof):
+            bound = _bind_proof(proof, source.incident, expected_proof_sha256)
+
             def view():
                 result=source.view()
-                bound=None
-                if isinstance(proof, dict):
-                    bound=dict(proof)
-                    bound['record_sha256']=hashlib.sha256(canonical(proof)).hexdigest()
-                    bound['incident']=source.incident
+                if bound is not None:
                     result['proof']=bound
                 result['outcomes']=_outcomes(result,bound)
                 return result
@@ -100,6 +110,8 @@ def main():
     parser.add_argument('--checkpoint',type=Path,help='Owner-pinned signed tail; retain separately for rollback detection')
     parser.add_argument('--proof-record',type=Path,
                         help='operator-selected seven-layer proof record; read-only evidence, never an action input')
+    parser.add_argument('--proof-record-sha256',
+                        help='independently obtained SHA-256 of the proof record in canonical JSON')
     parser.add_argument('--trigger',choices=('model','policy'),default='model',
                         help='model: DRONA recommendation drives the request; '
                              'policy: deterministic contain-first trigger proposes, '
@@ -114,6 +126,9 @@ def main():
         parser.error('Replay uses the recorded capture; trigger/fixture flags apply to a new run')
     if bool(args.replay) != bool(args.public_key and args.checkpoint):
         parser.error('Replay requires --replay, --public-key and --checkpoint together')
+    if args.proof_record_sha256 is not None and (
+            args.proof_record is None or not _hex_id(args.proof_record_sha256, 64)):
+        parser.error('A proof pin requires a proof record and a 64-character lowercase SHA-256')
     proof_record=None
     if args.proof_record is not None:
         try:
@@ -131,7 +146,8 @@ def main():
     else:
         capture=directory/'capture';capture.mkdir(mode=0o700)
         journal=RadarJournal(capture,uuid.uuid4().hex)
-    server=RadarServer(journal,directory,args.port,proof_record)
+    server=RadarServer(journal,directory,args.port,proof_record,
+                       expected_proof_sha256=args.proof_record_sha256)
     # SIGTERM takes the same cleanup path as Ctrl-C, including runner finally.
     def stop(*_): raise KeyboardInterrupt
     signal.signal(signal.SIGTERM,stop)

@@ -208,22 +208,24 @@ function proofPanel(){
   const recordId=typeof attached?.record_sha256==='string'&&/^[a-f0-9]{64}$/.test(attached.record_sha256);
   const bound=!!(attached&&attached.incident===incident&&recordId);
   const proof=bound?attached:null;
-  const allCasesVerified=!!(proof&&Array.isArray(proof.cases)&&proof.cases.length
-    &&proof.cases.every(c=>c.status==='verified'));
+  const pinned=proof?.record_pin_verified===true;
+  const allCasesVerified=!!(pinned&&Array.isArray(proof.cases)&&proof.cases.length
+    &&proof.cases.every(c=>c?.status==='verified'));
   const title=proof&&Array.isArray(proof.cases)
-    ?(proof.aggregate?.all_verified&&allCasesVerified?'Proof tour · packaged cases verified (unsigned selection)':'Proof tour · packaged cases incomplete')
+    ?(!pinned?'Proof tour · unverified selection':allCasesVerified&&proof.aggregate?.all_verified?'Proof tour · packaged cases verified (pinned historical record)':'Proof tour · packaged cases incomplete')
     :'Proof tour · not bound to this incident';
   const p=panel(title,proof?`selection metadata · record ${short(proof.record_sha256)}`:'no bound record');
   if(attached&&!bound)p.append(note('A proof record is present but is not bound to the selected incident or has no recorded identity. Its cases are not used.'));
   const cardFor=(label,c,id)=>{
     const card=el('article','proof-card');card.id='proof-'+id;card.dataset.state=c?'packaged':'unknown';
-    card.append(el('h3','',label),pill(c?(c.status==='verified'?'packaged case verified':c.status):'unknown',c?'observed':'unknown'));
+    const status=c&&pinned?c.status==='verified'?'packaged case verified':c.status:'unknown';
+    card.append(el('h3','',label),pill(status,c&&pinned?'observed':'unknown'));
     if(!c){card.append(el('p','','No case in the attached record.'));return card;}
     const req=Array.isArray(c.requirements)?c.requirements:[],not=Array.isArray(c.not_claimed)?c.not_claimed:[];
     const clauses=[...new Set([...req,...not])];
     card.append(el('small','',`Case ${c.case_id} · ${c.producer||'producer unknown'} · ${c.workload||'workload unknown'}`),
       el('small','',`Case requirements ${req.join(', ')||'none'}; case-local not claimed ${not.join(', ')||'none'}`),
-      el('small','',`Clause status (matrix): ${clauses.map(id=>`${id} ${clauseStatus[id]||'unknown'}`).join(', ')||'none'}`),
+      el('small','',pinned?`Clause status (matrix): ${clauses.map(id=>`${id} ${clauseStatus[id]||'unknown'}`).join(', ')||'none'}`:'Clause status: unknown'),
       el('p','',c.scope||'No scope recorded.'));
     const observed=Object.entries(c.observed||{});
     if(observed.length){const facts=el('dl','data-list');for(const [k,v] of observed)facts.append(el('dt','',k.split('.').pop()),el('dd','',v===null?'Unknown':String(v)));card.append(facts);}
@@ -231,7 +233,7 @@ function proofPanel(){
     if(required.length){const details=el('dl','data-list');for(const [label,key] of required){
       let value;
       if(key==='producer')value=c.producer;
-      else if(key==='package_status')value=c.status;
+      else if(key==='package_status')value=status;
       else if(key==='provenance_source')value=c.provenance?.producer;
       else if(key==='provenance_timestamp')value=c.provenance?.captured_ns?timestamp(c.provenance.captured_ns):undefined;
       else value=c.observed?.[key]??c.details?.[key];
@@ -240,7 +242,7 @@ function proofPanel(){
       details.append(el('dt','',label),el('dd','',String(value)));
     }card.append(el('small','','Required card fields; missing values are not estimated'),details);}
     if(c.provenance?.captured_ns)card.append(el('small','',`Packaged ${timestamp(c.provenance.captured_ns)}`));
-    card.append(el('small','','No independent evidence ID or pin in this unsigned operator-selected index; this is not a signed claim about this incident.'));
+    card.append(el('small','',pinned?'Record matched the configured pin. This index is historical selection metadata.':'Unverified selection. These fields are reported by the attached index.'));
     return card;
   };
   if(!proof||!Array.isArray(proof.cases)){
@@ -251,13 +253,13 @@ function proofPanel(){
   }
   const grid=el('div','proof-grid');
   for(let layer=7;layer>=1;layer--){
-    const c=proof.cases.find(row=>row.layer===layer&&row.case_id);
+    const c=proof.cases.find(row=>row?.layer===layer&&row.case_id);
     grid.append(cardFor(`Layer ${layer} · ${layerNames[layer-1]}`,c,c?c.case_id:`L${layer}-unknown`));
   }
   p.append(grid);
   const extra=el('div','proof-grid');
-  extra.append(cardFor('Independent Vault',proof.cases.find(r=>r.case_id==='VAULT-001'),'VAULT-001'));
-  extra.append(cardFor('Remote access neutralization',proof.cases.find(r=>r.case_id==='REMOTE-001'),'REMOTE-001'));
+  extra.append(cardFor('Independent Vault',proof.cases.find(r=>r?.case_id==='VAULT-001'),'VAULT-001'));
+  extra.append(cardFor('Remote access neutralization',proof.cases.find(r=>r?.case_id==='REMOTE-001'),'REMOTE-001'));
   p.append(extra);
   p.append(note('Layer cards are packaged case claims from an unsigned operator-selected record, not a traversal, current protection guarantee, or signature. Record SHA-256 '+proof.record_sha256+' · selected incident '+short(proof.incident)+'.'));
   return p;
@@ -271,7 +273,7 @@ function outcomesPanel(){
   const remoteCard=panel('Remote protected access',remote?.state||'unknown');
   remoteCard.append(pill(remote?.state==='verified'?'packaged verified':remote?.state||'unknown',remote?.state==='verified'?'observed':remote?.state||'unknown'),el('p','','INTRUSION_NEUTRALIZED means protected access was lost; the remote process may still be running. It is not a remote process kill.'));
   if(remote?.observed){const facts=el('dl','data-list');for(const [k,v] of Object.entries(remote.observed))facts.append(el('dt','',k.split('.').pop()),el('dd','',v===null?'Unknown':String(v)));remoteCard.append(facts);}
-  if(remote?.case_id)remoteCard.append(el('small','',`Proof case ${remote.case_id} · packaged unsigned selection; not a signed current-incident claim`));
+  if(remote?.case_id)remoteCard.append(el('small','',`Proof case ${remote.case_id} · pinned historical record`));
   grid.append(localCard,remoteCard);p.append(grid,note('The two outcomes are retained separately. Do not infer one from the other.'));
   return p;
 }
