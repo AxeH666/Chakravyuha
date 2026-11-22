@@ -7,7 +7,8 @@ operator-selected record; not rewritten) and the component-5 paired pressure evi
 **Card-fact source:** the served viewer's required-field checklist in
 `web/app.js`; missing values display as `Unknown / not supplied`.
 **Status:** partial. This matrix does not convert an unclaimed or partial clause
-into a pass. Full v1.0 and the frozen demonstration cohort remain incomplete.
+into a pass; a clause is only marked verified by its named case or a cited
+separate supplement. Full v1.0 and the frozen demonstration cohort remain incomplete.
 
 | Clause | Named case / producer | Status | Evidence and remaining gap |
 |---|---|---|---|
@@ -20,7 +21,7 @@ into a pass. Full v1.0 and the frozen demonstration cohort remain incomplete.
 | L2-03 | L2-ESCAPE-001 / registry test | partial | Guard/workload identity is observed; substitute-identity refusal remains a registry test, not this layer observation. |
 | L2-04 | L2-ESCAPE-001 card | partial | Required permitted/blocked/destination fields are explicit; missing aliases display unknown. Workload stop is separate. |
 | L3-01 | L3-PRESSURE-001 / `exhibition.layer3_pressure` | verified | Container memory limit and native OOM effect. |
-| L3-02 | component-5 paired trial / `pressure_probe` | verified | Ordinary workflow survived 67/67 and 68/68 scheduled slots during the native pressure cases with 30 s lead/tail, and recovery checks passed; one trial, not the frozen cohort. |
+| L3-02 | component-5 paired trial / `pressure_probe` | partial | Ordinary workflow survived 67 and 68 scheduled slots during the native pressure cases with 30 s lead/tail, and recovery checks passed; one unfrozen trial, not the approved frozen envelope. |
 | L3-03 | component-5 paired trial | verified | Every scheduled slot and native limit effect retained; zero missed/failed. |
 | L3-04 | L3-PRESSURE-001 card + component-5 record | partial | Card fields are explicit; limited resource/actor/recovery are separate evidence and are not all in the pinned case. |
 | L4-01 | L4-TRAP-001 / `exhibition.layer4_trap` | verified | Start/stop lifecycle on the exact owned instance. |
@@ -45,7 +46,7 @@ into a pass. Full v1.0 and the frozen demonstration cohort remain incomplete.
 ## Unclaimed and partial clauses
 
 L2-02, L4-02 and L5-03 remain **not claimed**. L1-04, L2-01, L2-03/L2-04,
-L3-04, L4-03/L4-04, L5-01/L5-02/L5-04, L6-01/L6-02/L6-03/L6-04 and
+L3-02, L3-04, L4-03/L4-04, L5-01/L5-02/L5-04, L6-01/L6-02/L6-03/L6-04 and
 L7-01/L7-02/L7-03/L7-04 remain **partial** where the card fields or separate
 producer exist but the full clause does not. These are retained as explicit
 gaps in `Future Work.md` and are not displayed as verified.
@@ -67,5 +68,5 @@ card carries the matrix status.
 The proof record is an unsigned operator-selected index. Card fields are
 derived from that record and show `Unknown / not supplied` rather than
 fabricated values. The three native producer reports are retained privately by
-SHA-256. No clause is promoted by this matrix; it makes the existing partial
-and unclaimed state reviewable.
+SHA-256. No clause is promoted beyond its named case or cited separate supplement;
+the matrix makes the existing partial and unclaimed state reviewable.

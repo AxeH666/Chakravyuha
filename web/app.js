@@ -22,7 +22,7 @@ const layerDetailFields = {
 const clauseStatus = {
   'L1-01':'verified','L1-02':'verified','L1-03':'verified','L1-04':'partial',
   'L2-01':'partial','L2-02':'not claimed','L2-03':'partial','L2-04':'partial',
-  'L3-01':'verified','L3-02':'verified (component 5 supplement)','L3-03':'verified','L3-04':'partial',
+  'L3-01':'verified','L3-02':'partial (component 5 supplement)','L3-03':'verified','L3-04':'partial',
   'L4-01':'verified','L4-02':'not claimed','L4-03':'partial','L4-04':'partial',
   'L5-01':'partial','L5-02':'partial','L5-03':'not claimed','L5-04':'partial',
   'L6-01':'partial','L6-02':'partial','L6-03':'partial','L6-04':'partial',
