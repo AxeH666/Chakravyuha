@@ -922,3 +922,9 @@ container/network remainders. Full suite 1,060 tests, zero failures; focused
 **Owner gate:** merge after independent review PASS. The frozen cohort,
 G14/G16, standard-Linux, custody, recording and release remain separate. This
 one trial does not claim a frozen envelope or capacity acceptance.
+
+**Component 5 merge (22 November 2026):** independent PASS at `219be41`;
+PR #112 merged as `ed5fbd05409dfede1a82ee6d7e44e2f8f0f2fe83`; branches
+deleted. Post-merge `main` at `ed5fbd0`: 20 focused pressure/sampling tests
+OK. The paired trial remains one host/one trial; frozen cohort and G14/G16
+remain open.
