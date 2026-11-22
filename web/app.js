@@ -10,6 +10,25 @@ const screens = {
   'incident-reports': ['Incident Reports','Inspect and export signed historical observations. Missing evidence remains UNKNOWN.']
 };
 const layerNames = ['Poisoned Treasury','Escape Barrier','Pressure Shield','Trap Chamber','Hall of Mirrors','Rotating Gates','Silent Watchman'];
+const layerDetailFields = {
+  1: [['Session alias','session_alias'],['Data class','data_class'],['Allowed result','evidence.real_status'],['Denied result','evidence.decoy_status'],['Event ID','event_id'],['Producer','producer'],['Packaging status','package_status']],
+  2: [['Guarded workload alias','workload_alias'],['Destination class','destination_class'],['Permitted observation','evidence.legitimate_status'],['Blocked observation','evidence.forbidden'],['Guard verification','guard_verification']],
+  3: [['Memory limit (bytes)','evidence.memory_limit'],['Observed effect','evidence.oom_kill_observed'],['Limit actor','limit_actor'],['Recovery','evidence.after_status'],['Ordinary-workflow continuity','continuity']],
+  4: [['Runtime descriptor alias','runtime_descriptor_alias'],['Observed confinement','evidence.network_mode'],['Lifecycle removal','evidence.removed_action'],['Prohibited result','evidence.network'],['Lifecycle state','lifecycle_state']],
+  5: [['Authenticated eligibility','evidence.authenticated'],['Routed result','evidence.decoy_status'],['World version','world_version'],['Expired or broken route','route_state']],
+  6: [['Tested scope','tested_scope'],['Lifecycle','lifecycle'],['Expiry/epoch/generation','generation'],['Verified outcome','verified_outcome']],
+  7: [['Provenance','provenance_source'],['Event ID','event_id'],['Timestamp','provenance_timestamp'],['Live or replay','mode'],['Integrity','integrity'],['Verification reference','verification_reference']]
+};
+const clauseStatus = {
+  'L1-01':'verified','L1-02':'verified','L1-03':'verified','L1-04':'partial',
+  'L2-01':'partial','L2-02':'not claimed','L2-03':'partial','L2-04':'partial',
+  'L3-01':'verified','L3-02':'partial (component 5 supplement)','L3-03':'verified','L3-04':'partial',
+  'L4-01':'verified','L4-02':'not claimed','L4-03':'partial','L4-04':'partial',
+  'L5-01':'partial','L5-02':'partial','L5-03':'not claimed','L5-04':'partial',
+  'L6-01':'partial','L6-02':'partial','L6-03':'partial','L6-04':'partial',
+  'L7-01':'partial','L7-02':'partial','L7-03':'partial','L7-04':'partial',
+  'VAULT-01':'verified','REMOTE-01':'verified'
+};
 let refreshEpoch = 0, lastSuccessEpoch = 0, radarSelection = null, radarLastHead = null, radarChanged = false, autoRefreshing = false;
 let token = '', role = 'viewer', incident = '', view = null, actions = [], busy = false;
 let previousRoutes = null, rotationCount = 0, animateRotation = false, approvalRequest = null, resetAttempted = false;
@@ -198,14 +217,28 @@ function proofPanel(){
   if(attached&&!bound)p.append(note('A proof record is present but is not bound to the selected incident or has no recorded identity. Its cases are not used.'));
   const cardFor=(label,c,id)=>{
     const card=el('article','proof-card');card.id='proof-'+id;card.dataset.state=c?'packaged':'unknown';
-    card.append(el('h3','',label),pill(c?(c.status==='verified'?'packaged verified':c.status):'unknown',c?'observed':'unknown'));
+    card.append(el('h3','',label),pill(c?(c.status==='verified'?'packaged case verified':c.status):'unknown',c?'observed':'unknown'));
     if(!c){card.append(el('p','','No case in the attached record.'));return card;}
     const req=Array.isArray(c.requirements)?c.requirements:[],not=Array.isArray(c.not_claimed)?c.not_claimed:[];
+    const clauses=[...new Set([...req,...not])];
     card.append(el('small','',`Case ${c.case_id} · ${c.producer||'producer unknown'} · ${c.workload||'workload unknown'}`),
-      el('small','',`Requirements ${req.join(', ')||'none'}; not claimed ${not.join(', ')||'none'}`),
+      el('small','',`Case requirements ${req.join(', ')||'none'}; case-local not claimed ${not.join(', ')||'none'}`),
+      el('small','',`Clause status (matrix): ${clauses.map(id=>`${id} ${clauseStatus[id]||'unknown'}`).join(', ')||'none'}`),
       el('p','',c.scope||'No scope recorded.'));
     const observed=Object.entries(c.observed||{});
     if(observed.length){const facts=el('dl','data-list');for(const [k,v] of observed)facts.append(el('dt','',k.split('.').pop()),el('dd','',v===null?'Unknown':String(v)));card.append(facts);}
+    const required=layerDetailFields[c.layer]||[];
+    if(required.length){const details=el('dl','data-list');for(const [label,key] of required){
+      let value;
+      if(key==='producer')value=c.producer;
+      else if(key==='package_status')value=c.status;
+      else if(key==='provenance_source')value=c.provenance?.producer;
+      else if(key==='provenance_timestamp')value=c.provenance?.captured_ns?timestamp(c.provenance.captured_ns):undefined;
+      else value=c.observed?.[key]??c.details?.[key];
+      if(c.layer===4&&key==='evidence.network'&&value==='denied')value='Observed absence (not active policy denial)';
+      if(value===undefined||value===null||value==='')value='Unknown / not supplied';
+      details.append(el('dt','',label),el('dd','',String(value)));
+    }card.append(el('small','','Required card fields; missing values are not estimated'),details);}
     if(c.provenance?.captured_ns)card.append(el('small','',`Packaged ${timestamp(c.provenance.captured_ns)}`));
     card.append(el('small','','No independent evidence ID or pin in this unsigned operator-selected index; this is not a signed claim about this incident.'));
     return card;

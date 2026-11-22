@@ -120,7 +120,7 @@ def run(trigger='model', analysis_fixture='containment'):
                 check('nine_packaged_cards',
                       page.locator('.proof-card').count()==9
                       and page.locator('.proof-card[data-state="packaged"]').count()==9
-                      and page.locator('.proof-card').filter(has_text='packaged verified').count()==9)
+                      and page.locator('.proof-card').filter(has_text='packaged case verified').count()==9)
                 check('vault_and_remote_cards_present',
                       page.locator('#proof-VAULT-001').count()==1
                       and page.locator('#proof-REMOTE-001').count()==1)
@@ -130,7 +130,23 @@ def run(trigger='model', analysis_fixture='containment'):
                       and 'chakravyuh.exhibition.layer1_treasury' in l1
                       and 'seven-layer-exhibition' in l1
                       and 'Packaged' in l1 and 'No independent evidence ID' in l1
-                      and 'not a signed claim about this incident' in l1)
+                      and 'not a signed claim about this incident' in l1
+                      and 'Required card fields' in l1
+                      and 'Session alias' in l1
+                      and 'Unknown / not supplied' in l1)
+                l4=page.locator('#proof-L4-TRAP-001').inner_text()
+                check('layer_card_required_fields_visible',
+                      'Runtime descriptor alias' in l4
+                      and 'Observed confinement' in l4
+                      and 'Unknown / not supplied' in l4
+                      and 'Observed absence (not active policy denial)' in l4)
+                l5=page.locator('#proof-L5-MIRRORS-001').inner_text()
+                check('clause_status_not_promoted',
+                      'L5-01 partial' in l5 and 'L5-03 not claimed' in l5)
+                l7=page.locator('#proof-L7-WATCHMAN-001').inner_text()
+                check('verification_reference_not_fabricated',
+                      'Verification reference' in l7
+                      and 'Unknown / not supplied' in l7)
                 check('proof_panel_title_matches_aggregate',
                       'packaged cases verified (unsigned selection)' in page.locator('main').inner_text())
                 check('proof_record_identity_visible',

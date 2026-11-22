@@ -2703,3 +2703,25 @@ effect list is in `docs/evidence/pressure-shield-paired-native.json`.
 **What remains:** repeat the paired trial in the owner-frozen candidate cohort
 with the exact host/fixture/pins and required repetitions. This one trial does
 not close G14/G16, frozen capacity, standard-Linux or independent custody.
+
+### PROOF-05 / PROOF-06 / UI-RES-05 — layer clause and card facts — 22 November 2026
+
+**Status: PARTIAL / DEFERRED for unclaimed and partial clauses.** Component 6
+at `df95d60` renders the label-level required-field checklist on each layer
+card, labels missing values `Unknown / not supplied`, and maps all 30 clauses
+in `docs/evidence/layer-clause-matrix.md` (8 verified, 19 partial, 3 not
+claimed).
+
+**Not claimed:** L2-02 (measured allowed before/after pair), L4-02 (active
+policy denial versus observed absence; a written scope decision is required)
+and L5-03 (expired or broken decoy route).
+
+**Partial:** L1-04, L2-01, L2-03/L2-04, L3-02, L3-04, L4-03/L4-04,
+L5-01/L5-02/L5-04, L6-01/L6-02/L6-03/L6-04 and
+L7-01/L7-02/L7-03/L7-04 have card fields or separate producer/test evidence
+but not the full clause in the named case.
+
+**Prerequisites for closure:** new native proof or an explicit owner-approved
+scope decision per clause; rerun the seven-layer producers on the frozen
+candidate; preserve the pinned historical proof record and unsigned-index
+disclosure.

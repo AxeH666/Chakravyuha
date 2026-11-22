@@ -1,0 +1,156 @@
+{
+  "schema": "chakravyuh-post-package-6-component-6-evidence-v1",
+  "component": "complete layer proofs and card facts (partial increment)",
+  "issue_ids": [
+    "PROOF-01",
+    "PROOF-02",
+    "PROOF-03",
+    "PROOF-04",
+    "PROOF-05",
+    "PROOF-06",
+    "PROOF-07",
+    "UI-RES-05",
+    "VAULT-01",
+    "REMOTE-01"
+  ],
+  "base_main": "8166280",
+  "tested_source": "3e5f80a5468c9f9da80f3dd4b7932646c7dcfce0",
+  "source_commits": [
+    "e39ff0a",
+    "df95d60",
+    "3e5f80a"
+  ],
+  "source_dirty": false,
+  "product_acceptance": "INCOMPLETE",
+  "runtime_drona": "OFFLINE_FIXTURE_ZERO_PROVIDER_CALLS",
+  "test_results": {
+    "full_suite": {
+      "tests": 1060,
+      "failures": 0,
+      "command": ".venv/bin/python -m unittest discover -s tests -v"
+    }
+  },
+  "browser_probes": [
+    {
+      "mode": "policy",
+      "fixture": "review_only",
+      "result": "PASS",
+      "native_checks": 41,
+      "browser_checks": 45,
+      "events": 9,
+      "browser": "Chromium 156.0.8078.4",
+      "private_sha256": "bf3e62d2838b88409c4c65a9c3c4d2f166d7d2cefd285ec0c95712281d37a1e7"
+    },
+    {
+      "mode": "model",
+      "fixture": "containment",
+      "result": "PASS",
+      "native_checks": 36,
+      "browser_checks": 42,
+      "events": 8,
+      "browser": "Chromium 156.0.8078.4",
+      "private_sha256": "bfb437650644029ba0c7fc20184b3b492959c885170115fecfe54e368a3243ec"
+    }
+  ],
+  "card_facts": {
+    "required_fields_rendered": "L1-L7 cards render a label-level required-field checklist; UI-RES-05 remains partial",
+    "missing_value_label": "Unknown / not supplied",
+    "producer_and_verification": "producer from case, verification from packaged status",
+    "not_claimed_visible": true,
+    "pinned_proof_record_rewritten": false,
+    "missing_fields": [
+      "L3-04 memory-cancellation vs application-throttling distinction",
+      "L4-04 Trap Chamber profile vs third-party guard profile",
+      "L6-04 v1.2 leaf exception and pending handle verification",
+      "L7-04 source-signed vs signed-aggregate vs runner-observation distinction and an independent verifier reference"
+    ]
+  },
+  "clause_matrix": {
+    "path": "docs/evidence/layer-clause-matrix.md",
+    "verified": 8,
+    "partial": 19,
+    "not_claimed": 3,
+    "verified_ids": [
+      "L1-01",
+      "L1-02",
+      "L1-03",
+      "L3-01",
+      "L3-03",
+      "L4-01",
+      "VAULT-01",
+      "REMOTE-01"
+    ],
+    "not_claimed_ids": [
+      "L2-02",
+      "L4-02",
+      "L5-03"
+    ],
+    "partial_ids": [
+      "L1-04",
+      "L2-01",
+      "L2-03",
+      "L2-04",
+      "L3-02",
+      "L3-04",
+      "L4-03",
+      "L4-04",
+      "L5-01",
+      "L5-02",
+      "L5-04",
+      "L6-01",
+      "L6-02",
+      "L6-03",
+      "L6-04",
+      "L7-01",
+      "L7-02",
+      "L7-03",
+      "L7-04"
+    ]
+  },
+  "pressure_supplement": {
+    "path": "docs/evidence/pressure-shield-paired-native.json",
+    "closes": [
+      "L3-03"
+    ],
+    "scope": "one paired native trial; not the frozen cohort",
+    "partial": [
+      "L3-02"
+    ]
+  },
+  "failed_attempts": [
+    {
+      "id": "component6-policy-1",
+      "stage": "served policy probe at e39ff0a",
+      "result": "FAIL: one transient 503 in the ordinary workflow; native checkpoint false",
+      "private_sha256": "0d79596536c64c69d28883b69c889940c69403f35371859ad98f2e3de55ca455",
+      "disposition": "retained; retry passed",
+      "cleanup_errors": [],
+      "cleanup_remaining": {
+        "438c6f1508c24935a74cf78560902649": {
+          "container": [],
+          "network": []
+        },
+        "779031e785e94da7a80a2b09a3127d6c": {
+          "container": [],
+          "network": []
+        }
+      },
+      "cleanup_status": "complete"
+    },
+    {
+      "id": "component6-policy-2",
+      "stage": "served policy probe at 3e5f80a",
+      "result": "FAIL: one transient 503 in the ordinary workflow; native checkpoint false",
+      "private_sha256": "7e5b98efd47907d9e639323470ad4d1436b0e8c77b1805dc41fc1493f0c0f2e4",
+      "disposition": "retained; retry passed",
+      "cleanup_status": "unknown; native report not parsed for this failed run"
+    }
+  ],
+  "limits": [
+    "The pinned seven-layer proof record is not rewritten; the new card checklist reads its existing observed/not_claimed fields and labels missing values unknown.",
+    "L2-02 (before/after allowed pair), L4-02 (active denial versus absence) and L5-03 (expired/broken route) remain NOT CLAIMED. A written scope decision or new native proof is required before any narrower claim.",
+    "Nineteen clauses remain partial where separate producer/test evidence or card fields exist but the full clause is not in the named case.",
+    "The seven-layer producers were not rerun on this source; the proof record remains the historical pinned record. The browser probes ran at 3e5f80a with clean native source.",
+    "G14/G16, standard-Linux, independent custody, frozen acceptance, recording and release remain separate and incomplete."
+  ]
+}

@@ -2745,3 +2745,30 @@ NOT TESTED.
 **Scope.** Runtime DRONA remained offline. Standard-Linux, independent
 custody, frozen acceptance, recording and release remain separate and
 incomplete.
+
+## Post-Package-6 remediation — component 6 layer card facts limits — 22 November 2026
+
+**Component result.** The served cards now show a label-level required-field checklist for each layer; UI-RES-05 remains
+partial. Missing fields display `Unknown / not
+supplied`; they are not fabricated. Both browser modes pass at `3e5f80a`
+(policy 45 browser / 41 native / 9 events; model 42 / 36 / 8), full suite
+1,060 tests, 0 failures. One policy probe failed the known transient 503 and
+is retained.
+
+**Clause status.** The matrix in `docs/evidence/layer-clause-matrix.md` maps
+all 30 clauses: **8 verified, 19 partial, 3 not claimed**.
+L2-02 (a measured allowed before/after pair), L4-02 (active policy denial
+versus observed absence) and L5-03 (expired or broken decoy route) remain
+**not claimed**. Nineteen clauses remain partial where the named case has card fields or
+separate producer/test evidence but not the full clause.
+
+**Pinned record.** The seven-layer proof record is a pinned historical artifact
+and was not rewritten or rerun on this source. Its `not_claimed` clauses stay
+visible. Component 5 supplies L3-02/L3-03 separately. A written owner scope
+decision or new native proof is required before any narrower L2-02/L4-02/L5-03
+claim; this component does not provide one.
+
+**Scope.** The proof index remains unsigned selection metadata. VAULT-01 and
+REMOTE-01 remain the existing separate cases; the v1.2 reusable-leaf
+disclosure is retained. G14/G16, standard-Linux, independent custody, frozen
+acceptance, recording and release remain separate and incomplete.
