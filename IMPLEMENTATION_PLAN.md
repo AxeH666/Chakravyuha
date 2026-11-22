@@ -3601,16 +3601,20 @@ Independent review is recorded separately after the final pushed head.
 
 ## Post-Package-6 remediation — component 7: candidate acceptance pack — 22 November 2026
 
-**Status:** candidate pack built and verified; independent fresh-checkout
-review requested at the final pushed head. Merge is authorized after
-independent PASS, with the bounded limitations assessed. This is a candidate
-pack, not the owner-frozen cohort; V1 acceptance remains INCOMPLETE.
+**Status:** candidate pack built and verified; independent security review PASS
+and a separate fresh-checkout reproduction PASS at
+`3366a56e4a1b434dbc4832dad09b3c84bc2184c4`; owner-authorized PR #114 merged
+as `72a4c67c0fe3c80cdc766a5e03a91b52b8ca8c87` and the branch was deleted.
+Post-merge `main` at `72a4c67`: 48 focused tests OK and **1,079 full-suite
+tests, 0 failures**. This is a candidate pack, not the owner-frozen cohort;
+V1 acceptance remains INCOMPLETE.
 
 Branch `feature/candidate-evidence-reproduction`, base `main` at `74b16f6`
 (post-PR-113 ledger). Candidate source `914f76d` (attempt inventory, evidence
-summary, builder); packaging commits `b2f2c08` (pack + tests) and `8e46ff0`
-(test-argument fix). Coverage: AUD-10, EVID-01, QA-ATT-01, ACC-08/10A and the
-recording-input recipe.
+summary, builder, count corrections); packaging commits `b2f2c08` (first pack
++ tests), `8e46ff0` (test-argument fix), `5ade7b0` (first records), `37a952c`
+(rebuilt pack) and `3366a56` (final records). Coverage: AUD-10, EVID-01,
+QA-ATT-01, ACC-08/10A and the recording-input recipe.
 
 `docs/evidence/candidate-manifest.json` is a second signed
 `release-manifest-v1` evidence set. It binds 20 artifacts, 14 re-signed
@@ -3634,8 +3638,9 @@ artifact pins.
 **Verification.** Candidate verify: **PASS**, 52 checks true, no reasons,
 `product_acceptance: INCOMPLETE`, `custody: not established by this verifier`.
 Package 6 verify: **PASS, 43/43**. `tests.test_candidate_pack` plus
-`tests.test_release_manifest`: 48 tests OK. Full suite at `8e46ff0`: **1,079
-tests, 0 failures**. A fresh detached worktree with no `.local` directory
+`tests.test_release_manifest`: 48 tests OK. Full suite at `3366a56`: **1,079
+tests, 0 failures**; post-merge `72a4c67`: **1,079, 0 failures**. A fresh
+detached worktree with no `.local` directory
 reproduced the candidate verification PASS. The 14 recorded verification
 attempts cover positive plus 13 re-signed negatives: required artifact
 missing, hash mismatch, signed identity substitution, unsupported schema,
@@ -3653,5 +3658,9 @@ standard-Linux, the 19 partial/3 unclaimed clauses, recording, release and
 full v1.0 acceptance remain separate/incomplete.
 
 Self-review: `docs/reviews/candidate-evidence-reproduction-self-review.md`.
-Candidate claim record: `docs/evidence/candidate-acceptance-pack.md`.
-Independent review is recorded separately after the final pushed head.
+Independent review: `docs/reviews/candidate-evidence-reproduction-independent-review.md`.
+Candidate claim record: `docs/evidence/candidate-acceptance-pack.md`. The
+review's non-blocking residuals (per-mode event mapping, the
+`candidate_failed_attempts` field name, full pin-table assertion and binding
+the historical characterization source in a successor pack) remain follow-ups,
+not acceptance claims.

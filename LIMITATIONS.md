@@ -2777,10 +2777,13 @@ acceptance, recording and release remain separate and incomplete.
 
 **Component result.** A second signed `release-manifest-v1` candidate pack at
 source `914f76d` binds 20 artifacts, 14 verification attempts and 15 retained
-candidate failures. Candidate verify: **PASS**, 52 checks, no reasons; Package 6
-manifest verify: **PASS, 43/43**; full suite at `8e46ff0`: **1,079 tests, 0
+failures (11 candidate-stage, 4 historical Package 2 cohorts). Candidate
+verify: **PASS**, 52 checks, no reasons; Package 6 manifest verify: **PASS,
+43/43**; full suite at `3366a56` and post-merge `72a4c67`: **1,079 tests, 0
 failures**; `tests.test_candidate_pack` 19 tests OK. A fresh detached worktree
-with no `.local` directory reproduced the candidate PASS.
+with no `.local` directory reproduced the candidate PASS. Independent security
+review and separate reproduction PASSed at `3366a56`; PR #114 merged as
+`72a4c67`.
 
 **Coverage bound.** The pack records 12 final remediation candidate attempts,
 15 retained failures (11 candidate-stage, 4 historical Package 2
@@ -2798,6 +2801,13 @@ private reports and ledgers remain in ignored local storage. Offline
 verification does not re-run enforcement or establish fresh native effects.
 The recording is NOT PRODUCED; static inputs are bound for a later separately
 approved ACC-10B review.
+
+**Review residuals.** The independent review recorded non-blocking follow-ups:
+store component-2 events per mode in the signed summary, rename the
+`candidate_failed_attempts` field for clarity, assert all five pin-table rows,
+and bind `bounded-rehearsal-characterization.json` in a successor pack. Totals
+from the candidate and Package 6 packs must not be summed because four
+historical cohorts overlap.
 
 **Acceptance bound.** This is a candidate pack, not the owner-frozen cohort.
 The required repetitions, host/fixture freeze, stage-clock thresholds,

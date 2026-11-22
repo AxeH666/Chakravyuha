@@ -2487,9 +2487,10 @@ candidate pack at source `914f76d` now binds 20 candidate/historical artifacts,
 historical Package 2 cohorts) and the static
 recording inputs. Candidate verify PASS 52/52, Package 6 verify PASS 43/43, and
 a fresh detached worktree with no `.local` directory reproduced the candidate
-PASS. The Package 6 manifest remains unchanged. Independent fresh-checkout
-review at the exact candidate-pack head, independent custody, standard-Linux
-qualification, a produced recording and the owner-frozen cohort remain open.
+PASS. The Package 6 manifest remains unchanged. Independent security review
+and a separate fresh-checkout reproduction PASSed at `3366a56`; PR #114 merged
+as `72a4c67`. Independent custody, standard-Linux qualification, a produced
+recording and the owner-frozen cohort remain open.
 See `docs/evidence/candidate-acceptance-pack.md` and
 `docs/audits/CANDIDATE_TRUST_PINS.md`.
 

@@ -968,3 +968,11 @@ retained failures (11 candidate-stage, 4 historical Package 2 cohorts). Candidat
 custody, key-reuse, redacted-derivative and recording-not-produced limits
 assessed. The frozen cohort, G14/G16, standard-Linux, recording and release
 remain separate.
+
+
+**Component 7 merge (22 November 2026):** independent security review PASS and
+a separate fresh-checkout reproduction PASS at `3366a56`; PR #114 merged as
+`72a4c67c0fe3c80cdc766a5e03a91b52b8ca8c87`; branch deleted. Post-merge
+`main` at `72a4c67`: 48 focused tests OK and **1,079 full-suite tests, 0
+failures**. Non-blocking review residuals are recorded in `LIMITATIONS.md`;
+custody, frozen cohort, recording, release and full v1.0 remain separate.
