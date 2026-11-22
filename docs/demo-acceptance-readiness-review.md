@@ -41,6 +41,13 @@ Reviewed local and remote main `601a5b5f469728eb64ec8cd16055db9f592dea3d` on 22 
 | VAULT-01 | Verified | The same-service scoped native positive/negative pair has retained evidence. Reuse its producer and pin for the required frozen standalone case, including the v1.2 disclosure. [Vault probe](../chakravyuh/vault_probe.py#L94) |
 | REMOTE-01 | Verified | Retained case shows access loss and same process liveness. Repeat the standalone proof on the frozen candidate and keep it separate from local termination. [Proof map](../docs/evidence/seven-layer-proof-tour.md#L42) |
 
+The historical matrix's verified labels for L1-01, L1-02, L1-03 and L4-01
+describe the limited packaged observations. The full clauses include the
+separate ordinary workflow, verified event attribution, the matched protected
+application boundary, and the benign operation respectively. These remain
+partial in the current viewer until the fresh supplements are bound and
+reviewed. The original historical matrix and signed inputs are preserved.
+
 ## Characterization and freeze gates
 
 - Docker Desktop 28.4.0, Compose 2.39.2-desktop.1, WSL2 Linux 6.6.87.2, cgroup v2. The current signed candidate pack independently reproduces. Its 52 verifier checks passed again at this checkout. It still describes an incomplete product and test scope. [Pin baseline](../.local/demo-readiness-vSwbU8/pin-baseline.json) · [Verifier result](../.local/demo-readiness-vSwbU8/candidate-verifier.json)
