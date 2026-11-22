@@ -11,8 +11,16 @@ pinned images available:
 
 ```sh
 umask 077
-.venv/bin/python -m chakravyuh.radar_demo --proof-record docs/evidence/seven-layer-proof-tour.json
+.venv/bin/python -m chakravyuh.radar_demo \
+  --proof-record docs/evidence/seven-layer-proof-tour.json \
+  --proof-record-sha256 43374ba92ae06a9e06fd4b37e521b279ea3714494e35538d22abe3161cfcebad
 ```
+
+The pin above identifies the canonical JSON of the reviewed historical proof
+record. Obtain a replacement record's pin from its separately verified release
+evidence before launch. Without a matching pin, ChakraView labels the attachment
+as unverified and leaves the remote outcome unknown. A matching pin identifies
+the historical record, whose individual claims retain their recorded scope.
 
 1. Open the printed `endpoint` in your browser. The server uses a temporary local
    CA and TLS 1.3 on loopback. Trust the printed CA locally, or use your browser's

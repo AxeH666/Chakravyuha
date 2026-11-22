@@ -3664,3 +3664,18 @@ review's non-blocking residuals (per-mode event mapping, the
 `candidate_failed_attempts` field name, full pin-table assertion and binding
 the historical characterization source in a successor pack) remain follow-ups,
 not acceptance claims.
+
+## Demonstration readiness — proof selection verification
+
+ChakraView now requires a separately configured canonical JSON SHA-256 before
+labeling an attached historical proof selection verified. An unpinned or
+mismatched selection retains its display fields with unknown case status and
+cannot assert the remote outcome. The selection is copied before binding.
+
+Focused tests passed 63/63 before the final mutation-isolation assertion, and
+the six radar projection tests passed afterwards. A served Chromium 149 check
+passed the positive pin, modified-selection refusal, incident switch and safe
+text rendering. The installed pinned Playwright browser was unavailable for
+this check, so the cached Chromium executable was used and its version is
+recorded. Current accepted evidence remains historical. The final candidate,
+clause bindings and frozen acceptance remain incomplete.

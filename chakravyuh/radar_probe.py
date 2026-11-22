@@ -47,9 +47,15 @@ def run(trigger='model', analysis_fixture='containment'):
     output=(directory/'server.out').open('w')
     errors_log=(directory/'server.err').open('w')
     proof_path=runtime.ROOT/'docs/evidence/seven-layer-proof-tour.json'
+    proof_record=json.loads(proof_path.read_text()) if proof_path.is_file() else None
+    # The expected identity comes from the reviewed historical proof, not the
+    # file being tested. Substitution must fail the browser qualification.
+    proof_sha256=('43374ba92ae06a9e06fd4b37e521b279ea3714494e35538d22abe3161cfcebad'
+                  if proof_record is not None else None)
     command=[str(runtime.ROOT/'.venv/bin/python'),'-m','chakravyuh.radar_demo',
         '--trigger',trigger,'--analysis-fixture',analysis_fixture]
-    if proof_path.exists():command += ['--proof-record',str(proof_path)]
+    if proof_sha256 is not None:
+        command += ['--proof-record',str(proof_path),'--proof-record-sha256',proof_sha256]
     child=subprocess.Popen(command,
         stdin=subprocess.PIPE,stdout=output,stderr=errors_log,text=True)
     def check(name, value):
@@ -129,8 +135,8 @@ def run(trigger='model', analysis_fixture='containment'):
                       'Case L1-TREASURY-001' in l1
                       and 'chakravyuh.exhibition.layer1_treasury' in l1
                       and 'seven-layer-exhibition' in l1
-                      and 'Packaged' in l1 and 'No independent evidence ID' in l1
-                      and 'not a signed claim about this incident' in l1
+                      and 'Packaged' in l1 and 'Record matched the configured pin' in l1
+                      and 'historical selection metadata' in l1
                       and 'Required card fields' in l1
                       and 'Session alias' in l1
                       and 'Unknown / not supplied' in l1)
@@ -148,7 +154,7 @@ def run(trigger='model', analysis_fixture='containment'):
                       'Verification reference' in l7
                       and 'Unknown / not supplied' in l7)
                 check('proof_panel_title_matches_aggregate',
-                      'packaged cases verified (unsigned selection)' in page.locator('main').inner_text())
+                      'packaged cases verified (pinned historical record)' in page.locator('main').inner_text())
                 check('proof_record_identity_visible',
                       'Record SHA-256' in page.locator('main').inner_text()
                       and 'selected incident' in page.locator('main').inner_text())
@@ -164,7 +170,7 @@ def run(trigger='model', analysis_fixture='containment'):
                 check('remote_outcome_is_bound_and_packaged',
                       'packaged verified' in page.locator('main').inner_text().lower()
                       and 'proof case remote-001' in page.locator('main').inner_text().lower()
-                      and 'packaged unsigned selection' in page.locator('main').inner_text().lower())
+                      and 'pinned historical record' in page.locator('main').inner_text().lower())
                 check('viewer_is_read_only',
                       page.locator('button.danger').count()==0
                       and not page.locator('#approval-dialog').is_visible())
@@ -250,6 +256,8 @@ def run(trigger='model', analysis_fixture='containment'):
                         text2=page2.locator('main').inner_text()
                         check('untrusted_proof_text_is_escaped',
                               '<img src=x onerror=alert(1)>' in text2
+                              and 'Proof tour · unverified selection' in text2
+                              and 'packaged case verified' not in text2
                               and page2.locator('.proof-card img').count()==0
                               and page2.locator('.proof-card script').count()==0)
                     finally:
@@ -260,7 +268,6 @@ def run(trigger='model', analysis_fixture='containment'):
                     except subprocess.TimeoutExpired:pass
                     out2.close();err2.close()
                 # ---- Served incident switching and delayed-response isolation ----
-                proof_record = json.loads(proof_path.read_text()) if proof_path.exists() else None
                 switch_dir = directory / 'switch-server'
                 switch_dir.mkdir(mode=0o700)
                 os.chmod(switch_dir, 0o700)
@@ -322,6 +329,7 @@ def run(trigger='model', analysis_fixture='containment'):
                 replay.view = delayed_primary_view
                 switch_server = RadarServer(
                     replay, switch_dir, proof_record=proof_record,
+                    expected_proof_sha256=proof_sha256,
                     extra_incidents=[(second_journal, None),
                                      (partial_journal, None),
                                      (missing_journal, None),
