@@ -123,6 +123,12 @@ function chakra() {
       const marker=svgNode('g',{class:'threat-marker'+(event.threat?' workload-threat':''),tabindex:0,role:'button',
         'aria-label':event.kind+' · '+event.outcome,'data-evidence-id':event.evidence_id,'data-state':event.outcome,
         transform:`translate(${320+radius*Math.cos(angle)},${320+radius*Math.sin(angle)})`});
+      if(event.stage==='verification'&&event.outcome==='verified'&&event.available_monotonic_ns){
+        marker.dataset.availableNs=event.available_monotonic_ns;
+        marker.dataset.sourceRevision=event.source_revision;
+        marker.dataset.attemptId=event.attempt_id;
+        marker.dataset.incident=incident;
+      }
       const halo=svgNode('circle',{r:14,class:'marker-halo'}),dot=svgNode('circle',{r:6,class:'marker-dot'});
       const text=svgNode('text',{x:0,y:3,'text-anchor':'middle',class:'marker-index'});text.textContent=event.threat?'T':index+1;
       marker.append(halo,dot,text);
@@ -221,6 +227,15 @@ function proofPanel(){
     const card=el('article','proof-card');card.id='proof-'+id;card.dataset.state=c?'packaged':'unknown';
     const status=c&&pinned?c.status==='verified'?'packaged case verified':c.status:'unknown';
     card.append(el('h3','',label),pill(status,c&&pinned?'observed':'unknown'));
+    const caseIds=['L1-TREASURY-001','L2-ESCAPE-001','L3-PRESSURE-001','L4-TRAP-001','L5-MIRRORS-001','L6-GATES-001','L7-WATCHMAN-001'];
+    const currentId=caseIds.find(key=>id===key||id===key.slice(0,2)+'-unknown')||id;
+    for(const attempt of view?.attempt_cases?.[currentId]||[]){
+      card.append(el('h4','','Current attempt · '+attempt.attempt_id),
+        el('small','','Reviewed native report · '+attempt.sha256+' · source '+attempt.source_revision),
+        dataList(Object.fromEntries(Object.entries(attempt.checks).map(([name,value])=>
+          [name,value===true?'Observed pass':value===false?'Observed failure':'Unknown']))));
+    }
+    if(view?.attempt_evidence_unavailable)card.append(note('Fresh attempt evidence unavailable or mismatched.'));
     if(!c){card.append(el('p','','No case in the attached record.'));return card;}
     const req=Array.isArray(c.requirements)?c.requirements:[],not=Array.isArray(c.not_claimed)?c.not_claimed:[];
     const clauses=[...new Set([...req,...not])];
@@ -250,6 +265,9 @@ function proofPanel(){
     p.append(note('No proof record is bound to this incident. Every layer card remains UNKNOWN.'));
     const grid=el('div','proof-grid');
     for(let layer=7;layer>=1;layer--)grid.append(cardFor(`Layer ${layer} · ${layerNames[layer-1]}`,null,`L${layer}-unknown`));
+    for(const [label,id] of [['Independent Vault','VAULT-001'],['Remote access neutralization','REMOTE-001']]){
+      if(view?.attempt_cases?.[id])grid.append(cardFor(label,null,id));
+    }
     p.append(grid);return p;
   }
   const grid=el('div','proof-grid');

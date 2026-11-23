@@ -63,12 +63,12 @@ class Probe:
         self.private_values.extend((credential['token'],credential['csrf']))
         return credential
 
-    def call(self,subject,target,*,method='GET',body=None,credential=None,variant='protected',test='functional'):
+    def call(self,subject,target,*,method='GET',body=None,credential=None,variant='protected',test='functional',timeout=4):
         path=next(path for path,name in PATHS.items() if name==target)
         token=self.baseline_tokens[subject] if variant=='baseline' else (credential or self.credentials[subject])['token']
         identity=subject if subject.startswith('service-') else 'client'
         connection=http.client.HTTPSConnection('localhost',self.manifest['ports']['baseline_edge' if variant=='baseline' else 'edge'],
-            context=self.contexts[identity],timeout=4)
+            context=self.contexts[identity],timeout=timeout)
         start=time.monotonic_ns()
         try:
             connection.request(method,path,body=json.dumps(body) if body is not None else None,
@@ -220,11 +220,11 @@ class Probe:
     def continuity_sampler(self, subject, target, workflow):
         def call():
             try:
-                status, value, _ = self.call(subject, target)
-                return status, value.get('record') == self.oracle[target]
-            except Exception:
-                return None, False
-        return sampling.Sampler(workflow, call).start()
+                status, value, _ = self.call(subject, target, timeout=2)
+                return status, status == 200 and value.get('record') == self.oracle[target]
+            except Exception as error:
+                return None, False, type(error).__name__
+        return sampling.Sampler(workflow, call, deadline_ns=2_000_000_000).start()
 
     def continuity_summary(self, sampler, action_started, action_finished, actor):
         sampler.wait_until(action_finished + 30_000_000_000)
@@ -235,7 +235,7 @@ class Probe:
             execution=(action_started, action_finished),
             window=(sampler.started_ns, sampler.stopped_ns),
             interval_ns=sampler.interval_ns)
-        summary.update(workflow=sampler.workflow,
+        summary.update(requests=list(sampler.records), workflow=sampler.workflow,
                        interval_ns=sampler.interval_ns,
                        lead_target_ns=30_000_000_000,
                        tail_target_ns=30_000_000_000,
@@ -259,6 +259,8 @@ class Probe:
         self.check(name + '_overlapped_native_limit',
                    type(summary.get('execution_overlap_requests')) is int
                    and summary['execution_overlap_requests'] >= 1)
+        self.check(name + '_every_request_within_deadline',
+                   type(summary.get('max_ns')) is int and summary['max_ns'] <= 2_000_000_000)
         self.check(name + '_p95_within_envelope',
                    type(summary.get('p95_ns')) is int
                    and summary['p95_ns'] <= 1_000_000_000)
@@ -519,7 +521,10 @@ class Probe:
 
     def run(self):
         try:
+            self.report['source_revision'] = runtime.run('git', 'rev-parse', 'HEAD')
+            self.report['source_dirty'] = bool(runtime.run('git','status','--porcelain','--untracked-files=no'))
             self.manifest=lab.bootstrap(self.project);self.state=Path(self.manifest['state_dir'])
+            self.report['instance'] = self.manifest['instance']
             self.bootstraps=json.loads((self.state/'bootstrap-credentials.json').read_text())
             self.baseline_tokens=json.loads((self.state/'baseline-credentials.json').read_text())
             self.oracle=json.loads((self.state/'plaintext-oracle.json').read_text());self.original_oracle=json.loads(json.dumps(self.oracle))

@@ -23,6 +23,7 @@ from chakravyuh.treasury import EVENT_DOMAIN
 
 DOMAIN = b'CHAKRAVYUH-THREAT-RADAR-OBSERVER-v1\0'
 CHECKPOINT_DOMAIN = b'CHAKRAVYUH-THREAT-RADAR-CHECKPOINT-v1\0'
+VISIBILITY_DOMAIN = b'CHAKRAVYUH-RADAR-VISIBILITY-v1\0'
 STAGES = {
     'baseline': ('Guarded Juice Shop ready', 'observed', [4]),
     'foothold': ('Declared foothold · egress checked', 'blocked', [2]),
@@ -890,6 +891,7 @@ def _projection(stage, row, *, now_ns=None):
 class RadarJournal:
     def __init__(self, directory, incident):
         self.directory=files.private(Path(directory).absolute(), directory=True)
+        self.publications = {}
         self.incident=incident; self.key=Ed25519PrivateKey.generate(); self.public_key=self.key.public_key()
         self.entries=[]; self.tail=dict(count=0,head='0'*64); self.lock=threading.RLock(); self.live=True
         files.write(self.directory/'observer.pub',self.public_key.public_bytes_raw())
@@ -929,9 +931,21 @@ class RadarJournal:
                     facts['unverified_reasons']=reasons
             value=dict(sequence=len(self.entries)+1,previous=self.tail['head'],recorded_ns=time.time_ns(),
                        incident=self.incident,trial=row.get('trial',0),stage=stage,state=state,facts=copy.deepcopy(facts))
+            if (row.get('clean_source') is True and _hex_id(row.get('attempt_id'), 32)
+                    and _hex_id(row.get('source_revision'), 40)):
+                value['attempt_id'] = row['attempt_id']
+                value['source_revision'] = row['source_revision']
             envelope=dict(value=value,signature=self.key.sign(DOMAIN+canonical(value)).hex())
             self.entries.append(envelope); self.tail=dict(count=len(self.entries),head=digest(envelope))
             self._persist()
+            if stage == 'verification' and state == 'verified' and 'attempt_id' in value:
+                available = time.monotonic_ns()
+                event_id = self.tail['head']
+                receipt = dict(available_ns=available, incident=self.incident, evidence_id=event_id,
+                               attempt_id=value['attempt_id'], source_revision=value['source_revision'])
+                files.write(self.directory / ('visibility-' + event_id + '.json'), {
+                    'value': receipt, 'signature': self.key.sign(VISIBILITY_DOMAIN + canonical(receipt)).hex()})
+                self.publications[event_id] = available
             if stage == 'finished': self.live=False
 
     @classmethod
@@ -941,6 +955,7 @@ class RadarJournal:
         pin=json.loads(files.private(checkpoint.absolute()).read_text())
         obj.public_key.verify(bytes.fromhex(pin['signature']),CHECKPOINT_DOMAIN+canonical(pin['value']))
         obj.incident=pin['value']['incident']; obj.tail={k:pin['value'][k] for k in ('count','head')}
+        obj.publications = {}
         obj.key=Ed25519PrivateKey.generate()  # export wrapper only; source key stays pinned
         obj.lock=threading.RLock(); obj.live=False; obj.entries=[]
         obj.snapshot(); return obj
@@ -997,6 +1012,13 @@ class RadarJournal:
                 event['outcome'] = 'unknown'
                 event['kind'] = 'Containment claim unverified · analysis ordering'
                 event['facts']['ordering_reasons'] = reasons
+        for event, envelope in zip(events, snapshot['value']['artifacts']['radar']['entries']):
+            value = envelope['value']
+            if 'attempt_id' in value and 'source_revision' in value:
+                event.update(attempt_id=value['attempt_id'], source_revision=value['source_revision'])
+                available = self.publications.get(event['evidence_id'])
+                if available is not None and event['outcome'] == 'verified':
+                    event['available_monotonic_ns'] = str(available)
         for layer in view['layers']:
             rows=[e for e in events if layer['number'] in e['layers']]
             layer.update(state=rows[-1]['outcome'] if rows else 'unknown',records=len(rows),

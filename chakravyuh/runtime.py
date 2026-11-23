@@ -73,6 +73,15 @@ def _safe_command_failure(*args, **kwargs):
 
 def run(*args: str, env: dict | None = None, timeout: int = 60,
         include_stderr: bool = False) -> str:
+    if args[:1] == ('docker',) and ('CHAKRA_FROZEN_INPUTS' in os.environ
+                                    or 'CHAKRA_FROZEN_INPUTS_SHA256' in os.environ):
+        from chakravyuh import frozen_fixture
+        return frozen_fixture.execute(args, lambda *cmd: _run(
+            *cmd, env=env, timeout=timeout, include_stderr=include_stderr))
+    return _run(*args, env=env, timeout=timeout, include_stderr=include_stderr)
+
+
+def _run(*args, env, timeout, include_stderr):
     started = time.monotonic()
     try:
         process = subprocess.run(args, cwd=ROOT, env=env, capture_output=True, text=True,
@@ -139,6 +148,9 @@ def bootstrap(project: str, port: int = 18443) -> dict:
         manifest = {"schema_version": 1, "project": project, "instance": uuid.uuid4().hex,
                     "state_dir": str(state), "uid": os.getuid(), "gid": os.getgid(), "port": port}
         (state / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+        if 'CHAKRA_FROZEN_INPUTS' in os.environ:
+            from chakravyuh.attempt_proof import record_setup
+            record_setup(manifest)
     finally:
         os.umask(previous)
     return manifest
@@ -182,6 +194,22 @@ def ensure_owned(manifest: dict, container_id: str) -> dict:
     if labels.get("io.chakravyuh.owner") != OWNER or labels.get("io.chakravyuh.instance") != manifest["instance"]:
         raise RuntimeFailure("refusing operation on a container outside this owned instance")
     return data
+
+
+def remove_owned_network(manifest, network):
+    """Resolve a listed ID and verify its instance before removal."""
+    if not re.fullmatch('[0-9a-f]{12,64}', network):
+        raise RuntimeFailure('invalid network ID')
+    rows = json.loads(run('docker', 'network', 'inspect', network))
+    if len(rows) != 1:
+        raise RuntimeFailure('ambiguous network identity')
+    row = rows[0]
+    labels = row.get('Labels') or {}
+    if (not re.fullmatch('[0-9a-f]{64}', row['Id']) or not row['Id'].startswith(network)
+            or labels.get('io.chakravyuh.owner') != OWNER
+            or labels.get('io.chakravyuh.instance') != manifest['instance']):
+        raise RuntimeFailure('network cleanup ownership mismatch')
+    return _run('docker', 'network', 'rm', row['Id'], timeout=30, env=None, include_stderr=False)
 
 
 def ensure_project_owned(manifest: dict) -> None:

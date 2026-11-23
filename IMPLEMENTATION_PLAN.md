@@ -3690,3 +3690,12 @@ database from the business stack's final Compose configuration and retains
 the session-principal readiness query. The owner requires fresh cached-image
 qualification, independent review, and explicit merge approval. The acceptance
 cohort and public demonstration remain on hold.
+
+## Acceptance execution after PR 120
+
+The blocked 562b9d5 cohort and its three native Trap Chamber results retain
+their original source identities. The successor changes frozen fixture
+execution, ordinary pressure request accounting and fresh browser evidence.
+Qualification runs are separate from the replacement cohort. See
+[acceptance readiness](docs/demo-acceptance-readiness-review.md) for the
+case bindings, observer inputs and remaining owner freeze decision.

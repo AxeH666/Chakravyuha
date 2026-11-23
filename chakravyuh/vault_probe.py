@@ -30,6 +30,9 @@ def integration():
               "source_inputs": hashes, "project": manifest["project"], "product_acceptance": "NOT TESTED",
               "business_encryption": "NOT IMPLEMENTED; PR08", "full_revocation": "NOT TESTED; downstream handles incomplete",
               "operator_custody": "LOCAL_ONLY", "off_system_backup": "NOT TESTED", "phase": "startup"}
+    report['instance'] = manifest['instance']
+    report['source_revision'] = runtime.run('git', 'rev-parse', 'HEAD')
+    report['source_dirty'] = bool(runtime.run('git','status','--porcelain','--untracked-files=no'))
     checks, observations = report["checks"], report["observations"]
     clients, credentials, private_values, sequence = {}, {}, [], 0
     fixtures = {name: ("vault-private-" + secrets.token_hex(24)).encode() for name in KEYS}
