@@ -3679,3 +3679,14 @@ text rendering. The installed pinned Playwright browser was unavailable for
 this check, so the cached Chromium executable was used and its version is
 recorded. Current accepted evidence remains historical. The final candidate,
 clause bindings and frozen acceptance remain incomplete.
+
+## Guarded startup qualification
+
+The 235.034 s and 325.891 s startup observations retain their failed timing
+disposition. Both recorded a new evidence database container ID between
+priming and guarded startup. The two-file priming model omitted the final
+authorization initialization bind. Priming now selects only the evidence
+database from the business stack's final Compose configuration and retains
+the session-principal readiness query. The owner requires fresh cached-image
+qualification, independent review, and explicit merge approval. The acceptance
+cohort and public demonstration remain on hold.
