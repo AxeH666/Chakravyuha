@@ -10,6 +10,20 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from chakravyuh import exhibition
 
 
+class DatabasePrimingTests(unittest.TestCase):
+    def test_prime_starts_only_final_database_and_waits_for_principals(self):
+        manifest = {"project": "owned-fixture"}
+        with patch.object(exhibition.business_lab, "compose") as compose, \
+                patch.object(exhibition.session_lab, "registry") as registry, \
+                patch.object(exhibition.time, "sleep") as sleep:
+            db = registry.return_value.connect.return_value.__enter__.return_value
+            db.execute.return_value.fetchone.side_effect = [{"n": 0}, {"n": 5}]
+            exhibition._prime_database(manifest)
+        compose.assert_called_once_with(manifest, "up", "-d", "--no-build", "evidence-db")
+        self.assertEqual(db.execute.call_count, 2)
+        sleep.assert_called_once_with(.1)
+
+
 class FailurePathTests(unittest.TestCase):
     def test_failed_bootstrap_reports_and_cleans_every_candidate(self):
         def run(*args, **kwargs):

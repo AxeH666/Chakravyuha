@@ -22,7 +22,7 @@ from pathlib import Path
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
-from chakravyuh import (business_lab, escape_lab, evidence_lab, gate_evidence, resource_lab,
+from chakravyuh import (business_lab, escape_lab, gate_evidence, resource_lab,
                         runtime, session_lab, trap_lab, trap_registry, world_lab)
 from chakravyuh.evidence import canonical
 from chakravyuh.router import Eligibility, Router
@@ -93,14 +93,10 @@ def verify(envelope, public, expected_run_id):
 def _prime_database(manifest):
     """Initialize the shared database before the application containers start.
 
-    A cold first init can outlast the old readiness wait; the apps then connect
-    before their roles/schemas exist. Start only the database with both init
-    overlays and wait for the session principals before the rest of the stack.
+    Use the guarded stack's fully resolved service definition so that bringing
+    up the remaining services preserves this initialized container.
     """
-    environment = runtime.environment(manifest)
-    runtime.run("docker", "compose", "-f", str(evidence_lab.COMPOSE),
-                "-f", str(session_lab.COMPOSE), "-p", manifest["project"],
-                "up", "-d", "evidence-db", env=environment, timeout=180)
+    business_lab.compose(manifest, "up", "-d", "--no-build", "evidence-db")
     deadline = time.monotonic() + 120
     while time.monotonic() < deadline:
         try:
