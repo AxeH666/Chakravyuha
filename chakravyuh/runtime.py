@@ -73,6 +73,15 @@ def _safe_command_failure(*args, **kwargs):
 
 def run(*args: str, env: dict | None = None, timeout: int = 60,
         include_stderr: bool = False) -> str:
+    if args[:1] == ('docker',) and ('CHAKRA_FROZEN_INPUTS' in os.environ
+                                    or 'CHAKRA_FROZEN_INPUTS_SHA256' in os.environ):
+        from chakravyuh import frozen_fixture
+        return frozen_fixture.execute(args, lambda *cmd: _run(
+            *cmd, env=env, timeout=timeout, include_stderr=include_stderr))
+    return _run(*args, env=env, timeout=timeout, include_stderr=include_stderr)
+
+
+def _run(*args, env, timeout, include_stderr):
     started = time.monotonic()
     try:
         process = subprocess.run(args, cwd=ROOT, env=env, capture_output=True, text=True,

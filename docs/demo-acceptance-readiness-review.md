@@ -67,3 +67,41 @@ reviewed. The original historical matrix and signed inputs are preserved.
 - Candidate-pack verifier passed 52/52 on current main. The retained full regression passed 1,079 tests on the earlier merged source. The viewer fix was independently reviewed and merged in PR #115 at `36c5aac`. Candidate rebinding remains necessary.
 
 The positive supplemental observations support a demo-focused proof tour. They still need share-safe source references and observed field bindings in the normal viewer. The selected incident and standalone Vault/remote checks still need repetition on the final frozen build. Native conditions and timestamps in these checks are scoped characterization, not a frozen cohort.
+
+## Successor to the blocked 562b9d5 cohort
+
+The original cohort retains three successful L4 native executions under
+`562b9d5bd2c571ff3e4b9b04581ed0355d7cc74b` and 25 unstarted executions.
+The earlier results, signed registries and independent blocked ACC-10A review
+remain in the original owner packet. A successor starts with zero executions.
+
+* **ACC-02 / ACC-06.** During frozen native fixture execution set
+  `CHAKRA_FROZEN_INPUTS` to the candidate inventory containing `image_ids`
+  and `CHAKRA_FROZEN_INPUTS_SHA256` to its separately verified file digest.
+  Keep both set through owned cleanup. The driver retains control of the same
+  fixture. The runtime checks created and started services, writes private
+  container receipts and suppresses image builds and pulls. Driver-native
+  identity, approval and enforcement checks still apply.
+* **L3-02 / L3-03.** Pressure continuity requires status 200, the expected
+  seeded record and elapsed time at most two seconds. Each scheduled slot,
+  including missed requests, retains its own outcome and timing.
+* **UI-02 / UI-04.** The viewer accepts a separately pinned fresh case index
+  via `--attempt-index` and `--attempt-index-sha256`. Its JSON object
+  contains `source_revision`, `incident` and a `cases` list. Each entry
+  contains `case_id`, `attempt_id`, `identity_field`, `sha256` and
+  `checks` listing independently reviewed native check names. Place the
+  original report alongside the index as `<sha256>.json`. The viewer checks
+  source, incident selection, native identity and report bytes on refresh.
+  Missing checks display as unknown. These are reviewed report derivatives.
+  The native signer/checkpoint or equivalent verification and independent
+  review of the index are required before using its digest in acceptance.
+* **UI-08 / ACC-06.** Before the incident starts, attach the read-only
+  `python -m chakravyuh.acceptance_visibility` browser observer to the local
+  launch JSON, supplying the separately checked `--observer-sha256` and a
+  fresh `--output` path. Wait for “Browser armed”. The observer measures from
+  signed-event publication to visibility of the matching verified marker. It
+  checks the publication receipt and re-verifies the event in its journal.
+  Missing, replayed, unknown, late and substituted observations cannot pass.
+
+Owner approval of revised freeze inputs and independent ACC-10A are required
+for acceptance. Recording and publication remain on hold.

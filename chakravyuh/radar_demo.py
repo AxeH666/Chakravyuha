@@ -64,17 +64,27 @@ def _outcomes(view, proof):
 
 class RadarServer:
     def __init__(self, journal, directory, port=0, proof_record=None,
-                 extra_incidents=None, *, expected_proof_sha256=None):
+                 extra_incidents=None, *, expected_proof_sha256=None, attempt_index=None,
+                 attempt_index_sha256=None):
         self.journal=journal; self.token=secrets.token_hex(32)
         pki=browser_pki(directory)
         incidents=[(journal,proof_record)]+list(extra_incidents or [])
         account=Account('radar-viewer',hashlib.sha256(self.token.encode()).hexdigest(),'viewer',
                         frozenset(j.incident for j,_ in incidents),time.time_ns()+3_600_000_000_000)
+        candidate = runtime.run('git', 'rev-parse', 'HEAD') if attempt_index else None
         def view_for(source, proof):
             bound = _bind_proof(proof, source.incident, expected_proof_sha256)
 
             def view():
                 result=source.view()
+                if attempt_index:
+                    from chakravyuh.attempt_proof import read_cases
+                    try:
+                        result['attempt_cases'] = read_cases(attempt_index, attempt_index_sha256,
+                                                             candidate, source.incident)
+                    except (OSError, ValueError, KeyError, TypeError):
+                        result['attempt_cases'] = {}
+                        result['attempt_evidence_unavailable'] = True
                 if bound is not None:
                     result['proof']=bound
                 result['outcomes']=_outcomes(result,bound)
@@ -108,6 +118,8 @@ def main():
     parser.add_argument('--replay',type=Path,help='Read an existing capture; no Docker or model calls')
     parser.add_argument('--public-key',type=Path)
     parser.add_argument('--checkpoint',type=Path,help='Owner-pinned signed tail; retain separately for rollback detection')
+    parser.add_argument('--attempt-index',type=Path,help='reviewed fresh case selection and adjacent hash-named reports')
+    parser.add_argument('--attempt-index-sha256',help='separately checked digest of the attempt selection')
     parser.add_argument('--proof-record',type=Path,
                         help='operator-selected seven-layer proof record; read-only evidence, never an action input')
     parser.add_argument('--proof-record-sha256',
@@ -129,6 +141,8 @@ def main():
     if args.proof_record_sha256 is not None and (
             args.proof_record is None or not _hex_id(args.proof_record_sha256, 64)):
         parser.error('A proof pin requires a proof record and a 64-character lowercase SHA-256')
+    if bool(args.attempt_index) != bool(args.attempt_index_sha256):
+        parser.error('Fresh case evidence requires both its selection and its independent digest')
     proof_record=None
     if args.proof_record is not None:
         try:
@@ -151,7 +165,8 @@ def main():
         capture=directory/'capture';capture.mkdir(mode=0o700)
         journal=RadarJournal(capture,uuid.uuid4().hex)
     server=RadarServer(journal,directory,args.port,proof_record,
-                       expected_proof_sha256=args.proof_record_sha256)
+                       expected_proof_sha256=args.proof_record_sha256, attempt_index=args.attempt_index,
+                       attempt_index_sha256=args.attempt_index_sha256)
     # SIGTERM takes the same cleanup path as Ctrl-C, including runner finally.
     def stop(*_): raise KeyboardInterrupt
     signal.signal(signal.SIGTERM,stop)

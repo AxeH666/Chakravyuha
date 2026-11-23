@@ -285,7 +285,9 @@ def run(trials=1, *, observer=None, live_root=None, trigger="model",
     # Presentation-only observer; no browser input or execution authority.
     def emit(stage, row):
         if observer is not None:
-            observer(stage, row)
+            observer(stage, dict(row, attempt_id=report.get("attempt_id"),
+                                 source_revision=report.get("source_revision"),
+                                 clean_source=report.get("source_dirty") is False))
     fixture_transport = {"containment": exhibition_live.offline_fixture,
                          "review_only": exhibition_live.review_only_fixture}[analysis_fixture]
     os.umask(0o077)

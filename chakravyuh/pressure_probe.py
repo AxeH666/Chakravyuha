@@ -221,10 +221,10 @@ class Probe:
         def call():
             try:
                 status, value, _ = self.call(subject, target)
-                return status, value.get('record') == self.oracle[target]
+                return status, status == 200 and value.get('record') == self.oracle[target]
             except Exception:
                 return None, False
-        return sampling.Sampler(workflow, call).start()
+        return sampling.Sampler(workflow, call, deadline_ns=2_000_000_000).start()
 
     def continuity_summary(self, sampler, action_started, action_finished, actor):
         sampler.wait_until(action_finished + 30_000_000_000)
@@ -235,7 +235,7 @@ class Probe:
             execution=(action_started, action_finished),
             window=(sampler.started_ns, sampler.stopped_ns),
             interval_ns=sampler.interval_ns)
-        summary.update(workflow=sampler.workflow,
+        summary.update(requests=list(sampler.records), workflow=sampler.workflow,
                        interval_ns=sampler.interval_ns,
                        lead_target_ns=30_000_000_000,
                        tail_target_ns=30_000_000_000,
@@ -259,6 +259,8 @@ class Probe:
         self.check(name + '_overlapped_native_limit',
                    type(summary.get('execution_overlap_requests')) is int
                    and summary['execution_overlap_requests'] >= 1)
+        self.check(name + '_every_request_within_deadline',
+                   type(summary.get('max_ns')) is int and summary['max_ns'] <= 2_000_000_000)
         self.check(name + '_p95_within_envelope',
                    type(summary.get('p95_ns')) is int
                    and summary['p95_ns'] <= 1_000_000_000)
@@ -519,6 +521,8 @@ class Probe:
 
     def run(self):
         try:
+            self.report['source_revision'] = runtime.run('git', 'rev-parse', 'HEAD')
+            self.report['source_dirty'] = bool(runtime.run('git','status','--porcelain','--untracked-files=no'))
             self.manifest=lab.bootstrap(self.project);self.state=Path(self.manifest['state_dir'])
             self.bootstraps=json.loads((self.state/'bootstrap-credentials.json').read_text())
             self.baseline_tokens=json.loads((self.state/'baseline-credentials.json').read_text())

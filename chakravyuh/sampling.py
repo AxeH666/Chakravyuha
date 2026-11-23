@@ -32,11 +32,12 @@ def nearest_rank(values, percentile):
 
 class Sampler:
     def __init__(self, workflow, call, *, interval_ns=INTERVAL_NS,
-                 clock=time.monotonic_ns, wall=time.time_ns, max_slots=MAX_SLOTS):
+                 clock=time.monotonic_ns, wall=time.time_ns, max_slots=MAX_SLOTS, deadline_ns=None):
         if not isinstance(workflow, str) or not workflow:
             raise ValueError("named workflow required")
         if type(interval_ns) is not int or interval_ns <= 0:
             raise ValueError("positive integer interval required")
+        self.deadline_ns = deadline_ns
         self.workflow = workflow
         self.call = call
         self.interval_ns = interval_ns
@@ -128,6 +129,10 @@ class Sampler:
             except Exception as exc:
                 error = type(exc).__name__
             finished = self.clock()
+            if self.deadline_ns is not None and finished - started > self.deadline_ns:
+                if ok is True:
+                    error = 'late_success'
+                ok = False
             self._append(slot=slot, scheduled_ns=next_slot, started_ns=started,
                          finished_ns=finished, elapsed_ns=finished - started,
                          status=status, ok=ok is True, missed=None, error=error,

@@ -68,7 +68,8 @@ def build(manifest):
         if image in unique and unique[image][1] != service['build']:
             raise runtime.RuntimeFailure('conflicting build definitions for shared image')
         unique.setdefault(image, (name, service['build']))
-    if unique: compose(manifest, 'build', *(name for name, _ in unique.values()))
+    if unique and 'CHAKRA_FROZEN_INPUTS' not in os.environ:
+        compose(manifest, 'build', *(name for name, _ in unique.values()))
 
 
 def bootstrap(project):

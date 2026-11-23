@@ -53,13 +53,13 @@ class PressureContinuityChecksTests(unittest.TestCase):
     def test_continuity_checks_reject_missing_slots_failures_or_overlap(self):
         good = dict(accounting_ok=True, accounting_complete=True, missed=0,
                     attempted=60, failed=0, execution_overlap_requests=1,
-                    p95_ns=100_000_000,
+                    p95_ns=100_000_000, max_ns=2_000_000_000,
                     lead_ns=30_000_000_000, tail_ns=30_000_000_000)
         probe = pressure_probe.Probe(continuity=True)
         probe.continuity_checks('continuity', good)
         self.assertTrue(all(probe.checks.values()))
         for change in ({'attempted': 59}, {'missed': 1}, {'failed': 1},
-                       {'execution_overlap_requests': 0},
+                       {'execution_overlap_requests': 0}, {'max_ns': 2_000_000_001},
                        {'p95_ns': 1_000_000_001},
                        {'lead_ns': 29_999_999_999},
                        {'tail_ns': 29_999_999_999},
