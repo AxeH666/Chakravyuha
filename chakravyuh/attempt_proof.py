@@ -1,4 +1,5 @@
 """Resolve a reviewed case selection against the original, content-addressed reports."""
+import argparse
 import hashlib
 import json
 import os
@@ -22,7 +23,8 @@ def record_setup(manifest):
         raise ValueError('case evidence requires a clean source')
     write(Path(manifest['state_dir']) / 'case-setup.json',
           dict(case_id=case, incident=incident, instance=manifest['instance'], project=manifest['project'],
-               source_revision=runtime.run('git', 'rev-parse', 'HEAD'), source_dirty=False))
+               source_revision=runtime.run('git', 'rev-parse', 'HEAD'),
+               tree=runtime.run('git', 'rev-parse', 'HEAD^{tree}'), source_dirty=False))
 
 
 def artifact(index, checksum):
@@ -35,6 +37,39 @@ def artifact(index, checksum):
     if hashlib.sha256(data).hexdigest() != checksum:
         raise ValueError('attempt source pin mismatch')
     return json.loads(data)
+
+
+def report_matches(report, setup):
+    fixtures = [report, *report.get('fixtures', [])]
+    if isinstance(report.get('cleanup'), list):
+        fixtures.extend(report['cleanup'])
+    checks = report.get('checks', {})
+    return (any(isinstance(f, dict) and f.get('instance') == setup['instance']
+                and f.get('project') == setup['project'] for f in fixtures)
+            and report.get('source_revision') == setup['source_revision']
+            and ('source_dirty' not in report or report['source_dirty'] is False)
+            and all(k not in checks or checks[k] is True for k in
+                    ('stable_source', 'sources_unchanged_during_run', 'all_source_inputs_unchanged', 'source_clean'))
+            and ('case_id' not in report or report['case_id'] == setup['case_id'])
+            and all(k not in report or report[k] == setup['incident'] for k in ('incident','incident_id')))
+
+
+def finish(project, report_path):
+    from chakravyuh import runtime
+    from chakravyuh.backup_store import write
+    manifest = runtime.load_manifest(project)
+    directory = Path(manifest['state_dir'])
+    setup_bytes = (directory/'case-setup.json').read_bytes()
+    setup = json.loads(setup_bytes)
+    raw = Path(report_path).read_bytes()
+    source, tree = runtime.run('git','rev-parse','HEAD','HEAD^{tree}').split()
+    if (runtime.run('git','status','--porcelain','--untracked-files=no')
+            or setup['source_dirty'] is not False or setup['source_revision'] != source or setup['tree'] != tree
+            or setup['instance'] != manifest['instance'] or setup['project'] != project
+            or not report_matches(json.loads(raw), setup)):
+        raise ValueError('cannot bind report to clean finished fixture')
+    write(directory/'case-finish.json', dict(source_revision=source, tree=tree, source_dirty=False,
+          sha256=hashlib.sha256(raw).hexdigest(), setup_sha256=hashlib.sha256(setup_bytes).hexdigest()))
 
 
 def read_cases(index, pin, source, incident):
@@ -60,14 +95,10 @@ def read_cases(index, pin, source, incident):
                 or setup['source_dirty'] is not False or setup['source_revision'] != source):
             raise ValueError('fixture setup identity mismatch')
         report = artifact(index, checksum)
-        fixtures = [report, *report.get('fixtures', [])]
-        if isinstance(report.get('cleanup'), list):
-            fixtures.extend(report['cleanup'])
-        if (not any(isinstance(f, dict) and f.get('instance') == attempt
-                    and f.get('project') == setup['project'] for f in fixtures)
-                or report.get('source_revision') != source or report.get('source_dirty') is True
-                or ('case_id' in report and report['case_id'] != case)
-                or any(k in report and report[k] != incident for k in ('incident', 'incident_id'))):
+        finish_receipt = artifact(index, item['finish_sha256'])
+        if (finish_receipt != dict(source_revision=source, source_dirty=False, tree=setup['tree'],
+                                   sha256=checksum, setup_sha256=item['setup_sha256'])
+                or not report_matches(report, setup)):
             raise ValueError('attempt source identity mismatch')
         # Only named boolean observations may enter the browser. Never publish raw
         # response fields, operator-supplied text from reports or synthetic records.
@@ -80,3 +111,10 @@ def read_cases(index, pin, source, incident):
             source_revision=source, checks={n: observations.get(n) if type(observations.get(n))
                                           is bool else None for n in names}))
     return results
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description='Bind a completed native report to its clean fixture setup')
+    parser.add_argument('project')
+    parser.add_argument('report', type=Path)
+    args = parser.parse_args()
+    finish(args.project, args.report)

@@ -64,13 +64,16 @@ class CardTests(unittest.TestCase):
             path=root/(sha+'.json')
             path.write_bytes(raw)
             case='L4-TRAP-001'
-            setup=dict(case_id=case, source_dirty=False,project='owned',instance='native-1',
+            setup=dict(case_id=case, source_dirty=False,tree='f'*40,project='owned',instance='native-1',
                        incident=incident,source_revision=source)
             setup_data=json.dumps(setup).encode()
             setup_pin=hashlib.sha256(setup_data).hexdigest()
             (root/(setup_pin+'.json')).write_bytes(setup_data)
+            receipt=dict(source_revision=source, tree=setup['tree'],source_dirty=False,sha256=sha,setup_sha256=setup_pin)
+            end=json.dumps(receipt).encode(); end_pin=hashlib.sha256(end).hexdigest()
+            (root/(end_pin+'.json')).write_bytes(end)
             selection={'source_revision':source,'incident':incident,'cases':[
-                {'case_id':case,'attempt_id':'native-1','setup_sha256':setup_pin,'sha256':sha,
+                {'case_id':case,'attempt_id':'native-1','setup_sha256':setup_pin,'finish_sha256':end_pin,'sha256':sha,
                  'checks':['allowed','denied','unobserved']}]}
             index=root/'index.json'
             index.write_text(json.dumps(selection))
@@ -79,6 +82,12 @@ class CardTests(unittest.TestCase):
             self.assertEqual(result['checks'],{'allowed':True,'denied':False,'unobserved':None})
             for s,i,p in [('c'*40,incident,pin),(source,'c'*32,pin),(source,incident,'0'*64)]:
                 with self.assertRaises(ValueError):read_cases(index,p,s,i)
+            from chakravyuh.attempt_proof import report_matches
+            self.assertFalse(report_matches(dict(report,checks={'stable_source': False}),setup))
+            self.assertFalse(report_matches(dict(report,source_dirty=None),setup))
+            (root/(end_pin+'.json')).unlink()
+            with self.assertRaises(FileNotFoundError):read_cases(index,pin,source,incident)
+            (root/(end_pin+'.json')).write_bytes(end)
             path.write_text('{}')
             with self.assertRaisesRegex(ValueError,'source pin'):read_cases(index,pin,source,incident)
 

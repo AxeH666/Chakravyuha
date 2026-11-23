@@ -88,13 +88,16 @@ remain in the original owner packet. A successor starts with zero executions.
 * **UI-02 / UI-04.** The viewer accepts a separately pinned fresh case index
   via `--attempt-index` and `--attempt-index-sha256`. Its JSON object
   contains `source_revision`, `incident` and a `cases` list. Each entry
-  contains `case_id`, `attempt_id`, `setup_sha256`, `sha256` and
+  contains `case_id`, `attempt_id`, `setup_sha256`, `finish_sha256`, `sha256` and
   `checks` listing independently reviewed native check names. Place the
   original report and original `case-setup.json` alongside the index, each
   named by its file SHA-256 plus `.json`. Before bootstrapping the fixture,
   supply `CHAKRA_FROZEN_CASE` (the named case) and `CHAKRA_FROZEN_INCIDENT`
   (the selected incident ID). The setup receipt binds both at creation to a
-  clean source and random fixture instance. Use the instance as `attempt_id`. The viewer checks
+  clean source and random fixture instance. At completion run
+  `python -m chakravyuh.attempt_proof PROJECT REPORT` on the same checkout
+  and include the resulting hash-named `case-finish.json` with the selection.
+  It binds the exact report digest to the clean ending commit/tree and setup. Use the instance as `attempt_id`. The viewer checks
   source, incident selection, native identity and report bytes on refresh.
   Missing checks display as unknown. These are reviewed report derivatives.
   The native signer/checkpoint or equivalent verification and independent
