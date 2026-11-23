@@ -83,7 +83,8 @@ def integration():
         return client, auth
 
     try:
-        health = lab.start(manifest)
+        with runtime.capture_runtime_failure(state, redact_output=True):
+            health = lab.start(manifest)
         checks["fresh_vault_is_uninitialized_and_sealed"] = health["initialized"] is False and health["sealed"] is True
         report["version"] = health["version"]
         lab.provision(manifest)
@@ -315,6 +316,8 @@ def integration():
         report["component_result"] = "PASS" if all(checks.values()) else "FAIL"
     except (Exception, KeyboardInterrupt) as exc:
         report["failure_type"] = type(exc).__name__
+        if getattr(exc, "diagnostic", None):
+            report["command_failure"] = exc.diagnostic
     finally:
         try:
             lab.stop(manifest); report["cleanup"] = "owned containers/networks removed; private state retained"

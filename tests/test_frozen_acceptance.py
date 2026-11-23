@@ -26,7 +26,7 @@ class FrozenTests(unittest.TestCase):
 
     def test_payload_cannot_supply_the_image_pin(self):
         args = ('docker','create','--label','x=y','other','python','expected@sha256:'+'a'*64)
-        self.assertEqual(args[frozen_fixture.direct_image(args)], 'other')
+        self.assertEqual(args[frozen_fixture.direct_options(args)[1]], 'other')
 
     def test_pressure_status_and_seed_must_both_match(self):
         probe = pressure_probe.Probe()
@@ -79,6 +79,7 @@ class CardTests(unittest.TestCase):
             index.write_text(json.dumps(selection))
             pin=hashlib.sha256(index.read_bytes()).hexdigest()
             result=read_cases(index,pin,source,incident)[case][0]
+            self.assertEqual(result['producer_result'], 'UNKNOWN')
             self.assertEqual(result['checks'],{'allowed':True,'denied':False,'unobserved':None})
             for s,i,p in [('c'*40,incident,pin),(source,'c'*32,pin),(source,incident,'0'*64)]:
                 with self.assertRaises(ValueError):read_cases(index,p,s,i)
@@ -95,13 +96,122 @@ class CleanupTests(unittest.TestCase):
     def test_remove_requires_owned_instance_and_uses_full_id(self):
         nid = 'a' * 64
         for instance in ('our-instance', 'other-instance'):
-            row = dict(Id=nid, Labels={'io.chakravyuh.owner':runtime.OWNER,
-                                       'io.chakravyuh.instance':instance})
+            row = dict(Id=nid, Containers={}, Labels={'io.chakravyuh.owner':runtime.OWNER,
+                                       'io.chakravyuh.instance':instance, 'com.docker.compose.project':'owned'})
             with patch.object(runtime,'run',return_value=json.dumps([row])), patch.object(runtime,'_run') as remove:
                 if instance == 'our-instance':
-                    runtime.remove_owned_network({'instance':'our-instance'}, nid[:12])
+                    runtime.remove_owned_network({'instance':'our-instance','project':'owned'}, nid[:12])
                     self.assertEqual(remove.call_args.args, ('docker','network','rm',nid))
                 else:
                     with self.assertRaises(runtime.RuntimeFailure):
-                        runtime.remove_owned_network({'instance':'our-instance'}, nid[:12])
+                        runtime.remove_owned_network({'instance':'our-instance','project':'owned'}, nid[:12])
                     remove.assert_not_called()
+
+
+class SuccessorRegressionTests(unittest.TestCase):
+    def test_no_pull_switch_is_only_an_option_before_the_image(self):
+        pin = 'sha256:' + 'a' * 64
+        ref = 'image@' + pin
+        args = ('docker', 'run', '--pull=never', '--rm', '--env', '--rm',
+                '--label', 'io.chakravyuh.owner=' + runtime.OWNER,
+                '--label', 'io.chakravyuh.instance=' + 'a' * 32, ref, '--pull=never')
+        calls = []
+        def stop_after_create(*argv):
+            calls.append(argv)
+            return 'invalid-id'
+        with patch.object(frozen_fixture, 'image_pins', return_value={ref: pin}):
+            with self.assertRaisesRegex(runtime.RuntimeFailure, 'invalid created identity'):
+                frozen_fixture.execute(args, stop_after_create)
+            self.assertEqual(calls[0], ('docker', 'create', '--pull=never', *args[4:]))
+            for policy in ('--pull=always', '--pull=missing', '--pull'):
+                with self.subTest(policy=policy), self.assertRaisesRegex(runtime.RuntimeFailure, 'unsupported'):
+                    frozen_fixture.execute((*args[:2], policy, *args[3:]), stop_after_create)
+            with self.assertRaisesRegex(runtime.RuntimeFailure, 'lifecycle'):
+                frozen_fixture.execute((*args[:3], *args[4:]), stop_after_create)
+            self.assertEqual(len(calls), 1)
+
+    def test_attached_unknown_or_other_project_network_is_retained(self):
+        nid = 'b' * 64
+        for attachments, project in [({'endpoint': {}}, 'p'), (None, 'p'), ({}, 'other')]:
+            row = dict(Id=nid, Labels={'io.chakravyuh.owner': runtime.OWNER,
+                       'io.chakravyuh.instance': 'i', 'com.docker.compose.project': project})
+            if attachments is not None:
+                row['Containers'] = attachments
+            with patch.object(runtime, 'run', return_value=json.dumps([row])), patch.object(runtime, '_run') as remove:
+                with self.assertRaises(runtime.RuntimeFailure):
+                    runtime.remove_owned_network({'instance': 'i', 'project': 'p'}, nid[:12])
+                remove.assert_not_called()
+
+    def test_undecodable_body_keeps_http_status_and_discards_private_bytes(self):
+        probe = pressure_probe.Probe()
+        probe.manifest = {'ports': {'edge': 12345}}
+        probe.contexts = {'client': None}
+        probe.credentials = {'user-a': {'token': 'synthetic'}}
+        with patch('http.client.HTTPSConnection') as connect, patch.object(Sampler, 'start', lambda sampler: sampler):
+            response = connect.return_value.getresponse.return_value
+            response.status = 503
+            response.read.return_value = b'secret-response-canary'
+            sampler = probe.continuity_sampler('user-a', 'customer_a', 'ordinary')
+            self.assertEqual(sampler.call(), (503, False, 'JSONDecodeError'))
+        self.assertEqual(probe.report['response_failures'][0]['status'], 503)
+        self.assertNotIn('secret-response-canary', json.dumps(probe.report))
+
+    def test_command_diagnostic_records_only_bounded_recognized_output(self):
+        import subprocess
+        with tempfile.TemporaryDirectory() as checkout, patch.object(runtime, 'ROOT', Path(checkout)):
+            directory = Path(checkout) / '.local' / 'fixture'
+            directory.mkdir(parents=True, mode=0o700)
+            command = ('docker', 'compose', '-p', 'private-project', 'start')
+            result = subprocess.CompletedProcess(command, 1, 'ports are not available', 'private-canary ' + 'x' * 70000)
+            with runtime.capture_runtime_failure(directory, redact_output=True), patch('subprocess.run', return_value=result):
+                with self.assertRaises(runtime.RuntimeFailure) as failure:
+                    runtime.run(*command)
+            diagnostic = failure.exception.diagnostic
+            self.assertEqual(diagnostic['compose_action'], 'start')
+            self.assertIn('ports are not available', diagnostic['stdout']['recognized_output'])
+            self.assertTrue(diagnostic['stderr']['truncated'])
+            self.assertNotIn('private-', json.dumps(diagnostic))
+            self.assertEqual(list(Path(directory).iterdir()), [])
+
+    def test_vault_port_exclusions_and_distinctness(self):
+        from chakravyuh import vault_lab
+        with patch('socket.socket') as sock:
+            address = sock.return_value.__enter__.return_value.getsockname
+            address.side_effect = [('127.0.0.1', p) for p in (53975, 40000, 40001)]
+            self.assertEqual(vault_lab.loopback_port({40000}, [(53890, 53989)]), 40001)
+            address.side_effect = None
+            address.return_value = ('127.0.0.1', 53975)
+            with self.assertRaisesRegex(runtime.RuntimeFailure, 'unavailable'):
+                vault_lab.loopback_port(set(), [(53890, 53989)])
+
+    def test_scheduled_preflight_is_required_before_fixture_effects(self):
+        from chakravyuh import freeze_preflight
+        import time
+        with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, {}, clear=True), \
+                patch.object(runtime, 'ROOT', Path(directory)), patch.object(freeze_preflight, 'source_identity', return_value=['s','t']):
+            root = Path(directory)
+            packet, inventory, receipt = (root / n for n in ('packet.json', 'inputs.json', 'receipt.json'))
+            inventory.write_text(json.dumps(dict(source='s', tree='t', declared_files={}, host={}, image_ids={'cached':'id'},
+                                                 require_case_preflight=True)))
+            checksum = freeze_preflight.digest(inventory)
+            packet.write_text(json.dumps({'sha256': {'inputs.json': checksum}}))
+            packet_pin = freeze_preflight.digest(packet)
+            os.environ.update(CHAKRA_FROZEN_CASE='L4-TRAP-001', CHAKRA_FROZEN_INCIDENT='b'*32,
+                              CHAKRA_FROZEN_INPUTS=str(inventory), CHAKRA_FROZEN_INPUTS_SHA256=checksum)
+            with self.assertRaisesRegex(runtime.RuntimeFailure, 'preflight receipt'):
+                runtime.bootstrap('chakravyuh-missing-receipt')
+            self.assertFalse((root/'.local').exists())
+            with patch.object(freeze_preflight, 'host', return_value={}), patch.object(runtime,'run',return_value='id'):
+                pin = freeze_preflight.open_packet(packet, packet_pin, receipt)
+                with self.assertRaises(FileExistsError):
+                    freeze_preflight.open_packet(packet, packet_pin, receipt)
+            os.environ.update(CHAKRA_FROZEN_PREFLIGHT=str(receipt), CHAKRA_FROZEN_PREFLIGHT_SHA256=pin,
+                              CHAKRA_FROZEN_PACKET_SHA256=packet_pin)
+            self.assertEqual(freeze_preflight.before_bootstrap(), pin)
+            original = json.loads(receipt.read_bytes())
+            for change in ({'boot_id':'old'}, {'source':'different'}, {'completed_ns':time.monotonic_ns()+10**12},
+                           {'packet_sha256':'0'*64}, {'inputs_sha256':'9'*64}):
+                receipt.write_text(json.dumps({**original, **change}))
+                os.environ['CHAKRA_FROZEN_PREFLIGHT_SHA256'] = freeze_preflight.digest(receipt)
+                with self.assertRaises(runtime.RuntimeFailure):
+                    freeze_preflight.before_bootstrap()

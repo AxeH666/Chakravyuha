@@ -2813,3 +2813,7 @@ historical cohorts overlap.
 The required repetitions, host/fixture freeze, stage-clock thresholds,
 standard-Linux qualification, G14/G16, the 19 partial/3 unclaimed clauses,
 recording, public release and full v1.0 acceptance remain open or separate.
+
+### Demonstration qualification following the d6765c3 cohort
+
+The 70b1248 native qualifications cover routed access, paired pressure and restoration, Vault and remote access. All seven fixture pairs bound and cleaned up. Separate live-browser observation verified rendering, substitution refusal and recovery of a genuine routed report. The mandatory integrated LOCAL incident and verification-to-display interval remain untested on this line. The selected native LOCAL producer includes the automated post-foothold sequence. Neither the standalone broker outcomes nor a replay establishes that end-to-end run. Hold freeze readiness, acceptance, recording and release pending matching native evidence. The d6765c3 pressure response has no confirmed upstream cause. The first Trap preflight chronology and post-result routed key custody remain explicitly partial. Source review and component merge give no acceptance credit. See the existing issue register and owner-local qualification receipts under `.local/remediate-d6765c3/`.

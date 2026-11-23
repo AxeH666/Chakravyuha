@@ -53,7 +53,7 @@ def envoy_config():
             "access_log": [{"name": "envoy.access_loggers.stdout", "typed_config": {
                 "@type": "type.googleapis.com/envoy.extensions.access_loggers.stream.v3.StdoutAccessLog",
                 "log_format": {"json_format": {"event": "edge_response", "status": "%RESPONSE_CODE%",
-                    "duration_ms": "%DURATION%", "correlation": "%RESP(X-CHAKRA-CORRELATION)%"}}}}]}
+                    "response_flags": "%RESPONSE_FLAGS%", "duration_ms": "%DURATION%", "correlation": "%RESP(X-CHAKRA-CORRELATION)%"}}}}]}
         return {"name": "baseline" if baseline else "protected", "address": {"socket_address": {"address": "0.0.0.0", "port_value": port}},
             "filter_chains": [{"transport_socket": {"name": "envoy.transport_sockets.tls", "typed_config": {
                 "@type": "type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.DownstreamTlsContext",

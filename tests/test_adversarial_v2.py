@@ -390,13 +390,14 @@ class CommittedEvidenceTests(unittest.TestCase):
                              "chakravyuh/business_lab.py",
                              "runtime/authorization_server.py",
                              "runtime/business_server.py"}
+        from tests.demonstration_source_pins import QUALIFIED_FIXTURE_SHA256
         for relative, digest in value["source_inputs"].items():
             blob = subprocess.run(["git", "-C", str(ROOT), "show", f"{revision}:{relative}"],
                                   capture_output=True, check=True).stdout
             self.assertEqual(hashlib.sha256(blob).hexdigest(), digest, relative)
             if relative not in extended_by_later:
                 self.assertEqual(hashlib.sha256((ROOT / relative).read_bytes()).hexdigest(),
-                                 digest, f"{relative} (current tree)")
+                                 QUALIFIED_FIXTURE_SHA256.get(relative, digest), f"{relative} (current tree)")
         self.assertTrue(extended_by_later <= set(value["source_inputs"]))
 
     def test_committed_artifact_contains_no_local_paths_or_capabilities(self):

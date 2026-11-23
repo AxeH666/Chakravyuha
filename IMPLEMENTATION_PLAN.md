@@ -3699,3 +3699,7 @@ execution, ordinary pressure request accounting and fresh browser evidence.
 Qualification runs are separate from the replacement cohort. See
 [acceptance readiness](docs/demo-acceptance-readiness-review.md) for the
 case bindings, observer inputs and remaining owner freeze decision.
+
+The d6765c3 frozen cohort has a retained BLOCKED verdict, with 11 native passes, four failures and 13 unstarted executions. Successor remediation addresses the no-pull option, attachment-checked cleanup, restored fixture identities, bounded HTTP and startup evidence, Vault port selection and prospective receipt binding. The earlier cohorts retain their original results. See [the acceptance readiness record](docs/demo-acceptance-readiness-review.md) for the source and timing boundaries. Replacement acceptance and recording require separate owner decisions.
+
+PR 122 qualification on 70b1248 passed four scoped native cases and all seven setup/finish pairs. Both pressure workflows passed 68/68 with no missed slots. The first full regression detected historical/current fixture pin mismatches in three V1–V3 tests. The successor preserves every historical signature and original-revision blob comparison, while comparing the two changed current files against their independently qualified digests. The first regression failure remains retained. Separate integrated qualification and live browser timing remain open.

@@ -32,19 +32,20 @@ _failure_capture = contextvars.ContextVar('runtime_failure_capture', default=Non
 
 
 @contextlib.contextmanager
-def capture_runtime_failure(directory):
+def capture_runtime_failure(directory, *, redact_output=False):
     """Capture bounded command errors privately for an owned fixture startup."""
-    token = _failure_capture.set(Path(directory))
+    token = _failure_capture.set((Path(directory), redact_output))
     try:
         yield
     finally:
         _failure_capture.reset(token)
 
 
-def _command_failure(args, started, *, code=None, timed_out=False, stderr=None):
-    directory = _failure_capture.get()
-    if directory is None:
+def _command_failure(args, started, *, code=None, timed_out=False, stderr=None, stdout=None):
+    capture = _failure_capture.get()
+    if capture is None:
         return None
+    directory, redact_output = capture
     from chakravyuh import backup_store as files
     files.private(directory, directory=True)
     # Do not persist argv: it may contain secrets. Preserve only an executable
@@ -53,6 +54,25 @@ def _command_failure(args, started, *, code=None, timed_out=False, stderr=None):
     if command not in ('docker', 'openssl', 'git', 'python', 'python3'):
         command = 'other'
     subcommand = args[1] if command == 'docker' and len(args) > 1 and args[1] in ('compose', 'exec', 'inspect', 'ps') else None
+    if redact_output:
+        # Select diagnostic phrases from Docker output, never interpolate argv,
+        # paths, credentials, addresses or arbitrary service text into reports.
+        phrases = ('ports are not available', 'address already in use', 'port is already allocated',
+                   'access permissions', 'bind', 'permission denied', 'mounts denied',
+                   'no such file or directory', 'no such container', 'no such image',
+                   'network is ambiguous', 'network not found', 'connection refused',
+                   'context deadline exceeded', 'unhealthy', 'failed to start')
+        result = dict(executable=command, subcommand=subcommand, exit_code=code, timed_out=timed_out)
+        if subcommand == 'compose' and '-p' in args:
+            action = args[args.index('-p') + 2:][:1]
+            if action and action[0] in ('create', 'start', 'up', 'config', 'ps'):
+                result['compose_action'] = action[0]
+        for name, data in (('stdout', stdout), ('stderr', stderr)):
+            raw = data.encode() if isinstance(data, str) else data or b''
+            bounded = raw[:65536].lower()
+            result[name] = dict(bytes=len(raw), truncated=len(raw) > len(bounded),
+                                recognized_output=[p for p in phrases if p.encode() in bounded])
+        return result
     raw = (stderr or b'')
     if isinstance(raw, str): raw = raw.encode('utf-8', errors='replace')
     kept = raw[:65536]
@@ -89,12 +109,12 @@ def _run(*args, env, timeout, include_stderr):
     except (OSError, subprocess.TimeoutExpired) as exc:
         error = RuntimeFailure("local runtime command unavailable or timed out")
         error.diagnostic = _safe_command_failure(args, started, timed_out=isinstance(exc, subprocess.TimeoutExpired),
-                                            stderr=getattr(exc, 'stderr', None))
+                                            stderr=getattr(exc, 'stderr', None), stdout=getattr(exc, 'stdout', None))
         raise error from exc
     if process.returncode:
         # Captured stderr may include private file paths/values. Do not emit it.
         error = RuntimeFailure(f"{args[0]} command failed (exit {process.returncode})")
-        error.diagnostic = _safe_command_failure(args, started, code=process.returncode, stderr=process.stderr)
+        error.diagnostic = _safe_command_failure(args, started, code=process.returncode, stderr=process.stderr, stdout=process.stdout)
         raise error
     return (process.stdout + (process.stderr if include_stderr else "")).strip()
 
@@ -114,9 +134,24 @@ def preflight() -> dict:
             "containment_verified": False, "product_acceptance": "NOT TESTED"}
 
 
+def excluded_port_ranges():
+    """Read Windows TCP exclusions if this checkout can access the host tooling."""
+    netsh = Path('/mnt/c/Windows/System32/netsh.exe')
+    if not netsh.is_file():
+        return []
+    try:
+        output = run(str(netsh), 'int', 'ipv4', 'show', 'excludedportrange', 'protocol=tcp', timeout=20)
+    except RuntimeFailure:
+        return []
+    return [(int(low), int(high)) for low, high in
+            re.findall(r'^\s*(\d+)\s+(\d+)\s*\*?\s*$', output, re.MULTILINE)]
+
+
 def bootstrap(project: str, port: int = 18443) -> dict:
     if not PROJECT.fullmatch(project) or os.getuid() == 0 or not 1024 <= port <= 65535:
         raise RuntimeFailure("use a CHAKRAVYUH project name, non-root user and unprivileged port")
+    from chakravyuh.freeze_preflight import before_bootstrap
+    preflight_pin = before_bootstrap()
     state = ROOT / ".local" / project
     if state.exists():
         raise RuntimeFailure("state already exists; reuse it or choose a new owned project")
@@ -150,7 +185,7 @@ def bootstrap(project: str, port: int = 18443) -> dict:
         (state / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
         if 'CHAKRA_FROZEN_INPUTS' in os.environ:
             from chakravyuh.attempt_proof import record_setup
-            record_setup(manifest)
+            record_setup(manifest, preflight_pin)
     finally:
         os.umask(previous)
     return manifest
@@ -207,8 +242,11 @@ def remove_owned_network(manifest, network):
     labels = row.get('Labels') or {}
     if (not re.fullmatch('[0-9a-f]{64}', row['Id']) or not row['Id'].startswith(network)
             or labels.get('io.chakravyuh.owner') != OWNER
-            or labels.get('io.chakravyuh.instance') != manifest['instance']):
+            or labels.get('io.chakravyuh.instance') != manifest['instance']
+            or labels.get('com.docker.compose.project') != manifest['project']):
         raise RuntimeFailure('network cleanup ownership mismatch')
+    if row.get('Containers') != {}:
+        raise RuntimeFailure('network attachments present or unknown')
     return _run('docker', 'network', 'rm', row['Id'], timeout=30, env=None, include_stderr=False)
 
 

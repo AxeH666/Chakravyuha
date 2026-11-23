@@ -358,8 +358,17 @@ def _cleanup_candidate(project, errors):
     for kind in ("container", "network"):
         try:
             for identifier in sorted(_candidate_ids(kind, project)):
-                args = ["rm", "-f", identifier] if kind == "container" else ["rm", identifier]
-                runtime.run("docker", kind, *args, timeout=30)
+                manifest = runtime.load_manifest(project)
+                if kind == 'network':
+                    runtime.remove_owned_network(manifest, identifier)
+                else:
+                    info = runtime.ensure_owned(manifest, identifier)
+                    cid = info["Id"]
+                    labels = info["Config"]["Labels"]
+                    if (not re.fullmatch(r"[a-f0-9]{64}", cid) or not cid.startswith(identifier)
+                            or labels.get("com.docker.compose.project", project) != project):
+                        raise runtime.RuntimeFailure("candidate container identity mismatch")
+                    runtime.run("docker", "rm", "-f", cid, timeout=30)
         except Exception as error:
             errors.append(type(error).__name__)
 
