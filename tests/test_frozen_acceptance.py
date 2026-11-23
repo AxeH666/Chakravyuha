@@ -158,7 +158,9 @@ class SuccessorRegressionTests(unittest.TestCase):
 
     def test_command_diagnostic_records_only_bounded_recognized_output(self):
         import subprocess
-        with tempfile.TemporaryDirectory(dir=runtime.ROOT / '.local') as directory:
+        with tempfile.TemporaryDirectory() as checkout, patch.object(runtime, 'ROOT', Path(checkout)):
+            directory = Path(checkout) / '.local' / 'fixture'
+            directory.mkdir(parents=True, mode=0o700)
             command = ('docker', 'compose', '-p', 'private-project', 'start')
             result = subprocess.CompletedProcess(command, 1, 'ports are not available', 'private-canary ' + 'x' * 70000)
             with runtime.capture_runtime_failure(directory, redact_output=True), patch('subprocess.run', return_value=result):

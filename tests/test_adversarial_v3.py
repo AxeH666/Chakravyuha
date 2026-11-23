@@ -388,13 +388,14 @@ class CommittedArtifactTests(unittest.TestCase):
                              "chakravyuh/business_lab.py",
                              "chakravyuh/response_broker.py",
                              "runtime/business_server.py"}
+        from tests.demonstration_source_pins import QUALIFIED_FIXTURE_SHA256
         for relative, digest in value["source_inputs"].items():
             blob = subprocess.run(["git", "-C", str(ROOT), "show", f"{revision}:{relative}"],
                                   capture_output=True, check=True).stdout
             self.assertEqual(hashlib.sha256(blob).hexdigest(), digest, relative)
             if relative not in extended_by_later:
                 self.assertEqual(hashlib.sha256((ROOT / relative).read_bytes()).hexdigest(),
-                                 digest, f"{relative} (current tree)")
+                                 QUALIFIED_FIXTURE_SHA256.get(relative, digest), f"{relative} (current tree)")
         self.assertTrue(extended_by_later <= set(value["source_inputs"]))
 
     def test_artifact_and_docs_publish_no_secret_or_local_path(self):

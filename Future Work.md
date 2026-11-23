@@ -2738,3 +2738,7 @@ but not the full clause in the named case.
 scope decision per clause; rerun the seven-layer producers on the frozen
 candidate; preserve the pinned historical proof record and unsigned-index
 disclosure.
+
+### ACC-05, ACC-08, ACC-10A · successor integrated qualification · NOT TESTED
+
+PR 122 closes scoped frozen fixture, diagnostics and verification-material defects. The complete native LOCAL qualification, prospective verification pins and matched live browser measurement remain required to demonstrate integrated behavior on the successor. Prerequisites are the exact tested source and packet, a fresh eligible native incident, the independently checked observer key and a same-host, already-armed browser. Preserve the original signed records, receipt and measured interval with the actual incident identity. Keep the nine acceptance proof cases partial pending the approved cohort. The original BLOCKED verdict, failed attempts and G01–G20 remain in force.
