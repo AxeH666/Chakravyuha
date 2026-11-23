@@ -1,11 +1,40 @@
 """Resolve a reviewed case selection against the original, content-addressed reports."""
 import hashlib
 import json
+import os
 import re
 from pathlib import Path
 
 CASES = ('L1-TREASURY-001', 'L2-ESCAPE-001', 'L3-PRESSURE-001', 'L4-TRAP-001',
          'L5-MIRRORS-001', 'L6-GATES-001', 'L7-WATCHMAN-001', 'VAULT-001', 'REMOTE-001')
+
+
+def record_setup(manifest):
+    from chakravyuh import runtime
+    from chakravyuh.backup_store import write
+    case = os.environ.get('CHAKRA_FROZEN_CASE')
+    incident = os.environ.get('CHAKRA_FROZEN_INCIDENT')
+    if case is None and incident is None:
+        return
+    if (case not in CASES and not re.fullmatch(r'LOCAL-00[1-5]', case or '')) or not re.fullmatch('[0-9a-f]{32}', incident or ''):
+        raise ValueError('invalid frozen case or incident')
+    if runtime.run('git', 'status', '--porcelain', '--untracked-files=no'):
+        raise ValueError('case evidence requires a clean source')
+    write(Path(manifest['state_dir']) / 'case-setup.json',
+          dict(case_id=case, incident=incident, instance=manifest['instance'], project=manifest['project'],
+               source_revision=runtime.run('git', 'rev-parse', 'HEAD'), source_dirty=False))
+
+
+def artifact(index, checksum):
+    if not re.fullmatch('[0-9a-f]{64}', checksum):
+        raise ValueError('invalid artifact identity')
+    path = Path(index).parent / (checksum + '.json')
+    if path.is_symlink() or path.stat().st_size > 64 * 1024 * 1024:
+        raise ValueError('invalid attempt source')
+    data = path.read_bytes()
+    if hashlib.sha256(data).hexdigest() != checksum:
+        raise ValueError('attempt source pin mismatch')
+    return json.loads(data)
 
 
 def read_cases(index, pin, source, incident):
@@ -26,18 +55,19 @@ def read_cases(index, pin, source, incident):
                 or (case, attempt) in seen):
             raise ValueError('invalid or duplicate attempt selection')
         seen.add((case, attempt))
-        path = Path(index).parent / (checksum + '.json')
-        if path.is_symlink() or path.stat().st_size > 64 * 1024 * 1024:
-            raise ValueError('invalid attempt source')
-        data = path.read_bytes()
-        if hashlib.sha256(data).hexdigest() != checksum:
-            raise ValueError('attempt source pin mismatch')
-        report = json.loads(data)
-        identity = item['identity_field']
-        if (identity not in ('instance', 'attempt_id', 'project') or report.get(identity) != attempt
+        setup = artifact(index, item['setup_sha256'])
+        if (setup['case_id'] != case or setup['incident'] != incident or setup['instance'] != attempt
+                or setup['source_dirty'] is not False or setup['source_revision'] != source):
+            raise ValueError('fixture setup identity mismatch')
+        report = artifact(index, checksum)
+        fixtures = [report, *report.get('fixtures', [])]
+        if isinstance(report.get('cleanup'), list):
+            fixtures.extend(report['cleanup'])
+        if (not any(isinstance(f, dict) and f.get('instance') == attempt
+                    and f.get('project') == setup['project'] for f in fixtures)
                 or report.get('source_revision') != source or report.get('source_dirty') is True
-                or report.get('case_id', case) != case or report.get('incident', incident) != incident
-                or report.get('incident_id', incident) != incident):
+                or ('case_id' in report and report['case_id'] != case)
+                or any(k in report and report[k] != incident for k in ('incident', 'incident_id'))):
             raise ValueError('attempt source identity mismatch')
         # Only named boolean observations may enter the browser. Never publish raw
         # response fields, operator-supplied text from reports or synthetic records.

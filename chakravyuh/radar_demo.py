@@ -163,7 +163,10 @@ def main():
         journal=RadarJournal.replay(args.replay,args.public_key,args.checkpoint)
     else:
         capture=directory/'capture';capture.mkdir(mode=0o700)
-        journal=RadarJournal(capture,uuid.uuid4().hex)
+        incident = os.environ.get('CHAKRA_FROZEN_INCIDENT') if 'CHAKRA_FROZEN_INPUTS' in os.environ else None
+        if incident is not None and not _hex_id(incident, 32):
+            parser.error('invalid frozen incident')
+        journal=RadarJournal(capture,incident or uuid.uuid4().hex)
     server=RadarServer(journal,directory,args.port,proof_record,
                        expected_proof_sha256=args.proof_record_sha256, attempt_index=args.attempt_index,
                        attempt_index_sha256=args.attempt_index_sha256)

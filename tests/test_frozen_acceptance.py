@@ -57,15 +57,20 @@ class CardTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory)
             source, incident='a'*40,'b'*32
-            report={'source_revision':source,'instance':'native-1','incident':incident,
+            report={'source_revision':source,'instance':'native-1','project':'owned','incident':incident,
                     'checks':{'allowed':True,'denied':False}}
             raw=json.dumps(report).encode()
             sha=hashlib.sha256(raw).hexdigest()
             path=root/(sha+'.json')
             path.write_bytes(raw)
             case='L4-TRAP-001'
+            setup=dict(case_id=case, source_dirty=False,project='owned',instance='native-1',
+                       incident=incident,source_revision=source)
+            setup_data=json.dumps(setup).encode()
+            setup_pin=hashlib.sha256(setup_data).hexdigest()
+            (root/(setup_pin+'.json')).write_bytes(setup_data)
             selection={'source_revision':source,'incident':incident,'cases':[
-                {'case_id':case,'attempt_id':'native-1','identity_field':'instance','sha256':sha,
+                {'case_id':case,'attempt_id':'native-1','setup_sha256':setup_pin,'sha256':sha,
                  'checks':['allowed','denied','unobserved']}]}
             index=root/'index.json'
             index.write_text(json.dumps(selection))
@@ -76,3 +81,18 @@ class CardTests(unittest.TestCase):
                 with self.assertRaises(ValueError):read_cases(index,p,s,i)
             path.write_text('{}')
             with self.assertRaisesRegex(ValueError,'source pin'):read_cases(index,pin,source,incident)
+
+class CleanupTests(unittest.TestCase):
+    def test_remove_requires_owned_instance_and_uses_full_id(self):
+        nid = 'a' * 64
+        for instance in ('our-instance', 'other-instance'):
+            row = dict(Id=nid, Labels={'io.chakravyuh.owner':runtime.OWNER,
+                                       'io.chakravyuh.instance':instance})
+            with patch.object(runtime,'run',return_value=json.dumps([row])), patch.object(runtime,'_run') as remove:
+                if instance == 'our-instance':
+                    runtime.remove_owned_network({'instance':'our-instance'}, nid[:12])
+                    self.assertEqual(remove.call_args.args, ('docker','network','rm',nid))
+                else:
+                    with self.assertRaises(runtime.RuntimeFailure):
+                        runtime.remove_owned_network({'instance':'our-instance'}, nid[:12])
+                    remove.assert_not_called()

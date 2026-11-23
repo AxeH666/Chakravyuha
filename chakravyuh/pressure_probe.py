@@ -63,12 +63,12 @@ class Probe:
         self.private_values.extend((credential['token'],credential['csrf']))
         return credential
 
-    def call(self,subject,target,*,method='GET',body=None,credential=None,variant='protected',test='functional'):
+    def call(self,subject,target,*,method='GET',body=None,credential=None,variant='protected',test='functional',timeout=4):
         path=next(path for path,name in PATHS.items() if name==target)
         token=self.baseline_tokens[subject] if variant=='baseline' else (credential or self.credentials[subject])['token']
         identity=subject if subject.startswith('service-') else 'client'
         connection=http.client.HTTPSConnection('localhost',self.manifest['ports']['baseline_edge' if variant=='baseline' else 'edge'],
-            context=self.contexts[identity],timeout=4)
+            context=self.contexts[identity],timeout=timeout)
         start=time.monotonic_ns()
         try:
             connection.request(method,path,body=json.dumps(body) if body is not None else None,
@@ -220,10 +220,10 @@ class Probe:
     def continuity_sampler(self, subject, target, workflow):
         def call():
             try:
-                status, value, _ = self.call(subject, target)
+                status, value, _ = self.call(subject, target, timeout=2)
                 return status, status == 200 and value.get('record') == self.oracle[target]
-            except Exception:
-                return None, False
+            except Exception as error:
+                return None, False, type(error).__name__
         return sampling.Sampler(workflow, call, deadline_ns=2_000_000_000).start()
 
     def continuity_summary(self, sampler, action_started, action_finished, actor):
@@ -524,6 +524,7 @@ class Probe:
             self.report['source_revision'] = runtime.run('git', 'rev-parse', 'HEAD')
             self.report['source_dirty'] = bool(runtime.run('git','status','--porcelain','--untracked-files=no'))
             self.manifest=lab.bootstrap(self.project);self.state=Path(self.manifest['state_dir'])
+            self.report['instance'] = self.manifest['instance']
             self.bootstraps=json.loads((self.state/'bootstrap-credentials.json').read_text())
             self.baseline_tokens=json.loads((self.state/'baseline-credentials.json').read_text())
             self.oracle=json.loads((self.state/'plaintext-oracle.json').read_text());self.original_oracle=json.loads(json.dumps(self.oracle))

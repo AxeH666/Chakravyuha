@@ -1079,7 +1079,7 @@ def run(trials=1, *, observer=None, live_root=None, trigger="model",
                                        "label=io.chakravyuh.instance=" + fixture["instance"],
                                        timeout=20).split()
                 for network in networks:
-                    runtime.run("docker", "network", "rm", network, timeout=30)
+                    runtime.remove_owned_network(fixture, network)
             except Exception as error:
                 errors.append(type(error).__name__)
         report["cleanup_errors"] = errors

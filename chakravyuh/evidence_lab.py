@@ -128,6 +128,8 @@ def integration():
     report = {"component": "evidence-recorder", "component_result": "FAIL", "checks": {},
               "product_acceptance": "NOT TESTED", "off_system_protection": "NOT TESTED",
               "project": manifest["project"], "inventory": runtime.preflight()}
+    report.update(instance=manifest['instance'], source_revision=runtime.run('git', 'rev-parse', 'HEAD'),
+                  source_dirty=bool(runtime.run('git', 'status', '--porcelain', '--untracked-files=no')))
     checks = report["checks"]
     try:
         start(manifest)
