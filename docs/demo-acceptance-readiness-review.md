@@ -112,3 +112,9 @@ remain in the original owner packet. A successor starts with zero executions.
 
 Owner approval of revised freeze inputs and independent ACC-10A are required
 for acceptance. Recording and publication remain on hold.
+
+### Successor qualification after d6765c3
+
+The frozen cohort ended with 11 native passes, four failures and 13 cases unstarted. The first Trap setup predates the retained preflight. Its signed observations keep their source and its preflight chronology remains unknown. The original 402 pressure samples include one invalid ordinary response. The isolated edge 503 has no matching failing request ID. The observed Windows exclusion and reproduced bind refusal on port 53975 are subsequent diagnostic evidence. Original Vault stderr was unavailable. See the owner-local cohort results and independent ACC-10A verdict in `.local/acceptance-d6765c3-lnd0gvA3/`.
+
+For a new freeze, deliver the nine declared owner-local files and the public replay and verifier material to a reviewer with a fresh checkout. Check their hashes before placing them at the declared relative paths. Supply the manifest digest separately. Run `python -m chakravyuh.freeze_preflight PACKET --sha256 DIGEST --receipt NEW_PATH` on the exact clean source. The checker compares packet bytes, declared files, host, browser and all cached image IDs. Keep the create-only receipt and its independently checked digest. Set `CHAKRA_FROZEN_PREFLIGHT`, `CHAKRA_FROZEN_PREFLIGHT_SHA256` and `CHAKRA_FROZEN_PACKET_SHA256` together with the existing inventory, case and incident settings before allocating any case fixtures. Each setup binds the receipt. At capture, separately record per-fixture verification keys, checkpoint and signed event references. The packet digest authenticates the proposed inputs and does not attest future observations.

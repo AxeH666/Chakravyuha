@@ -10,19 +10,29 @@ CASES = ('L1-TREASURY-001', 'L2-ESCAPE-001', 'L3-PRESSURE-001', 'L4-TRAP-001',
          'L5-MIRRORS-001', 'L6-GATES-001', 'L7-WATCHMAN-001', 'VAULT-001', 'REMOTE-001')
 
 
-def record_setup(manifest):
-    from chakravyuh import runtime
-    from chakravyuh.backup_store import write
+def case_identity():
     case = os.environ.get('CHAKRA_FROZEN_CASE')
     incident = os.environ.get('CHAKRA_FROZEN_INCIDENT')
     if case is None and incident is None:
         return
     if (case not in CASES and not re.fullmatch(r'LOCAL-00[1-5]', case or '')) or not re.fullmatch('[0-9a-f]{32}', incident or ''):
         raise ValueError('invalid frozen case or incident')
+    return case, incident
+
+
+def record_setup(manifest, preflight_pin):
+    from chakravyuh import runtime
+    from chakravyuh.backup_store import write
+    identity = case_identity()
+    if identity is None:
+        return
+    case, incident = identity
+    if not preflight_pin:
+        raise ValueError('case requires prospective preflight')
     if runtime.run('git', 'status', '--porcelain', '--untracked-files=no'):
         raise ValueError('case evidence requires a clean source')
     write(Path(manifest['state_dir']) / 'case-setup.json',
-          dict(case_id=case, incident=incident, instance=manifest['instance'], project=manifest['project'],
+          dict(case_id=case, incident=incident, preflight_sha256=preflight_pin, instance=manifest['instance'], project=manifest['project'],
                source_revision=runtime.run('git', 'rev-parse', 'HEAD'),
                tree=runtime.run('git', 'rev-parse', 'HEAD^{tree}'), source_dirty=False))
 
@@ -107,7 +117,10 @@ def read_cases(index, pin, source, incident):
                 isinstance(n, str) and re.fullmatch('[a-zA-Z0-9_]{1,160}', n) for n in names):
             raise ValueError('invalid check selection')
         observations = report.get('checks', {})
-        results.setdefault(case, []).append(dict(attempt_id=attempt, sha256=checksum,
+        terminal = report.get('component_result')
+        if terminal not in ('PASS', 'FAIL'):
+            terminal = 'UNKNOWN'
+        results.setdefault(case, []).append(dict(attempt_id=attempt, sha256=checksum, producer_result=terminal,
             source_revision=source, checks={n: observations.get(n) if type(observations.get(n))
                                           is bool else None for n in names}))
     return results

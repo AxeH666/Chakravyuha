@@ -35,6 +35,12 @@ def values(text):
     return {key:int(value) for key,value in (line.split() for line in text.splitlines())}
 
 
+class PressureResponseError(ValueError):
+    def __init__(self, status, reason):
+        super().__init__(reason)
+        self.status = status
+
+
 class Probe:
     def __init__(self, samples=0, recovery=True, continuity=False,
                  continuity_only=False):
@@ -73,12 +79,24 @@ class Probe:
         try:
             connection.request(method,path,body=json.dumps(body) if body is not None else None,
                 headers={'Authorization':'Bearer '+token,**({'Content-Type':'application/json'} if body is not None else {})})
-            response=connection.getresponse();status=response.status;raw=response.read(16385)
-            if len(raw)>16384:raise ValueError('response bound exceeded')
-            value=json.loads(raw) if raw else {}
+            response = connection.getresponse()
+            status = response.status
+            try:
+                raw = response.read(16385)
+                if len(raw) > 16384:
+                    raise ValueError('response bound exceeded')
+                value = json.loads(raw) if raw else {}
+                if not isinstance(value, dict):
+                    raise ValueError('response object required')
+            except (ValueError, OSError, http.client.HTTPException) as error:
+                # Response text can contain credentials. Retain only bounded facts.
+                reason = type(error).__name__
+                self.report.setdefault('response_failures', []).append({
+                    'resource': target, 'status': status, 'error': reason,
+                    'elapsed_ns': time.monotonic_ns() - start})
+                raise PressureResponseError(status, reason) from error
         finally:connection.close()
         elapsed=(time.monotonic_ns()-start)/1e6
-        if not isinstance(value,dict):raise ValueError('response object required')
         grants={'user-a':{'customer_a','billing_a'},'user-b':{'customer_b','billing_b'},
             'service-a':{'customer_a','customer_b','config_a'},'service-b':{'billing_a','billing_b','config_b'},
             'synthetic-admin':{'customer_a','customer_b','billing_a','billing_b'}}
@@ -222,6 +240,8 @@ class Probe:
             try:
                 status, value, _ = self.call(subject, target, timeout=2)
                 return status, status == 200 and value.get('record') == self.oracle[target]
+            except PressureResponseError as error:
+                return error.status, False, str(error)
             except Exception as error:
                 return None, False, type(error).__name__
         return sampling.Sampler(workflow, call, deadline_ns=2_000_000_000).start()
@@ -575,11 +595,11 @@ class Probe:
                         remaining={kind:runtime.run('docker',kind,'ls',
                             '-aq' if kind=='container' else '-q','--filter',
                             'label=io.chakravyuh.instance='+m['instance']).split()
-                            for kind in ('container','network')}
+                            for kind in ('container','network','volume')}
                     except Exception as error:
                         cleanup_errors.append(type(error).__name__)
-                        remaining={'container':None,'network':None}
-                    clean.append({'project':m['project'],'remaining':remaining})
+                        remaining={'container':None,'network':None,'volume':None}
+                    clean.append({'project':m['project'],'instance':m['instance'],'remaining':remaining})
             self.report['cleanup']=clean
             self.report['cleanup_errors']=cleanup_errors
             cleaned=(not cleanup_errors and not any(

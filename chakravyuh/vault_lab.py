@@ -22,25 +22,26 @@ def compose(manifest, *args):
         "-p", manifest["project"], *args, env=environment, timeout=180)
 
 
+def loopback_port(occupied, exclusions):
+    for _ in range(32):
+        with socket.socket() as sock:
+            sock.bind(('127.0.0.1', 0))
+            port = sock.getsockname()[1]
+        if port not in occupied and not any(low <= port <= high for low, high in exclusions):
+            return port
+    raise runtime.RuntimeFailure("distinct publishable Vault fixture port unavailable")
+
+
 def bootstrap(project):
-    with socket.socket() as evidence_port:
-        evidence_port.bind(("127.0.0.1", 0))
-        manifest = evidence_lab.bootstrap(project, evidence_port.getsockname()[1])
-    return configure(manifest)
+    exclusions = runtime.excluded_port_ranges()
+    manifest = evidence_lab.bootstrap(project, loopback_port(set(), exclusions))
+    return configure(manifest, exclusions=exclusions)
 
 
-def configure(manifest):
+def configure(manifest, *, exclusions=()):
     """Add private Vault state to a fresh owner-created component manifest."""
     occupied = {manifest["port"], manifest.get("session_port"), *manifest.get("ports", {}).values()}
-    for _ in range(32):
-        with socket.socket() as vault_port:
-            vault_port.bind(("127.0.0.1", 0))
-            candidate = vault_port.getsockname()[1]
-        if candidate not in occupied:
-            manifest["vault_port"] = candidate
-            break
-    else:
-        raise runtime.RuntimeFailure("distinct Vault port unavailable")
+    manifest["vault_port"] = loopback_port(occupied, exclusions)
     state = Path(manifest["state_dir"])
     previous = os.umask(0o077)
     try:

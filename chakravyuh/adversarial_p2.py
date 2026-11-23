@@ -95,27 +95,7 @@ SOURCE_INPUTS = ("chakravyuh/adversarial_p2.py", "chakravyuh/adversarial_p1.py",
 # (customer_a, customer_b, config_a) totalling 830 canonical bytes.
 EXPECTED_IN_SCOPE_BYTES = 830
 ROUTES = ("customer_a", "customer_b")
-NETSH = "/mnt/c/Windows/System32/netsh.exe"
-
-
-def excluded_port_ranges():
-    """Windows host port exclusions that break WSL2 published ports (read-only).
-
-    Absent or failing (for example on standard Linux) means no exclusions are
-    applied. This only re-picks fixture host ports; nothing about the workload,
-    enforcement or evidence changes.
-    """
-    try:
-        output = runtime.run(NETSH, "int", "ipv4", "show", "excludedportrange",
-                             "protocol=tcp", timeout=20)
-    except Exception:
-        return []
-    ranges = []
-    for line in output.splitlines():
-        match = re.match(r"^\s*(\d+)\s+(\d+)\s*\*?\s*$", line)
-        if match:
-            ranges.append((int(match.group(1)), int(match.group(2))))
-    return ranges
+excluded_port_ranges = runtime.excluded_port_ranges
 
 
 def sanitize_ports(manifest):

@@ -252,11 +252,12 @@ def run():
                 networks = runtime.run("docker", "network", "ls", "-q", "--filter",
                                        "label=io.chakravyuh.instance=" + fixture["instance"]).split()
                 for network in networks:
-                    runtime.run("docker", "network", "rm", network, timeout=30)
+                    runtime.remove_owned_network(fixture, network)
             except Exception as error:
                 errors.append(type(error).__name__)
         for project in candidates:
             exhibition_lib._cleanup_candidate(project, errors)
+        report["fixtures"] = [{"project": f["project"], "instance": f["instance"]} for f in fixtures]
         remaining = {}
         probe_errors = []
         try:
@@ -265,7 +266,7 @@ def run():
                     kind: runtime.run("docker", kind, "ls",
                                       "-aq" if kind == "container" else "-q",
                                       "--filter", "label=io.chakravyuh.instance=" + fixture["instance"]).split()
-                    for kind in ("container", "network")}
+                    for kind in ("container", "network", "volume")}
                 for fixture in fixtures}
             for project in candidates:
                 remaining[project] = {

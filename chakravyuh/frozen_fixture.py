@@ -115,24 +115,27 @@ def compose_up(prefix, project, tail, pins, call):
     return result
 
 
-def direct_image(args):
+def direct_options(args):
     # Parse only the fixture CLI vocabulary. Never identify the image by
     # searching payload/command arguments for something resembling a pin.
-    flags = {'--rm', '-i', '-d', '--read-only', '--init'}
+    flags = {'--rm', '-i', '-d', '--read-only', '--init', '--pull=never'}
     options = {'--name', '--label', '--cidfile', '--network', '--user', '--cap-drop',
                '--cap-add', '--security-opt', '--memory', '--memory-swap', '--cpus',
                '--pids-limit', '--tmpfs', '--mount', '--entrypoint', '-p', '--restart',
                '--hostname', '--ipc', '--log-driver', '--log-opt', '--ulimit', '-e',
                '--workdir', '--env'}
+    parsed = []
     i = 2
     while i < len(args) and args[i].startswith('-'):
         if args[i] in flags:
+            parsed.append((args[i],))
             i += 1
         else:
             require(args[i] in options and i + 1 < len(args), 'unsupported container option')
+            parsed.append(args[i:i + 2])
             i += 2
     require(i < len(args), 'missing container image')
-    return i
+    return parsed, i
 
 
 def execute(args, call):
@@ -147,19 +150,24 @@ def execute(args, call):
             return compose_up(prefix, prefix[-1], tail, image_pins(), call)
         require(action in ('config', 'ps', 'stop', 'logs', 'exec'), 'unsupported compose action')
     elif op in ('run', 'create'):
-        i = direct_image(args)
+        parsed, i = direct_options(args)
         ref = args[i]
         expected = image_pins().get(ref)
         require(expected and ref.endswith('@' + expected), 'direct container requires approved immutable image')
-        flags = args[2:i]
-        labels = [flags[n+1] for n, v in enumerate(flags) if v == '--label']
+        flags = {option[0] for option in parsed}
+        values = {}
+        for option in parsed:
+            if len(option) == 2:
+                values.setdefault(option[0], []).append(option[1])
+        labels = values.get('--label', [])
         require('io.chakravyuh.owner=' + runtime.OWNER in labels and
                 any(re.fullmatch(r'io\.chakravyuh\.instance=[0-9a-f]{32}', v) for v in labels),
                 'missing direct container ownership')
         oneshot = op == 'run'
         if oneshot:
             require('--rm' in flags and '-d' not in flags, 'unsupported transient lifecycle')
-        create_flags = [v for v in flags if v != '--rm']
+        create_flags = [word for option in parsed if option[0] not in ('--rm', '--pull=never')
+                        for word in option]
         cid = call('docker', 'create', '--pull=never', *create_flags, *args[i:])
         require(re.fullmatch('[0-9a-f]{64}', cid), 'invalid created identity')
         owned = False
@@ -174,21 +182,21 @@ def execute(args, call):
             require(not host['Privileged'] and host['ReadonlyRootfs'] == ('--read-only' in flags),
                     'direct container confinement mismatch')
             if '--network' in flags:
-                require(host['NetworkMode'] == flags[flags.index('--network') + 1],
+                require(host['NetworkMode'] == values['--network'][0],
                         'direct container network mismatch')
             for flag, field in [('--user', 'User'), ('--entrypoint', 'Entrypoint')]:
                 if flag in flags:
-                    expected_value = flags[flags.index(flag) + 1]
+                    expected_value = values[flag][0]
                     require(row['Config'][field] == ([expected_value] if flag == '--entrypoint'
                                                       else expected_value), 'direct process profile mismatch')
             for flag, field in [('--cap-drop', 'CapDrop'), ('--cap-add', 'CapAdd'),
                                 ('--security-opt', 'SecurityOpt')]:
-                requested = {flags[n+1] for n, v in enumerate(flags) if v == flag}
+                requested = set(values.get(flag, []))
                 require(set(host[field] or []) == requested, 'direct privileges mismatch')
             for flag, field in [('--memory', 'Memory'), ('--memory-swap', 'MemorySwap'),
                                 ('--pids-limit', 'PidsLimit'), ('--cpus', 'NanoCpus')]:
                 if flag in flags:
-                    limit = flags[flags.index(flag) + 1]
+                    limit = values[flag][0]
                     scale = 10**9 if flag == '--cpus' else 1
                     if limit.endswith('m'):
                         limit, scale = limit[:-1], 1024**2

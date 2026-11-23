@@ -231,7 +231,7 @@ function proofPanel(){
     const currentId=caseIds.find(key=>id===key||id===key.slice(0,2)+'-unknown')||id;
     for(const attempt of view?.attempt_cases?.[currentId]||[]){
       card.append(el('h4','','Current attempt · '+attempt.attempt_id),
-        el('small','','Reviewed native report · '+attempt.sha256+' · source '+attempt.source_revision),
+        el('small','','Producer result '+(attempt.producer_result||'UNKNOWN')+' · Reviewed native report · '+attempt.sha256+' · source '+attempt.source_revision),
         dataList(Object.fromEntries(Object.entries(attempt.checks).map(([name,value])=>
           [name,value===true?'Observed pass':value===false?'Observed failure':'Unknown']))));
     }
