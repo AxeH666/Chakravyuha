@@ -2826,3 +2826,20 @@ action label on the same host. Exact-response continuity covered local execution
 The shorter remote execution had no overlapping ordinary sample. A separate
 client proved loss of access while remaining alive. Release-packet scope and
 recording decisions still apply. See the [operator evidence](IMPLEMENTATION_PLAN.md#operator-led-chakraview-demonstration-on-24-november-2026).
+
+### Ordinary request availability in the PA-29 presentation
+
+Three complete stage rehearsals on `5ec496f` verified both containment
+outcomes and opened the labeled historical replay. The first live run failed
+its ordinary-workflow check at 62/63. Slot 5 returned HTTP 503 in 15.668 ms,
+25.154 seconds before the first containment dispatch. The adjacent requests
+succeeded. No corresponding event appeared in the signed collector, and that
+run retained neither the HTTP response shape nor its edge log. The issuing
+service remains unknown. The stage announced the failure and opened the replay.
+
+The two diagnostic repeats retained the response shape on failures and
+collected allowlisted fields from the owned edge after sampling. They passed
+64/64 and 63/63. All three runs cleaned their owned resources. The independent
+reviewer found no evidence for a specific product fix. The audience can see both
+containment outcomes. Continuous availability remains an open claim.
+[Operating evidence on the presentation host](.local/public-demo/RESULTS.md)

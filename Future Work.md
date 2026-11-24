@@ -2742,3 +2742,11 @@ disclosure.
 ### ACC-05, ACC-08, ACC-10A · successor integrated qualification · NOT TESTED
 
 PR 122 closes scoped frozen fixture, diagnostics and verification-material defects. The complete native LOCAL qualification, prospective verification pins and matched live browser measurement remain required to demonstrate integrated behavior on the successor. Prerequisites are the exact tested source and packet, a fresh eligible native incident, the independently checked observer key and a same-host, already-armed browser. Preserve the original signed records, receipt and measured interval with the actual incident identity. Keep the nine acceptance proof cases partial pending the approved cohort. The original BLOCKED verdict, failed attempts and G01–G20 remain in force.
+
+**PA-29 operator presentation availability (DEFERRED).** One ordinary read
+returned HTTP 503 before containment in the PR #124 merged-host rehearsal.
+Attribution is needed before correcting an upstream service or claiming
+uninterrupted ordinary access. A matching response shape and owned edge or
+upstream trace from a failing request are needed. Two instrumented repetitions
+passed. The labeled fallback was verified during the failed run.
+[Retained failure and denominators](LIMITATIONS.md#ordinary-request-availability-in-the-pa-29-presentation)
