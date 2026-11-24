@@ -3742,3 +3742,11 @@ shorter remote execution. Cleanup found zero owned containers, networks or
 volumes. The owner chose this live operator exercise plus a labeled seven-layer
 Juice Shop replay for the public MVP presentation. See [PA-29](pending_answers.md#pa-29--public-mvp-presentation-format-v1-24-november-2026)
 and the [independent review and regression result](https://github.com/AxeH666/Chakravyuha/pull/123#issuecomment-7123295840).
+
+Three complete stage rehearsals on merged `5ec496f` verified the local stop,
+same-PID remote denial, automatic viewer labels and historical replay in all
+three. All owned cleanup checks passed. The first live continuity check failed
+62/63 with one HTTP 503 before containment. Two diagnostic repeats passed
+64/64 and 63/63. The approved PA-29 presentation is ready with the documented
+availability and offline-DRONA limits. The frozen cohort and full v1.0 remain
+open. [Availability evidence](LIMITATIONS.md#ordinary-request-availability-in-the-pa-29-presentation)
