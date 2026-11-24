@@ -16,6 +16,10 @@ unknowns, read the [plain-language project overview](docs/project-overview.md).
 
 ## Start here
 
+For a live operator-led presentation, use the [ChakraView operator walkthrough](docs/ceo-demo.md).
+Its viewer can show a registered local stop and a separate remote client's loss of protected access.
+The seven-layer evidence replay below supplies the recorded layer-by-layer observations.
+
 Python 3.12+ and [uv](https://docs.astral.sh/uv/) are required. From a checkout:
 
 ```sh

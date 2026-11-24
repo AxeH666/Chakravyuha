@@ -3703,3 +3703,31 @@ case bindings, observer inputs and remaining owner freeze decision.
 The d6765c3 frozen cohort has a retained BLOCKED verdict, with 11 native passes, four failures and 13 unstarted executions. Successor remediation addresses the no-pull option, attachment-checked cleanup, restored fixture identities, bounded HTTP and startup evidence, Vault port selection and prospective receipt binding. The earlier cohorts retain their original results. See [the acceptance readiness record](docs/demo-acceptance-readiness-review.md) for the source and timing boundaries. Replacement acceptance and recording require separate owner decisions.
 
 PR 122 qualification on 70b1248 passed four scoped native cases and all seven setup/finish pairs. Both pressure workflows passed 68/68 with no missed slots. The first full regression detected historical/current fixture pin mismatches in three V1–V3 tests. The successor preserves every historical signature and original-revision blob comparison, while comparing the two changed current files against their independently qualified digests. The first regression failure remains retained. Separate integrated qualification and live browser timing remain open.
+
+## Operator-led ChakraView demonstration on 24 November 2026
+
+The WSL2 rehearsal on 3e0a0c8 stopped during Compose startup. The session listener
+had selected 54129 inside the Windows exclusion 54090–54189. An owned bind control
+reproduced the refusal and cleaned up. On 48633c9 the dashboard started and 42/42
+ordinary requests succeeded, but the view became unavailable after the broker
+verified the local stop. The native report reader rejected the signed family
+and instance fields in the dispatch and verification entries. Both failed
+attempts have empty final owned inventories.
+
+The dashboard now checks allocated ports before startup, validates current and
+historical broker records and updates changed action cards in the read-only DRONA
+view. A separate control read back all 13 replacement bindings and the persisted
+session origin. With explicit refresh, the 72fb20e rehearsal passed with 66/66
+ordinary requests. On 3ed6798 the projected Chromium viewer automatically showed
+the exact registered local stop after 821.664 ms and the remote access loss after
+1331.418 ms, measured from the respective signed broker entries. The remote
+client retained its PID across three denied reads. The ordinary customer workflow
+completed 64/64 exact responses, including one during local execution and zero
+during the shorter remote execution. All nine signed export streams reverified
+against the startup keys, and both successful runs cleaned their owned fixtures.
+[Native result](.local/public-demo-nGJDO7HL/operator-qbn8p3zx/result.json)
+
+This is the operator-approved defensive exercise with offline DRONA. The audience
+can inspect the separate, pinned seven-layer historical capture. The frozen
+Juice Shop case, its signed radar-event visibility measurement and independent
+public-release decision retain their existing status.
