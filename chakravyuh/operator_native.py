@@ -5,7 +5,7 @@ from pathlib import Path
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 from chakravyuh import evidence, evidence_lab, trap_lab, trap_registry
 from chakravyuh.incident_report import Source, build, verify, digest, OBSERVATION_DOMAIN, validate_observation
-from chakravyuh.response_broker import DOMAIN as BROKER_DOMAIN
+from chakravyuh.response_broker import DOMAIN as BROKER_DOMAIN, POLICY, identifier
 
 
 def tail(entries): return {'count':len(entries),'head':digest(entries[-1]) if entries else '0'*64}
@@ -31,9 +31,22 @@ def broker_schema(value):
         'runtime_stopped','container_id','sandbox_id','generation','runtime_status','runtime_pid','restart_policy',
         'runtime_receipt_sequence','runtime_scope','outcome','remote_process','previous_epoch','epoch','evidence_id',
         # v1.2 family-transit results carry these bounded, non-secret fields.
-        'credential_protocol','inventory_rows_checked'}
+        'credential_protocol','inventory_rows_checked','family','instance'}
     detail=value['detail']
     if not isinstance(detail,dict) or not set(detail)<=allowed:return False
+    if 'family' in detail or 'instance' in detail:
+        if (not identifier(detail.get('family')) or 'instance' not in detail
+                or type(detail.get('epoch')) is not int or not 1 <= detail['epoch'] < 2**63):
+            return False
+        if value['state'] == 'executing' and detail.get('action') in POLICY['actions']:
+            remote = detail['action'] == 'revoke_family'
+        elif value['state'] == 'verified' and detail.get('outcome') in (
+                'INTRUSION_NEUTRALIZED', 'AGENT_INSTANCE_TERMINATED'):
+            remote = detail['outcome'] == 'INTRUSION_NEUTRALIZED'
+        else:
+            return False
+        if not (identifier(detail['instance'], 64) or (remote and detail['instance'] is None)):
+            return False
     if 'vault_scopes_checked' in detail:
         scopes=detail['vault_scopes_checked']
         if not isinstance(scopes,list) or scopes not in ([],['a'],['b'],['a','b']):return False

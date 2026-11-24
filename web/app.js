@@ -74,6 +74,7 @@ function clearSession(message) {
 }
 async function refresh(automatic=false) {
   if(!token)return;
+  let viewerActionsChanged=false;
   const epoch=++refreshEpoch;busy=true;setConnected(Boolean(view));
   try {
     const inventory=await request('/api/incidents');if(epoch!==refreshEpoch)return;role=inventory.role;
@@ -87,6 +88,9 @@ async function refresh(automatic=false) {
     if(previousRoutes!==null && routes && routes!==previousRoutes){rotationCount++;animateRotation=true;}
     const nextHead=next.radar?.events.at(-1)?.evidence_id||null;
     radarChanged=nextHead!==radarLastHead;radarLastHead=nextHead;
+    if(role==='viewer'&&location.hash.split('?')[0]==='#drona'){
+      viewerActionsChanged=!view||JSON.stringify(actions)!==JSON.stringify(result.actions);
+    }
     previousRoutes=routes;view=next;actions=result.actions;lastSuccessEpoch=epoch;
     $('#snapshot-label').textContent='Snapshot · '+timestamp(view.observed_at_ns);
     setConnected(true);
@@ -94,7 +98,7 @@ async function refresh(automatic=false) {
     if(epoch<lastSuccessEpoch)return;view=null;actions=[];radarSelection=null;radarLastHead=null;previousRoutes=null;$('#snapshot-label').textContent='Source unavailable — no current claim';
     notice(error.name==='AbortError'?'Request timed out. Authorized work may still be running; reconcile before retrying.':error.message);
     setConnected(false);
-  } finally {if(epoch===refreshEpoch){busy=false;$('#refresh').disabled=!token;if(!automatic||!view||view?.radar)render();}}
+  } finally {if(epoch===refreshEpoch){busy=false;$('#refresh').disabled=!token;if(!automatic||!view||view?.radar||viewerActionsChanged)render();}}
 }
 function svgNode(tag,attrs={}) { const n=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));return n; }
 function chakra() {

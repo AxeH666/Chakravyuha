@@ -126,6 +126,26 @@ class ReportTests(unittest.TestCase):
         value['detail']['unexpected_private_text']='must not be exported'
         self.assertFalse(broker_schema(value))
 
+    def test_native_export_accepts_only_bounded_broker_target_identities(self):
+        from chakravyuh.operator_native import broker_schema
+        event = dict(sequence=1, previous='0'*64, request_id='a'*64,
+                     policy='b'*64, recorded_ns=1)
+        target = dict(family='c'*32, epoch=1, instance='d'*64)
+        for state, field, discriminator, instance in (
+            ('executing', 'action', 'stop_instance', 'd'*64),
+            ('verified', 'outcome', 'AGENT_INSTANCE_TERMINATED', 'd'*64),
+            ('executing', 'action', 'revoke_family', None),
+            ('verified', 'outcome', 'INTRUSION_NEUTRALIZED', None),
+        ):
+            detail = dict(target, instance=instance, **{field: discriminator})
+            self.assertTrue(broker_schema(dict(event, state=state, detail=detail)))
+            for changed in ({'family': 'private text'}, {'instance': 'bad'},
+                            {'epoch': True}, {field: 'unknown'}):
+                self.assertFalse(broker_schema(dict(event, state=state, detail=detail | changed)))
+            self.assertFalse(broker_schema(dict(event, state='requested', detail=detail)))
+        self.assertFalse(broker_schema(dict(event, state='executing',
+            detail=dict(target, action='stop_instance', instance=None))))
+
 
 class AuditIsolationTests(unittest.TestCase):
     def test_independent_incident_audit_chains_do_not_leak_other_actor(self):

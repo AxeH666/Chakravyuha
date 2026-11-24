@@ -2817,3 +2817,12 @@ recording, public release and full v1.0 acceptance remain open or separate.
 ### Demonstration qualification following the d6765c3 cohort
 
 The 70b1248 native qualifications cover routed access, paired pressure and restoration, Vault and remote access. All seven fixture pairs bound and cleaned up. Separate live-browser observation verified rendering, substitution refusal and recovery of a genuine routed report. The mandatory integrated LOCAL incident and verification-to-display interval remain untested on this line. The selected native LOCAL producer includes the automated post-foothold sequence. Neither the standalone broker outcomes nor a replay establishes that end-to-end run. Hold freeze readiness, acceptance, recording and release pending matching native evidence. The d6765c3 pressure response has no confirmed upstream cause. The first Trap preflight chronology and post-result routed key custody remain explicitly partial. Source review and component merge give no acceptance credit. See the existing issue register and owner-local qualification receipts under `.local/remediate-d6765c3/`.
+
+### Operator-led public demonstration qualification on 24 November 2026
+
+The operator screen measures a different event from the frozen Juice Shop radar
+case. The 3ed6798 rehearsal measured signed broker verification to a visible
+action label on the same host. Exact-response continuity covered local execution.
+The shorter remote execution had no overlapping ordinary sample. A separate
+client proved loss of access while remaining alive. Release-packet scope and
+recording decisions still apply. See the [operator evidence](IMPLEMENTATION_PLAN.md#operator-led-chakraview-demonstration-on-24-november-2026).

@@ -38,6 +38,16 @@ def browser_pki(directory):
     return pki
 
 
+def prepare_dashboard_ports(manifest):
+    ports = [manifest['port'], manifest['session_port'], manifest['vault_port'],
+             *manifest['ports'].values()]
+    excluded = runtime.excluded_port_ranges()
+    if len(set(ports)) != len(ports) or any(low <= port <= high
+            for port in ports for low, high in excluded):
+        from chakravyuh.backup_lab import choose_desktop_ports
+        choose_desktop_ports(manifest)
+
+
 class DashboardLab:
     def __init__(self):
         self.fixtures=[];self.auth=self.managed=self.service=self.broker=self.api=None
@@ -46,6 +56,7 @@ class DashboardLab:
     def start(self,port=0):
         os.umask(0o077);suffix=uuid.uuid4().hex[:8]
         self.auth=resource_lab.bootstrap('chakravyuh-dash-'+suffix);self.fixtures.append(self.auth)
+        prepare_dashboard_ports(self.auth)
         resource_lab.prepare(self.auth);resource_lab.start(self.auth)
         worlds={}
         for label in ('a','b'):
