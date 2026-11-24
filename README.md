@@ -16,9 +16,26 @@ unknowns, read the [plain-language project overview](docs/project-overview.md).
 
 ## Start here
 
-For a live operator-led presentation, use the [ChakraView operator walkthrough](docs/ceo-demo.md).
-Its viewer can show a registered local stop and a separate remote client's loss of protected access.
-The seven-layer evidence replay below supplies the recorded layer-by-layer observations.
+Start the owner-approved **public MVP presentation** from the repository on
+the prepared WSL2 demonstration host.
+
+```sh
+./.local/public-demo/present
+```
+
+Project the Chromium viewer. The first segment shows two live operator-approved
+actions on disposable workloads. The broker stops one registered container and
+revokes a separate client's protected access while that client stays alive.
+DRONA is offline and the operator signs with a fixture key. The second segment
+opens a labeled **verified historical replay** of the Juice Shop incident with
+seven layer cards sourced from recorded runs. Close the replay window to finish.
+
+The local launcher uses the host's pinned images, browser and private evidence.
+`./.local/public-demo/present --check` rehearses both segments and closes both
+windows after verification. A live failure is announced and retained before the
+launcher opens the historical fallback. The
+[operator walkthrough](docs/ceo-demo.md) and the checkout instructions below
+are available on other machines.
 
 Python 3.12+ and [uv](https://docs.astral.sh/uv/) are required. From a checkout:
 
