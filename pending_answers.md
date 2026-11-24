@@ -1,3 +1,18 @@
+## PA-29 — Public MVP presentation format v1, 24 November 2026
+
+The owner selected “Live operator containment plus labeled seven-layer Juice Shop
+replay” for the public MVP presentation. On the prepared WSL2 host, the live
+segment uses scoped test-key approval, offline DRONA and the normal response
+broker. It demonstrates the registered local container stop, a separate client's
+loss of protected access and the ordinary customer's continued access. The
+second segment shows the verified historical Juice Shop timeline and the
+seven-layer proof cards with their individual sources.
+
+This decision applies to the projected presentation. The integrated live Juice
+Shop case, recording/distribution approval and full v1.0 acceptance retain their
+own evidence and decisions. The [presenter instructions](README.md#start-here)
+describe the approved format.
+
 ## PA-22 — Foothold-origin evidence correction authorized, 9 November 2026
 
 **Answer:** The owner authorized one focused offline PR to correct the remaining

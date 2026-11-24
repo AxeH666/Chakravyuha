@@ -3731,3 +3731,14 @@ This is the operator-approved defensive exercise with offline DRONA. The audienc
 can inspect the separate, pinned seven-layer historical capture. The frozen
 Juice Shop case, its signed radar-event visibility measurement and independent
 public-release decision retain their existing status.
+
+PR #123 merged as `a42162d`. A separate Codex reviewer approved pushed commit
+`0d73815`, checked the nine signed incident streams, and passed 17 focused
+tests. The full regression passed 1,100 tests in 234.372 seconds. A second
+headed rehearsal on that commit automatically displayed the local and remote
+outcomes after 827.603 ms and 1346.661 ms, respectively. All 64 ordinary
+requests succeeded. One overlapped the local execution and zero overlapped the
+shorter remote execution. Cleanup found zero owned containers, networks or
+volumes. The owner chose this live operator exercise plus a labeled seven-layer
+Juice Shop replay for the public MVP presentation. See [PA-29](pending_answers.md#pa-29--public-mvp-presentation-format-v1-24-november-2026)
+and the [independent review and regression result](https://github.com/AxeH666/Chakravyuha/pull/123#issuecomment-7123295840).
