@@ -124,36 +124,32 @@ locked V1 acceptance remains incomplete.
 
 ## Corrected result — 25 November 2026
 
-Runtime source `632dfe4` passed 34 native checks, including all 19 actual
-browser/API/export checks. All grants retired, the loopback listener closed
-and no owned containers/networks remained. The standalone offline CLI verified
-the downloaded report after the listener closed using public trust and pinned
-tails only. The focused suite passed 73/73. Historical v3 replay verified with
-zero provider calls. Final regression and independent pushed-head review are
-recorded on the component PR before merge.
+Corrected runtime `206539a` passed 34 native and all 19 browser/API/export
+checks from a clean committed source tree. All ten runtime/tool/UI hashes
+matched at completion. The focused suite passed 77/77, including four
+chronology/binding regressions. The standalone public-key reader verified the
+download after the listener closed. All grants retired and no owned fixtures
+remained. Source timing, current registration, overlapping contradictions and
+missing current samples now preserve truthful current-state uncertainty.
 
-Runtime/tool/UI hashes were frozen and matched at start/end. The initial dirty
-flag reflects documentation/test edits, with no runtime edits during this run.
-The unavailable-verifier case injects an owner-side OSError. Actual stop,
-identity, authority, native readback, helper interruption, browser behavior and
-export verification use real owned resources. Same-published-endpoint native
-substitution remains D5, with focused proof-refusal checks passing here.
+Prior head `cf7540a` was independently BLOCKED on append-order projection,
+despite its 73 focused and 1,156 full tests and passing native cohort. That
+finding was corrected. Two earlier native attempts failed replacement setup;
+all four attempts retain their original verdicts, source, dirty flag and cleanup.
+The reviewer accepted the bounded endpoint-substitution deferral for D4 and
+required native follow-up in D5. Corrected full regression and final pushed-head
+re-review are recorded on PR #130 before merge.
+
+The verifier-loss case injects an owner-side OSError. Actual stop, identity,
+authority, readback, helper interruption, browser and export use owned resources.
+Same-published-endpoint native substitution remains D5, with focused proof
+refusal and native malformed-response classification passing here.
 [Evidence and all attempts](../evidence/adapter-d4-evidence-viewer.json)
+
+[Captured viewer](../evidence/adapter-d4-viewer.png) is a rendering artifact,
+with no separate native authority. Its stale component rows and historical
+workload-stop record refer to the underlying signed evidence.
 
 Implementation references: [Python HTTP response API](https://docs.python.org/3.12/library/http.client.html#http.client.HTTPResponse.read),
 [Socket resolution](https://docs.python.org/3.12/library/socket.html#socket.getaddrinfo),
-[Ed25519 signing and verification](https://cryptography.io/en/latest/hazmat/primitives/asymmetric/ed25519/).
-
-[Actual captured viewer](../evidence/adapter-d4-viewer.png) shows stale native state alongside the separately labeled historical workload-stop record. It is a rendering artifact, not an independent native receipt.
-
-
-Independent review of PR #130 at `cf7540a` was **BLOCKED** on projection
-chronology: a delayed older append could replace newer state or a newer
-registration binding. The reviewed native/export cohorts still retain their
-original PASS results and scope. The correction selects the highest owner-pinned
-revision and orders observations by source/receive times. Contradictory
-overlapping read intervals and unobserved current bindings stay unknown.
-Four focused regressions cover delayed frames, overlap, revision rollback
-and missing current samples. Corrected native qualification and final-head
-re-review follow before merge. The reviewer explicitly accepted the bounded
-same-published-endpoint deferral for D4 while retaining it as D5 native work.
+[Ed25519 verification](https://cryptography.io/en/latest/hazmat/primitives/asymmetric/ed25519/).

@@ -2932,32 +2932,34 @@ and is diagnostic only. Its PASS does not establish frozen qualification.
 
 ### Adapter D4 export/viewer scope — 25 November 2026
 
-D4 native qualification uses disposable HTTP workloads, with no Twenty grant.
-A verified signed export is historical. Viewer refresh reads source journals;
-stale native state becomes unknown. Independent off-system custody remains open.
-Capture entries retain the existing 8 KiB bound. Oversized samples/inventories
-require separate qualification and cannot silently bypass the bound.
+A signed export is historical. Viewer refresh reads journals; stale,
+contradictory or unsampled current bindings stay unknown. Independent external
+custody remains open. The existing 8 KiB capture entry bound is retained;
+oversized inventories/samples require separate qualification. The injected
+verifier OSError tests dependency-loss handling; it is not a claimed native
+verifier process exit. This component qualifies disposable HTTP workloads,
+with no Twenty grant or full locked acceptance credit.
 
-The first two complete D4 attempts failed replacement-endpoint setup despite
-18 passing browser checks each. Docker first required an explicit subnet, then
-retained the stopped container's address. The corrected run passed 34 native
-and 19 browser/API/export checks using direct native endpoints and a separate
-real malformed-response fixture. Focused tests prove refusal of a reachable
-invalid response. Same-published-endpoint substitution remains NOT TESTED until
-D5's application pilot. No test fault is signed as a real target observation.
-The verifier-loss case injects an owner-side OSError. Both failed attempts,
-grant retirement and exact cleanup are retained. Native qualification used
-frozen runtime bytes with docs/test edits reflected in its dirty flag.
-[Evidence](docs/evidence/adapter-d4-evidence-viewer.json)
+Two attempts failed replacement setup: explicit subnet was first required,
+then Docker retained the stopped container's address. Actual malformed-response
+classification and focused proof-refusal checks pass in the corrected cohort.
+Same-published-endpoint native substitution remains NOT TESTED until D5.
+No synthetic negative sample is signed as a real target observation.
 
+Corrected runtime `206539a` passed 34 native and all 19 browser/API/export
+checks from a clean committed source tree. All ten runtime/tool/UI hashes
+matched at completion. The focused suite passed 77/77, including four
+chronology/binding regressions. The standalone public-key reader verified the
+download after the listener closed. All grants retired and no owned fixtures
+remained. Source timing, current registration, overlapping contradictions and
+missing current samples now preserve truthful current-state uncertainty.
 
-Independent review of PR #130 at `cf7540a` was **BLOCKED** on projection
-chronology: a delayed older append could replace newer state or a newer
-registration binding. The reviewed native/export cohorts still retain their
-original PASS results and scope. The correction selects the highest owner-pinned
-revision and orders observations by source/receive times. Contradictory
-overlapping read intervals and unobserved current bindings stay unknown.
-Four focused regressions cover delayed frames, overlap, revision rollback
-and missing current samples. Corrected native qualification and final-head
-re-review follow before merge. The reviewer explicitly accepted the bounded
-same-published-endpoint deferral for D4 while retaining it as D5 native work.
+Prior head `cf7540a` was independently BLOCKED on append-order projection,
+despite its 73 focused and 1,156 full tests and passing native cohort. That
+finding was corrected. Two earlier native attempts failed replacement setup;
+all four attempts retain their original verdicts, source, dirty flag and cleanup.
+The reviewer accepted the bounded endpoint-substitution deferral for D4 and
+required native follow-up in D5. Corrected full regression and final pushed-head
+re-review are recorded on PR #130 before merge.
+
+[Evidence and failed attempts](docs/evidence/adapter-d4-evidence-viewer.json)

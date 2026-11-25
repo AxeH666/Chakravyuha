@@ -3854,33 +3854,27 @@ before merge. D4–D6 remain sequential, with no locked acceptance credit.
 
 ## Adapter D4 — incident evidence and viewer — 25 November 2026
 
-D3 merged as PR #129 at `2ef40c3` after independent review PASS at `675f4f3`
-and 1,142/1,142 regression tests. Branch cleanup completed before D4.
+D3 merged as PR #129 at `2ef40c3`, after independent PASS at `675f4f3` and
+1,142/1,142 full tests. Branch cleanup completed before D4. D4 uses actual
+native/broker/capture streams with the existing incident exporter, public-key
+verification and incident-scoped Operator API. Proof reconstruction checks
+complete signed authority and effect chronology. Historical v3 explanations
+and authority contracts retain their meaning. No Twenty grant is attached.
 
-D4 uses actual adapter observations, workload broker/checkpoint and closed
-capture streams with the existing incident exporter and Operator API. An
-offline public-key-only reader reconstructs original signed verification
-proofs and checks complete authority/effect chronology. The viewer shows native
-IDs/revisions, source times, stale/unknown state and the separate workload-stop
-contract. Historical v3 labels and source contracts retain their meaning.
+Corrected runtime `206539a` passed 34 native and all 19 browser/API/export
+checks from a clean committed source tree. All ten runtime/tool/UI hashes
+matched at completion. The focused suite passed 77/77, including four
+chronology/binding regressions. The standalone public-key reader verified the
+download after the listener closed. All grants retired and no owned fixtures
+remained. Source timing, current registration, overlapping contradictions and
+missing current samples now preserve truthful current-state uncertainty.
 
-Runtime `632dfe4` passed 34 native checks and all 19 nested browser/API/export
-checks. Focused tests passed 73/73; historical replay and the standalone public
-reader passed with zero provider calls. Both earlier fixture failures are
-retained. Same-published-endpoint substitution remains native D5 work. D4
-runtime hashes were frozen; the dirty flag reflects docs/tests only. Final
-full regression and separate final-head review are recorded on the component
-PR before merge. Twenty remains without an action grant.
+Prior head `cf7540a` was independently BLOCKED on append-order projection,
+despite its 73 focused and 1,156 full tests and passing native cohort. That
+finding was corrected. Two earlier native attempts failed replacement setup;
+all four attempts retain their original verdicts, source, dirty flag and cleanup.
+The reviewer accepted the bounded endpoint-substitution deferral for D4 and
+required native follow-up in D5. Corrected full regression and final pushed-head
+re-review are recorded on PR #130 before merge.
+
 [Runbook](docs/adapters/EVIDENCE_VIEWER.md) · [Evidence](docs/evidence/adapter-d4-evidence-viewer.json)
-
-
-Independent review of PR #130 at `cf7540a` was **BLOCKED** on projection
-chronology: a delayed older append could replace newer state or a newer
-registration binding. The reviewed native/export cohorts still retain their
-original PASS results and scope. The correction selects the highest owner-pinned
-revision and orders observations by source/receive times. Contradictory
-overlapping read intervals and unobserved current bindings stay unknown.
-Four focused regressions cover delayed frames, overlap, revision rollback
-and missing current samples. Corrected native qualification and final-head
-re-review follow before merge. The reviewer explicitly accepted the bounded
-same-published-endpoint deferral for D4 while retaining it as D5 native work.

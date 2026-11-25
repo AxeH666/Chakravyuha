@@ -2830,7 +2830,7 @@ objective retain their approved roadmap. [Workload profile](docs/adapters/WORKLO
 
 **D4 evidence/viewer update — 25 November 2026.** Source integration, offline
 public-key verification, incident access and explicit workload/stale rendering
-are implemented with 34 native, 19 nested browser and 73 focused checks. D5/D6
+are implemented with 34 native, 19 nested browser and 77 focused checks. D5/D6
 application qualification remains **NOT TESTED**. Same-published-endpoint native
 substitution is **NOT TESTED** here: Docker retains the stopped container's
 address. Affected: ADP-06/07/15/16, D5/D6. Prerequisites: an owned independent
