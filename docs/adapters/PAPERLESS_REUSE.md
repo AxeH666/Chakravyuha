@@ -165,3 +165,139 @@ corrected calibration/qualification. Earlier documents and failed attempts are
 retained. Full regression previously passed 1,170/1,170 in 259.375 s; all
 production/shared harness hashes remain unchanged. Ten focused tests and the
 stock parser/native workflow passed after the fixture correction.
+
+## Corrected frozen result
+
+Clean source `1b4d3aa9925147bbf57e9a97bf41d334d4fb5b8a`, attempt
+`37720c34b9144373a9d74851f1020f1e`, passed. All sixteen production/toolchain
+hashes and five shared harness hashes equal D5, both before and after the run.
+The two Paperless recipe/driver hashes also stayed unchanged. No application
+source, production core, adapter, helper, verifier or shared harness change was
+needed for the second app.
+
+All **30/30** normal workflows passed: five before calibration, five before
+attachment, five attached and five after each of three recoveries. Every
+workflow verified actual task completion, text, search, original digest, metadata
+update/readback and native unauthenticated denial. All **17/17** refusal/control
+assertions passed. Ten enrolled assets matched their exact native bindings.
+
+| Unattached block | Correct document/control reads | Document p95 ms |
+|---|---:|---:|
+| 1 | 120/120 · 120/120 | 82.187 |
+| 2 | 120/120 · 120/120 | 81.487 |
+| 3 | 120/120 · 120/120 | 83.720 |
+
+All **360/360** calibration reads and **60/60** warm-ups passed with unchanged
+app identities before any adapter registration existed. The same complete
+counts apply to the independent read control.
+
+| Native trial | Dispatch elapsed ms | Verification elapsed ms | Owner recovery s | Correct control reads during dispatch/verification |
+|---|---:|---:|---:|---:|
+| 1 | 9,515.145 | 18,706.877 | 32.068 | 29/29 |
+| 2, lost completed reply | 9,045.113 | 18,491.088 | 32.371 | 28/28 |
+| 3 | 8,901.746 | 18,812.217 | 31.885 | 28/28 |
+
+All three actual webserver instances stopped and verified as
+`WORKLOAD_INSTANCE_STOPPED`. Owner recovery created a new native ID, preserved
+DB/broker IDs/start times and the seed's metadata/original digest, and passed
+fresh workflows. The first real published-endpoint HTTP 200 replacement made
+the current proof unknown; removal allowed the same receipt to verify again.
+The second trial discarded the completed reply and reconciled without a new
+transport dispatch. Cumulative transport attempts were exactly 1, 2, 3; that
+counter is not an independent total of Engine API calls. The control sampler
+covers dispatch/verification; owner recovery is timed separately. These three
+response timings include isolated client overhead and are characterization,
+not a ten-trial or person-signed approval latency cohort.
+
+| Pair/order | Baseline p95 ms | Attached p95 ms | Observed p95 overhead | Correct document reads B / P |
+|---|---:|---:|---:|---:|
+| 1, B/P | 81.121 | 86.563 | 6.71% | 120/120 · 120/120 |
+| 2, P/B | 80.881 | 89.037 | 10.08% | 120/120 · 120/120 |
+| 3, B/P | 80.917 | 86.815 | 7.29% | 120/120 · 120/120 |
+
+Both arms total **360/360** correct measured reads and **60/60** correct warm-ups,
+with matching complete control counts and no failed, missed or late document
+slot. Every pair met the frozen 99%/20% limits and complete-accounting checks.
+All **87/87** attached observer polls succeeded. All **6,198** native counter
+records across calibration and paired arms were available. The offered load
+was one successful read/s; capacity and higher-load behavior are not measured.
+No stop occurred inside these steady-load blocks.
+
+The five helper/client cgroups used summed mean **0.167–0.171 CPU cores** and
+**69.2–74.1 MiB** as the sum of individual sampled memory maxima, which need not
+coincide. Owner instrument CPU was 1.62–1.72 CPU-seconds per attached arm,
+including warm-up, reported separately. Per-helper/client IDs were not
+serialized, so these resource figures remain owner characterization rather
+than independent identity/resource proof. Exact application bindings are signed.
+Additional resource, throughput and response thresholds remain unapproved.
+
+The public-key-only CLI verified the downloaded native incident as historical:
+runtime OBSERVED; unseen sources and exposure UNKNOWN. Every window and
+registration retired, every disposable helper/client/control/replacement
+container/network cleaned up, and no residue remained. The owner retains
+Paperless at `http://127.0.0.1:23020` and Twenty at `http://127.0.0.1:23000`
+with their named data volumes for review and the next independent-application
+security-event objective. Neither has a remaining qualification action grant.
+
+[Public samples, native signatures, resource summaries and complete preparation index](../evidence/adapter-d6-paperless-reuse.json)
+
+## Two-application reuse and effort
+
+| Measured scope | Twenty CRM | Paperless-ngx |
+|---|---|---|
+| Independent stock release | v2.63.0 | v3.5.1 |
+| Registered assets | 4 services, 1 network, 2 volumes | 3 services, 1 network, 6 volumes |
+| Native authorized stop/recovery | 3/3 server trials | 3/3 webserver trials |
+| Matched measured reads per arm | 360/360 | 360/360 |
+| Pairwise p95 differences | −6.87%, −7.51%, −3.85% | 6.71%, 10.08%, 7.29% |
+| Helper enrollment/bootstrap and first snapshot, after owner inventory | 6.588 s | 6.888 s |
+| Full owner qualification wall elapsed, excluding deployment/development | 1,337.363 s | 1,711.318 s, including independent calibration |
+| Local override/port/private-env input files | 3 | 3 |
+| Override lines normalized to indent-2 JSON; port/env lines | 127; 4/14 | 110; 4/3 |
+| Stock app source changes | 0 | 0 |
+| Production changes for application qualification | 0 in D5 | 0 in D6; same D5 runtime and shared harness |
+
+Configuration counts exclude verbatim upstream recipes and generated account,
+profile, PKI/registry/evidence files. Env counts include keys only; values stay
+private. They characterize these recipes, not comparative integration difficulty.
+Helper bootstrap timings exclude deployment, discovery, business setup and human
+effort; they are not whole-application onboarding claims. Hands-on development
+and total end-to-end deployment time were **not measured** and stay UNKNOWN.
+
+Operational steps are resolve/pin stock images, prepare an owned private recipe,
+start/bootstrap the app, verify/calibrate business workflows, run owner
+qualification, then verify proof and cleanup. The deployment owner supplies the
+inventory and authorizes maintenance. Operator approvals are separate-key test
+signatures; no person-signed reaction time is claimed. D1 retained startup and
+workspace preparation failures. D6 additionally required the documented private
+ledger correction, realistic born-digital fixture and supported configuration
+input. Those app/test preparation costs remain visible.
+
+D5 introduced the common owner harness. D6 added only `paperless_pilot.py` and
+`qualify_paperless_adapter.py` plus focused tests/docs. Application-specific
+login, business oracle, deployment and recovery recipes remain outside the
+adapter. The shared harness's old company-named assertion is a report label
+calling the supplied read oracle; it is not a production CRM dependency.
+The exact production/shared hashes are published side by side in both artifacts.
+
+| Capability on these owned deployments | Qualified scope |
+|---|---|
+| Inventory and signed observation | Exact workloads, network membership and named-volume metadata on Engine 28.4/API1.51 |
+| Authorization and effect | Opt-in owner window, independent signer roles, exact native stop and three-sample native/application verification |
+| Recovery and evidence | Owner-only recreation/data readback, retired grants, scoped cleanup and historical public-key-only report verification |
+| Application intrusion/session/Vault/deception/network-budget defenses | Additional integration required; enrollment does not add the seven layers or revoke native app credentials |
+| Kubernetes, multi-agent AI, network, CCTV | Retained interface/roadmap direction; no new family implementation or qualification |
+
+This establishes the **scoped two-app Docker reuse MVP**, subject to final-head
+review recorded on the D6 PR. The original larger A–F application cohorts,
+person-signed approval, separate signer OS domains, standard Linux, independent
+custody and additional metric thresholds remain open. Full planned qualification
+and locked product acceptance are incomplete. The next functional objective is
+a genuine attributed security event and verified authorized response on an
+independent app; this suspension exercise does not establish intrusion detection.
+
+A later owner readiness check returned 200 with the expected data on both apps.
+Twenty's old session first returned 401; normal native login restored access to
+the same company. That request/login is recorded separately in the public
+summary, outside either frozen performance series. No measured request was
+retried or replaced.

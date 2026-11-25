@@ -175,22 +175,25 @@ routes and coherent synthetic worlds; it cannot relocate an existing shell.
 
 ## Adapter integrations
 
-The [adapter requirements v0.2](CHAKRAVYUH_ADAPTER_REQUIREMENTS_v0.2.md),
-[architecture](docs/adapters/ARCHITECTURE.md) and
-[implementation plan](docs/adapters/IMPLEMENTATION_PLAN.md) were approved as working direction on 25 November. They prioritize independently deployed Twenty CRM and Paperless-ngx
-using one reusable Docker adapter. D1 covers independent Twenty deployment
-and baseline measurement. [D1 results](docs/adapters/TWENTY_D1.md) record the baseline and retained startup
-failure. The owner authorized sequential continuation.
-[D2 registration and observation](docs/adapters/DOCKER.md) now has native
-qualification. D3 adds the opt-in
-[owned workload-stop profile](docs/adapters/WORKLOAD_STOP.md), with native
-fixture qualification before application grants. D4 connects
-[adapter evidence and viewer](docs/adapters/EVIDENCE_VIEWER.md) to signed incident
-exports, with explicit workload-stop and stale-state labels. D1–D4 are merged.
-[D5 Twenty qualification](docs/adapters/TWENTY_QUALIFICATION.md) passed three
-native stop/recovery trials and 360/360 measured reads per arm within its
-frozen latency budget. Independent review/merge is recorded on its PR.
-Two-application reuse remains open until D6 Paperless qualification. Kubernetes, agent tools, network and CCTV remain subsequent stages.
+The owner-approved [architecture](docs/adapters/ARCHITECTURE.md) and
+[six-package plan](docs/adapters/IMPLEMENTATION_PLAN.md) now have scoped native
+qualification on independently deployed Twenty CRM and Paperless-ngx. The same
+Docker adapter/helper/verifier and shared harness passed three actual authorized
+stop/recovery trials per app and 360/360 matched reads per arm. All pairwise
+p95 results met the frozen 20% budget; Paperless overhead was 6.71–10.08%.
+
+[Twenty results](docs/adapters/TWENTY_QUALIFICATION.md) and
+[Paperless results and two-app effort report](docs/adapters/PAPERLESS_REUSE.md)
+retain failed attempts, native signatures, baseline/performance measurements and
+limits. [Registration/observation](docs/adapters/DOCKER.md),
+[opt-in workload stop](docs/adapters/WORKLOAD_STOP.md) and
+[historical export/viewer](docs/adapters/EVIDENCE_VIEWER.md) describe the runtime.
+Both apps remain owner-managed local lab deployments; qualification fixtures and
+action grants are retired. This proves reusable authorized containment. Genuine
+intrusion detection/response is the next functional objective; native app
+credentials and the seven layers are not integrated by enrollment. Larger
+qualification cohorts and full product acceptance remain open. Kubernetes,
+multi-agent AI, network and CCTV retain their interface/roadmap scope.
 The [UI/UX brief](CHAKRAVYUH_UI_UX_REQUIREMENTS.md) records approved reference
 direction and requires visual concept selection before implementation.
 

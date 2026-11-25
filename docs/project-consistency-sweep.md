@@ -173,3 +173,23 @@ credential files were available in the selected local DRONA directory, so that
 scan supplies no comprehensive secret-detection guarantee. Intentional Markdown
 hard breaks in supplied briefs are retained. Whitespace checking used
 `git -c core.whitespace=-blank-at-eol diff --cached --check`.
+
+
+## Adapter reconciliation after D6 — 25 November 2026
+
+The preceding sweep inventory is the retained PR126 checkpoint. D1–D6 subsequently
+added scoped native Docker integration on independent Twenty and Paperless
+deployments. Current README, overview, architecture, plan, docs map, component
+records and limitation/future-work ledgers now link the actual results. The
+public artifacts retain original failed attempts and measured samples; exact
+code hashes distinguish corrected test fixtures from production changes.
+
+Both apps passed their declared native stop/recovery and read-performance
+cohorts on the same production/shared build. This does not upgrade historical
+503/performance failures, full locked acceptance, independent custody or
+standard-Linux status, and does not establish genuine intrusion detection.
+Larger proposed A–F app cohorts and additional metric thresholds remain open.
+Final scan totals, known-secret scan and exact-head independent review are
+recorded on the D6 PR and in the implementation ledger.
+
+[Two-app scope/evidence](adapters/PAPERLESS_REUSE.md) · [Current architecture](adapters/ARCHITECTURE.md)
