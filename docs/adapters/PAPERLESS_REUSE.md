@@ -112,3 +112,22 @@ partial series may be lost on an instrumentation exception (the retained D5 P3
 follow-up); D6 makes no deliberate instrumentation-fault qualification claim.
 
 Deployment, baseline, reuse and final review results will be recorded below.
+
+## Retained deployment preparation
+
+Initial source `6f21a7f` started the independent application in 54.635 s. Its
+first real ingestion task completed, but the workflow attempt remained FAIL:
+Paperless inserted whitespace inside the generated marker and the original
+oracle required a contiguous substring. The following final recorder write
+also failed because its attempt ledger was outside the repository's required
+private evidence root. Both errors and the native partial workflow are retained;
+this is not a passing deployment qualification attempt.
+
+The owner recipe now records attempts in repository-private `.local/adapter-d6/`
+and compares extracted text after whitespace normalization, while keeping exact
+ID/title and original-file digest checks. A new workflow on the same running
+stock application passed as reconciliation attempt
+`7ce5ba87c7914e59a7dee052557c81f7` at `458df4d`. The first upload was not
+resubmitted. No app source/configuration or runtime core changed and no restart
+was needed. Ten focused tests pass, including actual durable retention of an
+incomplete workflow prefix. The initial test path-root error is retained as well.
