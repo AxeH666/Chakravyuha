@@ -76,7 +76,9 @@ their original attempt; they are not replaced by later successful samples.
 Only then invoke unchanged D5 `qualify()` for three native stop/recovery trials,
 17 refusal/control assertions, lost completed reply and actual published-endpoint
 replacement. Register webserver, DB, broker, their network and six named volumes.
-Only webserver can stop under its exact signed window. Owner recovery retires
+Only webserver can stop under its exact signed window.
+The independent stop probe pins the original PDF download URL and exact bytes;
+steady-load measurements use the document metadata read. Owner recovery retires
 authority, recreates only webserver, checks unchanged siblings and seeded
 metadata/original digest, then runs five fresh normal workflows. The shared
 harness's historical assertion name `ordinary_company_still_correct` invokes

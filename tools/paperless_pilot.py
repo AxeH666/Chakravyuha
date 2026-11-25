@@ -165,11 +165,12 @@ class Paperless:
         return {'scope':self.scope,'components':components,'relationships':[{'subject':'webserver','relation':'depends_on','object':o,'provenance':'configured'} for o in ('db','broker')]}
 
     def probe(self,control_origin,control_path):
-        status,_,raw,_=application_request(self.profile['origin'],'GET',self.read_path,headers=self.headers)
-        if status!=200 or not self.read()[1]:raise RuntimeError('expected document unavailable')
+        path=self.read_path+'download/?original=true'
+        status,_,raw,_=application_request(self.profile['origin'],'GET',path,headers=self.headers)
+        if status!=200 or hashlib.sha256(raw).hexdigest()!=self.profile['original_sha256'] or not self.read()[1]:raise RuntimeError('expected document unavailable')
         status,_,control,_=application_request(control_origin,'GET',control_path)
         if status!=200:raise RuntimeError('independent control unavailable')
-        return {'target':{'url':self.profile['origin']+self.read_path,'headers':self.headers,'expected_sha256':hashlib.sha256(raw).hexdigest()},
+        return {'target':{'url':self.profile['origin']+path,'headers':self.headers,'expected_sha256':hashlib.sha256(raw).hexdigest()},
                 'control':{'url':control_origin+control_path,'headers':{},'expected_sha256':hashlib.sha256(control).hexdigest()}}
 
     def recover(self,registry_path):
