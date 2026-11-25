@@ -235,11 +235,16 @@ LP-07 qualification remains pending.
 | Document | Responsibility and status |
 |---|---|
 | [Adapter requirements v0.2](../CHAKRAVYUH_ADAPTER_REQUIREMENTS_v0.2.md) | Owner-supplied post-MVP scope draft. The v0.1 predecessor named in the brief is absent from this checkout/history and has not been reconstructed. |
-| [Adapter architecture](adapters/ARCHITECTURE.md) | Proposed common contracts, reuse, core changes, permission boundaries and per-family layer applicability. |
-| [Adapter implementation plan](adapters/IMPLEMENTATION_PLAN.md) | Proposed Docker packages, Twenty/Paperless baselines, acceptance and future roadmap. Implementation awaits approval. |
+| [Adapter architecture](adapters/ARCHITECTURE.md) | Owner-approved working contracts, reuse, core changes, permission boundaries and per-family applicability. |
+| [Adapter implementation plan](adapters/IMPLEMENTATION_PLAN.md) | Approved six-package Docker direction. D1 is authorized; return deployment/baseline results before D2. |
 | [UI/UX requirements](../CHAKRAVYUH_UI_UX_REQUIREMENTS.md) | Approved reference direction. Visual concept selection precedes implementation. |
 | [Demonstration requirements v1.0](../CHAKRAVYUH_Demonstration_Release_Requirements_v1.0.md) | Retained historical proposal preceding v1.1. |
 | [Demonstration requirements v1.1](../CHAKRAVYUH_Demonstration_Release_Requirements_v1.1.md) | Approved on 20 November. Original proposal text retained with current provenance notice. |
 | [Demonstration implementation plan v1.1](../CHAKRAVYUH_Demonstration_Release_Implementation_Plan_v1.1.md) | Historical package plan and startup prompt. Consult the ledger for merged work. |
 | [Issue register v1.4](../CHAKRAVYUH_Demonstration_Issue_Register_v1.4.md) | Original intake and chronological dispositions through the current reconciliation. |
 | [Post-Package-6 guide](../CHAKRAVYUH_Post_Package_6_Remediation_Guide.md) | Historical execution instructions with current navigation. |
+
+- [Twenty D1 deployment and baseline](adapters/TWENTY_D1.md) and
+  [native measurement summary](evidence/adapter-d1-twenty-baseline.json) record
+  independent startup, normal API workflows, three baseline blocks, retained
+  setup failures and owner recovery. D2 remains unstarted.

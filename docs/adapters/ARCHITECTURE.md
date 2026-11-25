@@ -10,7 +10,8 @@ The owner approved this working architecture, the six-package Docker plan,
 `WORKLOAD_INSTANCE_STOPPED`, the opt-in broker policy and restricted Docker
 host integration for owned labs. The existing authority and historical outcome
 contracts retain their predicates. The initial suspension exercise demonstrates
-reusable authorized containment. A genuine, evidence-backed security event and
+reusable authorized containment. Real-intrusion detection remains unqualified
+by that exercise. A genuine, evidence-backed security event and
 verified response on an independently deployed application is the next
 functional objective after two-application Docker reuse. Its signal and
 attribution will need a separate, concrete scenario and qualification.

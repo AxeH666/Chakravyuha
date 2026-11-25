@@ -2847,3 +2847,22 @@ collected allowlisted fields from the owned edge after sampling. They passed
 reviewer found no evidence for a specific product fix. The audience can see both
 containment outcomes. Continuous availability remains an open claim.
 [Operating evidence on the presentation host](.local/public-demo/RESULTS.md)
+
+
+### Adapter D1 startup and baseline scope — 25 November 2026
+
+Virgin Twenty v2.63.0 Compose startup returned failure after 118.807 s because
+its server became unhealthy during initialization. The same instance later
+became healthy; its worker remained unstarted. An external Compose override
+added 180 s health start grace and disabled unused external features. The next
+startup passed in 83.643 s. A seed before the normal workspace activation step
+returned 500. All attempts and setup observations are retained in the
+[D1 artifact](docs/evidence/adapter-d1-twenty-baseline.json).
+
+The measured baseline has 360 correct reads, 60 separate correct warm-ups,
+three blocks at 1/s and no attached adapter. Maximum latency was 624.233 ms
+with no established cause. It measures company API reads at the declared load.
+Higher capacity, UI business flows, worker job completion, protected overhead,
+adapter containment and real-intrusion detection remain NOT TESTED. WSL2 native
+observations establish no new standard-Linux or independent-custody result.
+[Results and reproduction](docs/adapters/TWENTY_D1.md)

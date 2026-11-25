@@ -85,6 +85,7 @@ The two-app reuse report compares hands-on and elapsed onboarding time, deployer
 
 | Later milestone | Interface and exit evidence only |
 |---|---|
+| Next functional objective after D6 | Qualify a genuine evidence-backed security event and verified response on an independent application. Define the real observable signal, attribution, authorized action and native verification, with legitimate controls and retained failures. The suspension exercise supplies reusable containment evidence only. |
 | Kubernetes · K8S-01–04 | Add cluster/namespace/controller/instance bindings and a scoped reconciler-aware verifier. Demonstrate identity churn, allowed/refused traffic, controller replacement, recovery and matched workload cost on one owned cluster. |
 | Multi-agent AI · AI-01–07 | Add agent, task, delegation and tool identities. One framework, one controlled execution boundary, harmless external instruction and a real refused operation. Verify downstream state, attribution, unaffected agent, coverage and latency. |
 | Network · NET-01–04 | Supply a passive source and a separately authorized writer for one owned gateway restriction. Verify both allowed and denied paths, stale mappings, unavailable telemetry, overhead and exact rollback. |
@@ -93,3 +94,16 @@ The two-app reuse report compares hands-on and elapsed onboarding time, deployer
 Qualify these individually. Network enforcement is a dependency of the proposed CCTV restriction. Revisit order against demand with the owner. Consolidate the three investor demonstrations as their evidence becomes available: enterprise software, attributable agent-tool refusal and combined camera/software protection. Label live, historical replay, controlled native result and planned integration explicitly.
 
 **Requirement coverage.** A/D/F cover ADP-01, ADP-04, ADP-08 and ADP-13. B/C/D/E cover ADP-02, ADP-03, ADP-06, ADP-07 and ADP-15. The per-system matrix, deployment profiles and reuse report cover ADP-05, ADP-09, ADP-11 and ADP-14. The paired experiment covers ADP-10, the physical-system roadmap covers ADP-12, and D4/E cover ADP-16.
+
+
+## D1 results returned for review — 25 November 2026
+
+D1 independently deployed the pinned Twenty stack and measured its unattached
+baseline at source `19f42b47a047445aa96134135cee9ca198e63c86`. All 360 measured
+reads and 60 warm-up reads were correct. Five company create/read/update
+workflows passed before measurement and five value-restoring workflows passed
+after an owner-controlled server restart. Initial startup and setup failures
+are retained. The [D1 report and runbook](TWENTY_D1.md) and
+[redacted measurement artifact](../evidence/adapter-d1-twenty-baseline.json)
+give exact scope, pins, native IDs, denominators, resource observations and
+limitations. The lab remains owned and retained for review. D2 has not started.

@@ -3770,3 +3770,24 @@ existing static sweep, all Python source is parsed/compiled, compressed JSON
 is parsed, historical replay is verified and the full unittest suite is run.
 Final command results and independent review of the exact pushed commit will
 be attached to this PR before merge. Full locked V1 acceptance remains incomplete.
+
+
+## Adapter D1 — independent Twenty baseline — 25 November 2026
+
+Owner-approved working direction and the D1 boundary are recorded in the
+[architecture](docs/adapters/ARCHITECTURE.md), [plan](docs/adapters/IMPLEMENTATION_PLAN.md)
+and owner ledger. The separate outcome and future security-event objective
+preserve existing authorization and historical outcome contracts.
+
+D1 source `19f42b4` runs an owner-only measurement tool against an independently
+deployed official Twenty v2.63.0 Compose application. Five initial company
+workflows, 360/360 measured reads, 60/60 warm-ups, same-record restart recovery
+and five post-recovery workflows passed. Three p95 values were 57.155, 57.725
+and 61.595 ms; maximum 624.233 ms. Native resource observations and the failed
+118.807 s virgin startup are retained in the [report](docs/adapters/TWENTY_D1.md)
+and [artifact](docs/evidence/adapter-d1-twenty-baseline.json). The second startup
+passed after an external health-grace override. No Twenty source or
+CHAKRAVYUH core change was necessary. The four owned services are intentionally
+retained for review. Focused sampler/attempt tests passed 21/21 and five profile
+refusal smokes passed. Independent review and exact pushed-head results are
+recorded on the D1 PR. D2 has not begun.
