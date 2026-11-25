@@ -1,3 +1,7 @@
+> **Status navigation, 25 November 2026.** The [current overview](docs/project-overview.md)
+> reconciles PA-29, historical acceptance and proposed adapters. Dated entries
+> below retain their original revisions, results and limitations.
+
 > **Reading this historical record:** Dated status, prerequisites and results below
 > describe their original scope and point in time. Later evidence includes a
 > scoped live OpenRouter exhibition and a separate native offline rehearsal;
@@ -3750,3 +3754,19 @@ three. All owned cleanup checks passed. The first live continuity check failed
 64/64 and 63/63. The approved PA-29 presentation is ready with the documented
 availability and offline-DRONA limits. The frozen cohort and full v1.0 remain
 open. [Availability evidence](LIMITATIONS.md#ordinary-request-availability-in-the-pa-29-presentation)
+
+## Repository documentation reconciliation — 25 November 2026
+
+Documentation work based on main `f2e0376` reconciles the current overview,
+PA-29 presentation, retained availability failure, historical demo approval,
+issue register and proposed adapter/UI requirements. The seven supplied root
+documents and two adapter proposals are included in version control with their
+original status and later decision notices. Implementation/deployment of the
+adapters and UI remains pending the stated owner review gates.
+
+The [consistency report](docs/project-consistency-sweep.md#reconciliation-on-25-november-2026)
+records coverage and limitations. All tracked Markdown and JSON receive the
+existing static sweep, all Python source is parsed/compiled, compressed JSON
+is parsed, historical replay is verified and the full unittest suite is run.
+Final command results and independent review of the exact pushed commit will
+be attached to this PR before merge. Full locked V1 acceptance remains incomplete.

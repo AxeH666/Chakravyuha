@@ -1,5 +1,10 @@
 # Reproducible local CEO demonstration
 
+> For the current owner-selected PA-29 presentation, start with
+> [README](../README.md#start-here). The instructions and evidence below
+> describe their named component flow. The frozen Juice Shop acceptance and
+> the operator presentation retain separate qualification records.
+
 > **Reading this historical record:** Dated status, prerequisites and results below
 > describe their original scope and point in time. Later evidence includes a
 > scoped live OpenRouter exhibition and a separate native offline rehearsal;

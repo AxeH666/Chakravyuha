@@ -1,3 +1,7 @@
+> **Status navigation, 25 November 2026.** The [current overview](docs/project-overview.md)
+> reconciles PA-29, historical acceptance and proposed adapters. Dated entries
+> below retain their original revisions, results and limitations.
+
 Adversarial validation P3 (focused revision) — **CONSOLIDATED PACKAGE; DEMONSTRATION VERDICT ONLY**.
 P3 adds no security control and repeats no experiment: it verifies the signed
 V1–P2 artifacts and consolidates their claims. Its verdict is "PASS for the

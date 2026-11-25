@@ -7,8 +7,7 @@ initial access. Its seven defensive layers produce observable effects and denial
 DRONA analyzes bounded evidence; a separate broker validates actions and requires
 separate approval before disruption.
 
-**Exhibition scope is distinct from production V1 acceptance, which remains
-INCOMPLETE.** This is a controlled PoC, not a production security platform,
+**Full locked V1 acceptance remains INCOMPLETE.** This is a controlled PoC, not a production security platform,
 certification, or claim that breaches are impossible.
 
 For an accessible introduction to the project, its evidence and commercial
@@ -174,7 +173,22 @@ routes and coherent synthetic worlds; it cannot relocate an existing shell.
   broker refusal, approval, targeted stop, unrelated continuity and verified
   outcome separately. [Redacted evidence](docs/evidence/contain-first-radar-summary.json).
 
+## Proposed integrations
+
+The [adapter requirements v0.2](CHAKRAVYUH_ADAPTER_REQUIREMENTS_v0.2.md),
+[architecture](docs/adapters/ARCHITECTURE.md) and
+[implementation plan](docs/adapters/IMPLEMENTATION_PLAN.md) are ready for owner
+review. They prioritize independently deployed Twenty CRM and Paperless-ngx
+using one reusable Docker adapter. Implementation and native qualification are
+pending. Kubernetes, agent tools, network and CCTV remain subsequent stages.
+The [UI/UX brief](CHAKRAVYUH_UI_UX_REQUIREMENTS.md) records approved reference
+direction and requires visual concept selection before implementation.
+
 ## Limits reviewers should know
+
+The PA-29 rehearsal retained one ordinary HTTP 503 (62/63 correct responses),
+followed by diagnostic repeats of 64/64 and 63/63. Its issuer remains unknown.
+[Availability evidence](LIMITATIONS.md#ordinary-request-availability-in-the-pa-29-presentation).
 
 The measured post-Docker-recovery business probe reported **435.729% p95 overhead**
 (35.779 ms protected, 6.679 ms baseline; 1,000 samples per variant/workload across

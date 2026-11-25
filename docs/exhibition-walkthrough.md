@@ -1,5 +1,10 @@
 # Exhibition walkthrough
 
+> For the current owner-selected PA-29 presentation, start with
+> [README](../README.md#start-here). The instructions and evidence below
+> describe their named component flow. The frozen Juice Shop acceptance and
+> the operator presentation retain separate qualification records.
+
 This is the bounded Exhibition MVP. Use synthetic infrastructure only. A recorded
 replay, a fresh native run with a synthetic model response and a historical live
 provider run are three different things. Announce the selected mode before starting.

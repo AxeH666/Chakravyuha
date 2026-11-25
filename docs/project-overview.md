@@ -2,12 +2,11 @@
 
 **A plain-language brief for investors and other nontechnical readers**
 
-Status as of 10 November 2026. This describes the repository's Exhibition MVP
+Status reconciled on 25 November 2026 against main at `f2e0376`. This describes the repository's Exhibition MVP
 and its longer-term direction. It is not an investment prospectus or a claim that
 the software is ready for a customer environment.
 
-For findings recorded after this overview, see the [18 November system audit](audits/CHAKRAVYUH_SYSTEM_AUDIT.md)
-and its [release readiness assessment](audits/RELEASE_READINESS.md).
+The [current documentation sweep](project-consistency-sweep.md#reconciliation-on-25-november-2026) links the presentation decision, retained failures, proposed adapters and historical audits.
 
 ## The idea in one minute
 
@@ -23,10 +22,13 @@ data**. It combines seven defensive functions, a protected secrets service, an
 AI assistant called DRONA, and an operator interface. Its controls are intended
 to continue working even if the AI is unavailable or makes a mistake.
 
-The demonstration is ready to present **with disclosed limitations**. It is not
-a finished commercial product, a production deployment, or an independent
-security certification. The owner has not authorized public publication.
-[Exhibition release report](exhibition-release-report.md).
+The owner selected a live operator exercise with offline DRONA followed by a
+labeled historical seven-layer Juice Shop replay. The prepared host completed
+three rehearsals with both containment outcomes. One ordinary read failed with
+HTTP 503 in the first run (62/63), followed by diagnostic repeats of 64/64 and
+63/63. Availability remains unresolved. The frozen Juice Shop acceptance, full
+locked V1, recording/distribution and production qualification retain their own
+gates. [Presentation decision](../pending_answers.md#pa-29--public-mvp-presentation-format-v1-24-november-2026) · [Availability record](../LIMITATIONS.md#ordinary-request-availability-in-the-pa-29-presentation).
 
 ## Why this matters
 
@@ -208,10 +210,21 @@ traction. Any future production use or public release needs a separate decision.
 
 ## Where to inspect or demonstrate it
 
-- **For a presentation:** [exhibition walkthrough](exhibition-walkthrough.md)
-  explains the live local test and the offline recorded replay.
+- **For a presentation:** [current startup instructions](../README.md#start-here)
+  and [operator walkthrough](ceo-demo.md) describe the prepared host and checkout flows.
 - **For technical reviewers:** [release report](exhibition-release-report.md)
   links tests, independent review, evidence and exact scope.
 - **For a deeper assessment:** [adversarial report](adversarial-validation-p3-report.md),
   [V1 acceptance report](performance/v1-acceptance-report.md),
   [limitations](../LIMITATIONS.md) and [future work](../Future%20Work.md).
+
+## Proposed reusable integration
+
+The 25 November adapter proposal starts with two independently deployed
+applications, Twenty CRM and Paperless-ngx, using one Docker integration.
+It defines which events can be observed and which registered workload can be
+stopped with separate approval and native verification. Application session,
+data, network and deception protections need their own qualified integrations.
+Kubernetes, individual agent tools, network controls and CCTV are later stages.
+Implementation is awaiting owner review.
+[Architecture](adapters/ARCHITECTURE.md) · [Implementation plan](adapters/IMPLEMENTATION_PLAN.md).

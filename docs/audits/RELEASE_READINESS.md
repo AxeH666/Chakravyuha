@@ -1,5 +1,10 @@
 # Release readiness assessment
 
+> Historical assessment from 18 November 2026. Later component dispositions and
+> the bounded PA-29 presentation are reconciled in the [current overview](../project-overview.md)
+> and [issue register](../../CHAKRAVYUH_Demonstration_Issue_Register_v1.4.md#o--reconciliation-on-25-november-2026).
+> The original audit verdict and full acceptance obligations retain their scope.
+
 Audit date: 18 November 2026. Source: **7a88668a90e377e160bfc3e6736260959be44bfe**, main. This is an audit recommendation, not a release approval, a new requirements baseline or an architecture redesign. It preserves the original locked gates and the owner-accepted v1.2 credential exception. Risk IDs refer to [RISK_REGISTER.md](RISK_REGISTER.md); executed checks are in [TEST_EXECUTION.md](TEST_EXECUTION.md).
 
 ## Verdict
