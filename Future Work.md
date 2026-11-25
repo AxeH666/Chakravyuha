@@ -2871,3 +2871,15 @@ were not serialized. Future resource-proof work must persist those identities
 before claiming independent per-helper resource evidence. None of these
 scoped results changes historical locked acceptance or establishes intrusion
 detection. [D5 scope and evidence](docs/adapters/TWENTY_QUALIFICATION.md)
+
+
+**D5 review follow-up P3 — DEFERRED.** PR #131 independently passed at
+`f1db053` and merged as `26e16b3`; its nonblocking review found that setup or
+instrumentation exceptions in `tools/application_pilot_common.py:block()` can
+lose the in-memory partial series before the completed-arm checkpoint. The
+fully retained successful D5 cohort is unaffected. Before deliberate
+performance-instrumentation fault trials, persist partial records and verify
+exception paths with focused tests. Affected: PR131/D5, D6 future measurement-
+fault claims, ADP-15/16. Prerequisite: bounded durable failure checkpointing,
+without substituting successful repeats for failed samples. D6 retains the
+unchanged shared harness and makes no instrumentation-fault qualification claim.

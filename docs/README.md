@@ -258,3 +258,5 @@ LP-07 qualification remains pending.
 - [Adapter evidence and viewer](adapters/EVIDENCE_VIEWER.md): D4 source ownership, public-key-only offline review, incident access, staleness and native reproduction.
 
 - [Twenty application qualification](adapters/TWENTY_QUALIFICATION.md): D5 native cohort, retained diagnostic failures, signed export, owner recovery and matched performance results. Final review/merge is recorded on its PR.
+
+- [Paperless reuse qualification](adapters/PAPERLESS_REUSE.md): D6 independent deployment, actual document processing oracle, unattached baseline first and unchanged D5 generic build. Results/review pending.

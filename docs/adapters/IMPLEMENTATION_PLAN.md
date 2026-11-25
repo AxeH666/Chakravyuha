@@ -220,3 +220,20 @@ Final pushed-head independent review/merge is recorded on the D5 PR. D6 starts
 only after that merge and branch cleanup.
 
 [Result/runbook](TWENTY_QUALIFICATION.md) · [Public evidence](../evidence/adapter-d5-twenty-qualification.json)
+
+
+## D5 merge and D6 candidate
+
+D5 merged in PR #131 as `26e16b3`, after independent PASS from
+`/root/d5_review` at `f1db053`. The reviewer passed 51 focused tests and
+independently recomputed the complete measured cohort; it accepted the bounded
+qualification disposition for D6 continuation. Local/remote feature branches
+were deleted and tracking refs pruned. The nonblocking partial-series
+instrumentation follow-up is DEFERRED in the root Future Work record.
+
+[D6 Paperless protocol](PAPERLESS_REUSE.md) begins with independent stock
+v3.5.1 deployment and three unattached baseline blocks. It then reuses the
+exact D5 sixteen production/toolchain and five shared harness hashes for the
+same proportionate native application cohort and complete paired read series.
+Only Paperless owner deployment/workflow/driver recipes are added. Results
+and final pushed-head review remain pending.

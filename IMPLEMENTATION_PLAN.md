@@ -3908,3 +3908,19 @@ No production core or Twenty source changed. Prior diagnostic failures retain
 their verdicts; larger/person-signed/standard-Linux/custody qualification stays
 open. Final pushed-head review/merge/cleanup is recorded on the D5 PR before
 D6. [Public evidence](docs/evidence/adapter-d5-twenty-qualification.json)
+
+
+## Adapter D6 — independent Paperless reuse candidate — 25 November 2026
+
+D5 merged in PR #131 as `26e16b3`, after independent final-head PASS at
+`f1db053` (51 focused tests; recomputed six performance arms and signed proof).
+Its local/remote branch was deleted before D6. The P3 partial instrumentation
+checkpoint follow-up remains DEFERRED and does not invalidate the fully
+retained D5 cohort.
+
+The [D6 protocol](docs/adapters/PAPERLESS_REUSE.md) freezes independent stock
+Paperless v3.5.1 deployment, real PDF processing/search/download workflows,
+three unattached baseline blocks, then unchanged D5 generic qualification and
+three matched pairs. The exact common production/harness hashes must match
+D5. All new source belongs to owner application recipes, with no production
+core, shared qualifier or app source change. Qualification/review pending.
