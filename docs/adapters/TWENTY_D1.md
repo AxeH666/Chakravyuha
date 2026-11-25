@@ -126,7 +126,7 @@ Create the synthetic workspace and account through Twenty's normal
 A seed request before activation returned HTTP 500 with no data source.
 That request is retained separately from the subsequent successful workflows.
 
-Perform five synthetic company workflows through `/rest/companies).
+Perform five synthetic company workflows through `/rest/companies`.
 Each creates a company, reads its ID/name, updates the name, reads the persisted
 change and checks that an unauthenticated read is refused. Preserve statuses
 and timings. Keep the workspace session token only in the restrictive local
@@ -174,3 +174,10 @@ Its owner manifest records exact IDs and credential locations. Teardown uses
 the unique Compose project after ownership verification. Keep failed evidence
 and check exact remaining containers, networks and volumes after teardown.
 The shared daemon and unrelated resources stay outside the deployment's scope.
+
+
+The owner supplies a trusted deployment profile. Its four actual services and
+full native IDs were distinct in this cohort and independently checked.
+The current peripheral runner checks four bindings but does not reject
+duplicate bindings in an incorrectly prepared profile. Uniqueness validation
+is a deferred robustness improvement before broader profile automation.

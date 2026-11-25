@@ -2794,3 +2794,12 @@ UI business flows, worker job completion, higher-load capacity and protected
 overhead remain NOT TESTED. A genuine security-event integration after D6 is
 DEFERRED until a concrete observable signal, attribution and response scenario
 are selected and qualified. [D1 report](docs/adapters/TWENTY_D1.md)
+
+
+**D1 runner profile uniqueness — DEFERRED.** The owner-only baseline utility
+checks four native bindings but can accept a malformed profile containing a
+duplicate. The retained D1 cohort has four independently verified distinct
+services and IDs. Before broadening automated profile generation, reject
+duplicate IDs/services and enforce the declared service set. This is peripheral
+measurement robustness with no enforcement authority. D2 registration still
+requires unambiguous ownership and native instance bindings under ADP-01/13.

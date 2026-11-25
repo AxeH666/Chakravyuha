@@ -226,5 +226,7 @@ It defines which events can be observed and which registered workload can be
 stopped with separate approval and native verification. Application session,
 data, network and deception protections need their own qualified integrations.
 Kubernetes, individual agent tools, network controls and CCTV are later stages.
-Implementation is awaiting owner review.
+The owner approved this working direction on 25 November. D1 independently
+deployed Twenty and completed the API baseline. D2 remains unstarted while
+these results are returned for review. [D1 report](adapters/TWENTY_D1.md).
 [Architecture](adapters/ARCHITECTURE.md) · [Implementation plan](adapters/IMPLEMENTATION_PLAN.md).

@@ -2,7 +2,7 @@
 
 > The opening metadata describes the original 21 November intake. Later
 > dispositions are appended in chronological order. Start with
-> [the 25 November reconciliation](#o--reconciliation-on-25-november-2026) for current navigation.
+> [the latest 25 November decision](#p--adapter-working-direction-and-d1--25-november-2026) for current navigation.
 
 **Version:** 1.4 — consolidation candidate  |  **As of:** 21 November 2026  |  **Approval:** owner review pending; NOT reconciled against the latest live repository
 
@@ -459,3 +459,20 @@ source references. It supplies no new native acceptance results.
 Earlier remediation instructions remain historical. Resume only the work the
 owner has authorized in the current session. The current request covers a
 documentation consistency PR, independent review, merge and branch cleanup.
+
+
+## P — Adapter working direction and D1 — 25 November 2026
+
+The owner approved the architecture, six Docker packages, separate workload-stop
+outcome, opt-in broker policy and restricted host integration for owned labs.
+This supersedes the adapter-approval-pending status in reconciliation O.
+The initial stop proves reusable authorized containment. The next functional
+objective after Docker reuse is a genuine evidence-backed security event and
+verified response on an independent application.
+
+D1 independently deployed Twenty and completed normal API workflows, three
+baseline blocks and an owner-controlled restart/readback. It retained its
+initial health-window failure, pre-activation 500 and pre-measurement setup
+errors. No core or Twenty source change occurred. D2 remains unstarted.
+[Working plan](docs/adapters/IMPLEMENTATION_PLAN.md) ·
+[Deployment and measured results](docs/adapters/TWENTY_D1.md)
