@@ -152,3 +152,16 @@ same corrected configuration.
 
 [Pinned text-classification source](https://github.com/paperless-ngx/paperless-ngx/blob/35b0439195bbdb87a6d519152e6782abe0720c3b/src/paperless/parsers/utils.py) ·
 [OCR configuration](https://github.com/paperless-ngx/paperless-ngx/blob/35b0439195bbdb87a6d519152e6782abe0720c3b/docs/configuration.md#PAPERLESS_OCR_MODE)
+
+The first pre-baseline maintenance helper invocation failed before a native
+command because it attempted to use an uninitialized adapter lifecycle lock.
+It remains FAIL (`bcb2830bad05401e9301a37737ac6564`); no adapter existed and no
+application instance changed. The normal deployment-owner Compose operation
+then recreated only webserver successfully in 45.271 s
+(`82082ff5b32d4141b9e9a5eaff195965`), preserving sibling identities and the seed.
+A fresh 205-character invoice workflow passed in 2.896 s
+(`8177cae579684c219c13473e3f9948ea`); this new document is the fixed seed for the
+corrected calibration/qualification. Earlier documents and failed attempts are
+retained. Full regression previously passed 1,170/1,170 in 259.375 s; all
+production/shared harness hashes remain unchanged. Ten focused tests and the
+stock parser/native workflow passed after the fixture correction.
