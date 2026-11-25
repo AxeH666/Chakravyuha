@@ -60,10 +60,10 @@ def main():
     system, adapter = uuid.uuid4().hex, uuid.uuid4().hex
     scope = {'owner':'local-poc','deployment_id':instance,'project':'adapter-d3-'+instance[:12]}
     revision = 0
-    broker = None
+    broker = control = windows = None
     enrollment = window = verifier = payload = None
 
-    def create(service, *, slow=False, alias=None):
+    def create(service, *, slow=False, alias=None, malformed=False):
         code = '''from http.server import BaseHTTPRequestHandler,HTTPServer
 class Handler(BaseHTTPRequestHandler):
  def do_GET(self):
@@ -73,6 +73,8 @@ HTTPServer(('0.0.0.0',8080),Handler).serve_forever()
 '''
         if slow:
             code = 'import signal;signal.signal(signal.SIGTERM,signal.SIG_IGN)\n'+code
+        if malformed:
+            code = code.replace('str(len(body))','str(len(body)+100)')
         cid = run('docker','run','-d',*common,'--network',network,'--network-alias',alias or service,
             '--label','com.docker.compose.project='+scope['project'],'--label','com.docker.compose.service='+service,
             '--restart','no','--entrypoint','python',IMAGE,'-c',code)
@@ -243,6 +245,30 @@ r=c.getresponse();print(json.dumps([r.status,json.loads(r.read(65537))]));c.clos
         prepare();request=approved();windows.retire(window['value']['window_id'])
         before=transport.calls
         report['checks']['retired_window_no_dispatch']=broker.execute(request['request_id'])['state']=='stale' and transport.calls==before
+        # Actual helper claim-store contention crosses a short approval expiry.
+        # The consumed claim must remain, with the target still running.
+        remove(target);target=create('target');prepare()
+        request=broker.propose(payload)
+        claim_lock=sqlite3.connect(state/'journal'/'claims.sqlite',timeout=2,isolation_level=None)
+        claim_lock.execute('BEGIN IMMEDIATE')
+        try:
+            started=time.monotonic()
+            expiry=time.time_ns()+2_000_000_000
+            approval=w.sign({'request_id':request['request_id'],'policy':w.POLICY_ID,'expires_ns':expiry},keys['operator'],w.APPROVAL_DOMAIN)
+            report.setdefault('approvals',[]).append(approval)
+            broker.approve(request['request_id'],approval)
+            with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
+                delayed=pool.submit(broker.execute,request['request_id'])
+                while time.monotonic()-started<2.1:time.sleep(.01)
+                claim_lock.execute('COMMIT')
+                result=delayed.result(timeout=15)
+        finally:
+            claim_lock.close()
+        db=sqlite3.connect(state/'journal'/'claims.sqlite')
+        consumed=db.execute('SELECT receipt FROM claims WHERE request=?',(request['request_id'],)).fetchone();db.close()
+        report['checks']['expired_after_storage_delay_no_effect']=consumed is not None and consumed[0] is None and result['state']=='executing' and docker.Engine().inspect('workload',target)['State']['Running'] is True
+        report['storage_expiry_trial']={'request_id':request['request_id'],'approval_expires_ns':expiry,
+                                       'claim_consumed':consumed is not None,'result':result}
         # Reservations intentionally hold this native ID after uncertain sends.
         remove(target);target=create('target');prepare();request=approved()
         before=lab.owned(sibling,instance)
@@ -270,6 +296,12 @@ r=c.getresponse();print(json.dumps([r.status,json.loads(r.read(65537))]));c.clos
         forged['signature']=keys['verifier'].sign(w.PROBE_DOMAIN+canonical(forged['value'])).hex()
         report['checks']['contradictory_control_downgrades']=broker.reconcile(request['request_id'],forged)['state']=='executed'
         report['checks']['fresh_reverification_restores']=broker.reconcile(request['request_id'],proof)['state']=='verified'
+        substitute=create('unregistered-substitute',alias='target',malformed=True)
+        invalid=verifier.verify(payload,request['request_id'],receipt)
+        report['checks']['reachable_truncated_200_is_invalid']=all(s['target']=='http_error' for s in invalid['value']['samples'])
+        report['checks']['substitute_cannot_verify_stop']=broker.reconcile(request['request_id'],invalid)['state']=='executed'
+        report['substitute_trial']={'proof':invalid,'result':broker.get(request['request_id'])}
+        remove(substitute)
         # A new target and window exercise real loss during the native API call.
         remove(target);target=create('target',slow=True);prepare();request=approved();transport.drop=False
         with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
@@ -304,6 +336,20 @@ r=c.getresponse();print(json.dumps([r.status,json.loads(r.read(65537))]));c.clos
     finally:
         if broker is not None:broker.db.close()
         errors=[]
+        retirement={'active_windows':None,'active_registration':None}
+        if control is not None and windows is not None:
+            try:
+                with control.connect() as db:
+                    active=[row[0] for row in db.execute('SELECT id FROM workload_windows WHERE active=1')]
+                for window_id in active:windows.retire(window_id)
+                if revision:control.retire(system,revision)
+                with control.connect() as db:
+                    retirement={'active_windows':db.execute('SELECT count(*) FROM workload_windows WHERE active=1').fetchone()[0],
+                                'active_registration':db.execute('SELECT count(*) FROM active').fetchone()[0]}
+                if helper is not None:
+                    report['checks']['retired_registration_denies_read']=rpc('observer','/observe',{'operation':'describe'})[0]==403
+                if any(retirement.values()):raise RuntimeError('owner grant retirement incomplete')
+            except Exception as error:errors.append(type(error).__name__)
         created=run('docker','ps','-aq','--no-trunc','--filter','label=io.chakravyuh.instance='+instance).split()
         for cid in reversed(list(dict.fromkeys(containers+created))):
             try:lab.owned(cid,instance);run('docker','rm','-f',cid)
@@ -315,11 +361,13 @@ r=c.getresponse();print(json.dumps([r.status,json.loads(r.read(65537))]));c.clos
                     raise RuntimeError('network ownership differs')
                 run('docker','network','rm',network)
             except Exception as error:errors.append(type(error).__name__)
-        report['cleanup']={'errors':errors,
+        report['cleanup']={'errors':errors,'retirement':retirement,
             'remaining_containers':run('docker','ps','-aq','--filter','label=io.chakravyuh.instance='+instance).split(),
             'remaining_networks':run('docker','network','ls','-q','--filter','label=io.chakravyuh.instance='+instance).split()}
         if errors or report['cleanup']['remaining_containers'] or report['cleanup']['remaining_networks']:
             report['status']='INCOMPLETE'
+        elif report['status']=='PASS' and not all(report['checks'].values()):
+            report['status']='FAIL'
         args.output.parent.mkdir(parents=True,exist_ok=True,mode=0o700)
         write(args.output,report)
         ledger.update(status=report['status'],finished_ns=time.time_ns(),cleanup=report['cleanup'])

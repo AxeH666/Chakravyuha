@@ -45,7 +45,8 @@ have only their own TLS leaf credentials. The helper alone has the daemon
 socket, observation signer, receipt signer and private claim store.
 
 Windows last at most one hour. Grace is 1–120 seconds. The helper rechecks
-expiry after native inspection and immediately before claim. Owner retirement
+expiry after native inspection and after durable claim persistence, immediately
+before the native call. Owner retirement
 of either window or registration closes new action eligibility. Evidence and
 approval must still be valid at dispatch. A later read-only reconciliation can
 verify a previously authorized effect after window retirement/expiry by
@@ -111,7 +112,7 @@ A stop API reply produces `executed`, awaiting independent verification. Only
    must still contain exactly that instance.
 3. Three failed direct target connections, each with a reachable exact-content
    independent application control, at least one second apart. A wrong HTTP 200,
-   generic HTTP error or failed control does not qualify as a stopped endpoint.
+   generic HTTP error, truncated/stalled response or failed control does not qualify as a stopped endpoint.
 4. Fresh matched running observations of every enrolled workload sibling at
    each sample. Missing, contradictory, repeated or stale evidence fails.
 
@@ -177,3 +178,14 @@ The native execution characterization was 3,772.712 ms, including isolated
 client dispatch overhead. This single sample is not a performance acceptance
 cohort. Independent final-head review and full regression are recorded on the
 component PR before merge.
+
+
+Independent review of PR #129 at `7bfd0b0` was **BLOCKED** despite the passing
+1,137-test and native cohorts. The reviewer reproduced same-request duplicate
+state clobber, expiry after delayed claim persistence, and malformed reachable
+HTTP responses classified as unreachable. Corrections preserve durable state
+with transactional compare-and-set, recheck time after claim persistence, sign
+the actual dispatch timestamp and classify every established connection with
+an invalid HTTP exchange as reachable-invalid. New deterministic regressions
+cover all three findings. Native storage-delay and truncated-response cases
+are added before final-head re-review. All earlier attempts remain retained.

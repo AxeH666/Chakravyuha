@@ -2,12 +2,16 @@
 
 import copy
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 import datetime
+import http.client
 import json
 from pathlib import Path
 import tempfile
 import time
+import threading
 import unittest
+from unittest.mock import MagicMock, patch
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
@@ -323,6 +327,89 @@ class WorkloadTests(unittest.TestCase):
         self.operator=Ed25519PrivateKey.generate()
         with self.assertRaisesRegex(BrokerDenied,'broker stored authority differs'):
             self.open_broker()
+
+    def same_request_race(self, drop):
+        request=self.approve()
+        duplicate=self.open_broker();self.addCleanup(duplicate.db.close)
+        real=duplicate.db
+        reached,release=threading.Event(),threading.Event()
+        class DelayedConnection:
+            def __getattr__(self,name):return getattr(real,name)
+            def execute(self,sql,*args):
+                if sql=='BEGIN IMMEDIATE':
+                    reached.set()
+                    if not release.wait(10):raise TimeoutError('unit race barrier')
+                return real.execute(sql,*args)
+        duplicate.db=DelayedConnection()
+        self.transport.drop=drop
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            pending=pool.submit(duplicate.execute,request['request_id'])
+            try:
+                self.assertTrue(reached.wait(10))
+                first=self.broker.execute(request['request_id'])
+            finally:
+                release.set()
+            repeated=pending.result(timeout=10)
+        self.assertEqual(repeated['state'],first['state'])
+        self.assertEqual(self.broker.get(request['request_id'])['state'],first['state'])
+        self.assertEqual(len(self.engine.stops),1)
+        self.assertEqual(self.transport.calls,1)
+
+    def test_same_request_duplicate_preserves_completed_execution(self):
+        self.same_request_race(False)
+
+    def test_same_request_duplicate_preserves_uncertain_execution(self):
+        self.same_request_race(True)
+
+    def test_post_claim_expiry_refuses_effect_and_keeps_consumed_target(self):
+        ticket=self.capture_ticket()
+        current=[time.time_ns()]
+        self.controller.now_ns=lambda:current[0]
+        connect=self.controller.connect
+        @contextmanager
+        def delayed_commit():
+            with connect() as db:
+                class DelayedConnection:
+                    def execute(self,sql,*args):
+                        result=db.execute(sql,*args)
+                        if sql.startswith('INSERT INTO claims'):
+                            current[0]+=61_000_000_000
+                        return result
+                yield DelayedConnection()
+        self.controller.connect=delayed_commit
+        with self.assertRaisesRegex(BrokerDenied,'after durable claim'):
+            self.controller.dispatch('adapter-broker',{'operation':'stop','ticket':ticket})
+        with connect() as db:
+            self.assertEqual(db.execute('SELECT count(*),sum(receipt is not null) FROM claims').fetchone(),(1,0))
+        self.assertFalse(self.engine.stops)
+
+    def test_reachable_truncated_stalled_or_reset_http_is_never_unreachable(self):
+        row={'url':'http://owned/','headers':{},'expected_sha256':w.digest_bytes(b'body')}
+        probe=w.Probe({'target':row,'control':dict(row,url='http://control/')})
+        for error in (http.client.IncompleteRead(b'body',100),TimeoutError(),ConnectionResetError()):
+            connection=MagicMock()
+            connection.getresponse.return_value.status=200
+            connection.getresponse.return_value.read.side_effect=error
+            with patch.object(w.http.client,'HTTPConnection',return_value=connection):
+                self.assertEqual(probe.read('target'),'http_error')
+        connection=MagicMock()
+        response=connection.getresponse.return_value
+        response.status,response.length=200,100
+        response.read.return_value=b'body'
+        with patch.object(w.http.client,'HTTPConnection',return_value=connection):
+            self.assertEqual(probe.read('target'),'http_error')
+        connection=MagicMock();connection.connect.side_effect=ConnectionRefusedError()
+        with patch.object(w.http.client,'HTTPConnection',return_value=connection):
+            self.assertEqual(probe.read('target'),'unreachable')
+
+    def test_verified_stop_refuses_reachable_invalid_substitute_proof(self):
+        request=self.approve();self.broker.execute(request['request_id'])
+        receipt=self.transport.status(request['request_id'])
+        proof=self.verifier.verify(self.payload,request['request_id'],receipt)
+        self.assertEqual(self.broker.reconcile(request['request_id'],proof)['state'],'verified')
+        proof['value']['samples'][0]['target']='http_error'
+        proof['signature']=self.verifier_key.sign(w.PROBE_DOMAIN+canonical(proof['value'])).hex()
+        self.assertEqual(self.broker.reconcile(request['request_id'],proof)['state'],'executed')
 
 
 if __name__ == '__main__':

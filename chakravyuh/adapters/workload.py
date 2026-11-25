@@ -21,6 +21,7 @@ from chakravyuh.adapters.registry import (
 from chakravyuh.decision_log import _private
 from chakravyuh.evidence import canonical, digest
 from chakravyuh.response_broker import Broker, BrokerDenied
+from chakravyuh.transport_budget import Deadline, Response
 
 POLICY = {'version': 'owned-docker-workload-v1', 'actions': ['stop_registered_workload'],
           'automatic': [], 'max_evidence_age_seconds': 120, 'max_approval_seconds': 60,
@@ -59,7 +60,7 @@ PAYLOAD_FIELDS = {'action', 'system_id', 'revision', 'registration_sha256', 'com
 PRE_FIELDS = {'schema', 'window_id', 'registration_sha256', 'native_id', 'evidence_id',
               'probe_config_sha256', 'recorded_ns', 'target_ok', 'control_ok'}
 RECEIPT_FIELDS = {'schema', 'request_id', 'policy', 'payload_sha256', 'window_sha256',
-                  'claimed_ns', 'completed_ns', 'effect', 'native_id', 'before_started_at'}
+                  'claimed_ns', 'dispatch_ns', 'completed_ns', 'effect', 'native_id', 'before_started_at'}
 
 
 def component_for(config, payload):
@@ -252,6 +253,25 @@ class WorkloadBroker(Broker):
 
     advance_target = register_target
 
+    def _stale_approved(self, request_id, reason):
+        """Only an undispatched approved request can become stale here.
+
+        Another broker connection may have consumed the same request since
+        this caller read it. Preserve executing/executed/verified state.
+        """
+        result = {'reason':reason, 'dispatched':False}
+        self.db.execute('BEGIN IMMEDIATE')
+        try:
+            changed = self.db.execute("UPDATE requests SET state='stale',result=? WHERE id=? AND state='approved'",
+                (canonical(result).decode(),request_id)).rowcount
+            if changed:
+                self._event(request_id,'stale',result)
+            self.db.execute('COMMIT')
+        except Exception:
+            self.db.execute('ROLLBACK')
+            raise
+        return self.get(request_id)
+
     def execute(self, request_id):
         with self.lock:
             row = self.db.execute('SELECT * FROM requests WHERE id=?', (request_id,)).fetchone()
@@ -262,10 +282,13 @@ class WorkloadBroker(Broker):
                 registration, window, _ = self._context(payload)
                 approval_verified(json.loads(row['approval']), self.operator_key, request_id, self.now_ns())
             except (RegistrationDenied, BrokerDenied, TypeError, ValueError):
-                self._transition(request_id, 'stale', {'reason': 'context_or_approval_invalid', 'dispatched': False})
-                return self.get(request_id)
+                return self._stale_approved(request_id, 'context_or_approval_invalid')
             self.db.execute('BEGIN IMMEDIATE')
             try:
+                live = self.db.execute('SELECT state FROM requests WHERE id=?',(request_id,)).fetchone()
+                if not live or live['state'] != 'approved':
+                    self.db.execute('COMMIT')
+                    return self.get(request_id)
                 self.db.execute('INSERT INTO reservations VALUES (?,?,?,?)',
                     (registration['value']['engine']['id'], payload['native_id'], request_id, payload['window_id']))
                 changed = self.db.execute("UPDATE requests SET state='executing' WHERE id=? AND state='approved'", (request_id,)).rowcount
@@ -276,8 +299,7 @@ class WorkloadBroker(Broker):
                 self.db.execute('COMMIT')
             except (sqlite3.IntegrityError, BrokerDenied):
                 self.db.execute('ROLLBACK')
-                self._transition(request_id, 'stale', {'reason': 'target_or_window_already_reserved', 'dispatched': False})
-                return self.get(request_id)
+                return self._stale_approved(request_id, 'target_or_window_already_reserved')
             except Exception:
                 self.db.execute('ROLLBACK')
                 raise
@@ -301,8 +323,8 @@ class WorkloadBroker(Broker):
         if (value['schema'] != 'workload-receipt-v1' or value['policy'] != POLICY_ID
                 or value['request_id'] != request_id or value['payload_sha256'] != digest(payload)
                 or value['native_id'] != payload['native_id'] or value['effect'] != 'stop_api_completed'
-                or type(value['claimed_ns']) is not int or type(value['completed_ns']) is not int
-                or not 0 < value['claimed_ns'] <= value['completed_ns'] <= self.now_ns()):
+                or any(type(value[k]) is not int for k in ('claimed_ns','dispatch_ns','completed_ns'))
+                or not 0 < value['claimed_ns'] <= value['dispatch_ns'] <= value['completed_ns'] <= self.now_ns()):
             raise BrokerDenied('native receipt context invalid')
         return value
 
@@ -327,7 +349,7 @@ class WorkloadBroker(Broker):
                     'ORDER BY sequence LIMIT 1', (request_id,)).fetchone()
                 if (not claimed or not claimed[0] <= native['claimed_ns']
                         or native['window_sha256'] != digest(window)
-                        or not rule['starts_ns'] <= native['claimed_ns'] < min(rule['expires_ns'], approval['expires_ns'])
+                        or not rule['starts_ns'] <= native['dispatch_ns'] < min(rule['expires_ns'], approval['expires_ns'])
                         or preflight['recorded_ns'] > native['claimed_ns']
                         or preflight['probe_config_sha256'] != rule['probe_config_sha256']
                         or proof['value']['probe_config_sha256'] != rule['probe_config_sha256']):
@@ -451,11 +473,22 @@ class StopController:
                         (registration['value']['engine']['id'], component['native_id'], request_id, payload['window_id']))
                 except sqlite3.IntegrityError as error:
                     raise BrokerDenied('native target or window already consumed') from error
+            # Storage can block. Recheck actual time AFTER the durable claim.
+            # No blocking I/O occurs between this final gate and the API call.
+            dispatch_ns = self.now_ns()
+            observation_ns = ticket['evidence']['value']['decision']['recorded_ns']
+            preflight_ns = ticket['preflight']['value']['recorded_ns']
+            if (not window['value']['starts_ns'] <= dispatch_ns < window['value']['expires_ns']
+                    or not 0 < ticket['expires_ns']-dispatch_ns <= 30_000_000_000
+                    or not 0 < ticket['approval']['value']['expires_ns']-dispatch_ns <= 60_000_000_000
+                    or not 0 <= dispatch_ns-observation_ns <= 120_000_000_000
+                    or not 0 <= dispatch_ns-preflight_ns <= 120_000_000_000):
+                raise BrokerDenied('dispatch expired after durable claim; target remains consumed')
             # Never retry a timed-out call. Status/reconciliation is read-only.
             self.engine.stop(component['native_id'], window['value']['grace_seconds'])
             receipt = sign({'schema': 'workload-receipt-v1', 'request_id': request_id, 'policy': POLICY_ID,
                 'payload_sha256': digest(payload), 'window_sha256': digest(window), 'claimed_ns': claimed,
-                'completed_ns': self.now_ns(), 'effect': 'stop_api_completed', 'native_id': component['native_id'],
+                'dispatch_ns': dispatch_ns, 'completed_ns': self.now_ns(), 'effect': 'stop_api_completed', 'native_id': component['native_id'],
                 'before_started_at': current['State']['StartedAt']}, self.receipt_key, RECEIPT_DOMAIN)
             with self.connect() as db:
                 db.execute('UPDATE claims SET receipt=? WHERE request=?', (canonical(receipt).decode(), request_id))
@@ -497,16 +530,28 @@ class Probe:
         row = self.config[which]
         url = urllib.parse.urlsplit(row['url'])
         connection = http.client.HTTPConnection(url.hostname, url.port or 80, timeout=2)
+        connection.response_class = Response
+        connected, deadline = False, None
         try:
+            connection.connect()
+            connected = True
+            deadline = Deadline(2)
+            deadline.bind(connection.sock)
             connection.request('GET', urllib.parse.urlunsplit(('', '', url.path or '/', url.query, '')), headers=row['headers'])
             response = connection.getresponse()
             raw = response.read(1048577)
+            if response.length not in (None, 0):
+                return 'http_error'
             if response.status == 200:
                 return 'correct' if len(raw) <= 1048576 and digest_bytes(raw) == row['expected_sha256'] else 'wrong_content'
             return 'http_error'
         except (OSError, http.client.HTTPException):
-            return 'unreachable'
+            # A listener/substitute is reachable even if its HTTP response is
+            # truncated, reset, malformed or stalled. It cannot prove a stop.
+            return 'http_error' if connected else 'unreachable'
         finally:
+            if deadline is not None:
+                deadline.close()
             connection.close()
 
 
@@ -577,7 +622,7 @@ def verify_effect(proof, verifier_public, observation_public, registration, payl
         # Engine reports the lifecycle finish on this same enrolled generation.
         import datetime
         finished = datetime.datetime.fromisoformat(observed['facts']['finished_at'].replace('Z','+00:00')).timestamp()
-        if finished < native['claimed_ns']/1e9 - 0.001 or finished > native['completed_ns']/1e9 + 0.001:
+        if finished < native['dispatch_ns']/1e9 - 0.001 or finished > native['completed_ns']/1e9 + 0.001:
             raise BrokerDenied('native finish chronology invalid')
         seen = set()
         for envelope in sample['siblings']:

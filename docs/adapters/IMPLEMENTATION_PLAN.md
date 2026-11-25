@@ -153,3 +153,14 @@ The native execution characterization was 3,772.712 ms, including isolated
 client dispatch overhead. This single sample is not a performance acceptance
 cohort. Independent final-head review and full regression are recorded on the
 component PR before merge.
+
+
+Independent review of PR #129 at `7bfd0b0` was **BLOCKED** despite the passing
+1,137-test and native cohorts. The reviewer reproduced same-request duplicate
+state clobber, expiry after delayed claim persistence, and malformed reachable
+HTTP responses classified as unreachable. Corrections preserve durable state
+with transactional compare-and-set, recheck time after claim persistence, sign
+the actual dispatch timestamp and classify every established connection with
+an invalid HTTP exchange as reachable-invalid. New deterministic regressions
+cover all three findings. Native storage-delay and truncated-response cases
+are added before final-head re-review. All earlier attempts remain retained.
