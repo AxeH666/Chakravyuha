@@ -3790,7 +3790,7 @@ passed after an external health-grace override. No Twenty source or
 CHAKRAVYUH core change was necessary. The four owned services are intentionally
 retained for review. Focused sampler/attempt tests passed 21/21 and five profile
 refusal smokes passed. Independent review and exact pushed-head results are
-recorded on the D1 PR. D2 has not begun.
+recorded on the D1 PR. D2 was unstarted at that checkpoint.
 
 
 ## Adapter D2 — registration and native observation — 25 November 2026
@@ -3814,3 +3814,23 @@ regression result are attached to the D2 PR before merge.
 
 D1 results have been returned and the owner authorized continuing all six
 packages, one component per PR. D3 follows D2 merge and branch cleanup.
+
+
+## Adapter D3 — opt-in workload policy — 25 November 2026
+
+D2 merged in PR #128 at `413e44b`, after separate final-head review PASS and
+1,114/1,114 regression tests. Branch cleanup completed before D3.
+
+D3 adds a finite workload broker profile, separately signed owner windows,
+operator approvals, one-use dispatch tickets and independent native/application
+verification. v3 remains default and preserves its historical outcome and
+authority contracts. The helper gains a disabled-by-default fixed-ID stop route.
+Only the registered broker role can use it. Claims survive uncertain dispatch
+and helper restarts. Workload stops never assert credential revocation or
+intrusion detection. [Component record](docs/adapters/WORKLOAD_STOP.md)
+
+The first development native run passed 29 checks, with source edits during
+the diagnostic retained explicitly. Final frozen qualification and review
+follow before merge. Twenty remains intact without an action grant. The
+23 new workload tests and 31 existing adapter/broker tests pass. D4–D6 remain
+separate components. No paid provider calls or locked acceptance credit.

@@ -45,7 +45,7 @@ def write(path, value):
         stream.write(value if isinstance(value, bytes) else canonical(value))
 
 
-def pki(directory):
+def pki(directory, roles=('server', 'observer', 'verifier', 'outsider')):
     now = datetime.datetime.now(datetime.timezone.utc)
     ca_key = Ed25519PrivateKey.generate()
     subject = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, 'adapter-lab-ca')])
@@ -53,7 +53,7 @@ def pki(directory):
         .public_key(ca_key.public_key()).serial_number(x509.random_serial_number())
         .not_valid_before(now-datetime.timedelta(minutes=1)).not_valid_after(now+datetime.timedelta(days=2))
         .add_extension(x509.BasicConstraints(ca=True, path_length=0), critical=True).sign(ca_key, None))
-    for role in ('server', 'observer', 'verifier', 'outsider'):
+    for role in roles:
         location = directory/role
         location.mkdir(mode=0o700)
         key = Ed25519PrivateKey.generate()

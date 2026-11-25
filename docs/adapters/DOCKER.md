@@ -1,5 +1,9 @@
 # Docker registration and native observation
 
+D2 merged in [PR #128](https://github.com/AxeH666/Chakravyuha/pull/128) at
+`413e44b`. D3 adds a separately enabled [owned workload-stop profile](WORKLOAD_STOP.md).
+The default read interface below retains its observation-only permissions.
+
 D2 implements owner enrollment and a private read interface for Docker Engine
 28.4.0 / API 1.51 on Linux with cgroup v2. Each system retains its own project,
 deployment identity, components and configured dependencies. Supported versions

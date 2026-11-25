@@ -41,6 +41,21 @@ def identifier(value, length=32):
 
 
 class Broker:
+    # Default properties resolve the historical module constants dynamically.
+    # Opt-in workload policy overrides these without relabeling any v3 storage.
+    policy = property(lambda self: POLICY)
+    policy_id = property(lambda self: POLICY_ID)
+    journal_domain = property(lambda self: DOMAIN)
+    approval_domain = property(lambda self: APPROVAL_DOMAIN)
+    checkpoint_domain = property(lambda self: CHECKPOINT_DOMAIN)
+    source_domain = property(lambda self: SOURCE_DOMAIN)
+
+    def _safe_payload(self, payload):
+        return payload if (set(payload) == {"action", "family", "instance", "evidence_id"}
+            and payload["action"] in self.policy["actions"] and identifier(payload["family"])
+            and identifier(payload["evidence_id"], 64)
+            and (payload["instance"] is None or identifier(payload["instance"], 64))) else {}
+
     def __init__(self, path, *, key, evidence_key, operator_key, registry, targets,
                  verify_revocation, runtime_supervisor=None, now_ns=time.time_ns):
         # Constructor inputs are trusted owner configuration, never model fields.
@@ -72,13 +87,13 @@ class Broker:
         # the owner archives them and starts a fresh controller explicitly.
         try:
             policies={row[0] for row in self.db.execute("SELECT DISTINCT json_extract(envelope,'$.value.policy') FROM journal")}
-            if policies and policies!={POLICY_ID}:raise BrokerDenied("stored broker policy differs; archive and re-register explicitly")
+            if policies and policies!={self.policy_id}:raise BrokerDenied("stored broker policy differs; archive and re-register explicitly")
             self.db.execute("CREATE TABLE IF NOT EXISTS policy_binding(id INTEGER PRIMARY KEY CHECK(id=1),policy TEXT NOT NULL)")
-            self.db.execute("INSERT OR IGNORE INTO policy_binding VALUES (1,?)",(POLICY_ID,))
-            if self.db.execute("SELECT policy FROM policy_binding WHERE id=1").fetchone()[0]!=POLICY_ID:
+            self.db.execute("INSERT OR IGNORE INTO policy_binding VALUES (1,?)",(self.policy_id,))
+            if self.db.execute("SELECT policy FROM policy_binding WHERE id=1").fetchone()[0]!=self.policy_id:
                 raise BrokerDenied("stored broker policy differs; archive and re-register explicitly")
             for row in self.db.execute("SELECT id,payload,state FROM requests WHERE state!='denied'"):
-                if hashlib.sha256(POLICY_ID.encode()+canonical(json.loads(row['payload']))).hexdigest()!=row['id']:
+                if hashlib.sha256(self.policy_id.encode()+canonical(json.loads(row['payload']))).hexdigest()!=row['id']:
                     raise BrokerDenied("stored request policy binding invalid")
         except Exception:
             self.db.close();raise
@@ -148,10 +163,10 @@ class Broker:
         try:
             envelope=json.loads(row["value"])
             if hashlib.sha256(canonical(envelope)).hexdigest()!=evidence_id:raise ValueError("evidence digest changed")
-            self.evidence_key.verify(bytes.fromhex(envelope["signature"]),SOURCE_DOMAIN+canonical(envelope["value"]))
+            self.evidence_key.verify(bytes.fromhex(envelope["signature"]),self.source_domain+canonical(envelope["value"]))
             event=envelope["value"]["decision"]
             if (not isinstance(event,dict) or type(event.get("recorded_ns")) is not int
-                    or not 0 <= self.now_ns()-event["recorded_ns"] <= POLICY["max_evidence_age_seconds"]*1_000_000_000):
+                    or not 0 <= self.now_ns()-event["recorded_ns"] <= self.policy["max_evidence_age_seconds"]*1_000_000_000):
                 raise ValueError("evidence freshness")
             return event
         except (InvalidSignature,TypeError,KeyError,ValueError) as error:
@@ -163,9 +178,9 @@ class Broker:
         if sequence > 16384:
             raise BrokerDenied("broker journal capacity reached")
         value = {"sequence": sequence, "previous": hashlib.sha256(row["envelope"].encode()).hexdigest() if row else "0" * 64,
-            "request_id": request_id, "state": state, "policy": POLICY_ID,
+            "request_id": request_id, "state": state, "policy": self.policy_id,
             "recorded_ns": self.now_ns(), "detail": detail}
-        envelope = {"value": value, "signature": self.key.sign(DOMAIN + canonical(value)).hex()}
+        envelope = {"value": value, "signature": self.key.sign(self.journal_domain + canonical(value)).hex()}
         self.db.execute("INSERT INTO journal VALUES (?,?)", (sequence, canonical(envelope).decode()))
 
     def ingest(self, envelope):
@@ -173,12 +188,12 @@ class Broker:
         try:
             if set(envelope) != {"value", "signature"} or len(canonical(envelope)) > 8192:
                 raise ValueError("evidence bounds")
-            self.evidence_key.verify(bytes.fromhex(envelope["signature"]), SOURCE_DOMAIN + canonical(envelope["value"]))
+            self.evidence_key.verify(bytes.fromhex(envelope["signature"]), self.source_domain + canonical(envelope["value"]))
             event = envelope["value"]["decision"]
             if not isinstance(event, dict):
                 raise ValueError("evidence decision must be an object")
             age = self.now_ns() - event["recorded_ns"]
-            if (type(event["recorded_ns"]) is not int or not 0 <= age <= POLICY["max_evidence_age_seconds"] * 1_000_000_000
+            if (type(event["recorded_ns"]) is not int or not 0 <= age <= self.policy["max_evidence_age_seconds"] * 1_000_000_000
                     or event.get("kind") not in {"honeytoken_access", "honeytoken_reuse", "treasury_denial"}):
                 raise ValueError("evidence freshness/type")
             digest = hashlib.sha256(canonical(envelope)).hexdigest()
@@ -190,7 +205,7 @@ class Broker:
 
     def _context(self, payload):
         if (not isinstance(payload, dict) or set(payload) != {"action", "family", "instance", "evidence_id"}
-                or payload["action"] not in POLICY["actions"] or not identifier(payload["family"])
+                or payload["action"] not in self.policy["actions"] or not identifier(payload["family"])
                 or not identifier(payload["evidence_id"], 64)
                 or not (payload["instance"] is None or identifier(payload["instance"], 64))):
             raise BrokerDenied("finite request required")
@@ -203,7 +218,7 @@ class Broker:
         event=self._stored_event(payload["evidence_id"])
         if (event.get("family") != payload["family"] or event.get("principal") != target["principal"]
                 or event.get("epoch") != target["epoch"]
-                or not 0 <= self.now_ns() - event["recorded_ns"] <= POLICY["max_evidence_age_seconds"] * 1_000_000_000):
+                or not 0 <= self.now_ns() - event["recorded_ns"] <= self.policy["max_evidence_age_seconds"] * 1_000_000_000):
             raise BrokerDenied("evidence target or epoch mismatch")
         with self.registry.connect() as connection:
             live = connection.execute("SELECT principal,epoch,state FROM sessions.families WHERE id=%s",
@@ -224,7 +239,7 @@ class Broker:
         principal=event.get("principal")
         foreign={"user-a":"customer_b","user-b":"customer_a"}.get(principal)
         def qualifies(candidate):
-            return (foreign is not None and candidate.get("kind") in POLICY["automatic"]
+            return (foreign is not None and candidate.get("kind") in self.policy["automatic"]
                 and candidate.get("family")==payload["family"] and candidate.get("principal")==principal
                 and type(candidate.get("epoch")) is int and candidate.get("epoch")==event.get("epoch") and candidate.get("resource")==foreign
                 and type(candidate.get("status")) is int and candidate.get("status")==403
@@ -236,7 +251,7 @@ class Broker:
             try:candidate=self._stored_event(row[0])
             except BrokerDenied:continue
             if qualifies(candidate):receipts.add(candidate["authorization_correlation"])
-            if len(receipts)>=POLICY["automatic_denials_required"]:return True
+            if len(receipts)>=self.policy["automatic_denials_required"]:return True
         return False
 
     def propose(self, payload):
@@ -249,7 +264,7 @@ class Broker:
                 bounded = False
             if not bounded:
                 raise BrokerDenied("bounded proposal required")
-            request_id = hashlib.sha256(POLICY_ID.encode() + canonical(payload)).hexdigest()
+            request_id = hashlib.sha256(self.policy_id.encode() + canonical(payload)).hexdigest()
             row = self.db.execute("SELECT state FROM requests WHERE id=?", (request_id,)).fetchone()
             if row:
                 return self.get(request_id)
@@ -265,10 +280,7 @@ class Broker:
                     state = "approved" if automatic else "awaiting_approval"
                 except BrokerDenied:
                     state = "denied"
-                safe_payload = payload if (set(payload) == {"action", "family", "instance", "evidence_id"}
-                    and payload["action"] in POLICY["actions"] and identifier(payload["family"])
-                    and identifier(payload["evidence_id"], 64)
-                    and (payload["instance"] is None or identifier(payload["instance"], 64))) else {}
+                safe_payload = self._safe_payload(payload)
                 self.db.execute("INSERT INTO requests VALUES (?,?,?,NULL,NULL)",
                                 (request_id, canonical(safe_payload).decode(), state))
                 self._event(request_id, state, {"authority": "deterministic-policy"})
@@ -280,7 +292,7 @@ class Broker:
 
     def _bound_payload(self, row, request_id):
         payload=json.loads(row["payload"])
-        if hashlib.sha256(POLICY_ID.encode()+canonical(payload)).hexdigest()!=request_id:
+        if hashlib.sha256(self.policy_id.encode()+canonical(payload)).hexdigest()!=request_id:
             raise BrokerDenied("stored request intent binding invalid")
         return payload
 
@@ -289,9 +301,9 @@ class Broker:
             row = self.db.execute("SELECT * FROM requests WHERE id=?", (request_id,)).fetchone()
             try:
                 value = envelope["value"]
-                self.operator_key.verify(bytes.fromhex(envelope["signature"]), APPROVAL_DOMAIN + canonical(value))
+                self.operator_key.verify(bytes.fromhex(envelope["signature"]), self.approval_domain + canonical(value))
                 if (set(envelope) != {"value", "signature"} or set(value) != {"request_id", "policy", "expires_ns"}
-                        or value["request_id"] != request_id or value["policy"] != POLICY_ID
+                        or value["request_id"] != request_id or value["policy"] != self.policy_id
                         or type(value["expires_ns"]) is not int or not 0 < value["expires_ns"] - self.now_ns() <= 60_000_000_000
                         or not row or row["state"] != "awaiting_approval"):
                     raise ValueError("approval binding")
@@ -376,9 +388,9 @@ class Broker:
     def _verify_stored_approval(self, request_id, raw):
         envelope = json.loads(raw)
         value = envelope["value"]
-        self.operator_key.verify(bytes.fromhex(envelope["signature"]), APPROVAL_DOMAIN + canonical(value))
+        self.operator_key.verify(bytes.fromhex(envelope["signature"]), self.approval_domain + canonical(value))
         if (set(envelope) != {"value", "signature"} or set(value) != {"request_id", "policy", "expires_ns"}
-                or value["request_id"] != request_id or value["policy"] != POLICY_ID
+                or value["request_id"] != request_id or value["policy"] != self.policy_id
                 or type(value["expires_ns"]) is not int
                 or not 0 < value["expires_ns"] - self.now_ns() <= 60_000_000_000):
             raise BrokerDenied("stored approval unverified")
@@ -435,7 +447,7 @@ class Broker:
             row = self.db.execute("SELECT state,result,approval FROM requests WHERE id=?", (request_id,)).fetchone()
             if not row:
                 raise BrokerDenied("unknown request")
-            return {"request_id": request_id, "state": row["state"], "policy": POLICY_ID,
+            return {"request_id": request_id, "state": row["state"], "policy": self.policy_id,
                     "approval_authority": "operator_signature" if row["approval"] else "none",
                     "observation": "historical; use fresh reconciliation for current outcome",
                     "result": json.loads(row["result"]) if row["result"] else None}
@@ -447,8 +459,8 @@ class Broker:
             if not row: raise BrokerDenied("unknown request")
             payload=json.loads(row["payload"])
             if (set(payload)!={"action","family","instance","evidence_id"}
-                    or hashlib.sha256(POLICY_ID.encode()+canonical(payload)).hexdigest()!=request_id
-                    or payload["action"] not in POLICY["actions"]
+                    or hashlib.sha256(self.policy_id.encode()+canonical(payload)).hexdigest()!=request_id
+                    or payload["action"] not in self.policy["actions"]
                     or not identifier(payload["family"]) or not identifier(payload["evidence_id"],64)
                     or not (payload["instance"] is None or identifier(payload["instance"],64))):
                 raise BrokerDenied("historical request intent unverified")
@@ -469,6 +481,6 @@ class Broker:
             value = {"count": count,
                      "head": hashlib.sha256(row["envelope"].encode()).hexdigest()
                      if row else "0" * 64,
-                     "policy": POLICY_ID, "recorded_ns": self.now_ns()}
+                     "policy": self.policy_id, "recorded_ns": self.now_ns()}
             return {"value": value,
-                    "signature": self.key.sign(CHECKPOINT_DOMAIN + canonical(value)).hex()}
+                    "signature": self.key.sign(self.checkpoint_domain + canonical(value)).hex()}

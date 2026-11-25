@@ -221,3 +221,9 @@ and the unchanged [V1 scorecard](docs/performance/v1-acceptance-report.md).
 existing terms. Public visibility does not grant permission to reuse, modify or
 redistribute this project's code. Third-party components retain their own terms.
 No public publication or deployment is authorized by preparing this candidate.
+
+
+Adapter development: D1 Twenty baseline and D2 registration/observation are
+merged. D3 adds an opt-in [owned workload-stop profile](docs/adapters/WORKLOAD_STOP.md).
+Application qualification and two-app reuse remain open. These workload stops
+prove authorized containment. Real-intrusion detection needs separate evidence.

@@ -2813,3 +2813,15 @@ independent custody retain their existing prerequisites/status. Future broader
 Engine versions require their own conformance evidence. The helper's trust
 boundary and snapshot coverage are documented in
 [the Docker component record](docs/adapters/DOCKER.md).
+
+
+**D3 action status — 25 November 2026.** The opt-in profile, owner window,
+restricted helper and independent workload verification are implemented.
+Application action qualification remains **NOT TESTED** until D5/D6. Affected:
+ADP-02/03/06/07/10/15/16, D3–D6. Prerequisites: frozen native D3 proof and
+independent review, D4 report/view, exact-app grants and retained cohorts.
+Unknown dispatch reservation release and automated restart remain **DEFERRED**.
+The current safe procedure is owner reconciliation and a new container ID.
+Any future release mechanism needs authenticated evidence and race qualification.
+Other adapter families and the genuine independent-application security-event
+objective retain their approved roadmap. [Workload profile](docs/adapters/WORKLOAD_STOP.md)

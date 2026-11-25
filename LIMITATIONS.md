@@ -2884,3 +2884,24 @@ the real application untouched. An owner post-qualification API check also
 returned 401 after expiry of the D1 token. Normal credential login renewed it
 and exact-content readback passed. Earlier native diagnostics and the expired
 session observation remain in the [D2 evidence](docs/evidence/adapter-d2-observation.json).
+
+
+### Adapter D3 action boundary — 25 November 2026
+
+The workload-only policy proves authorized lab suspension, with no intrusion
+detection, application-user attribution or credential revocation claim. D3
+native qualification first targets disposable synthetic HTTP containers, not
+Twenty or Paperless. Application qualification remains D5/D6.
+
+Docker offers no atomic conditional stop for an inspected process generation.
+The lab requires one cooperating lifecycle writer, a shared advisory lock, one
+replica and restart disabled. The helper/daemon/deployer remain trusted.
+Unknown dispatches retain canonical native/window reservations indefinitely.
+They cannot be retried or automatically released. Owner recovery uses a new
+container identity. A killed helper without a completed receipt stays unknown
+even if independent inspection later finds an exited workload.
+
+The first native development run passed 29 checks but source changed during
+the run. It is diagnostic only. Initial focused failures (lock contention and
+private-path test setup) are retained locally. Final frozen evidence is
+recorded separately. No mandatory historical gate is relabeled.

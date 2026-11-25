@@ -1,6 +1,6 @@
 # Docker adapter implementation and qualification plan
 
-**Working direction approved · 25 November 2026 · adapter gates NOT TESTED.** Qualify observation and one operator-approved, independently verified workload stop on Twenty CRM, then repeat with the same adapter on Paperless-ngx. The unit of registration is the entire Compose system. Only its designated disposable application service is eligible for the stop. The first customer/investor milestone is the measured two-application reuse result.
+**Working direction approved · 25 November 2026 · D1/D2 merged; application action/reuse gates NOT TESTED.** Qualify observation and one operator-approved, independently verified workload stop on Twenty CRM, then repeat with the same adapter on Paperless-ngx. The unit of registration is the entire Compose system. Only its designated disposable application service is eligible for the stop. The first customer/investor milestone is the measured two-application reuse result.
 
 This plan targets the [v0.2 brief](../../CHAKRAVYUH_ADAPTER_REQUIREMENTS_v0.2.md) on CHAKRAVYUH `f2e03769bcc890628aaff5d8297b9b15aa662ce4`. The [architecture](ARCHITECTURE.md) defines authority, interfaces, layer applicability and residual risks. The [root implementation ledger](../../IMPLEMENTATION_PLAN.md), [limitations](../../LIMITATIONS.md) and [locked scorecard](../../contracts/acceptance-v1.json) remain the records for the existing product. The proposed pilot does not earn G01–G20 credit.
 
@@ -106,7 +106,7 @@ after an owner-controlled server restart. Initial startup and setup failures
 are retained. The [D1 report and runbook](TWENTY_D1.md) and
 [redacted measurement artifact](../evidence/adapter-d1-twenty-baseline.json)
 give exact scope, pins, native IDs, denominators, resource observations and
-limitations. The lab remains owned and retained for review. D2 has not started.
+limitations. The lab remains owned and retained. D2 was unstarted at this checkpoint; its subsequent result appears below.
 
 
 ## Sequential continuation after D1
@@ -124,3 +124,20 @@ on seven Twenty assets. The qualification passed 25 checks and preserves all
 diagnostic attempts, signed source records, current/unknown states and cleanup.
 The [Docker component record](DOCKER.md) defines the permissions, contract and
 supported version. D3 workload-stop execution remains the next component.
+
+
+## D2 merge and D3 candidate
+
+D2 merged as PR #128 at `413e44b` after 27 focused tests, 1,114 full
+regression tests, native qualification and PASS from separate reviewer
+`/root/d2_review` at pushed head `7ca9d4437e938a0f34b9ebc3349a58667dd485d2`.
+The remote/local feature branch was removed before D3 began.
+
+D3 implements the [opt-in workload profile](WORKLOAD_STOP.md), independent
+window/approval/ticket authority and conservative reconciliation. Focused tests
+cover 23 new workload cases plus 31 existing adapter/broker cases. Native
+qualification uses owned disposable HTTP containers before any Twenty grant.
+The retained development run passed 29 checks, with source edits during that
+diagnostic explicitly excluding it from frozen qualification. Final native
+evidence, regression and exact-head independent review are recorded before
+merge. D4 report/view, D5 Twenty and D6 Paperless remain sequential.
