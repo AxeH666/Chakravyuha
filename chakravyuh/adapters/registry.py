@@ -1,0 +1,188 @@
+"""Owner-signed system registrations and revisioned native ownership.
+
+Enrollment is a local owner operation. HTTP observers have no registry writer.
+Historical revisions remain available after retirement or replacement.
+"""
+
+from contextlib import contextmanager
+import json
+import os
+from pathlib import Path
+import re
+import sqlite3
+
+from cryptography.exceptions import InvalidSignature
+
+from chakravyuh.decision_log import _private
+from chakravyuh.evidence import canonical, digest
+
+DOMAIN = b'CHAKRAVYUH-ADAPTER-REGISTRATION-v1\0'
+SCHEMA = 'adapter-system-v1'
+KINDS = {'workload', 'network', 'storage'}
+
+
+class RegistrationDenied(ValueError):
+    pass
+
+
+def identifier(value, length=32):
+    return isinstance(value, str) and re.fullmatch('[a-f0-9]{' + str(length) + '}', value)
+
+
+def name(value):
+    return isinstance(value, str) and re.fullmatch(r'[a-zA-Z0-9][a-zA-Z0-9_.-]{0,127}', value)
+
+
+def validate(value):
+    fields = {'schema', 'technology', 'system_id', 'adapter_id', 'revision', 'engine',
+              'scope', 'components', 'relationships'}
+    if (not isinstance(value, dict) or set(value) != fields or len(canonical(value)) > 32768
+            or value['schema'] != SCHEMA or value['technology'] != 'docker'
+            or not identifier(value['system_id']) or not identifier(value['adapter_id'])
+            or type(value['revision']) is not int or not 1 <= value['revision'] < 2**31):
+        raise RegistrationDenied('registration schema')
+    engine, scope = value['engine'], value['scope']
+    if (not isinstance(engine, dict) or set(engine) != {'id', 'version', 'api'}
+            or not name(engine['id']) or engine['version'] != '28.4.0' or engine['api'] != '1.51'
+            or not isinstance(scope, dict) or set(scope) != {'owner', 'deployment_id', 'project'}
+            or not name(scope['owner']) or not name(scope['project'])
+            or not identifier(scope['deployment_id'])):
+        raise RegistrationDenied('unsupported engine or scope')
+    components = value['components']
+    if not isinstance(components, list) or not 1 <= len(components) <= 64:
+        raise RegistrationDenied('component bounds')
+    aliases, native = set(), set()
+    for component in components:
+        if (not isinstance(component, dict)
+                or set(component) != {'id', 'kind', 'native_id', 'binding', 'binding_sha256'}
+                or not name(component['id']) or component['kind'] not in KINDS
+                or not name(component['native_id']) or not isinstance(component['binding'], dict)
+                or not identifier(component['binding_sha256'], 64)
+                or digest(component['binding']) != component['binding_sha256']):
+            raise RegistrationDenied('component schema')
+        identity = component['kind'], component['native_id']
+        if component['id'] in aliases or identity in native:
+            raise RegistrationDenied('duplicate component')
+        aliases.add(component['id']); native.add(identity)
+    relationships = value['relationships']
+    if not isinstance(relationships, list) or len(relationships) > 256:
+        raise RegistrationDenied('relationship bounds')
+    for row in relationships:
+        if (not isinstance(row, dict) or set(row) != {'subject', 'relation', 'object', 'provenance'}
+                or row['subject'] not in aliases or row['object'] not in aliases
+                or row['relation'] not in {'depends_on', 'attached_to'}
+                or row['provenance'] != 'configured'):
+            raise RegistrationDenied('relationship schema')
+    return value
+
+
+def signed(value, key):
+    validate(value)
+    return {'value': value, 'signature': key.sign(DOMAIN + canonical(value)).hex()}
+
+
+def verified(envelope, public):
+    try:
+        if not isinstance(envelope, dict) or set(envelope) != {'value', 'signature'}:
+            raise RegistrationDenied('registration envelope')
+        public.verify(bytes.fromhex(envelope['signature']), DOMAIN + canonical(envelope['value']))
+        return validate(envelope['value'])
+    except (InvalidSignature, TypeError, KeyError, ValueError, RecursionError) as error:
+        raise RegistrationDenied('registration unverified') from error
+
+
+class Registry:
+    def __init__(self, path, owner_public):
+        self.path, self.owner_public = Path(path).absolute(), owner_public
+        _private(self.path.parent, directory=True)
+        try:
+            descriptor = os.open(self.path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+        except FileExistsError:
+            pass
+        else:
+            os.close(descriptor)
+        _private(self.path)
+        with self.connect() as db:
+            db.executescript('''
+                CREATE TABLE IF NOT EXISTS revisions(system TEXT, revision INTEGER, envelope TEXT,
+                    PRIMARY KEY(system,revision));
+                CREATE TABLE IF NOT EXISTS active(system TEXT PRIMARY KEY, revision INTEGER);
+                CREATE TABLE IF NOT EXISTS natives(engine TEXT, kind TEXT, native TEXT, system TEXT,
+                    PRIMARY KEY(engine,kind,native));
+                CREATE TABLE IF NOT EXISTS owner(id INTEGER PRIMARY KEY CHECK(id=1), public TEXT);
+            ''')
+            public = owner_public.public_bytes_raw().hex()
+            db.execute('INSERT OR IGNORE INTO owner VALUES(1,?)', (public,))
+            if db.execute('SELECT public FROM owner WHERE id=1').fetchone()[0] != public:
+                raise RegistrationDenied('owner key differs')
+
+    @contextmanager
+    def connect(self):
+        _private(self.path)
+        if self.path.stat().st_size > 32 * 1024 * 1024:
+            raise RegistrationDenied('registry capacity')
+        db = sqlite3.connect(self.path, timeout=2, isolation_level=None)
+        try:
+            db.execute('PRAGMA synchronous=FULL')
+            yield db
+        finally:
+            db.close()
+
+    def enroll(self, envelope):
+        value = verified(envelope, self.owner_public)
+        system, revision = value['system_id'], value['revision']
+        with self.connect() as db:
+            db.execute('BEGIN IMMEDIATE')
+            try:
+                previous = db.execute('SELECT MAX(revision) FROM revisions WHERE system=?', (system,)).fetchone()[0]
+                if revision != (previous or 0) + 1:
+                    raise RegistrationDenied('revision must advance once')
+                for row in value['components']:
+                    holder = db.execute('SELECT system FROM natives WHERE engine=? AND kind=? AND native=?',
+                        (value['engine']['id'], row['kind'], row['native_id'])).fetchone()
+                    if holder and holder[0] != system:
+                        raise RegistrationDenied('native ownership conflict')
+                db.execute('INSERT INTO revisions VALUES (?,?,?)', (system, revision, canonical(envelope).decode()))
+                db.execute('DELETE FROM natives WHERE system=?', (system,))
+                db.executemany('INSERT INTO natives VALUES (?,?,?,?)',
+                    [(value['engine']['id'], row['kind'], row['native_id'], system) for row in value['components']])
+                db.execute('INSERT OR REPLACE INTO active VALUES (?,?)', (system, revision))
+                db.execute('COMMIT')
+            except Exception:
+                db.execute('ROLLBACK')
+                raise
+        return digest(envelope)
+
+    def current(self, system):
+        return read_current(self.path, self.owner_public, system)
+
+    def retire(self, system, expected_revision):
+        with self.connect() as db:
+            db.execute('BEGIN IMMEDIATE')
+            try:
+                changed = db.execute('DELETE FROM active WHERE system=? AND revision=?', (system, expected_revision)).rowcount
+                if changed != 1:
+                    raise RegistrationDenied('registration moved')
+                db.execute('DELETE FROM natives WHERE system=?', (system,))
+                db.execute('COMMIT')
+            except Exception:
+                db.execute('ROLLBACK')
+                raise
+
+
+def read_current(path, owner_public, system):
+    """Read-only helper view. Retirement/revision changes are checked each call."""
+    path = Path(path).absolute()
+    _private(path)
+    if not identifier(system):
+        raise RegistrationDenied('system identity')
+    db = sqlite3.connect(path.as_uri() + '?mode=ro', uri=True, timeout=2)
+    try:
+        row = db.execute('SELECT envelope FROM revisions JOIN active USING(system,revision) WHERE system=?', (system,)).fetchone()
+    finally:
+        db.close()
+    if row is None:
+        raise RegistrationDenied('system inactive')
+    envelope = json.loads(row[0])
+    verified(envelope, owner_public)
+    return envelope

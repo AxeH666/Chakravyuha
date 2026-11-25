@@ -2803,3 +2803,13 @@ services and IDs. Before broadening automated profile generation, reject
 duplicate IDs/services and enforce the declared service set. This is peripheral
 measurement robustness with no enforcement authority. D2 registration still
 requires unambiguous ownership and native instance bindings under ADP-01/13.
+
+
+**D2 result update — 25 November 2026.** Registration/observation passed 25
+native checks and 27 focused contract/journal tests on seven Twenty assets.
+D3 action execution, D4 viewer/report integration, D5 full Twenty pilot
+qualification and D6 Paperless reuse remain NOT TESTED. Standard Linux and
+independent custody retain their existing prerequisites/status. Future broader
+Engine versions require their own conformance evidence. The helper's trust
+boundary and snapshot coverage are documented in
+[the Docker component record](docs/adapters/DOCKER.md).
