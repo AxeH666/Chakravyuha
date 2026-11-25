@@ -76,6 +76,7 @@ class AdapterVerifier:
         self.id,self.keys,self.report_public = incident_id,dict(keys),report_public
         if set(keys) != {'owner','observation','operator','broker','verifier','receipt'}:
             raise ReportDenied('pinned source key set')
+        w.distinct_keys(list(keys.values()))
         self.registrations = {}
         for envelope in registrations:
             registry.verified(envelope,keys['owner'])
@@ -117,6 +118,7 @@ class AdapterVerifier:
 
     def _broker(self, value):
         if (set(value) != BROKER_FIELDS or value['policy'] != w.POLICY_ID
+                or type(value['sequence']) is not int or not registry.identifier(value['previous'],64)
                 or not registry.identifier(value['request_id'],64) or type(value['recorded_ns']) is not int
                 or value['state'] not in {'requested','denied','awaiting_approval','approved','executing','executed','verified','stale'}
                 or not isinstance(value['detail'],dict) or set(value['detail'])-DETAIL_FIELDS):
@@ -160,7 +162,8 @@ class AdapterVerifier:
         return value
 
     def _captured(self, value):
-        if set(value) != {'sequence','previous','decision'}:
+        if (set(value) != {'sequence','previous','decision'} or type(value['sequence']) is not int
+                or not registry.identifier(value['previous'],64)):
             return False
         event = value['decision']
         if not isinstance(event,dict) or type(event.get('recorded_ns')) is not int:
@@ -342,7 +345,19 @@ class WorkloadActions:
         return result
 
     def execute(self, request_id):
+        result=self.broker.get(request_id)
+        if result['state']!='approved':return result
         intent=self.broker.describe(request_id)['intent']
+        # A prior approval capture may have failed after valid approval. Bind
+        # every prerequisite durably before any dispatch can begin.
+        registration=self.broker.registry.current(intent['system_id'])
+        window=w.read_window(self.broker.registry.path,self.broker.registry.owner_public,intent['window_id'])
+        row=self.broker.db.execute('SELECT approval FROM requests WHERE id=?',(request_id,)).fetchone()
+        approval=json.loads(row[0])
+        self.capture.record('registration',registration)
+        self.capture.record('window',window)
+        self.capture.record('preflight',self.broker._envelope(intent['preflight_id']))
+        self.capture.record('approval',approval)
         self.capture.record('intent',intent)
         return self.broker.execute(request_id)
 
@@ -350,6 +365,7 @@ class WorkloadActions:
         try:
             intent=self.broker.describe(request_id)['intent']
             receipt=self.broker.transport.status(request_id)
+            self.broker._receipt(receipt,intent,request_id)
             proof=self.verifier.verify(intent,request_id,receipt)
             self.capture.record('receipt',receipt)
             self.capture.proof(proof)

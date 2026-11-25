@@ -516,7 +516,13 @@ class _ProbeConnection(http.client.HTTPConnection):
 
     def connect(self):
         last = None
-        for family,kind,protocol,_,address in addresses(self.host,self.port,self.deadline):
+        try:
+            choices=addresses(self.host,self.port,self.deadline)
+        except OSError as error:
+            # Resolver loss is telemetry uncertainty, not a failed connection
+            # to the registered direct workload endpoint.
+            raise Exhausted('lab endpoint resolution unavailable') from error
+        for family,kind,protocol,_,address in choices:
             raw = socket.socket(family,kind,protocol)
             try:
                 self.deadline.bind(raw)

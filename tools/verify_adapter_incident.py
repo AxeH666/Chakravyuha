@@ -31,4 +31,8 @@ def main():
     print(json.dumps(result))
 
 
-if __name__=='__main__':main()
+if __name__=='__main__':
+    try:main()
+    except (ValueError,KeyError,TypeError,OSError):
+        print('{"integrity":"UNVERIFIED","reason":"report, trust or pinned tails invalid or unavailable"}')
+        raise SystemExit(1)

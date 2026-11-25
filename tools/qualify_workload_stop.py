@@ -213,6 +213,20 @@ r=c.getresponse();print(json.dumps([r.status,json.loads(r.read(65537))]));c.clos
         windows=w.Windows(control)
         network=run('docker','network','create','--internal','--label','io.chakravyuh.owner=local-poc',
             '--label','io.chakravyuh.instance='+instance,'adapter-d3-'+instance[:12])
+        # Ask Engine to select an unused subnet on our empty owned network,
+        # then explicitly reserve that same range for the endpoint-replacement
+        # test. Docker requires explicit IPAM for a requested endpoint address.
+        allocation=json.loads(run('docker','network','inspect',network))[0]
+        if (allocation['Labels'].get('io.chakravyuh.instance')!=instance
+                or allocation['Labels'].get('io.chakravyuh.owner')!='local-poc'):
+            raise RuntimeError('network allocation ownership differs')
+        subnet=allocation['IPAM']['Config'][0]['Subnet']
+        run('docker','network','rm',network)
+        network=None
+        # If another concurrent deployment takes the range, Engine refuses.
+        network=run('docker','network','create','--internal','--subnet',subnet,
+            '--label','io.chakravyuh.owner=local-poc','--label','io.chakravyuh.instance='+instance,
+            'adapter-d3-'+instance[:12])
         sibling=create('sibling')
         target=create('target')
         independent=create('control')
