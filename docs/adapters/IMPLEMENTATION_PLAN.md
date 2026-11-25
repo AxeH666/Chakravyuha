@@ -157,3 +157,20 @@ are recorded on [PR #129](https://github.com/AxeH666/Chakravyuha/pull/129)
 before merge. D4–D6 remain sequential, with no locked acceptance credit.
 
 [Workload profile](WORKLOAD_STOP.md) · [Retained proof](../evidence/adapter-d3-workload-stop.json)
+
+
+## D3 merge and D4 implementation result
+
+D3 merged in PR #129 at `2ef40c3` after separate final-head PASS at `675f4f3`
+and 1,142/1,142 regression tests. Its local/remote branch was removed before D4.
+D4 reuses the incident exporter, source journal, dashboard projection and
+incident-scoped Operator API. It adds public-key-only offline verification,
+original proof reconstruction and explicit workload-stop rendering.
+
+Runtime `632dfe4` passed 34 native and 19 nested browser/API/export checks.
+Focused tests passed 73/73 and historical v3 replay verified. Both failed
+endpoint-fixture attempts are retained. The direct-IP replacement fixture
+cannot take a stopped container's reserved address. Native malformed-response
+classification and focused proof-refusal checks cover D4's bounded scope.
+Same-published-endpoint substitution remains a native D5 application case.
+[Component/runbook](EVIDENCE_VIEWER.md) · [Evidence](../evidence/adapter-d4-evidence-viewer.json)

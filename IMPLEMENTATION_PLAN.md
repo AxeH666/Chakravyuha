@@ -3850,3 +3850,25 @@ are recorded on [PR #129](https://github.com/AxeH666/Chakravyuha/pull/129)
 before merge. D4–D6 remain sequential, with no locked acceptance credit.
 
 [Component record](docs/adapters/WORKLOAD_STOP.md) · [Retained proof](docs/evidence/adapter-d3-workload-stop.json)
+
+
+## Adapter D4 — incident evidence and viewer — 25 November 2026
+
+D3 merged as PR #129 at `2ef40c3` after independent review PASS at `675f4f3`
+and 1,142/1,142 regression tests. Branch cleanup completed before D4.
+
+D4 uses actual adapter observations, workload broker/checkpoint and closed
+capture streams with the existing incident exporter and Operator API. An
+offline public-key-only reader reconstructs original signed verification
+proofs and checks complete authority/effect chronology. The viewer shows native
+IDs/revisions, source times, stale/unknown state and the separate workload-stop
+contract. Historical v3 labels and source contracts retain their meaning.
+
+Runtime `632dfe4` passed 34 native checks and all 19 nested browser/API/export
+checks. Focused tests passed 73/73; historical replay and the standalone public
+reader passed with zero provider calls. Both earlier fixture failures are
+retained. Same-published-endpoint substitution remains native D5 work. D4
+runtime hashes were frozen; the dirty flag reflects docs/tests only. Final
+full regression and separate final-head review are recorded on the component
+PR before merge. Twenty remains without an action grant.
+[Runbook](docs/adapters/EVIDENCE_VIEWER.md) · [Evidence](docs/evidence/adapter-d4-evidence-viewer.json)

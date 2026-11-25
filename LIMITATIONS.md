@@ -2928,3 +2928,24 @@ Initial focused failures (lock-contention error type and test storage path)
 remain indexed. The 29-check first native run had source edits during the run
 and is diagnostic only. Its PASS does not establish frozen qualification.
 [All native attempts and corrected proof](docs/evidence/adapter-d3-workload-stop.json)
+
+
+### Adapter D4 export/viewer scope — 25 November 2026
+
+D4 native qualification uses disposable HTTP workloads, with no Twenty grant.
+A verified signed export is historical. Viewer refresh reads source journals;
+stale native state becomes unknown. Independent off-system custody remains open.
+Capture entries retain the existing 8 KiB bound. Oversized samples/inventories
+require separate qualification and cannot silently bypass the bound.
+
+The first two complete D4 attempts failed replacement-endpoint setup despite
+18 passing browser checks each. Docker first required an explicit subnet, then
+retained the stopped container's address. The corrected run passed 34 native
+and 19 browser/API/export checks using direct native endpoints and a separate
+real malformed-response fixture. Focused tests prove refusal of a reachable
+invalid response. Same-published-endpoint substitution remains NOT TESTED until
+D5's application pilot. No test fault is signed as a real target observation.
+The verifier-loss case injects an owner-side OSError. Both failed attempts,
+grant retirement and exact cleanup are retained. Native qualification used
+frozen runtime bytes with docs/test edits reflected in its dirty flag.
+[Evidence](docs/evidence/adapter-d4-evidence-viewer.json)

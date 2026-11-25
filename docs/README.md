@@ -254,3 +254,5 @@ LP-07 qualification remains pending.
   owner registry, mTLS read boundary, seven assets, failure cases and cleanup.
 
 - [Owned Docker workload stop](adapters/WORKLOAD_STOP.md): D3 opt-in authority, exact native effect, independent verification, uncertainty and reproduction.
+
+- [Adapter evidence and viewer](adapters/EVIDENCE_VIEWER.md): D4 source ownership, public-key-only offline review, incident access, staleness and native reproduction.

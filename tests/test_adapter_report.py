@@ -10,6 +10,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from chakravyuh.adapters import report as r, workload as w
 from chakravyuh.evidence import canonical,digest
 from chakravyuh.incident_report import ReportDenied,verify
+from unittest.mock import patch
 from tests import test_workload_broker as fixtures
 
 
@@ -113,6 +114,55 @@ class AdapterReportTests(unittest.TestCase):
     def test_unknown_schema_or_private_fields_block_export(self):
         self.capture.record('preflight',{'value':{'raw_header':'private-marker'},'signature':'0'*128})
         with self.assertRaises(ValueError):self.report()
+
+    def test_offline_reader_requires_distinct_security_authorities(self):
+        keys=dict(self.report.keys,operator=self.report.keys['broker'])
+        with self.assertRaises(ValueError):
+            r.AdapterVerifier(incident_id=self.report.id,keys=keys,registrations=[self.envelope],
+                capture_public=self.capture.key.public_key(),report_public=self.report_key.public_key())
+
+    def test_capture_failure_before_dispatch_preserves_zero_effect(self):
+        request=self.broker.propose(self.payload)
+        approval=w.sign({'request_id':request['request_id'],'policy':w.POLICY_ID,
+            'expires_ns':time.time_ns()+55_000_000_000},self.operator,w.APPROVAL_DOMAIN)
+        self.actions.approve(request['request_id'],approval)
+        with patch.object(self.capture,'record',side_effect=OSError('capture unavailable')):
+            with self.assertRaises(OSError):self.actions.execute(request['request_id'])
+        self.assertEqual(self.broker.get(request['request_id'])['state'],'approved')
+        self.assertFalse(self.engine.stops)
+
+    def test_failed_approval_capture_is_recaptured_before_later_dispatch(self):
+        request=self.broker.propose(self.payload)
+        approval=w.sign({'request_id':request['request_id'],'policy':w.POLICY_ID,
+            'expires_ns':time.time_ns()+55_000_000_000},self.operator,w.APPROVAL_DOMAIN)
+        with patch.object(self.capture,'record',side_effect=OSError('capture unavailable')):
+            with self.assertRaises(OSError):self.actions.approve(request['request_id'],approval)
+        self.actions.execute(request['request_id'])
+        self.assertEqual(self.actions.reconcile(request['request_id'])['state'],'verified')
+        self.assertEqual(self.report()['value']['coverage']['runtime'],'OBSERVED')
+
+    def test_capture_and_report_signers_cannot_forge_independent_verifier_proof(self):
+        request=self.authorized();self.actions.reconcile(request['request_id'])
+        snapshot=self.report();original=self.capture.entries()
+        proof_id=self.broker.get(request['request_id'])['result']['verification_sha256']
+        proof=copy.deepcopy(self.report.reconstructed(original)[proof_id])
+        proof['signature']='0'*128
+        forged_id=digest(proof)
+        forged=r.Capture(self.root/'forged.sqlite',self.capture.key)
+        for envelope in original:
+            event=copy.deepcopy(envelope['value']['decision'])
+            if event.get('proof_sha256')==proof_id:
+                event['proof_sha256']=forged_id
+                if event['kind']=='verification_seal':event['signature']=proof['signature']
+            forged.append(event)
+        artifacts=snapshot['value']['artifacts']
+        snapshots={name:{'entries':row['entries'],'tail':row['tail']} for name,row in artifacts.items()}
+        snapshots['adapter_capture']={'entries':forged.entries(),'tail':r.tail(forged.entries())}
+        # Even matching new capture pins and a valid report signature cannot
+        # replace the independently pinned verifier's original signature.
+        download=r.build(self.report.id,snapshots,self.report.sources,self.report_key)
+        with self.assertRaises(ValueError):
+            self.report.verify_download(download,{name:row['tail'] for name,row in snapshots.items()})
 
 
 if __name__=='__main__':unittest.main()

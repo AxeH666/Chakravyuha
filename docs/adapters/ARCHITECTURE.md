@@ -142,3 +142,15 @@ exclusive cooperating lifecycle control remains a prerequisite.
 D3 qualification first uses disposable native containers. It creates no Twenty
 action grant. D4–D6 retain their component boundaries. The next genuine security
 event objective and the other four adapter families keep their approved scope.
+
+
+## D4 evidence integration
+
+[Adapter reports](EVIDENCE_VIEWER.md) use actual native/broker streams and a
+separate closed capture journal, with no unrelated fixture streams. Public
+readers reconstruct the original verifier-signed proof and independently check
+its authority, chronology and effect against pinned keys/tails. The existing
+Operator API retains incident/role grants. Native component rows display source
+times and unknown current state after staleness. Workload-stop labels preserve
+their separate meaning. The other adapter families retain their interfaces and
+individual qualification roadmap.

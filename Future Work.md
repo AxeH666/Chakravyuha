@@ -2826,3 +2826,16 @@ The current safe procedure is owner reconciliation and a new container ID.
 Any future release mechanism needs authenticated evidence and race qualification.
 Other adapter families and the genuine independent-application security-event
 objective retain their approved roadmap. [Workload profile](docs/adapters/WORKLOAD_STOP.md)
+
+
+**D4 evidence/viewer update — 25 November 2026.** Source integration, offline
+public-key verification, incident access and explicit workload/stale rendering
+are implemented with 34 native, 19 nested browser and 73 focused checks. D5/D6
+application qualification remains **NOT TESTED**. Same-published-endpoint native
+substitution is **NOT TESTED** here: Docker retains the stopped container's
+address. Affected: ADP-06/07/15/16, D5/D6. Prerequisites: an owned independent
+application grant, pinned published endpoint, controlled replacement and
+matched positive controls. Focused proof-refusal and native malformed-response
+classification pass; earlier fixture failures are retained. Standard Linux,
+independent custody and larger capture samples retain their prior statuses.
+[Scope/runbook](docs/adapters/EVIDENCE_VIEWER.md)
