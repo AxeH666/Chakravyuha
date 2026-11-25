@@ -1,8 +1,27 @@
 # Reusable adapters for registered systems
 
-**Design proposal for owner review · 25 November 2026.** Start with one local Docker Engine and two independently deployed Compose applications. Register each whole application, observe its declared components and allow one broker-approved operation against one explicitly designated workload. Twenty CRM is the first integration. Paperless-ngx tests whether the same adapter works across applications. Every external-system capability below is unqualified.
+**Working architecture approved by owner · 25 November 2026.** Start with one local Docker Engine and two independently deployed Compose applications. Register each whole application, observe its declared components and allow one broker-approved operation against one explicitly designated workload. Twenty CRM is the first integration. Paperless-ngx tests whether the same adapter works across applications. Every external-system capability below is unqualified.
 
 The design baseline is repository commit `f2e03769bcc890628aaff5d8297b9b15aa662ce4` and the supplied v0.2 brief, SHA-256 `14a671698fb447a8dcb228270f60634b37f57ff1db01fc973cb48a93c3f3230d`. The brief proposes post-MVP capabilities. The locked PoC, seven layers, independent Vault, two containment outcomes and original acceptance denominators retain their own contract. [Adapter requirements](../../CHAKRAVYUH_ADAPTER_REQUIREMENTS_v0.2.md) · [Locked specification §§4, 9, 22–25](../../CHAKRAVYUH_Final_Product_Spec_v1.0.md) · [Decision register](../../CHAKRAVYUH_Spec_Lock_and_Decision_Log_v1.0.md) · [Docker implementation plan](IMPLEMENTATION_PLAN.md)
+
+## Owner decision on 25 November 2026
+
+The owner approved this working architecture, the six-package Docker plan,
+`WORKLOAD_INSTANCE_STOPPED`, the opt-in broker policy and restricted Docker
+host integration for owned labs. The existing authority and historical outcome
+contracts retain their predicates. The initial suspension exercise demonstrates
+reusable authorized containment. Real-intrusion detection remains unqualified
+by that exercise. A genuine, evidence-backed security event and
+verified response on an independently deployed application is the next
+functional objective after two-application Docker reuse. Its signal and
+attribution will need a separate, concrete scenario and qualification.
+
+Qualification should stay proportionate to the MVP. Prefer focused automated
+checks for parsing, state transitions and deterministic refusals. Retain native
+verification of security effects, exact identity, authorization boundaries,
+failure handling and performance. Kubernetes, multi-agent AI, network and CCTV
+compatibility remains part of the interface review. D1 is authorized now, with
+deployment results and baseline measurements returned before D2 begins.
 
 ## What transfers from the existing system
 
@@ -53,7 +72,7 @@ For example, an owner can register the Paperless webserver as eligible for a sto
 
 The read interface accepts enrolled binding references and returns allowlisted state, restart policy, timestamps and scoped counters. The verifier takes its own fresh read through that interface. Only the broker identity can deliver a signed, short-lived dispatch to the mutation interface. The helper checks issuer, audience, expiry, revision, full target, effect and single-use claim, then permits only stop-by-full-ID with the registered grace period. Limit input size and rate. Reject raw API paths, generic proxies, inspect dumps, arbitrary event filters, logs, exec, create, removal, host networking and volume access. Avoid ambient Docker contexts. The helper's underlying credential is broad: compromise of it, the daemon or deployment owner exceeds this lab guarantee. Native readback shares Engine as a trust root; the external application probe adds a distinct source.
 
-**Pilot policy proposal.** Add one opt-in profile, `stop_registered_workload`, to the independent broker. Exercise a declared operating rule: a specified instance of the owned test application must be stopped during an owner-registered suspension window. A trusted, fresh observation of that exact instance still running inside the window supplies evidence of the policy mismatch. The rule, evidence and separate operator approval must all match. This demonstrates response to an observable workload-policy violation. It supplies no attribution of compromise or application-user activity. The default is observe-only. Enabling the profile requires owner review.
+**Pilot policy proposal.** Add one opt-in profile, `stop_registered_workload`, to the independent broker. Exercise a declared operating rule: a specified instance of the owned test application must be stopped during an owner-registered suspension window. A trusted, fresh observation of that exact instance still running inside the window supplies evidence of the policy mismatch. The rule, evidence and separate operator approval must all match. This demonstrates response to an observable workload-policy violation. It supplies no attribution of compromise or application-user activity. The default is observe-only. The owner approved the opt-in profile as working direction on 25 November. Its implementation and grant-specific qualification follow D1.
 
 1. Broker checks the active owner binding, finite rule, window, signer role, source domain, evidence freshness and absence of competing claims. It binds policy ID, system, revision, effect, binding digest, window and evidence into the request ID. Recheck at approval and dispatch. The signature covers the request, policy and expiry. A changed owner policy or clock uncertainty closes eligibility.
 2. Persist the dispatch claim before calling the helper. At the helper, durably consume the same ticket once, including across restarts. Serialize with owner lifecycle changes. Reinspect the running object, image, start identity, restart policy and membership immediately before acting. Docker stop addresses a container object and has no compare-and-stop condition on its process generation. Qualify only a disposable target with restart disabled, one lifecycle writer, one replica and no reconciling controller during the window. If exclusive lifecycle cannot be established, keep observation only. [Engine stop API, tagged Moby schema](https://github.com/moby/moby/blob/v28.4.0/api/swagger.yaml#L7992-L8029) · [Docker restart behavior](https://docs.docker.com/engine/containers/start-containers-automatically/)

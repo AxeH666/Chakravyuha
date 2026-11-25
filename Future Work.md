@@ -2772,3 +2772,34 @@ approved roadmap stages, with network enforcement preceding the proposed CCTV
 restriction. The [UI/UX reference brief](CHAKRAVYUH_UI_UX_REQUIREMENTS.md) requires
 visual concepts and owner selection before implementation. These proposals
 require separate qualification to support claims beyond the demonstrated MVP.
+
+
+### Adapter approval update — 25 November 2026
+
+The owner approved the working architecture, six packages, workload-stop
+outcome, opt-in policy and restricted host integration. D1 is authorized for
+independent Twenty deployment and baseline. D2–D6 remain NOT TESTED, with D2
+waiting for the D1 results to be returned. The next functional objective after
+two-app reuse is a genuine evidence-backed security event and verified response.
+Focused automated checks can cover deterministic behavior, with native proof
+retained for security boundaries, effects, failures and performance. Later
+families keep their roadmap/interface status. The earlier approval-pending
+entry above retains its historical date and is superseded by this decision.
+
+
+**D1 result update.** The independent Twenty deployment, API workflows,
+three-block baseline and owner restart/readback completed. The stack is retained
+for review with exact owner inventory. D2 remains NOT TESTED and has not begun.
+UI business flows, worker job completion, higher-load capacity and protected
+overhead remain NOT TESTED. A genuine security-event integration after D6 is
+DEFERRED until a concrete observable signal, attribution and response scenario
+are selected and qualified. [D1 report](docs/adapters/TWENTY_D1.md)
+
+
+**D1 runner profile uniqueness — DEFERRED.** The owner-only baseline utility
+checks four native bindings but can accept a malformed profile containing a
+duplicate. The retained D1 cohort has four independently verified distinct
+services and IDs. Before broadening automated profile generation, reject
+duplicate IDs/services and enforce the declared service set. This is peripheral
+measurement robustness with no enforcement authority. D2 registration still
+requires unambiguous ownership and native instance bindings under ADP-01/13.

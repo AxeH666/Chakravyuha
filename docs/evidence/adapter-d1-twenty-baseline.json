@@ -1,0 +1,1292 @@
+{
+  "schema": "adapter-d1-twenty-baseline-summary-v1",
+  "evidence_mode": "owner-generated redacted native summary",
+  "qualification_scope": "D1 independent application baseline",
+  "adapter_implementation": "NOT STARTED",
+  "source_revision": "19f42b47a047445aa96134135cee9ca198e63c86",
+  "tool_sha256": "e0be2834afa6b0b459aef800d94fb91082d3ca25b4c3f90be997da3f5cbe439c",
+  "raw_baseline_sha256": "5f29d936744078278d60034b52c7450aedbd095031ab6a83cb78acf4404579f6",
+  "deployment": {
+    "schema": "twenty-d1-deployment-v1",
+    "project": "twenty-d1-19f2a054",
+    "deployment_id": "bafa9e9e51d84610b0940541aa2bec21",
+    "upstream_commit": "6a5ccbf30d98029b5bc01103a432db3be9cc4a5e",
+    "release": "v2.63.0",
+    "origin": "http://127.0.0.1:23000",
+    "configuration_sha256": {
+      "upstream/compose.yml": "cbd6697e12e202d58f132008b83c650806551b1011713a2a898db0fb5716ce3b",
+      "override.json": "fdac87f1fb65d2001671c3722922adc8d103043a21a8f2a1d45566264d9f8d89",
+      "ports.yml": "97b92d9a1b4efbe827dbb747bd4768bbcc9d9ec1b9ac592f41ac4286d804e663"
+    },
+    "containers": [
+      {
+        "id": "727f9db3064aadcf9a86e872dbefb6e85a2deac41c32b4672c7651c0d25d233a",
+        "image": "sha256:e8a7960781a4aeb21928aa4565124f0e469bd27e0bcc4321d8b9102145312f84",
+        "service": "db",
+        "started_at": "2026-11-25T07:05:42.967797278Z",
+        "status": "running",
+        "health": "healthy",
+        "restart": "no",
+        "memory_bytes": 536870912,
+        "nano_cpus": 1000000000,
+        "ports": {
+          "5432/tcp": null
+        },
+        "mounts": [
+          {
+            "type": "volume",
+            "name": "twenty-d1-19f2a054_db-data",
+            "destination": "/var/lib/postgresql/data"
+          }
+        ],
+        "network_ids": {
+          "twenty-d1-19f2a054_default": "a8ab8af2bb27a97930326fb3f91345e29cc1996377702eb4183e48a3f382d6a3"
+        }
+      },
+      {
+        "id": "678774c792f0a5530f2f8162cded74b163e5c53fd4887b24590d977494e88b55",
+        "image": "sha256:29f0fcb48d8fe958e80767ca3f92d30aae798f940f257764620be3eec1b2fce5",
+        "service": "redis",
+        "started_at": "2026-11-25T07:05:42.973544697Z",
+        "status": "running",
+        "health": "healthy",
+        "restart": "no",
+        "memory_bytes": 134217728,
+        "nano_cpus": 500000000,
+        "ports": {
+          "6379/tcp": null
+        },
+        "mounts": [],
+        "network_ids": {
+          "twenty-d1-19f2a054_default": "a8ab8af2bb27a97930326fb3f91345e29cc1996377702eb4183e48a3f382d6a3"
+        }
+      },
+      {
+        "id": "2f238524e1b315d60292285e56928bb816508cf562bea4de982f217449ccf9af",
+        "image": "sha256:72c4cb72b9dc12c79935cfb00e4fc2a6d3a886cddab30399c8f6a401878df6e3",
+        "service": "server",
+        "started_at": "2026-11-25T07:08:22.331362393Z",
+        "status": "running",
+        "health": "healthy",
+        "restart": "no",
+        "memory_bytes": 2147483648,
+        "nano_cpus": 2000000000,
+        "ports": {
+          "3000/tcp": [
+            {
+              "HostIp": "127.0.0.1",
+              "HostPort": "23000"
+            }
+          ]
+        },
+        "mounts": [
+          {
+            "type": "volume",
+            "name": "twenty-d1-19f2a054_server-local-data",
+            "destination": "/app/packages/twenty-server/.local-storage"
+          }
+        ],
+        "network_ids": {
+          "twenty-d1-19f2a054_default": "a8ab8af2bb27a97930326fb3f91345e29cc1996377702eb4183e48a3f382d6a3"
+        }
+      },
+      {
+        "id": "def1745fa445e098e24744f53f6f9add8eb9239f47493daa4e0a5e278f0705f9",
+        "image": "sha256:72c4cb72b9dc12c79935cfb00e4fc2a6d3a886cddab30399c8f6a401878df6e3",
+        "service": "worker",
+        "started_at": "2026-11-25T07:09:42.883798839Z",
+        "status": "running",
+        "health": null,
+        "restart": "no",
+        "memory_bytes": 1073741824,
+        "nano_cpus": 1000000000,
+        "ports": {},
+        "mounts": [
+          {
+            "type": "volume",
+            "name": "twenty-d1-19f2a054_server-local-data",
+            "destination": "/app/packages/twenty-server/.local-storage"
+          }
+        ],
+        "network_ids": {
+          "twenty-d1-19f2a054_default": "a8ab8af2bb27a97930326fb3f91345e29cc1996377702eb4183e48a3f382d6a3"
+        }
+      }
+    ],
+    "images": {
+      "twentycrm/twenty:v2.63.0": {
+        "reference": "twentycrm/twenty@sha256:72c4cb72b9dc12c79935cfb00e4fc2a6d3a886cddab30399c8f6a401878df6e3",
+        "index_reference": "twentycrm/twenty@sha256:a3f361c289dcfd6e1fbca0201c49441199e0522fd0c8debe665af95c6a0b5269",
+        "image_id": "sha256:a3f361c289dcfd6e1fbca0201c49441199e0522fd0c8debe665af95c6a0b5269",
+        "platform": "linux/amd64"
+      },
+      "postgres:16": {
+        "reference": "postgres@sha256:e8a7960781a4aeb21928aa4565124f0e469bd27e0bcc4321d8b9102145312f84",
+        "index_reference": "postgres@sha256:07abc3f43c9395b0bdbbab36bc25ddb0e8d83cd4fcafb5fb7d6abe14ff156dd8",
+        "image_id": "sha256:07abc3f43c9395b0bdbbab36bc25ddb0e8d83cd4fcafb5fb7d6abe14ff156dd8",
+        "platform": "linux/amd64"
+      },
+      "redis:latest": {
+        "reference": "redis@sha256:29f0fcb48d8fe958e80767ca3f92d30aae798f940f257764620be3eec1b2fce5",
+        "index_reference": "redis@sha256:ca1cb6df9313d0186b68f19b60fc2802e0c76e8542b2c05650b560e7bbb3cc8f",
+        "image_id": "sha256:ca1cb6df9313d0186b68f19b60fc2802e0c76e8542b2c05650b560e7bbb3cc8f",
+        "platform": "linux/amd64"
+      }
+    },
+    "startup_attempts": [
+      {
+        "started_ns": 1795590338279572641,
+        "finished_ns": 1795590457086426071,
+        "exit_code": 1,
+        "port": 23000
+      },
+      {
+        "started_ns": 1795590500065774555,
+        "finished_ns": 1795590583709030098,
+        "exit_code": 0,
+        "reason": "startup grace period and local-only feature configuration"
+      }
+    ],
+    "compose_override": {
+      "services": {
+        "server": {
+          "image": "twentycrm/twenty@sha256:72c4cb72b9dc12c79935cfb00e4fc2a6d3a886cddab30399c8f6a401878df6e3",
+          "platform": "linux/amd64",
+          "labels": {
+            "io.chakravyuh.owner": "adapter-d1",
+            "io.chakravyuh.instance": "bafa9e9e51d84610b0940541aa2bec21"
+          },
+          "restart": "no",
+          "cpus": 2,
+          "mem_limit": "2g",
+          "pids_limit": 256,
+          "logging": {
+            "driver": "json-file",
+            "options": {
+              "max-size": "10m",
+              "max-file": "2"
+            }
+          },
+          "environment": {
+            "IS_CONFIG_VARIABLES_IN_DB_ENABLED": "false",
+            "TELEMETRY_ENABLED": "false",
+            "ANALYTICS_ENABLED": "false",
+            "IS_BILLING_ENABLED": "false",
+            "EMAIL_DRIVER": "logger",
+            "IS_EMAIL_VERIFICATION_REQUIRED": "false",
+            "MARKETPLACE_CATALOG_SYNC_CRON_ENABLED": "false",
+            "LOGIC_FUNCTION_TYPE": "DISABLED",
+            "CODE_INTERPRETER_TYPE": "DISABLED"
+          },
+          "healthcheck": {
+            "start_period": "180s"
+          }
+        },
+        "worker": {
+          "image": "twentycrm/twenty@sha256:72c4cb72b9dc12c79935cfb00e4fc2a6d3a886cddab30399c8f6a401878df6e3",
+          "platform": "linux/amd64",
+          "labels": {
+            "io.chakravyuh.owner": "adapter-d1",
+            "io.chakravyuh.instance": "bafa9e9e51d84610b0940541aa2bec21"
+          },
+          "restart": "no",
+          "cpus": 1,
+          "mem_limit": "1g",
+          "pids_limit": 256,
+          "logging": {
+            "driver": "json-file",
+            "options": {
+              "max-size": "10m",
+              "max-file": "2"
+            }
+          },
+          "environment": {
+            "IS_CONFIG_VARIABLES_IN_DB_ENABLED": "false",
+            "TELEMETRY_ENABLED": "false",
+            "ANALYTICS_ENABLED": "false",
+            "IS_BILLING_ENABLED": "false",
+            "EMAIL_DRIVER": "logger",
+            "IS_EMAIL_VERIFICATION_REQUIRED": "false",
+            "MARKETPLACE_CATALOG_SYNC_CRON_ENABLED": "false",
+            "LOGIC_FUNCTION_TYPE": "DISABLED",
+            "CODE_INTERPRETER_TYPE": "DISABLED"
+          }
+        },
+        "db": {
+          "image": "postgres@sha256:e8a7960781a4aeb21928aa4565124f0e469bd27e0bcc4321d8b9102145312f84",
+          "platform": "linux/amd64",
+          "labels": {
+            "io.chakravyuh.owner": "adapter-d1",
+            "io.chakravyuh.instance": "bafa9e9e51d84610b0940541aa2bec21"
+          },
+          "restart": "no",
+          "cpus": 1,
+          "mem_limit": "512m",
+          "pids_limit": 256,
+          "logging": {
+            "driver": "json-file",
+            "options": {
+              "max-size": "10m",
+              "max-file": "2"
+            }
+          }
+        },
+        "redis": {
+          "image": "redis@sha256:29f0fcb48d8fe958e80767ca3f92d30aae798f940f257764620be3eec1b2fce5",
+          "platform": "linux/amd64",
+          "labels": {
+            "io.chakravyuh.owner": "adapter-d1",
+            "io.chakravyuh.instance": "bafa9e9e51d84610b0940541aa2bec21"
+          },
+          "restart": "no",
+          "cpus": 0.5,
+          "mem_limit": "128m",
+          "pids_limit": 256,
+          "logging": {
+            "driver": "json-file",
+            "options": {
+              "max-size": "10m",
+              "max-file": "2"
+            }
+          }
+        }
+      },
+      "networks": {
+        "default": {
+          "labels": {
+            "io.chakravyuh.owner": "adapter-d1",
+            "io.chakravyuh.instance": "bafa9e9e51d84610b0940541aa2bec21"
+          }
+        }
+      },
+      "volumes": {
+        "db-data": {
+          "labels": {
+            "io.chakravyuh.owner": "adapter-d1",
+            "io.chakravyuh.instance": "bafa9e9e51d84610b0940541aa2bec21"
+          }
+        },
+        "server-local-data": {
+          "labels": {
+            "io.chakravyuh.owner": "adapter-d1",
+            "io.chakravyuh.instance": "bafa9e9e51d84610b0940541aa2bec21"
+          }
+        }
+      }
+    },
+    "port_override_yaml": "services:\n  server:\n    ports: !override\n      - \"127.0.0.1:23000:3000\"\n"
+  },
+  "blocks": [
+    {
+      "block": 1,
+      "scheduled": 120,
+      "attempted": 120,
+      "succeeded": 120,
+      "failed": 0,
+      "missed": 0,
+      "p50_ms": 39.2141,
+      "p95_ms": 57.155415,
+      "maximum_ms": 71.542233,
+      "successful_requests_per_second": 1.0,
+      "warmup_scheduled": 20,
+      "warmup_correct": 20,
+      "latencies_ns": [
+        42032865,
+        42182351,
+        45806459,
+        34949285,
+        37643302,
+        39027369,
+        35707592,
+        36802039,
+        39963834,
+        51553258,
+        63173650,
+        54247411,
+        49976474,
+        65436896,
+        44471090,
+        32850343,
+        42000595,
+        48741001,
+        55685886,
+        45062088,
+        34848082,
+        31098070,
+        53957247,
+        53573904,
+        43770149,
+        34170872,
+        36424089,
+        34371838,
+        36569419,
+        45115443,
+        47131569,
+        47629206,
+        30950337,
+        28617758,
+        31590811,
+        54902652,
+        42130864,
+        50763830,
+        42720387,
+        35193518,
+        32314221,
+        31963418,
+        44905654,
+        42789063,
+        29790961,
+        35905899,
+        33678118,
+        45797455,
+        29682718,
+        57056195,
+        46181071,
+        39214100,
+        71542233,
+        32889866,
+        48615498,
+        43136735,
+        39169459,
+        29526287,
+        36589914,
+        44293352,
+        41767740,
+        54279591,
+        33294757,
+        37481954,
+        32285090,
+        32988247,
+        38240917,
+        46644366,
+        33935809,
+        46469712,
+        29882984,
+        30473034,
+        36443606,
+        31086688,
+        38049067,
+        33633320,
+        40384588,
+        41617908,
+        37880780,
+        60577413,
+        61245422,
+        38011547,
+        29780009,
+        37316837,
+        43664164,
+        33519200,
+        57155415,
+        44305646,
+        32425724,
+        57471785,
+        29797789,
+        30334452,
+        44381260,
+        46005883,
+        31522716,
+        50476899,
+        29916057,
+        37295847,
+        48748042,
+        27269389,
+        56631866,
+        31919461,
+        47654194,
+        54647917,
+        28849066,
+        44108393,
+        29146823,
+        31634220,
+        39305851,
+        28117151,
+        39676614,
+        44807588,
+        37672334,
+        54150133,
+        42596203,
+        41373844,
+        39206730,
+        56307538,
+        29301218,
+        29721576
+      ],
+      "native": {
+        "server": {
+          "samples": 121,
+          "mean_cores": 0.028999116322387993,
+          "peak_interval_cores": 0.8338156400860915,
+          "peak_memory_bytes": 810627072,
+          "median_interval_seconds": 1.0007298595,
+          "maximum_interval_seconds": 1.03924311
+        },
+        "worker": {
+          "samples": 121,
+          "mean_cores": 0.0077083710769549636,
+          "peak_interval_cores": 0.10722200325667214,
+          "peak_memory_bytes": 781271040,
+          "median_interval_seconds": 1.0001191245,
+          "maximum_interval_seconds": 1.045720895
+        },
+        "db": {
+          "samples": 121,
+          "mean_cores": 0.011641918885906028,
+          "peak_interval_cores": 0.08050787466355545,
+          "peak_memory_bytes": 172855296,
+          "median_interval_seconds": 0.999996529,
+          "maximum_interval_seconds": 1.000689763
+        },
+        "redis": {
+          "samples": 121,
+          "mean_cores": 0.00925394938024153,
+          "peak_interval_cores": 0.03704012820286896,
+          "peak_memory_bytes": 17207296,
+          "median_interval_seconds": 1.000168081,
+          "maximum_interval_seconds": 1.023514408
+        }
+      }
+    },
+    {
+      "block": 2,
+      "scheduled": 120,
+      "attempted": 120,
+      "succeeded": 120,
+      "failed": 0,
+      "missed": 0,
+      "p50_ms": 39.771736,
+      "p95_ms": 57.724773,
+      "maximum_ms": 63.443175,
+      "successful_requests_per_second": 1.0,
+      "warmup_scheduled": 20,
+      "warmup_correct": 20,
+      "latencies_ns": [
+        30762833,
+        40203199,
+        29545895,
+        35260196,
+        39731369,
+        32862808,
+        45492273,
+        36221791,
+        32329395,
+        44672661,
+        29708824,
+        46271562,
+        30338020,
+        35754480,
+        41245075,
+        40167542,
+        49158118,
+        29786285,
+        37513128,
+        42006389,
+        42248690,
+        32829272,
+        43553502,
+        42275017,
+        35384287,
+        41228335,
+        53362664,
+        47266048,
+        34362750,
+        27960131,
+        31319015,
+        57724773,
+        52636433,
+        63443175,
+        58706067,
+        31001300,
+        47916960,
+        33545909,
+        36541211,
+        42500874,
+        31252482,
+        33888799,
+        41669627,
+        33231124,
+        42717014,
+        30523874,
+        32504441,
+        38016791,
+        49174834,
+        51525313,
+        55455472,
+        29764753,
+        58611225,
+        29356263,
+        34831649,
+        56908693,
+        49213330,
+        46641285,
+        53440825,
+        45751524,
+        31291588,
+        32658317,
+        35505413,
+        54141813,
+        45697585,
+        32771059,
+        34427596,
+        50386457,
+        40790388,
+        40429010,
+        48305199,
+        32164659,
+        42923214,
+        38565940,
+        39476974,
+        49017997,
+        39048055,
+        37169991,
+        37231976,
+        30909124,
+        46092673,
+        39610335,
+        59427423,
+        48113798,
+        50607588,
+        60504254,
+        42558746,
+        42679050,
+        39686372,
+        37612675,
+        31391741,
+        32716305,
+        47603532,
+        45243296,
+        42470445,
+        48362986,
+        40666206,
+        46064067,
+        37585262,
+        31578029,
+        54233145,
+        62231658,
+        34087723,
+        38230899,
+        32568793,
+        31261438,
+        37283843,
+        33045686,
+        41134845,
+        45545613,
+        44687678,
+        35507362,
+        40091644,
+        51395023,
+        39771736,
+        36619628,
+        32000274,
+        33985698,
+        45704706,
+        33789490
+      ],
+      "native": {
+        "server": {
+          "samples": 121,
+          "mean_cores": 0.030576056400843748,
+          "peak_interval_cores": 1.029140613819577,
+          "peak_memory_bytes": 791764992,
+          "median_interval_seconds": 0.9998294395,
+          "maximum_interval_seconds": 1.032166367
+        },
+        "worker": {
+          "samples": 121,
+          "mean_cores": 0.005595620346970649,
+          "peak_interval_cores": 0.05414924723312667,
+          "peak_memory_bytes": 748396544,
+          "median_interval_seconds": 0.9997322854999999,
+          "maximum_interval_seconds": 1.038401879
+        },
+        "db": {
+          "samples": 121,
+          "mean_cores": 0.011847655973367307,
+          "peak_interval_cores": 0.09231310886506369,
+          "peak_memory_bytes": 174903296,
+          "median_interval_seconds": 1.000000086,
+          "maximum_interval_seconds": 1.001076912
+        },
+        "redis": {
+          "samples": 121,
+          "mean_cores": 0.009678910517764696,
+          "peak_interval_cores": 0.04972573568280207,
+          "peak_memory_bytes": 18796544,
+          "median_interval_seconds": 0.999793113,
+          "maximum_interval_seconds": 1.030383313
+        }
+      }
+    },
+    {
+      "block": 3,
+      "scheduled": 120,
+      "attempted": 120,
+      "succeeded": 120,
+      "failed": 0,
+      "missed": 0,
+      "p50_ms": 39.111345,
+      "p95_ms": 61.595325,
+      "maximum_ms": 624.233071,
+      "successful_requests_per_second": 1.0,
+      "warmup_scheduled": 20,
+      "warmup_correct": 20,
+      "latencies_ns": [
+        38005649,
+        31045857,
+        57786476,
+        43099792,
+        45612937,
+        45670832,
+        49796207,
+        41484753,
+        38999978,
+        39111345,
+        39998006,
+        42433992,
+        27889333,
+        42522941,
+        47047610,
+        41657700,
+        40418927,
+        39280340,
+        38878081,
+        54023235,
+        33981713,
+        33562435,
+        33356970,
+        39246170,
+        32223448,
+        29641266,
+        30345071,
+        48435910,
+        43449920,
+        54296158,
+        55158670,
+        43132310,
+        37652014,
+        42385469,
+        46200934,
+        38096348,
+        32716923,
+        32679359,
+        32474982,
+        33651664,
+        37261794,
+        42722801,
+        32237696,
+        32284761,
+        32078206,
+        33752730,
+        43564554,
+        44516359,
+        49039863,
+        33584025,
+        30618254,
+        33882237,
+        38320505,
+        34020629,
+        35369170,
+        37003713,
+        31546089,
+        39594795,
+        42240678,
+        38298404,
+        38693935,
+        33764801,
+        38082438,
+        33007663,
+        76063781,
+        36348448,
+        70182191,
+        34110006,
+        39705882,
+        40198450,
+        35181807,
+        41507663,
+        40025956,
+        43812344,
+        31553811,
+        33305584,
+        41804352,
+        40526230,
+        47605449,
+        40365568,
+        31689568,
+        64074642,
+        40638865,
+        43085007,
+        43836444,
+        41455931,
+        38978905,
+        29010823,
+        34340597,
+        44588443,
+        40409310,
+        42099243,
+        37603501,
+        35335491,
+        39834779,
+        57349005,
+        53884892,
+        33659294,
+        48058686,
+        36943160,
+        35304247,
+        42446064,
+        37419592,
+        32964159,
+        35440931,
+        32212247,
+        35057609,
+        36326624,
+        63775554,
+        43851975,
+        34294213,
+        27581884,
+        28080363,
+        31484018,
+        64677707,
+        61595325,
+        49437074,
+        624233071,
+        42393293,
+        44653305
+      ],
+      "native": {
+        "server": {
+          "samples": 121,
+          "mean_cores": 0.0405710241862943,
+          "peak_interval_cores": 1.3362354777045984,
+          "peak_memory_bytes": 757760000,
+          "median_interval_seconds": 0.9996599685,
+          "maximum_interval_seconds": 1.04317422
+        },
+        "worker": {
+          "samples": 121,
+          "mean_cores": 0.006279294711804977,
+          "peak_interval_cores": 0.08901286719732354,
+          "peak_memory_bytes": 751558656,
+          "median_interval_seconds": 1.000223807,
+          "maximum_interval_seconds": 1.046026373
+        },
+        "db": {
+          "samples": 121,
+          "mean_cores": 0.012206548117571492,
+          "peak_interval_cores": 0.09372832887430119,
+          "peak_memory_bytes": 174739456,
+          "median_interval_seconds": 0.999999843,
+          "maximum_interval_seconds": 1.000747519
+        },
+        "redis": {
+          "samples": 121,
+          "mean_cores": 0.009426580358020705,
+          "peak_interval_cores": 0.043679345686297534,
+          "peak_memory_bytes": 17272832,
+          "median_interval_seconds": 1.000100706,
+          "maximum_interval_seconds": 1.023381215
+        }
+      }
+    }
+  ],
+  "combined": {
+    "scheduled": 360,
+    "correct": 360,
+    "p50_ms": 39.594795,
+    "p95_ms": 57.786476,
+    "maximum_ms": 624.233071
+  },
+  "retained_failures": [
+    {
+      "phase": "virgin startup",
+      "compose_exit": 1,
+      "reason": "upstream server health retry window expired during initialization",
+      "subsequent_same_instance": "healthy before configuration correction",
+      "original_result": {
+        "started_ns": 1795590338279572641,
+        "finished_ns": 1795590457086426071,
+        "exit_code": 1,
+        "port": 23000
+      }
+    },
+    {
+      "phase": "evidence-recorder-preparation",
+      "result": "failed",
+      "reason": "external path rejected by existing private recorder",
+      "retained": "external evidence/attempts"
+    },
+    {
+      "phase": "evidence-recorder-preparation",
+      "result": "failed",
+      "reason": "new task parent required restrictive mode",
+      "retained": "repo .local/adapter-d1/attempts"
+    },
+    {
+      "phase": "official-source-research",
+      "result": "incomplete",
+      "reason": "GitHub whole-tree response truncated; used targeted official source requests instead"
+    },
+    {
+      "phase": "pre-ready-browser",
+      "result": "unavailable",
+      "reason": "server initialization and restart in progress; outside baseline"
+    },
+    {
+      "phase": "workspace-seeding-before-activation",
+      "result": "failed",
+      "http_status": 500,
+      "reason": "No data sources found before activateWorkspace normal onboarding step",
+      "retained": "private/seed-response.json"
+    },
+    {
+      "phase": "native-counter-preflight",
+      "result": "failed",
+      "reason": "Python HTTPConnection context manager unsupported; corrected before baseline",
+      "retained": "evidence/counter-preflight-01.json"
+    }
+  ],
+  "business_workflows": [
+    {
+      "file": "workflows-1795590714728187588.json",
+      "sha256": "495b540a659add3fec85d90fca658e956467880b6c3325fff0995578a9242c92",
+      "count": 5,
+      "correct": 5,
+      "unauthenticated_statuses": [
+        403,
+        403,
+        403,
+        403,
+        403
+      ]
+    }
+  ],
+  "owner_recovery": {
+    "schema": "twenty-d1-owner-recovery-v1",
+    "authority": "deployment owner maintenance",
+    "before": [
+      {
+        "id": "727f9db3064aadcf9a86e872dbefb6e85a2deac41c32b4672c7651c0d25d233a",
+        "image": "sha256:e8a7960781a4aeb21928aa4565124f0e469bd27e0bcc4321d8b9102145312f84",
+        "started_at": "2026-11-25T07:05:42.967797278Z",
+        "service": "db",
+        "running": true,
+        "health": "healthy"
+      },
+      {
+        "id": "678774c792f0a5530f2f8162cded74b163e5c53fd4887b24590d977494e88b55",
+        "image": "sha256:29f0fcb48d8fe958e80767ca3f92d30aae798f940f257764620be3eec1b2fce5",
+        "started_at": "2026-11-25T07:05:42.973544697Z",
+        "service": "redis",
+        "running": true,
+        "health": "healthy"
+      },
+      {
+        "id": "2f238524e1b315d60292285e56928bb816508cf562bea4de982f217449ccf9af",
+        "image": "sha256:72c4cb72b9dc12c79935cfb00e4fc2a6d3a886cddab30399c8f6a401878df6e3",
+        "started_at": "2026-11-25T07:08:22.331362393Z",
+        "service": "server",
+        "running": true,
+        "health": "healthy"
+      },
+      {
+        "id": "def1745fa445e098e24744f53f6f9add8eb9239f47493daa4e0a5e278f0705f9",
+        "image": "sha256:72c4cb72b9dc12c79935cfb00e4fc2a6d3a886cddab30399c8f6a401878df6e3",
+        "started_at": "2026-11-25T07:09:42.883798839Z",
+        "service": "worker",
+        "running": true,
+        "health": null
+      }
+    ],
+    "started_ns": 1795591220803463738,
+    "health_probes": [
+      {
+        "observed_ns": 1795591221655429559,
+        "status": null,
+        "error": "ConnectionResetError"
+      },
+      {
+        "observed_ns": 1795591223656292855,
+        "status": null,
+        "error": "ConnectionResetError"
+      },
+      {
+        "observed_ns": 1795591225657637481,
+        "status": null,
+        "error": "ConnectionResetError"
+      },
+      {
+        "observed_ns": 1795591227659407193,
+        "status": null,
+        "error": "ConnectionResetError"
+      },
+      {
+        "observed_ns": 1795591229660338524,
+        "status": null,
+        "error": "ConnectionResetError"
+      },
+      {
+        "observed_ns": 1795591231661839950,
+        "status": null,
+        "error": "ConnectionResetError"
+      },
+      {
+        "observed_ns": 1795591233662729969,
+        "status": null,
+        "error": "ConnectionResetError"
+      },
+      {
+        "observed_ns": 1795591235664451177,
+        "status": null,
+        "error": "ConnectionResetError"
+      },
+      {
+        "observed_ns": 1795591238898349487,
+        "status": null,
+        "error": "ConnectionResetError"
+      },
+      {
+        "observed_ns": 1795591240899245803,
+        "status": null,
+        "error": "ConnectionResetError"
+      },
+      {
+        "observed_ns": 1795591242899986750,
+        "status": null,
+        "error": "ConnectionResetError"
+      },
+      {
+        "observed_ns": 1795591244900919616,
+        "status": null,
+        "error": "ConnectionResetError"
+      },
+      {
+        "observed_ns": 1795591246903398771,
+        "status": null,
+        "error": "ConnectionResetError"
+      },
+      {
+        "observed_ns": 1795591248904368928,
+        "status": null,
+        "error": "ConnectionResetError"
+      },
+      {
+        "observed_ns": 1795591250905430930,
+        "status": null,
+        "error": "ConnectionResetError"
+      },
+      {
+        "observed_ns": 1795591252906465250,
+        "status": null,
+        "error": "ConnectionResetError"
+      },
+      {
+        "observed_ns": 1795591254915202361,
+        "status": null,
+        "error": "ConnectionResetError"
+      },
+      {
+        "observed_ns": 1795591256916268487,
+        "status": null,
+        "error": "ConnectionResetError"
+      },
+      {
+        "observed_ns": 1795591258917093168,
+        "status": null,
+        "error": "ConnectionResetError"
+      },
+      {
+        "observed_ns": 1795591260918150267,
+        "status": null,
+        "error": "ConnectionResetError"
+      },
+      {
+        "observed_ns": 1795591262919041036,
+        "status": null,
+        "error": "ConnectionResetError"
+      },
+      {
+        "observed_ns": 1795591264919940301,
+        "status": null,
+        "error": "ConnectionResetError"
+      },
+      {
+        "observed_ns": 1795591266921059181,
+        "status": null,
+        "error": "ConnectionResetError"
+      },
+      {
+        "observed_ns": 1795591270180096820,
+        "status": null,
+        "error": "ConnectionResetError"
+      },
+      {
+        "observed_ns": 1795591272181132453,
+        "status": null,
+        "error": "ConnectionResetError"
+      },
+      {
+        "observed_ns": 1795591274182121864,
+        "status": null,
+        "error": "ConnectionResetError"
+      },
+      {
+        "observed_ns": 1795591276183123313,
+        "status": null,
+        "error": "ConnectionResetError"
+      },
+      {
+        "observed_ns": 1795591278184017707,
+        "status": null,
+        "error": "ConnectionResetError"
+      },
+      {
+        "observed_ns": 1795591280184887788,
+        "status": null,
+        "error": "ConnectionResetError"
+      },
+      {
+        "observed_ns": 1795591282185787693,
+        "status": null,
+        "error": "ConnectionResetError"
+      },
+      {
+        "observed_ns": 1795591284187387001,
+        "status": null,
+        "error": "ConnectionResetError"
+      },
+      {
+        "observed_ns": 1795591286188504966,
+        "status": null,
+        "error": "ConnectionResetError"
+      },
+      {
+        "observed_ns": 1795591288191895190,
+        "status": null,
+        "error": "ConnectionResetError"
+      },
+      {
+        "observed_ns": 1795591290192853675,
+        "status": null,
+        "error": "ConnectionResetError"
+      },
+      {
+        "observed_ns": 1795591292193850961,
+        "status": null,
+        "error": "ConnectionResetError"
+      },
+      {
+        "observed_ns": 1795591294194704026,
+        "status": null,
+        "error": "ConnectionResetError"
+      },
+      {
+        "observed_ns": 1795591296195754971,
+        "status": null,
+        "error": "ConnectionResetError"
+      },
+      {
+        "observed_ns": 1795591298197016431,
+        "status": null,
+        "error": "ConnectionResetError"
+      },
+      {
+        "observed_ns": 1795591301396166582,
+        "status": null,
+        "error": "ConnectionResetError"
+      },
+      {
+        "observed_ns": 1795591303397669173,
+        "status": 200
+      }
+    ],
+    "status": "PASS",
+    "restart_returncode": 0,
+    "after": [
+      {
+        "id": "727f9db3064aadcf9a86e872dbefb6e85a2deac41c32b4672c7651c0d25d233a",
+        "image": "sha256:e8a7960781a4aeb21928aa4565124f0e469bd27e0bcc4321d8b9102145312f84",
+        "started_at": "2026-11-25T07:05:42.967797278Z",
+        "service": "db",
+        "running": true,
+        "health": "healthy"
+      },
+      {
+        "id": "678774c792f0a5530f2f8162cded74b163e5c53fd4887b24590d977494e88b55",
+        "image": "sha256:29f0fcb48d8fe958e80767ca3f92d30aae798f940f257764620be3eec1b2fce5",
+        "started_at": "2026-11-25T07:05:42.973544697Z",
+        "service": "redis",
+        "running": true,
+        "health": "healthy"
+      },
+      {
+        "id": "2f238524e1b315d60292285e56928bb816508cf562bea4de982f217449ccf9af",
+        "image": "sha256:72c4cb72b9dc12c79935cfb00e4fc2a6d3a886cddab30399c8f6a401878df6e3",
+        "started_at": "2026-11-25T07:20:21.389663069Z",
+        "service": "server",
+        "running": true,
+        "health": "starting"
+      },
+      {
+        "id": "def1745fa445e098e24744f53f6f9add8eb9239f47493daa4e0a5e278f0705f9",
+        "image": "sha256:72c4cb72b9dc12c79935cfb00e4fc2a6d3a886cddab30399c8f6a401878df6e3",
+        "started_at": "2026-11-25T07:09:42.883798839Z",
+        "service": "worker",
+        "running": true,
+        "health": null
+      }
+    ],
+    "same_company_read": [
+      200,
+      true,
+      null
+    ],
+    "finished_ns": 1795591303798214315
+  },
+  "environment": {
+    "ID": "68e014e0-de40-4fca-9f4d-02ebda7777a2",
+    "OperatingSystem": "Docker Desktop",
+    "OSType": "linux",
+    "KernelVersion": "6.6.87.2-microsoft-standard-WSL2",
+    "NCPU": 8,
+    "MemTotal": 24897609728,
+    "CgroupVersion": "2",
+    "engine": "28.4.0",
+    "api": "1.51",
+    "compose": "2.39.2-desktop.1",
+    "python": "3.12.3",
+    "uv_lock_sha256": "bffa05b7c2168606274f98f1a62ad9e22063ccc8a2c504c6adbc4c101a5e2bf9"
+  },
+  "post_recovery_workflows": [
+    {
+      "id": "b4951d5b-c892-48a7-839b-641f3a6d4096",
+      "statuses": [
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "temporary_update_verified": true,
+      "restored_value_verified": true,
+      "ok": true
+    },
+    {
+      "id": "9b1bb6e2-7ffd-40c9-8544-0b1bb678aec6",
+      "statuses": [
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "temporary_update_verified": true,
+      "restored_value_verified": true,
+      "ok": true
+    },
+    {
+      "id": "70cd0812-0dc9-408d-a8fa-f54039b74404",
+      "statuses": [
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "temporary_update_verified": true,
+      "restored_value_verified": true,
+      "ok": true
+    },
+    {
+      "id": "33f406e7-44ba-4789-b6e7-81aa11854ad8",
+      "statuses": [
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "temporary_update_verified": true,
+      "restored_value_verified": true,
+      "ok": true
+    },
+    {
+      "id": "db37860c-7b4a-4379-8db5-3a9b6a3f1dff",
+      "statuses": [
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "temporary_update_verified": true,
+      "restored_value_verified": true,
+      "ok": true
+    }
+  ],
+  "final_owned_inventory": [
+    {
+      "service": "db",
+      "id": "727f9db3064aadcf9a86e872dbefb6e85a2deac41c32b4672c7651c0d25d233a",
+      "running": true,
+      "started_at": "2026-11-25T07:05:42.967797278Z",
+      "health": "healthy"
+    },
+    {
+      "service": "redis",
+      "id": "678774c792f0a5530f2f8162cded74b163e5c53fd4887b24590d977494e88b55",
+      "running": true,
+      "started_at": "2026-11-25T07:05:42.973544697Z",
+      "health": "healthy"
+    },
+    {
+      "service": "server",
+      "id": "2f238524e1b315d60292285e56928bb816508cf562bea4de982f217449ccf9af",
+      "running": true,
+      "started_at": "2026-11-25T07:20:21.389663069Z",
+      "health": "healthy"
+    },
+    {
+      "service": "worker",
+      "id": "def1745fa445e098e24744f53f6f9add8eb9239f47493daa4e0a5e278f0705f9",
+      "running": true,
+      "started_at": "2026-11-25T07:09:42.883798839Z",
+      "health": null
+    }
+  ],
+  "retention": {
+    "containers": 4,
+    "networks": 1,
+    "volumes": 2,
+    "owner": "D1 deployment owner",
+    "reason": "retained independent application for D1 review and a later explicitly started D2",
+    "cleanup": "initial replaced server and worker removed by owned Compose recreation; current stack intentionally retained",
+    "network_ids": [
+      "a8ab8af2bb27a97930326fb3f91345e29cc1996377702eb4183e48a3f382d6a3"
+    ],
+    "volume_names": [
+      "twenty-d1-19f2a054_db-data",
+      "twenty-d1-19f2a054_server-local-data"
+    ],
+    "retired_instances": [
+      {
+        "id": "d72adbc429cb0c71a8e5d0da1c1c55e3217d225271237beef9e3796503690533",
+        "service": "server",
+        "native_lookup": "absent after owned recreation"
+      },
+      {
+        "id": "d5f5a785784976323e27e0974d2c3234ea91cf46718f4c2e0b40b705bd54ee20",
+        "service": "worker",
+        "native_lookup": "absent after owned recreation"
+      }
+    ]
+  },
+  "verification": {
+    "focused_tests": 21,
+    "focused_tests_status": "PASS",
+    "profile_refusal_smokes": 5,
+    "source_changes": "test runner and documentation only",
+    "app_source_changes": 0,
+    "core_source_changes": 0
+  },
+  "source_dirty": false,
+  "post_recovery_workflow_source": "owner maintenance read/update/readback/restore against same initial five company IDs"
+}

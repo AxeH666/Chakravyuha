@@ -1,14 +1,29 @@
 # Docker adapter implementation and qualification plan
 
-**Proposed for review · 25 November 2026 · all adapter gates NOT TESTED.** Qualify observation and one operator-approved, independently verified workload stop on Twenty CRM, then repeat with the same adapter on Paperless-ngx. The unit of registration is the entire Compose system. Only its designated disposable application service is eligible for the stop. The first customer/investor milestone is the measured two-application reuse result.
+**Working direction approved · 25 November 2026 · adapter gates NOT TESTED.** Qualify observation and one operator-approved, independently verified workload stop on Twenty CRM, then repeat with the same adapter on Paperless-ngx. The unit of registration is the entire Compose system. Only its designated disposable application service is eligible for the stop. The first customer/investor milestone is the measured two-application reuse result.
 
 This plan targets the [v0.2 brief](../../CHAKRAVYUH_ADAPTER_REQUIREMENTS_v0.2.md) on CHAKRAVYUH `f2e03769bcc890628aaff5d8297b9b15aa662ce4`. The [architecture](ARCHITECTURE.md) defines authority, interfaces, layer applicability and residual risks. The [root implementation ledger](../../IMPLEMENTATION_PLAN.md), [limitations](../../LIMITATIONS.md) and [locked scorecard](../../contracts/acceptance-v1.json) remain the records for the existing product. The proposed pilot does not earn G01–G20 credit.
+
+## Approved execution boundary
+
+Begin D1 and report the independent Twenty deployment, normal business
+workflows and reproducible baseline before adapter implementation. The initial
+workload stop demonstrates reusable authorized containment. After Docker reuse,
+the next functional objective is a genuine, evidence-backed security event and
+verified response on an independent application. Preserve the existing core
+authority, outcome contracts and compatibility with all five families.
+
+Use focused automated tests wherever sufficient. The proposed A–F repetition
+counts are planning estimates to review against actual failures and measured
+variation. Retain representative native proof for identity, authorization,
+security effects, failure handling and performance. Locked MVP denominators
+keep their original meaning. No production guarantee follows from pilot counts.
 
 ## Decisions and prerequisites
 
 | Review point | Proposed decision and effect |
 |---|---|
-| Before development | Owner approves Docker work, the finite external broker policy and the native helper trust boundary. v3 requires signed Treasury evidence **and** a real revocable family. External apps lack both bindings. The proposed workload-only outcome has separate eligibility and proof. Without approval for this profile, the feasible milestone is registration/observation only. |
+| Before development | Owner approved the six packages, finite external broker policy, separate workload-stop outcome and native helper trust boundary on 25 November. v3 requires signed Treasury evidence **and** a real revocable family. External apps lack both bindings. The proposed workload-only outcome has separate eligibility and proof. Without approval for this profile, the feasible milestone is registration/observation only. |
 | Before enrollment | Deployment owner identifies the local engine, controlled projects, eligible disposable target, suspension rule/window, allowed interruption, recovery owner and affected workflows. Provide distinct deployer, observer, verifier and broker-dispatch permissions. No extra daemon or global host change. If roles or exclusive lifecycle cannot be established, disable action capability. |
 | Before measured qualification | Freeze the exact release commits, image/platform digests for every service, Engine/API/Compose and OS versions, hardware allocation, configuration, target grace period, freshness limits, capture permissions, test data, repetitions and performance budget. For dispatch propose the v3 upper bounds of 120 s for evidence and 60 s for approval, capped by window expiry. Require fresh native inspection at dispatch regardless of age. Pin a separate display-staleness interval to the observed sampling cadence. Record decisions in the existing owner ledger during implementation. |
 | For scope expansion | Core or helper changes encountered on the second app require generic review and requalification on both. A new identity provider, app proxy, network isolation action, physical device, public deployment or live DRONA usage would need a separate decision. Standard Linux portability and independent evidence custody have existing open prerequisites. [Future Work](../../Future%20Work.md) |
@@ -70,6 +85,7 @@ The two-app reuse report compares hands-on and elapsed onboarding time, deployer
 
 | Later milestone | Interface and exit evidence only |
 |---|---|
+| Next functional objective after D6 | Qualify a genuine evidence-backed security event and verified response on an independent application. Define the real observable signal, attribution, authorized action and native verification, with legitimate controls and retained failures. The suspension exercise supplies reusable containment evidence only. |
 | Kubernetes · K8S-01–04 | Add cluster/namespace/controller/instance bindings and a scoped reconciler-aware verifier. Demonstrate identity churn, allowed/refused traffic, controller replacement, recovery and matched workload cost on one owned cluster. |
 | Multi-agent AI · AI-01–07 | Add agent, task, delegation and tool identities. One framework, one controlled execution boundary, harmless external instruction and a real refused operation. Verify downstream state, attribution, unaffected agent, coverage and latency. |
 | Network · NET-01–04 | Supply a passive source and a separately authorized writer for one owned gateway restriction. Verify both allowed and denied paths, stale mappings, unavailable telemetry, overhead and exact rollback. |
@@ -78,3 +94,16 @@ The two-app reuse report compares hands-on and elapsed onboarding time, deployer
 Qualify these individually. Network enforcement is a dependency of the proposed CCTV restriction. Revisit order against demand with the owner. Consolidate the three investor demonstrations as their evidence becomes available: enterprise software, attributable agent-tool refusal and combined camera/software protection. Label live, historical replay, controlled native result and planned integration explicitly.
 
 **Requirement coverage.** A/D/F cover ADP-01, ADP-04, ADP-08 and ADP-13. B/C/D/E cover ADP-02, ADP-03, ADP-06, ADP-07 and ADP-15. The per-system matrix, deployment profiles and reuse report cover ADP-05, ADP-09, ADP-11 and ADP-14. The paired experiment covers ADP-10, the physical-system roadmap covers ADP-12, and D4/E cover ADP-16.
+
+
+## D1 results returned for review — 25 November 2026
+
+D1 independently deployed the pinned Twenty stack and measured its unattached
+baseline at source `19f42b47a047445aa96134135cee9ca198e63c86`. All 360 measured
+reads and 60 warm-up reads were correct. Five company create/read/update
+workflows passed before measurement and five value-restoring workflows passed
+after an owner-controlled server restart. Initial startup and setup failures
+are retained. The [D1 report and runbook](TWENTY_D1.md) and
+[redacted measurement artifact](../evidence/adapter-d1-twenty-baseline.json)
+give exact scope, pins, native IDs, denominators, resource observations and
+limitations. The lab remains owned and retained for review. D2 has not started.
