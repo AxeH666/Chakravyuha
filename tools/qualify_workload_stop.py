@@ -14,7 +14,6 @@ import sqlite3
 import sys
 import time
 import uuid
-import urllib.parse
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
@@ -68,7 +67,7 @@ def main():
     broker = control = windows = None
     enrollment = window = verifier = payload = None
 
-    def create(service, *, slow=False, alias=None, malformed=False, ip=None):
+    def create(service, *, slow=False, alias=None, malformed=False):
         code = '''from http.server import BaseHTTPRequestHandler,HTTPServer
 class Handler(BaseHTTPRequestHandler):
  def do_GET(self):
@@ -80,8 +79,7 @@ HTTPServer(('0.0.0.0',8080),Handler).serve_forever()
             code = 'import signal;signal.signal(signal.SIGTERM,signal.SIG_IGN)\n'+code
         if malformed:
             code = code.replace('str(len(body))','str(len(body)+100)')
-        address = ['--ip',ip] if ip else []
-        cid = run('docker','run','-d',*common,'--network',network,'--network-alias',alias or service,*address,
+        cid = run('docker','run','-d',*common,'--network',network,'--network-alias',alias or service,
             '--label','com.docker.compose.project='+scope['project'],'--label','com.docker.compose.service='+service,
             '--restart','no','--entrypoint','python',IMAGE,'-c',code)
         containers.append(cid)
@@ -136,11 +134,11 @@ r=c.getresponse();print(json.dumps([r.status,json.loads(r.read(65537))]));c.clos
                 if not ip:raise RuntimeError('direct owned probe endpoint missing')
                 self.config[name]['url']='http://'+ip+':8080/'
             self.identity = digest(self.config)
-        def read(self, which):
+        def read(self, which, *, config=None):
             code = ('import sys,json;from chakravyuh.adapters.workload import Probe;'
                     'v=json.load(sys.stdin);print(json.dumps(Probe(v["config"]).read(v["which"])))')
             return json.loads(run('docker','exec','-i',clients['verifier'],'python','-c',code,
-                input=canonical({'config':self.config,'which':which}),timeout=10))
+                input=canonical({'config':self.config if config is None else config,'which':which}),timeout=10))
 
     def start_helper(enabled=True):
         command = ['--entrypoint','python',IMAGE,'-m','runtime.docker_adapter_host','--registry','/config/registry.sqlite',
@@ -213,20 +211,6 @@ r=c.getresponse();print(json.dumps([r.status,json.loads(r.read(65537))]));c.clos
         windows=w.Windows(control)
         network=run('docker','network','create','--internal','--label','io.chakravyuh.owner=local-poc',
             '--label','io.chakravyuh.instance='+instance,'adapter-d3-'+instance[:12])
-        # Ask Engine to select an unused subnet on our empty owned network,
-        # then explicitly reserve that same range for the endpoint-replacement
-        # test. Docker requires explicit IPAM for a requested endpoint address.
-        allocation=json.loads(run('docker','network','inspect',network))[0]
-        if (allocation['Labels'].get('io.chakravyuh.instance')!=instance
-                or allocation['Labels'].get('io.chakravyuh.owner')!='local-poc'):
-            raise RuntimeError('network allocation ownership differs')
-        subnet=allocation['IPAM']['Config'][0]['Subnet']
-        run('docker','network','rm',network)
-        network=None
-        # If another concurrent deployment takes the range, Engine refuses.
-        network=run('docker','network','create','--internal','--subnet',subnet,
-            '--label','io.chakravyuh.owner=local-poc','--label','io.chakravyuh.instance='+instance,
-            'adapter-d3-'+instance[:12])
         sibling=create('sibling')
         target=create('target')
         independent=create('control')
@@ -329,12 +313,15 @@ r=c.getresponse();print(json.dumps([r.status,json.loads(r.read(65537))]));c.clos
             from tools.qualify_adapter_viewer import exercise
             report['viewer']=exercise(state,keys,report,broker,verifier)
             report['checks']['adapter_viewer_native']=report['viewer']['status']=='PASS' and all(report['viewer']['checks'].values())
-        substitute=create('unregistered-substitute',alias='target',malformed=True,
-                          ip=urllib.parse.urlsplit(probe.config['target']['url']).hostname)
-        invalid=verifier.verify(payload,request['request_id'],receipt)
-        report['checks']['reachable_truncated_200_is_invalid']=all(s['target']=='http_error' for s in invalid['value']['samples'])
-        report['checks']['substitute_cannot_verify_stop']=broker.reconcile(request['request_id'],invalid)['state']=='executed'
-        report['substitute_trial']={'proof':invalid,'result':broker.get(request['request_id'])}
+        substitute=create('malformed-endpoint',malformed=True)
+        endpoint=next(iter(lab.owned(substitute,instance)['NetworkSettings']['Networks'].values()))['IPAddress']
+        malformed_config=json.loads(json.dumps(probe.config))
+        malformed_config['target']['url']='http://'+endpoint+':8080/'
+        classification=probe.read('target',config=malformed_config)
+        report['checks']['reachable_truncated_200_is_invalid']=classification=='http_error'
+        report['truncated_endpoint_trial']={'classification':classification,
+            'scope':'separate owned malformed HTTP endpoint; classification only',
+            'same_endpoint_substitution':'NOT TESTED here; stopped container retains its native address. Focused proof-refusal regression passes; published application endpoint case belongs to D5.'}
         remove(substitute)
         # A new target and window exercise real loss during the native API call.
         remove(target);target=create('target',slow=True);prepare();request=approved();transport.drop=False

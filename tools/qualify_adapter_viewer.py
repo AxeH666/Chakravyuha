@@ -128,6 +128,10 @@ def exercise(state, keys, native_report, broker, verifier):
         status,restored=request('operator',prefix+'reconcile',{'operation_id':uuid.uuid4().hex,'request_id':request_id})
         check('read_only_recovery_verifies',status==200 and restored['state']=='verified')
         check('no_action_redispatch',len(broker.db.execute('SELECT * FROM reservations WHERE request=?',(request_id,)).fetchall())==1)
+        status,final_snapshot=request('viewer',prefix+'report')
+        check('final_export_retains_failure_and_recovery',status==200 and reader.verify_download(final_snapshot,report.last_tails)['integrity']=='VERIFIED')
+        result['report']=final_snapshot
+        result['pinned_tails']=copy.deepcopy(report.last_tails)
         result['status']='PASS'
         return result
     finally:
