@@ -98,7 +98,7 @@ async function refresh(automatic=false) {
     if(epoch<lastSuccessEpoch)return;view=null;actions=[];radarSelection=null;radarLastHead=null;previousRoutes=null;$('#snapshot-label').textContent='Source unavailable — no current claim';
     notice(error.name==='AbortError'?'Request timed out. Authorized work may still be running; reconcile before retrying.':error.message);
     setConnected(false);
-  } finally {if(epoch===refreshEpoch){busy=false;$('#refresh').disabled=!token;if(!automatic||!view||view?.radar||viewerActionsChanged)render();}}
+  } finally {if(epoch===refreshEpoch){busy=false;$('#refresh').disabled=!token;if(!automatic||!view||view?.radar||view?.adapter||viewerActionsChanged)render();}}
 }
 function svgNode(tag,attrs={}) { const n=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));return n; }
 function chakra() {
@@ -172,9 +172,19 @@ function actionList() {
   for(const action of actions){const card=el('article','action'),top=el('div','action-top');card.dataset.requestId=action.request_id;
     top.append(el('h3','',action.intent?.action||'Request intent unavailable'),pill(action.state,action.state));card.append(top);
     card.append(el('p','',`Request ${short(action.request_id)} · ${action.approval_authority==='operator_signature'?'Operator signature':action.approval_authority==='deterministic_policy'?'Deterministic policy approval':'No approval'} · historical state`));
-    if(action.intent)card.append(el('small','',`Family ${action.intent.family_alias} · ${action.intent.instance?'Registered instance '+short(action.intent.instance):'Remote access scope; no process control'}`),evidenceLink(action.intent.evidence_id));
+    if(action.intent){
+      const intent=action.intent;
+      card.append(el('small','',intent.system_id?`Owned system ${short(intent.system_id)} · ${intent.component_id} · revision ${intent.revision} · native ${short(intent.native_id)}`:`Family ${intent.family_alias} · ${intent.instance?'Registered instance '+short(intent.instance):'Remote access scope; no process control'}`),evidenceLink(intent.evidence_id));
+    }
     const outcome=action.result?.outcome;
-    if(action.state==='verified'&&outcome){card.append(el('strong','outcome-label',outcome));card.append(el('div','outcome-note',outcome==='AGENT_INSTANCE_TERMINATED'?'Recorded proof: the registered local instance stopped and protected follow-ups were denied.':'Recorded proof: protected access was revoked. The remote process may still be running.'));}
+    if(action.state==='verified'&&outcome){
+      const explanations={
+        AGENT_INSTANCE_TERMINATED:'Recorded proof: the registered local instance stopped and protected follow-ups were denied.',
+        INTRUSION_NEUTRALIZED:'Recorded proof: protected access was revoked. The remote process may still be running.',
+        WORKLOAD_INSTANCE_STOPPED:'Recorded proof: the authorized owned workload stopped. This exercise does not establish an intrusion or credential revocation.'
+      };
+      card.append(el('strong','outcome-label',outcome),el('div','outcome-note',explanations[outcome]||'Unknown outcome contract. Inspect signed evidence before relying on this label.'));
+    }
     else if(action.result?.reason)card.append(el('p','unknown',action.result.reason));
     const controls=el('div','action-buttons');
     if(role==='operator'){
@@ -185,6 +195,17 @@ function actionList() {
     card.append(controls);list.append(card);}
   return list;
 }
+function adapterPanel(){
+  const adapter=view?.adapter;if(!adapter)return el('div');
+  const p=panel('Registered Docker system','NATIVE SNAPSHOTS · OWNED LAB');
+  p.append(note(adapter.scope),note(adapter.observation));
+  for(const component of adapter.components||[]){
+    const row=el('article','action');row.append(el('h3','',component.component_id),pill(component.freshness==='fresh'?component.state:'stale',component.freshness==='fresh'?'observed':'stale'),
+      dataList({'Native instance':component.native_id,'Registration revision':component.revision,'Identity':component.identity,'Current sampled state':component.state,
+        'Last recorded state':component.historical_state,'Evidence time':timestamp(component.recorded_ns),'Source':component.source}),evidenceLink(component.evidence_id));p.append(row);
+  }
+  return p;
+}
 async function operate(operation,requestId,extra={}) {
   if(busy)return;busy=true;render();notice('Request recorded locally in this tab; awaiting the independent service. No success is assumed.');
   try {const result=await request(root()+operation,'POST',{operation_id:crypto.randomUUID().replaceAll('-',''),request_id:requestId,...extra});
@@ -192,7 +213,7 @@ async function operate(operation,requestId,extra={}) {
   }catch(error){notice('Outcome unknown or refused. Do not assume the action stopped; reconcile before retrying.');}
   finally{busy=false;await refresh();}
 }
-function openApproval(action) { approvalRequest=action.request_id;$('#approval-intent').textContent=`${action.intent.action} · family ${action.intent.family_alias} · instance ${action.intent.instance||'none'} · request ${action.request_id}`;$('#approval-json').value='';$('#approval-dialog').showModal(); }
+function openApproval(action) { approvalRequest=action.request_id;const i=action.intent;$('#approval-intent').textContent=i.system_id?`${i.action} · owned system ${i.system_id} · ${i.component_id} · native ${i.native_id} · window ${i.window_id} · request ${action.request_id}`:`${i.action} · family ${i.family_alias} · instance ${i.instance||'none'} · request ${action.request_id}`;$('#approval-json').value='';$('#approval-dialog').showModal(); }
 async function download(format) {const selectedIncident=incident;try{const report=await request('/api/incidents/'+selectedIncident+'/'+(format==='json'?'report':'report.html'),'GET',null,true);const blob=new Blob([report],{type:format==='json'?'application/json':'text/html'});const url=URL.createObjectURL(blob);const a=el('a');a.href=url;a.download=`chakravyuh-${selectedIncident}.${format}`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);notice('Downloaded a historical snapshot. Verify with separately pinned source keys and tails.');}catch(error){notice('Export unavailable; no verified bundle was downloaded.');}}
 async function runScenario(scenario){if(busy||role!=='operator')return;busy=true;render();try{const result=await request(root()+'run','POST',{operation_id:crypto.randomUUID().replaceAll('-',''),scenario});notice('Scenario run '+short(result.run_id)+' is '+result.state+'. Refresh for native results.');}catch(error){notice(error.message);}finally{busy=false;await refresh();}}
 async function downloadRun(id){try{const raw=await request(root()+'scenario-reports/'+id,'GET',null,true);const url=URL.createObjectURL(new Blob([raw],{type:'application/json'}));const a=el('a');a.href=url;a.download='scenario-'+id+'.json';a.click();URL.revokeObjectURL(url);}catch(error){notice(error.message);}}
@@ -346,6 +367,7 @@ function render(){
   const head=el('div','page-head'),heading=el('div');heading.append(el('span','eyebrow','EVIDENCE / '+active.replaceAll('-',' ').toUpperCase()),el('h1','',screens[active][0]),el('p','',screens[active][1]));head.append(heading,pill('Acceptance incomplete','unknown'));main.append(head);
   if(!view){main.append(note('No current evidence source is available. Every protection indicator remains UNKNOWN.'));
     if(active==='seven-layer'||active==='overview'){const grid=el('div','grid'),a=panel('Chakra View'),b=panel('Layer observations');a.append(chakra());b.append(layerList());grid.append(a,b);main.append(grid);}else main.append(empty('Connect to an authorized incident to inspect its real backend observations.'));return;}
+  if(view.adapter)main.append(adapterPanel());
   if(active==='overview'){
     main.append(modeBanner());
     const cards=el('div','cards');cards.append(metric('Signed source records',Object.values(view.evidence_counts).reduce((a,b)=>a+b,0),'Historical records in the selected snapshot','observed'),metric('Recorded verifications',actions.filter(a=>a.state==='verified').length,'Reconcile before relying on current state','observed'),metric('Out-of-scope record bytes',view.exposure.status==='OBSERVED'?view.exposure.out_of_scope_bytes:'Unknown','Parsed record fields only; not whole-response disclosure proof'),metric('Live provider',view.analysis_mode==='LIVE_PROVIDER'?'Recorded live call':view.analysis_mode==='LIVE_UNVERIFIED'?'Live attempt unverified':view.analysis_mode==='OFFLINE_FIXTURE'?'Offline fixture':'Not tested','Full live-model acceptance remains NOT TESTED',view.analysis_mode==='LIVE_PROVIDER'?'observed':'unknown'));main.append(cards);
@@ -363,7 +385,7 @@ function render(){
     const grid=el('div','grid'),a=panel('Analysis chamber'),b=panel('Independent response authority');a.append(pill(view.analysis.status,['offline','unavailable','analysis_unavailable'].includes(view.analysis.status)?'unknown':'observed'),el('p','narrative',view.analysis.narrative),note(view.analysis.uncertainty||'Analysis is unverified.'));const facts=el('div','facts');for(const id of view.analysis.evidence_ids||[])facts.append(evidenceLink(id));a.append(facts,el('small','',(view.analysis_mode==='LIVE_PROVIDER'?'Recorded live provider call; full live-model acceptance remains NOT TESTED. ':view.analysis_mode==='LIVE_UNVERIFIED'?'Live provider attempt unverified; no recommendation accepted. ':view.analysis_mode==='OFFLINE_FIXTURE'?'Recorded offline fixture; no live model call. ':'Live provider acceptance: NOT TESTED. ')+'Analysis text is never an authorization grant.'));
     for(const rec of view.analysis.recommendations||[]){a.append(el('p','',`Untrusted recommendation: ${rec.action}`),evidenceLink(rec.evidence_id));}
     if(view.radar)b.append(radarPanel());
-    b.append(note('A local verified stop is AGENT_INSTANCE_TERMINATED. Remote access revocation is INTRUSION_NEUTRALIZED; it does not kill the remote process.'),actionList());grid.append(a,b);main.append(grid);
+    b.append(note(view?.adapter?'An owned workload stop is WORKLOAD_INSTANCE_STOPPED. It proves authorized suspension within the recorded scope.':'A local verified stop is AGENT_INSTANCE_TERMINATED. Remote access revocation is INTRUSION_NEUTRALIZED; it does not kill the remote process.'),actionList());grid.append(a,b);main.append(grid);
   }else if(active==='simulation'){
     const p=panel('Bounded scenario runner'),runner=view.scenario_runner;
     p.append(pill(runner.state,'unknown'),el('p','',runner.reason));

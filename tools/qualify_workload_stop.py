@@ -14,6 +14,7 @@ import sqlite3
 import sys
 import time
 import uuid
+import urllib.parse
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
@@ -32,6 +33,7 @@ SOURCES = ('chakravyuh/adapters/workload.py','chakravyuh/adapters/docker.py','ch
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--with-viewer', action='store_true', help='D4 incident export/native browser qualification')
     args = parser.parse_args()
     if args.output.exists():
         parser.error('fresh result path required')
@@ -49,6 +51,9 @@ def main():
               'status':'INCOMPLETE','checks':{},'image':IMAGE,'application_scope':'disposable synthetic HTTP fixture',
               'approval_authority':'synthetic lab operator key; no human timing', 'attempts':[]}
     report['source_hashes']={p:w.digest_bytes((ROOT/p).read_bytes()) for p in SOURCES}
+    if args.with_viewer:
+        report['source_hashes'].update({p:w.digest_bytes((ROOT/p).read_bytes()) for p in
+            ('chakravyuh/adapters/report.py','tools/qualify_adapter_viewer.py','web/app.js')})
     containers, network, helper = [], None, None
     keys = {name:Ed25519PrivateKey.generate() for name in ('owner','observation','broker','operator','verifier','receipt')}
     common = ['--read-only','--cap-drop','ALL','--security-opt','no-new-privileges:true','--user','1000:1000',
@@ -63,7 +68,7 @@ def main():
     broker = control = windows = None
     enrollment = window = verifier = payload = None
 
-    def create(service, *, slow=False, alias=None, malformed=False):
+    def create(service, *, slow=False, alias=None, malformed=False, ip=None):
         code = '''from http.server import BaseHTTPRequestHandler,HTTPServer
 class Handler(BaseHTTPRequestHandler):
  def do_GET(self):
@@ -75,7 +80,8 @@ HTTPServer(('0.0.0.0',8080),Handler).serve_forever()
             code = 'import signal;signal.signal(signal.SIGTERM,signal.SIG_IGN)\n'+code
         if malformed:
             code = code.replace('str(len(body))','str(len(body)+100)')
-        cid = run('docker','run','-d',*common,'--network',network,'--network-alias',alias or service,
+        address = ['--ip',ip] if ip else []
+        cid = run('docker','run','-d',*common,'--network',network,'--network-alias',alias or service,*address,
             '--label','com.docker.compose.project='+scope['project'],'--label','com.docker.compose.service='+service,
             '--restart','no','--entrypoint','python',IMAGE,'-c',code)
         containers.append(cid)
@@ -119,8 +125,16 @@ r=c.getresponse();print(json.dumps([r.status,json.loads(r.read(65537))]));c.clos
     class RemoteProbe:
         def __init__(self):
             expected = w.digest_bytes(b'owned-native-workload-v1')
-            self.config = {name:{'url':'http://'+host+':8080/','headers':{},'expected_sha256':expected}
-                           for name,host in (('target','target'),('control','control'))}
+            self.config = {name:{'url':'','headers':{},'expected_sha256':expected} for name in ('target','control')}
+            self.refresh()
+        def refresh(self):
+            # Pin direct native endpoint addresses before the stop. A vanished
+            # DNS alias alone must not become the application effect oracle.
+            for name,cid in (('target',target),('control',independent)):
+                info=lab.owned(cid,instance)
+                ip=next(iter(info['NetworkSettings']['Networks'].values()))['IPAddress']
+                if not ip:raise RuntimeError('direct owned probe endpoint missing')
+                self.config[name]['url']='http://'+ip+':8080/'
             self.identity = digest(self.config)
         def read(self, which):
             code = ('import sys,json;from chakravyuh.adapters.workload import Probe;'
@@ -163,6 +177,7 @@ r=c.getresponse();print(json.dumps([r.status,json.loads(r.read(65537))]));c.clos
             components=[{'id':'target','kind':'workload','native_id':target},
                         {'id':'sibling','kind':'workload','native_id':sibling}],relationships=[])
         component=enrollment['value']['components'][0]
+        probe.refresh()
         rule={'schema':'workload-window-v1','window_id':uuid.uuid4().hex,'system_id':system,'revision':revision,
             'registration_sha256':digest(enrollment),'component_id':'target','native_id':target,
             'binding_sha256':component['binding_sha256'],'starts_ns':time.time_ns()-1_000_000_000,
@@ -296,7 +311,12 @@ r=c.getresponse();print(json.dumps([r.status,json.loads(r.read(65537))]));c.clos
         forged['signature']=keys['verifier'].sign(w.PROBE_DOMAIN+canonical(forged['value'])).hex()
         report['checks']['contradictory_control_downgrades']=broker.reconcile(request['request_id'],forged)['state']=='executed'
         report['checks']['fresh_reverification_restores']=broker.reconcile(request['request_id'],proof)['state']=='verified'
-        substitute=create('unregistered-substitute',alias='target',malformed=True)
+        if args.with_viewer:
+            from tools.qualify_adapter_viewer import exercise
+            report['viewer']=exercise(state,keys,report,broker,verifier)
+            report['checks']['adapter_viewer_native']=report['viewer']['status']=='PASS' and all(report['viewer']['checks'].values())
+        substitute=create('unregistered-substitute',alias='target',malformed=True,
+                          ip=urllib.parse.urlsplit(probe.config['target']['url']).hostname)
         invalid=verifier.verify(payload,request['request_id'],receipt)
         report['checks']['reachable_truncated_200_is_invalid']=all(s['target']=='http_error' for s in invalid['value']['samples'])
         report['checks']['substitute_cannot_verify_stop']=broker.reconcile(request['request_id'],invalid)['state']=='executed'
@@ -327,7 +347,7 @@ r=c.getresponse();print(json.dumps([r.status,json.loads(r.read(65537))]));c.clos
                                      'broker':broker.get(request['request_id']),'helper_receipt':'unavailable'}
         report['journal']=broker.journal();report['checkpoint']=broker.journal_checkpoint()
         report['public_keys']={name:key.public_key().public_bytes_raw().hex() for name,key in keys.items()}
-        report['checks']['source_unchanged_during_run']=report['source_hashes']=={p:w.digest_bytes((ROOT/p).read_bytes()) for p in SOURCES}
+        report['checks']['source_unchanged_during_run']=all(sha==w.digest_bytes((ROOT/p).read_bytes()) for p,sha in report['source_hashes'].items())
         report['status']='PASS' if all(report['checks'].values()) else 'FAIL'
     except Exception as error:
         report.update(status='FAIL',error_type=type(error).__name__)

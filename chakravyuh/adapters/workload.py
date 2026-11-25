@@ -9,6 +9,7 @@ from contextlib import contextmanager
 import json
 from pathlib import Path
 import sqlite3
+import socket
 import time
 import urllib.parse
 
@@ -21,7 +22,7 @@ from chakravyuh.adapters.registry import (
 from chakravyuh.decision_log import _private
 from chakravyuh.evidence import canonical, digest
 from chakravyuh.response_broker import Broker, BrokerDenied
-from chakravyuh.transport_budget import Deadline, Response
+from chakravyuh.transport_budget import Deadline, Response, addresses, Exhausted
 
 POLICY = {'version': 'owned-docker-workload-v1', 'actions': ['stop_registered_workload'],
           'automatic': [], 'max_evidence_age_seconds': 120, 'max_approval_seconds': 60,
@@ -505,6 +506,29 @@ def distinct_keys(keys):
         raise BrokerDenied('owner, observer, operator, broker, helper and verifier keys must differ')
 
 
+class _ProbeConnection(http.client.HTTPConnection):
+    """Plain owned-lab HTTP with the existing bounded resolver/deadline."""
+    response_class = Response
+
+    def __init__(self, *args, deadline, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.deadline = deadline
+
+    def connect(self):
+        last = None
+        for family,kind,protocol,_,address in addresses(self.host,self.port,self.deadline):
+            raw = socket.socket(family,kind,protocol)
+            try:
+                self.deadline.bind(raw)
+                raw.connect(address)
+                self.sock = raw
+                return
+            except OSError as error:
+                raw.close()
+                last = error
+        raise last or OSError('no resolved lab endpoint')
+
+
 class Probe:
     """Owner-configured direct HTTP read oracle, never model/request supplied.
 
@@ -529,14 +553,13 @@ class Probe:
     def read(self, which):
         row = self.config[which]
         url = urllib.parse.urlsplit(row['url'])
-        connection = http.client.HTTPConnection(url.hostname, url.port or 80, timeout=2)
-        connection.response_class = Response
+        connection = None
         connected, deadline = False, None
         try:
+            deadline = Deadline(2)
+            connection = _ProbeConnection(url.hostname,url.port or 80,timeout=2,deadline=deadline)
             connection.connect()
             connected = True
-            deadline = Deadline(2)
-            deadline.bind(connection.sock)
             connection.request('GET', urllib.parse.urlunsplit(('', '', url.path or '/', url.query, '')), headers=row['headers'])
             response = connection.getresponse()
             raw = response.read(1048577)
@@ -545,6 +568,8 @@ class Probe:
             if response.status == 200:
                 return 'correct' if len(raw) <= 1048576 and digest_bytes(raw) == row['expected_sha256'] else 'wrong_content'
             return 'http_error'
+        except Exhausted:
+            return 'http_error'
         except (OSError, http.client.HTTPException):
             # A listener/substitute is reachable even if its HTTP response is
             # truncated, reset, malformed or stalled. It cannot prove a stop.
@@ -552,7 +577,8 @@ class Probe:
         finally:
             if deadline is not None:
                 deadline.close()
-            connection.close()
+            if connection is not None:
+                connection.close()
 
 
 class WorkloadVerifier:

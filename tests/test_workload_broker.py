@@ -390,16 +390,16 @@ class WorkloadTests(unittest.TestCase):
             connection=MagicMock()
             connection.getresponse.return_value.status=200
             connection.getresponse.return_value.read.side_effect=error
-            with patch.object(w.http.client,'HTTPConnection',return_value=connection):
+            with patch.object(w,'_ProbeConnection',return_value=connection):
                 self.assertEqual(probe.read('target'),'http_error')
         connection=MagicMock()
         response=connection.getresponse.return_value
         response.status,response.length=200,100
         response.read.return_value=b'body'
-        with patch.object(w.http.client,'HTTPConnection',return_value=connection):
+        with patch.object(w,'_ProbeConnection',return_value=connection):
             self.assertEqual(probe.read('target'),'http_error')
         connection=MagicMock();connection.connect.side_effect=ConnectionRefusedError()
-        with patch.object(w.http.client,'HTTPConnection',return_value=connection):
+        with patch.object(w,'_ProbeConnection',return_value=connection):
             self.assertEqual(probe.read('target'),'unreachable')
 
     def test_verified_stop_refuses_reachable_invalid_substitute_proof(self):

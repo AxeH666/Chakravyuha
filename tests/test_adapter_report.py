@@ -1,0 +1,118 @@
+"""Adapter export, authority, incomplete evidence and viewer contract tests."""
+
+import copy
+import json
+import time
+import unittest
+
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+from chakravyuh.adapters import report as r, workload as w
+from chakravyuh.evidence import canonical,digest
+from chakravyuh.incident_report import ReportDenied,verify
+from tests import test_workload_broker as fixtures
+
+
+class AdapterReportTests(unittest.TestCase):
+    enroll=fixtures.WorkloadTests.enroll
+    observer=fixtures.WorkloadTests.observer
+    open_controller=fixtures.WorkloadTests.open_controller
+    open_broker=fixtures.WorkloadTests.open_broker
+    approve=fixtures.WorkloadTests.approve
+
+    def setUp(self):
+        fixtures.WorkloadTests.setUp(self)
+        self.capture=r.Capture(self.root/'capture.sqlite',Ed25519PrivateKey.generate())
+        self.report_key=Ed25519PrivateKey.generate()
+        keys={'owner':self.owner.public_key(),'observation':self.producer.public_key(),
+              'operator':self.operator.public_key(),'broker':self.broker_key.public_key(),
+              'verifier':self.verifier_key.public_key(),'receipt':self.receipt_key.public_key()}
+        self.report=r.AdapterReport(incident_id='f'*32,keys=keys,registrations=[self.envelope],
+            observation_loader=self.log.entries,broker_loader=self.broker.journal,
+            broker_checkpoint=self.broker.journal_checkpoint,capture=self.capture,report_key=self.report_key)
+        for kind,value in (('registration',self.envelope),('window',self.window),('intent',self.payload),
+                           ('preflight',self.broker._envelope(self.payload['preflight_id']))):
+            self.capture.record(kind,value)
+        self.actions=r.WorkloadActions(self.broker,self.verifier,self.capture)
+
+    def authorized(self):
+        request=self.broker.propose(self.payload)
+        approval=w.sign({'request_id':request['request_id'],'policy':w.POLICY_ID,
+            'expires_ns':time.time_ns()+55_000_000_000},self.operator,w.APPROVAL_DOMAIN)
+        self.actions.approve(request['request_id'],approval)
+        self.actions.execute(request['request_id'])
+        return request
+
+    def test_empty_runtime_export_keeps_unseen_coverage_unknown(self):
+        report=self.report()
+        result=verify(report,self.report_key.public_key(),self.report.sources,self.report.last_tails)
+        self.assertEqual(result['coverage']['runtime'],'OBSERVED')
+        self.assertTrue(all(v=='UNKNOWN' for k,v in result['coverage'].items() if k!='runtime'))
+        self.assertEqual(result['exposure']['status'],'UNKNOWN')
+
+    def test_complete_signed_proof_reconstructs_and_exports_verified_stop(self):
+        request=self.authorized()
+        self.assertEqual(self.actions.reconcile(request['request_id'])['state'],'verified')
+        report=self.report()
+        result=verify(report,self.report_key.public_key(),self.report.sources,self.report.last_tails)
+        self.assertEqual(result['integrity'],'VERIFIED')
+        proofs=self.report.reconstructed(report['value']['artifacts']['adapter_capture']['entries'])
+        self.assertIn(self.broker.get(request['request_id'])['result']['verification_sha256'],proofs)
+        self.assertNotIn('private-marker',json.dumps(report))
+        self.assertNotIn('AGENT_INSTANCE_TERMINATED',json.dumps(report))
+
+    def test_report_cannot_promote_broker_claim_without_full_proof_sources(self):
+        request=self.authorized()
+        self.actions.reconcile(request['request_id'])
+        partial=r.Capture(self.root/'partial.sqlite',Ed25519PrivateKey.generate())
+        self.report.capture=partial
+        self.report.sources['adapter_capture']=r.Source(partial.key.public_key(),r.DOMAIN,'runtime',self.report._captured)
+        with self.assertRaises(ReportDenied):self.report()
+
+    def test_offline_reader_has_only_public_keys_and_verifies_all_proof(self):
+        request=self.authorized();self.actions.reconcile(request['request_id'])
+        report=self.report()
+        reader=r.AdapterVerifier(incident_id=self.report.id,keys=self.report.keys,
+            registrations=[self.envelope],capture_public=self.capture.key.public_key(),report_public=self.report_key.public_key())
+        self.assertEqual(reader.verify_download(report,self.report.last_tails)['integrity'],'VERIFIED')
+        self.assertFalse(hasattr(reader,'capture'))
+        self.assertFalse(hasattr(reader,'broker_loader'))
+        self.assertFalse(hasattr(reader,'report_key'))
+
+    def test_wrong_key_and_truncated_export_refused_with_pinned_tails(self):
+        report=self.report();tails=copy.deepcopy(self.report.last_tails)
+        report['value']['artifacts']['adapter_capture']['entries'].pop()
+        report['signature']=self.report_key.sign(__import__('chakravyuh.incident_report',fromlist=['DOMAIN']).DOMAIN+canonical(report['value'])).hex()
+        with self.assertRaises(ReportDenied):verify(report,self.report_key.public_key(),self.report.sources,tails)
+
+    def test_partial_unsealed_capture_stays_partial(self):
+        stamp=time.time_ns()
+        self.capture.append({'kind':'verification_sample','recorded_ns':stamp,'proof_sha256':'a'*64,
+            'index':0,'sample':{'recorded_ns':stamp,'target':'unreachable','control':'correct',
+                'native':self.observer().observe('server'),'siblings':[]}})
+        entries=self.capture.entries()
+        self.assertEqual(self.report.reconstructed(entries),{})
+        self.assertEqual(self.report()['value']['exposure']['status'],'UNKNOWN')
+
+    def test_view_stale_state_is_unknown_and_unseen_layers_stay_unknown(self):
+        view=r.AdapterView(self.report,now_ns=lambda:time.time_ns()+121_000_000_000)()
+        self.assertEqual(view['adapter']['current_state'],'unknown')
+        self.assertTrue(all(c['state']=='unknown' for c in view['adapter']['components']))
+        self.assertTrue(all(layer['state']=='unknown' for layer in view['layers'] if layer['number']!=7))
+        self.assertEqual(view['vault']['status'],'UNKNOWN')
+        self.assertFalse(self.engine.stops)
+
+    def test_missing_verifier_downgrades_without_dispatch_retry(self):
+        request=self.authorized()
+        self.assertEqual(self.actions.reconcile(request['request_id'])['state'],'verified')
+        count=len(self.engine.stops)
+        self.verifier.verify=lambda *args:(_ for _ in ()).throw(OSError())
+        self.assertEqual(self.actions.reconcile(request['request_id'])['state'],'executed')
+        self.assertEqual(len(self.engine.stops),count)
+
+    def test_unknown_schema_or_private_fields_block_export(self):
+        self.capture.record('preflight',{'value':{'raw_header':'private-marker'},'signature':'0'*128})
+        with self.assertRaises(ValueError):self.report()
+
+
+if __name__=='__main__':unittest.main()
