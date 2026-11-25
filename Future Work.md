@@ -2818,8 +2818,9 @@ boundary and snapshot coverage are documented in
 **D3 action status — 25 November 2026.** The opt-in profile, owner window,
 restricted helper and independent workload verification are implemented.
 Application action qualification remains **NOT TESTED** until D5/D6. Affected:
-ADP-02/03/06/07/10/15/16, D3–D6. Prerequisites: frozen native D3 proof and
-independent review, D4 report/view, exact-app grants and retained cohorts.
+ADP-02/03/06/07/10/15/16, D3–D6. Prerequisites: corrected final-head D3 review, D4 report/view, exact-app grants
+and retained cohorts. Corrected native D3 qualification passed 34 checks, with
+all earlier attempts retained.
 Unknown dispatch reservation release and automated restart remain **DEFERRED**.
 The current safe procedure is owner reconciliation and a new container ID.
 Any future release mechanism needs authenticated evidence and race qualification.

@@ -3818,42 +3818,35 @@ packages, one component per PR. D3 follows D2 merge and branch cleanup.
 
 ## Adapter D3 — opt-in workload policy — 25 November 2026
 
-D2 merged in PR #128 at `413e44b`, after separate final-head review PASS and
-1,114/1,114 regression tests. Branch cleanup completed before D3.
+D2 merged in PR #128 at `413e44b`, after independent PASS and 1,114/1,114
+regression tests. Branch cleanup completed before D3. D3 adds a finite workload
+profile, separately signed owner windows/operator approvals/dispatch tickets,
+and independent native/application verification. The default v3 policy,
+historical signatures, session revocation, handle fencing and outcome contracts
+retain their meaning. The helper stop route is explicitly enabled and accepts
+the broker role only. Unknown claims survive restart and are never retried.
 
-D3 adds a finite workload broker profile, separately signed owner windows,
-operator approvals, one-use dispatch tickets and independent native/application
-verification. v3 remains default and preserves its historical outcome and
-authority contracts. The helper gains a disabled-by-default fixed-ID stop route.
-Only the registered broker role can use it. Claims survive uncertain dispatch
-and helper restarts. Workload stops never assert credential revocation or
-intrusion detection. [Component record](docs/adapters/WORKLOAD_STOP.md)
+D3 corrected source `75b3276` passed **34 native checks** on disposable owned
+HTTP containers. Seven registration revisions, six signed windows/approvals,
+the three-sample proof and 42-entry broker journal/checkpoint verified. A real
+claim-store delay crossed approval expiry: the claim remained consumed and the
+target stayed running. A reachable substitute with a truncated HTTP 200 could
+not verify a stop. Helper interruption without a completed receipt remained
+unknown even when the container exited. All windows and registration were
+retired before exact fixture cleanup. No containers/networks remained.
 
-The first development native run passed 29 checks, with source edits during
-the diagnostic retained explicitly. Final frozen qualification and review
-follow before merge. Twenty remains intact without an action grant. The
-23 new workload tests and 31 existing adapter/broker tests pass. D4–D6 remain
-separate components. No paid provider calls or locked acceptance credit.
+The final focused suite passed **59/59**. The prior default observation-only
+helper regression passed **25/25** on all seven Twenty assets. Twenty remains
+intact without an action grant. The measured execution interval was
+3,963.688 ms including isolated client overhead. This is a single
+characterization sample, not a performance acceptance cohort.
 
+Separate reviewer `/root/d3_review` blocked prior head `7bfd0b0` on duplicate
+state clobber, post-claim expiry and reachable-invalid HTTP classification,
+despite its 1,137-test and 30-check native passes. All three were corrected and
+have deterministic regressions. Earlier focused failures and both prior native
+runs remain retained. Full final regression and corrected pushed-head review
+are recorded on [PR #129](https://github.com/AxeH666/Chakravyuha/pull/129)
+before merge. D4–D6 remain sequential, with no locked acceptance credit.
 
-D3 frozen candidate `471c08f` passed 30 native checks on disposable containers.
-Six registration revisions, five signed windows/approvals, the verified
-three-sample proof and 36-entry broker journal/checkpoint verified. The default
-observation-only helper also passed all 25 D2 checks on the seven Twenty assets.
-Both native runs verified exact cleanup and left Twenty unchanged. The
-[retained D3 evidence](docs/evidence/adapter-d3-workload-stop.json) indexes the earlier diagnostic and focused failures.
-The native execution characterization was 3,772.712 ms, including isolated
-client dispatch overhead. This single sample is not a performance acceptance
-cohort. Independent final-head review and full regression are recorded on the
-component PR before merge.
-
-
-Independent review of PR #129 at `7bfd0b0` was **BLOCKED** despite the passing
-1,137-test and native cohorts. The reviewer reproduced same-request duplicate
-state clobber, expiry after delayed claim persistence, and malformed reachable
-HTTP responses classified as unreachable. Corrections preserve durable state
-with transactional compare-and-set, recheck time after claim persistence, sign
-the actual dispatch timestamp and classify every established connection with
-an invalid HTTP exchange as reachable-invalid. New deterministic regressions
-cover all three findings. Native storage-delay and truncated-response cases
-are added before final-head re-review. All earlier attempts remain retained.
+[Component record](docs/adapters/WORKLOAD_STOP.md) · [Retained proof](docs/evidence/adapter-d3-workload-stop.json)

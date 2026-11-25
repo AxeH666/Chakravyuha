@@ -168,24 +168,29 @@ independent D3 review. Native fixture success alone supplies no portable Linux,
 production, intrusion-detection or locked V1 acceptance claim.
 
 
-D3 frozen candidate `471c08f` passed 30 native checks on disposable containers.
-Six registration revisions, five signed windows/approvals, the verified
-three-sample proof and 36-entry broker journal/checkpoint verified. The default
-observation-only helper also passed all 25 D2 checks on the seven Twenty assets.
-Both native runs verified exact cleanup and left Twenty unchanged. The
-[retained D3 evidence](../evidence/adapter-d3-workload-stop.json) indexes the earlier diagnostic and focused failures.
-The native execution characterization was 3,772.712 ms, including isolated
-client dispatch overhead. This single sample is not a performance acceptance
-cohort. Independent final-head review and full regression are recorded on the
-component PR before merge.
+## Corrected native qualification — 25 November 2026
 
+D3 corrected source `75b3276` passed **34 native checks** on disposable owned
+HTTP containers. Seven registration revisions, six signed windows/approvals,
+the three-sample proof and 42-entry broker journal/checkpoint verified. A real
+claim-store delay crossed approval expiry: the claim remained consumed and the
+target stayed running. A reachable substitute with a truncated HTTP 200 could
+not verify a stop. Helper interruption without a completed receipt remained
+unknown even when the container exited. All windows and registration were
+retired before exact fixture cleanup. No containers/networks remained.
 
-Independent review of PR #129 at `7bfd0b0` was **BLOCKED** despite the passing
-1,137-test and native cohorts. The reviewer reproduced same-request duplicate
-state clobber, expiry after delayed claim persistence, and malformed reachable
-HTTP responses classified as unreachable. Corrections preserve durable state
-with transactional compare-and-set, recheck time after claim persistence, sign
-the actual dispatch timestamp and classify every established connection with
-an invalid HTTP exchange as reachable-invalid. New deterministic regressions
-cover all three findings. Native storage-delay and truncated-response cases
-are added before final-head re-review. All earlier attempts remain retained.
+The final focused suite passed **59/59**. The prior default observation-only
+helper regression passed **25/25** on all seven Twenty assets. Twenty remains
+intact without an action grant. The measured execution interval was
+3,963.688 ms including isolated client overhead. This is a single
+characterization sample, not a performance acceptance cohort.
+
+Separate reviewer `/root/d3_review` blocked prior head `7bfd0b0` on duplicate
+state clobber, post-claim expiry and reachable-invalid HTTP classification,
+despite its 1,137-test and 30-check native passes. All three were corrected and
+have deterministic regressions. Earlier focused failures and both prior native
+runs remain retained. Full final regression and corrected pushed-head review
+are recorded on [PR #129](https://github.com/AxeH666/Chakravyuha/pull/129)
+before merge. D4–D6 remain sequential, with no locked acceptance credit.
+
+[Signed evidence and full attempt index](../evidence/adapter-d3-workload-stop.json)

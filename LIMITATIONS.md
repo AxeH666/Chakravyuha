@@ -2888,43 +2888,43 @@ session observation remain in the [D2 evidence](docs/evidence/adapter-d2-observa
 
 ### Adapter D3 action boundary — 25 November 2026
 
-The workload-only policy proves authorized lab suspension, with no intrusion
-detection, application-user attribution or credential revocation claim. D3
-native qualification first targets disposable synthetic HTTP containers, not
-Twenty or Paperless. Application qualification remains D5/D6.
+The workload-only policy proves authorized lab suspension. It supplies no
+intrusion detection, application-user attribution or credential revocation.
+Native D3 qualification uses disposable synthetic HTTP containers. Twenty and
+Paperless action qualification remains D5/D6.
 
-Docker offers no atomic conditional stop for an inspected process generation.
-The lab requires one cooperating lifecycle writer, a shared advisory lock, one
-replica and restart disabled. The helper/daemon/deployer remain trusted.
-Unknown dispatches retain canonical native/window reservations indefinitely.
-They cannot be retried or automatically released. Owner recovery uses a new
-container identity. A killed helper without a completed receipt stays unknown
-even if independent inspection later finds an exited workload.
+Docker provides no atomic generation-conditional stop. One cooperating
+lifecycle writer, the shared advisory lock, one replica and restart disabled
+remain prerequisites. The helper/daemon/deployer are trusted. Unknown native
+claims are retained indefinitely. Owner recovery uses a new container ID.
+A killed helper without a completed receipt stays unknown even if independent
+inspection later finds an exited workload. External custody and standard Linux
+portability retain their existing limitations.
 
-The first native development run passed 29 checks but source changed during
-the run. It is diagnostic only. Initial focused failures (lock contention and
-private-path test setup) are retained locally. Final frozen evidence is
-recorded separately. No mandatory historical gate is relabeled.
+D3 corrected source `75b3276` passed **34 native checks** on disposable owned
+HTTP containers. Seven registration revisions, six signed windows/approvals,
+the three-sample proof and 42-entry broker journal/checkpoint verified. A real
+claim-store delay crossed approval expiry: the claim remained consumed and the
+target stayed running. A reachable substitute with a truncated HTTP 200 could
+not verify a stop. Helper interruption without a completed receipt remained
+unknown even when the container exited. All windows and registration were
+retired before exact fixture cleanup. No containers/networks remained.
 
+The final focused suite passed **59/59**. The prior default observation-only
+helper regression passed **25/25** on all seven Twenty assets. Twenty remains
+intact without an action grant. The measured execution interval was
+3,963.688 ms including isolated client overhead. This is a single
+characterization sample, not a performance acceptance cohort.
 
-D3 frozen candidate `471c08f` passed 30 native checks on disposable containers.
-Six registration revisions, five signed windows/approvals, the verified
-three-sample proof and 36-entry broker journal/checkpoint verified. The default
-observation-only helper also passed all 25 D2 checks on the seven Twenty assets.
-Both native runs verified exact cleanup and left Twenty unchanged. The
-[retained D3 evidence](docs/evidence/adapter-d3-workload-stop.json) indexes the earlier diagnostic and focused failures.
-The native execution characterization was 3,772.712 ms, including isolated
-client dispatch overhead. This single sample is not a performance acceptance
-cohort. Independent final-head review and full regression are recorded on the
-component PR before merge.
+Separate reviewer `/root/d3_review` blocked prior head `7bfd0b0` on duplicate
+state clobber, post-claim expiry and reachable-invalid HTTP classification,
+despite its 1,137-test and 30-check native passes. All three were corrected and
+have deterministic regressions. Earlier focused failures and both prior native
+runs remain retained. Full final regression and corrected pushed-head review
+are recorded on [PR #129](https://github.com/AxeH666/Chakravyuha/pull/129)
+before merge. D4–D6 remain sequential, with no locked acceptance credit.
 
-
-Independent review of PR #129 at `7bfd0b0` was **BLOCKED** despite the passing
-1,137-test and native cohorts. The reviewer reproduced same-request duplicate
-state clobber, expiry after delayed claim persistence, and malformed reachable
-HTTP responses classified as unreachable. Corrections preserve durable state
-with transactional compare-and-set, recheck time after claim persistence, sign
-the actual dispatch timestamp and classify every established connection with
-an invalid HTTP exchange as reachable-invalid. New deterministic regressions
-cover all three findings. Native storage-delay and truncated-response cases
-are added before final-head re-review. All earlier attempts remain retained.
+Initial focused failures (lock-contention error type and test storage path)
+remain indexed. The 29-check first native run had source edits during the run
+and is diagnostic only. Its PASS does not establish frozen qualification.
+[All native attempts and corrected proof](docs/evidence/adapter-d3-workload-stop.json)
