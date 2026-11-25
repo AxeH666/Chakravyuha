@@ -35,3 +35,29 @@ class PaperlessInputTests(unittest.TestCase):
     def test_missing_seed_cannot_claim_a_read(self):
         self.profile['document_id']=None;app=self.load()
         with self.assertRaisesRegex(ValueError,'seed'):app.read()
+
+
+class FailedWorkflowRetentionTests(unittest.TestCase):
+    def test_partial_prefix_survives_failure_before_baseline(self):
+        import contextlib
+        import io
+        from unittest.mock import patch
+        from tools import qualify_paperless_adapter as driver
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory);(root/'.local').mkdir(mode=0o700);(root/'.local/adapter-d6').mkdir(mode=0o700)
+            (root/'docs/evidence').mkdir(parents=True)
+            hashes={'synthetic-source':'a'*64}
+            (root/'docs/evidence/adapter-d5-twenty-qualification.json').write_text(json.dumps({'core_hashes':hashes,'tool_hashes':hashes}))
+            output=root/'result.json'
+            class FailedApplication:
+                def __init__(self,*args):self.last_workflows=[]
+                def workflows(self,count):
+                    self.last_workflows.append({'index':0,'status':'INCOMPLETE','steps':[{'operation':'upload','status':200}]})
+                    raise RuntimeError('synthetic failure before task completion')
+            argv=['qualify_paperless_adapter','qualify','--deployment',str(root/'owner'),'--output',str(output)]
+            with patch.object(driver,'ROOT',root),patch('chakravyuh.runtime.ROOT',root),patch.object(driver,'Paperless',FailedApplication),patch.object(driver,'fingerprints',return_value=hashes),patch.object(driver.lab,'run',return_value='a'*40),patch('sys.argv',argv),contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(driver.main(),1)
+            result=json.loads(output.read_text())
+            self.assertEqual(result['status'],'FAIL')
+            self.assertEqual(result['partial_workflows'][0]['steps'][0]['status'],200)
+            self.assertEqual(result['partial_workflows'][0]['status'],'INCOMPLETE')

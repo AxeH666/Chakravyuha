@@ -210,7 +210,8 @@ def deploy(directory,pins):
     scope={'io.chakravyuh.owner':'adapter-d6','io.chakravyuh.instance':instance}
     record={'status':'INCOMPLETE','project':project,'deployment_id':instance,'release':'v3.5.1','source':SOURCE,'port':port,'pins':pins,'upstream_sha256':{}}
     ledger=AttemptLedger('adapter-D6-owner-deployment',source_revision=lab.run('git','rev-parse','HEAD'),
-        source_dirty=bool(lab.run('git','status','--porcelain')),command='stock Paperless deployment',directory=directory/'private'/'attempts')
+        source_dirty=bool(lab.run('git','status','--porcelain')),command='stock Paperless deployment',
+        directory=Path(__file__).resolve().parents[1]/'.local'/'adapter-d6'/'deployment-attempts')
     record['attempt_id']=ledger.attempt_id;record['tool_sha256']=hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
     try:
         for remote,local in (('docker-compose.postgres.yml','compose.yml'),('docker-compose.env','docker-compose.env'),('.env','upstream.env')):
