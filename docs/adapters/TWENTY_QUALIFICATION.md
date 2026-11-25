@@ -150,4 +150,4 @@ the embedded incident export retains the original role signatures. Independent
 custody, standard Linux, larger application cohorts and person-signed approval
 remain open. This scoped PASS neither replaces the historical performance
 failures nor qualifies the seven defensive layers on Twenty. Final pushed-head
-review, merge status and branch cleanup are recorded on the D5 PR.
+review, merge status and branch cleanup are recorded on [PR #131](https://github.com/AxeH666/Chakravyuha/pull/131).

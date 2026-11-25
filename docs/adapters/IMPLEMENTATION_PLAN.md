@@ -195,7 +195,7 @@ freezes a proportionate three-trial native application exercise and the full
 three matched 120-slot performance pairs per arm. Larger proposed repetition
 cohorts and person-signed approval remain NOT TESTED; no locked v1.0 target or
 failure is removed. D5 adds owner qualification tooling, with no production
-adapter/core or Twenty source changes. The subsequent frozen cohort passed; final-head review and merge are recorded on the D5 PR.
+adapter/core or Twenty source changes. The subsequent frozen cohort passed; final-head review and merge are recorded on [PR #131](https://github.com/AxeH666/Chakravyuha/pull/131).
 
 
 ## D5 native and matched performance result
@@ -216,7 +216,7 @@ harness hashes stayed unchanged throughout qualification. D5 modifies owner
 tooling and documentation, with no production core or Twenty source changes.
 Resource and response timings are characterization; larger proposed cohorts,
 person-signed approval, standard Linux and independent custody remain open.
-Final pushed-head independent review/merge is recorded on the D5 PR. D6 starts
+Final pushed-head independent review/merge is recorded on [PR #131](https://github.com/AxeH666/Chakravyuha/pull/131). D6 starts
 only after that merge and branch cleanup.
 
 [Result/runbook](TWENTY_QUALIFICATION.md) · [Public evidence](../evidence/adapter-d5-twenty-qualification.json)
@@ -265,7 +265,7 @@ owner test preparation without app or production core changes. Full regression
 passed 1,170/1,170 before that fixture correction; all production/shared files
 are unchanged, and ten focused tests plus actual stock-parser/business proof
 passed afterward. Final pushed-head independent review and merge are recorded
-on the D6 PR.
+on [PR #132](https://github.com/AxeH666/Chakravyuha/pull/132).
 
 This completes the six implementation packages at the documented MVP scope.
 The original larger A–F app cohorts, person-signed approval, OS signer-domain

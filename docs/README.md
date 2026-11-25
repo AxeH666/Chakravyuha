@@ -259,4 +259,4 @@ LP-07 qualification remains pending.
 
 - [Twenty application qualification](adapters/TWENTY_QUALIFICATION.md): D5 native cohort, retained diagnostic failures, signed export, owner recovery and matched performance results. Final review/merge is recorded on its PR.
 
-- [Paperless reuse qualification](adapters/PAPERLESS_REUSE.md): D6 independent deployment, actual document processing, unattached baseline, unchanged D5 build, paired results, retained failures and two-app effort/capability report. Final review/merge is recorded on its PR.
+- [Paperless reuse qualification](adapters/PAPERLESS_REUSE.md): D6 independent deployment, actual document processing, unattached baseline, unchanged D5 build, paired results, retained failures and two-app effort/capability report. Final review/merge is recorded on [PR #132](https://github.com/AxeH666/Chakravyuha/pull/132).

@@ -190,6 +190,6 @@ cohorts on the same production/shared build. This does not upgrade historical
 standard-Linux status, and does not establish genuine intrusion detection.
 Larger proposed A–F app cohorts and additional metric thresholds remain open.
 Final scan totals, known-secret scan and exact-head independent review are
-recorded on the D6 PR and in the implementation ledger.
+recorded on [PR #132](https://github.com/AxeH666/Chakravyuha/pull/132) and in the implementation ledger.
 
 [Two-app scope/evidence](adapters/PAPERLESS_REUSE.md) · [Current architecture](adapters/ARCHITECTURE.md)

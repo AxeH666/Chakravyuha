@@ -3906,7 +3906,7 @@ without another transport attempt. Both matched performance arms passed
 the historical export, all grants retired and no disposable fixture remained.
 No production core or Twenty source changed. Prior diagnostic failures retain
 their verdicts; larger/person-signed/standard-Linux/custody qualification stays
-open. Final pushed-head review/merge/cleanup is recorded on the D5 PR before
+open. Final pushed-head review/merge/cleanup is recorded on [PR #131](https://github.com/AxeH666/Chakravyuha/pull/131) before
 D6. [Public evidence](docs/evidence/adapter-d5-twenty-qualification.json)
 
 
@@ -3950,7 +3950,7 @@ The [two-app report](docs/adapters/PAPERLESS_REUSE.md) separates upstream
 provisioning, fixture engineering and helper integration effort; hands-on time
 is UNKNOWN, not inferred from a seven-second helper bootstrap. It records
 application capabilities and blind spots. Final exact-head independent review,
-merge and branch cleanup are recorded on the D6 PR. Six implementation packages
+merge and branch cleanup are recorded on [PR #132](https://github.com/AxeH666/Chakravyuha/pull/132). Six implementation packages
 are delivered at this scoped MVP level; the larger proposed A–F app cohorts,
 person-signed/OS-domain/standard-Linux/custody/additional-budget qualification
 and full locked acceptance remain open. The next functional objective is a

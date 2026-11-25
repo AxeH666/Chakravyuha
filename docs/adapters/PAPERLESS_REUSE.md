@@ -289,7 +289,7 @@ The exact production/shared hashes are published side by side in both artifacts.
 | Kubernetes, multi-agent AI, network, CCTV | Retained interface/roadmap direction; no new family implementation or qualification |
 
 This establishes the **scoped two-app Docker reuse MVP**, subject to final-head
-review recorded on the D6 PR. The original larger A–F application cohorts,
+review recorded on [PR #132](https://github.com/AxeH666/Chakravyuha/pull/132). The original larger A–F application cohorts,
 person-signed approval, separate signer OS domains, standard Linux, independent
 custody and additional metric thresholds remain open. Full planned qualification
 and locked product acceptance are incomplete. The next functional objective is

@@ -194,6 +194,7 @@ intrusion detection/response is the next functional objective; native app
 credentials and the seven layers are not integrated by enrollment. Larger
 qualification cohorts and full product acceptance remain open. Kubernetes,
 multi-agent AI, network and CCTV retain their interface/roadmap scope.
+Final D6 review/merge is recorded on [PR #132](https://github.com/AxeH666/Chakravyuha/pull/132).
 The [UI/UX brief](CHAKRAVYUH_UI_UX_REQUIREMENTS.md) records approved reference
 direction and requires visual concept selection before implementation.
 
