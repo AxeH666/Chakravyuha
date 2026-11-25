@@ -2905,3 +2905,15 @@ The first native development run passed 29 checks but source changed during
 the run. It is diagnostic only. Initial focused failures (lock contention and
 private-path test setup) are retained locally. Final frozen evidence is
 recorded separately. No mandatory historical gate is relabeled.
+
+
+D3 frozen candidate `471c08f` passed 30 native checks on disposable containers.
+Six registration revisions, five signed windows/approvals, the verified
+three-sample proof and 36-entry broker journal/checkpoint verified. The default
+observation-only helper also passed all 25 D2 checks on the seven Twenty assets.
+Both native runs verified exact cleanup and left Twenty unchanged. The
+[retained D3 evidence](docs/evidence/adapter-d3-workload-stop.json) indexes the earlier diagnostic and focused failures.
+The native execution characterization was 3,772.712 ms, including isolated
+client dispatch overhead. This single sample is not a performance acceptance
+cohort. Independent final-head review and full regression are recorded on the
+component PR before merge.

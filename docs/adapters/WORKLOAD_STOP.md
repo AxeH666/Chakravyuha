@@ -165,3 +165,15 @@ D4 report/view integration, D5 full Twenty qualification and D6 independent
 Paperless reuse remain separate packages. The first application grant follows
 independent D3 review. Native fixture success alone supplies no portable Linux,
 production, intrusion-detection or locked V1 acceptance claim.
+
+
+D3 frozen candidate `471c08f` passed 30 native checks on disposable containers.
+Six registration revisions, five signed windows/approvals, the verified
+three-sample proof and 36-entry broker journal/checkpoint verified. The default
+observation-only helper also passed all 25 D2 checks on the seven Twenty assets.
+Both native runs verified exact cleanup and left Twenty unchanged. The
+[retained D3 evidence](../evidence/adapter-d3-workload-stop.json) indexes the earlier diagnostic and focused failures.
+The native execution characterization was 3,772.712 ms, including isolated
+client dispatch overhead. This single sample is not a performance acceptance
+cohort. Independent final-head review and full regression are recorded on the
+component PR before merge.

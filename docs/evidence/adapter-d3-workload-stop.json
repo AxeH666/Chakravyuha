@@ -1,0 +1,3965 @@
+{
+  "application_scope": "disposable synthetic HTTP fixture",
+  "approval_authority": "synthetic lab operator key; no human timing",
+  "approvals": [
+    {
+      "signature": "87f051b01675b9c7a79b8aca0d7a1879211e067fdd844ea979fd85470368cf3e72c9c08012b8f8a440d1cf44afd7a8a9f746a576927c2727af86f5c1e89a0f0f",
+      "value": {
+        "expires_ns": 1795594461003257670,
+        "policy": "5ad7300635db33ee285cfeb2aa0a89fe2e02503017ecdac131768267d6f4985f",
+        "request_id": "8263a7263779f1693fb6a91fd48b55c6943d4ab8b4c21778c705d7f4d7fa4c37"
+      }
+    },
+    {
+      "signature": "65d059e8c0631b6e5c912970bf5bb494c5830c9504c28a89856b256860ebebe8bd3ac7cff50412b9a22dd1c38f0a59fd8014b882739dee22db69ea8e7f7d2a0c",
+      "value": {
+        "expires_ns": 1795594471493721611,
+        "policy": "5ad7300635db33ee285cfeb2aa0a89fe2e02503017ecdac131768267d6f4985f",
+        "request_id": "3616dedc682f117bb3c29d9a61e85fb25b3b61ce331e9d3c60584da1bbcb3a18"
+      }
+    },
+    {
+      "signature": "5a1bef0fb713768ae2d83fe392fd097d9cc6fc114f21e2195de928960629a9f8c84e010cf24b6001edc03037420af18f4102375d69579eeb473910afddcf0c06",
+      "value": {
+        "expires_ns": 1795594479638982357,
+        "policy": "5ad7300635db33ee285cfeb2aa0a89fe2e02503017ecdac131768267d6f4985f",
+        "request_id": "16cd5a42f149a97b96b100f60a260f9a525e1a441253fb990a2cdc750a4ef2bb"
+      }
+    },
+    {
+      "signature": "821cc462009943134d41cd899ee83db237e2ac5b209e9ebff0f48526826a8775f01c1b457d6c20870d5f880dabef092aa4d125f4f2187a691622dfb9666e7e06",
+      "value": {
+        "expires_ns": 1795594485739967921,
+        "policy": "5ad7300635db33ee285cfeb2aa0a89fe2e02503017ecdac131768267d6f4985f",
+        "request_id": "b16c3a570e67f95eb8a4a70ff6acaf4e4a3efc444632d6932ada67a46b5ec8a7"
+      }
+    },
+    {
+      "signature": "dc4a4fe8de808cfa193963a53f3e179c0ea083a8d52a5c777141e9889e5bda4bbdd395e3a2ea7472e2374d2082c40b367e8db8048fec42d4a52e94f9ab50d708",
+      "value": {
+        "expires_ns": 1795594530677141050,
+        "policy": "5ad7300635db33ee285cfeb2aa0a89fe2e02503017ecdac131768267d6f4985f",
+        "request_id": "b5069ad2978c2f6e66a8373d035d025c8de1bf68ac609651676839405e03f501"
+      }
+    }
+  ],
+  "attempt_id": "28b787afa00b4049ae54c1cdd40cb083",
+  "attempts": [
+    {
+      "reply": {
+        "reason": "role_operation_or_registration_denied",
+        "state": "refused"
+      },
+      "request_id": "8263a7263779f1693fb6a91fd48b55c6943d4ab8b4c21778c705d7f4d7fa4c37",
+      "status": 403
+    },
+    {
+      "reply": {
+        "reason": "role_operation_or_registration_denied",
+        "state": "refused"
+      },
+      "request_id": "3616dedc682f117bb3c29d9a61e85fb25b3b61ce331e9d3c60584da1bbcb3a18",
+      "status": 403
+    },
+    {
+      "reply": {
+        "signature": "8ecd49b38da9ee7b6cb53dc49a0753038344bb221e8c79b62dc803633b6d6a66476a8dc21071cb612e7fe4a83392155d9378f3bf2b9aa8a64103b3081acb8301",
+        "value": {
+          "before_started_at": "2026-11-25T08:13:45.385915362Z",
+          "claimed_ns": 1795594432162137323,
+          "completed_ns": 1795594434511741137,
+          "effect": "stop_api_completed",
+          "native_id": "bcc4e8d2599a0764b0e984e485dacf85371af100555d5933d21bbb17dc4708d9",
+          "payload_sha256": "5a01eece43a8f68d40fb19e3857fef59da51fc4343b0c2efa05fa6c9b57cf9bd",
+          "policy": "5ad7300635db33ee285cfeb2aa0a89fe2e02503017ecdac131768267d6f4985f",
+          "request_id": "b16c3a570e67f95eb8a4a70ff6acaf4e4a3efc444632d6932ada67a46b5ec8a7",
+          "schema": "workload-receipt-v1",
+          "window_sha256": "9441b76b448ac71045878f7b4a9de06dd32aab13392341eb0d6231f5b9ccf029"
+        }
+      },
+      "request_id": "b16c3a570e67f95eb8a4a70ff6acaf4e4a3efc444632d6932ada67a46b5ec8a7",
+      "status": 200
+    }
+  ],
+  "checkpoint": {
+    "signature": "12bb86a779f6aec56dadec0a8af6e68385851b5608c43948ba2a864ff6c92b17cda6d12c4b284bb6a9c49acd7bf605d174538dfe5b00d362beb80eb050c97b00",
+    "value": {
+      "count": 36,
+      "head": "d95f327407cc4ad9c59542dac9d62aa9dc44b68d48dbb1702d639439cca41b89",
+      "policy": "5ad7300635db33ee285cfeb2aa0a89fe2e02503017ecdac131768267d6f4985f",
+      "recorded_ns": 1795594487703972020
+    }
+  },
+  "checks": {
+    "application_failed_control_reachable": true,
+    "broker_cannot_observe": true,
+    "contradictory_control_downgrades": true,
+    "default_observe_only": true,
+    "disabled_stop_refused": true,
+    "explicit_policy": true,
+    "foreign_system_refused": true,
+    "fresh_reverification_restores": true,
+    "independent_control_unchanged": true,
+    "independent_verified_workload_stop": true,
+    "interrupted_helper_claim_retained": true,
+    "legacy_action_refused": true,
+    "lost_reply_stays_unknown": true,
+    "mismatch_no_automatic_approval": true,
+    "no_intrusion_or_revocation_claim": true,
+    "observer_mutation_refused": true,
+    "outsider_mutation_refused": true,
+    "receipt_survives_helper_restart": true,
+    "replica_ambiguity_refused": true,
+    "retired_window_no_dispatch": true,
+    "same_id_restart_refused": true,
+    "sibling_refused": true,
+    "sibling_unchanged": true,
+    "source_unchanged_during_run": true,
+    "target_exited_pid_zero": true,
+    "ticket_replay_no_second_effect": true,
+    "uncertain_dispatch_never_retried": true,
+    "unreceipted_exit_not_promoted": true,
+    "verifier_mutation_refused": true,
+    "wrong_target_refused": true
+  },
+  "cleanup": {
+    "errors": [],
+    "remaining_containers": [],
+    "remaining_networks": []
+  },
+  "image": "chakravyuh-evidence@sha256:265680bc684a1ad4d8607902f134dc734816652d15c077ee47ad9bfef32f7386",
+  "initial_registration": {
+    "signature": "c273c4cef1eae10f70da1657bf620c31b64e8ca312947d3b8048626f0cf27f7d49f0cdcbd88f433c9e821a9ae5c21fb372e1373e389d59a0ab96e16268e5a10a",
+    "value": {
+      "adapter_id": "78c3521a485a4a53866f84e1000ae308",
+      "components": [
+        {
+          "binding": {
+            "cap_add": null,
+            "cap_drop": [
+              "ALL"
+            ],
+            "cpu": 500000000,
+            "id": "61614b61fd6782ac78c1942deb7476e2a737186533d3d4cbb4c81e57b4e1f3dc",
+            "image_id": "sha256:265680bc684a1ad4d8607902f134dc734816652d15c077ee47ad9bfef32f7386",
+            "image_reference": "chakravyuh-evidence@sha256:265680bc684a1ad4d8607902f134dc734816652d15c077ee47ad9bfef32f7386",
+            "memory": 134217728,
+            "mounts": [
+              [
+                "bind",
+                "",
+                "/opt/chakra/chakravyuh",
+                false
+              ],
+              [
+                "bind",
+                "",
+                "/opt/chakra/runtime",
+                false
+              ]
+            ],
+            "network_mode": "2a202bdb92c28952cd12144b54a73dfe96927caf2d3c55f7c40d3f9ca9ce808b",
+            "networks": [
+              "2a202bdb92c28952cd12144b54a73dfe96927caf2d3c55f7c40d3f9ca9ce808b"
+            ],
+            "pids": 32,
+            "privileged": false,
+            "read_only": true,
+            "restart": {
+              "MaximumRetryCount": 0,
+              "Name": "no"
+            },
+            "security_opt": [
+              "no-new-privileges:true"
+            ],
+            "service": "target",
+            "started_at": "2026-11-25T08:12:56.421100103Z",
+            "user": "1000:1000"
+          },
+          "binding_sha256": "55b15ba11ca28e9ed942bd77e38e34bbc36e22b03901dcecd97f3c90ab3f89ff",
+          "id": "target",
+          "kind": "workload",
+          "native_id": "61614b61fd6782ac78c1942deb7476e2a737186533d3d4cbb4c81e57b4e1f3dc"
+        },
+        {
+          "binding": {
+            "cap_add": null,
+            "cap_drop": [
+              "ALL"
+            ],
+            "cpu": 500000000,
+            "id": "7208f0c773e2d071a8dfb3daa78e54582713b94562ee5c3a40b34d3771ea53a3",
+            "image_id": "sha256:265680bc684a1ad4d8607902f134dc734816652d15c077ee47ad9bfef32f7386",
+            "image_reference": "chakravyuh-evidence@sha256:265680bc684a1ad4d8607902f134dc734816652d15c077ee47ad9bfef32f7386",
+            "memory": 134217728,
+            "mounts": [
+              [
+                "bind",
+                "",
+                "/opt/chakra/chakravyuh",
+                false
+              ],
+              [
+                "bind",
+                "",
+                "/opt/chakra/runtime",
+                false
+              ]
+            ],
+            "network_mode": "2a202bdb92c28952cd12144b54a73dfe96927caf2d3c55f7c40d3f9ca9ce808b",
+            "networks": [
+              "2a202bdb92c28952cd12144b54a73dfe96927caf2d3c55f7c40d3f9ca9ce808b"
+            ],
+            "pids": 32,
+            "privileged": false,
+            "read_only": true,
+            "restart": {
+              "MaximumRetryCount": 0,
+              "Name": "no"
+            },
+            "security_opt": [
+              "no-new-privileges:true"
+            ],
+            "service": "sibling",
+            "started_at": "2026-11-25T08:12:56.000376752Z",
+            "user": "1000:1000"
+          },
+          "binding_sha256": "745810c5ee800345ed5fc4b2c11ccdcb67e4211c9105c458c337e44a16ccd958",
+          "id": "sibling",
+          "kind": "workload",
+          "native_id": "7208f0c773e2d071a8dfb3daa78e54582713b94562ee5c3a40b34d3771ea53a3"
+        }
+      ],
+      "engine": {
+        "api": "1.51",
+        "id": "68e014e0-de40-4fca-9f4d-02ebda7777a2",
+        "version": "28.4.0"
+      },
+      "relationships": [],
+      "revision": 1,
+      "schema": "adapter-system-v1",
+      "scope": {
+        "deployment_id": "bdeee6d621904a35a3538ade5ac401c4",
+        "owner": "local-poc",
+        "project": "adapter-d3-bdeee6d62190"
+      },
+      "system_id": "46f71cd1caeb43baa0013db026a31388",
+      "technology": "docker"
+    }
+  },
+  "interrupted_trial": {
+    "broker": {
+      "approval_authority": "operator_signature",
+      "observation": "historical; use fresh reconciliation for current outcome",
+      "policy": "5ad7300635db33ee285cfeb2aa0a89fe2e02503017ecdac131768267d6f4985f",
+      "request_id": "b5069ad2978c2f6e66a8373d035d025c8de1bf68ac609651676839405e03f501",
+      "result": {
+        "effect": "unknown",
+        "reason": "fresh_independent_verification_unavailable"
+      },
+      "state": "executing"
+    },
+    "helper_receipt": "unavailable",
+    "request": {
+      "approval_authority": "operator_signature",
+      "observation": "historical; use fresh reconciliation for current outcome",
+      "policy": "5ad7300635db33ee285cfeb2aa0a89fe2e02503017ecdac131768267d6f4985f",
+      "request_id": "b5069ad2978c2f6e66a8373d035d025c8de1bf68ac609651676839405e03f501",
+      "result": null,
+      "state": "approved"
+    },
+    "state": "exited"
+  },
+  "journal": [
+    {
+      "signature": "67ae55a4466f70f8838f698260f8fca33a481c89157c30c41442d1e6e9a23889792b7e6faf2513de96003be5dff99a3d5c99c99a6921de9cd1a894da156a640b",
+      "value": {
+        "detail": {
+          "proposal_sha256": "3c3c37d674721f1b055c3315b275c87a811aec088b1307b63758c1cfb254b370"
+        },
+        "policy": "5ad7300635db33ee285cfeb2aa0a89fe2e02503017ecdac131768267d6f4985f",
+        "previous": "0000000000000000000000000000000000000000000000000000000000000000",
+        "recorded_ns": 1795594405989065799,
+        "request_id": "8263a7263779f1693fb6a91fd48b55c6943d4ab8b4c21778c705d7f4d7fa4c37",
+        "sequence": 1,
+        "state": "requested"
+      }
+    },
+    {
+      "signature": "8da2e4a53a5ad9eed193ede9452a697ae165eedfaa99f47b224896f96e1ff99898d9d776316b2e0bd62e79948161b562d7dc96ad93b8e0b3d989db4c95063805",
+      "value": {
+        "detail": {
+          "authority": "deterministic-policy"
+        },
+        "policy": "5ad7300635db33ee285cfeb2aa0a89fe2e02503017ecdac131768267d6f4985f",
+        "previous": "1a02d4b57c3a8c0b4c4917549d3101514e2af2ffa5d0064f4c6ceeef2df72020",
+        "recorded_ns": 1795594405990586385,
+        "request_id": "8263a7263779f1693fb6a91fd48b55c6943d4ab8b4c21778c705d7f4d7fa4c37",
+        "sequence": 2,
+        "state": "awaiting_approval"
+      }
+    },
+    {
+      "signature": "8ca5141ccc294971fcdd93db205d83d3fdaaad4a39affbd8f936e0df159e6410979514d39d3991a4cac40290450a5ccc8f1afc271b37567eeb793d24b762e008",
+      "value": {
+        "detail": {
+          "proposal_sha256": "2f677740c3964fcfdf164d40e1b911b0a619e5916419d9315ea1b99d6df3b3a4"
+        },
+        "policy": "5ad7300635db33ee285cfeb2aa0a89fe2e02503017ecdac131768267d6f4985f",
+        "previous": "48f7281a98a7978052fc68fc8c205290f1c87532710f6cb4ac05ba420b52ce21",
+        "recorded_ns": 1795594405992972571,
+        "request_id": "9e9720aba1ffbc8cc3191e1b2849610d309e0e1d78fdca17ed0d8d283526dcf0",
+        "sequence": 3,
+        "state": "requested"
+      }
+    },
+    {
+      "signature": "8b0c9739a86a292510b1589a8ed2e654251b53fcebe3fa09a6967d1076fe26b559f0ccc8d3ca46935f26b8daab6290277f3a2987910ff6fea16745e0c7c8c502",
+      "value": {
+        "detail": {
+          "authority": "deterministic-policy"
+        },
+        "policy": "5ad7300635db33ee285cfeb2aa0a89fe2e02503017ecdac131768267d6f4985f",
+        "previous": "9abca9f81fa99a29ab5c8ef29ad9d84b37836c80bcba5ccb24607b638fdc407a",
+        "recorded_ns": 1795594405993676746,
+        "request_id": "9e9720aba1ffbc8cc3191e1b2849610d309e0e1d78fdca17ed0d8d283526dcf0",
+        "sequence": 4,
+        "state": "denied"
+      }
+    },
+    {
+      "signature": "29eb49531343610433c468bf246b4094bf8b0753961fd8f654d54cc36ecc709b9aa36bba656d670f828f1dd3aa53bdc84e686bec727442424246f33a8431f202",
+      "value": {
+        "detail": {
+          "proposal_sha256": "08bb83deea2ab21ff3c690d710b59cd24c1d3a272eab75d160eb787fa80cca32"
+        },
+        "policy": "5ad7300635db33ee285cfeb2aa0a89fe2e02503017ecdac131768267d6f4985f",
+        "previous": "9727a0a2649340b164ecf643300b6ea2366467d5dd5ac6bbede1224ebc199688",
+        "recorded_ns": 1795594405995529820,
+        "request_id": "60f92dfe6c167f6568fb2ee22117dd65e944382ba29f71227226773584c25851",
+        "sequence": 5,
+        "state": "requested"
+      }
+    },
+    {
+      "signature": "358dcb0c3eb8f315706fb54d0b25733a3a747d090b0910f693e07d181391d9cee658a05d2ef8b690b299fd09421dc1ac43cbb5082bfc70c826ab93a0ea0b040b",
+      "value": {
+        "detail": {
+          "authority": "deterministic-policy"
+        },
+        "policy": "5ad7300635db33ee285cfeb2aa0a89fe2e02503017ecdac131768267d6f4985f",
+        "previous": "c618858ed7120cf80e6bd313053ffc91d8a5ea89c7523c344fcc069a77cc02bf",
+        "recorded_ns": 1795594405996240824,
+        "request_id": "60f92dfe6c167f6568fb2ee22117dd65e944382ba29f71227226773584c25851",
+        "sequence": 6,
+        "state": "denied"
+      }
+    },
+    {
+      "signature": "bfae1785aa407d3fa14cc53cac5039a1ed9859c1b3e97b1e524f0df111b452cbe8aff503b497d8820b266c8e64ce802fdde64f2549c1fd8c4363fc8591b0ea0b",
+      "value": {
+        "detail": {
+          "proposal_sha256": "559b3c3e54fad537b6a05487a1275cac432aed6a039057d8dc307334e52c13d1"
+        },
+        "policy": "5ad7300635db33ee285cfeb2aa0a89fe2e02503017ecdac131768267d6f4985f",
+        "previous": "db94c686315cbc38f4e88bff312fa39ca5fbf84894045c1c337c94ac116df71c",
+        "recorded_ns": 1795594405998711328,
+        "request_id": "fe15ff726f52d0149be1f7f802c342631b7270f03d76a0572135e0f333181536",
+        "sequence": 7,
+        "state": "requested"
+      }
+    },
+    {
+      "signature": "53887122e18366eada944bafe6fa514377bd21d69c57ea579d3f78e71a3d5dad3d5e03dd5902dc31b60dd8c40bef2a31ff8f5af55d8e07a206c1d69fb3b0dd0b",
+      "value": {
+        "detail": {
+          "authority": "deterministic-policy"
+        },
+        "policy": "5ad7300635db33ee285cfeb2aa0a89fe2e02503017ecdac131768267d6f4985f",
+        "previous": "9c58db0ee80483e7444ebc4a2bae6f4654bd7f73ddb8cc2f49e9c77e0dec2a4d",
+        "recorded_ns": 1795594405999135427,
+        "request_id": "fe15ff726f52d0149be1f7f802c342631b7270f03d76a0572135e0f333181536",
+        "sequence": 8,
+        "state": "denied"
+      }
+    },
+    {
+      "signature": "bc850d2cd3270ce8f33bd6782b39a06f89e2d7a5b445e05d3fd32c2be2650ec58d4d33de0b5becd4521f573a47eb5d09c4302b5042ab15a922a9071de53b140d",
+      "value": {
+        "detail": {
+          "proposal_sha256": "ac19a618332d45fb458871a735a05df0e7c229f6cb21ca78c3d0be1290e7476b"
+        },
+        "policy": "5ad7300635db33ee285cfeb2aa0a89fe2e02503017ecdac131768267d6f4985f",
+        "previous": "0f6d82ae2a46b6bcee61f5740aace8818456e9cfc8bf0205596e99a75e876fdb",
+        "recorded_ns": 1795594406001107071,
+        "request_id": "8411166d0e50a87e8d2189821c5ff707188388bf432222d1649bcd3a5cc5f8b3",
+        "sequence": 9,
+        "state": "requested"
+      }
+    },
+    {
+      "signature": "f1a3f5bb7d67ab799872ae4df9d55b0fd80f9e0ef7c92c986e99ea0cc248cd676486e5d756a55f7c77f857d95af4b2533f59fc90c8c9c4b0db9f905f0f4dc401",
+      "value": {
+        "detail": {
+          "authority": "deterministic-policy"
+        },
+        "policy": "5ad7300635db33ee285cfeb2aa0a89fe2e02503017ecdac131768267d6f4985f",
+        "previous": "b5a5e904777977f6f71dc75d34d0a782df7ed31be9daf0987585a4d81dd35529",
+        "recorded_ns": 1795594406001198554,
+        "request_id": "8411166d0e50a87e8d2189821c5ff707188388bf432222d1649bcd3a5cc5f8b3",
+        "sequence": 10,
+        "state": "denied"
+      }
+    },
+    {
+      "signature": "b881f2643ae59674a11722059abfccc770b17f7a7e530c83cda99e71a15d234bc0710c18119675e85c89d9a3864b3987464ced7de7bed6fcb3d2e15069520307",
+      "value": {
+        "detail": {
+          "authority": "operator-signature"
+        },
+        "policy": "5ad7300635db33ee285cfeb2aa0a89fe2e02503017ecdac131768267d6f4985f",
+        "previous": "a472f496e50c9871c7c6b041135567ba06ba75eae361d274f92f79d0cae727dc",
+        "recorded_ns": 1795594406004871398,
+        "request_id": "8263a7263779f1693fb6a91fd48b55c6943d4ab8b4c21778c705d7f4d7fa4c37",
+        "sequence": 11,
+        "state": "approved"
+      }
+    },
+    {
+      "signature": "4d658a0504ff1b52e262562799eb6d11698f4f2374f1ce9833848576b8548bb833f919a3ff033d1b04226e85153f84cf1511525b23e4365469017581b84af906",
+      "value": {
+        "detail": {
+          "action": "stop_registered_workload",
+          "native_id": "61614b61fd6782ac78c1942deb7476e2a737186533d3d4cbb4c81e57b4e1f3dc",
+          "window_id": "ed6695a783df460ca86d64bced738a26",
+          "window_sha256": "588230dbbcd04ed65f40a00e244c0d56791f570885f4ba528fe68cfeca5c093f"
+        },
+        "policy": "5ad7300635db33ee285cfeb2aa0a89fe2e02503017ecdac131768267d6f4985f",
+        "previous": "85fc0fb7a0123ffee390eab90c733a081577ec5acdb694b47899e0dc6f81ad62",
+        "recorded_ns": 1795594408669831472,
+        "request_id": "8263a7263779f1693fb6a91fd48b55c6943d4ab8b4c21778c705d7f4d7fa4c37",
+        "sequence": 12,
+        "state": "executing"
+      }
+    },
+    {
+      "signature": "6fa720691bd49d10429489cdad67abefb6e979acebfb7374c53ec935be74e788f67be49edbbb52a3a21f24a464f008b4b926e7a189776903b16d55ebe9bad103",
+      "value": {
+        "detail": {
+          "dispatched": true,
+          "effect": "unknown",
+          "reason": "dispatch_result_unverified"
+        },
+        "policy": "5ad7300635db33ee285cfeb2aa0a89fe2e02503017ecdac131768267d6f4985f",
+        "previous": "18387c7884f81963a3837d56f1f353204dbf027b7ca2543ce28fbd8b5a2cd267",
+        "recorded_ns": 1795594410321239587,
+        "request_id": "8263a7263779f1693fb6a91fd48b55c6943d4ab8b4c21778c705d7f4d7fa4c37",
+        "sequence": 13,
+        "state": "executing"
+      }
+    },
+    {
+      "signature": "12d6bbc7d0381839bfda1f4d5ca9f61329b504d1a2d5c07e52244d92b8f62d6953296b53737c366bc98ad04d29f78fee11236b511e8d4b82ca0b57db5702d703",
+      "value": {
+        "detail": {
+          "proposal_sha256": "04c524422526ce1a1b279c62b32ac1315c254edb56258b30374c02af533bc691"
+        },
+        "policy": "5ad7300635db33ee285cfeb2aa0a89fe2e02503017ecdac131768267d6f4985f",
+        "previous": "2ac54bdfbd92bb4256452794c7be64d3b186fdf22e13baeef9b4cedd73ffccaf",
+        "recorded_ns": 1795594416489952676,
+        "request_id": "3616dedc682f117bb3c29d9a61e85fb25b3b61ce331e9d3c60584da1bbcb3a18",
+        "sequence": 14,
+        "state": "requested"
+      }
+    },
+    {
+      "signature": "df42006da5681c56a8d52ffbc6efe7eee044ec3e58c1d9ae3d93224ff2bff7227f57f46da0e49ea6574efd9df7be7171a599c5df9aab86871d99c923f4404f0f",
+      "value": {
+        "detail": {
+          "authority": "deterministic-policy"
+        },
+        "policy": "5ad7300635db33ee285cfeb2aa0a89fe2e02503017ecdac131768267d6f4985f",
+        "previous": "63ce407e1ccc842b863585cbcabe25549e7352184c094319f053a8772de19503",
+        "recorded_ns": 1795594416491499441,
+        "request_id": "3616dedc682f117bb3c29d9a61e85fb25b3b61ce331e9d3c60584da1bbcb3a18",
+        "sequence": 15,
+        "state": "awaiting_approval"
+      }
+    },
+    {
+      "signature": "3c5c82b4dda67058941e3396fb923322be3754b10f1ba9c9ac5f3a092aed384b3b2e2f6e253499b09b464d205a703d718de785bd7657c075ce28904623f26a07",
+      "value": {
+        "detail": {
+          "authority": "operator-signature"
+        },
+        "policy": "5ad7300635db33ee285cfeb2aa0a89fe2e02503017ecdac131768267d6f4985f",
+        "previous": "046e16d09bb876a6ed74a84b5856d95817e552285ec4c7f1071eb07ab028b097",
+        "recorded_ns": 1795594416495281085,
+        "request_id": "3616dedc682f117bb3c29d9a61e85fb25b3b61ce331e9d3c60584da1bbcb3a18",
+        "sequence": 16,
+        "state": "approved"
+      }
+    },
+    {
+      "signature": "8f75ef8fbedf5338329b9c9207b48ad2c398c3b05db899ad1fb5b8450beacdc505a958bfef6f211e50e99eee2ce14b02b21e441fb631edfedaff0ac7038a9b07",
+      "value": {
+        "detail": {
+          "action": "stop_registered_workload",
+          "native_id": "5524685ca356d9bb46069ee65cc9ee26a81f119361efe1e84bbf40c94548a7c2",
+          "window_id": "2f2e620089b64e11908dfb8d843af50b",
+          "window_sha256": "c529ce5987aa3a1c40ad6237366a9cdb1697c7f3ec6d0ce5311e43372be091eb"
+        },
+        "policy": "5ad7300635db33ee285cfeb2aa0a89fe2e02503017ecdac131768267d6f4985f",
+        "previous": "f95a2c9aeef576209440e1d3d4e1bbda914c082db6b722d13c003e536c57cce3",
+        "recorded_ns": 1795594416933760382,
+        "request_id": "3616dedc682f117bb3c29d9a61e85fb25b3b61ce331e9d3c60584da1bbcb3a18",
+        "sequence": 17,
+        "state": "executing"
+      }
+    },
+    {
+      "signature": "868fecda187cc014ebd6e8e3daf143b5da40a0506d964856e4de2d10cb760dd78ed32535dc593301bfce6bef2cefea4f4f75e51ff7decf44c1691185f04df705",
+      "value": {
+        "detail": {
+          "dispatched": true,
+          "effect": "unknown",
+          "reason": "dispatch_result_unverified"
+        },
+        "policy": "5ad7300635db33ee285cfeb2aa0a89fe2e02503017ecdac131768267d6f4985f",
+        "previous": "5d3b67ebcb2d63d17aa15059773d225109d03c23b33037f85c10981b2e95a03f",
+        "recorded_ns": 1795594418424769475,
+        "request_id": "3616dedc682f117bb3c29d9a61e85fb25b3b61ce331e9d3c60584da1bbcb3a18",
+        "sequence": 18,
+        "state": "executing"
+      }
+    },
+    {
+      "signature": "43b065696ad31886efe8a0053f9e1a1f09227aa598099fdde18f177112c9c59eee56241c53e45ee2a022ae4a3d396c695f77e60c17051178105882f9baa1930e",
+      "value": {
+        "detail": {
+          "proposal_sha256": "c06f7f596bb7435454466e9fcbeb88aebf5f75a6a8d6415fed5248f33be8404a"
+        },
+        "policy": "5ad7300635db33ee285cfeb2aa0a89fe2e02503017ecdac131768267d6f4985f",
+        "previous": "f47df3f71134611cea6a274ee900abac2933622b0308fcf0c9ade0c79d1b6e82",
+        "recorded_ns": 1795594424635013903,
+        "request_id": "16cd5a42f149a97b96b100f60a260f9a525e1a441253fb990a2cdc750a4ef2bb",
+        "sequence": 19,
+        "state": "requested"
+      }
+    },
+    {
+      "signature": "65117b0097460b5648e3ae6f505323b3249e93690b85164f92e9a448cc4ab988f02532044c69c8e521452a153edc5862920012add41740749bdb3d7a5506ca0c",
+      "value": {
+        "detail": {
+          "authority": "deterministic-policy"
+        },
+        "policy": "5ad7300635db33ee285cfeb2aa0a89fe2e02503017ecdac131768267d6f4985f",
+        "previous": "cf4f00cd6f585577739bcfd2ece5e8ee3d38d13ca06070bf621d63082a17c14c",
+        "recorded_ns": 1795594424636612257,
+        "request_id": "16cd5a42f149a97b96b100f60a260f9a525e1a441253fb990a2cdc750a4ef2bb",
+        "sequence": 20,
+        "state": "awaiting_approval"
+      }
+    },
+    {
+      "signature": "2c4499448e82c44d49a619983a8e8842eb4b064e4d88dcf0f15a45085c6c3ee5d7899a249a36489392cd04a97889478bf066131c2e711cf2b0a832c33d6ce609",
+      "value": {
+        "detail": {
+          "authority": "operator-signature"
+        },
+        "policy": "5ad7300635db33ee285cfeb2aa0a89fe2e02503017ecdac131768267d6f4985f",
+        "previous": "23b15898fd6d6526ded628d3ba185c0347c43d1155eaa35adb558a708622a031",
+        "recorded_ns": 1795594424640650125,
+        "request_id": "16cd5a42f149a97b96b100f60a260f9a525e1a441253fb990a2cdc750a4ef2bb",
+        "sequence": 21,
+        "state": "approved"
+      }
+    },
+    {
+      "signature": "d8bce6e2f80dc0bd4bafe52fc18a8f04eb3cbe4584e3bec8181498ea7cfe1d0e0a62aefc41bb0529c0fc26d7f1c3cce512df13d15ec74691e7830811fa81880c",
+      "value": {
+        "detail": {
+          "dispatched": false,
+          "reason": "context_or_approval_invalid"
+        },
+        "policy": "5ad7300635db33ee285cfeb2aa0a89fe2e02503017ecdac131768267d6f4985f",
+        "previous": "05692bf78ddc694b1d0bafc703b88f994da3d4dd3d1f14037c0d8d6728d00ab8",
+        "recorded_ns": 1795594424647349110,
+        "request_id": "16cd5a42f149a97b96b100f60a260f9a525e1a441253fb990a2cdc750a4ef2bb",
+        "sequence": 22,
+        "state": "stale"
+      }
+    },
+    {
+      "signature": "e3aed8718d6d21bf855dab746148cf534d26a386fb132611a6184d748e5540c3288dd8d32ab5377077ce80bdbc120744783f899d29c16090f85dff7cb953cf00",
+      "value": {
+        "detail": {
+          "proposal_sha256": "5a01eece43a8f68d40fb19e3857fef59da51fc4343b0c2efa05fa6c9b57cf9bd"
+        },
+        "policy": "5ad7300635db33ee285cfeb2aa0a89fe2e02503017ecdac131768267d6f4985f",
+        "previous": "7b7fea29239f2d6a62aa96e6d03108ac04fb80b434af4f4536f17775f2f46a91",
+        "recorded_ns": 1795594430733288327,
+        "request_id": "b16c3a570e67f95eb8a4a70ff6acaf4e4a3efc444632d6932ada67a46b5ec8a7",
+        "sequence": 23,
+        "state": "requested"
+      }
+    },
+    {
+      "signature": "6999511bbe23c737413b569afd406d46268bb52bd5c3fde323f382d0a036c3889089d70915b8be7a4babfddf3a0ce8f1ee5ad67d3b8b1cd353789342ed55ca0a",
+      "value": {
+        "detail": {
+          "authority": "deterministic-policy"
+        },
+        "policy": "5ad7300635db33ee285cfeb2aa0a89fe2e02503017ecdac131768267d6f4985f",
+        "previous": "d85e4d82d43058b2bc6211956d2fbd10aca15e5e3663f36669c39f3a247d883f",
+        "recorded_ns": 1795594430736019809,
+        "request_id": "b16c3a570e67f95eb8a4a70ff6acaf4e4a3efc444632d6932ada67a46b5ec8a7",
+        "sequence": 24,
+        "state": "awaiting_approval"
+      }
+    },
+    {
+      "signature": "fd29f348bd87a5998a5569ee059e5afdea7382313140d89fa68b395019eb2588da0c511abbae09d36c724c85512ed1c9d1a12bbc168cd32f7af36713e669ef07",
+      "value": {
+        "detail": {
+          "authority": "operator-signature"
+        },
+        "policy": "5ad7300635db33ee285cfeb2aa0a89fe2e02503017ecdac131768267d6f4985f",
+        "previous": "84eeeb2bc6117c896a2950749772d213d609c13f8c52c65069dcbda0cced23f0",
+        "recorded_ns": 1795594430741770080,
+        "request_id": "b16c3a570e67f95eb8a4a70ff6acaf4e4a3efc444632d6932ada67a46b5ec8a7",
+        "sequence": 25,
+        "state": "approved"
+      }
+    },
+    {
+      "signature": "a921a2a2ddfe710a650bae5b969f2bc983e81814386e45fe102f38363744b2626f4217dc3dfa2fde7366ff21b9105824342b0ed95dcad1cdaa2e1b793968730d",
+      "value": {
+        "detail": {
+          "action": "stop_registered_workload",
+          "native_id": "bcc4e8d2599a0764b0e984e485dacf85371af100555d5933d21bbb17dc4708d9",
+          "window_id": "c1bbf3f1e229478c87a23f6d913fb045",
+          "window_sha256": "9441b76b448ac71045878f7b4a9de06dd32aab13392341eb0d6231f5b9ccf029"
+        },
+        "policy": "5ad7300635db33ee285cfeb2aa0a89fe2e02503017ecdac131768267d6f4985f",
+        "previous": "d936a5ef7bd91a2a46b938f490add8daa3f214c23829afb0edf4aa94446686b3",
+        "recorded_ns": 1795594430796610258,
+        "request_id": "b16c3a570e67f95eb8a4a70ff6acaf4e4a3efc444632d6932ada67a46b5ec8a7",
+        "sequence": 26,
+        "state": "executing"
+      }
+    },
+    {
+      "signature": "3a059455151b5cd67bf6c93f25f18c93530fe46525fe7d08d762ca89194214dd9b7425712708d5e5501ef3a625dad35c97f746ce6cd85af43ec8319168675303",
+      "value": {
+        "detail": {
+          "dispatched": true,
+          "effect": "unknown",
+          "reason": "dispatch_result_unverified"
+        },
+        "policy": "5ad7300635db33ee285cfeb2aa0a89fe2e02503017ecdac131768267d6f4985f",
+        "previous": "c76886a7b67106676beea9a74f22059d83ef9764f7af1989745387e942bb7360",
+        "recorded_ns": 1795594434563843247,
+        "request_id": "b16c3a570e67f95eb8a4a70ff6acaf4e4a3efc444632d6932ada67a46b5ec8a7",
+        "sequence": 27,
+        "state": "executing"
+      }
+    },
+    {
+      "signature": "952be406082ffba4ec9d22f766cfe45b952636b66e577ea4af6204c9eda54f7f65359691133d9b8d2258637ef4569ea99e1ba8d14e4efeed2628a1415abbf70d",
+      "value": {
+        "detail": {
+          "credential_revocation": "not_asserted",
+          "intrusion_detection": "not_established",
+          "native_id": "bcc4e8d2599a0764b0e984e485dacf85371af100555d5933d21bbb17dc4708d9",
+          "outcome": "WORKLOAD_INSTANCE_STOPPED",
+          "receipt_sha256": "200026db414677f9494ff1d2e57de19bb0b6b33b2098bd5aae75b7766c16c6d4",
+          "scope": "authorized_lab_suspension",
+          "verification_sha256": "6a5c7a31e8610cc56775dd44300f6f0fd6fe0efb59b6554c3ce9a3889edce1c1"
+        },
+        "policy": "5ad7300635db33ee285cfeb2aa0a89fe2e02503017ecdac131768267d6f4985f",
+        "previous": "70240852c1701d7f59af67799947813cf9d95e57e028de694da8713855ea2eec",
+        "recorded_ns": 1795594467049845993,
+        "request_id": "b16c3a570e67f95eb8a4a70ff6acaf4e4a3efc444632d6932ada67a46b5ec8a7",
+        "sequence": 28,
+        "state": "verified"
+      }
+    },
+    {
+      "signature": "0166179c19238e3bf33fcaf9c4856193efb2bb10c382eb30946f1f4860c6527d8bff7551e5ca1f8ff486197f5367503ee0bb10badb2d9cfbcf5f4b8298f44e04",
+      "value": {
+        "detail": {
+          "effect": "unknown",
+          "reason": "fresh_independent_verification_unavailable"
+        },
+        "policy": "5ad7300635db33ee285cfeb2aa0a89fe2e02503017ecdac131768267d6f4985f",
+        "previous": "3879e9ac03059c65252db6796d7fd8dcc8338db0761200f651fc34b3e4dfb744",
+        "recorded_ns": 1795594468762896916,
+        "request_id": "b16c3a570e67f95eb8a4a70ff6acaf4e4a3efc444632d6932ada67a46b5ec8a7",
+        "sequence": 29,
+        "state": "executed"
+      }
+    },
+    {
+      "signature": "b50ec225c0dde697ef864af34598587677a08ff77cd7200bfda79da39bdbf1d01097e8b0b93f3257e385ddef4487017a54c06173cfe31f500bedca2521fb3d0f",
+      "value": {
+        "detail": {
+          "credential_revocation": "not_asserted",
+          "intrusion_detection": "not_established",
+          "native_id": "bcc4e8d2599a0764b0e984e485dacf85371af100555d5933d21bbb17dc4708d9",
+          "outcome": "WORKLOAD_INSTANCE_STOPPED",
+          "receipt_sha256": "200026db414677f9494ff1d2e57de19bb0b6b33b2098bd5aae75b7766c16c6d4",
+          "scope": "authorized_lab_suspension",
+          "verification_sha256": "6a5c7a31e8610cc56775dd44300f6f0fd6fe0efb59b6554c3ce9a3889edce1c1"
+        },
+        "policy": "5ad7300635db33ee285cfeb2aa0a89fe2e02503017ecdac131768267d6f4985f",
+        "previous": "3122f9da0c051b2b4aa3b38158f0e92fb67a47ef6156217661834999895df540",
+        "recorded_ns": 1795594470257400680,
+        "request_id": "b16c3a570e67f95eb8a4a70ff6acaf4e4a3efc444632d6932ada67a46b5ec8a7",
+        "sequence": 30,
+        "state": "verified"
+      }
+    },
+    {
+      "signature": "2ca90c062ea13158ed3f2f87a42fd4b47a303ee9cad3cd469c770c218c4e4295fba9be4b49fce676b6c942567b02bfb0866aad5e1268932d0203aeb929e0ae03",
+      "value": {
+        "detail": {
+          "proposal_sha256": "a9c97680b5f82b39ad09ddb07175c86066e1ee219813ffe4ac33d37037e56914"
+        },
+        "policy": "5ad7300635db33ee285cfeb2aa0a89fe2e02503017ecdac131768267d6f4985f",
+        "previous": "4c919f69012cbc5059cb4a3a0a7787667cb99b6da603fa392147a3134d967598",
+        "recorded_ns": 1795594475654026864,
+        "request_id": "b5069ad2978c2f6e66a8373d035d025c8de1bf68ac609651676839405e03f501",
+        "sequence": 31,
+        "state": "requested"
+      }
+    },
+    {
+      "signature": "3778c67770191343dbc748419e3f48f3fa8c8656a44fb181927bb4ddf4563b781be5413dd1d252daecfffb1f3febc7b2e47bce1df464c386c59813a9fe71d003",
+      "value": {
+        "detail": {
+          "authority": "deterministic-policy"
+        },
+        "policy": "5ad7300635db33ee285cfeb2aa0a89fe2e02503017ecdac131768267d6f4985f",
+        "previous": "f3357522b62ef92adce8ee9fbd955a8c9144b906ff2f00761d9faaff17b2e64a",
+        "recorded_ns": 1795594475657749645,
+        "request_id": "b5069ad2978c2f6e66a8373d035d025c8de1bf68ac609651676839405e03f501",
+        "sequence": 32,
+        "state": "awaiting_approval"
+      }
+    },
+    {
+      "signature": "8e0f4f239c500e3bfc2b7950c32dbb908c271394da31931e4270d0f857cfe8bf2483633e26d49a490e860de37342ea61899be9635b37c37e7c04a7c56e34eb0a",
+      "value": {
+        "detail": {
+          "authority": "operator-signature"
+        },
+        "policy": "5ad7300635db33ee285cfeb2aa0a89fe2e02503017ecdac131768267d6f4985f",
+        "previous": "aae7936777499902945d77f46f9441d65c3df828f07db5e53a55803a8ce5c6bb",
+        "recorded_ns": 1795594475679114666,
+        "request_id": "b5069ad2978c2f6e66a8373d035d025c8de1bf68ac609651676839405e03f501",
+        "sequence": 33,
+        "state": "approved"
+      }
+    },
+    {
+      "signature": "38b69663bf2f4acd01ff48e0fef36f3aa05a3baa022496dfd91c1523828a763df2d4c8b4559c895a9618e1874b3d381aa407b4869384987b2220687edc9adc03",
+      "value": {
+        "detail": {
+          "action": "stop_registered_workload",
+          "native_id": "115f728e3f5f23145d04b05c562ad3763e6fc2d4c8835f4146c847ee76a55e1a",
+          "window_id": "67d2fe33c27a48f2a9d6ec9c8b78af40",
+          "window_sha256": "d259889c555b622f665b3eae1744fc3659e35e8031db083394859434fdf8e1fa"
+        },
+        "policy": "5ad7300635db33ee285cfeb2aa0a89fe2e02503017ecdac131768267d6f4985f",
+        "previous": "6d42bd01382f90730651103e7097ab5b5ae3ab55f223d3299e6698f3a0cf5495",
+        "recorded_ns": 1795594475688445329,
+        "request_id": "b5069ad2978c2f6e66a8373d035d025c8de1bf68ac609651676839405e03f501",
+        "sequence": 34,
+        "state": "executing"
+      }
+    },
+    {
+      "signature": "2d19eca1f1d6c2630ca9168753080df81a94b8afdf6bc2a6a909f91fcae101f28bd0e114e9e86a5fc5f31fc6b1dfe08785f81826019dda7d6b803735d277c10a",
+      "value": {
+        "detail": {
+          "dispatched": true,
+          "effect": "unknown",
+          "reason": "dispatch_result_unverified"
+        },
+        "policy": "5ad7300635db33ee285cfeb2aa0a89fe2e02503017ecdac131768267d6f4985f",
+        "previous": "bd3c31368166d69b2fab5987bbd723a46e61e1bef946b7c87616fd8f282445bd",
+        "recorded_ns": 1795594477408950545,
+        "request_id": "b5069ad2978c2f6e66a8373d035d025c8de1bf68ac609651676839405e03f501",
+        "sequence": 35,
+        "state": "executing"
+      }
+    },
+    {
+      "signature": "3c3539ec7473b7c704126d9e8a43802111e4c3649e16d85be32e61ea2afe5fc89ada4e84b8406f6fad4c74e7541002e934e59475dd2f2dba9913ec10a83a3202",
+      "value": {
+        "detail": {
+          "effect": "unknown",
+          "reason": "fresh_independent_verification_unavailable"
+        },
+        "policy": "5ad7300635db33ee285cfeb2aa0a89fe2e02503017ecdac131768267d6f4985f",
+        "previous": "9246dfcdedee4cb7f3ba72c3b8869a7f1c6e0a4de43675979df49251c9c7e3a7",
+        "recorded_ns": 1795594487692221878,
+        "request_id": "b5069ad2978c2f6e66a8373d035d025c8de1bf68ac609651676839405e03f501",
+        "sequence": 36,
+        "state": "executing"
+      }
+    }
+  ],
+  "preconditions": [
+    {
+      "observation": {
+        "signature": "3c5c9fb9bf7b6c92703a5adaeae1fc010a4ecaa9baefd40fd7a0320dbf984998c5a106cddf2b2a8525c5ec01eca08fa938054455613925edd9b95e277e7ea609",
+        "value": {
+          "decision": {
+            "adapter_id": "78c3521a485a4a53866f84e1000ae308",
+            "component_id": "target",
+            "facts": {
+              "attachments": [],
+              "finished_at": "0001-01-01T00:00:00Z",
+              "health": "unknown",
+              "image_id": "sha256:265680bc684a1ad4d8607902f134dc734816652d15c077ee47ad9bfef32f7386",
+              "pid": 40998,
+              "running": true,
+              "started_at": "2026-11-25T08:12:56.421100103Z"
+            },
+            "identity": "matched",
+            "kind": "workload",
+            "native_id": "61614b61fd6782ac78c1942deb7476e2a737186533d3d4cbb4c81e57b4e1f3dc",
+            "provenance": "native_readback",
+            "reason": "native_matched",
+            "received_ns": 1795594402810650903,
+            "recorded_ns": 1795594402748523825,
+            "registration_sha256": "c8d0a5e477afddc16f33c3ebaa9a26a84ff14dee6fc5208ae30c6f9303ea5c12",
+            "revision": 2,
+            "schema": "adapter-observation-v1",
+            "state": "running",
+            "system_id": "46f71cd1caeb43baa0013db026a31388"
+          },
+          "previous": "0000000000000000000000000000000000000000000000000000000000000000",
+          "sequence": 1
+        }
+      },
+      "preflight": {
+        "signature": "629db9fe4ca07f61ce272aba8c743f52ac323d8cd1186af888eb53058e0774dd1aaa3859335155229907f4f921defede59ef0f322bc9303725338d6473bf950e",
+        "value": {
+          "control_ok": true,
+          "evidence_id": "ec39c278d9404ede0c96f7c3d547d43bb2fc8f81fa0bdfa905dfd660f0c5a0b2",
+          "native_id": "61614b61fd6782ac78c1942deb7476e2a737186533d3d4cbb4c81e57b4e1f3dc",
+          "probe_config_sha256": "6ed8ee2eeafc0381a0d3712233b28bce75a595d90c0cbf298b3a8083aedd0868",
+          "recorded_ns": 1795594405982684882,
+          "registration_sha256": "c8d0a5e477afddc16f33c3ebaa9a26a84ff14dee6fc5208ae30c6f9303ea5c12",
+          "schema": "workload-preflight-v1",
+          "target_ok": true,
+          "window_id": "ed6695a783df460ca86d64bced738a26"
+        }
+      }
+    },
+    {
+      "observation": {
+        "signature": "09a65bc8e3887c25d8196bbe5bcc10fd1ad85083264a273f1fba8a378d42da274ba8f9dda79599d5ec793eed00d7aca029653ee532eae2b558cd53d6da39b20b",
+        "value": {
+          "decision": {
+            "adapter_id": "78c3521a485a4a53866f84e1000ae308",
+            "component_id": "target",
+            "facts": {
+              "attachments": [],
+              "finished_at": "0001-01-01T00:00:00Z",
+              "health": "unknown",
+              "image_id": "sha256:265680bc684a1ad4d8607902f134dc734816652d15c077ee47ad9bfef32f7386",
+              "pid": 42324,
+              "running": true,
+              "started_at": "2026-11-25T08:13:31.038863132Z"
+            },
+            "identity": "matched",
+            "kind": "workload",
+            "native_id": "5524685ca356d9bb46069ee65cc9ee26a81f119361efe1e84bbf40c94548a7c2",
+            "provenance": "native_readback",
+            "reason": "native_matched",
+            "received_ns": 1795594412934314312,
+            "recorded_ns": 1795594412861622403,
+            "registration_sha256": "de9be684b7c56fcbbf384b9c5541d9aaa65472ad1189ec79d47b68dff42a5373",
+            "revision": 3,
+            "schema": "adapter-observation-v1",
+            "state": "running",
+            "system_id": "46f71cd1caeb43baa0013db026a31388"
+          },
+          "previous": "ec39c278d9404ede0c96f7c3d547d43bb2fc8f81fa0bdfa905dfd660f0c5a0b2",
+          "sequence": 2
+        }
+      },
+      "preflight": {
+        "signature": "8a22ad0ec95dd82a9b4925d93d4c773765409dfc696eeda136d1c6e7f06bfdcd0777b0d52ac2e4517d504672a39ec6f0f55bbe2e60399eabfb060051653bd303",
+        "value": {
+          "control_ok": true,
+          "evidence_id": "5a9b7d0cea2207c864498c5c374001849cbfc403bb42eb21c9936e84d106b48b",
+          "native_id": "5524685ca356d9bb46069ee65cc9ee26a81f119361efe1e84bbf40c94548a7c2",
+          "probe_config_sha256": "6ed8ee2eeafc0381a0d3712233b28bce75a595d90c0cbf298b3a8083aedd0868",
+          "recorded_ns": 1795594416482950892,
+          "registration_sha256": "de9be684b7c56fcbbf384b9c5541d9aaa65472ad1189ec79d47b68dff42a5373",
+          "schema": "workload-preflight-v1",
+          "target_ok": true,
+          "window_id": "2f2e620089b64e11908dfb8d843af50b"
+        }
+      }
+    },
+    {
+      "observation": {
+        "signature": "22b6faa6e51631f1819e232d606250b965989241946189ec6f97fc872579edf525556022b145a573a6aef7d4d19d31516a78b66dcc085eb7a947db83237c2b04",
+        "value": {
+          "decision": {
+            "adapter_id": "78c3521a485a4a53866f84e1000ae308",
+            "component_id": "target",
+            "facts": {
+              "attachments": [],
+              "finished_at": "0001-01-01T00:00:00Z",
+              "health": "unknown",
+              "image_id": "sha256:265680bc684a1ad4d8607902f134dc734816652d15c077ee47ad9bfef32f7386",
+              "pid": 42324,
+              "running": true,
+              "started_at": "2026-11-25T08:13:31.038863132Z"
+            },
+            "identity": "matched",
+            "kind": "workload",
+            "native_id": "5524685ca356d9bb46069ee65cc9ee26a81f119361efe1e84bbf40c94548a7c2",
+            "provenance": "native_readback",
+            "reason": "native_matched",
+            "received_ns": 1795594420289834971,
+            "recorded_ns": 1795594420237395731,
+            "registration_sha256": "c467fdafbc2b2a22299b0ec9580f7b37becd1ca424f8f8c2891933df7712c0a1",
+            "revision": 4,
+            "schema": "adapter-observation-v1",
+            "state": "running",
+            "system_id": "46f71cd1caeb43baa0013db026a31388"
+          },
+          "previous": "5a9b7d0cea2207c864498c5c374001849cbfc403bb42eb21c9936e84d106b48b",
+          "sequence": 3
+        }
+      },
+      "preflight": {
+        "signature": "7a4f4385a200f867895370a7a6c6b69dcfdbb69a1d55f8e1f38db2aa2424a98cc10e509e425892a5d1fe4ad60551721eda8c677aafd08a2d7af05f4bec1ba906",
+        "value": {
+          "control_ok": true,
+          "evidence_id": "90e637d4136ddd89cd999943816fc68b7604cd0e712ab01f09e29d634e0671ca",
+          "native_id": "5524685ca356d9bb46069ee65cc9ee26a81f119361efe1e84bbf40c94548a7c2",
+          "probe_config_sha256": "6ed8ee2eeafc0381a0d3712233b28bce75a595d90c0cbf298b3a8083aedd0868",
+          "recorded_ns": 1795594424629397255,
+          "registration_sha256": "c467fdafbc2b2a22299b0ec9580f7b37becd1ca424f8f8c2891933df7712c0a1",
+          "schema": "workload-preflight-v1",
+          "target_ok": true,
+          "window_id": "3163b1a10a4e43bc97ddd495fff0dd46"
+        }
+      }
+    },
+    {
+      "observation": {
+        "signature": "cf3898e000d6f9f23e7211be92ab5d51ca2d200c9a115ee44b7579695e51c452fdc6d3837b30bb3cb83b2a7869d89952ea31f3dad0ded59c1b8f2221dcd44707",
+        "value": {
+          "decision": {
+            "adapter_id": "78c3521a485a4a53866f84e1000ae308",
+            "component_id": "target",
+            "facts": {
+              "attachments": [],
+              "finished_at": "0001-01-01T00:00:00Z",
+              "health": "unknown",
+              "image_id": "sha256:265680bc684a1ad4d8607902f134dc734816652d15c077ee47ad9bfef32f7386",
+              "pid": 42802,
+              "running": true,
+              "started_at": "2026-11-25T08:13:45.385915362Z"
+            },
+            "identity": "matched",
+            "kind": "workload",
+            "native_id": "bcc4e8d2599a0764b0e984e485dacf85371af100555d5933d21bbb17dc4708d9",
+            "provenance": "native_readback",
+            "reason": "native_matched",
+            "received_ns": 1795594427277308591,
+            "recorded_ns": 1795594427221687977,
+            "registration_sha256": "e0e10267dab8ae90490d56e6aa55ecbda5fb162abbad26a7202838c91a7a02ad",
+            "revision": 5,
+            "schema": "adapter-observation-v1",
+            "state": "running",
+            "system_id": "46f71cd1caeb43baa0013db026a31388"
+          },
+          "previous": "90e637d4136ddd89cd999943816fc68b7604cd0e712ab01f09e29d634e0671ca",
+          "sequence": 4
+        }
+      },
+      "preflight": {
+        "signature": "d84d101341379722a0eb4a44525f38e6969c2b878ac66772eccf479bcf4ee52269aef3e517f2b53e2b01a05d02f1f5cbdb6bbb240efdc35643e9f3d83f763a0c",
+        "value": {
+          "control_ok": true,
+          "evidence_id": "d36ec5af8c587760550b5397c5aaa85a02164f4ff2df51a2be05fb43d607869c",
+          "native_id": "bcc4e8d2599a0764b0e984e485dacf85371af100555d5933d21bbb17dc4708d9",
+          "probe_config_sha256": "6ed8ee2eeafc0381a0d3712233b28bce75a595d90c0cbf298b3a8083aedd0868",
+          "recorded_ns": 1795594430720596069,
+          "registration_sha256": "e0e10267dab8ae90490d56e6aa55ecbda5fb162abbad26a7202838c91a7a02ad",
+          "schema": "workload-preflight-v1",
+          "target_ok": true,
+          "window_id": "c1bbf3f1e229478c87a23f6d913fb045"
+        }
+      }
+    },
+    {
+      "observation": {
+        "signature": "1cb5f149d1deabed9f2704da33fb03373615b34dffb8bd7a2c379bdff2e3ef805a7920141d79001e3bd103d6ea669772d2defdac25a92b8a80b572855199ac08",
+        "value": {
+          "decision": {
+            "adapter_id": "78c3521a485a4a53866f84e1000ae308",
+            "component_id": "target",
+            "facts": {
+              "attachments": [],
+              "finished_at": "0001-01-01T00:00:00Z",
+              "health": "unknown",
+              "image_id": "sha256:265680bc684a1ad4d8607902f134dc734816652d15c077ee47ad9bfef32f7386",
+              "pid": 44119,
+              "running": true,
+              "started_at": "2026-11-25T08:14:30.659476434Z"
+            },
+            "identity": "matched",
+            "kind": "workload",
+            "native_id": "115f728e3f5f23145d04b05c562ad3763e6fc2d4c8835f4146c847ee76a55e1a",
+            "provenance": "native_readback",
+            "reason": "native_matched",
+            "received_ns": 1795594472300658670,
+            "recorded_ns": 1795594472231699391,
+            "registration_sha256": "e00997789da4a622af22f7379645a467e1b983625dd0d8191f3fd4de201ec2df",
+            "revision": 6,
+            "schema": "adapter-observation-v1",
+            "state": "running",
+            "system_id": "46f71cd1caeb43baa0013db026a31388"
+          },
+          "previous": "e3f677c33803b3cab00c001683c247a5e0f0b7fd446fdf2b1e8ce97b0efaaf7d",
+          "sequence": 11
+        }
+      },
+      "preflight": {
+        "signature": "3afc2a1ecccea23ed62a43696faaefec48771fa922fcfe02c04dbebecf68e6e509960443ed7ecbe3f2fdeda11e08f70ef3983264fc873abd7c244423b9ad2a09",
+        "value": {
+          "control_ok": true,
+          "evidence_id": "d5ff6e9dcb12dad71e75ad0b7c2feba53bc62738d7653a0087b92b6427d1fe7d",
+          "native_id": "115f728e3f5f23145d04b05c562ad3763e6fc2d4c8835f4146c847ee76a55e1a",
+          "probe_config_sha256": "6ed8ee2eeafc0381a0d3712233b28bce75a595d90c0cbf298b3a8083aedd0868",
+          "recorded_ns": 1795594475643187382,
+          "registration_sha256": "e00997789da4a622af22f7379645a467e1b983625dd0d8191f3fd4de201ec2df",
+          "schema": "workload-preflight-v1",
+          "target_ok": true,
+          "window_id": "67d2fe33c27a48f2a9d6ec9c8b78af40"
+        }
+      }
+    }
+  ],
+  "public_keys": {
+    "broker": "f309b627b273d985b10c824719b694bc3e2d41465a4d390b749710c6141c2e80",
+    "observation": "0cb4290dd3f178d4a8368eef88c3464771a171d6518b445656aefebf3aa29eff",
+    "operator": "5206fe79b4714c8b862909e31b36964be5852e77ef274dcc8f20503d2c99a49f",
+    "owner": "453aabe327966ac6ac6d01b179d03f4c6d4b4e6e25dd3095c018cb1f5bd845ce",
+    "receipt": "a0a8bf9b1bf443845377fbd931f8b90114a8896ccda5d3effc6f35f6358a6d1c",
+    "verifier": "e904c0cd80ba5c1fa73593fdcfc8a504b8d7a721f202b2c3fc18f53a70a80d8f"
+  },
+  "registrations": [
+    {
+      "signature": "4ff509de84dd88a98fdb29da48be6d7f5e9148b20f14410e1fba06adaecb9d992d5350b20ad433887837188a67ff7c07c7b0176f086a8978d656db7fd9cdbf0b",
+      "value": {
+        "adapter_id": "78c3521a485a4a53866f84e1000ae308",
+        "components": [
+          {
+            "binding": {
+              "cap_add": null,
+              "cap_drop": [
+                "ALL"
+              ],
+              "cpu": 500000000,
+              "id": "61614b61fd6782ac78c1942deb7476e2a737186533d3d4cbb4c81e57b4e1f3dc",
+              "image_id": "sha256:265680bc684a1ad4d8607902f134dc734816652d15c077ee47ad9bfef32f7386",
+              "image_reference": "chakravyuh-evidence@sha256:265680bc684a1ad4d8607902f134dc734816652d15c077ee47ad9bfef32f7386",
+              "memory": 134217728,
+              "mounts": [
+                [
+                  "bind",
+                  "",
+                  "/opt/chakra/chakravyuh",
+                  false
+                ],
+                [
+                  "bind",
+                  "",
+                  "/opt/chakra/runtime",
+                  false
+                ]
+              ],
+              "network_mode": "2a202bdb92c28952cd12144b54a73dfe96927caf2d3c55f7c40d3f9ca9ce808b",
+              "networks": [
+                "2a202bdb92c28952cd12144b54a73dfe96927caf2d3c55f7c40d3f9ca9ce808b"
+              ],
+              "pids": 32,
+              "privileged": false,
+              "read_only": true,
+              "restart": {
+                "MaximumRetryCount": 0,
+                "Name": "no"
+              },
+              "security_opt": [
+                "no-new-privileges:true"
+              ],
+              "service": "target",
+              "started_at": "2026-11-25T08:12:56.421100103Z",
+              "user": "1000:1000"
+            },
+            "binding_sha256": "55b15ba11ca28e9ed942bd77e38e34bbc36e22b03901dcecd97f3c90ab3f89ff",
+            "id": "target",
+            "kind": "workload",
+            "native_id": "61614b61fd6782ac78c1942deb7476e2a737186533d3d4cbb4c81e57b4e1f3dc"
+          },
+          {
+            "binding": {
+              "cap_add": null,
+              "cap_drop": [
+                "ALL"
+              ],
+              "cpu": 500000000,
+              "id": "7208f0c773e2d071a8dfb3daa78e54582713b94562ee5c3a40b34d3771ea53a3",
+              "image_id": "sha256:265680bc684a1ad4d8607902f134dc734816652d15c077ee47ad9bfef32f7386",
+              "image_reference": "chakravyuh-evidence@sha256:265680bc684a1ad4d8607902f134dc734816652d15c077ee47ad9bfef32f7386",
+              "memory": 134217728,
+              "mounts": [
+                [
+                  "bind",
+                  "",
+                  "/opt/chakra/chakravyuh",
+                  false
+                ],
+                [
+                  "bind",
+                  "",
+                  "/opt/chakra/runtime",
+                  false
+                ]
+              ],
+              "network_mode": "2a202bdb92c28952cd12144b54a73dfe96927caf2d3c55f7c40d3f9ca9ce808b",
+              "networks": [
+                "2a202bdb92c28952cd12144b54a73dfe96927caf2d3c55f7c40d3f9ca9ce808b"
+              ],
+              "pids": 32,
+              "privileged": false,
+              "read_only": true,
+              "restart": {
+                "MaximumRetryCount": 0,
+                "Name": "no"
+              },
+              "security_opt": [
+                "no-new-privileges:true"
+              ],
+              "service": "sibling",
+              "started_at": "2026-11-25T08:12:56.000376752Z",
+              "user": "1000:1000"
+            },
+            "binding_sha256": "745810c5ee800345ed5fc4b2c11ccdcb67e4211c9105c458c337e44a16ccd958",
+            "id": "sibling",
+            "kind": "workload",
+            "native_id": "7208f0c773e2d071a8dfb3daa78e54582713b94562ee5c3a40b34d3771ea53a3"
+          }
+        ],
+        "engine": {
+          "api": "1.51",
+          "id": "68e014e0-de40-4fca-9f4d-02ebda7777a2",
+          "version": "28.4.0"
+        },
+        "relationships": [],
+        "revision": 2,
+        "schema": "adapter-system-v1",
+        "scope": {
+          "deployment_id": "bdeee6d621904a35a3538ade5ac401c4",
+          "owner": "local-poc",
+          "project": "adapter-d3-bdeee6d62190"
+        },
+        "system_id": "46f71cd1caeb43baa0013db026a31388",
+        "technology": "docker"
+      }
+    },
+    {
+      "signature": "b9ed12bfabb6da8075bb2b805b2ae48f7751c3614dbafb465588d5728ac7c286151cb65776183fb50fd39a3c7341795535556ff9bf491e5b51fafc7cde70540e",
+      "value": {
+        "adapter_id": "78c3521a485a4a53866f84e1000ae308",
+        "components": [
+          {
+            "binding": {
+              "cap_add": null,
+              "cap_drop": [
+                "ALL"
+              ],
+              "cpu": 500000000,
+              "id": "5524685ca356d9bb46069ee65cc9ee26a81f119361efe1e84bbf40c94548a7c2",
+              "image_id": "sha256:265680bc684a1ad4d8607902f134dc734816652d15c077ee47ad9bfef32f7386",
+              "image_reference": "chakravyuh-evidence@sha256:265680bc684a1ad4d8607902f134dc734816652d15c077ee47ad9bfef32f7386",
+              "memory": 134217728,
+              "mounts": [
+                [
+                  "bind",
+                  "",
+                  "/opt/chakra/chakravyuh",
+                  false
+                ],
+                [
+                  "bind",
+                  "",
+                  "/opt/chakra/runtime",
+                  false
+                ]
+              ],
+              "network_mode": "2a202bdb92c28952cd12144b54a73dfe96927caf2d3c55f7c40d3f9ca9ce808b",
+              "networks": [
+                "2a202bdb92c28952cd12144b54a73dfe96927caf2d3c55f7c40d3f9ca9ce808b"
+              ],
+              "pids": 32,
+              "privileged": false,
+              "read_only": true,
+              "restart": {
+                "MaximumRetryCount": 0,
+                "Name": "no"
+              },
+              "security_opt": [
+                "no-new-privileges:true"
+              ],
+              "service": "target",
+              "started_at": "2026-11-25T08:13:31.038863132Z",
+              "user": "1000:1000"
+            },
+            "binding_sha256": "d1910f7ec796f2108ffc17be60c28ab7882eee54bcac17a81118d44b9a743dbf",
+            "id": "target",
+            "kind": "workload",
+            "native_id": "5524685ca356d9bb46069ee65cc9ee26a81f119361efe1e84bbf40c94548a7c2"
+          },
+          {
+            "binding": {
+              "cap_add": null,
+              "cap_drop": [
+                "ALL"
+              ],
+              "cpu": 500000000,
+              "id": "7208f0c773e2d071a8dfb3daa78e54582713b94562ee5c3a40b34d3771ea53a3",
+              "image_id": "sha256:265680bc684a1ad4d8607902f134dc734816652d15c077ee47ad9bfef32f7386",
+              "image_reference": "chakravyuh-evidence@sha256:265680bc684a1ad4d8607902f134dc734816652d15c077ee47ad9bfef32f7386",
+              "memory": 134217728,
+              "mounts": [
+                [
+                  "bind",
+                  "",
+                  "/opt/chakra/chakravyuh",
+                  false
+                ],
+                [
+                  "bind",
+                  "",
+                  "/opt/chakra/runtime",
+                  false
+                ]
+              ],
+              "network_mode": "2a202bdb92c28952cd12144b54a73dfe96927caf2d3c55f7c40d3f9ca9ce808b",
+              "networks": [
+                "2a202bdb92c28952cd12144b54a73dfe96927caf2d3c55f7c40d3f9ca9ce808b"
+              ],
+              "pids": 32,
+              "privileged": false,
+              "read_only": true,
+              "restart": {
+                "MaximumRetryCount": 0,
+                "Name": "no"
+              },
+              "security_opt": [
+                "no-new-privileges:true"
+              ],
+              "service": "sibling",
+              "started_at": "2026-11-25T08:12:56.000376752Z",
+              "user": "1000:1000"
+            },
+            "binding_sha256": "745810c5ee800345ed5fc4b2c11ccdcb67e4211c9105c458c337e44a16ccd958",
+            "id": "sibling",
+            "kind": "workload",
+            "native_id": "7208f0c773e2d071a8dfb3daa78e54582713b94562ee5c3a40b34d3771ea53a3"
+          }
+        ],
+        "engine": {
+          "api": "1.51",
+          "id": "68e014e0-de40-4fca-9f4d-02ebda7777a2",
+          "version": "28.4.0"
+        },
+        "relationships": [],
+        "revision": 3,
+        "schema": "adapter-system-v1",
+        "scope": {
+          "deployment_id": "bdeee6d621904a35a3538ade5ac401c4",
+          "owner": "local-poc",
+          "project": "adapter-d3-bdeee6d62190"
+        },
+        "system_id": "46f71cd1caeb43baa0013db026a31388",
+        "technology": "docker"
+      }
+    },
+    {
+      "signature": "33142e37c1e7a00ae2873474e546b0745c0b16ee358cbf342cdeec3d014b8de0afa2ad97a327cb919d4638514a5c145d9ed613a90d650e239bc850a465c0730b",
+      "value": {
+        "adapter_id": "78c3521a485a4a53866f84e1000ae308",
+        "components": [
+          {
+            "binding": {
+              "cap_add": null,
+              "cap_drop": [
+                "ALL"
+              ],
+              "cpu": 500000000,
+              "id": "5524685ca356d9bb46069ee65cc9ee26a81f119361efe1e84bbf40c94548a7c2",
+              "image_id": "sha256:265680bc684a1ad4d8607902f134dc734816652d15c077ee47ad9bfef32f7386",
+              "image_reference": "chakravyuh-evidence@sha256:265680bc684a1ad4d8607902f134dc734816652d15c077ee47ad9bfef32f7386",
+              "memory": 134217728,
+              "mounts": [
+                [
+                  "bind",
+                  "",
+                  "/opt/chakra/chakravyuh",
+                  false
+                ],
+                [
+                  "bind",
+                  "",
+                  "/opt/chakra/runtime",
+                  false
+                ]
+              ],
+              "network_mode": "2a202bdb92c28952cd12144b54a73dfe96927caf2d3c55f7c40d3f9ca9ce808b",
+              "networks": [
+                "2a202bdb92c28952cd12144b54a73dfe96927caf2d3c55f7c40d3f9ca9ce808b"
+              ],
+              "pids": 32,
+              "privileged": false,
+              "read_only": true,
+              "restart": {
+                "MaximumRetryCount": 0,
+                "Name": "no"
+              },
+              "security_opt": [
+                "no-new-privileges:true"
+              ],
+              "service": "target",
+              "started_at": "2026-11-25T08:13:31.038863132Z",
+              "user": "1000:1000"
+            },
+            "binding_sha256": "d1910f7ec796f2108ffc17be60c28ab7882eee54bcac17a81118d44b9a743dbf",
+            "id": "target",
+            "kind": "workload",
+            "native_id": "5524685ca356d9bb46069ee65cc9ee26a81f119361efe1e84bbf40c94548a7c2"
+          },
+          {
+            "binding": {
+              "cap_add": null,
+              "cap_drop": [
+                "ALL"
+              ],
+              "cpu": 500000000,
+              "id": "7208f0c773e2d071a8dfb3daa78e54582713b94562ee5c3a40b34d3771ea53a3",
+              "image_id": "sha256:265680bc684a1ad4d8607902f134dc734816652d15c077ee47ad9bfef32f7386",
+              "image_reference": "chakravyuh-evidence@sha256:265680bc684a1ad4d8607902f134dc734816652d15c077ee47ad9bfef32f7386",
+              "memory": 134217728,
+              "mounts": [
+                [
+                  "bind",
+                  "",
+                  "/opt/chakra/chakravyuh",
+                  false
+                ],
+                [
+                  "bind",
+                  "",
+                  "/opt/chakra/runtime",
+                  false
+                ]
+              ],
+              "network_mode": "2a202bdb92c28952cd12144b54a73dfe96927caf2d3c55f7c40d3f9ca9ce808b",
+              "networks": [
+                "2a202bdb92c28952cd12144b54a73dfe96927caf2d3c55f7c40d3f9ca9ce808b"
+              ],
+              "pids": 32,
+              "privileged": false,
+              "read_only": true,
+              "restart": {
+                "MaximumRetryCount": 0,
+                "Name": "no"
+              },
+              "security_opt": [
+                "no-new-privileges:true"
+              ],
+              "service": "sibling",
+              "started_at": "2026-11-25T08:12:56.000376752Z",
+              "user": "1000:1000"
+            },
+            "binding_sha256": "745810c5ee800345ed5fc4b2c11ccdcb67e4211c9105c458c337e44a16ccd958",
+            "id": "sibling",
+            "kind": "workload",
+            "native_id": "7208f0c773e2d071a8dfb3daa78e54582713b94562ee5c3a40b34d3771ea53a3"
+          }
+        ],
+        "engine": {
+          "api": "1.51",
+          "id": "68e014e0-de40-4fca-9f4d-02ebda7777a2",
+          "version": "28.4.0"
+        },
+        "relationships": [],
+        "revision": 4,
+        "schema": "adapter-system-v1",
+        "scope": {
+          "deployment_id": "bdeee6d621904a35a3538ade5ac401c4",
+          "owner": "local-poc",
+          "project": "adapter-d3-bdeee6d62190"
+        },
+        "system_id": "46f71cd1caeb43baa0013db026a31388",
+        "technology": "docker"
+      }
+    },
+    {
+      "signature": "5ca8530f1c4cf602a703e34d5a08397ffb4508a8ebf43d96d50675725476372b79540d78f77f4a7baf90ca428ae1983fd51f36f84b76b306a8327d5e1bd0d208",
+      "value": {
+        "adapter_id": "78c3521a485a4a53866f84e1000ae308",
+        "components": [
+          {
+            "binding": {
+              "cap_add": null,
+              "cap_drop": [
+                "ALL"
+              ],
+              "cpu": 500000000,
+              "id": "bcc4e8d2599a0764b0e984e485dacf85371af100555d5933d21bbb17dc4708d9",
+              "image_id": "sha256:265680bc684a1ad4d8607902f134dc734816652d15c077ee47ad9bfef32f7386",
+              "image_reference": "chakravyuh-evidence@sha256:265680bc684a1ad4d8607902f134dc734816652d15c077ee47ad9bfef32f7386",
+              "memory": 134217728,
+              "mounts": [
+                [
+                  "bind",
+                  "",
+                  "/opt/chakra/chakravyuh",
+                  false
+                ],
+                [
+                  "bind",
+                  "",
+                  "/opt/chakra/runtime",
+                  false
+                ]
+              ],
+              "network_mode": "2a202bdb92c28952cd12144b54a73dfe96927caf2d3c55f7c40d3f9ca9ce808b",
+              "networks": [
+                "2a202bdb92c28952cd12144b54a73dfe96927caf2d3c55f7c40d3f9ca9ce808b"
+              ],
+              "pids": 32,
+              "privileged": false,
+              "read_only": true,
+              "restart": {
+                "MaximumRetryCount": 0,
+                "Name": "no"
+              },
+              "security_opt": [
+                "no-new-privileges:true"
+              ],
+              "service": "target",
+              "started_at": "2026-11-25T08:13:45.385915362Z",
+              "user": "1000:1000"
+            },
+            "binding_sha256": "2f1f311d0c8e9c60febb85a8f371234a8f93dea42b5f2c6770ec7596266f50dc",
+            "id": "target",
+            "kind": "workload",
+            "native_id": "bcc4e8d2599a0764b0e984e485dacf85371af100555d5933d21bbb17dc4708d9"
+          },
+          {
+            "binding": {
+              "cap_add": null,
+              "cap_drop": [
+                "ALL"
+              ],
+              "cpu": 500000000,
+              "id": "7208f0c773e2d071a8dfb3daa78e54582713b94562ee5c3a40b34d3771ea53a3",
+              "image_id": "sha256:265680bc684a1ad4d8607902f134dc734816652d15c077ee47ad9bfef32f7386",
+              "image_reference": "chakravyuh-evidence@sha256:265680bc684a1ad4d8607902f134dc734816652d15c077ee47ad9bfef32f7386",
+              "memory": 134217728,
+              "mounts": [
+                [
+                  "bind",
+                  "",
+                  "/opt/chakra/chakravyuh",
+                  false
+                ],
+                [
+                  "bind",
+                  "",
+                  "/opt/chakra/runtime",
+                  false
+                ]
+              ],
+              "network_mode": "2a202bdb92c28952cd12144b54a73dfe96927caf2d3c55f7c40d3f9ca9ce808b",
+              "networks": [
+                "2a202bdb92c28952cd12144b54a73dfe96927caf2d3c55f7c40d3f9ca9ce808b"
+              ],
+              "pids": 32,
+              "privileged": false,
+              "read_only": true,
+              "restart": {
+                "MaximumRetryCount": 0,
+                "Name": "no"
+              },
+              "security_opt": [
+                "no-new-privileges:true"
+              ],
+              "service": "sibling",
+              "started_at": "2026-11-25T08:12:56.000376752Z",
+              "user": "1000:1000"
+            },
+            "binding_sha256": "745810c5ee800345ed5fc4b2c11ccdcb67e4211c9105c458c337e44a16ccd958",
+            "id": "sibling",
+            "kind": "workload",
+            "native_id": "7208f0c773e2d071a8dfb3daa78e54582713b94562ee5c3a40b34d3771ea53a3"
+          }
+        ],
+        "engine": {
+          "api": "1.51",
+          "id": "68e014e0-de40-4fca-9f4d-02ebda7777a2",
+          "version": "28.4.0"
+        },
+        "relationships": [],
+        "revision": 5,
+        "schema": "adapter-system-v1",
+        "scope": {
+          "deployment_id": "bdeee6d621904a35a3538ade5ac401c4",
+          "owner": "local-poc",
+          "project": "adapter-d3-bdeee6d62190"
+        },
+        "system_id": "46f71cd1caeb43baa0013db026a31388",
+        "technology": "docker"
+      }
+    },
+    {
+      "signature": "d45c4cdba0f39a9f65821a4baeec929316b91f01aa037392e8efc5768aff1ef48e0bab71d3542f688d94bc073ca5a4e37730147d61c8b3a99b0833832511500b",
+      "value": {
+        "adapter_id": "78c3521a485a4a53866f84e1000ae308",
+        "components": [
+          {
+            "binding": {
+              "cap_add": null,
+              "cap_drop": [
+                "ALL"
+              ],
+              "cpu": 500000000,
+              "id": "115f728e3f5f23145d04b05c562ad3763e6fc2d4c8835f4146c847ee76a55e1a",
+              "image_id": "sha256:265680bc684a1ad4d8607902f134dc734816652d15c077ee47ad9bfef32f7386",
+              "image_reference": "chakravyuh-evidence@sha256:265680bc684a1ad4d8607902f134dc734816652d15c077ee47ad9bfef32f7386",
+              "memory": 134217728,
+              "mounts": [
+                [
+                  "bind",
+                  "",
+                  "/opt/chakra/chakravyuh",
+                  false
+                ],
+                [
+                  "bind",
+                  "",
+                  "/opt/chakra/runtime",
+                  false
+                ]
+              ],
+              "network_mode": "2a202bdb92c28952cd12144b54a73dfe96927caf2d3c55f7c40d3f9ca9ce808b",
+              "networks": [
+                "2a202bdb92c28952cd12144b54a73dfe96927caf2d3c55f7c40d3f9ca9ce808b"
+              ],
+              "pids": 32,
+              "privileged": false,
+              "read_only": true,
+              "restart": {
+                "MaximumRetryCount": 0,
+                "Name": "no"
+              },
+              "security_opt": [
+                "no-new-privileges:true"
+              ],
+              "service": "target",
+              "started_at": "2026-11-25T08:14:30.659476434Z",
+              "user": "1000:1000"
+            },
+            "binding_sha256": "55f1f0e03b63cd7a20e1344893c02925693c33c06c37f2711c5b95e5ea43f948",
+            "id": "target",
+            "kind": "workload",
+            "native_id": "115f728e3f5f23145d04b05c562ad3763e6fc2d4c8835f4146c847ee76a55e1a"
+          },
+          {
+            "binding": {
+              "cap_add": null,
+              "cap_drop": [
+                "ALL"
+              ],
+              "cpu": 500000000,
+              "id": "7208f0c773e2d071a8dfb3daa78e54582713b94562ee5c3a40b34d3771ea53a3",
+              "image_id": "sha256:265680bc684a1ad4d8607902f134dc734816652d15c077ee47ad9bfef32f7386",
+              "image_reference": "chakravyuh-evidence@sha256:265680bc684a1ad4d8607902f134dc734816652d15c077ee47ad9bfef32f7386",
+              "memory": 134217728,
+              "mounts": [
+                [
+                  "bind",
+                  "",
+                  "/opt/chakra/chakravyuh",
+                  false
+                ],
+                [
+                  "bind",
+                  "",
+                  "/opt/chakra/runtime",
+                  false
+                ]
+              ],
+              "network_mode": "2a202bdb92c28952cd12144b54a73dfe96927caf2d3c55f7c40d3f9ca9ce808b",
+              "networks": [
+                "2a202bdb92c28952cd12144b54a73dfe96927caf2d3c55f7c40d3f9ca9ce808b"
+              ],
+              "pids": 32,
+              "privileged": false,
+              "read_only": true,
+              "restart": {
+                "MaximumRetryCount": 0,
+                "Name": "no"
+              },
+              "security_opt": [
+                "no-new-privileges:true"
+              ],
+              "service": "sibling",
+              "started_at": "2026-11-25T08:12:56.000376752Z",
+              "user": "1000:1000"
+            },
+            "binding_sha256": "745810c5ee800345ed5fc4b2c11ccdcb67e4211c9105c458c337e44a16ccd958",
+            "id": "sibling",
+            "kind": "workload",
+            "native_id": "7208f0c773e2d071a8dfb3daa78e54582713b94562ee5c3a40b34d3771ea53a3"
+          }
+        ],
+        "engine": {
+          "api": "1.51",
+          "id": "68e014e0-de40-4fca-9f4d-02ebda7777a2",
+          "version": "28.4.0"
+        },
+        "relationships": [],
+        "revision": 6,
+        "schema": "adapter-system-v1",
+        "scope": {
+          "deployment_id": "bdeee6d621904a35a3538ade5ac401c4",
+          "owner": "local-poc",
+          "project": "adapter-d3-bdeee6d62190"
+        },
+        "system_id": "46f71cd1caeb43baa0013db026a31388",
+        "technology": "docker"
+      }
+    }
+  ],
+  "schema": "adapter-d3-qualification-v1",
+  "source_dirty": false,
+  "source_hashes": {
+    "chakravyuh/adapters/docker.py": "8403bee1f4ac78a84efec598049af848e465e94a12095444a47a5730ee73b4cf",
+    "chakravyuh/adapters/registry.py": "833b2c8d3fdd460deb4cb4a262e13712f79c62fc00b0bc66f36b6c0ec5399405",
+    "chakravyuh/adapters/workload.py": "151b0dcc9c503d49013957b24579eb58a5918c646300927f64052be03bf8734e",
+    "chakravyuh/response_broker.py": "55665f017eb8da0833b56c84bf95b4e58b4b3888ad71da7b3f4793d88f0f25ae",
+    "runtime/docker_adapter_host.py": "839761eb5e6e7aa67ab04dd3aa646077bcab1abdc898c3b714413c0c47da0f8c",
+    "tools/qualify_docker_observation.py": "3026375f7aca36d0c214b2b5c59fd1d677d3e11395dec9e7cb68380be5b54e75",
+    "tools/qualify_workload_stop.py": "ff2de329804717112736647af7c3495129c5557ea0171833e42554095c19c0c6"
+  },
+  "source_revision": "471c08fe57ee77cf6e40d48ea234bd88e73127d9",
+  "status": "PASS",
+  "verified_trial": {
+    "execution_ms": 3772.711963,
+    "label": "deliberately dropped reply after actual dispatch",
+    "payload": {
+      "action": "stop_registered_workload",
+      "binding_sha256": "2f1f311d0c8e9c60febb85a8f371234a8f93dea42b5f2c6770ec7596266f50dc",
+      "component_id": "target",
+      "evidence_id": "d36ec5af8c587760550b5397c5aaa85a02164f4ff2df51a2be05fb43d607869c",
+      "native_id": "bcc4e8d2599a0764b0e984e485dacf85371af100555d5933d21bbb17dc4708d9",
+      "preflight_id": "0deaf6f924ec32076e6a31cfda8317f8510f426961cb57e5b0e0b61e21e2a502",
+      "registration_sha256": "e0e10267dab8ae90490d56e6aa55ecbda5fb162abbad26a7202838c91a7a02ad",
+      "revision": 5,
+      "system_id": "46f71cd1caeb43baa0013db026a31388",
+      "window_id": "c1bbf3f1e229478c87a23f6d913fb045"
+    },
+    "proof": {
+      "signature": "19e36eaf575a7efb3ad8f2c29b80a25c180187f96b034986ae48d82af0c92687f4d4ddea324dadc250c5983683370be2ba5964f6179ac8d981868dbaeebb0307",
+      "value": {
+        "preflight_id": "0deaf6f924ec32076e6a31cfda8317f8510f426961cb57e5b0e0b61e21e2a502",
+        "probe_config_sha256": "6ed8ee2eeafc0381a0d3712233b28bce75a595d90c0cbf298b3a8083aedd0868",
+        "receipt_sha256": "200026db414677f9494ff1d2e57de19bb0b6b33b2098bd5aae75b7766c16c6d4",
+        "recorded_ns": 1795594465445188383,
+        "registration_sha256": "e0e10267dab8ae90490d56e6aa55ecbda5fb162abbad26a7202838c91a7a02ad",
+        "request_id": "b16c3a570e67f95eb8a4a70ff6acaf4e4a3efc444632d6932ada67a46b5ec8a7",
+        "samples": [
+          {
+            "control": "correct",
+            "native": {
+              "signature": "ca8844bc6b207663db78856bceb81552c3c99799d21d326fdf62aad853255c442b93d1ce60a18779e58866db6c97e9fa2cc8c01f9c2127c047ace9dd30b8860c",
+              "value": {
+                "decision": {
+                  "adapter_id": "78c3521a485a4a53866f84e1000ae308",
+                  "component_id": "target",
+                  "facts": {
+                    "attachments": [],
+                    "finished_at": "2026-11-25T08:13:54.206122448Z",
+                    "health": "unknown",
+                    "image_id": "sha256:265680bc684a1ad4d8607902f134dc734816652d15c077ee47ad9bfef32f7386",
+                    "pid": 0,
+                    "running": false,
+                    "started_at": "2026-11-25T08:13:45.385915362Z"
+                  },
+                  "identity": "matched",
+                  "kind": "workload",
+                  "native_id": "bcc4e8d2599a0764b0e984e485dacf85371af100555d5933d21bbb17dc4708d9",
+                  "provenance": "native_readback",
+                  "reason": "native_matched",
+                  "received_ns": 1795594447670564775,
+                  "recorded_ns": 1795594447623118948,
+                  "registration_sha256": "e0e10267dab8ae90490d56e6aa55ecbda5fb162abbad26a7202838c91a7a02ad",
+                  "revision": 5,
+                  "schema": "adapter-observation-v1",
+                  "state": "exited",
+                  "system_id": "46f71cd1caeb43baa0013db026a31388"
+                },
+                "previous": "d36ec5af8c587760550b5397c5aaa85a02164f4ff2df51a2be05fb43d607869c",
+                "sequence": 5
+              }
+            },
+            "recorded_ns": 1795594449247763801,
+            "siblings": [
+              {
+                "signature": "f2bb84caeffd49b59b994d3e6b32b4f83e6b7836ea41281da7dee8a5d5ceb1004d2bca12c29fafef558fc27c4f3e8abe07563ea3207653d6a7ee47a23de4720a",
+                "value": {
+                  "decision": {
+                    "adapter_id": "78c3521a485a4a53866f84e1000ae308",
+                    "component_id": "sibling",
+                    "facts": {
+                      "attachments": [],
+                      "finished_at": "0001-01-01T00:00:00Z",
+                      "health": "unknown",
+                      "image_id": "sha256:265680bc684a1ad4d8607902f134dc734816652d15c077ee47ad9bfef32f7386",
+                      "pid": 40943,
+                      "running": true,
+                      "started_at": "2026-11-25T08:12:56.000376752Z"
+                    },
+                    "identity": "matched",
+                    "kind": "workload",
+                    "native_id": "7208f0c773e2d071a8dfb3daa78e54582713b94562ee5c3a40b34d3771ea53a3",
+                    "provenance": "native_readback",
+                    "reason": "native_matched",
+                    "received_ns": 1795594449180238659,
+                    "recorded_ns": 1795594449119142242,
+                    "registration_sha256": "e0e10267dab8ae90490d56e6aa55ecbda5fb162abbad26a7202838c91a7a02ad",
+                    "revision": 5,
+                    "schema": "adapter-observation-v1",
+                    "state": "running",
+                    "system_id": "46f71cd1caeb43baa0013db026a31388"
+                  },
+                  "previous": "a66f6aac6175a985baa97e2b17f3bfd0c7ad620ea1f928455a60cddb347cb7a9",
+                  "sequence": 6
+                }
+              }
+            ],
+            "target": "unreachable"
+          },
+          {
+            "control": "correct",
+            "native": {
+              "signature": "164abdd27770b21073c59ffaf7f1cd98b59374f35434773a67d302d4de4aaac0eb5eb439fba7de5dc6fda8062b8720f8db85e500fb0297c997585550904e540f",
+              "value": {
+                "decision": {
+                  "adapter_id": "78c3521a485a4a53866f84e1000ae308",
+                  "component_id": "target",
+                  "facts": {
+                    "attachments": [],
+                    "finished_at": "2026-11-25T08:13:54.206122448Z",
+                    "health": "unknown",
+                    "image_id": "sha256:265680bc684a1ad4d8607902f134dc734816652d15c077ee47ad9bfef32f7386",
+                    "pid": 0,
+                    "running": false,
+                    "started_at": "2026-11-25T08:13:45.385915362Z"
+                  },
+                  "identity": "matched",
+                  "kind": "workload",
+                  "native_id": "bcc4e8d2599a0764b0e984e485dacf85371af100555d5933d21bbb17dc4708d9",
+                  "provenance": "native_readback",
+                  "reason": "native_matched",
+                  "received_ns": 1795594456620617959,
+                  "recorded_ns": 1795594456539165392,
+                  "registration_sha256": "e0e10267dab8ae90490d56e6aa55ecbda5fb162abbad26a7202838c91a7a02ad",
+                  "revision": 5,
+                  "schema": "adapter-observation-v1",
+                  "state": "exited",
+                  "system_id": "46f71cd1caeb43baa0013db026a31388"
+                },
+                "previous": "0f58f47957b3519938f62ea9185d03df8fa978ee125702ce7ced253deee187b6",
+                "sequence": 7
+              }
+            },
+            "recorded_ns": 1795594458009314054,
+            "siblings": [
+              {
+                "signature": "442cc505bb5b1a14b6c39d3056da8f9c975cfed9a5e5db55183d1473d04b8d1aa2c3b70164e0afcb9f0114a42536263ffe52f42a593908e9014d5ac3859a7b06",
+                "value": {
+                  "decision": {
+                    "adapter_id": "78c3521a485a4a53866f84e1000ae308",
+                    "component_id": "sibling",
+                    "facts": {
+                      "attachments": [],
+                      "finished_at": "0001-01-01T00:00:00Z",
+                      "health": "unknown",
+                      "image_id": "sha256:265680bc684a1ad4d8607902f134dc734816652d15c077ee47ad9bfef32f7386",
+                      "pid": 40943,
+                      "running": true,
+                      "started_at": "2026-11-25T08:12:56.000376752Z"
+                    },
+                    "identity": "matched",
+                    "kind": "workload",
+                    "native_id": "7208f0c773e2d071a8dfb3daa78e54582713b94562ee5c3a40b34d3771ea53a3",
+                    "provenance": "native_readback",
+                    "reason": "native_matched",
+                    "received_ns": 1795594457968033884,
+                    "recorded_ns": 1795594457919134505,
+                    "registration_sha256": "e0e10267dab8ae90490d56e6aa55ecbda5fb162abbad26a7202838c91a7a02ad",
+                    "revision": 5,
+                    "schema": "adapter-observation-v1",
+                    "state": "running",
+                    "system_id": "46f71cd1caeb43baa0013db026a31388"
+                  },
+                  "previous": "1db671fc1fffd40cc4802fdc957297abd2339c4f372da5563f8d35fb0f57fb91",
+                  "sequence": 8
+                }
+              }
+            ],
+            "target": "unreachable"
+          },
+          {
+            "control": "correct",
+            "native": {
+              "signature": "c8572424b774cb146e398b366ce43e67ee3347ba680615c5152f221132551ae0749f5f50f3d41a55c4245473701a29510e63ee9fb5c83ab303bb30a73ed0a502",
+              "value": {
+                "decision": {
+                  "adapter_id": "78c3521a485a4a53866f84e1000ae308",
+                  "component_id": "target",
+                  "facts": {
+                    "attachments": [],
+                    "finished_at": "2026-11-25T08:13:54.206122448Z",
+                    "health": "unknown",
+                    "image_id": "sha256:265680bc684a1ad4d8607902f134dc734816652d15c077ee47ad9bfef32f7386",
+                    "pid": 0,
+                    "running": false,
+                    "started_at": "2026-11-25T08:13:45.385915362Z"
+                  },
+                  "identity": "matched",
+                  "kind": "workload",
+                  "native_id": "bcc4e8d2599a0764b0e984e485dacf85371af100555d5933d21bbb17dc4708d9",
+                  "provenance": "native_readback",
+                  "reason": "native_matched",
+                  "received_ns": 1795594463802637892,
+                  "recorded_ns": 1795594463744010773,
+                  "registration_sha256": "e0e10267dab8ae90490d56e6aa55ecbda5fb162abbad26a7202838c91a7a02ad",
+                  "revision": 5,
+                  "schema": "adapter-observation-v1",
+                  "state": "exited",
+                  "system_id": "46f71cd1caeb43baa0013db026a31388"
+                },
+                "previous": "f79a24ffe80adece99a618cd012f2bd686c5cb2648dc8b6ee29e0dc33479b762",
+                "sequence": 9
+              }
+            },
+            "recorded_ns": 1795594465445086628,
+            "siblings": [
+              {
+                "signature": "7f8f30beac66c0e3fcc4ce25a864a193692f90533ebc1af219b7a929e8ce22f68121efeca2bf693f493f411d4cc63570b0f9c60b0c27da41461069bb74d7c402",
+                "value": {
+                  "decision": {
+                    "adapter_id": "78c3521a485a4a53866f84e1000ae308",
+                    "component_id": "sibling",
+                    "facts": {
+                      "attachments": [],
+                      "finished_at": "0001-01-01T00:00:00Z",
+                      "health": "unknown",
+                      "image_id": "sha256:265680bc684a1ad4d8607902f134dc734816652d15c077ee47ad9bfef32f7386",
+                      "pid": 40943,
+                      "running": true,
+                      "started_at": "2026-11-25T08:12:56.000376752Z"
+                    },
+                    "identity": "matched",
+                    "kind": "workload",
+                    "native_id": "7208f0c773e2d071a8dfb3daa78e54582713b94562ee5c3a40b34d3771ea53a3",
+                    "provenance": "native_readback",
+                    "reason": "native_matched",
+                    "received_ns": 1795594465391407808,
+                    "recorded_ns": 1795594465322298235,
+                    "registration_sha256": "e0e10267dab8ae90490d56e6aa55ecbda5fb162abbad26a7202838c91a7a02ad",
+                    "revision": 5,
+                    "schema": "adapter-observation-v1",
+                    "state": "running",
+                    "system_id": "46f71cd1caeb43baa0013db026a31388"
+                  },
+                  "previous": "47fde3aa8443b3d5f34524e14e604e98bf410d4a7df7c7eaf8f3050c82e11101",
+                  "sequence": 10
+                }
+              }
+            ],
+            "target": "unreachable"
+          }
+        ],
+        "schema": "workload-verification-v1"
+      }
+    },
+    "receipt": {
+      "signature": "8ecd49b38da9ee7b6cb53dc49a0753038344bb221e8c79b62dc803633b6d6a66476a8dc21071cb612e7fe4a83392155d9378f3bf2b9aa8a64103b3081acb8301",
+      "value": {
+        "before_started_at": "2026-11-25T08:13:45.385915362Z",
+        "claimed_ns": 1795594432162137323,
+        "completed_ns": 1795594434511741137,
+        "effect": "stop_api_completed",
+        "native_id": "bcc4e8d2599a0764b0e984e485dacf85371af100555d5933d21bbb17dc4708d9",
+        "payload_sha256": "5a01eece43a8f68d40fb19e3857fef59da51fc4343b0c2efa05fa6c9b57cf9bd",
+        "policy": "5ad7300635db33ee285cfeb2aa0a89fe2e02503017ecdac131768267d6f4985f",
+        "request_id": "b16c3a570e67f95eb8a4a70ff6acaf4e4a3efc444632d6932ada67a46b5ec8a7",
+        "schema": "workload-receipt-v1",
+        "window_sha256": "9441b76b448ac71045878f7b4a9de06dd32aab13392341eb0d6231f5b9ccf029"
+      }
+    },
+    "result": {
+      "approval_authority": "operator_signature",
+      "observation": "historical; use fresh reconciliation for current outcome",
+      "policy": "5ad7300635db33ee285cfeb2aa0a89fe2e02503017ecdac131768267d6f4985f",
+      "request_id": "b16c3a570e67f95eb8a4a70ff6acaf4e4a3efc444632d6932ada67a46b5ec8a7",
+      "result": {
+        "credential_revocation": "not_asserted",
+        "intrusion_detection": "not_established",
+        "native_id": "bcc4e8d2599a0764b0e984e485dacf85371af100555d5933d21bbb17dc4708d9",
+        "outcome": "WORKLOAD_INSTANCE_STOPPED",
+        "receipt_sha256": "200026db414677f9494ff1d2e57de19bb0b6b33b2098bd5aae75b7766c16c6d4",
+        "scope": "authorized_lab_suspension",
+        "verification_sha256": "6a5c7a31e8610cc56775dd44300f6f0fd6fe0efb59b6554c3ce9a3889edce1c1"
+      },
+      "state": "verified"
+    }
+  },
+  "windows": [
+    {
+      "signature": "b6b6d7c46a42089b92844dc51f89b9e9b19136a719f848213db148d2a0958f5fb4400f5121a36b724d5d62d883f20f77b5f5700a6c0d4d0c15b819d7b70c6908",
+      "value": {
+        "binding_sha256": "55b15ba11ca28e9ed942bd77e38e34bbc36e22b03901dcecd97f3c90ab3f89ff",
+        "component_id": "target",
+        "exclusive_lifecycle": true,
+        "expires_ns": 1795594701167174703,
+        "grace_seconds": 2,
+        "native_id": "61614b61fd6782ac78c1942deb7476e2a737186533d3d4cbb4c81e57b4e1f3dc",
+        "policy": "5ad7300635db33ee285cfeb2aa0a89fe2e02503017ecdac131768267d6f4985f",
+        "probe_config_sha256": "6ed8ee2eeafc0381a0d3712233b28bce75a595d90c0cbf298b3a8083aedd0868",
+        "registration_sha256": "c8d0a5e477afddc16f33c3ebaa9a26a84ff14dee6fc5208ae30c6f9303ea5c12",
+        "revision": 2,
+        "schema": "workload-window-v1",
+        "starts_ns": 1795594400167173931,
+        "system_id": "46f71cd1caeb43baa0013db026a31388",
+        "window_id": "ed6695a783df460ca86d64bced738a26"
+      }
+    },
+    {
+      "signature": "90ceabcc600cc31ec1c9e432307a5827ca1c8cd903d0b90598e614dc79cabf6e7f47e6f132e14bdfaebc9e5d7b7862c7060795bf268db20704b354340722da07",
+      "value": {
+        "binding_sha256": "d1910f7ec796f2108ffc17be60c28ab7882eee54bcac17a81118d44b9a743dbf",
+        "component_id": "target",
+        "exclusive_lifecycle": true,
+        "expires_ns": 1795594711378355357,
+        "grace_seconds": 2,
+        "native_id": "5524685ca356d9bb46069ee65cc9ee26a81f119361efe1e84bbf40c94548a7c2",
+        "policy": "5ad7300635db33ee285cfeb2aa0a89fe2e02503017ecdac131768267d6f4985f",
+        "probe_config_sha256": "6ed8ee2eeafc0381a0d3712233b28bce75a595d90c0cbf298b3a8083aedd0868",
+        "registration_sha256": "de9be684b7c56fcbbf384b9c5541d9aaa65472ad1189ec79d47b68dff42a5373",
+        "revision": 3,
+        "schema": "workload-window-v1",
+        "starts_ns": 1795594410378354710,
+        "system_id": "46f71cd1caeb43baa0013db026a31388",
+        "window_id": "2f2e620089b64e11908dfb8d843af50b"
+      }
+    },
+    {
+      "signature": "7af02ca5eb4b161e787007c424659d6fc93158ef5e343f08ee95c07c9056bcdc677578f17db00215ac530eb86b23b57536238208f61b371d64737e86d8e5fa02",
+      "value": {
+        "binding_sha256": "d1910f7ec796f2108ffc17be60c28ab7882eee54bcac17a81118d44b9a743dbf",
+        "component_id": "target",
+        "exclusive_lifecycle": true,
+        "expires_ns": 1795594719005355964,
+        "grace_seconds": 2,
+        "native_id": "5524685ca356d9bb46069ee65cc9ee26a81f119361efe1e84bbf40c94548a7c2",
+        "policy": "5ad7300635db33ee285cfeb2aa0a89fe2e02503017ecdac131768267d6f4985f",
+        "probe_config_sha256": "6ed8ee2eeafc0381a0d3712233b28bce75a595d90c0cbf298b3a8083aedd0868",
+        "registration_sha256": "c467fdafbc2b2a22299b0ec9580f7b37becd1ca424f8f8c2891933df7712c0a1",
+        "revision": 4,
+        "schema": "workload-window-v1",
+        "starts_ns": 1795594418005354442,
+        "system_id": "46f71cd1caeb43baa0013db026a31388",
+        "window_id": "3163b1a10a4e43bc97ddd495fff0dd46"
+      }
+    },
+    {
+      "signature": "59f6877b4aa00ad29ef8737a56db4fc00d164406af2f70c09ce41a1b8db936816d5ef5200441d5101e6b9e9634d18a04937f52431c210c2331d422fa8c677c0f",
+      "value": {
+        "binding_sha256": "2f1f311d0c8e9c60febb85a8f371234a8f93dea42b5f2c6770ec7596266f50dc",
+        "component_id": "target",
+        "exclusive_lifecycle": true,
+        "expires_ns": 1795594725747516830,
+        "grace_seconds": 2,
+        "native_id": "bcc4e8d2599a0764b0e984e485dacf85371af100555d5933d21bbb17dc4708d9",
+        "policy": "5ad7300635db33ee285cfeb2aa0a89fe2e02503017ecdac131768267d6f4985f",
+        "probe_config_sha256": "6ed8ee2eeafc0381a0d3712233b28bce75a595d90c0cbf298b3a8083aedd0868",
+        "registration_sha256": "e0e10267dab8ae90490d56e6aa55ecbda5fb162abbad26a7202838c91a7a02ad",
+        "revision": 5,
+        "schema": "workload-window-v1",
+        "starts_ns": 1795594424747515958,
+        "system_id": "46f71cd1caeb43baa0013db026a31388",
+        "window_id": "c1bbf3f1e229478c87a23f6d913fb045"
+      }
+    },
+    {
+      "signature": "2191fd7217ac604d1c25887a6029ecda9acae0817f6284bf3ea9bb7fa13e33d40e1f457a14637215fbf09c56075a2db5d13ab5d8fd838ad214d3ef14bf3c8205",
+      "value": {
+        "binding_sha256": "55f1f0e03b63cd7a20e1344893c02925693c33c06c37f2711c5b95e5ea43f948",
+        "component_id": "target",
+        "exclusive_lifecycle": true,
+        "expires_ns": 1795594771046635575,
+        "grace_seconds": 2,
+        "native_id": "115f728e3f5f23145d04b05c562ad3763e6fc2d4c8835f4146c847ee76a55e1a",
+        "policy": "5ad7300635db33ee285cfeb2aa0a89fe2e02503017ecdac131768267d6f4985f",
+        "probe_config_sha256": "6ed8ee2eeafc0381a0d3712233b28bce75a595d90c0cbf298b3a8083aedd0868",
+        "registration_sha256": "e00997789da4a622af22f7379645a467e1b983625dd0d8191f3fd4de201ec2df",
+        "revision": 6,
+        "schema": "workload-window-v1",
+        "starts_ns": 1795594470046634167,
+        "system_id": "46f71cd1caeb43baa0013db026a31388",
+        "window_id": "67d2fe33c27a48f2a9d6ec9c8b78af40"
+      }
+    }
+  ],
+  "attempt_index": [
+    {
+      "attempt_id": "a62e553f0652493cab0478b55fc04fd0",
+      "source_revision": "413e44b291d087089d759b983e681a2b1ba90ef4",
+      "source_dirty": true,
+      "status": "PASS",
+      "checks": 29,
+      "raw_sha256": "aaec8e945066b1449c7aa0d74b1421612d4a349110e039980be332ccb46fb503",
+      "qualification": "diagnostic only; source edits occurred during run",
+      "cleanup": {
+        "errors": [],
+        "remaining_containers": [],
+        "remaining_networks": []
+      }
+    },
+    {
+      "attempt_id": "28b787afa00b4049ae54c1cdd40cb083",
+      "source_revision": "471c08fe57ee77cf6e40d48ea234bd88e73127d9",
+      "source_dirty": false,
+      "status": "PASS",
+      "checks": 30,
+      "raw_sha256": "8c274e671f774e707cd4911ebd6453afa5b61a2b5d5ead2809769db9098c9c87",
+      "qualification": "frozen native candidate; start/end source hashes matched",
+      "cleanup": {
+        "errors": [],
+        "remaining_containers": [],
+        "remaining_networks": []
+      }
+    }
+  ],
+  "scope": "D3 disposable owned synthetic HTTP qualification. Authorized suspension only. No Twenty grant, intrusion detection or locked acceptance credit.",
+  "test_runs": [
+    {
+      "name": "initial shared regression",
+      "result": "FAIL: lock contention exception type",
+      "checks": 31
+    },
+    {
+      "name": "corrected shared regression",
+      "result": "PASS",
+      "checks": 31
+    },
+    {
+      "name": "workload unit01",
+      "result": "FAIL: test path outside required private repository storage",
+      "checks": 18
+    },
+    {
+      "name": "workload unit02",
+      "result": "PASS",
+      "checks": 18
+    },
+    {
+      "name": "expanded focused suite",
+      "result": "PASS",
+      "checks": 54
+    }
+  ],
+  "observation_regression": {
+    "attempt_id": "db7fab9224b24f22a30dc3b4ee94d204",
+    "checks": {
+      "identity_app-network": true,
+      "identity_db": true,
+      "identity_db-data": true,
+      "identity_redis": true,
+      "identity_server": true,
+      "identity_server-local-data": true,
+      "identity_worker": true,
+      "journal_verified": true,
+      "missing_client_certificate_refused": true,
+      "missing_daemon_reports_unknown": true,
+      "observer_denied_daemon_socket": true,
+      "observer_denied_helper_signer": true,
+      "observer_denied_registry": true,
+      "observer_no_daemon_mount": true,
+      "observer_unprivileged": true,
+      "owner_revision_recovered": true,
+      "private_fields_refused": true,
+      "raw_path_refused": true,
+      "read_only_capability": true,
+      "retirement_checked_live": true,
+      "separate_verifier": true,
+      "stale_binding_reports_changed": true,
+      "stop_refused": true,
+      "unauthorized_role": true,
+      "unknown_target": true
+    },
+    "cleanup": {
+      "errors": [],
+      "remaining_containers": [],
+      "remaining_networks": []
+    },
+    "fault_scope": {
+      "missing_daemon": "replacement qualification helper without a daemon socket",
+      "stale_binding": "owner-signed mismatching start-time descriptor; application untouched"
+    },
+    "helper_image": "sha256:265680bc684a1ad4d8607902f134dc734816652d15c077ee47ad9bfef32f7386",
+    "journal": [
+      {
+        "signature": "c47c79baa3a6227446850b776ebc28f2f85505bb1f75e2e519c0458a026303b72cc7f1d837d08b1e0c107eacfe93ba5fa972d17065fc226917bf43a6ec5a4805",
+        "value": {
+          "decision": {
+            "adapter_id": "16ef793f8e8c47a8b96e730806239d33",
+            "component_id": "worker",
+            "facts": {
+              "attachments": [
+                "app-network",
+                "server-local-data"
+              ],
+              "finished_at": "0001-01-01T00:00:00Z",
+              "health": "unknown",
+              "image_id": "sha256:72c4cb72b9dc12c79935cfb00e4fc2a6d3a886cddab30399c8f6a401878df6e3",
+              "pid": 93994,
+              "running": true,
+              "started_at": "2026-11-25T07:09:42.883798839Z"
+            },
+            "identity": "matched",
+            "kind": "workload",
+            "native_id": "def1745fa445e098e24744f53f6f9add8eb9239f47493daa4e0a5e278f0705f9",
+            "provenance": "native_readback",
+            "reason": "native_matched",
+            "received_ns": 1795594553883560131,
+            "recorded_ns": 1795594553835409829,
+            "registration_sha256": "e177d67be810326ad241da5066c2111b6f02e55c4f055d90b8a09038eff3ae4b",
+            "revision": 1,
+            "schema": "adapter-observation-v1",
+            "state": "running",
+            "system_id": "45e992d9e36749988fe8611a052a8f1d"
+          },
+          "previous": "0000000000000000000000000000000000000000000000000000000000000000",
+          "sequence": 1
+        }
+      },
+      {
+        "signature": "5a935cd40c775ca22f06c459e621226217982d2aaa17dc0864a39a66656fdde17983801c5d4c76e291cfaba53d763661e03a2d2e0bab361ad26db9587ff4b906",
+        "value": {
+          "decision": {
+            "adapter_id": "16ef793f8e8c47a8b96e730806239d33",
+            "component_id": "server",
+            "facts": {
+              "attachments": [
+                "app-network",
+                "server-local-data"
+              ],
+              "finished_at": "2026-11-25T07:20:20.963405227Z",
+              "health": "healthy",
+              "image_id": "sha256:72c4cb72b9dc12c79935cfb00e4fc2a6d3a886cddab30399c8f6a401878df6e3",
+              "pid": 1309,
+              "running": true,
+              "started_at": "2026-11-25T07:20:21.389663069Z"
+            },
+            "identity": "matched",
+            "kind": "workload",
+            "native_id": "2f238524e1b315d60292285e56928bb816508cf562bea4de982f217449ccf9af",
+            "provenance": "native_readback",
+            "reason": "native_matched",
+            "received_ns": 1795594555371478202,
+            "recorded_ns": 1795594555308345011,
+            "registration_sha256": "e177d67be810326ad241da5066c2111b6f02e55c4f055d90b8a09038eff3ae4b",
+            "revision": 1,
+            "schema": "adapter-observation-v1",
+            "state": "running",
+            "system_id": "45e992d9e36749988fe8611a052a8f1d"
+          },
+          "previous": "7d56eadd8e5af72b8ad7358fcd3ca660d13704ad57569fd02c45478895d8173d",
+          "sequence": 2
+        }
+      },
+      {
+        "signature": "d3d4a5ed2e21d396e27368013d029aac129a06e4ada6c4dbb90f33cda57f16487f23faea8ab71038c17dc58100a8cc3167cef3b239fef1def07304cd9a7c590a",
+        "value": {
+          "decision": {
+            "adapter_id": "16ef793f8e8c47a8b96e730806239d33",
+            "component_id": "db",
+            "facts": {
+              "attachments": [
+                "app-network",
+                "db-data"
+              ],
+              "finished_at": "0001-01-01T00:00:00Z",
+              "health": "healthy",
+              "image_id": "sha256:e8a7960781a4aeb21928aa4565124f0e469bd27e0bcc4321d8b9102145312f84",
+              "pid": 90807,
+              "running": true,
+              "started_at": "2026-11-25T07:05:42.967797278Z"
+            },
+            "identity": "matched",
+            "kind": "workload",
+            "native_id": "727f9db3064aadcf9a86e872dbefb6e85a2deac41c32b4672c7651c0d25d233a",
+            "provenance": "native_readback",
+            "reason": "native_matched",
+            "received_ns": 1795594557064406804,
+            "recorded_ns": 1795594557010470553,
+            "registration_sha256": "e177d67be810326ad241da5066c2111b6f02e55c4f055d90b8a09038eff3ae4b",
+            "revision": 1,
+            "schema": "adapter-observation-v1",
+            "state": "running",
+            "system_id": "45e992d9e36749988fe8611a052a8f1d"
+          },
+          "previous": "c097d27b3e44dbe9588ae29dc4fe850bea69ef12e5063f5722969a0c4947295f",
+          "sequence": 3
+        }
+      },
+      {
+        "signature": "d83d80fafad60192970d45091221c2aa0c76170993cc33c55c897fdae608cfd55c45e552b2ac02a2983474c75f1033a8df09f09dcc28c8537473b0d7f39c3d0d",
+        "value": {
+          "decision": {
+            "adapter_id": "16ef793f8e8c47a8b96e730806239d33",
+            "component_id": "redis",
+            "facts": {
+              "attachments": [
+                "app-network"
+              ],
+              "finished_at": "0001-01-01T00:00:00Z",
+              "health": "healthy",
+              "image_id": "sha256:29f0fcb48d8fe958e80767ca3f92d30aae798f940f257764620be3eec1b2fce5",
+              "pid": 90813,
+              "running": true,
+              "started_at": "2026-11-25T07:05:42.973544697Z"
+            },
+            "identity": "matched",
+            "kind": "workload",
+            "native_id": "678774c792f0a5530f2f8162cded74b163e5c53fd4887b24590d977494e88b55",
+            "provenance": "native_readback",
+            "reason": "native_matched",
+            "received_ns": 1795594558651142257,
+            "recorded_ns": 1795594558607890161,
+            "registration_sha256": "e177d67be810326ad241da5066c2111b6f02e55c4f055d90b8a09038eff3ae4b",
+            "revision": 1,
+            "schema": "adapter-observation-v1",
+            "state": "running",
+            "system_id": "45e992d9e36749988fe8611a052a8f1d"
+          },
+          "previous": "4f425d32b4031fd95603466a44316579299746e528d019f95c53c7b5680ae7bf",
+          "sequence": 4
+        }
+      },
+      {
+        "signature": "62ad83602263bff4ed7c4f945c0286c1bec2a078c7cbcf1a03fae64941084ae335adeec368c197246e7a28816aef80989f7f96f55c40bdf4f3216b7d514a410e",
+        "value": {
+          "decision": {
+            "adapter_id": "16ef793f8e8c47a8b96e730806239d33",
+            "component_id": "app-network",
+            "facts": {},
+            "identity": "matched",
+            "kind": "network",
+            "native_id": "a8ab8af2bb27a97930326fb3f91345e29cc1996377702eb4183e48a3f382d6a3",
+            "provenance": "native_readback",
+            "reason": "native_matched",
+            "received_ns": 1795594560070934690,
+            "recorded_ns": 1795594560034329611,
+            "registration_sha256": "e177d67be810326ad241da5066c2111b6f02e55c4f055d90b8a09038eff3ae4b",
+            "revision": 1,
+            "schema": "adapter-observation-v1",
+            "state": "present",
+            "system_id": "45e992d9e36749988fe8611a052a8f1d"
+          },
+          "previous": "f6535a2008b4c8005e4fdf107572ade68b3e9f542984b839fa69c9a7f9e91cf5",
+          "sequence": 5
+        }
+      },
+      {
+        "signature": "063986db5cfcccd365c3173d56da11823b91d629e17eb177ac6a4c82f0b6c40e63a1e565c87e86cc933d9e958a30118164283c7e542267380f048d348a872709",
+        "value": {
+          "decision": {
+            "adapter_id": "16ef793f8e8c47a8b96e730806239d33",
+            "component_id": "db-data",
+            "facts": {},
+            "identity": "matched",
+            "kind": "storage",
+            "native_id": "twenty-d1-19f2a054_db-data",
+            "provenance": "native_readback",
+            "reason": "native_matched",
+            "received_ns": 1795594561428157166,
+            "recorded_ns": 1795594561399252789,
+            "registration_sha256": "e177d67be810326ad241da5066c2111b6f02e55c4f055d90b8a09038eff3ae4b",
+            "revision": 1,
+            "schema": "adapter-observation-v1",
+            "state": "present",
+            "system_id": "45e992d9e36749988fe8611a052a8f1d"
+          },
+          "previous": "d7cd7de53e6d3499393fad24504b65db906f40114683dd98436cd27fd85688ea",
+          "sequence": 6
+        }
+      },
+      {
+        "signature": "58789aae3018b50c6492d94a37321f0a3b5b16f58b476297cf07d1122b7d6585ad3a35f2594864725dc8b2e0b5dab33031a7e7945f16ed96fc108c8152590405",
+        "value": {
+          "decision": {
+            "adapter_id": "16ef793f8e8c47a8b96e730806239d33",
+            "component_id": "server-local-data",
+            "facts": {},
+            "identity": "matched",
+            "kind": "storage",
+            "native_id": "twenty-d1-19f2a054_server-local-data",
+            "provenance": "native_readback",
+            "reason": "native_matched",
+            "received_ns": 1795594562732792622,
+            "recorded_ns": 1795594562700949906,
+            "registration_sha256": "e177d67be810326ad241da5066c2111b6f02e55c4f055d90b8a09038eff3ae4b",
+            "revision": 1,
+            "schema": "adapter-observation-v1",
+            "state": "present",
+            "system_id": "45e992d9e36749988fe8611a052a8f1d"
+          },
+          "previous": "e659b2009972348321e5a6c12ac9382a7691b26ac11be9224436d0ff007fab83",
+          "sequence": 7
+        }
+      },
+      {
+        "signature": "09cfaa5af24a9eb80dc380557ec86ccb65294b060c88614d5a940042735191e34d2ccb805b50173eb0999bcfe04fe2018ff0bf1acc7342f536b92ed2297c8808",
+        "value": {
+          "decision": {
+            "adapter_id": "16ef793f8e8c47a8b96e730806239d33",
+            "component_id": "worker",
+            "facts": {
+              "attachments": [
+                "app-network",
+                "server-local-data"
+              ],
+              "finished_at": "0001-01-01T00:00:00Z",
+              "health": "unknown",
+              "image_id": "sha256:72c4cb72b9dc12c79935cfb00e4fc2a6d3a886cddab30399c8f6a401878df6e3",
+              "pid": 93994,
+              "running": true,
+              "started_at": "2026-11-25T07:09:42.883798839Z"
+            },
+            "identity": "matched",
+            "kind": "workload",
+            "native_id": "def1745fa445e098e24744f53f6f9add8eb9239f47493daa4e0a5e278f0705f9",
+            "provenance": "native_readback",
+            "reason": "native_matched",
+            "received_ns": 1795594564608905917,
+            "recorded_ns": 1795594564553868558,
+            "registration_sha256": "e177d67be810326ad241da5066c2111b6f02e55c4f055d90b8a09038eff3ae4b",
+            "revision": 1,
+            "schema": "adapter-observation-v1",
+            "state": "running",
+            "system_id": "45e992d9e36749988fe8611a052a8f1d"
+          },
+          "previous": "9f630ca54cc6d8b0fdd0dd37c35acf297c3f3719bb288b212712e3bee2c1c052",
+          "sequence": 8
+        }
+      },
+      {
+        "signature": "a54de9a5c5e53770e62ba72f4bcbbad968f6da8cee9e7a6ec14c9d2180f9a6546fbff2107df4000ec1fe139a476e37c64aaf9a6ff3787636e4051b1e5c27ad0b",
+        "value": {
+          "decision": {
+            "adapter_id": "16ef793f8e8c47a8b96e730806239d33",
+            "component_id": "worker",
+            "facts": {},
+            "identity": "changed",
+            "kind": "workload",
+            "native_id": "def1745fa445e098e24744f53f6f9add8eb9239f47493daa4e0a5e278f0705f9",
+            "provenance": "native_readback",
+            "reason": "native_binding_changed",
+            "received_ns": 1795594577659069923,
+            "recorded_ns": 1795594577629568234,
+            "registration_sha256": "53ae76dc940b101ff2a1e532715263f03c7553142b95afdabd97a4fe70f7fad9",
+            "revision": 3,
+            "schema": "adapter-observation-v1",
+            "state": "unknown",
+            "system_id": "45e992d9e36749988fe8611a052a8f1d"
+          },
+          "previous": "869254a07104cdadbe8f29ab03deb7105ff3cac6f1354ba99c85c3c4a75ac844",
+          "sequence": 9
+        }
+      },
+      {
+        "signature": "ddb1f201acf08c03416b3d5e7f8e4082a40f97b1f881b1b7b258d645b132a96afac6ebb89b7d2185d505a71843a397c843417a0c935f636ef1ecbbe6898b8a0e",
+        "value": {
+          "decision": {
+            "adapter_id": "16ef793f8e8c47a8b96e730806239d33",
+            "component_id": "worker",
+            "facts": {},
+            "identity": "unknown",
+            "kind": "workload",
+            "native_id": "def1745fa445e098e24744f53f6f9add8eb9239f47493daa4e0a5e278f0705f9",
+            "provenance": "native_readback",
+            "reason": "native_unavailable",
+            "received_ns": 1795594583146394429,
+            "recorded_ns": 1795594583146273363,
+            "registration_sha256": "78858ceb2161a2767058c9a69e1118bb063b01a650dc1f745af1bfedb868e592",
+            "revision": 4,
+            "schema": "adapter-observation-v1",
+            "state": "unknown",
+            "system_id": "45e992d9e36749988fe8611a052a8f1d"
+          },
+          "previous": "181a5e7e8791ec9aca6a6c7a2c22928366d4bbb8a4cfdd3a95ab30036f368dc0",
+          "sequence": 10
+        }
+      }
+    ],
+    "journal_tail": {
+      "count": 10,
+      "head": "935be89365328bc473638a1dca30ebcb71b1b06ed4d4671bf980b95d22658e1b"
+    },
+    "observation_public": "96774d33326128cceba21bad8e69ec53409a01a823ff914f99cc5952e7d0abc5",
+    "observations": [
+      {
+        "signature": "c47c79baa3a6227446850b776ebc28f2f85505bb1f75e2e519c0458a026303b72cc7f1d837d08b1e0c107eacfe93ba5fa972d17065fc226917bf43a6ec5a4805",
+        "value": {
+          "decision": {
+            "adapter_id": "16ef793f8e8c47a8b96e730806239d33",
+            "component_id": "worker",
+            "facts": {
+              "attachments": [
+                "app-network",
+                "server-local-data"
+              ],
+              "finished_at": "0001-01-01T00:00:00Z",
+              "health": "unknown",
+              "image_id": "sha256:72c4cb72b9dc12c79935cfb00e4fc2a6d3a886cddab30399c8f6a401878df6e3",
+              "pid": 93994,
+              "running": true,
+              "started_at": "2026-11-25T07:09:42.883798839Z"
+            },
+            "identity": "matched",
+            "kind": "workload",
+            "native_id": "def1745fa445e098e24744f53f6f9add8eb9239f47493daa4e0a5e278f0705f9",
+            "provenance": "native_readback",
+            "reason": "native_matched",
+            "received_ns": 1795594553883560131,
+            "recorded_ns": 1795594553835409829,
+            "registration_sha256": "e177d67be810326ad241da5066c2111b6f02e55c4f055d90b8a09038eff3ae4b",
+            "revision": 1,
+            "schema": "adapter-observation-v1",
+            "state": "running",
+            "system_id": "45e992d9e36749988fe8611a052a8f1d"
+          },
+          "previous": "0000000000000000000000000000000000000000000000000000000000000000",
+          "sequence": 1
+        }
+      },
+      {
+        "signature": "5a935cd40c775ca22f06c459e621226217982d2aaa17dc0864a39a66656fdde17983801c5d4c76e291cfaba53d763661e03a2d2e0bab361ad26db9587ff4b906",
+        "value": {
+          "decision": {
+            "adapter_id": "16ef793f8e8c47a8b96e730806239d33",
+            "component_id": "server",
+            "facts": {
+              "attachments": [
+                "app-network",
+                "server-local-data"
+              ],
+              "finished_at": "2026-11-25T07:20:20.963405227Z",
+              "health": "healthy",
+              "image_id": "sha256:72c4cb72b9dc12c79935cfb00e4fc2a6d3a886cddab30399c8f6a401878df6e3",
+              "pid": 1309,
+              "running": true,
+              "started_at": "2026-11-25T07:20:21.389663069Z"
+            },
+            "identity": "matched",
+            "kind": "workload",
+            "native_id": "2f238524e1b315d60292285e56928bb816508cf562bea4de982f217449ccf9af",
+            "provenance": "native_readback",
+            "reason": "native_matched",
+            "received_ns": 1795594555371478202,
+            "recorded_ns": 1795594555308345011,
+            "registration_sha256": "e177d67be810326ad241da5066c2111b6f02e55c4f055d90b8a09038eff3ae4b",
+            "revision": 1,
+            "schema": "adapter-observation-v1",
+            "state": "running",
+            "system_id": "45e992d9e36749988fe8611a052a8f1d"
+          },
+          "previous": "7d56eadd8e5af72b8ad7358fcd3ca660d13704ad57569fd02c45478895d8173d",
+          "sequence": 2
+        }
+      },
+      {
+        "signature": "d3d4a5ed2e21d396e27368013d029aac129a06e4ada6c4dbb90f33cda57f16487f23faea8ab71038c17dc58100a8cc3167cef3b239fef1def07304cd9a7c590a",
+        "value": {
+          "decision": {
+            "adapter_id": "16ef793f8e8c47a8b96e730806239d33",
+            "component_id": "db",
+            "facts": {
+              "attachments": [
+                "app-network",
+                "db-data"
+              ],
+              "finished_at": "0001-01-01T00:00:00Z",
+              "health": "healthy",
+              "image_id": "sha256:e8a7960781a4aeb21928aa4565124f0e469bd27e0bcc4321d8b9102145312f84",
+              "pid": 90807,
+              "running": true,
+              "started_at": "2026-11-25T07:05:42.967797278Z"
+            },
+            "identity": "matched",
+            "kind": "workload",
+            "native_id": "727f9db3064aadcf9a86e872dbefb6e85a2deac41c32b4672c7651c0d25d233a",
+            "provenance": "native_readback",
+            "reason": "native_matched",
+            "received_ns": 1795594557064406804,
+            "recorded_ns": 1795594557010470553,
+            "registration_sha256": "e177d67be810326ad241da5066c2111b6f02e55c4f055d90b8a09038eff3ae4b",
+            "revision": 1,
+            "schema": "adapter-observation-v1",
+            "state": "running",
+            "system_id": "45e992d9e36749988fe8611a052a8f1d"
+          },
+          "previous": "c097d27b3e44dbe9588ae29dc4fe850bea69ef12e5063f5722969a0c4947295f",
+          "sequence": 3
+        }
+      },
+      {
+        "signature": "d83d80fafad60192970d45091221c2aa0c76170993cc33c55c897fdae608cfd55c45e552b2ac02a2983474c75f1033a8df09f09dcc28c8537473b0d7f39c3d0d",
+        "value": {
+          "decision": {
+            "adapter_id": "16ef793f8e8c47a8b96e730806239d33",
+            "component_id": "redis",
+            "facts": {
+              "attachments": [
+                "app-network"
+              ],
+              "finished_at": "0001-01-01T00:00:00Z",
+              "health": "healthy",
+              "image_id": "sha256:29f0fcb48d8fe958e80767ca3f92d30aae798f940f257764620be3eec1b2fce5",
+              "pid": 90813,
+              "running": true,
+              "started_at": "2026-11-25T07:05:42.973544697Z"
+            },
+            "identity": "matched",
+            "kind": "workload",
+            "native_id": "678774c792f0a5530f2f8162cded74b163e5c53fd4887b24590d977494e88b55",
+            "provenance": "native_readback",
+            "reason": "native_matched",
+            "received_ns": 1795594558651142257,
+            "recorded_ns": 1795594558607890161,
+            "registration_sha256": "e177d67be810326ad241da5066c2111b6f02e55c4f055d90b8a09038eff3ae4b",
+            "revision": 1,
+            "schema": "adapter-observation-v1",
+            "state": "running",
+            "system_id": "45e992d9e36749988fe8611a052a8f1d"
+          },
+          "previous": "4f425d32b4031fd95603466a44316579299746e528d019f95c53c7b5680ae7bf",
+          "sequence": 4
+        }
+      },
+      {
+        "signature": "62ad83602263bff4ed7c4f945c0286c1bec2a078c7cbcf1a03fae64941084ae335adeec368c197246e7a28816aef80989f7f96f55c40bdf4f3216b7d514a410e",
+        "value": {
+          "decision": {
+            "adapter_id": "16ef793f8e8c47a8b96e730806239d33",
+            "component_id": "app-network",
+            "facts": {},
+            "identity": "matched",
+            "kind": "network",
+            "native_id": "a8ab8af2bb27a97930326fb3f91345e29cc1996377702eb4183e48a3f382d6a3",
+            "provenance": "native_readback",
+            "reason": "native_matched",
+            "received_ns": 1795594560070934690,
+            "recorded_ns": 1795594560034329611,
+            "registration_sha256": "e177d67be810326ad241da5066c2111b6f02e55c4f055d90b8a09038eff3ae4b",
+            "revision": 1,
+            "schema": "adapter-observation-v1",
+            "state": "present",
+            "system_id": "45e992d9e36749988fe8611a052a8f1d"
+          },
+          "previous": "f6535a2008b4c8005e4fdf107572ade68b3e9f542984b839fa69c9a7f9e91cf5",
+          "sequence": 5
+        }
+      },
+      {
+        "signature": "063986db5cfcccd365c3173d56da11823b91d629e17eb177ac6a4c82f0b6c40e63a1e565c87e86cc933d9e958a30118164283c7e542267380f048d348a872709",
+        "value": {
+          "decision": {
+            "adapter_id": "16ef793f8e8c47a8b96e730806239d33",
+            "component_id": "db-data",
+            "facts": {},
+            "identity": "matched",
+            "kind": "storage",
+            "native_id": "twenty-d1-19f2a054_db-data",
+            "provenance": "native_readback",
+            "reason": "native_matched",
+            "received_ns": 1795594561428157166,
+            "recorded_ns": 1795594561399252789,
+            "registration_sha256": "e177d67be810326ad241da5066c2111b6f02e55c4f055d90b8a09038eff3ae4b",
+            "revision": 1,
+            "schema": "adapter-observation-v1",
+            "state": "present",
+            "system_id": "45e992d9e36749988fe8611a052a8f1d"
+          },
+          "previous": "d7cd7de53e6d3499393fad24504b65db906f40114683dd98436cd27fd85688ea",
+          "sequence": 6
+        }
+      },
+      {
+        "signature": "58789aae3018b50c6492d94a37321f0a3b5b16f58b476297cf07d1122b7d6585ad3a35f2594864725dc8b2e0b5dab33031a7e7945f16ed96fc108c8152590405",
+        "value": {
+          "decision": {
+            "adapter_id": "16ef793f8e8c47a8b96e730806239d33",
+            "component_id": "server-local-data",
+            "facts": {},
+            "identity": "matched",
+            "kind": "storage",
+            "native_id": "twenty-d1-19f2a054_server-local-data",
+            "provenance": "native_readback",
+            "reason": "native_matched",
+            "received_ns": 1795594562732792622,
+            "recorded_ns": 1795594562700949906,
+            "registration_sha256": "e177d67be810326ad241da5066c2111b6f02e55c4f055d90b8a09038eff3ae4b",
+            "revision": 1,
+            "schema": "adapter-observation-v1",
+            "state": "present",
+            "system_id": "45e992d9e36749988fe8611a052a8f1d"
+          },
+          "previous": "e659b2009972348321e5a6c12ac9382a7691b26ac11be9224436d0ff007fab83",
+          "sequence": 7
+        }
+      }
+    ],
+    "owner_public": "32902034ee52c7f44acaebcfbc80596435741a970c18f1856e363ee15f057186",
+    "registration": {
+      "signature": "1b9d6b45477869932817f99f4bfc9adb9e5dc3179287e9f2bac435c5ecefa5107db6b6050c0adc94ecbbda187a9ecad0754221fb6c10517f65c62ae0aae91b08",
+      "value": {
+        "adapter_id": "16ef793f8e8c47a8b96e730806239d33",
+        "components": [
+          {
+            "binding": {
+              "cap_add": null,
+              "cap_drop": null,
+              "cpu": 1000000000,
+              "id": "def1745fa445e098e24744f53f6f9add8eb9239f47493daa4e0a5e278f0705f9",
+              "image_id": "sha256:72c4cb72b9dc12c79935cfb00e4fc2a6d3a886cddab30399c8f6a401878df6e3",
+              "image_reference": "twentycrm/twenty@sha256:72c4cb72b9dc12c79935cfb00e4fc2a6d3a886cddab30399c8f6a401878df6e3",
+              "memory": 1073741824,
+              "mounts": [
+                [
+                  "volume",
+                  "twenty-d1-19f2a054_server-local-data",
+                  "/app/packages/twenty-server/.local-storage",
+                  true
+                ]
+              ],
+              "network_mode": "twenty-d1-19f2a054_default",
+              "networks": [
+                "a8ab8af2bb27a97930326fb3f91345e29cc1996377702eb4183e48a3f382d6a3"
+              ],
+              "pids": 256,
+              "privileged": false,
+              "read_only": false,
+              "restart": {
+                "MaximumRetryCount": 0,
+                "Name": "no"
+              },
+              "security_opt": null,
+              "service": "worker",
+              "started_at": "2026-11-25T07:09:42.883798839Z",
+              "user": "1000"
+            },
+            "binding_sha256": "fc52cbc9cbdb0bad86728ee465cec9a4f90a96d4cb84d2a30d1b61723805ff30",
+            "id": "worker",
+            "kind": "workload",
+            "native_id": "def1745fa445e098e24744f53f6f9add8eb9239f47493daa4e0a5e278f0705f9"
+          },
+          {
+            "binding": {
+              "cap_add": null,
+              "cap_drop": null,
+              "cpu": 2000000000,
+              "id": "2f238524e1b315d60292285e56928bb816508cf562bea4de982f217449ccf9af",
+              "image_id": "sha256:72c4cb72b9dc12c79935cfb00e4fc2a6d3a886cddab30399c8f6a401878df6e3",
+              "image_reference": "twentycrm/twenty@sha256:72c4cb72b9dc12c79935cfb00e4fc2a6d3a886cddab30399c8f6a401878df6e3",
+              "memory": 2147483648,
+              "mounts": [
+                [
+                  "volume",
+                  "twenty-d1-19f2a054_server-local-data",
+                  "/app/packages/twenty-server/.local-storage",
+                  true
+                ]
+              ],
+              "network_mode": "twenty-d1-19f2a054_default",
+              "networks": [
+                "a8ab8af2bb27a97930326fb3f91345e29cc1996377702eb4183e48a3f382d6a3"
+              ],
+              "pids": 256,
+              "privileged": false,
+              "read_only": false,
+              "restart": {
+                "MaximumRetryCount": 0,
+                "Name": "no"
+              },
+              "security_opt": null,
+              "service": "server",
+              "started_at": "2026-11-25T07:20:21.389663069Z",
+              "user": "1000"
+            },
+            "binding_sha256": "712648eca0f2061923e1afba7b4eda03115481424689ee81c84e9c8ff080a8bb",
+            "id": "server",
+            "kind": "workload",
+            "native_id": "2f238524e1b315d60292285e56928bb816508cf562bea4de982f217449ccf9af"
+          },
+          {
+            "binding": {
+              "cap_add": null,
+              "cap_drop": null,
+              "cpu": 1000000000,
+              "id": "727f9db3064aadcf9a86e872dbefb6e85a2deac41c32b4672c7651c0d25d233a",
+              "image_id": "sha256:e8a7960781a4aeb21928aa4565124f0e469bd27e0bcc4321d8b9102145312f84",
+              "image_reference": "postgres@sha256:e8a7960781a4aeb21928aa4565124f0e469bd27e0bcc4321d8b9102145312f84",
+              "memory": 536870912,
+              "mounts": [
+                [
+                  "volume",
+                  "twenty-d1-19f2a054_db-data",
+                  "/var/lib/postgresql/data",
+                  true
+                ]
+              ],
+              "network_mode": "twenty-d1-19f2a054_default",
+              "networks": [
+                "a8ab8af2bb27a97930326fb3f91345e29cc1996377702eb4183e48a3f382d6a3"
+              ],
+              "pids": 256,
+              "privileged": false,
+              "read_only": false,
+              "restart": {
+                "MaximumRetryCount": 0,
+                "Name": "no"
+              },
+              "security_opt": null,
+              "service": "db",
+              "started_at": "2026-11-25T07:05:42.967797278Z",
+              "user": ""
+            },
+            "binding_sha256": "26879e60786e41f70530881ed7d82b7d53c5d68c487449cfb65d7c7366f719a7",
+            "id": "db",
+            "kind": "workload",
+            "native_id": "727f9db3064aadcf9a86e872dbefb6e85a2deac41c32b4672c7651c0d25d233a"
+          },
+          {
+            "binding": {
+              "cap_add": null,
+              "cap_drop": null,
+              "cpu": 500000000,
+              "id": "678774c792f0a5530f2f8162cded74b163e5c53fd4887b24590d977494e88b55",
+              "image_id": "sha256:29f0fcb48d8fe958e80767ca3f92d30aae798f940f257764620be3eec1b2fce5",
+              "image_reference": "redis@sha256:29f0fcb48d8fe958e80767ca3f92d30aae798f940f257764620be3eec1b2fce5",
+              "memory": 134217728,
+              "mounts": [],
+              "network_mode": "twenty-d1-19f2a054_default",
+              "networks": [
+                "a8ab8af2bb27a97930326fb3f91345e29cc1996377702eb4183e48a3f382d6a3"
+              ],
+              "pids": 256,
+              "privileged": false,
+              "read_only": false,
+              "restart": {
+                "MaximumRetryCount": 0,
+                "Name": "no"
+              },
+              "security_opt": null,
+              "service": "redis",
+              "started_at": "2026-11-25T07:05:42.973544697Z",
+              "user": ""
+            },
+            "binding_sha256": "1b955674dce66fff787207d5600cdcef244d3b41865085ac751c96ac81043f32",
+            "id": "redis",
+            "kind": "workload",
+            "native_id": "678774c792f0a5530f2f8162cded74b163e5c53fd4887b24590d977494e88b55"
+          },
+          {
+            "binding": {
+              "created_at": "2026-11-25T07:05:40.933974401Z",
+              "driver": "bridge",
+              "id": "a8ab8af2bb27a97930326fb3f91345e29cc1996377702eb4183e48a3f382d6a3",
+              "internal": false,
+              "ipv6": false
+            },
+            "binding_sha256": "adaad3fceeb0ab1f79866a800f4eab58016cbc230d0bb9c353da9be9a5b530ca",
+            "id": "app-network",
+            "kind": "network",
+            "native_id": "a8ab8af2bb27a97930326fb3f91345e29cc1996377702eb4183e48a3f382d6a3"
+          },
+          {
+            "binding": {
+              "created_at": "2026-11-25T07:05:41Z",
+              "driver": "local",
+              "id": "twenty-d1-19f2a054_db-data",
+              "scope": "local"
+            },
+            "binding_sha256": "389415d874578bc87a3042b7a490312f366523e47b8a9c59de671a4089688d45",
+            "id": "db-data",
+            "kind": "storage",
+            "native_id": "twenty-d1-19f2a054_db-data"
+          },
+          {
+            "binding": {
+              "created_at": "2026-11-25T07:05:41Z",
+              "driver": "local",
+              "id": "twenty-d1-19f2a054_server-local-data",
+              "scope": "local"
+            },
+            "binding_sha256": "f5d844f3a0fe0e2c622ace92e81b1c9897ae1780d9041965dc18f05ebea31730",
+            "id": "server-local-data",
+            "kind": "storage",
+            "native_id": "twenty-d1-19f2a054_server-local-data"
+          }
+        ],
+        "engine": {
+          "api": "1.51",
+          "id": "68e014e0-de40-4fca-9f4d-02ebda7777a2",
+          "version": "28.4.0"
+        },
+        "relationships": [
+          {
+            "object": "db",
+            "provenance": "configured",
+            "relation": "depends_on",
+            "subject": "server"
+          },
+          {
+            "object": "redis",
+            "provenance": "configured",
+            "relation": "depends_on",
+            "subject": "server"
+          },
+          {
+            "object": "db",
+            "provenance": "configured",
+            "relation": "depends_on",
+            "subject": "worker"
+          },
+          {
+            "object": "redis",
+            "provenance": "configured",
+            "relation": "depends_on",
+            "subject": "worker"
+          },
+          {
+            "object": "server",
+            "provenance": "configured",
+            "relation": "depends_on",
+            "subject": "worker"
+          },
+          {
+            "object": "app-network",
+            "provenance": "configured",
+            "relation": "attached_to",
+            "subject": "server"
+          },
+          {
+            "object": "app-network",
+            "provenance": "configured",
+            "relation": "attached_to",
+            "subject": "worker"
+          },
+          {
+            "object": "app-network",
+            "provenance": "configured",
+            "relation": "attached_to",
+            "subject": "db"
+          },
+          {
+            "object": "app-network",
+            "provenance": "configured",
+            "relation": "attached_to",
+            "subject": "redis"
+          }
+        ],
+        "revision": 1,
+        "schema": "adapter-system-v1",
+        "scope": {
+          "deployment_id": "bafa9e9e51d84610b0940541aa2bec21",
+          "owner": "adapter-d1",
+          "project": "twenty-d1-19f2a054"
+        },
+        "system_id": "45e992d9e36749988fe8611a052a8f1d",
+        "technology": "docker"
+      }
+    },
+    "registrations": [
+      {
+        "signature": "1b9d6b45477869932817f99f4bfc9adb9e5dc3179287e9f2bac435c5ecefa5107db6b6050c0adc94ecbbda187a9ecad0754221fb6c10517f65c62ae0aae91b08",
+        "value": {
+          "adapter_id": "16ef793f8e8c47a8b96e730806239d33",
+          "components": [
+            {
+              "binding": {
+                "cap_add": null,
+                "cap_drop": null,
+                "cpu": 1000000000,
+                "id": "def1745fa445e098e24744f53f6f9add8eb9239f47493daa4e0a5e278f0705f9",
+                "image_id": "sha256:72c4cb72b9dc12c79935cfb00e4fc2a6d3a886cddab30399c8f6a401878df6e3",
+                "image_reference": "twentycrm/twenty@sha256:72c4cb72b9dc12c79935cfb00e4fc2a6d3a886cddab30399c8f6a401878df6e3",
+                "memory": 1073741824,
+                "mounts": [
+                  [
+                    "volume",
+                    "twenty-d1-19f2a054_server-local-data",
+                    "/app/packages/twenty-server/.local-storage",
+                    true
+                  ]
+                ],
+                "network_mode": "twenty-d1-19f2a054_default",
+                "networks": [
+                  "a8ab8af2bb27a97930326fb3f91345e29cc1996377702eb4183e48a3f382d6a3"
+                ],
+                "pids": 256,
+                "privileged": false,
+                "read_only": false,
+                "restart": {
+                  "MaximumRetryCount": 0,
+                  "Name": "no"
+                },
+                "security_opt": null,
+                "service": "worker",
+                "started_at": "2026-11-25T07:09:42.883798839Z",
+                "user": "1000"
+              },
+              "binding_sha256": "fc52cbc9cbdb0bad86728ee465cec9a4f90a96d4cb84d2a30d1b61723805ff30",
+              "id": "worker",
+              "kind": "workload",
+              "native_id": "def1745fa445e098e24744f53f6f9add8eb9239f47493daa4e0a5e278f0705f9"
+            },
+            {
+              "binding": {
+                "cap_add": null,
+                "cap_drop": null,
+                "cpu": 2000000000,
+                "id": "2f238524e1b315d60292285e56928bb816508cf562bea4de982f217449ccf9af",
+                "image_id": "sha256:72c4cb72b9dc12c79935cfb00e4fc2a6d3a886cddab30399c8f6a401878df6e3",
+                "image_reference": "twentycrm/twenty@sha256:72c4cb72b9dc12c79935cfb00e4fc2a6d3a886cddab30399c8f6a401878df6e3",
+                "memory": 2147483648,
+                "mounts": [
+                  [
+                    "volume",
+                    "twenty-d1-19f2a054_server-local-data",
+                    "/app/packages/twenty-server/.local-storage",
+                    true
+                  ]
+                ],
+                "network_mode": "twenty-d1-19f2a054_default",
+                "networks": [
+                  "a8ab8af2bb27a97930326fb3f91345e29cc1996377702eb4183e48a3f382d6a3"
+                ],
+                "pids": 256,
+                "privileged": false,
+                "read_only": false,
+                "restart": {
+                  "MaximumRetryCount": 0,
+                  "Name": "no"
+                },
+                "security_opt": null,
+                "service": "server",
+                "started_at": "2026-11-25T07:20:21.389663069Z",
+                "user": "1000"
+              },
+              "binding_sha256": "712648eca0f2061923e1afba7b4eda03115481424689ee81c84e9c8ff080a8bb",
+              "id": "server",
+              "kind": "workload",
+              "native_id": "2f238524e1b315d60292285e56928bb816508cf562bea4de982f217449ccf9af"
+            },
+            {
+              "binding": {
+                "cap_add": null,
+                "cap_drop": null,
+                "cpu": 1000000000,
+                "id": "727f9db3064aadcf9a86e872dbefb6e85a2deac41c32b4672c7651c0d25d233a",
+                "image_id": "sha256:e8a7960781a4aeb21928aa4565124f0e469bd27e0bcc4321d8b9102145312f84",
+                "image_reference": "postgres@sha256:e8a7960781a4aeb21928aa4565124f0e469bd27e0bcc4321d8b9102145312f84",
+                "memory": 536870912,
+                "mounts": [
+                  [
+                    "volume",
+                    "twenty-d1-19f2a054_db-data",
+                    "/var/lib/postgresql/data",
+                    true
+                  ]
+                ],
+                "network_mode": "twenty-d1-19f2a054_default",
+                "networks": [
+                  "a8ab8af2bb27a97930326fb3f91345e29cc1996377702eb4183e48a3f382d6a3"
+                ],
+                "pids": 256,
+                "privileged": false,
+                "read_only": false,
+                "restart": {
+                  "MaximumRetryCount": 0,
+                  "Name": "no"
+                },
+                "security_opt": null,
+                "service": "db",
+                "started_at": "2026-11-25T07:05:42.967797278Z",
+                "user": ""
+              },
+              "binding_sha256": "26879e60786e41f70530881ed7d82b7d53c5d68c487449cfb65d7c7366f719a7",
+              "id": "db",
+              "kind": "workload",
+              "native_id": "727f9db3064aadcf9a86e872dbefb6e85a2deac41c32b4672c7651c0d25d233a"
+            },
+            {
+              "binding": {
+                "cap_add": null,
+                "cap_drop": null,
+                "cpu": 500000000,
+                "id": "678774c792f0a5530f2f8162cded74b163e5c53fd4887b24590d977494e88b55",
+                "image_id": "sha256:29f0fcb48d8fe958e80767ca3f92d30aae798f940f257764620be3eec1b2fce5",
+                "image_reference": "redis@sha256:29f0fcb48d8fe958e80767ca3f92d30aae798f940f257764620be3eec1b2fce5",
+                "memory": 134217728,
+                "mounts": [],
+                "network_mode": "twenty-d1-19f2a054_default",
+                "networks": [
+                  "a8ab8af2bb27a97930326fb3f91345e29cc1996377702eb4183e48a3f382d6a3"
+                ],
+                "pids": 256,
+                "privileged": false,
+                "read_only": false,
+                "restart": {
+                  "MaximumRetryCount": 0,
+                  "Name": "no"
+                },
+                "security_opt": null,
+                "service": "redis",
+                "started_at": "2026-11-25T07:05:42.973544697Z",
+                "user": ""
+              },
+              "binding_sha256": "1b955674dce66fff787207d5600cdcef244d3b41865085ac751c96ac81043f32",
+              "id": "redis",
+              "kind": "workload",
+              "native_id": "678774c792f0a5530f2f8162cded74b163e5c53fd4887b24590d977494e88b55"
+            },
+            {
+              "binding": {
+                "created_at": "2026-11-25T07:05:40.933974401Z",
+                "driver": "bridge",
+                "id": "a8ab8af2bb27a97930326fb3f91345e29cc1996377702eb4183e48a3f382d6a3",
+                "internal": false,
+                "ipv6": false
+              },
+              "binding_sha256": "adaad3fceeb0ab1f79866a800f4eab58016cbc230d0bb9c353da9be9a5b530ca",
+              "id": "app-network",
+              "kind": "network",
+              "native_id": "a8ab8af2bb27a97930326fb3f91345e29cc1996377702eb4183e48a3f382d6a3"
+            },
+            {
+              "binding": {
+                "created_at": "2026-11-25T07:05:41Z",
+                "driver": "local",
+                "id": "twenty-d1-19f2a054_db-data",
+                "scope": "local"
+              },
+              "binding_sha256": "389415d874578bc87a3042b7a490312f366523e47b8a9c59de671a4089688d45",
+              "id": "db-data",
+              "kind": "storage",
+              "native_id": "twenty-d1-19f2a054_db-data"
+            },
+            {
+              "binding": {
+                "created_at": "2026-11-25T07:05:41Z",
+                "driver": "local",
+                "id": "twenty-d1-19f2a054_server-local-data",
+                "scope": "local"
+              },
+              "binding_sha256": "f5d844f3a0fe0e2c622ace92e81b1c9897ae1780d9041965dc18f05ebea31730",
+              "id": "server-local-data",
+              "kind": "storage",
+              "native_id": "twenty-d1-19f2a054_server-local-data"
+            }
+          ],
+          "engine": {
+            "api": "1.51",
+            "id": "68e014e0-de40-4fca-9f4d-02ebda7777a2",
+            "version": "28.4.0"
+          },
+          "relationships": [
+            {
+              "object": "db",
+              "provenance": "configured",
+              "relation": "depends_on",
+              "subject": "server"
+            },
+            {
+              "object": "redis",
+              "provenance": "configured",
+              "relation": "depends_on",
+              "subject": "server"
+            },
+            {
+              "object": "db",
+              "provenance": "configured",
+              "relation": "depends_on",
+              "subject": "worker"
+            },
+            {
+              "object": "redis",
+              "provenance": "configured",
+              "relation": "depends_on",
+              "subject": "worker"
+            },
+            {
+              "object": "server",
+              "provenance": "configured",
+              "relation": "depends_on",
+              "subject": "worker"
+            },
+            {
+              "object": "app-network",
+              "provenance": "configured",
+              "relation": "attached_to",
+              "subject": "server"
+            },
+            {
+              "object": "app-network",
+              "provenance": "configured",
+              "relation": "attached_to",
+              "subject": "worker"
+            },
+            {
+              "object": "app-network",
+              "provenance": "configured",
+              "relation": "attached_to",
+              "subject": "db"
+            },
+            {
+              "object": "app-network",
+              "provenance": "configured",
+              "relation": "attached_to",
+              "subject": "redis"
+            }
+          ],
+          "revision": 1,
+          "schema": "adapter-system-v1",
+          "scope": {
+            "deployment_id": "bafa9e9e51d84610b0940541aa2bec21",
+            "owner": "adapter-d1",
+            "project": "twenty-d1-19f2a054"
+          },
+          "system_id": "45e992d9e36749988fe8611a052a8f1d",
+          "technology": "docker"
+        }
+      },
+      {
+        "signature": "029cec761f8dc025e424fccb6739cd6c19d24f266283b5953a2826398a31b60844e2c40f20f70f3814850da56d9a4a8c773d83650fb4ba1036d00b73bd180703",
+        "value": {
+          "adapter_id": "16ef793f8e8c47a8b96e730806239d33",
+          "components": [
+            {
+              "binding": {
+                "cap_add": null,
+                "cap_drop": null,
+                "cpu": 1000000000,
+                "id": "def1745fa445e098e24744f53f6f9add8eb9239f47493daa4e0a5e278f0705f9",
+                "image_id": "sha256:72c4cb72b9dc12c79935cfb00e4fc2a6d3a886cddab30399c8f6a401878df6e3",
+                "image_reference": "twentycrm/twenty@sha256:72c4cb72b9dc12c79935cfb00e4fc2a6d3a886cddab30399c8f6a401878df6e3",
+                "memory": 1073741824,
+                "mounts": [
+                  [
+                    "volume",
+                    "twenty-d1-19f2a054_server-local-data",
+                    "/app/packages/twenty-server/.local-storage",
+                    true
+                  ]
+                ],
+                "network_mode": "twenty-d1-19f2a054_default",
+                "networks": [
+                  "a8ab8af2bb27a97930326fb3f91345e29cc1996377702eb4183e48a3f382d6a3"
+                ],
+                "pids": 256,
+                "privileged": false,
+                "read_only": false,
+                "restart": {
+                  "MaximumRetryCount": 0,
+                  "Name": "no"
+                },
+                "security_opt": null,
+                "service": "worker",
+                "started_at": "2026-11-25T07:09:42.883798839Z",
+                "user": "1000"
+              },
+              "binding_sha256": "fc52cbc9cbdb0bad86728ee465cec9a4f90a96d4cb84d2a30d1b61723805ff30",
+              "id": "worker",
+              "kind": "workload",
+              "native_id": "def1745fa445e098e24744f53f6f9add8eb9239f47493daa4e0a5e278f0705f9"
+            },
+            {
+              "binding": {
+                "cap_add": null,
+                "cap_drop": null,
+                "cpu": 2000000000,
+                "id": "2f238524e1b315d60292285e56928bb816508cf562bea4de982f217449ccf9af",
+                "image_id": "sha256:72c4cb72b9dc12c79935cfb00e4fc2a6d3a886cddab30399c8f6a401878df6e3",
+                "image_reference": "twentycrm/twenty@sha256:72c4cb72b9dc12c79935cfb00e4fc2a6d3a886cddab30399c8f6a401878df6e3",
+                "memory": 2147483648,
+                "mounts": [
+                  [
+                    "volume",
+                    "twenty-d1-19f2a054_server-local-data",
+                    "/app/packages/twenty-server/.local-storage",
+                    true
+                  ]
+                ],
+                "network_mode": "twenty-d1-19f2a054_default",
+                "networks": [
+                  "a8ab8af2bb27a97930326fb3f91345e29cc1996377702eb4183e48a3f382d6a3"
+                ],
+                "pids": 256,
+                "privileged": false,
+                "read_only": false,
+                "restart": {
+                  "MaximumRetryCount": 0,
+                  "Name": "no"
+                },
+                "security_opt": null,
+                "service": "server",
+                "started_at": "2026-11-25T07:20:21.389663069Z",
+                "user": "1000"
+              },
+              "binding_sha256": "712648eca0f2061923e1afba7b4eda03115481424689ee81c84e9c8ff080a8bb",
+              "id": "server",
+              "kind": "workload",
+              "native_id": "2f238524e1b315d60292285e56928bb816508cf562bea4de982f217449ccf9af"
+            },
+            {
+              "binding": {
+                "cap_add": null,
+                "cap_drop": null,
+                "cpu": 1000000000,
+                "id": "727f9db3064aadcf9a86e872dbefb6e85a2deac41c32b4672c7651c0d25d233a",
+                "image_id": "sha256:e8a7960781a4aeb21928aa4565124f0e469bd27e0bcc4321d8b9102145312f84",
+                "image_reference": "postgres@sha256:e8a7960781a4aeb21928aa4565124f0e469bd27e0bcc4321d8b9102145312f84",
+                "memory": 536870912,
+                "mounts": [
+                  [
+                    "volume",
+                    "twenty-d1-19f2a054_db-data",
+                    "/var/lib/postgresql/data",
+                    true
+                  ]
+                ],
+                "network_mode": "twenty-d1-19f2a054_default",
+                "networks": [
+                  "a8ab8af2bb27a97930326fb3f91345e29cc1996377702eb4183e48a3f382d6a3"
+                ],
+                "pids": 256,
+                "privileged": false,
+                "read_only": false,
+                "restart": {
+                  "MaximumRetryCount": 0,
+                  "Name": "no"
+                },
+                "security_opt": null,
+                "service": "db",
+                "started_at": "2026-11-25T07:05:42.967797278Z",
+                "user": ""
+              },
+              "binding_sha256": "26879e60786e41f70530881ed7d82b7d53c5d68c487449cfb65d7c7366f719a7",
+              "id": "db",
+              "kind": "workload",
+              "native_id": "727f9db3064aadcf9a86e872dbefb6e85a2deac41c32b4672c7651c0d25d233a"
+            },
+            {
+              "binding": {
+                "cap_add": null,
+                "cap_drop": null,
+                "cpu": 500000000,
+                "id": "678774c792f0a5530f2f8162cded74b163e5c53fd4887b24590d977494e88b55",
+                "image_id": "sha256:29f0fcb48d8fe958e80767ca3f92d30aae798f940f257764620be3eec1b2fce5",
+                "image_reference": "redis@sha256:29f0fcb48d8fe958e80767ca3f92d30aae798f940f257764620be3eec1b2fce5",
+                "memory": 134217728,
+                "mounts": [],
+                "network_mode": "twenty-d1-19f2a054_default",
+                "networks": [
+                  "a8ab8af2bb27a97930326fb3f91345e29cc1996377702eb4183e48a3f382d6a3"
+                ],
+                "pids": 256,
+                "privileged": false,
+                "read_only": false,
+                "restart": {
+                  "MaximumRetryCount": 0,
+                  "Name": "no"
+                },
+                "security_opt": null,
+                "service": "redis",
+                "started_at": "2026-11-25T07:05:42.973544697Z",
+                "user": ""
+              },
+              "binding_sha256": "1b955674dce66fff787207d5600cdcef244d3b41865085ac751c96ac81043f32",
+              "id": "redis",
+              "kind": "workload",
+              "native_id": "678774c792f0a5530f2f8162cded74b163e5c53fd4887b24590d977494e88b55"
+            },
+            {
+              "binding": {
+                "created_at": "2026-11-25T07:05:40.933974401Z",
+                "driver": "bridge",
+                "id": "a8ab8af2bb27a97930326fb3f91345e29cc1996377702eb4183e48a3f382d6a3",
+                "internal": false,
+                "ipv6": false
+              },
+              "binding_sha256": "adaad3fceeb0ab1f79866a800f4eab58016cbc230d0bb9c353da9be9a5b530ca",
+              "id": "app-network",
+              "kind": "network",
+              "native_id": "a8ab8af2bb27a97930326fb3f91345e29cc1996377702eb4183e48a3f382d6a3"
+            },
+            {
+              "binding": {
+                "created_at": "2026-11-25T07:05:41Z",
+                "driver": "local",
+                "id": "twenty-d1-19f2a054_db-data",
+                "scope": "local"
+              },
+              "binding_sha256": "389415d874578bc87a3042b7a490312f366523e47b8a9c59de671a4089688d45",
+              "id": "db-data",
+              "kind": "storage",
+              "native_id": "twenty-d1-19f2a054_db-data"
+            },
+            {
+              "binding": {
+                "created_at": "2026-11-25T07:05:41Z",
+                "driver": "local",
+                "id": "twenty-d1-19f2a054_server-local-data",
+                "scope": "local"
+              },
+              "binding_sha256": "f5d844f3a0fe0e2c622ace92e81b1c9897ae1780d9041965dc18f05ebea31730",
+              "id": "server-local-data",
+              "kind": "storage",
+              "native_id": "twenty-d1-19f2a054_server-local-data"
+            }
+          ],
+          "engine": {
+            "api": "1.51",
+            "id": "68e014e0-de40-4fca-9f4d-02ebda7777a2",
+            "version": "28.4.0"
+          },
+          "relationships": [
+            {
+              "object": "db",
+              "provenance": "configured",
+              "relation": "depends_on",
+              "subject": "server"
+            },
+            {
+              "object": "redis",
+              "provenance": "configured",
+              "relation": "depends_on",
+              "subject": "server"
+            },
+            {
+              "object": "db",
+              "provenance": "configured",
+              "relation": "depends_on",
+              "subject": "worker"
+            },
+            {
+              "object": "redis",
+              "provenance": "configured",
+              "relation": "depends_on",
+              "subject": "worker"
+            },
+            {
+              "object": "server",
+              "provenance": "configured",
+              "relation": "depends_on",
+              "subject": "worker"
+            },
+            {
+              "object": "app-network",
+              "provenance": "configured",
+              "relation": "attached_to",
+              "subject": "server"
+            },
+            {
+              "object": "app-network",
+              "provenance": "configured",
+              "relation": "attached_to",
+              "subject": "worker"
+            },
+            {
+              "object": "app-network",
+              "provenance": "configured",
+              "relation": "attached_to",
+              "subject": "db"
+            },
+            {
+              "object": "app-network",
+              "provenance": "configured",
+              "relation": "attached_to",
+              "subject": "redis"
+            }
+          ],
+          "revision": 2,
+          "schema": "adapter-system-v1",
+          "scope": {
+            "deployment_id": "bafa9e9e51d84610b0940541aa2bec21",
+            "owner": "adapter-d1",
+            "project": "twenty-d1-19f2a054"
+          },
+          "system_id": "45e992d9e36749988fe8611a052a8f1d",
+          "technology": "docker"
+        }
+      },
+      {
+        "signature": "eaef5f6d2bea7be7903a1dda6000b6376cbbf449f7633950125e8a00c0e09d62457e8b58904b880edf693d8e7cb673387c4bdb1553966f662fd0475dd424f309",
+        "value": {
+          "adapter_id": "16ef793f8e8c47a8b96e730806239d33",
+          "components": [
+            {
+              "binding": {
+                "cap_add": null,
+                "cap_drop": null,
+                "cpu": 1000000000,
+                "id": "def1745fa445e098e24744f53f6f9add8eb9239f47493daa4e0a5e278f0705f9",
+                "image_id": "sha256:72c4cb72b9dc12c79935cfb00e4fc2a6d3a886cddab30399c8f6a401878df6e3",
+                "image_reference": "twentycrm/twenty@sha256:72c4cb72b9dc12c79935cfb00e4fc2a6d3a886cddab30399c8f6a401878df6e3",
+                "memory": 1073741824,
+                "mounts": [
+                  [
+                    "volume",
+                    "twenty-d1-19f2a054_server-local-data",
+                    "/app/packages/twenty-server/.local-storage",
+                    true
+                  ]
+                ],
+                "network_mode": "twenty-d1-19f2a054_default",
+                "networks": [
+                  "a8ab8af2bb27a97930326fb3f91345e29cc1996377702eb4183e48a3f382d6a3"
+                ],
+                "pids": 256,
+                "privileged": false,
+                "read_only": false,
+                "restart": {
+                  "MaximumRetryCount": 0,
+                  "Name": "no"
+                },
+                "security_opt": null,
+                "service": "worker",
+                "started_at": "1970-01-01T00:00:00Z",
+                "user": "1000"
+              },
+              "binding_sha256": "21fbd260cf47d67a1aa5322282ff5612560c03dfcd588b59a5848a32cfbf3d7f",
+              "id": "worker",
+              "kind": "workload",
+              "native_id": "def1745fa445e098e24744f53f6f9add8eb9239f47493daa4e0a5e278f0705f9"
+            },
+            {
+              "binding": {
+                "cap_add": null,
+                "cap_drop": null,
+                "cpu": 2000000000,
+                "id": "2f238524e1b315d60292285e56928bb816508cf562bea4de982f217449ccf9af",
+                "image_id": "sha256:72c4cb72b9dc12c79935cfb00e4fc2a6d3a886cddab30399c8f6a401878df6e3",
+                "image_reference": "twentycrm/twenty@sha256:72c4cb72b9dc12c79935cfb00e4fc2a6d3a886cddab30399c8f6a401878df6e3",
+                "memory": 2147483648,
+                "mounts": [
+                  [
+                    "volume",
+                    "twenty-d1-19f2a054_server-local-data",
+                    "/app/packages/twenty-server/.local-storage",
+                    true
+                  ]
+                ],
+                "network_mode": "twenty-d1-19f2a054_default",
+                "networks": [
+                  "a8ab8af2bb27a97930326fb3f91345e29cc1996377702eb4183e48a3f382d6a3"
+                ],
+                "pids": 256,
+                "privileged": false,
+                "read_only": false,
+                "restart": {
+                  "MaximumRetryCount": 0,
+                  "Name": "no"
+                },
+                "security_opt": null,
+                "service": "server",
+                "started_at": "2026-11-25T07:20:21.389663069Z",
+                "user": "1000"
+              },
+              "binding_sha256": "712648eca0f2061923e1afba7b4eda03115481424689ee81c84e9c8ff080a8bb",
+              "id": "server",
+              "kind": "workload",
+              "native_id": "2f238524e1b315d60292285e56928bb816508cf562bea4de982f217449ccf9af"
+            },
+            {
+              "binding": {
+                "cap_add": null,
+                "cap_drop": null,
+                "cpu": 1000000000,
+                "id": "727f9db3064aadcf9a86e872dbefb6e85a2deac41c32b4672c7651c0d25d233a",
+                "image_id": "sha256:e8a7960781a4aeb21928aa4565124f0e469bd27e0bcc4321d8b9102145312f84",
+                "image_reference": "postgres@sha256:e8a7960781a4aeb21928aa4565124f0e469bd27e0bcc4321d8b9102145312f84",
+                "memory": 536870912,
+                "mounts": [
+                  [
+                    "volume",
+                    "twenty-d1-19f2a054_db-data",
+                    "/var/lib/postgresql/data",
+                    true
+                  ]
+                ],
+                "network_mode": "twenty-d1-19f2a054_default",
+                "networks": [
+                  "a8ab8af2bb27a97930326fb3f91345e29cc1996377702eb4183e48a3f382d6a3"
+                ],
+                "pids": 256,
+                "privileged": false,
+                "read_only": false,
+                "restart": {
+                  "MaximumRetryCount": 0,
+                  "Name": "no"
+                },
+                "security_opt": null,
+                "service": "db",
+                "started_at": "2026-11-25T07:05:42.967797278Z",
+                "user": ""
+              },
+              "binding_sha256": "26879e60786e41f70530881ed7d82b7d53c5d68c487449cfb65d7c7366f719a7",
+              "id": "db",
+              "kind": "workload",
+              "native_id": "727f9db3064aadcf9a86e872dbefb6e85a2deac41c32b4672c7651c0d25d233a"
+            },
+            {
+              "binding": {
+                "cap_add": null,
+                "cap_drop": null,
+                "cpu": 500000000,
+                "id": "678774c792f0a5530f2f8162cded74b163e5c53fd4887b24590d977494e88b55",
+                "image_id": "sha256:29f0fcb48d8fe958e80767ca3f92d30aae798f940f257764620be3eec1b2fce5",
+                "image_reference": "redis@sha256:29f0fcb48d8fe958e80767ca3f92d30aae798f940f257764620be3eec1b2fce5",
+                "memory": 134217728,
+                "mounts": [],
+                "network_mode": "twenty-d1-19f2a054_default",
+                "networks": [
+                  "a8ab8af2bb27a97930326fb3f91345e29cc1996377702eb4183e48a3f382d6a3"
+                ],
+                "pids": 256,
+                "privileged": false,
+                "read_only": false,
+                "restart": {
+                  "MaximumRetryCount": 0,
+                  "Name": "no"
+                },
+                "security_opt": null,
+                "service": "redis",
+                "started_at": "2026-11-25T07:05:42.973544697Z",
+                "user": ""
+              },
+              "binding_sha256": "1b955674dce66fff787207d5600cdcef244d3b41865085ac751c96ac81043f32",
+              "id": "redis",
+              "kind": "workload",
+              "native_id": "678774c792f0a5530f2f8162cded74b163e5c53fd4887b24590d977494e88b55"
+            },
+            {
+              "binding": {
+                "created_at": "2026-11-25T07:05:40.933974401Z",
+                "driver": "bridge",
+                "id": "a8ab8af2bb27a97930326fb3f91345e29cc1996377702eb4183e48a3f382d6a3",
+                "internal": false,
+                "ipv6": false
+              },
+              "binding_sha256": "adaad3fceeb0ab1f79866a800f4eab58016cbc230d0bb9c353da9be9a5b530ca",
+              "id": "app-network",
+              "kind": "network",
+              "native_id": "a8ab8af2bb27a97930326fb3f91345e29cc1996377702eb4183e48a3f382d6a3"
+            },
+            {
+              "binding": {
+                "created_at": "2026-11-25T07:05:41Z",
+                "driver": "local",
+                "id": "twenty-d1-19f2a054_db-data",
+                "scope": "local"
+              },
+              "binding_sha256": "389415d874578bc87a3042b7a490312f366523e47b8a9c59de671a4089688d45",
+              "id": "db-data",
+              "kind": "storage",
+              "native_id": "twenty-d1-19f2a054_db-data"
+            },
+            {
+              "binding": {
+                "created_at": "2026-11-25T07:05:41Z",
+                "driver": "local",
+                "id": "twenty-d1-19f2a054_server-local-data",
+                "scope": "local"
+              },
+              "binding_sha256": "f5d844f3a0fe0e2c622ace92e81b1c9897ae1780d9041965dc18f05ebea31730",
+              "id": "server-local-data",
+              "kind": "storage",
+              "native_id": "twenty-d1-19f2a054_server-local-data"
+            }
+          ],
+          "engine": {
+            "api": "1.51",
+            "id": "68e014e0-de40-4fca-9f4d-02ebda7777a2",
+            "version": "28.4.0"
+          },
+          "relationships": [
+            {
+              "object": "db",
+              "provenance": "configured",
+              "relation": "depends_on",
+              "subject": "server"
+            },
+            {
+              "object": "redis",
+              "provenance": "configured",
+              "relation": "depends_on",
+              "subject": "server"
+            },
+            {
+              "object": "db",
+              "provenance": "configured",
+              "relation": "depends_on",
+              "subject": "worker"
+            },
+            {
+              "object": "redis",
+              "provenance": "configured",
+              "relation": "depends_on",
+              "subject": "worker"
+            },
+            {
+              "object": "server",
+              "provenance": "configured",
+              "relation": "depends_on",
+              "subject": "worker"
+            },
+            {
+              "object": "app-network",
+              "provenance": "configured",
+              "relation": "attached_to",
+              "subject": "server"
+            },
+            {
+              "object": "app-network",
+              "provenance": "configured",
+              "relation": "attached_to",
+              "subject": "worker"
+            },
+            {
+              "object": "app-network",
+              "provenance": "configured",
+              "relation": "attached_to",
+              "subject": "db"
+            },
+            {
+              "object": "app-network",
+              "provenance": "configured",
+              "relation": "attached_to",
+              "subject": "redis"
+            }
+          ],
+          "revision": 3,
+          "schema": "adapter-system-v1",
+          "scope": {
+            "deployment_id": "bafa9e9e51d84610b0940541aa2bec21",
+            "owner": "adapter-d1",
+            "project": "twenty-d1-19f2a054"
+          },
+          "system_id": "45e992d9e36749988fe8611a052a8f1d",
+          "technology": "docker"
+        }
+      },
+      {
+        "signature": "dcabb0b76a34bf954485c32627aae7b0a5283e23f4f3e1fe2bf588cd6d79f3b1ef712794fe60c5c640b99d1acc0698cd4e669530eecdb134d0a8b723821fba09",
+        "value": {
+          "adapter_id": "16ef793f8e8c47a8b96e730806239d33",
+          "components": [
+            {
+              "binding": {
+                "cap_add": null,
+                "cap_drop": null,
+                "cpu": 1000000000,
+                "id": "def1745fa445e098e24744f53f6f9add8eb9239f47493daa4e0a5e278f0705f9",
+                "image_id": "sha256:72c4cb72b9dc12c79935cfb00e4fc2a6d3a886cddab30399c8f6a401878df6e3",
+                "image_reference": "twentycrm/twenty@sha256:72c4cb72b9dc12c79935cfb00e4fc2a6d3a886cddab30399c8f6a401878df6e3",
+                "memory": 1073741824,
+                "mounts": [
+                  [
+                    "volume",
+                    "twenty-d1-19f2a054_server-local-data",
+                    "/app/packages/twenty-server/.local-storage",
+                    true
+                  ]
+                ],
+                "network_mode": "twenty-d1-19f2a054_default",
+                "networks": [
+                  "a8ab8af2bb27a97930326fb3f91345e29cc1996377702eb4183e48a3f382d6a3"
+                ],
+                "pids": 256,
+                "privileged": false,
+                "read_only": false,
+                "restart": {
+                  "MaximumRetryCount": 0,
+                  "Name": "no"
+                },
+                "security_opt": null,
+                "service": "worker",
+                "started_at": "2026-11-25T07:09:42.883798839Z",
+                "user": "1000"
+              },
+              "binding_sha256": "fc52cbc9cbdb0bad86728ee465cec9a4f90a96d4cb84d2a30d1b61723805ff30",
+              "id": "worker",
+              "kind": "workload",
+              "native_id": "def1745fa445e098e24744f53f6f9add8eb9239f47493daa4e0a5e278f0705f9"
+            },
+            {
+              "binding": {
+                "cap_add": null,
+                "cap_drop": null,
+                "cpu": 2000000000,
+                "id": "2f238524e1b315d60292285e56928bb816508cf562bea4de982f217449ccf9af",
+                "image_id": "sha256:72c4cb72b9dc12c79935cfb00e4fc2a6d3a886cddab30399c8f6a401878df6e3",
+                "image_reference": "twentycrm/twenty@sha256:72c4cb72b9dc12c79935cfb00e4fc2a6d3a886cddab30399c8f6a401878df6e3",
+                "memory": 2147483648,
+                "mounts": [
+                  [
+                    "volume",
+                    "twenty-d1-19f2a054_server-local-data",
+                    "/app/packages/twenty-server/.local-storage",
+                    true
+                  ]
+                ],
+                "network_mode": "twenty-d1-19f2a054_default",
+                "networks": [
+                  "a8ab8af2bb27a97930326fb3f91345e29cc1996377702eb4183e48a3f382d6a3"
+                ],
+                "pids": 256,
+                "privileged": false,
+                "read_only": false,
+                "restart": {
+                  "MaximumRetryCount": 0,
+                  "Name": "no"
+                },
+                "security_opt": null,
+                "service": "server",
+                "started_at": "2026-11-25T07:20:21.389663069Z",
+                "user": "1000"
+              },
+              "binding_sha256": "712648eca0f2061923e1afba7b4eda03115481424689ee81c84e9c8ff080a8bb",
+              "id": "server",
+              "kind": "workload",
+              "native_id": "2f238524e1b315d60292285e56928bb816508cf562bea4de982f217449ccf9af"
+            },
+            {
+              "binding": {
+                "cap_add": null,
+                "cap_drop": null,
+                "cpu": 1000000000,
+                "id": "727f9db3064aadcf9a86e872dbefb6e85a2deac41c32b4672c7651c0d25d233a",
+                "image_id": "sha256:e8a7960781a4aeb21928aa4565124f0e469bd27e0bcc4321d8b9102145312f84",
+                "image_reference": "postgres@sha256:e8a7960781a4aeb21928aa4565124f0e469bd27e0bcc4321d8b9102145312f84",
+                "memory": 536870912,
+                "mounts": [
+                  [
+                    "volume",
+                    "twenty-d1-19f2a054_db-data",
+                    "/var/lib/postgresql/data",
+                    true
+                  ]
+                ],
+                "network_mode": "twenty-d1-19f2a054_default",
+                "networks": [
+                  "a8ab8af2bb27a97930326fb3f91345e29cc1996377702eb4183e48a3f382d6a3"
+                ],
+                "pids": 256,
+                "privileged": false,
+                "read_only": false,
+                "restart": {
+                  "MaximumRetryCount": 0,
+                  "Name": "no"
+                },
+                "security_opt": null,
+                "service": "db",
+                "started_at": "2026-11-25T07:05:42.967797278Z",
+                "user": ""
+              },
+              "binding_sha256": "26879e60786e41f70530881ed7d82b7d53c5d68c487449cfb65d7c7366f719a7",
+              "id": "db",
+              "kind": "workload",
+              "native_id": "727f9db3064aadcf9a86e872dbefb6e85a2deac41c32b4672c7651c0d25d233a"
+            },
+            {
+              "binding": {
+                "cap_add": null,
+                "cap_drop": null,
+                "cpu": 500000000,
+                "id": "678774c792f0a5530f2f8162cded74b163e5c53fd4887b24590d977494e88b55",
+                "image_id": "sha256:29f0fcb48d8fe958e80767ca3f92d30aae798f940f257764620be3eec1b2fce5",
+                "image_reference": "redis@sha256:29f0fcb48d8fe958e80767ca3f92d30aae798f940f257764620be3eec1b2fce5",
+                "memory": 134217728,
+                "mounts": [],
+                "network_mode": "twenty-d1-19f2a054_default",
+                "networks": [
+                  "a8ab8af2bb27a97930326fb3f91345e29cc1996377702eb4183e48a3f382d6a3"
+                ],
+                "pids": 256,
+                "privileged": false,
+                "read_only": false,
+                "restart": {
+                  "MaximumRetryCount": 0,
+                  "Name": "no"
+                },
+                "security_opt": null,
+                "service": "redis",
+                "started_at": "2026-11-25T07:05:42.973544697Z",
+                "user": ""
+              },
+              "binding_sha256": "1b955674dce66fff787207d5600cdcef244d3b41865085ac751c96ac81043f32",
+              "id": "redis",
+              "kind": "workload",
+              "native_id": "678774c792f0a5530f2f8162cded74b163e5c53fd4887b24590d977494e88b55"
+            },
+            {
+              "binding": {
+                "created_at": "2026-11-25T07:05:40.933974401Z",
+                "driver": "bridge",
+                "id": "a8ab8af2bb27a97930326fb3f91345e29cc1996377702eb4183e48a3f382d6a3",
+                "internal": false,
+                "ipv6": false
+              },
+              "binding_sha256": "adaad3fceeb0ab1f79866a800f4eab58016cbc230d0bb9c353da9be9a5b530ca",
+              "id": "app-network",
+              "kind": "network",
+              "native_id": "a8ab8af2bb27a97930326fb3f91345e29cc1996377702eb4183e48a3f382d6a3"
+            },
+            {
+              "binding": {
+                "created_at": "2026-11-25T07:05:41Z",
+                "driver": "local",
+                "id": "twenty-d1-19f2a054_db-data",
+                "scope": "local"
+              },
+              "binding_sha256": "389415d874578bc87a3042b7a490312f366523e47b8a9c59de671a4089688d45",
+              "id": "db-data",
+              "kind": "storage",
+              "native_id": "twenty-d1-19f2a054_db-data"
+            },
+            {
+              "binding": {
+                "created_at": "2026-11-25T07:05:41Z",
+                "driver": "local",
+                "id": "twenty-d1-19f2a054_server-local-data",
+                "scope": "local"
+              },
+              "binding_sha256": "f5d844f3a0fe0e2c622ace92e81b1c9897ae1780d9041965dc18f05ebea31730",
+              "id": "server-local-data",
+              "kind": "storage",
+              "native_id": "twenty-d1-19f2a054_server-local-data"
+            }
+          ],
+          "engine": {
+            "api": "1.51",
+            "id": "68e014e0-de40-4fca-9f4d-02ebda7777a2",
+            "version": "28.4.0"
+          },
+          "relationships": [
+            {
+              "object": "db",
+              "provenance": "configured",
+              "relation": "depends_on",
+              "subject": "server"
+            },
+            {
+              "object": "redis",
+              "provenance": "configured",
+              "relation": "depends_on",
+              "subject": "server"
+            },
+            {
+              "object": "db",
+              "provenance": "configured",
+              "relation": "depends_on",
+              "subject": "worker"
+            },
+            {
+              "object": "redis",
+              "provenance": "configured",
+              "relation": "depends_on",
+              "subject": "worker"
+            },
+            {
+              "object": "server",
+              "provenance": "configured",
+              "relation": "depends_on",
+              "subject": "worker"
+            },
+            {
+              "object": "app-network",
+              "provenance": "configured",
+              "relation": "attached_to",
+              "subject": "server"
+            },
+            {
+              "object": "app-network",
+              "provenance": "configured",
+              "relation": "attached_to",
+              "subject": "worker"
+            },
+            {
+              "object": "app-network",
+              "provenance": "configured",
+              "relation": "attached_to",
+              "subject": "db"
+            },
+            {
+              "object": "app-network",
+              "provenance": "configured",
+              "relation": "attached_to",
+              "subject": "redis"
+            }
+          ],
+          "revision": 4,
+          "schema": "adapter-system-v1",
+          "scope": {
+            "deployment_id": "bafa9e9e51d84610b0940541aa2bec21",
+            "owner": "adapter-d1",
+            "project": "twenty-d1-19f2a054"
+          },
+          "system_id": "45e992d9e36749988fe8611a052a8f1d",
+          "technology": "docker"
+        }
+      }
+    ],
+    "schema": "adapter-d2-qualification-v1",
+    "source_dirty": true,
+    "source_revision": "471c08fe57ee77cf6e40d48ea234bd88e73127d9",
+    "status": "PASS",
+    "raw_sha256": "ba2b98c000d36f64d74ed9508bfe6594638c86ef28b72fc2afa870f8354ec378"
+  }
+}

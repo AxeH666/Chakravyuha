@@ -141,3 +141,15 @@ The retained development run passed 29 checks, with source edits during that
 diagnostic explicitly excluding it from frozen qualification. Final native
 evidence, regression and exact-head independent review are recorded before
 merge. D4 report/view, D5 Twenty and D6 Paperless remain sequential.
+
+
+D3 frozen candidate `471c08f` passed 30 native checks on disposable containers.
+Six registration revisions, five signed windows/approvals, the verified
+three-sample proof and 36-entry broker journal/checkpoint verified. The default
+observation-only helper also passed all 25 D2 checks on the seven Twenty assets.
+Both native runs verified exact cleanup and left Twenty unchanged. The
+[retained D3 evidence](../evidence/adapter-d3-workload-stop.json) indexes the earlier diagnostic and focused failures.
+The native execution characterization was 3,772.712 ms, including isolated
+client dispatch overhead. This single sample is not a performance acceptance
+cohort. Independent final-head review and full regression are recorded on the
+component PR before merge.

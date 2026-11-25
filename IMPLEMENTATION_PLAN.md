@@ -3834,3 +3834,15 @@ the diagnostic retained explicitly. Final frozen qualification and review
 follow before merge. Twenty remains intact without an action grant. The
 23 new workload tests and 31 existing adapter/broker tests pass. D4–D6 remain
 separate components. No paid provider calls or locked acceptance credit.
+
+
+D3 frozen candidate `471c08f` passed 30 native checks on disposable containers.
+Six registration revisions, five signed windows/approvals, the verified
+three-sample proof and 36-entry broker journal/checkpoint verified. The default
+observation-only helper also passed all 25 D2 checks on the seven Twenty assets.
+Both native runs verified exact cleanup and left Twenty unchanged. The
+[retained D3 evidence](docs/evidence/adapter-d3-workload-stop.json) indexes the earlier diagnostic and focused failures.
+The native execution characterization was 3,772.712 ms, including isolated
+client dispatch overhead. This single sample is not a performance acceptance
+cohort. Independent final-head review and full regression are recorded on the
+component PR before merge.

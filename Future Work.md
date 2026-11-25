@@ -2757,7 +2757,7 @@ passed. The labeled fallback was verified during the failed run.
 
 ## Reusable adapters and UI proposals — 25 November 2026
 
-**Status — DEFERRED pending owner design approval.** The proposed post-MVP
+**Historical proposal status — superseded by the dated updates below.** The proposed post-MVP
 Docker integration has requirements ADP-01–16 and a six-package plan for
 independent Twenty CRM and Paperless-ngx deployments. Registration, scoped
 observation, broker-authorized workload stop, independent native verification,
@@ -2778,8 +2778,8 @@ require separate qualification to support claims beyond the demonstrated MVP.
 
 The owner approved the working architecture, six packages, workload-stop
 outcome, opt-in policy and restricted host integration. D1 is authorized for
-independent Twenty deployment and baseline. D2–D6 remain NOT TESTED, with D2
-waiting for the D1 results to be returned. The next functional objective after
+independent Twenty deployment and baseline. At this checkpoint D2–D6 were
+NOT TESTED, with D2 waiting for the D1 results. The next functional objective after
 two-app reuse is a genuine evidence-backed security event and verified response.
 Focused automated checks can cover deterministic behavior, with native proof
 retained for security boundaries, effects, failures and performance. Later
@@ -2789,7 +2789,7 @@ entry above retains its historical date and is superseded by this decision.
 
 **D1 result update.** The independent Twenty deployment, API workflows,
 three-block baseline and owner restart/readback completed. The stack is retained
-for review with exact owner inventory. D2 remains NOT TESTED and has not begun.
+with exact owner inventory. D2 was NOT TESTED at that checkpoint.
 UI business flows, worker job completion, higher-load capacity and protected
 overhead remain NOT TESTED. A genuine security-event integration after D6 is
 DEFERRED until a concrete observable signal, attribution and response scenario
@@ -2807,8 +2807,8 @@ requires unambiguous ownership and native instance bindings under ADP-01/13.
 
 **D2 result update — 25 November 2026.** Registration/observation passed 25
 native checks and 27 focused contract/journal tests on seven Twenty assets.
-D3 action execution, D4 viewer/report integration, D5 full Twenty pilot
-qualification and D6 Paperless reuse remain NOT TESTED. Standard Linux and
+At that checkpoint D3 action execution, D4 viewer/report integration, D5 full
+Twenty pilot qualification and D6 Paperless reuse remained NOT TESTED. Standard Linux and
 independent custody retain their existing prerequisites/status. Future broader
 Engine versions require their own conformance evidence. The helper's trust
 boundary and snapshot coverage are documented in
