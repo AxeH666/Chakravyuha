@@ -69,7 +69,9 @@ Five private-profile/origin refusal smokes passed, and the native counter
 preflight read all four exact targets. The evidence summary is owner-generated
 and unsigned. Private raw baseline JSON is bound by SHA-256. It supports this
 local D1 result and carries no new G01–G20 or independent-custody credit.
-D2 remains unstarted pending return of these results.
+At this D1 checkpoint, D2 was unstarted pending return of these results.
+The later [D5 qualification](TWENTY_QUALIFICATION.md) records application
+containment and matched overhead; this unattached baseline retains its original scope.
 
 ## Deployment recipe
 

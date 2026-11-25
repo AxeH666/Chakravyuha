@@ -1,6 +1,6 @@
 # Docker adapter implementation and qualification plan
 
-**Working direction approved · 25 November 2026 · D1–D4 merged; D5 application qualification in progress; D6 reuse NOT TESTED.** Qualify observation and one operator-approved, independently verified workload stop on Twenty CRM, then repeat with the same adapter on Paperless-ngx. The unit of registration is the entire Compose system. Only its designated disposable application service is eligible for the stop. The first customer/investor milestone is the measured two-application reuse result.
+**Working direction approved · 25 November 2026 · D1–D4 merged; D5 frozen application cohort passed; D6 reuse NOT TESTED.** Qualify observation and one operator-approved, independently verified workload stop on Twenty CRM, then repeat with the same adapter on Paperless-ngx. The unit of registration is the entire Compose system. Only its designated disposable application service is eligible for the stop. The first customer/investor milestone is the measured two-application reuse result.
 
 This plan targets the [v0.2 brief](../../CHAKRAVYUH_ADAPTER_REQUIREMENTS_v0.2.md) on CHAKRAVYUH `f2e03769bcc890628aaff5d8297b9b15aa662ce4`. The [architecture](ARCHITECTURE.md) defines authority, interfaces, layer applicability and residual risks. The [root implementation ledger](../../IMPLEMENTATION_PLAN.md), [limitations](../../LIMITATIONS.md) and [locked scorecard](../../contracts/acceptance-v1.json) remain the records for the existing product. The proposed pilot does not earn G01–G20 credit.
 
@@ -195,4 +195,28 @@ freezes a proportionate three-trial native application exercise and the full
 three matched 120-slot performance pairs per arm. Larger proposed repetition
 cohorts and person-signed approval remain NOT TESTED; no locked v1.0 target or
 failure is removed. D5 adds owner qualification tooling, with no production
-adapter/core or Twenty source changes. Final results/review remain pending.
+adapter/core or Twenty source changes. The subsequent frozen cohort passed; final-head review and merge are recorded on the D5 PR.
+
+
+## D5 native and matched performance result
+
+Clean source `629ea2e` passed all three native Twenty stop/recovery trials,
+25/25 business workflows and 17/17 refusal/control assertions. The real
+published-endpoint replacement invalidated the current proof, resolving D4's
+application-endpoint follow-up within this scope. Lost completed reply
+reconciled without a second transport attempt. Owner recovery preserved
+siblings and application data. Both performance arms passed 360/360 reads
+and 60/60 warm-ups; every pair met the frozen 20% p95 budget, with observed
+differences −6.87%, −7.51%, −3.85%. All 87 observer polls and 5,475 counter
+records were available. The public-only offline reader verified the historical
+export. Every window/registration retired and no disposable fixture remained.
+
+The full suite passed 1,165/1,165. Sixteen production/toolchain hashes and five
+harness hashes stayed unchanged throughout qualification. D5 modifies owner
+tooling and documentation, with no production core or Twenty source changes.
+Resource and response timings are characterization; larger proposed cohorts,
+person-signed approval, standard Linux and independent custody remain open.
+Final pushed-head independent review/merge is recorded on the D5 PR. D6 starts
+only after that merge and branch cleanup.
+
+[Result/runbook](TWENTY_QUALIFICATION.md) · [Public evidence](../evidence/adapter-d5-twenty-qualification.json)

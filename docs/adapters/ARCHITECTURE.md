@@ -1,6 +1,6 @@
 # Reusable adapters for registered systems
 
-**Working architecture approved by owner · 25 November 2026.** Start with one local Docker Engine and two independently deployed Compose applications. Register each whole application, observe its declared components and allow one broker-approved operation against one explicitly designated workload. Twenty CRM is the first integration. Paperless-ngx tests whether the same adapter works across applications. D1–D4 are merged: independent baseline, local observation, opt-in native stop, and evidence/viewer are qualified within their recorded component scope. Application action/reuse qualification remains open. The tables below retain the original design classifications.
+**Working architecture approved by owner · 25 November 2026.** Start with one local Docker Engine and two independently deployed Compose applications. Register each whole application, observe its declared components and allow one broker-approved operation against one explicitly designated workload. Twenty CRM is the first integration. Paperless-ngx tests whether the same adapter works across applications. D1–D4 are merged: independent baseline, local observation, opt-in native stop, and evidence/viewer are qualified within their recorded component scope. D5 subsequently qualified the scoped native Twenty stop/recovery and matched read-performance cohort. Paperless reuse and the larger proposed application cohorts remain open. The tables below retain the original design classifications.
 
 The design baseline is repository commit `f2e03769bcc890628aaff5d8297b9b15aa662ce4` and the supplied v0.2 brief, SHA-256 `14a671698fb447a8dcb228270f60634b37f57ff1db01fc973cb48a93c3f3230d`. The brief proposes post-MVP capabilities. The locked PoC, seven layers, independent Vault, two containment outcomes and original acceptance denominators retain their own contract. [Adapter requirements](../../CHAKRAVYUH_ADAPTER_REQUIREMENTS_v0.2.md) · [Locked specification §§4, 9, 22–25](../../CHAKRAVYUH_Final_Product_Spec_v1.0.md) · [Decision register](../../CHAKRAVYUH_Spec_Lock_and_Decision_Log_v1.0.md) · [Docker implementation plan](IMPLEMENTATION_PLAN.md)
 
@@ -154,3 +154,17 @@ Operator API retains incident/role grants. Native component rows display source
 times and unknown current state after staleness. Workload-stop labels preserve
 their separate meaning. The other adapter families retain their interfaces and
 individual qualification roadmap.
+
+
+## D5 application evidence boundary
+
+[Twenty qualification](TWENTY_QUALIFICATION.md) uses unchanged D2–D4
+production code. The owner deployment/workflow/recovery recipes are test
+tooling. The generic adapter still has no Twenty-name, API-token or company
+record branch. Three native trials verified the authorized instance effect;
+a real replacement on its published endpoint invalidated the current proof.
+Three matched performance pairs met the scoped read budget, with observation
+and an idle broker active. This does not qualify application intrusion
+detection, credential revocation or the seven layers on Twenty. Synthetic
+operator/verifier signers share the trusted owner qualification process;
+separate keys/transport roles do not establish separate OS trust domains.
