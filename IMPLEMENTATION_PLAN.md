@@ -3850,3 +3850,31 @@ are recorded on [PR #129](https://github.com/AxeH666/Chakravyuha/pull/129)
 before merge. D4–D6 remain sequential, with no locked acceptance credit.
 
 [Component record](docs/adapters/WORKLOAD_STOP.md) · [Retained proof](docs/evidence/adapter-d3-workload-stop.json)
+
+
+## Adapter D4 — incident evidence and viewer — 25 November 2026
+
+D3 merged as PR #129 at `2ef40c3`, after independent PASS at `675f4f3` and
+1,142/1,142 full tests. Branch cleanup completed before D4. D4 uses actual
+native/broker/capture streams with the existing incident exporter, public-key
+verification and incident-scoped Operator API. Proof reconstruction checks
+complete signed authority and effect chronology. Historical v3 explanations
+and authority contracts retain their meaning. No Twenty grant is attached.
+
+Corrected runtime `206539a` passed 34 native and all 19 browser/API/export
+checks from a clean committed source tree. All ten runtime/tool/UI hashes
+matched at completion. The focused suite passed 77/77, including four
+chronology/binding regressions. The standalone public-key reader verified the
+download after the listener closed. All grants retired and no owned fixtures
+remained. Source timing, current registration, overlapping contradictions and
+missing current samples now preserve truthful current-state uncertainty.
+
+Prior head `cf7540a` was independently BLOCKED on append-order projection,
+despite its 73 focused and 1,156 full tests and passing native cohort. That
+finding was corrected. Two earlier native attempts failed replacement setup;
+all four attempts retain their original verdicts, source, dirty flag and cleanup.
+The reviewer accepted the bounded endpoint-substitution deferral for D4 and
+required native follow-up in D5. Corrected full regression and final pushed-head
+re-review are recorded on PR #130 before merge.
+
+[Runbook](docs/adapters/EVIDENCE_VIEWER.md) · [Evidence](docs/evidence/adapter-d4-evidence-viewer.json)

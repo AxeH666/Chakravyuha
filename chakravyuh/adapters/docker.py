@@ -205,6 +205,18 @@ def verify_observation(envelope, public, registration, *, now_ns=None, max_age_s
             raise ValueError('observation envelope')
         record = envelope['value']
         public.verify(bytes.fromhex(envelope['signature']), OBSERVATION_DOMAIN + canonical(record))
+        return observation_value(record, registration, now_ns=now_ns, max_age_seconds=max_age_seconds)
+    except (InvalidSignature, KeyError, TypeError, ValueError, StopIteration, RecursionError) as error:
+        raise RegistrationDenied('observation unverified') from error
+
+
+def observation_value(record, registration, *, now_ns=None, max_age_seconds=120):
+    """Schema/context gate for an already authenticated incident stream value.
+
+    This function confers no source authenticity. Live consumers must call
+    verify_observation; incident_report authenticates the whole stream first.
+    """
+    try:
         if (set(record) != {'sequence', 'previous', 'decision'}
                 or type(record['sequence']) is not int or record['sequence'] < 1
                 or not re.fullmatch('[a-f0-9]{64}', record['previous'])):

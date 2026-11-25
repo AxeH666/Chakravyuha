@@ -390,16 +390,16 @@ class WorkloadTests(unittest.TestCase):
             connection=MagicMock()
             connection.getresponse.return_value.status=200
             connection.getresponse.return_value.read.side_effect=error
-            with patch.object(w.http.client,'HTTPConnection',return_value=connection):
+            with patch.object(w,'_ProbeConnection',return_value=connection):
                 self.assertEqual(probe.read('target'),'http_error')
         connection=MagicMock()
         response=connection.getresponse.return_value
         response.status,response.length=200,100
         response.read.return_value=b'body'
-        with patch.object(w.http.client,'HTTPConnection',return_value=connection):
+        with patch.object(w,'_ProbeConnection',return_value=connection):
             self.assertEqual(probe.read('target'),'http_error')
         connection=MagicMock();connection.connect.side_effect=ConnectionRefusedError()
-        with patch.object(w.http.client,'HTTPConnection',return_value=connection):
+        with patch.object(w,'_ProbeConnection',return_value=connection):
             self.assertEqual(probe.read('target'),'unreachable')
 
     def test_verified_stop_refuses_reachable_invalid_substitute_proof(self):
@@ -410,6 +410,12 @@ class WorkloadTests(unittest.TestCase):
         proof['value']['samples'][0]['target']='http_error'
         proof['signature']=self.verifier_key.sign(w.PROBE_DOMAIN+canonical(proof['value'])).hex()
         self.assertEqual(self.broker.reconcile(request['request_id'],proof)['state'],'executed')
+
+    def test_unavailable_resolver_is_not_stopped_endpoint_proof(self):
+        row={'url':'http://owned/','headers':{},'expected_sha256':w.digest_bytes(b'body')}
+        probe=w.Probe({'target':row,'control':dict(row,url='http://control/')})
+        with patch.object(w,'addresses',side_effect=TimeoutError('resolver fault')):
+            self.assertEqual(probe.read('target'),'http_error')
 
 
 if __name__ == '__main__':

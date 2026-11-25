@@ -2928,3 +2928,38 @@ Initial focused failures (lock-contention error type and test storage path)
 remain indexed. The 29-check first native run had source edits during the run
 and is diagnostic only. Its PASS does not establish frozen qualification.
 [All native attempts and corrected proof](docs/evidence/adapter-d3-workload-stop.json)
+
+
+### Adapter D4 export/viewer scope — 25 November 2026
+
+A signed export is historical. Viewer refresh reads journals; stale,
+contradictory or unsampled current bindings stay unknown. Independent external
+custody remains open. The existing 8 KiB capture entry bound is retained;
+oversized inventories/samples require separate qualification. The injected
+verifier OSError tests dependency-loss handling; it is not a claimed native
+verifier process exit. This component qualifies disposable HTTP workloads,
+with no Twenty grant or full locked acceptance credit.
+
+Two attempts failed replacement setup: explicit subnet was first required,
+then Docker retained the stopped container's address. Actual malformed-response
+classification and focused proof-refusal checks pass in the corrected cohort.
+Same-published-endpoint native substitution remains NOT TESTED until D5.
+No synthetic negative sample is signed as a real target observation.
+
+Corrected runtime `206539a` passed 34 native and all 19 browser/API/export
+checks from a clean committed source tree. All ten runtime/tool/UI hashes
+matched at completion. The focused suite passed 77/77, including four
+chronology/binding regressions. The standalone public-key reader verified the
+download after the listener closed. All grants retired and no owned fixtures
+remained. Source timing, current registration, overlapping contradictions and
+missing current samples now preserve truthful current-state uncertainty.
+
+Prior head `cf7540a` was independently BLOCKED on append-order projection,
+despite its 73 focused and 1,156 full tests and passing native cohort. That
+finding was corrected. Two earlier native attempts failed replacement setup;
+all four attempts retain their original verdicts, source, dirty flag and cleanup.
+The reviewer accepted the bounded endpoint-substitution deferral for D4 and
+required native follow-up in D5. Corrected full regression and final pushed-head
+re-review are recorded on PR #130 before merge.
+
+[Evidence and failed attempts](docs/evidence/adapter-d4-evidence-viewer.json)
