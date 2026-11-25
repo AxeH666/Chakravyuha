@@ -113,7 +113,7 @@ class Paperless:
             row['document_id']=identity;row['ingestion_ms']=(time.monotonic_ns()-started)/1e6
             path='/api/documents/'+str(identity)+'/'
             status,body,_,elapsed=application_request(self.profile['origin'],'GET',path,headers=self.headers)
-            correct=status==200 and body.get('id')==identity and body.get('title')==title and marker in body.get('content','')
+            correct=status==200 and body.get('id')==identity and body.get('title')==title and marker in ''.join(body.get('content','').split())
             row['steps'].append({'operation':'metadata_and_extracted_text','status':status,'correct':correct,'elapsed_ms':elapsed})
             if not correct:raise RuntimeError('document/text readback failed')
             row['search_polls']=[];deadline=time.monotonic()+30

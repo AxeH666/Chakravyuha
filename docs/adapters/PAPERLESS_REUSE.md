@@ -53,7 +53,9 @@ Generate small unique text PDFs using the standard library. Upload through the
 native multipart endpoint, record the returned task ID and observe actual task
 completion under API v10. Require one resulting document, correct title and
 extracted marker, successful full-text search, original PDF SHA-256 equality,
-metadata update/readback and native unauthenticated denial. Pending task/search
+metadata update/readback and native unauthenticated denial. Normalize extraction
+whitespace only when comparing the synthetic text marker; document identity/title
+and original PDF byte digest remain exact. Pending task/search
 polls are retained; an acknowledged queue item alone cannot pass. No processing
 result is mocked and no failed upload is resubmitted. OCR uses stock `skip`
 mode on text-bearing input, not image OCR accuracy qualification.
