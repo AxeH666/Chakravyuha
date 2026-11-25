@@ -25,7 +25,10 @@ SERVICES=('webserver','db','broker')
 def synthetic_pdf(marker):
     """One-page text PDF, standard Helvetica, no external generator or image."""
     if not re.fullmatch('[a-f0-9]{32}',marker):raise ValueError('synthetic marker required')
-    text=('BT /F1 16 Tf 72 720 Td (AdapterSynthetic '+marker+') Tj ET').encode()
+    lines=('Chakravyuh synthetic invoice','AdapterSynthetic '+marker,
+           'Customer: Synthetic Lab Account','Description: Local adapter qualification only',
+           'Amount: 10.00. No payment or real customer data.')
+    text=('BT /F1 12 Tf 72 720 Td '+' 0 -20 Td '.join('('+line+') Tj' for line in lines)+' ET').encode()
     objects=[b'<< /Type /Catalog /Pages 2 0 R >>',b'<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
         b'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>',
         b'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
@@ -233,7 +236,7 @@ def deploy(directory,pins):
             'PAPERLESS_DBPASS':'${PAPERLESS_D6_DB_PASSWORD}','PAPERLESS_SECRET_KEY':'${PAPERLESS_D6_SECRET_KEY}',
             'PAPERLESS_ADMIN_USER':account['username'],'PAPERLESS_ADMIN_PASSWORD':'${PAPERLESS_D6_ADMIN_PASSWORD}',
             'PAPERLESS_ADMIN_MAIL':'adapter-owner@example.invalid','PAPERLESS_URL':origin,'PAPERLESS_TIME_ZONE':'UTC',
-            'PAPERLESS_OCR_LANGUAGE':'eng','PAPERLESS_OCR_MODE':'skip','PAPERLESS_TASK_WORKERS':'1','PAPERLESS_THREADS_PER_WORKER':'1',
+            'PAPERLESS_OCR_LANGUAGE':'eng','PAPERLESS_OCR_MODE':'auto','PAPERLESS_TASK_WORKERS':'1','PAPERLESS_THREADS_PER_WORKER':'1',
             'PAPERLESS_ENABLE_UPDATE_CHECK':'false','PAPERLESS_ENABLE_HTTP_REMOTE_USER':'false','PAPERLESS_ENABLE_HTTP_REMOTE_USER_API':'false'})
         lab.write(directory/'override.json',override)
         lab.write(directory/'ports.yml',b'services:\n  webserver:\n    ports: !override\n      - "127.0.0.1:23020:8000"\n')

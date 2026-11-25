@@ -57,7 +57,7 @@ metadata update/readback and native unauthenticated denial. Normalize extraction
 whitespace only when comparing the synthetic text marker; document identity/title
 and original PDF byte digest remain exact. Pending task/search
 polls are retained; an acknowledged queue item alone cannot pass. No processing
-result is mocked and no failed upload is resubmitted. OCR uses stock `skip`
+result is mocked and no failed upload is resubmitted. OCR uses stock `auto`
 mode on text-bearing input, not image OCR accuracy qualification.
 
 The deployer seeds one document. Then run:
@@ -131,3 +131,24 @@ stock application passed as reconciliation attempt
 resubmitted. No app source/configuration or runtime core changed and no restart
 was needed. Ten focused tests pass, including actual durable retention of an
 incomplete workflow prefix. The initial test path-root error is retained as well.
+
+The first full qualification attempt `65804d672b83436b97b2e7d2cbb5ef65`
+at `f6ff12d` stopped before calibration: four of five normal workflows passed,
+then an OCR-substituted `O` failed the exact expected `0`. All five native task
+histories and the incomplete prefix remain retained. No adapter or control was
+created and zero baseline slots were collected.
+
+Focused native diagnosis read the exact original with the image's `pdftotext`
+and the pinned upstream parser. The old fixture extracted **49 characters**,
+which is below the release's `>50` born-digital threshold; effective OCR mode
+was `auto`. The deployment recipe's old `skip` input was unsupported by this
+release and had fallen back to that default. The corrected five-line synthetic
+invoice extracts **205 characters**, is classified born-digital by the actual
+stock parser and preserves the exact marker. The oracle still rejects character
+substitutions; this changes the input fixture, not acceptance assertions. The
+owner override is corrected to supported `auto` before any baseline, recreating
+only webserver and retaining DB/broker/data. Both measurement arms use that
+same corrected configuration.
+
+[Pinned text-classification source](https://github.com/paperless-ngx/paperless-ngx/blob/35b0439195bbdb87a6d519152e6782abe0720c3b/src/paperless/parsers/utils.py) ·
+[OCR configuration](https://github.com/paperless-ngx/paperless-ngx/blob/35b0439195bbdb87a6d519152e6782abe0720c3b/docs/configuration.md#PAPERLESS_OCR_MODE)
