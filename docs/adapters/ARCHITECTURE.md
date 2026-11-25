@@ -1,6 +1,6 @@
 # Reusable adapters for registered systems
 
-**Working architecture approved by owner · 25 November 2026.** Start with one local Docker Engine and two independently deployed Compose applications. Register each whole application, observe its declared components and allow one broker-approved operation against one explicitly designated workload. Twenty CRM is the first integration. Paperless-ngx tests whether the same adapter works across applications. Every external-system capability below is unqualified.
+**Working architecture approved by owner · 25 November 2026.** Start with one local Docker Engine and two independently deployed Compose applications. Register each whole application, observe its declared components and allow one broker-approved operation against one explicitly designated workload. Twenty CRM is the first integration. Paperless-ngx tests whether the same adapter works across applications. D1 baseline and D2 local observation are now qualified within their recorded scope. Application action/reuse qualification remains open. The tables below retain the original design classifications.
 
 The design baseline is repository commit `f2e03769bcc890628aaff5d8297b9b15aa662ce4` and the supplied v0.2 brief, SHA-256 `14a671698fb447a8dcb228270f60634b37f57ff1db01fc973cb48a93c3f3230d`. The brief proposes post-MVP capabilities. The locked PoC, seven layers, independent Vault, two containment outcomes and original acceptance denominators retain their own contract. [Adapter requirements](../../CHAKRAVYUH_ADAPTER_REQUIREMENTS_v0.2.md) · [Locked specification §§4, 9, 22–25](../../CHAKRAVYUH_Final_Product_Spec_v1.0.md) · [Decision register](../../CHAKRAVYUH_Spec_Lock_and_Decision_Log_v1.0.md) · [Docker implementation plan](IMPLEMENTATION_PLAN.md)
 
@@ -117,3 +117,28 @@ These are **capability classifications for the proposed scope**, not qualificati
 | CCTV · CCTV-01–05 | Register two owned cameras by verified device/firmware identity, recorder and management application. Correlate supported ONVIF/audit events with synthetic-account access checks and recorder health. Choose a capability from the actual conformance listing. The network adapter owns any approved network restriction, the software adapter owns workload telemetry. Independently check allowed recording on the other camera. Signal loss, a tamper event and access refusal are separate observations. Physical actuation and safety-critical equipment are outside this interface. [ONVIF profiles](https://www.onvif.org/profiles/) · [Conformant products](https://www.onvif.org/conformant-products/) · [NIST SP 800-82 Rev. 3](https://csrc.nist.gov/pubs/sp/800/82/r3/final) |
 
 Owner review centers on the host helper trust boundary, the external broker profile and exactly which target may be interrupted. The trade-off is deliberate: one local privileged helper and a point-in-time workload effect make two-app qualification achievable. Broader identity, deception and network protection each require a separately verified integration.
+
+
+## D3 implementation detail — owned lab policy
+
+The [workload-stop component](WORKLOAD_STOP.md) uses an explicit `WorkloadBroker`
+subclass with its own static policy, domains, storage and outcome. The existing
+`Broker` remains v3. Small protected policy/domain properties and payload
+projection reuse its durable approval and journal code. The original policy
+constants, signed formats, intent hashes and revocation/fencing predicates keep
+their contracts. This is one finite additional profile, with no dynamic plug-in
+registry or ontology engine.
+
+The owner signs a separate exact-target window. Six distinct signing keys bind
+owner, observation, operator, broker, helper receipt and independent verifier.
+The optional helper mutation route checks all authority again, serializes with
+cooperating owner lifecycle changes and persists a target/window claim before
+fixed-ID stop. Default startup stays read only. Native and application proof
+is independently signed and current-state reconciliation never redispatches.
+Unknown effects retain their claims and require owner recovery onto a new
+container identity. The Docker API lacks atomic process-generation stop, so
+exclusive cooperating lifecycle control remains a prerequisite.
+
+D3 qualification first uses disposable native containers. It creates no Twenty
+action grant. D4–D6 retain their component boundaries. The next genuine security
+event objective and the other four adapter families keep their approved scope.

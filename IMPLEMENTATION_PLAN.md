@@ -3790,7 +3790,7 @@ passed after an external health-grace override. No Twenty source or
 CHAKRAVYUH core change was necessary. The four owned services are intentionally
 retained for review. Focused sampler/attempt tests passed 21/21 and five profile
 refusal smokes passed. Independent review and exact pushed-head results are
-recorded on the D1 PR. D2 has not begun.
+recorded on the D1 PR. D2 was unstarted at that checkpoint.
 
 
 ## Adapter D2 — registration and native observation — 25 November 2026
@@ -3814,3 +3814,39 @@ regression result are attached to the D2 PR before merge.
 
 D1 results have been returned and the owner authorized continuing all six
 packages, one component per PR. D3 follows D2 merge and branch cleanup.
+
+
+## Adapter D3 — opt-in workload policy — 25 November 2026
+
+D2 merged in PR #128 at `413e44b`, after independent PASS and 1,114/1,114
+regression tests. Branch cleanup completed before D3. D3 adds a finite workload
+profile, separately signed owner windows/operator approvals/dispatch tickets,
+and independent native/application verification. The default v3 policy,
+historical signatures, session revocation, handle fencing and outcome contracts
+retain their meaning. The helper stop route is explicitly enabled and accepts
+the broker role only. Unknown claims survive restart and are never retried.
+
+D3 corrected source `75b3276` passed **34 native checks** on disposable owned
+HTTP containers. Seven registration revisions, six signed windows/approvals,
+the three-sample proof and 42-entry broker journal/checkpoint verified. A real
+claim-store delay crossed approval expiry: the claim remained consumed and the
+target stayed running. A reachable substitute with a truncated HTTP 200 could
+not verify a stop. Helper interruption without a completed receipt remained
+unknown even when the container exited. All windows and registration were
+retired before exact fixture cleanup. No containers/networks remained.
+
+The final focused suite passed **59/59**. The prior default observation-only
+helper regression passed **25/25** on all seven Twenty assets. Twenty remains
+intact without an action grant. The measured execution interval was
+3,963.688 ms including isolated client overhead. This is a single
+characterization sample, not a performance acceptance cohort.
+
+Separate reviewer `/root/d3_review` blocked prior head `7bfd0b0` on duplicate
+state clobber, post-claim expiry and reachable-invalid HTTP classification,
+despite its 1,137-test and 30-check native passes. All three were corrected and
+have deterministic regressions. Earlier focused failures and both prior native
+runs remain retained. Full final regression and corrected pushed-head review
+are recorded on [PR #129](https://github.com/AxeH666/Chakravyuha/pull/129)
+before merge. D4–D6 remain sequential, with no locked acceptance credit.
+
+[Component record](docs/adapters/WORKLOAD_STOP.md) · [Retained proof](docs/evidence/adapter-d3-workload-stop.json)

@@ -252,3 +252,5 @@ LP-07 qualification remains pending.
 - [Docker registration and observation](adapters/DOCKER.md) and
   [D2 signed qualification](evidence/adapter-d2-observation.json) cover the
   owner registry, mTLS read boundary, seven assets, failure cases and cleanup.
+
+- [Owned Docker workload stop](adapters/WORKLOAD_STOP.md): D3 opt-in authority, exact native effect, independent verification, uncertainty and reproduction.

@@ -182,8 +182,9 @@ using one reusable Docker adapter. D1 covers independent Twenty deployment
 and baseline measurement. [D1 results](docs/adapters/TWENTY_D1.md) record the baseline and retained startup
 failure. The owner authorized sequential continuation.
 [D2 registration and observation](docs/adapters/DOCKER.md) now has native
-qualification; workload-stop execution and two-application reuse follow in
-separate components. Kubernetes, agent tools, network and CCTV remain subsequent stages.
+qualification. D3 adds the opt-in
+[owned workload-stop profile](docs/adapters/WORKLOAD_STOP.md), with native
+fixture qualification before application grants. Two-application reuse remains open. Kubernetes, agent tools, network and CCTV remain subsequent stages.
 The [UI/UX brief](CHAKRAVYUH_UI_UX_REQUIREMENTS.md) records approved reference
 direction and requires visual concept selection before implementation.
 

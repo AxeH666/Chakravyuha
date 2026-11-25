@@ -1,6 +1,6 @@
 # Docker adapter implementation and qualification plan
 
-**Working direction approved · 25 November 2026 · adapter gates NOT TESTED.** Qualify observation and one operator-approved, independently verified workload stop on Twenty CRM, then repeat with the same adapter on Paperless-ngx. The unit of registration is the entire Compose system. Only its designated disposable application service is eligible for the stop. The first customer/investor milestone is the measured two-application reuse result.
+**Working direction approved · 25 November 2026 · D1/D2 merged; application action/reuse gates NOT TESTED.** Qualify observation and one operator-approved, independently verified workload stop on Twenty CRM, then repeat with the same adapter on Paperless-ngx. The unit of registration is the entire Compose system. Only its designated disposable application service is eligible for the stop. The first customer/investor milestone is the measured two-application reuse result.
 
 This plan targets the [v0.2 brief](../../CHAKRAVYUH_ADAPTER_REQUIREMENTS_v0.2.md) on CHAKRAVYUH `f2e03769bcc890628aaff5d8297b9b15aa662ce4`. The [architecture](ARCHITECTURE.md) defines authority, interfaces, layer applicability and residual risks. The [root implementation ledger](../../IMPLEMENTATION_PLAN.md), [limitations](../../LIMITATIONS.md) and [locked scorecard](../../contracts/acceptance-v1.json) remain the records for the existing product. The proposed pilot does not earn G01–G20 credit.
 
@@ -106,7 +106,7 @@ after an owner-controlled server restart. Initial startup and setup failures
 are retained. The [D1 report and runbook](TWENTY_D1.md) and
 [redacted measurement artifact](../evidence/adapter-d1-twenty-baseline.json)
 give exact scope, pins, native IDs, denominators, resource observations and
-limitations. The lab remains owned and retained for review. D2 has not started.
+limitations. The lab remains owned and retained. D2 was unstarted at this checkpoint; its subsequent result appears below.
 
 
 ## Sequential continuation after D1
@@ -124,3 +124,36 @@ on seven Twenty assets. The qualification passed 25 checks and preserves all
 diagnostic attempts, signed source records, current/unknown states and cleanup.
 The [Docker component record](DOCKER.md) defines the permissions, contract and
 supported version. D3 workload-stop execution remains the next component.
+
+
+## D2 merge and D3 implementation result
+
+D2 merged as PR #128 at `413e44b` after 27 focused tests, 1,114 full
+regression tests, native qualification and PASS from separate reviewer
+`/root/d2_review` at pushed head `7ca9d4437e938a0f34b9ebc3349a58667dd485d2`.
+The remote/local feature branch was removed before D3 began.
+
+D3 corrected source `75b3276` passed **34 native checks** on disposable owned
+HTTP containers. Seven registration revisions, six signed windows/approvals,
+the three-sample proof and 42-entry broker journal/checkpoint verified. A real
+claim-store delay crossed approval expiry: the claim remained consumed and the
+target stayed running. A reachable substitute with a truncated HTTP 200 could
+not verify a stop. Helper interruption without a completed receipt remained
+unknown even when the container exited. All windows and registration were
+retired before exact fixture cleanup. No containers/networks remained.
+
+The final focused suite passed **59/59**. The prior default observation-only
+helper regression passed **25/25** on all seven Twenty assets. Twenty remains
+intact without an action grant. The measured execution interval was
+3,963.688 ms including isolated client overhead. This is a single
+characterization sample, not a performance acceptance cohort.
+
+Separate reviewer `/root/d3_review` blocked prior head `7bfd0b0` on duplicate
+state clobber, post-claim expiry and reachable-invalid HTTP classification,
+despite its 1,137-test and 30-check native passes. All three were corrected and
+have deterministic regressions. Earlier focused failures and both prior native
+runs remain retained. Full final regression and corrected pushed-head review
+are recorded on [PR #129](https://github.com/AxeH666/Chakravyuha/pull/129)
+before merge. D4–D6 remain sequential, with no locked acceptance credit.
+
+[Workload profile](WORKLOAD_STOP.md) · [Retained proof](../evidence/adapter-d3-workload-stop.json)

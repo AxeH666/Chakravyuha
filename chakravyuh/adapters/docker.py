@@ -65,6 +65,21 @@ class Engine:
         query = urllib.parse.urlencode({'all': '1', 'filters': json.dumps(filters)})
         return sorted(row['Id'] for row in self._get('/containers/json?' + query))
 
+    def stop(self, native_id, grace_seconds):
+        """Restricted helper call. No name lookup, signal selection or retry."""
+        if (not re.fullmatch('[a-f0-9]{64}', native_id)
+                or type(grace_seconds) is not int or not 1 <= grace_seconds <= 120):
+            raise RegistrationDenied('fixed native stop required')
+        connection = EngineConnection('localhost', timeout=grace_seconds+5)
+        try:
+            connection.request('POST', '/v1.51/containers/'+native_id+'/stop?t='+str(grace_seconds), body=b'')
+            response = connection.getresponse()
+            response.read(1024)
+            if response.status != 204:
+                raise OSError('native stop not completed')
+        finally:
+            connection.close()
+
 
 def binding(kind, info, scope):
     """Allowlisted immutable/current-instance data only. No env, args or logs."""

@@ -2884,3 +2884,47 @@ the real application untouched. An owner post-qualification API check also
 returned 401 after expiry of the D1 token. Normal credential login renewed it
 and exact-content readback passed. Earlier native diagnostics and the expired
 session observation remain in the [D2 evidence](docs/evidence/adapter-d2-observation.json).
+
+
+### Adapter D3 action boundary — 25 November 2026
+
+The workload-only policy proves authorized lab suspension. It supplies no
+intrusion detection, application-user attribution or credential revocation.
+Native D3 qualification uses disposable synthetic HTTP containers. Twenty and
+Paperless action qualification remains D5/D6.
+
+Docker provides no atomic generation-conditional stop. One cooperating
+lifecycle writer, the shared advisory lock, one replica and restart disabled
+remain prerequisites. The helper/daemon/deployer are trusted. Unknown native
+claims are retained indefinitely. Owner recovery uses a new container ID.
+A killed helper without a completed receipt stays unknown even if independent
+inspection later finds an exited workload. External custody and standard Linux
+portability retain their existing limitations.
+
+D3 corrected source `75b3276` passed **34 native checks** on disposable owned
+HTTP containers. Seven registration revisions, six signed windows/approvals,
+the three-sample proof and 42-entry broker journal/checkpoint verified. A real
+claim-store delay crossed approval expiry: the claim remained consumed and the
+target stayed running. A reachable substitute with a truncated HTTP 200 could
+not verify a stop. Helper interruption without a completed receipt remained
+unknown even when the container exited. All windows and registration were
+retired before exact fixture cleanup. No containers/networks remained.
+
+The final focused suite passed **59/59**. The prior default observation-only
+helper regression passed **25/25** on all seven Twenty assets. Twenty remains
+intact without an action grant. The measured execution interval was
+3,963.688 ms including isolated client overhead. This is a single
+characterization sample, not a performance acceptance cohort.
+
+Separate reviewer `/root/d3_review` blocked prior head `7bfd0b0` on duplicate
+state clobber, post-claim expiry and reachable-invalid HTTP classification,
+despite its 1,137-test and 30-check native passes. All three were corrected and
+have deterministic regressions. Earlier focused failures and both prior native
+runs remain retained. Full final regression and corrected pushed-head review
+are recorded on [PR #129](https://github.com/AxeH666/Chakravyuha/pull/129)
+before merge. D4–D6 remain sequential, with no locked acceptance credit.
+
+Initial focused failures (lock-contention error type and test storage path)
+remain indexed. The 29-check first native run had source edits during the run
+and is diagnostic only. Its PASS does not establish frozen qualification.
+[All native attempts and corrected proof](docs/evidence/adapter-d3-workload-stop.json)

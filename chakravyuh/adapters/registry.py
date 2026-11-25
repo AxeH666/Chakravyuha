@@ -5,6 +5,7 @@ Historical revisions remain available after retirement or replacement.
 """
 
 from contextlib import contextmanager
+import fcntl
 import json
 import os
 from pathlib import Path
@@ -102,6 +103,10 @@ class Registry:
         else:
             os.close(descriptor)
         _private(self.path)
+        lock = self.path.parent/'lifecycle.lock'
+        descriptor = os.open(lock, os.O_CREAT | os.O_RDONLY | os.O_NOFOLLOW, 0o600)
+        os.close(descriptor)
+        _private(lock)
         with self.connect() as db:
             db.executescript('''
                 CREATE TABLE IF NOT EXISTS revisions(system TEXT, revision INTEGER, envelope TEXT,
@@ -131,7 +136,7 @@ class Registry:
     def enroll(self, envelope):
         value = verified(envelope, self.owner_public)
         system, revision = value['system_id'], value['revision']
-        with self.connect() as db:
+        with lifecycle(self.path), self.connect() as db:
             db.execute('BEGIN IMMEDIATE')
             try:
                 previous = db.execute('SELECT MAX(revision) FROM revisions WHERE system=?', (system,)).fetchone()[0]
@@ -157,7 +162,7 @@ class Registry:
         return read_current(self.path, self.owner_public, system)
 
     def retire(self, system, expected_revision):
-        with self.connect() as db:
+        with lifecycle(self.path), self.connect() as db:
             db.execute('BEGIN IMMEDIATE')
             try:
                 changed = db.execute('DELETE FROM active WHERE system=? AND revision=?', (system, expected_revision)).rowcount
@@ -186,3 +191,19 @@ def read_current(path, owner_public, system):
     envelope = json.loads(row[0])
     verified(envelope, owner_public)
     return envelope
+
+
+@contextmanager
+def lifecycle(path):
+    """Cooperating deployer/helper lock; it cannot fence a hostile daemon owner."""
+    lock = Path(path).parent/'lifecycle.lock'
+    _private(lock)
+    descriptor = os.open(lock, os.O_RDONLY | os.O_NOFOLLOW)
+    try:
+        try:
+            fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError as error:
+            raise RegistrationDenied('owner lifecycle operation in progress') from error
+        yield
+    finally:
+        os.close(descriptor)
