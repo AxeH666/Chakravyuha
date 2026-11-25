@@ -51,6 +51,9 @@ def load_profile(path):
         raise ValueError('seeded company required')
     if len(profile['containers']) != 4:
         raise ValueError('four owned services required')
+    if ({row['service'] for row in profile['containers']} != {'server','worker','db','redis'}
+            or len({row['id'] for row in profile['containers']}) != 4):
+        raise ValueError('distinct expected services and native IDs required')
     return profile
 
 

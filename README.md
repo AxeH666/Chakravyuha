@@ -173,7 +173,7 @@ routes and coherent synthetic worlds; it cannot relocate an existing shell.
   broker refusal, approval, targeted stop, unrelated continuity and verified
   outcome separately. [Redacted evidence](docs/evidence/contain-first-radar-summary.json).
 
-## Proposed integrations
+## Adapter integrations
 
 The [adapter requirements v0.2](CHAKRAVYUH_ADAPTER_REQUIREMENTS_v0.2.md),
 [architecture](docs/adapters/ARCHITECTURE.md) and
@@ -186,7 +186,11 @@ qualification. D3 adds the opt-in
 [owned workload-stop profile](docs/adapters/WORKLOAD_STOP.md), with native
 fixture qualification before application grants. D4 connects
 [adapter evidence and viewer](docs/adapters/EVIDENCE_VIEWER.md) to signed incident
-exports, with explicit workload-stop and stale-state labels. Two-application reuse remains open. Kubernetes, agent tools, network and CCTV remain subsequent stages.
+exports, with explicit workload-stop and stale-state labels. D1–D4 are merged.
+[D5 Twenty qualification](docs/adapters/TWENTY_QUALIFICATION.md) passed three
+native stop/recovery trials and 360/360 measured reads per arm within its
+frozen latency budget. Independent review/merge is recorded on its PR.
+Two-application reuse remains open until D6 Paperless qualification. Kubernetes, agent tools, network and CCTV remain subsequent stages.
 The [UI/UX brief](CHAKRAVYUH_UI_UX_REQUIREMENTS.md) records approved reference
 direction and requires visual concept selection before implementation.
 

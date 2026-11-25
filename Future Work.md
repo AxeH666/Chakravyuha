@@ -2839,3 +2839,35 @@ matched positive controls. Focused proof-refusal and native malformed-response
 classification pass; earlier fixture failures are retained. Standard Linux,
 independent custody and larger capture samples retain their prior statuses.
 [Scope/runbook](docs/adapters/EVIDENCE_VIEWER.md)
+
+
+**D5 profile robustness update — 25 November 2026.** The earlier D1 duplicate
+profile deferral is implemented in the D5 candidate: reject duplicate native
+IDs and require exactly server/worker/db/redis before native reads. Five focused
+input/call-boundary tests pass. Final D5 review remains pending.
+
+**D5 larger application cohorts — NOT TESTED.** The frozen MVP protocol uses
+three native stop/recovery trials and the full three matched 120-slot pairs.
+The originally proposed ten native repetitions, repeated full A–F cohorts on
+each app and person-signed approval latency require separately retained runs
+on the final common build. Affected: ADP-06/07/15/16, D5/D6. Foundation native
+fault/privacy qualification is retained, but cannot be described as repeated
+application trials. CPU/memory/throughput/response-time acceptance additionally
+needs owner-approved thresholds; present measurements characterize those costs.
+
+
+**D5 result update — 25 November 2026.** Three native Twenty stop/recovery
+trials and the full matched read cohort passed at `629ea2e`; the actual
+published-endpoint replacement invalidated the proof and resolved the D4
+endpoint follow-up for this application. The D1 duplicate-profile issue is
+resolved by strict uniqueness/service-set validation and five focused tests.
+Retain the prior deferral/failure history. D6 reuse remains NOT TESTED until
+the same production build is qualified on independently deployed Paperless.
+The larger application repetition cohorts, person-signed approval, independent
+OS separation of deployer/verifier signers, standard Linux and independent
+evidence custody remain NOT TESTED/BLOCKED as previously scoped. Helper/client
+resource counters are owner characterization; their individual native IDs
+were not serialized. Future resource-proof work must persist those identities
+before claiming independent per-helper resource evidence. None of these
+scoped results changes historical locked acceptance or establishes intrusion
+detection. [D5 scope and evidence](docs/adapters/TWENTY_QUALIFICATION.md)

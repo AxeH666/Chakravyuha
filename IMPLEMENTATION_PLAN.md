@@ -3878,3 +3878,33 @@ required native follow-up in D5. Corrected full regression and final pushed-head
 re-review are recorded on PR #130 before merge.
 
 [Runbook](docs/adapters/EVIDENCE_VIEWER.md) · [Evidence](docs/evidence/adapter-d4-evidence-viewer.json)
+
+
+## Adapter D5 — Twenty application qualification candidate — 25 November 2026
+
+D4 merged as PR #130 at `f60d396`, after independent final-head PASS at
+`69b8903` and 1,160/1,160 full tests. Its feature branch was deleted before D5.
+The [frozen D5 protocol](docs/adapters/TWENTY_QUALIFICATION.md) records native
+application stop/recovery, refusals, lost reply, published-endpoint substitution
+and three matched performance pairs. Production core and Twenty source are
+unchanged. Five focused owner-input/call-boundary tests pass. The initial
+control-publication failure and subsequent session-expiry recovery failure are
+retained as FAIL; the latter contains a successful verified native stop and
+endpoint-substitution negative. Final cohort and independent review pending.
+Larger proposed application repetition cohorts and person-signed approval
+remain NOT TESTED. D6 follows D5 merge/cleanup.
+
+
+**D5 frozen result.** Clean source `629ea2e`, attempt
+`fb1b6d2875674beaa5ba06ba36af7704`, passed 3/3 native application stop/recovery
+trials, 25/25 ordinary workflows, 17/17 refusal/control assertions and the actual
+published-endpoint replacement negative. The lost completed reply reconciled
+without another transport attempt. Both matched performance arms passed
+360/360 reads and 60/60 warm-ups. Pairwise p95 differences were −6.87%, −7.51%,
+−3.85%, within the frozen 20% budget. Full regression passed 1,165/1,165 in
+257.417 s. All source hashes stayed unchanged, the public-only CLI verified
+the historical export, all grants retired and no disposable fixture remained.
+No production core or Twenty source changed. Prior diagnostic failures retain
+their verdicts; larger/person-signed/standard-Linux/custody qualification stays
+open. Final pushed-head review/merge/cleanup is recorded on the D5 PR before
+D6. [Public evidence](docs/evidence/adapter-d5-twenty-qualification.json)

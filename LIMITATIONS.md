@@ -2963,3 +2963,30 @@ required native follow-up in D5. Corrected full regression and final pushed-head
 re-review are recorded on PR #130 before merge.
 
 [Evidence and failed attempts](docs/evidence/adapter-d4-evidence-viewer.json)
+
+
+## Adapter D5 application qualification — 25 November 2026
+
+The frozen Twenty cohort at `629ea2e` passed its native containment and read
+performance limits; it proves authorized reusable suspension, not intrusion
+detection or credential revocation. The earlier internal-bridge publication
+failure and expired-session recovery failure remain FAIL. Native application
+proof and endpoint replacement succeeded in the latter attempt before its
+recovery failure. A fresh normal login restored the exact seeded record; the
+corrected cohort starts with a fresh session and records any recovery 401/login.
+No measured reads are retried. The control/replacement use an owned loopback-
+published normal bridge; their egress is not an enforcement claim.
+
+The proportionate three-trial application cohort retains the full 360 reads
+per performance arm. Larger originally proposed cohorts and person-signed
+approval are NOT TESTED, and additional cost/response thresholds are not
+approved. Synthetic operator and verifier keys are distinct but held by the
+trusted owner qualification process; separate OS trust domains are unqualified.
+App native identities/effects are signed. Per-helper/client resource IDs were
+not serialized, so those counters remain owner characterization. The D4
+published-endpoint follow-up is now covered natively on Twenty. Standard Linux,
+independent custody and full locked acceptance retain their prior status.
+This bounded disposition permits D6 reuse under the approved progress rule;
+independent review must assess it at the final D5 pushed head.
+
+[Runbook/result](docs/adapters/TWENTY_QUALIFICATION.md) · [Proof and attempt index](docs/evidence/adapter-d5-twenty-qualification.json)
