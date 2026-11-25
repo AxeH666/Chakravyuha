@@ -1,16 +1,15 @@
 """Focused contract/fault checks. Native qualification is recorded separately."""
 
 import copy
+import concurrent.futures
 import json
 from pathlib import Path
 import tempfile
-import time
 import unittest
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from chakravyuh.adapters import docker, registry
-from chakravyuh.evidence import digest
 from runtime.docker_adapter_host import Host, decode
 
 
@@ -87,6 +86,18 @@ class AdapterTests(unittest.TestCase):
         self.assertEqual(self.registry.current('1'*32), self.envelope)
         with self.assertRaises(registry.RegistrationDenied): self.registry.current('3'*32)
 
+    def test_concurrent_duplicate_enrollment_advances_once(self):
+        def advance(_):
+            try:
+                self.enroll(2)
+                return True
+            except registry.RegistrationDenied:
+                return False
+        with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+            results = list(pool.map(advance, range(2)))
+        self.assertEqual(results.count(True), 1)
+        self.assertEqual(self.registry.current('1'*32)['value']['revision'], 2)
+
     def test_unknown_and_duplicate_components_or_relationships(self):
         for mutation in ('duplicate', 'unknown_relation', 'extra'):
             value = copy.deepcopy(self.envelope['value'])
@@ -133,11 +144,25 @@ class AdapterTests(unittest.TestCase):
             self.assertEqual(value['facts'], {})
             self.assertEqual(value['state'], 'unknown')
 
+    def test_signed_contradictory_native_facts_are_rejected(self):
+        event = self.observer().observe('server')
+        event['value']['decision']['facts']['running'] = False
+        from chakravyuh.evidence import canonical
+        event['signature'] = self.producer.sign(docker.OBSERVATION_DOMAIN+canonical(event['value'])).hex()
+        with self.assertRaises(registry.RegistrationDenied):
+            docker.verify_observation(event,self.producer.public_key(),self.envelope)
+
     def test_unavailable_native_and_unknown_id(self):
         self.engine.inspect = lambda *args: (_ for _ in ()).throw(OSError())
         value = self.observer().observe('server')['value']['decision']
         self.assertEqual(value['identity'], 'unknown')
         with self.assertRaises(registry.RegistrationDenied): self.observer().observe('foreign')
+
+    def test_partial_native_response_keeps_all_state_unknown(self):
+        del self.engine.info['State']['Pid']
+        event = self.observer().observe('server')
+        value = docker.verify_observation(event,self.producer.public_key(),self.envelope)
+        self.assertEqual((value['identity'],value['state'],value['facts']),('unknown','unknown',{}))
 
     def test_host_finite_role_operation_and_live_retirement(self):
         host = Host(self.registry.path, self.owner.public_key(), '1'*32, self.log, self.engine)

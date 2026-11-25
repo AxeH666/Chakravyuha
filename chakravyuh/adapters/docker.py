@@ -176,9 +176,9 @@ class DockerObserver:
                                if (c['kind'] == 'network' and c['native_id'] in current['networks'])
                                or (c['kind'] == 'storage' and any(m[1] == c['native_id'] for m in current['mounts']))]})
         except RegistrationDenied:
-            value.update(identity='changed', reason='native_binding_changed')
+            value.update(identity='changed', state='unknown', facts={}, reason='native_binding_changed')
         except (OSError, ValueError, KeyError, TypeError):
-            pass
+            value.update(identity='unknown', state='unknown', facts={}, reason='native_unavailable')
         value['received_ns'] = time.time_ns()
         return self.log.append(value)
 
@@ -231,6 +231,10 @@ def verify_observation(envelope, public, registration, *, now_ns=None, max_age_s
                     or not isinstance(facts['finished_at'], str) or len(facts['finished_at']) > 64
                     or value['state'] not in {'created', 'running', 'paused', 'restarting', 'removing', 'exited', 'dead', 'unknown'}):
                 raise ValueError('workload facts')
+            if value['state'] in {'running', 'paused'} and (not facts['running'] or facts['pid'] == 0):
+                raise ValueError('contradictory running state')
+            if value['state'] in {'created', 'exited', 'dead'} and (facts['running'] or facts['pid'] != 0):
+                raise ValueError('contradictory stopped state')
         elif value['facts'] != {} or value['state'] != 'present':
             raise ValueError('asset facts')
         return value

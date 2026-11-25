@@ -111,8 +111,10 @@ def main():
         '--mount','type=bind,src='+str(ROOT/'chakravyuh')+',dst=/opt/chakra/chakravyuh,readonly',
         '--mount','type=bind,src='+str(ROOT/'runtime')+',dst=/opt/chakra/runtime,readonly']
     def client(role, body):
-        script = ('import json,sys;from pathlib import Path;from chakravyuh.adapters.docker import request,client_context;'
-                  'v=json.load(sys.stdin);print(json.dumps(request("adapter-host",8443,client_context(Path("/keys")),v["operation"],v.get("component"))))')
+        script = ('import json,sys,http.client;from pathlib import Path;from chakravyuh.adapters.docker import client_context;'
+                  'v=json.load(sys.stdin);c=http.client.HTTPSConnection("adapter-host",8443,context=client_context(Path("/keys")),timeout=5);'
+                  'c.request("POST","/observe",json.dumps(v),{"Content-Type":"application/json"});'
+                  'r=c.getresponse();print(json.dumps([r.status,json.loads(r.read())]));c.close()')
         return json.loads(run('docker','exec','-i',clients[role],'python','-c',script, input=canonical(body)))
     try:
         pki(state/'pki')
@@ -125,13 +127,15 @@ def main():
         report['registration'] = enrollment
         network = run('docker','network','create','--internal','--label','io.chakravyuh.owner=local-poc',
                       '--label','io.chakravyuh.instance='+instance,'adapter-d2-'+instance[:12])
-        helper = run('docker','run','-d',*common,'--group-add',str(os.stat('/var/run/docker.sock').st_gid),'--network',network,
-            '--network-alias','adapter-host','--mount','type=bind,src=/var/run/docker.sock,dst=/var/run/docker.sock',
+        helper_arguments = ['--network',network,'--network-alias','adapter-host',
             '--mount','type=bind,src='+str(state/'config')+',dst=/config,readonly',
             '--mount','type=bind,src='+str(state/'pki'/'server')+',dst=/keys,readonly',
-            '--mount','type=bind,src='+str(state/'journal')+',dst=/state',
+            '--mount','type=bind,src='+str(state/'journal')+',dst=/state']
+        command = [
             '--entrypoint','python',IMAGE,'-m','runtime.docker_adapter_host','--registry','/config/registry.sqlite',
-            '--owner-public','/config/owner.pub','--system',source['system_id'],'--keys','/keys','--state','/state')
+            '--owner-public','/config/owner.pub','--system',source['system_id'],'--keys','/keys','--state','/state']
+        helper = run('docker','run','-d',*common,'--group-add',str(os.stat('/var/run/docker.sock').st_gid),
+            '--mount','type=bind,src=/var/run/docker.sock,dst=/var/run/docker.sock',*helper_arguments,*command)
         containers.append(helper)
         clients = {}
         for role in ('observer','verifier','outsider'):
@@ -162,7 +166,9 @@ def main():
             ('unauthorized_role','outsider',{'operation':'describe'}),
             ('unknown_target','observer',{'operation':'observe','component':'not-enrolled'}),
             ('stop_refused','observer',{'operation':'stop','component':source['components'][0]['id']}),
-            ('raw_path_refused','observer',{'operation':'/containers/json'})):
+            ('raw_path_refused','observer',{'operation':'/containers/json'}),
+            ('private_fields_refused','observer',{'operation':'observe',
+                'component':source['components'][0]['id'],'fields':['Config.Env']})):
             status,value=client(role,body)
             report['checks'][key]=status==403 and value['state']=='refused'
         access_script = '''import json,socket
@@ -180,6 +186,17 @@ print(json.dumps(checks))'''
         client_info=owned(clients['observer'],instance)
         report['checks']['observer_no_daemon_mount']=all(m['Destination']!='/var/run/docker.sock' for m in client_info['Mounts'])
         report['checks']['observer_unprivileged']=not client_info['HostConfig']['Privileged'] and client_info['Config']['User']=='1000:1000' and client_info['HostConfig']['CapDrop']==['ALL']
+        no_certificate = '''import ssl,http.client,json
+c=ssl.create_default_context(cafile='/keys/ca.crt')
+c.minimum_version=c.maximum_version=ssl.TLSVersion.TLSv1_3
+h=http.client.HTTPSConnection('adapter-host',8443,context=c,timeout=3)
+try:
+ h.request('POST','/observe',b'{"operation":"describe"}',{'Content-Type':'application/json'})
+ h.getresponse().read();denied=False
+except (ssl.SSLError,ConnectionResetError):denied=True
+finally:h.close()
+print(json.dumps(denied))'''
+        report['checks']['missing_client_certificate_refused']=json.loads(run('docker','exec',clients['observer'],'python','-c',no_certificate)) is True
         control.retire(source['system_id'],1)
         status,value=client('observer',{'operation':'describe'})
         report['checks']['retirement_checked_live']=status==403
@@ -187,6 +204,38 @@ print(json.dumps(checks))'''
         control.enroll(registry.signed(value,owner))
         status,value=client('observer',{'operation':'describe'})
         report['checks']['owner_revision_recovered']=status==200 and value['revision']==2
+        stale=json.loads(json.dumps(enrollment['value']))
+        stale['revision']=3
+        target=next(c for c in stale['components'] if c['kind']=='workload')
+        target['binding']['started_at']='1970-01-01T00:00:00Z'
+        target['binding_sha256']=digest(target['binding'])
+        stale_envelope=registry.signed(stale,owner)
+        control.enroll(stale_envelope)
+        status,event=client('observer',{'operation':'observe','component':target['id']})
+        value=docker.verify_observation(event,signer.public_key(),stale_envelope)
+        report['checks']['stale_binding_reports_changed']=status==200 and value['identity']=='changed' and value['state']=='unknown'
+        current=dict(enrollment['value'],revision=4)
+        control.enroll(registry.signed(current,owner))
+        # Replace only our helper with an otherwise identical helper without the socket.
+        owned(helper,instance)
+        run('docker','rm','-f',helper)
+        containers.remove(helper)
+        helper=run('docker','run','-d',*common,*helper_arguments,*command)
+        containers.append(helper)
+        deadline=time.monotonic()+15
+        while time.monotonic()<deadline:
+            try:
+                status,event=client('observer',{'operation':'observe','component':target['id']})
+                if status==200:break
+            except RuntimeError:time.sleep(.25)
+        else:raise RuntimeError('fault helper unavailable')
+        value=docker.verify_observation(event,signer.public_key(),registry.signed(current,owner))
+        report['checks']['missing_daemon_reports_unknown']=value['identity']=='unknown' and value['facts']=={}
+        with control.connect() as db:
+            report['registrations']=[json.loads(row[0]) for row in db.execute(
+                'SELECT envelope FROM revisions WHERE system=? ORDER BY revision',(source['system_id'],))]
+        report['fault_scope']={'stale_binding':'owner-signed mismatching start-time descriptor; application untouched',
+                               'missing_daemon':'replacement qualification helper without a daemon socket'}
         log=docker.ObservationLog(state/'journal'/'observations.sqlite',signer)
         report['journal']=log.entries()
         report['observation_public']=signer.public_key().public_bytes_raw().hex()

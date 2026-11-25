@@ -1023,3 +1023,14 @@ sufficient and native proof for effects, identity, authorization, failure
 handling and performance. Preserve interfaces for Kubernetes, multi-agent AI,
 network and CCTV. Begin D1 with independent Twenty deployment and baseline.
 Return results before D2. Avoid unnecessary app-source or core changes.
+
+
+## 25 November 2026 — Continue the approved Docker packages
+
+After receiving D1 results, the owner instructed completion of the remaining
+work sequentially, one component per PR. Continue D2–D6 through implementation,
+focused/native checks, independent review of the final pushed commit, merge,
+verification and branch cleanup. Finish cleanup before the next component.
+This lifts the D1 return-before-D2 checkpoint. The approved architecture,
+security authority, distinct outcomes and proportionate qualification apply.
+Later adapter families retain their roadmap/interface scope.

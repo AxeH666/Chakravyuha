@@ -107,3 +107,11 @@ are retained. The [D1 report and runbook](TWENTY_D1.md) and
 [redacted measurement artifact](../evidence/adapter-d1-twenty-baseline.json)
 give exact scope, pins, native IDs, denominators, resource observations and
 limitations. The lab remains owned and retained for review. D2 has not started.
+
+
+## Sequential continuation after D1
+
+The owner received D1 results and authorized completion of D2–D6, one component
+per PR, including required review, merge and cleanup. The earlier D1 checkpoint
+is satisfied. [Docker registration and observation](DOCKER.md) documents D2.
+Each component records native evidence and limitations before the next begins.
