@@ -55,7 +55,7 @@ class FailedWorkflowRetentionTests(unittest.TestCase):
                     self.last_workflows.append({'index':0,'status':'INCOMPLETE','steps':[{'operation':'upload','status':200}]})
                     raise RuntimeError('synthetic failure before task completion')
             argv=['qualify_paperless_adapter','qualify','--deployment',str(root/'owner'),'--output',str(output)]
-            with patch.object(driver,'ROOT',root),patch('chakravyuh.runtime.ROOT',root),patch.object(driver,'Paperless',FailedApplication),patch.object(driver,'fingerprints',return_value=hashes),patch.object(driver.lab,'run',return_value='a'*40),patch('sys.argv',argv),contextlib.redirect_stdout(io.StringIO()):
+            with patch.object(driver,'ROOT',root),patch.object(driver.lab,'FAILURES',root),patch('chakravyuh.runtime.ROOT',root),patch.object(driver,'Paperless',FailedApplication),patch.object(driver,'fingerprints',return_value=hashes),patch.object(driver.lab,'run',return_value='a'*40),patch('sys.argv',argv),contextlib.redirect_stdout(io.StringIO()):
                 self.assertEqual(driver.main(),1)
             result=json.loads(output.read_text())
             self.assertEqual(result['status'],'FAIL')
