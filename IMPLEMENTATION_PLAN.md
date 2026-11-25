@@ -3872,3 +3872,15 @@ runtime hashes were frozen; the dirty flag reflects docs/tests only. Final
 full regression and separate final-head review are recorded on the component
 PR before merge. Twenty remains without an action grant.
 [Runbook](docs/adapters/EVIDENCE_VIEWER.md) · [Evidence](docs/evidence/adapter-d4-evidence-viewer.json)
+
+
+Independent review of PR #130 at `cf7540a` was **BLOCKED** on projection
+chronology: a delayed older append could replace newer state or a newer
+registration binding. The reviewed native/export cohorts still retain their
+original PASS results and scope. The correction selects the highest owner-pinned
+revision and orders observations by source/receive times. Contradictory
+overlapping read intervals and unobserved current bindings stay unknown.
+Four focused regressions cover delayed frames, overlap, revision rollback
+and missing current samples. Corrected native qualification and final-head
+re-review follow before merge. The reviewer explicitly accepted the bounded
+same-published-endpoint deferral for D4 while retaining it as D5 native work.

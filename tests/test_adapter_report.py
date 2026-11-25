@@ -164,5 +164,51 @@ class AdapterReportTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.report.verify_download(download,{name:row['tail'] for name,row in snapshots.items()})
 
+    def frame(self,state,start,end,registration=None):
+        registration=registration or self.envelope
+        self.engine.info['State'].update(Status=state,Running=state=='running',Pid=123 if state=='running' else 0)
+        event=self.observer().observe('server')['value']['decision']
+        event.update(recorded_ns=start,received_ns=end)
+        return self.log.append(event)
+
+    def test_delayed_older_append_does_not_replace_newer_nonoverlap_observation(self):
+        stamp=time.time_ns()+2_000_000_000
+        self.frame('exited',stamp-200_000_000,stamp-100_000_000)
+        self.frame('running',stamp-1_000_000_000,stamp-500_000_000)
+        view=r.AdapterView(self.report,now_ns=lambda:stamp)()
+        component=view['adapter']['components'][0]
+        self.assertEqual((component['state'],component['freshness']),('exited','fresh'))
+
+    def test_contradictory_overlapping_intervals_remain_unknown(self):
+        stamp=time.time_ns()+2_000_000_000
+        self.frame('exited',stamp-200_000_000,stamp-100_000_000)
+        self.frame('running',stamp-1_000_000_000,stamp-50_000_000)
+        view=r.AdapterView(self.report,now_ns=lambda:stamp)()
+        component=view['adapter']['components'][0]
+        self.assertEqual((component['state'],component['identity'],component['freshness']),('unknown','unknown','unknown'))
+        self.assertIn('overlapping',component['uncertainty'])
+
+    def test_delayed_older_revision_cannot_replace_new_binding(self):
+        old=self.observer().observe('server')['value']['decision']
+        self.engine.info['State']['StartedAt']='2026-11-25T02:00:00Z'
+        self.envelope=self.enroll(2)
+        self.report.registrations[digest(self.envelope)]=self.envelope
+        current=self.observer().observe('server')['value']['decision']
+        self.log.append(current)
+        old.update(recorded_ns=time.time_ns(),received_ns=time.time_ns())
+        self.log.append(old)
+        view=r.AdapterView(self.report)()
+        self.assertEqual(view['adapter']['components'][0]['revision'],2)
+        self.assertEqual(view['adapter']['components'][0]['state'],'running')
+
+    def test_latest_binding_without_native_sample_remains_unknown(self):
+        self.engine.info['State']['StartedAt']='2026-11-25T03:00:00Z'
+        latest=self.enroll(2)
+        self.report.registrations[digest(latest)]=latest
+        view=r.AdapterView(self.report)()
+        component=view['adapter']['components'][0]
+        self.assertEqual((component['revision'],component['state'],component['freshness']),(2,'unknown','unknown'))
+        self.assertIsNone(component['evidence_id'])
+
 
 if __name__=='__main__':unittest.main()

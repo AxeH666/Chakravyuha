@@ -145,3 +145,15 @@ Implementation references: [Python HTTP response API](https://docs.python.org/3.
 [Ed25519 signing and verification](https://cryptography.io/en/latest/hazmat/primitives/asymmetric/ed25519/).
 
 [Actual captured viewer](../evidence/adapter-d4-viewer.png) shows stale native state alongside the separately labeled historical workload-stop record. It is a rendering artifact, not an independent native receipt.
+
+
+Independent review of PR #130 at `cf7540a` was **BLOCKED** on projection
+chronology: a delayed older append could replace newer state or a newer
+registration binding. The reviewed native/export cohorts still retain their
+original PASS results and scope. The correction selects the highest owner-pinned
+revision and orders observations by source/receive times. Contradictory
+overlapping read intervals and unobserved current bindings stay unknown.
+Four focused regressions cover delayed frames, overlap, revision rollback
+and missing current samples. Corrected native qualification and final-head
+re-review follow before merge. The reviewer explicitly accepted the bounded
+same-published-endpoint deferral for D4 while retaining it as D5 native work.

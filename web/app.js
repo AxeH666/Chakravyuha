@@ -200,9 +200,9 @@ function adapterPanel(){
   const p=panel('Registered Docker system','NATIVE SNAPSHOTS · OWNED LAB');
   p.append(note(adapter.scope),note(adapter.observation));
   for(const component of adapter.components||[]){
-    const row=el('article','action');row.append(el('h3','',component.component_id),pill(component.freshness==='fresh'?component.state:'stale',component.freshness==='fresh'?'observed':'stale'),
+    const row=el('article','action');row.append(el('h3','',component.component_id),pill(component.freshness==='fresh'?component.state:component.freshness,component.freshness==='fresh'?'observed':component.freshness),
       dataList({'Native instance':component.native_id,'Registration revision':component.revision,'Identity':component.identity,'Current sampled state':component.state,
-        'Last recorded state':component.historical_state,'Evidence time':timestamp(component.recorded_ns),'Source':component.source}),evidenceLink(component.evidence_id));p.append(row);
+        'Last recorded state':component.historical_state,'Evidence time':timestamp(component.recorded_ns),'Source':component.source,'Uncertainty':component.uncertainty}));if(component.evidence_id)row.append(evidenceLink(component.evidence_id));p.append(row);
   }
   return p;
 }

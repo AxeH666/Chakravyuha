@@ -385,19 +385,38 @@ class AdapterView:
         fixed.id,fixed.sources=self.report.id,self.report.sources
         view=DashboardView(fixed)()
         rows=snapshot['value']['artifacts']['adapter_native']['entries']
-        latest={}
+        current=max(self.report.registrations.values(),key=lambda envelope:envelope['value']['revision'])
+        config=current['value']
+        grouped={}
         for envelope in rows:
             event=envelope['value']['decision']
-            latest[event['component_id']]=(event,envelope)
+            if event['revision']==config['revision'] and event['registration_sha256']==digest(current):
+                grouped.setdefault(event['component_id'],[]).append((event,envelope))
         now=self.now_ns();components=[]
-        for alias,(event,envelope) in sorted(latest.items()):
+        for component in sorted(config['components'],key=lambda row:row['id']):
+            alias=component['id']
+            candidates=grouped.get(alias,[])
+            if not candidates:
+                components.append({'component_id':alias,'native_id':component['native_id'],'revision':config['revision'],
+                    'kind':component['kind'],'identity':'unknown','state':'unknown','historical_state':'unknown',
+                    'freshness':'unknown','recorded_ns':None,'source':'adapter_native','evidence_id':None,
+                    'uncertainty':'no observation of the latest owner-pinned binding'})
+                continue
+            event,envelope=max(candidates,key=lambda row:(row[0]['recorded_ns'],row[0]['received_ns']))
+            # Source requests can overlap. A later append is not necessarily a
+            # later observation. Contradictory overlapping read intervals have
+            # no provable ordering, so they cannot provide current state.
+            facts=lambda record:(record['identity'],record['state'],record['facts'])
+            conflict=any(other['recorded_ns']<=event['received_ns'] and other['received_ns']>=event['recorded_ns']
+                         and facts(other)!=facts(event) for other,_ in candidates)
             age=now-event['recorded_ns']
-            fresh=0<=age<=self.stale_seconds*1_000_000_000
+            fresh=0<=age<=self.stale_seconds*1_000_000_000 and not conflict
             components.append({'component_id':alias,'native_id':event['native_id'],'revision':event['revision'],
                 'kind':event['kind'],'identity':event['identity'] if fresh else 'unknown',
                 'state':event['state'] if fresh else 'unknown','historical_state':event['state'],
-                'freshness':'fresh' if fresh else 'stale','recorded_ns':event['recorded_ns'],
-                'source':'adapter_native','evidence_id':digest(envelope)})
+                'freshness':'unknown' if conflict else 'fresh' if fresh else 'stale','recorded_ns':event['recorded_ns'],
+                'source':'adapter_native','evidence_id':digest(envelope),
+                'uncertainty':'contradictory overlapping observations' if conflict else 'native snapshot; intervening activity unknown'})
         view['adapter']={'technology':'docker','policy':w.POLICY_ID,'components':components,
             'scope':'owned lab authorized workload suspension; intrusion detection not established',
             'current_state':'unknown' if not components or any(c['freshness']!='fresh' for c in components) else 'sampled',
