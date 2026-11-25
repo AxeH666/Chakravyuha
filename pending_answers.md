@@ -1007,3 +1007,19 @@ merged feature branch. This authorizes reconciliation of the current records
 and inclusion of the supplied planning documents with their stated status.
 The UI/UX brief retains its concept-selection gate. No answer to the adapter
 architecture decisions is inferred from the documentation request.
+
+
+## 25 November 2026 — Adapter working direction approved and D1 authorized
+
+The owner approved the adapter architecture and six-package Docker plan,
+including `WORKLOAD_INSTANCE_STOPPED`, the opt-in broker policy and restricted
+host integration for owned labs. Existing security authority and historical
+outcome contracts remain binding. The initial stop establishes reusable
+authorized containment. A genuine evidence-backed security event and verified
+response is the next functional objective after Docker reuse.
+
+Qualification stays proportionate to the MVP, using focused automation where
+sufficient and native proof for effects, identity, authorization, failure
+handling and performance. Preserve interfaces for Kubernetes, multi-agent AI,
+network and CCTV. Begin D1 with independent Twenty deployment and baseline.
+Return results before D2. Avoid unnecessary app-source or core changes.
