@@ -2839,3 +2839,18 @@ matched positive controls. Focused proof-refusal and native malformed-response
 classification pass; earlier fixture failures are retained. Standard Linux,
 independent custody and larger capture samples retain their prior statuses.
 [Scope/runbook](docs/adapters/EVIDENCE_VIEWER.md)
+
+
+**D5 profile robustness update — 25 November 2026.** The earlier D1 duplicate
+profile deferral is implemented in the D5 candidate: reject duplicate native
+IDs and require exactly server/worker/db/redis before native reads. Five focused
+input/call-boundary tests pass. Final D5 review remains pending.
+
+**D5 larger application cohorts — NOT TESTED.** The frozen MVP protocol uses
+three native stop/recovery trials and the full three matched 120-slot pairs.
+The originally proposed ten native repetitions, repeated full A–F cohorts on
+each app and person-signed approval latency require separately retained runs
+on the final common build. Affected: ADP-06/07/15/16, D5/D6. Foundation native
+fault/privacy qualification is retained, but cannot be described as repeated
+application trials. CPU/memory/throughput/response-time acceptance additionally
+needs owner-approved thresholds; present measurements characterize those costs.

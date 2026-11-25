@@ -1,6 +1,6 @@
 # Docker adapter implementation and qualification plan
 
-**Working direction approved · 25 November 2026 · D1/D2 merged; application action/reuse gates NOT TESTED.** Qualify observation and one operator-approved, independently verified workload stop on Twenty CRM, then repeat with the same adapter on Paperless-ngx. The unit of registration is the entire Compose system. Only its designated disposable application service is eligible for the stop. The first customer/investor milestone is the measured two-application reuse result.
+**Working direction approved · 25 November 2026 · D1–D4 merged; D5 application qualification in progress; D6 reuse NOT TESTED.** Qualify observation and one operator-approved, independently verified workload stop on Twenty CRM, then repeat with the same adapter on Paperless-ngx. The unit of registration is the entire Compose system. Only its designated disposable application service is eligible for the stop. The first customer/investor milestone is the measured two-application reuse result.
 
 This plan targets the [v0.2 brief](../../CHAKRAVYUH_ADAPTER_REQUIREMENTS_v0.2.md) on CHAKRAVYUH `f2e03769bcc890628aaff5d8297b9b15aa662ce4`. The [architecture](ARCHITECTURE.md) defines authority, interfaces, layer applicability and residual risks. The [root implementation ledger](../../IMPLEMENTATION_PLAN.md), [limitations](../../LIMITATIONS.md) and [locked scorecard](../../contracts/acceptance-v1.json) remain the records for the existing product. The proposed pilot does not earn G01–G20 credit.
 
@@ -184,3 +184,15 @@ required native follow-up in D5. Corrected full regression and final pushed-head
 re-review are recorded on PR #130 before merge.
 
 [Runbook](EVIDENCE_VIEWER.md) · [Evidence](../evidence/adapter-d4-evidence-viewer.json)
+
+
+## D5 frozen application cohort
+
+D4 merged as PR #130 at `f60d396`, after PASS from separate reviewer
+`/root/d4_review` at final pushed head `69b8903` and 1,160/1,160 full tests.
+Its feature branch was deleted before D5. The [D5 protocol](TWENTY_QUALIFICATION.md)
+freezes a proportionate three-trial native application exercise and the full
+three matched 120-slot performance pairs per arm. Larger proposed repetition
+cohorts and person-signed approval remain NOT TESTED; no locked v1.0 target or
+failure is removed. D5 adds owner qualification tooling, with no production
+adapter/core or Twenty source changes. Final results/review remain pending.

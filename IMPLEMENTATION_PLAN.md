@@ -3878,3 +3878,18 @@ required native follow-up in D5. Corrected full regression and final pushed-head
 re-review are recorded on PR #130 before merge.
 
 [Runbook](docs/adapters/EVIDENCE_VIEWER.md) · [Evidence](docs/evidence/adapter-d4-evidence-viewer.json)
+
+
+## Adapter D5 — Twenty application qualification candidate — 25 November 2026
+
+D4 merged as PR #130 at `f60d396`, after independent final-head PASS at
+`69b8903` and 1,160/1,160 full tests. Its feature branch was deleted before D5.
+The [frozen D5 protocol](docs/adapters/TWENTY_QUALIFICATION.md) records native
+application stop/recovery, refusals, lost reply, published-endpoint substitution
+and three matched performance pairs. Production core and Twenty source are
+unchanged. Five focused owner-input/call-boundary tests pass. The initial
+control-publication failure and subsequent session-expiry recovery failure are
+retained as FAIL; the latter contains a successful verified native stop and
+endpoint-substitution negative. Final cohort and independent review pending.
+Larger proposed application repetition cohorts and person-signed approval
+remain NOT TESTED. D6 follows D5 merge/cleanup.

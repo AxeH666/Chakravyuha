@@ -236,7 +236,7 @@ LP-07 qualification remains pending.
 |---|---|
 | [Adapter requirements v0.2](../CHAKRAVYUH_ADAPTER_REQUIREMENTS_v0.2.md) | Owner-supplied post-MVP scope draft. The v0.1 predecessor named in the brief is absent from this checkout/history and has not been reconstructed. |
 | [Adapter architecture](adapters/ARCHITECTURE.md) | Owner-approved working contracts, reuse, core changes, permission boundaries and per-family applicability. |
-| [Adapter implementation plan](adapters/IMPLEMENTATION_PLAN.md) | Approved six-package Docker direction. D1 is authorized; return deployment/baseline results before D2. |
+| [Adapter implementation plan](adapters/IMPLEMENTATION_PLAN.md) | Approved six-package Docker direction. D1–D4 merged; D5 Twenty qualification in progress; D6 reuse follows sequentially. |
 | [UI/UX requirements](../CHAKRAVYUH_UI_UX_REQUIREMENTS.md) | Approved reference direction. Visual concept selection precedes implementation. |
 | [Demonstration requirements v1.0](../CHAKRAVYUH_Demonstration_Release_Requirements_v1.0.md) | Retained historical proposal preceding v1.1. |
 | [Demonstration requirements v1.1](../CHAKRAVYUH_Demonstration_Release_Requirements_v1.1.md) | Approved on 20 November. Original proposal text retained with current provenance notice. |
@@ -247,7 +247,7 @@ LP-07 qualification remains pending.
 - [Twenty D1 deployment and baseline](adapters/TWENTY_D1.md) and
   [native measurement summary](evidence/adapter-d1-twenty-baseline.json) record
   independent startup, normal API workflows, three baseline blocks, retained
-  setup failures and owner recovery. D2 remains unstarted.
+  setup failures and owner recovery. This is the historical unattached D1 checkpoint; D2–D4 have since merged.
 
 - [Docker registration and observation](adapters/DOCKER.md) and
   [D2 signed qualification](evidence/adapter-d2-observation.json) cover the
@@ -256,3 +256,5 @@ LP-07 qualification remains pending.
 - [Owned Docker workload stop](adapters/WORKLOAD_STOP.md): D3 opt-in authority, exact native effect, independent verification, uncertainty and reproduction.
 
 - [Adapter evidence and viewer](adapters/EVIDENCE_VIEWER.md): D4 source ownership, public-key-only offline review, incident access, staleness and native reproduction.
+
+- [Twenty application qualification](adapters/TWENTY_QUALIFICATION.md): frozen D5 MVP cohort, retained diagnostic failures, recovery and matched performance protocol. Results/review pending.

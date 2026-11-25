@@ -186,7 +186,9 @@ qualification. D3 adds the opt-in
 [owned workload-stop profile](docs/adapters/WORKLOAD_STOP.md), with native
 fixture qualification before application grants. D4 connects
 [adapter evidence and viewer](docs/adapters/EVIDENCE_VIEWER.md) to signed incident
-exports, with explicit workload-stop and stale-state labels. Two-application reuse remains open. Kubernetes, agent tools, network and CCTV remain subsequent stages.
+exports, with explicit workload-stop and stale-state labels. D1–D4 are merged.
+[D5 Twenty qualification](docs/adapters/TWENTY_QUALIFICATION.md) is in progress;
+two-application reuse remains open. Kubernetes, agent tools, network and CCTV remain subsequent stages.
 The [UI/UX brief](CHAKRAVYUH_UI_UX_REQUIREMENTS.md) records approved reference
 direction and requires visual concept selection before implementation.
 
