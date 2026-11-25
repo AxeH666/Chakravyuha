@@ -1,5 +1,10 @@
 # CHAKRAVYUH Exhibition MVP Release Report
 
+> Historical release record from 10 November 2026. For the later owner-approved
+> PA-29 presentation and the retained availability failure, use the
+> [current overview](project-overview.md) and [startup instructions](../README.md#start-here).
+> This report retains the evidence and verdict for its original release.
+
 **Outcome: READY WITH DISCLOSED LIMITATIONS for the Exhibition MVP.**
 Date: 10 November 2026 (Asia/Kolkata). Full production V1 acceptance remains
 **INCOMPLETE**. Publication is not authorized and the repository remains private.

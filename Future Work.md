@@ -1,3 +1,7 @@
+> **Status navigation, 25 November 2026.** The [current overview](docs/project-overview.md)
+> reconciles PA-29, historical acceptance and proposed adapters. Dated entries
+> below retain their original revisions, results and limitations.
+
 > **Reading this historical record:** Dated status, prerequisites and results below
 > describe their original scope and point in time. Later evidence includes a
 > scoped live OpenRouter exhibition and a separate native offline rehearsal;
@@ -2750,3 +2754,21 @@ uninterrupted ordinary access. A matching response shape and owned edge or
 upstream trace from a failing request are needed. Two instrumented repetitions
 passed. The labeled fallback was verified during the failed run.
 [Retained failure and denominators](LIMITATIONS.md#ordinary-request-availability-in-the-pa-29-presentation)
+
+## Reusable adapters and UI proposals — 25 November 2026
+
+**Status — DEFERRED pending owner design approval.** The proposed post-MVP
+Docker integration has requirements ADP-01–16 and a six-package plan for
+independent Twenty CRM and Paperless-ngx deployments. Registration, scoped
+observation, broker-authorized workload stop, independent native verification,
+two-app reuse and matched performance remain NOT TESTED. Prerequisites include
+approval of the external broker profile, helper permissions, disposable targets,
+pinned application builds and measured pilot budgets. No implementation PR is
+assigned. Existing G01–G20 and PR25/PR03/PR09 obligations remain open.
+[Architecture](docs/adapters/ARCHITECTURE.md) · [Plan](docs/adapters/IMPLEMENTATION_PLAN.md)
+
+K8S-01–04, AI-01–07, NET-01–04 and CCTV-01–05 are DEFERRED to individually
+approved roadmap stages, with network enforcement preceding the proposed CCTV
+restriction. The [UI/UX reference brief](CHAKRAVYUH_UI_UX_REQUIREMENTS.md) requires
+visual concepts and owner selection before implementation. These proposals
+require separate qualification to support claims beyond the demonstrated MVP.

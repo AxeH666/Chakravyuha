@@ -1,5 +1,10 @@
 # ChakraView Juice Shop threat radar
 
+> For the current owner-selected PA-29 presentation, start with
+> [README](../README.md#start-here). The instructions and evidence below
+> describe their named component flow. The frozen Juice Shop acceptance and
+> the operator presentation retain separate qualification records.
+
 This read-only integration uses the PR #95 runner and the existing authenticated
 ChakraView interface. No enforcement, broker policy, approval rules or signed
 source schemas change. Zero provider calls; no video recording.

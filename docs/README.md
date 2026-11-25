@@ -1,5 +1,10 @@
 # Documentation map
 
+Current navigation reconciled on 25 November 2026 against main `f2e0376`.
+Start with the [project overview](project-overview.md), [presentation instructions](../README.md#start-here)
+and [consistency report](project-consistency-sweep.md#reconciliation-on-25-november-2026).
+Dated evidence and reviews retain their original revisions and verdicts.
+
 > Dated reports and plans preserve their original scope and conclusions. Later
 > component results may supersede a historical status without completing the
 > original test or changing the V1 scorecard. Start with the [project overview](project-overview.md)
@@ -223,3 +228,18 @@ LP-07 qualification remains pending.
 - [Candidate acceptance pack](evidence/candidate-acceptance-pack.md), [signed pack](evidence/candidate-manifest.json), [pins](audits/CANDIDATE_TRUST_PINS.md), [self-review](reviews/candidate-evidence-reproduction-self-review.md) and [independent review](reviews/candidate-evidence-reproduction-independent-review.md): remediation component 7 source-bound candidate evidence, attempt inventory, retained failures, negative verification and fresh-checkout reproduction.
 
 - [AUD-09 disposition](audits/AUD09_DISPOSITION.md), [self-review](reviews/aud09-historical-binding-self-review.md) and [independent review](reviews/aud09-historical-binding-independent-review.md): owner-approved historical plan binding, explicit missing-history failure modes, the green candidate suite and the PASS at `932777e`.
+
+
+## Requirements and proposals in review
+
+| Document | Responsibility and status |
+|---|---|
+| [Adapter requirements v0.2](../CHAKRAVYUH_ADAPTER_REQUIREMENTS_v0.2.md) | Owner-supplied post-MVP scope draft. The v0.1 predecessor named in the brief is absent from this checkout/history and has not been reconstructed. |
+| [Adapter architecture](adapters/ARCHITECTURE.md) | Proposed common contracts, reuse, core changes, permission boundaries and per-family layer applicability. |
+| [Adapter implementation plan](adapters/IMPLEMENTATION_PLAN.md) | Proposed Docker packages, Twenty/Paperless baselines, acceptance and future roadmap. Implementation awaits approval. |
+| [UI/UX requirements](../CHAKRAVYUH_UI_UX_REQUIREMENTS.md) | Approved reference direction. Visual concept selection precedes implementation. |
+| [Demonstration requirements v1.0](../CHAKRAVYUH_Demonstration_Release_Requirements_v1.0.md) | Retained historical proposal preceding v1.1. |
+| [Demonstration requirements v1.1](../CHAKRAVYUH_Demonstration_Release_Requirements_v1.1.md) | Approved on 20 November. Original proposal text retained with current provenance notice. |
+| [Demonstration implementation plan v1.1](../CHAKRAVYUH_Demonstration_Release_Implementation_Plan_v1.1.md) | Historical package plan and startup prompt. Consult the ledger for merged work. |
+| [Issue register v1.4](../CHAKRAVYUH_Demonstration_Issue_Register_v1.4.md) | Original intake and chronological dispositions through the current reconciliation. |
+| [Post-Package-6 guide](../CHAKRAVYUH_Post_Package_6_Remediation_Guide.md) | Historical execution instructions with current navigation. |

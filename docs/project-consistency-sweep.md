@@ -1,4 +1,9 @@
-# Repository consistency sweep — 10 November 2026
+# Repository consistency sweep
+
+Current reconciliation is [25 November 2026](#reconciliation-on-25-november-2026).
+The earlier inventory and findings are retained below.
+
+## Sweep on 10 November 2026
 
 Scope: tracked repository at `51c7f88b4491b783c9830290f3d94a2ac7c4d816` (merged
 PR #93), plus this documentation change. Purpose: give readers a reliable
@@ -105,3 +110,66 @@ verify historical private evidence independently of the existing review, audit
 external dependencies, check external links or establish absence of unknown
 secrets. The record should be revisited after substantive changes rather than
 being treated as a permanent current-state guarantee.
+
+
+## Reconciliation on 25 November 2026
+
+Baseline main `f2e03769bcc890628aaff5d8297b9b15aa662ce4` contains PRs #123–125.
+This sweep incorporates the seven supplied root briefs/registers and two adapter
+design documents into version control, preserving their owner wording and
+adding provenance notices where later decisions govern. Adapter architecture
+and implementation remain proposed. The UI brief records approved reference
+direction and requires concept selection.
+
+| Finding | Correction or current disposition |
+|---|---|
+| Overview dated 10 November | Updated its status navigation and presentation evidence to PA-29 and PRs #123–125. Historical live-provider and component results retain their original scope. |
+| Demo v1.1 drafts say approval pending | Added the recorded 20 November approval and links to the decision ledger. Kept original proposal wording and startup prompts as history. v1.0 stays historical. |
+| Issue register opens at 21 November | Added chronological reconciliation O with later presentation, reliability, adapter and UI dispositions. Frozen Juice Shop acceptance remains blocked. |
+| README and historical release/readiness reports | Linked current startup, the bounded PA-29 presentation and retained 503. Added dated notices to the older assessments. Full locked V1 remains incomplete. |
+| Adapter proposals missing from navigation | Added requirements, architecture, plan, applicability, review prerequisites and deferred work to README, documentation map, overview, Future Work and owner ledger. |
+| Planning source references | Normalized the space-containing Future Work link for the static checker in the imported implementation plan. The adapter brief references a v0.1 predecessor that is absent from this checkout and reachable history. Its absence is disclosed in the documentation map. |
+| Historical/current status coexistence | Chronological ledger, limitations and deferred-work records now start with current navigation. Locked specifications, signed artifacts, test denominators and historical verdicts retain their bytes and meaning. |
+
+The whole tracked tree was inventoried, including every tracked Markdown file,
+ordinary JSON file, compressed JSON artifact and Python source. Local inline
+Markdown destinations were checked using the existing sweep tool. Current
+status-bearing entry points, owner decisions, issue records, audit/readiness
+documents and new proposals were reconciled against source and retained
+evidence. Historical component documents retain dates and exact revisions.
+This scope supplies a current navigation and consistency pass; private source
+facts and every historical semantic claim have no fresh independent validation.
+
+The ignored `priorities.md` is a historical owner-local file excluded by
+`.git/info/exclude`. Its contents are outside the PR. Private evidence links
+point to host-local records and remain unavailable in a fresh checkout.
+Generated records and secrets under ignored directories are outside publication.
+
+Validation results for the final candidate are recorded in the implementation
+ledger and the PR. Machine scan logs are retained in
+`.local/project-consistency-2026-11-25/`. The checker verifies file targets,
+excluding private paths. It does not check external URLs, Markdown anchors,
+reference-style links or semantic claims. Python compile/parse, compressed
+JSON parse, historical replay and the complete unittest suite supplement it.
+Native containers and provider calls were unnecessary for these documentation
+changes. Existing 503, performance, standard-Linux and independent-custody
+limitations remain open.
+
+
+The staged inventory contains **1,495 files**, including **295 Markdown**,
+**560 JSON**, **74 compressed JSON artifacts** and **368 Python sources**.
+The static checker resolved **894 local inline destinations** with zero missing
+targets and zero invalid JSON files. Sixteen links refer to ignored local
+evidence and are reported separately. A supplementary heading check found zero
+unresolved local Markdown heading references outside fenced examples, excluding
+source line fragments and private paths. Python AST parsing and compilation,
+compressed JSON parsing and the committed exhibition replay passed.
+
+Self-review checked the staged documentation against the recorded owner
+approvals, merged-source history, existing uncertainty labels and the deferred
+requirements. Credential-pattern scanning found no private-key blocks or
+recognized provider token formats in the staged patch. No known-value
+credential files were available in the selected local DRONA directory, so that
+scan supplies no comprehensive secret-detection guarantee. Intentional Markdown
+hard breaks in supplied briefs are retained. Whitespace checking used
+`git -c core.whitespace=-blank-at-eol diff --cached --check`.

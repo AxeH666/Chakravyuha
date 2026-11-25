@@ -991,3 +991,19 @@ a separate fresh-checkout reproduction PASS at `3366a56`; PR #114 merged as
 `main` at `72a4c67`: 48 focused tests OK and **1,079 full-suite tests, 0
 failures**. Non-blocking review residuals are recorded in `LIMITATIONS.md`;
 custody, frozen cohort, recording, release and full v1.0 remain separate.
+
+## 25 November 2026 — Adapter planning and repository consistency
+
+The owner requested inspection, official-document research and two adapter
+design documents for review. The resulting
+[architecture](docs/adapters/ARCHITECTURE.md) and
+[implementation plan](docs/adapters/IMPLEMENTATION_PLAN.md) prioritize Docker
+with Twenty CRM and Paperless-ngx. Copies were delivered to Windows Downloads.
+Adapter implementation and deployment remain pending owner review.
+
+The owner subsequently authorized a repository documentation and consistency
+sweep, a PR, merge after the required independent review, and deletion of the
+merged feature branch. This authorizes reconciliation of the current records
+and inclusion of the supplied planning documents with their stated status.
+The UI/UX brief retains its concept-selection gate. No answer to the adapter
+architecture decisions is inferred from the documentation request.

@@ -1,5 +1,10 @@
 # CHAKRAVYUH public MVP demonstration readiness
 
+> The frozen Juice Shop acceptance remains blocked. The later PA-29 operator
+> exercise and labeled historical replay have a separate owner decision and
+> measured scope. See the [current overview](project-overview.md) and
+> [availability record](../LIMITATIONS.md#ordinary-request-availability-in-the-pa-29-presentation).
+
 Reviewed local and remote main `601a5b5f469728eb64ec8cd16055db9f592dea3d` on 22 November 2026 (IST). PRs #108–114 are merged. This is a pre-freeze assessment on the intended WSL2/Docker Desktop host. The retained layer matrix remains historical. Its column below preserves its published dispositions, and this review states the remaining exact-demo obligations. New observations are retained in ignored owner-local storage under `.local/demo-readiness-vSwbU8/`; those links require this workspace and are unavailable in a fresh checkout.
 
 **Decision: HOLD the freeze until the missing demo evidence is bound and characterized.** Full V1, production qualification, independent custody and standard Linux are outside this review. Their obligations and historical failures remain recorded.
