@@ -248,3 +248,7 @@ LP-07 qualification remains pending.
   [native measurement summary](evidence/adapter-d1-twenty-baseline.json) record
   independent startup, normal API workflows, three baseline blocks, retained
   setup failures and owner recovery. D2 remains unstarted.
+
+- [Docker registration and observation](adapters/DOCKER.md) and
+  [D2 signed qualification](evidence/adapter-d2-observation.json) cover the
+  owner registry, mTLS read boundary, seven assets, failure cases and cleanup.

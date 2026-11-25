@@ -3791,3 +3791,26 @@ CHAKRAVYUH core change was necessary. The four owned services are intentionally
 retained for review. Focused sampler/attempt tests passed 21/21 and five profile
 refusal smokes passed. Independent review and exact pushed-head results are
 recorded on the D1 PR. D2 has not begun.
+
+
+## Adapter D2 — registration and native observation — 25 November 2026
+
+D2 adds owner-signed registrations in a private SQLite registry, exact native
+bindings for workloads/networks/storage, configured relationships, explicit
+capabilities, and a read-only mTLS host integration. Observer and verifier
+containers have separate credentials, no daemon socket, no host credentials
+and no mutation interface. The helper alone has daemon access. Retirement is
+checked from read-only active registration on every request.
+
+At `fc63537`, 25 native checks passed against all seven expected Twenty assets.
+Signed observations, stale-owner-binding refusal, missing credentials, missing
+daemon, role/action/private-field refusal and source journal verification
+passed. All owned adapter fixtures cleaned up; the independent application
+remained intact. The two earlier diagnostic attempts remain indexed.
+Focused tests passed 27/27. The final pushed-head independent review and full
+regression result are attached to the D2 PR before merge.
+[Component documentation](docs/adapters/DOCKER.md) ·
+[Signed native evidence](docs/evidence/adapter-d2-observation.json)
+
+D1 results have been returned and the owner authorized continuing all six
+packages, one component per PR. D3 follows D2 merge and branch cleanup.

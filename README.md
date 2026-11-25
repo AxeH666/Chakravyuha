@@ -180,7 +180,10 @@ The [adapter requirements v0.2](CHAKRAVYUH_ADAPTER_REQUIREMENTS_v0.2.md),
 [implementation plan](docs/adapters/IMPLEMENTATION_PLAN.md) were approved as working direction on 25 November. They prioritize independently deployed Twenty CRM and Paperless-ngx
 using one reusable Docker adapter. D1 covers independent Twenty deployment
 and baseline measurement. [D1 results](docs/adapters/TWENTY_D1.md) record the baseline and retained startup
-failure. Adapter implementation awaits return and review of these results. Kubernetes, agent tools, network and CCTV remain subsequent stages.
+failure. The owner authorized sequential continuation.
+[D2 registration and observation](docs/adapters/DOCKER.md) now has native
+qualification; workload-stop execution and two-application reuse follow in
+separate components. Kubernetes, agent tools, network and CCTV remain subsequent stages.
 The [UI/UX brief](CHAKRAVYUH_UI_UX_REQUIREMENTS.md) records approved reference
 direction and requires visual concept selection before implementation.
 

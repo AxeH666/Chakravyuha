@@ -2866,3 +2866,21 @@ Higher capacity, UI business flows, worker job completion, protected overhead,
 adapter containment and real-intrusion detection remain NOT TESTED. WSL2 native
 observations establish no new standard-Linux or independent-custody result.
 [Results and reproduction](docs/adapters/TWENTY_D1.md)
+
+
+### Adapter D2 observation boundaries — 25 November 2026
+
+The qualified read integration supports the recorded Docker Desktop Engine
+28.4.0 / API 1.51 profile and native snapshots. Intervening events, standard-Linux
+portability, independent custody, action enforcement and application session
+authorization remain separately qualified work. The helper retains broad
+daemon privilege and is a declared trust root. Read clients receive only
+bounded signed projections through separate mTLS credentials.
+
+A native fault deliberately replaced a helper with one lacking a daemon socket.
+It emitted signed unknown telemetry. A separately signed mismatching start-time
+registration emitted changed identity. Both are controlled failure cases, with
+the real application untouched. An owner post-qualification API check also
+returned 401 after expiry of the D1 token. Normal credential login renewed it
+and exact-content readback passed. Earlier native diagnostics and the expired
+session observation remain in the [D2 evidence](docs/evidence/adapter-d2-observation.json).

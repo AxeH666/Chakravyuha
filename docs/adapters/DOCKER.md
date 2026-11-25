@@ -109,3 +109,28 @@ Focused contract tests run with the existing journal regressions.
 D2 supports scoped observation. Authorized workload-stop execution belongs to
 D3. Real-intrusion detection, application session authority and the seven-layer
 protections require their specified integrations and qualification.
+
+
+## D2 native result — 25 November 2026
+
+The source-frozen qualification at `fc63537` passed 25 native checks against
+Twenty's four workload instances, one network and two storage volumes. Its ten
+signed journal entries include matched observations, a deliberately mismatched
+owner registration and missing-daemon telemetry. All four registration revisions
+are retained so each historical observation can be checked against its original
+binding. The full chain, per-record signature/schema and external count/head
+verified. All task helper/client containers and the private network were removed.
+The separately deployed application remained running.
+
+Two earlier diagnostic runs passed 21 and 25 checks and remain indexed with
+their exact source/dirty status and hashes. The D1 workspace token later expired
+during an owner application check and returned 401. Normal Twenty credential
+login renewed it; an exact company read then passed. The original D1 baseline
+samples and failed session observation are retained.
+[Signed qualification and attempt index](../evidence/adapter-d2-observation.json)
+
+Focused registration, permission, drift, malformed-observation, journal and
+concurrency checks passed 27/27. The full regression and separate review results
+are recorded on the D2 PR. This qualifies the described local observation
+boundary. Native snapshots cannot prove unobserved events or arbitrary
+application-level authorization.
