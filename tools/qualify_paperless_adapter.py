@@ -70,6 +70,7 @@ def main():
         result['status']='PASS' if result['qualification']['status']==result['performance']['status']=='PASS' else 'FAIL'
     except Exception as error:
         result.update(status='FAIL',error_type=type(error).__name__)
+        if 'app' in locals():result['partial_workflows']=getattr(app,'last_workflows',[])
         lab.write(state/'exception.txt',(''.join(traceback.format_tb(error.__traceback__))+type(error).__name__).encode())
     finally:
         if control is not None:
