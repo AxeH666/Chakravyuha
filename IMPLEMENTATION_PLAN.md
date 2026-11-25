@@ -3906,5 +3906,54 @@ without another transport attempt. Both matched performance arms passed
 the historical export, all grants retired and no disposable fixture remained.
 No production core or Twenty source changed. Prior diagnostic failures retain
 their verdicts; larger/person-signed/standard-Linux/custody qualification stays
-open. Final pushed-head review/merge/cleanup is recorded on the D5 PR before
+open. Final pushed-head review/merge/cleanup is recorded on [PR #131](https://github.com/AxeH666/Chakravyuha/pull/131) before
 D6. [Public evidence](docs/evidence/adapter-d5-twenty-qualification.json)
+
+
+## Adapter D6 — independent Paperless reuse candidate — 25 November 2026
+
+D5 merged in PR #131 as `26e16b3`, after independent final-head PASS at
+`f1db053` (51 focused tests; recomputed six performance arms and signed proof).
+Its local/remote branch was deleted before D6. The P3 partial instrumentation
+checkpoint follow-up remains DEFERRED and does not invalidate the fully
+retained D5 cohort.
+
+The [D6 protocol](docs/adapters/PAPERLESS_REUSE.md) freezes independent stock
+Paperless v3.5.1 deployment, real PDF processing/search/download workflows,
+three unattached baseline blocks, then unchanged D5 generic qualification and
+three matched pairs. The exact common production/harness hashes must match
+D5. All new source belongs to owner application recipes, with no production
+core, shared qualifier or app source change. Qualification/review pending.
+
+
+**D6 corrected frozen result — 25 November 2026.** Clean `1b4d3aa`, attempt
+`37720c34b9144373a9d74851f1020f1e`, passed Paperless v3.5.1 qualification:
+360/360 unattached reads plus 60/60 warm-ups before any adapter registration;
+30/30 business workflows; 17/17 refusal/control assertions; 3/3 actual native
+webserver stop/recovery trials; lost completed reply; real published-endpoint
+HTTP200 replacement invalidation. Data and DB/broker identities remained correct.
+Both paired arms passed 360/360 measured and 60/60 warm-up reads. Overhead was
+6.71%, 10.08%, 7.29%; 87/87 observer polls and 6,198 native counter records were
+available. All grants retired, disposable fixtures cleaned and the public-only
+CLI verified the historical signed incident with unseen categories UNKNOWN.
+
+All sixteen production/toolchain and five common harness hashes equal D5;
+the two Paperless tool hashes stayed unchanged throughout. Both app sources
+and the production core are unmodified for reuse. Full regression previously
+passed 1,170/1,170 (259.375 s); all production/shared files are unchanged.
+Ten focused tests, stock-parser classification and complete actual workflows
+passed after the born-digital fixture correction. Initial deployment recorder/
+text-oracle failure, 4/5 pre-calibration workflow attempt and pre-action
+maintenance setup failure retain their original verdicts and source anchors.
+
+The [two-app report](docs/adapters/PAPERLESS_REUSE.md) separates upstream
+provisioning, fixture engineering and helper integration effort; hands-on time
+is UNKNOWN, not inferred from a seven-second helper bootstrap. It records
+application capabilities and blind spots. Final exact-head independent review,
+merge and branch cleanup are recorded on [PR #132](https://github.com/AxeH666/Chakravyuha/pull/132). Six implementation packages
+are delivered at this scoped MVP level; the larger proposed A–F app cohorts,
+person-signed/OS-domain/standard-Linux/custody/additional-budget qualification
+and full locked acceptance remain open. The next functional objective is a
+genuine attributed security event and verified response on an independent app.
+
+[All public samples, native signatures and preparation failures](docs/evidence/adapter-d6-paperless-reuse.json)

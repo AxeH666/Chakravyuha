@@ -2871,3 +2871,55 @@ were not serialized. Future resource-proof work must persist those identities
 before claiming independent per-helper resource evidence. None of these
 scoped results changes historical locked acceptance or establishes intrusion
 detection. [D5 scope and evidence](docs/adapters/TWENTY_QUALIFICATION.md)
+
+
+**D5 review follow-up P3 — DEFERRED.** PR #131 independently passed at
+`f1db053` and merged as `26e16b3`; its nonblocking review found that setup or
+instrumentation exceptions in `tools/application_pilot_common.py:block()` can
+lose the in-memory partial series before the completed-arm checkpoint. The
+fully retained successful D5 cohort is unaffected. Before deliberate
+performance-instrumentation fault trials, persist partial records and verify
+exception paths with focused tests. Affected: PR131/D5, D6 future measurement-
+fault claims, ADP-15/16. Prerequisite: bounded durable failure checkpointing,
+without substituting successful repeats for failed samples. D6 retains the
+unchanged shared harness and makes no instrumentation-fault qualification claim.
+
+
+**D6 scoped reuse result — 25 November 2026.** The earlier D6 NOT TESTED
+checkpoint is superseded for the frozen MVP cohort by clean `1b4d3aa`, attempt
+`37720c34b9144373a9d74851f1020f1e`: independent calibration, thirty actual
+workflows, seventeen refusal/control assertions, three native stop/recovery
+trials and all three matched read pairs passed. All production/shared hashes
+match D5. No vendor source or production core change was needed for Paperless.
+Failed preparation/cohort attempts remain indexed in the public result.
+
+**Larger adapter qualification — NOT TESTED.** The original larger A–F app
+repetitions, person-signed approval and separate deployer/verifier OS domains
+remain open after the three-trial MVP. Additional resource/throughput/response
+acceptance requires owner-approved thresholds; current values are characterization.
+Affected: D5/D6, ADP-06/07/15/16. Prerequisites: retained runs on the same final
+build and scoped thresholds. The PR131 P3 partial-series checkpoint issue also
+remains DEFERRED before deliberate instrumentation-fault trials. Standard Linux
+(PR25), independent evidence/storage (PR03/09) and backup protection/recovery/
+tamper verification retain their existing BLOCKED/NOT TESTED dispositions.
+
+**Genuine independent-app security event — DEFERRED, next functional objective.**
+After the scoped Docker reuse MVP, define and qualify a real observable event,
+trusted attribution, allowed response and independent native/application proof,
+with reachable positive and legitimate controls and retained failures. Affected:
+adapter security-event claims, ADP-02/06/07/15/16 and any broader layer claims.
+Prerequisites: a concrete approved scenario, trusted event source and actual
+application authority integration where needed. Runtime enrollment and the
+owner suspension policy do not supply intrusion detection, account revocation,
+Vault protection, deception, pressure enforcement or network confinement.
+Kubernetes, multi-agent AI, network and CCTV remain DEFERRED interface/roadmap
+families; each requires its own owned deployment/device and native oracle.
+
+**Paperless broader document processing — NOT TESTED.** Born-digital invoice
+workflows passed; arbitrary scans/image OCR accuracy and remote OCR/LLM features
+are not qualified. The two short-fixture OCR/text failures remain retained.
+Affected: D6 business-workflow generalization, ADP-15/16. Prerequisites: an
+explicit representative synthetic document set and expected extraction criteria;
+no provider/remote processing without approved data handling and budget.
+
+[Two-app capabilities, effort, evidence and limits](docs/adapters/PAPERLESS_REUSE.md)

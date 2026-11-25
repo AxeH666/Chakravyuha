@@ -2,11 +2,12 @@
 
 **A plain-language brief for investors and other nontechnical readers**
 
-Status reconciled on 25 November 2026 against main at `f2e0376`. This describes the repository's Exhibition MVP
+Exhibition status reconciled on 25 November 2026 against `f2e0376`, with Docker
+adapter results through measured source `1b4d3aa`. This describes the repository's Exhibition MVP
 and its longer-term direction. It is not an investment prospectus or a claim that
 the software is ready for a customer environment.
 
-The [current documentation sweep](project-consistency-sweep.md#reconciliation-on-25-november-2026) links the presentation decision, retained failures, proposed adapters and historical audits.
+The [current documentation sweep](project-consistency-sweep.md#reconciliation-on-25-november-2026) links the presentation decision, retained failures, adapter qualification/roadmap and historical audits.
 
 ## The idea in one minute
 
@@ -218,15 +219,21 @@ traction. Any future production use or public release needs a separate decision.
   [V1 acceptance report](performance/v1-acceptance-report.md),
   [limitations](../LIMITATIONS.md) and [future work](../Future%20Work.md).
 
-## Proposed reusable integration
+## Reusable Docker integration
 
-The 25 November adapter proposal starts with two independently deployed
-applications, Twenty CRM and Paperless-ngx, using one Docker integration.
-It defines which events can be observed and which registered workload can be
-stopped with separate approval and native verification. Application session,
-data, network and deception protections need their own qualified integrations.
-Kubernetes, individual agent tools, network controls and CCTV are later stages.
-The owner approved this working direction on 25 November. D1 independently
-deployed Twenty and completed the API baseline. D2 remains unstarted while
-these results are returned for review. [D1 report](adapters/TWENTY_D1.md).
+The approved six-package direction now has scoped native evidence on two
+independently deployed applications: Twenty CRM and Paperless-ngx. The same
+production adapter/helper/verifier and shared qualification harness observed
+whole systems and passed three authorized instance-stop/recovery trials on each.
+Both applications passed 360/360 matched reads per arm within the frozen p95
+budget; Paperless overhead was 6.71–10.08%. App source and the production core
+needed no change for the second integration.
+
+This demonstrates reusable authorized containment, not detection of a genuine
+intrusion or integration of all seven defenses. Native app credentials are not
+revoked by stopping a workload. The next functional objective is a real,
+attributed security event and verified response. Larger application cohorts,
+person-signed approval, standard Linux, independent custody and full acceptance
+remain open. Kubernetes, multi-agent AI, network and CCTV remain interface and
+roadmap work. [Two-app result, effort and retained failures](adapters/PAPERLESS_REUSE.md) ·
 [Architecture](adapters/ARCHITECTURE.md) · [Implementation plan](adapters/IMPLEMENTATION_PLAN.md).

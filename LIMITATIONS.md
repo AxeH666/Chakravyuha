@@ -2990,3 +2990,42 @@ This bounded disposition permits D6 reuse under the approved progress rule;
 independent review must assess it at the final D5 pushed head.
 
 [Runbook/result](docs/adapters/TWENTY_QUALIFICATION.md) · [Proof and attempt index](docs/evidence/adapter-d5-twenty-qualification.json)
+
+
+## Adapter D6 — independent application reuse scope — 25 November 2026
+
+Paperless passed the corrected frozen MVP cohort at `1b4d3aa` on the exact D5
+production and shared harness build: ten native assets, thirty normal workflows,
+three actual stop/recoveries, seventeen refusal/control assertions, complete
+unattached calibration and complete matched read pairs. Pairwise p95 overhead
+was 6.71%, 10.08%, 7.29%, within the frozen budget. Public-key-only historical
+proof verified after shutdown; all grants retired and no disposable fixture
+remained. Both independently deployed stock apps and their data are retained
+by the local lab owner without qualification action grants.
+
+Preparation failures remain FAIL: initial external attempt-ledger finalization
+and short-text oracle, the 4/5 workflow attempt before any baseline/adapter, and
+pre-action maintenance setup. Native diagnosis proved the original 49-character
+PDF was below the pinned release's born-digital threshold; OCR substituted a
+character while pdftotext preserved it. The fixture now contains 205 characters
+and the supported auto input is set before calibration. Exact content/identity/
+digest assertions remain; no failed sample or case is silently replaced.
+No app source or production core was patched. App source and test-fixture
+changes, native data and code hashes are distinguished in the report.
+
+Three native trials per app are proportionate MVP qualification over the
+D2–D4 foundation. The larger proposed A–F cohorts, person-signed approval,
+separate signer OS domains, standard Linux, independent custody and additional
+metric thresholds remain open. Per-helper/client counter identities were not
+serialized, so resource figures remain owner characterization. PR131's partial
+instrumentation-series checkpoint follow-up is DEFERRED; no instrumentation-
+fault qualification is claimed. Broader image OCR behavior is NOT TESTED.
+
+This bounded disposition supports the scoped two-app reuse result and final
+component merge, subject to exact pushed-head independent review. It does not
+establish genuine intrusion detection/response, add the seven layers to either
+app, revoke their native credentials or change historical full-acceptance
+failures. The next functional objective remains the genuine attributed event
+and verified response; other adapter families retain their roadmap interfaces.
+
+[Two-app report](docs/adapters/PAPERLESS_REUSE.md) · [Public proof and retained attempts](docs/evidence/adapter-d6-paperless-reuse.json)

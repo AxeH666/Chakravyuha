@@ -236,7 +236,7 @@ LP-07 qualification remains pending.
 |---|---|
 | [Adapter requirements v0.2](../CHAKRAVYUH_ADAPTER_REQUIREMENTS_v0.2.md) | Owner-supplied post-MVP scope draft. The v0.1 predecessor named in the brief is absent from this checkout/history and has not been reconstructed. |
 | [Adapter architecture](adapters/ARCHITECTURE.md) | Owner-approved working contracts, reuse, core changes, permission boundaries and per-family applicability. |
-| [Adapter implementation plan](adapters/IMPLEMENTATION_PLAN.md) | Approved six-package Docker direction. D1–D4 merged; D5 Twenty cohort passed; D6 reuse follows D5 review/merge/cleanup. |
+| [Adapter implementation plan](adapters/IMPLEMENTATION_PLAN.md) | Approved six-package Docker direction; scoped two-app native and performance results, review/merge links and explicit remaining qualification. |
 | [UI/UX requirements](../CHAKRAVYUH_UI_UX_REQUIREMENTS.md) | Approved reference direction. Visual concept selection precedes implementation. |
 | [Demonstration requirements v1.0](../CHAKRAVYUH_Demonstration_Release_Requirements_v1.0.md) | Retained historical proposal preceding v1.1. |
 | [Demonstration requirements v1.1](../CHAKRAVYUH_Demonstration_Release_Requirements_v1.1.md) | Approved on 20 November. Original proposal text retained with current provenance notice. |
@@ -258,3 +258,5 @@ LP-07 qualification remains pending.
 - [Adapter evidence and viewer](adapters/EVIDENCE_VIEWER.md): D4 source ownership, public-key-only offline review, incident access, staleness and native reproduction.
 
 - [Twenty application qualification](adapters/TWENTY_QUALIFICATION.md): D5 native cohort, retained diagnostic failures, signed export, owner recovery and matched performance results. Final review/merge is recorded on its PR.
+
+- [Paperless reuse qualification](adapters/PAPERLESS_REUSE.md): D6 independent deployment, actual document processing, unattached baseline, unchanged D5 build, paired results, retained failures and two-app effort/capability report. Final review/merge is recorded on [PR #132](https://github.com/AxeH666/Chakravyuha/pull/132).

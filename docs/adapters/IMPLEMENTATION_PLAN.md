@@ -1,6 +1,6 @@
 # Docker adapter implementation and qualification plan
 
-**Working direction approved · 25 November 2026 · D1–D4 merged; D5 frozen application cohort passed; D6 reuse NOT TESTED.** Qualify observation and one operator-approved, independently verified workload stop on Twenty CRM, then repeat with the same adapter on Paperless-ngx. The unit of registration is the entire Compose system. Only its designated disposable application service is eligible for the stop. The first customer/investor milestone is the measured two-application reuse result.
+**Working direction approved · 25 November 2026 · D1–D6 scoped MVP results delivered.** Twenty CRM and Paperless-ngx passed native authorized containment and matched read-performance cohorts on the same Docker adapter build. The unit of registration is the whole Compose system; only its designated disposable application service stops. [D6 results and two-app effort](PAPERLESS_REUSE.md) records evidence, final PR review/merge and limits. Larger proposed cohorts, additional metric thresholds and full product acceptance remain open.
 
 This plan targets the [v0.2 brief](../../CHAKRAVYUH_ADAPTER_REQUIREMENTS_v0.2.md) on CHAKRAVYUH `f2e03769bcc890628aaff5d8297b9b15aa662ce4`. The [architecture](ARCHITECTURE.md) defines authority, interfaces, layer applicability and residual risks. The [root implementation ledger](../../IMPLEMENTATION_PLAN.md), [limitations](../../LIMITATIONS.md) and [locked scorecard](../../contracts/acceptance-v1.json) remain the records for the existing product. The proposed pilot does not earn G01–G20 credit.
 
@@ -195,7 +195,7 @@ freezes a proportionate three-trial native application exercise and the full
 three matched 120-slot performance pairs per arm. Larger proposed repetition
 cohorts and person-signed approval remain NOT TESTED; no locked v1.0 target or
 failure is removed. D5 adds owner qualification tooling, with no production
-adapter/core or Twenty source changes. The subsequent frozen cohort passed; final-head review and merge are recorded on the D5 PR.
+adapter/core or Twenty source changes. The subsequent frozen cohort passed; final-head review and merge are recorded on [PR #131](https://github.com/AxeH666/Chakravyuha/pull/131).
 
 
 ## D5 native and matched performance result
@@ -216,7 +216,62 @@ harness hashes stayed unchanged throughout qualification. D5 modifies owner
 tooling and documentation, with no production core or Twenty source changes.
 Resource and response timings are characterization; larger proposed cohorts,
 person-signed approval, standard Linux and independent custody remain open.
-Final pushed-head independent review/merge is recorded on the D5 PR. D6 starts
+Final pushed-head independent review/merge is recorded on [PR #131](https://github.com/AxeH666/Chakravyuha/pull/131). D6 starts
 only after that merge and branch cleanup.
 
 [Result/runbook](TWENTY_QUALIFICATION.md) · [Public evidence](../evidence/adapter-d5-twenty-qualification.json)
+
+
+## D5 merge and D6 candidate
+
+D5 merged in PR #131 as `26e16b3`, after independent PASS from
+`/root/d5_review` at `f1db053`. The reviewer passed 51 focused tests and
+independently recomputed the complete measured cohort; it accepted the bounded
+qualification disposition for D6 continuation. Local/remote feature branches
+were deleted and tracking refs pruned. The nonblocking partial-series
+instrumentation follow-up is DEFERRED in the root Future Work record.
+
+[D6 Paperless protocol](PAPERLESS_REUSE.md) begins with independent stock
+v3.5.1 deployment and three unattached baseline blocks. It then reuses the
+exact D5 sixteen production/toolchain and five shared harness hashes for the
+same proportionate native application cohort and complete paired read series.
+Only Paperless owner deployment/workflow/driver recipes are added. Results
+and final pushed-head review remain pending.
+
+
+## D6 corrected application reuse result
+
+Clean `1b4d3aa`, attempt `37720c34b9144373a9d74851f1020f1e`, passed the
+independently deployed Paperless v3.5.1 protocol. Its three unattached blocks
+passed 360/360 reads and 60/60 warm-ups before any adapter registration. The
+same D5 production/helper/verifier and five shared harness files then passed
+30/30 normal workflows, 17/17 refusal/control assertions and 3/3 actual native
+webserver stop/recoveries. DB/broker identities and data remained correct.
+Lost completed reply and actual HTTP200 endpoint replacement retained truthful
+uncertainty and required no extra stop dispatch.
+
+All three paired blocks passed 360/360 reads plus 60/60 warm-ups per arm,
+with p95 overhead 6.71%, 10.08%, 7.29%, 87/87 observer polls and 6,198 available
+resource records across calibration/pairs. No timed error, late or missed
+document slot occurred. All code/tool hashes matched, all grants retired and
+all disposable fixtures cleaned. The public-only reader verified the native
+export as historical with unseen sources UNKNOWN.
+
+The initial private-ledger/text-oracle failure, 4/5 normal-workflow attempt
+before calibration and pre-action maintenance setup failure remain retained.
+Focused native diagnosis found the short PDF below the release's born-digital
+threshold. A realistic 205-character fixture and supported auto input corrected
+owner test preparation without app or production core changes. Full regression
+passed 1,170/1,170 before that fixture correction; all production/shared files
+are unchanged, and ten focused tests plus actual stock-parser/business proof
+passed afterward. Final pushed-head independent review and merge are recorded
+on [PR #132](https://github.com/AxeH666/Chakravyuha/pull/132).
+
+This completes the six implementation packages at the documented MVP scope.
+The original larger A–F app cohorts, person-signed approval, OS signer-domain
+separation, standard Linux, independent custody and additional metric thresholds
+remain NOT TESTED/BLOCKED; full planned qualification and locked acceptance
+remain incomplete. The next functional objective is a genuine attributed
+security event and verified response on an independent application.
+
+[Results, effort and runbook](PAPERLESS_REUSE.md) · [Public native proof and all samples](../evidence/adapter-d6-paperless-reuse.json)
