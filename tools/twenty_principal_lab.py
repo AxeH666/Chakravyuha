@@ -27,16 +27,25 @@ def run(*args, timeout=20):
     return result.stdout.decode().strip()
 
 
+def fixture_settings(port, file_token_lifetime_seconds=None):
+    """Build the scoped server/worker settings for one disposable copy."""
+    if not 1024 <= port <= 65535:
+        raise ValueError('unprivileged loopback port required')
+    if file_token_lifetime_seconds is not None and not 5 <= file_token_lifetime_seconds <= 120:
+        raise ValueError('file-token expiry exercise requires 5 to 120 seconds')
+    settings = {'SERVER_URL': f'http://127.0.0.1:{port}'}
+    if file_token_lifetime_seconds is not None:
+        settings['FILE_TOKEN_EXPIRES_IN'] = f'{file_token_lifetime_seconds}s'
+    return settings
+
+
 def create_fixture(directory, upstream, port, attempt, *, file_token_lifetime_seconds=None):
     """Create a fresh project from the stock release verified by D1."""
     deployment = json.loads(BASELINE.read_bytes())['deployment']
     recipe = upstream.read_bytes()
     if sha256(recipe).hexdigest() != deployment['configuration_sha256']['upstream/compose.yml']:
         raise ValueError('upstream recipe differs from the D1 release')
-    if not 1024 <= port <= 65535:
-        raise ValueError('unprivileged loopback port required')
-    if file_token_lifetime_seconds is not None and not 5 <= file_token_lifetime_seconds <= 120:
-        raise ValueError('file-token expiry exercise requires 5 to 120 seconds')
+    settings = fixture_settings(port, file_token_lifetime_seconds)
 
     instance = uuid.uuid4().hex
     project = f'twenty-principals-{instance[:12]}'
@@ -46,10 +55,7 @@ def create_fixture(directory, upstream, port, attempt, *, file_token_lifetime_se
                  *override['volumes'].values()):
         item['labels'] = labels
     for service in ('server', 'worker'):
-        settings = override['services'][service]['environment']
-        settings['SERVER_URL'] = f'http://127.0.0.1:{port}'
-        if file_token_lifetime_seconds is not None:
-            settings['FILE_TOKEN_EXPIRES_IN'] = f'{file_token_lifetime_seconds}s'
+        override['services'][service]['environment'].update(settings)
     directory.mkdir(mode=0o700)
     write(directory / 'compose.yml', recipe)
     write(directory / 'override.json', override)
