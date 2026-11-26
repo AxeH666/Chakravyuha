@@ -2986,6 +2986,19 @@ Twenty components. Prerequisite: a reviewed, exact-owner retirement entry point
 that preserves the private failure evidence and never selects unrelated
 workloads. This is operational tooling, not a security gate.
 
+**Twenty worker qualifier hardening — DEFERRED.** The scoped worker result is
+credited, but the harness should be tightened before reuse: restrict denial
+classification to authorization codes rather than also accepting
+`BAD_USER_INPUT`; record the native step `valid` value and settings in the
+qualified observation; add a same-principal allowed `WORKFLOWS` result before
+the narrowed denial; ignore `started_at` only for the expected worker restart
+rather than every service; add `tools/qualify_twenty_business_permissions.py`
+to the source-hash manifest; and extend the worker-down interval past the
+observed enqueue-to-start latency. Affected: future worker reruns and any
+broader workflow claim. These are source changes, so a fresh native cohort and
+review are required; none changes the current scoped result or a locked gate.
+[Worker scope and evidence](docs/adapters/TWENTY_WORKER.md)
+
 **Twenty database runtime versus migration authority — NOT TESTED.** Both stock
 server and worker still connect with the same configured PostgreSQL identity;
 the earlier inventory recorded superuser, create-role and create-database

@@ -33,10 +33,12 @@ The clean successor at source `4d169b0` recorded 42 native operations with 32
 explicit assertions, all passing, in 55.268 seconds. The authorized run
 observed `ENQUEUED`, `RUNNING` and `COMPLETED`; its enqueue-to-start interval
 was 11.367 seconds and start-to-end 3.393 seconds. The three restricted-Member
-operations each returned native `FORBIDDEN`. The recovery run stayed
-`ENQUEUED` for the 0.443-second worker-down interval, then reached
-`COMPLETED` 31.804 seconds after the worker restart with the exact Company
-present. The predecessor dirty-source and diagnostic attempts are retained
+operations each returned native `FORBIDDEN`. The recovery run was created while the worker was stopped and stayed
+`ENQUEUED` (0.443-second down interval), then reached `COMPLETED` 31.804
+seconds after the same worker container restarted with the exact Company
+present. The short down interval is characterization; the discriminating
+fact is that the run was created during the outage and completed only after
+the restart. The predecessor dirty-source and diagnostic attempts are retained
 separately and are not counted in the clean cohort.
 [Redacted qualification and attempt index](../evidence/twenty-worker-qualification.json)
 

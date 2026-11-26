@@ -75,8 +75,10 @@ owned containers, networks and volumes. Record the cleanup attempt and counts;
 keep the private attempt ledger and raw receipts. Leave the separately owned
 browser, system-controls, D1 and Paperless fixtures available.
 
-Native workflow execution with a persisted business result, database
-runtime and migration authority, and protection of both affected data transfer
-boundaries remain open. A replacement for native authorization at either boundary
-requires owner review and approval. The separate Vault scope in Package 6
-still has its original prerequisites and acceptance gates.
+Native workflow execution with a persisted business result is qualified in the
+separate worker component. Database runtime and migration authority, and
+protection of both affected data transfer boundaries, remain open. A
+replacement for native authorization at either boundary requires owner review
+and approval. The separate Vault scope in Package 6 still has its original
+prerequisites and acceptance gates.
+[Native worker completion](TWENTY_WORKER.md)

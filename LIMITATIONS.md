@@ -3093,7 +3093,8 @@ fingerprint, so the two capabilities cannot share a disposition.
 
 The scoped pass does not rescue either failed gate and does not establish
 record-level filtering, arbitrary file/export coverage, in-flight streams,
-deleted export persistence, worker completion or database authority. The
+deleted export persistence or database authority. Worker completion is
+qualified separately in the next section. The
 20-second file lifetime is a fixture-only exercise of the supported setting;
 the release default remains one day. Replacement enforcement at either boundary
 requires owner approval. [Transfer reproduction and evidence](docs/adapters/TWENTY_DATA_TRANSFER.md)

@@ -75,9 +75,10 @@ owner-managed for the subsequent business-data checks.
   and a new native role/rule cohort. A substitute that changes application authority
   requires owner approval.
 - File and export issuance, retrieval, expiry and previously issued capability
-  behavior need independent native checks. The workflow worker needs a real job
-  and a persisted business effect. PostgreSQL runtime versus migration authority,
-  upgrade and recovery evidence remain open.
+  behavior were addressed by the subsequent attachment/CSV component. The
+  workflow worker gate was addressed by the subsequent worker component.
+  PostgreSQL runtime versus migration authority, upgrade and recovery evidence
+  remain open.
 - The working directions for Layers 1–7 and the previously failed 20% ingress p95
   gate remain recorded on the system plan and response evidence.
   [System plan](TWENTY_SYSTEM_PROTECTION_ASSESSMENT.md) ·
