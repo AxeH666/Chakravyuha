@@ -1,0 +1,591 @@
+{
+  "attempt_id": "0af41280da294fe3b406ed2a99aba525",
+  "checks": {
+    "ambiguous_credential": {
+      "body_bytes": 0,
+      "correlation": null,
+      "elapsed_ms": 13.589344,
+      "exact_company": false,
+      "has_business_data": false,
+      "observed_ns": 1795675800725612757,
+      "status": 403
+    },
+    "business_during_policy_unavailable": {
+      "body_bytes": 920,
+      "correlation": null,
+      "elapsed_ms": 24.109498,
+      "exact_company": true,
+      "has_business_data": true,
+      "observed_ns": 1795675808808981585,
+      "status": 200
+    },
+    "correct_workload": {
+      "body_bytes": 920,
+      "correlation": null,
+      "elapsed_ms": 39.153896,
+      "exact_company": true,
+      "has_business_data": true,
+      "observed_ns": 1795675796281544530,
+      "status": 200
+    },
+    "different_route": {
+      "body_bytes": 0,
+      "correlation": null,
+      "elapsed_ms": 21.700051,
+      "exact_company": false,
+      "has_business_data": false,
+      "observed_ns": 1795675802198760562,
+      "status": 403
+    },
+    "different_workload": {
+      "body_bytes": 0,
+      "correlation": "e2c3f7f2f38642538d3c2c8e2052b662",
+      "elapsed_ms": 22.530617,
+      "exact_company": false,
+      "has_business_data": false,
+      "observed_ns": 1795675797802927416,
+      "status": 403
+    },
+    "direct_origin": [
+      {
+        "error": "OSError",
+        "reachable": false
+      },
+      {
+        "error": "gaierror",
+        "reachable": false
+      }
+    ],
+    "forged_identity": {
+      "body_bytes": 0,
+      "correlation": "ed8721a9f5ed46ac94efe857caec9d4b",
+      "elapsed_ms": 22.855314,
+      "exact_company": false,
+      "has_business_data": false,
+      "observed_ns": 1795675798500756561,
+      "status": 403
+    },
+    "missing_certificate": {
+      "status": null,
+      "transport_error": "SSLError"
+    },
+    "native_key_still_valid": {
+      "body_bytes": 920,
+      "correlation": null,
+      "elapsed_ms": 21.924815,
+      "exact_company": true,
+      "has_business_data": true,
+      "observed_ns": 1795675806452081995,
+      "status": 200
+    },
+    "native_sibling_baseline": {
+      "body_bytes": 920,
+      "correlation": null,
+      "elapsed_ms": 23.261527,
+      "exact_company": true,
+      "has_business_data": true,
+      "observed_ns": 1795675794786271164,
+      "status": 200
+    },
+    "native_target_baseline": {
+      "body_bytes": 920,
+      "correlation": null,
+      "elapsed_ms": 25.093198,
+      "exact_company": true,
+      "has_business_data": true,
+      "observed_ns": 1795675794065844179,
+      "status": 200
+    },
+    "native_unrelated_bearer": {
+      "body_bytes": 920,
+      "correlation": null,
+      "elapsed_ms": 23.147913,
+      "exact_company": true,
+      "has_business_data": true,
+      "observed_ns": 1795675795547082469,
+      "status": 200
+    },
+    "omitted_credential": {
+      "body_bytes": 0,
+      "correlation": null,
+      "elapsed_ms": 13.889702,
+      "exact_company": false,
+      "has_business_data": false,
+      "observed_ns": 1795675799235931889,
+      "status": 403
+    },
+    "path_variants": {
+      "body_bytes": 0,
+      "correlation": null,
+      "elapsed_ms": 14.531148,
+      "exact_company": false,
+      "has_business_data": false,
+      "observed_ns": 1795675801476084426,
+      "status": 403
+    },
+    "policy_unavailable": {
+      "body_bytes": 0,
+      "correlation": null,
+      "elapsed_ms": 821.67067,
+      "exact_company": false,
+      "has_business_data": false,
+      "observed_ns": 1795675808007789865,
+      "status": 503
+    },
+    "retired_binding": {
+      "body_bytes": 0,
+      "correlation": null,
+      "elapsed_ms": 20.076779,
+      "exact_company": false,
+      "has_business_data": false,
+      "observed_ns": 1795675810412643856,
+      "status": 403
+    },
+    "sibling": {
+      "body_bytes": 920,
+      "correlation": null,
+      "elapsed_ms": 37.363575,
+      "exact_company": true,
+      "has_business_data": true,
+      "observed_ns": 1795675797053305131,
+      "status": 200
+    },
+    "sibling_after_denials": {
+      "body_bytes": 920,
+      "correlation": null,
+      "elapsed_ms": 51.78317,
+      "exact_company": true,
+      "has_business_data": true,
+      "observed_ns": 1795675805741126804,
+      "status": 200
+    },
+    "sibling_after_policy_recovery": {
+      "body_bytes": 920,
+      "correlation": null,
+      "elapsed_ms": 43.93357,
+      "exact_company": true,
+      "has_business_data": true,
+      "observed_ns": 1795675809616792051,
+      "status": 200
+    },
+    "unenrolled_native_bearer": {
+      "body_bytes": 0,
+      "correlation": null,
+      "elapsed_ms": 16.788468,
+      "exact_company": false,
+      "has_business_data": false,
+      "observed_ns": 1795675799969976053,
+      "status": 403
+    },
+    "wrong_method": {
+      "body_bytes": 0,
+      "correlation": null,
+      "elapsed_ms": 13.70607,
+      "exact_company": false,
+      "has_business_data": false,
+      "observed_ns": 1795675802931784857,
+      "status": 403
+    }
+  },
+  "confirmed_export": {
+    "event_id": "e2c3f7f2f38642538d3c2c8e2052b662",
+    "incident_id": "8d56119b183c4b72a2ce8101bd1fca6c",
+    "report_sha256": "677c009b4bfde4d24d6b56f7cfafe6c6f33ba1b8deeba4c5a1e3e401fccb2470",
+    "revision": "8ff9a21b7e4266b22e6144e90e81a301b39d3c9cb19e05c3517873fbed407bcc",
+    "signed_requests": 7
+  },
+  "deployment": {
+    "deployment_id": "dcbbbe32fdb04bf7bc6ff8d9d82000cb",
+    "origin": "http://127.0.0.1:23031",
+    "owner": "twenty-principal-lab",
+    "project": "twenty-principals-dcbbbe32fdb0",
+    "release": "v2.63.0",
+    "upstream_commit": "6a5ccbf30d98029b5bc01103a432db3be9cc4a5e"
+  },
+  "execution_attempts": [
+    {
+      "attempt_id": "0ed6741a03114176a013dd189467ddd1",
+      "cleanup_status": "complete",
+      "error_type": "RuntimeError",
+      "private_sha256": "6b85dad62059667b4b6c4105c867f10275f33024d13fa0ff847e3d6026abc743",
+      "source_dirty": true,
+      "source_revision": "6f88f067126f9a7251238189a32d9712e8bde58a",
+      "status": "FAIL"
+    },
+    {
+      "attempt_id": "1f3c355d30e1451eab230c130f530d89",
+      "cleanup_status": "complete",
+      "error_type": null,
+      "private_sha256": "cf4ee12748e37450d3d8fffa370a73a1c9e6bf7011c580980f188fa595b39d7a",
+      "source_dirty": false,
+      "source_revision": "114be6b8a1d43e569d411ca1089c67fb7d3bedc7",
+      "status": "PASS"
+    },
+    {
+      "attempt_id": "a7126adcfef34e8b90547c3dfba9e7ef",
+      "cleanup_status": "complete",
+      "error_type": "RuntimeError",
+      "private_sha256": "91fc54501851f7d9b326fc4c658eece04fab2bc51ab596626ca35c46bf152d0d",
+      "source_dirty": false,
+      "source_revision": "b5a3d694b2013d5f8099c12ab35424732d73f466",
+      "status": "FAIL"
+    },
+    {
+      "attempt_id": "0af41280da294fe3b406ed2a99aba525",
+      "cleanup_status": "complete",
+      "error_type": null,
+      "private_sha256": "f151c26ea82403be16521abae7714c33d8d34ddec68443f33115e80e9e726d23",
+      "source_dirty": false,
+      "source_revision": "5bc367fe4d2cac29a035ea3b88cff6df7cc13a0b",
+      "status": "PASS"
+    }
+  ],
+  "historical_proof": {
+    "incident": {
+      "signature": "75d8b6ee9eec7420def981b073376cbe8e0968368177c99f335375133c2f383cfe85aa95086f2ce9c15389b05e73027a28a3837c81f8eed76af161281e025a0f",
+      "value": {
+        "artifacts": {
+          "ingress": {
+            "category": "request",
+            "entries": [
+              {
+                "signature": "433fecc25e9f30895cfec9f0277f89560ff80b99f82370ea6efe7c6ea58f61df71a3da845cd3b7c42ea99b54e0504f1aa4e35eb618eeeac964dc538c8761ab06",
+                "value": {
+                  "decision": {
+                    "action": "read",
+                    "credential": "c45c8722-1e65-4c40-b7f6-8a17817f1836",
+                    "deployment": "dcbbbe32fdb04bf7bc6ff8d9d82000cb",
+                    "enrolled_workload": "3a1dc257adad4cb890f2cb5de46ff9f4",
+                    "event_id": "afb94fa2b76b4a16a6bac956ebd982b4",
+                    "incident": "8d56119b183c4b72a2ce8101bd1fca6c",
+                    "presented_workload": "3a1dc257adad4cb890f2cb5de46ff9f4",
+                    "recorded_ns": 1795675793269123671,
+                    "resource": "00e66d0d-01dd-4874-af4a-946c032db3fd",
+                    "revision": "8ff9a21b7e4266b22e6144e90e81a301b39d3c9cb19e05c3517873fbed407bcc",
+                    "schema": "application-ingress-decision-v1",
+                    "verdict": "allowed",
+                    "workspace": "718001f3-1896-4d84-a64d-908021d2e5cf"
+                  },
+                  "previous": "0000000000000000000000000000000000000000000000000000000000000000",
+                  "sequence": 1
+                }
+              },
+              {
+                "signature": "ce96e0b3b30c5f064cfd07134fe36de6c1784959b2c2b89b67470109a481251fa74c9cf2f838540a8570d91cfca7cffa7c1b7be65e4634dacdb6ed885627e70a",
+                "value": {
+                  "decision": {
+                    "action": "read",
+                    "credential": "c45c8722-1e65-4c40-b7f6-8a17817f1836",
+                    "deployment": "dcbbbe32fdb04bf7bc6ff8d9d82000cb",
+                    "enrolled_workload": "3a1dc257adad4cb890f2cb5de46ff9f4",
+                    "event_id": "af9a6c3491f24e00aae120602318becb",
+                    "incident": "8d56119b183c4b72a2ce8101bd1fca6c",
+                    "presented_workload": "3a1dc257adad4cb890f2cb5de46ff9f4",
+                    "recorded_ns": 1795675796259818685,
+                    "resource": "00e66d0d-01dd-4874-af4a-946c032db3fd",
+                    "revision": "8ff9a21b7e4266b22e6144e90e81a301b39d3c9cb19e05c3517873fbed407bcc",
+                    "schema": "application-ingress-decision-v1",
+                    "verdict": "allowed",
+                    "workspace": "718001f3-1896-4d84-a64d-908021d2e5cf"
+                  },
+                  "previous": "8ff9d159109ed5fa15734a5a65f8310b81b253b1c9bab7848554c7c99082c5a2",
+                  "sequence": 2
+                }
+              },
+              {
+                "signature": "9b21c87265c05e3ba3eab557f258e17813a4c518fdd25f6c4625530f8ebf30f4d985c8b8fb637d55ecacc3c314f21d89c6f0fb3137e5e48254d49afeb7305c05",
+                "value": {
+                  "decision": {
+                    "action": "read",
+                    "credential": "945241ca-d1c2-4ae7-b6d2-59cf226886ab",
+                    "deployment": "dcbbbe32fdb04bf7bc6ff8d9d82000cb",
+                    "enrolled_workload": "bf922ecd14bf42d184a0f17cfa6d3ce3",
+                    "event_id": "21f9f759fffb41cdb1449facacf1fa50",
+                    "incident": "8d56119b183c4b72a2ce8101bd1fca6c",
+                    "presented_workload": "bf922ecd14bf42d184a0f17cfa6d3ce3",
+                    "recorded_ns": 1795675797032162870,
+                    "resource": "00e66d0d-01dd-4874-af4a-946c032db3fd",
+                    "revision": "8ff9a21b7e4266b22e6144e90e81a301b39d3c9cb19e05c3517873fbed407bcc",
+                    "schema": "application-ingress-decision-v1",
+                    "verdict": "allowed",
+                    "workspace": "718001f3-1896-4d84-a64d-908021d2e5cf"
+                  },
+                  "previous": "ff6bf6e0d21abb441af55ca772146c26c4a8359093da678e368d40f0f942e4f6",
+                  "sequence": 3
+                }
+              },
+              {
+                "signature": "5650f5161d4b47c7bbfecad071626f32936f2c1a05e06b607ff5e15be8fadea318c812fc4cd47d149960d31a4c6fcbf1788cb3f102dddc25ba63146d33716a0e",
+                "value": {
+                  "decision": {
+                    "action": "read",
+                    "credential": "c45c8722-1e65-4c40-b7f6-8a17817f1836",
+                    "deployment": "dcbbbe32fdb04bf7bc6ff8d9d82000cb",
+                    "enrolled_workload": "3a1dc257adad4cb890f2cb5de46ff9f4",
+                    "event_id": "e2c3f7f2f38642538d3c2c8e2052b662",
+                    "incident": "8d56119b183c4b72a2ce8101bd1fca6c",
+                    "presented_workload": "bf922ecd14bf42d184a0f17cfa6d3ce3",
+                    "recorded_ns": 1795675797795028374,
+                    "resource": "00e66d0d-01dd-4874-af4a-946c032db3fd",
+                    "revision": "8ff9a21b7e4266b22e6144e90e81a301b39d3c9cb19e05c3517873fbed407bcc",
+                    "schema": "application-ingress-decision-v1",
+                    "verdict": "workload_mismatch",
+                    "workspace": "718001f3-1896-4d84-a64d-908021d2e5cf"
+                  },
+                  "previous": "0d371b4b865ab5d71af833a18a65a7dd97428e422d7fbc4e8348fbd779e39ea9",
+                  "sequence": 4
+                }
+              },
+              {
+                "signature": "7fa26e767b6b0073e5ca328dc294597b34c55e2dced7fc236fbe05232f3b15bad8fc70eead16fbb8cd923f993320663908cacadceb953dccdd1577de2412f804",
+                "value": {
+                  "decision": {
+                    "action": "read",
+                    "credential": "c45c8722-1e65-4c40-b7f6-8a17817f1836",
+                    "deployment": "dcbbbe32fdb04bf7bc6ff8d9d82000cb",
+                    "enrolled_workload": "3a1dc257adad4cb890f2cb5de46ff9f4",
+                    "event_id": "ed8721a9f5ed46ac94efe857caec9d4b",
+                    "incident": "8d56119b183c4b72a2ce8101bd1fca6c",
+                    "presented_workload": "bf922ecd14bf42d184a0f17cfa6d3ce3",
+                    "recorded_ns": 1795675798492168041,
+                    "resource": "00e66d0d-01dd-4874-af4a-946c032db3fd",
+                    "revision": "8ff9a21b7e4266b22e6144e90e81a301b39d3c9cb19e05c3517873fbed407bcc",
+                    "schema": "application-ingress-decision-v1",
+                    "verdict": "workload_mismatch",
+                    "workspace": "718001f3-1896-4d84-a64d-908021d2e5cf"
+                  },
+                  "previous": "16caf6aa40a31665800c74e8697a3985fe3593c2cd61700cbfb0f0140c709d5e",
+                  "sequence": 5
+                }
+              },
+              {
+                "signature": "5885f1c67c52f1a466eb8484020cde49a34000a78c690f60f6b982aedb9a6a4fc4a280208dcfe77d8e0bc0e17b44979c9f8ba7e29e07a0f4fa6c93d57e1f620b",
+                "value": {
+                  "decision": {
+                    "action": "read",
+                    "credential": "945241ca-d1c2-4ae7-b6d2-59cf226886ab",
+                    "deployment": "dcbbbe32fdb04bf7bc6ff8d9d82000cb",
+                    "enrolled_workload": "bf922ecd14bf42d184a0f17cfa6d3ce3",
+                    "event_id": "24aee4a929f34d01b456fa67a81540f3",
+                    "incident": "8d56119b183c4b72a2ce8101bd1fca6c",
+                    "presented_workload": "bf922ecd14bf42d184a0f17cfa6d3ce3",
+                    "recorded_ns": 1795675805709755862,
+                    "resource": "00e66d0d-01dd-4874-af4a-946c032db3fd",
+                    "revision": "8ff9a21b7e4266b22e6144e90e81a301b39d3c9cb19e05c3517873fbed407bcc",
+                    "schema": "application-ingress-decision-v1",
+                    "verdict": "allowed",
+                    "workspace": "718001f3-1896-4d84-a64d-908021d2e5cf"
+                  },
+                  "previous": "cbf4576dc60877458c6d9f285bf7f554f14143e1d7d0f8f2ea55dbac3efd9426",
+                  "sequence": 6
+                }
+              },
+              {
+                "signature": "e59d933592cee5cf3de796f32ce98fd600e96c17afa2e337a88fbb48bc7f1426a35b90c73571345d76bc7aa090fc0d6380ebb65b0c71831a486f75bd60a40c01",
+                "value": {
+                  "decision": {
+                    "action": "read",
+                    "credential": "945241ca-d1c2-4ae7-b6d2-59cf226886ab",
+                    "deployment": "dcbbbe32fdb04bf7bc6ff8d9d82000cb",
+                    "enrolled_workload": "bf922ecd14bf42d184a0f17cfa6d3ce3",
+                    "event_id": "0a2c16a7399747c9a8b53ef85fada9e3",
+                    "incident": "8d56119b183c4b72a2ce8101bd1fca6c",
+                    "presented_workload": "bf922ecd14bf42d184a0f17cfa6d3ce3",
+                    "recorded_ns": 1795675809592903051,
+                    "resource": "00e66d0d-01dd-4874-af4a-946c032db3fd",
+                    "revision": "8ff9a21b7e4266b22e6144e90e81a301b39d3c9cb19e05c3517873fbed407bcc",
+                    "schema": "application-ingress-decision-v1",
+                    "verdict": "allowed",
+                    "workspace": "718001f3-1896-4d84-a64d-908021d2e5cf"
+                  },
+                  "previous": "56353037bb3ed85902253deec9126424eebe1a70a102afdf23eef9e0f2f96a0c",
+                  "sequence": 7
+                }
+              }
+            ],
+            "tail": {
+              "count": 7,
+              "head": "f6917128068423020d12fe1ae5db095b76abb3707443f6c84b9eadd75a622338"
+            }
+          },
+          "response": {
+            "category": "request",
+            "entries": [
+              {
+                "signature": "6d8bffd4b20eb8e167effed418fc71caa335ef0e00e0624971723f24fbd713a8e93a89b7fa4d553b4b0a5bd7875f7d552a863a4b0a020a2d2afc64cea851af04",
+                "value": {
+                  "classification": "no_record",
+                  "correlation": "e2c3f7f2f38642538d3c2c8e2052b662",
+                  "in_scope_bytes": 0,
+                  "out_of_scope_bytes": 0,
+                  "previous": "0000000000000000000000000000000000000000000000000000000000000000",
+                  "recorded_ns": 1795675797802927416,
+                  "sequence": 1,
+                  "status": 403
+                }
+              }
+            ],
+            "tail": {
+              "count": 1,
+              "head": "be49f24a73e20a9882c22658360e7d5c4c51c23c92c2d61a408e8bee37f8f65a"
+            }
+          }
+        },
+        "coverage": {
+          "drona": "UNKNOWN",
+          "network": "UNKNOWN",
+          "request": "OBSERVED",
+          "rotation": "UNKNOWN",
+          "runtime": "UNKNOWN",
+          "session": "UNKNOWN",
+          "vault": "UNKNOWN"
+        },
+        "exposure": {
+          "in_scope_bytes": 0,
+          "out_of_scope_bytes": 0,
+          "status": "OBSERVED"
+        },
+        "incident_id": "8d56119b183c4b72a2ce8101bd1fca6c",
+        "observation": "historical snapshot; not current runtime state",
+        "product_acceptance": "INCOMPLETE",
+        "schema": "incident-report-v1",
+        "timeline": [
+          {
+            "digest": "8ff9d159109ed5fa15734a5a65f8310b81b253b1c9bab7848554c7c99082c5a2",
+            "recorded_ns": 1795675793269123671,
+            "sequence": 1,
+            "source": "ingress"
+          },
+          {
+            "digest": "ff6bf6e0d21abb441af55ca772146c26c4a8359093da678e368d40f0f942e4f6",
+            "recorded_ns": 1795675796259818685,
+            "sequence": 2,
+            "source": "ingress"
+          },
+          {
+            "digest": "0d371b4b865ab5d71af833a18a65a7dd97428e422d7fbc4e8348fbd779e39ea9",
+            "recorded_ns": 1795675797032162870,
+            "sequence": 3,
+            "source": "ingress"
+          },
+          {
+            "digest": "16caf6aa40a31665800c74e8697a3985fe3593c2cd61700cbfb0f0140c709d5e",
+            "recorded_ns": 1795675797795028374,
+            "sequence": 4,
+            "source": "ingress"
+          },
+          {
+            "digest": "cbf4576dc60877458c6d9f285bf7f554f14143e1d7d0f8f2ea55dbac3efd9426",
+            "recorded_ns": 1795675798492168041,
+            "sequence": 5,
+            "source": "ingress"
+          },
+          {
+            "digest": "56353037bb3ed85902253deec9126424eebe1a70a102afdf23eef9e0f2f96a0c",
+            "recorded_ns": 1795675805709755862,
+            "sequence": 6,
+            "source": "ingress"
+          },
+          {
+            "digest": "f6917128068423020d12fe1ae5db095b76abb3707443f6c84b9eadd75a622338",
+            "recorded_ns": 1795675809592903051,
+            "sequence": 7,
+            "source": "ingress"
+          },
+          {
+            "digest": "be49f24a73e20a9882c22658360e7d5c4c51c23c92c2d61a408e8bee37f8f65a",
+            "recorded_ns": 1795675797802927416,
+            "sequence": 1,
+            "source": "response"
+          }
+        ]
+      }
+    },
+    "tails": {
+      "ingress": {
+        "count": 7,
+        "head": "f6917128068423020d12fe1ae5db095b76abb3707443f6c84b9eadd75a622338"
+      },
+      "response": {
+        "count": 1,
+        "head": "be49f24a73e20a9882c22658360e7d5c4c51c23c92c2d61a408e8bee37f8f65a"
+      }
+    },
+    "trust": {
+      "ingress": "150f32b94a339cbaa0809a3bb069ade4c55e07ea7151a1f65002c6ba6be5e30e",
+      "report": "ac6a208351d0ccd211d313a2c63132310f1c591586a752ba10ec2f09967cf71d",
+      "response": "1bc0c95abb77fca672a95b56255b2165ab400546565cc756eb58ee570b682d02"
+    }
+  },
+  "ingress_source_sha256": {
+    "chakravyuh/adapters/application_ingress.py": "4209048f83841d1f6d5023ee6dbdb48dfde3c3e0354ebc73eeff11de1f686e02",
+    "policy/twenty/api.rego": "981c8166b3b30cadae775ea178b95801c94d4ee0f4e7ac11503d497772965c9d",
+    "policy/twenty/ingress.rego": "7d2a2c9fe7303b2c7c7743d21eacec25ac5c3b62f33e9a1b38980f1fc1b10e7b",
+    "runtime/twenty_ingress.py": "68dfdd77917d47c09a8bae34ecd13b76b56de87f249998ed67996fc5755a0e13",
+    "tools/qualify_twenty_ingress.py": "99a95c65f4744553930fcb3c876558578abbc953b6357eae42b4b8d969db604f",
+    "tools/twenty_ingress_config.py": "a1c820cd462f1a1cd85edae821e3a2a4aebe812c95a4697d4ef7b8b94c94c2d6",
+    "tools/twenty_ingress_lab.py": "465b61a4084f1d21c1b1655c068c4ca853f8e53a6ee818e89cfc3aa53c19527b",
+    "tools/twenty_ingress_probe.py": "ed8df520d8dccb803b84470498dd1c632adbdf69c25de50f0f98471dcf88641a",
+    "tools/verify_twenty_ingress.py": "d8057be2475637394d6280956a5c68cc2fda54e12980eae480f2d57fa1f9a520"
+  },
+  "private_origin": {
+    "bindings": [
+      {
+        "id": "ea820eeb4491910ce0f8d1f38399cf8c1ed6b0c233078af0557dbf5c91f1f477",
+        "image": "sha256:72c4cb72b9dc12c79935cfb00e4fc2a6d3a886cddab30399c8f6a401878df6e3",
+        "service": "server",
+        "started_at": "2026-11-26T06:45:37.377213904Z"
+      },
+      {
+        "id": "0a58baa959f0840a70ee5e169e00ed68729e6b365925e4eaa7f862aaff5b0dff",
+        "image": "sha256:72c4cb72b9dc12c79935cfb00e4fc2a6d3a886cddab30399c8f6a401878df6e3",
+        "service": "worker",
+        "started_at": "2026-11-26T06:38:07.111163065Z"
+      },
+      {
+        "id": "f2f6a31eacec19e8f74df0ade04ef84a143d8ead3aef033d6d877490d9defa5f",
+        "image": "sha256:e8a7960781a4aeb21928aa4565124f0e469bd27e0bcc4321d8b9102145312f84",
+        "service": "db",
+        "started_at": "2026-11-26T06:36:01.596915139Z"
+      },
+      {
+        "id": "5d421416a98b85fe6ef9ed02845513184ed4aff2c259c20110087b175ec7e203",
+        "image": "sha256:29f0fcb48d8fe958e80767ca3f92d30aae798f940f257764620be3eec1b2fce5",
+        "service": "redis",
+        "started_at": "2026-11-26T06:36:01.584861092Z"
+      }
+    ],
+    "network": "f53e8bf9f231af717a7db0ac55fc037166492221175023a8884e8215f434f4ed",
+    "server_ip": "192.168.80.4"
+  },
+  "public_verifier": "verified",
+  "refused_preflight_sha256": "517009b96e479ada41082adcd8292d5f6f9b947dcd023bdb660d621214489f90",
+  "remaining_owned_fixtures": {
+    "containers": 0,
+    "networks": 0
+  },
+  "revision": "5bc367fe4d2cac29a035ea3b88cff6df7cc13a0b",
+  "schema": "twenty-ingress-qualification-v1",
+  "scope": "Fixed company read via authenticated Envoy and independently checked Twenty origin",
+  "startup_checks": [
+    {
+      "body_bytes": 0,
+      "correlation": null,
+      "elapsed_ms": 24.148933,
+      "exact_company": false,
+      "has_business_data": false,
+      "observed_ns": 1795675792210343955,
+      "status": 503
+    },
+    {
+      "body_bytes": 920,
+      "correlation": null,
+      "elapsed_ms": 46.29951,
+      "exact_company": true,
+      "has_business_data": true,
+      "observed_ns": 1795675793295658610,
+      "status": 200
+    }
+  ],
+  "status": "PASS"
+}

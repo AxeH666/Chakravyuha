@@ -3963,3 +3963,12 @@ genuine attributed security event and verified response on an independent app.
 The owner approved the [system protection assessment and sequential plan](docs/adapters/TWENTY_SYSTEM_PROTECTION_ASSESSMENT.md). Package 1 passed a scoped native qualification on a separate pinned Twenty fixture. Both enrolled keys read the company and were refused a cross-object read, update and credential-management query. A distinct non-admin Member completed five business workflows. The credential operator could read native key state but could neither read the company nor mint a key. [Reproduction, results and current gaps](docs/adapters/TWENTY_PRINCIPAL_CONTROLS.md)
 
 The writer's native key and webhook permission remains workspace-wide. Confinement and independently verified revocation are Package 3 gates. Package 2 adds attributable ingress enforcement after the Package 1 merge and branch cleanup. The broader Layers 1–7 program follows that first milestone.
+
+Package 2 passed the scoped native ingress qualification. The enrolled machine
+identity and bearer are independently bound, a mismatched authenticated
+workload received an empty 403, and the sibling and direct native controls
+continued. The public-key-only historical report verified. The package also
+retained a method-status failure and a startup availability failure. Package 3
+continues from the unpublished owner-managed origin and must qualify separate
+approval, exact native revocation and readback, continuity and matched
+performance. [Ingress runbook and evidence](docs/adapters/TWENTY_INGRESS.md)
