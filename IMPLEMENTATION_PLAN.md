@@ -4162,7 +4162,7 @@ failures remain, and the Package 3 matched p95 gate remains **FAIL**.
 ### Paperless application-security reuse — document-scoped policy
 
 The retained D6 Paperless-ngx v3.5.1 fixture was reused without redeployment or
-shared-source changes. At clean source `aa76f13`, a synthetic non-superuser user
+shared-source changes. At clean source `bee7e0f`, a synthetic non-superuser user
 with global `view_document` received object view grants on one target and one
 sibling document. Native token login, exact metadata and original download
 succeeded for both; title changes and permission writes without an object grant

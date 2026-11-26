@@ -3215,7 +3215,7 @@ synchronous ingress p95 gate remains **FAIL**.
 
 ## Paperless document-scoped policy — 26 November 2026
 
-The clean run at `aa76f13` reused the retained D6 Paperless-ngx v3.5.1 fixture
+The clean run at `bee7e0f` reused the retained D6 Paperless-ngx v3.5.1 fixture
 and passed its native document-permission checks. A synthetic non-superuser
 user read exact target and sibling metadata and original PDFs, was refused
 title and permission writes without an object grant, lost target access after
