@@ -1,0 +1,139 @@
+from datetime import datetime, timezone
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import Mock
+import uuid
+
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+from chakravyuh.adapters import application_ingress as ingress
+from chakravyuh.adapters import credential_response as response
+from chakravyuh.adapters.workload import sign
+from chakravyuh.evidence import digest
+from chakravyuh.response_broker import BrokerDenied
+from runtime.twenty_credential_writer import Writer
+
+
+class CredentialResponseTests(unittest.TestCase):
+    def setUp(self):
+        local = Path(__file__).resolve().parents[1] / '.local'
+        local.mkdir(mode=0o700, exist_ok=True)
+        temporary = tempfile.TemporaryDirectory(dir=local)
+        self.addCleanup(temporary.cleanup)
+        # The native application response uses the same wall clock as the
+        # orchestrator. A deterministic clock here exercises stale authority.
+        self.now = 1_900_000_000_000_000_000
+        self.path = Path(temporary.name)
+        self.keys = {role: Ed25519PrivateKey.generate() for role in (
+            'owner', 'witness', 'operator', 'broker', 'verifier', 'receipt',
+        )}
+        self.public = {role: key.public_key() for role, key in self.keys.items()}
+        self.grant = {
+            'schema': 'application-credential-grant-v1', 'policy': response.POLICY_ID,
+            'revision': 'a' * 64, 'credential': str(uuid.uuid4()), 'sibling': str(uuid.uuid4()),
+            'workspace': str(uuid.uuid4()), 'resource': str(uuid.uuid4()),
+            'deployment': uuid.uuid4().hex, 'incident': uuid.uuid4().hex, 'writer': uuid.uuid4().hex,
+            'starts_ns': self.now - 2_000_000_000, 'expires_ns': self.now + 60_000_000_000,
+        }
+        self.grant_signed = sign(self.grant, self.keys['owner'], response.GRANT_DOMAIN)
+        event = {
+            'schema': 'application-ingress-decision-v1',
+            'event_id': uuid.uuid4().hex, 'recorded_ns': self.now - 1_000_000_000,
+            'presented_workload': uuid.uuid4().hex, 'enrolled_workload': uuid.uuid4().hex,
+            'verdict': 'workload_mismatch', 'action': 'read',
+            **{k: self.grant[k] for k in (
+                'deployment', 'incident', 'revision', 'credential', 'resource', 'workspace',
+            )},
+        }
+        self.event = sign({'sequence': 1, 'previous': '0' * 64, 'decision': event},
+                          self.keys['witness'], ingress.DECISION_DOMAIN)
+        self.expiry = '2040-03-20T12:00:00+00:00'
+        self.preflight = sign({
+            'schema': 'application-credential-preflight-v1', 'grant_id': digest(self.grant_signed),
+            'event_id': digest(self.event), 'recorded_ns': self.now,
+            'credential': self.grant['credential'], 'expires_at': self.expiry,
+            'target_ok': True, 'sibling_ok': True,
+        }, self.keys['verifier'], response.PREFLIGHT_DOMAIN)
+        self.intent = {'action': 'revoke_registered_credential', 'grant_id': digest(self.grant_signed),
+                       'event_id': digest(self.event), 'preflight_id': digest(self.preflight)}
+        self.writer_keys = {k: v for k, v in self.public.items() if k != 'receipt'}
+        self.transport = Mock()
+        self.broker = response.CredentialBroker(
+            self.path / 'broker.sqlite', active_grant=lambda: self.grant_signed,
+            key=self.keys['broker'],
+            keys={k: v for k, v in self.public.items() if k != 'broker'},
+            transport=self.transport, now_ns=lambda: self.now,
+        )
+        self.addCleanup(self.broker.db.close)
+        self.broker.ingest(self.event)
+        self.broker.ingest(self.preflight)
+        self.result = self.broker.propose(self.intent)
+        self.identity = self.result['request_id']
+
+    def approve(self, *, role='operator', expires=None):
+        approval = sign({'request_id': self.identity, 'policy': response.POLICY_ID,
+                         'expires_ns': expires if expires is not None else self.now + 500_000_000},
+                        self.keys[role], response.APPROVAL_DOMAIN)
+        return self.broker.approve(self.identity, approval)
+
+    def test_native_mutation_needs_current_operator_signature(self):
+        self.assertEqual(self.result['state'], 'awaiting_approval')
+        self.assertEqual(self.broker.execute(self.identity)['state'], 'awaiting_approval')
+        with self.assertRaises(BrokerDenied):
+            self.approve(role='owner')
+        with self.assertRaises(BrokerDenied):
+            self.approve(expires=self.now)
+        self.transport.dispatch.assert_not_called()
+        self.approve()
+        self.now += 1_000_000_000
+        self.assertEqual(self.broker.execute(self.identity)['state'], 'stale')
+        self.transport.dispatch.assert_not_called()
+
+    def test_valid_signature_with_wrong_context_is_refused(self):
+        other = self.intent | {'grant_id': 'b' * 64}
+        self.assertEqual(self.broker.propose(other)['state'], 'denied')
+        self.transport.dispatch.assert_not_called()
+
+    def test_lost_reply_reconciles_from_same_claim_and_independent_proof(self):
+        origin = Mock()
+        revoked_at = datetime.fromtimestamp(self.now / 1e9, timezone.utc).isoformat()
+        self.assertEqual(ingress.expiry_ns(revoked_at), self.now)
+        origin.lookup.return_value = {'id': self.grant['credential'],
+                                      'expiresAt': self.expiry, 'revokedAt': None}
+        origin.revoke.return_value = origin.lookup.return_value | {'revokedAt': revoked_at}
+        writer = Writer(path=self.path / 'writer.sqlite', audience=self.grant['writer'],
+                        active_grant=lambda: self.grant_signed, keys=self.writer_keys,
+                        receipt_key=self.keys['receipt'], origin=origin, now_ns=lambda: self.now)
+        saved = []
+
+        def lose_reply(ticket):
+            saved.append(ticket)
+            writer.dispatch(ticket)
+            raise OSError('lost completed reply')
+
+        self.transport.dispatch.side_effect = lose_reply
+        self.transport.status.side_effect = writer.status
+        self.approve()
+        self.assertEqual(self.broker.execute(self.identity)['result']['effect'], 'unknown')
+        with self.assertRaises(BrokerDenied):
+            writer.dispatch(saved[0])
+        self.broker.execute(self.identity)
+        self.transport.dispatch.assert_called_once()
+        origin.revoke.assert_called_once_with(self.grant['credential'])
+        receipt = writer.status(self.identity)
+        actual = receipt['value']
+        self.assertEqual(self.broker.reconcile(self.identity)['result']['effect'], 'unknown')
+        proof_data = {
+            'schema': 'application-credential-proof-v1',
+            **{k: actual[k] for k in ('request_id', 'grant_id', 'credential', 'workspace',
+                                      'revoked_at', 'expires_at')},
+            'business_continued': True, 'receipt_id': digest(receipt),
+            'samples': [{'recorded_ns': self.now + i * 1_000_000_000, 'target_status': 403,
+                         'target_record_bytes': 0, 'sibling_ok': True} for i in range(3)],
+        }
+        self.assertEqual(self.broker.reconcile(self.identity, sign(
+            proof_data, self.keys['operator'], response.PROOF_DOMAIN))['result']['effect'], 'unknown')
+        self.assertEqual(self.broker.reconcile(self.identity, sign(
+            proof_data, self.keys['verifier'], response.PROOF_DOMAIN))['state'], 'verified')
+        origin.revoke.assert_called_once()
