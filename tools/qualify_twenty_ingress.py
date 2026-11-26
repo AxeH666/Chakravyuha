@@ -3,6 +3,7 @@
 import argparse
 from hashlib import sha256
 from pathlib import Path
+import time
 import uuid
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
@@ -95,6 +96,17 @@ def qualify(lab):
     verify_topology(lab)
     results = {}
     path = '/rest/companies/' + lab.binding['company']
+    startup = []
+    deadline = time.monotonic() + 15
+    while time.monotonic() < deadline:
+        row = lab.probe('client-a', 'edge', path, '--credential', 'target')
+        startup.append(row)
+        lab.attempt.update(startup_checks=startup)
+        if row['status'] == 200 and row['exact_company']:
+            break
+        time.sleep(.25)
+    else:
+        raise RuntimeError('protected route did not become ready')
 
     def probe(name, role, mode, url, *args):
         value = lab.probe(role, mode, url, *args)
