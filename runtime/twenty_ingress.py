@@ -5,6 +5,9 @@ import json
 import os
 from pathlib import Path
 import sqlite3
+import ssl
+import sys
+import time
 
 from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import (
@@ -15,7 +18,14 @@ from chakravyuh.adapters.application_ingress import (
     BindingDenied, IngressJournal, read_binding, record_decision, revision,
 )
 from chakravyuh.authorization import Policy, peer, tls_context
+from chakravyuh.evidence import canonical
 from chakravyuh.router import RouterFailure
+
+
+class NativeIngressJournal(IngressJournal):
+    """SQLite's durable WAL mode on the owned local Docker volume."""
+
+    journal_mode = 'wal'
 
 
 class Handler(http.server.BaseHTTPRequestHandler):
@@ -24,17 +34,22 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
 
-    def respond(self, status, event=None):
+    def respond(self, status, event=None, *, reuse=False):
         self.send_response(status)
         self.send_header('Content-Length', '0')
-        self.send_header('Connection', 'close')
+        if not reuse:
+            self.send_header('Connection', 'close')
+            self.close_connection = True
         if event:
             self.send_header('X-Chakra-Correlation', event)
         self.end_headers()
-        self.close_connection = True
 
     def do_GET(self):
-        if peer(self.connection) != 'chakra-edge':
+        expiry = self.connection.getpeercert().get('notAfter')
+        if (peer(self.connection) != 'chakra-edge' or expiry is None
+                or ssl.cert_time_to_seconds(expiry) <= time.time()
+                or self.headers.get_all('Content-Length', []) not in ([], ['0'])
+                or self.headers.get_all('Transfer-Encoding')):
             self.respond(403)
             return
         try:
@@ -50,7 +65,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         except (OSError, ValueError, RuntimeError, RouterFailure, sqlite3.Error):
             self.respond(503)
         else:
-            self.respond(200 if allowed else 403, event)
+            self.respond(200 if allowed else 403, event, reuse=allowed)
 
     def reject_method(self):
         self.respond(403)
@@ -79,6 +94,13 @@ class Authorizer(http.server.ThreadingHTTPServer):
 def main():
     os.umask(0o077)
     keys = Path('/run/keys')
+    witness = Ed25519PrivateKey.from_private_bytes((keys / 'witness.key').read_bytes())
+    journal = NativeIngressJournal('/run/journal/decisions.sqlite', witness)
+    if sys.argv[1:] == ['--export-signed-decisions']:
+        sys.stdout.buffer.write(canonical(journal.entries()) + b'\n')
+        return
+    if sys.argv[1:]:
+        raise ValueError('unknown ingress command')
     with Authorizer(('0.0.0.0', 8443), Handler) as server:
         server.context = tls_context(keys, 'authorizer', server=True)
         server.keys = keys
@@ -87,10 +109,11 @@ def main():
         initial = read_binding(json.loads((keys / 'binding.json').read_bytes()),
                                server.owner, server.pepper)
         server.policy = Policy(tls_context(keys, 'authorizer'), revision(initial))
-        signing_key = Ed25519PrivateKey.from_private_bytes((keys / 'witness.key').read_bytes())
-        server.journal = IngressJournal('/run/journal/decisions.sqlite', signing_key)
+        server.journal = journal
         try:
-            server.serve_forever()
+            # An idle connection keeps the WAL live between signed commits.
+            with journal._connection():
+                server.serve_forever()
         finally:
             server.policy.close()
 

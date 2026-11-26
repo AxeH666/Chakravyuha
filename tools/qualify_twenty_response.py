@@ -8,7 +8,6 @@ import sqlite3
 import time
 import uuid
 
-from chakravyuh.adapters import application_ingress as ingress
 from chakravyuh.adapters import credential_response as response
 from chakravyuh.adapters.workload import sign
 from chakravyuh.evidence import digest
@@ -68,7 +67,7 @@ def native_trial(lab, setup, target, *, lose_reply):
     attempt.update(mismatch=event_reply, outsider=outsider)
     check(event_reply['status'] == 403 and event_reply['body_bytes'] == 0
           and event_reply['correlation'], 'fresh attributable read denial required')
-    entries = ingress.IngressJournal(lab.journal / 'decisions.sqlite', lab.witness).entries()
+    entries = lab.ingress_entries()
     matches = [event for event in entries
                if event['value']['decision']['event_id'] == event_reply['correlation']]
     check(len(matches) == 1, 'unique attributed violation required')

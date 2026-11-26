@@ -29,7 +29,7 @@ def snapshot(entries):
 
 
 def export(lab, receipt):
-    entries = ingress.IngressJournal(lab.journal / 'decisions.sqlite', lab.witness).entries()
+    entries = lab.ingress_entries()
     event_id = receipt['correlation']
     cited = [row['value']['decision'] for row in entries
              if row['value']['decision']['event_id'] == event_id]

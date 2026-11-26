@@ -4,6 +4,7 @@ import argparse
 import json
 from pathlib import Path
 
+from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
 from chakravyuh import incident_report
@@ -80,7 +81,7 @@ def main():
     args = parser.parse_args()
     try:
         verified = verify(load(args.trial), load(args.trust))
-    except (ValueError, TypeError, OSError, KeyError, IndexError):
+    except (InvalidSignature, ValueError, TypeError, OSError, KeyError, IndexError):
         verified = False
     print('VERIFIED — historical exact-key revocation' if verified else 'REFUSED')
     return 0 if verified else 1
