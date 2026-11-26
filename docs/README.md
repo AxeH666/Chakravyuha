@@ -274,3 +274,8 @@ LP-07 qualification remains pending.
   [native proof and performance evidence](evidence/twenty-credential-response-qualification.json)
   record Package 3 issuer binding, approval, native effect and failed latency
   gate, with a seven-layer coverage update.
+
+- [Twenty browser and native data permissions](adapters/TWENTY_BUSINESS_PERMISSIONS.md)
+  and [qualification evidence](evidence/twenty-business-permissions-qualification.json)
+  record Package 4's stock browser, REST and GraphQL business checks, role changes
+  and the blocked row-level gate.

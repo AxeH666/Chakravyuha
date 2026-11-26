@@ -2941,3 +2941,12 @@ specific keys. Active sessions, jobs, file/export paths, additional Revocation
 and Vault handles, lateral and egress protection, deception and recovery
 remain open under the approved sequence. Paperless application-level response
 reuse is NOT TESTED. [Current seven-layer scope](docs/adapters/TWENTY_CREDENTIAL_RESPONSE.md)
+
+**Twenty record-level policy — BLOCKED.** The stock owner path returns a native
+feature-disabled refusal even for an empty rule list on an unassigned role.
+Affected: Twenty Package 4, Layer 6 record filtering and scoped reads/writes.
+Prerequisites: supported Organization entitlement and native authorized and
+forbidden record cohorts across claimed surfaces. Replacing or moving the
+authority requires owner approval. Scoped object and field results can be used
+for the subsequent independent file, export, workflow and DB components.
+[Native permission scope and blocker](docs/adapters/TWENTY_BUSINESS_PERMISSIONS.md)

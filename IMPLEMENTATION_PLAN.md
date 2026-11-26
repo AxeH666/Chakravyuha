@@ -3992,3 +3992,17 @@ merge prerequisite. After merge and branch cleanup, native browser, policy and
 data-depth components can proceed under the owner-approved progress rule.
 The plan retains every acceptance criterion for the complete objective.
 [Results, coverage and the failure report](docs/adapters/TWENTY_CREDENTIAL_RESPONSE.md)
+
+### Twenty Package 4 — browser, object and field permission scope
+
+The separate pinned copy completed a stock browser creation with independent
+native readback. The Member identity opened the same Company in two isolated
+browser sessions on either side of a native role change. The existing API
+session reflected the same field restrictions across REST and GraphQL and
+refused selected cross-object, mutation and administrative routes. Owner
+readback confirmed retained state and the original role was restored. The
+record-level gate is **BLOCKED** by the stock entitlement check. File and
+export access, worker completion, and separation of database runtime and
+migration authority retain their own Package 4 gates. The Package 3 matched
+latency gate remains **FAIL**.
+[Native proofs, retained attempts and reproduction](docs/adapters/TWENTY_BUSINESS_PERMISSIONS.md)

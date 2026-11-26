@@ -3056,3 +3056,17 @@ The performance gate, original sample counts and security/authority
 requirements retain their binding values. Any alternative requiring altered
 authority or architecture needs owner approval. [Twenty response and
 performance evidence](docs/adapters/TWENTY_CREDENTIAL_RESPONSE.md)
+
+## Twenty record-level policy entitlement — 26 November 2026
+
+The pinned stock lab accepts custom object and field permissions. The native
+owner role operation for record-level rules returns HTTP 200 with a GraphQL
+`FORBIDDEN` and `Row level permission predicate feature is disabled`. The probe
+used an empty rule list on a fresh, unassigned role. The qualified Company read
+grant is object-wide for that role. Layer 6 credit excludes row filtering and
+row-level writes. Supported self-hosted Organization entitlement and a fresh
+unprivileged row-policy cohort are prerequisites to native qualification.
+Any alternative that changes application or platform authority requires owner
+approval. The independent browser, object and field results support their scoped
+coverage under the owner-approved progress rule.
+[Browser and permissions qualification](docs/adapters/TWENTY_BUSINESS_PERMISSIONS.md)

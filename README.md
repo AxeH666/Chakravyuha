@@ -203,11 +203,14 @@ principal. [Protection assessment and sequential plan](docs/adapters/TWENTY_SYST
 · [Native principal results](docs/adapters/TWENTY_PRINCIPAL_CONTROLS.md)
 · [Workload-bound ingress and signed denial](docs/adapters/TWENTY_INGRESS.md)
 · [Twenty exact-key response and measured limits](docs/adapters/TWENTY_CREDENTIAL_RESPONSE.md)
+· [Twenty browser and native data permissions](docs/adapters/TWENTY_BUSINESS_PERMISSIONS.md)
 
 The native Twenty qualification verified two key revocations with continued
 business work. The three matched ingress pairs exceeded the 20% p95 budget
 on the qualified host. The evidence retains both outcomes and the open
-coverage across all seven layers.
+coverage across all seven layers. Scoped native application checks cover an
+owner browser write and Member permissions across the browser, REST and
+GraphQL. Record-level policy requires the supported Twenty entitlement.
 The [UI/UX brief](CHAKRAVYUH_UI_UX_REQUIREMENTS.md) records approved reference
 direction and requires visual concept selection before implementation.
 
