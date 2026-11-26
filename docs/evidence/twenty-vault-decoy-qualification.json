@@ -268,13 +268,20 @@
     {
       "attempt_id": "6a8471fc546a4c5a9ef6b9d37c1aee58",
       "container_absent": "NOT APPLICABLE",
-      "network_absent": "NOT APPLICABLE",
-      "note": "no decoy resources were created before this attempt stopped",
+      "network_absent": true,
+      "note": "network and volume were created before the canary failure and are now absent; no decoy container was created",
       "status": "FAIL",
-      "volume_absent": "NOT APPLICABLE"
+      "volume_absent": true
     },
     {
       "attempt_id": "0d97bf9aa9344c5083e1af651da0bb18",
+      "container_absent": true,
+      "network_absent": true,
+      "status": "FAIL",
+      "volume_absent": true
+    },
+    {
+      "attempt_id": "865bb39ea26443aaa38f2d3210c69480",
       "container_absent": true,
       "network_absent": true,
       "status": "FAIL",
@@ -343,6 +350,15 @@
       "observation": "Hardened-decoy attempt retained the control probe failure; retained and excluded while network isolation was downgraded to NOT TESTED.",
       "source_dirty": false,
       "source_revision": "b8a72fece6bc6ca2187a44580645753b48668463",
+      "status": "FAIL"
+    },
+    {
+      "attempt_id": "865bb39ea26443aaa38f2d3210c69480",
+      "ledger_sha256": "40e34d5debf92c3341e2a031eb42d7c8d246ea37851cf59f184d0553557d915f",
+      "native_operations": 14,
+      "observation": "Hardened-decoy attempt with a control-probe failure and a decoy container record; the decoy and Vault cleanup were verified, and it is retained as a failed attempt.",
+      "source_dirty": false,
+      "source_revision": "8ff755bae670107d2680737d111909fd8489a7a8",
       "status": "FAIL"
     }
   ],
