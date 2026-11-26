@@ -642,6 +642,15 @@
       "status": "SCOPED_PASS"
     },
     {
+      "attempt_id": "620eebaf92aa4c23ba67129f773e82d5",
+      "ledger_sha256": "5b978c2383183551ae3efef4907bfc470987be9402c7db116c0d8fd3b491df9c",
+      "native_operations": 45,
+      "observation": "Previous clean cohort at 8d638a6 (45 operations, 23 assertions). It predates the native app-session, metadata and stop-migrate-start changes and is retained as superseded provenance, not the current clean cohort.",
+      "source_dirty": false,
+      "source_revision": "8d638a6b74b446eef8de8b54d7512e4b9bc49aff",
+      "status": "SCOPED_PASS"
+    },
+    {
       "attempt_id": "d7dbd549e55146d098d5fbe41de12f64",
       "ledger_sha256": "d425ea25ca16e14c8656566af6101afa0ef076139f292fe6081963266c42cfb2",
       "native_operations": 38,

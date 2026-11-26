@@ -39,7 +39,8 @@ permission denials; and the existing-workspace field creation was refused with
 stopped, the stock owner migration path ran and exited zero, and the same
 runtime containers restarted. Both worker jobs completed and all four retained
 Companies were read back after the restart. The dirty-source exploratory
-attempts are retained separately and excluded from the clean cohort.
+attempts and the superseded `8d638a6` clean cohort are retained separately and
+excluded from the current clean cohort.
 [Redacted qualification and attempt index](../evidence/twenty-database-authority-qualification.json)
 
 The runtime role is shared by server and worker. A compromised runtime process
