@@ -1,6 +1,6 @@
 # Twenty CRM system protection assessment and proposed implementation plan
 
-**Decision requested · 26 November 2026 · planning only.** Start with one attributable use of a real, scoped Twenty integration credential outside its enrolled workload. Deny that request at the application boundary, obtain separate authorization to revoke that exact credential in Twenty, then independently verify the effect while a second principal continues normal CRM work. This adds application identity and evidence to the Docker work without expanding Docker authority. Broader coverage follows the actual access paths below.
+**Owner approved on 26 November 2026.** Start with one attributable use of a real, scoped Twenty integration credential outside its enrolled workload. Deny that request at the application boundary, obtain separate authorization to revoke that exact credential in Twenty, then independently verify the effect while a second principal continues normal CRM work. This adds application identity and evidence to the Docker work without expanding Docker authority. Broader coverage follows the actual access paths below.
 
 ## Assessment basis
 
@@ -12,7 +12,7 @@ CHAKRAVYUH revision `8e306be7b5ee97e3850a67f6d77361eaa1fcf1ad`; Twenty self-host
 | Retained native D1/D5 and Paperless D6 evidence | Twenty owner-session company CRUD/readback, anonymous denial, recovery, runtime identity, approval/effect checks and matched latency. D5 had 25/25 workflows, three verified server stops, 360/360 measured reads per arm at 1 Hz. Attached p95 differences ranged from −7.51% to −3.85% with observation and an idle broker. D6 reused the Docker implementation on a second application. These results describe those runs. [D1](TWENTY_D1.md) · [D5](TWENTY_QUALIFICATION.md) · [D6](PAPERLESS_REUSE.md) |
 | Pinned application source, retained D1 metadata mutation schema and official documentation | Establishes available interfaces, authorization checks and possible data flows. An interface in source is not evidence that it is enabled, licensed, reachable or enforced in the running workspace. Runtime verification of those properties belongs to the implementation gates. [Twenty server composition][server] · [Pinned deployment][compose] · [Native role documentation][roles] |
 
-The [locked product specification](../../CHAKRAVYUH_Final_Product_Spec_v1.0.md), [binding decisions](../../CHAKRAVYUH_Spec_Lock_and_Decision_Log_v1.0.md) and [approved adapter architecture](ARCHITECTURE.md) govern the proposal. Existing evidence, failures, signing domains and outcomes retain their original meanings. All gates below are proposed and unexecuted.
+The [locked product specification](../../CHAKRAVYUH_Final_Product_Spec_v1.0.md), [binding decisions](../../CHAKRAVYUH_Spec_Lock_and_Decision_Log_v1.0.md) and [approved adapter architecture](ARCHITECTURE.md) govern the proposal. Existing evidence, failures, signing domains and outcomes retain their original meanings. The inventory captures the assessment date. Current implementation status and executed gates are in the [delivery ledger](../../IMPLEMENTATION_PLAN.md).
 
 ## System inventory and trust boundaries
 

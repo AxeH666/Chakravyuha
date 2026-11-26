@@ -237,6 +237,7 @@ LP-07 qualification remains pending.
 | [Adapter requirements v0.2](../CHAKRAVYUH_ADAPTER_REQUIREMENTS_v0.2.md) | Owner-supplied post-MVP scope draft. The v0.1 predecessor named in the brief is absent from this checkout/history and has not been reconstructed. |
 | [Adapter architecture](adapters/ARCHITECTURE.md) | Owner-approved working contracts, reuse, core changes, permission boundaries and per-family applicability. |
 | [Adapter implementation plan](adapters/IMPLEMENTATION_PLAN.md) | Approved six-package Docker direction; scoped two-app native and performance results, review/merge links and explicit remaining qualification. |
+| [Twenty system protection assessment](adapters/TWENTY_SYSTEM_PROTECTION_ASSESSMENT.md) | Approved post-D6 system inventory, threat model, seven-layer coverage matrix and sequential implementation plan. |
 | [UI/UX requirements](../CHAKRAVYUH_UI_UX_REQUIREMENTS.md) | Approved reference direction. Visual concept selection precedes implementation. |
 | [Demonstration requirements v1.0](../CHAKRAVYUH_Demonstration_Release_Requirements_v1.0.md) | Retained historical proposal preceding v1.1. |
 | [Demonstration requirements v1.1](../CHAKRAVYUH_Demonstration_Release_Requirements_v1.1.md) | Approved on 20 November. Original proposal text retained with current provenance notice. |
@@ -260,3 +261,7 @@ LP-07 qualification remains pending.
 - [Twenty application qualification](adapters/TWENTY_QUALIFICATION.md): D5 native cohort, retained diagnostic failures, signed export, owner recovery and matched performance results. Final review/merge is recorded on its PR.
 
 - [Paperless reuse qualification](adapters/PAPERLESS_REUSE.md): D6 independent deployment, actual document processing, unattached baseline, unchanged D5 build, paired results, retained failures and two-app effort/capability report. Final review/merge is recorded on [PR #132](https://github.com/AxeH666/Chakravyuha/pull/132).
+
+- [Twenty native principal controls](adapters/TWENTY_PRINCIPAL_CONTROLS.md)
+  and [qualification evidence](evidence/twenty-principal-qualification.json)
+  record Package 1 business workflows, distinct scoped keys and native refusals.

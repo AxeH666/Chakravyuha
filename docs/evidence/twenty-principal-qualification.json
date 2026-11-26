@@ -1,0 +1,593 @@
+{
+  "attempt_id": "c23052c6bc5a4f4bb166397c785bc677",
+  "attempts": [
+    {
+      "attempt_id": "e039a4499583473d929a683a3b563261",
+      "command": "create_fixture",
+      "error_type": null,
+      "private_attempt_sha256": "ae8088f7d2dc8b9d2a89f9829d072c9612ba173b220769f74855f1ad52f81ec5",
+      "source_dirty": true,
+      "source_revision": "8e306be7b5ee97e3850a67f6d77361eaa1fcf1ad",
+      "status": "PASS"
+    },
+    {
+      "attempt_id": "bf14347f73a54b10861bb9b30252949f",
+      "command": "qualify_principals",
+      "error_type": null,
+      "private_attempt_sha256": "22396e2c76136111cefb4848ebefc112e7548dc38d6eea7a70e9de9fa942f733",
+      "source_dirty": true,
+      "source_revision": "8e306be7b5ee97e3850a67f6d77361eaa1fcf1ad",
+      "status": "PASS"
+    },
+    {
+      "attempt_id": "3a0ff9bf69124a7d8a46cd860ba90215",
+      "command": "create_fixture",
+      "error_type": null,
+      "private_attempt_sha256": "5164f9e40990e3e3ff50a1d7501b96c7774f723b9c699d4e3e434893c0707da5",
+      "source_dirty": false,
+      "source_revision": "2f044534d21383c22e1f1ab70b9594a304e8fb39",
+      "status": "PASS"
+    },
+    {
+      "attempt_id": "c23052c6bc5a4f4bb166397c785bc677",
+      "command": "qualify_principals",
+      "error_type": null,
+      "private_attempt_sha256": "ea9ceae6cf0ff09ce06735c65cb25994515fa0e9311343db505af54022cc02cd",
+      "source_dirty": false,
+      "source_revision": "134986aab4a6425b73dea29ccb41929917768a2e",
+      "status": "PASS"
+    }
+  ],
+  "configuration_sha256": {
+    "compose.yml": "cbd6697e12e202d58f132008b83c650806551b1011713a2a898db0fb5716ce3b",
+    "override.json": "1a4f7c964c8f6f457d072b426f94a1ae503e585fe2c4257538c03e18ac0e0e2d",
+    "ports.yml": "6395df96473fb107b20597a1d69fecd2ccc20322d2c75d7dd5b1cf5369d5d122"
+  },
+  "enrollment_sha256": "90f434cfcbe054fe1b3201b607e68793387c11b06a719ded1730b17788dd1499",
+  "evidence_scope": "Owner observations with linked private artifact hashes",
+  "fixture": {
+    "deployment_id": "dcbbbe32fdb04bf7bc6ff8d9d82000cb",
+    "origin": "http://127.0.0.1:23031",
+    "owner": "twenty-principal-lab",
+    "project": "twenty-principals-dcbbbe32fdb0",
+    "release": "v2.63.0",
+    "upstream_commit": "6a5ccbf30d98029b5bc01103a432db3be9cc4a5e"
+  },
+  "native_bindings": [
+    {
+      "id": "422da70e16f533bf8bad92cfe9c331d5ff2b458942e773aca02cbc6d43148e6f",
+      "image": "sha256:72c4cb72b9dc12c79935cfb00e4fc2a6d3a886cddab30399c8f6a401878df6e3",
+      "service": "server",
+      "started_at": "2026-11-26T06:36:07.529936546Z"
+    },
+    {
+      "id": "0a58baa959f0840a70ee5e169e00ed68729e6b365925e4eaa7f862aaff5b0dff",
+      "image": "sha256:72c4cb72b9dc12c79935cfb00e4fc2a6d3a886cddab30399c8f6a401878df6e3",
+      "service": "worker",
+      "started_at": "2026-11-26T06:38:07.111163065Z"
+    },
+    {
+      "id": "f2f6a31eacec19e8f74df0ade04ef84a143d8ead3aef033d6d877490d9defa5f",
+      "image": "sha256:e8a7960781a4aeb21928aa4565124f0e469bd27e0bcc4321d8b9102145312f84",
+      "service": "db",
+      "started_at": "2026-11-26T06:36:01.596915139Z"
+    },
+    {
+      "id": "5d421416a98b85fe6ef9ed02845513184ed4aff2c259c20110087b175ec7e203",
+      "image": "sha256:29f0fcb48d8fe958e80767ca3f92d30aae798f940f257764620be3eec1b2fce5",
+      "service": "redis",
+      "started_at": "2026-11-26T06:36:01.584861092Z"
+    }
+  ],
+  "preparation_cleanup": {
+    "artifact_sha256": "8078e1149a3811c949a4fbde75c4dd66c6d99dcf938b15cd200af44418ba41ca",
+    "remaining": {
+      "containers": 0,
+      "networks": 0,
+      "volumes": 0
+    },
+    "removed": {
+      "containers": 4,
+      "networks": 1,
+      "volumes": 2
+    }
+  },
+  "schema": "twenty-principal-qualification-v1",
+  "scope": "Owner-operated lab, native role and business workflow qualification",
+  "source_revision": "134986aab4a6425b73dea29ccb41929917768a2e",
+  "source_sha256": {
+    "chakravyuh/adapters/docker.py": "469dcb6606f750e36be8891f97c4a689bba39206f7f7ee78762e20937477a934",
+    "docs/evidence/adapter-d1-twenty-baseline.json": "1e4ee9e0d2cd01b014e1af80a4015200adf8bce71f616012608411032971230d",
+    "tools/application_profiles.py": "10c83672a26032f80548d9f0bf63face634be16fadf63b64811e25388949c3c9",
+    "tools/qualify_twenty_principals.py": "ba0557d859d3dad0559e8c5482105f5cbe8f6364d33bc7712508847c06452c30",
+    "tools/twenty_principal_lab.py": "f5d5eb481ac851fb19ef9402055e99639b372080015a8b02f66acb330a2b9b1a",
+    "uv.lock": "bffa05b7c2168606274f98f1a62ad9e22063ccc8a2c504c6adbc4c101a5e2bf9"
+  },
+  "startup": {
+    "elapsed_ms": 120176.64617599803,
+    "exit_code": 0
+  },
+  "status": "PASS",
+  "status_checks": [
+    {
+      "bytes": null,
+      "elapsed_ms": 188.669513,
+      "errors": [],
+      "http": 200,
+      "operation": "signUp",
+      "route": null
+    },
+    {
+      "bytes": null,
+      "elapsed_ms": 740.541822,
+      "errors": [],
+      "http": 200,
+      "operation": "signUpInNewWorkspace",
+      "route": null
+    },
+    {
+      "bytes": null,
+      "elapsed_ms": 45.195165,
+      "errors": [],
+      "http": 200,
+      "operation": "getAuthTokensFromLoginToken",
+      "route": null
+    },
+    {
+      "bytes": null,
+      "elapsed_ms": 7393.758719,
+      "errors": [],
+      "http": 200,
+      "operation": "activateWorkspace",
+      "route": null
+    },
+    {
+      "bytes": null,
+      "elapsed_ms": 72.764877,
+      "errors": [],
+      "http": 200,
+      "operation": "createOneRole",
+      "route": null
+    },
+    {
+      "bytes": null,
+      "elapsed_ms": 62.413859,
+      "errors": [],
+      "http": 200,
+      "operation": "createOneRole",
+      "route": null
+    },
+    {
+      "bytes": null,
+      "elapsed_ms": 25.323208,
+      "errors": [],
+      "http": 200,
+      "operation": "objects",
+      "route": null
+    },
+    {
+      "bytes": null,
+      "elapsed_ms": 97.436162,
+      "errors": [],
+      "http": 200,
+      "operation": "upsertObjectPermissions",
+      "route": null
+    },
+    {
+      "bytes": null,
+      "elapsed_ms": 55.878279,
+      "errors": [],
+      "http": 200,
+      "operation": "upsertPermissionFlags",
+      "route": null
+    },
+    {
+      "bytes": null,
+      "elapsed_ms": 12.402519,
+      "errors": [],
+      "http": 200,
+      "operation": "currentWorkspace",
+      "route": null
+    },
+    {
+      "bytes": null,
+      "elapsed_ms": 243.919732,
+      "errors": [],
+      "http": 200,
+      "operation": "signUpInWorkspace",
+      "route": null
+    },
+    {
+      "bytes": null,
+      "elapsed_ms": 50.137324,
+      "errors": [],
+      "http": 200,
+      "operation": "getAuthTokensFromLoginToken",
+      "route": null
+    },
+    {
+      "bytes": null,
+      "elapsed_ms": 81.138414,
+      "errors": [],
+      "http": 200,
+      "operation": "currentUser",
+      "route": null
+    },
+    {
+      "bytes": null,
+      "elapsed_ms": 18.557847,
+      "errors": [],
+      "http": 200,
+      "operation": "currentWorkspace",
+      "route": null
+    },
+    {
+      "bytes": null,
+      "elapsed_ms": 225.723796,
+      "errors": [],
+      "http": 200,
+      "operation": "signUpInWorkspace",
+      "route": null
+    },
+    {
+      "bytes": null,
+      "elapsed_ms": 32.91237,
+      "errors": [],
+      "http": 200,
+      "operation": "getAuthTokensFromLoginToken",
+      "route": null
+    },
+    {
+      "bytes": null,
+      "elapsed_ms": 38.545929,
+      "errors": [],
+      "http": 200,
+      "operation": "currentUser",
+      "route": null
+    },
+    {
+      "bytes": null,
+      "elapsed_ms": 72.713272,
+      "errors": [],
+      "http": 200,
+      "operation": "updateWorkspaceMemberRole",
+      "route": null
+    },
+    {
+      "bytes": null,
+      "elapsed_ms": 19.079339,
+      "errors": [],
+      "http": 200,
+      "operation": "updateWorkspace",
+      "route": null
+    },
+    {
+      "bytes": null,
+      "elapsed_ms": 56.851769,
+      "errors": [],
+      "http": 200,
+      "operation": "createApiKey",
+      "route": null
+    },
+    {
+      "bytes": null,
+      "elapsed_ms": 11.907549,
+      "errors": [],
+      "http": 200,
+      "operation": "generateApiKeyToken",
+      "route": null
+    },
+    {
+      "bytes": null,
+      "elapsed_ms": 52.401458,
+      "errors": [],
+      "http": 200,
+      "operation": "createApiKey",
+      "route": null
+    },
+    {
+      "bytes": null,
+      "elapsed_ms": 8.941051,
+      "errors": [],
+      "http": 200,
+      "operation": "generateApiKeyToken",
+      "route": null
+    },
+    {
+      "bytes": 906,
+      "elapsed_ms": 66.378428,
+      "errors": [],
+      "http": 201,
+      "operation": "POST",
+      "route": "companies"
+    },
+    {
+      "bytes": 900,
+      "elapsed_ms": 19.471927,
+      "errors": [],
+      "http": 200,
+      "operation": "GET",
+      "route": "companies"
+    },
+    {
+      "bytes": 926,
+      "elapsed_ms": 32.931072,
+      "errors": [],
+      "http": 200,
+      "operation": "PATCH",
+      "route": "companies"
+    },
+    {
+      "bytes": 920,
+      "elapsed_ms": 12.231997,
+      "errors": [],
+      "http": 200,
+      "operation": "GET",
+      "route": "companies"
+    },
+    {
+      "bytes": 907,
+      "elapsed_ms": 28.531938,
+      "errors": [],
+      "http": 201,
+      "operation": "POST",
+      "route": "companies"
+    },
+    {
+      "bytes": 901,
+      "elapsed_ms": 13.293345,
+      "errors": [],
+      "http": 200,
+      "operation": "GET",
+      "route": "companies"
+    },
+    {
+      "bytes": 927,
+      "elapsed_ms": 19.897347,
+      "errors": [],
+      "http": 200,
+      "operation": "PATCH",
+      "route": "companies"
+    },
+    {
+      "bytes": 921,
+      "elapsed_ms": 16.010251,
+      "errors": [],
+      "http": 200,
+      "operation": "GET",
+      "route": "companies"
+    },
+    {
+      "bytes": 907,
+      "elapsed_ms": 26.739242,
+      "errors": [],
+      "http": 201,
+      "operation": "POST",
+      "route": "companies"
+    },
+    {
+      "bytes": 901,
+      "elapsed_ms": 16.352494,
+      "errors": [],
+      "http": 200,
+      "operation": "GET",
+      "route": "companies"
+    },
+    {
+      "bytes": 927,
+      "elapsed_ms": 31.177584,
+      "errors": [],
+      "http": 200,
+      "operation": "PATCH",
+      "route": "companies"
+    },
+    {
+      "bytes": 921,
+      "elapsed_ms": 14.698893,
+      "errors": [],
+      "http": 200,
+      "operation": "GET",
+      "route": "companies"
+    },
+    {
+      "bytes": 907,
+      "elapsed_ms": 33.28667,
+      "errors": [],
+      "http": 201,
+      "operation": "POST",
+      "route": "companies"
+    },
+    {
+      "bytes": 901,
+      "elapsed_ms": 13.238485,
+      "errors": [],
+      "http": 200,
+      "operation": "GET",
+      "route": "companies"
+    },
+    {
+      "bytes": 927,
+      "elapsed_ms": 22.115845,
+      "errors": [],
+      "http": 200,
+      "operation": "PATCH",
+      "route": "companies"
+    },
+    {
+      "bytes": 921,
+      "elapsed_ms": 16.457072,
+      "errors": [],
+      "http": 200,
+      "operation": "GET",
+      "route": "companies"
+    },
+    {
+      "bytes": 907,
+      "elapsed_ms": 22.85513,
+      "errors": [],
+      "http": 201,
+      "operation": "POST",
+      "route": "companies"
+    },
+    {
+      "bytes": 901,
+      "elapsed_ms": 13.183832,
+      "errors": [],
+      "http": 200,
+      "operation": "GET",
+      "route": "companies"
+    },
+    {
+      "bytes": 927,
+      "elapsed_ms": 21.319042,
+      "errors": [],
+      "http": 200,
+      "operation": "PATCH",
+      "route": "companies"
+    },
+    {
+      "bytes": 921,
+      "elapsed_ms": 18.102801,
+      "errors": [],
+      "http": 200,
+      "operation": "GET",
+      "route": "companies"
+    },
+    {
+      "bytes": 876,
+      "elapsed_ms": 29.483701,
+      "errors": [],
+      "http": 201,
+      "operation": "POST",
+      "route": "people"
+    },
+    {
+      "bytes": 870,
+      "elapsed_ms": 14.242687,
+      "errors": [],
+      "http": 200,
+      "operation": "GET",
+      "route": "people"
+    },
+    {
+      "bytes": 920,
+      "elapsed_ms": 14.211981,
+      "errors": [],
+      "http": 200,
+      "operation": "GET",
+      "route": "companies"
+    },
+    {
+      "bytes": 131,
+      "elapsed_ms": 11.90342,
+      "errors": [],
+      "http": 403,
+      "operation": "PATCH",
+      "route": "companies"
+    },
+    {
+      "bytes": 920,
+      "elapsed_ms": 12.30778,
+      "errors": [],
+      "http": 200,
+      "operation": "GET",
+      "route": "companies"
+    },
+    {
+      "bytes": null,
+      "elapsed_ms": 9.112756,
+      "errors": [
+        "FORBIDDEN"
+      ],
+      "http": 200,
+      "operation": "apiKey",
+      "route": null
+    },
+    {
+      "bytes": 131,
+      "elapsed_ms": 10.051363,
+      "errors": [],
+      "http": 403,
+      "operation": "GET",
+      "route": "people"
+    },
+    {
+      "bytes": null,
+      "elapsed_ms": 9.240152,
+      "errors": [],
+      "http": 200,
+      "operation": "apiKey",
+      "route": null
+    },
+    {
+      "bytes": 920,
+      "elapsed_ms": 12.628314,
+      "errors": [],
+      "http": 200,
+      "operation": "GET",
+      "route": "companies"
+    },
+    {
+      "bytes": 131,
+      "elapsed_ms": 10.702123,
+      "errors": [],
+      "http": 403,
+      "operation": "PATCH",
+      "route": "companies"
+    },
+    {
+      "bytes": 920,
+      "elapsed_ms": 11.14049,
+      "errors": [],
+      "http": 200,
+      "operation": "GET",
+      "route": "companies"
+    },
+    {
+      "bytes": null,
+      "elapsed_ms": 5.106188,
+      "errors": [
+        "FORBIDDEN"
+      ],
+      "http": 200,
+      "operation": "apiKey",
+      "route": null
+    },
+    {
+      "bytes": 131,
+      "elapsed_ms": 10.806801,
+      "errors": [],
+      "http": 403,
+      "operation": "GET",
+      "route": "people"
+    },
+    {
+      "bytes": null,
+      "elapsed_ms": 6.481941,
+      "errors": [],
+      "http": 200,
+      "operation": "apiKey",
+      "route": null
+    },
+    {
+      "bytes": 131,
+      "elapsed_ms": 10.00817,
+      "errors": [],
+      "http": 403,
+      "operation": "GET",
+      "route": "companies"
+    },
+    {
+      "bytes": null,
+      "elapsed_ms": 5.760135,
+      "errors": [
+        "FORBIDDEN"
+      ],
+      "http": 200,
+      "operation": "createApiKey",
+      "route": null
+    }
+  ],
+  "verified_integration_keys": 2,
+  "workflow_count": 5
+}
