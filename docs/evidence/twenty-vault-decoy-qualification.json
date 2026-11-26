@@ -112,11 +112,12 @@
       },
       {
         "canary": true,
-        "check": true,
+        "check": false,
         "hardened": true,
         "isolated": true,
         "network_isolation": "NOT TESTED: no reachable positive control",
         "no_vault_credentials": true,
+        "not_tested": true,
         "not_tested_components": [
           "network_isolation"
         ],
@@ -127,7 +128,8 @@
       {
         "access_granted": false,
         "attempted": true,
-        "check": true,
+        "check": false,
+        "not_tested": true,
         "not_tested_components": [
           "business_authority"
         ],
@@ -228,6 +230,14 @@
   "qualified_on_utc": "2026-11-26",
   "retained_attempt_cleanup": [
     {
+      "attempt_id": "96994e49a57f407f9e0db1b17743a3d5",
+      "container_absent": "NOT APPLICABLE",
+      "network_absent": "NOT APPLICABLE",
+      "note": "no decoy resources were created before this attempt stopped",
+      "status": "FAIL",
+      "volume_absent": "NOT APPLICABLE"
+    },
+    {
       "attempt_id": "9c47ed08aedd4ab1917ba5305cdd763c",
       "container_absent": true,
       "network_absent": true,
@@ -254,6 +264,14 @@
       "network_absent": true,
       "status": "FAIL",
       "volume_absent": true
+    },
+    {
+      "attempt_id": "6a8471fc546a4c5a9ef6b9d37c1aee58",
+      "container_absent": "NOT APPLICABLE",
+      "network_absent": "NOT APPLICABLE",
+      "note": "no decoy resources were created before this attempt stopped",
+      "status": "FAIL",
+      "volume_absent": "NOT APPLICABLE"
     },
     {
       "attempt_id": "0d97bf9aa9344c5083e1af651da0bb18",

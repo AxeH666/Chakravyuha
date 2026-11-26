@@ -3040,7 +3040,11 @@ environment credentials; its network reachability and business authority are
 presented. Post-decoy owner/Member reads,
 Vault decrypt and an ordinary workflow succeeded. **Coherent DB/file backup and
 restore to an isolated copy, decoy session routing, reconnection, Vault
-rotation and independent off-host custody remain NOT TESTED.** The Package 5
+rotation, Vault audit reconciliation and independent off-host custody remain
+NOT TESTED. A historical failed postgres-image decoy attempt may have left an
+unlabelled anonymous volume; `docker rm -f` without `-v` is a **DEFERRED**
+cleanup-hardening follow-up, and the named decoy volume is absent. Global
+dangling-volume attribution is not possible on the shared daemon.** The Package 5
 server external-egress residual remains **BLOCKED on owner approval** for a
 proxy/daemon-level change. Standard Linux validation retains its existing
 BLOCKED/NOT TESTED entry.

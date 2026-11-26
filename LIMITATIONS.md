@@ -3201,8 +3201,12 @@ retirement, owner/Member reads, the authorized Vault decrypt and an ordinary
 Company workflow succeeded.
 
 Coherent DB/file backup and restore to an isolated copy, decoy session routing,
-reconnection, Vault rotation, independent off-host custody and standard Linux
-validation remain **NOT TESTED**. The Package 5 server external-egress residual
+reconnection, Vault audit reconciliation, Vault rotation, independent off-host
+custody and standard Linux validation remain **NOT TESTED**. A historical failed
+postgres-image decoy attempt may have left an unlabelled anonymous image volume;
+the named decoy volume is absent, and `docker rm -f` without `-v` is a
+follow-up hardening item. Global dangling-volume attribution is not possible on
+the shared daemon. The Package 5 server external-egress residual
 remains **BLOCKED on owner approval**. Row-level entitlement remains
 **BLOCKED**, transfer confidentiality failures remain, and the Package 3
 synchronous ingress p95 gate remains **FAIL**.

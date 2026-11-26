@@ -4149,8 +4149,10 @@ owned objects; the qualifier retires the decoy and Vault fixture in its
 `finally` path.
 
 Coherent DB/file backup and restore, decoy session routing, reconnection, Vault
-rotation, independent off-host custody and standard Linux validation remain
-open. The Package 5 server external-egress residual remains **BLOCKED on owner
+audit reconciliation, Vault rotation, independent off-host custody and standard
+Linux validation remain open. A historical failed postgres-image decoy attempt
+may have left an unlabelled anonymous volume; `docker rm -f` without `-v` is a
+follow-up hardening item, while the named decoy volume is absent. The Package 5 server external-egress residual remains **BLOCKED on owner
 approval**. Row-level entitlement is **BLOCKED**, transfer confidentiality
 failures remain, and the Package 3 matched p95 gate remains **FAIL**.
 [Vault and decoy reproduction](docs/adapters/TWENTY_VAULT_DECOY.md) ·
