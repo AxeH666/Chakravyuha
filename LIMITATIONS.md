@@ -3157,3 +3157,28 @@ remain open. The product deployment is unchanged; the
 split is fixture-only and adopting it requires owner approval. The Package 3
 matched ingress p95 gate remains **FAIL**.
 [Database authority reproduction and evidence](docs/adapters/TWENTY_DATABASE_AUTHORITY.md)
+
+## Twenty network boundaries and worker pressure — 26 November 2026
+
+The clean fixture-only run at `1a2abed` passed 31/31 explicit assertions across
+56 native operations. Server and worker were placed on separate internal
+networks sharing PostgreSQL and Redis, with a publication-only server edge.
+Server/worker DB and Redis access, internal DNS and the loopback origin remained
+available; worker-to-server and worker-external TCP were denied. The server
+edge still reached the tested external target, so **server external egress
+remains open**; closing it requires a supported proxy or daemon-level change
+and owner approval. DB/Redis external egress was not separately tested. No
+host-wide firewall, shared-daemon restart or unrelated workload change was
+used.
+
+The worker's effective cgroup quota changed from 1 CPU to 0.25 CPU
+(`cpu.max` 25000/100000). Six workflow runs were started; the pressure sample
+observed two `COMPLETED` and four `ENQUEUED`, and all six reached terminal
+`COMPLETED` with exact Company readback. The quota was restored to 1 CPU and a
+fresh normal run completed. This is a single-worker characterization, not a
+queue-capacity or fairness benchmark; queue depth/Redis counters and
+multi-worker behavior remain NOT TESTED. Row-level entitlement remains
+**BLOCKED**, transfer confidentiality failures remain, and the Package 3
+synchronous ingress p95 gate remains **FAIL**. Vault, deception, backup and
+recovery remain later components.
+[Network and pressure reproduction and evidence](docs/adapters/TWENTY_NETWORK_PRESSURE.md)

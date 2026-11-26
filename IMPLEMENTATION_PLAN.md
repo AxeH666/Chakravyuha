@@ -4096,3 +4096,32 @@ is **BLOCKED** and the transfer confidentiality failures remain. The Package 3
 matched p95 gate remains **FAIL**.
 [Native database authority reproduction](docs/adapters/TWENTY_DATABASE_AUTHORITY.md) ·
 [Redacted qualification and attempt index](docs/evidence/twenty-database-authority-qualification.json)
+
+### Twenty Package 5 — project network boundaries and worker pressure
+
+The clean successor at source `1a2abed` recorded 56 native operations with 31
+explicit assertions, all passing, in 268.279 seconds. A project-scoped topology
+placed server and worker on separate internal networks with shared PostgreSQL
+and Redis, plus a publication-only server edge. Server/worker DB and Redis
+dependencies and internal DNS remained reachable; the loopback origin stayed
+healthy; worker-to-server and worker-external TCP were denied. The server edge
+still reached the tested external target and is retained as an explicit
+residual.
+
+The worker cgroup quota was changed from 1 CPU to 0.25 CPU and verified through
+`cpu.max`; six workflow runs were started, the pressure sample observed two
+`COMPLETED` and four `ENQUEUED`, and all six reached terminal `COMPLETED` with
+exact Company readback. The limit was restored to 1 CPU and a fresh normal run
+completed. One exploratory cohort is retained and excluded from the clean
+denominator. Both copies showed four containers, three project networks and two
+volumes before teardown, with network peer counts 1/3/3 and zero remaining
+owned objects afterward.
+
+No host-wide firewall, shared-daemon restart or unrelated workload change was
+used. Server external egress remains open through the publication edge; closing
+it needs a supported proxy or daemon-level change and owner approval. DB/Redis
+external egress, queue depth/Redis counters and multi-worker fairness are not
+measured. Vault, deception, backup and recovery remain later components. The
+Package 3 matched p95 gate remains **FAIL**.
+[Native network and pressure reproduction](docs/adapters/TWENTY_NETWORK_PRESSURE.md) ·
+[Redacted qualification and attempt index](docs/evidence/twenty-network-pressure-qualification.json)

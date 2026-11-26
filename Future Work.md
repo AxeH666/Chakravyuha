@@ -3018,11 +3018,22 @@ model/RLS remedy. The product deployment is unchanged; any authority-changing
 adoption requires owner approval.
 [Database authority reproduction and evidence](docs/adapters/TWENTY_DATABASE_AUTHORITY.md)
 
-**Twenty network boundaries, Vault scope and recovery — NOT TESTED.** Supported
-project-scoped peer/egress restrictions, effective queue/cgroup limits under
-synthetic pressure, one selected synthetic asset in scoped Vault access, decoy
-separation, and coherent DB/file backup and isolated restore remain sequential
-Package 5/6 components. Each requires allowed and reachable denied controls,
-native effects and cleanup evidence. Shared-daemon restarts, host-wide rules and
-authority changes need separate owner approval. Independent off-host custody and
-standard Linux validation retain their existing BLOCKED/NOT TESTED entries.
+**Twenty network boundaries and worker pressure — scoped PASS.** The clean
+fixture-only run at `1a2abed` placed server and worker on separate internal
+networks sharing PostgreSQL/Redis, plus a publication-only edge. Allowed DB,
+Redis, DNS and host-origin controls remained reachable; worker-to-server and
+worker-external TCP were denied. A 0.25-CPU effective cgroup quota was applied,
+six workflow runs were observed (two completed/four enqueued at the pressure
+sample), all six reached terminal `COMPLETED`, and a normal run completed after
+restoring 1 CPU. **Residual — server external egress remains open** through the
+publication edge; closing it requires a supported proxy or daemon-level change
+and owner approval. DB/Redis external egress, queue depth/Redis counters and
+multi-worker fairness are **NOT TESTED**. [Network and pressure evidence](docs/adapters/TWENTY_NETWORK_PRESSURE.md)
+
+**Twenty Vault scope, deception and recovery — NOT TESTED.** One selected
+synthetic asset in scoped Vault access, decoy separation, and coherent DB/file
+backup and isolated restore remain sequential Package 6 components. Each
+requires allowed and reachable denied controls, native effects and cleanup
+evidence. Shared-daemon restarts, host-wide rules and authority changes need
+separate owner approval. Independent off-host custody and standard Linux
+validation retain their existing BLOCKED/NOT TESTED entries.
