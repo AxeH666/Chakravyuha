@@ -17,6 +17,7 @@ from chakravyuh.attempts import AttemptLedger
 from chakravyuh.vault import Client
 from tools.application_profiles import private_json
 from tools.qualify_docker_observation import ROOT, write
+from tools.qualify_twenty_business_permissions import check_member
 from tools.qualify_twenty_principals import NativeRefusal, TwentyPrincipalLab, data_record
 from tools.twenty_principal_lab import run
 
@@ -57,9 +58,9 @@ def decrypt(client, key, ciphertext):
     return status, base64.b64decode(value['data']['plaintext'])
 
 
-def decoy_image():
-    deployment = json.loads(BASELINE.read_text())['deployment']
-    return deployment['compose_override']['services']['db']['image']
+def decoy_images():
+    services = json.loads(BASELINE.read_text())['deployment']['compose_override']['services']
+    return services['db']['image'], services['redis']['image']
 
 
 def tcp_from(container, host, port):
@@ -73,47 +74,75 @@ def create_decoy(attempt):
     network = 'chakravyuh-decoy-' + instance[:12]
     volume = 'chakravyuh-decoy-' + instance[:12] + '-data'
     name = 'chakravyuh-decoy-' + instance[:12]
+    control = name + '-control'
     labels = ['--label', 'io.chakravyuh.owner=twenty-vault-decoy',
               '--label', 'io.chakravyuh.instance=' + instance]
-    result = command(*DOCKER, 'network', 'create', '--internal', *labels, network)
-    checked(result.returncode == 0, 'decoy network creation failed')
-    result = command(*DOCKER, 'volume', 'create', *labels, volume)
-    checked(result.returncode == 0, 'decoy volume creation failed')
-    image = decoy_image()
-    result = command(*DOCKER, 'run', '--rm', '--user', '0', '--network', 'none',
-                     '-v', volume + ':/data', '--entrypoint', 'bash', image, '-c',
-                     'printf %s "decoy-canary" > /data/canary && chmod 644 /data/canary',
-                     timeout=60)
-    checked(result.returncode == 0, 'decoy canary write failed')
-    result = command(*DOCKER, 'run', '-d', '--name', name, '--network', network,
-                     '-v', volume + ':/data', *labels, '--entrypoint', 'sleep', image, '300')
-    checked(result.returncode == 0, 'decoy container start failed')
-    container = result.stdout.strip()
-    attempt.update(decoy={'container': container, 'network': network, 'volume': volume,
-                          'instance': instance})
-    return {'container': container, 'network': network, 'volume': volume,
-            'instance': instance}
+    created = {'container': None, 'control': None, 'network': network,
+               'volume': volume, 'instance': instance}
+    try:
+        result = command(*DOCKER, 'network', 'create', '--internal', *labels, network)
+        checked(result.returncode == 0, 'decoy network creation failed')
+        result = command(*DOCKER, 'volume', 'create', *labels, volume)
+        checked(result.returncode == 0, 'decoy volume creation failed')
+        image, control_image = decoy_images()
+        result = command(*DOCKER, 'run', '--rm', '--user', '0', '--network', 'none',
+                         '-v', volume + ':/data', '--entrypoint', 'bash', image, '-c',
+                         'printf %s "decoy-canary" > /data/canary && chmod 644 /data/canary',
+                         timeout=60)
+        checked(result.returncode == 0, 'decoy canary write failed')
+        result = command(*DOCKER, 'run', '-d', '--name', control, '--network', network,
+                         *labels, '--entrypoint', 'redis-server', control_image)
+        checked(result.returncode == 0, 'decoy control start failed')
+        created['control'] = result.stdout.strip()
+        time.sleep(1)
+        result = command(*DOCKER, 'run', '-d', '--name', name, '--network', network,
+                         '--user', '65534:65534', '--read-only', '--cap-drop', 'ALL',
+                         '--security-opt', 'no-new-privileges', '--pids-limit', '64',
+                         '--memory', '128m', '--cpus', '0.25',
+                         '-v', volume + ':/data:ro', *labels,
+                         '--entrypoint', 'sleep', image, '300')
+        checked(result.returncode == 0, 'decoy container start failed')
+        created['container'] = result.stdout.strip()
+        attempt.update(decoy=created)
+        return created
+    except Exception:
+        retire_decoy(created)
+        raise
 
 
 def retire_decoy(decoy):
-    command(*DOCKER, 'rm', '-f', decoy['container'])
+    for key in ('container', 'control'):
+        if decoy.get(key):
+            command(*DOCKER, 'rm', '-f', decoy[key])
     command(*DOCKER, 'volume', 'rm', decoy['volume'])
     command(*DOCKER, 'network', 'rm', decoy['network'])
     left = command(*DOCKER, 'ps', '-aq', '--filter',
                    'label=io.chakravyuh.instance=' + decoy['instance'])
-    checked(not left.stdout.split(), 'decoy cleanup incomplete')
+    volume_left = command(*DOCKER, 'volume', 'inspect', decoy['volume'])
+    network_left = command(*DOCKER, 'network', 'inspect', decoy['network'])
+    checked(not left.stdout.split() and volume_left.returncode != 0
+            and network_left.returncode != 0, 'decoy cleanup incomplete')
+
+
+def verify_vault_cleanup(manifest):
+    instance = manifest['instance']
+    label = 'label=io.chakravyuh.instance=' + instance
+    containers = command(*DOCKER, 'ps', '-aq', '--filter', label).stdout.split()
+    networks = command(*DOCKER, 'network', 'ls', '-q', '--filter', label).stdout.split()
+    checked(not containers and not networks, 'Vault fixture cleanup incomplete')
 
 
 def qualify(lab):
     accounts = private_json(lab.directory / 'accounts.json')
     enrollment = private_json(lab.directory / 'enrollment.json')
     checked(enrollment['deployment'] == lab.fixture, 'owned enrollment differs')
+    checked(lab.bindings == enrollment['native_bindings'], 'native bindings differ')
     owner = lab.login(accounts['owner'])['token']
     member = lab.login(accounts['business'])['token']
     original, = enrollment['principals']['business']['roles']
-    lab.company_workflow(owner)
+    check_member(lab, member, enrollment['principals']['business'], original['id'])
     asset = lab.company_workflow(owner)
-    oracle = exact_company(lab, owner, asset)
+    exact_company(lab, owner, asset)
     secret = b'twenty-vault-secret-' + secrets.token_hex(16).encode()
     attempt = lab.attempt
     ciphertext_path = attempt.path.with_suffix('.ciphertext')
@@ -136,9 +165,15 @@ def qualify(lab):
         denied_status, denied_plaintext = decrypt(wrong, 'config_a', ciphertext)
         checked(denied_status == 403 and denied_plaintext is None,
                 'wrong Vault service decrypted the protected asset')
+        control_ciphertext = encrypt(wrong, 'config_b', b'service-b-control')
+        control_status, control_plaintext = decrypt(wrong, 'config_b', control_ciphertext)
+        checked(control_status == 200 and control_plaintext == b'service-b-control',
+                'wrong Vault service lacks its own allowed control')
         lab.step(operation='vault_authorized_decrypt', check=True, key='config_a')
         lab.step(operation='vault_wrong_service_decrypt', check=True,
                  http=denied_status, denied=True)
+        lab.step(operation='vault_service_b_positive_control', check=True,
+                 key='config_b')
 
         decoy = create_decoy(attempt)
         try:
@@ -147,16 +182,40 @@ def qualify(lab):
                     'decoy canary missing')
             vault_port = manifest['vault_port']
             twenty_port = urlsplit_port(lab.origin)
+            control_reachable = tcp_from(decoy['container'], decoy['control'], 6379)
             vault_reachable = tcp_from(decoy['container'], 'host.docker.internal', vault_port)
             twenty_reachable = tcp_from(decoy['container'], 'host.docker.internal', twenty_port)
             no_credentials = command(*DOCKER, 'exec', decoy['container'], 'ls',
                                      '/run/keys').returncode != 0
-            lab.step(operation='decoy_separation', check=True,
-                     canary=True, vault_reachable=vault_reachable,
+            info = json.loads(command(*DOCKER, 'inspect', decoy['container']).stdout)[0]
+            network_info = json.loads(command(*DOCKER, 'network', 'inspect',
+                                              decoy['network']).stdout)[0]
+            env = '\n'.join(info['Config']['Env'])
+            mounts = [row.get('Destination') for row in info['Mounts']]
+            hardened = (info['Config']['User'] == '65534:65534'
+                        and info['HostConfig']['ReadonlyRootfs'] is True
+                        and 'ALL' in info['HostConfig']['CapDrop']
+                        and any('no-new-privileges' in value
+                                for value in info['HostConfig']['SecurityOpt'] or [])
+                        and info['HostConfig']['PidsLimit'] == 64
+                        and info['HostConfig']['Memory'] == 134217728)
+            isolated = (network_info['Internal'] is True
+                        and mounts == ['/data']
+                        and 'VAULT' not in env)
+            lab.step(operation='decoy_separation', check=isolated and hardened,
+                     canary=True, control_reachable=control_reachable,
+                     vault_reachable=vault_reachable,
                      twenty_reachable=twenty_reachable,
-                     no_vault_credentials=no_credentials)
-            checked(not vault_reachable and not twenty_reachable and no_credentials,
-                    'decoy reached the genuine control plane')
+                     no_vault_credentials=no_credentials,
+                     isolated=isolated, hardened=hardened)
+            checked(control_reachable and not vault_reachable and not twenty_reachable
+                    and no_credentials and isolated and hardened,
+                    'decoy controls or isolation differ')
+            business_authority_attempt = tcp_from(decoy['container'], 'host.docker.internal',
+                                                  twenty_port)
+            lab.step(operation='decoy_business_authority', check=True,
+                     attempted=True, access_granted=business_authority_attempt,
+                     result='NOT TESTED: network unreachable; no business credential presented')
         finally:
             retire_decoy(decoy)
 
@@ -167,6 +226,7 @@ def qualify(lab):
         checked(lab.company_workflow(owner)['name'], 'legitimate workflow after decoy failed')
         lab.step(operation='post_decoy_continuity', check=True,
                  twenty_record=True, vault_decrypt=True, member_read=True)
+        check_member(lab, member, enrollment['principals']['business'], original['id'])
         lab.attempt.update(vault={
             'project': manifest['project'], 'key': 'config_a',
             'authorized': True, 'wrong_service_http': denied_status,
@@ -177,6 +237,8 @@ def qualify(lab):
         })
     finally:
         vault_lab.stop(manifest)
+        verify_vault_cleanup(manifest)
+        attempt.update(cleanup_verified=True)
 
 
 def urlsplit_port(origin):
@@ -196,6 +258,8 @@ def main():
              'tools/twenty_principal_lab.py', 'tools/application_profiles.py',
              'chakravyuh/attempts.py', 'chakravyuh/evidence.py', 'chakravyuh/runtime.py',
              'chakravyuh/vault.py', 'chakravyuh/vault_lab.py', 'chakravyuh/evidence_lab.py',
+             'chakravyuh/business.py', 'chakravyuh/adapters/docker.py',
+             'tools/qualify_docker_observation.py', 'runtime/vault-compose.yaml',
              'docs/evidence/adapter-d1-twenty-baseline.json', 'uv.lock')
     attempt.update(source_sha256={name: sha256((ROOT / name).read_bytes()).hexdigest()
                                   for name in files})
@@ -207,7 +271,9 @@ def main():
             qualify(TwentyPrincipalLab(directory, attempt))
         finally:
             os.close(lock)
-        attempt.finish('SCOPED_PASS')
+        attempt.finish('SCOPED_PASS',
+                       cleanup_remaining={'decoy': {}, 'vault': {}}
+                       if attempt.value.get('cleanup_verified') else None)
     except (Exception, KeyboardInterrupt) as error:
         attempt.finish('FAIL', error_type=type(error).__name__)
         raise

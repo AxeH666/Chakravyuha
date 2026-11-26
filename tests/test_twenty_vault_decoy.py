@@ -1,10 +1,27 @@
 """Focused regressions for the Twenty Vault/decoy qualifier."""
 import base64
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 from tools import qualify_twenty_vault_decoy as vault
 from tools.qualify_twenty_principals import NativeRefusal
+
+
+class DecoyTests(unittest.TestCase):
+    def test_decoy_retirement_requires_container_network_and_volume_absence(self):
+        decoy = {'container': 'c', 'control': 'k', 'network': 'n',
+                 'volume': 'v', 'instance': 'i'}
+        def absent(*args, **kwargs):
+            if 'inspect' in args and ('volume' in args or 'network' in args):
+                return Mock(returncode=1, stdout='', stderr='missing')
+            return Mock(returncode=0, stdout='', stderr='')
+        with patch.object(vault, 'command', side_effect=absent):
+            vault.retire_decoy(decoy)
+        def present(*args, **kwargs):
+            return Mock(returncode=0, stdout='', stderr='')
+        with patch.object(vault, 'command', side_effect=present):
+            with self.assertRaises(NativeRefusal):
+                vault.retire_decoy(decoy)
 
 
 class VaultTests(unittest.TestCase):
