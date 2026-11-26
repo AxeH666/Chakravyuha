@@ -2,6 +2,12 @@
   "application_release": "v2.63.0",
   "application_source_revision": "6a5ccbf30d98029b5bc01103a432db3be9cc4a5e",
   "cleanup": {
+    "anonymous_volume_scan": "NOT TESTED: shared daemon; global dangling volumes are not attributable",
+    "decoy_label_scan": {
+      "containers": 0,
+      "networks": 0,
+      "volumes": 0
+    },
     "qualified_copy": {
       "attempt_id": "60939a08575e49c490c0933c4f09e32a",
       "ledger_sha256": "5162810601fd217c3e08ae07aac94890daf091c3da4e731cbed9d657a8cffc1c",
@@ -45,7 +51,7 @@
   },
   "fresh_deployment_qualification": {
     "assertions_failed": 0,
-    "assertions_passed": 6,
+    "assertions_passed": 4,
     "attempt_id": "25951a2c8b5b41a9b46914a92dff419c",
     "checks": [
       {
@@ -111,6 +117,9 @@
         "isolated": true,
         "network_isolation": "NOT TESTED: no reachable positive control",
         "no_vault_credentials": true,
+        "not_tested_components": [
+          "network_isolation"
+        ],
         "operation": "decoy_separation",
         "twenty_reachable": false,
         "vault_reachable": false
@@ -119,6 +128,9 @@
         "access_granted": false,
         "attempted": true,
         "check": true,
+        "not_tested_components": [
+          "business_authority"
+        ],
         "operation": "decoy_business_authority",
         "result": "NOT TESTED: network unreachable; no business credential presented"
       },
@@ -158,9 +170,11 @@
         "operation": "currentUser"
       }
     ],
-    "explicit_assertions": 6,
+    "fully_passed_assertions": 4,
     "ledger_sha256": "0122dbafc0bea5eb22fd8b4a0419360b2cf7c55891dae17a70fa54ce67887a2f",
     "native_operations": 23,
+    "not_tested_assertions": 2,
+    "recorded_assertions": 6,
     "source_dirty": false,
     "source_revision": "ae578451ef83539c6879f28a99477d3e189b0fc0",
     "source_sha256": {
@@ -212,6 +226,43 @@
     "4 Trap Chamber: one hardened decoy data/privilege profile; network denial remains NOT TESTED"
   ],
   "qualified_on_utc": "2026-11-26",
+  "retained_attempt_cleanup": [
+    {
+      "attempt_id": "9c47ed08aedd4ab1917ba5305cdd763c",
+      "container_absent": true,
+      "network_absent": true,
+      "status": "FAIL",
+      "volume_absent": true
+    },
+    {
+      "attempt_id": "b8fc42c98eb542298597c888edfc55b6",
+      "container_absent": true,
+      "network_absent": true,
+      "status": "SCOPED_PASS",
+      "volume_absent": true
+    },
+    {
+      "attempt_id": "3aaf3529d5bd477492f386858e5b8d13",
+      "container_absent": true,
+      "network_absent": true,
+      "status": "SCOPED_PASS",
+      "volume_absent": true
+    },
+    {
+      "attempt_id": "88370e52f2e7491f9d2c0a2a11e47c8b",
+      "container_absent": true,
+      "network_absent": true,
+      "status": "FAIL",
+      "volume_absent": true
+    },
+    {
+      "attempt_id": "0d97bf9aa9344c5083e1af651da0bb18",
+      "container_absent": true,
+      "network_absent": true,
+      "status": "FAIL",
+      "volume_absent": true
+    }
+  ],
   "retained_attempts": [
     {
       "attempt_id": "96994e49a57f407f9e0db1b17743a3d5",
@@ -281,7 +332,7 @@
   "scope": [
     "one synthetic Company reference in Twenty",
     "service-a encrypt/decrypt of the config_a key; service-b decrypt denied with native 403",
-    "one isolated decoy volume/container with a canary and no Vault/Twenty reachability or credentials",
+    "one hardened decoy read-only volume/container with a canary and no Vault mounts or environment credentials; network reachability NOT TESTED",
     "post-decoy owner/member reads, Vault decrypt and ordinary company workflow"
   ]
 }

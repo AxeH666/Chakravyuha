@@ -15,8 +15,9 @@ application, upstream image and product deployment are unchanged.
 | Decoy data/privilege profile | A separate internal network and read-only volume hold a synthetic canary. The decoy runs as UID 65534, read-only, with all capabilities dropped, no-new-privileges, a 64-PID limit and 128 MiB memory cap; it can read the canary and has no Vault mounts or environment credentials. | Qualified for the tested privilege/data profile. Network reachability is **NOT TESTED** because no reachable positive control was established. |
 | Continuity | After the decoy is retired, the owner and Member read the exact Twenty reference, the authorized Vault decrypt still returns the secret, and an ordinary Company workflow succeeds. | Qualified for the tested continuity paths. |
 
-The clean successor at source `ae57845` recorded 23 native operations with six
-explicit assertions, all passing, in 35.270 seconds. The failed preparation/decoy-hardening attempts, the dirty-source exploratory
+The clean successor at source `ae57845` recorded 23 native operations with six recorded assertions: four fully passed
+and two explicitly NOT TESTED (decoy network isolation and decoy business
+authority), in 35.270 seconds. The failed preparation/decoy-hardening attempts, the dirty-source exploratory
 successor and the prior clean cohort are retained separately and excluded from
 the clean cohort.
 

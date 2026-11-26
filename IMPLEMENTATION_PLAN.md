@@ -4128,8 +4128,9 @@ Package 3 matched p95 gate remains **FAIL**.
 
 ### Twenty Package 6 — protected asset and isolated decoy
 
-The clean successor at source `ae57845` recorded 23 native operations with four
-explicit assertions, all passing, in 35.270 seconds. One synthetic Company was
+The clean successor at source `ae57845` recorded 23 native operations with six
+recorded assertions: four fully passed and two NOT TESTED (decoy network
+isolation and decoy business authority), in 35.270 seconds. One synthetic Company was
 used only as an opaque reference; a synthetic secret was encrypted with Vault
 Transit key `config_a`. `service-a` decrypted the exact bytes, while
 `service-b` received a native `403` and no plaintext. An isolated internal network and read-only volume held a decoy canary; the

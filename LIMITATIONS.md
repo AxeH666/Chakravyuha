@@ -3187,8 +3187,9 @@ recovery remain later components.
 
 ## Twenty protected asset and decoy — 26 November 2026
 
-The clean fixture-only run at `ae57845` passed four/six explicit assertions
-across 23 native operations. One synthetic Twenty Company was used only as an
+The clean fixture-only run at `ae57845` recorded six assertions across 23 native
+operations: four fully passed; decoy network isolation and decoy business
+authority are NOT TESTED. One synthetic Twenty Company was used only as an
 opaque reference; a synthetic secret was encrypted with Vault Transit key
 `config_a`. `service-a` decrypted the exact bytes; `service-b` received a
 native `403` with no plaintext. An isolated internal network/read-only volume held a decoy canary; the decoy
