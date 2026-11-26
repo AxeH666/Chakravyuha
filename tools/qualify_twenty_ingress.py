@@ -177,7 +177,7 @@ def main():
         'tools/verify_twenty_ingress.py',
     )
     attempt.update(state=state.name, scope=enrollment['deployment'], ingress_source_sha256={
-        path: sha256((ROOT / path).read_bytes()).hexdigest() for path in paths,
+        path: sha256((ROOT / path).read_bytes()).hexdigest() for path in paths
     })
     lab, error, result = None, None, None
     try:
