@@ -3148,7 +3148,9 @@ runtime role retains broad DML and function-execute grants across the database,
 so it can still read or modify other workspaces; server and worker share the
 same identity, and security-definer functions were not individually audited for
 privilege escalation. Existing-workspace schema-changing metadata requires the
-owner/migration path; new workspace/schema bootstrap, a cross-version upgrade,
+owner/migration path; the owner-identity positive control for that metadata
+change was not exercised, only the runtime refusal. New workspace/schema
+bootstrap, a cross-version upgrade,
 server/worker role separation, PostgreSQL RLS, the row-level entitlement,
 transfer confidentiality, network boundaries, Vault, deception and recovery
 remain open. The product deployment is unchanged; the

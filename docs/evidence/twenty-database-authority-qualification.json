@@ -674,9 +674,18 @@
       "attempt_id": "620eebaf92aa4c23ba67129f773e82d5",
       "ledger_sha256": "5b978c2383183551ae3efef4907bfc470987be9402c7db116c0d8fd3b491df9c",
       "native_operations": 45,
-      "observation": "Previous clean cohort at 8d638a6 (45 operations, 23 assertions). It predates the native app-session, metadata and stop-migrate-start changes and is retained as superseded provenance, not the current clean cohort.",
+      "observation": "Superseded clean cohort at 8d638a6 (45 operations, 23 assertions). It predates the native app-session, metadata and stop-migrate-start changes and is retained as provenance, not the current clean cohort.",
       "source_dirty": false,
       "source_revision": "8d638a6b74b446eef8de8b54d7512e4b9bc49aff",
+      "status": "SCOPED_PASS"
+    },
+    {
+      "attempt_id": "556310bc07af4808b7d68e40f73e69c1",
+      "ledger_sha256": "55d9c8075ec5b680d5354b5880880a5cd8d1f520523f58e75c83e0f8faed4af1",
+      "native_operations": 68,
+      "observation": "Superseded clean cohort at 5fecbe7 (68 operations, 41 assertions). It predates the strict metadata-denial requirement and post-restart session observation; retained as provenance, not the current clean cohort.",
+      "source_dirty": false,
+      "source_revision": "5fecbe70c3c438239282b9cec1d3f105fddd8be8",
       "status": "SCOPED_PASS"
     },
     {

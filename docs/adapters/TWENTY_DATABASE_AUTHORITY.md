@@ -40,9 +40,9 @@ field creation was refused with `must be owner of table company`.
 Server and worker were then stopped, the stock owner migration path ran and
 exited zero, and the server and worker restarted as the runtime identity. Both
 worker jobs completed and all four retained Companies were read back after the
-restart. The dirty-source exploratory attempts and the superseded `8d638a6`
-clean cohort are retained separately and excluded from the current clean
-cohort.
+restart. The dirty-source exploratory attempts and both superseded clean cohorts
+(`8d638a6` and `5fecbe7`) are retained separately and excluded from the current
+clean cohort.
 [Redacted qualification and attempt index](../evidence/twenty-database-authority-qualification.json)
 
 The runtime role is shared by server and worker. A compromised runtime process
