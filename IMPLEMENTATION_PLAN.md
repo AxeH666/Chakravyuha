@@ -4033,3 +4033,30 @@ boundaries, Vault scope, deception and recovery retain their own sequential
 components. The Package 3 matched p95 gate remains **FAIL**.
 [Native proofs, retained attempts and reproduction](docs/adapters/TWENTY_DATA_TRANSFER.md) ·
 [Redacted qualification and attempt index](docs/evidence/twenty-data-transfer-qualification.json)
+
+### Twenty Package 4 — native workflow worker completion
+
+The clean successor at source `4d169b0` recorded 42 native operations with 32
+explicit assertions, all passing, on a fresh owner-only Twenty v2.63.0 copy.
+A native manual workflow with one `CREATE_RECORD` action created a synthetic
+Company. The owner's request was accepted, the run was enqueued, the worker
+started it and the run reached `COMPLETED`; the step succeeded and a separate
+owner query returned the exact Company with `createdBy.source` `MANUAL` and the
+workflow ID in its context. A non-admin Member without the native `WORKFLOWS`
+capability received `FORBIDDEN` for workflow creation, version read and start.
+
+The recovery case stopped the exact owned worker before a second run. The run
+was accepted and stayed `ENQUEUED` with no start, end or business effect for
+the worker-down interval. After the same worker container was started, the run
+reached `COMPLETED` and the exact Company was independently read back. HTTP
+acceptance, enqueue, job start, terminal status and business effect are separate
+observations. Seven diagnostic/exploratory attempts are retained and excluded
+from the clean cohort. Both disposable copies were retired with zero owned
+containers, networks or volumes remaining.
+
+Scheduled, database-event and webhook workflows, other actions and external
+destinations, retry policies, queue pressure, database runtime/migration
+authority, network boundaries, Vault, deception and recovery retain their own
+components. The Package 3 matched p95 gate remains **FAIL**.
+[Native workflow and worker reproduction](docs/adapters/TWENTY_WORKER.md) ·
+[Redacted qualification and attempt index](docs/evidence/twenty-worker-qualification.json)

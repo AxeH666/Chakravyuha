@@ -23,7 +23,22 @@ The HTTP mutation response is not treated as job completion. The evidence
 keeps separate observations for request acceptance, the native workflow-run
 record, enqueue/start/end timestamps, terminal status, step success and the
 independently queried business record. A timeout without a terminal state is a
-failed observation, not a success.
+failed observation, not a success. The native step object reported
+`valid: false` in the exploratory run even though the version activated and the
+run completed; the scoped claim rests on the ACTIVE version, terminal
+`COMPLETED` state, step `SUCCESS` and the persisted Company, not on that UI
+validation flag.
+
+The clean successor at source `4d169b0` recorded 42 native operations with 32
+explicit assertions, all passing, in 55.268 seconds. The authorized run
+observed `ENQUEUED`, `RUNNING` and `COMPLETED`; its enqueue-to-start interval
+was 11.367 seconds and start-to-end 3.393 seconds. The three restricted-Member
+operations each returned native `FORBIDDEN`. The recovery run stayed
+`ENQUEUED` for the 0.443-second worker-down interval, then reached
+`COMPLETED` 31.804 seconds after the worker restart with the exact Company
+present. The predecessor dirty-source and diagnostic attempts are retained
+separately and are not counted in the clean cohort.
+[Redacted qualification and attempt index](../evidence/twenty-worker-qualification.json)
 
 ## Reproduction
 
@@ -48,7 +63,9 @@ owner ledger. Public evidence excludes resource IDs and workflow payloads.
 After the checks, retire only this component's disposable project with exact
 owner, instance and Compose project labels. Verify the four containers, one
 network, both volumes and all network peers before `down --volumes`, then
-confirm zero remaining owned containers, networks and volumes.
+confirm zero remaining owned containers, networks and volumes. The exploratory
+and qualified copies were retired with PASS cleanup attempts and zero remaining
+owned objects. Keep the private ledgers and raw workflow/Company records.
 
 ## Remaining gates
 

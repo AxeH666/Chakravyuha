@@ -1,0 +1,483 @@
+{
+  "application_release": "v2.63.0",
+  "application_source_revision": "6a5ccbf30d98029b5bc01103a432db3be9cc4a5e",
+  "cleanup": {
+    "exploratory_copy": {
+      "attempt_id": "de335e55256945bf912cbae7268540bf",
+      "ledger_sha256": "eaf891f447b591ce707f07ee5ec108e65c6f151d6ea66bbd5891bdd5d4f6cb14",
+      "status": "PASS",
+      "verified_remaining_owned_objects": {
+        "container": 0,
+        "network": 0,
+        "volume": 0
+      }
+    },
+    "qualified_copy": {
+      "attempt_id": "adde5d2d6e12441d818a53d72012ccad",
+      "ledger_sha256": "644a249f5fafe3476c27b100b34c5cb67efdd10248051dbec8777b5320ba5cbe",
+      "status": "PASS",
+      "verified_remaining_owned_objects": {
+        "container": 0,
+        "network": 0,
+        "volume": 0
+      }
+    }
+  },
+  "environment": "WSL2 Ubuntu, Docker Desktop Linux containers, stock Twenty loopback origin",
+  "evidence_kind": "owner-local native observations and independent native state readback",
+  "fixture_enrollment": {
+    "attempt_id": "944dad97a93249269014afc7a74dc5c7",
+    "ledger_sha256": "68874edd24c994eeb31ae5309b9984655341d7c076a98ed7c1ecae94d05bb60d",
+    "principal_checks": 59,
+    "source_revision": "4d169b00b95fcfeaac339748389d3c3b58d73e31"
+  },
+  "fixture_start": {
+    "attempt_id": "8ea6e5c1ea4e48fa99405bddb4983db7",
+    "ledger_sha256": "2eeee44d04be559d287a2678c0a216c58ec8a83aac03f30a5626201277b0c8d7",
+    "source_revision": "4d169b00b95fcfeaac339748389d3c3b58d73e31",
+    "startup": {
+      "elapsed_ms": 104582.26851798827,
+      "exit_code": 0
+    }
+  },
+  "fresh_deployment_qualification": {
+    "assertions_failed": 0,
+    "assertions_passed": 32,
+    "attempt_id": "32d4b67b816e4ebda025452389119f3b",
+    "checks": [
+      {
+        "elapsed_ms": 72.430213,
+        "errors": [],
+        "http": 200,
+        "operation": "getLoginTokenFromCredentials"
+      },
+      {
+        "elapsed_ms": 27.808906,
+        "errors": [],
+        "http": 200,
+        "operation": "getAuthTokensFromLoginToken"
+      },
+      {
+        "elapsed_ms": 73.971747,
+        "errors": [],
+        "http": 200,
+        "operation": "getLoginTokenFromCredentials"
+      },
+      {
+        "elapsed_ms": 28.405613,
+        "errors": [],
+        "http": 200,
+        "operation": "getAuthTokensFromLoginToken"
+      },
+      {
+        "elapsed_ms": 64.162015,
+        "errors": [],
+        "http": 200,
+        "operation": "currentUser"
+      },
+      {
+        "check": true,
+        "elapsed_ms": 243.972777,
+        "errors": [],
+        "http": 200,
+        "operation": "createCoreWorkflow"
+      },
+      {
+        "check": true,
+        "elapsed_ms": 159.530325,
+        "errors": [],
+        "http": 200,
+        "operation": "coreWorkflowsWithCurrentVersions"
+      },
+      {
+        "check": true,
+        "elapsed_ms": 53.311326,
+        "errors": [],
+        "http": 200,
+        "operation": "createCoreWorkflowVersionStep"
+      },
+      {
+        "check": true,
+        "elapsed_ms": 10.169107,
+        "errors": [],
+        "http": 200,
+        "operation": "coreWorkflowsWithCurrentVersions"
+      },
+      {
+        "check": true,
+        "elapsed_ms": 41.253004,
+        "errors": [],
+        "http": 200,
+        "operation": "updateCoreWorkflowVersionStep"
+      },
+      {
+        "check": true,
+        "elapsed_ms": 56.912618,
+        "errors": [],
+        "http": 200,
+        "operation": "updateCoreWorkflowVersionTrigger"
+      },
+      {
+        "check": true,
+        "elapsed_ms": 9.596364,
+        "errors": [],
+        "http": 200,
+        "operation": "coreWorkflowsWithCurrentVersions"
+      },
+      {
+        "check": true,
+        "elapsed_ms": 98.278123,
+        "errors": [],
+        "http": 200,
+        "operation": "activateCoreWorkflowVersion"
+      },
+      {
+        "check": true,
+        "elapsed_ms": 10.461922,
+        "errors": [],
+        "http": 200,
+        "operation": "coreWorkflowsWithCurrentVersions"
+      },
+      {
+        "check": true,
+        "elapsed_ms": 34.116814,
+        "errors": [],
+        "http": 200,
+        "operation": "runCoreWorkflowVersion"
+      },
+      {
+        "check": true,
+        "operation": "workflow_run_terminal",
+        "polls": 56,
+        "statuses": [
+          "ENQUEUED",
+          "RUNNING",
+          "COMPLETED"
+        ]
+      },
+      {
+        "check": true,
+        "exact_records": 1,
+        "operation": "workflow_business_effect"
+      },
+      {
+        "check": true,
+        "elapsed_ms": 16.219608,
+        "errors": [],
+        "http": 200,
+        "operation": "companies"
+      },
+      {
+        "check": true,
+        "elapsed_ms": 53.341873,
+        "errors": [],
+        "http": 200,
+        "operation": "createCoreWorkflow"
+      },
+      {
+        "check": true,
+        "elapsed_ms": 7.939299,
+        "errors": [],
+        "http": 200,
+        "operation": "coreWorkflowsWithCurrentVersions"
+      },
+      {
+        "check": true,
+        "elapsed_ms": 31.012303,
+        "errors": [],
+        "http": 200,
+        "operation": "createCoreWorkflowVersionStep"
+      },
+      {
+        "check": true,
+        "elapsed_ms": 8.754318,
+        "errors": [],
+        "http": 200,
+        "operation": "coreWorkflowsWithCurrentVersions"
+      },
+      {
+        "check": true,
+        "elapsed_ms": 38.495625,
+        "errors": [],
+        "http": 200,
+        "operation": "updateCoreWorkflowVersionStep"
+      },
+      {
+        "check": true,
+        "elapsed_ms": 29.368037,
+        "errors": [],
+        "http": 200,
+        "operation": "updateCoreWorkflowVersionTrigger"
+      },
+      {
+        "check": true,
+        "elapsed_ms": 7.924194,
+        "errors": [],
+        "http": 200,
+        "operation": "coreWorkflowsWithCurrentVersions"
+      },
+      {
+        "check": true,
+        "elapsed_ms": 93.1697,
+        "errors": [],
+        "http": 200,
+        "operation": "activateCoreWorkflowVersion"
+      },
+      {
+        "check": true,
+        "elapsed_ms": 10.52376,
+        "errors": [],
+        "http": 200,
+        "operation": "coreWorkflowsWithCurrentVersions"
+      },
+      {
+        "elapsed_ms": 44.651091,
+        "errors": [],
+        "http": 200,
+        "operation": "createOneRole"
+      },
+      {
+        "elapsed_ms": 40.758587,
+        "errors": [],
+        "http": 200,
+        "operation": "updateWorkspaceMemberRole"
+      },
+      {
+        "elapsed_ms": 32.585922,
+        "errors": [],
+        "http": 200,
+        "operation": "currentUser"
+      },
+      {
+        "check": true,
+        "elapsed_ms": 6.274978,
+        "errors": [
+          "FORBIDDEN"
+        ],
+        "http": 200,
+        "operation": "createCoreWorkflow"
+      },
+      {
+        "check": true,
+        "elapsed_ms": 5.038028,
+        "errors": [
+          "FORBIDDEN"
+        ],
+        "http": 200,
+        "operation": "coreWorkflowsWithCurrentVersions"
+      },
+      {
+        "check": true,
+        "elapsed_ms": 4.777695,
+        "errors": [
+          "FORBIDDEN"
+        ],
+        "http": 200,
+        "operation": "runCoreWorkflowVersion"
+      },
+      {
+        "elapsed_ms": 50.891461,
+        "errors": [],
+        "http": 200,
+        "operation": "updateWorkspaceMemberRole"
+      },
+      {
+        "elapsed_ms": 26.786048,
+        "errors": [],
+        "http": 200,
+        "operation": "currentUser"
+      },
+      {
+        "check": true,
+        "elapsed_ms": 23.213357,
+        "errors": [],
+        "http": 200,
+        "operation": "runCoreWorkflowVersion"
+      },
+      {
+        "check": true,
+        "operation": "workflow_run_enqueued",
+        "polls": 1,
+        "statuses": [
+          "ENQUEUED"
+        ]
+      },
+      {
+        "check": true,
+        "elapsed_ms": 9.150998,
+        "errors": [],
+        "http": 200,
+        "operation": "companies"
+      },
+      {
+        "check": true,
+        "operation": "worker_down_enqueued",
+        "statuses": [
+          "ENQUEUED"
+        ]
+      },
+      {
+        "check": true,
+        "operation": "workflow_run_terminal",
+        "polls": 118,
+        "statuses": [
+          "ENQUEUED",
+          "RUNNING",
+          "COMPLETED"
+        ]
+      },
+      {
+        "check": true,
+        "exact_records": 1,
+        "operation": "workflow_business_effect_after_recovery"
+      },
+      {
+        "check": true,
+        "elapsed_ms": 9.056608,
+        "errors": [],
+        "http": 200,
+        "operation": "companies"
+      }
+    ],
+    "explicit_assertions": 32,
+    "ledger_sha256": "6c6e524f063048bf59807c3870f49e01f05f0aca8dc6b0c2af9dfe1e1e23403d",
+    "native_operations": 42,
+    "source_dirty": false,
+    "source_revision": "4d169b00b95fcfeaac339748389d3c3b58d73e31",
+    "source_sha256": {
+      "chakravyuh/adapters/docker.py": "469dcb6606f750e36be8891f97c4a689bba39206f7f7ee78762e20937477a934",
+      "chakravyuh/attempts.py": "3927d17aade0d97a57f291ce757f915ee75bdb900e753a93f1035c713117a40d",
+      "chakravyuh/evidence.py": "87d9166f9f6a7ceec55a3025c25a622760f870fe26f0d5e8f20fec28a23b3622",
+      "docs/evidence/adapter-d1-twenty-baseline.json": "1e4ee9e0d2cd01b014e1af80a4015200adf8bce71f616012608411032971230d",
+      "tools/application_profiles.py": "10c83672a26032f80548d9f0bf63face634be16fadf63b64811e25388949c3c9",
+      "tools/qualify_twenty_principals.py": "f70cf5b0ea9cd61fba61ad6f183866e8ef81e500a369731887cdf5a604be6b1b",
+      "tools/qualify_twenty_worker.py": "ea958bdc3224e202654aca7af0a07dea5c7d7a054c245b9f120db01c159ce648",
+      "tools/twenty_principal_lab.py": "7c3cb78d965911257005a388c41065bbc505ad5a81ff999886a1955caec3ea0c",
+      "uv.lock": "bffa05b7c2168606274f98f1a62ad9e22063ccc8a2c504c6adbc4c101a5e2bf9"
+    },
+    "status": "SCOPED_PASS",
+    "wall_seconds": 55.268
+  },
+  "open": [
+    "scheduled, database-event, webhook and other workflow actions are not tested",
+    "retry, continue-on-failure, external destinations and notification effects are not tested",
+    "queue depth, pressure limits and multi-run concurrency require Package 5",
+    "broader role and record-level coverage remains open; row-level entitlement is BLOCKED",
+    "database runtime versus migration authority requires its own component",
+    "network boundaries, Vault scope, deception and recovery require their packages",
+    "the Package 3 synchronous ingress matched p95 gate remains FAIL at 53.35%, 55.78% and 56.99%"
+  ],
+  "qualified_layer": "6 Rotating Gates",
+  "qualified_on_utc": "2026-11-26",
+  "retained_attempts": [
+    {
+      "attempt_id": "5b46274529a445c69abb1b3c57ba2edf",
+      "ledger_sha256": "8e9d24a5cd059032f8dcc8f7ff3c958aeda54e3918cc9442d6c136e9353a14db",
+      "native_operations": 0,
+      "observation": "Exploratory probe aborted before its first native call because the private attempt parent lacked the required owner-only mode. No workflow was created.",
+      "source_dirty": false,
+      "source_revision": "d09d5a5e6ebf284bdcf50404548ea2a30f03c95c",
+      "status": "started"
+    },
+    {
+      "attempt_id": "777805a5554340779428f02363a9ddee",
+      "ledger_sha256": "4ff5537a86cf7de9d3ba578f8aa773baf7b3c4c18819f6adce5d506385059b9d",
+      "native_operations": 4,
+      "observation": "Exploratory workflow probe issued core workflow operations against the metadata GraphQL route and received native validation errors. No workflow was created.",
+      "source_dirty": false,
+      "source_revision": "d09d5a5e6ebf284bdcf50404548ea2a30f03c95c",
+      "status": "started"
+    },
+    {
+      "attempt_id": "3956de92f63c48829c7b3762cf29aa93",
+      "ledger_sha256": "99d7415b429121a6d14a8fd53554f848953abda6ea199eed58e440bb5e0f7d00",
+      "native_operations": 7,
+      "observation": "First worker qualification attempt exposed list-shaped workflow-version responses in the harness. It was rejected before activation and the source was corrected; no pass is credited.",
+      "source_dirty": true,
+      "source_revision": "d09d5a5e6ebf284bdcf50404548ea2a30f03c95c",
+      "status": "FAIL"
+    },
+    {
+      "attempt_id": "b8d5a5207d084d14b844ba7ddd040372",
+      "ledger_sha256": "d6f95067399f1510bab5a74129b9e762e42d55c93fe9a255e3962e15d26cb5ba",
+      "native_operations": 142,
+      "observation": "Dirty-source exploratory successor at d09d5a5. It completed the workflow and worker-recovery path with 142 recorded operations; retained as provenance, not the clean cohort.",
+      "source_dirty": true,
+      "source_revision": "d09d5a5e6ebf284bdcf50404548ea2a30f03c95c",
+      "status": "SCOPED_PASS"
+    },
+    {
+      "attempt_id": "c60a9cc87f334db3a14d4ef4f1afe8f5",
+      "ledger_sha256": "4cd3feffd07521c13b889f959c6ec805a91185ab7e0d2883b1f3eae0a2c0abbf",
+      "native_operations": 42,
+      "observation": "Dirty-source exploratory run after polling summarization. It completed 42 operations; retained as provenance, not the clean cohort.",
+      "source_dirty": true,
+      "source_revision": "d09d5a5e6ebf284bdcf50404548ea2a30f03c95c",
+      "status": "SCOPED_PASS"
+    },
+    {
+      "attempt_id": "9c06541d211f4609a701764bc6b8a919",
+      "ledger_sha256": "33b43f0c486e7cb7621037ab767152d90672b73d3599d0e86e7808bd05b97ae1",
+      "native_operations": 4,
+      "observation": "Exploratory workflow API probe that established the active manual workflow, CREATE_RECORD job, terminal state and persisted Company.",
+      "source_dirty": false,
+      "source_revision": "d09d5a5e6ebf284bdcf50404548ea2a30f03c95c",
+      "status": "OBSERVED"
+    },
+    {
+      "attempt_id": "a813a7b9e6e9466f8d41f90bd052934d",
+      "ledger_sha256": "24318d95bd7fd2ea3bc0938988092ad0288c06618fd8765699b3fd088128aee0",
+      "native_operations": 2,
+      "observation": "Exploratory independent Company readback for the workflow-created record.",
+      "source_dirty": false,
+      "source_revision": "d09d5a5e6ebf284bdcf50404548ea2a30f03c95c",
+      "status": "OBSERVED"
+    }
+  ],
+  "schema": "twenty-worker-qualification-v1",
+  "scope": [
+    "one synthetic Company created by one native manual workflow CREATE_RECORD action",
+    "distinct owner and non-admin Member native sessions",
+    "native workflow create, version read, step/trigger update, activation and start",
+    "HTTP acceptance, native enqueue, job start and terminal COMPLETED separated",
+    "independent Company readback with workflow attribution",
+    "restricted Member create/read/run refusals",
+    "one exact owned worker outage and recovery with the queued job completing afterward"
+  ],
+  "worker_lifecycle": {
+    "authorized_run": {
+      "business_effect_verified": true,
+      "ended": true,
+      "exact_record_readback": true,
+      "execution_ms": 3393.0,
+      "http_accepted": true,
+      "job_started": true,
+      "native_run_enqueued": true,
+      "queue_ms": 11367.0,
+      "statuses": [
+        "ENQUEUED",
+        "RUNNING",
+        "COMPLETED"
+      ],
+      "terminal_status": "COMPLETED"
+    },
+    "restricted_principal": {
+      "create_workflow_denied": true,
+      "denied_operations": 3,
+      "native_codes": [
+        "FORBIDDEN"
+      ],
+      "read_workflow_denied": true,
+      "run_workflow_denied": true
+    },
+    "worker_recovery": {
+      "business_effect_after_recovery": true,
+      "enqueued_without_worker_effect": true,
+      "recovery_seconds": 31.804,
+      "same_native_worker_container": true,
+      "terminal_status": "COMPLETED",
+      "worker_down_seconds": 0.443,
+      "worker_stopped_before_run": true
+    }
+  }
+}

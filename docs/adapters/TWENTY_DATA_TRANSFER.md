@@ -11,13 +11,17 @@ record-level entitlement and matched ingress performance gates remain open.
 
 | Boundary | Native evidence | Coverage |
 | --- | --- | --- |
-| Attachment upload | A PUT without the upload capability is refused. The intended PUT succeeds, native completion returns the exact file ID and size, and the linked Company attachment carries the same file. Removing the Member’s upload grant refuses new upload setup. | Qualified for the selected upload path. |
+| Attachment upload | A tokenless PUT to the upload route is refused. The intended PUT succeeds, native completion returns the exact file ID and size, and the linked Company attachment carries the same file. Assigning a role without the upload capability refuses new upload setup. | Qualified for the selected upload path. |
 | Attachment download | The file route refuses a request without the signed link. An already issued link returns the exact bytes without a session, including after a Member role change. After the configured lifetime the link is refused. The owner obtains a fresh link and reads the same bytes. | Signed capability and expiry are qualified. A previously issued link remains usable until expiry on this profile. |
 | Attachment lookup by a restricted member | In a retained native assessment, Twenty returned the owned attachment record with a signed link to a Member assigned to a role with no CRM object grants. | **FAIL** for the intended attachment lookup boundary. The finding establishes that this role configuration cannot be relied on to make the selected attachment confidential. |
 | Stock CSV export | The native worker reaches 100% and the matching session downloads the exact Company row. A request without a session and a separately authenticated session for the same Member are refused. A successful download consumes the export. | Qualified for the selected requester, record, and one-time download. |
 | CSV role changes | An export issued before role narrowing is refused at download. A new Company-name export succeeds under the narrower role. Removal of the CSV grant refuses new export work. | Qualified for the measured change in requester authority. |
 | CSV field confidentiality | A retained comparison found the protected synthetic field unchanged in newly generated CSV output under the restricted role. Native app data reads qualified separately in the previous component. | **FAIL** for the intended export field boundary. CSV access and field confidentiality require separate treatment. |
 | CSV expiry | The same worker-generated link is refused after its native 60-second lifetime. A separate fresh export for the same owner returns the expected row. | Qualified for link expiry and a reachable positive control. |
+
+Both retained confidentiality observations predate the clean source at
+`70e098f`; the clean cohort does not re-exercise those two boundaries. They
+remain separate failed coverage items with their original attempts.
 
 This split matters for Layer 6. Signed file links and CSV downloads are
 different native capabilities. The former continues to authorize a holder

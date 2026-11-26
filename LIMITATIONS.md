@@ -3097,3 +3097,25 @@ deleted export persistence, worker completion or database authority. The
 20-second file lifetime is a fixture-only exercise of the supported setting;
 the release default remains one day. Replacement enforcement at either boundary
 requires owner approval. [Transfer reproduction and evidence](docs/adapters/TWENTY_DATA_TRANSFER.md)
+
+## Twenty workflow worker completion — 26 November 2026
+
+The clean scoped run at `4d169b0` passed 32/32 explicit assertions across 42
+native operations. It exercised one manual workflow with a `CREATE_RECORD`
+action: the owner's start request returned a native run ID, the run was
+`ENQUEUED`, the worker set a start time, and the run reached `COMPLETED` with
+the step `SUCCESS` and the exact Company persisted. A separate owner query
+read back that Company with `createdBy.source` `MANUAL` and the workflow ID in
+the context. A non-admin Member without the `WORKFLOWS` capability received
+native `FORBIDDEN` for create, version read and start.
+
+The recovery case stopped the exact owned worker, accepted a second run, and
+observed it remain `ENQUEUED` with no start, end or Company. After the same
+worker container was started, the queued job reached `COMPLETED` and the exact
+Company appeared. This distinguishes HTTP acceptance and queue admission from
+worker execution and the persisted effect. It does not qualify scheduled,
+database-event or webhook triggers, other actions, external destinations,
+retry/failure policies, queue pressure, multi-run fairness, row-level policy,
+database authority, network boundaries, Vault, deception or recovery. The
+Package 3 matched ingress p95 gate remains **FAIL**.
+[Worker reproduction and evidence](docs/adapters/TWENTY_WORKER.md)
