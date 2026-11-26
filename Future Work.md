@@ -3000,7 +3000,7 @@ review are required; none changes the current scoped result or a locked gate.
 [Worker scope and evidence](docs/adapters/TWENTY_WORKER.md)
 
 **Twenty database runtime versus migration authority — scoped PASS.** The clean
-fixture-only run at `5fecbe7` served server and worker with a non-superuser
+fixture-only run at `22b3cce` served server and worker with a non-superuser
 runtime role and migrations disabled. Native `pg_stat_activity` showed both
 application sessions, the owner password was absent, the positive control
 returned `twenty_runtime`, and runtime `CREATE TABLE`, `CREATE DATABASE` and
