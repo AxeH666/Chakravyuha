@@ -3184,3 +3184,23 @@ service name, not a separate direct-IP attempt. Row-level entitlement remains
 synchronous ingress p95 gate remains **FAIL**. Vault, deception, backup and
 recovery remain later components.
 [Network and pressure reproduction and evidence](docs/adapters/TWENTY_NETWORK_PRESSURE.md)
+
+## Twenty protected asset and decoy — 26 November 2026
+
+The clean fixture-only run at `277797f` passed four/four explicit assertions
+across 23 native operations. One synthetic Twenty Company was used only as an
+opaque reference; a synthetic secret was encrypted with Vault Transit key
+`config_a`. `service-a` decrypted the exact bytes; `service-b` received a
+native `403` with no plaintext. An isolated internal network/volume held a
+decoy canary that the decoy container could read, while Vault and the Twenty
+origin were unreachable and no Vault credentials were present. After decoy
+retirement, owner/Member reads, the authorized Vault decrypt and an ordinary
+Company workflow succeeded.
+
+Coherent DB/file backup and restore to an isolated copy, decoy session routing,
+reconnection, Vault rotation, independent off-host custody and standard Linux
+validation remain **NOT TESTED**. The Package 5 server external-egress residual
+remains **BLOCKED on owner approval**. Row-level entitlement remains
+**BLOCKED**, transfer confidentiality failures remain, and the Package 3
+synchronous ingress p95 gate remains **FAIL**.
+[Vault and decoy reproduction and evidence](docs/adapters/TWENTY_VAULT_DECOY.md)

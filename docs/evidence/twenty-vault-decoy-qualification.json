@@ -1,0 +1,239 @@
+{
+  "application_release": "v2.63.0",
+  "application_source_revision": "6a5ccbf30d98029b5bc01103a432db3be9cc4a5e",
+  "cleanup": {
+    "qualified_copy": {
+      "attempt_id": "a2adb027b8b64a58907c5513af6b72c2",
+      "ledger_sha256": "f3afe4a22fe64458676af171072fb87e7935c1c09420b1e5e03d80499fcbd071",
+      "source_revision": "277797fdcf4c3395f2af18cc9035bccda11c7ce9",
+      "status": "PASS",
+      "verified_owned_before_counts": {
+        "container": 4,
+        "network": 1,
+        "volume": 2
+      },
+      "verified_remaining_owned_objects": {
+        "container": 0,
+        "network": 0,
+        "volume": 0
+      }
+    }
+  },
+  "decoy": {
+    "business_authority": false,
+    "canary_present": true,
+    "no_vault_credentials": true,
+    "twenty_reachable": false,
+    "vault_reachable": false
+  },
+  "environment": "WSL2 Ubuntu, Docker Desktop Linux containers, stock Twenty loopback origin, independent Vault fixture",
+  "evidence_kind": "owner-local native observations and independent native state readback",
+  "fixture_enrollment": {
+    "attempt_id": "822915da2f194a95a0624a24fdadad3f",
+    "ledger_sha256": "178146b0c85cbfc246f14d1a87ad171f65fa025d6f62cbe0535d8184ed20b844",
+    "principal_checks": 59,
+    "source_revision": "4ae0637c5b79b61b3ed8e1f8d033e973edf09f93"
+  },
+  "fixture_start": {
+    "attempt_id": "b19c63c66d29474b94565c9a82c99a99",
+    "ledger_sha256": "0acce1cd2e7a0f04a8a948c136e2ce4e4757db6f86c87f4c8662e4d0f2ad0742",
+    "source_revision": "e54da5ff4daa5a89fc2c2a8f8c82e91aca4e616f",
+    "startup": {
+      "elapsed_ms": 146358.1432029896,
+      "exit_code": 0
+    }
+  },
+  "fresh_deployment_qualification": {
+    "assertions_failed": 0,
+    "assertions_passed": 4,
+    "attempt_id": "3aaf3529d5bd477492f386858e5b8d13",
+    "checks": [
+      {
+        "http": 200,
+        "operation": "getLoginTokenFromCredentials"
+      },
+      {
+        "http": 200,
+        "operation": "getAuthTokensFromLoginToken"
+      },
+      {
+        "http": 200,
+        "operation": "getLoginTokenFromCredentials"
+      },
+      {
+        "http": 200,
+        "operation": "getAuthTokensFromLoginToken"
+      },
+      {
+        "http": 201,
+        "operation": "POST"
+      },
+      {
+        "http": 200,
+        "operation": "GET"
+      },
+      {
+        "http": 200,
+        "operation": "PATCH"
+      },
+      {
+        "http": 200,
+        "operation": "GET"
+      },
+      {
+        "http": 201,
+        "operation": "POST"
+      },
+      {
+        "http": 200,
+        "operation": "GET"
+      },
+      {
+        "http": 200,
+        "operation": "PATCH"
+      },
+      {
+        "http": 200,
+        "operation": "GET"
+      },
+      {
+        "http": 200,
+        "operation": "GET"
+      },
+      {
+        "check": true,
+        "key": "config_a",
+        "operation": "vault_authorized_decrypt"
+      },
+      {
+        "check": true,
+        "denied": true,
+        "http": 403,
+        "operation": "vault_wrong_service_decrypt"
+      },
+      {
+        "canary": true,
+        "check": true,
+        "no_vault_credentials": true,
+        "operation": "decoy_separation",
+        "twenty_reachable": false,
+        "vault_reachable": false
+      },
+      {
+        "http": 200,
+        "operation": "GET"
+      },
+      {
+        "http": 200,
+        "operation": "GET"
+      },
+      {
+        "http": 201,
+        "operation": "POST"
+      },
+      {
+        "http": 200,
+        "operation": "GET"
+      },
+      {
+        "http": 200,
+        "operation": "PATCH"
+      },
+      {
+        "http": 200,
+        "operation": "GET"
+      },
+      {
+        "check": true,
+        "member_read": true,
+        "operation": "post_decoy_continuity",
+        "twenty_record": true,
+        "vault_decrypt": true
+      }
+    ],
+    "explicit_assertions": 4,
+    "ledger_sha256": "85a07c90558619e69da39474d07bd9467caa015a686ca21062405a6f1075cd1e",
+    "native_operations": 23,
+    "source_dirty": false,
+    "source_revision": "277797fdcf4c3395f2af18cc9035bccda11c7ce9",
+    "source_sha256": {
+      "chakravyuh/attempts.py": "3927d17aade0d97a57f291ce757f915ee75bdb900e753a93f1035c713117a40d",
+      "chakravyuh/evidence.py": "87d9166f9f6a7ceec55a3025c25a622760f870fe26f0d5e8f20fec28a23b3622",
+      "chakravyuh/evidence_lab.py": "417591e7ed0b906060668b422420320ada0e8b48778eb2fbb3a90cd420bdd5d4",
+      "chakravyuh/runtime.py": "a86cd49f1c80ae7dcf05faf6c2c1d2d5ebabda5b0ae5803341a9dba35cfd353f",
+      "chakravyuh/vault.py": "3625e19dea65d0feba8bca7db1c6d4192aced4873b487c88535ec578ab351a9b",
+      "chakravyuh/vault_lab.py": "85b2976a63f279fcd62f913bc3f2fe458045c43ee2b348e4ced2e050f31075a9",
+      "docs/evidence/adapter-d1-twenty-baseline.json": "1e4ee9e0d2cd01b014e1af80a4015200adf8bce71f616012608411032971230d",
+      "tests/test_twenty_vault_decoy.py": "2ed441589b5c03360bfdba32c0d0180892ab2555ade08f182f2148f3664f36bb",
+      "tools/application_profiles.py": "10c83672a26032f80548d9f0bf63face634be16fadf63b64811e25388949c3c9",
+      "tools/qualify_twenty_principals.py": "f70cf5b0ea9cd61fba61ad6f183866e8ef81e500a369731887cdf5a604be6b1b",
+      "tools/qualify_twenty_vault_decoy.py": "2f0e467ddf9cc091dae55f279b97501edf514c60da976a147a6455a5638428b8",
+      "tools/twenty_principal_lab.py": "7c3cb78d965911257005a388c41065bbc505ad5a81ff999886a1955caec3ea0c",
+      "uv.lock": "bffa05b7c2168606274f98f1a62ad9e22063ccc8a2c504c6adbc4c101a5e2bf9"
+    },
+    "status": "SCOPED_PASS",
+    "wall_seconds": 23.892
+  },
+  "open": [
+    "coherent DB/file backup and restore to an isolated copy is NOT TESTED",
+    "decoy session routing, reconnection and Vault rotation are NOT TESTED",
+    "independent off-host custody and standard Linux validation remain deferred",
+    "server external network egress remains BLOCKED on owner approval from Package 5",
+    "row-level entitlement remains BLOCKED and transfer confidentiality failures remain",
+    "Package 3 synchronous ingress p95 remains FAIL at 53.35%, 55.78% and 56.99%",
+    "Paperless application-security reuse remains a later package"
+  ],
+  "post_decoy_continuity": {
+    "member_read": true,
+    "twenty_record": true,
+    "vault_decrypt": true
+  },
+  "protected_asset": {
+    "authorized_decrypt": true,
+    "ciphertext_sha256": "9fb6759a0553eb1a96a1cf9d1b209a569b1d4bf36a419c558738c625bf61df2e",
+    "twenty_reference": "one synthetic Company used as an opaque reference",
+    "vault_key": "config_a",
+    "wrong_service_http": 403
+  },
+  "qualified_layer_components": [
+    "1 Poisoned Treasury: one synthetic Twenty reference bound to scoped Vault Transit",
+    "4 Trap Chamber: one isolated decoy store with a canary and no genuine control-plane access"
+  ],
+  "qualified_on_utc": "2026-11-26",
+  "retained_attempts": [
+    {
+      "attempt_id": "96994e49a57f407f9e0db1b17743a3d5",
+      "ledger_sha256": "73d3ba31b3464568e74a15e21e00767589269cf1a4af32ca16ea27cfb402a8e7",
+      "native_operations": 13,
+      "observation": "First Vault/decoy attempt aborted on a private ciphertext-file collision before any Vault encryption claim. Retained as a failed preparation attempt.",
+      "source_dirty": false,
+      "source_revision": "4ae0637c5b79b61b3ed8e1f8d033e973edf09f93",
+      "status": "FAIL"
+    },
+    {
+      "attempt_id": "9c47ed08aedd4ab1917ba5305cdd763c",
+      "ledger_sha256": "32b62c0c3b118fb3a7bfc25efd365a6b746f2ba7c16e172f7f03810fe0290508",
+      "native_operations": 16,
+      "observation": "Second Vault/decoy attempt exercised the Vault and decoy paths but aborted in decoy retirement because the local instance identifier was not returned. Retained as a failed cleanup-path attempt.",
+      "source_dirty": true,
+      "source_revision": "4ae0637c5b79b61b3ed8e1f8d033e973edf09f93",
+      "status": "FAIL"
+    },
+    {
+      "attempt_id": "b8fc42c98eb542298597c888edfc55b6",
+      "ledger_sha256": "ea895d64fd96d4c60eb7a1e4ab780c6f7f8aa278f928836809821e800f74051e",
+      "native_operations": 23,
+      "observation": "Dirty-source exploratory successor. It completed the authorized decrypt, wrong-service denial, decoy separation and post-decoy continuity; not the clean cohort.",
+      "source_dirty": true,
+      "source_revision": "4ae0637c5b79b61b3ed8e1f8d033e973edf09f93",
+      "status": "SCOPED_PASS"
+    }
+  ],
+  "schema": "twenty-vault-decoy-qualification-v1",
+  "scope": [
+    "one synthetic Company reference in Twenty",
+    "service-a encrypt/decrypt of the config_a key; service-b decrypt denied with native 403",
+    "one isolated decoy volume/container with a canary and no Vault/Twenty reachability or credentials",
+    "post-decoy owner/member reads, Vault decrypt and ordinary company workflow"
+  ]
+}

@@ -4125,3 +4125,30 @@ measured. Vault, deception, backup and recovery remain later components. The
 Package 3 matched p95 gate remains **FAIL**.
 [Native network and pressure reproduction](docs/adapters/TWENTY_NETWORK_PRESSURE.md) ·
 [Redacted qualification and attempt index](docs/evidence/twenty-network-pressure-qualification.json)
+
+### Twenty Package 6 — protected asset and isolated decoy
+
+The clean successor at source `277797f` recorded 23 native operations with four
+explicit assertions, all passing, in 23.892 seconds. One synthetic Company was
+used only as an opaque reference; a synthetic secret was encrypted with Vault
+Transit key `config_a`. `service-a` decrypted the exact bytes, while
+`service-b` received a native `403` and no plaintext. An isolated internal
+network and volume held a decoy canary; the decoy container could read the
+canary but could not reach Vault or the Twenty origin and had no Vault
+credentials.
+
+After the decoy was retired, the owner and Member read the exact Twenty
+reference, the authorized Vault decrypt still returned the secret, and an
+ordinary Company workflow succeeded. Two failed preparation attempts and a
+dirty-source exploratory successor are retained separately. The Twenty project
+was retired with four containers, one network, two volumes and zero remaining
+owned objects; the qualifier retires the decoy and Vault fixture in its
+`finally` path.
+
+Coherent DB/file backup and restore, decoy session routing, reconnection, Vault
+rotation, independent off-host custody and standard Linux validation remain
+open. The Package 5 server external-egress residual remains **BLOCKED on owner
+approval**. Row-level entitlement is **BLOCKED**, transfer confidentiality
+failures remain, and the Package 3 matched p95 gate remains **FAIL**.
+[Vault and decoy reproduction](docs/adapters/TWENTY_VAULT_DECOY.md) ·
+[Redacted qualification and attempt index](docs/evidence/twenty-vault-decoy-qualification.json)
