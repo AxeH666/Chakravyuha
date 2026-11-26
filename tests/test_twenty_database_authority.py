@@ -13,14 +13,30 @@ class RuntimeIdentityTests(unittest.TestCase):
 
     def test_role_attributes_require_login_without_administrative_flags(self):
         with patch.object(authority, 'sql', return_value=Mock(
-                returncode=0, stdout='t|f|f|f|f\n')):
+                returncode=0, stdout='t|f|f|f|f|f\n')):
             self.assertEqual(authority.role_attributes('db'), {
                 'login': True, 'superuser': False, 'create_role': False,
-                'create_database': False, 'bypass_rls': False})
+                'create_database': False, 'replication': False, 'bypass_rls': False})
         with patch.object(authority, 'sql', return_value=Mock(
                 returncode=0, stdout='t|f|f\n')):
             with self.assertRaises(NativeRefusal):
                 authority.role_attributes('db')
+
+    def test_owner_password_must_not_appear_in_runtime_environment(self):
+        self.assertTrue(authority.credential_absent(
+            {'PG_DATABASE_URL': 'postgres://twenty_runtime:runtime@db:5432/default'}, 'owner'))
+        self.assertFalse(authority.credential_absent(
+            {'PG_DATABASE_URL': 'postgres://twenty_runtime:owner@db:5432/default'}, 'owner'))
+
+    def test_application_sessions_are_bound_to_container_addresses(self):
+        output = ('twenty_runtime|twenty-server|172.18.0.2|active\n'
+                  'twenty_runtime|qualifier_probe|172.18.0.2|active\n'
+                  'twenty_runtime|twenty-worker|172.18.0.3|idle\n')
+        with patch.object(authority, 'sql', return_value=Mock(
+                returncode=0, stdout=output)):
+            sessions = authority.app_sessions('db', {
+                'server': {'172.18.0.2'}, 'worker': {'172.18.0.3'}})
+        self.assertEqual(sessions, {'server': True, 'worker': True, 'sessions': 2})
 
     def test_environment_extracts_the_runtime_user(self):
         values = ['A=1', 'PG_DATABASE_URL=postgres://twenty_runtime:p@db:5432/default']
@@ -39,6 +55,31 @@ class DenialTests(unittest.TestCase):
                        Mock(returncode=0, stdout='', stderr='')):
             with patch.object(authority, 'psql_runtime', return_value=result):
                 self.assertFalse(authority.deny_probe('server', 'p', 'CREATE TABLE x()')['permission_denied'])
+
+
+class MetadataTests(unittest.TestCase):
+    def test_metadata_change_distinguishes_allowed_denied_and_inconclusive(self):
+        lab = Mock()
+        lab.request.return_value = 200, {'data': {'createOneField': {'id': 'field'}}}, b'', 1
+        self.assertEqual(authority.metadata_change(lab, 'owner', 'object'), 'allowed')
+        lab.request.return_value = 200, {'errors': [{
+            'message': 'permission denied for schema workspace',
+            'extensions': {'code': 'INTERNAL_SERVER_ERROR'}}],
+            'data': {'createOneField': None}}, b'', 1
+        self.assertEqual(authority.metadata_change(lab, 'owner', 'object'), 'denied')
+        lab.request.return_value = 200, {'errors': [{
+            'message': "Migration action 'create' for 'fieldMetadata' failed",
+            'extensions': {'code': 'APPLICATION_INSTALLATION_FAILED',
+                           'errors': {'workspaceSchema': {
+                               'message': 'must be owner of table company',
+                               'code': '42501'}}}}],
+            'data': None}, b'', 1
+        self.assertEqual(authority.metadata_change(lab, 'owner', 'object'), 'denied')
+        lab.request.return_value = 200, {'errors': [{
+            'message': 'Unknown argument', 'extensions': {'code': 'GRAPHQL_VALIDATION_FAILED'}}],
+            'data': {'createOneField': None}}, b'', 1
+        with self.assertRaises(NativeRefusal):
+            authority.metadata_change(lab, 'owner', 'object')
 
 
 class ReadbackTests(unittest.TestCase):
