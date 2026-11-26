@@ -14,6 +14,14 @@ Native qualification took 46.976 seconds including three browser sessions and
 normal profile setup. The recorded operation timings describe this run. A matched
 performance cohort has its own Package 3 gate.
 
+Independent review identified two false-pass paths in the harness. The revised
+runner requires both Member browser phases and a reachable REST response with
+the permitted record and restricted value omitted. Two focused tests exercise
+the incomplete-evidence cases. The native repeat at clean source
+`b06a748746def3a4c76f3ce16a53ccc92ad5bc4b` completed 45 operations in 27.732
+seconds on the same qualified deployment after onboarding. Both Member browser
+phases passed again, and the record-level gate remained blocked.
+
 ## Native coverage
 
 | Boundary | Allowed observation | Restricted observation |

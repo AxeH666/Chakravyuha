@@ -33,54 +33,61 @@
       "exit_code": 0
     }
   },
-  "native_qualification": {
+  "fresh_deployment_qualification": {
     "attempt_id": "1e60101230564bffa7e6fef3ef31e1b2",
+    "ledger_sha256": "9ef76fe873f9062dd6a89699a70c4a8c58420293a6343a9a2c2f8a995ea24ef0",
+    "native_operations": 47,
+    "published_full_projection_revision": "a9cfe3cb96b7f8b82706a3527d674045b411984b",
+    "source_revision": "4ee97af7098dc0f3c02b827987f397505db59d7d"
+  },
+  "native_qualification": {
+    "attempt_id": "803fe6465fe24de8bb621a7b77bf5693",
     "checks": [
       {
-        "elapsed_ms": 78.063799,
+        "elapsed_ms": 98.994785,
         "errors": [],
         "http": 200,
         "operation": "getLoginTokenFromCredentials"
       },
       {
-        "elapsed_ms": 29.612033,
+        "elapsed_ms": 76.946819,
         "errors": [],
         "http": 200,
         "operation": "getAuthTokensFromLoginToken"
       },
       {
-        "elapsed_ms": 71.58375,
+        "elapsed_ms": 86.850863,
         "errors": [],
         "http": 200,
         "operation": "getLoginTokenFromCredentials"
       },
       {
-        "elapsed_ms": 25.337231,
+        "elapsed_ms": 47.598218,
         "errors": [],
         "http": 200,
         "operation": "getAuthTokensFromLoginToken"
       },
       {
-        "elapsed_ms": 32.964468,
+        "elapsed_ms": 141.542928,
         "errors": [],
         "http": 200,
         "operation": "currentUser"
       },
       {
-        "elapsed_ms": 8.563575,
+        "elapsed_ms": 11.579079,
         "errors": [],
         "http": 200,
         "operation": "currentWorkspace"
       },
       {
-        "elapsed_ms": 545.287301,
+        "elapsed_ms": 97.966822,
         "errors": [],
         "http": 200,
         "operation": "objects"
       },
       {
         "check": true,
-        "elapsed_ms": 35.923137,
+        "elapsed_ms": 30.938822,
         "http": 201,
         "method": "POST",
         "operation": "seed_company",
@@ -89,7 +96,7 @@
       },
       {
         "check": true,
-        "elapsed_ms": 25.791196,
+        "elapsed_ms": 26.124603,
         "http": 201,
         "method": "POST",
         "operation": "seed_person",
@@ -97,26 +104,26 @@
         "surface": "REST"
       },
       {
-        "elapsed_ms": 55.272914,
+        "elapsed_ms": 75.558135,
         "errors": [],
         "http": 200,
         "operation": "createOneRole"
       },
       {
-        "elapsed_ms": 85.778263,
+        "elapsed_ms": 249.22428,
         "errors": [],
         "http": 200,
         "operation": "upsertObjectPermissions"
       },
       {
-        "elapsed_ms": 385.212912,
+        "elapsed_ms": 850.318875,
         "errors": [],
         "http": 200,
         "operation": "upsertFieldPermissions"
       },
       {
         "checked": true,
-        "elapsed_ms": 12.364147,
+        "elapsed_ms": 8.577542,
         "http": 200,
         "native_reason": "Row level permission predicate feature is disabled",
         "operation": "row_entitlement",
@@ -124,7 +131,7 @@
       },
       {
         "check": true,
-        "elapsed_ms": 15.93502,
+        "elapsed_ms": 14.930232,
         "error_count": 0,
         "exact_record": true,
         "field_visible": true,
@@ -134,25 +141,13 @@
       },
       {
         "check": true,
-        "elapsed_ms": 22.657346,
+        "elapsed_ms": 14.425518,
         "error_count": 0,
         "exact_record": true,
         "field_visible": true,
         "http": 200,
         "operation": "member_before",
         "surface": "GraphQL"
-      },
-      {
-        "elapsed_ms": 50.783317,
-        "errors": [],
-        "http": 200,
-        "operation": "currentUser"
-      },
-      {
-        "check": true,
-        "http": 200,
-        "operation": "owner_browser_invite_skip",
-        "surface": "Browser"
       },
       {
         "check": true,
@@ -167,7 +162,7 @@
       },
       {
         "check": true,
-        "elapsed_ms": 15.24263,
+        "elapsed_ms": 13.150838,
         "http": 200,
         "method": "GET",
         "operation": "browser_create_readback",
@@ -183,20 +178,20 @@
         "surface": "Browser"
       },
       {
-        "elapsed_ms": 60.390613,
+        "elapsed_ms": 59.89967,
         "errors": [],
         "http": 200,
         "operation": "updateWorkspaceMemberRole"
       },
       {
-        "elapsed_ms": 23.648694,
+        "elapsed_ms": 30.288465,
         "errors": [],
         "http": 200,
         "operation": "currentUser"
       },
       {
         "check": true,
-        "elapsed_ms": 17.936375,
+        "elapsed_ms": 16.633065,
         "error_count": 0,
         "exact_record": true,
         "field_visible": false,
@@ -206,7 +201,7 @@
       },
       {
         "check": true,
-        "elapsed_ms": 8.398617,
+        "elapsed_ms": 10.984517,
         "error_count": 1,
         "exact_record": false,
         "field_visible": false,
@@ -216,7 +211,7 @@
       },
       {
         "check": true,
-        "elapsed_ms": 8.168627,
+        "elapsed_ms": 12.571299,
         "error_count": 0,
         "exact_record": true,
         "field_visible": false,
@@ -234,7 +229,7 @@
       },
       {
         "check": true,
-        "elapsed_ms": 13.862846,
+        "elapsed_ms": 16.714217,
         "http": 200,
         "method": "GET",
         "operation": "person_owner_read",
@@ -243,7 +238,7 @@
       },
       {
         "check": true,
-        "elapsed_ms": 8.671878,
+        "elapsed_ms": 9.491445,
         "http": 403,
         "method": "GET",
         "operation": "person_read_denied",
@@ -251,13 +246,13 @@
         "surface": "REST"
       },
       {
-        "elapsed_ms": 7.091116,
+        "elapsed_ms": 7.124279,
         "errors": [],
         "http": 200,
         "operation": "getRoles"
       },
       {
-        "elapsed_ms": 5.776776,
+        "elapsed_ms": 5.111544,
         "errors": [
           "FORBIDDEN"
         ],
@@ -266,7 +261,7 @@
       },
       {
         "check": true,
-        "elapsed_ms": 11.661471,
+        "elapsed_ms": 12.859855,
         "http": 403,
         "method": "PATCH",
         "operation": "hidden_field_write_denied",
@@ -275,7 +270,7 @@
       },
       {
         "check": true,
-        "elapsed_ms": 8.469344,
+        "elapsed_ms": 8.552737,
         "error_count": 1,
         "http": 200,
         "operation": "hidden_field_write_denied",
@@ -284,7 +279,7 @@
       },
       {
         "check": true,
-        "elapsed_ms": 10.495906,
+        "elapsed_ms": 10.583808,
         "error_count": 0,
         "exact_record": true,
         "field_visible": true,
@@ -294,7 +289,7 @@
       },
       {
         "check": true,
-        "elapsed_ms": 21.454803,
+        "elapsed_ms": 19.852316,
         "http": 200,
         "method": "PATCH",
         "operation": "permitted_field_write",
@@ -303,7 +298,7 @@
       },
       {
         "check": true,
-        "elapsed_ms": 13.809637,
+        "elapsed_ms": 10.709703,
         "error_count": 0,
         "exact_record": true,
         "field_visible": true,
@@ -313,7 +308,7 @@
       },
       {
         "check": true,
-        "elapsed_ms": 14.589217,
+        "elapsed_ms": 14.824669,
         "error_count": 0,
         "http": 200,
         "operation": "permitted_field_write",
@@ -322,7 +317,7 @@
       },
       {
         "check": true,
-        "elapsed_ms": 11.162437,
+        "elapsed_ms": 11.093362,
         "error_count": 0,
         "exact_record": true,
         "field_visible": true,
@@ -331,14 +326,14 @@
         "surface": "REST"
       },
       {
-        "elapsed_ms": 40.670159,
+        "elapsed_ms": 43.720369,
         "errors": [],
         "http": 200,
         "operation": "upsertObjectPermissions"
       },
       {
         "check": true,
-        "elapsed_ms": 11.446711,
+        "elapsed_ms": 12.645708,
         "http": 403,
         "method": "PATCH",
         "operation": "company_write_denied",
@@ -347,7 +342,7 @@
       },
       {
         "check": true,
-        "elapsed_ms": 7.252228,
+        "elapsed_ms": 7.654125,
         "error_count": 1,
         "http": 200,
         "operation": "company_write_denied",
@@ -356,7 +351,7 @@
       },
       {
         "check": true,
-        "elapsed_ms": 10.321552,
+        "elapsed_ms": 11.617802,
         "error_count": 0,
         "exact_record": true,
         "field_visible": true,
@@ -365,20 +360,20 @@
         "surface": "REST"
       },
       {
-        "elapsed_ms": 49.898079,
+        "elapsed_ms": 59.776439,
         "errors": [],
         "http": 200,
         "operation": "updateWorkspaceMemberRole"
       },
       {
-        "elapsed_ms": 22.297234,
+        "elapsed_ms": 26.067632,
         "errors": [],
         "http": 200,
         "operation": "currentUser"
       },
       {
         "check": true,
-        "elapsed_ms": 12.028979,
+        "elapsed_ms": 13.346827,
         "error_count": 0,
         "exact_record": true,
         "field_visible": true,
@@ -388,7 +383,7 @@
       },
       {
         "check": true,
-        "elapsed_ms": 7.579726,
+        "elapsed_ms": 8.817038,
         "error_count": 0,
         "exact_record": true,
         "field_visible": true,
@@ -397,29 +392,30 @@
         "surface": "GraphQL"
       },
       {
-        "elapsed_ms": 6.036034,
+        "elapsed_ms": 6.694075,
         "errors": [],
         "http": 200,
         "operation": "currentWorkspace"
       }
     ],
-    "ledger_sha256": "9ef76fe873f9062dd6a89699a70c4a8c58420293a6343a9a2c2f8a995ea24ef0",
+    "ledger_sha256": "c7c1cd7bd93235777bb871f7d1969b0cc37de22e5322ce35aefc8c1f7ad1991a",
     "member_browser": {
       "baseline": "PASS",
       "restricted": "PASS"
     },
-    "native_operations": 47,
+    "native_operations": 45,
     "row_level_permissions": "BLOCKED",
     "source_dirty": false,
-    "source_revision": "4ee97af7098dc0f3c02b827987f397505db59d7d",
+    "source_revision": "b06a748746def3a4c76f3ce16a53ccc92ad5bc4b",
     "source_sha256": {
       "tools/application_profiles.py": "10c83672a26032f80548d9f0bf63face634be16fadf63b64811e25388949c3c9",
-      "tools/qualify_twenty_business_permissions.py": "d8c7066deb0febe272b5e8dead38138b4552b4019a9832c5743996411a92b3cd",
+      "tools/qualify_twenty_business_permissions.py": "10239c0d5c7f06a231d94ef25ed2a329d5df9de959915e5b9d19bd7db7a780eb",
       "tools/qualify_twenty_principals.py": "f70cf5b0ea9cd61fba61ad6f183866e8ef81e500a369731887cdf5a604be6b1b",
       "tools/twenty_principal_lab.py": "f5d5eb481ac851fb19ef9402055e99639b372080015a8b02f66acb330a2b9b1a",
       "uv.lock": "bffa05b7c2168606274f98f1a62ad9e22063ccc8a2c504c6adbc4c101a5e2bf9"
     },
-    "status": "SCOPED_PASS"
+    "status": "SCOPED_PASS",
+    "wall_seconds": 27.732
   },
   "open": [
     "native row filtering and row writes require the supported Twenty entitlement",
