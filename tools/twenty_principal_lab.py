@@ -27,7 +27,7 @@ def run(*args, timeout=20):
     return result.stdout.decode().strip()
 
 
-def create_fixture(directory, upstream, port, attempt):
+def create_fixture(directory, upstream, port, attempt, *, file_token_lifetime_seconds=None):
     """Create a fresh project from the stock release verified by D1."""
     deployment = json.loads(BASELINE.read_bytes())['deployment']
     recipe = upstream.read_bytes()
@@ -35,6 +35,8 @@ def create_fixture(directory, upstream, port, attempt):
         raise ValueError('upstream recipe differs from the D1 release')
     if not 1024 <= port <= 65535:
         raise ValueError('unprivileged loopback port required')
+    if file_token_lifetime_seconds is not None and not 5 <= file_token_lifetime_seconds <= 120:
+        raise ValueError('file-token expiry exercise requires 5 to 120 seconds')
 
     instance = uuid.uuid4().hex
     project = f'twenty-principals-{instance[:12]}'
@@ -44,7 +46,10 @@ def create_fixture(directory, upstream, port, attempt):
                  *override['volumes'].values()):
         item['labels'] = labels
     for service in ('server', 'worker'):
-        override['services'][service]['environment']['SERVER_URL'] = f'http://127.0.0.1:{port}'
+        settings = override['services'][service]['environment']
+        settings['SERVER_URL'] = f'http://127.0.0.1:{port}'
+        if file_token_lifetime_seconds is not None:
+            settings['FILE_TOKEN_EXPIRES_IN'] = f'{file_token_lifetime_seconds}s'
     directory.mkdir(mode=0o700)
     write(directory / 'compose.yml', recipe)
     write(directory / 'override.json', override)
@@ -74,6 +79,8 @@ def create_fixture(directory, upstream, port, attempt):
         'release': deployment['release'],
         'upstream_commit': deployment['upstream_commit'],
     }
+    if file_token_lifetime_seconds is not None:
+        fixture['file_token_lifetime_seconds'] = file_token_lifetime_seconds
     write(directory / 'deployment.json', fixture)
     attempt.update(fixture=fixture)
     command = compose(directory, fixture)
@@ -140,6 +147,12 @@ def inventory(fixture):
         if (not info['State']['Running'] or binding['image_reference'] != images[service]['image']
                 or binding['privileged'] or binding['restart']['Name'] != 'no'):
             raise RuntimeError('owned service differs from its pinned configuration')
+        lifetime = fixture.get('file_token_lifetime_seconds')
+        if lifetime is not None and service in ('server', 'worker'):
+            current = [value for value in info['Config']['Env']
+                       if value.startswith('FILE_TOKEN_EXPIRES_IN=')]
+            if current != [f'FILE_TOKEN_EXPIRES_IN={lifetime}s']:
+                raise RuntimeError('owned app file expiry differs from the test profile')
         identities.append({'id': info['Id'], 'image': info['Image'], 'service': service,
                            'started_at': info['State']['StartedAt']})
         if service == 'server':
@@ -169,10 +182,13 @@ def main():
     parser.add_argument('directory', type=Path)
     parser.add_argument('--upstream', type=Path, required=True)
     parser.add_argument('--port', type=int, required=True)
+    parser.add_argument('--file-token-lifetime-seconds', type=int,
+                        help='enable a short stock file-link lifetime on this disposable copy')
     args = parser.parse_args()
     attempt = attempt_for('create_fixture', ROOT / '.local' / 'twenty-principals' / 'attempts')
     try:
-        create_fixture(args.directory.absolute(), args.upstream, args.port, attempt)
+        create_fixture(args.directory.absolute(), args.upstream, args.port, attempt,
+                       file_token_lifetime_seconds=args.file_token_lifetime_seconds)
         attempt.finish('PASS')
     except Exception as error:
         attempt.finish('FAIL', error_type=type(error).__name__)
