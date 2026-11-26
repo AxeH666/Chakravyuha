@@ -12,13 +12,13 @@ application, upstream image and product deployment are unchanged.
 | Protected asset | A synthetic Company is used only as an opaque reference. The secret is encrypted with Vault Transit key `config_a`; the ciphertext stays in private owner storage. | Qualified for one synthetic reference and one key. |
 | Authorized use | `service-a` authenticates with its Vault certificate, encrypts, and decrypts to the exact original bytes. | Qualified for the selected service/key. |
 | Wrong service | `service-b` authenticates but its decrypt request for `config_a` receives a native `403` permission denial with no plaintext. | Qualified for the tested cross-service boundary. |
-| Decoy isolation | A separate internal Docker network and volume hold a synthetic canary. The decoy container can read the canary but cannot reach Vault or the Twenty origin and has no Vault credentials. | Qualified for the tested decoy zone. |
+| Decoy data/privilege profile | A separate internal network and read-only volume hold a synthetic canary. The decoy runs as UID 65534, read-only, with all capabilities dropped, no-new-privileges, a 64-PID limit and 128 MiB memory cap; it can read the canary and has no Vault mounts or environment credentials. | Qualified for the tested privilege/data profile. Network reachability is **NOT TESTED** because no reachable positive control was established. |
 | Continuity | After the decoy is retired, the owner and Member read the exact Twenty reference, the authorized Vault decrypt still returns the secret, and an ordinary Company workflow succeeds. | Qualified for the tested continuity paths. |
 
-The clean successor at source `277797f` recorded 23 native operations with four
-explicit assertions, all passing, in 23.892 seconds. The two failed preparation
-attempts and the dirty-source exploratory successor are retained separately and
-excluded from the clean cohort.
+The clean successor at source `ae57845` recorded 23 native operations with six
+explicit assertions, all passing, in 35.270 seconds. The failed preparation/decoy-hardening attempts, the dirty-source exploratory
+successor and the prior clean cohort are retained separately and excluded from
+the clean cohort.
 
 ## Reproduction
 
@@ -40,8 +40,8 @@ excludes plaintext, tokens, resource IDs and the Vault project name.
 
 After the checks, retire the Twenty project with exact owner, instance and
 Compose labels; confirm four containers, one network, two volumes and zero
-remaining owned objects. The qualifier retires the decoy and Vault fixture in
-its `finally` path.
+remaining owned objects. The qualifier verifies decoy container/network/volume absence and Vault
+container/network absence in its cleanup path.
 
 ## Remaining gates
 

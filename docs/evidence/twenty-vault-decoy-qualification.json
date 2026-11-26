@@ -3,9 +3,9 @@
   "application_source_revision": "6a5ccbf30d98029b5bc01103a432db3be9cc4a5e",
   "cleanup": {
     "qualified_copy": {
-      "attempt_id": "a2adb027b8b64a58907c5513af6b72c2",
-      "ledger_sha256": "f3afe4a22fe64458676af171072fb87e7935c1c09420b1e5e03d80499fcbd071",
-      "source_revision": "277797fdcf4c3395f2af18cc9035bccda11c7ce9",
+      "attempt_id": "60939a08575e49c490c0933c4f09e32a",
+      "ledger_sha256": "5162810601fd217c3e08ae07aac94890daf091c3da4e731cbed9d657a8cffc1c",
+      "source_revision": "ae578451ef83539c6879f28a99477d3e189b0fc0",
       "status": "PASS",
       "verified_owned_before_counts": {
         "container": 4,
@@ -20,33 +20,33 @@
     }
   },
   "decoy": {
-    "business_authority": false,
+    "business_authority": "NOT TESTED: no business credential was presented",
     "canary_present": true,
-    "no_vault_credentials": true,
-    "twenty_reachable": false,
-    "vault_reachable": false
+    "network_isolation": "NOT TESTED: no reachable positive control",
+    "privilege_and_data_isolation": true,
+    "vault_credentials_absent": true
   },
   "environment": "WSL2 Ubuntu, Docker Desktop Linux containers, stock Twenty loopback origin, independent Vault fixture",
   "evidence_kind": "owner-local native observations and independent native state readback",
   "fixture_enrollment": {
-    "attempt_id": "822915da2f194a95a0624a24fdadad3f",
-    "ledger_sha256": "178146b0c85cbfc246f14d1a87ad171f65fa025d6f62cbe0535d8184ed20b844",
+    "attempt_id": "8fe45a3c1b9f4cb58ca16e962f4bc93a",
+    "ledger_sha256": "ebb687505fd8f249c088a1bd76fdba095d3cba2a2917a656e44e0e0cd94c51fb",
     "principal_checks": 59,
-    "source_revision": "4ae0637c5b79b61b3ed8e1f8d033e973edf09f93"
+    "source_revision": "2bd7ee79493116bfbea3ac72f1359a552197d86d"
   },
   "fixture_start": {
-    "attempt_id": "b19c63c66d29474b94565c9a82c99a99",
-    "ledger_sha256": "0acce1cd2e7a0f04a8a948c136e2ce4e4757db6f86c87f4c8662e4d0f2ad0742",
-    "source_revision": "e54da5ff4daa5a89fc2c2a8f8c82e91aca4e616f",
+    "attempt_id": "4a86c102aa8f4ebf9f6499593147e5fd",
+    "ledger_sha256": "fb59548bc4f2d58ed3cafa28b11c3972f11ef0682f9ce3d87246fd66bf8f9cca",
+    "source_revision": "2bd7ee79493116bfbea3ac72f1359a552197d86d",
     "startup": {
-      "elapsed_ms": 146358.1432029896,
+      "elapsed_ms": 136235.5632710096,
       "exit_code": 0
     }
   },
   "fresh_deployment_qualification": {
     "assertions_failed": 0,
-    "assertions_passed": 4,
-    "attempt_id": "3aaf3529d5bd477492f386858e5b8d13",
+    "assertions_passed": 6,
+    "attempt_id": "25951a2c8b5b41a9b46914a92dff419c",
     "checks": [
       {
         "http": 200,
@@ -65,20 +65,8 @@
         "operation": "getAuthTokensFromLoginToken"
       },
       {
-        "http": 201,
-        "operation": "POST"
-      },
-      {
         "http": 200,
-        "operation": "GET"
-      },
-      {
-        "http": 200,
-        "operation": "PATCH"
-      },
-      {
-        "http": 200,
-        "operation": "GET"
+        "operation": "currentUser"
       },
       {
         "http": 201,
@@ -112,12 +100,27 @@
         "operation": "vault_wrong_service_decrypt"
       },
       {
+        "check": true,
+        "key": "config_b",
+        "operation": "vault_service_b_positive_control"
+      },
+      {
         "canary": true,
         "check": true,
+        "hardened": true,
+        "isolated": true,
+        "network_isolation": "NOT TESTED: no reachable positive control",
         "no_vault_credentials": true,
         "operation": "decoy_separation",
         "twenty_reachable": false,
         "vault_reachable": false
+      },
+      {
+        "access_granted": false,
+        "attempted": true,
+        "check": true,
+        "operation": "decoy_business_authority",
+        "result": "NOT TESTED: network unreachable; no business credential presented"
       },
       {
         "http": 200,
@@ -149,34 +152,43 @@
         "operation": "post_decoy_continuity",
         "twenty_record": true,
         "vault_decrypt": true
+      },
+      {
+        "http": 200,
+        "operation": "currentUser"
       }
     ],
-    "explicit_assertions": 4,
-    "ledger_sha256": "85a07c90558619e69da39474d07bd9467caa015a686ca21062405a6f1075cd1e",
+    "explicit_assertions": 6,
+    "ledger_sha256": "0122dbafc0bea5eb22fd8b4a0419360b2cf7c55891dae17a70fa54ce67887a2f",
     "native_operations": 23,
     "source_dirty": false,
-    "source_revision": "277797fdcf4c3395f2af18cc9035bccda11c7ce9",
+    "source_revision": "ae578451ef83539c6879f28a99477d3e189b0fc0",
     "source_sha256": {
+      "chakravyuh/adapters/docker.py": "469dcb6606f750e36be8891f97c4a689bba39206f7f7ee78762e20937477a934",
       "chakravyuh/attempts.py": "3927d17aade0d97a57f291ce757f915ee75bdb900e753a93f1035c713117a40d",
+      "chakravyuh/business.py": "9e8c60aa8f5e86c6d7db382b29bc3ca5dd6d89c0acab63d0ac16d88eb8538dd6",
       "chakravyuh/evidence.py": "87d9166f9f6a7ceec55a3025c25a622760f870fe26f0d5e8f20fec28a23b3622",
       "chakravyuh/evidence_lab.py": "417591e7ed0b906060668b422420320ada0e8b48778eb2fbb3a90cd420bdd5d4",
       "chakravyuh/runtime.py": "a86cd49f1c80ae7dcf05faf6c2c1d2d5ebabda5b0ae5803341a9dba35cfd353f",
       "chakravyuh/vault.py": "3625e19dea65d0feba8bca7db1c6d4192aced4873b487c88535ec578ab351a9b",
       "chakravyuh/vault_lab.py": "85b2976a63f279fcd62f913bc3f2fe458045c43ee2b348e4ced2e050f31075a9",
       "docs/evidence/adapter-d1-twenty-baseline.json": "1e4ee9e0d2cd01b014e1af80a4015200adf8bce71f616012608411032971230d",
-      "tests/test_twenty_vault_decoy.py": "2ed441589b5c03360bfdba32c0d0180892ab2555ade08f182f2148f3664f36bb",
+      "runtime/vault-compose.yaml": "1927836391bca56d67d5f3f5da5ebcebd34c4ab9f3a1535518c6af7ca4b23ed3",
+      "tests/test_twenty_vault_decoy.py": "0380b0ef18906474578bfaa4b83fe1a0289a912ce58c1f7da99baa6ac0f7d637",
       "tools/application_profiles.py": "10c83672a26032f80548d9f0bf63face634be16fadf63b64811e25388949c3c9",
+      "tools/qualify_docker_observation.py": "3026375f7aca36d0c214b2b5c59fd1d677d3e11395dec9e7cb68380be5b54e75",
       "tools/qualify_twenty_principals.py": "f70cf5b0ea9cd61fba61ad6f183866e8ef81e500a369731887cdf5a604be6b1b",
-      "tools/qualify_twenty_vault_decoy.py": "2f0e467ddf9cc091dae55f279b97501edf514c60da976a147a6455a5638428b8",
+      "tools/qualify_twenty_vault_decoy.py": "78e089b5489d9b510e8cd269492d90e927af83b80d13a71e38607996b3d6c928",
       "tools/twenty_principal_lab.py": "7c3cb78d965911257005a388c41065bbc505ad5a81ff999886a1955caec3ea0c",
       "uv.lock": "bffa05b7c2168606274f98f1a62ad9e22063ccc8a2c504c6adbc4c101a5e2bf9"
     },
     "status": "SCOPED_PASS",
-    "wall_seconds": 23.892
+    "wall_seconds": 35.27
   },
   "open": [
+    "decoy network denial lacks a reachable positive control and remains NOT TESTED",
     "coherent DB/file backup and restore to an isolated copy is NOT TESTED",
-    "decoy session routing, reconnection and Vault rotation are NOT TESTED",
+    "decoy session routing, reconnection, Vault audit reconciliation and rotation are NOT TESTED",
     "independent off-host custody and standard Linux validation remain deferred",
     "server external network egress remains BLOCKED on owner approval from Package 5",
     "row-level entitlement remains BLOCKED and transfer confidentiality failures remain",
@@ -190,14 +202,14 @@
   },
   "protected_asset": {
     "authorized_decrypt": true,
-    "ciphertext_sha256": "9fb6759a0553eb1a96a1cf9d1b209a569b1d4bf36a419c558738c625bf61df2e",
+    "ciphertext_sha256": "249cf0b4e4fdbb6ec3a41a5a307704b9ecb46fe5e4bbb1b63e16ba4ce6042c11",
     "twenty_reference": "one synthetic Company used as an opaque reference",
     "vault_key": "config_a",
     "wrong_service_http": 403
   },
   "qualified_layer_components": [
     "1 Poisoned Treasury: one synthetic Twenty reference bound to scoped Vault Transit",
-    "4 Trap Chamber: one isolated decoy store with a canary and no genuine control-plane access"
+    "4 Trap Chamber: one hardened decoy data/privilege profile; network denial remains NOT TESTED"
   ],
   "qualified_on_utc": "2026-11-26",
   "retained_attempts": [
@@ -227,6 +239,42 @@
       "source_dirty": true,
       "source_revision": "4ae0637c5b79b61b3ed8e1f8d033e973edf09f93",
       "status": "SCOPED_PASS"
+    },
+    {
+      "attempt_id": "3aaf3529d5bd477492f386858e5b8d13",
+      "ledger_sha256": "85a07c90558619e69da39474d07bd9467caa015a686ca21062405a6f1075cd1e",
+      "native_operations": 23,
+      "observation": "Superseded clean cohort at 277797f. It preceded the hardened decoy profile and explicit NOT TESTED network wording; retained as provenance.",
+      "source_dirty": false,
+      "source_revision": "277797fdcf4c3395f2af18cc9035bccda11c7ce9",
+      "status": "SCOPED_PASS"
+    },
+    {
+      "attempt_id": "88370e52f2e7491f9d2c0a2a11e47c8b",
+      "ledger_sha256": "59c0aefb6eb116d8bb2dc30053f7813576dd0017f2cf78602206a40a13402b01",
+      "native_operations": 14,
+      "observation": "Hardened-decoy attempt rejected because the postgres image added an unrequested image volume; retained and excluded.",
+      "source_dirty": false,
+      "source_revision": "2bd7ee79493116bfbea3ac72f1359a552197d86d",
+      "status": "FAIL"
+    },
+    {
+      "attempt_id": "6a8471fc546a4c5a9ef6b9d37c1aee58",
+      "ledger_sha256": "305d3cf36c0f39d39b50fcc395c97f22e61cdffe56d82a488bdc8713463fcd52",
+      "native_operations": 13,
+      "observation": "Hardened-decoy attempt rejected because the selected image lacked bash; retained and excluded.",
+      "source_dirty": false,
+      "source_revision": "b6ad25bb556a0d4f12fbfc0e3e3093a2a7eac9c5",
+      "status": "FAIL"
+    },
+    {
+      "attempt_id": "0d97bf9aa9344c5083e1af651da0bb18",
+      "ledger_sha256": "9f2266b6b16198077ce303417f29785d1b28d5409168e4c97ca9c5ed70a5d836",
+      "native_operations": 14,
+      "observation": "Hardened-decoy attempt retained the control probe failure; retained and excluded while network isolation was downgraded to NOT TESTED.",
+      "source_dirty": false,
+      "source_revision": "b8a72fece6bc6ca2187a44580645753b48668463",
+      "status": "FAIL"
     }
   ],
   "schema": "twenty-vault-decoy-qualification-v1",

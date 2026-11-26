@@ -3187,13 +3187,15 @@ recovery remain later components.
 
 ## Twenty protected asset and decoy — 26 November 2026
 
-The clean fixture-only run at `277797f` passed four/four explicit assertions
+The clean fixture-only run at `ae57845` passed four/six explicit assertions
 across 23 native operations. One synthetic Twenty Company was used only as an
 opaque reference; a synthetic secret was encrypted with Vault Transit key
 `config_a`. `service-a` decrypted the exact bytes; `service-b` received a
-native `403` with no plaintext. An isolated internal network/volume held a
-decoy canary that the decoy container could read, while Vault and the Twenty
-origin were unreachable and no Vault credentials were present. After decoy
+native `403` with no plaintext. An isolated internal network/read-only volume held a decoy canary; the decoy
+ran as UID 65534, read-only, all capabilities dropped, no-new-privileges and
+bounded PIDs/memory, with no Vault mounts or environment credentials. Decoy
+network reachability and business authority are **NOT TESTED** because no
+reachable positive control or business credential was presented. After decoy
 retirement, owner/Member reads, the authorized Vault decrypt and an ordinary
 Company workflow succeeded.
 

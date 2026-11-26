@@ -4128,14 +4128,16 @@ Package 3 matched p95 gate remains **FAIL**.
 
 ### Twenty Package 6 — protected asset and isolated decoy
 
-The clean successor at source `277797f` recorded 23 native operations with four
-explicit assertions, all passing, in 23.892 seconds. One synthetic Company was
+The clean successor at source `ae57845` recorded 23 native operations with four
+explicit assertions, all passing, in 35.270 seconds. One synthetic Company was
 used only as an opaque reference; a synthetic secret was encrypted with Vault
 Transit key `config_a`. `service-a` decrypted the exact bytes, while
-`service-b` received a native `403` and no plaintext. An isolated internal
-network and volume held a decoy canary; the decoy container could read the
-canary but could not reach Vault or the Twenty origin and had no Vault
-credentials.
+`service-b` received a native `403` and no plaintext. An isolated internal network and read-only volume held a decoy canary; the
+decoy ran as UID 65534, read-only, with all capabilities dropped,
+no-new-privileges and bounded PIDs/memory, and had no Vault mounts or
+environment credentials. Decoy network reachability and business authority
+are **NOT TESTED** because no reachable positive control or business
+credential was presented.
 
 After the decoy was retired, the owner and Member read the exact Twenty
 reference, the authorized Vault decrypt still returned the secret, and an
