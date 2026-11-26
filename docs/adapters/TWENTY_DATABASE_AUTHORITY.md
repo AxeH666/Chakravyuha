@@ -39,9 +39,11 @@ The runtime role is shared by server and worker. A compromised runtime process
 can still read or modify all data reachable through its broad DML grants,
 including other workspaces in the same database; this component separates
 routine DML from migration/administrative authority, not row or tenant
-authority. The migration identity remains the owner `postgres` role and is not
-a runtime service identity. New workspace/schema creation, a cross-version
-upgrade, server-versus-worker role separation and PostgreSQL RLS remain open.
+authority. The function-execute grants were not individually audited for
+security-definer privilege escalation. The migration identity remains the owner
+`postgres` role and is not a runtime service identity. New workspace/schema
+creation, a cross-version upgrade, server-versus-worker role separation and
+PostgreSQL RLS remain open.
 
 ## Reproduction
 

@@ -3006,8 +3006,9 @@ and `CREATE ROLE` were denied; Owner and Member Company work and one worker job
 succeeded; the owner `postgres` identity ran the stock migration entrypoint and
 three retained Companies were read back afterward. Remaining: new
 workspace/schema bootstrap under the runtime role, separate server and worker
-identities, a cross-version upgrade, PostgreSQL RLS, and narrowing the broad
-cross-workspace DML/function grants. The product deployment is unchanged; any
+identities, a cross-version upgrade, PostgreSQL RLS, narrowing the broad
+cross-workspace DML grants, and auditing security-definer/function execute
+paths for privilege escalation. The product deployment is unchanged; any
 authority-changing adoption requires owner approval.
 [Database authority reproduction and evidence](docs/adapters/TWENTY_DATABASE_AUTHORITY.md)
 

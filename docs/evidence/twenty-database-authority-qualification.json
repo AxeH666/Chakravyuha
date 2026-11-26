@@ -396,6 +396,7 @@
     "server and worker share one database identity; their separation is not tested",
     "a cross-version upgrade is not tested; only the same-version owner migration path ran",
     "runtime DML and function execute grants remain broad across the database; row and tenant isolation are not added",
+    "the function-execute grants were not individually audited for security-definer privilege escalation",
     "PostgreSQL RLS and application row/field/transfer failures remain open; the row-level entitlement is BLOCKED",
     "network boundaries, Vault, deception, backup and recovery require their packages",
     "the Package 3 synchronous ingress matched p95 gate remains FAIL at 53.35%, 55.78% and 56.99%"

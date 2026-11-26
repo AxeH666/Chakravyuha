@@ -3139,7 +3139,8 @@ post-split and worker-created Companies were read back after migration. This
 separates routine DML from migration/administrative authority only. The
 runtime role retains broad DML and function-execute grants across the database,
 so it can still read or modify other workspaces; server and worker share the
-same identity. New workspace/schema bootstrap under the runtime role, a
+same identity, and security-definer functions were not individually audited for
+privilege escalation. New workspace/schema bootstrap under the runtime role, a
 cross-version upgrade, server/worker role separation, PostgreSQL RLS, the
 row-level entitlement, transfer confidentiality, network boundaries, Vault,
 deception and recovery remain open. The product deployment is unchanged; the
