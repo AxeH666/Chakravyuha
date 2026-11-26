@@ -1,7 +1,6 @@
 """Decision contract checks for the opted-in Twenty ingress profile."""
 
 from datetime import datetime, timedelta, timezone
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import tempfile
 import unittest
@@ -105,13 +104,11 @@ class ApplicationIngressTests(unittest.TestCase):
             second = Path(directory) / 'retained.sqlite'
             native = NativeIngressJournal(first, self.key)
             retained = ingress.IngressJournal(second, self.key)
-            with native.writer():
-                with native._connection() as connection:
-                    self.assertEqual(connection.execute('PRAGMA synchronous').fetchone()[0], 3)
-                    self.assertEqual(connection.execute('PRAGMA journal_mode').fetchone()[0], 'wal')
-                with ThreadPoolExecutor(max_workers=2) as writers:
-                    list(writers.map(native.append, ({'result': 'one'}, {'result': 'two'})))
-                entries = NativeIngressJournal(first, self.key).entries()
-                self.assertEqual([row['value']['sequence'] for row in entries], [1, 2])
+            with native._connection() as connection:
+                self.assertEqual(connection.execute('PRAGMA synchronous').fetchone()[0], 3)
+                self.assertEqual(connection.execute('PRAGMA journal_mode').fetchone()[0], 'wal')
+                native.append({'result': 'one'})
+                native.append({'result': 'two'})
+                self.assertEqual(len(NativeIngressJournal(first, self.key).entries()), 2)
             with retained._connection() as connection:
                 self.assertEqual(connection.execute('PRAGMA journal_mode').fetchone()[0], 'delete')

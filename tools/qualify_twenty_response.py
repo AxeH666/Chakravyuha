@@ -175,7 +175,8 @@ def observed_trial(state, enrollment, origin, accounts, setup, case):
     paths = ('chakravyuh/adapters/credential_response.py', 'runtime/twenty_credential_writer.py',
              'tools/twenty_response_lab.py', 'tools/twenty_response_probe.py',
              'tools/qualify_twenty_response.py', 'tools/twenty_ingress_lab.py',
-             'chakravyuh/adapters/application_ingress.py', 'chakravyuh/response_broker.py')
+             'chakravyuh/adapters/application_ingress.py', 'chakravyuh/response_broker.py',
+             'runtime/twenty_ingress.py', 'chakravyuh/decision_log.py', 'policy/twenty/ingress.rego')
     attempt.update(private_origin=origin, response_source_sha256={
         path: sha256((ROOT / path).read_bytes()).hexdigest() for path in paths
     })
