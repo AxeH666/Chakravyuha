@@ -2999,14 +2999,24 @@ broader workflow claim. These are source changes, so a fresh native cohort and
 review are required; none changes the current scoped result or a locked gate.
 [Worker scope and evidence](docs/adapters/TWENTY_WORKER.md)
 
-**Twenty database runtime versus migration authority — NOT TESTED.** Both stock
-server and worker still connect with the same configured PostgreSQL identity;
-the earlier inventory recorded superuser, create-role and create-database
-rights. A disposable supported role/startup split, denied migration or
-administrative privileges, retained synthetic data and a compatible
-upgrade/migration require their own component. If stock Twenty needs the broad
-identity for runtime, the service-compromise gap remains explicit. An
-authority-changing remedy requires owner approval.
+**Twenty database runtime versus migration authority — scoped PASS.** The clean
+fixture-only run at `22b3cce` served server and worker with a non-superuser
+runtime role and migrations disabled. Native `pg_stat_activity` showed both
+application sessions, the owner password was absent, the positive control
+returned `twenty_runtime`, and runtime `CREATE TABLE`, `CREATE DATABASE` and
+`CREATE ROLE` were denied. Existing-workspace field creation was refused with
+`42501` and requires the owner/migration path. Owner and Member Company work and
+two worker jobs succeeded before/after a stop→owner-migrate→start cycle, and
+four retained Companies were read back. Remaining — **BLOCKED/NOT TESTED**:
+new workspace/schema bootstrap under the runtime role (NOT TESTED), separate
+server and worker identities (NOT TESTED), cross-version upgrade (NOT TESTED),
+a positive owner-identity metadata-change control (NOT TESTED; only the runtime
+refusal was observed), PostgreSQL RLS (BLOCKED on the stock entitlement), and
+auditing security-definer/function execute paths (NOT TESTED). Narrowing broad
+cross-workspace DML grants is **DEFERRED** pending an owner-approved data
+model/RLS remedy. The product deployment is unchanged; any authority-changing
+adoption requires owner approval.
+[Database authority reproduction and evidence](docs/adapters/TWENTY_DATABASE_AUTHORITY.md)
 
 **Twenty network boundaries, Vault scope and recovery — NOT TESTED.** Supported
 project-scoped peer/egress restrictions, effective queue/cgroup limits under

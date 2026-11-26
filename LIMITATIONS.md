@@ -3117,6 +3117,43 @@ Company appeared. This distinguishes HTTP acceptance and queue admission from
 worker execution and the persisted effect. It does not qualify scheduled,
 database-event or webhook triggers, other actions, external destinations,
 retry/failure policies, queue pressure, multi-run fairness, row-level policy,
-database authority, network boundaries, Vault, deception or recovery. The
-Package 3 matched ingress p95 gate remains **FAIL**.
+network boundaries, Vault, deception or recovery. Database authority is
+qualified separately in the next section. The Package 3 matched ingress p95
+gate remains **FAIL**.
 [Worker reproduction and evidence](docs/adapters/TWENTY_WORKER.md)
+
+## Twenty database runtime and migration authority — 26 November 2026
+
+The clean fixture-only run at `22b3cce` passed 43/43 explicit assertions across
+70 native operations. A non-superuser `twenty_runtime` role served both server
+and worker with migrations disabled. Native `pg_stat_activity` showed
+application sessions from both exact container addresses under that role before
+and after the migration restart, the owner password was absent from both
+environments, and a separate positive control returned `twenty_runtime`. PostgreSQL reported login enabled and
+superuser, create-role, create-database, replication and bypass-RLS false.
+Runtime `CREATE TABLE`, `CREATE DATABASE` and `CREATE ROLE` were each refused
+with a native permission denial. An existing-workspace field creation was
+refused with `must be owner of table company` (`42501`), so schema-changing
+metadata requires the owner/migration path. Owner and Member Company reads and
+writes succeeded under the runtime role, and two native worker jobs completed
+and persisted their Companies.
+
+Server and worker were stopped, the owner `postgres` identity ran the stock
+migration/upgrade entrypoint to a zero exit, and the server and worker
+restarted as the runtime identity. The pre-split, post-split and both
+worker-created Companies were
+read back after restart. This separates routine DML from
+migration/administrative authority only. The
+runtime role retains broad DML and function-execute grants across the database,
+so it can still read or modify other workspaces; server and worker share the
+same identity, and security-definer functions were not individually audited for
+privilege escalation. Existing-workspace schema-changing metadata requires the
+owner/migration path; the owner-identity positive control for that metadata
+change was not exercised, only the runtime refusal. New workspace/schema
+bootstrap, a cross-version upgrade,
+server/worker role separation, PostgreSQL RLS, the row-level entitlement,
+transfer confidentiality, network boundaries, Vault, deception and recovery
+remain open. The product deployment is unchanged; the
+split is fixture-only and adopting it requires owner approval. The Package 3
+matched ingress p95 gate remains **FAIL**.
+[Database authority reproduction and evidence](docs/adapters/TWENTY_DATABASE_AUTHORITY.md)
