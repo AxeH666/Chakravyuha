@@ -3184,3 +3184,30 @@ service name, not a separate direct-IP attempt. Row-level entitlement remains
 synchronous ingress p95 gate remains **FAIL**. Vault, deception, backup and
 recovery remain later components.
 [Network and pressure reproduction and evidence](docs/adapters/TWENTY_NETWORK_PRESSURE.md)
+
+## Twenty protected asset and decoy — 26 November 2026
+
+The clean fixture-only run at `ae57845` recorded six assertions across 23 native
+operations: four fully passed; decoy network isolation and decoy business
+authority are NOT TESTED. One synthetic Twenty Company was used only as an
+opaque reference; a synthetic secret was encrypted with Vault Transit key
+`config_a`. `service-a` decrypted the exact bytes; `service-b` received a
+native `403` with no plaintext. An isolated internal network/read-only volume held a decoy canary; the decoy
+ran as UID 65534, read-only, all capabilities dropped, no-new-privileges and
+bounded PIDs/memory, with no Vault mounts or environment credentials. Decoy
+network reachability and business authority are **NOT TESTED** because no
+reachable positive control or business credential was presented. After decoy
+retirement, owner/Member reads, the authorized Vault decrypt and an ordinary
+Company workflow succeeded.
+
+Coherent DB/file backup and restore to an isolated copy, decoy session routing,
+reconnection, Vault audit reconciliation, Vault rotation, independent off-host
+custody and standard Linux validation remain **NOT TESTED**. A historical failed
+postgres-image decoy attempt may have left an unlabelled anonymous image volume;
+the named decoy volume is absent, and `docker rm -f` without `-v` is a
+follow-up hardening item. Global dangling-volume attribution is not possible on
+the shared daemon. The Package 5 server external-egress residual
+remains **BLOCKED on owner approval**. Row-level entitlement remains
+**BLOCKED**, transfer confidentiality failures remain, and the Package 3
+synchronous ingress p95 gate remains **FAIL**.
+[Vault and decoy reproduction and evidence](docs/adapters/TWENTY_VAULT_DECOY.md)

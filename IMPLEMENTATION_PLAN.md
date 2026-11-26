@@ -4125,3 +4125,35 @@ measured. Vault, deception, backup and recovery remain later components. The
 Package 3 matched p95 gate remains **FAIL**.
 [Native network and pressure reproduction](docs/adapters/TWENTY_NETWORK_PRESSURE.md) ·
 [Redacted qualification and attempt index](docs/evidence/twenty-network-pressure-qualification.json)
+
+### Twenty Package 6 — protected asset and isolated decoy
+
+The clean successor at source `ae57845` recorded 23 native operations with six
+recorded assertions: four fully passed and two NOT TESTED (decoy network
+isolation and decoy business authority), in 35.270 seconds. One synthetic Company was
+used only as an opaque reference; a synthetic secret was encrypted with Vault
+Transit key `config_a`. `service-a` decrypted the exact bytes, while
+`service-b` received a native `403` and no plaintext. An isolated internal network and read-only volume held a decoy canary; the
+decoy ran as UID 65534, read-only, with all capabilities dropped,
+no-new-privileges and bounded PIDs/memory, and had no Vault mounts or
+environment credentials. Decoy network reachability and business authority
+are **NOT TESTED** because no reachable positive control or business
+credential was presented.
+
+After the decoy was retired, the owner and Member read the exact Twenty
+reference, the authorized Vault decrypt still returned the secret, and an
+ordinary Company workflow succeeded. Two failed preparation attempts and a
+dirty-source exploratory successor are retained separately. The Twenty project
+was retired with four containers, one network, two volumes and zero remaining
+owned objects; the qualifier retires the decoy and Vault fixture in its
+`finally` path.
+
+Coherent DB/file backup and restore, decoy session routing, reconnection, Vault
+audit reconciliation, Vault rotation, independent off-host custody and standard
+Linux validation remain open. A historical failed postgres-image decoy attempt
+may have left an unlabelled anonymous volume; `docker rm -f` without `-v` is a
+follow-up hardening item, while the named decoy volume is absent. The Package 5 server external-egress residual remains **BLOCKED on owner
+approval**. Row-level entitlement is **BLOCKED**, transfer confidentiality
+failures remain, and the Package 3 matched p95 gate remains **FAIL**.
+[Vault and decoy reproduction](docs/adapters/TWENTY_VAULT_DECOY.md) ·
+[Redacted qualification and attempt index](docs/evidence/twenty-vault-decoy-qualification.json)

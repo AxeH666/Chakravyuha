@@ -300,3 +300,8 @@ LP-07 qualification remains pending.
   and [qualification evidence](evidence/twenty-network-pressure-qualification.json)
   record the project-scoped peer/egress results, the server publication-edge
   residual, effective 0.25-CPU pressure, terminal workflow outcomes and cleanup.
+
+- [Twenty protected asset and isolated decoy](adapters/TWENTY_VAULT_DECOY.md)
+  and [qualification evidence](evidence/twenty-vault-decoy-qualification.json)
+  record the scoped Vault binding, wrong-service denial, decoy separation,
+  post-decoy continuity and cleanup.

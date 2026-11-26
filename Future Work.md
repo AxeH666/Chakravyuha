@@ -3031,10 +3031,21 @@ still reaches the tested external target. DB/Redis external egress, direct-IP wo
 discrimination, queue depth/Redis counters, `cpu.stat` throttling counters, a
 matched 1-CPU baseline and multi-worker fairness are **NOT TESTED**. [Network and pressure evidence](docs/adapters/TWENTY_NETWORK_PRESSURE.md)
 
-**Twenty Vault scope, deception and recovery — NOT TESTED.** One selected
-synthetic asset in scoped Vault access, decoy separation, and coherent DB/file
-backup and isolated restore remain sequential Package 6 components. Each
-requires allowed and reachable denied controls, native effects and cleanup
-evidence. Shared-daemon restarts, host-wide rules and authority changes need
-separate owner approval. Independent off-host custody and standard Linux
-validation retain their existing BLOCKED/NOT TESTED entries.
+**Twenty protected asset and decoy — scoped PASS.** The clean fixture-only run
+at `ae57845` bound one synthetic Twenty Company reference to Vault Transit key
+`config_a`; `service-a` decrypted the exact secret, `service-b` received a
+native `403`, and the hardened decoy could read its canary and had no Vault mounts or
+environment credentials; its network reachability and business authority are
+**NOT TESTED** because no reachable positive control or business credential was
+presented. Post-decoy owner/Member reads,
+Vault decrypt and an ordinary workflow succeeded. **Coherent DB/file backup and
+restore to an isolated copy, decoy session routing, reconnection, Vault
+rotation, Vault audit reconciliation and independent off-host custody remain
+NOT TESTED. A historical failed postgres-image decoy attempt may have left an
+unlabelled anonymous volume; `docker rm -f` without `-v` is a **DEFERRED**
+cleanup-hardening follow-up, and the named decoy volume is absent. Global
+dangling-volume attribution is not possible on the shared daemon.** The Package 5
+server external-egress residual remains **BLOCKED on owner approval** for a
+proxy/daemon-level change. Standard Linux validation retains its existing
+BLOCKED/NOT TESTED entry.
+[Vault and decoy reproduction and evidence](docs/adapters/TWENTY_VAULT_DECOY.md)
