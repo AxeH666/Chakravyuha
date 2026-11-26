@@ -291,9 +291,13 @@ class IngressLab:
                 try:
                     self.check_owner(kind, identity)
                     call(*command, identity)
-                except (OSError, ValueError, RuntimeError) as error:
+                except (OSError, ValueError, RuntimeError, subprocess.TimeoutExpired) as error:
                     errors.append({'kind': kind, 'id': identity, 'error': type(error).__name__})
         selector = ('--filter', 'label=io.chakravyuh.instance=' + self.instance)
-        remaining = {'containers': call('ps', '-aq', *selector).split(),
-                     'networks': call('network', 'ls', '-q', *selector).split()}
+        try:
+            remaining = {'containers': call('ps', '-aq', *selector).split(),
+                         'networks': call('network', 'ls', '-q', *selector).split()}
+        except (OSError, RuntimeError, subprocess.TimeoutExpired) as error:
+            errors.append({'kind': 'inventory', 'error': type(error).__name__})
+            return errors, None
         return errors, {self.instance: remaining}

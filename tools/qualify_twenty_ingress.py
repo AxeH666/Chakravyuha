@@ -198,12 +198,13 @@ def main():
         raise
     finally:
         errors, remaining = lab.close() if lab else ([], {})
-        attempt.finish('PASS' if result and not errors and not any(
-            value for row in remaining.values() for value in row.values()) else 'FAIL',
+        cleanup_complete = remaining is not None and not errors and not any(
+            value for row in remaining.values() for value in row.values())
+        attempt.finish('PASS' if result and cleanup_complete else 'FAIL',
             error_type=type(error).__name__ if error else None,
             cleanup_errors=errors, cleanup_remaining=remaining)
         print(f'Ingress attempt {attempt.attempt_id} in {state.name}')
-        if errors and error is None:
+        if not cleanup_complete and error is None:
             raise RuntimeError('ingress cleanup unverified')
 
 
