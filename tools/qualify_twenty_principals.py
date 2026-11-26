@@ -85,6 +85,13 @@ class TwentyPrincipalLab:
             {'token': login, 'origin': self.origin},
         )['tokens']['accessOrWorkspaceAgnosticToken']
 
+    def login(self, account):
+        token = self.metadata('getLoginTokenFromCredentials',
+            'mutation Login($email:String!,$password:String!,$site:String!){'
+            'getLoginTokenFromCredentials(email:$email,password:$password,origin:$site)'
+            '{loginToken{token expiresAt}}}', account | {'site': self.origin})
+        return self.exchange(token['loginToken']['token'])
+
     def new_owner(self, account):
         signup = self.metadata('signUp',
             'mutation Owner($email:String!,$password:String!){signUp(email:$email,password:$password){'

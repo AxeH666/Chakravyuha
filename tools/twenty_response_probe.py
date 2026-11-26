@@ -106,13 +106,6 @@ class PrivateCRM(TwentyPrincipalLab):
             deadline.close()
             connection.close()
 
-    def login(self, account):
-        token = self.metadata('getLoginTokenFromCredentials',
-            'mutation Login($email:String!,$password:String!,$site:String!){'
-            'getLoginTokenFromCredentials(email:$email,password:$password,origin:$site)'
-            '{loginToken{token expiresAt}}}', account | {'site': self.origin})
-        return self.exchange(token['loginToken']['token'])
-
     def company(self, profile, token):
         company = profile['company']
         status, body, raw, elapsed = self.request('GET', '/rest/companies/' + company['id'], token=token)
