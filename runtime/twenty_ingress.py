@@ -1,12 +1,15 @@
 """Private Envoy authorization listener for one enrolled Twenty read route."""
 
+from contextlib import contextmanager
 import http.server
 import json
 import os
 from pathlib import Path
+import socket
 import sqlite3
 import ssl
 import sys
+import threading
 import time
 
 from cryptography.exceptions import InvalidSignature
@@ -23,9 +26,48 @@ from chakravyuh.router import RouterFailure
 
 
 class NativeIngressJournal(IngressJournal):
-    """SQLite's durable WAL mode on the owned local Docker volume."""
+    """Reuse one serialized, durable SQLite connection on the owned volume."""
 
     journal_mode = 'wal'
+    check_same_thread = False
+
+    def __init__(self, path, key):
+        self._writer = None
+        self._writer_guard = threading.Lock()
+        super().__init__(path, key)
+
+    @contextmanager
+    def writer(self):
+        with super()._connection() as database:
+            with self._writer_guard:
+                if self._writer is not None:
+                    raise RouterFailure('journal already has a writer connection')
+                self._writer = database, self._check_storage()
+            try:
+                yield
+            finally:
+                with self._writer_guard:
+                    self._writer = None
+
+    @contextmanager
+    def _connection(self):
+        if not self._writer_guard.acquire(timeout=.5):
+            raise RouterFailure('journal writer admission unavailable')
+        try:
+            if self._writer is None:
+                with super()._connection() as database:
+                    yield database
+                return
+            database, binding = self._writer
+            if self._check_storage() != binding:
+                raise RouterFailure('open journal identity changed')
+            try:
+                yield database
+            finally:
+                if database.in_transaction:
+                    database.rollback()
+        finally:
+            self._writer_guard.release()
 
 
 class Handler(http.server.BaseHTTPRequestHandler):
@@ -78,6 +120,7 @@ class Authorizer(http.server.ThreadingHTTPServer):
         connection, address = self.socket.accept()
         connection.settimeout(3)
         try:
+            connection.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
             return self.context.wrap_socket(connection, server_side=True), address
         except OSError:
             connection.close()
@@ -111,8 +154,7 @@ def main():
         server.policy = Policy(tls_context(keys, 'authorizer'), revision(initial))
         server.journal = journal
         try:
-            # An idle connection keeps the WAL live between signed commits.
-            with journal._connection():
+            with journal.writer():
                 server.serve_forever()
         finally:
             server.policy.close()

@@ -76,6 +76,7 @@ def _validate(entries, key, domain):
 class DecisionLog:
     domain = DOMAIN
     journal_mode = "delete"
+    check_same_thread = True
 
     def __init__(self, path, key):
         original = Path(path).absolute()
@@ -121,17 +122,24 @@ class DecisionLog:
         except (OSError, sqlite3.Error, ValueError, TypeError, KeyError, InvalidSignature) as error:
             raise RouterFailure('journal initialization unavailable') from error
 
+    def _check_storage(self):
+        _private(self.path.parent, directory=True)
+        main = _private(self.path).stat()
+        used = main.st_size
+        if self.journal_mode == 'wal':
+            for suffix in ('-wal', '-shm'):
+                sidecar = self.path.with_name(self.path.name + suffix)
+                if sidecar.exists() or sidecar.is_symlink():
+                    used += _private(sidecar).stat().st_size
+        if used > MAX_DATABASE_BYTES:
+            raise RouterFailure('journal physical capacity exceeded')
+        return main.st_dev, main.st_ino
+
     @contextlib.contextmanager
     def _connection(self):
-        _private(self.path.parent, directory=True)
-        _private(self.path)
-        state = [self.path]
-        if self.journal_mode == 'wal':
-            state.extend(path for suffix in ('-wal', '-shm')
-                         if (path := self.path.with_name(self.path.name + suffix)).exists())
-        if sum(_private(path).stat().st_size for path in state) > MAX_DATABASE_BYTES:
-            raise RouterFailure('journal physical capacity exceeded')
-        db = sqlite3.connect(self.path.as_uri() + '?mode=rw', uri=True, isolation_level=None, timeout=1.0)
+        self._check_storage()
+        db = sqlite3.connect(self.path.as_uri() + '?mode=rw', uri=True, isolation_level=None,
+                             timeout=1.0, check_same_thread=self.check_same_thread)
         try:
             if self.journal_mode not in {'delete', 'wal'}:
                 raise RouterFailure('journal mode unavailable')
