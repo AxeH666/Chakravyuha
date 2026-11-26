@@ -4006,3 +4006,30 @@ export access, worker completion, and separation of database runtime and
 migration authority retain their own Package 4 gates. The Package 3 matched
 latency gate remains **FAIL**.
 [Native proofs, retained attempts and reproduction](docs/adapters/TWENTY_BUSINESS_PERMISSIONS.md)
+
+### Twenty Package 4 — attachment and CSV transfer scope
+
+The clean successor at source `70e098f` recorded 54 native operations with 27
+explicit assertions, all passing, on a fresh owner-only Twenty v2.63.0 copy.
+The scoped controls cover upload capability refusal, upload and completion,
+exact attachment bytes, the signed file-link lifetime and fresh owner link,
+CSV requester/session binding, one-time download, role change, grant removal,
+the native export lifetime and original-role restoration. The 20-second file
+profile and the native 60-second export lifetime are recorded separately.
+
+Two confidentiality gates remain **FAIL** on the tested stock paths. A Member
+with no CRM object grants received the owned attachment record and signed link
+(retained attempt `928771725dc2474f9e78324c6b53801c`). Newly generated CSV
+output still contained the protected synthetic field under the restricted role
+(retained attempts `87f01f6e8719485a8395414e7b71d560` and
+`fd8334e3920b4b2680aa706c1fe0941a`). The predecessor dirty-source run and all
+earlier observations remain indexed. Row-level entitlement remains **BLOCKED**
+on the stock fixture. Both disposable projects were retired with zero owned
+containers, networks or volumes remaining; the separately owned browser,
+system-controls, D1 and Paperless fixtures remain available.
+
+Worker terminal completion, database runtime/migration authority, network
+boundaries, Vault scope, deception and recovery retain their own sequential
+components. The Package 3 matched p95 gate remains **FAIL**.
+[Native proofs, retained attempts and reproduction](docs/adapters/TWENTY_DATA_TRANSFER.md) ·
+[Redacted qualification and attempt index](docs/evidence/twenty-data-transfer-qualification.json)

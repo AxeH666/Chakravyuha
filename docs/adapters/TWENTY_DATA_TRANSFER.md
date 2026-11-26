@@ -54,6 +54,15 @@ results and native progress. It keeps original response bodies and synthetic
 file bytes with the private owner ledger. Public evidence excludes request
 tokens, links, payloads and native resource IDs.
 
+The clean successor at source `70e098f` recorded 54 native operations with 27
+explicit assertions, all passing, in 84.146 seconds. The matched fixture used
+the 20-second file-link profile and Twenty's native 60-second export lifetime.
+The Member's original role was read back in the success path; the retained
+failure paths ended with the native original-role assignment. The predecessor
+54-operation run at dirty source
+`b01d5a6` is retained separately and is not counted as the clean cohort.
+[Redacted qualification and attempt index](../evidence/twenty-data-transfer-qualification.json)
+
 After the native checks, retire only this component’s disposable project with
 its exact owner, instance and Compose project labels. Verify that the four
 containers, one network, both volumes and all network peers belonged to the

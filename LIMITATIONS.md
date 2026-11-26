@@ -3070,3 +3070,30 @@ Any alternative that changes application or platform authority requires owner
 approval. The independent browser, object and field results support their scoped
 coverage under the owner-approved progress rule.
 [Browser and permissions qualification](docs/adapters/TWENTY_BUSINESS_PERMISSIONS.md)
+
+## Twenty attachment and CSV confidentiality — 26 November 2026
+
+The clean scoped transfer run at `70e098f` passed 27/27 explicit native
+assertions across 54 recorded operations. It qualifies one synthetic Company’s
+attachment upload, signed file-link allow/refuse and expiry, CSV requester and
+session binding, one-time download, role-change behavior and the native export
+lifetime. The Member’s original role was read back after the success path and
+assigned again at the end of retained failure paths.
+
+Two confidentiality boundaries remain **FAIL** on the tested stock paths. A
+Member assigned a role with no CRM object grants received the owned attachment
+record and its signed link (attempt
+`928771725dc2474f9e78324c6b53801c`). Newly generated CSV output still contained
+the protected synthetic field under the restricted role (attempts
+`87f01f6e8719485a8395414e7b71d560` and
+`fd8334e3920b4b2680aa706c1fe0941a`). The signed file link also remains usable
+by its holder until its native expiry, independently of a later business-role
+change. CSV download rechecks the requester, session token and permission
+fingerprint, so the two capabilities cannot share a disposition.
+
+The scoped pass does not rescue either failed gate and does not establish
+record-level filtering, arbitrary file/export coverage, in-flight streams,
+deleted export persistence, worker completion or database authority. The
+20-second file lifetime is a fixture-only exercise of the supported setting;
+the release default remains one day. Replacement enforcement at either boundary
+requires owner approval. [Transfer reproduction and evidence](docs/adapters/TWENTY_DATA_TRANSFER.md)

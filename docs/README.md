@@ -279,3 +279,8 @@ LP-07 qualification remains pending.
   and [qualification evidence](evidence/twenty-business-permissions-qualification.json)
   record Package 4's stock browser, REST and GraphQL business checks, role changes
   and the blocked row-level gate.
+
+- [Twenty attachment and CSV transfer](adapters/TWENTY_DATA_TRANSFER.md)
+  and [qualification evidence](evidence/twenty-data-transfer-qualification.json)
+  record the scoped upload, signed-link, CSV and role-restoration controls, both
+  retained confidentiality failures, all earlier attempts and verified cleanup.
