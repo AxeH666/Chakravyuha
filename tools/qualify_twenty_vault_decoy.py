@@ -60,7 +60,7 @@ def decrypt(client, key, ciphertext):
 
 def decoy_images():
     services = json.loads(BASELINE.read_text())['deployment']['compose_override']['services']
-    return services['db']['image'], services['redis']['image']
+    return services['server']['image'], services['redis']['image']
 
 
 def tcp_from(container, host, port):
