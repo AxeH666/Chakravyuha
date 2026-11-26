@@ -1,0 +1,162 @@
+{
+  "cleanup": {
+    "d6_seed_unchanged": true,
+    "native_identity_unchanged": true,
+    "sibling_delete_status": 204,
+    "target_delete_status": 204,
+    "user_delete_status": 204
+  },
+  "d6_baseline": {
+    "baseline_attempt": "37720c34b9144373a9d74851f1020f1e",
+    "public_evidence": "docs/evidence/adapter-d6-paperless-reuse.json",
+    "reused_deployment": true
+  },
+  "environment": "WSL2 Ubuntu, Docker Desktop Linux containers, retained D6 Paperless-ngx v3.5.1 loopback fixture",
+  "evidence_kind": "owner-local native observations and independent native state readback",
+  "open": [
+    "Paperless REST API token revocation was not found as a supported scoped writer; native key/token revocation is NOT TESTED and the synthetic token remained valid until user deletion",
+    "no trusted ingress witness, signed policy chain or independent verifier was added for this path",
+    "document permission change was performed by the owner/admin API path, not by a separate bounded operator connector",
+    "group permissions, change grants, bulk endpoints, search leakage, workflow and processing paths are NOT TESTED",
+    "Vault protection, decoy, backup/restore, rotation and standard Linux remain outside this component",
+    "performance optimization is deferred until before production deployment; the retained Package 3 Twenty p95 FAIL and all locked thresholds remain unchanged"
+  ],
+  "paperless_release": "v3.5.1",
+  "paperless_source_revision": "35b0439195bbdb87a6d519152e6782abe0720c3b",
+  "policy_result": {
+    "admin_route_denied_for_scoped_user": true,
+    "anonymous_read_denied": true,
+    "change_without_grant_denied": true,
+    "native_token_login": true,
+    "owner_target_readback": true,
+    "permission_change_without_grant_denied": true,
+    "permitted_sibling_read_and_download": true,
+    "permitted_target_read_and_download": true,
+    "post_effect_target_denied": true,
+    "sibling_unaffected": true,
+    "synthetic_user_created": true,
+    "target_view_removed_by_owner": true
+  },
+  "qualification": {
+    "attempt_id": "629f3015e75947549953115c081e2838",
+    "checks": [
+      {
+        "correct": true,
+        "http": 200,
+        "operation": "seed_document_read"
+      },
+      {
+        "http": 201,
+        "is_superuser": false,
+        "operation": "synthetic_user_created",
+        "permissions_ok": true
+      },
+      {
+        "denied": true,
+        "http": 403,
+        "operation": "user_admin_route_denied"
+      },
+      {
+        "http": 200,
+        "operation": "target_permission_set"
+      },
+      {
+        "http": 200,
+        "operation": "sibling_permission_set"
+      },
+      {
+        "correct": true,
+        "download": 200,
+        "http": 200,
+        "operation": "target_permitted_read"
+      },
+      {
+        "correct": true,
+        "download": 200,
+        "http": 200,
+        "operation": "sibling_permitted_read"
+      },
+      {
+        "denied": true,
+        "http": 403,
+        "operation": "change_without_grant_denied"
+      },
+      {
+        "denied": true,
+        "http": 403,
+        "operation": "permission_change_without_grant_denied"
+      },
+      {
+        "http": 200,
+        "operation": "target_view_removed"
+      },
+      {
+        "denied": true,
+        "http": 404,
+        "operation": "post_effect_target"
+      },
+      {
+        "denied": true,
+        "http": 403,
+        "operation": "post_effect_target_download"
+      },
+      {
+        "correct": true,
+        "download": 200,
+        "http": 200,
+        "operation": "owner_target_readback"
+      },
+      {
+        "correct": true,
+        "download": 200,
+        "http": 200,
+        "operation": "sibling_unaffected"
+      },
+      {
+        "denied": true,
+        "http": 401,
+        "operation": "anonymous_seed_read_denied"
+      }
+    ],
+    "ledger_sha256": "6d1ac92d4ff1980d9025636c78cd88ebe0661cd86b765642594309139f6cde04",
+    "native_operations": 15,
+    "recorded_assertions": 11,
+    "source_dirty": false,
+    "source_revision": "aa76f13602bdcf6aedf06d824927b9dab9673649",
+    "source_sha256": {
+      "chakravyuh/attempts.py": "3927d17aade0d97a57f291ce757f915ee75bdb900e753a93f1035c713117a40d",
+      "chakravyuh/evidence.py": "87d9166f9f6a7ceec55a3025c25a622760f870fe26f0d5e8f20fec28a23b3622",
+      "tests/test_paperless_policy.py": "92801174b18c10eea474622ce50a1e2255adf0a45e3a23212290e2a34d633d48",
+      "tools/application_profiles.py": "10c83672a26032f80548d9f0bf63face634be16fadf63b64811e25388949c3c9",
+      "tools/paperless_pilot.py": "ca42a3a350150d6adf5eff055c81072052a5b87f4db8ebcd058713e8f7692c98",
+      "tools/qualify_paperless_policy.py": "25fb66364487c8410410cec3458aa024c0a2339fa97fd97f64bf5276c190190c",
+      "uv.lock": "bffa05b7c2168606274f98f1a62ad9e22063ccc8a2c504c6adbc4c101a5e2bf9"
+    },
+    "status": "SCOPED_PASS",
+    "wall_seconds": 13.227
+  },
+  "qualified_layer_components": [
+    "6 Rotating Gates: document-scoped native permission enforcement on one Paperless principal"
+  ],
+  "qualified_on_utc": "2026-11-26",
+  "reuse": {
+    "application_specific_connector": "tools/qualify_paperless_policy.py maps Paperless users, document permissions and native readback; no production core change",
+    "production_core_changed": false,
+    "shared_components": [
+      "tools/paperless_pilot.py application login, workflow, deployment and read oracle (unchanged)",
+      "tools/application_profiles.py bounded loopback request helper (unchanged)",
+      "chakravyuh/attempts.py and chakravyuh/evidence.py owner ledger/evidence contracts (unchanged)"
+    ],
+    "shared_contracts_changed": false
+  },
+  "schema": "paperless-policy-qualification-v1",
+  "scope": [
+    "one synthetic non-superuser Paperless user with global view_document",
+    "two synthetic documents: one target and one unaffected sibling",
+    "native token login; permitted target and sibling metadata and original download",
+    "denied change and permission-write attempts without an object grant",
+    "owner removes the target view grant; target read and download denied",
+    "owner target readback and sibling read/download remain exact; anonymous read denied",
+    "created user and both documents deleted; D6 seed and native bindings unchanged"
+  ]
+}

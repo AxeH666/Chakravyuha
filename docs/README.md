@@ -305,3 +305,9 @@ LP-07 qualification remains pending.
   and [qualification evidence](evidence/twenty-vault-decoy-qualification.json)
   record the scoped Vault binding, wrong-service denial, decoy separation,
   post-decoy continuity and cleanup.
+
+- [Paperless document-scoped policy and reuse](adapters/PAPERLESS_POLICY.md)
+  and [qualification evidence](evidence/paperless-policy-qualification.json)
+  record the retained D6 fixture reuse, synthetic user/document grants,
+  permitted and denied reads, owner permission effect, unaffected sibling and
+  scoped cleanup.
