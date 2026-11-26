@@ -13,6 +13,7 @@ from urllib.parse import urlsplit
 from uuid import uuid4
 
 from chakravyuh.attempts import AttemptLedger
+from chakravyuh.evidence import canonical
 from tools import qualify_twenty_worker as worker
 from tools.application_profiles import private_json
 from tools.qualify_docker_observation import ROOT, write
@@ -32,6 +33,19 @@ def checked(condition, reason):
 
 def command(*args, timeout=30):
     return subprocess.run(args, capture_output=True, text=True, timeout=timeout)
+
+
+def retain_failure(lab, label, result):
+    folder = ROOT / '.local' / 'twenty-network' / 'failures'
+    folder.mkdir(mode=0o700, parents=True, exist_ok=True)
+    path = folder / (label + '-' + uuid4().hex + '.json')
+    payload = canonical({'label': label, 'returncode': result.returncode,
+                         'stdout': result.stdout, 'stderr': result.stderr,
+                         'command': list(result.args) if isinstance(result.args, (list, tuple)) else [result.args]})
+    write(path, payload)
+    lab.attempt.update(failure_output={'label': label, 'path': path.name,
+                                       'stdout_sha256': sha256(result.stdout.encode()).hexdigest(),
+                                       'stderr_sha256': sha256(result.stderr.encode()).hexdigest()})
 
 
 def tcp(container_id, host, port):
@@ -113,12 +127,14 @@ networks:
 '''.encode())
 
 
-def apply_topology(directory, fixture):
+def apply_topology(directory, fixture, lab):
     env = compose_environment((directory / 'compose.yml').read_bytes())
     command_line = [*compose(directory, fixture), '-f', str(directory / NETWORK_FILE)]
     result = subprocess.run([*command_line, 'up', '-d', '--force-recreate', '--wait',
                              '--wait-timeout', '300', SERVER, WORKER, 'db', 'redis'],
-                            env=env, capture_output=True, timeout=360)
+                            env=env, capture_output=True, text=True, timeout=360)
+    if result.returncode != 0:
+        retain_failure(lab, 'topology', result)
     checked(result.returncode == 0, 'project-scoped topology failed')
     default = fixture['project'] + '_default'
     present = command(*DOCKER, 'network', 'inspect', default)
@@ -136,8 +152,10 @@ def cpu_state(worker_id):
     return {'nano_cpus': nano, 'cpu_max': max_line.stdout.strip()}
 
 
-def set_cpu(worker_id, cpus):
+def set_cpu(lab, worker_id, cpus):
     result = command(*DOCKER, 'update', '--cpus', str(cpus), worker_id)
+    if result.returncode != 0:
+        retain_failure(lab, 'cpu-update', result)
     checked(result.returncode == 0, 'worker CPU limit update failed')
     state = cpu_state(worker_id)
     expected = int(cpus * 1_000_000_000)
@@ -145,6 +163,18 @@ def set_cpu(worker_id, cpus):
     checked(state['cpu_max'].split()[0] == str(expected // 10_000),
             'effective worker cgroup CPU quota differs')
     return state
+
+
+def pressure_cycle(lab, worker_id, action):
+    pressure = None
+    restored = None
+    try:
+        pressure = set_cpu(lab, worker_id, 0.25)
+        result = action()
+    finally:
+        restored = set_cpu(lab, worker_id, 1)
+        lab.attempt.update(worker_cpu_restored=restored)
+    return pressure, result, restored
 
 
 def counts(values):
@@ -197,7 +227,7 @@ def qualify(lab):
              **before, host_health=before_health)
 
     topology(lab.directory, lab.fixture)
-    bindings_after = apply_topology(lab.directory, lab.fixture)
+    bindings_after = apply_topology(lab.directory, lab.fixture, lab)
     after_ids = service_ids(bindings_after)
     after = network_checks(after_ids)
     after_health = health(lab.origin)
@@ -235,16 +265,22 @@ def qualify(lab):
 
     worker_id = after_ids[WORKER]
     original_cpu = cpu_state(worker_id)
-    pressure_cpu = set_cpu(worker_id, 0.25)
-    runs = [worker.start_run(lab, owner, workflow) for _ in range(6)]
-    time.sleep(1)
-    mid = [worker.run_state(lab, owner, run_id)['status'] for run_id in runs]
+
+    def pressure_action():
+        runs = [worker.start_run(lab, owner, workflow) for _ in range(6)]
+        time.sleep(1)
+        mid = [worker.run_state(lab, owner, run_id)['status'] for run_id in runs]
+        completed = [wait_run(lab, owner, workflow, step, business_name, run_id)
+                     for run_id in runs]
+        return runs, mid, completed
+
+    pressure_cpu, (runs, mid, completed), restored_cpu = pressure_cycle(
+        lab, worker_id, pressure_action)
     mid_counts = counts(mid)
-    completed = [wait_run(lab, owner, workflow, step, business_name, run_id)
-                 for run_id in runs]
+    checked(mid_counts.get('ENQUEUED', 0) + mid_counts.get('RUNNING', 0) > 0,
+            'pressure sample did not observe queued work')
     checked(all(row['status'] == 'COMPLETED' for row in completed),
             'pressure cohort did not complete')
-    restored_cpu = set_cpu(worker_id, 1)
     lab.step(operation='worker_pressure', check=True, mid_statuses=mid_counts,
              completed=len(completed), during_pressure=completed[0],
              cpu_pressure=pressure_cpu, cpu_restored=restored_cpu)
@@ -279,7 +315,8 @@ def main():
         source_dirty=bool(run('git', 'status', '--porcelain')),
         command='qualify_twenty_network_pressure',
         directory=ROOT / '.local' / 'twenty-network' / 'attempts')
-    files = ('tools/qualify_twenty_network_pressure.py', 'tools/qualify_twenty_worker.py',
+    files = ('tools/qualify_twenty_network_pressure.py', 'tests/test_twenty_network_pressure.py',
+             'tools/qualify_twenty_worker.py',
              'tools/qualify_twenty_principals.py', 'tools/qualify_twenty_business_permissions.py',
              'tools/qualify_docker_observation.py', 'tools/twenty_principal_lab.py',
              'tools/application_profiles.py', 'chakravyuh/attempts.py', 'chakravyuh/evidence.py',

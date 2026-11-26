@@ -32,7 +32,7 @@ class CpuTests(unittest.TestCase):
             Mock(returncode=0, stdout='25000 100000\n', stderr=''),
         ]
         with patch.object(network, 'command', side_effect=results):
-            state = network.set_cpu('worker', 0.25)
+            state = network.set_cpu(Mock(), 'worker', 0.25)
         self.assertEqual(state, {'nano_cpus': 250000000,
                                  'cpu_max': '25000 100000'})
 
@@ -44,7 +44,21 @@ class CpuTests(unittest.TestCase):
         ]
         with patch.object(network, 'command', side_effect=results):
             with self.assertRaises(NativeRefusal):
-                network.set_cpu('worker', 0.25)
+                network.set_cpu(Mock(), 'worker', 0.25)
+
+    def test_pressure_cycle_restores_the_original_limit_on_failure(self):
+        lab = Mock()
+        calls = []
+        def fake_set(lab_arg, worker_id, cpus):
+            calls.append(cpus)
+            return {'nano_cpus': int(cpus * 1_000_000_000),
+                    'cpu_max': f'{int(cpus * 100_000)} 100000'}
+        with patch.object(network, 'set_cpu', side_effect=fake_set):
+            with self.assertRaises(RuntimeError):
+                network.pressure_cycle(lab, 'worker',
+                                       Mock(side_effect=RuntimeError('pressure failed')))
+        self.assertEqual(calls, [0.25, 1])
+        lab.attempt.update.assert_called()
 
 
 if __name__ == '__main__':
