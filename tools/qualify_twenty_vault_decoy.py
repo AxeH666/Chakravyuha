@@ -88,14 +88,15 @@ def create_decoy(attempt):
         checked(result.returncode == 0, 'decoy network creation failed')
         result = command(*DOCKER, 'volume', 'create', *labels, volume)
         checked(result.returncode == 0, 'decoy volume creation failed')
-        image, control_image = decoy_images()
+        image, _control_image = decoy_images()
         result = command(*DOCKER, 'run', '--rm', '--user', '0', '--network', 'none',
                          '-v', volume + ':/data', '--entrypoint', 'sh', image, '-c',
                          'printf %s "decoy-canary" > /data/canary && chmod 644 /data/canary',
                          timeout=60)
         checked(result.returncode == 0, 'decoy canary write failed')
         result = command(*DOCKER, 'run', '-d', '--name', control, '--network', network,
-                         *labels, '--entrypoint', 'redis-server', control_image)
+                         *labels, '--entrypoint', 'node', image, '-e',
+                         "require('http').createServer((q,r)=>r.end('ok')).listen(8080)")
         checked(result.returncode == 0, 'decoy control start failed')
         created['control'] = result.stdout.strip()
         time.sleep(1)
@@ -186,7 +187,7 @@ def qualify(lab):
                     'decoy canary missing')
             vault_port = manifest['vault_port']
             twenty_port = urlsplit_port(lab.origin)
-            control_reachable = tcp_from(decoy['container'], decoy['control'], 6379)
+            control_reachable = tcp_from(decoy['container'], decoy['control'], 8080)
             vault_reachable = tcp_from(decoy['container'], 'host.docker.internal', vault_port)
             twenty_reachable = tcp_from(decoy['container'], 'host.docker.internal', twenty_port)
             no_credentials = command(*DOCKER, 'exec', decoy['container'], 'ls',
