@@ -109,11 +109,12 @@ def observe(lab, surface, case, session, company, marker, *, concealed=False, in
     exact = (isinstance(row, dict) and row.get('id') == company['id']
              and row.get('name') == company['name'])
     missing = isinstance(row, dict) and row.get('annualRevenue') in (None, {})
-    denial = (status in (401, 403) or (status == 200 and bool(errors)
-              and all(code in ('FORBIDDEN', 'UNAUTHORIZED', 'UNAUTHENTICATED') for code in codes)))
+    graphql_field_denial = (surface == 'GraphQL' and status == 200 and bool(errors)
+                            and all(code == 'FORBIDDEN' for code in codes))
     if concealed:
         good = not marker_visible and (status == 200 and not errors and exact and missing
-                                       or include and denial and (row is None or exact and missing))
+                                       or include and graphql_field_denial
+                                       and (row is None or exact and missing))
     else:
         revenue = row.get('annualRevenue') if isinstance(row, dict) else None
         good = (status == 200 and not errors and exact and marker_visible
@@ -404,6 +405,13 @@ def qualify(lab, browser):
     return row_status, {'baseline': browser_before, 'restricted': browser_member}
 
 
+def finish_member_qualification(attempt, member_browser):
+    if member_browser != {'baseline': 'PASS', 'restricted': 'PASS'}:
+        attempt.finish('BLOCKED')
+        raise SystemExit('Scoped qualification requires both native Member browser results')
+    attempt.finish('SCOPED_PASS')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('directory', type=Path)
@@ -426,7 +434,7 @@ def main():
                                browser_version=browser.version)
         finally:
             os.close(lock)
-        attempt.finish('SCOPED_PASS')
+        finish_member_qualification(attempt, member_browser)
     except (Exception, KeyboardInterrupt) as error:
         attempt.finish('FAIL', error_type=type(error).__name__)
         raise
