@@ -36,6 +36,15 @@ def step(lab, operation, **observation):
     lab.attempt.update(checks=lab.checks)
 
 
+def seed_digest_value(raw, expected):
+    return sha256(raw).hexdigest() == expected
+
+
+def scoped_user_flags(body):
+    return (body.get('is_superuser') is False and body.get('is_staff') is False
+            and body.get('groups') in ([], None))
+
+
 def set_permissions(app, token, document_id, user_id, users):
     payload = {'set_permissions': {
         'view': {'users': users, 'groups': []},
@@ -100,7 +109,7 @@ def qualify(lab):
     checked(seed[0] == 200 and seed[1], 'D6 seed document unavailable')
     seed_path = '/api/documents/' + str(seed_document(app)) + '/download/?original=true'
     status, _, seed_raw, _ = request(app, 'GET', seed_path, token=owner)
-    seed_digest = status == 200 and sha256(seed_raw).hexdigest() == app.profile['original_sha256']
+    seed_digest = status == 200 and seed_digest_value(seed_raw, app.profile['original_sha256'])
     checked(seed_digest, 'D6 seed original digest differs')
     step(lab, 'seed_document_read', http=seed[0], correct=seed[1], digest=seed_digest)
 
@@ -121,8 +130,7 @@ def qualify(lab):
         user_id = body['id']
         created['user'] = user_id
         lab.attempt.update(created_resources=created)
-        flags = (body.get('is_superuser') is False and body.get('is_staff') is False
-                 and body.get('groups') in ([], None))
+        flags = scoped_user_flags(body)
         step(lab, 'synthetic_user_created', http=status, is_superuser=body.get('is_superuser'),
              is_staff=body.get('is_staff'), groups_ok=body.get('groups') in ([], None),
              permissions_ok=body.get('user_permissions') == ['view_document'])

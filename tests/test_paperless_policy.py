@@ -1,11 +1,30 @@
+import hashlib
 """Focused regressions for the Paperless document-policy qualifier."""
 import unittest
+from hashlib import sha256
 from unittest.mock import Mock, patch
 
 from tools import qualify_paperless_policy as policy
 
 
 class PolicyRequestTests(unittest.TestCase):
+    def test_seed_digest_and_scoped_flags(self):
+        self.assertTrue(policy.seed_digest_value(b'pdf', hashlib.sha256(b'pdf').hexdigest()))
+        self.assertFalse(policy.seed_digest_value(b'pdf', '0' * 64))
+        self.assertTrue(policy.scoped_user_flags(
+            {'is_superuser': False, 'is_staff': False, 'groups': []}))
+        self.assertFalse(policy.scoped_user_flags(
+            {'is_superuser': True, 'is_staff': False, 'groups': []}))
+        self.assertFalse(policy.scoped_user_flags(
+            {'is_superuser': False, 'is_staff': True, 'groups': []}))
+
+    def test_cleanup_records_not_created_resources(self):
+        app = Mock()
+        with patch.object(policy, 'request', return_value=(204, {}, b'', 1)):
+            rows = policy.cleanup_resources(app, 'token',
+                                            {'user': None, 'target': None, 'sibling': None})
+        self.assertEqual({row['status'] for row in rows.values()}, {'NOT CREATED'})
+
     def test_permission_payload_targets_view_users_only(self):
         app = Mock()
         app.profile = {'origin': 'http://127.0.0.1:23020'}
