@@ -4157,3 +4157,29 @@ approval**. Row-level entitlement is **BLOCKED**, transfer confidentiality
 failures remain, and the Package 3 matched p95 gate remains **FAIL**.
 [Vault and decoy reproduction](docs/adapters/TWENTY_VAULT_DECOY.md) ·
 [Redacted qualification and attempt index](docs/evidence/twenty-vault-decoy-qualification.json)
+
+
+### Paperless application-security reuse — document-scoped policy
+
+The retained D6 Paperless-ngx v3.5.1 fixture was reused without redeployment or
+shared-source changes. At clean source `bee7e0f`, a synthetic non-superuser user
+with global `view_document` received object view grants on one target and one
+sibling document. Native token login, exact metadata and original download
+succeeded for both; title changes and permission writes without an object grant
+were refused. The owner then removed the target view grant through the native
+`set_permissions` API; the target read and download were denied, the owner
+readback stayed exact, and the sibling remained readable. The synthetic user
+and both documents were deleted with native `204`, and the D6 seed and native
+bindings were unchanged. The D5/D6 production adapter, helper, verifier and
+qualification harness were not modified; only
+`tools/qualify_paperless_policy.py` was added.
+
+Paperless native token revocation was not found as a supported scoped writer,
+so credential revocation remains **NOT TESTED**; the tested effect is document
+permission removal. No trusted ingress witness, signed policy chain or separate
+bounded operator connector was added. Performance optimization is deferred
+until before production deployment; the retained Package 3 Twenty synchronous
+p95 failure (53.35%, 55.78%, 56.99% against the binding 20% budget) and all
+locked thresholds remain unchanged and are not claimed as passed.
+[Native policy and reuse evidence](docs/adapters/PAPERLESS_POLICY.md) ·
+[Redacted qualification index](docs/evidence/paperless-policy-qualification.json)

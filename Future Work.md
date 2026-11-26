@@ -2939,8 +2939,9 @@ DEFERRED entry is superseded only for a live enrolled workload/key mismatch on
 one owned Twenty read and independently verified native revocation of two
 specific keys. Active sessions, jobs, file/export paths, additional Revocation
 and Vault handles, lateral and egress protection, deception and recovery
-remain open under the approved sequence. Paperless application-level response
-reuse is NOT TESTED. [Current seven-layer scope](docs/adapters/TWENTY_CREDENTIAL_RESPONSE.md)
+remain open under the approved sequence. Paperless document-scoped permission
+enforcement is qualified separately; native token revocation, trusted ingress
+and independent response reuse remain NOT TESTED. [Current seven-layer scope](docs/adapters/TWENTY_CREDENTIAL_RESPONSE.md)
 
 **Twenty record-level policy — BLOCKED.** The stock owner path returns a native
 feature-disabled refusal even for an empty rule list on an unassigned role.

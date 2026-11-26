@@ -3211,3 +3211,26 @@ remains **BLOCKED on owner approval**. Row-level entitlement remains
 **BLOCKED**, transfer confidentiality failures remain, and the Package 3
 synchronous ingress p95 gate remains **FAIL**.
 [Vault and decoy reproduction and evidence](docs/adapters/TWENTY_VAULT_DECOY.md)
+
+
+## Paperless document-scoped policy — 26 November 2026
+
+The clean run at `bee7e0f` reused the retained D6 Paperless-ngx v3.5.1 fixture
+and passed its native document-permission checks. A synthetic non-superuser
+user read exact target and sibling metadata and original PDFs, was refused
+title and permission writes without an object grant, lost target access after
+the owner removed the native view grant, and retained sibling access. The
+owner readback stayed exact; the synthetic user and both documents were deleted
+with native `204`; the D6 seed and bindings were unchanged. No shared adapter,
+harness or production core changed.
+
+Paperless REST API token revocation was not found as a supported scoped
+writer; native credential revocation is **NOT TESTED** and the token remained
+valid until user deletion. No trusted ingress witness, signed policy chain or
+separate bounded operator connector was added. Group/change grants, bulk
+endpoints, search leakage, workflow paths, Vault/decoy/recovery, rotation and
+standard Linux remain **NOT TESTED**. Performance optimization is deferred
+until before production deployment; the retained Package 3 Twenty p95 failure
+(53.35%, 55.78%, 56.99% against the binding 20% budget) and all thresholds
+remain unchanged and are not claimed as passed.
+[Native policy and reuse evidence](docs/adapters/PAPERLESS_POLICY.md)
