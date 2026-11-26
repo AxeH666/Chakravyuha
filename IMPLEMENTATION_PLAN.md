@@ -4099,8 +4099,8 @@ matched p95 gate remains **FAIL**.
 
 ### Twenty Package 5 — project network boundaries and worker pressure
 
-The clean successor at source `1a2abed` recorded 56 native operations with 31
-explicit assertions, all passing, in 268.279 seconds. A project-scoped topology
+The clean successor at source `75e5154` recorded 56 native operations with 31
+explicit assertions, all passing, in 268.575 seconds. A project-scoped topology
 placed server and worker on separate internal networks with shared PostgreSQL
 and Redis, plus a publication-only server edge. Server/worker DB and Redis
 dependencies and internal DNS remained reachable; the loopback origin stayed
@@ -4109,8 +4109,8 @@ still reached the tested external target and is retained as an explicit
 residual.
 
 The worker cgroup quota was changed from 1 CPU to 0.25 CPU and verified through
-`cpu.max`; six workflow runs were started, the pressure sample observed two
-`COMPLETED` and four `ENQUEUED`, and all six reached terminal `COMPLETED` with
+`cpu.max`; six workflow runs were started, the pressure sample observed one
+`COMPLETED`, four `ENQUEUED` and one `RUNNING`, and all six reached terminal `COMPLETED` with
 exact Company readback. The limit was restored to 1 CPU and a fresh normal run
 completed. One exploratory cohort is retained and excluded from the clean
 denominator. Both copies showed four containers, three project networks and two

@@ -15,10 +15,10 @@ workload change.
 | Worker egress | Before the change the worker reached an external TCP target. After the change the same target is refused. | Qualified for the tested external IPv4 TCP target. |
 | Server egress | The server retains an edge network so its loopback publication remains reachable. That edge still reached the tested external target. | **Residual:** server external egress remains open; closing it requires a supported proxy or daemon-level change and owner approval. |
 | Publication | The host reaches the exact loopback origin after the topology change. | Qualified for the selected origin. |
-| Worker pressure | The worker's effective cgroup quota was changed from 1 CPU to 0.25 CPU (`cpu.max` 25000/100000), six workflow runs were started, and all six reached `COMPLETED`. At the pressure sample two were completed and four were enqueued. The limit was restored to 1 CPU and a fresh normal run completed. | Qualified for one bounded worker cohort. |
+| Worker pressure | The worker's effective cgroup quota was changed from 1 CPU to 0.25 CPU (`cpu.max` 25000/100000), six workflow runs were started, and all six reached `COMPLETED`. At the pressure sample one was completed, four were enqueued and one was running; the qualifier now requires queued or running work at that sample. The limit was restored to 1 CPU and a fresh normal run completed. | Qualified for one bounded worker cohort. |
 
-The clean successor at source `1a2abed` recorded 56 native operations with 31
-explicit assertions, all passing, in 268.279 seconds. Before the topology
+The clean successor at source `75e5154` recorded 56 native operations with 31
+explicit assertions, all passing, in 268.575 seconds. Before the topology
 change the tested worker-to-server and worker-external controls were reachable.
 After it, server/worker DB and Redis access, internal DNS and host publication
 remained available; worker-to-server and worker-external TCP were denied. The
@@ -26,8 +26,8 @@ server's publication edge still reached the external target and is retained as
 an explicit residual.
 
 The pressure cohort used one active manual `CREATE_RECORD` workflow. At the
-0.25-CPU sample, two runs were `COMPLETED` and four were `ENQUEUED`; all six
-finished `COMPLETED` with exact Company readback. A fresh run after restoring
+0.25-CPU sample, one run was `COMPLETED`, four were `ENQUEUED` and one was
+`RUNNING`; all six finished `COMPLETED` with exact Company readback. A fresh run after restoring
 1 CPU completed normally. This is a single-worker characterization, not a
 queue-capacity or fairness benchmark.
 
@@ -58,9 +58,11 @@ volumes.
 ## Remaining gates
 
 The server publication edge keeps external egress reachable; DB/Redis external
-egress was not separately tested. No host-wide rule or shared-daemon change was
-used. Queue depth/Redis counters and multi-worker fairness are not measured;
-workflow-run status is the terminal oracle. Row-level entitlement remains
+egress was not separately tested. The worker-to-server denial was measured by
+service name; a direct-IP attempt was not separately recorded. No host-wide
+rule or shared-daemon change was used. Queue depth/Redis counters,
+`cpu.stat` throttling counters, a matched 1-CPU baseline and multi-worker
+fairness are **NOT TESTED**; workflow-run status is the terminal oracle. Row-level entitlement remains
 **BLOCKED**, transfer confidentiality failures remain, and the Package 3
 synchronous ingress p95 gate remains **FAIL**. Vault, deception, backup and
 recovery retain their later components.

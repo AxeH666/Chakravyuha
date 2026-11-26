@@ -3160,7 +3160,7 @@ matched ingress p95 gate remains **FAIL**.
 
 ## Twenty network boundaries and worker pressure — 26 November 2026
 
-The clean fixture-only run at `1a2abed` passed 31/31 explicit assertions across
+The clean fixture-only run at `75e5154` passed 31/31 explicit assertions across
 56 native operations. Server and worker were placed on separate internal
 networks sharing PostgreSQL and Redis, with a publication-only server edge.
 Server/worker DB and Redis access, internal DNS and the loopback origin remained
@@ -3173,11 +3173,13 @@ used.
 
 The worker's effective cgroup quota changed from 1 CPU to 0.25 CPU
 (`cpu.max` 25000/100000). Six workflow runs were started; the pressure sample
-observed two `COMPLETED` and four `ENQUEUED`, and all six reached terminal
+observed one `COMPLETED`, four `ENQUEUED` and one `RUNNING`, and all six reached terminal
 `COMPLETED` with exact Company readback. The quota was restored to 1 CPU and a
 fresh normal run completed. This is a single-worker characterization, not a
-queue-capacity or fairness benchmark; queue depth/Redis counters and
-multi-worker behavior remain NOT TESTED. Row-level entitlement remains
+queue-capacity or fairness benchmark; queue depth/Redis counters,
+`cpu.stat` throttling counters, a matched 1-CPU baseline and multi-worker
+behavior remain NOT TESTED. The worker-to-server denial was measured by
+service name, not a separate direct-IP attempt. Row-level entitlement remains
 **BLOCKED**, transfer confidentiality failures remain, and the Package 3
 synchronous ingress p95 gate remains **FAIL**. Vault, deception, backup and
 recovery remain later components.

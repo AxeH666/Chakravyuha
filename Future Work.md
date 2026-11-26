@@ -3019,16 +3019,17 @@ adoption requires owner approval.
 [Database authority reproduction and evidence](docs/adapters/TWENTY_DATABASE_AUTHORITY.md)
 
 **Twenty network boundaries and worker pressure — scoped PASS.** The clean
-fixture-only run at `1a2abed` placed server and worker on separate internal
+fixture-only run at `75e5154` placed server and worker on separate internal
 networks sharing PostgreSQL/Redis, plus a publication-only edge. Allowed DB,
 Redis, DNS and host-origin controls remained reachable; worker-to-server and
 worker-external TCP were denied. A 0.25-CPU effective cgroup quota was applied,
-six workflow runs were observed (two completed/four enqueued at the pressure
-sample), all six reached terminal `COMPLETED`, and a normal run completed after
-restoring 1 CPU. **Residual — server external egress remains open** through the
-publication edge; closing it requires a supported proxy or daemon-level change
-and owner approval. DB/Redis external egress, queue depth/Redis counters and
-multi-worker fairness are **NOT TESTED**. [Network and pressure evidence](docs/adapters/TWENTY_NETWORK_PRESSURE.md)
+six workflow runs were observed (one completed/four enqueued/one running at the
+pressure sample), all six reached terminal `COMPLETED`, and a normal run
+completed after restoring 1 CPU. **Server external egress — BLOCKED on owner
+approval** for a supported proxy or daemon-level change; the publication edge
+still reaches the tested external target. DB/Redis external egress, direct-IP worker-to-server
+discrimination, queue depth/Redis counters, `cpu.stat` throttling counters, a
+matched 1-CPU baseline and multi-worker fairness are **NOT TESTED**. [Network and pressure evidence](docs/adapters/TWENTY_NETWORK_PRESSURE.md)
 
 **Twenty Vault scope, deception and recovery — NOT TESTED.** One selected
 synthetic asset in scoped Vault access, decoy separation, and coherent DB/file

@@ -5,6 +5,7 @@
     "exploratory_copy": {
       "attempt_id": "a435319da9df4462aa18daf65f33089c",
       "ledger_sha256": "19fd539baf771ddf527e6f89554f752c675d5563dde50dd615a50cd51b743df3",
+      "source_revision": "09b9df8e5a0d88fc77ddd43318c20381e89ca92f",
       "status": "PASS",
       "verified_network_peer_counts": [
         1,
@@ -23,8 +24,9 @@
       }
     },
     "qualified_copy": {
-      "attempt_id": "5f43cdaba30b48cfbbd2f15645851712",
-      "ledger_sha256": "34b4243e13f1957d612cf5974fc709132359b3a76927651d6c4ac2d44216bba8",
+      "attempt_id": "6e0119bd066b49b3a4a024a6b47f123d",
+      "ledger_sha256": "0acdf75994712a38a365fdde65180ab2d6bec482a08eb7c78dd1fdba5a740020",
+      "source_revision": "75e51543d6d20ee1419c807d8b8103e95de16848",
       "status": "PASS",
       "verified_network_peer_counts": [
         1,
@@ -46,72 +48,72 @@
   "environment": "WSL2 Ubuntu, Docker Desktop Linux containers, stock Twenty loopback origin",
   "evidence_kind": "owner-local native observations and independent native state readback",
   "fixture_enrollment": {
-    "attempt_id": "16ec6b993f0e48828134c89eb9694b43",
-    "ledger_sha256": "6a94bfd0834b47ea12200e3287405d9b181af86bb5af9a43462ebfb862fc72d0",
+    "attempt_id": "ada2b9e773554bafbeeea56cd8a30874",
+    "ledger_sha256": "4c19cd0261e91a6458f9a2a58e795d9811cfa01915c65e04e441589448790fc1",
     "principal_checks": 59,
-    "source_revision": "1a2abede104c89eb8cfe43412d62a6fe71719c14"
+    "source_revision": "75e51543d6d20ee1419c807d8b8103e95de16848"
   },
   "fixture_start": {
-    "attempt_id": "ac93a267759a4aed94a61fc631b6a5a2",
-    "ledger_sha256": "4a9dd407540654d044e9facecc33f916b967c2b3cef992e821163c7fdb903153",
-    "source_revision": "1a2abede104c89eb8cfe43412d62a6fe71719c14",
+    "attempt_id": "7979db23b39847cb9e1b20fed1e71149",
+    "ledger_sha256": "9204e626d6b224a3f2481ad33a0ac2b7607eb5bac52982b391e8b78ce5123699",
+    "source_revision": "75e51543d6d20ee1419c807d8b8103e95de16848",
     "startup": {
-      "elapsed_ms": 135720.11877401383,
+      "elapsed_ms": 116213.78935998655,
       "exit_code": 0
     }
   },
   "fresh_deployment_qualification": {
     "assertions_failed": 0,
     "assertions_passed": 31,
-    "attempt_id": "aa779d4784534412ba732b797b03e39f",
+    "attempt_id": "eb9da590523d441a8dc37c5dcbf8088d",
     "checks": [
       {
-        "elapsed_ms": 76.946033,
+        "elapsed_ms": 75.58397,
         "errors": [],
         "http": 200,
         "operation": "getLoginTokenFromCredentials"
       },
       {
-        "elapsed_ms": 127.066775,
+        "elapsed_ms": 30.336342,
         "errors": [],
         "http": 200,
         "operation": "getAuthTokensFromLoginToken"
       },
       {
-        "elapsed_ms": 247.395553,
+        "elapsed_ms": 71.352808,
         "errors": [],
         "http": 200,
         "operation": "getLoginTokenFromCredentials"
       },
       {
-        "elapsed_ms": 105.214173,
+        "elapsed_ms": 26.396685,
         "errors": [],
         "http": 200,
         "operation": "getAuthTokensFromLoginToken"
       },
       {
-        "elapsed_ms": 79.621021,
+        "elapsed_ms": 42.311335,
         "errors": [],
         "http": 200,
         "operation": "currentUser"
       },
       {
-        "elapsed_ms": 29.330494,
+        "elapsed_ms": 83.077068,
         "http": 201,
         "operation": "POST"
       },
       {
-        "elapsed_ms": 13.788141,
+        "elapsed_ms": 80.22078,
         "http": 200,
         "operation": "GET"
       },
       {
-        "elapsed_ms": 20.811443,
+        "elapsed_ms": 88.081992,
         "http": 200,
         "operation": "PATCH"
       },
       {
-        "elapsed_ms": 16.943663,
+        "elapsed_ms": 156.199139,
         "http": 200,
         "operation": "GET"
       },
@@ -150,111 +152,111 @@
         "worker_external": false
       },
       {
-        "elapsed_ms": 155.729191,
+        "elapsed_ms": 141.310678,
         "errors": [],
         "http": 200,
         "operation": "getLoginTokenFromCredentials"
       },
       {
-        "elapsed_ms": 682.884386,
+        "elapsed_ms": 681.070479,
         "errors": [],
         "http": 200,
         "operation": "getAuthTokensFromLoginToken"
       },
       {
-        "elapsed_ms": 76.471309,
+        "elapsed_ms": 73.970239,
         "errors": [],
         "http": 200,
         "operation": "getLoginTokenFromCredentials"
       },
       {
-        "elapsed_ms": 48.05061,
+        "elapsed_ms": 36.236432,
         "errors": [],
         "http": 200,
         "operation": "getAuthTokensFromLoginToken"
       },
       {
-        "elapsed_ms": 235.131852,
+        "elapsed_ms": 186.307246,
         "errors": [],
         "http": 200,
         "operation": "currentUser"
       },
       {
-        "elapsed_ms": 54.54728,
+        "elapsed_ms": 49.603494,
         "http": 200,
         "operation": "GET"
       },
       {
-        "elapsed_ms": 15.771864,
+        "elapsed_ms": 16.271899,
         "http": 200,
         "operation": "GET"
       },
       {
         "check": true,
-        "elapsed_ms": 163.578527,
+        "elapsed_ms": 151.177598,
         "errors": [],
         "http": 200,
         "operation": "createCoreWorkflow"
       },
       {
         "check": true,
-        "elapsed_ms": 21.224179,
+        "elapsed_ms": 17.649481,
         "errors": [],
         "http": 200,
         "operation": "coreWorkflowsWithCurrentVersions"
       },
       {
         "check": true,
-        "elapsed_ms": 65.189886,
+        "elapsed_ms": 71.877292,
         "errors": [],
         "http": 200,
         "operation": "createCoreWorkflowVersionStep"
       },
       {
         "check": true,
-        "elapsed_ms": 15.037931,
+        "elapsed_ms": 13.774661,
         "errors": [],
         "http": 200,
         "operation": "coreWorkflowsWithCurrentVersions"
       },
       {
         "check": true,
-        "elapsed_ms": 48.354533,
+        "elapsed_ms": 45.770497,
         "errors": [],
         "http": 200,
         "operation": "updateCoreWorkflowVersionStep"
       },
       {
         "check": true,
-        "elapsed_ms": 54.156644,
+        "elapsed_ms": 53.020229,
         "errors": [],
         "http": 200,
         "operation": "updateCoreWorkflowVersionTrigger"
       },
       {
         "check": true,
-        "elapsed_ms": 14.117891,
+        "elapsed_ms": 12.439714,
         "errors": [],
         "http": 200,
         "operation": "coreWorkflowsWithCurrentVersions"
       },
       {
         "check": true,
-        "elapsed_ms": 114.317535,
+        "elapsed_ms": 114.482423,
         "errors": [],
         "http": 200,
         "operation": "activateCoreWorkflowVersion"
       },
       {
         "check": true,
-        "elapsed_ms": 20.769296,
+        "elapsed_ms": 13.547797,
         "errors": [],
         "http": 200,
         "operation": "coreWorkflowsWithCurrentVersions"
       },
       {
         "check": true,
-        "elapsed_ms": 58.86264,
+        "elapsed_ms": 58.614692,
         "errors": [],
         "http": 200,
         "operation": "runCoreWorkflowVersion"
@@ -264,7 +266,7 @@
         "operation": "workflow_run_terminal"
       },
       {
-        "elapsed_ms": 14.148911,
+        "elapsed_ms": 12.121254,
         "http": 200,
         "operation": "GET"
       },
@@ -275,42 +277,42 @@
       },
       {
         "check": true,
-        "elapsed_ms": 28.370376,
+        "elapsed_ms": 48.411941,
         "errors": [],
         "http": 200,
         "operation": "runCoreWorkflowVersion"
       },
       {
         "check": true,
-        "elapsed_ms": 21.664672,
+        "elapsed_ms": 22.099597,
         "errors": [],
         "http": 200,
         "operation": "runCoreWorkflowVersion"
       },
       {
         "check": true,
-        "elapsed_ms": 18.404537,
+        "elapsed_ms": 29.025997,
         "errors": [],
         "http": 200,
         "operation": "runCoreWorkflowVersion"
       },
       {
         "check": true,
-        "elapsed_ms": 33.78937,
+        "elapsed_ms": 22.325019,
         "errors": [],
         "http": 200,
         "operation": "runCoreWorkflowVersion"
       },
       {
         "check": true,
-        "elapsed_ms": 23.61276,
+        "elapsed_ms": 19.470066,
         "errors": [],
         "http": 200,
         "operation": "runCoreWorkflowVersion"
       },
       {
         "check": true,
-        "elapsed_ms": 20.47297,
+        "elapsed_ms": 25.992106,
         "errors": [],
         "http": 200,
         "operation": "runCoreWorkflowVersion"
@@ -320,7 +322,7 @@
         "operation": "workflow_run_terminal"
       },
       {
-        "elapsed_ms": 13.564216,
+        "elapsed_ms": 14.759204,
         "http": 200,
         "operation": "GET"
       },
@@ -329,7 +331,7 @@
         "operation": "workflow_run_terminal"
       },
       {
-        "elapsed_ms": 10.812244,
+        "elapsed_ms": 18.18824,
         "http": 200,
         "operation": "GET"
       },
@@ -338,7 +340,7 @@
         "operation": "workflow_run_terminal"
       },
       {
-        "elapsed_ms": 13.405443,
+        "elapsed_ms": 14.496252,
         "http": 200,
         "operation": "GET"
       },
@@ -347,7 +349,7 @@
         "operation": "workflow_run_terminal"
       },
       {
-        "elapsed_ms": 11.376227,
+        "elapsed_ms": 11.386051,
         "http": 200,
         "operation": "GET"
       },
@@ -356,7 +358,7 @@
         "operation": "workflow_run_terminal"
       },
       {
-        "elapsed_ms": 16.885881,
+        "elapsed_ms": 13.855685,
         "http": 200,
         "operation": "GET"
       },
@@ -365,7 +367,7 @@
         "operation": "workflow_run_terminal"
       },
       {
-        "elapsed_ms": 14.388923,
+        "elapsed_ms": 11.968708,
         "http": 200,
         "operation": "GET"
       },
@@ -381,19 +383,20 @@
           "nano_cpus": 1000000000
         },
         "during_pressure": {
-          "execution_ms": 573.0,
-          "queue_ms": 19.0,
+          "execution_ms": 568.0,
+          "queue_ms": 44.0,
           "status": "COMPLETED"
         },
         "mid_statuses": {
-          "COMPLETED": 2,
-          "ENQUEUED": 4
+          "COMPLETED": 1,
+          "ENQUEUED": 4,
+          "RUNNING": 1
         },
         "operation": "worker_pressure"
       },
       {
         "check": true,
-        "elapsed_ms": 22.858764,
+        "elapsed_ms": 27.994443,
         "errors": [],
         "http": 200,
         "operation": "runCoreWorkflowVersion"
@@ -403,7 +406,7 @@
         "operation": "workflow_run_terminal"
       },
       {
-        "elapsed_ms": 11.681906,
+        "elapsed_ms": 14.526046,
         "http": 200,
         "operation": "GET"
       },
@@ -413,17 +416,17 @@
         "terminal_status": "COMPLETED"
       },
       {
-        "elapsed_ms": 34.300885,
+        "elapsed_ms": 28.997886,
         "errors": [],
         "http": 200,
         "operation": "currentUser"
       }
     ],
     "explicit_assertions": 31,
-    "ledger_sha256": "e92e82a88e68685cc8a3b8aa31ca8f0c348a1dd59c1772cfbc3e9bc5ecd06ffc",
+    "ledger_sha256": "fd43ec405e27d921705ffd84e0a07c01559805eeef2c66e02f1b8c0bdd10dbef",
     "native_operations": 56,
     "source_dirty": false,
-    "source_revision": "1a2abede104c89eb8cfe43412d62a6fe71719c14",
+    "source_revision": "75e51543d6d20ee1419c807d8b8103e95de16848",
     "source_sha256": {
       "chakravyuh/adapters/docker.py": "469dcb6606f750e36be8891f97c4a689bba39206f7f7ee78762e20937477a934",
       "chakravyuh/adapters/registry.py": "833b2c8d3fdd460deb4cb4a262e13712f79c62fc00b0bc66f36b6c0ec5399405",
@@ -432,17 +435,18 @@
       "chakravyuh/evidence.py": "87d9166f9f6a7ceec55a3025c25a622760f870fe26f0d5e8f20fec28a23b3622",
       "chakravyuh/runtime.py": "a86cd49f1c80ae7dcf05faf6c2c1d2d5ebabda5b0ae5803341a9dba35cfd353f",
       "docs/evidence/adapter-d1-twenty-baseline.json": "1e4ee9e0d2cd01b014e1af80a4015200adf8bce71f616012608411032971230d",
+      "tests/test_twenty_network_pressure.py": "317543d7b8de1830b64eab5b751d6403856b7dc130ff5a2c2ebbb8be0560ed59",
       "tools/application_profiles.py": "10c83672a26032f80548d9f0bf63face634be16fadf63b64811e25388949c3c9",
       "tools/qualify_docker_observation.py": "3026375f7aca36d0c214b2b5c59fd1d677d3e11395dec9e7cb68380be5b54e75",
       "tools/qualify_twenty_business_permissions.py": "10239c0d5c7f06a231d94ef25ed2a329d5df9de959915e5b9d19bd7db7a780eb",
-      "tools/qualify_twenty_network_pressure.py": "8d3dcc1e55df0e1e8889b56353b0c1b477dc8ec5a0374d43d24afb0597fb6f50",
+      "tools/qualify_twenty_network_pressure.py": "de2bcd24d0b46501bb371cfaa3449310f27b272008b50c8c80755ec0d1f5cbf1",
       "tools/qualify_twenty_principals.py": "f70cf5b0ea9cd61fba61ad6f183866e8ef81e500a369731887cdf5a604be6b1b",
       "tools/qualify_twenty_worker.py": "ea958bdc3224e202654aca7af0a07dea5c7d7a054c245b9f120db01c159ce648",
       "tools/twenty_principal_lab.py": "7c3cb78d965911257005a388c41065bbc505ad5a81ff999886a1955caec3ea0c",
       "uv.lock": "bffa05b7c2168606274f98f1a62ad9e22063ccc8a2c504c6adbc4c101a5e2bf9"
     },
     "status": "SCOPED_PASS",
-    "wall_seconds": 268.279
+    "wall_seconds": 268.575
   },
   "network_pressure": {
     "after": {
@@ -457,8 +461,8 @@
       "worker_server": false
     },
     "after_recovery": {
-      "execution_ms": 82.0,
-      "queue_ms": 21.0,
+      "execution_ms": 71.0,
+      "queue_ms": 15.0,
       "status": "COMPLETED"
     },
     "before": {
@@ -473,51 +477,52 @@
       "worker_server": true
     },
     "during_pressure": {
-      "execution_ms": 573.0,
-      "queue_ms": 19.0,
+      "execution_ms": 568.0,
+      "queue_ms": 44.0,
       "status": "COMPLETED"
     },
     "host_health_after": true,
     "host_health_before": true,
     "mid_statuses": {
-      "COMPLETED": 2,
-      "ENQUEUED": 4
+      "COMPLETED": 1,
+      "ENQUEUED": 4,
+      "RUNNING": 1
     },
     "pressure_runs": [
       {
-        "execution_ms": 573.0,
-        "queue_ms": 19.0,
+        "execution_ms": 568.0,
+        "queue_ms": 44.0,
+        "status": "COMPLETED"
+      },
+      {
+        "execution_ms": 791.0,
+        "queue_ms": 749.0,
+        "status": "COMPLETED"
+      },
+      {
+        "execution_ms": 603.0,
+        "queue_ms": 1614.0,
+        "status": "COMPLETED"
+      },
+      {
+        "execution_ms": 6561.0,
+        "queue_ms": 2275.0,
+        "status": "COMPLETED"
+      },
+      {
+        "execution_ms": 407.0,
+        "queue_ms": 8907.0,
         "status": "COMPLETED"
       },
       {
         "execution_ms": 495.0,
-        "queue_ms": 658.0,
-        "status": "COMPLETED"
-      },
-      {
-        "execution_ms": 594.0,
-        "queue_ms": 1229.0,
-        "status": "COMPLETED"
-      },
-      {
-        "execution_ms": 481.0,
-        "queue_ms": 1813.0,
-        "status": "COMPLETED"
-      },
-      {
-        "execution_ms": 5930.0,
-        "queue_ms": 2351.0,
-        "status": "COMPLETED"
-      },
-      {
-        "execution_ms": 583.0,
-        "queue_ms": 8355.0,
+        "queue_ms": 9396.0,
         "status": "COMPLETED"
       }
     ],
     "server_egress_residual": true,
     "topology": {
-      "edge_publication_only": true,
+      "edge_role": "publication only; server external egress remains a residual",
       "networks": [
         "server-net",
         "worker-net",
@@ -544,14 +549,14 @@
       "cpu_max": "100000 100000",
       "nano_cpus": 1000000000
     },
-    "worker_egress_denied": true,
+    "worker_external_ipv4_tcp_denied": true,
     "worker_peer_denied": true
   },
   "open": [
-    "server external egress remains reachable through the publication edge network; closing it requires a supported proxy or daemon-level change and owner approval",
+    "BLOCKED: server external egress remains reachable through the publication edge network; closing it requires a supported proxy or daemon-level change and owner approval",
     "db/redis external egress was not separately tested; they are attached only to internal project networks",
     "no host-wide firewall, shared-daemon restart or unrelated workload change was used",
-    "queue depth/Redis counters and multi-worker fairness are not measured; workflow-run status is the terminal oracle",
+    "direct-IP worker-to-server discrimination, queue depth/Redis counters, cpu.stat throttling counters, a matched 1-CPU baseline and multi-worker fairness are not measured; workflow-run status is the terminal oracle",
     "row-level entitlement is BLOCKED; transfer confidentiality failures remain",
     "Package 3 synchronous ingress p95 remains FAIL at 53.35%, 55.78% and 56.99%",
     "Vault, deception, backup and recovery remain later components"
