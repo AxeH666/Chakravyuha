@@ -1,0 +1,499 @@
+{
+  "application_release": "v2.63.0",
+  "application_source_revision": "6a5ccbf30d98029b5bc01103a432db3be9cc4a5e",
+  "browser_version": "156.0.8078.4",
+  "environment": "WSL2 Ubuntu, Docker Desktop Linux containers, stock Twenty loopback origin",
+  "evidence_kind": "owner-local native observations and independent native state readback",
+  "exploratory_browser_observations": [
+    "Initial selector expected Continue after password entry. The native button is Sign in.",
+    "Before administrative onboarding completed, the API-provisioned Member reached Invite Team. Its empty native invite skip received FORBIDDEN and onboarding did not advance in that rehearsal.",
+    "Initial direct detail and list navigations lacked a completed native browser state and timed out. The final browser flow follows the stock Company link and verifies the exact route and heading."
+  ],
+  "exploratory_project_retirement": {
+    "attempt_id": "6625eed0335546fe8e4fee5fe01a89a8",
+    "ledger_sha256": "3f676cb3e041c98f8b21704bbea1b7dfb25ee35a424dad7150422215daf5b524",
+    "verified_remaining_owned_objects": {
+      "container": 0,
+      "network": 0,
+      "volume": 0
+    }
+  },
+  "fixture_enrollment": {
+    "attempt_id": "be0acd5bfef24c6983bed3e953cc4f5e",
+    "ledger_sha256": "6346c216e0e6e8940ad04bee1efda6b9228f3411a23fb6f6e0d3ac5f0cd9eb5c",
+    "principal_checks": 59,
+    "source_revision": "4ee97af7098dc0f3c02b827987f397505db59d7d"
+  },
+  "fixture_start": {
+    "attempt_id": "7177c8125aea43c2baded30ff4ba87ec",
+    "ledger_sha256": "7812a9af3bb88f0dab54b07a36adea4b28b2fff2cc60fadccc0a040b78565771",
+    "source_revision": "f2bea5efd97f1cde2129a4eaed4ddb20368f2a4a",
+    "startup": {
+      "elapsed_ms": 109582.64095699997,
+      "exit_code": 0
+    }
+  },
+  "native_qualification": {
+    "attempt_id": "1e60101230564bffa7e6fef3ef31e1b2",
+    "checks": [
+      {
+        "elapsed_ms": 78.063799,
+        "errors": [],
+        "http": 200,
+        "operation": "getLoginTokenFromCredentials"
+      },
+      {
+        "elapsed_ms": 29.612033,
+        "errors": [],
+        "http": 200,
+        "operation": "getAuthTokensFromLoginToken"
+      },
+      {
+        "elapsed_ms": 71.58375,
+        "errors": [],
+        "http": 200,
+        "operation": "getLoginTokenFromCredentials"
+      },
+      {
+        "elapsed_ms": 25.337231,
+        "errors": [],
+        "http": 200,
+        "operation": "getAuthTokensFromLoginToken"
+      },
+      {
+        "elapsed_ms": 32.964468,
+        "errors": [],
+        "http": 200,
+        "operation": "currentUser"
+      },
+      {
+        "elapsed_ms": 8.563575,
+        "errors": [],
+        "http": 200,
+        "operation": "currentWorkspace"
+      },
+      {
+        "elapsed_ms": 545.287301,
+        "errors": [],
+        "http": 200,
+        "operation": "objects"
+      },
+      {
+        "check": true,
+        "elapsed_ms": 35.923137,
+        "http": 201,
+        "method": "POST",
+        "operation": "seed_company",
+        "record_present": true,
+        "surface": "REST"
+      },
+      {
+        "check": true,
+        "elapsed_ms": 25.791196,
+        "http": 201,
+        "method": "POST",
+        "operation": "seed_person",
+        "record_present": true,
+        "surface": "REST"
+      },
+      {
+        "elapsed_ms": 55.272914,
+        "errors": [],
+        "http": 200,
+        "operation": "createOneRole"
+      },
+      {
+        "elapsed_ms": 85.778263,
+        "errors": [],
+        "http": 200,
+        "operation": "upsertObjectPermissions"
+      },
+      {
+        "elapsed_ms": 385.212912,
+        "errors": [],
+        "http": 200,
+        "operation": "upsertFieldPermissions"
+      },
+      {
+        "checked": true,
+        "elapsed_ms": 12.364147,
+        "http": 200,
+        "native_reason": "Row level permission predicate feature is disabled",
+        "operation": "row_entitlement",
+        "status": "BLOCKED"
+      },
+      {
+        "check": true,
+        "elapsed_ms": 15.93502,
+        "error_count": 0,
+        "exact_record": true,
+        "field_visible": true,
+        "http": 200,
+        "operation": "member_before",
+        "surface": "REST"
+      },
+      {
+        "check": true,
+        "elapsed_ms": 22.657346,
+        "error_count": 0,
+        "exact_record": true,
+        "field_visible": true,
+        "http": 200,
+        "operation": "member_before",
+        "surface": "GraphQL"
+      },
+      {
+        "elapsed_ms": 50.783317,
+        "errors": [],
+        "http": 200,
+        "operation": "currentUser"
+      },
+      {
+        "check": true,
+        "http": 200,
+        "operation": "owner_browser_invite_skip",
+        "surface": "Browser"
+      },
+      {
+        "check": true,
+        "operation": "owner_browser_open_exact_company",
+        "surface": "Browser"
+      },
+      {
+        "check": true,
+        "http": 200,
+        "operation": "owner_browser_create_company",
+        "surface": "Browser"
+      },
+      {
+        "check": true,
+        "elapsed_ms": 15.24263,
+        "http": 200,
+        "method": "GET",
+        "operation": "browser_create_readback",
+        "record_present": true,
+        "surface": "REST"
+      },
+      {
+        "check": true,
+        "exact_record": true,
+        "field_visible": true,
+        "http": 200,
+        "operation": "member_browser_before",
+        "surface": "Browser"
+      },
+      {
+        "elapsed_ms": 60.390613,
+        "errors": [],
+        "http": 200,
+        "operation": "updateWorkspaceMemberRole"
+      },
+      {
+        "elapsed_ms": 23.648694,
+        "errors": [],
+        "http": 200,
+        "operation": "currentUser"
+      },
+      {
+        "check": true,
+        "elapsed_ms": 17.936375,
+        "error_count": 0,
+        "exact_record": true,
+        "field_visible": false,
+        "http": 200,
+        "operation": "hidden_field_existing_session",
+        "surface": "REST"
+      },
+      {
+        "check": true,
+        "elapsed_ms": 8.398617,
+        "error_count": 1,
+        "exact_record": false,
+        "field_visible": false,
+        "http": 200,
+        "operation": "hidden_field_existing_session",
+        "surface": "GraphQL"
+      },
+      {
+        "check": true,
+        "elapsed_ms": 8.168627,
+        "error_count": 0,
+        "exact_record": true,
+        "field_visible": false,
+        "http": 200,
+        "operation": "permitted_selection",
+        "surface": "GraphQL"
+      },
+      {
+        "check": true,
+        "exact_record": true,
+        "field_visible": false,
+        "http": 200,
+        "operation": "member_browser_hidden_field",
+        "surface": "Browser"
+      },
+      {
+        "check": true,
+        "elapsed_ms": 13.862846,
+        "http": 200,
+        "method": "GET",
+        "operation": "person_owner_read",
+        "record_present": true,
+        "surface": "REST"
+      },
+      {
+        "check": true,
+        "elapsed_ms": 8.671878,
+        "http": 403,
+        "method": "GET",
+        "operation": "person_read_denied",
+        "record_present": false,
+        "surface": "REST"
+      },
+      {
+        "elapsed_ms": 7.091116,
+        "errors": [],
+        "http": 200,
+        "operation": "getRoles"
+      },
+      {
+        "elapsed_ms": 5.776776,
+        "errors": [
+          "FORBIDDEN"
+        ],
+        "http": 200,
+        "operation": "getRoles"
+      },
+      {
+        "check": true,
+        "elapsed_ms": 11.661471,
+        "http": 403,
+        "method": "PATCH",
+        "operation": "hidden_field_write_denied",
+        "record_present": false,
+        "surface": "REST"
+      },
+      {
+        "check": true,
+        "elapsed_ms": 8.469344,
+        "error_count": 1,
+        "http": 200,
+        "operation": "hidden_field_write_denied",
+        "record_present": false,
+        "surface": "GraphQL"
+      },
+      {
+        "check": true,
+        "elapsed_ms": 10.495906,
+        "error_count": 0,
+        "exact_record": true,
+        "field_visible": true,
+        "http": 200,
+        "operation": "protected_value_unchanged",
+        "surface": "REST"
+      },
+      {
+        "check": true,
+        "elapsed_ms": 21.454803,
+        "http": 200,
+        "method": "PATCH",
+        "operation": "permitted_field_write",
+        "record_present": true,
+        "surface": "REST"
+      },
+      {
+        "check": true,
+        "elapsed_ms": 13.809637,
+        "error_count": 0,
+        "exact_record": true,
+        "field_visible": true,
+        "http": 200,
+        "operation": "allowed_write_persisted",
+        "surface": "REST"
+      },
+      {
+        "check": true,
+        "elapsed_ms": 14.589217,
+        "error_count": 0,
+        "http": 200,
+        "operation": "permitted_field_write",
+        "record_present": true,
+        "surface": "GraphQL"
+      },
+      {
+        "check": true,
+        "elapsed_ms": 11.162437,
+        "error_count": 0,
+        "exact_record": true,
+        "field_visible": true,
+        "http": 200,
+        "operation": "graphql_write_persisted",
+        "surface": "REST"
+      },
+      {
+        "elapsed_ms": 40.670159,
+        "errors": [],
+        "http": 200,
+        "operation": "upsertObjectPermissions"
+      },
+      {
+        "check": true,
+        "elapsed_ms": 11.446711,
+        "http": 403,
+        "method": "PATCH",
+        "operation": "company_write_denied",
+        "record_present": false,
+        "surface": "REST"
+      },
+      {
+        "check": true,
+        "elapsed_ms": 7.252228,
+        "error_count": 1,
+        "http": 200,
+        "operation": "company_write_denied",
+        "record_present": false,
+        "surface": "GraphQL"
+      },
+      {
+        "check": true,
+        "elapsed_ms": 10.321552,
+        "error_count": 0,
+        "exact_record": true,
+        "field_visible": true,
+        "http": 200,
+        "operation": "protected_name_unchanged",
+        "surface": "REST"
+      },
+      {
+        "elapsed_ms": 49.898079,
+        "errors": [],
+        "http": 200,
+        "operation": "updateWorkspaceMemberRole"
+      },
+      {
+        "elapsed_ms": 22.297234,
+        "errors": [],
+        "http": 200,
+        "operation": "currentUser"
+      },
+      {
+        "check": true,
+        "elapsed_ms": 12.028979,
+        "error_count": 0,
+        "exact_record": true,
+        "field_visible": true,
+        "http": 200,
+        "operation": "restored_member",
+        "surface": "REST"
+      },
+      {
+        "check": true,
+        "elapsed_ms": 7.579726,
+        "error_count": 0,
+        "exact_record": true,
+        "field_visible": true,
+        "http": 200,
+        "operation": "restored_member",
+        "surface": "GraphQL"
+      },
+      {
+        "elapsed_ms": 6.036034,
+        "errors": [],
+        "http": 200,
+        "operation": "currentWorkspace"
+      }
+    ],
+    "ledger_sha256": "9ef76fe873f9062dd6a89699a70c4a8c58420293a6343a9a2c2f8a995ea24ef0",
+    "member_browser": {
+      "baseline": "PASS",
+      "restricted": "PASS"
+    },
+    "native_operations": 47,
+    "row_level_permissions": "BLOCKED",
+    "source_dirty": false,
+    "source_revision": "4ee97af7098dc0f3c02b827987f397505db59d7d",
+    "source_sha256": {
+      "tools/application_profiles.py": "10c83672a26032f80548d9f0bf63face634be16fadf63b64811e25388949c3c9",
+      "tools/qualify_twenty_business_permissions.py": "d8c7066deb0febe272b5e8dead38138b4552b4019a9832c5743996411a92b3cd",
+      "tools/qualify_twenty_principals.py": "f70cf5b0ea9cd61fba61ad6f183866e8ef81e500a369731887cdf5a604be6b1b",
+      "tools/twenty_principal_lab.py": "f5d5eb481ac851fb19ef9402055e99639b372080015a8b02f66acb330a2b9b1a",
+      "uv.lock": "bffa05b7c2168606274f98f1a62ad9e22063ccc8a2c504c6adbc4c101a5e2bf9"
+    },
+    "status": "SCOPED_PASS"
+  },
+  "open": [
+    "native row filtering and row writes require the supported Twenty entitlement",
+    "previously delivered data and client memory",
+    "browser administrative paths, sessions and refresh revocation",
+    "file and export authorization and issued capability lifetimes",
+    "native worker completion",
+    "PostgreSQL runtime/migration split, recovery and broader coverage",
+    "Package 3 matched performance gate FAIL"
+  ],
+  "qualified_layer": "6 Rotating Gates",
+  "qualified_on_utc": "2026-11-26",
+  "retained_attempts": [
+    {
+      "attempt_id": "9be1d1f5cf5740a6bd85c16f359a5a9f",
+      "ledger_sha256": "59ba7336beea5e77596b75aa0f64538d8e843a9eb990ffc691cff737606d3e7e",
+      "observation": "Field discovery expected a name absent from this stock schema.",
+      "status": "FAIL"
+    },
+    {
+      "attempt_id": "a96c93221f044373a74bbb63d13a39e4",
+      "ledger_sha256": "2d82168c34bbf695303452bb9797da2ba605e1facfe6ab86b9f90368b1222064",
+      "observation": "Second field candidate was absent. Native field metadata identified Annual Revenue.",
+      "status": "FAIL"
+    },
+    {
+      "attempt_id": "8171efcf357147b2ac1e1969cf170995",
+      "ledger_sha256": "40455ee44cfc9325cbe304d72c81ccda2c607ed7a3c62cbd195b8bce55e08982",
+      "observation": "Observed the first native record-entitlement refusal and exact GraphQL record read.",
+      "status": "OBSERVED"
+    },
+    {
+      "attempt_id": "524ef7d3bd1e4a0786e5f7ff095ce81f",
+      "ledger_sha256": "bf6a593f4573a9c4f466ed26db6ba6a5226884743b1721753c66451af166af9a",
+      "observation": "API-only rehearsal. This attempt had no successful browser assertion.",
+      "status": "SCOPED_PASS"
+    },
+    {
+      "attempt_id": "5a08b77eb28f434da5fc54cbcfaa99fc",
+      "ledger_sha256": "a672fa86dae757b1bd892938907b134a0831b49d813a354aa00b0f06a8bc8fc4",
+      "observation": "Inspected the stock Company update schema through the authenticated GraphQL interface.",
+      "status": "OBSERVED"
+    },
+    {
+      "attempt_id": "ba4fe24fabc149c491fa17d6dd129ad5",
+      "ledger_sha256": "40a7dba4853bcc98c925a22b693e26b8d8b1bc6e09762e838384d4d4704f7b9f",
+      "observation": "An individual invitation was issued on the exploratory copy. The diagnostic did not obtain a matching local logger observation and did not accept the invite.",
+      "status": "FAIL"
+    },
+    {
+      "attempt_id": "1cc30755338149ab8db7d1237012b5f7",
+      "ledger_sha256": "75ae8a1277573279780c4cd1e3e189e01f6eb6f8c398890b2a5a5f3807291220",
+      "observation": "Owner browser and API rehearsal. The Member browser checks were not exercised in this attempt.",
+      "status": "SCOPED_PASS"
+    },
+    {
+      "attempt_id": "44ef17ea89ff46289e666e939aa2563f",
+      "ledger_sha256": "50e6638483b6039a3f00d4cffbae543088bea86601e68908551275ceb7ddb71a",
+      "observation": "The Member opened the Company, but the test timed out waiting for a guessed currency display string. The final check uses stock browser network evidence and an exact rendered Company heading.",
+      "status": "FAIL"
+    },
+    {
+      "attempt_id": "706927814db94e659027a968e34a8505",
+      "ledger_sha256": "aaa6d41b173a1686d16e8fa2540c34145e6818e1f380729db53e210a4f5050cf",
+      "observation": "Combined scoped browser and API rehearsal on the exploratory copy. Both Member browser states passed.",
+      "status": "SCOPED_PASS"
+    }
+  ],
+  "schema": "twenty-business-permissions-qualification-v1",
+  "scope": [
+    "Company browser create and native readback",
+    "two native objects and one selected field",
+    "same Member session before, during and after role changes",
+    "fresh Member browser contexts",
+    "REST and GraphQL refusals and successful operations with owner state readback"
+  ]
+}

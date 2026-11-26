@@ -8,6 +8,12 @@ interfaces and records native effects. The copied origin is loopback-only.
 The existing Twenty machine ingress, broker, Vault and evidence authority
 contracts retain their prior scope.
 
+The fresh deployment completed 47 recorded operations, including five browser
+observations, at clean source `4ee97af7098dc0f3c02b827987f397505db59d7d`.
+Native qualification took 46.976 seconds including three browser sessions and
+normal profile setup. The recorded operation timings describe this run. A matched
+performance cohort has its own Package 3 gate.
+
 ## Native coverage
 
 | Boundary | Allowed observation | Restricted observation |
@@ -50,6 +56,9 @@ Keep credentials, browser session data and the owner-local attempt directory
 private. The runner records sanitized operation status, elapsed API observations,
 role readback, browser results and source hashes. The exact native run and
 retained preliminary failures are indexed in the public projection.
+The exploratory project was retired after fresh qualification, with zero owned
+containers, networks or volumes remaining. The qualified loopback copy remains
+owner-managed for the subsequent business-data checks.
 [Redacted qualification and attempt index](../evidence/twenty-business-permissions-qualification.json)
 
 ## Remaining Package 4 gates
