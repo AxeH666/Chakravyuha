@@ -265,3 +265,7 @@ LP-07 qualification remains pending.
 - [Twenty native principal controls](adapters/TWENTY_PRINCIPAL_CONTROLS.md)
   and [qualification evidence](evidence/twenty-principal-qualification.json)
   record Package 1 business workflows, distinct scoped keys and native refusals.
+
+- [Twenty workload-bound ingress](adapters/TWENTY_INGRESS.md) and
+  [qualification evidence](evidence/twenty-ingress-qualification.json) record
+  Package 2 prevention and signed attribution on one protected read.

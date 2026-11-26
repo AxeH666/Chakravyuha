@@ -201,6 +201,7 @@ identity, data, network and control-plane boundaries. Its separate reference
 fixture has two scoped native machine credentials and a non-admin business
 principal. [Protection assessment and sequential plan](docs/adapters/TWENTY_SYSTEM_PROTECTION_ASSESSMENT.md)
 · [Native principal results](docs/adapters/TWENTY_PRINCIPAL_CONTROLS.md)
+· [Workload-bound ingress and signed denial](docs/adapters/TWENTY_INGRESS.md)
 The [UI/UX brief](CHAKRAVYUH_UI_UX_REQUIREMENTS.md) records approved reference
 direction and requires visual concept selection before implementation.
 
