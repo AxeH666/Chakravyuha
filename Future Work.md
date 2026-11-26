@@ -3000,15 +3000,19 @@ review are required; none changes the current scoped result or a locked gate.
 [Worker scope and evidence](docs/adapters/TWENTY_WORKER.md)
 
 **Twenty database runtime versus migration authority — scoped PASS.** The clean
-fixture-only run at `8d638a6` served server and worker with a non-superuser
-runtime role and migrations disabled. Runtime `CREATE TABLE`, `CREATE DATABASE`
-and `CREATE ROLE` were denied; Owner and Member Company work and one worker job
-succeeded; the owner `postgres` identity ran the stock migration entrypoint and
-three retained Companies were read back afterward. Remaining: new
-workspace/schema bootstrap under the runtime role, separate server and worker
-identities, a cross-version upgrade, PostgreSQL RLS, narrowing the broad
+fixture-only run at `5fecbe7` served server and worker with a non-superuser
+runtime role and migrations disabled. Native `pg_stat_activity` showed both
+application sessions, the owner password was absent, the positive control
+returned `twenty_runtime`, and runtime `CREATE TABLE`, `CREATE DATABASE` and
+`CREATE ROLE` were denied. Existing-workspace field creation was refused with
+`42501` and requires the owner/migration path. Owner and Member Company work and
+two worker jobs succeeded before/after a stop→owner-migrate→start cycle, and
+four retained Companies were read back. Remaining — **BLOCKED/NOT TESTED**:
+new workspace/schema bootstrap under the runtime role (NOT TESTED), separate
+server and worker identities (NOT TESTED), cross-version upgrade (NOT TESTED),
+PostgreSQL RLS (BLOCKED on the stock entitlement), narrowing broad
 cross-workspace DML grants, and auditing security-definer/function execute
-paths for privilege escalation. The product deployment is unchanged; any
+paths (NOT TESTED). The product deployment is unchanged; any
 authority-changing adoption requires owner approval.
 [Database authority reproduction and evidence](docs/adapters/TWENTY_DATABASE_AUTHORITY.md)
 
