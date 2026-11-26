@@ -254,6 +254,8 @@ def metadata_change(lab, owner, object_id):
     nested = [value for entry in errors
               for value in ((entry.get('extensions') or {}).get('errors') or {}).values()
               if isinstance(value, dict)]
+    pg_codes = sorted({str(value.get('code')) for value in nested
+                       if value.get('code') is not None})
     owner_denied = ('must be owner' in message or 'permission denied' in message
                     or any(str(value.get('code')) == '42501'
                            or 'must be owner' in str(value.get('message', '')).lower()
@@ -266,13 +268,14 @@ def metadata_change(lab, owner, object_id):
                             for code in codes)
                      or owner_denied)
     outcome = 'allowed' if success else ('denied' if authorization else 'inconclusive')
+    observation = {'outcome': outcome, 'permission_denied': authorization,
+                   'error_codes': codes, 'pg_codes': pg_codes}
     lab.step(operation='runtime_metadata_change', check=outcome != 'inconclusive',
-             outcome=outcome, http=status, error_codes=codes, elapsed_ms=elapsed,
-             permission_denied=authorization)
+             http=status, elapsed_ms=elapsed, **observation)
     if outcome == 'inconclusive':
         raise NativeRefusal('runtime metadata change was not conclusive')
-    lab.attempt.update(metadata_change={'outcome': outcome, 'error_codes': codes})
-    return outcome
+    lab.attempt.update(metadata_change=observation)
+    return observation
 
 
 def stop_app(rows):
@@ -381,6 +384,10 @@ def qualify(lab):
     company_object, = [edge['node'] for edge in objects['edges']
                        if edge['node']['nameSingular'] == 'company']
     metadata_outcome = metadata_change(lab, owner, identifier(company_object['id']))
+    checked(metadata_outcome['outcome'] == 'denied',
+            'runtime metadata change was allowed')
+    lab.step(operation='runtime_metadata_denied', check=True,
+             owner_path_required=True, pg_codes=metadata_outcome['pg_codes'])
 
     denied = {
         'create_table': deny_probe(server['id'], password,
@@ -418,6 +425,13 @@ def qualify(lab):
         lab, owner, 'database-after-migration', 'db-after-' + uuid4().hex[:10])
     checked(worker.read_company(lab, owner, workflow_after, effect_after) == 1,
             'post-migration worker record missing')
+    sessions_after = app_sessions(db['id'], container_ips(bindings))
+    lab.step(operation='runtime_application_sessions_after_migration',
+             check=sessions_after['server'] and sessions_after['worker'],
+             server_session=sessions_after['server'],
+             worker_session=sessions_after['worker'], sessions=sessions_after['sessions'])
+    checked(sessions_after['server'] and sessions_after['worker'],
+            'post-migration application sessions do not use the runtime role')
     lab.step(operation='retained_records_after_migration', check=True, exact_records=4)
     checked(inventory(lab.fixture) == bindings, 'deployment identity changed')
     lab.attempt.update(database_authority={
@@ -427,6 +441,7 @@ def qualify(lab):
         'runtime_after_migration': runtime_after,
         'server_worker_share_runtime_role': True,
         'application_sessions': sessions,
+        'application_sessions_after_migration': sessions_after,
         'pre_split_record': pre['id'],
         'post_split_record': post['id'],
         'worker_workflow': workflow['id'],

@@ -61,12 +61,12 @@ class MetadataTests(unittest.TestCase):
     def test_metadata_change_distinguishes_allowed_denied_and_inconclusive(self):
         lab = Mock()
         lab.request.return_value = 200, {'data': {'createOneField': {'id': 'field'}}}, b'', 1
-        self.assertEqual(authority.metadata_change(lab, 'owner', 'object'), 'allowed')
+        self.assertEqual(authority.metadata_change(lab, 'owner', 'object')['outcome'], 'allowed')
         lab.request.return_value = 200, {'errors': [{
             'message': 'permission denied for schema workspace',
             'extensions': {'code': 'INTERNAL_SERVER_ERROR'}}],
             'data': {'createOneField': None}}, b'', 1
-        self.assertEqual(authority.metadata_change(lab, 'owner', 'object'), 'denied')
+        self.assertEqual(authority.metadata_change(lab, 'owner', 'object')['outcome'], 'denied')
         lab.request.return_value = 200, {'errors': [{
             'message': "Migration action 'create' for 'fieldMetadata' failed",
             'extensions': {'code': 'APPLICATION_INSTALLATION_FAILED',
@@ -74,7 +74,9 @@ class MetadataTests(unittest.TestCase):
                                'message': 'must be owner of table company',
                                'code': '42501'}}}}],
             'data': None}, b'', 1
-        self.assertEqual(authority.metadata_change(lab, 'owner', 'object'), 'denied')
+        result = authority.metadata_change(lab, 'owner', 'object')
+        self.assertEqual(result['outcome'], 'denied')
+        self.assertEqual(result['pg_codes'], ['42501'])
         lab.request.return_value = 200, {'errors': [{
             'message': 'Unknown argument', 'extensions': {'code': 'GRAPHQL_VALIDATION_FAILED'}}],
             'data': {'createOneField': None}}, b'', 1
