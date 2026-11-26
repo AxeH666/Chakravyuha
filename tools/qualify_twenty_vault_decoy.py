@@ -91,7 +91,8 @@ def create_decoy(attempt):
     container = result.stdout.strip()
     attempt.update(decoy={'container': container, 'network': network, 'volume': volume,
                           'instance': instance})
-    return {'container': container, 'network': network, 'volume': volume}
+    return {'container': container, 'network': network, 'volume': volume,
+            'instance': instance}
 
 
 def retire_decoy(decoy):
@@ -116,9 +117,7 @@ def qualify(lab):
     secret = b'twenty-vault-secret-' + secrets.token_hex(16).encode()
     attempt = lab.attempt
     ciphertext_path = attempt.path.with_suffix('.ciphertext')
-    write(ciphertext_path, base64.b64encode(secret))
-    attempt.update(asset_reference=asset['id'],
-                   ciphertext_sha256=sha256(ciphertext_path.read_bytes()).hexdigest())
+    attempt.update(asset_reference=asset['id'])
 
     project = 'chakravyuh-twenty-vault-' + uuid4().hex[:10]
     manifest = vault_lab.bootstrap(project)
@@ -129,6 +128,7 @@ def qualify(lab):
         issuer.login('service-a')
         ciphertext = encrypt(issuer, 'config_a', secret)
         write(ciphertext_path, ciphertext.encode())
+        attempt.update(ciphertext_sha256=sha256(ciphertext_path.read_bytes()).hexdigest())
         status, plaintext = decrypt(issuer, 'config_a', ciphertext)
         checked(status == 200 and plaintext == secret, 'authorized Vault decrypt differs')
         wrong = Client(manifest, identity='service-b')
