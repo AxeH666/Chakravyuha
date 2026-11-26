@@ -91,7 +91,8 @@ private runtime override, password and raw evidence.
 New workspace bootstrap under the restricted role, schema-changing metadata
 path separation, separate server and worker database identities, a
 version-to-version upgrade, PostgreSQL row-level security, app-level
-record/field/transfer failures, network boundaries, Vault, deception and
-recovery retain their own components. The Package 3 matched
+record/field/transfer failures, Vault, deception and recovery retain their own
+components; project network boundaries are recorded in the subsequent
+network/pressure component. The Package 3 matched
 ingress p95 gate remains **FAIL**. Changing the deployed database authority or
 the migration identity requires owner approval.

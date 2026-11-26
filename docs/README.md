@@ -295,3 +295,8 @@ LP-07 qualification remains pending.
   record the fixture-only non-superuser runtime role, denied DDL/administrative
   and metadata operations, stop→migrate→start owner path, two worker jobs and
   retained records.
+
+- [Twenty network boundaries and worker pressure](adapters/TWENTY_NETWORK_PRESSURE.md)
+  and [qualification evidence](evidence/twenty-network-pressure-qualification.json)
+  record the project-scoped peer/egress results, the server publication-edge
+  residual, effective 0.25-CPU pressure, terminal workflow outcomes and cleanup.
