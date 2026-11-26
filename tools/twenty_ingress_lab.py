@@ -16,6 +16,7 @@ from cryptography.x509.oid import ExtendedKeyUsageOID, NameOID
 
 from chakravyuh.adapters import docker
 from chakravyuh.adapters import application_ingress as ingress
+from chakravyuh.decision_log import _sync_directory
 from chakravyuh.evidence import canonical
 from tools.application_profiles import private_json
 from tools.qualify_docker_observation import IMAGE, ROOT, write
@@ -153,6 +154,7 @@ class IngressLab:
         self.instance = uuid.uuid4().hex
         self.containers = {}
         self.networks = {}
+        self.witness_volume = None
         self.common = [
             '--read-only', '--cap-drop', 'ALL', '--security-opt', 'no-new-privileges:true',
             '--user', f'{os.getuid()}:{os.getgid()}', '--pids-limit', '32', '--memory', '192m',
@@ -221,8 +223,78 @@ class IngressLab:
                 or labels.get('io.chakravyuh.instance') != self.instance):
             raise RuntimeError('ingress fixture ownership differs')
 
+    def native_witness_mount(self):
+        volume = f'twenty-witness-{self.instance[:12]}'
+        created = call('volume', 'create', '--driver', 'local',
+                       '--label', 'io.chakravyuh.owner=' + OWNER,
+                       '--label', 'io.chakravyuh.instance=' + self.instance, volume)
+        if created != volume:
+            raise RuntimeError('unexpected witness volume name')
+        self.witness_volume = volume
+        self.check_witness_volume()
+        self.attempt.update(ingress_witness_volume=volume)
+        mount = ['--mount', f'type=volume,src={volume},dst=/run/journal,volume-nocopy']
+        # A short networkless init owns only this fresh evidence volume.
+        call('run', '--rm', '--network', 'none', '--read-only', '--cap-drop', 'ALL',
+             '--cap-add', 'CHOWN', '--security-opt', 'no-new-privileges:true', '--user', '0:0',
+             '--label', 'io.chakravyuh.owner=' + OWNER,
+             '--label', 'io.chakravyuh.instance=' + self.instance,
+             *mount, '--entrypoint', 'python', IMAGE, '-c',
+             f'import os; os.chmod("/run/journal",0o700); '
+             f'os.chown("/run/journal",{os.getuid()},{os.getgid()})')
+        return mount
+
+    def check_witness_volume(self):
+        info = docker.Engine().inspect('storage', self.witness_volume)
+        if (info['Name'] != self.witness_volume or info['Driver'] != 'local'
+                or info.get('Options') or info.get('Labels') != {
+                    'io.chakravyuh.owner': OWNER, 'io.chakravyuh.instance': self.instance,
+                }):
+            raise RuntimeError('witness volume ownership differs')
+
+    def ingress_entries(self):
+        self.check_owner('workload', self.containers['authorizer'])
+        raw = call('exec', self.containers['authorizer'], 'python', '-m', 'twenty_ingress',
+                   '--export-signed-decisions', timeout=20)
+        return json.loads(raw)
+
+    def preserve_witness(self):
+        if self.witness_volume is None:
+            return
+        self.check_witness_volume()
+        if 'authorizer' in self.containers:
+            # Keep the complete transaction and recovery files, even when the
+            # deployment failed before it could export signed decisions.
+            cid = self.containers['authorizer']
+            self.check_owner('workload', cid)
+            status = docker.Engine().inspect('workload', cid)['State']
+            if status['Running']:
+                call('stop', '--timeout', '3', cid, timeout=8)
+            script = ("import sys,tarfile; "
+                      "with_archive = tarfile.open(fileobj=sys.stdout.buffer,mode='w|'); "
+                      "with_archive.add('/run/journal',arcname='journal'); with_archive.close()")
+            archive = subprocess.run(
+                [*DOCKER, 'run', '--rm', '--network', 'none', '--read-only', '--cap-drop', 'ALL',
+                 '--security-opt', 'no-new-privileges:true', '--user', f'{os.getuid()}:{os.getgid()}',
+                 '--label', 'io.chakravyuh.owner=' + OWNER,
+                 '--label', 'io.chakravyuh.instance=' + self.instance,
+                 '--mount', f'type=volume,src={self.witness_volume},dst=/run/journal,readonly',
+                 '--entrypoint', 'python', IMAGE, '-c', script],
+                stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=True, timeout=30,
+            )
+            if not archive.stdout or len(archive.stdout) > 65 * 1024 * 1024:
+                raise RuntimeError('witness archive bound exceeded')
+            path = self.journal / 'native-export.tar'
+            write(path, archive.stdout)
+            with path.open('rb') as stream:
+                os.fsync(stream.fileno())
+            _sync_directory(self.journal)
+            self.attempt.update(witness_archive_sha256=sha256(archive.stdout).hexdigest())
+        self.check_witness_volume()
+
     def start(self):
         self.build_binding()
+        witness_mount = self.native_witness_mount()
         clients = self.network('clients')
         control = self.network('decisions')
         policy = self.network('policy')
@@ -255,7 +327,7 @@ class IngressLab:
                   '--env', 'PYTHONPATH=/opt/chakra', '--entrypoint', 'python']
         authorizer = self.start_container('authorizer', control, [
             *bind_mount(keys / 'authorizer', '/run/keys'),
-            *bind_mount(self.journal, '/run/journal', writable=True),
+            *witness_mount,
             *bind_mount(ROOT / 'runtime/twenty_ingress.py', '/opt/chakra/twenty_ingress.py'),
             *source, IMAGE, '-m', 'twenty_ingress',
         ])
@@ -283,6 +355,10 @@ class IngressLab:
 
     def close(self):
         errors = []
+        try:
+            self.preserve_witness()
+        except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as error:
+            errors.append({'kind': 'witness-preservation', 'error': type(error).__name__})
         for kind, values, command in (
             ('workload', reversed(list(self.containers.values())), ('rm', '-f')),
             ('network', self.networks.values(), ('network', 'rm')),
@@ -293,10 +369,17 @@ class IngressLab:
                     call(*command, identity)
                 except (OSError, ValueError, RuntimeError, subprocess.TimeoutExpired) as error:
                     errors.append({'kind': kind, 'id': identity, 'error': type(error).__name__})
+        if self.witness_volume and not errors:
+            try:
+                self.check_witness_volume()
+                call('volume', 'rm', self.witness_volume)
+            except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as error:
+                errors.append({'kind': 'witness-cleanup', 'error': type(error).__name__})
         selector = ('--filter', 'label=io.chakravyuh.instance=' + self.instance)
         try:
             remaining = {'containers': call('ps', '-aq', *selector).split(),
-                         'networks': call('network', 'ls', '-q', *selector).split()}
+                         'networks': call('network', 'ls', '-q', *selector).split(),
+                         'volumes': call('volume', 'ls', '-q', *selector).split()}
         except (OSError, RuntimeError, subprocess.TimeoutExpired) as error:
             errors.append({'kind': 'inventory', 'error': type(error).__name__})
             return errors, None

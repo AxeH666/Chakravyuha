@@ -75,6 +75,7 @@ def _validate(entries, key, domain):
 
 class DecisionLog:
     domain = DOMAIN
+    journal_mode = "delete"
 
     def __init__(self, path, key):
         original = Path(path).absolute()
@@ -124,11 +125,17 @@ class DecisionLog:
     def _connection(self):
         _private(self.path.parent, directory=True)
         _private(self.path)
-        if self.path.stat().st_size > MAX_DATABASE_BYTES:
+        state = [self.path]
+        if self.journal_mode == 'wal':
+            state.extend(path for suffix in ('-wal', '-shm')
+                         if (path := self.path.with_name(self.path.name + suffix)).exists())
+        if sum(_private(path).stat().st_size for path in state) > MAX_DATABASE_BYTES:
             raise RouterFailure('journal physical capacity exceeded')
         db = sqlite3.connect(self.path.as_uri() + '?mode=rw', uri=True, isolation_level=None, timeout=1.0)
         try:
-            if db.execute('PRAGMA journal_mode=DELETE').fetchone()[0] != 'delete':
+            if self.journal_mode not in {'delete', 'wal'}:
+                raise RouterFailure('journal mode unavailable')
+            if db.execute('PRAGMA journal_mode=' + self.journal_mode).fetchone()[0] != self.journal_mode:
                 raise RouterFailure('journal mode unavailable')
             db.execute('PRAGMA synchronous=EXTRA')
             db.execute('PRAGMA trusted_schema=OFF')

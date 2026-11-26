@@ -1,6 +1,8 @@
 """Decision contract checks for the opted-in Twenty ingress profile."""
 
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
+import tempfile
 import unittest
 from unittest.mock import Mock
 import uuid
@@ -10,6 +12,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from chakravyuh.adapters import application_ingress as ingress
 from chakravyuh.evidence import canonical
+from runtime.twenty_ingress import NativeIngressJournal
 
 
 class ApplicationIngressTests(unittest.TestCase):
@@ -94,3 +97,18 @@ class ApplicationIngressTests(unittest.TestCase):
         with self.assertRaises(ingress.BindingDenied):
             self.invoke()
         self.policy.decide.assert_called_once()
+
+    def test_native_wal_preserves_durable_signed_chain_and_legacy_mode(self):
+        with tempfile.TemporaryDirectory() as directory:
+            first = Path(directory) / 'native.sqlite'
+            second = Path(directory) / 'retained.sqlite'
+            native = NativeIngressJournal(first, self.key)
+            retained = ingress.IngressJournal(second, self.key)
+            with native._connection() as connection:
+                self.assertEqual(connection.execute('PRAGMA synchronous').fetchone()[0], 3)
+                self.assertEqual(connection.execute('PRAGMA journal_mode').fetchone()[0], 'wal')
+                native.append({'result': 'one'})
+                native.append({'result': 'two'})
+                self.assertEqual(len(NativeIngressJournal(first, self.key).entries()), 2)
+            with retained._connection() as connection:
+                self.assertEqual(connection.execute('PRAGMA journal_mode').fetchone()[0], 'delete')

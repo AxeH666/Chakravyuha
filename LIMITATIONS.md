@@ -3029,3 +3029,30 @@ failures. The next functional objective remains the genuine attributed event
 and verified response; other adapter families retain their roadmap interfaces.
 
 [Two-app report](docs/adapters/PAPERLESS_REUSE.md) · [Public proof and retained attempts](docs/evidence/adapter-d6-paperless-reuse.json)
+
+## Twenty synchronous ingress overhead — 26 November 2026
+
+PR #135's scoped native identity, authorization, exact-key effect and
+lost-reply trials passed. Both complete ingress cohorts failed the paired
+20% p95 budget on Docker Desktop/WSL2. Original attempt
+`6620144099264377923a755cd5aaf31f` recorded 89.88%, 106.41% and 129.83%.
+Corrected attempt `533623a49e2f4f30870ed2476dc7372a` recorded
+53.35%, 55.78% and 56.99%. Each completed 840 application and 840 control
+measurements plus separate warm-ups across seven blocks, without a failed read.
+The timed path retained per-request authorization and durable signed evidence.
+
+Durable WAL on a local volume with SQLite `EXTRA` synchronous commits and
+bounded authenticated connection reuse reduced overhead. The evidence retains
+the isolated timing preparation, expired Member control, unit setup failures
+and rejected serialized-connection candidate. The residual overhead remains
+unresolved on the qualified host. Current approval and native issuer fixes
+affect idle/action-only modules in this benchmark. Exact measured source and
+native-effect cohorts are separately identified. The successor full integrated
+performance check remains required. Standard Linux is still unavailable.
+
+The owner-approved PoC progress rule permits this bounded performance
+disposition to support downstream components after independent review.
+The performance gate, original sample counts and security/authority
+requirements retain their binding values. Any alternative requiring altered
+authority or architecture needs owner approval. [Twenty response and
+performance evidence](docs/adapters/TWENTY_CREDENTIAL_RESPONSE.md)

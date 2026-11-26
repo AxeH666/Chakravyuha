@@ -3972,3 +3972,23 @@ retained a method-status failure and a startup availability failure. Package 3
 continues from the unpublished owner-managed origin and must qualify separate
 approval, exact native revocation and readback, continuity and matched
 performance. [Ingress runbook and evidence](docs/adapters/TWENTY_INGRESS.md)
+
+### Twenty Package 3 — exact native response and retained performance failure
+
+PR #135 qualifies the changed-origin refusal and two exact-key native
+revocations at tested source `4f5e898e95f782f0deffe2fc5184b321d2da777c`.
+One trial deliberately loses the completed reply and reopens the broker and
+writer. Each trial retains one completed claim, three denied native reads,
+successful sibling reads, and overlapping business writes with readback.
+The verifier checks both signed chains, all pinned actors, original authority
+at dispatch and the exact historical effect. Existing default broker and
+legacy outcomes preserve their predicates.
+
+The original and corrected performance cohorts each completed all seven
+blocks. Every application and independent-control slot was correct. Corrected
+per-pair p95 overhead was **53.35%, 55.78%, 56.99%**. The **20%** budget and full
+matched qualification remain **FAIL**. Review of the bounded disposition is a
+merge prerequisite. After merge and branch cleanup, native browser, policy and
+data-depth components can proceed under the owner-approved progress rule.
+The plan retains every acceptance criterion for the complete objective.
+[Results, coverage and the failure report](docs/adapters/TWENTY_CREDENTIAL_RESPONSE.md)

@@ -2923,3 +2923,21 @@ explicit representative synthetic document set and expected extraction criteria;
 no provider/remote processing without approved data handling and budget.
 
 [Two-app capabilities, effort, evidence and limits](docs/adapters/PAPERLESS_REUSE.md)
+
+**Twenty integration performance — BLOCKED on the qualified host.** PR #135
+retains two full failed cohorts for the synchronous 20% p95 budget after two
+durable/transport corrections and focused exploration. Affected: the Twenty
+Package 3 matched-performance gate, ADP-15/16 and any broader protected-request
+acceptance claim. Prerequisites: a safe improvement through supported
+interfaces or an approved environment/architecture change, followed by the
+same full matched cohort. The isolated native exact-key effect can support
+subsequent components after independent scoped review. Locked acceptance
+remains incomplete. [Measured limitation](docs/adapters/TWENTY_CREDENTIAL_RESPONSE.md)
+
+**First independent-app event — scoped native proof achieved.** The prior
+DEFERRED entry is superseded only for a live enrolled workload/key mismatch on
+one owned Twenty read and independently verified native revocation of two
+specific keys. Active sessions, jobs, file/export paths, additional Revocation
+and Vault handles, lateral and egress protection, deception and recovery
+remain open under the approved sequence. Paperless application-level response
+reuse is NOT TESTED. [Current seven-layer scope](docs/adapters/TWENTY_CREDENTIAL_RESPONSE.md)

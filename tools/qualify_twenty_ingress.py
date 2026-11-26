@@ -29,7 +29,7 @@ def snapshot(entries):
 
 
 def export(lab, receipt):
-    entries = ingress.IngressJournal(lab.journal / 'decisions.sqlite', lab.witness).entries()
+    entries = lab.ingress_entries()
     event_id = receipt['correlation']
     cited = [row['value']['decision'] for row in entries
              if row['value']['decision']['event_id'] == event_id]
@@ -175,9 +175,16 @@ def qualify(lab):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('fixture', type=Path)
+    parser.add_argument('--business-session', type=Path,
+                        help='private renewed session for the enrolled Member control')
     args = parser.parse_args()
     directory = args.fixture.absolute()
     enrollment = private_json(directory / 'enrollment.json')
+    if args.business_session:
+        session = private_json(args.business_session)
+        if set(session) != {'token', 'expiresAt'} or ingress.expiry_ns(session['expiresAt']) <= time.time_ns():
+            raise ValueError('current owner-provisioned Member session required')
+        enrollment['principals']['business']['session'] = session
     state = ROOT / '.local' / 'twenty-ingress' / uuid.uuid4().hex
     state.mkdir(parents=True, mode=0o700)
     attempt = attempt_for('qualify_twenty_ingress', state / 'attempts')
