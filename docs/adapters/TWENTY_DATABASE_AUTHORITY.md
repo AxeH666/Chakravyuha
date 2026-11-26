@@ -23,7 +23,8 @@ and still requires owner approval.
 | Metadata change | An existing-workspace `createOneField` request is refused by the native metadata migration with PostgreSQL code `42501` (`must be owner of table company`). | **Requires the owner/migration path**; not a runtime capability. |
 | Business reads and writes | The owner reads the Company created before the split, creates and updates a Company after the split, and the Member reads the exact retained record. | Qualified for the selected Company path. |
 | Worker jobs | Native manual workflow `CREATE_RECORD` jobs complete under the runtime role before and after migration, and each exact Company is independently read back. | Qualified for two worker jobs on the tested queue. |
-| Owner migration lifecycle | Server and worker are stopped, the stock entrypoint runs the migration/upgrade path as the owner identity and exits zero, then the same runtime containers start. No one-off container remains. | Qualified for the same-version stop → migrate → start invocation. |
+| Owner migration lifecycle | Server and worker are stopped, the stock entrypoint runs the migration/upgrade path as the owner identity and exits zero, then the server and worker start again as the runtime identity. No one-off
+container remains. | Qualified for the same-version stop → migrate → start invocation. |
 | Retained data after migration | The pre-split Company, the post-split Company and both worker-created Companies are read back after restart. | Qualified for those four synthetic records. |
 
 The clean successor at source `5fecbe7` recorded 68 native operations with 41

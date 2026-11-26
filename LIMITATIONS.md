@@ -3139,8 +3139,9 @@ writes succeeded under the runtime role, and two native worker jobs completed
 and persisted their Companies.
 
 Server and worker were stopped, the owner `postgres` identity ran the stock
-migration/upgrade entrypoint to a zero exit, and the same runtime containers
-restarted. The pre-split, post-split and both worker-created Companies were
+migration/upgrade entrypoint to a zero exit, and the server and worker
+restarted as the runtime identity. The pre-split, post-split and both
+worker-created Companies were
 read back after restart. This separates routine DML from
 migration/administrative authority only. The
 runtime role retains broad DML and function-execute grants across the database,

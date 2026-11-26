@@ -4079,7 +4079,7 @@ the runtime role, and two native manual workflow jobs completed and persisted
 their Companies.
 
 Server and worker were stopped, the stock owner migration/upgrade entrypoint
-exited zero, and the same runtime containers restarted. The pre-split Company,
+exited zero, and the server and worker restarted as the runtime identity. The pre-split Company,
 post-split Company and both worker-created Companies were read back after
 restart. The metadata-denial probe, exploratory attempts and a worker replay
 are retained and excluded from the clean cohort. Both disposable copies showed
