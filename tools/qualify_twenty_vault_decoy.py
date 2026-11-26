@@ -64,8 +64,12 @@ def decoy_images():
 
 
 def tcp_from(container, host, port):
-    result = command(*DOCKER, 'exec', container, 'timeout', '3',
-                     'bash', '-c', f'</dev/tcp/{host}/{port}', timeout=10)
+    script = ("const net=require('net');const s=net.connect({host:process.argv[1],"
+              "port:+process.argv[2]},()=>{s.end();process.exit(0)});"
+              "s.setTimeout(3000,()=>{s.destroy();process.exit(2)});"
+              "s.on('error',()=>process.exit(1));")
+    result = command(*DOCKER, 'exec', container, 'node', '-e', script, host,
+                     str(port), timeout=10)
     return result.returncode == 0
 
 
@@ -86,7 +90,7 @@ def create_decoy(attempt):
         checked(result.returncode == 0, 'decoy volume creation failed')
         image, control_image = decoy_images()
         result = command(*DOCKER, 'run', '--rm', '--user', '0', '--network', 'none',
-                         '-v', volume + ':/data', '--entrypoint', 'bash', image, '-c',
+                         '-v', volume + ':/data', '--entrypoint', 'sh', image, '-c',
                          'printf %s "decoy-canary" > /data/canary && chmod 644 /data/canary',
                          timeout=60)
         checked(result.returncode == 0, 'decoy canary write failed')
