@@ -13,6 +13,7 @@ from chakravyuh.adapters.workload import sign
 from chakravyuh.evidence import digest
 from chakravyuh.response_broker import BrokerDenied
 from runtime.twenty_credential_writer import Writer
+from tools.twenty_response_probe import NATIVE_DENIALS, pinned_denial
 
 
 class CredentialResponseTests(unittest.TestCase):
@@ -35,6 +36,7 @@ class CredentialResponseTests(unittest.TestCase):
             'workspace': str(uuid.uuid4()), 'resource': str(uuid.uuid4()),
             'deployment': uuid.uuid4().hex, 'incident': uuid.uuid4().hex, 'writer': uuid.uuid4().hex,
             'starts_ns': self.now - 2_000_000_000, 'expires_ns': self.now + 60_000_000_000,
+            'origin_sha256': '2' * 64,
         }
         self.grant_signed = sign(self.grant, self.keys['owner'], response.GRANT_DOMAIN)
         event = {
@@ -53,7 +55,7 @@ class CredentialResponseTests(unittest.TestCase):
             'schema': 'application-credential-preflight-v1', 'grant_id': digest(self.grant_signed),
             'event_id': digest(self.event), 'recorded_ns': self.now,
             'credential': self.grant['credential'], 'expires_at': self.expiry,
-            'target_ok': True, 'sibling_ok': True,
+            'target_ok': True, 'sibling_ok': True, 'origin_sha256': self.grant['origin_sha256'],
         }, self.keys['verifier'], response.PREFLIGHT_DOMAIN)
         self.intent = {'action': 'revoke_registered_credential', 'grant_id': digest(self.grant_signed),
                        'event_id': digest(self.event), 'preflight_id': digest(self.preflight)}
@@ -79,6 +81,9 @@ class CredentialResponseTests(unittest.TestCase):
 
     def test_native_mutation_needs_current_operator_signature(self):
         self.assertEqual(self.result['state'], 'awaiting_approval')
+        preview = self.broker.describe(self.identity)['intent']
+        self.assertEqual(preview['credential'], self.grant['credential'])
+        self.assertEqual(preview['origin_sha256'], self.grant['origin_sha256'])
         self.assertEqual(self.broker.execute(self.identity)['state'], 'awaiting_approval')
         with self.assertRaises(BrokerDenied):
             self.approve(role='owner')
@@ -99,12 +104,14 @@ class CredentialResponseTests(unittest.TestCase):
         origin = Mock()
         revoked_at = datetime.fromtimestamp(self.now / 1e9, timezone.utc).isoformat()
         self.assertEqual(ingress.expiry_ns(revoked_at), self.now)
+        origin.workspace.return_value = self.grant['workspace']
         origin.lookup.return_value = {'id': self.grant['credential'],
                                       'expiresAt': self.expiry, 'revokedAt': None}
         origin.revoke.return_value = origin.lookup.return_value | {'revokedAt': revoked_at}
         writer = Writer(path=self.path / 'writer.sqlite', audience=self.grant['writer'],
                         active_grant=lambda: self.grant_signed, keys=self.writer_keys,
-                        receipt_key=self.keys['receipt'], origin=origin, now_ns=lambda: self.now)
+                        receipt_key=self.keys['receipt'], origin=origin,
+                        origin_sha256=self.grant['origin_sha256'], now_ns=lambda: self.now)
         saved = []
 
         def lose_reply(ticket):
@@ -127,13 +134,46 @@ class CredentialResponseTests(unittest.TestCase):
         proof_data = {
             'schema': 'application-credential-proof-v1',
             **{k: actual[k] for k in ('request_id', 'grant_id', 'credential', 'workspace',
-                                      'revoked_at', 'expires_at')},
+                                      'revoked_at', 'expires_at', 'origin_sha256')},
             'business_continued': True, 'receipt_id': digest(receipt),
             'samples': [{'recorded_ns': self.now + i * 1_000_000_000, 'target_status': 403,
                          'target_record_bytes': 0, 'sibling_ok': True} for i in range(3)],
         }
         self.assertEqual(self.broker.reconcile(self.identity, sign(
             proof_data, self.keys['operator'], response.PROOF_DOMAIN))['result']['effect'], 'unknown')
-        self.assertEqual(self.broker.reconcile(self.identity, sign(
-            proof_data, self.keys['verifier'], response.PROOF_DOMAIN))['state'], 'verified')
+        proof = sign(proof_data, self.keys['verifier'], response.PROOF_DOMAIN)
+        row = self.broker.db.execute('SELECT value FROM evidence WHERE id=?',
+                                     (self.intent['event_id'],)).fetchone()
+        self.broker.db.execute('DELETE FROM evidence WHERE id=?', (self.intent['event_id'],))
+        self.assertEqual(self.broker.reconcile(self.identity, proof)['result']['effect'], 'unknown')
+        self.broker.db.execute('INSERT INTO evidence VALUES (?,?)', (self.intent['event_id'], row[0]))
+        approval = self.broker.db.execute('SELECT approval FROM requests WHERE id=?',
+                                         (self.identity,)).fetchone()[0]
+        self.broker.db.execute("UPDATE requests SET approval='{}' WHERE id=?", (self.identity,))
+        self.assertEqual(self.broker.reconcile(self.identity, proof)['result']['effect'], 'unknown')
+        self.broker.db.execute('UPDATE requests SET approval=? WHERE id=?', (approval, self.identity))
+        self.now += 70_000_000_000
+        self.assertEqual(self.broker.reconcile(self.identity, proof)['state'], 'verified')
         origin.revoke.assert_called_once()
+
+    def test_native_origin_binding_rejects_wrong_endpoint_and_workspace(self):
+        origin = Mock()
+        writer = Writer(path=self.path / 'endpoint.sqlite', audience=self.grant['writer'],
+                        active_grant=lambda: self.grant_signed, keys=self.writer_keys,
+                        receipt_key=self.keys['receipt'], origin=origin,
+                        origin_sha256=self.grant['origin_sha256'], now_ns=lambda: self.now)
+        with self.assertRaises(BrokerDenied):
+            writer.verify_origin(self.grant | {'origin_sha256': '3' * 64})
+        origin.workspace.assert_not_called()
+        origin.workspace.return_value = str(uuid.uuid4())
+        with self.assertRaises(BrokerDenied):
+            writer.verify_origin(self.grant)
+        origin.lookup.assert_not_called()
+        origin.revoke.assert_not_called()
+
+    def test_native_denial_shape_cannot_hide_protected_record(self):
+        expected = NATIVE_DENIALS[403]
+        self.assertTrue(pinned_denial(403, expected))
+        self.assertFalse(pinned_denial(403, expected | {'record': {'name': 'Protected'}}))
+        self.assertFalse(pinned_denial(403, {'message': 'Protected', 'statusCode': 403}))
+        self.assertFalse(pinned_denial(200, expected))

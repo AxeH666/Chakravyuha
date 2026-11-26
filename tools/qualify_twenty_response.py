@@ -14,7 +14,7 @@ from chakravyuh.evidence import digest
 from chakravyuh.response_broker import BrokerDenied
 from tools.application_profiles import private_json
 from tools.qualify_docker_observation import ROOT, write
-from tools.qualify_twenty_ingress import check
+from tools.qualify_twenty_ingress import check, snapshot
 from tools.twenty_ingress_lab import call, verify_origin
 from tools.twenty_principal_lab import attempt_for
 from tools.twenty_response_lab import ResponseLab, WriterTransport
@@ -37,8 +37,8 @@ def expected_refusal(operation):
     raise RuntimeError('credential request should have been refused')
 
 
-def native_trial(lab, setup, target, *, lose_reply):
-    public = lab.setup_response(setup, target)
+def native_trial(lab, setup, target, *, lose_reply, changed_origin=False):
+    public = lab.setup_response(setup, target, changed_origin=changed_origin)
     endpoint = '/rest/companies/' + lab.binding['company']
     startup = []
 
@@ -91,6 +91,12 @@ def native_trial(lab, setup, target, *, lose_reply):
         intent = {'action': 'revoke_registered_credential', 'grant_id': digest(lab.grant),
                   'event_id': broker.ingest(event), 'preflight_id': broker.ingest(preflight)}
         request_id = broker.propose(intent)['request_id']
+        described = broker.describe(request_id)['intent']
+        check(described['origin_sha256'] == digest(lab.origin)
+              and described['credential'] == target['id']
+              and described['workspace'] == lab.enrollment['workspace_id'],
+              'operator preview did not match the enrolled credential')
+        attempt.update(operator_preview=described)
         wrong = broker.propose(intent | {'grant_id': '0' * 64})
         check(wrong['state'] == 'denied', 'foreign target was accepted')
         refusals['wrong_target'] = True
@@ -112,9 +118,23 @@ def native_trial(lab, setup, target, *, lose_reply):
         check(broker.approve(request_id, approval)['state'] == 'approved', 'valid approval not applied')
         refusals['approval_replay'] = expected_refusal(lambda: broker.approve(request_id, approval))
         attempt.update(refusals=refusals)
+        if changed_origin:
+            outcome = broker.execute(request_id)
+            check(transport.count == 1 and transport.last_response == 403
+                  and outcome['result']['effect'] == 'unknown',
+                  'writer accepted a changed origin')
+            again = lab.native_call('readback', 'preflight')
+            with sqlite3.connect(lab.state / 'writer-journal' / 'credential.sqlite') as db:
+                check(db.execute('SELECT count(*) FROM claims').fetchone()[0] == 0,
+                      'changed origin produced a writer claim')
+            lab.retire()
+            attempt.update(changed_origin_refused=True, still_active=again, dispatch=outcome)
+            return outcome
         with ThreadPoolExecutor(max_workers=1) as tasks:
             work = tasks.submit(lab.native_call, 'business', 'business')
             wait_for(lambda: (lab.business_progress / 'start.json').exists(), 8)
+            check(verify_origin(lab.enrollment, lab.origin['network']) == lab.origin,
+                  'owner origin binding changed before dispatch')
             dispatched_at = time.monotonic_ns()
             dispatched = broker.execute(request_id)
             ended_at = time.monotonic_ns()
@@ -143,6 +163,8 @@ def native_trial(lab, setup, target, *, lose_reply):
                                                'business': business_result['receipt']})
         verified = lab.native_call('readback', 'verify')
         attempt.update(verifier_observations=verified['observations'], business=business_result)
+        check(verify_origin(lab.enrollment, lab.origin['network']) == lab.origin,
+              'owner origin binding changed during response')
         result = broker.reconcile(request_id, verified['proof'])
         check(result['state'] == 'verified'
               and result['result']['effect'] == 'native_credential_revocation_verified',
@@ -152,12 +174,17 @@ def native_trial(lab, setup, target, *, lose_reply):
         payload = {
             'schema': 'twenty-native-credential-trial-v1',
             'grant': lab.grant, 'event': event, 'preflight': preflight, 'approval': approval,
+            'ingress': snapshot(entries),
             'ticket': transport.last_ticket, 'intent': intent, 'business': business_result['receipt'],
             'receipt': receipt, 'proof': verified['proof'], 'result': result,
             'journal': broker.journal(), 'checkpoint': broker.journal_checkpoint(),
-            'trust': {name: key.public_bytes_raw().hex() for name, key in public.items()},
         }
         write(lab.state / 'credential-trial.json', payload)
+        write(lab.state / 'owner-trust.json', {
+            'keys': {name: key.public_bytes_raw().hex() for name, key in public.items()},
+            'checkpoint_sha256': digest(payload['checkpoint']),
+            'ingress_tail': payload['ingress']['tail'],
+        })
         with sqlite3.connect(lab.state / 'writer-journal' / 'credential.sqlite') as db:
             native_claims = db.execute('SELECT count(*) FROM claims WHERE receipt IS NOT NULL').fetchone()[0]
         check(native_claims == 1, 'exactly one completed native writer claim required')
@@ -186,7 +213,9 @@ def observed_trial(state, enrollment, origin, accounts, setup, case):
         if case == 'provision':
             result = lab.provision(accounts)
         else:
-            result = native_trial(lab, setup, setup['keys'][case], lose_reply=case == 'lost')
+            target = setup['keys']['excluded' if case == 'changed-origin' else case]
+            result = native_trial(lab, setup, target, lose_reply=case == 'lost',
+                                  changed_origin=case == 'changed-origin')
         return result
     except Exception as caught:
         error = caught
@@ -217,7 +246,7 @@ def main():
     run.mkdir(parents=True, mode=0o700)
     print(f'Credential response owner state {run.name}', flush=True)
     setup = observed_trial(run / 'provision', enrollment, origin, accounts, None, 'provision')
-    for case in ('normal', 'lost'):
+    for case in ('changed-origin', 'normal', 'lost'):
         observed_trial(run / case, enrollment, origin, accounts, setup, case)
     check(verify_origin(enrollment, expected['network']) == expected, 'native origin changed')
 

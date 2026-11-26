@@ -11,7 +11,7 @@ from chakravyuh.evidence import canonical, digest
 from chakravyuh.response_broker import Broker, BrokerDenied
 
 POLICY = {
-    'version': 'owned-application-credential-v1',
+    'version': 'owned-application-credential-v2',
     'actions': ['revoke_registered_credential'],
     'automatic': [],
     'max_evidence_age_seconds': 120,
@@ -28,12 +28,12 @@ RECEIPT_DOMAIN = b'CHAKRAVYUH-APP-CREDENTIAL-RECEIPT-v1\0'
 PROOF_DOMAIN = b'CHAKRAVYUH-APP-CREDENTIAL-PROOF-v1\0'
 GRANT_FIELDS = {
     'schema', 'policy', 'deployment', 'workspace', 'incident', 'revision',
-    'credential', 'sibling', 'resource', 'writer', 'starts_ns', 'expires_ns',
+    'credential', 'sibling', 'resource', 'writer', 'starts_ns', 'expires_ns', 'origin_sha256',
 }
 INTENT_FIELDS = {'action', 'grant_id', 'event_id', 'preflight_id'}
 PREFLIGHT_FIELDS = {
     'schema', 'grant_id', 'event_id', 'recorded_ns', 'credential',
-    'expires_at', 'target_ok', 'sibling_ok',
+    'expires_at', 'target_ok', 'sibling_ok', 'origin_sha256',
 }
 APPROVAL_FIELDS = {'request_id', 'policy', 'expires_ns'}
 TICKET_FIELDS = {
@@ -42,11 +42,11 @@ TICKET_FIELDS = {
 }
 RECEIPT_FIELDS = {
     'schema', 'request_id', 'grant_id', 'policy', 'credential', 'workspace',
-    'claimed_ns', 'dispatch_ns', 'completed_ns', 'revoked_at', 'expires_at',
+    'claimed_ns', 'dispatch_ns', 'completed_ns', 'revoked_at', 'expires_at', 'origin_sha256',
 }
 PROOF_FIELDS = {
     'schema', 'request_id', 'grant_id', 'receipt_id', 'credential', 'workspace',
-    'revoked_at', 'expires_at', 'samples', 'business_continued',
+    'revoked_at', 'expires_at', 'samples', 'business_continued', 'origin_sha256',
 }
 SAMPLE_FIELDS = {'recorded_ns', 'target_status', 'target_record_bytes', 'sibling_ok'}
 
@@ -62,7 +62,7 @@ def read_grant(envelope, owner, now):
             or not all(matches(ingress.UUID, grant[k]) for k in
                        ('credential', 'sibling', 'resource', 'workspace'))
             or grant['credential'] == grant['sibling']
-            or not matches(ingress.HEX, grant['revision'])
+            or not all(matches(ingress.HEX, grant[name]) for name in ('revision', 'origin_sha256'))
             or type(grant['starts_ns']) is not int or type(grant['expires_ns']) is not int
             or not grant['starts_ns'] <= now < grant['expires_ns']
             or grant['expires_ns'] - grant['starts_ns'] > 600_000_000_000):
@@ -108,7 +108,7 @@ def context(intent, grant_envelope, event_envelope, preflight_envelope, keys, no
     preflight = check(preflight_envelope, keys['verifier'], PREFLIGHT_DOMAIN, PREFLIGHT_FIELDS)
     if (preflight['schema'] != 'application-credential-preflight-v1'
             or any(preflight[k] != intent[k] for k in ('grant_id', 'event_id'))
-            or preflight['credential'] != grant['credential']
+            or any(preflight[k] != grant[k] for k in ('credential', 'origin_sha256'))
             or preflight['target_ok'] is not True or preflight['sibling_ok'] is not True
             or not fresh(preflight['recorded_ns'], now)
             or preflight['recorded_ns'] < event['recorded_ns']
@@ -148,7 +148,7 @@ def verify_receipt(envelope, public, intent, grant, request_id, expires_at):
     result = check(envelope, public, RECEIPT_DOMAIN, RECEIPT_FIELDS)
     if (result['schema'] != 'application-credential-receipt-v1' or result['request_id'] != request_id
             or result['policy'] != POLICY_ID or result['grant_id'] != intent['grant_id']
-            or any(result[k] != grant[k] for k in ('credential', 'workspace'))
+            or any(result[k] != grant[k] for k in ('credential', 'workspace', 'origin_sha256'))
             or not all(type(result[k]) is int for k in ('claimed_ns', 'dispatch_ns', 'completed_ns'))
             or not grant['starts_ns'] <= result['claimed_ns'] <= result['dispatch_ns'] <= result['completed_ns']
             or result['dispatch_ns'] >= grant['expires_ns']
@@ -163,7 +163,8 @@ def verify_proof(envelope, public, signed_receipt, receipt):
     proof = check(envelope, public, PROOF_DOMAIN, PROOF_FIELDS)
     if (proof['schema'] != 'application-credential-proof-v1'
             or any(proof[k] != receipt[k] for k in (
-                'request_id', 'grant_id', 'credential', 'workspace', 'revoked_at', 'expires_at'))
+                'request_id', 'grant_id', 'credential', 'workspace', 'revoked_at', 'expires_at',
+                'origin_sha256'))
             or proof['receipt_id'] != digest(signed_receipt) or proof['business_continued'] is not True
             or not isinstance(proof['samples'], list) or len(proof['samples']) != 3):
         raise BrokerDenied('independent credential proof disagrees')
@@ -250,6 +251,25 @@ class CredentialBroker(Broker):
             return context(intent, *self.material(intent), self.keys, self.now_ns())
         except (OSError, KeyError, TypeError, ValueError, RecursionError) as error:
             raise BrokerDenied('credential context unavailable') from error
+
+    def describe(self, request_id):
+        with self.lock:
+            row = self.db.execute('SELECT * FROM requests WHERE id=?', (request_id,)).fetchone()
+            if not row or row['state'] == 'denied':
+                raise BrokerDenied('credential intent unavailable')
+            intent = self._bound_payload(row, request_id)
+            if not finite_intent(intent):
+                raise BrokerDenied('stored credential intent invalid')
+            claim = self.db.execute('SELECT grant FROM credential_claims WHERE request=?',
+                                    (request_id,)).fetchone()
+            envelope = json.loads(claim['grant']) if claim else self.active_grant()
+            if digest(envelope) != intent['grant_id']:
+                raise BrokerDenied('credential issuer authority differs')
+            grant = check(envelope, self.keys['owner'], GRANT_DOMAIN, GRANT_FIELDS)
+            return self.get(request_id) | {'intent': intent | {
+                name: grant[name] for name in ('deployment', 'workspace', 'credential',
+                                               'incident', 'revision', 'origin_sha256')
+            }}
 
     def record_result(self, request_id, permitted_states, state, result):
         with self.lock:
@@ -340,6 +360,13 @@ class CredentialBroker(Broker):
                 receipt = self.transport.status(request_id)
                 native = verify_receipt(receipt, self.keys['receipt'], intent, grant, request_id,
                                         preflight['expires_at'])
+                # Validate the original authority when the native action ran.
+                # A current expiry must not invalidate correctly archived proof.
+                event = self.envelope(intent['event_id'])
+                context(intent, grant_envelope, event, self.envelope(intent['preflight_id']),
+                        self.keys, native['dispatch_ns'])
+                verify_approval(json.loads(row['approval']), self.operator_key, request_id,
+                                native['dispatch_ns'])
                 verify_proof(proof, self.keys['verifier'], receipt, native)
             except (BrokerDenied, OSError, KeyError, TypeError, ValueError):
                 return self.record_result(request_id, (row['state'],), row['state'],

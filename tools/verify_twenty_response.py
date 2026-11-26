@@ -8,21 +8,25 @@ from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
 from chakravyuh import incident_report
+from chakravyuh.adapters import application_ingress as ingress
 from chakravyuh.adapters import credential_response as response
 from chakravyuh.adapters.workload import check, distinct_keys
 from chakravyuh.evidence import digest
-from tools.twenty_response_probe import BUSINESS_DOMAIN, BUSINESS_FIELDS
+from tools.twenty_response_probe import NativeRefusal, checked_business
 
 
 def verify(trial, trust):
-    if set(trust) != {'keys', 'checkpoint_sha256'} or set(trust['keys']) != {
+    if set(trust) != {'keys', 'checkpoint_sha256', 'ingress_tail'} or set(trust['keys']) != {
         'owner', 'witness', 'operator', 'broker', 'verifier', 'receipt', 'business',
     }:
         return False
     public = {name: Ed25519PublicKey.from_public_bytes(bytes.fromhex(data))
               for name, data in trust['keys'].items()}
     distinct_keys(list(public.values()))
-    if trial['schema'] != 'twenty-native-credential-trial-v1':
+    if set(trial) != {
+        'schema', 'grant', 'event', 'preflight', 'approval', 'ticket', 'intent', 'business',
+        'receipt', 'proof', 'result', 'journal', 'checkpoint', 'ingress',
+    } or trial['schema'] != 'twenty-native-credential-trial-v1':
         return False
     receipt = check(trial['receipt'], public['receipt'], response.RECEIPT_DOMAIN,
                     response.RECEIPT_FIELDS)
@@ -36,11 +40,19 @@ def verify(trial, trust):
     response.verify_receipt(trial['receipt'], public['receipt'], ticket['intent'], grant,
                             ticket['request_id'], preflight['expires_at'])
     proof = response.verify_proof(trial['proof'], public['verifier'], trial['receipt'], receipt)
-    business = check(trial['business'], public['business'], BUSINESS_DOMAIN, BUSINESS_FIELDS)
-    if (business['schema'] != 'twenty-business-control-v1' or business['workflow_ok'] is not True
-            or business['grant_id'] != proof['grant_id']
-            or not business['started_ns'] <= receipt['completed_ns']
-            or not receipt['dispatch_ns'] <= business['finished_ns']):
+    business = checked_business(trial['business'], public['business'], receipt)
+    if business['finished_ns'] > proof['samples'][0]['recorded_ns']:
+        return False
+    if set(trial['ingress']) != {'entries', 'tail'} or trial['ingress']['tail'] != trust['ingress_tail']:
+        return False
+    observed = incident_report.verify_stream(
+        trial['ingress']['entries'], public['witness'], ingress.DECISION_DOMAIN, trust['ingress_tail'])
+    if observed.count(trial['event']) != 1 or any(
+        not ingress.validate_decision(item['value']) or any(
+            item['value']['decision'][field] != grant[field]
+            for field in ('deployment', 'workspace', 'incident', 'revision', 'resource')
+        ) for item in observed
+    ):
         return False
     if trust['checkpoint_sha256'] != digest(trial['checkpoint']):
         return False
@@ -61,9 +73,12 @@ def verify(trial, trust):
             and states[-1:] == ['verified'] and requested[-1]['detail'] == expected
             and requested[-1]['recorded_ns'] >= proof['samples'][-1]['recorded_ns']
             and all(entry['value']['policy'] == response.POLICY_ID for entry in entries)
-            and trial['result']['state'] == 'verified'
-            and trial['result']['request_id'] == ticket['request_id']
-            and trial['result']['result'] == expected)
+            and trial['result'] == {
+                'request_id': ticket['request_id'], 'state': 'verified', 'policy': response.POLICY_ID,
+                'approval_authority': 'operator_signature',
+                'observation': 'historical; use fresh reconciliation for current outcome',
+                'result': expected,
+            })
 
 
 def load(path):
@@ -81,7 +96,7 @@ def main():
     args = parser.parse_args()
     try:
         verified = verify(load(args.trial), load(args.trust))
-    except (InvalidSignature, ValueError, TypeError, OSError, KeyError, IndexError):
+    except (InvalidSignature, NativeRefusal, ValueError, TypeError, OSError, KeyError, IndexError):
         verified = False
     print('VERIFIED — historical exact-key revocation' if verified else 'REFUSED')
     return 0 if verified else 1

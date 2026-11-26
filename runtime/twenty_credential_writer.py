@@ -3,6 +3,7 @@
 from contextlib import closing, contextmanager
 import http.client
 import http.server
+from ipaddress import IPv4Address
 import json
 import os
 from pathlib import Path
@@ -15,11 +16,12 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import (
 
 from chakravyuh.adapters import application_ingress as ingress
 from chakravyuh.adapters import credential_response as response
-from chakravyuh.adapters.workload import distinct_keys, sign
+from chakravyuh.adapters.workload import _ProbeConnection, distinct_keys, sign
 from chakravyuh.authorization import peer, tls_context
 from chakravyuh.decision_log import _private
 from chakravyuh.evidence import canonical, digest
 from chakravyuh.response_broker import BrokerDenied
+from chakravyuh.transport_budget import Deadline
 from runtime.docker_adapter_host import decode
 
 
@@ -28,31 +30,48 @@ REVOKE = 'mutation Revoke($id:UUID!){revokeApiKey(input:{id:$id}){id expiresAt r
 
 
 class TwentyOrigin:
-    """The runtime chooses between two fixed metadata operations."""
+    """The writer uses fixed workspace, lookup, and revocation operations."""
 
-    def __init__(self, host_header, bearer):
+    def __init__(self, host_header, bearer, address):
         if not isinstance(host_header, str) or not host_header.startswith('127.0.0.1:'):
             raise ValueError('owned Twenty host header required')
         self.host_header = host_header
         self.bearer = bearer
+        self.address = IPv4Address(address)
+        if not self.address.is_private or self.address.is_link_local or self.address.is_loopback:
+            raise ValueError('owned private Twenty address required')
 
-    def _operation(self, query, name, identity):
-        if not response.matches(ingress.UUID, identity):
-            raise BrokerDenied('exact credential ID required')
-        connection = http.client.HTTPConnection('server', 3000, timeout=2)
+    def _metadata(self, query, variables):
+        deadline = Deadline(2)
+        connection = _ProbeConnection(str(self.address), 3000, timeout=2, deadline=deadline)
         try:
             connection.request('POST', '/metadata', canonical({
-                'query': query, 'variables': {'id': identity},
+                'query': query, 'variables': variables,
             }), {'Content-Type': 'application/json', 'Host': self.host_header,
                  'Authorization': 'Bearer ' + self.bearer})
             result = connection.getresponse()
             raw = result.read(8193)
-            if result.status != 200 or len(raw) > 8192:
+            if result.status != 200 or len(raw) > 8192 or result.length not in (None, 0):
                 raise BrokerDenied('native credential operation unavailable')
             body = decode(raw)
         finally:
+            deadline.close()
             connection.close()
-        record = body.get('data', {}).get(name) if not body.get('errors') else None
+        data = body.get('data') if not body.get('errors') else None
+        if not isinstance(data, dict):
+            raise BrokerDenied('native metadata operation unverified')
+        return data
+
+    def workspace(self):
+        row = self._metadata('query {currentWorkspace{id}}', {}).get('currentWorkspace')
+        if not isinstance(row, dict) or set(row) != {'id'} or not response.matches(ingress.UUID, row['id']):
+            raise BrokerDenied('native workspace identity unavailable')
+        return row['id']
+
+    def _operation(self, query, name, identity):
+        if not response.matches(ingress.UUID, identity):
+            raise BrokerDenied('exact credential ID required')
+        record = self._metadata(query, {'id': identity}).get(name)
         if (not isinstance(record, dict) or set(record) != {'id', 'expiresAt', 'revokedAt'}
                 or record['id'] != identity or not isinstance(record['expiresAt'], str)):
             raise BrokerDenied('native credential state unverified')
@@ -67,10 +86,13 @@ class TwentyOrigin:
 
 class Writer:
     def __init__(self, *, path, audience, active_grant, keys, receipt_key, origin,
-                 now_ns=time.time_ns):
+                 origin_sha256, now_ns=time.time_ns):
         self.path, self.audience = Path(path), audience
         self.active_grant, self.keys = active_grant, keys
         self.receipt_key, self.origin, self.now_ns = receipt_key, origin, now_ns
+        self.origin_sha256 = origin_sha256
+        if not response.matches(ingress.HEX, origin_sha256):
+            raise BrokerDenied('pinned private origin required')
         if set(keys) != {'owner', 'witness', 'operator', 'broker', 'verifier'}:
             raise BrokerDenied('fixed writer authority required')
         distinct_keys([*keys.values(), receipt_key.public_key()])
@@ -86,7 +108,7 @@ class Writer:
                 'PRIMARY KEY(deployment,workspace,credential));'
                 'CREATE TABLE IF NOT EXISTS authority (id INTEGER PRIMARY KEY CHECK(id=1), '
                 'binding TEXT NOT NULL);')
-            identity = digest({'audience': audience, 'keys': {
+            identity = digest({'audience': audience, 'origin_sha256': origin_sha256, 'keys': {
                 name: public.public_bytes_raw().hex()
                 for name, public in (keys | {'receipt': receipt_key.public_key()}).items()
             }})
@@ -101,9 +123,14 @@ class Writer:
             with database:
                 yield database
 
+    def verify_origin(self, grant):
+        if grant['origin_sha256'] != self.origin_sha256 or self.origin.workspace() != grant['workspace']:
+            raise BrokerDenied('native origin binding disagrees')
+
     def dispatch(self, envelope):
         ticket, grant, preflight = response.verify_ticket(
             envelope, self.keys, self.active_grant(), self.audience, self.now_ns())
+        self.verify_origin(grant)
         target = grant['credential']
         native = self.origin.lookup(target)
         if (native['revokedAt'] is not None or native['expiresAt'] != preflight['expires_at']
@@ -120,6 +147,7 @@ class Writer:
             raise BrokerDenied('credential action already claimed') from error
         # Read owner state and expiry again after the durable claim. A refusal
         # here retains the claim for operator reconciliation.
+        self.verify_origin(grant)
         active_grant = self.active_grant()
         response.verify_ticket(envelope, self.keys, active_grant, self.audience, self.now_ns())
         dispatch_time = self.now_ns()
@@ -131,6 +159,7 @@ class Writer:
             'schema': 'application-credential-receipt-v1', 'request_id': ticket['request_id'],
             'grant_id': ticket['intent']['grant_id'], 'policy': response.POLICY_ID,
             'credential': target, 'workspace': grant['workspace'], 'claimed_ns': claim_time,
+            'origin_sha256': self.origin_sha256,
             'dispatch_ns': dispatch_time, 'completed_ns': completed_time,
             'revoked_at': native['revokedAt'], 'expires_at': native['expiresAt'],
         }, self.receipt_key, response.RECEIPT_DOMAIN)
@@ -208,7 +237,7 @@ def main():
     public = {name: Ed25519PublicKey.from_public_bytes((keys / f'{name}.pub').read_bytes())
               for name in roles}
     receipt_key = Ed25519PrivateKey.from_private_bytes((keys / 'receipt.key').read_bytes())
-    origin = TwentyOrigin(config['origin_host'], config['session'])
+    origin = TwentyOrigin(config['origin_host'], config['session'], config['origin']['server_ip'])
 
     def active_grant():
         return decode((keys / 'active-grant.json').read_bytes())
@@ -217,7 +246,7 @@ def main():
         server.context = tls_context(keys, 'writer', server=True)
         server.writer = Writer(path='/run/journal/credential.sqlite', audience=config['audience'],
                                active_grant=active_grant, keys=public,
-                               receipt_key=receipt_key, origin=origin)
+                               receipt_key=receipt_key, origin=origin, origin_sha256=digest(config['origin']))
         server.serve_forever()
 
 

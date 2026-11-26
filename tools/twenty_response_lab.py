@@ -15,6 +15,7 @@ from cryptography.x509.oid import ExtendedKeyUsageOID
 from chakravyuh.adapters import application_ingress as ingress
 from chakravyuh.adapters import credential_response as response
 from chakravyuh.adapters.workload import sign
+from chakravyuh.evidence import digest
 from tools.application_profiles import private_json, save_private
 from tools.qualify_docker_observation import IMAGE, ROOT, write
 from tools.twenty_ingress_lab import DOCKER, IngressLab, bind_mount, call, certificate
@@ -27,7 +28,7 @@ class ResponseLab(IngressLab):
             'origin': enrollment['deployment']['origin'],
             'origin_host': urlsplit(enrollment['deployment']['origin']).netloc,
             'workspace_id': enrollment['workspace_id'],
-            'company': enrollment['company'],
+            'company': enrollment['company'], 'origin_binding': origin,
         }
         self.operations = [*bind_mount(ROOT / 'chakravyuh', '/opt/chakra/chakravyuh'),
                            *bind_mount(ROOT / 'tools', '/opt/chakra/tools'),
@@ -96,7 +97,7 @@ class ResponseLab(IngressLab):
             write(directory / (filename + '.key'),
                   leaf.private_bytes(Encoding.PEM, PrivateFormat.PKCS8, NoEncryption()))
 
-    def setup_response(self, setup, native_key):
+    def setup_response(self, setup, native_key, *, changed_origin=False):
         self.enrollment = deepcopy(self.enrollment)
         self.enrollment['keys']['target'] = native_key
         self.enrollment['principals']['business']['session'] = setup['sessions']['business']
@@ -112,6 +113,7 @@ class ResponseLab(IngressLab):
             'resource': self.binding['company'], 'credential': native_key['id'],
             'sibling': self.enrollment['keys']['sibling']['id'], 'writer': uuid.uuid4().hex,
             'starts_ns': time.time_ns(), 'expires_ns': time.time_ns() + 300_000_000_000,
+            'origin_sha256': digest(self.origin),
         }
         self.grant = sign(grant, self.owner, response.GRANT_DOMAIN)
         self.inputs = self.state / 'response-inputs'
@@ -123,9 +125,15 @@ class ResponseLab(IngressLab):
         for name in ('owner', 'witness', 'operator', 'broker', 'verifier'):
             write(roles['writer'] / f'{name}.pub', public[name].public_bytes_raw())
         write(roles['writer'] / 'receipt.key', self.response_keys['receipt'].private_bytes_raw())
+        writer_origin = deepcopy(self.origin)
+        if changed_origin:
+            for binding in writer_origin['bindings']:
+                if binding['service'] == 'server':
+                    binding['id'] = uuid.uuid4().hex + uuid.uuid4().hex
         write(roles['writer'] / 'writer.json', {
             'origin_host': self.cluster_profile['origin_host'],
             'session': setup['sessions']['writer']['token'], 'audience': grant['writer'],
+            'origin': writer_origin,
         })
         write(roles['writer'] / 'active-grant.json', self.grant)
         write(roles['business'] / 'business.key', self.response_keys['business'].private_bytes_raw())
@@ -174,6 +182,7 @@ class WriterTransport:
         self.lose_reply = lose_reply
         self.count = 0
         self.last_ticket = None
+        self.last_response = None
 
     def call(self, operation, body, *, role='controller'):
         save_private(self.lab.inputs / 'writer-rpc.json', body)
@@ -183,6 +192,7 @@ class WriterTransport:
         self.count += 1
         self.last_ticket = ticket
         raw = self.call('dispatch', ticket)
+        self.last_response = raw['status']
         if raw['status'] != 200:
             raise OSError('native writer did not return a receipt')
         if self.lose_reply:
