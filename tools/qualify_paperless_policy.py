@@ -98,23 +98,35 @@ def qualify(lab):
     owner = app.profile['token']
     seed = app.read()
     checked(seed[0] == 200 and seed[1], 'D6 seed document unavailable')
-    step(lab, 'seed_document_read', http=seed[0], correct=seed[1])
+    seed_path = '/api/documents/' + str(seed_document(app)) + '/download/?original=true'
+    status, _, seed_raw, _ = request(app, 'GET', seed_path, token=owner)
+    seed_digest = status == 200 and sha256(seed_raw).hexdigest() == app.profile['original_sha256']
+    checked(seed_digest, 'D6 seed original digest differs')
+    step(lab, 'seed_document_read', http=seed[0], correct=seed[1], digest=seed_digest)
 
-    target = app.workflows(1)[0]
-    sibling = app.workflows(1)[0]
-    checked(target['document_id'] != sibling['document_id'], 'distinct documents required')
-    username = 'policy-' + uuid4().hex[:10]
-    password = secrets.token_urlsafe(18)
-    status, body, _, _ = create_user(app, owner, username, password)
-    checked(status in (200, 201) and isinstance(body, dict) and body.get('id'),
-            'synthetic user creation failed')
-    user_id = body['id']
-    step(lab, 'synthetic_user_created', http=status, is_superuser=body.get('is_superuser'),
-         permissions_ok=body.get('user_permissions') == ['view_document'])
-    created = {'user': user_id, 'target': target['document_id'],
-               'sibling': sibling['document_id']}
+    created = {'user': None, 'target': None, 'sibling': None}
     lab.attempt.update(created_resources=created)
     try:
+        target = app.workflows(1)[0]
+        created['target'] = target['document_id']
+        sibling = app.workflows(1)[0]
+        created['sibling'] = sibling['document_id']
+        lab.attempt.update(created_resources=created)
+        checked(target['document_id'] != sibling['document_id'], 'distinct documents required')
+        username = 'policy-' + uuid4().hex[:10]
+        password = secrets.token_urlsafe(18)
+        status, body, _, _ = create_user(app, owner, username, password)
+        checked(status in (200, 201) and isinstance(body, dict) and body.get('id'),
+                'synthetic user creation failed')
+        user_id = body['id']
+        created['user'] = user_id
+        lab.attempt.update(created_resources=created)
+        flags = (body.get('is_superuser') is False and body.get('is_staff') is False
+                 and body.get('groups') in ([], None))
+        step(lab, 'synthetic_user_created', http=status, is_superuser=body.get('is_superuser'),
+             is_staff=body.get('is_staff'), groups_ok=body.get('groups') in ([], None),
+             permissions_ok=body.get('user_permissions') == ['view_document'])
+        checked(flags, 'synthetic user is not a scoped non-superuser')
         status, body, _, _ = token_login(app, username, password)
         checked(status == 200 and isinstance(body, dict) and body.get('token'),
                 'synthetic user token login failed')
@@ -122,6 +134,10 @@ def qualify(lab):
         status, _, _, _ = request(app, 'GET', '/api/users/', token=user_token)
         step(lab, 'user_admin_route_denied', http=status, denied=status in (401, 403))
         checked(status in (401, 403), 'synthetic user reached user administration')
+        seed_row = {'document_id': seed_document(app),
+                    'document_title': app.profile['document_title'],
+                    'original_sha256': app.profile['original_sha256']}
+        denied(lab, app, user_token, seed_row, operation='scoped_user_seed_before_grant')
 
         for row, label in ((target, 'target'), (sibling, 'sibling')):
             status, body, _, _ = set_permissions(app, owner, row['document_id'], user_id, [user_id])
@@ -159,7 +175,8 @@ def qualify(lab):
     finally:
         cleanup = cleanup_resources(app, owner, created)
         lab.attempt.update(cleanup=cleanup)
-        checked(all(row['status'] in (200, 202, 204, 404) for row in cleanup.values()),
+        checked(all(row['status'] in (200, 202, 204, 404, 'NOT CREATED')
+                    for row in cleanup.values()),
                 'Paperless policy cleanup incomplete')
         checked(app.read()[0] == 200 and app.read()[1], 'D6 seed changed after cleanup')
         checked(app.refresh() == identity, 'Paperless native binding changed')
@@ -171,11 +188,13 @@ def seed_document(app):
 
 def cleanup_resources(app, owner, created):
     rows = {}
-    status, _, _, _ = request(app, 'DELETE', '/api/users/' + str(created['user']) + '/', token=owner)
-    rows['user'] = {'status': status}
-    for label in ('target', 'sibling'):
-        status, _, _, _ = request(app, 'DELETE',
-                                  '/api/documents/' + str(created[label]) + '/', token=owner)
+    for label in ('user', 'target', 'sibling'):
+        identity = created.get(label)
+        if identity is None:
+            rows[label] = {'status': 'NOT CREATED'}
+            continue
+        route = '/api/users/' if label == 'user' else '/api/documents/'
+        status, _, _, _ = request(app, 'DELETE', route + str(identity) + '/', token=owner)
         rows[label] = {'status': status}
     return rows
 
