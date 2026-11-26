@@ -27,21 +27,22 @@ and still requires owner approval.
 container remains. | Qualified for the same-version stop → migrate → start invocation. |
 | Retained data after migration | The pre-split Company, the post-split Company and both worker-created Companies are read back after restart. | Qualified for those four synthetic records. |
 
-The clean successor at source `5fecbe7` recorded 68 native operations with 41
-explicit assertions, all passing, in 209.357 seconds. Both server and worker
+The clean successor at source `22b3cce` recorded 70 native operations with 43
+explicit assertions, all passing, in 270.838 seconds. Both server and worker
 started with the runtime role and migrations disabled; native
 `pg_stat_activity` showed application sessions from both exact container
-addresses, and the owner password was absent from both environments.
-PostgreSQL reported login enabled and superuser, create-role, create-database,
-replication and bypass-RLS false. The runtime positive control returned
-`twenty_runtime`; the three DDL/administrative attempts each failed with native
-permission denials; and the existing-workspace field creation was refused with
-`must be owner of table company` (`42501`). Server and worker were then
-stopped, the stock owner migration path ran and exited zero, and the same
-runtime containers restarted. Both worker jobs completed and all four retained
-Companies were read back after the restart. The dirty-source exploratory
-attempts and the superseded `8d638a6` clean cohort are retained separately and
-excluded from the current clean cohort.
+addresses before and after the migration restart, and the owner password was
+absent from both environments. PostgreSQL reported login enabled and superuser,
+create-role, create-database, replication and bypass-RLS false. The runtime
+positive control returned `twenty_runtime`; the three DDL/administrative
+attempts each failed with native permission denials; and the existing-workspace
+field creation was refused with `must be owner of table company`.
+Server and worker were then stopped, the stock owner migration path ran and
+exited zero, and the server and worker restarted as the runtime identity. Both
+worker jobs completed and all four retained Companies were read back after the
+restart. The dirty-source exploratory attempts and the superseded `8d638a6`
+clean cohort are retained separately and excluded from the current clean
+cohort.
 [Redacted qualification and attempt index](../evidence/twenty-database-authority-qualification.json)
 
 The runtime role is shared by server and worker. A compromised runtime process
@@ -49,7 +50,8 @@ can still read or modify all data reachable through its broad DML grants,
 including other workspaces in the same database; this component separates
 routine DML from migration/administrative authority, not row or tenant
 authority. Existing-workspace schema-changing metadata operations require the
-owner/migration path, so they remain an owner-gated operation. The
+owner/migration path, so they remain an owner-gated operation; the positive
+owner-identity metadata change was not exercised, only the runtime refusal. The
 function-execute grants were not individually audited for security-definer
 privilege escalation. The migration identity remains the owner `postgres` role
 and is not a runtime service identity. New workspace/schema creation, a
@@ -78,8 +80,8 @@ the password and resource identifiers.
 
 After the checks, retire only this component's disposable project with exact
 owner, instance and Compose project labels. Verify the four containers, one
-network, both volumes and all network peers before `down --volumes`, then
-confirm zero remaining owned containers, networks and volumes. Both copies
+network and both volume attachments before `down --volumes`, then confirm zero
+remaining owned containers, networks and volumes. Both copies
 showed four owned containers, one network and two volumes before `down`, and
 PASS cleanup attempts with zero remaining owned objects afterward. Keep the
 private runtime override, password and raw evidence.

@@ -4064,12 +4064,12 @@ remains **FAIL**.
 
 ### Twenty Package 4 — database runtime and migration authority
 
-The clean successor at source `5fecbe7` recorded 68 native operations with 41
-explicit assertions, all passing, in 209.357 seconds. A fixture-only
+The clean successor at source `22b3cce` recorded 70 native operations with 43
+explicit assertions, all passing, in 270.838 seconds. A fixture-only
 non-superuser `twenty_runtime` role served both server and worker with native
 migrations disabled. Native `pg_stat_activity` showed application sessions
-from both exact container addresses under that role, and the owner password was
-absent from both environments. PostgreSQL reported login enabled and superuser,
+from both exact container addresses under that role before and after the
+migration restart, and the owner password was absent from both environments. PostgreSQL reported login enabled and superuser,
 create-role, create-database, replication and bypass-RLS false. Runtime
 `CREATE TABLE`, `CREATE DATABASE` and `CREATE ROLE` attempts each received a
 native permission denial. An existing-workspace field creation was refused with

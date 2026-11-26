@@ -293,4 +293,5 @@ LP-07 qualification remains pending.
 - [Twenty database runtime and migration authority](adapters/TWENTY_DATABASE_AUTHORITY.md)
   and [qualification evidence](evidence/twenty-database-authority-qualification.json)
   record the fixture-only non-superuser runtime role, denied DDL/administrative
-  operations, owner migration path, worker job and retained records.
+  and metadata operations, stop→migrate→start owner path, two worker jobs and
+  retained records.

@@ -5,6 +5,8 @@
     "exploratory_copy": {
       "attempt_id": "3d33e801b4a14e8cbb5a73b3a833945d",
       "ledger_sha256": "a90ebad59e380eae5575bd65bd3fa962500219e68a21bb9411fa2c19309c25d5",
+      "scope_note": "metadata-exploration copy retired at the previous source revision",
+      "source_revision": "5fecbe70c3c438239282b9cec1d3f105fddd8be8",
       "status": "PASS",
       "verified_owned_before_counts": {
         "container": 4,
@@ -18,8 +20,10 @@
       }
     },
     "qualified_copy": {
-      "attempt_id": "fc9f7dd1acac44f6b4eacd10d2cb42fb",
-      "ledger_sha256": "f375f5c5ad0acf0076fc409bcefeb8cdeea64375893231e2d38b04dc06b51945",
+      "attempt_id": "22b1a219d8954637aa2bcf48d17f6495",
+      "ledger_sha256": "afb9b1a888f7efa38dc28f9d30e60fd38b0aa6a82f006e9beec74c9bbfea2e37",
+      "scope_note": "current clean cohort",
+      "source_revision": "22b3cce4f9935a11dfbb19d05ddfdeae315d8aa1",
       "status": "PASS",
       "verified_owned_before_counts": {
         "container": 4,
@@ -39,6 +43,11 @@
       "sessions": 21,
       "worker": true
     },
+    "application_sessions_after_migration": {
+      "server": true,
+      "sessions": 16,
+      "worker": true
+    },
     "ddl_and_admin_denied": {
       "create_database": {
         "exit_code": 1,
@@ -53,7 +62,16 @@
         "permission_denied": true
       }
     },
-    "metadata_change": "denied",
+    "metadata_change": {
+      "error_codes": [
+        "APPLICATION_INSTALLATION_FAILED"
+      ],
+      "outcome": "denied",
+      "permission_denied": true,
+      "pg_codes": [
+        "42501"
+      ]
+    },
     "migration": {
       "containers_after": 4,
       "exit_code": 0,
@@ -123,72 +141,72 @@
   "environment": "WSL2 Ubuntu, Docker Desktop Linux containers, stock Twenty loopback origin",
   "evidence_kind": "owner-local native observations and independent native state readback",
   "fixture_enrollment": {
-    "attempt_id": "7315ac02f9ff47eaa2482c5c37055b64",
-    "ledger_sha256": "26580faed4ae92e331474769860d86751c5f5730cb6ae789c90b2e29dc088a28",
+    "attempt_id": "52fbc291842d4dffb3dd3155891ae641",
+    "ledger_sha256": "26212ec1c4210081d3f827dc0f329d2ac5fa6c455cfffca1b5b0b8a6ae0a42ca",
     "principal_checks": 59,
-    "source_revision": "5fecbe70c3c438239282b9cec1d3f105fddd8be8"
+    "source_revision": "22b3cce4f9935a11dfbb19d05ddfdeae315d8aa1"
   },
   "fixture_start": {
-    "attempt_id": "39f1f83c4cf14fd7a006a090d2b1c00c",
-    "ledger_sha256": "4300b85a6cfdde4468f5162585161eb324a51f41ab3e268e53d9e56599f16095",
-    "source_revision": "5fecbe70c3c438239282b9cec1d3f105fddd8be8",
+    "attempt_id": "87c28531439b45cbbd050750df852c7f",
+    "ledger_sha256": "cd9f96cff08a815f0a6219dfa383ca5e51cc209daef7d7685ef7f7adfea0757d",
+    "source_revision": "22b3cce4f9935a11dfbb19d05ddfdeae315d8aa1",
     "startup": {
-      "elapsed_ms": 114953.12030802597,
+      "elapsed_ms": 152365.34442999982,
       "exit_code": 0
     }
   },
   "fresh_deployment_qualification": {
     "assertions_failed": 0,
-    "assertions_passed": 41,
-    "attempt_id": "556310bc07af4808b7d68e40f73e69c1",
+    "assertions_passed": 43,
+    "attempt_id": "a31f50b88e724b8ab913a50d9862e203",
     "checks": [
       {
-        "elapsed_ms": 75.434254,
+        "elapsed_ms": 90.997238,
         "errors": [],
         "http": 200,
         "operation": "getLoginTokenFromCredentials"
       },
       {
-        "elapsed_ms": 36.387087,
+        "elapsed_ms": 60.216776,
         "errors": [],
         "http": 200,
         "operation": "getAuthTokensFromLoginToken"
       },
       {
-        "elapsed_ms": 75.598359,
+        "elapsed_ms": 432.361805,
         "errors": [],
         "http": 200,
         "operation": "getLoginTokenFromCredentials"
       },
       {
-        "elapsed_ms": 36.697139,
+        "elapsed_ms": 44.405816,
         "errors": [],
         "http": 200,
         "operation": "getAuthTokensFromLoginToken"
       },
       {
-        "elapsed_ms": 53.032223,
+        "elapsed_ms": 34.361845,
         "errors": [],
         "http": 200,
         "operation": "currentUser"
       },
       {
-        "elapsed_ms": 113.794626,
+        "elapsed_ms": 38.789913,
         "http": 201,
         "operation": "POST"
       },
       {
-        "elapsed_ms": 68.339209,
+        "elapsed_ms": 12.701719,
         "http": 200,
         "operation": "GET"
       },
       {
-        "elapsed_ms": 190.445035,
+        "elapsed_ms": 21.512886,
         "http": 200,
         "operation": "PATCH"
       },
       {
-        "elapsed_ms": 12.077353,
+        "elapsed_ms": 16.474261,
         "http": 200,
         "operation": "GET"
       },
@@ -210,31 +228,31 @@
         "worker_runtime": true
       },
       {
-        "elapsed_ms": 145.757443,
+        "elapsed_ms": 165.212891,
         "errors": [],
         "http": 200,
         "operation": "getLoginTokenFromCredentials"
       },
       {
-        "elapsed_ms": 197.321632,
+        "elapsed_ms": 232.19238,
         "errors": [],
         "http": 200,
         "operation": "getAuthTokensFromLoginToken"
       },
       {
-        "elapsed_ms": 281.822896,
+        "elapsed_ms": 407.030081,
         "errors": [],
         "http": 200,
         "operation": "getLoginTokenFromCredentials"
       },
       {
-        "elapsed_ms": 72.927595,
+        "elapsed_ms": 60.648878,
         "errors": [],
         "http": 200,
         "operation": "getAuthTokensFromLoginToken"
       },
       {
-        "elapsed_ms": 65.988825,
+        "elapsed_ms": 78.757092,
         "http": 200,
         "operation": "GET"
       },
@@ -244,27 +262,27 @@
         "operation": "retained_pre_split_readback"
       },
       {
-        "elapsed_ms": 72.671443,
+        "elapsed_ms": 73.465341,
         "http": 201,
         "operation": "POST"
       },
       {
-        "elapsed_ms": 20.30143,
+        "elapsed_ms": 25.138389,
         "http": 200,
         "operation": "GET"
       },
       {
-        "elapsed_ms": 51.928845,
+        "elapsed_ms": 38.21507,
         "http": 200,
         "operation": "PATCH"
       },
       {
-        "elapsed_ms": 19.151555,
+        "elapsed_ms": 15.722176,
         "http": 200,
         "operation": "GET"
       },
       {
-        "elapsed_ms": 16.31241,
+        "elapsed_ms": 16.528693,
         "http": 200,
         "operation": "GET"
       },
@@ -275,70 +293,70 @@
       },
       {
         "check": true,
-        "elapsed_ms": 144.495708,
+        "elapsed_ms": 151.930792,
         "errors": [],
         "http": 200,
         "operation": "createCoreWorkflow"
       },
       {
         "check": true,
-        "elapsed_ms": 17.867496,
+        "elapsed_ms": 18.934294,
         "errors": [],
         "http": 200,
         "operation": "coreWorkflowsWithCurrentVersions"
       },
       {
         "check": true,
-        "elapsed_ms": 73.969417,
+        "elapsed_ms": 78.551673,
         "errors": [],
         "http": 200,
         "operation": "createCoreWorkflowVersionStep"
       },
       {
         "check": true,
-        "elapsed_ms": 13.672126,
+        "elapsed_ms": 27.490579,
         "errors": [],
         "http": 200,
         "operation": "coreWorkflowsWithCurrentVersions"
       },
       {
         "check": true,
-        "elapsed_ms": 48.731944,
+        "elapsed_ms": 67.6997,
         "errors": [],
         "http": 200,
         "operation": "updateCoreWorkflowVersionStep"
       },
       {
         "check": true,
-        "elapsed_ms": 47.020779,
+        "elapsed_ms": 70.593407,
         "errors": [],
         "http": 200,
         "operation": "updateCoreWorkflowVersionTrigger"
       },
       {
         "check": true,
-        "elapsed_ms": 17.251246,
+        "elapsed_ms": 15.616458,
         "errors": [],
         "http": 200,
         "operation": "coreWorkflowsWithCurrentVersions"
       },
       {
         "check": true,
-        "elapsed_ms": 146.671716,
+        "elapsed_ms": 194.686054,
         "errors": [],
         "http": 200,
         "operation": "activateCoreWorkflowVersion"
       },
       {
         "check": true,
-        "elapsed_ms": 17.497335,
+        "elapsed_ms": 17.182972,
         "errors": [],
         "http": 200,
         "operation": "coreWorkflowsWithCurrentVersions"
       },
       {
         "check": true,
-        "elapsed_ms": 42.131369,
+        "elapsed_ms": 64.030311,
         "errors": [],
         "http": 200,
         "operation": "runCoreWorkflowVersion"
@@ -349,7 +367,7 @@
       },
       {
         "check": true,
-        "elapsed_ms": 18.637557,
+        "elapsed_ms": 27.108314,
         "errors": [],
         "http": 200,
         "operation": "companies"
@@ -374,14 +392,14 @@
         "operation": "runtime_positive_control"
       },
       {
-        "elapsed_ms": 96.759602,
+        "elapsed_ms": 140.472152,
         "errors": [],
         "http": 200,
         "operation": "objects"
       },
       {
         "check": true,
-        "elapsed_ms": 1124.922833,
+        "elapsed_ms": 1748.588128,
         "error_codes": [
           "APPLICATION_INSTALLATION_FAILED"
         ],
@@ -389,6 +407,10 @@
         "operation": "runtime_metadata_change",
         "outcome": "denied",
         "permission_denied": true
+      },
+      {
+        "check": true,
+        "operation": "runtime_metadata_denied"
       },
       {
         "check": true,
@@ -425,112 +447,112 @@
         "owner_credential_absent": true
       },
       {
-        "elapsed_ms": 145.805751,
+        "elapsed_ms": 200.785002,
         "errors": [],
         "http": 200,
         "operation": "getLoginTokenFromCredentials"
       },
       {
-        "elapsed_ms": 608.90976,
+        "elapsed_ms": 747.783455,
         "errors": [],
         "http": 200,
         "operation": "getAuthTokensFromLoginToken"
       },
       {
-        "elapsed_ms": 76.880916,
+        "elapsed_ms": 92.683629,
         "errors": [],
         "http": 200,
         "operation": "getLoginTokenFromCredentials"
       },
       {
-        "elapsed_ms": 38.444818,
+        "elapsed_ms": 47.646357,
         "errors": [],
         "http": 200,
         "operation": "getAuthTokensFromLoginToken"
       },
       {
-        "elapsed_ms": 93.318874,
+        "elapsed_ms": 125.252914,
         "http": 200,
         "operation": "GET"
       },
       {
-        "elapsed_ms": 19.052228,
+        "elapsed_ms": 20.918286,
         "http": 200,
         "operation": "GET"
       },
       {
         "check": true,
-        "elapsed_ms": 29.131442,
+        "elapsed_ms": 37.471668,
         "errors": [],
         "http": 200,
         "operation": "companies"
       },
       {
         "check": true,
-        "elapsed_ms": 319.335571,
+        "elapsed_ms": 380.044988,
         "errors": [],
         "http": 200,
         "operation": "createCoreWorkflow"
       },
       {
         "check": true,
-        "elapsed_ms": 21.30692,
+        "elapsed_ms": 23.92965,
         "errors": [],
         "http": 200,
         "operation": "coreWorkflowsWithCurrentVersions"
       },
       {
         "check": true,
-        "elapsed_ms": 75.589107,
+        "elapsed_ms": 87.276463,
         "errors": [],
         "http": 200,
         "operation": "createCoreWorkflowVersionStep"
       },
       {
         "check": true,
-        "elapsed_ms": 15.928686,
+        "elapsed_ms": 26.235965,
         "errors": [],
         "http": 200,
         "operation": "coreWorkflowsWithCurrentVersions"
       },
       {
         "check": true,
-        "elapsed_ms": 52.56068,
+        "elapsed_ms": 75.150537,
         "errors": [],
         "http": 200,
         "operation": "updateCoreWorkflowVersionStep"
       },
       {
         "check": true,
-        "elapsed_ms": 55.967349,
+        "elapsed_ms": 63.555099,
         "errors": [],
         "http": 200,
         "operation": "updateCoreWorkflowVersionTrigger"
       },
       {
         "check": true,
-        "elapsed_ms": 13.236424,
+        "elapsed_ms": 14.058205,
         "errors": [],
         "http": 200,
         "operation": "coreWorkflowsWithCurrentVersions"
       },
       {
         "check": true,
-        "elapsed_ms": 115.616938,
+        "elapsed_ms": 183.490031,
         "errors": [],
         "http": 200,
         "operation": "activateCoreWorkflowVersion"
       },
       {
         "check": true,
-        "elapsed_ms": 18.33633,
+        "elapsed_ms": 15.147977,
         "errors": [],
         "http": 200,
         "operation": "coreWorkflowsWithCurrentVersions"
       },
       {
         "check": true,
-        "elapsed_ms": 50.044893,
+        "elapsed_ms": 54.533556,
         "errors": [],
         "http": 200,
         "operation": "runCoreWorkflowVersion"
@@ -541,17 +563,24 @@
       },
       {
         "check": true,
-        "elapsed_ms": 10.90869,
+        "elapsed_ms": 18.418873,
         "errors": [],
         "http": 200,
         "operation": "companies"
       },
       {
         "check": true,
-        "elapsed_ms": 9.627048,
+        "elapsed_ms": 17.704968,
         "errors": [],
         "http": 200,
         "operation": "companies"
+      },
+      {
+        "check": true,
+        "operation": "runtime_application_sessions_after_migration",
+        "server_session": true,
+        "sessions": 16,
+        "worker_session": true
       },
       {
         "check": true,
@@ -559,17 +588,17 @@
         "operation": "retained_records_after_migration"
       },
       {
-        "elapsed_ms": 61.923584,
+        "elapsed_ms": 69.10044,
         "errors": [],
         "http": 200,
         "operation": "currentUser"
       }
     ],
-    "explicit_assertions": 41,
-    "ledger_sha256": "55d9c8075ec5b680d5354b5880880a5cd8d1f520523f58e75c83e0f8faed4af1",
-    "native_operations": 68,
+    "explicit_assertions": 43,
+    "ledger_sha256": "0ac318f8c1dedf90e1e29ad94754ad5c509894c59f44d927593932b86e691027",
+    "native_operations": 70,
     "source_dirty": false,
-    "source_revision": "5fecbe70c3c438239282b9cec1d3f105fddd8be8",
+    "source_revision": "22b3cce4f9935a11dfbb19d05ddfdeae315d8aa1",
     "source_sha256": {
       "chakravyuh/adapters/docker.py": "469dcb6606f750e36be8891f97c4a689bba39206f7f7ee78762e20937477a934",
       "chakravyuh/adapters/registry.py": "833b2c8d3fdd460deb4cb4a262e13712f79c62fc00b0bc66f36b6c0ec5399405",
@@ -581,14 +610,14 @@
       "tools/application_profiles.py": "10c83672a26032f80548d9f0bf63face634be16fadf63b64811e25388949c3c9",
       "tools/qualify_docker_observation.py": "3026375f7aca36d0c214b2b5c59fd1d677d3e11395dec9e7cb68380be5b54e75",
       "tools/qualify_twenty_business_permissions.py": "10239c0d5c7f06a231d94ef25ed2a329d5df9de959915e5b9d19bd7db7a780eb",
-      "tools/qualify_twenty_database_authority.py": "1b394b91398650ff9a5a6275bbe22186904a20ec48f2037717d8f7676e35e6fa",
+      "tools/qualify_twenty_database_authority.py": "9eb1f827c4fa2be2cd8beb7a0c6d68535dcb5abba888c8b98497490bc70a9c02",
       "tools/qualify_twenty_principals.py": "f70cf5b0ea9cd61fba61ad6f183866e8ef81e500a369731887cdf5a604be6b1b",
       "tools/qualify_twenty_worker.py": "ea958bdc3224e202654aca7af0a07dea5c7d7a054c245b9f120db01c159ce648",
       "tools/twenty_principal_lab.py": "7c3cb78d965911257005a388c41065bbc505ad5a81ff999886a1955caec3ea0c",
       "uv.lock": "bffa05b7c2168606274f98f1a62ad9e22063ccc8a2c504c6adbc4c101a5e2bf9"
     },
     "status": "SCOPED_PASS",
-    "wall_seconds": 209.357
+    "wall_seconds": 270.838
   },
   "layer_2_contribution": "database runtime/migration authority only; peer, egress and pressure controls remain open",
   "open": [
@@ -703,7 +732,7 @@
     "server and worker start with native migrations disabled",
     "owner identity runs the stock migration/upgrade entrypoint",
     "runtime create-table, create-database and create-role denials",
-    "pre-split and post-split Company reads and writes, a Member read and one native worker job",
-    "three synthetic records read back after migration"
+    "pre-split and post-split Company reads and writes, a Member read and two native worker jobs",
+    "four synthetic records read back after migration"
   ]
 }

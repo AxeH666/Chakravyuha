@@ -3010,10 +3010,12 @@ two worker jobs succeeded before/after a stop→owner-migrate→start cycle, and
 four retained Companies were read back. Remaining — **BLOCKED/NOT TESTED**:
 new workspace/schema bootstrap under the runtime role (NOT TESTED), separate
 server and worker identities (NOT TESTED), cross-version upgrade (NOT TESTED),
-PostgreSQL RLS (BLOCKED on the stock entitlement), narrowing broad
-cross-workspace DML grants, and auditing security-definer/function execute
-paths (NOT TESTED). The product deployment is unchanged; any
-authority-changing adoption requires owner approval.
+a positive owner-identity metadata-change control (NOT TESTED; only the runtime
+refusal was observed), PostgreSQL RLS (BLOCKED on the stock entitlement), and
+auditing security-definer/function execute paths (NOT TESTED). Narrowing broad
+cross-workspace DML grants is **DEFERRED** pending an owner-approved data
+model/RLS remedy. The product deployment is unchanged; any authority-changing
+adoption requires owner approval.
 [Database authority reproduction and evidence](docs/adapters/TWENTY_DATABASE_AUTHORITY.md)
 
 **Twenty network boundaries, Vault scope and recovery — NOT TESTED.** Supported

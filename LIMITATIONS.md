@@ -3124,12 +3124,12 @@ gate remains **FAIL**.
 
 ## Twenty database runtime and migration authority — 26 November 2026
 
-The clean fixture-only run at `5fecbe7` passed 41/41 explicit assertions across
-68 native operations. A non-superuser `twenty_runtime` role served both server
+The clean fixture-only run at `22b3cce` passed 43/43 explicit assertions across
+70 native operations. A non-superuser `twenty_runtime` role served both server
 and worker with migrations disabled. Native `pg_stat_activity` showed
-application sessions from both exact container addresses under that role, the
-owner password was absent from both environments, and a separate positive
-control returned `twenty_runtime`. PostgreSQL reported login enabled and
+application sessions from both exact container addresses under that role before
+and after the migration restart, the owner password was absent from both
+environments, and a separate positive control returned `twenty_runtime`. PostgreSQL reported login enabled and
 superuser, create-role, create-database, replication and bypass-RLS false.
 Runtime `CREATE TABLE`, `CREATE DATABASE` and `CREATE ROLE` were each refused
 with a native permission denial. An existing-workspace field creation was
