@@ -2,6 +2,11 @@
 
 **Owner approved on 26 November 2026.** Start with one attributable use of a real, scoped Twenty integration credential outside its enrolled workload. Deny that request at the application boundary, obtain separate authorization to revoke that exact credential in Twenty, then independently verify the effect while a second principal continues normal CRM work. This adds application identity and evidence to the Docker work without expanding Docker authority. Broader coverage follows the actual access paths below.
 
+The native principal, ingress and exact-key response results are recorded in
+the [current coverage report](TWENTY_CREDENTIAL_RESPONSE.md). This assessment
+retains the original inventory and approved gates. The current result includes
+a failed synchronous performance gate.
+
 ## Assessment basis
 
 CHAKRAVYUH revision `8e306be7b5ee97e3850a67f6d77361eaa1fcf1ad`; Twenty self-hosted v2.63.0, upstream revision `6a5ccbf30d98029b5bc01103a432db3be9cc4a5e`. The scope includes the deployed system, administration and recovery paths, conditional features in the pinned release, and the defender's control plane. Findings use three distinct sources:

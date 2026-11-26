@@ -269,3 +269,8 @@ LP-07 qualification remains pending.
 - [Twenty workload-bound ingress](adapters/TWENTY_INGRESS.md) and
   [qualification evidence](evidence/twenty-ingress-qualification.json) record
   Package 2 prevention and signed attribution on one protected read.
+
+- [Twenty exact-key response](adapters/TWENTY_CREDENTIAL_RESPONSE.md) and
+  [native proof and performance evidence](evidence/twenty-credential-response-qualification.json)
+  record Package 3 issuer binding, approval, native effect and failed latency
+  gate, with a seven-layer coverage update.

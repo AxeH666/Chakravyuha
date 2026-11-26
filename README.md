@@ -189,9 +189,9 @@ limits. [Registration/observation](docs/adapters/DOCKER.md),
 [opt-in workload stop](docs/adapters/WORKLOAD_STOP.md) and
 [historical export/viewer](docs/adapters/EVIDENCE_VIEWER.md) describe the runtime.
 Both apps remain owner-managed local lab deployments; qualification fixtures and
-action grants are retired. This proves reusable authorized containment. Genuine
-intrusion detection/response is the next functional objective; native app
-credentials and the seven layers are not integrated by enrollment. Larger
+action grants are retired. This proves reusable authorized workload containment. The separately qualified
+application security path below covers a scoped Twenty credential event and
+native response. Larger
 qualification cohorts and full product acceptance remain open. Kubernetes,
 multi-agent AI, network and CCTV retain their interface/roadmap scope.
 Final D6 review/merge is recorded on [PR #132](https://github.com/AxeH666/Chakravyuha/pull/132).
@@ -202,6 +202,12 @@ fixture has two scoped native machine credentials and a non-admin business
 principal. [Protection assessment and sequential plan](docs/adapters/TWENTY_SYSTEM_PROTECTION_ASSESSMENT.md)
 · [Native principal results](docs/adapters/TWENTY_PRINCIPAL_CONTROLS.md)
 · [Workload-bound ingress and signed denial](docs/adapters/TWENTY_INGRESS.md)
+· [Twenty exact-key response and measured limits](docs/adapters/TWENTY_CREDENTIAL_RESPONSE.md)
+
+The native Twenty qualification verified two key revocations with continued
+business work. The three matched ingress pairs exceeded the 20% p95 budget
+on the qualified host. The evidence retains both outcomes and the open
+coverage across all seven layers.
 The [UI/UX brief](CHAKRAVYUH_UI_UX_REQUIREMENTS.md) records approved reference
 direction and requires visual concept selection before implementation.
 
