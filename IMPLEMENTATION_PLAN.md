@@ -3957,3 +3957,9 @@ and full locked acceptance remain open. The next functional objective is a
 genuine attributed security event and verified response on an independent app.
 
 [All public samples, native signatures and preparation failures](docs/evidence/adapter-d6-paperless-reuse.json)
+
+## Twenty system protection — 26 November 2026
+
+The owner approved the [system protection assessment and sequential plan](docs/adapters/TWENTY_SYSTEM_PROTECTION_ASSESSMENT.md). Package 1 passed a scoped native qualification on a separate pinned Twenty fixture. Both enrolled keys read the company and were refused a cross-object read, update and credential-management query. A distinct non-admin Member completed five business workflows. The credential operator could read native key state but could neither read the company nor mint a key. [Reproduction, results and current gaps](docs/adapters/TWENTY_PRINCIPAL_CONTROLS.md)
+
+The writer's native key and webhook permission remains workspace-wide. Confinement and independently verified revocation are Package 3 gates. Package 2 adds attributable ingress enforcement after the Package 1 merge and branch cleanup. The broader Layers 1–7 program follows that first milestone.

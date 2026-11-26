@@ -195,6 +195,12 @@ credentials and the seven layers are not integrated by enrollment. Larger
 qualification cohorts and full product acceptance remain open. Kubernetes,
 multi-agent AI, network and CCTV retain their interface/roadmap scope.
 Final D6 review/merge is recorded on [PR #132](https://github.com/AxeH666/Chakravyuha/pull/132).
+
+The next approved program uses Twenty to qualify protection at application,
+identity, data, network and control-plane boundaries. Its separate reference
+fixture has two scoped native machine credentials and a non-admin business
+principal. [Protection assessment and sequential plan](docs/adapters/TWENTY_SYSTEM_PROTECTION_ASSESSMENT.md)
+· [Native principal results](docs/adapters/TWENTY_PRINCIPAL_CONTROLS.md)
 The [UI/UX brief](CHAKRAVYUH_UI_UX_REQUIREMENTS.md) records approved reference
 direction and requires visual concept selection before implementation.
 

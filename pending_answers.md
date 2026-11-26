@@ -1034,3 +1034,7 @@ verification and branch cleanup. Finish cleanup before the next component.
 This lifts the D1 return-before-D2 checkpoint. The approved architecture,
 security authority, distinct outcomes and proportionate qualification apply.
 Later adapter families retain their roadmap/interface scope.
+
+## 26 November 2026 — Twenty system protection
+
+The owner approved the [Twenty protection assessment](docs/adapters/TWENTY_SYSTEM_PROTECTION_ASSESSMENT.md) and directed sequential completion of the whole plan. Preserve security and historical evidence contracts, qualify native effects and obtain independent review at the exact pushed head before each merge. If a supported interface is insufficient and a workaround would change security authority or architecture, document the blocker and obtain owner approval first.
