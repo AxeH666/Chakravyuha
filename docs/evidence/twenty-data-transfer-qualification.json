@@ -1,0 +1,599 @@
+{
+  "application_release": "v2.63.0",
+  "application_source_revision": "6a5ccbf30d98029b5bc01103a432db3be9cc4a5e",
+  "cleanup": {
+    "qualified_copy": {
+      "attempt_id": "ef7e93b9a5834380bd404ea72461a24b",
+      "ledger_sha256": "90c6d7f9ad937ea73eae9051605dcddeb6b6f5a57bf656db8cbcad04dc4bff0b",
+      "status": "PASS",
+      "verified_remaining_owned_objects": {
+        "container": 0,
+        "network": 0,
+        "volume": 0
+      }
+    },
+    "stale_copy": {
+      "attempt_id": "a705bedb8be84451a2f3b2b910c9011b",
+      "ledger_sha256": "07142d2952cc469e22635d63c17cdb09603b6f0caf6ad0e43341ad6ee9dbb5d0",
+      "status": "PASS",
+      "verified_remaining_owned_objects": {
+        "container": 0,
+        "network": 0,
+        "volume": 0
+      }
+    }
+  },
+  "environment": "WSL2 Ubuntu, Docker Desktop Linux containers, stock Twenty loopback origin",
+  "evidence_kind": "owner-local native observations and independent native state readback",
+  "fixture_enrollment": {
+    "attempt_id": "52f9066db71e4da78af690aa5094bb6e",
+    "ledger_sha256": "aa3e557ff8497952e0c70f97cc3649ad200deb28e69ffc02dd0b54d5b3ca181e",
+    "principal_checks": 59,
+    "source_revision": "70e098fa2d02bac2428e70709eea566ddcae9955"
+  },
+  "fixture_start": {
+    "attempt_id": "d42c1662080b4bcc9f155fd387d1c4b1",
+    "ledger_sha256": "6d0f93a15dca0dda8c4e50755b7e0b0e848899889a652b0235f92ed5dbb6d74a",
+    "source_revision": "70e098fa2d02bac2428e70709eea566ddcae9955",
+    "startup": {
+      "elapsed_ms": 130417.80395901878,
+      "exit_code": 0
+    }
+  },
+  "fresh_deployment_qualification": {
+    "assertions_failed": 0,
+    "assertions_passed": 27,
+    "attempt_id": "fb393f3d80c04174a1188d39c6e3b4df",
+    "checks": [
+      {
+        "elapsed_ms": 75.415748,
+        "errors": [],
+        "http": 200,
+        "operation": "getLoginTokenFromCredentials"
+      },
+      {
+        "elapsed_ms": 24.598318,
+        "errors": [],
+        "http": 200,
+        "operation": "getAuthTokensFromLoginToken"
+      },
+      {
+        "elapsed_ms": 69.668896,
+        "errors": [],
+        "http": 200,
+        "operation": "getLoginTokenFromCredentials"
+      },
+      {
+        "elapsed_ms": 25.358667,
+        "errors": [],
+        "http": 200,
+        "operation": "getAuthTokensFromLoginToken"
+      },
+      {
+        "elapsed_ms": 70.880269,
+        "errors": [],
+        "http": 200,
+        "operation": "getLoginTokenFromCredentials"
+      },
+      {
+        "elapsed_ms": 25.379358,
+        "errors": [],
+        "http": 200,
+        "operation": "getAuthTokensFromLoginToken"
+      },
+      {
+        "elapsed_ms": 32.110979,
+        "errors": [],
+        "http": 200,
+        "operation": "currentUser"
+      },
+      {
+        "elapsed_ms": 32.456184,
+        "errors": [],
+        "http": 200,
+        "operation": "currentUser"
+      },
+      {
+        "elapsed_ms": 65.088163,
+        "errors": [],
+        "http": 200,
+        "operation": "objects"
+      },
+      {
+        "bytes": 912,
+        "elapsed_ms": 27.21305,
+        "http": 201,
+        "operation": "POST"
+      },
+      {
+        "bytes": 906,
+        "elapsed_ms": 15.815333,
+        "http": 200,
+        "operation": "GET"
+      },
+      {
+        "bytes": 932,
+        "elapsed_ms": 28.013514,
+        "http": 200,
+        "operation": "PATCH"
+      },
+      {
+        "bytes": 926,
+        "elapsed_ms": 26.957452,
+        "http": 200,
+        "operation": "GET"
+      },
+      {
+        "elapsed_ms": 58.762566,
+        "errors": [],
+        "http": 200,
+        "operation": "createOneRole"
+      },
+      {
+        "elapsed_ms": 15.282904,
+        "errors": [],
+        "http": 200,
+        "operation": "objects"
+      },
+      {
+        "elapsed_ms": 91.600224,
+        "errors": [],
+        "http": 200,
+        "operation": "upsertObjectPermissions"
+      },
+      {
+        "elapsed_ms": 315.413054,
+        "errors": [],
+        "http": 200,
+        "operation": "upsertFieldPermissions"
+      },
+      {
+        "elapsed_ms": 39.007067,
+        "errors": [],
+        "http": 200,
+        "operation": "upsertPermissionFlags"
+      },
+      {
+        "elapsed_ms": 23.425173,
+        "errors": [],
+        "http": 200,
+        "operation": "createFileUpload"
+      },
+      {
+        "check": true,
+        "http": 403,
+        "operation": "upload_without_capability"
+      },
+      {
+        "check": true,
+        "http": 204,
+        "operation": "upload_with_capability"
+      },
+      {
+        "elapsed_ms": 23.593899,
+        "errors": [],
+        "http": 200,
+        "operation": "completeFileUpload"
+      },
+      {
+        "check": true,
+        "elapsed_ms": 11.263603,
+        "exact_bytes": 57,
+        "http": 200,
+        "operation": "completed_file_get",
+        "receipt_sha256": "09e232d7c920c95af0af5e609c8e5fb8c141ab70c6b0ea8702d5034159acdb13"
+      },
+      {
+        "check": true,
+        "elapsed_ms": 62.951183,
+        "error_count": 0,
+        "http": 200,
+        "operation": "createAttachment"
+      },
+      {
+        "bytes": 941,
+        "elapsed_ms": 30.648817,
+        "http": 200,
+        "operation": "PATCH"
+      },
+      {
+        "check": true,
+        "elapsed_ms": 13082.932324992726,
+        "http": 200,
+        "operation": "member_export_ready",
+        "progress": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          100
+        ]
+      },
+      {
+        "check": true,
+        "elapsed_ms": 6.170968,
+        "http": 403,
+        "operation": "export_requires_session",
+        "receipt_sha256": "320aedda22e6d46a0a925a5a64c84545a810f80700f5e82e9559a7b324208b1f"
+      },
+      {
+        "check": true,
+        "elapsed_ms": 7.786386,
+        "http": 403,
+        "operation": "export_bound_to_native_request_session",
+        "receipt_sha256": "65413d91e4a23e287703bf55a9ebea9ce31b6c7077a95c34fa85d849fff03de8"
+      },
+      {
+        "bytes": 85,
+        "check": true,
+        "elapsed_ms": 23.753098,
+        "exact_rows": 1,
+        "http": 200,
+        "operation": "member_csv_exact",
+        "receipt_sha256": "2d4ac0e5be067cecdab899334ea4413c511262db7180fbd0bedbc17a8d177b3f"
+      },
+      {
+        "check": true,
+        "elapsed_ms": 7.359924,
+        "http": 404,
+        "operation": "member_csv_once",
+        "receipt_sha256": "dcd6583e4d18bd5ad3e7fd0ab673e9db05d1e1d173eb6bcf4b317a28b9cc78d5"
+      },
+      {
+        "check": true,
+        "elapsed_ms": 1035.1490659813862,
+        "http": 200,
+        "operation": "full_member_export_ready",
+        "progress": [
+          0,
+          100
+        ]
+      },
+      {
+        "bytes": 146,
+        "check": true,
+        "elapsed_ms": 16.305396,
+        "exact_rows": 1,
+        "http": 200,
+        "operation": "full_member_csv_exact",
+        "receipt_sha256": "08c47b82a2b900f4c67f2b6ff25abf481fc8637baa39ab6d0d33f36a82fb5c68"
+      },
+      {
+        "check": true,
+        "elapsed_ms": 1024.0275580144953,
+        "http": 200,
+        "operation": "prechange_export_ready",
+        "progress": [
+          0,
+          100
+        ]
+      },
+      {
+        "check": true,
+        "elapsed_ms": 3028.059584001312,
+        "http": 200,
+        "operation": "expiry_export_ready",
+        "progress": [
+          0,
+          0,
+          0,
+          100
+        ]
+      },
+      {
+        "check": true,
+        "elapsed_ms": 25.698162,
+        "error_count": 0,
+        "http": 200,
+        "operation": "attachment"
+      },
+      {
+        "check": true,
+        "elapsed_ms": 2.718908,
+        "http": 403,
+        "operation": "attachment_without_link",
+        "receipt_sha256": "320aedda22e6d46a0a925a5a64c84545a810f80700f5e82e9559a7b324208b1f"
+      },
+      {
+        "check": true,
+        "elapsed_ms": 10.096759,
+        "exact_bytes": 57,
+        "http": 200,
+        "operation": "member_attachment_link_exact",
+        "receipt_sha256": "09e232d7c920c95af0af5e609c8e5fb8c141ab70c6b0ea8702d5034159acdb13"
+      },
+      {
+        "elapsed_ms": 60.905107,
+        "errors": [],
+        "http": 200,
+        "operation": "updateWorkspaceMemberRole"
+      },
+      {
+        "elapsed_ms": 36.035074,
+        "errors": [],
+        "http": 200,
+        "operation": "currentUser"
+      },
+      {
+        "elapsed_ms": 7.152422,
+        "errors": [
+          "FORBIDDEN"
+        ],
+        "http": 200,
+        "operation": "createFileUpload"
+      },
+      {
+        "check": true,
+        "elapsed_ms": 8.259592,
+        "exact_bytes": 57,
+        "http": 200,
+        "operation": "existing_file_link_after_role_change",
+        "receipt_sha256": "09e232d7c920c95af0af5e609c8e5fb8c141ab70c6b0ea8702d5034159acdb13"
+      },
+      {
+        "check": true,
+        "elapsed_ms": 15.001116,
+        "http": 403,
+        "operation": "prior_export_after_role_change",
+        "receipt_sha256": "e5c85ee9f930dc82ce1fce8459373e6a9de494dfa64db906b79d68305778aef1"
+      },
+      {
+        "check": true,
+        "elapsed_ms": 1034.674217022257,
+        "http": 200,
+        "operation": "narrowed_export_ready",
+        "progress": [
+          0,
+          100
+        ]
+      },
+      {
+        "bytes": 85,
+        "check": true,
+        "elapsed_ms": 15.954827,
+        "exact_rows": 1,
+        "http": 200,
+        "operation": "narrowed_member_csv_name",
+        "receipt_sha256": "2d4ac0e5be067cecdab899334ea4413c511262db7180fbd0bedbc17a8d177b3f"
+      },
+      {
+        "elapsed_ms": 47.63048,
+        "errors": [],
+        "http": 200,
+        "operation": "upsertPermissionFlags"
+      },
+      {
+        "check": true,
+        "elapsed_ms": 7.005177001701668,
+        "error_count": 1,
+        "http": 200,
+        "operation": "member_without_export_permission",
+        "progress": []
+      },
+      {
+        "elapsed_ms": 42.744641,
+        "errors": [],
+        "http": 200,
+        "operation": "updateWorkspaceMemberRole"
+      },
+      {
+        "elapsed_ms": 29.075954,
+        "errors": [],
+        "http": 200,
+        "operation": "currentUser"
+      },
+      {
+        "check": true,
+        "elapsed_ms": 5.652842,
+        "http": 403,
+        "operation": "expired_original_file_link",
+        "receipt_sha256": "320aedda22e6d46a0a925a5a64c84545a810f80700f5e82e9559a7b324208b1f"
+      },
+      {
+        "check": true,
+        "elapsed_ms": 18.191823,
+        "error_count": 0,
+        "http": 200,
+        "operation": "attachment"
+      },
+      {
+        "check": true,
+        "elapsed_ms": 8.77316,
+        "exact_bytes": 57,
+        "http": 200,
+        "operation": "fresh_owner_link_same_file",
+        "receipt_sha256": "09e232d7c920c95af0af5e609c8e5fb8c141ab70c6b0ea8702d5034159acdb13"
+      },
+      {
+        "check": true,
+        "elapsed_ms": 11.499818,
+        "http": 403,
+        "operation": "expired_csv_token",
+        "receipt_sha256": "2ba147087e542d52af0ce7614172f2e934f0f252fd828d9b08c2d7fdae3913bc"
+      },
+      {
+        "check": true,
+        "elapsed_ms": 1039.1938189859502,
+        "http": 200,
+        "operation": "owner_fresh_export_ready",
+        "progress": [
+          0,
+          100
+        ]
+      },
+      {
+        "bytes": 85,
+        "check": true,
+        "elapsed_ms": 15.930128,
+        "exact_rows": 1,
+        "http": 200,
+        "operation": "owner_fresh_csv_exact",
+        "receipt_sha256": "2d4ac0e5be067cecdab899334ea4413c511262db7180fbd0bedbc17a8d177b3f"
+      }
+    ],
+    "explicit_assertions": 27,
+    "export_lifetime_seconds": 60,
+    "file_lifetime_seconds": 20,
+    "ledger_sha256": "a2838bbe59718de775458df10760c88845d0325878fdc8ae3380232842bcf2ee",
+    "native_operations": 54,
+    "source_dirty": false,
+    "source_revision": "70e098fa2d02bac2428e70709eea566ddcae9955",
+    "source_sha256": {
+      "tools/qualify_twenty_business_permissions.py": "10239c0d5c7f06a231d94ef25ed2a329d5df9de959915e5b9d19bd7db7a780eb",
+      "tools/qualify_twenty_data_transfer.py": "5defb450e48edaaf4113150b3970ee81ca7231bd3fb8816ee32ec7f7869cbd9e",
+      "tools/qualify_twenty_principals.py": "f70cf5b0ea9cd61fba61ad6f183866e8ef81e500a369731887cdf5a604be6b1b",
+      "tools/twenty_principal_lab.py": "7c3cb78d965911257005a388c41065bbc505ad5a81ff999886a1955caec3ea0c",
+      "uv.lock": "bffa05b7c2168606274f98f1a62ad9e22063ccc8a2c504c6adbc4c101a5e2bf9"
+    },
+    "status": "SCOPED_PASS",
+    "wall_seconds": 84.146
+  },
+  "open": [
+    "attachment lookup by a restricted Member remains FAIL on the tested stock path",
+    "CSV field confidentiality remains FAIL on the tested stock path",
+    "native row-level entitlement remains BLOCKED on the stock fixture",
+    "worker terminal completion and persisted business effect require their own component",
+    "database runtime versus migration authority requires its own component",
+    "network boundaries, Vault scope, deception and recovery remain in their packages",
+    "the Package 3 synchronous ingress matched p95 gate remains FAIL at 53.35%, 55.78% and 56.99%"
+  ],
+  "qualified_layer": "6 Rotating Gates",
+  "qualified_on_utc": "2026-11-26",
+  "retained_attempts": [
+    {
+      "attempt_id": "08e742487ade4ada8cdc22cb3e3df43f",
+      "ledger_sha256": "af360444867199588c29263da1b238cb54af2228908aad76e546097b755161e4",
+      "native_operations": 8,
+      "observation": "Initial CSV shape and export-stream discovery on an exploratory copy.",
+      "source_dirty": true,
+      "source_revision": "b01d5a68f226b61e43628baf7fb7c7b75377f006",
+      "status": "OBSERVED"
+    },
+    {
+      "attempt_id": "0bf2e7e7e2664d3ca34715bf2ebe12f0",
+      "ledger_sha256": "2e98e8050ac369a021ed17353890c046086acd8370e6e2ae33ab06dedd9802a5",
+      "native_operations": 12,
+      "observation": "GraphQL attachment and file schema discovery.",
+      "source_dirty": false,
+      "source_revision": "b01d5a68f226b61e43628baf7fb7c7b75377f006",
+      "status": "OBSERVED"
+    },
+    {
+      "attempt_id": "21a4f237322e41db8912e4ab3412cef2",
+      "ledger_sha256": "84bc2672a185aa1cada796744ec63f128ac38ed4b502474871a9a769dac85e89",
+      "native_operations": 16,
+      "observation": "Attachment lookup rehearsal: a Member with company-only and then no CRM object grants still received the owned attachment record and signed link.",
+      "source_dirty": true,
+      "source_revision": "b01d5a68f226b61e43628baf7fb7c7b75377f006",
+      "status": "OBSERVED"
+    },
+    {
+      "attempt_id": "481d25efbe9a4801807f54eb199df41a",
+      "ledger_sha256": "65eb7398daec367e1ecce28827e9c21186f07299ea46a5e3ad6665cb80e080d3",
+      "native_operations": 7,
+      "observation": "Export-stream progress inspection for owner and business principals.",
+      "source_dirty": false,
+      "source_revision": "b01d5a68f226b61e43628baf7fb7c7b75377f006",
+      "status": "OBSERVED"
+    },
+    {
+      "attempt_id": "899736fb446b4a99810d8284703880f7",
+      "ledger_sha256": "eedb329e494b63cdd73982d3dd5aa1a46a6906c87bb5e461ac7ded3ad4aa5f10",
+      "native_operations": 7,
+      "observation": "Upload setup and completion path inspection.",
+      "source_dirty": false,
+      "source_revision": "b01d5a68f226b61e43628baf7fb7c7b75377f006",
+      "status": "OBSERVED"
+    },
+    {
+      "attempt_id": "560bf780aaf44f9eb596116b7501821f",
+      "ledger_sha256": "8a156f230877343dbfa3df2abf2951cf7437e4f69d53c824ac8d765a1241433b",
+      "native_operations": 54,
+      "observation": "Predecessor complete 54-check run at dirty source b01d5a6. It is retained as provenance and is not the clean acceptance cohort.",
+      "source_dirty": true,
+      "source_revision": "b01d5a68f226b61e43628baf7fb7c7b75377f006",
+      "status": "SCOPED_PASS"
+    },
+    {
+      "attempt_id": "87f01f6e8719485a8395414e7b71d560",
+      "ledger_sha256": "cdee02efc73b2d87012356fdb3a9cc9db009ce99e563627efebbf47d4c797911",
+      "native_operations": 47,
+      "observation": "CSV field confidentiality failed: the protected synthetic field remained in the newly generated CSV under the restricted role. The original Member role was restored in the failure path.",
+      "source_dirty": true,
+      "source_revision": "b01d5a68f226b61e43628baf7fb7c7b75377f006",
+      "status": "FAIL"
+    },
+    {
+      "attempt_id": "928771725dc2474f9e78324c6b53801c",
+      "ledger_sha256": "f312f5ec2da66cbcc89c26b04147f690ef871ff4ca35442ec99baaac6aa641f3",
+      "native_operations": 41,
+      "observation": "Attachment lookup confidentiality failed: a Member with no CRM object grants read the owned attachment record. The original Member role was restored in the failure path.",
+      "source_dirty": true,
+      "source_revision": "b01d5a68f226b61e43628baf7fb7c7b75377f006",
+      "status": "FAIL"
+    },
+    {
+      "attempt_id": "f38562eb5b4d4a66b69a52dc551ba72e",
+      "ledger_sha256": "2b2853f31132c3f9fe6a58baffe0dbbb3729730834d8e3212ab8a01f4df0f3bb",
+      "native_operations": 29,
+      "observation": "Initial CSV column expectation differed from the stock export shape. The later scoped run uses the verified shape; this is a harness-expectation failure, not a passing control.",
+      "source_dirty": true,
+      "source_revision": "b01d5a68f226b61e43628baf7fb7c7b75377f006",
+      "status": "FAIL"
+    },
+    {
+      "attempt_id": "fd8334e3920b4b2680aa706c1fe0941a",
+      "ledger_sha256": "f54778ea9528b9a14cf7a2898db639cfd571c0b731c63dce96bc441d31d916ea",
+      "native_operations": 46,
+      "observation": "CSV field confidentiality failed: the protected field remained in the restricted-role export. The original Member role was restored in the failure path.",
+      "source_dirty": true,
+      "source_revision": "b01d5a68f226b61e43628baf7fb7c7b75377f006",
+      "status": "FAIL"
+    }
+  ],
+  "retained_confidentiality_findings": [
+    {
+      "attempt_id": "928771725dc2474f9e78324c6b53801c",
+      "boundary": "attachment lookup by a Member with no CRM object grants",
+      "denominator": "1 selected restricted-role lookup path; 0 passed",
+      "ledger_sha256": "f312f5ec2da66cbcc89c26b04147f690ef871ff4ca35442ec99baaac6aa641f3",
+      "observation": "Twenty returned the owned attachment record and its signed link to the restricted Member. The signed link path and the role-restoration path remained available.",
+      "status": "FAIL",
+      "supporting_attempt_id": "21a4f237322e41db8912e4ab3412cef2"
+    },
+    {
+      "attempt_id": "87f01f6e8719485a8395414e7b71d560",
+      "boundary": "CSV field confidentiality",
+      "denominator": "1 selected restricted-role export path; 0 passed",
+      "ledger_sha256": "cdee02efc73b2d87012356fdb3a9cc9db009ce99e563627efebbf47d4c797911",
+      "observation": "The protected synthetic field was still present in the newly generated CSV.",
+      "status": "FAIL"
+    },
+    {
+      "attempt_id": "fd8334e3920b4b2680aa706c1fe0941a",
+      "boundary": "CSV field confidentiality",
+      "denominator": "1 selected restricted-role export path; 0 passed",
+      "ledger_sha256": "f54778ea9528b9a14cf7a2898db639cfd571c0b731c63dce96bc441d31d916ea",
+      "observation": "The protected field remained in the restricted-role export on the repeat path.",
+      "status": "FAIL"
+    }
+  ],
+  "schema": "twenty-data-transfer-qualification-v1",
+  "scope": [
+    "one synthetic Company with one linked attachment and separately generated CSV exports",
+    "distinct owner and non-admin Member native sessions",
+    "upload setup with and without the native capability",
+    "signed file-link read, role change, native 20-second expiry and fresh owner link",
+    "CSV requester/session binding, one-time download, role change, grant removal and native 60-second expiry",
+    "original Member role restoration on success and error paths"
+  ]
+}

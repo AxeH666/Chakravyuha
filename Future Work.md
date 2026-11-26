@@ -2950,3 +2950,41 @@ forbidden record cohorts across claimed surfaces. Replacing or moving the
 authority requires owner approval. Scoped object and field results can be used
 for the subsequent independent file, export, workflow and DB components.
 [Native permission scope and blocker](docs/adapters/TWENTY_BUSINESS_PERMISSIONS.md)
+
+**Twenty attachment lookup and CSV field confidentiality — FAIL.** On the
+tested stock paths, a Member with no CRM object grants received the owned
+attachment record and signed link, and newly generated CSV output still
+contained the protected synthetic field under the restricted role. The clean
+scoped transfer run at `70e098f` qualifies upload, signed-link expiry, CSV
+requester/session binding and export expiry but does not rescue either failed
+boundary. Affected: Twenty Package 4, Layer 6 file/export confidentiality.
+Prerequisites: supported native enforcement or an owner-approved replacement,
+then allowed and forbidden cohorts on the affected paths. Previously issued
+links and already downloaded copies remain outside active control.
+[Native transfer scope and retained findings](docs/adapters/TWENTY_DATA_TRANSFER.md)
+
+**Twenty worker terminal completion — NOT TESTED.** The clean transfer run used
+the stock worker for CSV export and observed native progress to completion, but
+it did not qualify a separate scheduled/queued job, its terminal state and an
+independently read persisted business effect. Affected: Twenty Package 4 worker
+gate, Layer 6/7 job provenance. Prerequisites: a supported synthetic workflow on
+the same pinned release and a native business readback. HTTP acceptance, job
+start or export progress alone cannot credit completion.
+
+**Twenty database runtime versus migration authority — NOT TESTED.** Both stock
+server and worker still connect with the same configured PostgreSQL identity;
+the earlier inventory recorded superuser, create-role and create-database
+rights. A disposable supported role/startup split, denied migration or
+administrative privileges, retained synthetic data and a compatible
+upgrade/migration require their own component. If stock Twenty needs the broad
+identity for runtime, the service-compromise gap remains explicit. An
+authority-changing remedy requires owner approval.
+
+**Twenty network boundaries, Vault scope and recovery — NOT TESTED.** Supported
+project-scoped peer/egress restrictions, effective queue/cgroup limits under
+synthetic pressure, one selected synthetic asset in scoped Vault access, decoy
+separation, and coherent DB/file backup and isolated restore remain sequential
+Package 5/6 components. Each requires allowed and reachable denied controls,
+native effects and cleanup evidence. Shared-daemon restarts, host-wide rules and
+authority changes need separate owner approval. Independent off-host custody and
+standard Linux validation retain their existing BLOCKED/NOT TESTED entries.
