@@ -2957,19 +2957,47 @@ attachment record and signed link, and newly generated CSV output still
 contained the protected synthetic field under the restricted role. The clean
 scoped transfer run at `70e098f` qualifies upload, signed-link expiry, CSV
 requester/session binding and export expiry but does not rescue either failed
-boundary. Affected: Twenty Package 4, Layer 6 file/export confidentiality.
-Prerequisites: supported native enforcement or an owner-approved replacement,
-then allowed and forbidden cohorts on the affected paths. Previously issued
-links and already downloaded copies remain outside active control.
+boundary. The two observations predate the clean `70e098f` source and were not
+re-exercised by the clean cohort. Affected: Twenty Package 4, Layer 6
+file/export confidentiality. Prerequisites: supported native enforcement or an
+owner-approved replacement, then allowed and forbidden cohorts on the affected
+paths, including a clean-source re-observation. Previously issued links and
+already downloaded copies remain outside active control.
 [Native transfer scope and retained findings](docs/adapters/TWENTY_DATA_TRANSFER.md)
 
-**Twenty worker terminal completion — NOT TESTED.** The clean transfer run used
-the stock worker for CSV export and observed native progress to completion, but
-it did not qualify a separate scheduled/queued job, its terminal state and an
-independently read persisted business effect. Affected: Twenty Package 4 worker
-gate, Layer 6/7 job provenance. Prerequisites: a supported synthetic workflow on
-the same pinned release and a native business readback. HTTP acceptance, job
-start or export progress alone cannot credit completion.
+**Twenty worker terminal completion — scoped PASS.** The clean run at `4d169b0`
+qualified one native manual workflow with a `CREATE_RECORD` action. HTTP
+acceptance, enqueue, worker start, terminal `COMPLETED`, step `SUCCESS` and an
+independent persisted Company readback were separately observed. A restricted
+Member received `FORBIDDEN`, and an exact owned worker outage left the run
+`ENQUEUED` with no effect until the same worker container was restarted.
+Affected: Twenty Package 4 worker gate, Layer 6/7 job provenance. Remaining:
+scheduled, database-event and webhook triggers; other actions and external
+destinations; retry/failure policies; queue pressure and multi-run fairness.
+Those require their own synthetic workflow and native readback; acceptance or
+queue admission alone cannot credit completion.
+[Native worker reproduction and evidence](docs/adapters/TWENTY_WORKER.md)
+
+**Twenty qualification cleanup entry point — DEFERRED.** The exploratory and
+qualified copies were retired with exact owner/instance/Compose filters and
+zero remaining owned objects, but the retirement routine is owner-local rather
+than a committed tool. Affected: reproducibility of cleanup receipts for the
+Twenty components. Prerequisite: a reviewed, exact-owner retirement entry point
+that preserves the private failure evidence and never selects unrelated
+workloads. This is operational tooling, not a security gate.
+
+**Twenty worker qualifier hardening — DEFERRED.** The scoped worker result is
+credited, but the harness should be tightened before reuse: restrict denial
+classification to authorization codes rather than also accepting
+`BAD_USER_INPUT`; record the native step `valid` value and settings in the
+qualified observation; add a same-principal allowed `WORKFLOWS` result before
+the narrowed denial; ignore `started_at` only for the expected worker restart
+rather than every service; add `tools/qualify_twenty_business_permissions.py`
+to the source-hash manifest; and extend the worker-down interval past the
+observed enqueue-to-start latency. Affected: future worker reruns and any
+broader workflow claim. These are source changes, so a fresh native cohort and
+review are required; none changes the current scoped result or a locked gate.
+[Worker scope and evidence](docs/adapters/TWENTY_WORKER.md)
 
 **Twenty database runtime versus migration authority — NOT TESTED.** Both stock
 server and worker still connect with the same configured PostgreSQL identity;

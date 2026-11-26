@@ -284,3 +284,8 @@ LP-07 qualification remains pending.
   and [qualification evidence](evidence/twenty-data-transfer-qualification.json)
   record the scoped upload, signed-link, CSV and role-restoration controls, both
   retained confidentiality failures, all earlier attempts and verified cleanup.
+
+- [Twenty workflow worker completion](adapters/TWENTY_WORKER.md) and
+  [qualification evidence](evidence/twenty-worker-qualification.json) record the
+  manual `CREATE_RECORD` job, terminal state, independent business readback,
+  restricted-principal refusals, worker outage/recovery and cleanup.
