@@ -144,6 +144,10 @@ def run(lab, setup, control, attempt):
     )
     try:
         bindings = sample_bindings(lab, control)
+        attempt.update(configuration_sha256={
+            name: sha256((lab.state / name).read_bytes()).hexdigest()
+            for name in ('envoy.json', 'opa-data.json')
+        })
         path = '/rest/companies/' + lab.binding['company']
         startup = []
 
@@ -206,7 +210,7 @@ def main():
              'chakravyuh/adapters/credential_response.py', 'runtime/twenty_credential_writer.py',
              'runtime/twenty_ingress.py', 'policy/twenty/ingress.rego',
              'tools/twenty_response_lab.py', 'tools/twenty_ingress_config.py',
-             'chakravyuh/sampling.py')
+             'chakravyuh/sampling.py', 'chakravyuh/decision_log.py')
     attempt.update(authority='benchmark-only', state=directory.name, origin=origin,
                    performance_sha256={name: sha256((ROOT / name).read_bytes()).hexdigest()
                                        for name in files})
