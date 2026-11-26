@@ -73,7 +73,8 @@ owned objects. Keep the private ledgers and raw workflow/Company records.
 
 Scheduled, database-event and webhook workflows; other actions and destinations;
 retry and failure policies; queue depth and pressure; broader role and
-record-level coverage; database runtime versus migration authority; network
-boundaries; Vault scope; deception; and recovery retain their own components.
+record-level coverage; network boundaries; Vault scope; deception; and recovery
+retain their own components. Database runtime versus migration authority is
+qualified in the separate database-authority component.
 The Package 3 matched ingress p95 gate remains **FAIL**. A custom worker, a
 replacement scheduler or a changed workflow authority requires owner approval.

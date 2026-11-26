@@ -289,3 +289,8 @@ LP-07 qualification remains pending.
   [qualification evidence](evidence/twenty-worker-qualification.json) record the
   manual `CREATE_RECORD` job, terminal state, independent business readback,
   restricted-principal refusals, worker outage/recovery and cleanup.
+
+- [Twenty database runtime and migration authority](adapters/TWENTY_DATABASE_AUTHORITY.md)
+  and [qualification evidence](evidence/twenty-database-authority-qualification.json)
+  record the fixture-only non-superuser runtime role, denied DDL/administrative
+  operations, owner migration path, worker job and retained records.

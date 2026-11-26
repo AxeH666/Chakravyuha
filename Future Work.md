@@ -2999,14 +2999,17 @@ broader workflow claim. These are source changes, so a fresh native cohort and
 review are required; none changes the current scoped result or a locked gate.
 [Worker scope and evidence](docs/adapters/TWENTY_WORKER.md)
 
-**Twenty database runtime versus migration authority — NOT TESTED.** Both stock
-server and worker still connect with the same configured PostgreSQL identity;
-the earlier inventory recorded superuser, create-role and create-database
-rights. A disposable supported role/startup split, denied migration or
-administrative privileges, retained synthetic data and a compatible
-upgrade/migration require their own component. If stock Twenty needs the broad
-identity for runtime, the service-compromise gap remains explicit. An
-authority-changing remedy requires owner approval.
+**Twenty database runtime versus migration authority — scoped PASS.** The clean
+fixture-only run at `8d638a6` served server and worker with a non-superuser
+runtime role and migrations disabled. Runtime `CREATE TABLE`, `CREATE DATABASE`
+and `CREATE ROLE` were denied; Owner and Member Company work and one worker job
+succeeded; the owner `postgres` identity ran the stock migration entrypoint and
+three retained Companies were read back afterward. Remaining: new
+workspace/schema bootstrap under the runtime role, separate server and worker
+identities, a cross-version upgrade, PostgreSQL RLS, and narrowing the broad
+cross-workspace DML/function grants. The product deployment is unchanged; any
+authority-changing adoption requires owner approval.
+[Database authority reproduction and evidence](docs/adapters/TWENTY_DATABASE_AUTHORITY.md)
 
 **Twenty network boundaries, Vault scope and recovery — NOT TESTED.** Supported
 project-scoped peer/egress restrictions, effective queue/cgroup limits under

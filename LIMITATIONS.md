@@ -3117,6 +3117,32 @@ Company appeared. This distinguishes HTTP acceptance and queue admission from
 worker execution and the persisted effect. It does not qualify scheduled,
 database-event or webhook triggers, other actions, external destinations,
 retry/failure policies, queue pressure, multi-run fairness, row-level policy,
-database authority, network boundaries, Vault, deception or recovery. The
-Package 3 matched ingress p95 gate remains **FAIL**.
+network boundaries, Vault, deception or recovery. Database authority is
+qualified separately in the next section. The Package 3 matched ingress p95
+gate remains **FAIL**.
 [Worker reproduction and evidence](docs/adapters/TWENTY_WORKER.md)
+
+## Twenty database runtime and migration authority — 26 November 2026
+
+The clean fixture-only run at `8d638a6` passed 23/23 explicit assertions across
+45 native operations. A non-superuser `twenty_runtime` role served both server
+and worker with migrations disabled. PostgreSQL reported login enabled and
+superuser, create-role, create-database and bypass-RLS false. Runtime
+`CREATE TABLE`, `CREATE DATABASE` and `CREATE ROLE` were each refused with a
+native permission denial. Owner and Member Company reads and writes succeeded
+under the runtime role, and one native worker job completed and persisted its
+Company.
+
+The owner `postgres` identity ran the stock migration/upgrade entrypoint; it
+exited zero, reported success and left four project containers. The pre-split,
+post-split and worker-created Companies were read back after migration. This
+separates routine DML from migration/administrative authority only. The
+runtime role retains broad DML and function-execute grants across the database,
+so it can still read or modify other workspaces; server and worker share the
+same identity. New workspace/schema bootstrap under the runtime role, a
+cross-version upgrade, server/worker role separation, PostgreSQL RLS, the
+row-level entitlement, transfer confidentiality, network boundaries, Vault,
+deception and recovery remain open. The product deployment is unchanged; the
+split is fixture-only and adopting it requires owner approval. The Package 3
+matched ingress p95 gate remains **FAIL**.
+[Database authority reproduction and evidence](docs/adapters/TWENTY_DATABASE_AUTHORITY.md)

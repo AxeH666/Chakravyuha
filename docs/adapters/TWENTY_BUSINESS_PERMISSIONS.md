@@ -77,7 +77,8 @@ owner-managed for the subsequent business-data checks.
 - File and export issuance, retrieval, expiry and previously issued capability
   behavior were addressed by the subsequent attachment/CSV component. The
   workflow worker gate was addressed by the subsequent worker component.
-  PostgreSQL runtime versus migration authority, upgrade and recovery evidence
+  PostgreSQL runtime versus migration authority was addressed by the subsequent
+  database-authority component; a cross-version upgrade and recovery evidence
   remain open.
 - The working directions for Layers 1–7 and the previously failed 20% ingress p95
   gate remain recorded on the system plan and response evidence.

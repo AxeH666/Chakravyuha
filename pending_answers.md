@@ -1038,3 +1038,7 @@ Later adapter families retain their roadmap/interface scope.
 ## 26 November 2026 — Twenty system protection
 
 The owner approved the [Twenty protection assessment](docs/adapters/TWENTY_SYSTEM_PROTECTION_ASSESSMENT.md) and directed sequential completion of the whole plan. Preserve security and historical evidence contracts, qualify native effects and obtain independent review at the exact pushed head before each merge. If a supported interface is insufficient and a workaround would change security authority or architecture, document the blocker and obtain owner approval first.
+
+### Pending owner decision — adopt the fixture-only database split?
+
+The [database-authority qualification](docs/adapters/TWENTY_DATABASE_AUTHORITY.md) passed its scoped fixture checks: server and worker used a non-superuser runtime role, DDL/administrative operations were denied, and the owner `postgres` identity ran the stock migration entrypoint. Adopting this split in the product Compose deployment would change database authority and is **not** covered by the existing implementation approval. Decision needed: approve or reject a separate deployment-authority change. Safe work completed: the disposable-copy qualification, evidence and documentation. Product Compose and runtime identity remain unchanged. Answer/date: pending.

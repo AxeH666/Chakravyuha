@@ -1,0 +1,465 @@
+{
+  "application_release": "v2.63.0",
+  "application_source_revision": "6a5ccbf30d98029b5bc01103a432db3be9cc4a5e",
+  "cleanup": {
+    "exploratory_copy": {
+      "attempt_id": "2d31a91bb65e4c84a77f137f0f3023a0",
+      "ledger_sha256": "75f39545904ea6d65317ade22f898a5f48b7fd568ce4a1a6739faf3d70279ad6",
+      "status": "PASS",
+      "verified_remaining_owned_objects": {
+        "container": 0,
+        "network": 0,
+        "volume": 0
+      }
+    },
+    "qualified_copy": {
+      "attempt_id": "fce0ce539a0c41e0ae362d8f3cc2ad14",
+      "ledger_sha256": "2788a86de2d8332e966d8921889d86d91f4732f55ffe3d4f0bf5b521734f2211",
+      "status": "PASS",
+      "verified_remaining_owned_objects": {
+        "container": 0,
+        "network": 0,
+        "volume": 0
+      }
+    }
+  },
+  "database_authority": {
+    "ddl_and_admin_denied": {
+      "create_database": {
+        "exit_code": 1,
+        "permission_denied": true
+      },
+      "create_role": {
+        "exit_code": 1,
+        "permission_denied": true
+      },
+      "create_table": {
+        "exit_code": 1,
+        "permission_denied": true
+      }
+    },
+    "migration": {
+      "containers_after": 4,
+      "exit_code": 0,
+      "migrated": true
+    },
+    "migration_identity": "postgres",
+    "retained_records": {
+      "after_migration_records": 3,
+      "post_split_member_readback": true,
+      "pre_split_readback": true,
+      "worker_effect_under_runtime": true
+    },
+    "role_attributes": {
+      "bypass_rls": false,
+      "create_database": false,
+      "create_role": false,
+      "login": true,
+      "superuser": false
+    },
+    "runtime_role": "twenty_runtime",
+    "runtime_servers": {
+      "server": {
+        "migrations_disabled": true,
+        "user_is_runtime": true
+      },
+      "worker": {
+        "migrations_disabled": true,
+        "user_is_runtime": true
+      }
+    },
+    "server_worker_share_runtime_role": true,
+    "worker_job": {
+      "business_effect": true,
+      "statuses": [
+        "ENQUEUED",
+        "RUNNING",
+        "COMPLETED"
+      ],
+      "terminal_status": "COMPLETED"
+    }
+  },
+  "environment": "WSL2 Ubuntu, Docker Desktop Linux containers, stock Twenty loopback origin",
+  "evidence_kind": "owner-local native observations and independent native state readback",
+  "fixture_enrollment": {
+    "attempt_id": "d454a72775cf4129bf2b67dd91c7d28c",
+    "ledger_sha256": "0f3504cf84dff52b70d3b6c82df323d577af4b6ec0624a53fa60854ed3197e9b",
+    "principal_checks": 59,
+    "source_revision": "8d638a6b74b446eef8de8b54d7512e4b9bc49aff"
+  },
+  "fixture_start": {
+    "attempt_id": "1ab76c0cead245a0b5dcdba1af3496cd",
+    "ledger_sha256": "39842355421b3ee497e63b144ca53cf24d65c762c486f0afcbe4c2b7144a527e",
+    "source_revision": "8d638a6b74b446eef8de8b54d7512e4b9bc49aff",
+    "startup": {
+      "elapsed_ms": 104496.63014800171,
+      "exit_code": 0
+    }
+  },
+  "fresh_deployment_qualification": {
+    "assertions_failed": 0,
+    "assertions_passed": 23,
+    "attempt_id": "620eebaf92aa4c23ba67129f773e82d5",
+    "checks": [
+      {
+        "elapsed_ms": 74.133917,
+        "errors": [],
+        "http": 200,
+        "operation": "getLoginTokenFromCredentials"
+      },
+      {
+        "elapsed_ms": 28.063471,
+        "errors": [],
+        "http": 200,
+        "operation": "getAuthTokensFromLoginToken"
+      },
+      {
+        "elapsed_ms": 68.464458,
+        "errors": [],
+        "http": 200,
+        "operation": "getLoginTokenFromCredentials"
+      },
+      {
+        "elapsed_ms": 21.323649,
+        "errors": [],
+        "http": 200,
+        "operation": "getAuthTokensFromLoginToken"
+      },
+      {
+        "elapsed_ms": 27.33979,
+        "errors": [],
+        "http": 200,
+        "operation": "currentUser"
+      },
+      {
+        "elapsed_ms": 22.643023,
+        "http": 201,
+        "operation": "POST"
+      },
+      {
+        "elapsed_ms": 11.871385,
+        "http": 200,
+        "operation": "GET"
+      },
+      {
+        "elapsed_ms": 19.498968,
+        "http": 200,
+        "operation": "PATCH"
+      },
+      {
+        "elapsed_ms": 10.619178,
+        "http": 200,
+        "operation": "GET"
+      },
+      {
+        "bypass_rls": false,
+        "check": true,
+        "create_database": false,
+        "create_role": false,
+        "operation": "runtime_role_attributes",
+        "superuser": false
+      },
+      {
+        "check": true,
+        "migrations_disabled": true,
+        "operation": "runtime_database_identity",
+        "server_runtime": true,
+        "worker_runtime": true
+      },
+      {
+        "elapsed_ms": 132.790682,
+        "errors": [],
+        "http": 200,
+        "operation": "getLoginTokenFromCredentials"
+      },
+      {
+        "elapsed_ms": 102.104921,
+        "errors": [],
+        "http": 200,
+        "operation": "getAuthTokensFromLoginToken"
+      },
+      {
+        "elapsed_ms": 80.344068,
+        "errors": [],
+        "http": 200,
+        "operation": "getLoginTokenFromCredentials"
+      },
+      {
+        "elapsed_ms": 40.660677,
+        "errors": [],
+        "http": 200,
+        "operation": "getAuthTokensFromLoginToken"
+      },
+      {
+        "elapsed_ms": 65.424792,
+        "http": 200,
+        "operation": "GET"
+      },
+      {
+        "check": true,
+        "exact_records": 1,
+        "operation": "retained_pre_split_readback"
+      },
+      {
+        "elapsed_ms": 72.051952,
+        "http": 201,
+        "operation": "POST"
+      },
+      {
+        "elapsed_ms": 21.405318,
+        "http": 200,
+        "operation": "GET"
+      },
+      {
+        "elapsed_ms": 39.692966,
+        "http": 200,
+        "operation": "PATCH"
+      },
+      {
+        "elapsed_ms": 13.235322,
+        "http": 200,
+        "operation": "GET"
+      },
+      {
+        "elapsed_ms": 14.048969,
+        "http": 200,
+        "operation": "GET"
+      },
+      {
+        "check": true,
+        "exact_records": 1,
+        "operation": "post_split_member_readback"
+      },
+      {
+        "check": true,
+        "elapsed_ms": 124.838199,
+        "errors": [],
+        "http": 200,
+        "operation": "createCoreWorkflow"
+      },
+      {
+        "check": true,
+        "elapsed_ms": 17.324728,
+        "errors": [],
+        "http": 200,
+        "operation": "coreWorkflowsWithCurrentVersions"
+      },
+      {
+        "check": true,
+        "elapsed_ms": 62.095797,
+        "errors": [],
+        "http": 200,
+        "operation": "createCoreWorkflowVersionStep"
+      },
+      {
+        "check": true,
+        "elapsed_ms": 11.009183,
+        "errors": [],
+        "http": 200,
+        "operation": "coreWorkflowsWithCurrentVersions"
+      },
+      {
+        "check": true,
+        "elapsed_ms": 42.907656,
+        "errors": [],
+        "http": 200,
+        "operation": "updateCoreWorkflowVersionStep"
+      },
+      {
+        "check": true,
+        "elapsed_ms": 39.70577,
+        "errors": [],
+        "http": 200,
+        "operation": "updateCoreWorkflowVersionTrigger"
+      },
+      {
+        "check": true,
+        "elapsed_ms": 11.576039,
+        "errors": [],
+        "http": 200,
+        "operation": "coreWorkflowsWithCurrentVersions"
+      },
+      {
+        "check": true,
+        "elapsed_ms": 123.176915,
+        "errors": [],
+        "http": 200,
+        "operation": "activateCoreWorkflowVersion"
+      },
+      {
+        "check": true,
+        "elapsed_ms": 17.512017,
+        "errors": [],
+        "http": 200,
+        "operation": "coreWorkflowsWithCurrentVersions"
+      },
+      {
+        "check": true,
+        "elapsed_ms": 37.740514,
+        "errors": [],
+        "http": 200,
+        "operation": "runCoreWorkflowVersion"
+      },
+      {
+        "check": true,
+        "operation": "workflow_run_terminal"
+      },
+      {
+        "check": true,
+        "elapsed_ms": 15.636959,
+        "errors": [],
+        "http": 200,
+        "operation": "companies"
+      },
+      {
+        "check": true,
+        "exact_records": 1,
+        "operation": "worker_business_effect_under_runtime",
+        "terminal_status": "COMPLETED"
+      },
+      {
+        "check": true,
+        "exit_code": 1,
+        "operation": "runtime_create_table_denied",
+        "permission_denied": true
+      },
+      {
+        "check": true,
+        "exit_code": 1,
+        "operation": "runtime_create_database_denied",
+        "permission_denied": true
+      },
+      {
+        "check": true,
+        "exit_code": 1,
+        "operation": "runtime_create_role_denied",
+        "permission_denied": true
+      },
+      {
+        "check": true,
+        "containers_after": 4,
+        "exit_code": 0,
+        "migrated": true,
+        "operation": "migration_as_owner"
+      },
+      {
+        "elapsed_ms": 651.192101,
+        "http": 200,
+        "operation": "GET"
+      },
+      {
+        "elapsed_ms": 12.242268,
+        "http": 200,
+        "operation": "GET"
+      },
+      {
+        "check": true,
+        "elapsed_ms": 15.138985,
+        "errors": [],
+        "http": 200,
+        "operation": "companies"
+      },
+      {
+        "check": true,
+        "exact_records": 3,
+        "operation": "retained_records_after_migration"
+      },
+      {
+        "elapsed_ms": 174.543266,
+        "errors": [],
+        "http": 200,
+        "operation": "currentUser"
+      }
+    ],
+    "explicit_assertions": 23,
+    "ledger_sha256": "5b978c2383183551ae3efef4907bfc470987be9402c7db116c0d8fd3b491df9c",
+    "native_operations": 45,
+    "source_dirty": false,
+    "source_revision": "8d638a6b74b446eef8de8b54d7512e4b9bc49aff",
+    "source_sha256": {
+      "chakravyuh/adapters/docker.py": "469dcb6606f750e36be8891f97c4a689bba39206f7f7ee78762e20937477a934",
+      "chakravyuh/attempts.py": "3927d17aade0d97a57f291ce757f915ee75bdb900e753a93f1035c713117a40d",
+      "chakravyuh/evidence.py": "87d9166f9f6a7ceec55a3025c25a622760f870fe26f0d5e8f20fec28a23b3622",
+      "docs/evidence/adapter-d1-twenty-baseline.json": "1e4ee9e0d2cd01b014e1af80a4015200adf8bce71f616012608411032971230d",
+      "tools/application_profiles.py": "10c83672a26032f80548d9f0bf63face634be16fadf63b64811e25388949c3c9",
+      "tools/qualify_twenty_database_authority.py": "59c46218a3379c1e04c2a46af113147bf004bf3924745faf6f5a614b7c935e0b",
+      "tools/qualify_twenty_principals.py": "f70cf5b0ea9cd61fba61ad6f183866e8ef81e500a369731887cdf5a604be6b1b",
+      "tools/qualify_twenty_worker.py": "ea958bdc3224e202654aca7af0a07dea5c7d7a054c245b9f120db01c159ce648",
+      "tools/twenty_principal_lab.py": "7c3cb78d965911257005a388c41065bbc505ad5a81ff999886a1955caec3ea0c",
+      "uv.lock": "bffa05b7c2168606274f98f1a62ad9e22063ccc8a2c504c6adbc4c101a5e2bf9"
+    },
+    "status": "SCOPED_PASS",
+    "wall_seconds": 123.611
+  },
+  "open": [
+    "new workspace/schema bootstrap under the runtime role is not tested",
+    "server and worker share one database identity; their separation is not tested",
+    "a cross-version upgrade is not tested; only the same-version owner migration path ran",
+    "runtime DML and function execute grants remain broad across the database; row and tenant isolation are not added",
+    "PostgreSQL RLS and application row/field/transfer failures remain open; the row-level entitlement is BLOCKED",
+    "network boundaries, Vault, deception, backup and recovery require their packages",
+    "the Package 3 synchronous ingress matched p95 gate remains FAIL at 53.35%, 55.78% and 56.99%"
+  ],
+  "qualified_layers": [
+    "6 Rotating Gates",
+    "2 Escape Barrier"
+  ],
+  "qualified_on_utc": "2026-11-26",
+  "retained_attempts": [
+    {
+      "attempt_id": "37d82555685647b6ad78259db4e06394",
+      "ledger_sha256": "d956ab4a528c84645ea8d13778aa86445962baadf815344d2995f6a6aa12a4f8",
+      "native_operations": 6,
+      "observation": "Exploratory split probe after the runtime role and grants were applied. The scripted owner Company workflow completed under the runtime identity.",
+      "source_dirty": false,
+      "source_revision": "d417e3eb3ffa256dedf00dd8f6bc65e1e5db03c8",
+      "status": "OBSERVED"
+    },
+    {
+      "attempt_id": "f538baa5206b4b72a833fbdeed0a0647",
+      "ledger_sha256": "63a30d63ccc5d790be01fc77575b4978b504799fa110c62e10efdef82a504d3b",
+      "native_operations": 6,
+      "observation": "Exploratory split probe with fresh server binding. Runtime DML succeeded and CREATE TABLE, CREATE DATABASE and CREATE ROLE were denied.",
+      "source_dirty": false,
+      "source_revision": "d417e3eb3ffa256dedf00dd8f6bc65e1e5db03c8",
+      "status": "OBSERVED"
+    },
+    {
+      "attempt_id": "b16f1174087d458b977b8587ec349e9d",
+      "ledger_sha256": "6b4a9b79d1904c71513590b323806086cbcd18429fdf75bafdd9108a1b622221",
+      "native_operations": 35,
+      "observation": "Dirty-source exploratory qualification before explicit evidence steps. It completed 35 operations and the migration path; not the clean cohort.",
+      "source_dirty": true,
+      "source_revision": "d417e3eb3ffa256dedf00dd8f6bc65e1e5db03c8",
+      "status": "SCOPED_PASS"
+    },
+    {
+      "attempt_id": "618324cebeed44f1bc38497bb5db5b0d",
+      "ledger_sha256": "81f9bfe59c828101452fcd890e0162e872e0f2544e710b3267224c12fc0d9a24",
+      "native_operations": 45,
+      "observation": "Dirty-source exploratory qualification after explicit evidence steps. It completed 45 operations; not the clean cohort.",
+      "source_dirty": true,
+      "source_revision": "d417e3eb3ffa256dedf00dd8f6bc65e1e5db03c8",
+      "status": "SCOPED_PASS"
+    },
+    {
+      "attempt_id": "a1ae8b17e1d341b29382938a7211112f",
+      "ledger_sha256": "0ec717d20840cce10e34dba82f49b8932f27c571a8b53c16795d2db8b7eaee22",
+      "native_operations": 42,
+      "observation": "Worker qualification replayed on the split fixture. The manual CREATE_RECORD job completed under the runtime role with the exact business record.",
+      "source_dirty": false,
+      "source_revision": "d417e3eb3ffa256dedf00dd8f6bc65e1e5db03c8",
+      "status": "SCOPED_PASS"
+    }
+  ],
+  "schema": "twenty-database-authority-qualification-v1",
+  "scope": [
+    "one fixture-only non-superuser runtime role for server and worker",
+    "the existing core and workspace schemas with DML, sequence and function grants",
+    "server and worker start with native migrations disabled",
+    "owner identity runs the stock migration/upgrade entrypoint",
+    "runtime create-table, create-database and create-role denials",
+    "pre-split and post-split Company reads and writes, a Member read and one native worker job",
+    "three synthetic records read back after migration"
+  ]
+}

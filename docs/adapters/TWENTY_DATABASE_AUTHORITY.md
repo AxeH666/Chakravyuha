@@ -24,6 +24,17 @@ and still requires owner approval.
 | Owner migration | The stock entrypoint runs the migration/upgrade path as the owner identity, exits zero and reports successful migration; no one-off container remains. | Qualified for the same-version migration invocation. |
 | Retained data after migration | The pre-split Company, the post-split Company and the worker-created Company are all read back after the migration. | Qualified for those three synthetic records. |
 
+The clean successor at source `8d638a6` recorded 45 native operations with 23
+explicit assertions, all passing, in 123.611 seconds. Both server and worker
+started with the runtime role and migrations disabled. PostgreSQL reported
+login enabled and superuser, create-role, create-database and bypass-RLS false.
+The three DDL/administrative attempts each failed with native permission
+denials. The stock owner migration path exited zero and left four project
+containers. The pre-split, post-split and worker-created Companies were read
+back after migration. The dirty-source exploratory attempts are retained
+separately and excluded from the clean cohort.
+[Redacted qualification and attempt index](../evidence/twenty-database-authority-qualification.json)
+
 The runtime role is shared by server and worker. A compromised runtime process
 can still read or modify all data reachable through its broad DML grants,
 including other workspaces in the same database; this component separates
@@ -55,7 +66,9 @@ the password and resource identifiers.
 After the checks, retire only this component's disposable project with exact
 owner, instance and Compose project labels. Verify the four containers, one
 network, both volumes and all network peers before `down --volumes`, then
-confirm zero remaining owned containers, networks and volumes.
+confirm zero remaining owned containers, networks and volumes. The exploratory
+and qualified copies were retired with PASS cleanup attempts and zero remaining
+owned objects. Keep the private runtime override, password and raw evidence.
 
 ## Remaining gates
 

@@ -4055,8 +4055,37 @@ from the clean cohort. Both disposable copies were retired with zero owned
 containers, networks or volumes remaining.
 
 Scheduled, database-event and webhook workflows, other actions and external
-destinations, retry policies, queue pressure, database runtime/migration
-authority, network boundaries, Vault, deception and recovery retain their own
-components. The Package 3 matched p95 gate remains **FAIL**.
+destinations, retry policies, queue pressure, network boundaries, Vault,
+deception and recovery retain their own components. Database runtime/migration
+authority is recorded in the next section. The Package 3 matched p95 gate
+remains **FAIL**.
 [Native workflow and worker reproduction](docs/adapters/TWENTY_WORKER.md) ·
 [Redacted qualification and attempt index](docs/evidence/twenty-worker-qualification.json)
+
+### Twenty Package 4 — database runtime and migration authority
+
+The clean successor at source `8d638a6` recorded 45 native operations with 23
+explicit assertions, all passing, in 123.611 seconds. A fixture-only
+non-superuser `twenty_runtime` role served both server and worker with native
+migrations disabled. PostgreSQL reported login enabled and superuser,
+create-role, create-database and bypass-RLS false. Runtime `CREATE TABLE`,
+`CREATE DATABASE` and `CREATE ROLE` attempts each received a native permission
+denial. Owner and Member Company reads and writes worked under the runtime
+role, and a native manual workflow job completed and persisted its Company.
+
+The stock owner migration/upgrade entrypoint exited zero and reported success;
+no one-off container remained. The pre-split Company, post-split Company and
+worker-created Company were all read back after migration. Four exploratory
+attempts, including two dirty-source passes, and a worker replay are retained
+and excluded from the clean cohort. Both disposable copies were retired with
+zero owned containers, networks or volumes remaining.
+
+This is a fixture-only split; the product deployment and upstream image are
+unchanged. New workspace/schema bootstrap under the runtime role, separate
+server and worker database identities, a cross-version upgrade, PostgreSQL
+RLS, network boundaries, Vault, deception and recovery remain open. The runtime
+role's broad DML and function grants still allow cross-workspace data access;
+the row-level entitlement is **BLOCKED** and the transfer confidentiality
+failures remain. The Package 3 matched p95 gate remains **FAIL**.
+[Native database authority reproduction](docs/adapters/TWENTY_DATABASE_AUTHORITY.md) ·
+[Redacted qualification and attempt index](docs/evidence/twenty-database-authority-qualification.json)
