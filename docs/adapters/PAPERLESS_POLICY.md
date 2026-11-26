@@ -19,7 +19,7 @@ production core.
 | Unaffected sibling | Synthetic-user sibling metadata and download | The sibling still returns the exact metadata and original digest. |
 | Cleanup | `DELETE /api/users/{id}/`, `DELETE /api/documents/{id}/` | User and both documents deleted with native `204`; the D6 seed and bindings are unchanged. |
 
-The clean run at source `aa76f13` recorded 15 native operations, all
+The clean run at source `aa76f13` recorded 17 native operations, all
 assertions passing, and deleted the synthetic user and both documents. The D6
 fixed seed document, its original digest, and the exact D6 native bindings
 remained unchanged. No shared adapter, harness or production-core source

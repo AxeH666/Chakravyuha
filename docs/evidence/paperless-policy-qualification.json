@@ -38,15 +38,18 @@
     "target_view_removed_by_owner": true
   },
   "qualification": {
-    "attempt_id": "629f3015e75947549953115c081e2838",
+    "attempt_id": "624d0916ed994a928ca24a4fe8ad7f77",
     "checks": [
       {
         "correct": true,
+        "digest": true,
         "http": 200,
         "operation": "seed_document_read"
       },
       {
+        "groups_ok": true,
         "http": 201,
+        "is_staff": false,
         "is_superuser": false,
         "operation": "synthetic_user_created",
         "permissions_ok": true
@@ -55,6 +58,16 @@
         "denied": true,
         "http": 403,
         "operation": "user_admin_route_denied"
+      },
+      {
+        "denied": true,
+        "http": 404,
+        "operation": "scoped_user_seed_before_grant"
+      },
+      {
+        "denied": true,
+        "http": 403,
+        "operation": "scoped_user_seed_before_grant_download"
       },
       {
         "http": 200,
@@ -118,22 +131,22 @@
         "operation": "anonymous_seed_read_denied"
       }
     ],
-    "ledger_sha256": "6d1ac92d4ff1980d9025636c78cd88ebe0661cd86b765642594309139f6cde04",
-    "native_operations": 15,
-    "recorded_assertions": 11,
+    "ledger_sha256": "5164629069cb8b382bcc44ac6cbf9dd480d4fa340075a60cea5d579bd0043e5d",
+    "native_operations": 17,
+    "recorded_assertions": 13,
     "source_dirty": false,
-    "source_revision": "aa76f13602bdcf6aedf06d824927b9dab9673649",
+    "source_revision": "3dfe052210495bc8a471078cf2fd4b8fd26b2eb8",
     "source_sha256": {
       "chakravyuh/attempts.py": "3927d17aade0d97a57f291ce757f915ee75bdb900e753a93f1035c713117a40d",
       "chakravyuh/evidence.py": "87d9166f9f6a7ceec55a3025c25a622760f870fe26f0d5e8f20fec28a23b3622",
       "tests/test_paperless_policy.py": "92801174b18c10eea474622ce50a1e2255adf0a45e3a23212290e2a34d633d48",
       "tools/application_profiles.py": "10c83672a26032f80548d9f0bf63face634be16fadf63b64811e25388949c3c9",
       "tools/paperless_pilot.py": "ca42a3a350150d6adf5eff055c81072052a5b87f4db8ebcd058713e8f7692c98",
-      "tools/qualify_paperless_policy.py": "25fb66364487c8410410cec3458aa024c0a2339fa97fd97f64bf5276c190190c",
+      "tools/qualify_paperless_policy.py": "9f0145cdbc53e5d0590a383ad5626290494fc15d15842b2f8cb4d29b4198b309",
       "uv.lock": "bffa05b7c2168606274f98f1a62ad9e22063ccc8a2c504c6adbc4c101a5e2bf9"
     },
     "status": "SCOPED_PASS",
-    "wall_seconds": 13.227
+    "wall_seconds": 9.849
   },
   "qualified_layer_components": [
     "6 Rotating Gates: document-scoped native permission enforcement on one Paperless principal"
