@@ -39,8 +39,8 @@ def fixture_settings(port, file_token_lifetime_seconds=None):
     return settings
 
 
-def create_fixture(directory, upstream, port, attempt, *, file_token_lifetime_seconds=None):
-    """Create a fresh project from the stock release verified by D1."""
+def prepare_fixture(directory, upstream, port, attempt, *, file_token_lifetime_seconds=None):
+    """Write a fresh owner recipe. No resources are started by preparation."""
     deployment = json.loads(BASELINE.read_bytes())['deployment']
     recipe = upstream.read_bytes()
     if sha256(recipe).hexdigest() != deployment['configuration_sha256']['upstream/compose.yml']:
@@ -89,6 +89,14 @@ def create_fixture(directory, upstream, port, attempt, *, file_token_lifetime_se
         fixture['file_token_lifetime_seconds'] = file_token_lifetime_seconds
     write(directory / 'deployment.json', fixture)
     attempt.update(fixture=fixture)
+    return fixture
+
+
+def create_fixture(directory, upstream, port, attempt, *, file_token_lifetime_seconds=None):
+    fixture = prepare_fixture(directory, upstream, port, attempt,
+                              file_token_lifetime_seconds=file_token_lifetime_seconds)
+    recipe = (directory / 'compose.yml').read_bytes()
+    project = fixture['project']
     command = compose(directory, fixture)
     env = compose_environment(recipe)
     config = json.loads(subprocess.check_output(
