@@ -118,7 +118,7 @@ def private_origin(directory, enrollment, state):
     return verify_origin(enrollment, network)
 
 
-def verify_origin(enrollment, network):
+def verify_origin(enrollment, network, *, expected_ids=None):
     fixture, engine = enrollment['deployment'], docker.Engine()
     before = {row['service']: row for row in enrollment['native_bindings']}
     after = {}
@@ -126,6 +126,8 @@ def verify_origin(enrollment, network):
         ids = engine.instances(fixture, service)
         if len(ids) != 1:
             raise RuntimeError('unexpected origin service cardinality')
+        if expected_ids is not None and ids[0] != expected_ids[service]:
+            raise RuntimeError('origin service differs from its pinned native identity')
         info = engine.inspect('workload', ids[0])
         native = docker.binding('workload', info, fixture)
         if (not info['State']['Running'] or native['image_id'] != before[service]['image']
