@@ -131,3 +131,11 @@ This qualifies the direct document view grant and the tested metadata and
 original-download routes. Native credential revocation, inherited effective
 group access, alternate download and search paths, external audit custody,
 standard Linux and performance remain outside the measured claim.
+
+The clean run `52eb9c76444740d191e37b29160b7bc9` used source `c9d521b`. The
+subject's target metadata and download returned 404 and 403 with zero protected
+bytes after restriction. Both returned 200 after restoration, including the
+exact original 837 bytes. The independent reader and both sibling read pairs
+stayed exact. The run verified two writer claims, the original ACL and cleanup
+in 24.343 seconds on the already running D6 fixture. All 35 focused tests and
+an offline re-verification passed. [Recorded outcomes and earlier failures](../evidence/paperless-broker-qualification.json)

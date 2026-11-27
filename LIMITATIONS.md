@@ -3235,6 +3235,20 @@ until before production deployment; the retained Package 3 Twenty p95 failure
 remain unchanged and are not claimed as passed.
 [Native policy and reuse evidence](docs/adapters/PAPERLESS_POLICY.md)
 
+### Broker-mediated Paperless successor — 27 November 2026
+
+The scoped successor verifies a direct view restriction and restoration on one
+exclusive synthetic document. Early attempts retained a private-state failure,
+a native login throttle and three verifier refusals of the native denial bodies.
+One later native pass remained blocked in code review until the owner origin was
+checked before credential-bearing requests, the verifier required exact raw
+error bytes, and unresolved native creates fenced cleanup. The corrected run
+retains those earlier outcomes. The stock API has replacement ACL semantics.
+The results cover the fixture's single-writer case. Concurrency with external
+ACL administrators, inherited group enforcement, alternate read paths, token
+revocation and standard Linux portability remain untested.
+[Reproduction and evidence](docs/adapters/PAPERLESS_POLICY.md#broker-authorized-document-restriction-and-recovery)
+
 ### Combined Twenty origin topology — 27 November 2026
 
 Read-only reconciliation matched both retained exact-key proofs to the four currently running origin services and their signed origin digest. The credential writer's verified origin requires a single unpublished bridge shared by the server and worker. The network qualification separates those peers, and replacing the origin invalidates its native identity grant. The combined protection claim is pending native qualification of the separately authorized origin profile. Attachment and CSV findings, row-level entitlement, egress, recovery and synchronous p95 retain their prior dispositions. [Evidence and proposed decision](docs/adapters/CONSOLIDATION_REPORT.md)
