@@ -33,6 +33,12 @@ PYTHONPATH=. .venv/bin/python tools/qualify_twenty_segmented_origin.py \
 
 Attempt `8ad16bc743a24f39812e82c77d59d746` ran at clean revision `6c10b47`. Startup took 131.58 seconds. All owned workloads, networks and labelled volumes were absent after cleanup. An earlier preparation failure at `56a52b6` occurred before Compose started and its private failure receipt was retained. The proposed correction requires a fixed, one-shot ingress guard in the disposable CRM server namespace. The existing guard only accepts two named business fixture slots.
 
+### Guarded origin
+
+The owner authorized a fixed one-shot network guard on 27 November. Add `--guarded` to the segmented deployment command above. This mode starts the unprivileged server entrypoint waiting on a private FIFO. The owner checks the peer set, immutable server identity and private namespace, then starts the digest-pinned guard with only CAP_NET_ADMIN in that namespace. It creates an exclusive nftables table in one transaction. The owner compares the ordered kernel rules to an independent structural expectation before releasing the stock Twenty entrypoint. The guard has exited by that point.
+
+Attempt `829810a698844a7688145654fdc9bb9a` at clean revision `f27198d` passed 13 of 13 native path checks. The approved readback returned HTTP 200. All six forbidden TCP connections failed, including both previously reachable data-tier paths. Four server/worker dependency connections and two data-service controls succeeded. Startup took 120.825 seconds. A separate inventory confirmed zero remaining owned workloads, networks or volumes. This component qualifies the network boundary with one readback peer. Named response roles, signed origin enrollment, business continuity and the combined seven-layer outcome still require integrated verification.
+
 ## Verified coverage and gaps
 
 These results come from separate native qualifications. Only the two credential-response trials above were reverified against the running origin. A single integrated seven-layer Twenty run remains outstanding.
