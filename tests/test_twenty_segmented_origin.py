@@ -61,3 +61,15 @@ class SegmentedOriginTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, 'native endpoint changed'):
                 lab.request('POST', '/metadata', token='synthetic')
         transport.assert_not_called()
+
+    def test_enrollment_requires_the_topology_that_passed_reachability(self):
+        from unittest.mock import Mock, patch
+        from tools.twenty_guarded_enrollment import enroll
+
+        qualified = {'services': {'provisioner': {'id': 'qualified-peer'}},
+                     'addresses': {'server': {'origin': '192.0.2.10'}}}
+        replaced = dict(qualified, services={'provisioner': {'id': 'replacement'}})
+        with patch('tools.twenty_guarded_enrollment.infrastructure') as inventory:
+            with self.assertRaisesRegex(RuntimeError, 'private enrollment identity changed'):
+                enroll(None, {'origin': 'http://server:3000'}, qualified, Mock(), lambda: replaced)
+        inventory.assert_not_called()

@@ -195,9 +195,10 @@ def qualify(fixture, attempt, initial=None, peer='readback'):
         attempt.update(probes=results)
     if state != inspect_layout(fixture, peer=peer):
         raise RuntimeError('native bindings changed during qualification')
-    return (results[peer]['crm'].get('status') == 200
+    passed = (results[peer]['crm'].get('status') == 200
             and all(row['connected'] == (not key.startswith('forbidden'))
                     for group in results.values() for key, row in group.items()))
+    return state if passed else None
 
 
 def main():
@@ -253,10 +254,10 @@ def main():
             up('--wait', '--wait-timeout', '300')
         attempt.update(startup_seconds=time.monotonic() - started,
                        profile_sha256=sha256(overlay.read_bytes()).hexdigest())
-        if qualify(fixture, attempt, initial, peer):
+        qualified_state = qualify(fixture, attempt, initial, peer)
+        if qualified_state is not None:
             if args.enroll_workspace:
-                state = inspect_layout(fixture, peer=peer)
-                enroll(directory, fixture, state, attempt, lambda: inspect_layout(fixture, peer=peer))
+                enroll(directory, fixture, qualified_state, attempt, lambda: inspect_layout(fixture, peer=peer))
             status = 'PASS'
     except Exception as error:
         error_type = type(error).__name__
