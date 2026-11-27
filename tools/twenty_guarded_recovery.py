@@ -363,10 +363,18 @@ def qualify_recovery(directory, fixture, upstream, attempt, owner, inputs):
             write(stage/'destination-registration.json', enrollment)
             write(stage/'native-readback.json', native)
             write(stage/'source-recovery.json', envelope)
-            attempt.update(twenty_recovery_sha256=digest(envelope), twenty_recovery_verified=True)
-            result = 'PASS'
+            attempt.update(twenty_recovery_sha256=digest(envelope), twenty_recovery_readback_verified=True)
         finally:
             control.retire(target['deployment_id'], 1)
+            try:
+                control.current(target['deployment_id'])
+            except registry.RegistrationDenied as error:
+                if str(error) != 'system inactive':
+                    raise
+                child.update(registration_retired=True)
+            else:
+                raise RuntimeError('recovery destination registration still active')
+        result = 'PASS'
     except Exception as error:
         error_name = type(error).__name__
         raise
@@ -383,3 +391,5 @@ def qualify_recovery(directory, fixture, upstream, attempt, owner, inputs):
             child.finish(result, error_type=error_name,
                          cleanup_remaining={'destination': remaining} if remaining is not None else None)
             attempt.update(twenty_recovery_destination_cleanup=remaining)
+            if result == 'PASS':
+                attempt.update(twenty_recovery_verified=True)
