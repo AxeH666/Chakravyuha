@@ -15,7 +15,7 @@ from cryptography.x509.oid import ExtendedKeyUsageOID
 from chakravyuh.adapters import application_ingress as ingress
 from chakravyuh.adapters import credential_response as response
 from chakravyuh.adapters.workload import sign
-from chakravyuh.evidence import digest
+from chakravyuh.evidence import canonical, digest
 from tools.application_profiles import private_json, save_private
 from tools.qualify_docker_observation import IMAGE, ROOT, write
 from tools.twenty_ingress_lab import DOCKER, IngressLab, bind_mount, call, certificate, verify_origin
@@ -52,11 +52,13 @@ class ResponseLab(IngressLab):
             *self.operations, IMAGE, '-c', 'import time;time.sleep(7200)',
         ])
 
-    def native_call(self, role, operation):
+    def native_call(self, role, operation, *, request=None):
         self.check_owner('workload', self.containers[role])
+        pipe = ['-i'] if request is not None else []
         result = subprocess.run(
-            [*DOCKER, 'exec', self.containers[role], 'python', '-m',
-             'tools.twenty_response_probe', operation], capture_output=True, timeout=35, check=False,
+            [*DOCKER, 'exec', *pipe, self.containers[role], 'python', '-m',
+             'tools.twenty_response_probe', operation], input=canonical(request) if pipe else None,
+            capture_output=True, timeout=35, check=False,
         )
         if result.returncode:
             write(self.state / f'failed-{role}-{operation}-{uuid.uuid4().hex}.json', {

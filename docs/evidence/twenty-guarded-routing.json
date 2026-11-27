@@ -1,0 +1,35 @@
+{
+  "schema": "twenty-guarded-routing-summary-v1",
+  "scope": "eligible native Twenty Member and ordinary Member on one guarded fixture",
+  "attempt": "4a79bd4d77de47f68ece73068b224eed",
+  "tested_source": "fb852e7e1e8c3cfe69cc38e5db779a0aa4d15c15",
+  "clean_worktree_at_start": true,
+  "result": "SCOPED_PASS",
+  "focused_tests_passed": 68,
+  "correlated_route_observations": 109,
+  "signed_native_member_admissions": 108,
+  "distinct_native_members": 2,
+  "synthetic_observations": 104,
+  "linked_synthetic_reads": 4,
+  "coherence_planned": 100,
+  "coherence_verified": 100,
+  "reconnect_pairs": 50,
+  "ordinary_crm_controls": 3,
+  "unenrolled_http": 401,
+  "retired_http": 503,
+  "signed_route_envelope_sha256": "3a03ed5e1e6e219f17a148966976091be6d324986f156a116aa0af5c2623cb86",
+  "owned_cleanup_complete": true,
+  "retained_failed_attempt": {
+    "attempt": "987592f2687844eab7651fec3ca93ede",
+    "source": "58a96c11f25d9b93ee9ce169e6e5d49164004c2d",
+    "status": "FAIL",
+    "phase": "native invitation closed before dedicated Member enrollment",
+    "owned_cleanup_complete": true
+  },
+  "remaining": [
+    "consistent database and file recovery",
+    "broader native paths",
+    "world rotation on the combined fixture",
+    "independent custody"
+  ]
+}

@@ -115,7 +115,7 @@ def infrastructure(fixture, state, engine):
                         for subject, relation, obj in edges]
 
 
-def enroll(directory, fixture, state, attempt, inspect, *, owner=None):
+def enroll(directory, fixture, state, attempt, inspect, *, owner=None, routing_member=False):
     lab = GuardedPrincipals(directory, fixture, state, attempt, inspect)
     if inspect() != state:
         raise RuntimeError('private enrollment identity changed')
@@ -148,7 +148,7 @@ def enroll(directory, fixture, state, attempt, inspect, *, owner=None):
                 attempt.update(registered_components=len(components), relationships=len(relationships),
                                registration_sha256=digest(registration))
                 begin_principals = time.monotonic()
-                qualify(lab)
+                qualify(lab, routing_member=routing_member)
                 attempt.update(principal_enrollment_seconds=time.monotonic() - begin_principals)
         write(directory / 'infrastructure.json', {'registration': registration, 'observations': observations})
         attempt.update(signed_observations=len(observations), enrollment_and_observation_seconds=time.monotonic() - started)

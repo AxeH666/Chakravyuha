@@ -220,11 +220,15 @@ def main():
                         help='verify a scoped Vault reference on the guarded response workspace')
     parser.add_argument('--world-isolation', action='store_true',
                         help='qualify the existing synthetic world beside the guarded response and Vault')
+    parser.add_argument('--world-routing', action='store_true',
+                        help='qualify eligible Twenty session routing and synthetic reconnects')
     parser.add_argument('--worker-pressure', action='store_true',
                         help='qualify bounded workflows at a fixed worker CPU cap on the guarded deployment')
     args = parser.parse_args()
     if args.worker_pressure and not args.response:
         parser.error('--worker-pressure requires --response')
+    if args.world_routing and not args.world_isolation:
+        parser.error('--world-routing requires --world-isolation')
     if args.world_isolation and not args.treasury:
         parser.error('--world-isolation requires --treasury')
     if args.treasury and not args.response:
@@ -285,14 +289,15 @@ def main():
                 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
                 owner = Ed25519PrivateKey.generate()
                 registered = enroll(directory, fixture, qualified_state, attempt,
-                                    lambda: inspect_layout(fixture, peer=peer), owner=owner)
+                                    lambda: inspect_layout(fixture, peer=peer), owner=owner,
+                                    routing_member=args.world_routing)
                 if args.response:
                     from tools.twenty_guarded_response import exercise
                     attempt.update(bootstrap_checks=attempt.value['checks'], bootstrap_probes=attempt.value['probes'],
                                    bootstrap_topology=qualified_state)
                     exercise(directory, fixture, qualified_state, attempt, up, owner, registered,
                              treasury=args.treasury, world_isolation=args.world_isolation,
-                             worker_pressure=args.worker_pressure)
+                             worker_pressure=args.worker_pressure, world_routing=args.world_routing)
             status = 'PASS'
     except Exception as error:
         error_type = type(error).__name__

@@ -235,9 +235,10 @@ class TwentyPrincipalLab:
             raise NativeRefusal('the restricted key could read a different object')
 
 
-def qualify(lab):
+def qualify(lab, *, routing_member=False):
+    identities = ('owner', 'business', 'writer', 'route') if routing_member else ('owner', 'business', 'writer')
     accounts = {kind: {'email': f'{kind}@chakra.invalid', 'password': secrets.token_urlsafe(24)}
-                for kind in ('owner', 'business', 'writer')}
+                for kind in identities}
     write(lab.directory / 'accounts.json', accounts)
     wid, owner = lab.new_owner(accounts['owner'])
     token = owner['token']
@@ -255,6 +256,8 @@ def qualify(lab):
         raise NativeRefusal('unexpected credential operator permissions')
     principals = {'business': lab.member(accounts['business'], wid, token),
                   'writer': lab.member(accounts['writer'], wid, token, roles['writer'])}
+    if routing_member:
+        principals['route'] = lab.member(accounts['route'], wid, token)
     closed = lab.metadata('updateWorkspace',
         'mutation {updateWorkspace(data:{isPublicInviteLinkEnabled:false})'
         '{id isPublicInviteLinkEnabled}}', token=token)
