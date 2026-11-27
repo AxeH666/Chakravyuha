@@ -31,6 +31,9 @@ finally:
 
 
 class GuardedPrincipals(TwentyPrincipalLab):
+    enrollment_filename = 'guarded-bootstrap.json'
+    enrollment_schema = 'twenty-guarded-bootstrap-v1'
+
     def __init__(self, directory, fixture, state, attempt, inspect):
         self.directory = directory
         self.fixture = fixture
@@ -46,6 +49,8 @@ class GuardedPrincipals(TwentyPrincipalLab):
         return self.inspect()
 
     def request(self, method, path, payload=None, token=None):
+        if self.native_bindings() != self.bindings:
+            raise RuntimeError('enrollment role or native endpoint changed')
         headers = JSON_HEADERS | {'Host': 'server:3000'}
         if token is not None:
             headers['Authorization'] = 'Bearer ' + token
