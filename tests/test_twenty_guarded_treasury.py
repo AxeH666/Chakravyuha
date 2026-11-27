@@ -34,6 +34,7 @@ class GuardedTreasuryTests(unittest.TestCase):
         self.ciphertext_path = self.state / 'treasury.ciphertext'
         self.ciphertext = b'vault:v1:fixture-ciphertext'
         self.ciphertext_hmac = 'hmac-sha256:' + 'f' * 64
+        control_hmac = 'hmac-sha256:' + 'e' * 64
         write(self.state / 'manifest.json', {'instance': self.vault_instance})
         write(self.state / 'vault-identities.json', {'service-a': self.retired_entity})
         write(self.ciphertext_path, self.ciphertext)
@@ -46,12 +47,13 @@ class GuardedTreasuryTests(unittest.TestCase):
         audit = b''
         observations = []
         for index, (actor, action, resource, path, verb, statuses) in enumerate(VAULT_SEQUENCE, 1):
+            recorded_hmac = control_hmac if resource == 'config_b' else self.ciphertext_hmac
             request = {'id': str(uuid4()), 'path': path.format(entity=self.retired_entity),
                        'operation': verb, 'client_certificate_serial_number': serials[actor],
-                       'data': {'ciphertext': self.ciphertext_hmac}}
+                       'data': {'ciphertext': recorded_hmac, 'input': recorded_hmac}}
             request_row = {'type': 'request', 'request': request}
             response_row = {'type': 'response', 'request': request,
-                            'response': {'data': {'ciphertext': self.ciphertext_hmac}}}
+                            'response': {'data': {'ciphertext': recorded_hmac}}}
             if statuses[0] >= 400:
                 response_row['error'] = 'permission denied'
             raw = b''.join(json.dumps(row).encode() + b'\n' for row in (request_row, response_row))
@@ -100,4 +102,16 @@ class GuardedTreasuryTests(unittest.TestCase):
         self.assertTrue(self.verify())
         self.value['vault_observations'][2]['actor'] = 'service-a'
         self.value['vault_observations'][7]['actor'] = 'service-b'
+        self.assertFalse(self.verify())
+
+    def test_rejects_denial_of_a_different_ciphertext_even_with_matching_audit_digests(self):
+        self.assertTrue(self.verify())
+        audit = self.audit_path.read_bytes()
+        row = self.value['vault_observations'][2]
+        start, end = row['offset'], row['offset'] + row['length']
+        raw = audit[start:end].replace(self.ciphertext_hmac.encode(), b'hmac-sha256:' + b'a' * 64)
+        substituted = audit[:start] + raw + audit[end:]
+        self.audit_path.write_bytes(substituted)
+        row['pair_sha256'] = sha256(raw).hexdigest()
+        self.value['vault_audit_sha256'] = sha256(substituted).hexdigest()
         self.assertFalse(self.verify())

@@ -14,15 +14,16 @@ from uuid import UUID, uuid4
 from cryptography import x509
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
-from chakravyuh import vault_lab
+from chakravyuh import runtime as docker_runtime, vault_lab
 from chakravyuh.adapters.workload import check, sign
 from chakravyuh.evidence import digest
 from chakravyuh.vault import Client
 from chakravyuh.vault_audit import project_pair
 from tools.application_profiles import private_json
 from tools.qualify_docker_observation import write
+from tools.qualify_twenty_ingress import check as checked
 from tools.qualify_twenty_principals import data_record, exact_record, identifier
-from tools.qualify_twenty_vault_decoy import DOCKER, checked, command
+from tools.twenty_ingress_lab import DOCKER
 from tools.twenty_response_probe import TREASURY_READBACK_DOMAIN, treasury_reference_name
 
 DOMAIN = b'CHAKRAVYUH-TWENTY-TREASURY-v2\0'
@@ -89,6 +90,7 @@ def verify_vault_audit(value, state, ciphertext_path):
         return False
     seen = set()
     prior_end = 0
+    control_hmac = None
     for index, (row, spec) in enumerate(zip(rows, VAULT_SEQUENCE), start=1):
         actor, action, resource, path, verb, statuses = spec
         if set(row) != OBSERVATION_FIELDS or row['status'] not in statuses:
@@ -106,11 +108,18 @@ def verify_vault_audit(value, state, ciphertext_path):
                 or any(r['path'] != path.format(entity=entity) or r['operation'] != verb
                        or r['client_certificate_serial_number'] != serials[actor] for r in (request_data, response_data))):
             return False
-        if (action, resource) == ('encrypt', 'config_a'):
-            if response['response']['data']['ciphertext'] != value['ciphertext_hmac']:
+        if action == 'encrypt':
+            sealed = response['response']['data']['ciphertext']
+            if resource == 'config_b':
+                control_hmac = sealed
+            elif sealed != value['ciphertext_hmac']:
                 return False
-        if (action, resource, row['status']) == ('decrypt', 'config_a', 200):
-            if request_data['data']['ciphertext'] != value['ciphertext_hmac']:
+        if action == 'decrypt' or action == 'audit_ciphertext_hash':
+            field = 'input' if action == 'audit_ciphertext_hash' else 'ciphertext'
+            expected = control_hmac if resource == 'config_b' else value['ciphertext_hmac']
+            if not isinstance(expected, str) or any(
+                (r.get('data') or {}).get(field) != expected for r in (request_data, response_data)
+            ):
                 return False
         prior_end = end
         seen.add(row['correlation_id'])
@@ -209,6 +218,7 @@ class TreasuryReference:
         reference = {'company': self.company, 'ciphertext_sha256': self.ciphertext_sha256}
         write(runtime.inputs / 'treasury-reference.json', reference)
         readback = runtime.native_call('readback', 'treasury-readback')
+        write(runtime.state / 'treasury-readback.json', readback)
         self.expect_decrypt(self.authorized, 'service-a', 'config_a', self.ciphertext, self.secret)
         other = Client(self.manifest, 'service-b')
         other.login('service-b')
@@ -217,13 +227,15 @@ class TreasuryReference:
         own_ciphertext = self.encrypt(other, 'service-b', 'config_b', control)
         self.expect_decrypt(other, 'service-b', 'config_b', own_ciphertext, control)
         operator = Client(self.manifest)
-        operator.login('vault-operator')
+        operator_auth = operator.login('vault-operator')
         self.retire_authority(operator)
         self.expect_decrypt(other, 'service-b', 'config_b', own_ciphertext, control)
         status, body = self.call(operator, 'vault-operator', 'POST', 'sys/audit-hash/file', {'input': self.ciphertext})
         checked(status == 200 and body.get('data', {}).get('hash'), 'Treasury ciphertext audit binding unavailable')
         other.require('POST', 'auth/token/revoke-self')
-        operator.require('POST', 'auth/token/revoke-self')
+        # Use the operator's existing exact accessor authority. Its ACL does not grant revoke-self.
+        operator.require('POST', 'auth/token/revoke-accessor', {'accessor': operator_auth['accessor']})
+        checked(operator.call('GET', 'auth/token/lookup-self')[0] == 403, 'Treasury operator token retirement unverified')
         checked(runtime.current_origin() == runtime.origin, 'Treasury origin changed during native qualification')
         envelope = sign(reference | {
             'schema': 'twenty-treasury-v2', 'deployment': runtime.fixture['deployment_id'],
@@ -253,6 +265,5 @@ def treasury_fixture(lab, accounts):
         vault_lab.stop(manifest)
         label = 'label=io.chakravyuh.instance=' + manifest['instance']
         for args in (('ps', '-aq'), ('network', 'ls', '-q'), ('volume', 'ls', '-q')):
-            inventory = command(*DOCKER, *args, '--filter', label)
-            checked(inventory.returncode == 0 and not inventory.stdout.strip(), 'Treasury cleanup is unverified')
+            checked(not docker_runtime.run(*DOCKER, *args, '--filter', label), 'Treasury cleanup is unverified')
         lab.attempt.update(treasury_vault_cleanup_verified=True)
