@@ -16,6 +16,7 @@ from uuid import uuid4
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey, Ed25519PublicKey
 
 from chakravyuh import incident_report
+from chakravyuh.backup_store import private
 from chakravyuh.adapters import paperless_policy as p
 from chakravyuh.adapters.workload import check, distinct_keys, sign
 from chakravyuh.attempts import AttemptLedger
@@ -363,6 +364,8 @@ def main():
     parser.add_argument('fixture', type=Path)
     args = parser.parse_args()
     state = ROOT / '.local/paperless-broker'
+    state.mkdir(mode=0o700, exist_ok=True)
+    private(state, directory=True)
     attempt = AttemptLedger('paperless-broker-policy', source_revision=subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip(),
                             source_dirty=bool(subprocess.check_output(['git', 'status', '--porcelain'])),
                             command='qualify_paperless_broker', directory=state / 'attempts')
