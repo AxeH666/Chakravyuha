@@ -35,3 +35,16 @@ class AuthorityClockTests(unittest.TestCase):
             self.assertNotEqual(epoch.challenge(), original)
             with self.assertRaises(BrokerDenied):
                 epoch.check(original, time.time_ns() + 10**9)
+
+    def test_elapsed_ceiling_applies_even_with_ambiguous_wall_sample(self):
+        monitor = Mock()
+        monitor.read.return_value = None
+        epoch = DeadlineEpoch()
+        self.addCleanup(epoch.close)
+        with patch('chakravyuh.authority_clock.change_monitor', return_value=monitor), \
+             patch('chakravyuh.authority_clock.time.clock_gettime_ns',
+                   side_effect=[10, 12, 12, 13, 20, 23]), \
+             patch('chakravyuh.authority_clock.time.time_ns', side_effect=[100, 102, 110]):
+            nonce = epoch.challenge()
+            with self.assertRaisesRegex(BrokerDenied, 'elapsed'):
+                epoch.check(nonce, 112)

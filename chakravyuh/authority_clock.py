@@ -56,10 +56,11 @@ class DeadlineEpoch:
         except OSError:
             changed = True
         if (changed or os.getpid() != self.pid or after < before or before < self.last_boot
-                or wall - before < self.offset_floor):
+                or wall - before < self.offset_floor or wall - after > self.offset_ceiling):
             self._invalidate()
             raise BrokerDenied('clock continuity lost; fresh owner grant required')
         self.offset_floor = max(self.offset_floor, wall - after)
+        self.offset_ceiling = min(self.offset_ceiling, wall - before)
         self.last_boot = after
         return wall, after
 
@@ -76,6 +77,7 @@ class DeadlineEpoch:
             self.start_boot = self.last_boot = time.clock_gettime_ns(time.CLOCK_BOOTTIME)
             self.start_wall = time.time_ns()
             self.offset_floor = self.start_wall - time.clock_gettime_ns(time.CLOCK_BOOTTIME)
+            self.offset_ceiling = self.start_wall - self.start_boot
             self._sample()
             self.nonce = uuid.uuid4().hex
             return self.nonce
