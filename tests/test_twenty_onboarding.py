@@ -71,7 +71,8 @@ class OnboardingEvidenceTests(unittest.TestCase):
         attempt = '2' * 32
         revision = 'a' * 40
         fixture = {'deployment_id': '3' * 32}
-        ledger = {'status': 'PASS', 'source_revision': revision, 'source_dirty': False,
+        ledger = {'status': 'PASS', 'attempt_id': attempt, 'component': 'twenty-segmented-origin',
+                  'command': 'qualify_twenty_segmented_origin', 'source_revision': revision, 'source_dirty': False,
                   'guarded_verified': True, 'cleanup_status': 'complete', 'native_writer_claims': 1,
                   'created_ns': 25,
                   'fixture': fixture, 'response_cleanup_remaining': {'one': {'containers': [], 'networks': []}}}
@@ -89,6 +90,9 @@ class OnboardingEvidenceTests(unittest.TestCase):
                 self.assertEqual(response_archive({'status':'PASS', 'attempt':attempt}, revision, False)[0], archive)
                 with self.assertRaisesRegex(ValueError, 'does not match'):
                     response_archive({'status':'PASS', 'attempt':attempt}, revision, False, launched_ns=26)
+                path.write_text(json.dumps(ledger | {'attempt_id': '4' * 32}))
+                with self.assertRaisesRegex(ValueError, 'does not match'):
+                    response_archive({'status':'PASS', 'attempt':attempt}, revision, False)
                 ledger['response_cleanup_remaining']['one']['containers'].append('still here')
                 path.write_text(json.dumps(ledger))
                 with self.assertRaisesRegex(ValueError, 'cleanup was incomplete'):

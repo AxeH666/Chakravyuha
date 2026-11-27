@@ -106,7 +106,9 @@ def response_archive(period, commit, dirty, *, launched_ns=0):
         raise OnboardingFailure('native qualification did not return a passing attempt')
     root = ROOT / '.local/twenty-segmented'
     ledger = json.loads((root/'attempts'/(period['attempt']+'.json')).read_bytes())
-    if (ledger.get('status') != 'PASS' or ledger.get('source_revision') != commit
+    if (ledger.get('status') != 'PASS' or ledger.get('attempt_id') != period['attempt']
+            or ledger.get('component') != 'twenty-segmented-origin'
+            or ledger.get('command') != 'qualify_twenty_segmented_origin' or ledger.get('source_revision') != commit
             or ledger.get('source_dirty') is not dirty or ledger.get('guarded_verified') is not True
             or type(ledger.get('created_ns')) is not int or ledger['created_ns'] < launched_ns
             or ledger.get('cleanup_status') != 'complete' or ledger.get('native_writer_claims') != 1):
