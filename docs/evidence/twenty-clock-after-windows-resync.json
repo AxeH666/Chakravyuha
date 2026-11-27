@@ -219,5 +219,44 @@
     "settle-after-resync.json": "2f608f51d280afaa9d90a9bae828696f4b504049d62d3dc9e1c0b20d8f14842e",
     "wsl-host-only.json": "2b848b6154b4dfb9ede3abcbcc78ff9a5e8dbca5c3d3ac7448e65157b50b885b",
     "docker-host-only.json": "35cf4787c6055164df4a825a383c52897ba48019525bf731889cae63cc5d3c3f"
+  },
+  "windows_desktop_upgrade_attempt": {
+    "desktop_installed": "4.46.0.204649",
+    "target_staged": "4.99.0",
+    "target_checksum_and_authenticode": "verified",
+    "rollback_staged": "4.46.0",
+    "rollback_checksum_and_authenticode": "verified",
+    "maintenance_outcomes": [
+      "stop command did not return success",
+      "detached stop command timed out",
+      "Docker VM data disk failed exclusive open after targeted distro stop"
+    ],
+    "verified_cold_docker_backup_exists": false,
+    "installer_executed": false,
+    "recovered_inventory": {
+      "matched": {
+        "container_ids": true,
+        "running_ids": true,
+        "networks": false,
+        "volumes": true
+      },
+      "containers": 58,
+      "running": 15,
+      "volumes": 54,
+      "networks": 22,
+      "health_checks_matched": 10,
+      "health_checks": 10,
+      "ok": false,
+      "network_differences": [
+        "bridge"
+      ],
+      "prior_network_ids_remaining": 21
+    },
+    "probe_capability": "Windows-native compressed-copy and digest round-trip verified on a small test file",
+    "private_maintenance_log_sha256": {
+      "maintenance-window-02.log": "597b6b07d475abf71e3bae3d8cb0de15c3f63039f1631f2e556d29ecf3618d36",
+      "maintenance-window-03.log": "7316bef7b9b093037146a14a1c78c2ad9423f0423b0637e86d631badc2c5910b",
+      "maintenance-window.log": "9091435c47da009bbb5e7ff0ed839492e3c03e34c8569027da85619eb66ce609"
+    }
   }
 }
