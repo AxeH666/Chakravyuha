@@ -103,7 +103,8 @@ def inspect_layout(fixture):
         info = engine.inspect('network', nid)
         native = docker.binding('network', info, fixture)
         alias = info['Labels']['com.docker.compose.network']
-        if not native['internal'] or alias in networks:
+        if (native['id'] != nid or native['driver'] != 'bridge' or native['ipv6']
+                or not native['internal'] or alias in networks):
             raise RuntimeError('unexpected network scope')
         networks[alias] = nid
         members[alias] = set(info['Containers'])
@@ -118,7 +119,8 @@ def inspect_layout(fixture):
             raise RuntimeError('expected one instance for each service')
         info = engine.inspect('workload', ids[0])
         binding = docker.binding('workload', info, fixture)
-        if (not info['State']['Running'] or binding['privileged'] or binding['cap_add']
+        if (binding['id'] != ids[0] or binding['service'] != role or not info['State']['Running']
+                or binding['privileged'] or binding['cap_add']
                 or binding['restart']['Name'] != 'no' or binding['image_reference'] != images[role]
                 or any(info['NetworkSettings']['Ports'].values())
                 or set(binding['networks']) != {networks[n] for n in net_names}):
