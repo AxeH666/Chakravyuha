@@ -214,7 +214,11 @@ def main():
     parser.add_argument('--enroll-workspace', action='store_true',
                         help='bootstrap and verify synthetic principals through an isolated owner provisioner')
     parser.add_argument('--response', action='store_true', help='qualify exact-key response on this guarded workspace')
+    parser.add_argument('--treasury', action='store_true',
+                        help='verify a scoped Vault reference on the guarded response workspace')
     args = parser.parse_args()
+    if args.treasury and not args.response:
+        parser.error('--treasury requires --response')
     if args.response:
         args.enroll_workspace = args.guarded = True
     if args.enroll_workspace and not args.guarded:
@@ -276,7 +280,8 @@ def main():
                     from tools.twenty_guarded_response import exercise
                     attempt.update(bootstrap_checks=attempt.value['checks'], bootstrap_probes=attempt.value['probes'],
                                    bootstrap_topology=qualified_state)
-                    exercise(directory, fixture, qualified_state, attempt, up, owner, registered)
+                    exercise(directory, fixture, qualified_state, attempt, up, owner, registered,
+                             treasury=args.treasury)
             status = 'PASS'
     except Exception as error:
         error_type = type(error).__name__

@@ -1,4 +1,5 @@
 """Owner-operated response on the same workspace that completed guarded enrollment."""
+from contextlib import nullcontext
 import json
 
 from chakravyuh.adapters import docker, registry
@@ -192,17 +193,30 @@ class GuardedResponse(ResponseLab):
         return public
 
 
-def exercise(directory, fixture, bootstrap, attempt, up, owner, predecessor):
+def exercise(directory, fixture, bootstrap, attempt, up, owner, predecessor, *, treasury=False):
     from tools.qualify_twenty_segmented_origin import inspect_layout
 
     enrolled = registered_revision(predecessor, owner.public_key(), fixture, 1, attempt.value['registration_sha256'])
     inspect = lambda: inspect_layout(fixture, peer='provisioner')
     lab = GuardedPrincipals(directory, fixture, bootstrap, attempt, inspect)
     enrollment = private_json(directory / 'guarded-bootstrap.json')
+    accounts = private_json(directory / 'accounts.json')
+    sidecar = nullcontext()
+    if treasury:
+        from tools.twenty_guarded_treasury import treasury_fixture
+        sidecar = treasury_fixture(lab, accounts)
+    with sidecar as reference:
+        exercise_response(lab, enrollment, accounts, up, owner, enrolled, reference)
+
+
+def exercise_response(lab, enrollment, accounts, up, owner, enrolled, reference):
+    from tools.qualify_twenty_segmented_origin import inspect_layout
+
+    directory, fixture, bootstrap, attempt = lab.directory, lab.fixture, lab.bindings, lab.attempt
     setup = provision_material({'workspace_id': enrollment['workspace_id'],
         'integration_role': enrollment['roles']['integration'], 'run_id': fixture['deployment_id'],
-        'fresh_sibling': True}, lab, private_json(directory / 'accounts.json'), trials=('normal',))
-    if inspect() != bootstrap:
+        'fresh_sibling': True}, lab, accounts, trials=('normal',))
+    if lab.native_bindings() != bootstrap:
         raise RuntimeError('qualified bootstrap changed before retirement')
     for role in ('provisioner', 'server'):
         row = bootstrap['services'][role]
@@ -237,6 +251,8 @@ def exercise(directory, fixture, bootstrap, attempt, up, owner, predecessor):
                 or grant['origin_sha256'] != digest(origin) or not verify(trial, trust)):
             raise RuntimeError('standalone credential verifier refused combined trial')
         attempt.update(guarded_verified=True)
+        if reference is not None:
+            reference.qualify(runtime, trial, trust)
     finally:
         try:
             if runtime.registration:

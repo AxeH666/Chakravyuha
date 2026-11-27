@@ -259,6 +259,24 @@ def call_writer(operation):
     return {'status': status, 'payload': payload}
 
 
+def treasury_readback(profile, crm):
+    from tools.twenty_guarded_treasury import READBACK_DOMAIN, reference_name
+
+    reference = read(STATE / 'treasury-reference.json')
+    company = {'id': reference['company'], 'name': reference_name(reference['ciphertext_sha256'])}
+    origin = profile['origin_binding']
+    workspace = TwentyOrigin(profile['origin_host'], profile['reader']['token'], crm.address).workspace()
+    result = crm.company({'company': company}, profile['sibling']['token'])
+    if workspace != profile['workspace_id'] or result['status'] != 200 or not result['exact']:
+        raise NativeRefusal('native Treasury reference or workspace differs')
+    return sign({
+        'schema': 'twenty-treasury-readback-v1', 'workspace': workspace,
+        'origin_sha256': digest(origin), 'registration_sha256': origin['registration_sha256'],
+        'company': company['id'], 'ciphertext_sha256': reference['ciphertext_sha256'],
+        'credential': profile['sibling']['id'], 'status': result['status'], 'recorded_ns': time.time_ns(),
+    }, signing_key('verifier'), READBACK_DOMAIN)
+
+
 def main():
     role = sys.argv[1]
     if role in {'dispatch', 'status', 'epoch'}:
@@ -267,7 +285,7 @@ def main():
     profile = read(KEYS / 'profile.json')
     crm = PrivateCRM(profile)
     operations = {'provision': provision, 'preflight': preflight,
-                  'business': business, 'verify': verify_effect}
+                  'business': business, 'verify': verify_effect, 'treasury-readback': treasury_readback}
     print(json.dumps(operations[role](profile, crm)))
 
 

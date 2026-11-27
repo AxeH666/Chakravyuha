@@ -93,12 +93,18 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--trial', type=Path, required=True)
     parser.add_argument('--trust', type=Path, required=True)
+    parser.add_argument('--treasury', type=Path, help='also verify the scoped Treasury evidence on this origin')
     args = parser.parse_args()
     try:
-        verified = verify(load(args.trial), load(args.trust))
+        trial, trust = load(args.trial), load(args.trust)
+        verified = verify(trial, trust)
+        if verified and args.treasury:
+            from tools.twenty_guarded_treasury import verify_treasury
+            verified = verify_treasury(load(args.treasury), trial, trust)
     except (InvalidSignature, NativeRefusal, ValueError, TypeError, OSError, KeyError, IndexError):
         verified = False
-    print('VERIFIED — historical exact-key revocation' if verified else 'REFUSED')
+    label = ' and scoped Treasury continuity' if args.treasury else ''
+    print(f'VERIFIED — historical exact-key revocation{label}' if verified else 'REFUSED')
     return 0 if verified else 1
 
 
