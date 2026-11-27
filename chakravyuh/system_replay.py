@@ -18,7 +18,7 @@ from playwright.sync_api import expect, sync_playwright
 from chakravyuh import runtime
 from chakravyuh.adapters.report import AdapterVerifier, AdapterView
 from chakravyuh.dashboard_lab import browser_pki
-from chakravyuh.evidence import digest
+from chakravyuh.evidence import canonical, digest
 from chakravyuh.operator_api import Account, Incident, OperatorAPI
 
 
@@ -48,15 +48,19 @@ class SystemCapture(AdapterVerifier):
             registrations=trust['registrations'], capture_public=public_key(trust['capture_public']),
             report_public=public_key(trust['report_public']),
         )
-        self.snapshot = export['report']
-        self.verify_download(self.snapshot, tails)
+        self._encoded_report = canonical(export['report'])
+        snapshot = self()
+        self.verify_download(snapshot, tails)
+        self.last_evidence_ns = max((event['recorded_ns'] for event in snapshot['value']['timeline']
+                                     if event['recorded_ns'] is not None), default=None)
         self.system_label = label
 
     def __call__(self):
-        return self.snapshot
+        return json.loads(self._encoded_report)
 
     def view(self):
         result = AdapterView(self)()
+        result['observed_at_ns'] = self.last_evidence_ns
         result['mode'] = 'HISTORICAL_REPLAY'
         result['freshness'] = {'status': 'replay'}
         result['adapter']['current_state'] = 'unknown'

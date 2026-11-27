@@ -143,7 +143,7 @@ async function refresh(automatic=false) {
     }
     if(!view)notice();
     previousRoutes=routes;view=next;actions=result.actions;
-    $('#snapshot-label').textContent='Snapshot · '+timestamp(view.observed_at_ns);
+    $('#snapshot-label').textContent=(view.mode==='HISTORICAL_REPLAY'?'Latest recorded evidence · ':'Snapshot · ')+timestamp(view.observed_at_ns);
     setConnected(true);
   } catch(error) {
     if(epoch!==refreshEpoch)return;
