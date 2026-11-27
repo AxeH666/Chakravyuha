@@ -11,6 +11,7 @@ import uuid
 from chakravyuh.adapters import docker
 from chakravyuh.attempts import AttemptLedger
 from chakravyuh.evidence import digest
+from tools import twenty_origin_guard as guard
 from tools.qualify_workload_stop import IMAGE
 from tools.qualify_docker_observation import ROOT, write
 from tools.twenty_principal_lab import BASELINE, compose, compose_environment, prepare_fixture, run
@@ -53,9 +54,12 @@ print(json.dumps(checks))
 """
 
 
-def layout(fixture):
+def layout(fixture, *, guarded=False):
     labels = {'io.chakravyuh.owner': fixture['owner'], 'io.chakravyuh.instance': fixture['deployment_id']}
     services = {role: {'networks': nets} for role, nets in NETWORKS.items()}
+    if guarded:
+        # Compose interpolates dollar signs in entrypoint strings.
+        services['server']['entrypoint'] = [value.replace('$', '$$') for value in guard.START]
     services['redis']['volumes'] = ['redis-data:/data']
     services['readback'].update(image=IMAGE, entrypoint=['python', '-c', 'import time;time.sleep(1800)'],
                                 labels=labels, read_only=True, cap_drop=['ALL'], user='65534:65534',
@@ -95,7 +99,8 @@ def retire(fixture):
     return remaining
 
 
-def inspect_layout(fixture):
+def inspect_layout(fixture, *, before_worker=False):
+    roles = {r: nets for r, nets in NETWORKS.items() if not (before_worker and r == 'worker')}
     engine = docker.Engine()
     owned = owned_objects(fixture)
     networks, members, services, addresses = {}, {}, {}, {}
@@ -113,7 +118,7 @@ def inspect_layout(fixture):
     baseline = json.loads(BASELINE.read_bytes())['deployment']['compose_override']['services']
     images = {role: details['image'] for role, details in baseline.items()}
     images['readback'] = IMAGE
-    for role, net_names in NETWORKS.items():
+    for role, net_names in roles.items():
         ids = engine.instances(fixture, role)
         if len(ids) != 1:
             raise RuntimeError('expected one instance for each service')
@@ -135,7 +140,7 @@ def inspect_layout(fixture):
     if set(owned['workload']) != {service['id'] for service in services.values()}:
         raise RuntimeError('unexpected owned workload')
     for alias, peers in members.items():
-        if peers != {services[r]['id'] for r, nets in NETWORKS.items() if alias in nets}:
+        if peers != {services[r]['id'] for r, nets in roles.items() if alias in nets}:
             raise RuntimeError('unexpected endpoint on private network')
     return {'networks': networks, 'services': services, 'addresses': addresses}
 
@@ -155,8 +160,13 @@ def probe(fixture, state, role, checks):
                           '--entrypoint', 'python', IMAGE, '-c', PROBE, json.dumps(checks), timeout=25))
 
 
-def qualify(fixture, attempt):
+def qualify(fixture, attempt, initial=None):
     state = inspect_layout(fixture)
+    if initial and (initial['networks'] != state['networks'] or any(
+        state[field][role] != value for field in ('services', 'addresses')
+        for role, value in initial[field].items()
+    )):
+        raise RuntimeError('guarded native bindings changed during application startup')
     attempt.update(topology=state)
     ips = state['addresses']
     tests = {
@@ -188,6 +198,7 @@ def qualify(fixture, attempt):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--upstream', required=True, type=Path)
+    parser.add_argument('--guarded', action='store_true', help='install the authorized one-shot private ingress guard')
     args = parser.parse_args()
     base = ROOT / '.local/twenty-segmented'
     base.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -201,7 +212,7 @@ def main():
     try:
         fixture = prepare_fixture(directory, args.upstream, 23031, attempt, publish_origin=False)
         overlay = directory / 'segmented.json'
-        write(overlay, layout(fixture))
+        write(overlay, layout(fixture, guarded=args.guarded))
         command = [*compose(directory, fixture), '-f', str(overlay)]
         env = compose_environment((directory / 'compose.yml').read_bytes())
         config = json.loads(subprocess.check_output([*command, 'config', '--format', 'json'],
@@ -212,12 +223,27 @@ def main():
             raise RuntimeError('unpublished scoped project required')
         started = time.monotonic()
         write(directory / 'startup.log', b'')
+        initial = None
         with (directory / 'startup.log').open('ab') as stream:
-            subprocess.run([*command, 'up', '-d', '--wait', '--wait-timeout', '300'], env=env,
-                           stdout=stream, stderr=subprocess.STDOUT, timeout=330, check=True)
+            def up(*options):
+                subprocess.run([*command, 'up', '-d', *options], env=env, stdout=stream,
+                               stderr=subprocess.STDOUT, timeout=330, check=True)
+            if args.guarded:
+                up('--wait', 'db', 'redis', 'readback')
+                up('--no-deps', 'server')
+                initial = inspect_layout(fixture, before_worker=True)
+                observed = guard.verify_and_install(fixture, initial)
+                attempt.update(guard=observed, bootstrap_peers=initial)
+                if inspect_layout(fixture, before_worker=True) != initial:
+                    raise RuntimeError('native bindings changed before releasing startup')
+                cid = initial['services']['server']['id']
+                if run(*ENGINE, 'exec', cid, 'readlink', '/proc/self/ns/net') != observed['namespace']:
+                    raise RuntimeError('server namespace changed after bootstrap')
+                run(*ENGINE, 'exec', cid, 'sh', '-ec', f'echo start > {guard.GATE}', timeout=5)
+            up('--wait', '--wait-timeout', '300')
         attempt.update(startup_seconds=time.monotonic() - started,
                        profile_sha256=sha256(overlay.read_bytes()).hexdigest())
-        status = 'PASS' if qualify(fixture, attempt) else 'FAIL'
+        status = 'PASS' if qualify(fixture, attempt, initial) else 'FAIL'
     except Exception as error:
         error_type = type(error).__name__
         raise
