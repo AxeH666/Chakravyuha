@@ -194,7 +194,7 @@ class GuardedResponse(ResponseLab):
 
 
 def exercise(directory, fixture, bootstrap, attempt, up, owner, predecessor, *, treasury=False, world_isolation=False,
-             worker_pressure=False, world_routing=False):
+             worker_pressure=False, world_routing=False, recovery=False):
     from tools.qualify_twenty_segmented_origin import inspect_layout
 
     enrolled = registered_revision(predecessor, owner.public_key(), fixture, 1, attempt.value['registration_sha256'])
@@ -213,17 +213,27 @@ def exercise(directory, fixture, bootstrap, attempt, up, owner, predecessor, *, 
                                          workflow_queries=WORKFLOW_QUERIES)
         pressure = qualify_pressure(pressure_lab, accounts['owner'], enrolled)
     with sidecar as reference:
-        exercise_response(lab, enrollment, accounts, up, owner, enrolled, reference, world_isolation, pressure,
-                          world_routing)
+        return exercise_response(lab, enrollment, accounts, up, owner, enrolled, reference, world_isolation, pressure,
+                                 world_routing, recovery)
 
 
-def exercise_response(lab, enrollment, accounts, up, owner, enrolled, reference, world_isolation, pressure, world_routing):
+def exercise_response(lab, enrollment, accounts, up, owner, enrolled, reference, world_isolation, pressure,
+                      world_routing, recovery):
     from tools.qualify_twenty_segmented_origin import inspect_layout
 
     directory, fixture, bootstrap, attempt = lab.directory, lab.fixture, lab.bindings, lab.attempt
     setup = provision_material({'workspace_id': enrollment['workspace_id'],
         'integration_role': enrollment['roles']['integration'], 'run_id': fixture['deployment_id'],
         'fresh_sibling': True}, lab, accounts, trials=('normal',))
+    recovery_inputs = None
+    if recovery:
+        from tools.twenty_guarded_recovery import seed_attachment
+        seed = seed_attachment(lab, enrollment, accounts, setup['sessions']['business'])
+        recovery_inputs = {
+            'seed': seed, 'account': accounts['business'],
+            'old': {'revoked_key': setup['keys']['normal']['token'], 'surviving_key': setup['keys']['sibling']['token'],
+                    'member_session': setup['sessions']['business']['token']},
+        }
     route_tokens = None
     if world_routing:
         route_tokens = ((setup['sessions']['route']['token'], enrollment['principals']['route']['member_id']),
@@ -271,6 +281,7 @@ def exercise_response(lab, enrollment, accounts, up, owner, enrolled, reference,
         if pressure is not None:
             from tools.twenty_guarded_pressure import verify_persisted_effects
             verify_persisted_effects(runtime, trial, pressure)
+        return recovery_inputs
     finally:
         try:
             if runtime.registration:

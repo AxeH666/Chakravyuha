@@ -224,7 +224,11 @@ def main():
                         help='qualify eligible Twenty session routing and synthetic reconnects')
     parser.add_argument('--worker-pressure', action='store_true',
                         help='qualify bounded workflows at a fixed worker CPU cap on the guarded deployment')
+    parser.add_argument('--recovery', action='store_true',
+                        help='verify a consistent Twenty database and file restore in an isolated deployment')
     args = parser.parse_args()
+    if args.recovery and not args.response:
+        parser.error('--recovery requires --response')
     if args.worker_pressure and not args.response:
         parser.error('--worker-pressure requires --response')
     if args.world_routing and not args.world_isolation:
@@ -295,9 +299,13 @@ def main():
                     from tools.twenty_guarded_response import exercise
                     attempt.update(bootstrap_checks=attempt.value['checks'], bootstrap_probes=attempt.value['probes'],
                                    bootstrap_topology=qualified_state)
-                    exercise(directory, fixture, qualified_state, attempt, up, owner, registered,
-                             treasury=args.treasury, world_isolation=args.world_isolation,
-                             worker_pressure=args.worker_pressure, world_routing=args.world_routing)
+                    recovery = exercise(directory, fixture, qualified_state, attempt, up, owner, registered,
+                                        treasury=args.treasury, world_isolation=args.world_isolation,
+                                        worker_pressure=args.worker_pressure, world_routing=args.world_routing,
+                                        recovery=args.recovery)
+                    if args.recovery:
+                        from tools.twenty_guarded_recovery import qualify_recovery
+                        qualify_recovery(directory, fixture, args.upstream, attempt, owner, recovery)
             status = 'PASS'
     except Exception as error:
         error_type = type(error).__name__

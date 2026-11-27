@@ -15,10 +15,11 @@ from tools.qualify_twenty_principals import JSON_HEADERS, TwentyPrincipalLab, qu
 from tools.twenty_origin_guard import ENGINE
 
 # Only the pipe carries request authority. Docker arguments, logs and the readback role receive none.
-REQUEST = """
-import base64, http.client, ipaddress, json, sys
+REQUEST = r"""
+import base64, http.client, ipaddress, json, re, sys
 address, method, path, headers, payload = json.load(sys.stdin)
 workflow_queries = json.loads(sys.argv[1])
+file_transfer = sys.argv[2:] == ['file-transfer']
 ip = ipaddress.IPv4Address(address)
 if not ip.is_private or ip.is_loopback or ip.is_link_local:
     raise ValueError('expected a private CRM address')
@@ -26,11 +27,20 @@ standard = method in ('GET', 'PATCH', 'POST') and (path == '/metadata' or path.s
 fixture_workflow = (method == 'POST' and path == '/graphql' and isinstance(payload, dict)
                     and set(payload) == {'query', 'variables'} and isinstance(payload['variables'], dict)
                     and payload['query'] in workflow_queries)
-if not (standard or fixture_workflow):
+uuid = r'[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}'
+query = r'(?:\?token=[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)?'
+download = (method == 'GET' and payload is None and re.fullmatch('/file/files-field/' + uuid + query, path))
+upload = (method == 'PUT' and isinstance(payload, str) and len(payload) <= 8192
+          and re.fullmatch('/file-upload/' + uuid + query, path))
+if not (standard or fixture_workflow or file_transfer and (download or upload)):
     raise ValueError('unsupported provisioning request')
 connection = http.client.HTTPConnection(str(ip), 3000, timeout=30)
 try:
-    connection.request(method, path, None if payload is None else json.dumps(payload).encode(), headers)
+    body = None if payload is None else json.dumps(payload).encode()
+    if upload:
+        body = base64.b64decode(payload, validate=True)
+        headers['Content-Type'] = 'application/octet-stream'
+    connection.request(method, path, body, headers)
     response = connection.getresponse()
     raw = response.read(1048577)
     if len(raw) > 1048576 or response.length not in (0, None):
@@ -45,7 +55,7 @@ class GuardedPrincipals(TwentyPrincipalLab):
     enrollment_filename = 'guarded-bootstrap.json'
     enrollment_schema = 'twenty-guarded-bootstrap-v1'
 
-    def __init__(self, directory, fixture, state, attempt, inspect, *, workflow_queries=()):
+    def __init__(self, directory, fixture, state, attempt, inspect, *, workflow_queries=(), file_transfer=False):
         self.directory = directory
         self.fixture = fixture
         self.origin = fixture['origin']
@@ -56,6 +66,7 @@ class GuardedPrincipals(TwentyPrincipalLab):
         self.target = state['services']['provisioner']['id']
         self.address = state['addresses']['server']['origin']
         self.workflow_queries = workflow_queries
+        self.file_transfer = file_transfer
 
     def native_bindings(self):
         return self.inspect()
@@ -69,7 +80,7 @@ class GuardedPrincipals(TwentyPrincipalLab):
         data = canonical([self.address, method, path, headers, payload])
         started = time.monotonic_ns()
         result = subprocess.run([*ENGINE, 'exec', '-i', self.target, 'python', '-I', '-B', '-c', REQUEST,
-                                 json.dumps(self.workflow_queries)],
+                                 json.dumps(self.workflow_queries), *(['file-transfer'] if self.file_transfer else [])],
                                 input=data, capture_output=True, timeout=35)
         if result.returncode:
             raise RuntimeError('private native provisioning request failed')
