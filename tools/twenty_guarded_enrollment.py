@@ -155,3 +155,4 @@ def enroll(directory, fixture, state, attempt, inspect, *, owner=None):
             attempt.update(registration_retired=True)
         else:
             raise RuntimeError('system registration still active')
+    return registration

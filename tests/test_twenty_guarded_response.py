@@ -1,10 +1,34 @@
 import unittest
 
-from tools.twenty_guarded_response import verify_successor
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+from chakravyuh.adapters import registry
+from chakravyuh.evidence import digest
+from tools.twenty_guarded_response import registered_revision, verify_successor
 from tools.twenty_origin_guard import RESPONSE_ROLES, expected
 
 
 class GuardedResponseTests(unittest.TestCase):
+    def test_predecessor_and_archived_successor_require_the_exact_signed_envelopes(self):
+        key = Ed25519PrivateKey.generate()
+        fixture = {'owner': 'owner', 'project': 'project', 'deployment_id': '1' * 32}
+        value = {'schema': registry.SCHEMA, 'technology': 'docker', 'system_id': fixture['deployment_id'],
+                 'adapter_id': '2' * 32, 'revision': 1, 'scope': fixture, 'relationships': [],
+                 'components': [{'id': 'db', 'kind': 'workload', 'native_id': 'db-1',
+                                 'binding': {}, 'binding_sha256': digest({})}],
+                 'engine': {'id': 'local', 'version': '28.4.0', 'api': '1.51'}}
+        original = registry.signed(value, key)
+        public = key.public_key()
+        self.assertEqual(registered_revision(original, public, fixture, 1, digest(original)), value)
+        altered = value | {'adapter_id': '3' * 32}
+        with self.assertRaises(registry.RegistrationDenied):
+            registered_revision(original | {'value': altered}, public, fixture, 1, digest(original))
+        with self.assertRaises(RuntimeError):
+            registered_revision(registry.signed(altered, key), public, fixture, 1, digest(original))
+        successor = registry.signed(value | {'revision': 2}, key)
+        with self.assertRaises(RuntimeError):
+            registered_revision(original, public, fixture, 2, digest(successor))
+
     def test_inherited_volume_identity_is_bound_even_if_name_matches(self):
         previous = [{'id': 'server', 'binding': {'id': 'a', 'started_at': 'first'}},
                     {'id': 'provisioner', 'binding': {'id': 'p'}},

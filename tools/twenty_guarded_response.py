@@ -1,7 +1,7 @@
 """Owner-operated response on the same workspace that completed guarded enrollment."""
 import json
 
-from chakravyuh.adapters import docker
+from chakravyuh.adapters import docker, registry
 from chakravyuh.evidence import digest
 from tools import twenty_origin_guard as guard
 from tools.application_profiles import private_json, save_private
@@ -25,6 +25,15 @@ while not Path('/run/keys/runtime-ready').is_file():
     time.sleep(0.1)
 os.execv(sys.executable, [sys.executable, '-m', 'runtime.twenty_credential_writer'])
 """
+
+
+def registered_revision(envelope, public, fixture, revision, pin):
+    value = registry.verified(envelope, public)
+    scope = {k: fixture[k] for k in ('owner', 'project', 'deployment_id')}
+    if (digest(envelope) != pin or value['revision'] != revision
+            or value['scope'] != scope or value['system_id'] != fixture['deployment_id']):
+        raise RuntimeError('registration differs from the enrolled revision')
+    return value
 
 
 def verify_successor(previous, current):
@@ -183,10 +192,10 @@ class GuardedResponse(ResponseLab):
         return public
 
 
-def exercise(directory, fixture, bootstrap, attempt, up, owner):
-    from chakravyuh.adapters.registry import Registry
+def exercise(directory, fixture, bootstrap, attempt, up, owner, predecessor):
     from tools.qualify_twenty_segmented_origin import inspect_layout
 
+    enrolled = registered_revision(predecessor, owner.public_key(), fixture, 1, attempt.value['registration_sha256'])
     inspect = lambda: inspect_layout(fixture, peer='provisioner')
     lab = GuardedPrincipals(directory, fixture, bootstrap, attempt, inspect)
     enrollment = private_json(directory / 'guarded-bootstrap.json')
@@ -210,19 +219,20 @@ def exercise(directory, fixture, bootstrap, attempt, up, owner):
         raise RuntimeError('unplanned workspace lifecycle change')
     state = directory / 'response'
     state.mkdir(mode=0o700)
-    control = Registry(directory / 'registry.sqlite', owner.public_key())
+    control = registry.Registry(directory / 'registry.sqlite', owner.public_key())
     runtime = GuardedResponse(state, enrollment, operational, attempt, up, owner, control)
-    runtime.bootstrap = private_json(directory / 'infrastructure.json')['registration']['value']
+    runtime.bootstrap = enrolled
     try:
         native_trial(runtime, setup, setup['keys']['normal'], lose_reply=False, elapsed=True)
         trust = private_json(state / 'owner-trust.json')
         trial = private_json(state / 'credential-trial.json')
-        from chakravyuh.adapters import registry
-        registered = registry.verified(private_json(state / 'registration.json'), owner.public_key())
         origin = private_json(state / 'origin.json')
+        registered = registered_revision(private_json(state / 'registration.json'), owner.public_key(),
+                                         fixture, 2, origin['registration_sha256'])
         grant = trial['grant']['value']
         if (trust['keys']['owner'] != owner.public_key().public_bytes_raw().hex()
                 or grant['deployment'] != registered['system_id'] or grant['workspace'] != enrollment['workspace_id']
+                or registered['adapter_id'] != enrolled['adapter_id']
                 or origin['registration_sha256'] != digest(runtime.registration)
                 or grant['origin_sha256'] != digest(origin) or not verify(trial, trust)):
             raise RuntimeError('standalone credential verifier refused combined trial')

@@ -270,12 +270,13 @@ def main():
             if args.enroll_workspace:
                 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
                 owner = Ed25519PrivateKey.generate()
-                enroll(directory, fixture, qualified_state, attempt, lambda: inspect_layout(fixture, peer=peer), owner=owner)
+                registered = enroll(directory, fixture, qualified_state, attempt,
+                                    lambda: inspect_layout(fixture, peer=peer), owner=owner)
                 if args.response:
                     from tools.twenty_guarded_response import exercise
                     attempt.update(bootstrap_checks=attempt.value['checks'], bootstrap_probes=attempt.value['probes'],
                                    bootstrap_topology=qualified_state)
-                    exercise(directory, fixture, qualified_state, attempt, up, owner)
+                    exercise(directory, fixture, qualified_state, attempt, up, owner, registered)
             status = 'PASS'
     except Exception as error:
         error_type = type(error).__name__
