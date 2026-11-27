@@ -1,0 +1,51 @@
+{
+  "date_utc": "2026-11-27",
+  "windows_desktop": "4.99.0.245822",
+  "engine": "29.9.3",
+  "api_reported": "1.56",
+  "adapter_api_request": "1.51",
+  "backup": {
+    "bytes": 73128738816,
+    "sha256": "fb4a477ceca229fb029ff1a00779264e2b1afa957a86213f8538edfdc89d1cca"
+  },
+  "startup_recovery": {
+    "first_error": "Wsl/Service/RegisterDistro/MountDisk/HCS/E_ACCESSDENIED",
+    "reboot_alone_resolved": false,
+    "localappdata_runtime_copy_registered": true,
+    "desktop_selected_configured_path": true,
+    "configured_runtime_single_file_owner_and_access_adjustment_succeeded": true,
+    "restored_ubuntu_integration": true
+  },
+  "inventory": {
+    "container_ids": 58,
+    "running_ids": 15,
+    "volumes": 54,
+    "custom_network_ids": 19,
+    "network_names": 22,
+    "health_matches": 10,
+    "initial_inventory_ran_concurrently_with_scoped_clock_probe": true,
+    "repeat_after_probe_cleanup": "PASS"
+  },
+  "loaded": {
+    "wsl": {
+      "verified_signatures": 183776,
+      "duration_raw_s": 180.006692307,
+      "epoch_refusal": null,
+      "cancellations": []
+    },
+    "docker": {
+      "verified_signatures": 182752,
+      "duration_raw_s": 180.012500949,
+      "epoch_refusal": null,
+      "cancellations": []
+    }
+  },
+  "probe_owned_containers_after": 0,
+  "application_grant_issued_during_clock_check": false,
+  "clock_source_revision": "51663afdd6ea4f67a684758e7422a3fb10cbafce",
+  "raw_sha256": {
+    "wsl.json": "4be9e8eb805004f2662cb89ccc1010786a3c38a23e3652432c09ea8844e9af8f",
+    "docker.json": "199c079cca0199f1e635431ca10030bc8d29fc3e30bf05d371a2888a0287a18e",
+    "version.txt": "37b95868722069a9b906d9396a822d202871198a36d9c7d2031bcae0413a6b1b"
+  }
+}

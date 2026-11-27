@@ -20,6 +20,7 @@ from chakravyuh.evidence import canonical, digest
 DOMAIN = b'CHAKRAVYUH-ADAPTER-REGISTRATION-v1\0'
 SCHEMA = 'adapter-system-v1'
 KINDS = {'workload', 'network', 'storage'}
+DOCKER_ENGINE_PROFILES = (('28.4.0', '1.51'), ('29.9.3', '1.56'))
 
 
 class RegistrationDenied(ValueError):
@@ -44,7 +45,7 @@ def validate(value):
         raise RegistrationDenied('registration schema')
     engine, scope = value['engine'], value['scope']
     if (not isinstance(engine, dict) or set(engine) != {'id', 'version', 'api'}
-            or not name(engine['id']) or engine['version'] != '28.4.0' or engine['api'] != '1.51'
+            or not name(engine['id']) or (engine['version'], engine['api']) not in DOCKER_ENGINE_PROFILES
             or not isinstance(scope, dict) or set(scope) != {'owner', 'deployment_id', 'project'}
             or not name(scope['owner']) or not name(scope['project'])
             or not identifier(scope['deployment_id'])):
