@@ -46,6 +46,16 @@ launcher opens the historical fallback. The
 [operator walkthrough](docs/ceo-demo.md) and the checkout instructions below
 are available on other machines.
 
+### Fresh guarded Twenty setup
+
+From a checkout on an attached Linux Docker environment with Python 3.12 and `uv`, run:
+
+```sh
+python3 tools/onboard_twenty.py --fresh-dependencies
+```
+
+This installs the locked Python dependencies, verifies the pinned upstream Compose recipe, checks the qualified runtime images, and verifies a native credential response after the owned fixture retires. It prints the local measurement path. Add `--full-demo` for the additional Treasury, decoy, worker and recovery checks. The exact local guard and evidence images are prerequisites. The wrapper checks their IDs and only pulls other images by pinned release digest.
+
 Python 3.12+ and [uv](https://docs.astral.sh/uv/) are required. From a checkout:
 
 ```sh
