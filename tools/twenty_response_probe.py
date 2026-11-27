@@ -26,6 +26,7 @@ KEYS = Path('/run/keys')
 STATE = Path('/run/owned')
 BUSINESS_DOMAIN = b'CHAKRAVYUH-TWENTY-BUSINESS-CONTROL-v1\0'
 TREASURY_READBACK_DOMAIN = b'CHAKRAVYUH-TWENTY-TREASURY-READBACK-v1\0'
+PRESSURE_READBACK_DOMAIN = b'CHAKRAVYUH-TWENTY-PRESSURE-READBACK-v1\0'
 BUSINESS_FIELDS = {'schema', 'grant_id', 'started_ns', 'finished_ns', 'workflows'}
 WORKFLOW_FIELDS = {'created_ns', 'read_ns', 'updated_ns', 'readback_ns'}
 NATIVE_DENIALS = {
@@ -282,6 +283,25 @@ def treasury_readback(profile, crm):
     }, signing_key('verifier'), TREASURY_READBACK_DOMAIN)
 
 
+def pressure_readback(profile, crm):
+    sample = read(STATE / 'pressure-reference.json')
+    effects = sample['effects']
+    origin = profile['origin_binding']
+    workspace = TwentyOrigin(profile['origin_host'], profile['reader']['token'], crm.address).workspace()
+    if workspace != profile['workspace_id'] or len(effects) != 8 or len({row['id'] for row in effects}) != 8:
+        raise NativeRefusal('native pressure workload reference differs')
+    for row in effects:
+        result = crm.company({'company': row}, profile['sibling']['token'])
+        if not result['exact']:
+            raise NativeRefusal('native pressure record did not survive the guarded response')
+    return sign({
+        'schema': 'twenty-pressure-readback-v1', 'workspace': workspace,
+        'origin_sha256': digest(origin), 'registration_sha256': origin['registration_sha256'],
+        'credential': profile['sibling']['id'], 'effects_sha256': digest(effects),
+        'count': len(effects), 'recorded_ns': time.time_ns(),
+    }, signing_key('verifier'), PRESSURE_READBACK_DOMAIN)
+
+
 def main():
     role = sys.argv[1]
     if role in {'dispatch', 'status', 'epoch'}:
@@ -290,7 +310,8 @@ def main():
     profile = read(KEYS / 'profile.json')
     crm = PrivateCRM(profile)
     operations = {'provision': provision, 'preflight': preflight,
-                  'business': business, 'verify': verify_effect, 'treasury-readback': treasury_readback}
+                  'business': business, 'verify': verify_effect, 'treasury-readback': treasury_readback,
+                  'pressure-readback': pressure_readback}
     print(json.dumps(operations[role](profile, crm)))
 
 
