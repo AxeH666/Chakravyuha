@@ -289,7 +289,8 @@ def main():
                 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
                 owner = Ed25519PrivateKey.generate()
                 registered = enroll(directory, fixture, qualified_state, attempt,
-                                    lambda: inspect_layout(fixture, peer=peer), owner=owner)
+                                    lambda: inspect_layout(fixture, peer=peer), owner=owner,
+                                    routing_member=args.world_routing)
                 if args.response:
                     from tools.twenty_guarded_response import exercise
                     attempt.update(bootstrap_checks=attempt.value['checks'], bootstrap_probes=attempt.value['probes'],

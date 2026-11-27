@@ -1,8 +1,6 @@
 """Owner-operated response on the same workspace that completed guarded enrollment."""
 from contextlib import nullcontext
 import json
-import secrets
-from uuid import uuid4
 
 from chakravyuh.adapters import docker, registry
 from chakravyuh.evidence import digest
@@ -228,9 +226,7 @@ def exercise_response(lab, enrollment, accounts, up, owner, enrolled, reference,
         'fresh_sibling': True}, lab, accounts, trials=('normal',))
     route_tokens = None
     if world_routing:
-        member = lab.member({'email': f'route-{uuid4().hex}@example.test', 'password': secrets.token_urlsafe(24)},
-                            enrollment['workspace_id'], lab.login(accounts['owner'])['token'])
-        route_tokens = ((member['session']['token'], member['member_id']),
+        route_tokens = ((setup['sessions']['route']['token'], enrollment['principals']['route']['member_id']),
                         (setup['sessions']['business']['token'], enrollment['principals']['business']['member_id']))
     if lab.native_bindings() != bootstrap:
         raise RuntimeError('qualified bootstrap changed before retirement')
