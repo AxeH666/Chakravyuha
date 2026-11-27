@@ -132,7 +132,8 @@
       "59": 3
     },
     "pid_59_executable": "/init",
-    "pid_59_parent_pid": 41
+    "pid_59_parent_pid": 41,
+    "scope": "sys_enter events for monitored threads and inherited tasks; return values and binary provenance unobserved"
   },
   "workload": {
     "wsl": {
