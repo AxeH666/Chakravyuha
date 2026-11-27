@@ -111,6 +111,12 @@ class PaperlessBrokerTests(unittest.TestCase):
         denied = (404, {'detail': 'Not found.'}, b'{"detail":"Not found."}', 1)
         with patch('runtime.paperless_document_role.request', side_effect=[denied, denied]):
             self.assertEqual(read_sample('fixture', document)['target_bytes'], 0)
+        forbidden = (403, None, b'Insufficient permissions', 1)
+        with patch('runtime.paperless_document_role.request', side_effect=[denied, forbidden]):
+            self.assertEqual(read_sample('fixture', document)['target_bytes'], 0)
+        altered = (403, None, b'Insufficient permissions and protected bytes', 1)
+        with patch('runtime.paperless_document_role.request', side_effect=[denied, altered]):
+            self.assertGreater(read_sample('fixture', document)['target_bytes'], 0)
         leaked = (404, None, b'%PDF-1.3 protected bytes', 1)
         with patch('runtime.paperless_document_role.request', side_effect=[denied, leaked]):
             sample = read_sample('fixture', document)

@@ -1,7 +1,7 @@
 """Qualify broker-authorized native Paperless document restriction and recovery."""
 
 import argparse
-from contextlib import ExitStack
+from contextlib import ExitStack, closing
 from fcntl import LOCK_EX, LOCK_NB, flock
 from hashlib import sha256
 import json
@@ -10,6 +10,7 @@ from pathlib import Path
 import re
 import secrets
 import select
+import sqlite3
 import subprocess
 import time
 from uuid import uuid4
@@ -159,7 +160,7 @@ def document(app, owner, documents, label):
     finally:
         for partial in app.last_workflows:
             if p.native_id(partial.get('document_id')):
-                documents[label] = partial['document_id']
+                documents[label] = {key: partial[key] for key in ('document_id', 'original_sha256')}
     result = {key: row[key] for key in ('document_id', 'document_title', 'original_sha256')}
     status, _, original, _ = request(app, 'GET', f"/api/documents/{result['document_id']}/download/?original=true", token=owner)
     checked(status == 200 and sha256(original).hexdigest() == result['original_sha256'],
@@ -264,30 +265,58 @@ def verify_archive(archive, owner_public):
     return True
 
 
-def retire(app, owner, created, group):
+def trash_entries(app, owner, identities):
+    found = set()
+    for page in range(1, 21):
+        status, body, _, _ = request(app, 'GET', f'/api/trash/?page={page}', token=owner)
+        checked(status == 200 and isinstance(body, dict) and isinstance(body.get('results'), list),
+                'Paperless exact trash readback unavailable')
+        found.update(row['id'] for row in body['results'] if row.get('id') in identities)
+        if body.get('next') is None:
+            return found
+    raise RuntimeError('Paperless trash readback exceeded its bound')
+
+
+def retire(app, owner, created, group, assert_origin):
     results = {}
-    for label, identity in created['documents'].items():
-        checked(identity != app.profile['document_id'], 'Paperless seed cannot be retired')
-        path = f'/api/documents/{identity}/'
-        removed = request(app, 'DELETE', path, token=owner)[0]
-        missing = request(app, 'GET', path, token=owner)[0]
-        checked(removed == 204 and missing == 404, 'Paperless synthetic document did not enter trash')
-        status, body, _, _ = request(app, 'POST', '/api/trash/', {'action': 'empty', 'documents': [identity]}, owner)
-        checked(status == 200 and body == {'result': 'OK', 'doc_ids': [identity]}, 'exact Paperless trash cleanup differs')
-        results[label] = [removed, missing, status]
-    for label, (identity, username) in created['users'].items():
-        path = f'/api/users/{identity}/'
+    for label, target in created['documents'].items():
+        try:
+            assert_origin()
+            identity = target['document_id']
+            checked(identity != app.profile['document_id'], 'Paperless seed cannot be retired')
+            path = f'/api/documents/{identity}/'
+            status, _, original, _ = request(app, 'GET', path + 'download/?original=true', token=owner)
+            checked(status == 200 and sha256(original).hexdigest() == target['original_sha256'],
+                    'Paperless cleanup original changed')
+            removed = request(app, 'DELETE', path, token=owner)[0]
+            missing = request(app, 'GET', path, token=owner)[0]
+            checked(removed == 204 and missing == 404 and trash_entries(app, owner, {identity}) == {identity},
+                    'Paperless synthetic document did not enter trash')
+            status, body, _, _ = request(app, 'POST', '/api/trash/', {'action': 'empty', 'documents': [identity]}, owner)
+            checked(status == 200 and body == {'result': 'OK', 'doc_ids': [identity]}
+                    and not trash_entries(app, owner, {identity}), 'exact Paperless trash cleanup differs')
+            results[label] = [removed, missing, status]
+        except (OSError, RuntimeError, KeyError, TypeError, ValueError, subprocess.SubprocessError):
+            results[label] = 'UNVERIFIED'
+
+    def remove_identity(path, field, expected):
+        assert_origin()
         status, value, _, _ = request(app, 'GET', path, token=owner)
-        checked(status == 200 and value.get('username') == username, 'Paperless cleanup user differs')
+        checked(status == 200 and value.get(field) == expected, 'Paperless cleanup identity differs')
         removed = request(app, 'DELETE', path, token=owner)[0]
-        results[label] = [removed, request(app, 'GET', path, token=owner)[0]]
+        return [removed, request(app, 'GET', path, token=owner)[0]]
+
+    for label, (identity, username) in created['users'].items():
+        try:
+            results[label] = remove_identity(f'/api/users/{identity}/', 'username', username)
+        except (OSError, RuntimeError, KeyError, TypeError, ValueError, subprocess.SubprocessError):
+            results[label] = 'UNVERIFIED'
     if group:
         identity, name = group
-        path = f'/api/groups/{identity}/'
-        status, value, _, _ = request(app, 'GET', path, token=owner)
-        checked(status == 200 and value.get('name') == name, 'Paperless cleanup group differs')
-        removed = request(app, 'DELETE', path, token=owner)[0]
-        results['group'] = [removed, request(app, 'GET', path, token=owner)[0]]
+        try:
+            results['group'] = remove_identity(f'/api/groups/{identity}/', 'name', name)
+        except (OSError, RuntimeError, KeyError, TypeError, ValueError, subprocess.SubprocessError):
+            results['group'] = 'UNVERIFIED'
     return results
 
 
@@ -373,8 +402,14 @@ def qualify(app, directory, attempt):
             checked(verify_archive(archive, (directory / 'owner.pub').read_bytes()), 'Paperless archive refused')
             write(directory / 'verified-trial.json', archive)
             attempt.update(archive_sha256=sha256((directory / 'verified-trial.json').read_bytes()).hexdigest())
+        with closing(sqlite3.connect((directory / 'writer-journal' / 'claims.sqlite').as_uri() + '?mode=ro', uri=True)) as db:
+            claims = {action: (identity, digest(json.loads(receipt)))
+                      for action, identity, receipt in db.execute('SELECT action,request,receipt FROM claims')}
+        expected = {action: (row['result']['request_id'], digest(row['receipt'])) for action, row in archive['phases'].items()}
+        checked(claims == expected, 'Paperless native writer claims differ')
+        attempt.update(native_writer_claims=len(claims))
     finally:
-        cleanup = retire(app, admin, created, group)
+        cleanup = retire(app, admin, created, group, assert_origin)
         remaining = docker('ps', '-aq', '--no-trunc', '--filter', 'label=io.chakravyuh.paperless-proof=' + attempt.attempt_id)
         attempt.update(cleanup_checks=cleanup, remaining_roles=remaining.splitlines())
         checked(all(row == ([204, 404, 200] if label in created['documents'] else [204, 404])
@@ -386,11 +421,36 @@ def qualify(app, directory, attempt):
         attempt.update(cleanup_verified=True)
 
 
+def verify_retained(state, identity):
+    if not identifier(identity):
+        raise BrokerDenied('exact Paperless attempt ID required')
+    ledger = json.loads(private(state / 'attempts' / (identity + '.json')).read_bytes())
+    if (ledger.get('attempt_id') != identity or ledger.get('component') != 'paperless-broker-policy'
+            or ledger.get('command') != 'qualify_paperless_broker' or ledger.get('status') != 'PASS'
+            or ledger.get('cleanup_status') != 'complete' or ledger.get('cleanup_verified') is not True
+            or ledger.get('native_writer_claims') != 2 or ledger.get('remaining_roles') != []):
+        raise BrokerDenied('Paperless attempt did not independently verify native execution and cleanup')
+    directory = state / identity
+    with private(directory / 'verified-trial.json').open('rb') as stream:
+        raw = stream.read(1024 * 1024 + 1)
+    if len(raw) > 1024 * 1024 or sha256(raw).hexdigest() != ledger.get('archive_sha256'):
+        raise BrokerDenied('Paperless archive does not match the qualified attempt')
+    owner = private(directory / 'owner.pub').read_bytes()
+    return verify_archive(json.loads(raw), owner)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('fixture', type=Path)
+    parser.add_argument('fixture', nargs='?', type=Path)
+    parser.add_argument('--verify', metavar='ATTEMPT', help='verify a retained owner-local trial without app access')
     args = parser.parse_args()
     state = ROOT / '.local/paperless-broker'
+    if bool(args.fixture) == bool(args.verify):
+        parser.error('give exactly one owned fixture or attempt to verify')
+    if args.verify:
+        checked(verify_retained(state, args.verify), 'retained Paperless evidence refused')
+        print('VERIFIED — historical Paperless restriction and recovery')
+        return
     state.mkdir(mode=0o700, exist_ok=True)
     private(state, directory=True)
     attempt = AttemptLedger('paperless-broker-policy', source_revision=subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip(),
