@@ -19,6 +19,11 @@ DOCKER = ('docker', '--host', 'unix:///var/run/docker.sock')
 QUALIFIER = ('tools/qualify_twenty_segmented_origin.py', '--response')
 FULL_DEMO = ('--treasury', '--world-isolation', '--worker-pressure', '--world-routing', '--recovery')
 MAX_RECIPE_BYTES = 262144
+MAX_ARCHIVE_BYTES = 8 * 1024 * 1024
+
+
+class OnboardingFailure(ValueError):
+    """Fixed diagnostic suitable for the measurement ledger."""
 
 
 def owned_directory():
@@ -49,7 +54,7 @@ def upstream_recipe(deployment, local_source=None):
             content = source.read(MAX_RECIPE_BYTES + 1)
     if (len(content) > MAX_RECIPE_BYTES
             or sha256(content).hexdigest() != deployment['configuration_sha256']['upstream/compose.yml']):
-        raise ValueError('Twenty Compose file does not match the qualified release')
+        raise OnboardingFailure('Twenty Compose file does not match the qualified release')
     return content
 
 
@@ -89,7 +94,7 @@ def prepare_images(python, deployment, env, full, run):
         else:
             missing.append(image)
     if any(image in local for image in missing):
-        raise ValueError('qualified local guard and evidence images must be provisioned before setup')
+        raise OnboardingFailure('qualified local guard and evidence images must be provisioned before setup')
     for image in missing:
         run((*DOCKER, 'pull', image), 'image pulls', timeout=900)
         pulled.append(image)
@@ -98,25 +103,71 @@ def prepare_images(python, deployment, env, full, run):
 
 def response_archive(period, commit, dirty, *, launched_ns=0):
     if period.get('status') != 'PASS' or not re.fullmatch('[a-f0-9]{32}', period.get('attempt', '')):
-        raise ValueError('native qualification did not return a passing attempt')
+        raise OnboardingFailure('native qualification did not return a passing attempt')
     root = ROOT / '.local/twenty-segmented'
     ledger = json.loads((root/'attempts'/(period['attempt']+'.json')).read_bytes())
     if (ledger.get('status') != 'PASS' or ledger.get('source_revision') != commit
             or ledger.get('source_dirty') is not dirty or ledger.get('guarded_verified') is not True
             or type(ledger.get('created_ns')) is not int or ledger['created_ns'] < launched_ns
             or ledger.get('cleanup_status') != 'complete' or ledger.get('native_writer_claims') != 1):
-        raise ValueError('native onboarding evidence does not match the qualified checkout or cleanup')
+        raise OnboardingFailure('native onboarding evidence does not match the qualified checkout or cleanup')
     fixture = ledger['fixture']
     matches = []
     for path in root.glob('*/deployment.json'):
         if json.loads(path.read_bytes()) == fixture and (path.parent/'response/credential-trial.json').is_file():
             matches.append(path.parent/'response')
     if len(matches) != 1:
-        raise ValueError('one matching private protection archive required')
+        raise OnboardingFailure('one matching private protection archive required')
     if not ledger['response_cleanup_remaining'] or any(
             value for group in ledger['response_cleanup_remaining'].values() for value in group.values()):
-        raise ValueError('response cleanup was incomplete')
+        raise OnboardingFailure('response cleanup was incomplete')
     return matches[0], ledger
+
+
+def read_archive_file(path):
+    with path.open('rb') as stream:
+        data = stream.read(MAX_ARCHIVE_BYTES + 1)
+    if len(data) > MAX_ARCHIVE_BYTES:
+        raise OnboardingFailure('protection verification input size exceeded')
+    return data
+
+
+def archive_snapshot(archive, ledger):
+    workspace = json.loads(read_archive_file(archive.parent/'guarded-bootstrap.json'))['workspace_id']
+    return {
+        'trial': read_archive_file(archive/'credential-trial.json').decode('utf-8'),
+        'trust': json.loads(read_archive_file(archive/'owner-trust.json')),
+        'origin': json.loads(read_archive_file(archive/'origin.json')),
+        'registration': json.loads(read_archive_file(archive/'registration.json')),
+        'owner': read_archive_file(archive.parent/'owner.pub').hex(),
+        'workspace': workspace,
+        'fixture': ledger['fixture'],
+        'pins': {key: ledger[key] for key in ('trial_sha256', 'runtime_origin_sha256', 'runtime_registration_sha256')},
+    }
+
+
+def verify_pinned_response(snapshot):
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+    from chakravyuh.evidence import digest
+    from tools.twenty_guarded_response import registered_revision
+    from tools.verify_twenty_response import verify
+
+    pins = snapshot['pins']
+    raw = snapshot['trial'].encode('utf-8')
+    if sha256(raw).hexdigest() != pins['trial_sha256']:
+        return False
+    trial, trust, origin = json.loads(raw), snapshot['trust'], snapshot['origin']
+    owner = snapshot['owner']
+    if trust['keys']['owner'] != owner:
+        return False
+    public = Ed25519PublicKey.from_public_bytes(bytes.fromhex(owner))
+    registered = registered_revision(snapshot['registration'], public, snapshot['fixture'], 2,
+                                     pins['runtime_registration_sha256'])
+    grant = trial['grant']['value']
+    return (grant['deployment'] == registered['system_id'] and grant['workspace'] == snapshot['workspace']
+            and origin['registration_sha256'] == pins['runtime_registration_sha256']
+            and grant['origin_sha256'] == pins['runtime_origin_sha256'] == digest(origin)
+            and verify(trial, trust))
 
 
 def main():
@@ -139,13 +190,26 @@ def main():
               'fresh_virtualenv': not (ROOT/'.venv').exists(), 'fresh_dependency_cache': args.fresh_dependencies,
               'full_demo': args.full_demo, 'status': 'FAIL', 'phases': {}}
 
-    def run(command, label, *, timeout=120):
+    def run(command, label, *, timeout=120, input_bytes=None, capture_attempt=False):
         with open(directory/'commands.log', 'ab', opener=lambda path, flags: os.open(path, flags, 0o600)) as log:
-            receipt = subprocess.run(command, cwd=ROOT, env=env, capture_output=True, timeout=timeout, check=False)
+            try:
+                receipt = subprocess.run(command, cwd=ROOT, env=env, capture_output=True, input=input_bytes,
+                                         timeout=timeout, check=False)
+            except subprocess.TimeoutExpired as error:
+                log.write(error.stdout or b'')
+                log.write(error.stderr or b'')
+                raise OnboardingFailure(label + ' timed out') from error
             log.write(receipt.stdout)
             log.write(receipt.stderr)
+        if capture_attempt and receipt.stdout.splitlines():
+            try:
+                attempt_id = json.loads(receipt.stdout.splitlines()[-1]).get('attempt', '')
+                if re.fullmatch('[a-f0-9]{32}', attempt_id):
+                    result['attempt'] = attempt_id
+            except (ValueError, AttributeError, TypeError):
+                pass
         if receipt.returncode:
-            raise RuntimeError(label + ' failed')
+            raise OnboardingFailure(label + ' failed')
         return receipt.stdout
 
     def phase(label, operation):
@@ -170,23 +234,32 @@ def main():
         features = FULL_DEMO if args.full_demo else ()
         launched_ns = time.time_ns()
         raw = phase('Owned deployment and response', lambda: run(
-            (python, *QUALIFIER, *features, '--upstream', str(compose_path)), 'Owned deployment and response', timeout=None))
+            (python, *QUALIFIER, *features, '--upstream', str(compose_path)), 'Owned deployment and response',
+            timeout=None, capture_attempt=True))
         attempt = json.loads(raw.splitlines()[-1])
-        result['attempt'] = attempt.get('attempt')
-        archive, ledger = response_archive(attempt, commit, dirty, launched_ns=launched_ns)
-        phase('Independent archive verification', lambda: run(
-            (python, 'tools/verify_twenty_response.py', '--trial', str(archive/'credential-trial.json'),
-             '--trust', str(archive/'owner-trust.json')), 'Independent archive verification'))
+
+        def verify_archive():
+            archive, ledger = response_archive(attempt, commit, dirty, launched_ns=launched_ns)
+            snapshot = archive_snapshot(archive, ledger)
+            program = '''import json, sys
+from tools.onboard_twenty import verify_pinned_response
+raise SystemExit(0 if verify_pinned_response(json.load(sys.stdin)) else 1)'''
+            run((python, '-c', program), 'Independent archive verification',
+                input_bytes=json.dumps(snapshot).encode('ascii'))
+            return ledger
+
+        ledger = phase('Independent archive verification', verify_archive)
         if args.full_demo and (ledger.get('world_route_coherence_verified') != 100
                                or ledger.get('guarded_pressure_verified_effects') != 8
                                or ledger.get('twenty_recovery_verified') is not True):
-            raise ValueError('combined demonstration evidence was incomplete')
+            raise OnboardingFailure('combined demonstration evidence was incomplete')
         result['verified_scope'] = 'native exact Twenty key revocation and sibling readback'
         result['native_startup_seconds'] = ledger['startup_seconds']
         result['native_enrollment_seconds'] = ledger['enrollment_and_observation_seconds']
         result['status'] = 'PASS'
     except (ValueError, KeyError, OSError, RuntimeError, subprocess.SubprocessError, IndexError) as error:
         result['error_type'] = type(error).__name__
+        result['failure'] = str(error) if isinstance(error, OnboardingFailure) else 'see private command log'
     finally:
         result['elapsed_seconds'] = round(time.monotonic() - start, 3)
         path = directory/'measurement.json'

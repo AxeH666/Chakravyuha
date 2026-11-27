@@ -7,7 +7,10 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from tools.onboard_twenty import main, response_archive, upstream_recipe
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+from chakravyuh.evidence import digest
+from tools.onboard_twenty import main, response_archive, upstream_recipe, verify_pinned_response
 
 
 class OnboardingEvidenceTests(unittest.TestCase):
@@ -28,6 +31,30 @@ class OnboardingEvidenceTests(unittest.TestCase):
             measurement = json.loads(report.read_bytes())
             self.assertEqual(measurement['status'], 'FAIL')
             self.assertEqual(measurement['last_phase'], 'Docker preflight')
+            self.assertEqual(measurement['failure'], 'Docker preflight failed')
+
+    def test_other_archive_pair_cannot_use_this_runs_pins(self):
+        def snapshot(deployment, workspace):
+            owner = Ed25519PrivateKey.generate().public_key().public_bytes_raw().hex()
+            registration = {'value': {'system_id': deployment}}
+            origin = {'registration_sha256': digest(registration)}
+            grant = {'deployment': deployment, 'workspace': workspace, 'origin_sha256': digest(origin)}
+            trial = json.dumps({'grant': {'value': grant}})
+            return {'trial': trial, 'trust': {'keys': {'owner': owner}}, 'origin': origin, 'owner': owner,
+                    'registration': registration, 'fixture': {'deployment_id': deployment}, 'workspace': workspace,
+                    'pins': {'trial_sha256': sha256(trial.encode()).hexdigest(), 'runtime_origin_sha256': digest(origin),
+                             'runtime_registration_sha256': digest(registration)}}
+
+        first = snapshot('1' * 32, '2' * 32)
+        second = snapshot('3' * 32, '4' * 32)
+        with (patch('tools.twenty_guarded_response.registered_revision', side_effect=lambda row, *_: row['value']),
+              patch('tools.verify_twenty_response.verify', return_value=True) as verifier):
+            self.assertTrue(verify_pinned_response(first))
+            self.assertTrue(verify_pinned_response(second))
+            replacement = first | {key: second[key] for key in ('trial', 'trust')}
+            self.assertFalse(verify_pinned_response(replacement))
+            self.assertEqual(verifier.call_count, 2)
+
 
     def test_local_recipe_requires_the_exact_release_digest(self):
         expected = b'qualified release manifest\n'
