@@ -1,6 +1,7 @@
 """Run one fixed native operation under the selected lab role."""
 
 import json
+from hashlib import sha256
 from pathlib import Path
 import sys
 import time
@@ -27,6 +28,8 @@ STATE = Path('/run/owned')
 BUSINESS_DOMAIN = b'CHAKRAVYUH-TWENTY-BUSINESS-CONTROL-v1\0'
 TREASURY_READBACK_DOMAIN = b'CHAKRAVYUH-TWENTY-TREASURY-READBACK-v1\0'
 PRESSURE_READBACK_DOMAIN = b'CHAKRAVYUH-TWENTY-PRESSURE-READBACK-v1\0'
+ROUTING_ADMISSION_DOMAIN = b'CHAKRAVYUH-TWENTY-ROUTING-ADMISSION-v1\0'
+ROUTING_ADMISSION_FIELDS = {'workspace', 'origin_sha256', 'nonce', 'session_sha256', 'record', 'recorded_ns'}
 BUSINESS_FIELDS = {'schema', 'grant_id', 'started_ns', 'finished_ns', 'workflows'}
 WORKFLOW_FIELDS = {'created_ns', 'read_ns', 'updated_ns', 'readback_ns'}
 NATIVE_DENIALS = {
@@ -303,6 +306,27 @@ def pressure_readback(profile, crm):
     }, signing_key('verifier'), PRESSURE_READBACK_DOMAIN)
 
 
+def routing_admission(profile, crm):
+    raw = sys.stdin.buffer.read(8193)
+    if len(raw) > 8192:
+        raise NativeRefusal('bounded Twenty routing credentials required')
+    inputs = decode(raw)
+    token, nonce = inputs['token'], inputs['nonce']
+    if (set(inputs) != {'token', 'nonce'} or not isinstance(token, str)
+            or not 32 <= len(token) <= 4096 or not token.isascii()
+            or not isinstance(nonce, str) or len(nonce) != 32 or bytes.fromhex(nonce).hex() != nonce):
+        raise NativeRefusal('invalid Twenty routing admission input')
+    company = profile['company']
+    workspace = TwentyOrigin(profile['origin_host'], token, crm.address).workspace()
+    if workspace != profile['workspace_id'] or not crm.company(profile, token)['exact']:
+        raise NativeRefusal('Twenty routing admission failed')
+    return sign({
+        'workspace': workspace, 'origin_sha256': digest(profile['origin_binding']), 'nonce': nonce,
+        'session_sha256': sha256(token.encode('ascii')).hexdigest(), 'record': company,
+        'recorded_ns': time.time_ns(),
+    }, signing_key('business'), ROUTING_ADMISSION_DOMAIN)
+
+
 def main():
     role = sys.argv[1]
     if role in {'dispatch', 'status', 'epoch'}:
@@ -312,7 +336,7 @@ def main():
     crm = PrivateCRM(profile)
     operations = {'provision': provision, 'preflight': preflight,
                   'business': business, 'verify': verify_effect, 'treasury-readback': treasury_readback,
-                  'pressure-readback': pressure_readback}
+                  'pressure-readback': pressure_readback, 'routing-admission': routing_admission}
     print(json.dumps(operations[role](profile, crm)))
 
 

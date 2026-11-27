@@ -1,6 +1,8 @@
 """Owner-operated response on the same workspace that completed guarded enrollment."""
 from contextlib import nullcontext
 import json
+import secrets
+from uuid import uuid4
 
 from chakravyuh.adapters import docker, registry
 from chakravyuh.evidence import digest
@@ -194,7 +196,7 @@ class GuardedResponse(ResponseLab):
 
 
 def exercise(directory, fixture, bootstrap, attempt, up, owner, predecessor, *, treasury=False, world_isolation=False,
-             worker_pressure=False):
+             worker_pressure=False, world_routing=False):
     from tools.qualify_twenty_segmented_origin import inspect_layout
 
     enrolled = registered_revision(predecessor, owner.public_key(), fixture, 1, attempt.value['registration_sha256'])
@@ -213,16 +215,22 @@ def exercise(directory, fixture, bootstrap, attempt, up, owner, predecessor, *, 
                                          workflow_queries=WORKFLOW_QUERIES)
         pressure = qualify_pressure(pressure_lab, accounts['owner'], enrolled)
     with sidecar as reference:
-        exercise_response(lab, enrollment, accounts, up, owner, enrolled, reference, world_isolation, pressure)
+        exercise_response(lab, enrollment, accounts, up, owner, enrolled, reference, world_isolation, pressure,
+                          world_routing)
 
 
-def exercise_response(lab, enrollment, accounts, up, owner, enrolled, reference, world_isolation, pressure):
+def exercise_response(lab, enrollment, accounts, up, owner, enrolled, reference, world_isolation, pressure, world_routing):
     from tools.qualify_twenty_segmented_origin import inspect_layout
 
     directory, fixture, bootstrap, attempt = lab.directory, lab.fixture, lab.bindings, lab.attempt
     setup = provision_material({'workspace_id': enrollment['workspace_id'],
         'integration_role': enrollment['roles']['integration'], 'run_id': fixture['deployment_id'],
         'fresh_sibling': True}, lab, accounts, trials=('normal',))
+    route_tokens = None
+    if world_routing:
+        member = lab.member({'email': f'route-{uuid4().hex}@example.test', 'password': secrets.token_urlsafe(24)},
+                            enrollment['workspace_id'], lab.login(accounts['owner'])['token'])
+        route_tokens = (member['session']['token'], setup['sessions']['business']['token'])
     if lab.native_bindings() != bootstrap:
         raise RuntimeError('qualified bootstrap changed before retirement')
     for role in ('provisioner', 'server'):
@@ -262,7 +270,7 @@ def exercise_response(lab, enrollment, accounts, up, owner, enrolled, reference,
             reference.qualify(runtime, trial, trust)
         if world_isolation:
             from tools.twenty_guarded_world import qualify_world
-            qualify_world(runtime, reference.manifest)
+            qualify_world(runtime, reference.manifest, route_tokens=route_tokens)
         if pressure is not None:
             from tools.twenty_guarded_pressure import verify_persisted_effects
             verify_persisted_effects(runtime, trial, pressure)

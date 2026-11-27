@@ -56,7 +56,7 @@ def running_sandbox(manifest, descriptor):
     return {'id': descriptor['container_id'], 'start': state['StartedAt'], 'pid': state['Pid']}
 
 
-def qualify_world(response, vault_manifest):
+def qualify_world(response, vault_manifest, *, route_tokens=None):
     treasury = private_json(response.state / 'treasury.json')
     origin = bound_origin(response, treasury, vault_manifest['instance'])
     vault = vault_endpoint(vault_manifest)
@@ -113,6 +113,11 @@ def qualify_world(response, vault_manifest):
         }, response.owner, DOMAIN)
         write(response.state / 'world-isolation.json', record)
         response.attempt.update(world_isolation_sha256=digest(record))
+        if route_tokens is not None:
+            from tools.twenty_guarded_routing import exercise_routes
+            exercise_routes(response, manifest, descriptor, route_tokens, record)
+            check(running_sandbox(manifest, descriptor) == sandbox and vault_endpoint(vault_manifest) == vault,
+                  'protected endpoints changed during routed world qualification')
     finally:
         trap_lab.stop(manifest, 'decoy', descriptor['id'])
         trap_lab.remove(manifest, 'decoy', descriptor['id'])
