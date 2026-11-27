@@ -66,7 +66,8 @@ def native_acl(token, binding):
 def denied_body(status, value, raw, target):
     # A status code and a body containing protected bytes cannot verify denial.
     known_json = (isinstance(value, dict) and set(value) == {'detail'}
-                  and value['detail'] in {'Not found.', 'You do not have permission to perform this action.'})
+                  and value['detail'] in ('Not found.', 'No Document matches the given query.',
+                                          'You do not have permission to perform this action.'))
     known_download = status == 403 and raw == b'Insufficient permissions'
     return (status in policy.DENIALS and (known_json or known_download)
             and target['document_title'].encode() not in raw)
