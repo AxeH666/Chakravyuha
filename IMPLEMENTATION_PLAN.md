@@ -4193,3 +4193,5 @@ The first independent review blocked commit `f9454fc` after reproducing a collis
 ### System overview and incident investigation
 
 The owner selected the system-first layout. The operator shell now groups incident grants by signed system identity, shows configured relationships, native component samples and seven-layer coverage, and links historical workload outcomes to the verified export. Incident investigation and the separate independent Vault remain available. The integrated Twenty, onboarding, Paperless and physical Android stages retain their own evidence gates.
+
+The first native viewer qualification at `32a779f` stopped in a prerequisite when a signed Docker observation's end preceded its start by 202,365,889 ns. The verifier refused it. Attempt `656e1f384ee9437fba7f6437e3e87542` retains all observations and 16 completed checks, retired grants and zero remaining owned containers or networks. No browser result came from that attempt. A separate synthetic browser regression exercises two system selections, unavailable evidence, an incident without a registration, mobile width and disconnect.

@@ -97,6 +97,7 @@ function showInventory() {
 function selectIncident(id) {
   if (id === incident) return;
   incident = id;
+  notice();
   resetIncidentState();
   showInventory();
   render();
@@ -138,6 +139,7 @@ async function refresh(automatic=false) {
     if(role==='viewer'&&location.hash.split('?')[0]==='#drona'){
       viewerActionsChanged=!view||JSON.stringify(actions)!==JSON.stringify(result.actions);
     }
+    if(!view)notice();
     previousRoutes=routes;view=next;actions=result.actions;
     $('#snapshot-label').textContent='Snapshot · '+timestamp(view.observed_at_ns);
     setConnected(true);
