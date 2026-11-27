@@ -3,8 +3,13 @@ import base64
 import json
 import subprocess
 import time
+import uuid
 
-from chakravyuh.evidence import canonical
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+from chakravyuh.adapters import docker, registry
+from chakravyuh.evidence import canonical, digest
+from tools.qualify_docker_observation import write
 from tools.qualify_twenty_principals import JSON_HEADERS, TwentyPrincipalLab, qualify
 from tools.twenty_origin_guard import ENGINE
 
@@ -69,10 +74,78 @@ class GuardedPrincipals(TwentyPrincipalLab):
         return status, body, raw, (time.monotonic_ns() - started) / 1e6
 
 
+def infrastructure(fixture, state, engine):
+    components = [{'id': role, 'kind': 'workload', 'native_id': row['id']}
+                  for role, row in state['services'].items()]
+    components.extend({'id': name, 'kind': 'network', 'native_id': native}
+                      for name, native in state['networks'].items())
+    edges = [(r, 'depends_on', d) for r in ('server', 'worker') for d in ('db', 'redis')]
+    edges += [('worker', 'depends_on', 'server'), ('provisioner', 'depends_on', 'server')]
+    volumes = {}
+    for role, item in state['services'].items():
+        info = engine.inspect('workload', item['id'])
+        binding = docker.binding('workload', info, fixture)
+        if digest(binding) != item['binding_sha256']:
+            raise RuntimeError('workload changed during inventory')
+        for net in state['addresses'][role]:
+            edges.append((role, 'attached_to', net))
+        for kind, name, _, _ in binding['mounts']:
+            if kind != 'volume':
+                raise RuntimeError('unexpected mount in the guarded deployment')
+            if name not in volumes:
+                volume = engine.inspect('storage', name)
+                docker.binding('storage', volume, fixture)
+                volumes[name] = volume['Labels']['com.docker.compose.volume']
+            edges.append((role, 'attached_to', volumes[name]))
+    if set(volumes.values()) != {'db-data', 'redis-data', 'server-local-data'} or len(volumes) != 3:
+        raise RuntimeError('owned application storage differs')
+    components.extend({'id': alias, 'kind': 'storage', 'native_id': native}
+                      for native, alias in volumes.items())
+    return components, [{'subject': subject, 'relation': relation, 'object': obj, 'provenance': 'configured'}
+                        for subject, relation, obj in edges]
+
+
 def enroll(directory, fixture, state, attempt, inspect):
     lab = GuardedPrincipals(directory, fixture, state, attempt, inspect)
     if inspect() != state:
         raise RuntimeError('private enrollment identity changed')
     started = time.monotonic()
-    qualify(lab)
-    attempt.update(principal_enrollment_seconds=time.monotonic() - started)
+    owner, signer = Ed25519PrivateKey.generate(), Ed25519PrivateKey.generate()
+    engine = docker.Engine()
+    components, relationships = infrastructure(fixture, state, engine)
+    scope = {k: fixture[k] for k in ('owner', 'deployment_id', 'project')}
+    control = registry.Registry(directory / 'registry.sqlite', owner.public_key())
+    system = fixture['deployment_id']
+    registration = docker.enroll(control, engine=engine, owner_key=owner, system_id=system,
+                                 adapter_id=uuid.uuid4().hex, revision=1, scope=scope,
+                                 components=components, relationships=relationships)
+    try:
+        write(directory / 'owner.pub', owner.public_key().public_bytes_raw())
+        write(directory / 'observer.pub', signer.public_key().public_bytes_raw())
+        log = docker.ObservationLog(directory / 'observations.sqlite', signer)
+        observer = docker.DockerObserver(control.current(system), owner.public_key(), engine, log)
+        observations = []
+        for phase in ('before', 'after'):
+            for item in components:
+                envelope = observer.observe(item['id'])
+                value = docker.verify_observation(envelope, signer.public_key(), registration)
+                expected_state = 'running' if item['kind'] == 'workload' else 'present'
+                if value['identity'] != 'matched' or value['state'] != expected_state:
+                    raise RuntimeError('registered infrastructure changed or is unavailable')
+                observations.append(envelope)
+            if phase == 'before':
+                attempt.update(registered_components=len(components), relationships=len(relationships),
+                               registration_sha256=digest(registration))
+                begin_principals = time.monotonic()
+                qualify(lab)
+                attempt.update(principal_enrollment_seconds=time.monotonic() - begin_principals)
+        write(directory / 'infrastructure.json', {'registration': registration, 'observations': observations})
+        attempt.update(signed_observations=len(observations), enrollment_and_observation_seconds=time.monotonic()-started)
+    finally:
+        control.retire(system, 1)
+        try:
+            control.current(system)
+        except registry.RegistrationDenied:
+            attempt.update(registration_retired=True)
+        else:
+            raise RuntimeError('system registration still active')
