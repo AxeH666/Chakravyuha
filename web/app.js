@@ -34,7 +34,8 @@ let refreshEpoch = 0, radarSelection = null, radarLastHead = null, radarChanged 
 let token = '', role = 'viewer', incident = '', view = null, actions = [], busy = false;
 let systems = {}, grantedIncidents = [];
 const expandedComponents = new Set();
-let previousRoutes = null, rotationCount = 0, animateRotation = false, approvalRequest = null, resetAttempted = false;
+let previousRoutes = null, rotationCount = 0, animateRotation = false, approvalRequest = null;
+const attemptedResets = new Set();
 function el(tag, cls='', text=null) { const n=document.createElement(tag);if(cls)n.className=cls;if(text!==null)n.textContent=String(text);return n; }
 function pill(text,state='unknown') { return el('span',`pill ${safeState(state)}`,text); }
 function safeState(s) { return ['observed','allowed','verified','blocked','denied','stale','unknown','pending','awaiting_approval','approved','executing','synthetic'].includes(s)?s:'unknown'; }
@@ -68,7 +69,7 @@ function setConnected(connected) {
 function resetIncidentState() {
   expandedComponents.clear();
   approvalRequest=null;$('#approval-json').value='';$('#approval-dialog').close();
-  rotationCount=0;animateRotation=false;view=null;actions=[];radarSelection=null;radarLastHead=null;previousRoutes=null;resetAttempted=false;
+  rotationCount=0;animateRotation=false;view=null;actions=[];radarSelection=null;radarLastHead=null;previousRoutes=null;
   $('#snapshot-label').textContent='No current evidence for the selected incident';
 }
 function options(select, entries, placeholder) {
@@ -105,7 +106,7 @@ function selectIncident(id) {
 }
 
 function clearSession(message) {
-  resetIncidentState();refreshEpoch++;radarSelection=null;radarLastHead=null;busy=false;token='';view=null;actions=[];incident='';previousRoutes=null;approvalRequest=null;
+  attemptedResets.clear();resetIncidentState();refreshEpoch++;radarSelection=null;radarLastHead=null;busy=false;token='';view=null;actions=[];incident='';previousRoutes=null;approvalRequest=null;
   $('#access-token').value='';$('#approval-json').value='';$('#approval-dialog').close();
   systems={};grantedIncidents=[];showInventory();$('#snapshot-label').textContent='No evidence loaded';
   setConnected(false);notice(message);render();
@@ -283,7 +284,7 @@ function openApproval(action) { approvalRequest=action.request_id;const i=action
 async function download(format) {const selectedIncident=incident;try{const report=await request('/api/incidents/'+selectedIncident+'/'+(format==='json'?'report':'report.html'),'GET',null,true);const blob=new Blob([report],{type:format==='json'?'application/json':'text/html'});const url=URL.createObjectURL(blob);const a=el('a');a.href=url;a.download=`chakravyuh-${selectedIncident}.${format}`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);notice('Downloaded a historical snapshot. Verify with separately pinned source keys and tails.');}catch(error){notice('Export unavailable; no verified bundle was downloaded.');}}
 async function runScenario(scenario){if(busy||role!=='operator')return;busy=true;render();try{const result=await request(root()+'run','POST',{operation_id:crypto.randomUUID().replaceAll('-',''),scenario});notice('Scenario run '+short(result.run_id)+' is '+result.state+'. Refresh for native results.');}catch(error){notice(error.message);}finally{busy=false;await refresh();}}
 async function downloadRun(id){try{const raw=await request(root()+'scenario-reports/'+id,'GET',null,true);const url=URL.createObjectURL(new Blob([raw],{type:'application/json'}));const a=el('a');a.href=url;a.download='scenario-'+id+'.json';a.click();URL.revokeObjectURL(url);}catch(error){notice(error.message);}}
-async function reset() {if(busy||resetAttempted||!view?.controls.reset_expected_instance)return;if(!confirm('Archive this incident and replace only its registered disposable instance? Existing credentials and route bindings are not revived.'))return;resetAttempted=true;busy=true;render();try{const result=await request(root()+'reset','POST',{operation_id:crypto.randomUUID().replaceAll('-',''),expected_instance:view.controls.reset_expected_instance});notice('Reset returned '+result.state+'. Inspect native state before attempting another reset.');}catch(error){notice('Reset result unknown. The request may still finish; owner reconciliation is required before any retry.');}finally{busy=false;await refresh();}}
+async function reset() {if(busy||attemptedResets.has(incident)||!view?.controls.reset_expected_instance)return;if(!confirm('Archive this incident and replace only its registered disposable instance? Existing credentials and route bindings are not revived.'))return;attemptedResets.add(incident);busy=true;render();try{const result=await request(root()+'reset','POST',{operation_id:crypto.randomUUID().replaceAll('-',''),expected_instance:view.controls.reset_expected_instance});notice('Reset returned '+result.state+'. Inspect native state before attempting another reset.');}catch(error){notice('Reset result unknown. The request may still finish; owner reconciliation is required before any retry.');}finally{busy=false;await refresh();}}
 function findEvidence(id){
   const direct=view?.timeline.find(e=>e.evidence_id===id);if(direct)return direct;
   return view?.supporting_evidence?.[id]||null;
@@ -479,7 +480,7 @@ function render(){
     p.append(select);const launch=button('Run selected scenario',()=>runScenario(select.value));
     launch.disabled=busy||role!=='operator'||runner.state!=='ready'||!select.options.length;p.append(launch);
     p.append(note('Runs fresh isolated fixtures. Shared probe artifacts are counted once. A completed run does not mean product acceptance passed. Refresh to inspect progress.'));
-    for(const run of runner.runs||[]){const row=panel('Run '+short(run.run_id),run.selection);row.append(pill(run.state,'unknown'),el('p','','Active probe: '+(run.active_probe||'none')),el('pre','',JSON.stringify(run.completed_probes,null,2)));if(run.state!=='running')row.append(button('Download run manifest',()=>downloadRun(run.run_id)));p.append(row);}main.append(p);const controls=panel('Disposable environment');controls.append(el('p','','Reset preserves an incident snapshot, then replaces only its registered disposable instance. Existing credentials and route bindings are not restored.'));if(role==='operator'){const b=button('Archive & reset registered instance',reset,'danger');b.disabled=busy||resetAttempted||!view.controls.reset_expected_instance;controls.append(b);}else controls.append(el('small','','Operator access required for reset.'));main.append(controls);
+    for(const run of runner.runs||[]){const row=panel('Run '+short(run.run_id),run.selection);row.append(pill(run.state,'unknown'),el('p','','Active probe: '+(run.active_probe||'none')),el('pre','',JSON.stringify(run.completed_probes,null,2)));if(run.state!=='running')row.append(button('Download run manifest',()=>downloadRun(run.run_id)));p.append(row);}main.append(p);const controls=panel('Disposable environment');controls.append(el('p','','Reset preserves an incident snapshot, then replaces only its registered disposable instance. Existing credentials and route bindings are not restored.'));if(role==='operator'){const b=button('Archive & reset registered instance',reset,'danger');b.disabled=busy||attemptedResets.has(incident)||!view.controls.reset_expected_instance;controls.append(b);if(attemptedResets.has(incident))controls.append(note('Owner reconciliation required before another reset. Review the native instance and archived incident.'));}else controls.append(el('small','','Operator access required for reset.'));main.append(controls);
   }else if(active==='vault'){
     const p=panel('Independent Cryptographic Vault');p.append(pill(view.vault.status,view.vault.status==='OBSERVED'?'observed':'unknown'),el('p','',view.vault.boundary),note(view.vault.note),dataList({'Standalone Vault stream':view.coverage.vault,'Network stream':view.coverage.network,'Independent custody':'NOT TESTED','Standard Linux':'NOT TESTED','Master keys':'Never exposed in this interface'}));main.append(p);const actionsPanel=panel('Recorded access-fence observations');actionsPanel.append(actionList());main.append(actionsPanel);
   }else{
