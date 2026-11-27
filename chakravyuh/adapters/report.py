@@ -433,8 +433,16 @@ class AdapterView:
             'system_id': config['system_id'],
             'revision': config['revision'],
             'registration_sha256': digest(current),
+            'project': config['scope']['project'],
             'relationships': copy.deepcopy(config['relationships']),
         }
+        # This snapshot passed the export verifier, including its independent effect proofs.
+        journal = snapshot['value']['artifacts']['adapter_broker']['entries']
+        view['adapter']['verified_outcomes'] = [
+            {'request_id': entry['value']['request_id'], 'recorded_ns': entry['value']['recorded_ns'],
+             'outcome': entry['value']['detail']['outcome'], 'evidence_id': digest(entry)}
+            for entry in journal if entry['value']['state'] == 'verified'
+        ]
         if rows:
             layer=next(layer for layer in view['layers'] if layer['number']==7)
             layer.update(state='observed',records=len(rows),sources=['adapter_native'],

@@ -107,6 +107,7 @@ class AdapterReportTests(unittest.TestCase):
         registration = r.AdapterView(self.report)()['adapter']['registration']
         self.assertEqual(registration, {
             'system_id': self.report.system_id,
+            'project': self.envelope['value']['scope']['project'],
             'revision': self.envelope['value']['revision'],
             'registration_sha256': digest(self.envelope),
             'relationships': self.envelope['value']['relationships'],
