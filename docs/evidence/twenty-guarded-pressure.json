@@ -1,0 +1,50 @@
+{
+  "schema": "twenty-guarded-pressure-summary-v1",
+  "attempt": "7401d8186251486eab367a4f58f55a34",
+  "tested_source": "05a70f89541e166fa6ccc7407631ac5af5273c24",
+  "clean_worktree_at_start": true,
+  "result": "SCOPED_PASS",
+  "focused_tests_passed": 28,
+  "native_worker_cpu": {
+    "cpu_max": "25000 100000",
+    "nano_cpus": 250000000
+  },
+  "burst_slots": 6,
+  "burst_observed_statuses": {
+    "ENQUEUED": 6
+  },
+  "all_terminal_statuses": [
+    "COMPLETED",
+    "COMPLETED",
+    "COMPLETED",
+    "COMPLETED",
+    "COMPLETED",
+    "COMPLETED",
+    "COMPLETED",
+    "COMPLETED"
+  ],
+  "verified_post_checkpoint_company_effects": 8,
+  "worker_binding_same_before_and_after": true,
+  "guarded_credential_response_and_treasury_archive_verified": true,
+  "signed_pressure_envelope_sha256": "3f605eb9de8a6974d5a698cbc5020055064e6927ea5700713b6a8a8be471c474",
+  "cleaned": {
+    "twenty": true,
+    "response": true,
+    "vault": true,
+    "world": true
+  },
+  "retained_failed_attempt": {
+    "attempt": "24f382092a6047d382885abc48e2e13b",
+    "source": "4618d2b265d20b3eb68d7f666842d49e2a56bb49",
+    "status": "FAIL",
+    "phase": "standard bootstrap GraphQL refusal",
+    "writer_claims": 0,
+    "owned_cleanup_complete": true
+  },
+  "remaining": [
+    "dynamic recovery from quota changes in this combined profile",
+    "multi-worker fairness",
+    "sustained load",
+    "full acceptance"
+  ]
+}
