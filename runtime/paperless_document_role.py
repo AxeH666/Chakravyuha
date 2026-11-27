@@ -1,6 +1,7 @@
 """Isolated Paperless writer and independent readback roles for the owned demo."""
 
 from hashlib import sha256
+from http.client import HTTPConnection
 import json
 from pathlib import Path
 import re
@@ -22,10 +23,28 @@ ORIGIN = 'http://127.0.0.1:8000'
 MESSAGE_LIMIT = 65536
 
 
-def request(token, method, path, payload=None):
-    headers = {'Content-Type': 'application/json', 'Accept': 'application/json; version=10',
-               'Authorization': 'Token ' + token}
-    return application_request(ORIGIN, method, path, payload, headers, timeout=2)
+def headers(token):
+    return {'Content-Type': 'application/json', 'Accept': 'application/json; version=10',
+            'Authorization': 'Token ' + token}
+
+
+def request(token, method, path):
+    return application_request(ORIGIN, method, path, headers=headers(token), timeout=2)
+
+
+def patch_acl(token, target, permissions, authorize):
+    connection = HTTPConnection('127.0.0.1', 8000, timeout=2)
+    try:
+        body = canonical({'set_permissions': {'view': {'users': permissions}}})
+        connection.connect()
+        dispatched_ns = authorize()
+        connection.request('PATCH', path_for(target), body, headers(token))
+        response = connection.getresponse()
+        if len(response.read(1024 * 1024 + 1)) > 1024 * 1024:
+            raise BrokerDenied('Paperless patch response exceeded bound')
+        return response.status, dispatched_ns
+    finally:
+        connection.close()
 
 
 def path_for(document):
@@ -135,14 +154,17 @@ class Role:
             if not prior or not prior[0]:
                 raise BrokerDenied('Paperless writer has no completed matching restriction')
         self.db.execute('INSERT INTO claims VALUES (?,?,NULL)', (action, request_id))
-        dispatch = time.time_ns()
-        policy.verify_ticket(envelope, self.keys, self.binding, dispatch)
-        self.clock.check(grant['writer_epoch'], ticket['expires_ns'])
-        self.check_namespace()
+
+        def authorize_send():
+            self.check_namespace()
+            dispatch = time.time_ns()
+            policy.verify_ticket(envelope, self.keys, self.binding, dispatch)
+            self.clock.check(grant['writer_epoch'], ticket['expires_ns'])
+            return dispatch
+
         # Paperless updates the supplied view-users field. The complete ACL is
         # checked on both sides of the write, including other permission kinds.
-        status, _, _, _ = request(token, 'PATCH', path_for(self.binding['target']),
-                                  {'set_permissions': {'view': {'users': after['view']['users']}}})
+        status, dispatch = patch_acl(token, self.binding['target'], after['view']['users'], authorize_send)
         self.check_namespace()
         if status != 200 or native_acl(token, self.binding) != after:
             raise BrokerDenied('Paperless writer could not confirm the exact permission mutation')

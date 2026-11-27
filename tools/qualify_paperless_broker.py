@@ -7,6 +7,7 @@ from hashlib import sha256
 import json
 import os
 from pathlib import Path
+import re
 import secrets
 import select
 import subprocess
@@ -123,7 +124,7 @@ class WriterTransport:
         return self.client.call('status', request_id)
 
 
-def add_user(app, owner, users, label, permissions):
+def add_user(app, owner, users, label, permissions, attempt):
     username, password = 'chakra-' + label + '-' + uuid4().hex[:12], secrets.token_urlsafe(24)
     status, value, _, _ = request(app, 'POST', '/api/users/', {
         'username': username, 'password': password, 'is_active': True, 'is_staff': False,
@@ -134,7 +135,19 @@ def add_user(app, owner, users, label, permissions):
     users[label] = (value['id'], username)
     checked(scoped_user_flags(value) and set(value['user_permissions']) == set(permissions),
             'Paperless role exceeds its expected native permissions')
-    status, login, _, _ = token_login(app, username, password)
+    deadline = time.monotonic() + 125
+    while True:
+        status, login, _, _ = token_login(app, username, password)
+        rows = list(attempt.value.get('login_statuses', []))
+        attempt.update(login_statuses=rows + [{'role': label, 'http': status}])
+        if status != 429:
+            break
+        detail = (login or {}).get('detail', '')
+        retry = re.fullmatch(r'Request was throttled\. Expected available in (\d+) seconds?\.', detail)
+        wait = int(retry[1]) + 1 if retry else 61
+        if wait > deadline - time.monotonic():
+            break
+        time.sleep(wait)
     checked(status == 200 and isinstance(login, dict) and isinstance(login.get('token'), str),
             'Paperless role could not log in')
     return value['id'], login['token']
@@ -254,7 +267,11 @@ def retire(app, owner, created, group):
         checked(identity != app.profile['document_id'], 'Paperless seed cannot be retired')
         path = f'/api/documents/{identity}/'
         removed = request(app, 'DELETE', path, token=owner)[0]
-        results[label] = [removed, request(app, 'GET', path, token=owner)[0]]
+        missing = request(app, 'GET', path, token=owner)[0]
+        checked(removed == 204 and missing == 404, 'Paperless synthetic document did not enter trash')
+        status, body, _, _ = request(app, 'POST', '/api/trash/', {'action': 'empty', 'documents': [identity]}, owner)
+        checked(status == 200 and body == {'result': 'OK', 'doc_ids': [identity]}, 'exact Paperless trash cleanup differs')
+        results[label] = [removed, missing, status]
     for label, (identity, username) in created['users'].items():
         path = f'/api/users/{identity}/'
         status, value, _, _ = request(app, 'GET', path, token=owner)
@@ -281,19 +298,22 @@ def qualify(app, directory, attempt):
         checked(app.refresh() == before and docker('exec', web, 'readlink', '/proc/self/ns/net') == namespace,
                 'Paperless origin changed during qualification')
 
-    app.renew()
     admin = app.profile['token']
     seed_path = app.read_path + 'download/?original=true'
     seed_status, _, raw, _ = request(app, 'GET', seed_path, token=admin)
+    if seed_status == 401:
+        app.renew()
+        admin = app.profile['token']
+        seed_status, _, raw, _ = request(app, 'GET', seed_path, token=admin)
     checked(seed_status == 200 and sha256(raw).hexdigest() == app.profile['original_sha256'], 'Paperless seed differs')
     created = {'documents': {}, 'users': {}}
     group = None
     try:
         target = document(app, admin, created['documents'], 'target')
         sibling = document(app, admin, created['documents'], 'sibling')
-        subject_id, subject = add_user(app, admin, created['users'], 'subject', ['view_document'])
-        control_id, control = add_user(app, admin, created['users'], 'control', ['view_document'])
-        writer_id, writer = add_user(app, admin, created['users'], 'writer', ['view_document', 'change_document'])
+        subject_id, subject = add_user(app, admin, created['users'], 'subject', ['view_document'], attempt)
+        control_id, control = add_user(app, admin, created['users'], 'control', ['view_document'], attempt)
+        writer_id, writer = add_user(app, admin, created['users'], 'writer', ['view_document', 'change_document'], attempt)
         checked(len({subject, control, writer, admin}) == 4, 'distinct Paperless native roles required')
         group_name = 'chakra-acl-' + uuid4().hex[:12]
         status, value, _, _ = request(app, 'POST', '/api/groups/', {'name': group_name, 'permissions': []}, admin)
@@ -311,6 +331,8 @@ def qualify(app, directory, attempt):
                 'Paperless sibling grants could not be established')
         writer_denials = {label: request(app, 'GET', path, token=writer)[0]
                           for label, path in {'admin': '/api/users/', 'seed': app.read_path, 'sibling': sibling_path}.items()}
+        writer_denials['sibling_patch'] = request(app, 'PATCH', sibling_path, {'set_permissions': {}}, writer)[0]
+        writer_denials['control_patch'] = request(app, 'PATCH', target_path, {'set_permissions': {}}, control)[0]
         checked(all(code in p.DENIALS for code in writer_denials.values()), 'Paperless writer authority escaped the target')
         attempt.update(writer_boundary=writer_denials, setup_resources=created, group=group)
         binding = {'scope': app.scope, 'service_bindings': before, 'network_namespace': namespace, 'target': target,
@@ -351,7 +373,8 @@ def qualify(app, directory, attempt):
         cleanup = retire(app, admin, created, group)
         remaining = docker('ps', '-aq', '--no-trunc', '--filter', 'label=io.chakravyuh.paperless-proof=' + attempt.attempt_id)
         attempt.update(cleanup_checks=cleanup, remaining_roles=remaining.splitlines())
-        checked(all(row == [204, 404] for row in cleanup.values()) and not remaining, 'owned Paperless cleanup incomplete')
+        checked(all(row == ([204, 404, 200] if label in created['documents'] else [204, 404])
+                    for label, row in cleanup.items()) and not remaining, 'owned Paperless cleanup incomplete')
         assert_origin()
         seed_status, _, raw, _ = request(app, 'GET', seed_path, token=admin)
         checked(seed_status == 200 and sha256(raw).hexdigest() == app.profile['original_sha256']

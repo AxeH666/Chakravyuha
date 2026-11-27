@@ -243,6 +243,19 @@ class DocumentBroker(Broker):
         self.clock.check(grant['broker_epoch'], grant['expires_ns'])
         return grant, envelope, preflight
 
+    def _record_if(self, request, previous, state, result):
+        self.db.execute('BEGIN IMMEDIATE')
+        try:
+            changed = self.db.execute('UPDATE requests SET state=?,result=? WHERE id=? AND state=?',
+                                      (state, canonical(result).decode(), request, previous)).rowcount
+            if changed:
+                self._event(request, state, result)
+            self.db.execute('COMMIT')
+        except Exception:
+            self.db.execute('ROLLBACK')
+            raise
+        return self.get(request)
+
     def execute(self, request_id):
         with self.lock:
             row = self.db.execute('SELECT * FROM requests WHERE id=?', (request_id,)).fetchone()
@@ -256,8 +269,7 @@ class DocumentBroker(Broker):
                 expiry = min(grant['expires_ns'], allowed['expires_ns'], self.now_ns() + 30 * NANOSECOND)
                 self.clock.check(grant['broker_epoch'], expiry)
             except (BrokerDenied, KeyError, OSError, TypeError, ValueError):
-                self._transition(request_id, 'stale', {'dispatched': False})
-                return self.get(request_id)
+                return self._record_if(request_id, 'approved', 'stale', {'dispatched': False})
             ticket = sign({'policy': POLICY_ID, 'request_id': request_id, 'intent': intent, 'grant': envelope,
                            'preflight': preflight, 'approval': approval, 'expires_ns': expiry}, self.key, DISPATCH)
             self.db.execute('BEGIN IMMEDIATE')
@@ -280,16 +292,14 @@ class DocumentBroker(Broker):
                 return self.get(request_id)
             try:
                 self.clock.check(grant['broker_epoch'], expiry)
-            except BrokerDenied:
-                self._transition(request_id, 'stale', {'dispatched': False})
-                return self.get(request_id)
+            except (BrokerDenied, OSError):
+                return self._record_if(request_id, 'executing', 'stale', {'dispatched': False})
             try:
                 receipt = self.transport.dispatch(ticket)
                 verify_receipt(receipt, ticket, self.keys, self.binding)
-            except (BrokerDenied, KeyError, OSError, TypeError, ValueError):
+            except (BrokerDenied, KeyError, OSError, RuntimeError, TypeError, ValueError):
                 return self.get(request_id)
-            self._transition(request_id, 'executed', {'receipt_id': digest(receipt)})
-            return self.get(request_id)
+            return self._record_if(request_id, 'executing', 'executed', {'receipt_id': digest(receipt)})
 
     def reconcile(self, request_id, proof):
         with self.lock:
@@ -304,8 +314,7 @@ class DocumentBroker(Broker):
                 if receipt['request_id'] != request_id:
                     raise BrokerDenied('Paperless claimed request differs')
                 verify_proof(proof, receipt_envelope, receipt, self.keys['verifier'], self.binding, self.now_ns())
-            except (BrokerDenied, KeyError, OSError, TypeError, ValueError):
+            except (BrokerDenied, KeyError, OSError, RuntimeError, TypeError, ValueError):
                 return result
             effect = {'action': receipt['action'], 'receipt_id': digest(receipt_envelope), 'proof_id': digest(proof)}
-            self._transition(request_id, 'verified', effect)
-            return self.get(request_id)
+            return self._record_if(request_id, result['state'], 'verified', effect)
