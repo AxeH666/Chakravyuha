@@ -32,6 +32,9 @@ CREATE_UPLOAD = ('mutation Upload($name:String!,$size:Float!,$field:String!){'
 FINISH_UPLOAD = ('mutation UploadFinished($id:String!){completeFileUpload(fileId:$id)'
                  '{id size url}}')
 ATTACHMENT_FIELDS = 'id name targetCompanyId file{fileId label url}'
+ATTACHMENT_QUERY = 'query Attachment($id:UUID!){attachment(filter:{id:{eq:$id}}){' + ATTACHMENT_FIELDS + '}}'
+CREATE_ATTACHMENT = ('mutation Add($input:AttachmentCreateInput!){createAttachment(data:$input){'
+                     + ATTACHMENT_FIELDS + '}}')
 EXPORT = ('subscription Export($input:CreateRecordExportInput!){'
           'exportRecords(input:$input){id progress errorMessage downloadPath filename}}')
 FILE_LIMIT = 65536
@@ -110,6 +113,7 @@ def transfer_read(lab, operation, path, content, *, session=None, denied=()):
         row['exact_bytes'] = len(raw)
     lab.step(**row)
     checked(good, f'{operation} native transfer result differs')
+    return row
 
 
 def core_operation(lab, operation, query, variables, session):
@@ -123,9 +127,7 @@ def core_operation(lab, operation, query, variables, session):
 
 
 def attachment_link(lab, attachment, session):
-    row = core_operation(lab, 'attachment',
-        'query Attachment($id:UUID!){attachment(filter:{id:{eq:$id}}){' + ATTACHMENT_FIELDS + '}}',
-        {'id': attachment['id']}, session)
+    row = core_operation(lab, 'attachment', ATTACHMENT_QUERY, {'id': attachment['id']}, session)
     checked(row['id'] == attachment['id'] and row['name'] == attachment['name']
             and row['targetCompanyId'] == attachment['targetCompanyId'], 'attachment identity differs')
     item, = row['file']
@@ -134,7 +136,7 @@ def attachment_link(lab, attachment, session):
     return local_link(lab, item['url'], '/file/files-field/' + attachment['file_id'])
 
 
-def add_attachment(lab, member, company, field):
+def add_attachment(lab, member, company, field, *, upload=put_file):
     name = 'synthetic-attachment-' + uuid4().hex[:12] + '.txt'
     contents = ('Twenty owned attachment ' + uuid4().hex + '\n').encode()
     lab.attempt.update(expected_attachment_sha256=retain_body(lab, 'expected_attachment', contents))
@@ -142,13 +144,13 @@ def add_attachment(lab, member, company, field):
     target = lab.metadata('createFileUpload', CREATE_UPLOAD, params, member)
     file_id = identifier(target['fileId'])
     route = '/file-upload/' + file_id
-    upload = local_link(lab, target['uploadUrl'], route)
+    upload_path = local_link(lab, target['uploadUrl'], route)
     checked(target['contentType'] == 'application/octet-stream', 'stock upload content type differs')
-    status, body = put_file(lab, route, contents)
+    status, body = upload(lab, route, contents)
     refused = status == 403 and contents not in body
     lab.step(operation='upload_without_capability', http=status, check=refused)
     checked(refused, 'unclaimed upload authorization refusal unverified')
-    status, body = put_file(lab, upload, contents)
+    status, body = upload(lab, upload_path, contents)
     lab.step(operation='upload_with_capability', http=status, check=status == 204 and not body)
     checked(status == 204 and not body, 'authorized upload failed')
     result = lab.metadata('completeFileUpload', FINISH_UPLOAD, {'id': file_id}, member)
@@ -157,9 +159,7 @@ def add_attachment(lab, member, company, field):
     transfer_read(lab, 'completed_file_get', full, contents)
     fields = {'name': name, 'targetCompanyId': company,
               'file': [{'fileId': file_id, 'label': name}]}
-    row = core_operation(lab, 'createAttachment',
-        'mutation Add($input:AttachmentCreateInput!){createAttachment(data:$input){'
-        + ATTACHMENT_FIELDS + '}}', {'input': fields}, member)
+    row = core_operation(lab, 'createAttachment', CREATE_ATTACHMENT, {'input': fields}, member)
     checked(row['name'] == name and row['targetCompanyId'] == company,
             'created attachment relation differs')
     return {'id': identifier(row['id']), 'file_id': file_id, 'name': name,

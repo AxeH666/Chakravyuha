@@ -1,0 +1,49 @@
+{
+  "schema": "twenty-native-recovery-summary-v1",
+  "scope": "one synthetic Twenty Company and native attachment on a separate guarded destination",
+  "attempt": "06267290438e4d42a274fa6b1801fc9b",
+  "source_revision": "b42b3fdf4ff9b958086a755cc2219a73940ba614",
+  "source_tree_clean": true,
+  "result": "SCOPED_PASS",
+  "focused_tests_passed": 45,
+  "encrypted_snapshot": "73b1c4a2fac298e3cb7d502ff05611f7f01a5d08f71efbe0c9c1d7c2f2655a97",
+  "signed_recovery_sha256": "b9c4b78ffa81fbc4cada81f34a9b330139986f09eb3255477be1449008c9708d",
+  "paired_payload_bytes": {
+    "database.dump": 917016,
+    "storage.tar": 1515520
+  },
+  "restored_source_signing_rows_before_activation": 0,
+  "native_readback_http": {
+    "attachment": 200,
+    "attachment_bytes": 57,
+    "company": 200,
+    "old_capability": 403
+  },
+  "old_credential_http": {
+    "member_session": 401,
+    "revoked_key": 401,
+    "surviving_key": 401
+  },
+  "old_sources_still_unexpired_at_readback": true,
+  "isolated_native_file_sha256": "9fb9920fdc161eaced2a8da231bd59dc8cb82e0a515f613d83eea07b1d92f052",
+  "separate_prebound_readback": true,
+  "destination_registration_retired": true,
+  "all_owned_resource_groups_retired": true,
+  "routing_state_observations_verified": 100,
+  "retained_failed_attempt": {
+    "attempt": "c821aab750e145dc8b62f9bf8f62b2cd",
+    "source_revision": "ce6f197aa7d635b0f20462f83223cdfbba3ae0d7",
+    "status": "FAIL",
+    "observed_old_credentials": {
+      "revoked_key": 403,
+      "surviving_key": 200
+    },
+    "source_and_destination_cleaned": true
+  },
+  "remaining": [
+    "independently administered custody",
+    "off-host recovery",
+    "full mandatory restore cohort",
+    "broader confidentiality gates"
+  ]
+}
