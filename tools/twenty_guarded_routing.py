@@ -28,6 +28,16 @@ from tools.twenty_response_probe import ROUTING_ADMISSION_DOMAIN, ROUTING_ADMISS
 DOMAIN = b'CHAKRAVYUH-TWENTY-ROUTED-WORLD-v1\0'
 
 
+def public_world_links(value, prefix):
+    if isinstance(value, str) and value.startswith(prefix + '/'):
+        return '/workspace/' + value.removeprefix(prefix + '/')
+    if isinstance(value, list):
+        return [public_world_links(item, prefix) for item in value]
+    if isinstance(value, dict):
+        return {name: public_world_links(item, prefix) for name, item in value.items()}
+    return value
+
+
 class TwentySessions:
     """Owner-enrolled fixture sessions with live Twenty reads for admission."""
 
@@ -53,7 +63,11 @@ class TwentySessions:
             raise Denied('session is outside this fixture')
         nonce = uuid4().hex
         try:
+            if self.response.current_origin() != self.response.origin:
+                raise routes.RouterFailure('Twenty origin changed before session transfer')
             receipt = self.response.native_call('business', 'routing-admission', request={'token': token, 'nonce': nonce})
+            if self.response.current_origin() != self.response.origin:
+                raise routes.RouterFailure('Twenty origin changed before route admission')
             value = check_signature(receipt, self.response.response_keys['business'].public_key(),
                                     ROUTING_ADMISSION_DOMAIN, ROUTING_ADMISSION_FIELDS)
         except (RuntimeError, OSError, ValueError, KeyError) as error:
@@ -90,7 +104,8 @@ class TwentyRouteService(RoutingService):
     def decoy_branch(self, route, method, suffix, correlation, body=None):
         status, payload = super().decoy_branch(route, method, suffix, correlation, body)
         # Internal world binding and seed are confined to the observer archive.
-        return status, {key: value for key, value in payload.items() if key != 'binding'}
+        public = {key: value for key, value in payload.items() if key != 'binding'}
+        return status, public_world_links(public, '/worlds/' + route['world_version'])
 
 
 def make_tls(directory):
@@ -167,10 +182,23 @@ def exercise_routes(response, manifest, descriptor, tokens, world_isolation):
         real('ordinary-before')
         transition = service.rotate(family, 'decoy')
         service.health.refresh()
-        for path in ('company', 'people/0', 'company'):
+        def synthetic(path):
             status, value = run('linked-synthetic', eligible, 'GET', path)
-            check(status == 200 and value['branch'] == routes.DECOY and value['data'] == expected[start+'/'+path]['data']
-                  and value['links'] == expected[start+'/'+path]['links'], 'routed synthetic relation differs')
+            record = public_world_links(expected[start + '/' + path], start)
+            check(status == 200 and value['branch'] == routes.DECOY and value['data'] == record['data']
+                  and value['links'] == record['links'], 'routed synthetic relation differs')
+            return value
+
+        def follow(value, link):
+            path = '/workspace/' + link
+            check(path in value['links'], 'synthetic relation missing from the routed response')
+            return synthetic(path.removeprefix('/workspace/'))
+
+        company = synthetic('company')
+        people = follow(company, 'people')
+        person = follow(people, 'people/0')
+        follow(person, 'company')
+        ticket = public_world_links(expected[start + '/tickets/0'], start)
         response.attempt.update(world_route_coherence_planned=100)
         for revision in range(50):
             requested = 'closed' if revision % 2 == 0 else 'in_progress'
@@ -180,8 +208,8 @@ def exercise_routes(response, manifest, descriptor, tokens, world_isolation):
                   and value['status'] == requested, 'routed synthetic write differs')
             status, value = run('coherence-reconnect', eligible, 'GET', 'tickets/0')
             check(status == 200 and value['branch'] == routes.DECOY
-                  and value['data'] == expected[start+'/tickets/0']['data'] | {'status': requested, 'revision': revision + 1}
-                  and value['links'] == expected[start+'/tickets/0']['links'], 'reconnected synthetic state differs')
+                  and value['data'] == ticket['data'] | {'status': requested, 'revision': revision + 1}
+                  and value['links'] == ticket['links'], 'reconnected synthetic state differs')
         real('ordinary-during')
         status, value = run('unenrolled-refused', uuid4().hex, 'GET', 'company')
         check(status == 401 and 'record' not in value and 'data' not in value, 'unenrolled routing access returned data')
