@@ -32,7 +32,7 @@ const clauseStatus = {
 };
 let refreshEpoch = 0, radarSelection = null, radarLastHead = null, radarChanged = false, autoRefreshing = false;
 let token = '', role = 'viewer', incident = '', view = null, actions = [], busy = false;
-let systems = {}, grantedIncidents = [];
+let systems = {}, systemLabels = {}, grantedIncidents = [];
 const expandedComponents = new Set();
 let previousRoutes = null, rotationCount = 0, animateRotation = false, approvalRequest = null;
 const attemptedResets = new Set();
@@ -85,7 +85,7 @@ function showInventory() {
   const bound = new Set(Object.values(systems).flat());
   const unbound = grantedIncidents.filter(id => !bound.has(id));
   const systemIDs = Object.keys(systems);
-  const choices = systemIDs.map(id => [id, id]);
+  const choices = systemIDs.map(id => [id, systemLabels[id] || id]);
   if (unbound.length) choices.push(['', 'Incidents without a system binding']);
   options($('#system'), choices, 'No inventory loaded');
   const selected = systemIDs.find(id => systems[id].includes(incident)) || '';
@@ -108,7 +108,7 @@ function selectIncident(id) {
 function clearSession(message) {
   attemptedResets.clear();resetIncidentState();refreshEpoch++;radarSelection=null;radarLastHead=null;busy=false;token='';view=null;actions=[];incident='';previousRoutes=null;approvalRequest=null;
   $('#access-token').value='';$('#approval-json').value='';$('#approval-dialog').close();
-  systems={};grantedIncidents=[];showInventory();$('#snapshot-label').textContent='No evidence loaded';
+  systems={};systemLabels={};grantedIncidents=[];showInventory();$('#snapshot-label').textContent='No evidence loaded';
   setConnected(false);notice(message);render();
 }
 async function refresh(automatic=false) {
@@ -120,6 +120,7 @@ async function refresh(automatic=false) {
     if (epoch !== refreshEpoch) return;
     role = inventory.role;
     systems = registrations.systems;
+    systemLabels = registrations.labels || {};
     grantedIncidents = inventory.incidents;
     if (!grantedIncidents.includes(incident)) {
       incident = Object.values(systems)[0]?.[0] || grantedIncidents[0] || '';
@@ -142,11 +143,11 @@ async function refresh(automatic=false) {
     }
     if(!view)notice();
     previousRoutes=routes;view=next;actions=result.actions;
-    $('#snapshot-label').textContent='Snapshot · '+timestamp(view.observed_at_ns);
+    $('#snapshot-label').textContent=(view.mode==='HISTORICAL_REPLAY'?'Latest recorded evidence · ':'Snapshot · ')+timestamp(view.observed_at_ns);
     setConnected(true);
   } catch(error) {
     if(epoch!==refreshEpoch)return;
-    if(!inventoryLoaded){systems={};grantedIncidents=[];showInventory();}
+    if(!inventoryLoaded){systems={};systemLabels={};grantedIncidents=[];showInventory();}
     resetIncidentState();$('#snapshot-label').textContent='Source unavailable — no current claim';
     notice(error.name==='AbortError'?'Request timed out. Authorized work may still be running; reconcile before retrying.':error.message);
     setConnected(false);
@@ -221,6 +222,11 @@ function timeline(rows=view?.timeline||[]) {
 }
 function metric(label,value,detail,state='') { const card=el('div','card');card.append(el('div','metric-label',label),el('div','metric '+state,value),el('div','metric-note',detail));return card; }
 function actionList() {
+  if(view?.mode==='HISTORICAL_REPLAY'){
+    const ledger=panel('Recorded broker decisions');
+    ledger.append(timeline(view.timeline.filter(event=>event.source==='adapter_broker')));
+    return ledger;
+  }
   const list=el('div','action-list');if(!actions.length)return empty('No registered action requests in this incident.');
   for(const action of actions){const card=el('article','action'),top=el('div','action-top');card.dataset.requestId=action.request_id;
     top.append(el('h3','',action.intent?.action||'Request intent unavailable'),pill(action.state,action.state));card.append(top);
@@ -294,6 +300,10 @@ function modeBanner(){
   let status=f?.status||'unknown';
   if(f&&!['replay','failed','unknown'].includes(status)&&f.event_ns){
     if(Date.now()*1e6-Number(f.event_ns)>Number(f.stale_after_ns))status='stale';
+  }
+  if(status==='replay' && mode==='HISTORICAL_REPLAY'){
+    const banner=note('Verified historical replay · current protection unknown');
+    banner.id='mode-banner';banner.dataset.mode=mode;banner.dataset.freshness=status;return banner;
   }
   const label={fresh:'LIVE · fresh signed evidence',stale:'STALE · no fresh evidence',pending:'PENDING · waiting for signed evidence',replay:'REPLAY · verified historical capture',failed:'FAILED · run did not pass',unknown:'UNKNOWN · no signed evidence'}[status]||'UNKNOWN';
   const banner=el('div','mode-banner');banner.id='mode-banner';banner.dataset.mode=mode;banner.dataset.freshness=status;
@@ -434,7 +444,7 @@ function render(){
   const head=el('div','page-head'),heading=el('div');heading.append(el('span','eyebrow','EVIDENCE / '+active.replaceAll('-',' ').toUpperCase()),el('h1','',screens[active][0]),el('p','',screens[active][1]));head.append(heading,pill('Acceptance incomplete','unknown'));main.append(head);
   if(active==='overview'){
     if(!view){main.append(empty(token?'System evidence unavailable.':'Connect to see your granted systems and incidents.'));return;}
-    main.append(view.adapter?note('Historical signed evidence. Component rows show the age of the last native sample.'):modeBanner());
+    main.append(view.adapter && view.mode!=='HISTORICAL_REPLAY'?note('Historical signed evidence. Component rows show the age of the last native sample.'):modeBanner());
     if(view.adapter) main.append(adapterPanel(true));
     else main.append(note('This incident has no signed system registration. Infrastructure coverage is unknown.'));
     const grid=el('div','grid'), coverage=panel('Protection coverage','SELECTED INCIDENT'), visual=panel('Chakra View');
@@ -442,8 +452,9 @@ function render(){
     const outcomes=panel('Recorded security outcomes');
     if(view.adapter){
       const verified=view.adapter.verified_outcomes;
+      if(verified.length)outcomes.append(note('Each entry records a verifier observation. Reconciliation can produce multiple entries for one request.'));
       for(const record of verified){
-        const row=el('p','',record.outcome+' · '+timestamp(record.recorded_ns)+' ');
+        const row=el('p','recorded-outcome',record.outcome+' · request '+short(record.request_id)+' · '+timestamp(record.recorded_ns)+' ');
         row.append(evidenceLink(record.evidence_id));outcomes.append(row);
       }
       if(!verified.length) outcomes.append(empty('No independently verified workload stop in this snapshot.'));
@@ -455,8 +466,8 @@ function render(){
     if(active==='seven-layer'||active==='investigation'){const grid=el('div','grid'),a=panel('Chakra View'),b=panel('Layer observations');a.append(chakra());b.append(layerList());grid.append(a,b);main.append(grid);}else main.append(empty('Connect to an authorized incident to inspect its real backend observations.'));return;}
   if(view.adapter && active!=='investigation')main.append(adapterPanel());
   if(active==='investigation'){
-    main.append(view.adapter?note('Historical signed incident evidence.'):modeBanner());
-    const cards=el('div','cards');cards.append(metric('Signed source records',Object.values(view.evidence_counts).reduce((a,b)=>a+b,0),'Historical records in the selected snapshot','observed'),metric('Recorded verifications',actions.filter(a=>a.state==='verified').length,'Reconcile before relying on current state','observed'),metric('Out-of-scope record bytes',view.exposure.status==='OBSERVED'?view.exposure.out_of_scope_bytes:'Unknown','Parsed record fields only; not whole-response disclosure proof'),metric('Live provider',view.analysis_mode==='LIVE_PROVIDER'?'Recorded live call':view.analysis_mode==='LIVE_UNVERIFIED'?'Live attempt unverified':view.analysis_mode==='OFFLINE_FIXTURE'?'Offline fixture':'Not tested','Full live-model acceptance remains NOT TESTED',view.analysis_mode==='LIVE_PROVIDER'?'observed':'unknown'));main.append(cards);
+    main.append(view.adapter && view.mode!=='HISTORICAL_REPLAY'?note('Historical signed incident evidence.'):modeBanner());
+    const cards=el('div','cards');cards.append(metric('Signed source records',Object.values(view.evidence_counts).reduce((a,b)=>a+b,0),'Historical records in the selected snapshot','observed'),metric('Recorded verifications',view.adapter?view.adapter.verified_outcomes.length:actions.filter(a=>a.state==='verified').length,'Reconcile before relying on current state','observed'),metric('Out-of-scope record bytes',view.exposure.status==='OBSERVED'?view.exposure.out_of_scope_bytes:'Unknown','Parsed record fields only; not whole-response disclosure proof'),metric('Live provider',view.analysis_mode==='LIVE_PROVIDER'?'Recorded live call':view.analysis_mode==='LIVE_UNVERIFIED'?'Live attempt unverified':view.analysis_mode==='OFFLINE_FIXTURE'?'Offline fixture':'Not tested','Full live-model acceptance remains NOT TESTED',view.analysis_mode==='LIVE_PROVIDER'?'observed':'unknown'));main.append(cards);
     const grid=el('div','grid'),a=panel('Chakra View','SEVEN LAYERS / ONE INCIDENT'),b=panel('Defense observations');a.append(chakra());b.append(layerList());grid.append(a,b);main.append(grid);const events=panel('Recent signed observations','LATEST 35 SHOWN');events.append(timeline());main.append(events);if(view.adapter)main.append(adapterPanel(true));
   }else if(active==='seven-layer'){
     main.append(modeBanner());

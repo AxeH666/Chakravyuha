@@ -159,3 +159,16 @@ Implementation references: [Python HTTP response API](https://docs.python.org/3.
 An authenticated GET to `/api/systems` returns a `systems` object keyed by owner-registered system ID. Each value lists only the incident IDs granted to the caller. Reports with no system binding are available through `/api/incidents`. For adapter incidents the existing view includes `adapter.registration` with system ID, latest pinned revision, signed registration digest and configured relationships. Read current component state from the timestamped native observations. A historical registration can appear after a deployment has been retired.
 
 Open the local Operator API address from the owner setup and connect with the scoped viewer token. **System overview** lists the registered systems in the account grant. Choose a system and incident to inspect its signed deployment project, registered components and configured dependencies. Expand a component for native identity, observation time and evidence. Each registration describes the infrastructure pinned by that incident. Coverage, including unobserved layers, and historical verified workload stops apply to the selected incident. Choose **Incident investigation** for its timeline. Granted incidents without a registration appear in a separate selector entry. Disconnect clears the evidence from the tab.
+
+### Open both registered application captures
+
+On the supported WSL2 development host, the replay uses a graphical display for its normal window. From a checkout with Python 3.12, uv, OpenSSL and Chromium's system libraries, install the pinned environment and matching browser if needed.
+
+```sh
+uv sync --frozen
+PLAYWRIGHT_BROWSERS_PATH="$PWD/.local/playwright-browsers" .venv/bin/python -m playwright install chromium
+.venv/bin/python -m chakravyuh.system_replay --check
+.venv/bin/python -m chakravyuh.system_replay
+```
+
+The launcher checks separate owner trust and tail pins against the bundled D5 and D6 exports, verifies the original streams and native proofs, and opens a viewer-only loopback TLS session. It requires no application account, Docker access or model credential. The system selector covers seven registered Twenty components and ten Paperless components. Each capture includes four signed verifications across three distinct workload-stop requests. The host is the shared custody boundary for these historical records. The launcher measures no present-day enforcement or customer installation time.
