@@ -13,6 +13,7 @@ from chakravyuh.adapters.workload import sign
 from chakravyuh.evidence import digest
 from chakravyuh.response_broker import BrokerDenied
 from runtime.paperless_document_role import patch_acl, read_sample
+from tools.qualify_paperless_broker import OwnerOrigin, document
 
 
 class PaperlessBrokerTests(unittest.TestCase):
@@ -119,6 +120,9 @@ class PaperlessBrokerTests(unittest.TestCase):
         altered = (403, None, b'Insufficient permissions and protected bytes', 1)
         with patch('runtime.paperless_document_role.request', side_effect=[denied, altered]):
             self.assertGreater(read_sample('fixture', document)['target_bytes'], 0)
+        duplicate = (404, {'detail': 'Not found.'}, b'{"detail":"protected bytes","detail":"Not found."}', 1)
+        with patch('runtime.paperless_document_role.request', side_effect=[duplicate, forbidden]):
+            self.assertGreater(read_sample('fixture', document)['target_bytes'], 0)
         leaked = (404, None, b'%PDF-1.3 protected bytes', 1)
         with patch('runtime.paperless_document_role.request', side_effect=[denied, leaked]):
             sample = read_sample('fixture', document)
@@ -139,3 +143,28 @@ class PaperlessBrokerTests(unittest.TestCase):
                 patch_acl('fixture', target, [12], authorization)
             connection.request.assert_not_called()
             connection.close.assert_called_once_with()
+
+    def test_substituted_profile_port_cannot_receive_any_credentials(self):
+        app = Mock(profile={'origin': 'http://127.0.0.1:23021'})
+        app.refresh.return_value = [{'service': 'webserver', 'id': 'a' * 64}]
+        published = '[{"8000/tcp":[{"HostIp":"127.0.0.1","HostPort":"23020"}]},' \
+                    '{"8000/tcp":[{"HostIp":"127.0.0.1","HostPort":"23020"}]}]'
+        with (patch('tools.qualify_paperless_broker.docker', side_effect=['net:[1]', published]),
+              patch('tools.qualify_paperless_broker.request') as native):
+            origin = OwnerOrigin(app)
+            with self.assertRaisesRegex(RuntimeError, 'loopback publication'):
+                origin.request('GET', '/api/documents/1/', token='private-value')
+        native.assert_not_called()
+        app.renew.assert_not_called()
+
+    def test_unresolved_upload_remains_in_cleanup_inventory(self):
+        origin, attempt = Mock(), Mock()
+        task = '12345678-1234-1234-1234-123456789abc'
+        origin.app.upload.return_value = (200, task, 1)
+        origin.request.return_value = (503, {}, b'', 1)
+        assets = {'documents': {}, 'users': {}, 'pending': {}}
+        with self.assertRaisesRegex(RuntimeError, 'ingestion task query failed'):
+            document(origin, 'owner', assets, 'target', attempt)
+        self.assertEqual(assets['pending']['target']['task_id'], task)
+        self.assertEqual(assets['documents'], {})
+        self.assertEqual(attempt.update.call_args.kwargs['setup_resources'], assets)
