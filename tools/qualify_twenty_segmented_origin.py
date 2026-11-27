@@ -12,6 +12,7 @@ from chakravyuh.adapters import docker
 from chakravyuh.attempts import AttemptLedger
 from chakravyuh.evidence import digest
 from tools import twenty_origin_guard as guard
+from tools.twenty_guarded_enrollment import enroll
 from tools.qualify_workload_stop import IMAGE
 from tools.qualify_docker_observation import ROOT, write
 from tools.twenty_principal_lab import BASELINE, compose, compose_environment, prepare_fixture, run
@@ -254,7 +255,6 @@ def main():
                        profile_sha256=sha256(overlay.read_bytes()).hexdigest())
         if qualify(fixture, attempt, initial, peer):
             if args.enroll_workspace:
-                from tools.twenty_guarded_enrollment import enroll
                 state = inspect_layout(fixture, peer=peer)
                 enroll(directory, fixture, state, attempt, lambda: inspect_layout(fixture, peer=peer))
             status = 'PASS'
