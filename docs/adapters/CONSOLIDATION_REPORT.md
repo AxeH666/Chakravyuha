@@ -18,7 +18,20 @@ PYTHONPATH=. .venv/bin/python tools/inspect_twenty_response_origin.py \
   .local/twenty-response/5f5ab91c85dd4242a06d94d898e42a57
 ```
 
-The existing native verifier requires all services on the same unpublished network. The qualified worker isolation topology requires separate server and worker networks. Its qualifier recreates all four native workloads, which changes the origin digest bound into the grants, preflights, writer receipts and independent proofs. Replacing one topology under the earlier grant would invalidate the authority and the evidence. The proposed opt-in profile uses a fresh owned fixture, an unpublished server, separate server and worker paths to PostgreSQL and Redis, and explicit access for the gateway and approved response roles. Before a key mutation it must match the signed peer and network identities, refuse a changed origin, and demonstrate native reachability for each allowed peer and separation for the worker. The owner approved this opt-in profile on 27 November. Native qualification is pending. [Private origin verification](../../tools/twenty_ingress_lab.py) · [Worker topology](TWENTY_NETWORK_PRESSURE.md) · [Owner decision record](../../pending_answers.md)
+The existing native verifier requires all services on the same unpublished network. The qualified worker isolation topology requires separate server and worker networks. Its qualifier recreates all four native workloads, which changes the origin digest bound into the grants, preflights, writer receipts and independent proofs. Replacing one topology under the earlier grant would invalidate the authority and the evidence. The proposed opt-in profile uses a fresh owned fixture, an unpublished server, separate server and worker paths to PostgreSQL and Redis, and explicit access for the gateway and approved response roles. Before a key mutation it must match the signed peer and network identities, refuse a changed origin, and demonstrate native reachability for each allowed peer and separation for the worker. The owner approved this opt-in profile on 27 November. The first native qualification failed on the database and Redis paths. [Private origin verification](../../tools/twenty_ingress_lab.py) · [Worker topology](TWENTY_NETWORK_PRESSURE.md) · [Owner decision record](../../pending_answers.md)
+
+### Segmented deployment qualification
+
+On a fresh pinned Twenty v2.63.0 fixture, five exact workloads occupied three internal networks with zero published ports. The credential-free readback role received HTTP 200 from the CRM. The server and worker each connected to their required PostgreSQL and Redis endpoints. The worker could not connect to either CRM interface. **Both PostgreSQL and Redis could reach the CRM on its server-data interface.** Each returned HTTP 200 on `GET /healthz` from a probe sharing only that service's network namespace. These two unexpected positive controls failed the proposed origin requirement. No response grant was issued. This check did not exercise authenticated CRM operations.
+
+Reproduce on the prepared Docker Desktop host with the release Compose file used for the existing Twenty qualifications. The command creates a fresh owned fixture, removes it after the check and returns exit code 1 when the origin boundary fails. Its private attempt ledger is under `.local/twenty-segmented/attempts/`.
+
+```sh
+PYTHONPATH=. .venv/bin/python tools/qualify_twenty_segmented_origin.py \
+  --upstream /home/axehe/chakravyuh-labs/twenty-system-controls-02/compose.yml
+```
+
+Attempt `8ad16bc743a24f39812e82c77d59d746` ran at clean revision `6c10b47`. Startup took 131.58 seconds. All owned workloads, networks and labelled volumes were absent after cleanup. An earlier preparation failure at `56a52b6` occurred before Compose started and its private failure receipt was retained. The proposed correction requires a fixed, one-shot ingress guard in the disposable CRM server namespace. The existing guard only accepts two named business fixture slots.
 
 ## Verified coverage and gaps
 

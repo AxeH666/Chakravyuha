@@ -39,7 +39,7 @@ def fixture_settings(port, file_token_lifetime_seconds=None):
     return settings
 
 
-def prepare_fixture(directory, upstream, port, attempt, *, file_token_lifetime_seconds=None):
+def prepare_fixture(directory, upstream, port, attempt, *, file_token_lifetime_seconds=None, publish_origin=True):
     """Write a fresh owner recipe. No resources are started by preparation."""
     deployment = json.loads(BASELINE.read_bytes())['deployment']
     recipe = upstream.read_bytes()
@@ -47,6 +47,8 @@ def prepare_fixture(directory, upstream, port, attempt, *, file_token_lifetime_s
         raise ValueError('upstream recipe differs from the D1 release')
     settings = fixture_settings(port, file_token_lifetime_seconds)
 
+    origin = settings['SERVER_URL'] if publish_origin else 'http://server:3000'
+    settings['SERVER_URL'] = origin
     instance = uuid.uuid4().hex
     project = f'twenty-principals-{instance[:12]}'
     labels = {'io.chakravyuh.owner': OWNER, 'io.chakravyuh.instance': instance}
@@ -59,8 +61,8 @@ def prepare_fixture(directory, upstream, port, attempt, *, file_token_lifetime_s
     directory.mkdir(mode=0o700)
     write(directory / 'compose.yml', recipe)
     write(directory / 'override.json', override)
-    write(directory / 'ports.yml',
-          f'services:\n  server:\n    ports: !override\n      - "127.0.0.1:{port}:3000"\n'.encode())
+    ports = f'\n      - "127.0.0.1:{port}:3000"' if publish_origin else ' []'
+    write(directory / 'ports.yml', f'services:\n  server:\n    ports: !override{ports}\n'.encode())
     environment = {
         'PG_DATABASE_USER': 'postgres',
         'PG_DATABASE_NAME': 'default',
@@ -68,7 +70,7 @@ def prepare_fixture(directory, upstream, port, attempt, *, file_token_lifetime_s
         'PG_DATABASE_PORT': '5432',
         'PG_DATABASE_PASSWORD': secrets.token_hex(32),
         'REDIS_URL': 'redis://redis:6379',
-        'SERVER_URL': f'http://127.0.0.1:{port}',
+        'SERVER_URL': origin,
         'STORAGE_TYPE': 'local',
         'ENCRYPTION_KEY': secrets.token_urlsafe(32),
         'APP_SECRET': secrets.token_urlsafe(32),
@@ -81,7 +83,7 @@ def prepare_fixture(directory, upstream, port, attempt, *, file_token_lifetime_s
         'owner': OWNER,
         'project': project,
         'deployment_id': instance,
-        'origin': f'http://127.0.0.1:{port}',
+        'origin': origin,
         'release': deployment['release'],
         'upstream_commit': deployment['upstream_commit'],
     }

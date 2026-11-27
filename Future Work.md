@@ -3052,3 +3052,5 @@ BLOCKED/NOT TESTED entry.
 [Vault and decoy reproduction and evidence](docs/adapters/TWENTY_VAULT_DECOY.md)
 
 **Combined Twenty origin and integrated demonstration — NOT TESTED.** The credential-response and worker-isolation qualifications require incompatible origin networks. The owner approved the fresh opt-in topology. New signed exact bindings, native positive controls and independent proof remain outstanding. The combined seven-layer walkthrough, its fresh onboarding measurement and the subsequent stages remain outstanding. The scoped component results and failed benchmarks stand. [Implementation report](docs/adapters/CONSOLIDATION_REPORT.md)
+
+**Combined Twenty server ingress — BLOCKED.** On the approved three-bridge topology, the PostgreSQL and Redis network namespaces could each reach the CRM endpoint. A separate owner-authorized, namespace-scoped enforcement mechanism and fresh native verification are prerequisites to a signed origin for the combined stage 2 walkthrough. Preserve the two positive unauthorized paths, the denied worker controls and the historical exact-key proofs. [Evidence and reproduction](docs/adapters/CONSOLIDATION_REPORT.md)

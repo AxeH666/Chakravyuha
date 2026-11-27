@@ -197,12 +197,10 @@ def main():
     error_type = None
     status = 'FAIL'
     try:
-        fixture = prepare_fixture(directory, args.upstream, 23031, attempt)
+        fixture = prepare_fixture(directory, args.upstream, 23031, attempt, publish_origin=False)
         overlay = directory / 'segmented.json'
         write(overlay, layout(fixture))
-        private = directory / 'unpublished.yml'
-        write(private, b'services:\n  server:\n    ports: !override []\n')
-        command = [*compose(directory, fixture), '-f', str(overlay), '-f', str(private)]
+        command = [*compose(directory, fixture), '-f', str(overlay)]
         env = compose_environment((directory / 'compose.yml').read_bytes())
         config = json.loads(subprocess.check_output([*command, 'config', '--format', 'json'],
                                                     env=env, stderr=subprocess.DEVNULL, timeout=20))
