@@ -113,6 +113,26 @@ class AdapterReportTests(unittest.TestCase):
         })
         self.assertEqual(self.report.system_id, self.envelope['value']['system_id'])
 
+    def test_inventory_refuses_conflicting_signed_registrations(self):
+        from chakravyuh.operator_api import Incident, validate_incidents
+
+        def reader(owner, envelopes):
+            keys = {role: Ed25519PrivateKey.generate().public_key() for role in self.report.keys}
+            keys['owner'] = owner.public_key()
+            return r.AdapterVerifier(incident_id='a' * 32, keys=keys, registrations=envelopes,
+                capture_public=self.capture.key.public_key(), report_public=self.report_key.public_key())
+
+        other_owner = Ed25519PrivateKey.generate()
+        config = copy.deepcopy(self.envelope['value'])
+        config['scope']['project'] += '-other'
+        first = Incident(self.report.id, self.report)
+        for owner, reason in ((other_owner, 'system identity'), (self.owner, 'registration revision')):
+            other = reader(owner, [r.registry.signed(config, owner)])
+            with self.subTest(reason=reason), self.assertRaisesRegex(ValueError, reason):
+                validate_incidents([first, Incident(other.id, other)])
+        with self.assertRaisesRegex(ReportDenied, 'registration revision'):
+            reader(self.owner, [self.envelope, r.registry.signed(config, self.owner)])
+
     def test_missing_verifier_downgrades_without_dispatch_retry(self):
         request=self.authorized()
         self.assertEqual(self.actions.reconcile(request['request_id'])['state'],'verified')

@@ -84,7 +84,13 @@ class AdapterVerifier:
         system_ids = {r['value']['system_id'] for r in self.registrations.values()}
         if len(system_ids) != 1:
             raise ReportDenied('one owner system per incident')
-        self.system_id, = system_ids
+        self.system_id = system_ids.pop()
+        self.system_owner = keys['owner'].public_bytes_raw()
+        self.registration_revisions = {}
+        for identity, envelope in self.registrations.items():
+            revision = envelope['value']['revision']
+            if self.registration_revisions.setdefault(revision, identity) != identity:
+                raise ReportDenied('conflicting signed registration revision')
         self.sources = {
             'adapter_native':Source(keys['observation'],docker.OBSERVATION_DOMAIN,'runtime',self._native),
             'adapter_broker':Source(keys['broker'],w.DOMAIN,'runtime',self._broker),

@@ -53,12 +53,21 @@ class Incident:
 
 def validate_incidents(incidents):
     registered, scopes = {}, set()
+    owners, revisions = {}, {}
     for incident in incidents:
         if (not identifier(incident.id) or incident.id in registered
                 or not isinstance(incident.requests, frozenset)
                 or any(not identifier(r, 64) for r in incident.requests)):
             raise ValueError("incident registration")
-        owned = set(getattr(incident.report, 'scope_ids', ()))
+        report = incident.report
+        system_id = getattr(report, 'system_id', None)
+        if system_id is not None:
+            if not identifier(system_id) or owners.setdefault(system_id, report.system_owner) != report.system_owner:
+                raise ValueError("conflicting registered system identity")
+            for revision, identity in report.registration_revisions.items():
+                if revisions.setdefault((system_id, revision), identity) != identity:
+                    raise ValueError("conflicting signed registration revision")
+        owned = set(getattr(report, 'scope_ids', ()))
         if incident.broker is not None:
             owned.add('broker-key:' + incident.broker.key.public_key().public_bytes_raw().hex())
         if incident.runner is not None:
