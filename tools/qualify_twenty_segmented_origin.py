@@ -216,7 +216,11 @@ def main():
     parser.add_argument('--response', action='store_true', help='qualify exact-key response on this guarded workspace')
     parser.add_argument('--treasury', action='store_true',
                         help='verify a scoped Vault reference on the guarded response workspace')
+    parser.add_argument('--world-isolation', action='store_true',
+                        help='qualify the existing synthetic world beside the guarded response and Vault')
     args = parser.parse_args()
+    if args.world_isolation and not args.treasury:
+        parser.error('--world-isolation requires --treasury')
     if args.treasury and not args.response:
         parser.error('--treasury requires --response')
     if args.response:
@@ -281,7 +285,7 @@ def main():
                     attempt.update(bootstrap_checks=attempt.value['checks'], bootstrap_probes=attempt.value['probes'],
                                    bootstrap_topology=qualified_state)
                     exercise(directory, fixture, qualified_state, attempt, up, owner, registered,
-                             treasury=args.treasury)
+                             treasury=args.treasury, world_isolation=args.world_isolation)
             status = 'PASS'
     except Exception as error:
         error_type = type(error).__name__

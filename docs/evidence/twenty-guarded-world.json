@@ -1,0 +1,56 @@
+{
+  "schema": "twenty-guarded-world-summary-v1",
+  "attempt": "a9bc8fb18f984e9089da265e7c14a7aa",
+  "tested_source": "09fb37c1cb315ca19d8ab638eab23383c0662d92",
+  "clean_worktree_at_start": true,
+  "result": "SCOPED_PASS",
+  "focused_tests_passed": 28,
+  "synthetic_exact_reads": 3,
+  "signed_world_observations": 4,
+  "same_destination_transport_controls": {
+    "allowed": {
+      "twenty": {
+        "connected": true,
+        "status": 200
+      },
+      "vault": {
+        "connected": true
+      }
+    },
+    "sandbox": {
+      "twenty": {
+        "connected": false,
+        "errno": 101,
+        "error": "OSError"
+      },
+      "vault": {
+        "connected": false,
+        "errno": 101,
+        "error": "OSError"
+      }
+    }
+  },
+  "signed_native_crm_continuity": true,
+  "guarded_treasury_archive_verified_after_cleanup": true,
+  "signed_world_envelope_sha256": "755d27471ca5b7650c7a008987ada8f25c689643080f56964a5e1b47066f8ec4",
+  "cleanup_verified": {
+    "crm": true,
+    "response": true,
+    "vault": true,
+    "sandbox": true
+  },
+  "earlier_review_blocked_attempt": {
+    "attempt": "bd4e5591526046f49c60f6a82c318953",
+    "source": "0dddbe57de50d13b77772b12d399c778594dcc2d",
+    "native_result": "PASS",
+    "world_cleanup_verified": true,
+    "independent_finding": "proof lacked binding to the already-qualified origin, complete Treasury proof and sandbox start"
+  },
+  "remaining": [
+    "eligible-session routing",
+    "full coherence cohort",
+    "integrated pressure",
+    "coherent restore",
+    "independent custody"
+  ]
+}

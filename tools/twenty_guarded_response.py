@@ -193,7 +193,7 @@ class GuardedResponse(ResponseLab):
         return public
 
 
-def exercise(directory, fixture, bootstrap, attempt, up, owner, predecessor, *, treasury=False):
+def exercise(directory, fixture, bootstrap, attempt, up, owner, predecessor, *, treasury=False, world_isolation=False):
     from tools.qualify_twenty_segmented_origin import inspect_layout
 
     enrolled = registered_revision(predecessor, owner.public_key(), fixture, 1, attempt.value['registration_sha256'])
@@ -206,10 +206,10 @@ def exercise(directory, fixture, bootstrap, attempt, up, owner, predecessor, *, 
         from tools.twenty_guarded_treasury import treasury_fixture
         sidecar = treasury_fixture(lab, accounts)
     with sidecar as reference:
-        exercise_response(lab, enrollment, accounts, up, owner, enrolled, reference)
+        exercise_response(lab, enrollment, accounts, up, owner, enrolled, reference, world_isolation)
 
 
-def exercise_response(lab, enrollment, accounts, up, owner, enrolled, reference):
+def exercise_response(lab, enrollment, accounts, up, owner, enrolled, reference, world_isolation):
     from tools.qualify_twenty_segmented_origin import inspect_layout
 
     directory, fixture, bootstrap, attempt = lab.directory, lab.fixture, lab.bindings, lab.attempt
@@ -253,6 +253,9 @@ def exercise_response(lab, enrollment, accounts, up, owner, enrolled, reference)
         attempt.update(guarded_verified=True)
         if reference is not None:
             reference.qualify(runtime, trial, trust)
+        if world_isolation:
+            from tools.twenty_guarded_world import qualify_world
+            qualify_world(runtime, reference.manifest)
     finally:
         try:
             if runtime.registration:
