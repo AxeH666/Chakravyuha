@@ -41,10 +41,14 @@ class TwentyOrigin:
         if not self.address.is_private or self.address.is_link_local or self.address.is_loopback:
             raise ValueError('owned private Twenty address required')
 
-    def _metadata(self, query, variables):
+    def _metadata(self, query, variables, before_send=None):
         deadline = Deadline(2)
         connection = _ProbeConnection(str(self.address), 3000, timeout=2, deadline=deadline)
         try:
+            if before_send is not None:
+                connection.auto_open = False
+                connection.connect()
+                before_send()
             connection.request('POST', '/metadata', canonical({
                 'query': query, 'variables': variables,
             }), {'Content-Type': 'application/json', 'Host': self.host_header,
@@ -68,10 +72,10 @@ class TwentyOrigin:
             raise BrokerDenied('native workspace identity unavailable')
         return row['id']
 
-    def _operation(self, query, name, identity):
+    def _operation(self, query, name, identity, before_send=None):
         if not response.matches(ingress.UUID, identity):
             raise BrokerDenied('exact credential ID required')
-        record = self._metadata(query, {'id': identity}).get(name)
+        record = self._metadata(query, {'id': identity}, before_send).get(name)
         if (not isinstance(record, dict) or set(record) != {'id', 'expiresAt', 'revokedAt'}
                 or record['id'] != identity or not isinstance(record['expiresAt'], str)):
             raise BrokerDenied('native credential state unverified')
@@ -80,8 +84,8 @@ class TwentyOrigin:
     def lookup(self, identity):
         return self._operation(LOOKUP, 'apiKey', identity)
 
-    def revoke(self, identity):
-        return self._operation(REVOKE, 'revokeApiKey', identity)
+    def revoke(self, identity, *, before_send=None):
+        return self._operation(REVOKE, 'revokeApiKey', identity, before_send)
 
 
 class Writer:
@@ -150,13 +154,25 @@ class Writer:
         # Read owner state and expiry again after the durable claim. A refusal
         # here retains the claim for operator reconciliation.
         self.verify_origin(grant)
-        active_grant = self.active_grant()
-        response.verify_ticket(envelope, self.keys, active_grant, self.audience, self.now_ns())
-        dispatch_time = self.now_ns()
-        if dispatch_time >= ticket['expires_ns']:
-            raise BrokerDenied('credential dispatch expired after durable claim')
-        response.live_deadline(grant, self.deadline_clock, 'writer', min(ticket['expires_ns'], ingress.expiry_ns(native['expiresAt'])))
-        native = self.origin.revoke(target)
+        dispatch_time = None
+
+        def authorize_send():
+            nonlocal dispatch_time
+            current = self.active_grant()
+            response.verify_ticket(envelope, self.keys, current, self.audience, self.now_ns())
+            dispatch_time = self.now_ns()
+            expires = min(ticket['expires_ns'], ingress.expiry_ns(preflight['expires_at']))
+            if dispatch_time >= expires:
+                raise BrokerDenied('credential dispatch expired after durable claim')
+            response.live_deadline(grant, self.deadline_clock, 'writer', expires)
+
+        if self.deadline_clock is None:
+            authorize_send()
+            native = self.origin.revoke(target)
+        else:
+            native = self.origin.revoke(target, before_send=authorize_send)
+            if dispatch_time is None:
+                raise BrokerDenied('native submission time unavailable')
         completed_time = self.now_ns()
         receipt = sign({
             'schema': 'application-credential-receipt-v1', 'request_id': ticket['request_id'],

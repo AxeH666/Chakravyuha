@@ -48,3 +48,28 @@ class AuthorityClockTests(unittest.TestCase):
             nonce = epoch.challenge()
             with self.assertRaisesRegex(BrokerDenied, 'elapsed'):
                 epoch.check(nonce, 112)
+
+    def test_expiry_during_connection_setup_sends_no_native_bytes(self):
+        import socket
+        import uuid
+        from runtime.twenty_credential_writer import TwentyOrigin
+
+        client, server = socket.socketpair()
+        self.addCleanup(client.close)
+        self.addCleanup(server.close)
+        order = []
+        def connect(connection):
+            connection.sock = client
+            order.append('connected')
+
+        def expired():
+            order.append('deadline')
+            raise BrokerDenied('expired during connect')
+
+        origin = TwentyOrigin('127.0.0.1:3000', 'test-only', '192.168.1.8')
+        with patch('runtime.twenty_credential_writer._ProbeConnection.connect', connect):
+            with self.assertRaisesRegex(BrokerDenied, 'expired during connect'):
+                origin.revoke(str(uuid.uuid4()), before_send=expired)
+        server.settimeout(1)
+        self.assertEqual(order, ['connected', 'deadline'])
+        self.assertEqual(server.recv(1), b'')

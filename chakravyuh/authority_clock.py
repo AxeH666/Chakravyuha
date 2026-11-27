@@ -47,6 +47,9 @@ class DeadlineEpoch:
         self.monitor = self.nonce = None
 
     def _sample(self):
+        if os.getpid() != self.pid:
+            self._invalidate()
+            raise BrokerDenied('clock monitor belongs to another process')
         before = time.clock_gettime_ns(time.CLOCK_BOOTTIME)
         wall = time.time_ns()
         after = time.clock_gettime_ns(time.CLOCK_BOOTTIME)
@@ -55,7 +58,7 @@ class DeadlineEpoch:
             changed = self.monitor.read(8) is not None
         except OSError:
             changed = True
-        if (changed or os.getpid() != self.pid or after < before or before < self.last_boot
+        if (changed or after < before or before < self.last_boot
                 or wall - before < self.offset_floor or wall - after > self.offset_ceiling):
             self._invalidate()
             raise BrokerDenied('clock continuity lost; fresh owner grant required')

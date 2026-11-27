@@ -115,12 +115,17 @@ class CredentialResponseTests(unittest.TestCase):
                         active_grant=lambda: self.grant_signed, keys=self.writer_keys,
                         receipt_key=self.keys['receipt'], origin=origin, deadline_clock=writer_clock,
                         origin_sha256=self.grant['origin_sha256'], now_ns=lambda: self.now)
+        def guarded_revoke(identity, *, before_send):
+            before_send()
+            self.fail('native bytes sent after continuity loss')
+
+        origin.revoke.side_effect = guarded_revoke
         writer_clock.check.side_effect = [None, BrokerDenied('continuity lost')]
         self.transport.dispatch.side_effect = writer.dispatch
         self.assertEqual(self.broker.execute(self.identity)['result']['effect'], 'unknown')
         self.assertEqual(broker_clock.check.call_count, 2)
         self.assertEqual(writer_clock.check.call_count, 2)
-        origin.revoke.assert_not_called()
+        origin.revoke.assert_called_once()
         with writer.connection() as db:
             self.assertEqual(db.execute('SELECT COUNT(*) FROM claims WHERE receipt IS NULL').fetchone()[0], 1)
 
