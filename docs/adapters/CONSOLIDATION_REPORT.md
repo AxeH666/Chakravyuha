@@ -1,6 +1,6 @@
 # CHAKRAVYUH consolidation and integration status
 
-27 November 2026. ChakraView is merged. The combined Twenty demonstration reached an origin topology decision before deployment. Full acceptance remains incomplete.
+27 November 2026. ChakraView is merged. The owner approved a new origin profile for the combined Twenty demonstration after a read-only topology check. Full acceptance remains incomplete.
 
 ## Demonstrate ChakraView
 
@@ -18,7 +18,7 @@ PYTHONPATH=. .venv/bin/python tools/inspect_twenty_response_origin.py \
   .local/twenty-response/5f5ab91c85dd4242a06d94d898e42a57
 ```
 
-The existing native verifier requires all services on the same unpublished network. The qualified worker isolation topology requires separate server and worker networks. Its qualifier recreates all four native workloads, which changes the origin digest bound into the grants, preflights, writer receipts and independent proofs. Replacing one topology under the earlier grant would invalidate the authority and the evidence. The proposed opt-in profile uses a fresh owned fixture, an unpublished server, separate server and worker paths to PostgreSQL and Redis, and explicit access for the gateway and approved response roles. Before a key mutation it must match the signed peer and network identities, refuse a changed origin, and demonstrate native reachability for each allowed peer and separation for the worker. The owner decision is pending. [Private origin verification](../../tools/twenty_ingress_lab.py) · [Worker topology](TWENTY_NETWORK_PRESSURE.md) · [Owner decision record](../../pending_answers.md)
+The existing native verifier requires all services on the same unpublished network. The qualified worker isolation topology requires separate server and worker networks. Its qualifier recreates all four native workloads, which changes the origin digest bound into the grants, preflights, writer receipts and independent proofs. Replacing one topology under the earlier grant would invalidate the authority and the evidence. The proposed opt-in profile uses a fresh owned fixture, an unpublished server, separate server and worker paths to PostgreSQL and Redis, and explicit access for the gateway and approved response roles. Before a key mutation it must match the signed peer and network identities, refuse a changed origin, and demonstrate native reachability for each allowed peer and separation for the worker. The owner approved this opt-in profile on 27 November. Native qualification is pending. [Private origin verification](../../tools/twenty_ingress_lab.py) · [Worker topology](TWENTY_NETWORK_PRESSURE.md) · [Owner decision record](../../pending_answers.md)
 
 ## Verified coverage and gaps
 
