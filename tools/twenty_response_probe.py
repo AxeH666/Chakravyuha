@@ -297,6 +297,7 @@ def pressure_readback(profile, crm):
     return sign({
         'schema': 'twenty-pressure-readback-v1', 'workspace': workspace,
         'origin_sha256': digest(origin), 'registration_sha256': origin['registration_sha256'],
+        'checkpoint_sha256': sample['checkpoint_sha256'],
         'credential': profile['sibling']['id'], 'effects_sha256': digest(effects),
         'count': len(effects), 'recorded_ns': time.time_ns(),
     }, signing_key('verifier'), PRESSURE_READBACK_DOMAIN)

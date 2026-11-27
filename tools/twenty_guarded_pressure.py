@@ -16,7 +16,7 @@ from tools.twenty_response_probe import PRESSURE_READBACK_DOMAIN
 CPU_LIMIT = {'nano_cpus': 250_000_000, 'cpu_max': '25000 100000'}
 DOMAIN = b'CHAKRAVYUH-TWENTY-GUARDED-PRESSURE-v1\0'
 READBACK_FIELDS = {'schema', 'workspace', 'origin_sha256', 'registration_sha256', 'credential',
-                   'effects_sha256', 'count', 'recorded_ns'}
+                   'effects_sha256', 'checkpoint_sha256', 'count', 'recorded_ns'}
 
 
 def qualify_pressure(lab, account, enrollment):
@@ -53,41 +53,66 @@ def qualify_pressure(lab, account, enrollment):
         effects.append(effect)
 
     observe(submit())
+    slots = [{'slot': index, 'submission': 'pending', 'sample': 'pending'} for index in range(1, 7)]
+    lab.attempt.update(guarded_pressure_slots=slots)
     with ThreadPoolExecutor(max_workers=6) as pool:
         futures = [pool.submit(submit) for _ in range(6)]
-        burst = [future.result() for future in futures]
-        lab.attempt.update(guarded_pressure_burst_ids=burst)
-        sampled = counts(list(pool.map(sample, burst)))
+        sample_futures = []
+        for slot, future in zip(slots, futures):
+            try:
+                slot['id'] = future.result()
+            except Exception as error:
+                slot.update(submission='failed', submission_error=type(error).__name__, sample='unavailable')
+            else:
+                slot['submission'] = 'accepted'
+                sample_futures.append((slot, pool.submit(sample, slot['id'])))
+            lab.attempt.update(guarded_pressure_slots=slots)
+        for slot, future in sample_futures:
+            try:
+                slot['sample'] = future.result()
+            except Exception as error:
+                slot.update(sample='failed', sample_error=type(error).__name__)
+            lab.attempt.update(guarded_pressure_slots=slots)
+    successful = [slot for slot in slots if slot['submission'] == 'accepted' and slot['sample'] != 'failed']
+    sampled = counts([slot['sample'] for slot in successful])
     lab.attempt.update(guarded_pressure_sample=sampled)
+    check(len(successful) == 6 and len({slot['id'] for slot in successful}) == 6, 'guarded pressure cohort is incomplete')
     check(sampled.get('ENQUEUED', 0) + sampled.get('RUNNING', 0) > 0, 'no queued or running workload sampled')
     check(cpu_state(worker_id) == CPU_LIMIT, 'live worker cgroup budget differs')
-    for run_id in burst:
-        observe(run_id)
+    for slot in successful:
+        observe(slot['id'])
     observe(submit())
     check(len({row['id'] for row in effects}) == len(effects) == 8 and cpu_state(worker_id) == CPU_LIMIT
           and lab.native_bindings() == lab.bindings, 'worker effect or bootstrap identity changed')
     pressure = {'worker': worker, 'effective_cpu': CPU_LIMIT, 'workflow': workflow['id'],
                 'bootstrap_registration_sha256': lab.attempt.value['registration_sha256'],
-                'runs': runs, 'effects': effects, 'mid_statuses': sampled}
+                'runs': runs, 'effects': effects, 'mid_statuses': sampled, 'slots': slots}
     write(lab.directory / 'guarded-pressure-bootstrap.json', pressure)
     return pressure
+
+
+def verified_readback(readback, public, trial, registration_sha256, effects, now):
+    value = check_signature(readback, public, PRESSURE_READBACK_DOMAIN, READBACK_FIELDS)
+    grant = trial['grant']['value']
+    return (value == {'schema': 'twenty-pressure-readback-v1', 'workspace': grant['workspace'],
+                      'origin_sha256': grant['origin_sha256'], 'registration_sha256': registration_sha256,
+                      'credential': grant['sibling'], 'effects_sha256': digest(effects),
+                      'checkpoint_sha256': digest(trial['checkpoint']), 'count': 8,
+                      'recorded_ns': value['recorded_ns']}
+          and type(value['recorded_ns']) is int
+          and trial['checkpoint']['value']['recorded_ns'] <= value['recorded_ns'] <= now
+          and now - value['recorded_ns'] <= 120_000_000_000)
 
 
 def verify_persisted_effects(runtime, trial, pressure):
     worker, = (row['binding'] for row in runtime.registration['value']['components'] if row['id'] == 'worker')
     check(worker == pressure['worker'] and runtime.current_origin() == runtime.origin
           and cpu_state(worker['id']) == CPU_LIMIT, 'signed worker budget did not survive guarded activation')
-    write(runtime.inputs / 'pressure-reference.json', {'effects': pressure['effects']})
+    write(runtime.inputs / 'pressure-reference.json', {'effects': pressure['effects'],
+                                                     'checkpoint_sha256': digest(trial['checkpoint'])})
     readback = runtime.native_call('readback', 'pressure-readback')
     public = runtime.response_keys['verifier'].public_key()
-    value = check_signature(readback, public, PRESSURE_READBACK_DOMAIN, READBACK_FIELDS)
-    grant = trial['grant']['value']
-    check(value == {'schema': 'twenty-pressure-readback-v1', 'workspace': grant['workspace'],
-                   'origin_sha256': grant['origin_sha256'], 'registration_sha256': digest(runtime.registration),
-                   'credential': grant['sibling'], 'effects_sha256': digest(pressure['effects']),
-                   'count': 8, 'recorded_ns': value['recorded_ns']}
-          and type(value['recorded_ns']) is int
-          and 0 <= time.time_ns() - value['recorded_ns'] <= 120_000_000_000
+    check(verified_readback(readback, public, trial, digest(runtime.registration), pressure['effects'], time.time_ns())
           and runtime.current_origin() == runtime.origin and cpu_state(worker['id']) == CPU_LIMIT,
           'independent pressure readback or worker binding differs')
     envelope = sign({'schema': 'twenty-guarded-pressure-v1', 'bootstrap': pressure,
