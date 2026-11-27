@@ -92,10 +92,14 @@ def source_payload(fixture, signed, staging):
     engine = docker.Engine()
     rows = {row['id']: row['binding'] for row in signed['components']}
     server, worker, db, storage = (rows[name] for name in ('server', 'worker', 'db', 'server-local-data'))
+    database_volume = rows['db-data']
     for bound in (server, worker, db):
         check(bind_workload(engine, fixture, bound), 'source recovery workload is unavailable')
     consumers = {server['id'], worker['id']}
     bound_storage(engine, fixture, storage, consumers)
+    check([mount for mount in db['mounts'] if mount[2] == POSTGRES] ==
+          [['volume', database_volume['id'], POSTGRES, True]], 'source database mount differs from registration')
+    bound_storage(engine, fixture, database_volume, {db['id']})
     identity = run(*guard.ENGINE, 'exec', server['id'], 'sh', '-ec', 'id -u; id -g').splitlines()
     check(len(identity) == 2 and all(re.fullmatch('[0-9]{1,10}', part) for part in identity),
           'native application file owner unavailable')
@@ -104,6 +108,7 @@ def source_payload(fixture, signed, staging):
         run(*guard.ENGINE, 'stop', '--time', '10', bound['id'], timeout=35)
         check(not bind_workload(engine, fixture, bound), 'source writer did not stop')
     check(bind_workload(engine, fixture, db), 'source database changed before dump')
+    bound_storage(engine, fixture, database_volume, {db['id']})
     dump_to_file([*guard.ENGINE, 'exec', db['id'], 'pg_dump', '-h', '/var/run/postgresql', '-U', 'postgres', '-d', 'default',
                   '--format=custom', '--no-owner', '--no-acl', '--lock-wait-timeout=5s'], staging / 'database.dump')
     dump_to_file([*guard.ENGINE, 'run', '--rm', '--pull=never', '--network', 'none', '--cap-drop', 'ALL',
@@ -115,6 +120,7 @@ def source_payload(fixture, signed, staging):
                   '--mount', 'type=volume,src=' + storage['id'] + ',dst=/storage,readonly',
                   '--entrypoint', 'tar', IMAGE, '-C', '/storage', '-cf', '-', '.'], staging / 'storage.tar')
     bound_storage(engine, fixture, storage, consumers)
+    bound_storage(engine, fixture, database_volume, {db['id']})
     check(not bind_workload(engine, fixture, server) and not bind_workload(engine, fixture, worker)
           and bind_workload(engine, fixture, db), 'source application changed during paired capture')
 

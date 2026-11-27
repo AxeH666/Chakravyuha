@@ -5,7 +5,7 @@ from unittest.mock import Mock, patch
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from chakravyuh.evidence import digest
-from tools.twenty_guarded_recovery import POSTGRES, destination_mounts, source_archive_binding
+from tools.twenty_guarded_recovery import POSTGRES, destination_mounts, source_archive_binding, source_payload
 
 
 class RecoveryBoundaryTests(unittest.TestCase):
@@ -36,3 +36,15 @@ class RecoveryBoundaryTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, 'source or shared volume'):
                 destination_mounts({}, state, {volume_name}, engine=engine)
             native.assert_not_called()
+
+    def test_source_db_foreign_consumer_blocks_before_writer_stop(self):
+        components = [{'id': role, 'binding': {'id': role}} for role in
+                      ('server', 'worker', 'db', 'server-local-data', 'db-data')]
+        components[2]['binding']['mounts'] = [['volume', 'db-data', POSTGRES, True]]
+        with patch('tools.twenty_guarded_recovery.bind_workload', return_value=True), \
+                patch('tools.twenty_guarded_recovery.bound_storage', side_effect=[None, RuntimeError('foreign')]), \
+                patch('tools.twenty_guarded_recovery.run') as run_command, \
+                patch('tools.twenty_guarded_recovery.docker.Engine'):
+            with self.assertRaisesRegex(RuntimeError, 'foreign'):
+                source_payload({}, {'components': components}, Path('staging'))
+            run_command.assert_not_called()
