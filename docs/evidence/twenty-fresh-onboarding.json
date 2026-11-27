@@ -1,0 +1,82 @@
+{
+  "schema": "chakravyuh-redacted-twenty-onboarding-v1",
+  "status": "PASS",
+  "tested_source_revision": "ae118535925484ec2cfabb4b718b3793e5878152",
+  "source_dirty": false,
+  "native_attempt": "91e2880b8877436fb1897117547ab248",
+  "environment": {
+    "host": "Windows/WSL2 with prepared Docker Desktop engine",
+    "python": "3.12.3",
+    "uv": "0.10.9",
+    "docker_engine": "29.9.3",
+    "docker_compose": "5.7.0"
+  },
+  "start_state": {
+    "local_git_checkout_seconds": 2.039,
+    "empty_virtualenv": true,
+    "empty_project_local_state": true,
+    "source": "fresh shallow local Git transport",
+    "empty_python_dependency_cache": true,
+    "pinned_runtime_images_reused": 7,
+    "pinned_runtime_images_pulled": 0
+  },
+  "launcher_seconds": 302.363,
+  "checkout_through_verification_seconds": 304.472,
+  "phase_seconds": {
+    "Docker preflight": 0.034,
+    "Locked Python install": 13.595,
+    "Pinned Compose acquisition": 25.378,
+    "Pinned image preflight": 0.75,
+    "Owned deployment and response": 262.025,
+    "Independent archive verification": 0.276
+  },
+  "native_startup_seconds": 88.336,
+  "native_enrollment_and_observation_seconds": 54.707,
+  "pinned_upstream_compose_sha256": "cbd6697e12e202d58f132008b83c650806551b1011713a2a898db0fb5716ce3b",
+  "operator_launcher_invocations_after_checkout": 1,
+  "verification": {
+    "operator_authority": "operator_signature",
+    "native_writer_claims": 1,
+    "scope": "native exact Twenty key revocation and sibling readback",
+    "ownership_cleanup": "complete",
+    "prior_native_archives_accepted": 2,
+    "cross_run_archive_substitutions_refused": 2,
+    "focused_tests_passed": 15
+  },
+  "helper_transport": {
+    "canonical_archive_sha256": "7eb3b2d06b0038a3ac2c8e461ddfcb0356522d361bb29499fbbdf209b1226146",
+    "canonical_archive_bytes": 60290560,
+    "new_name_roundtrip": {
+      "guard": true,
+      "evidence": true
+    }
+  },
+  "prior_attempts": [
+    {
+      "source": "5a1dbd6",
+      "status": "FAIL",
+      "stage": "before Docker preflight",
+      "reason": "Unsupported file-open argument prevented startup and wrapper measurement."
+    },
+    {
+      "source": "5cb53e4",
+      "native_attempt": "ee6d781e8b2a40d4b0307b1058d48e1f",
+      "native_status": "PASS",
+      "independent_review": "BLOCK",
+      "checkout_through_verification_seconds": 292.121,
+      "reason": "The wrapper accepted a valid archive from a different run."
+    },
+    {
+      "source": "147210a",
+      "independent_review": "BLOCK",
+      "reason": "The wrapper did not check the internal attempt ID of the selected ledger."
+    }
+  ],
+  "measurement_exclusions": [
+    "host and Docker installation",
+    "initial helper image transfer and loading",
+    "remote Git transport",
+    "new standard Linux engine",
+    "optional full-demo launcher flag; the native full underlying sequence was verified separately in PR #157"
+  ]
+}

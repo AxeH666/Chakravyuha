@@ -2903,6 +2903,14 @@ remains DEFERRED before deliberate instrumentation-fault trials. Standard Linux
 (PR25), independent evidence/storage (PR03/09) and backup protection/recovery/
 tamper verification retain their existing BLOCKED/NOT TESTED dispositions.
 
+**Fresh-host onboarding portability — NOT TESTED.** The Twenty checkout and
+locked Python dependency installation run on the prepared Docker Desktop host.
+Both pinned helper images survived a same-daemon export and import under new
+names. Affected: Stage 3, PR158 and PR25. Prerequisites: an independently
+available standard Linux host with a supported containerd image store and an
+owner-verified helper archive. Measure image transfer, provisioning and the
+first independently verified protection result on that host.
+
 **Genuine independent-app security event — DEFERRED, next functional objective.**
 After the scoped Docker reuse MVP, define and qualify a real observable event,
 trusted attribution, allowed response and independent native/application proof,

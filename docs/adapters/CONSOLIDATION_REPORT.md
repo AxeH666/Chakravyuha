@@ -1,6 +1,6 @@
 # CHAKRAVYUH consolidation and integration status
 
-27 November 2026. ChakraView is merged. The owner approved a new origin profile for the combined Twenty demonstration after a read-only topology check. Full acceptance remains incomplete.
+27 November 2026. ChakraView and the scoped seven-layer Twenty demonstration are merged. The demonstration used the owner-approved guarded origin and a separately enrolled recovery destination. Full acceptance remains incomplete.
 
 ## Demonstrate ChakraView
 
@@ -59,14 +59,14 @@ The credential broker and the separate writer evaluate the signed grant, approva
 
 ## Verified coverage and gaps
 
-These results come from separate native qualifications. Only the two credential-response trials above were reverified against the running origin. A single integrated seven-layer Twenty run remains outstanding.
+The final guarded Twenty run exercised all seven layers and a native database-and-file restore on a separately enrolled destination. Each row describes its qualified effect and the broader validations that remain open. [Integrated run](#native-twenty-database-and-file-recovery)
 
 | Twenty layer | Retained evidence | Remaining scope |
 |---|---|---|
 | 7 Silent Watchman | Signed ingress evidence attributes a workload/key mismatch. | Wider browser, worker and application coverage. |
 | 6 Rotating Gates | Two authorized exact-key revocations with separate writer and verifier. Sibling access and legitimate business work continued. | Row-level entitlement remains blocked. Attachment lookup and CSV field confidentiality failed. |
 | 5 Hall of Mirrors | An eligible native Twenty Member followed synthetic links and retained ticket state through 50 reconnect pairs. An ordinary Member continued to read the real Company, and route retirement denied the routed Member. | Broader application routes, world rotation on this integration and the remaining release qualifications. |
-| 4 Trap Chamber | The isolated synthetic world served exact linked records. The sandbox could reach neither the guarded CRM nor Vault listener while both exact destinations answered approved controls. | Full qualified path matrix and eligible-session routing. |
+| 4 Trap Chamber | The isolated synthetic world served exact linked records. The sandbox could reach neither the guarded CRM nor Vault listener while both exact destinations answered approved controls. | Broader qualified path matrix and eligible-session classes. |
 | 3 Pressure Shield | One guarded worker exposed an effective 0.25-CPU cap. A baseline, six queued workflows and a follow-up completed. Their eight effects remained accessible after guarded response. Historical separate evidence covers quota restoration. | Multi-worker fairness, sustained workload and dynamic quota recovery on the combined deployment. |
 | 2 Escape Barrier | The isolated worker retained its DB/Redis paths. Six forbidden data-tier and worker paths were denied on the guarded deployment, and the four exact response roles retained their allowed access. | Broader egress coverage, including server egress. |
 | 1 Poisoned Treasury | The guarded workspace retained its exact synthetic Vault reference after broker revocation. Vault verified scoped decryption, cross-service denial, tested identity retirement and unrelated-service continuity. A separate guarded destination restored one exact native Company and attachment and denied the still-unexpired source credentials. | Integrated traceable decoys, independent custody and the full mandatory restore cohort. |
@@ -75,7 +75,7 @@ These results come from separate native qualifications. Only the two credential-
 
 ## Deployment and remaining stages
 
-- **Onboarding.** Prior prepared-host measurements from completed inventory to helper enrollment and first native observation were 6.588 seconds for Twenty and 6.888 seconds for Paperless. Fresh installation, human steps, total setup time and time to first independently verified protection remain unmeasured. [Measurement boundaries](PAPERLESS_REUSE.md)
+- **Onboarding.** A fresh Twenty checkout and empty Python cache reached the first independently verified exact-key response in 304.472 seconds on the prepared Docker host. A separate Linux host and initial Docker and helper-image provisioning remain unmeasured. [Reproduction and boundaries](#fresh-guarded-twenty-onboarding)
 - **Paperless.** Historical native policy qualification removed one document grant with the owner writer. Target metadata and original download were denied, while the sibling remained readable. Broker-mediated document restriction, independent effect verification and recovery are pending. [Policy evidence](PAPERLESS_POLICY.md)
 - **Android.** The owner approved the scenario in principle. Physical work-profile compatibility, exact-app suspension authority, independent device-side verification and explicit owner permission for enrollment, containment and recovery remain prerequisites. No device action was taken.
 - **Performance.** The three matched Twenty ingress p95 overhead results remain failures at 53.35%, 55.78% and 56.99% against the 20% limit. Optimization remains deferred.
@@ -208,3 +208,36 @@ The first native attempt imported and started an isolated destination. Its revok
 A separate, prebound verifier checks a new Member login, the exact Company and attachment, and denial of the still-unexpired source API keys, Member session and attachment capability. The verifier signs the observed file digest and byte count and records each native response. The destination registry and all owned source, destination, Vault and decoy resources are retired. Independent off-host custody, external disaster recovery, broader native confidentiality and the full release gates retain their separate requirements.
 
 Clean source `b42b3fd` passed 45 focused tests and native attempt `06267290438e4d42a274fa6b1801fc9b`. The fresh Member received HTTP 200 for the Company and the exact 57-byte attachment. The old Member session and both old API keys received 401 while unexpired. The old attachment capability received 403 under the same condition. This completes the scoped, integrated Twenty demonstration with one native database-and-file recovery. The full acceptance scorecard still records the restore cohort, independent custody, untested and failed protections, and the deferred performance gate. [Redacted evidence](../evidence/twenty-guarded-recovery.json) · [PR #157](https://github.com/AxeH666/Chakravyuha/pull/157)
+
+## Fresh guarded Twenty onboarding
+
+The launcher takes one checkout with Git, Python 3.12, `uv`, and access to a Linux Docker Engine and Compose over `/var/run/docker.sock`. It installs the frozen Python dependencies and downloads the exact Twenty Compose revision over HTTPS. An offline Compose copy can be supplied with `--upstream`, which enforces the same SHA-256. Docker may fetch missing published images by digest.
+
+The launcher requires two existing qualified helper images on the attached engine. Use their exact release tags to export them from a prepared engine with the containerd image store. First verify both image IDs against these pins, then save and checksum the bundle in an owner-controlled directory:
+
+```sh
+guard_sha='sha256:37479b14b3c6c89001176dfa47e607a1e4c3a9d90e6b1fb6aa88eacd73609865'
+evidence_sha='sha256:265680bc684a1ad4d8607902f134dc734816652d15c077ee47ad9bfef32f7386'
+umask 077
+test "$(docker image inspect --format '{{.Id}}' chakravyuh-network-guard:pr12)" = "$guard_sha" &&
+test "$(docker image inspect --format '{{.Id}}' chakravyuh-evidence:pr03)" = "$evidence_sha" &&
+docker image save --output qualified-helpers.tar chakravyuh-network-guard:pr12 chakravyuh-evidence:pr03 &&
+sha256sum qualified-helpers.tar > qualified-helpers.tar.sha256
+```
+
+Copy the bundle from that owner-controlled source and verify the recorded hash before loading it into the target containerd image store. Run the launcher from the new checkout. It checks the exact name-and-digest references again and refuses mismatches.
+
+```sh
+sha256sum --check qualified-helpers.tar.sha256 && docker image load --input qualified-helpers.tar
+python3 tools/onboard_twenty.py --fresh-dependencies
+```
+
+The qualified host exported a 60,290,560-byte archive. On the same containerd-backed daemon, each image was also saved under a unique temporary name, removed under that name and reloaded. Both digests resolved under their restored names. The test removed its temporary tags and checked the original qualified tags again. A separate fresh daemon remains untested.
+
+The printed measurement covers installation through independent verification of the exact native trial after cleanup. The local ledger separates locked dependency installation, Compose acquisition, image preparation, fixture work and archive verification. Add `--full-demo` to request the Treasury, world, worker and restore checks described above.
+
+The first checkout exited before Docker preflight because the launcher used an unsupported file-open argument. The correction added a regression for private failure logs. Its native run `ee6d781e8b2a40d4b0307b1058d48e1f` completed in 292.121 seconds including checkout. Review withheld acceptance of that launcher head after identifying that it could accept a valid archive from another run. The corrected launcher sends one bounded snapshot to the independent verifier and checks the exact attempt, trial bytes, signed registration, origin digest in the signed grant, deployment, workspace and owner. Two real retained archive pairs both passed for their own runs and were refused when substituted into each other's run.
+
+Clean source `ae11853` passed 15 focused tests and native attempt `91e2880b8877436fb1897117547ab248`. A fresh shallow checkout took 2.039 seconds using local Git transport. The one launcher invocation took 302.363 seconds, including 13.595 seconds for the locked Python install, 25.378 seconds for the pinned upstream recipe, 262.025 seconds for owned deployment and response, and 0.276 seconds for archive verification. The checkout-through-verification wall duration was 304.472 seconds. The broker recorded one operator-authorized write, independent evidence confirmed exact-key revocation and continued sibling reads, and cleanup completed before the final verification.
+
+The run used Python 3.12.3, uv 0.10.9, Docker Engine 29.9.3 and Docker Compose 5.7.0. It reused all seven pinned runtime images and downloaded Python dependencies into an empty cache. Host and Docker installation, release image transfer and remote Git clone time are outside this measurement. The short prepared-host enrollment timings of 6.588 seconds for Twenty and 6.888 seconds for Paperless measured a later, narrower step. [Redacted measurement](../evidence/twenty-fresh-onboarding.json) · [Earlier measurement boundaries](PAPERLESS_REUSE.md) · [PR #158](https://github.com/AxeH666/Chakravyuha/pull/158)
