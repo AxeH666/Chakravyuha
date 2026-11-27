@@ -39,13 +39,32 @@ def live_control(manifest, cid, check_spec):
     return json.loads(raw)[check_spec[0]]
 
 
-def qualify_world(response, vault_manifest):
+def bound_origin(response, treasury, vault_instance):
     origin = response.current_origin()
+    value = treasury['value']
+    check(origin == response.origin and digest(treasury) == response.attempt.value['treasury_sha256']
+          and value['origin_sha256'] == digest(origin) and value['workspace'] == response.enrollment['workspace_id']
+          and value['registration_sha256'] == origin['registration_sha256'] and value['vault_instance'] == vault_instance,
+          'qualified Treasury and world probe origin differ')
+    return origin
+
+
+def running_sandbox(manifest, descriptor):
+    state = trap_lab.observe(manifest, descriptor)['State']
+    check(state['Running'] and type(state['Pid']) is int and state['Pid'] > 0 and state['StartedAt'],
+          'synthetic world process is unavailable')
+    return {'id': descriptor['container_id'], 'start': state['StartedAt'], 'pid': state['Pid']}
+
+
+def qualify_world(response, vault_manifest):
+    treasury = private_json(response.state / 'treasury.json')
+    origin = bound_origin(response, treasury, vault_manifest['instance'])
     vault = vault_endpoint(vault_manifest)
     manifest = world_lab.bootstrap('chakravyuh-twenty-world-' + uuid4().hex[:12])
     response.attempt.update(world_instance=manifest['instance'])
     descriptor = world_lab.create(manifest)
     try:
+        sandbox = running_sandbox(manifest, descriptor)
         spec = world_lab.require(manifest)
         expected = generate(spec)
         base = '/worlds/' + spec['world_version']
@@ -56,10 +75,10 @@ def qualify_world(response, vault_manifest):
                   and observed['links'] == expected[path]['links'], 'synthetic world read differs')
         crm = ['twenty', origin['server_ip'], 3000, 'health']
         vault_probe = ['vault', vault[3], 8200, 'tcp']
-        allowed = {'twenty': live_control(manifest, response.containers['readback'], crm),
+        readback_id = origin['roles']['readback']['id']
+        allowed = {'twenty': live_control(manifest, readback_id, crm),
                    'vault': live_control(manifest, vault[0], vault_probe)}
-        sandbox = trap_lab.observe(manifest, descriptor)
-        check(sandbox['State']['Running'], 'synthetic world unavailable for path check')
+        check(running_sandbox(manifest, descriptor) == sandbox, 'synthetic world process changed')
         raw = runtime.run(*ENGINE, 'exec', descriptor['container_id'], 'python', '-I', '-c',
                           PROBE, json.dumps([crm, vault_probe]), timeout=15)
         denied = json.loads(raw)
@@ -71,17 +90,25 @@ def qualify_world(response, vault_manifest):
         readback = response.native_call('readback', 'treasury-readback')
         public = response.response_keys['verifier'].public_key()
         value = check_signature(readback, public, TREASURY_READBACK_DOMAIN, READBACK_FIELDS)
-        treasury = private_json(response.state / 'treasury.json')
         before = check_signature(treasury['value']['readback'], public, TREASURY_READBACK_DOMAIN, READBACK_FIELDS)
         check(type(value['recorded_ns']) is int and 0 <= value['recorded_ns'] - before['recorded_ns'] <= 120_000_000_000
-              and value == before | {'recorded_ns': value['recorded_ns']}, 'guarded CRM continuity unverified')
-        check(response.current_origin() == origin and vault_endpoint(vault_manifest) == vault,
+              and value == before | {'recorded_ns': value['recorded_ns']}
+              and value['origin_sha256'] == digest(origin) and value['registration_sha256'] == origin['registration_sha256'],
+              'guarded CRM continuity unverified')
+        check(bound_origin(response, treasury, vault_manifest['instance']) == origin
+              and vault_endpoint(vault_manifest) == vault and running_sandbox(manifest, descriptor) == sandbox,
               'protected endpoints changed during world qualification')
-        trap_lab.observe(manifest, descriptor)
+        destinations = {
+            'twenty': {'address': crm[1], 'port': crm[2], 'listener': origin['application']['services']['server']['id'],
+                       'network': origin['network'], 'control_namespace': origin['roles']['readback']},
+            'vault': dict(zip(('listener', 'network', 'endpoint', 'address', 'start'), vault)) | {
+                'port': vault_probe[2], 'control_namespace': vault[0]},
+        }
         record = sign({
             'schema': 'twenty-guarded-world-isolation-v1', 'origin_sha256': digest(origin),
             'registration_sha256': origin['registration_sha256'], 'vault_instance': vault_manifest['instance'],
             'world_instance': manifest['instance'], 'reads': len(paths), 'paths': {'allowed': allowed, 'sandbox': denied},
+            'destinations': destinations, 'sandbox': sandbox,
             'synthetic_chain': world_lab.verify_events(manifest), 'crm_readback': readback, 'treasury_sha256': digest(treasury),
         }, response.owner, DOMAIN)
         write(response.state / 'world-isolation.json', record)
