@@ -1046,3 +1046,7 @@ The [database-authority qualification](docs/adapters/TWENTY_DATABASE_AUTHORITY.m
 ## 27 November 2026 — Product consolidation and deployment
 
 The owner approved sequential delivery of ChakraView consolidation, the combined Twenty walkthrough, fresh supported-environment onboarding and broker-mediated Paperless document restriction. Include infrastructure mapping, time and permissions to first verified protection, recovery and removal. Preserve failed benchmarks and defer optimization until before production deployment. Present significant visual changes for selection before production UI work. Return the stronger Android scenario and its security authority for review before implementation.
+
+### 27 November 2026 — Layout selected and Android authority gate confirmed
+
+The owner selected System overview as the ChakraView landing screen and Incident investigation as a dedicated view. Deliver the five stages sequentially with independent review and merge for each component. Android is approved in principle. Physical compatibility, management authority and explicit owner permissions for the scoped operations must be established before device implementation or demonstration. Performance optimization remains deferred.

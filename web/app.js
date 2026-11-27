@@ -1,6 +1,7 @@
 const $ = s => document.querySelector(s);
 const screens = {
-  overview: ['Overview','An evidence-backed view of this isolated test incident.'],
+  overview: ['System overview','Registered infrastructure and protection evidence for the selected incident.'],
+  investigation: ['Incident investigation','Inspect the timeline, defensive layers and recorded outcomes for one incident.'],
   'seven-layer': ['Seven-Layer View','Seven functional defensive layers. DRONA coordinates analysis; independent services enforce every action.'],
   'rotating-world': ['Rotating World','Verified route bindings and separately observed peer health. Credentials and real datasets do not move with the diagram.'],
   deception: ['Deception Lab','Synthetic assets and observed engagement. Decoy delivery alone is not proof of malicious intent.'],
@@ -29,8 +30,10 @@ const clauseStatus = {
   'L7-01':'partial','L7-02':'partial','L7-03':'partial','L7-04':'partial',
   'VAULT-01':'verified','REMOTE-01':'verified'
 };
-let refreshEpoch = 0, lastSuccessEpoch = 0, radarSelection = null, radarLastHead = null, radarChanged = false, autoRefreshing = false;
+let refreshEpoch = 0, radarSelection = null, radarLastHead = null, radarChanged = false, autoRefreshing = false;
 let token = '', role = 'viewer', incident = '', view = null, actions = [], busy = false;
+let systems = {}, grantedIncidents = [];
+const expandedComponents = new Set();
 let previousRoutes = null, rotationCount = 0, animateRotation = false, approvalRequest = null, resetAttempted = false;
 function el(tag, cls='', text=null) { const n=document.createElement(tag);if(cls)n.className=cls;if(text!==null)n.textContent=String(text);return n; }
 function pill(text,state='unknown') { return el('span',`pill ${safeState(state)}`,text); }
@@ -63,27 +66,71 @@ function setConnected(connected) {
   $('#login').hidden=Boolean(token);$('#refresh').disabled=busy||!token;
 }
 function resetIncidentState() {
-  view=null;actions=[];radarSelection=null;radarLastHead=null;previousRoutes=null;resetAttempted=false;
+  expandedComponents.clear();
+  approvalRequest=null;$('#approval-json').value='';$('#approval-dialog').close();
+  rotationCount=0;animateRotation=false;view=null;actions=[];radarSelection=null;radarLastHead=null;previousRoutes=null;resetAttempted=false;
   $('#snapshot-label').textContent='No current evidence for the selected incident';
 }
+function options(select, entries, placeholder) {
+  const choices = entries.length ? entries : [['', placeholder]];
+  if (select.options.length !== choices.length || choices.some(([value, label], i) =>
+      select.options[i].value !== value || select.options[i].textContent !== label)) {
+    select.replaceChildren(...choices.map(([value, label]) => new Option(label, value)));
+  }
+  select.disabled = !entries.length;
+}
+
+function showInventory() {
+  const bound = new Set(Object.values(systems).flat());
+  const unbound = grantedIncidents.filter(id => !bound.has(id));
+  const systemIDs = Object.keys(systems);
+  const choices = systemIDs.map(id => [id, id]);
+  if (unbound.length) choices.push(['', 'Incidents without a system binding']);
+  options($('#system'), choices, 'No inventory loaded');
+  const selected = systemIDs.find(id => systems[id].includes(incident)) || '';
+  $('#system').value = selected;
+  const ids = selected ? systems[selected] : unbound;
+  options($('#incident'), ids.map(id => [id, id]), 'No incident selected');
+  $('#incident').value = incident;
+}
+
+function selectIncident(id) {
+  if (id === incident) return;
+  incident = id;
+  resetIncidentState();
+  showInventory();
+  render();
+  refresh();
+}
+
 function clearSession(message) {
-  refreshEpoch++;radarSelection=null;radarLastHead=null;busy=false;token='';view=null;actions=[];incident='';previousRoutes=null;approvalRequest=null;
+  resetIncidentState();refreshEpoch++;radarSelection=null;radarLastHead=null;busy=false;token='';view=null;actions=[];incident='';previousRoutes=null;approvalRequest=null;
   $('#access-token').value='';$('#approval-json').value='';$('#approval-dialog').close();
-  $('#incident').replaceChildren(el('option','','No incident selected'));$('#snapshot-label').textContent='No evidence loaded';
+  systems={};grantedIncidents=[];showInventory();$('#snapshot-label').textContent='No evidence loaded';
   setConnected(false);notice(message);render();
 }
 async function refresh(automatic=false) {
   if(!token)return;
-  let viewerActionsChanged=false;
+  let viewerActionsChanged=false, inventoryLoaded=false;
   const epoch=++refreshEpoch;busy=true;setConnected(Boolean(view));
   try {
-    const inventory=await request('/api/incidents');if(epoch!==refreshEpoch)return;role=inventory.role;
-    if(!inventory.incidents.includes(incident)){
-      incident=inventory.incidents[0]||'';resetIncidentState();render();
+    const [inventory, registrations] = await Promise.all([request('/api/incidents'), request('/api/systems')]);
+    if (epoch !== refreshEpoch) return;
+    role = inventory.role;
+    systems = registrations.systems;
+    grantedIncidents = inventory.incidents;
+    if (!grantedIncidents.includes(incident)) {
+      incident = Object.values(systems)[0]?.[0] || grantedIncidents[0] || '';
+      resetIncidentState();
+      render();
     }
-    const select=$('#incident');select.replaceChildren();for(const id of inventory.incidents){const option=el('option','', 'Incident '+short(id));option.value=id;select.append(option);}select.value=incident;
-    if(!incident)throw new Error('No incident is granted to this account');
+    showInventory();
+    inventoryLoaded=true;
+    if (!incident) throw new Error('No incident is granted to this account');
     const next=await request(root()+'view');if(epoch!==refreshEpoch)return;const result=await request(root()+'actions');if(epoch!==refreshEpoch)return;
+    const selectedSystem = $('#system').value;
+    if ((next.adapter?.registration?.system_id || '') !== selectedSystem)
+      throw new Error('Evidence does not match the selected registration');
     const routes=next.worlds.filter(w=>w.integrity==='owner router chain verified'&&w.state==='active').map(w=>w.route_version).sort().join(':');
     if(previousRoutes!==null && routes && routes!==previousRoutes){rotationCount++;animateRotation=true;}
     const nextHead=next.radar?.events.at(-1)?.evidence_id||null;
@@ -91,11 +138,13 @@ async function refresh(automatic=false) {
     if(role==='viewer'&&location.hash.split('?')[0]==='#drona'){
       viewerActionsChanged=!view||JSON.stringify(actions)!==JSON.stringify(result.actions);
     }
-    previousRoutes=routes;view=next;actions=result.actions;lastSuccessEpoch=epoch;
+    previousRoutes=routes;view=next;actions=result.actions;
     $('#snapshot-label').textContent='Snapshot · '+timestamp(view.observed_at_ns);
     setConnected(true);
   } catch(error) {
-    if(epoch<lastSuccessEpoch)return;view=null;actions=[];radarSelection=null;radarLastHead=null;previousRoutes=null;$('#snapshot-label').textContent='Source unavailable — no current claim';
+    if(epoch!==refreshEpoch)return;
+    if(!inventoryLoaded){systems={};grantedIncidents=[];showInventory();}
+    resetIncidentState();$('#snapshot-label').textContent='Source unavailable — no current claim';
     notice(error.name==='AbortError'?'Request timed out. Authorized work may still be running; reconcile before retrying.':error.message);
     setConnected(false);
   } finally {if(epoch===refreshEpoch){busy=false;$('#refresh').disabled=!token;if(!automatic||!view||view?.radar||view?.adapter||viewerActionsChanged)render();}}
@@ -153,6 +202,7 @@ function layerList() {
   const list=el('ol','layer-list');
   for(let number=7;number>=1;number--){const layer=view?.layers.find(l=>l.number===number),row=el('li'),body=el('div');
     body.append(el('strong','',layerNames[number-1]),el('small','',layer?`${layer.records} signed records · ${layer.records?'recorded observations':'not sampled'}`:'Source unavailable'));
+    if(layer?.scope)body.append(el('small','',layer.scope));
     if(layer?.evidence_ids.length)body.append(evidenceLink(layer.evidence_ids.at(-1)));
     row.append(el('span','layer-number',number),body,pill(layer?.state||'UNKNOWN',layer?.state||'unknown'));list.append(row);}
   return list;
@@ -195,14 +245,28 @@ function actionList() {
     card.append(controls);list.append(card);}
   return list;
 }
-function adapterPanel(){
+function adapterPanel(compact=false){
   const adapter=view?.adapter;if(!adapter)return el('div');
-  const p=panel('Registered Docker system','NATIVE SNAPSHOTS · OWNED LAB');
+  const p=panel(adapter.registration.project,'Registered Docker system');
+  const registration=adapter.registration;
+  p.append(dataList({'System ID':registration.system_id,'Registration revision':registration.revision,'Signed registration digest':registration.registration_sha256}));
+  const links=el('ul');
+  for(const edge of registration.relationships) links.append(el('li','',edge.subject+' '+edge.relation.replaceAll('_',' ')+' '+edge.object));
+  p.append(el('h3','','Configured relationships'),links.childNodes.length?links:empty('No relationships registered.'));
   p.append(note(adapter.scope),note(adapter.observation));
   for(const component of adapter.components||[]){
-    const row=el('article','action');row.append(el('h3','',component.component_id),pill(component.freshness==='fresh'?component.state:component.freshness,component.freshness==='fresh'?'observed':component.freshness),
-      dataList({'Native instance':component.native_id,'Registration revision':component.revision,'Identity':component.identity,'Current sampled state':component.state,
-        'Last recorded state':component.historical_state,'Evidence time':timestamp(component.recorded_ns),'Source':component.source,'Uncertainty':component.uncertainty}));if(component.evidence_id)row.append(evidenceLink(component.evidence_id));p.append(row);
+    const row=el(compact?'details':'article','action'), heading=el(compact?'summary':'h3','',component.component_id+' · ');heading.append(pill(component.freshness==='fresh'?component.state:component.freshness,component.freshness==='fresh'?'observed':component.freshness));row.append(heading,
+      dataList({'Component kind':component.kind,'Native instance':component.native_id,'Registration revision':component.revision,'Identity':component.identity,'Current sampled state':component.state,
+        'Last recorded state':component.historical_state,'Evidence time':timestamp(component.recorded_ns),'Source':component.source,'Uncertainty':component.uncertainty}));if(component.evidence_id)row.append(evidenceLink(component.evidence_id));
+    if(compact){
+      const key=registration.registration_sha256+'/'+component.component_id;
+      row.open=expandedComponents.has(key);
+      row.addEventListener('toggle',()=>{
+        if(!row.isConnected)return;
+        if(row.open)expandedComponents.add(key);else expandedComponents.delete(key);
+      });
+    }
+    p.append(row);
   }
   return p;
 }
@@ -362,16 +426,35 @@ function radarPanel(){
   return p;
 }
 function render(){
-  const screen=location.hash.slice(1).split('?')[0]||'overview',active=screens[screen]?screen:'overview',main=$('#main');main.replaceChildren();
+  const screen=location.hash.slice(1).split('?')[0]||'overview',active=Object.hasOwn(screens,screen)?screen:'overview',main=$('#main');main.replaceChildren();
   document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',false));$(`nav a[data-screen="${active}"]`).setAttribute('aria-current','page');
   const head=el('div','page-head'),heading=el('div');heading.append(el('span','eyebrow','EVIDENCE / '+active.replaceAll('-',' ').toUpperCase()),el('h1','',screens[active][0]),el('p','',screens[active][1]));head.append(heading,pill('Acceptance incomplete','unknown'));main.append(head);
-  if(!view){main.append(note('No current evidence source is available. Every protection indicator remains UNKNOWN.'));
-    if(active==='seven-layer'||active==='overview'){const grid=el('div','grid'),a=panel('Chakra View'),b=panel('Layer observations');a.append(chakra());b.append(layerList());grid.append(a,b);main.append(grid);}else main.append(empty('Connect to an authorized incident to inspect its real backend observations.'));return;}
-  if(view.adapter)main.append(adapterPanel());
   if(active==='overview'){
-    main.append(modeBanner());
+    if(!view){main.append(empty(token?'System evidence unavailable.':'Connect to see your granted systems and incidents.'));return;}
+    main.append(view.adapter?note('Historical signed evidence. Component rows show the age of the last native sample.'):modeBanner());
+    if(view.adapter) main.append(adapterPanel(true));
+    else main.append(note('This incident has no signed system registration. Infrastructure coverage is unknown.'));
+    const grid=el('div','grid'), coverage=panel('Protection coverage','SELECTED INCIDENT'), visual=panel('Chakra View');
+    visual.append(chakra());coverage.append(layerList());grid.append(visual,coverage);main.append(grid);
+    const outcomes=panel('Recorded security outcomes');
+    if(view.adapter){
+      const verified=view.adapter.verified_outcomes;
+      for(const record of verified){
+        const row=el('p','',record.outcome+' · '+timestamp(record.recorded_ns)+' ');
+        row.append(evidenceLink(record.evidence_id));outcomes.append(row);
+      }
+      if(!verified.length) outcomes.append(empty('No independently verified workload stop in this snapshot.'));
+    }else outcomes.append(outcomesPanel());
+    const investigate=el('a','evidence-link','Investigate incident');investigate.href='#investigation';
+    outcomes.append(investigate);main.append(outcomes);return;
+  }
+  if(!view){main.append(note('No current evidence source is available. Every protection indicator remains UNKNOWN.'));
+    if(active==='seven-layer'||active==='investigation'){const grid=el('div','grid'),a=panel('Chakra View'),b=panel('Layer observations');a.append(chakra());b.append(layerList());grid.append(a,b);main.append(grid);}else main.append(empty('Connect to an authorized incident to inspect its real backend observations.'));return;}
+  if(view.adapter && active!=='investigation')main.append(adapterPanel());
+  if(active==='investigation'){
+    main.append(view.adapter?note('Historical signed incident evidence.'):modeBanner());
     const cards=el('div','cards');cards.append(metric('Signed source records',Object.values(view.evidence_counts).reduce((a,b)=>a+b,0),'Historical records in the selected snapshot','observed'),metric('Recorded verifications',actions.filter(a=>a.state==='verified').length,'Reconcile before relying on current state','observed'),metric('Out-of-scope record bytes',view.exposure.status==='OBSERVED'?view.exposure.out_of_scope_bytes:'Unknown','Parsed record fields only; not whole-response disclosure proof'),metric('Live provider',view.analysis_mode==='LIVE_PROVIDER'?'Recorded live call':view.analysis_mode==='LIVE_UNVERIFIED'?'Live attempt unverified':view.analysis_mode==='OFFLINE_FIXTURE'?'Offline fixture':'Not tested','Full live-model acceptance remains NOT TESTED',view.analysis_mode==='LIVE_PROVIDER'?'observed':'unknown'));main.append(cards);
-    const grid=el('div','grid'),a=panel('Chakra View','SEVEN LAYERS / ONE INCIDENT'),b=panel('Defense observations');a.append(chakra());b.append(layerList());grid.append(a,b);main.append(grid);const events=panel('Recent signed observations','LATEST 35 SHOWN');events.append(timeline());main.append(events);
+    const grid=el('div','grid'),a=panel('Chakra View','SEVEN LAYERS / ONE INCIDENT'),b=panel('Defense observations');a.append(chakra());b.append(layerList());grid.append(a,b);main.append(grid);const events=panel('Recent signed observations','LATEST 35 SHOWN');events.append(timeline());main.append(events);if(view.adapter)main.append(adapterPanel(true));
   }else if(active==='seven-layer'){
     main.append(modeBanner());
     const grid=el('div','grid'),a=panel('Chakra View','EVIDENCE-BACKED THREAT RADAR'),b=panel('Exactly seven defensive layers');a.append(chakra());b.append(layerList(),note('Observed means signed evidence exists. It is not a guarantee that a control is currently enforcing.'));grid.append(a,b);main.append(grid);if(view.radar)main.append(radarPanel());main.append(proofPanel(),outcomesPanel());
@@ -403,9 +486,15 @@ function render(){
     const events=panel('Recent evidence timeline','FULL STREAMS IN EXPORT');events.append(timeline());main.append(events);
   }
 }
-$('#connect-form').addEventListener('submit',async event=>{event.preventDefault();const candidate=$('#access-token').value.trim();$('#access-token').value='';if(!/^[a-f0-9]{64}$/.test(candidate)){notice('A 64-character scoped access token is required.');return;}token=candidate;incident='';view=null;actions=[];previousRoutes=null;resetAttempted=false;notice();await refresh();});
+$('#connect-form').addEventListener('submit',async event=>{event.preventDefault();const candidate=$('#access-token').value.trim();$('#access-token').value='';if(!/^[a-f0-9]{64}$/.test(candidate)){notice('A 64-character scoped access token is required.');return;}clearSession('');token=candidate;await refresh();});
 $('#disconnect').addEventListener('click',()=>clearSession('Disconnected. The token was removed from this tab’s memory.'));
-$('#refresh').addEventListener('click',()=>refresh());$('#incident').addEventListener('change',event=>{if(event.target.value===incident)return;incident=event.target.value;resetIncidentState();approvalRequest=null;$('#snapshot-label').textContent='Loading selected incident evidence…';render();refresh();});
+$('#refresh').addEventListener('click',()=>refresh());
+$('#incident').addEventListener('change',event=>selectIncident(event.target.value));
+$('#system').addEventListener('change',event=>{
+  const registered=new Set(Object.values(systems).flat());
+  const id=systems[event.target.value]?.[0] || grantedIncidents.find(item=>!registered.has(item));
+  if(id) selectIncident(id);
+});
 $('#cancel-approval').addEventListener('click',()=>$('#approval-dialog').close());$('#approval-form').addEventListener('submit',async event=>{event.preventDefault();let approval;try{approval=$('#approval-json').value;JSON.parse(approval);}catch{notice('Approval JSON is invalid.');return;}$('#approval-json').value='';$('#approval-dialog').close();await operate('approve',approvalRequest,{approval});});
 setInterval(async()=>{if(!token||busy||autoRefreshing)return;autoRefreshing=true;try{await refresh(true);}finally{autoRefreshing=false;}},2000);
 window.addEventListener('hashchange',render);setConnected(false);render();
