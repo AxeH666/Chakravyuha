@@ -1,0 +1,223 @@
+{
+  "date_utc": "2026-11-27",
+  "source_revision": "dc33b43fc7d9b4f4a5f9ca03992f17ad4102392e",
+  "windows_time": {
+    "startup_type": "Automatic",
+    "state": "Running",
+    "source": "time.windows.com,0x9",
+    "leap_indicator": 0,
+    "stratum": 5
+  },
+  "desktop": "4.46.0.204649",
+  "engine": "28.4.0",
+  "api": "1.51",
+  "application_grant_issued": false,
+  "checked_loaded": {
+    "resynced_host_ubuntu_ntp_running": {
+      "wsl": {
+        "verified_signatures": 182208,
+        "duration_raw_s": 180.004177948,
+        "epoch_refusal": "clock continuity lost; fresh owner grant required",
+        "cancellations": [
+          {
+            "wall_ms": 51.154795,
+            "boot_ms": 33.700241
+          },
+          {
+            "wall_ms": 43.122886,
+            "boot_ms": 29.89309
+          },
+          {
+            "wall_ms": 55.228077,
+            "boot_ms": 29.980513
+          },
+          {
+            "wall_ms": -1409.860371,
+            "boot_ms": 31.078217
+          },
+          {
+            "wall_ms": -98.572315,
+            "boot_ms": 30.992638
+          },
+          {
+            "wall_ms": 21.295243,
+            "boot_ms": 31.139776
+          },
+          {
+            "wall_ms": 37.00934,
+            "boot_ms": 32.423132
+          },
+          {
+            "wall_ms": -1007.963318,
+            "boot_ms": 35.568263
+          }
+        ]
+      },
+      "docker": {
+        "verified_signatures": 181728,
+        "duration_raw_s": 180.025645591,
+        "epoch_refusal": "clock continuity lost; fresh owner grant required",
+        "cancellations": [
+          {
+            "wall_ms": 51.389994,
+            "boot_ms": 33.936671
+          },
+          {
+            "wall_ms": 44.592886,
+            "boot_ms": 31.363985
+          },
+          {
+            "wall_ms": 55.602346,
+            "boot_ms": 30.356098
+          },
+          {
+            "wall_ms": -1407.529392,
+            "boot_ms": 33.40832
+          },
+          {
+            "wall_ms": -99.351063,
+            "boot_ms": 30.194626
+          },
+          {
+            "wall_ms": 21.229452,
+            "boot_ms": 31.072374
+          },
+          {
+            "wall_ms": 36.171703,
+            "boot_ms": 31.585109
+          },
+          {
+            "wall_ms": -1008.249013,
+            "boot_ms": 35.285354
+          }
+        ]
+      }
+    },
+    "resynced_host_ubuntu_ntp_temporarily_stopped": {
+      "settling_sample": {
+        "seconds_raw_boot_wall": [
+          105.003293957,
+          105.276288468,
+          105.476316454
+        ],
+        "events": [
+          {
+            "since_s": 22.92,
+            "delta_ms": [
+              20.385,
+              20.194,
+              139.922
+            ],
+            "cancel": true
+          },
+          {
+            "since_s": 52.99,
+            "delta_ms": [
+              19.882,
+              20.173,
+              80.717
+            ],
+            "cancel": true
+          },
+          {
+            "since_s": 83.0,
+            "delta_ms": [
+              20.266,
+              20.253,
+              40.009
+            ],
+            "cancel": true
+          }
+        ],
+        "samples": 5189,
+        "discipline": "state=0 tick=9995 nominal=10000 freq_ppm=-11.580 status=8192"
+      },
+      "wsl": {
+        "verified_signatures": 178976,
+        "duration_raw_s": 180.028466623,
+        "epoch_refusal": "clock continuity lost; fresh owner grant required",
+        "cancellations": [
+          {
+            "wall_ms": 41.513964,
+            "boot_ms": 34.113079
+          },
+          {
+            "wall_ms": 38.210818,
+            "boot_ms": 36.019314
+          },
+          {
+            "wall_ms": 31.211889,
+            "boot_ms": 30.911375
+          },
+          {
+            "wall_ms": 34.302424,
+            "boot_ms": 35.461402
+          },
+          {
+            "wall_ms": 33.121586,
+            "boot_ms": 34.968925
+          },
+          {
+            "wall_ms": 31.98884,
+            "boot_ms": 34.412053
+          }
+        ]
+      },
+      "docker": {
+        "verified_signatures": 178816,
+        "duration_raw_s": 180.009324075,
+        "epoch_refusal": "clock continuity lost; fresh owner grant required",
+        "cancellations": [
+          {
+            "wall_ms": 41.645686,
+            "boot_ms": 34.244332
+          },
+          {
+            "wall_ms": 37.866091,
+            "boot_ms": 35.676669
+          },
+          {
+            "wall_ms": 30.503151,
+            "boot_ms": 30.199218
+          },
+          {
+            "wall_ms": 33.894593,
+            "boot_ms": 35.053114
+          },
+          {
+            "wall_ms": 32.840408,
+            "boot_ms": 34.687907
+          },
+          {
+            "wall_ms": 31.784851,
+            "boot_ms": 34.207708
+          }
+        ]
+      }
+    }
+  },
+  "restored_ubuntu_time_service": "active and enabled",
+  "before_after_inventory": {
+    "matched": {
+      "container_ids": true,
+      "running_ids": true,
+      "networks": true,
+      "volumes": true
+    },
+    "containers": 58,
+    "running": 15,
+    "volumes": 54,
+    "networks": 22,
+    "health_checks_matched": 10,
+    "health_checks": 10,
+    "ok": true
+  },
+  "desktop_fix_candidate": "4.99.0, references docker/desktop-feedback#761",
+  "raw_sha256": {
+    "wsl-baseline.json": "ac21b173580eb7c32852b8ceed220122b8c9e1b51053fd5a1650d990c8300978",
+    "docker-baseline.json": "be1d33101a8404e5026b06172cab65ead59f0833d348e31b6a230c6a8bf17b8e",
+    "settle-after-resync.json": "2f608f51d280afaa9d90a9bae828696f4b504049d62d3dc9e1c0b20d8f14842e",
+    "wsl-host-only.json": "2b848b6154b4dfb9ede3abcbcc78ff9a5e8dbca5c3d3ac7448e65157b50b885b",
+    "docker-host-only.json": "35cf4787c6055164df4a825a383c52897ba48019525bf731889cae63cc5d3c3f"
+  }
+}
