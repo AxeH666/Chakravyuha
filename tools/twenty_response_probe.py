@@ -29,7 +29,7 @@ BUSINESS_DOMAIN = b'CHAKRAVYUH-TWENTY-BUSINESS-CONTROL-v1\0'
 TREASURY_READBACK_DOMAIN = b'CHAKRAVYUH-TWENTY-TREASURY-READBACK-v1\0'
 PRESSURE_READBACK_DOMAIN = b'CHAKRAVYUH-TWENTY-PRESSURE-READBACK-v1\0'
 ROUTING_ADMISSION_DOMAIN = b'CHAKRAVYUH-TWENTY-ROUTING-ADMISSION-v1\0'
-ROUTING_ADMISSION_FIELDS = {'workspace', 'origin_sha256', 'nonce', 'session_sha256', 'record', 'recorded_ns'}
+ROUTING_ADMISSION_FIELDS = {'workspace', 'origin_sha256', 'nonce', 'session_sha256', 'member_id', 'record', 'recorded_ns'}
 BUSINESS_FIELDS = {'schema', 'grant_id', 'started_ns', 'finished_ns', 'workflows'}
 WORKFLOW_FIELDS = {'created_ns', 'read_ns', 'updated_ns', 'readback_ns'}
 NATIVE_DENIALS = {
@@ -318,11 +318,13 @@ def routing_admission(profile, crm):
         raise NativeRefusal('invalid Twenty routing admission input')
     company = profile['company']
     workspace = TwentyOrigin(profile['origin_host'], token, crm.address).workspace()
+    user = crm.metadata('currentUser', 'query {currentUser{workspaceMember{id}}}', token=token)
     if workspace != profile['workspace_id'] or not crm.company(profile, token)['exact']:
         raise NativeRefusal('Twenty routing admission failed')
     return sign({
         'workspace': workspace, 'origin_sha256': digest(profile['origin_binding']), 'nonce': nonce,
         'session_sha256': sha256(token.encode('ascii')).hexdigest(), 'record': company,
+        'member_id': user['workspaceMember']['id'],
         'recorded_ns': time.time_ns(),
     }, signing_key('business'), ROUTING_ADMISSION_DOMAIN)
 

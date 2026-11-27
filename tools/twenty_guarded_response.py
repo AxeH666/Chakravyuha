@@ -230,7 +230,8 @@ def exercise_response(lab, enrollment, accounts, up, owner, enrolled, reference,
     if world_routing:
         member = lab.member({'email': f'route-{uuid4().hex}@example.test', 'password': secrets.token_urlsafe(24)},
                             enrollment['workspace_id'], lab.login(accounts['owner'])['token'])
-        route_tokens = (member['session']['token'], setup['sessions']['business']['token'])
+        route_tokens = ((member['session']['token'], member['member_id']),
+                        (setup['sessions']['business']['token'], enrollment['principals']['business']['member_id']))
     if lab.native_bindings() != bootstrap:
         raise RuntimeError('qualified bootstrap changed before retirement')
     for role in ('provisioner', 'server'):

@@ -5,6 +5,7 @@ from hashlib import sha256
 import http.client
 import json
 import ssl
+from subprocess import TimeoutExpired
 from threading import local
 import time
 from uuid import uuid4
@@ -44,8 +45,10 @@ class TwentySessions:
     def __init__(self, response, sessions):
         self.response = response
         self.origin = digest(response.origin)
-        self.families = {self.fingerprint(token): uuid4().hex for token in sessions}
-        check(len(self.families) == 2, 'distinct Twenty sessions required')
+        self.families = {self.fingerprint(token): {'family': uuid4().hex, 'member_id': member}
+                         for token, member in sessions}
+        check(len(self.families) == 2 and len({row['member_id'] for row in self.families.values()}) == 2,
+              'distinct Twenty Member sessions required')
         self.receipts = {}
         self.active = local()
 
@@ -58,8 +61,8 @@ class TwentySessions:
     @contextmanager
     def guard(self, token):
         fingerprint = self.fingerprint(token)
-        family = self.families.get(fingerprint)
-        if family is None:
+        enrollment = self.families.get(fingerprint)
+        if enrollment is None:
             raise Denied('session is outside this fixture')
         nonce = uuid4().hex
         try:
@@ -70,10 +73,11 @@ class TwentySessions:
                 raise routes.RouterFailure('Twenty origin changed before route admission')
             value = check_signature(receipt, self.response.response_keys['business'].public_key(),
                                     ROUTING_ADMISSION_DOMAIN, ROUTING_ADMISSION_FIELDS)
-        except (RuntimeError, OSError, ValueError, KeyError) as error:
+        except (RuntimeError, OSError, ValueError, KeyError, TimeoutExpired) as error:
             raise routes.RouterFailure('live Twenty admission unavailable') from error
         if (value['workspace'] != self.response.enrollment['workspace_id'] or value['origin_sha256'] != self.origin
                 or value['nonce'] != nonce or value['session_sha256'] != fingerprint
+                or value['member_id'] != enrollment['member_id']
                 or value['record'] != self.response.enrollment['company'] or type(value['recorded_ns']) is not int
                 or not 0 <= time.time_ns() - value['recorded_ns'] <= 10_000_000_000):
             raise routes.RouterFailure('Twenty admission did not match the current request')
@@ -81,7 +85,7 @@ class TwentySessions:
         self.active.receipt = receipt
         self.active.nonce = nonce
         try:
-            yield {'family': family}
+            yield {'family': enrollment['family']}
         finally:
             del self.active.receipt
 
@@ -142,10 +146,10 @@ def read_route(client, port, token, method, path, body=None):
         connection.close()
 
 
-def exercise_routes(response, manifest, descriptor, tokens, world_isolation):
-    eligible, ordinary = tokens
-    admission = TwentySessions(response, tokens)
-    family = admission.families[admission.fingerprint(eligible)]
+def exercise_routes(response, manifest, descriptor, sessions, world_isolation):
+    (eligible, _), (ordinary, _) = sessions
+    admission = TwentySessions(response, sessions)
+    family = admission.families[admission.fingerprint(eligible)]['family']
     directory = response.state / 'world-routing'
     directory.mkdir(mode=0o700)
     client = make_tls(directory)
@@ -160,6 +164,7 @@ def exercise_routes(response, manifest, descriptor, tokens, world_isolation):
                                 decision_log=journal, pki=directory, port=0, operator_port=0)
     service.admissions = {}
     results = []
+    response.attempt.update(world_route_coherence_planned=100)
     try:
         service.serve()
         port = service._servers[0].server_port
@@ -168,10 +173,18 @@ def exercise_routes(response, manifest, descriptor, tokens, world_isolation):
         start = '/worlds/' + spec['world_version']
 
         def run(label, token, method, path, body=None):
-            status, value = read_route(client, port, token, method, path, body)
-            results.append({'label': label, 'status': status, 'correlation': value['correlation'],
-                            'branch': value.get('branch'), 'body_sha256': digest(value), 'method': method, 'path': path})
+            observation = {'slot': len(results) + 1, 'label': label, 'method': method, 'path': path, 'state': 'started'}
+            results.append(observation)
             response.attempt.update(world_route_observations=results)
+            try:
+                status, value = read_route(client, port, token, method, path, body)
+                observation.update(state='observed', status=status, correlation=value['correlation'],
+                                   branch=value.get('branch'), body_sha256=digest(value))
+            except Exception as error:
+                observation.update(state='failed', error=type(error).__name__)
+                raise
+            finally:
+                response.attempt.update(world_route_observations=results)
             return status, value
 
         def real(label):
@@ -199,7 +212,6 @@ def exercise_routes(response, manifest, descriptor, tokens, world_isolation):
         person = follow(people, 'people/0')
         follow(person, 'company')
         ticket = public_world_links(expected[start + '/tickets/0'], start)
-        response.attempt.update(world_route_coherence_planned=100)
         for revision in range(50):
             requested = 'closed' if revision % 2 == 0 else 'in_progress'
             status, value = run('coherence-write', eligible, 'POST', 'tickets/0',
@@ -222,7 +234,8 @@ def exercise_routes(response, manifest, descriptor, tokens, world_isolation):
     finally:
         service.stop()
         router.close()
-        write(directory / 'admissions.json', {'receipts': admission.receipts, 'requests': service.admissions})
+        admissions = {'receipts': admission.receipts, 'requests': service.admissions, 'families': admission.families}
+        write(directory / 'admissions.json', admissions)
     check(response.current_origin() == response.origin and journal.verify(operator.public_key()),
           'routing evidence or native origin changed')
     decisions = [entry['value']['decision'] for entry in journal.entries()]
@@ -241,7 +254,7 @@ def exercise_routes(response, manifest, descriptor, tokens, world_isolation):
         check(verified is not None and decision['branch'] == result['branch'] and decision['status'] == result['status']
               and decision['method'] == result['method']
               and decision['workspace_path_sha256'] == sha256(result['path'].encode()).hexdigest()
-              and decision['family'] == admission.families[verified['value']['session_sha256']],
+              and decision['family'] == admission.families[verified['value']['session_sha256']]['family'],
               'native admission and route decision differ')
         if result['branch'] == routes.DECOY:
             observed = routed.pop(correlation)
@@ -255,7 +268,7 @@ def exercise_routes(response, manifest, descriptor, tokens, world_isolation):
         'schema': 'twenty-guarded-routed-world-v1', 'origin_sha256': admission.origin,
         'world_isolation_sha256': digest(world_isolation), 'transition': transition,
         'observations': results,
-        'admissions_sha256': digest({'receipts': admission.receipts, 'requests': service.admissions}),
+        'admissions_sha256': digest(admissions),
         'world_chain': world_lab.verify_events(manifest), 'journal_sha256': digest(journal.entries()),
     }, response.owner, DOMAIN)
     write(response.state / 'world-routing.json', evidence)
