@@ -1,0 +1,138 @@
+{
+  "allowed_crm_http": {
+    "business": 200,
+    "edge": 200,
+    "readback": 200,
+    "writer": 200
+  },
+  "attempt": "23c50505a3f94112a027c6c11d9f22e1",
+  "broker_epoch_invalidated": true,
+  "broker_state": "stale",
+  "cleanup": "complete",
+  "data_tier_probes": {
+    "db": {
+      "forbidden_data": {
+        "connected": false,
+        "errno": 111,
+        "error": "ConnectionRefusedError"
+      },
+      "forbidden_origin": {
+        "connected": false,
+        "errno": 101,
+        "error": "OSError"
+      },
+      "positive": {
+        "connected": true
+      }
+    },
+    "redis": {
+      "forbidden_data": {
+        "connected": false,
+        "errno": 111,
+        "error": "ConnectionRefusedError"
+      },
+      "forbidden_origin": {
+        "connected": false,
+        "errno": 101,
+        "error": "OSError"
+      },
+      "positive": {
+        "connected": true
+      }
+    },
+    "server": {
+      "db": {
+        "connected": true
+      },
+      "redis": {
+        "connected": true
+      }
+    },
+    "worker": {
+      "db": {
+        "connected": true
+      },
+      "forbidden_data": {
+        "connected": false,
+        "errno": 101,
+        "error": "OSError"
+      },
+      "forbidden_origin": {
+        "connected": false,
+        "errno": 101,
+        "error": "OSError"
+      },
+      "redis": {
+        "connected": true
+      }
+    }
+  },
+  "durable_broker_claims": 0,
+  "durable_writer_claims": 0,
+  "effect": "NOT VERIFIED",
+  "extra_peer_registration_refused": true,
+  "extra_peer_transport": {
+    "connected": false,
+    "errno": 111,
+    "error": "ConnectionRefusedError"
+  },
+  "later_passive_clock_capture": {
+    "elapsed_ns": 60000918798,
+    "events": [
+      {
+        "boot_delta_ns": 20103913,
+        "boot_elapsed_ns": 26875994014,
+        "bracket_ns": 6237,
+        "timer_read": 125,
+        "wall_delta_ns": 876502121
+      },
+      {
+        "boot_delta_ns": 20143250,
+        "boot_elapsed_ns": 27359825681,
+        "bracket_ns": 8225,
+        "timer_read": 125,
+        "wall_delta_ns": 2857376608
+      },
+      {
+        "boot_delta_ns": 20195930,
+        "boot_elapsed_ns": 56881256680,
+        "bracket_ns": 6188,
+        "timer_read": 125,
+        "wall_delta_ns": -616967420
+      },
+      {
+        "boot_delta_ns": 20074398,
+        "boot_elapsed_ns": 57123024985,
+        "bracket_ns": 4698,
+        "timer_read": 125,
+        "wall_delta_ns": 2989549055
+      }
+    ],
+    "maximum_difference_ns": 2969474657,
+    "samples": 2974
+  },
+  "native_transport_attempts": 0,
+  "operational_origin_sha256": "fe2e6cf64d8198d25c36f2e6ceec73be1f86ab0575d8c0af0e011e98124b2119",
+  "operational_registration_sha256": "3da23f8c6f8d6e6bb6fd95e821026f1fe9a28c641a593d7f48d60cc1c3335fb2",
+  "operator_refusals": {
+    "approval_replay": true,
+    "expired_approval": true,
+    "missing_approval": true,
+    "wrong_request": true,
+    "wrong_signer": true,
+    "wrong_target": true
+  },
+  "prepared_host_seconds": {
+    "enrollment_and_observation_seconds": 61.570309558010194,
+    "principal_enrollment_seconds": 60.197470672021154,
+    "startup_seconds": 114.8921609550016
+  },
+  "private_attempt_sha256": "d8bd9776456ae940b3beb82d7d471ab9e00c6e0b9637b15341b27c3a73dba52f",
+  "registered_components": 11,
+  "registered_relationships": 18,
+  "response_cleanup_errors": [],
+  "signed_bootstrap_observations": 22,
+  "source_dirty": false,
+  "status": "FAIL",
+  "tested_revision": "9199bcd998f5ee324caa6e126a6725a4608c0517"
+}
