@@ -1058,3 +1058,5 @@ The qualified credential-response writer and verifier bind an unpublished origin
 ### Twenty server namespace authority
 
 The approved opt-in network layout failed its direct-access check from PostgreSQL and Redis. Applying a port allowlist requires additional authority beyond assigning Docker network peers. The existing guard supports only its enrolled business slots. Pending owner decision on 27 November: allow a fixed, one-shot guard with CAP_NET_ADMIN in the fresh server namespace before startup, with exact owner identity validation and independent verification. The check and its cleanup can be reviewed while authorization is pending. No signed response authority was issued.
+
+On 27 November the owner answered “Authorized. Yes.” for the fixed one-shot guard with CAP_NET_ADMIN confined to the disposable Twenty server network namespace before application startup. Verify its policy and native allowed and forbidden paths before considering a response grant.
