@@ -1,0 +1,165 @@
+{
+  "allowed_crm_http": {
+    "business": 200,
+    "edge": 200,
+    "readback": 200,
+    "writer": 200
+  },
+  "attempt": "2a54eb16f33040bca25f1d8bad594a9b",
+  "bootstrap_signed_observations": 22,
+  "broker_epoch_invalidated": false,
+  "cleanup": "complete",
+  "cleanup_remaining": {
+    "project": {
+      "network": [],
+      "storage": [],
+      "workload": []
+    }
+  },
+  "concurrent_business_checks": {
+    "GET": 4,
+    "PATCH": 2,
+    "POST": 2
+  },
+  "configured_relationships": 18,
+  "data_tier_probes": {
+    "db": {
+      "forbidden_data": {
+        "connected": false,
+        "errno": 111,
+        "error": "ConnectionRefusedError"
+      },
+      "forbidden_origin": {
+        "connected": false,
+        "errno": 101,
+        "error": "OSError"
+      },
+      "positive": {
+        "connected": true
+      }
+    },
+    "redis": {
+      "forbidden_data": {
+        "connected": false,
+        "errno": 111,
+        "error": "ConnectionRefusedError"
+      },
+      "forbidden_origin": {
+        "connected": false,
+        "errno": 101,
+        "error": "OSError"
+      },
+      "positive": {
+        "connected": true
+      }
+    },
+    "server": {
+      "db": {
+        "connected": true
+      },
+      "redis": {
+        "connected": true
+      }
+    },
+    "worker": {
+      "db": {
+        "connected": true
+      },
+      "forbidden_data": {
+        "connected": false,
+        "errno": 101,
+        "error": "OSError"
+      },
+      "forbidden_origin": {
+        "connected": false,
+        "errno": 101,
+        "error": "OSError"
+      },
+      "redis": {
+        "connected": true
+      }
+    }
+  },
+  "dispatch_ms": 716.109863,
+  "durable_writer_claims": 1,
+  "effect": "native_credential_revocation_verified",
+  "extra_peer_registration_refused": true,
+  "extra_peer_transport": {
+    "connected": false,
+    "errno": 111,
+    "error": "ConnectionRefusedError"
+  },
+  "independent_verification_ms": 7579.364819,
+  "native_checks": {
+    "bootstrap": 59,
+    "operational": 20
+  },
+  "native_verifier_reads": [
+    {
+      "sibling": {
+        "exact": true,
+        "record_bytes": 920,
+        "status": 200
+      },
+      "target": {
+        "exact": false,
+        "record_bytes": 0,
+        "status": 403
+      }
+    },
+    {
+      "sibling": {
+        "exact": true,
+        "record_bytes": 920,
+        "status": 200
+      },
+      "target": {
+        "exact": false,
+        "record_bytes": 0,
+        "status": 403
+      }
+    },
+    {
+      "sibling": {
+        "exact": true,
+        "record_bytes": 920,
+        "status": 200
+      },
+      "target": {
+        "exact": false,
+        "record_bytes": 0,
+        "status": 403
+      }
+    }
+  ],
+  "operator_approval": "operator_signature",
+  "operator_refusals": {
+    "approval_replay": true,
+    "expired_approval": true,
+    "missing_approval": true,
+    "wrong_request": true,
+    "wrong_signer": true,
+    "wrong_target": true
+  },
+  "owner_trust_sha256": "1345915c900c2146b7bd5542fc27ff07f6b30c564fbb406d66917357f778bd62",
+  "prepared_host_seconds": {
+    "enrollment_and_observation_seconds": 45.49020905900011,
+    "principal_enrollment_seconds": 44.393672727999956,
+    "startup_seconds": 77.96300656099993
+  },
+  "private_attempt_sha256": "9915d46b82b57a387e4ff257c376e86f6c8e3d42fdfe1bdf9384f783845f26f4",
+  "registered_components": 11,
+  "registry_retired": true,
+  "remaining_response_objects": 0,
+  "response_cleanup_errors": [],
+  "runtime_origin_sha256": "52f05b303c13ac8d90e8c47f537646582eb1dff1db33a7f39d8f7f3d1e62283b",
+  "runtime_registration_sha256": "740354a451cdb3a1bc3249333ec8b78dfe6c0d7c3aea6501908187ceea29586d",
+  "source_dirty": false,
+  "standalone_signature_verification": "PASS",
+  "status": "PASS",
+  "terminal": "verified",
+  "tested_revision": "6ddb2edc1a2a902bdcb8db179d37c4f3ae8dc7ae",
+  "transport_attempts": 1,
+  "trial_sha256": "729d6e1ba03b6b006763aea9901467d6cf8f0609263ff4609ea18dc12a1d90cf",
+  "whole_attempt_wall_seconds": 227.134772299
+}

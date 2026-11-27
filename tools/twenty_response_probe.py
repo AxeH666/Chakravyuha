@@ -117,10 +117,10 @@ class PrivateCRM(TwentyPrincipalLab):
         }
 
 
-def provision(profile, crm):
+def provision_material(profile, crm, accounts, *, trials=('normal', 'lost')):
     keys = {}
     sessions = {}
-    for role, account in read(KEYS / 'accounts.json').items():
+    for role, account in accounts.items():
         sessions[role] = crm.login(account)
         workspace = crm.metadata('currentWorkspace', 'query {currentWorkspace{id}}',
                                  token=sessions[role]['token'])
@@ -137,7 +137,7 @@ def provision(profile, crm):
     if [(row['flag'], row['roleId']) for row in flags] != [('API_KEYS_AND_WEBHOOKS', reader_role)]:
         raise NativeRefusal('readback key permission differs')
     keys['reader'] = crm.key(owner, reader_role, label)
-    names = ['normal', 'lost', 'excluded']
+    names = [*trials, 'excluded']
     if profile.get('fresh_sibling'):
         names.append('sibling')
     for name in names:
@@ -147,8 +147,13 @@ def provision(profile, crm):
     crm.metadata('revokeApiKey',
         'mutation Refuse($id:UUID!){revokeApiKey(input:{id:$id}){id}}',
         {'id': keys['excluded']['id']}, keys['reader']['token'], expect_denied=True)
-    write(STATE / 'setup-result.json', {'keys': keys, 'sessions': sessions, 'checks': crm.checks})
-    return {'created': len(keys), 'native_role_refusal': True, 'operations': len(crm.checks)}
+    return {'keys': keys, 'sessions': sessions, 'checks': crm.checks}
+
+
+def provision(profile, crm):
+    setup = provision_material(profile, crm, read(KEYS / 'accounts.json'))
+    write(STATE / 'setup-result.json', setup)
+    return {'created': len(setup['keys']), 'native_role_refusal': True, 'operations': len(crm.checks)}
 
 
 def preflight(profile, crm):

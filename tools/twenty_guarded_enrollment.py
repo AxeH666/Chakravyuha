@@ -4,6 +4,7 @@ import json
 import subprocess
 import time
 import uuid
+from urllib.parse import urlsplit
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
@@ -56,7 +57,7 @@ class GuardedPrincipals(TwentyPrincipalLab):
     def request(self, method, path, payload=None, token=None):
         if self.native_bindings() != self.bindings:
             raise RuntimeError('enrollment role or native endpoint changed')
-        headers = JSON_HEADERS | {'Host': 'server:3000'}
+        headers = JSON_HEADERS | {'Host': urlsplit(self.origin).netloc}
         if token is not None:
             headers['Authorization'] = 'Bearer ' + token
         data = canonical([self.address, method, path, headers, payload])
@@ -80,7 +81,9 @@ def infrastructure(fixture, state, engine):
     components.extend({'id': name, 'kind': 'network', 'native_id': native}
                       for name, native in state['networks'].items())
     edges = [(r, 'depends_on', d) for r in ('server', 'worker') for d in ('db', 'redis')]
-    edges += [('worker', 'depends_on', 'server'), ('provisioner', 'depends_on', 'server')]
+    edges.append(('worker', 'depends_on', 'server'))
+    if 'provisioner' in state['services']:
+        edges.append(('provisioner', 'depends_on', 'server'))
     volumes = {}
     for role, item in state['services'].items():
         info = engine.inspect('workload', item['id'])
@@ -105,12 +108,13 @@ def infrastructure(fixture, state, engine):
                         for subject, relation, obj in edges]
 
 
-def enroll(directory, fixture, state, attempt, inspect):
+def enroll(directory, fixture, state, attempt, inspect, *, owner=None):
     lab = GuardedPrincipals(directory, fixture, state, attempt, inspect)
     if inspect() != state:
         raise RuntimeError('private enrollment identity changed')
     started = time.monotonic()
-    owner, signer = Ed25519PrivateKey.generate(), Ed25519PrivateKey.generate()
+    owner = owner or Ed25519PrivateKey.generate()
+    signer = Ed25519PrivateKey.generate()
     engine = docker.Engine()
     components, relationships = infrastructure(fixture, state, engine)
     scope = {k: fixture[k] for k in ('owner', 'deployment_id', 'project')}
@@ -151,3 +155,4 @@ def enroll(directory, fixture, state, attempt, inspect):
             attempt.update(registration_retired=True)
         else:
             raise RuntimeError('system registration still active')
+    return registration

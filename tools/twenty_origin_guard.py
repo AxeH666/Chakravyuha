@@ -15,7 +15,10 @@ START = ['sh', '-ec', f'umask 077; mkfifo {GATE}; read -r permit < {GATE}; '
          f'test "$permit" = start; rm {GATE}; exec /app/entrypoint.sh node dist/main']
 
 
-def expected(interface, server, readback):
+RESPONSE_ROLES = ('edge', 'writer', 'business', 'readback')
+
+
+def expected(interface, server, sources):
     table = {'family': 'inet', 'table': 'twenty_origin'}
 
     def match(left, right):
@@ -33,14 +36,16 @@ def expected(interface, server, readback):
         {'table': {'family': 'inet', 'name': 'twenty_origin'}},
         {'chain': dict(table, name='input', type='filter', hook='input', prio=-150, policy='accept')},
         rule([match(iif, 'lo'), port, {'accept': None}]),
-        rule([match(iif, interface), payload('ip', 'saddr', readback), payload('ip', 'daddr', server),
-              port, {'accept': None}]),
+        *(rule([match(iif, interface), payload('ip', 'saddr', source), payload('ip', 'daddr', server),
+                port, {'accept': None}]) for source in sources),
         rule([port, {'reject': {'type': 'tcp reset'}}]),
     ]
 
 
-def verify_and_install(fixture, state, *, peer='readback'):
-    if peer not in ('readback', 'provisioner'):
+def verify_and_install(fixture, state, *, peer='readback', response_roles=None):
+    if response_roles is not None and (set(response_roles) != set(RESPONSE_ROLES) or peer is not None):
+        raise ValueError('exact response role set required')
+    if response_roles is None and peer not in ('readback', 'provisioner'):
         raise ValueError('unsupported CRM origin peer')
     cid = state['services']['server']['id']
     engine = docker.Engine()
@@ -58,7 +63,9 @@ def verify_and_install(fixture, state, *, peer='readback'):
     if not re.fullmatch(r'net:\[\d+\]', ns):
         raise RuntimeError('invalid network namespace identity')
     addresses = state['addresses']
-    server, peer = addresses['server']['origin'], addresses[peer]['origin']
+    server = addresses['server']['origin']
+    sources = ([response_roles[role]['address'] for role in RESPONSE_ROLES]
+               if response_roles is not None else [addresses[peer]['origin']])
     program = (ROOT / 'runtime/twenty_origin_guard.py').read_text()
     observed = json.loads(run(
         *ENGINE, 'run', '--rm', '--pull=never', '--network', 'container:' + cid,
@@ -69,8 +76,8 @@ def verify_and_install(fixture, state, *, peer='readback'):
         '--label', 'io.chakravyuh.instance=' + fixture['deployment_id'],
         '--label', 'com.docker.compose.project=' + fixture['project'],
         '--label', 'com.docker.compose.service=origin-bootstrap',
-        '--entrypoint', 'python', GUARD_IMAGE, '-I', '-B', '-c', program, ns, server, peer, timeout=20))
+        '--entrypoint', 'python', GUARD_IMAGE, '-I', '-B', '-c', program, ns, server, *sources, timeout=20))
     if (observed['namespace'] != ns
-            or normalized(observed['snapshot']) != expected(observed['interface'], server, peer)):
+            or normalized(observed['snapshot']) != expected(observed['interface'], server, sources)):
         raise RuntimeError('native CRM ingress policy differs')
     return observed

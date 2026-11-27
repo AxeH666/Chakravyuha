@@ -151,7 +151,10 @@ def bind_mount(src, dst, *, writable=False):
 
 
 class IngressLab:
-    def __init__(self, state, enrollment, origin, attempt):
+    direct_verifier = True
+
+    def __init__(self, state, enrollment, origin, attempt, *, owner=None):
+        self.owner = owner or Ed25519PrivateKey.generate()
         self.state, self.enrollment, self.origin, self.attempt = state, enrollment, origin, attempt
         self.instance = uuid.uuid4().hex
         self.containers = {}
@@ -171,7 +174,6 @@ class IngressLab:
     def build_binding(self):
         self.fingerprints = issue_tls(self.secrets)
         self.roles = {role: uuid.uuid4().hex for role in ('client-a', 'client-b')}
-        self.owner = Ed25519PrivateKey.generate()
         self.witness = Ed25519PrivateKey.generate()
         pepper = os.urandom(32)
         self.binding = {
@@ -301,10 +303,10 @@ class IngressLab:
         control = self.network('decisions')
         policy = self.network('policy')
         keys = self.secrets
-        for role, allowed_keys in {
-            'client-a': ('target',), 'client-b': ('target', 'sibling'),
-            'verifier': ('target', 'sibling'),
-        }.items():
+        clients_and_keys = {'client-a': ('target',), 'client-b': ('target', 'sibling')}
+        if self.direct_verifier:
+            clients_and_keys['verifier'] = ('target', 'sibling')
+        for role, allowed_keys in clients_and_keys.items():
             tokens = {name: self.enrollment['keys'][name]['token'] for name in allowed_keys}
             if role in ('client-a', 'verifier'):
                 tokens['unrelated'] = self.enrollment['principals']['business']['session']['token']
@@ -342,7 +344,7 @@ class IngressLab:
         ])
         call('network', 'connect', control, edge)
         call('network', 'connect', self.origin['network'], edge)
-        for role in ('client-a', 'client-b', 'verifier'):
+        for role in clients_and_keys:
             mounts = bind_mount(keys / role, '/run/keys') if role.startswith('client') else []
             self.start_container(role, self.origin['network'] if role == 'verifier' else clients, [
                 *mounts, *bind_mount(self.state / f'{role}.json', '/run/client.json'),

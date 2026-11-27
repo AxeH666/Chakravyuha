@@ -102,9 +102,11 @@ def retire(fixture):
     return remaining
 
 
-def inspect_layout(fixture, *, before_worker=False, peer='readback'):
+def inspect_layout(fixture, *, before_worker=False, peer='readback', response_peers=()):
     roles = {r: nets for r, nets in NETWORKS.items() if not (before_worker and r == 'worker')}
-    if peer == 'provisioner':
+    if peer is None:
+        del roles['readback']
+    elif peer == 'provisioner':
         roles[peer] = roles.pop('readback')
     engine = docker.Engine()
     owned = owned_objects(fixture)
@@ -145,7 +147,10 @@ def inspect_layout(fixture, *, before_worker=False, peer='readback'):
     if set(owned['workload']) != {service['id'] for service in services.values()}:
         raise RuntimeError('unexpected owned workload')
     for alias, peers in members.items():
-        if peers != {services[r]['id'] for r, nets in roles.items() if alias in nets}:
+        expected = {services[r]['id'] for r, nets in roles.items() if alias in nets}
+        if alias == 'origin':
+            expected.update(response_peers)
+        if peers != expected:
             raise RuntimeError('unexpected endpoint on private network')
     return {'networks': networks, 'services': services, 'addresses': addresses}
 
@@ -165,8 +170,8 @@ def probe(fixture, state, role, checks):
                           '--entrypoint', 'python', IMAGE, '-c', PROBE, json.dumps(checks), timeout=25))
 
 
-def qualify(fixture, attempt, initial=None, peer='readback'):
-    state = inspect_layout(fixture, peer=peer)
+def qualify(fixture, attempt, initial=None, peer='readback', response_peers=()):
+    state = inspect_layout(fixture, peer=peer, response_peers=response_peers)
     if initial and (initial['networks'] != state['networks'] or any(
         state[field][role] != value for field in ('services', 'addresses')
         for role, value in initial[field].items()
@@ -175,7 +180,6 @@ def qualify(fixture, attempt, initial=None, peer='readback'):
     attempt.update(topology=state)
     ips = state['addresses']
     tests = {
-        peer: [('crm', ips['server']['origin'], 3000, 'health')],
         'server': [('db', ips['db']['server-data'], 5432, 'tcp'), ('redis', ips['redis']['server-data'], 6379, 'tcp')],
         'worker': [('db', ips['db']['worker-data'], 5432, 'tcp'), ('redis', ips['redis']['worker-data'], 6379, 'tcp'),
                    ('forbidden_origin', ips['server']['origin'], 3000, 'health'),
@@ -187,15 +191,17 @@ def qualify(fixture, attempt, initial=None, peer='readback'):
                ('forbidden_origin', ips['server']['origin'], 3000, 'health'),
                   ('forbidden_data', ips['server']['server-data'], 3000, 'health')],
     }
+    if peer:
+        tests[peer] = [('crm', ips['server']['origin'], 3000, 'health')]
     results = {}
     for role, checks in tests.items():
         results[role] = probe(fixture, state, role, checks)
         if set(results[role]) != {check[0] for check in checks}:
             raise RuntimeError('probe results incomplete')
         attempt.update(probes=results)
-    if state != inspect_layout(fixture, peer=peer):
+    if state != inspect_layout(fixture, peer=peer, response_peers=response_peers):
         raise RuntimeError('native bindings changed during qualification')
-    passed = (results[peer]['crm'].get('status') == 200
+    passed = ((peer is None or results[peer]['crm'].get('status') == 200)
             and all(row['connected'] == (not key.startswith('forbidden'))
                     for group in results.values() for key, row in group.items()))
     return state if passed else None
@@ -207,7 +213,10 @@ def main():
     parser.add_argument('--guarded', action='store_true', help='install the authorized one-shot private ingress guard')
     parser.add_argument('--enroll-workspace', action='store_true',
                         help='bootstrap and verify synthetic principals through an isolated owner provisioner')
+    parser.add_argument('--response', action='store_true', help='qualify exact-key response on this guarded workspace')
     args = parser.parse_args()
+    if args.response:
+        args.enroll_workspace = args.guarded = True
     if args.enroll_workspace and not args.guarded:
         parser.error('--enroll-workspace requires --guarded')
     peer = 'provisioner' if args.enroll_workspace else 'readback'
@@ -221,7 +230,8 @@ def main():
     error_type = None
     status = 'FAIL'
     try:
-        fixture = prepare_fixture(directory, args.upstream, 23031, attempt, publish_origin=False)
+        fixture = prepare_fixture(directory, args.upstream, 23031, attempt, publish_origin=False,
+                                  private_loopback_issuer=args.response)
         overlay = directory / 'segmented.json'
         write(overlay, layout(fixture, guarded=args.guarded, peer=peer))
         command = [*compose(directory, fixture), '-f', str(overlay)]
@@ -235,29 +245,38 @@ def main():
         started = time.monotonic()
         write(directory / 'startup.log', b'')
         initial = None
-        with (directory / 'startup.log').open('ab') as stream:
-            def up(*options):
+        def up(*options):
+            with (directory / 'startup.log').open('ab') as stream:
                 subprocess.run([*command, 'up', '-d', *options], env=env, stdout=stream,
                                stderr=subprocess.STDOUT, timeout=330, check=True)
-            if args.guarded:
-                up('--wait', 'db', 'redis', peer)
-                up('--no-deps', 'server')
-                initial = inspect_layout(fixture, before_worker=True, peer=peer)
-                observed = guard.verify_and_install(fixture, initial, peer=peer)
-                attempt.update(guard=observed, bootstrap_peers=initial)
-                if inspect_layout(fixture, before_worker=True, peer=peer) != initial:
-                    raise RuntimeError('native bindings changed before releasing startup')
-                cid = initial['services']['server']['id']
-                if run(*ENGINE, 'exec', cid, 'readlink', '/proc/self/ns/net') != observed['namespace']:
-                    raise RuntimeError('server namespace changed after bootstrap')
-                run(*ENGINE, 'exec', cid, 'sh', '-ec', f'echo start > {guard.GATE}', timeout=5)
-            up('--wait', '--wait-timeout', '300')
+
+        if args.guarded:
+            up('--wait', 'db', 'redis', peer)
+            up('--no-deps', 'server')
+            initial = inspect_layout(fixture, before_worker=True, peer=peer)
+            observed = guard.verify_and_install(fixture, initial, peer=peer)
+            attempt.update(guard=observed, bootstrap_peers=initial)
+            if inspect_layout(fixture, before_worker=True, peer=peer) != initial:
+                raise RuntimeError('native bindings changed before releasing startup')
+            cid = initial['services']['server']['id']
+            if run(*ENGINE, 'exec', cid, 'readlink', '/proc/self/ns/net') != observed['namespace']:
+                raise RuntimeError('server namespace changed after bootstrap')
+            run(*ENGINE, 'exec', cid, 'sh', '-ec', f'echo start > {guard.GATE}', timeout=5)
+        up('--wait', '--wait-timeout', '300')
         attempt.update(startup_seconds=time.monotonic() - started,
                        profile_sha256=sha256(overlay.read_bytes()).hexdigest())
         qualified_state = qualify(fixture, attempt, initial, peer)
         if qualified_state is not None:
             if args.enroll_workspace:
-                enroll(directory, fixture, qualified_state, attempt, lambda: inspect_layout(fixture, peer=peer))
+                from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+                owner = Ed25519PrivateKey.generate()
+                registered = enroll(directory, fixture, qualified_state, attempt,
+                                    lambda: inspect_layout(fixture, peer=peer), owner=owner)
+                if args.response:
+                    from tools.twenty_guarded_response import exercise
+                    attempt.update(bootstrap_checks=attempt.value['checks'], bootstrap_probes=attempt.value['probes'],
+                                   bootstrap_topology=qualified_state)
+                    exercise(directory, fixture, qualified_state, attempt, up, owner, registered)
             status = 'PASS'
     except Exception as error:
         error_type = type(error).__name__

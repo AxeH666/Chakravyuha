@@ -61,6 +61,19 @@ class AdapterTests(unittest.TestCase):
     def observer(self):
         return docker.DockerObserver(self.envelope, self.owner.public_key(), self.engine, self.log)
 
+    def test_upgraded_engine_preserves_history_and_requires_a_matching_registration(self):
+        previous = self.envelope
+        self.engine.identity_value = dict(self.engine.identity_value, version='29.9.3', api='1.56')
+        observed = self.observer().observe('server')
+        value = docker.verify_observation(observed, self.producer.public_key(), previous)
+        self.assertEqual((value['identity'], value['state']), ('changed', 'unknown'))
+        revised = self.enroll(revision=2)
+        self.assertEqual(revised['value']['engine'], self.engine.identity_value)
+        self.assertEqual(registry.verified(previous, self.owner.public_key()), previous['value'])
+        self.engine.identity_value = dict(self.engine.identity_value, api='1.51')
+        with self.assertRaises(registry.RegistrationDenied):
+            self.enroll(revision=3)
+
     def test_signed_enrollment_and_current_reader(self):
         self.assertEqual(self.registry.current('1'*32), self.envelope)
         self.assertNotIn('SECRET', json.dumps(self.envelope))
