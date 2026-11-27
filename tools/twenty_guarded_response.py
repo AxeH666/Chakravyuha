@@ -208,8 +208,10 @@ def exercise(directory, fixture, bootstrap, attempt, up, owner, predecessor, *, 
         sidecar = treasury_fixture(lab, accounts)
     pressure = None
     if worker_pressure:
-        from tools.twenty_guarded_pressure import qualify_pressure
-        pressure = qualify_pressure(lab, accounts['owner'], enrolled)
+        from tools.twenty_guarded_pressure import WORKFLOW_QUERIES, qualify_pressure
+        pressure_lab = GuardedPrincipals(directory, fixture, bootstrap, attempt, inspect,
+                                         workflow_queries=WORKFLOW_QUERIES)
+        pressure = qualify_pressure(pressure_lab, accounts['owner'], enrolled)
     with sidecar as reference:
         exercise_response(lab, enrollment, accounts, up, owner, enrolled, reference, world_isolation, pressure)
 

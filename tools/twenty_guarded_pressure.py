@@ -14,6 +14,8 @@ from tools.qualify_twenty_principals import identifier
 from tools.twenty_response_probe import PRESSURE_READBACK_DOMAIN
 
 CPU_LIMIT = {'nano_cpus': 250_000_000, 'cpu_max': '25000 100000'}
+WORKFLOW_QUERIES = (native.CREATE_WORKFLOW, native.VERSIONS, native.CREATE_STEP, native.UPDATE_STEP,
+                    native.UPDATE_TRIGGER, native.ACTIVATE, native.RUN, native.RUN_STATE)
 DOMAIN = b'CHAKRAVYUH-TWENTY-GUARDED-PRESSURE-v1\0'
 READBACK_FIELDS = {'schema', 'workspace', 'origin_sha256', 'registration_sha256', 'credential',
                    'effects_sha256', 'checkpoint_sha256', 'count', 'recorded_ns'}
