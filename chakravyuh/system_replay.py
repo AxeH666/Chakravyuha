@@ -1,0 +1,137 @@
+"""Open the two pinned Docker qualification captures in read-only ChakraView."""
+
+import argparse
+import base64
+import hashlib
+import json
+import os
+from pathlib import Path
+import secrets
+import tempfile
+import time
+
+from cryptography import x509
+from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey, Ed25519PublicKey
+from playwright.sync_api import expect, sync_playwright
+
+from chakravyuh import runtime
+from chakravyuh.adapters.report import AdapterVerifier, AdapterView
+from chakravyuh.dashboard_lab import browser_pki
+from chakravyuh.evidence import digest
+from chakravyuh.operator_api import Account, Incident, OperatorAPI
+
+
+# Canonical digests independently compared with the retained owner trust and tail files.
+CAPTURES = (
+    ('Twenty CRM', 'adapter-d5-twenty-qualification.json',
+     '5624a601888b8e670efb5d8329417f16ffb2637401d55fabdec663a5420c358c',
+     '96262e5d9e682e61211b9349ab1a5b3794a9519db0f0dd3b0eaeda60273365f4'),
+    ('Paperless-ngx', 'adapter-d6-paperless-reuse.json',
+     '6980cef4b96e0f98ee5a29530cf6225271874a321fe5dec427ff5ba57a286a70',
+     'df0a59df7d12d376a0ff1269515a99cc0a9092d9484aa696d1f3cdd7b7679e35'),
+)
+
+
+def public_key(encoded):
+    return Ed25519PublicKey.from_public_bytes(bytes.fromhex(encoded))
+
+
+class SystemCapture(AdapterVerifier):
+    def __init__(self, label, export, trust_digest, tails_digest):
+        trust, tails = export['public_trust'], export['pinned_tails']
+        if digest(trust) != trust_digest or digest(tails) != tails_digest:
+            raise ValueError('Capture trust or stream tail differs from the owner pin')
+        super().__init__(
+            incident_id=trust['incident_id'],
+            keys={role: public_key(key) for role, key in trust['keys'].items()},
+            registrations=trust['registrations'], capture_public=public_key(trust['capture_public']),
+            report_public=public_key(trust['report_public']),
+        )
+        self.snapshot = export['report']
+        self.verify_download(self.snapshot, tails)
+        self.system_label = label
+
+    def __call__(self):
+        return self.snapshot
+
+    def view(self):
+        result = AdapterView(self)()
+        result['mode'] = 'HISTORICAL_REPLAY'
+        result['freshness'] = {'status': 'replay'}
+        result['adapter']['current_state'] = 'unknown'
+        for row in result['adapter']['components']:
+            row.update(state='unknown', identity='unknown', freshness='historical')
+        return result
+
+
+def load_incidents():
+    incidents = []
+    for label, filename, trust_digest, tails_digest in CAPTURES:
+        path = runtime.ROOT / 'docs' / 'evidence' / filename
+        export = json.loads(path.read_bytes())['qualification']['export']
+        capture = SystemCapture(label, export, trust_digest, tails_digest)
+        incidents.append(Incident(capture.id, capture, view=capture.view))
+    return incidents
+
+
+def present(directory, incidents, *, check):
+    token = secrets.token_hex(32)
+    account = Account('historical-viewer', hashlib.sha256(token.encode()).hexdigest(), 'viewer',
+                      frozenset(item.id for item in incidents), time.time_ns() + 3_600_000_000_000)
+    pki = browser_pki(directory)
+    cert = x509.load_pem_x509_certificate((pki / 'server.crt').read_bytes())
+    spki = cert.public_key().public_bytes(serialization.Encoding.DER,
+                                          serialization.PublicFormat.SubjectPublicKeyInfo)
+    pin = base64.b64encode(hashlib.sha256(spki).digest()).decode()
+    api = OperatorAPI(directory, accounts=[account], incidents=incidents, dashboard=True,
+                      audit_key=Ed25519PrivateKey.generate(), certificate=str(pki / 'server.crt'),
+                      private_key=str(pki / 'server.key'))
+    api.start()
+    try:
+        with sync_playwright() as playwright:
+            browser = playwright.chromium.launch(headless=check, args=['--ignore-certificate-errors-spki-list=' + pin])
+            try:
+                page = browser.new_page()
+                page.route('**/*', lambda route: route.continue_() if route.request.url.startswith(api.origin + '/') else route.abort())
+                page.goto(api.origin)
+                page.locator('#access-token').fill(token)
+                page.locator('#connect-form button').click()
+                expect(page.locator('#connection')).to_have_text('Authenticated · viewer')
+                for item in incidents if check else incidents[:1]:
+                    page.locator('#system').select_option(item.report.system_id)
+                    expect(page.locator('#mode-banner')).to_have_attribute('data-mode', 'HISTORICAL_REPLAY')
+                    if check:
+                        projection = item.view()['adapter']
+                        expect(page.locator('main details.action')).to_have_count(len(projection['components']))
+                        expect(page.locator('main')).to_contain_text(projection['registration']['registration_sha256'])
+                        expect(page.locator('.recorded-outcome')).to_have_count(len(projection['verified_outcomes']))
+                        page.get_by_role('link', name='Investigate incident', exact=True).click()
+                        expect(page.get_by_role('heading', name='Incident investigation')).to_be_visible()
+                        expect(page.locator('main')).to_contain_text('Recent signed observations')
+                        page.locator('nav a[data-screen="overview"]').click()
+                if check:
+                    print('Verified both signed captures and both ChakraView layouts in Chromium.')
+                else:
+                    print('Showing historical system captures. Close the window to finish.', flush=True)
+                    page.wait_for_event('close', timeout=0)
+            finally:
+                browser.close()
+    finally:
+        api.close()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--check', action='store_true', help='verify both systems in headless Chromium and exit')
+    args = parser.parse_args()
+    incidents = load_incidents()
+    os.environ.setdefault('PLAYWRIGHT_BROWSERS_PATH', str(runtime.ROOT / '.local/playwright-browsers'))
+    base = runtime.ROOT / '.local'
+    base.mkdir(mode=0o700, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix='system-replay-', dir=base) as directory:
+        present(Path(directory), incidents, check=args.check)
+
+
+if __name__ == '__main__':
+    main()

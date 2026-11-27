@@ -213,7 +213,15 @@ class OperatorAPI:
                     if not identifier(system_id):
                         raise APIError(503, 'invalid registered system identity')
                     systems.setdefault(system_id, []).append(incident_id)
-            return 200, {'systems': systems}, 'application/json'
+            result = {'systems': systems}
+            labels = {}
+            for system_id, grants in systems.items():
+                names = {getattr(self.incidents[i].report, 'system_label', None) for i in grants}
+                if len(names) == 1 and None not in names:
+                    labels[system_id] = names.pop()
+            if labels:
+                result['labels'] = labels
+            return 200, result, 'application/json'
         if method=='GET' and path=='/api/incidents':
             return 200,{'incidents':sorted(account.incidents),'role':account.role,'product_acceptance':'INCOMPLETE'},'application/json'
         exported=re.fullmatch(r'/api/incidents/([a-f0-9]{32})/scenario-reports/([a-f0-9]{32})',path)

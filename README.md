@@ -13,6 +13,16 @@ certification, or claim that breaches are impossible.
 For an accessible introduction to the project, its evidence and commercial
 unknowns, read the [plain-language project overview](docs/project-overview.md).
 
+## ChakraView system walkthrough
+
+From the prepared repository, open the registered Twenty CRM and Paperless-ngx captures in one local viewer.
+
+```sh
+.venv/bin/python -m chakravyuh.system_replay
+```
+
+Choose a system, expand a component, then open **Investigate incident** for the signed history. The viewer checks the owner trust pins and native proof chains before opening Chromium. Each capture includes three distinct authorized workload stops. Current application and network protection remain unknown. Close the window to finish. Use `--check` for headless verification. This walkthrough requires the locked Python environment, OpenSSL and the matching Playwright Chromium installation. [Viewer setup and evidence scope](docs/adapters/EVIDENCE_VIEWER.md)
+
 ## Start here
 
 Start the owner-approved **public MVP presentation** from the repository on
