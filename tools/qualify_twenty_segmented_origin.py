@@ -13,7 +13,7 @@ from chakravyuh.attempts import AttemptLedger
 from chakravyuh.evidence import digest
 from tools.qualify_workload_stop import IMAGE
 from tools.qualify_docker_observation import ROOT, write
-from tools.twenty_principal_lab import SERVICES, compose, compose_environment, prepare_fixture, run
+from tools.twenty_principal_lab import compose, compose_environment, prepare_fixture, run
 
 ENGINE = ('docker', '--host', 'unix:///var/run/docker.sock')
 NETWORKS = {'server': ['origin', 'server-data'], 'worker': ['worker-data'],
@@ -42,10 +42,11 @@ print(json.dumps(checks))
 def layout(fixture):
     labels = {'io.chakravyuh.owner': fixture['owner'], 'io.chakravyuh.instance': fixture['deployment_id']}
     services = {role: {'networks': nets} for role, nets in NETWORKS.items()}
+    services['redis']['volumes'] = ['redis-data:/data']
     services['readback'].update(image=IMAGE, entrypoint=['python', '-c', 'import time;time.sleep(1800)'],
                                 labels=labels, read_only=True, cap_drop=['ALL'], user='65534:65534',
                                 security_opt=['no-new-privileges:true'], restart='no')
-    return {'services': services,
+    return {'services': services, 'volumes': {'redis-data': {'labels': labels}},
             'networks': {k: {'internal': True, 'labels': labels} for k in ('origin', 'server-data', 'worker-data')}}
 
 
@@ -122,6 +123,8 @@ def probe(fixture, state, role, checks):
                           '--cap-drop', 'ALL', '--security-opt', 'no-new-privileges:true', '--user', '65534:65534',
                           '--label', 'io.chakravyuh.owner=' + fixture['owner'],
                           '--label', 'io.chakravyuh.instance=' + fixture['deployment_id'],
+                          '--label', 'com.docker.compose.project=' + fixture['project'],
+                          '--label', 'com.docker.compose.service=qualification-probe',
                           '--entrypoint', 'python', IMAGE, '-c', PROBE, json.dumps(checks), timeout=25))
 
 
@@ -156,6 +159,7 @@ def main():
     parser.add_argument('--upstream', required=True, type=Path)
     args = parser.parse_args()
     base = ROOT / '.local/twenty-segmented'
+    base.mkdir(mode=0o700, parents=True, exist_ok=True)
     directory = base / uuid.uuid4().hex
     attempt = AttemptLedger('twenty-segmented-origin', source_revision=run('git', 'rev-parse', 'HEAD'),
                             source_dirty=bool(run('git', 'status', '--porcelain')), command='qualify_twenty_segmented_origin',
