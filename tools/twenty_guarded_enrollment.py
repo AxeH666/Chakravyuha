@@ -18,10 +18,15 @@ from tools.twenty_origin_guard import ENGINE
 REQUEST = """
 import base64, http.client, ipaddress, json, sys
 address, method, path, headers, payload = json.load(sys.stdin)
+workflow_queries = json.loads(sys.argv[1])
 ip = ipaddress.IPv4Address(address)
 if not ip.is_private or ip.is_loopback or ip.is_link_local:
     raise ValueError('expected a private CRM address')
-if method not in ('GET', 'PATCH', 'POST') or not (path == '/metadata' or path.startswith('/rest/')):
+standard = method in ('GET', 'PATCH', 'POST') and (path == '/metadata' or path.startswith('/rest/'))
+fixture_workflow = (method == 'POST' and path == '/graphql' and isinstance(payload, dict)
+                    and set(payload) == {'query', 'variables'} and isinstance(payload['variables'], dict)
+                    and payload['query'] in workflow_queries)
+if not (standard or fixture_workflow):
     raise ValueError('unsupported provisioning request')
 connection = http.client.HTTPConnection(str(ip), 3000, timeout=30)
 try:
@@ -40,7 +45,7 @@ class GuardedPrincipals(TwentyPrincipalLab):
     enrollment_filename = 'guarded-bootstrap.json'
     enrollment_schema = 'twenty-guarded-bootstrap-v1'
 
-    def __init__(self, directory, fixture, state, attempt, inspect):
+    def __init__(self, directory, fixture, state, attempt, inspect, *, workflow_queries=()):
         self.directory = directory
         self.fixture = fixture
         self.origin = fixture['origin']
@@ -50,6 +55,7 @@ class GuardedPrincipals(TwentyPrincipalLab):
         self.bindings = state
         self.target = state['services']['provisioner']['id']
         self.address = state['addresses']['server']['origin']
+        self.workflow_queries = workflow_queries
 
     def native_bindings(self):
         return self.inspect()
@@ -62,7 +68,8 @@ class GuardedPrincipals(TwentyPrincipalLab):
             headers['Authorization'] = 'Bearer ' + token
         data = canonical([self.address, method, path, headers, payload])
         started = time.monotonic_ns()
-        result = subprocess.run([*ENGINE, 'exec', '-i', self.target, 'python', '-I', '-B', '-c', REQUEST],
+        result = subprocess.run([*ENGINE, 'exec', '-i', self.target, 'python', '-I', '-B', '-c', REQUEST,
+                                 json.dumps(self.workflow_queries)],
                                 input=data, capture_output=True, timeout=35)
         if result.returncode:
             raise RuntimeError('private native provisioning request failed')

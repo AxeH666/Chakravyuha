@@ -193,7 +193,8 @@ class GuardedResponse(ResponseLab):
         return public
 
 
-def exercise(directory, fixture, bootstrap, attempt, up, owner, predecessor, *, treasury=False, world_isolation=False):
+def exercise(directory, fixture, bootstrap, attempt, up, owner, predecessor, *, treasury=False, world_isolation=False,
+             worker_pressure=False):
     from tools.qualify_twenty_segmented_origin import inspect_layout
 
     enrolled = registered_revision(predecessor, owner.public_key(), fixture, 1, attempt.value['registration_sha256'])
@@ -205,11 +206,17 @@ def exercise(directory, fixture, bootstrap, attempt, up, owner, predecessor, *, 
     if treasury:
         from tools.twenty_guarded_treasury import treasury_fixture
         sidecar = treasury_fixture(lab, accounts)
+    pressure = None
+    if worker_pressure:
+        from tools.twenty_guarded_pressure import WORKFLOW_QUERIES, qualify_pressure
+        pressure_lab = GuardedPrincipals(directory, fixture, bootstrap, attempt, inspect,
+                                         workflow_queries=WORKFLOW_QUERIES)
+        pressure = qualify_pressure(pressure_lab, accounts['owner'], enrolled)
     with sidecar as reference:
-        exercise_response(lab, enrollment, accounts, up, owner, enrolled, reference, world_isolation)
+        exercise_response(lab, enrollment, accounts, up, owner, enrolled, reference, world_isolation, pressure)
 
 
-def exercise_response(lab, enrollment, accounts, up, owner, enrolled, reference, world_isolation):
+def exercise_response(lab, enrollment, accounts, up, owner, enrolled, reference, world_isolation, pressure):
     from tools.qualify_twenty_segmented_origin import inspect_layout
 
     directory, fixture, bootstrap, attempt = lab.directory, lab.fixture, lab.bindings, lab.attempt
@@ -256,6 +263,9 @@ def exercise_response(lab, enrollment, accounts, up, owner, enrolled, reference,
         if world_isolation:
             from tools.twenty_guarded_world import qualify_world
             qualify_world(runtime, reference.manifest)
+        if pressure is not None:
+            from tools.twenty_guarded_pressure import verify_persisted_effects
+            verify_persisted_effects(runtime, trial, pressure)
     finally:
         try:
             if runtime.registration:

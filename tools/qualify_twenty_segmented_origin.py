@@ -55,12 +55,14 @@ print(json.dumps(checks))
 """
 
 
-def layout(fixture, *, guarded=False, peer='readback'):
+def layout(fixture, *, guarded=False, peer='readback', worker_pressure=False):
     labels = {'io.chakravyuh.owner': fixture['owner'], 'io.chakravyuh.instance': fixture['deployment_id']}
     services = {role: {'networks': nets} for role, nets in NETWORKS.items()}
     if guarded:
         # Compose interpolates dollar signs in entrypoint strings.
         services['server']['entrypoint'] = [value.replace('$', '$$') for value in guard.START]
+    if worker_pressure:
+        services['worker']['cpus'] = 0.25
     services['redis']['volumes'] = ['redis-data:/data']
     services['readback'].update(image=IMAGE, entrypoint=['python', '-c', 'import time;time.sleep(1800)'],
                                 labels=labels, read_only=True, cap_drop=['ALL'], user='65534:65534',
@@ -218,7 +220,11 @@ def main():
                         help='verify a scoped Vault reference on the guarded response workspace')
     parser.add_argument('--world-isolation', action='store_true',
                         help='qualify the existing synthetic world beside the guarded response and Vault')
+    parser.add_argument('--worker-pressure', action='store_true',
+                        help='qualify bounded workflows at a fixed worker CPU cap on the guarded deployment')
     args = parser.parse_args()
+    if args.worker_pressure and not args.response:
+        parser.error('--worker-pressure requires --response')
     if args.world_isolation and not args.treasury:
         parser.error('--world-isolation requires --treasury')
     if args.treasury and not args.response:
@@ -241,7 +247,7 @@ def main():
         fixture = prepare_fixture(directory, args.upstream, 23031, attempt, publish_origin=False,
                                   private_loopback_issuer=args.response)
         overlay = directory / 'segmented.json'
-        write(overlay, layout(fixture, guarded=args.guarded, peer=peer))
+        write(overlay, layout(fixture, guarded=args.guarded, peer=peer, worker_pressure=args.worker_pressure))
         command = [*compose(directory, fixture), '-f', str(overlay)]
         env = compose_environment((directory / 'compose.yml').read_bytes())
         config = json.loads(subprocess.check_output([*command, 'config', '--format', 'json'],
@@ -285,7 +291,8 @@ def main():
                     attempt.update(bootstrap_checks=attempt.value['checks'], bootstrap_probes=attempt.value['probes'],
                                    bootstrap_topology=qualified_state)
                     exercise(directory, fixture, qualified_state, attempt, up, owner, registered,
-                             treasury=args.treasury, world_isolation=args.world_isolation)
+                             treasury=args.treasury, world_isolation=args.world_isolation,
+                             worker_pressure=args.worker_pressure)
             status = 'PASS'
     except Exception as error:
         error_type = type(error).__name__
