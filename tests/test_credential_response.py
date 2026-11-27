@@ -95,6 +95,40 @@ class CredentialResponseTests(unittest.TestCase):
         self.assertEqual(self.broker.execute(self.identity)['state'], 'stale')
         self.transport.dispatch.assert_not_called()
 
+    def test_elapsed_grant_requires_both_live_challenges_at_the_effect_boundary(self):
+        broker_clock = Mock()
+        writer_clock = Mock()
+        self.broker.deadline_clock = broker_clock
+        self.grant.update(schema=response.ELAPSED_SCHEMA, broker_epoch=uuid.uuid4().hex,
+                          writer_epoch=uuid.uuid4().hex)
+        self.grant_signed = sign(self.grant, self.keys['owner'], response.GRANT_DOMAIN)
+        values = self.preflight['value'] | {'grant_id': digest(self.grant_signed)}
+        signed_preflight = sign(values, self.keys['verifier'], response.PREFLIGHT_DOMAIN)
+        intent = self.intent | {'grant_id': digest(self.grant_signed),
+                                'preflight_id': self.broker.ingest(signed_preflight)}
+        self.identity = self.broker.propose(intent)['request_id']
+        self.approve()
+        origin = Mock()
+        origin.workspace.return_value = self.grant['workspace']
+        origin.lookup.return_value = {'revokedAt': None, 'expiresAt': self.expiry}
+        writer = Writer(path=self.path / 'strict.sqlite', audience=self.grant['writer'],
+                        active_grant=lambda: self.grant_signed, keys=self.writer_keys,
+                        receipt_key=self.keys['receipt'], origin=origin, deadline_clock=writer_clock,
+                        origin_sha256=self.grant['origin_sha256'], now_ns=lambda: self.now)
+        def guarded_revoke(identity, *, before_send):
+            before_send()
+            self.fail('native bytes sent after continuity loss')
+
+        origin.revoke.side_effect = guarded_revoke
+        writer_clock.check.side_effect = [None, BrokerDenied('continuity lost')]
+        self.transport.dispatch.side_effect = writer.dispatch
+        self.assertEqual(self.broker.execute(self.identity)['result']['effect'], 'unknown')
+        self.assertEqual(broker_clock.check.call_count, 2)
+        self.assertEqual(writer_clock.check.call_count, 2)
+        origin.revoke.assert_called_once()
+        with writer.connection() as db:
+            self.assertEqual(db.execute('SELECT COUNT(*) FROM claims WHERE receipt IS NULL').fetchone()[0], 1)
+
     def test_valid_signature_with_wrong_context_is_refused(self):
         other = self.intent | {'grant_id': 'b' * 64}
         self.assertEqual(self.broker.propose(other)['state'], 'denied')

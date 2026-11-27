@@ -63,13 +63,14 @@ class ResponseLab(IngressLab):
             raise RuntimeError('native response role command failed')
         return json.loads(result.stdout)
 
-    def provision(self, accounts):
+    def provision(self, accounts, *, elapsed=False):
         directory = self.role_directory('provisioner')
         material = self.state / 'provision'
         material.mkdir(mode=0o700)
         write(directory / 'accounts.json', accounts)
         write(directory / 'profile.json', self.cluster_profile | {
             'integration_role': self.enrollment['roles']['integration'], 'run_id': self.instance,
+            'fresh_sibling': elapsed,
         })
         cid = self.probe_container('provisioner', directory, material, self.origin['network'],
                                    writable=True)
@@ -97,9 +98,11 @@ class ResponseLab(IngressLab):
             write(directory / (filename + '.key'),
                   leaf.private_bytes(Encoding.PEM, PrivateFormat.PKCS8, NoEncryption()))
 
-    def setup_response(self, setup, native_key, *, changed_origin=False):
+    def setup_response(self, setup, native_key, *, changed_origin=False, elapsed=False):
         self.enrollment = deepcopy(self.enrollment)
         self.enrollment['keys']['target'] = native_key
+        if elapsed:
+            self.enrollment['keys']['sibling'] = setup['keys']['sibling']
         self.enrollment['principals']['business']['session'] = setup['sessions']['business']
         self.start()
         self.response_keys = {name: Ed25519PrivateKey.generate()
@@ -115,7 +118,8 @@ class ResponseLab(IngressLab):
             'starts_ns': time.time_ns(), 'expires_ns': time.time_ns() + 300_000_000_000,
             'origin_sha256': digest(self.origin),
         }
-        self.grant = sign(grant, self.owner, response.GRANT_DOMAIN)
+        self.grant_template = grant
+        self.grant = None if elapsed else sign(grant, self.owner, response.GRANT_DOMAIN)
         self.inputs = self.state / 'response-inputs'
         self.inputs.mkdir(mode=0o700)
         write(self.inputs / 'active-grant.json', self.grant)
@@ -133,7 +137,7 @@ class ResponseLab(IngressLab):
         write(roles['writer'] / 'writer.json', {
             'origin_host': self.cluster_profile['origin_host'],
             'session': setup['sessions']['writer']['token'], 'audience': grant['writer'],
-            'origin': writer_origin,
+            'origin': writer_origin, 'deadline_profile': response.ELAPSED_SCHEMA if elapsed else 'wall-v1',
         })
         write(roles['writer'] / 'active-grant.json', self.grant)
         write(roles['business'] / 'business.key', self.response_keys['business'].private_bytes_raw())
@@ -167,6 +171,22 @@ class ResponseLab(IngressLab):
             *self.operations, IMAGE, '-c', 'import time;time.sleep(7200)',
         ])
         return public
+
+    def issue_elapsed_grant(self, clock, transport):
+        reply = transport.call('epoch', {})
+        if reply['status'] != 200 or set(reply['payload']) != {'writer_epoch'}:
+            raise RuntimeError('authenticated writer challenge unavailable')
+        broker_epoch = clock.challenge()
+        start = time.time_ns()
+        grant = self.grant_template | {
+            'schema': response.ELAPSED_SCHEMA, 'broker_epoch': broker_epoch,
+            'writer_epoch': reply['payload']['writer_epoch'], 'starts_ns': start,
+            'expires_ns': start + 300_000_000_000,
+        }
+        self.grant = sign(grant, self.owner, response.GRANT_DOMAIN)
+        response.read_grant(self.grant, self.owner.public_key(), start)
+        save_private(self.inputs / 'active-grant.json', self.grant)
+        save_private(self.role_files['writer'] / 'active-grant.json', self.grant)
 
     def retire(self):
         self.install_binding(self.binding | {'enabled': False})

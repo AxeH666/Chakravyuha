@@ -79,3 +79,13 @@ These results come from separate native qualifications. Only the two credential-
 - **Paperless.** Historical native policy qualification removed one document grant with the owner writer. Target metadata and original download were denied, while the sibling remained readable. Broker-mediated document restriction, independent effect verification and recovery are pending. [Policy evidence](PAPERLESS_POLICY.md)
 - **Android.** The owner approved the scenario in principle. Physical work-profile compatibility, exact-app suspension authority, independent device-side verification and explicit owner permission for enrollment, containment and recovery remain prerequisites. No device action was taken.
 - **Performance.** The three matched Twenty ingress p95 overhead results remain failures at 53.35%, 55.78% and 56.99% against the 20% limit. Optimization remains deferred.
+
+## Opt-in credential expiry safeguard
+
+The owner authorized the local recovery change. On a qualified existing private response fixture, run the following with its owner-only enrollment directory. The command provisions disposable native credentials and exercises exact-key revocation. Each strict grant signs an independent challenge from both live enforcement processes. A changed clock or restarted process requires fresh owner authority for a write. Archived receipts retain their original validation context.
+
+```sh
+PYTHONPATH=. .venv/bin/python tools/qualify_twenty_response.py "$owned_private_response_fixture" --elapsed
+```
+
+Both enforcement points read native UTC for signed evidence. They also check the elapsed interval against the signed expiry and refuse a clock discontinuity detected by the kernel or by bracketed UTC and boot-time sampling. The Linux monitor uses an unprivileged absolute timer with cancellation on clock changes. [Linux timerfd semantics](https://man7.org/linux/man-pages/man2/timerfd_create.2.html)

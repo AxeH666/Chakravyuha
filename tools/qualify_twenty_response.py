@@ -37,8 +37,9 @@ def expected_refusal(operation):
     raise RuntimeError('credential request should have been refused')
 
 
-def native_trial(lab, setup, target, *, lose_reply, changed_origin=False):
-    public = lab.setup_response(setup, target, changed_origin=changed_origin)
+def native_trial(lab, setup, target, *, lose_reply, changed_origin=False, elapsed=False):
+    from chakravyuh.authority_clock import DeadlineEpoch
+    public = lab.setup_response(setup, target, changed_origin=changed_origin, elapsed=elapsed)
     endpoint = '/rest/companies/' + lab.binding['company']
     startup = []
 
@@ -63,6 +64,10 @@ def native_trial(lab, setup, target, *, lose_reply, changed_origin=False):
     outsider = transport.call('dispatch', {}, role='outsider')
     check(outsider == {'status': 403, 'payload': {'error': 'writer role denied'}},
           'non-broker role reached the credential dispatcher')
+    clock = DeadlineEpoch() if elapsed else None
+    if elapsed:
+        lab.deadline_clock = clock
+        lab.issue_elapsed_grant(clock, transport)
     event_reply = lab.probe('client-b', 'edge', endpoint, '--credential', 'target')
     attempt.update(mismatch=event_reply, outsider=outsider)
     check(event_reply['status'] == 403 and event_reply['body_bytes'] == 0
@@ -82,7 +87,7 @@ def native_trial(lab, setup, target, *, lose_reply, changed_origin=False):
         return response.CredentialBroker(
             lab.state / 'broker.sqlite',
             active_grant=lambda: private_json(lab.inputs / 'active-grant.json'),
-            key=lab.response_keys['broker'], keys=keys, transport=transport,
+            key=lab.response_keys['broker'], keys=keys, transport=transport, deadline_clock=clock,
         )
 
     broker = open_broker()
@@ -147,6 +152,9 @@ def native_trial(lab, setup, target, *, lose_reply, changed_origin=False):
                 lab.check_owner('workload', lab.containers['writer'])
                 call('restart', '--timeout', '3', lab.containers['writer'], timeout=10)
                 broker.db.close()
+                if elapsed:
+                    clock.close()
+                    clock = lab.deadline_clock = DeadlineEpoch()
                 broker = open_broker()
                 writer_ready()
             receipt = transport.status(request_id)
@@ -196,7 +204,7 @@ def native_trial(lab, setup, target, *, lose_reply, changed_origin=False):
         broker.db.close()
 
 
-def observed_trial(state, enrollment, origin, accounts, setup, case):
+def observed_trial(state, enrollment, origin, accounts, setup, case, *, elapsed=False):
     state.mkdir(mode=0o700)
     attempt = attempt_for(case, state / 'attempts')
     paths = ('chakravyuh/adapters/credential_response.py', 'runtime/twenty_credential_writer.py',
@@ -211,16 +219,18 @@ def observed_trial(state, enrollment, origin, accounts, setup, case):
     result, error = None, None
     try:
         if case == 'provision':
-            result = lab.provision(accounts)
+            result = lab.provision(accounts, elapsed=elapsed)
         else:
             target = setup['keys']['excluded' if case == 'changed-origin' else case]
             result = native_trial(lab, setup, target, lose_reply=case == 'lost',
-                                  changed_origin=case == 'changed-origin')
+                                  changed_origin=case == 'changed-origin', elapsed=elapsed)
         return result
     except Exception as caught:
         error = caught
         raise
     finally:
+        if getattr(lab, 'deadline_clock', None) is not None:
+            lab.deadline_clock.close()
         errors, remaining = lab.close()
         cleaned = not errors and remaining is not None and not any(
             item for resources in remaining.values() for item in resources.values())
@@ -235,6 +245,7 @@ def observed_trial(state, enrollment, origin, accounts, setup, case):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('fixture', type=Path)
+    parser.add_argument('--elapsed', action='store_true', help='require fresh broker and writer clock challenges')
     arguments = parser.parse_args()
     fixture = arguments.fixture.absolute()
     enrollment = private_json(fixture / 'enrollment.json')
@@ -245,9 +256,9 @@ def main():
     run = ROOT / '.local' / 'twenty-response' / uuid.uuid4().hex
     run.mkdir(parents=True, mode=0o700)
     print(f'Credential response owner state {run.name}', flush=True)
-    setup = observed_trial(run / 'provision', enrollment, origin, accounts, None, 'provision')
+    setup = observed_trial(run / 'provision', enrollment, origin, accounts, None, 'provision', elapsed=arguments.elapsed)
     for case in ('changed-origin', 'normal', 'lost'):
-        observed_trial(run / case, enrollment, origin, accounts, setup, case)
+        observed_trial(run / case, enrollment, origin, accounts, setup, case, elapsed=arguments.elapsed)
     check(verify_origin(enrollment, expected['network']) == expected, 'native origin changed')
 
 
