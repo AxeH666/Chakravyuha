@@ -81,8 +81,10 @@ class AdapterVerifier:
         for envelope in registrations:
             registry.verified(envelope,keys['owner'])
             self.registrations[digest(envelope)] = copy.deepcopy(envelope)
-        if not self.registrations or len({r['value']['system_id'] for r in self.registrations.values()}) != 1:
+        system_ids = {r['value']['system_id'] for r in self.registrations.values()}
+        if len(system_ids) != 1:
             raise ReportDenied('one owner system per incident')
+        self.system_id, = system_ids
         self.sources = {
             'adapter_native':Source(keys['observation'],docker.OBSERVATION_DOMAIN,'runtime',self._native),
             'adapter_broker':Source(keys['broker'],w.DOMAIN,'runtime',self._broker),
@@ -421,6 +423,12 @@ class AdapterView:
             'scope':'owned lab authorized workload suspension; intrusion detection not established',
             'current_state':'unknown' if not components or any(c['freshness']!='fresh' for c in components) else 'sampled',
             'stale_after_seconds':self.stale_seconds,'observation':'signed native snapshots; refresh does not sample the daemon'}
+        view['adapter']['registration'] = {
+            'system_id': config['system_id'],
+            'revision': config['revision'],
+            'registration_sha256': digest(current),
+            'relationships': copy.deepcopy(config['relationships']),
+        }
         if rows:
             layer=next(layer for layer in view['layers'] if layer['number']==7)
             layer.update(state='observed',records=len(rows),sources=['adapter_native'],

@@ -103,6 +103,16 @@ class AdapterReportTests(unittest.TestCase):
         self.assertEqual(view['vault']['status'],'UNKNOWN')
         self.assertFalse(self.engine.stops)
 
+    def test_view_projects_owner_pinned_relationships_and_identity(self):
+        registration = r.AdapterView(self.report)()['adapter']['registration']
+        self.assertEqual(registration, {
+            'system_id': self.report.system_id,
+            'revision': self.envelope['value']['revision'],
+            'registration_sha256': digest(self.envelope),
+            'relationships': self.envelope['value']['relationships'],
+        })
+        self.assertEqual(self.report.system_id, self.envelope['value']['system_id'])
+
     def test_missing_verifier_downgrades_without_dispatch_retry(self):
         request=self.authorized()
         self.assertEqual(self.actions.reconcile(request['request_id'])['state'],'verified')

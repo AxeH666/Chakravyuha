@@ -147,6 +147,25 @@ class ReportTests(unittest.TestCase):
             detail=dict(target, action='stop_instance', instance=None))))
 
 
+class SystemInventoryTests(unittest.TestCase):
+    def test_inventory_groups_only_granted_incidents_including_shared_system(self):
+        from types import SimpleNamespace
+        from chakravyuh.operator_api import Account, Incident, OperatorAPI
+
+        api = OperatorAPI.__new__(OperatorAPI)
+        system_id = 'e' * 32
+        ids = [str(i) * 32 for i in range(5)]
+        api.incidents = {i: Incident(i, SimpleNamespace(system_id=system_id)) for i in ids[:3]}
+        api.incidents[ids[3]] = Incident(ids[3], SimpleNamespace(system_id='f' * 32))
+        api.incidents[ids[4]] = Incident(ids[4], object())
+        account = Account('viewer', '0' * 64, 'viewer', frozenset((ids[1], ids[0], ids[4])), 0)
+        status, value, _ = api.dispatch(account, 'GET', '/api/systems', None)
+        self.assertEqual(status, 200)
+        self.assertEqual(value, {'systems': {system_id: ids[:2]}})
+        _, legacy, _ = api.dispatch(account, 'GET', '/api/incidents', None)
+        self.assertIn(ids[4], legacy['incidents'])
+
+
 class AuditIsolationTests(unittest.TestCase):
     def test_independent_incident_audit_chains_do_not_leak_other_actor(self):
         import sqlite3

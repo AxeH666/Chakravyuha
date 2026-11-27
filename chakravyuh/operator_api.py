@@ -196,6 +196,15 @@ class OperatorAPI:
         return report
 
     def dispatch(self,account,method,path,body):
+        if method == 'GET' and path == '/api/systems':
+            systems = {}
+            for incident_id in sorted(account.incidents):
+                system_id = getattr(self.incidents[incident_id].report, 'system_id', None)
+                if system_id is not None:
+                    if not identifier(system_id):
+                        raise APIError(503, 'invalid registered system identity')
+                    systems.setdefault(system_id, []).append(incident_id)
+            return 200, {'systems': systems}, 'application/json'
         if method=='GET' and path=='/api/incidents':
             return 200,{'incidents':sorted(account.incidents),'role':account.role,'product_acceptance':'INCOMPLETE'},'application/json'
         exported=re.fullmatch(r'/api/incidents/([a-f0-9]{32})/scenario-reports/([a-f0-9]{32})',path)
