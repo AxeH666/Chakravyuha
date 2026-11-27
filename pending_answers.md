@@ -1067,4 +1067,15 @@ On 27 November the owner-approved namespace guard passed. A later signed native 
 
 On 27 November the owner approved the elapsed-time safeguard and delegated implementation decisions across the remaining plan. Use an opt-in owner-signed grant tied to fresh broker and writer process challenges. Retain native clock failures and require renewed authority after lost continuity. The physical Android qualification still requires an identified owned device and compatible management scope.
 
+### 27 November 2026 — Android test handset and exact authority pending
+
+Windows and WSL discovery found no usable Android test-device connection. The
+owner needs to identify and connect an owned spare handset and provide its model,
+Android release and existing work-profile status. Read-only physical compatibility
+and management checks follow. The exact device, app and management scope need
+explicit owner permission for disposable enrollment, exact-package containment,
+recovery and test-artifact retirement before any operations at that scope. The
+platform authority and verification criteria have been recorded. No device action
+has been performed. [Qualification record](docs/adapters/ANDROID_QUALIFICATION.md)
+
 27 November 2026 — The owner authorized shared-host clock diagnosis and repair during a coordinated maintenance window with application and evidence preservation. The guest time-service trial and attribution of clock-setting syscall entries in the docker-desktop namespace are complete. Windows denied resynchronization from the available token and reported that UAC elevation was cancelled. A Windows administrator can run `w32tm /resync /rediscover` and verify a successful external source with `w32tm /query /status`. The recurring guest clock discontinuity still needs a supported correction. Native response qualification remains on hold pending loaded verification.
