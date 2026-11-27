@@ -5,10 +5,19 @@ from unittest.mock import Mock, patch
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from chakravyuh.evidence import digest
-from tools.twenty_guarded_recovery import POSTGRES, destination_mounts, source_archive_binding, source_payload
+from tools.twenty_guarded_recovery import POSTGRES, destination_mounts, retire_source_signers, source_archive_binding, source_payload
 
 
 class RecoveryBoundaryTests(unittest.TestCase):
+    def test_restore_omits_only_the_instance_signing_key_rows(self):
+        schema = b'12; 0 32 TABLE core signingKey postgres\n'
+        signing = b'13; 0 32 TABLE DATA core signingKey postgres\n'
+        data = b'14; 0 33 TABLE DATA core apiKey postgres\n15; 0 34 TABLE DATA other signingKey postgres\n'
+        self.assertEqual(retire_source_signers(schema + signing + data), schema + b';' + signing + data)
+        for archive in (schema + data, schema + signing + signing + data):
+            with self.assertRaisesRegex(RuntimeError, 'exact native signing-key data'):
+                retire_source_signers(archive)
+
     def test_source_archive_refuses_checkpoint_substitution(self):
         owner = Ed25519PrivateKey.generate().public_key()
         values = {'registration': {'value': 'registration'}, 'origin': {'value': 'origin'},

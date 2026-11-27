@@ -35,6 +35,7 @@ DOMAIN = b'CHAKRAVYUH-TWENTY-NATIVE-RECOVERY-v1\0'
 STORAGE = '/app/packages/twenty-server/.local-storage'
 POSTGRES = '/var/lib/postgresql/data'
 FILE_QUERIES = (transfer.ATTACHMENT_QUERY, transfer.CREATE_ATTACHMENT)
+SIGNING_KEY_DATA = re.compile(rb'^\d+;\s+\d+\s+\d+\s+TABLE DATA core signingKey postgres\s*$')
 READBACK_FIELDS = {'workspace', 'company', 'attachment', 'sha256', 'old_credential_denials',
                    'old_capability_denied', 'fresh_member_company_exact', 'fresh_member_attachment_exact',
                    'registration_sha256', 'snapshot', 'readback_attempt', 'recorded_ns', 'native_http',
@@ -153,6 +154,41 @@ def pipe_file(path, *command):
         subprocess.run(command, stdin=stream, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=120, check=True)
 
 
+def retire_source_signers(toc):
+    """Keep the native signing-key schema and omit only its restored data rows."""
+    check(len(toc) <= 512 * 1024, 'recovery catalog exceeds bound')
+    rows = toc.splitlines(keepends=True)
+    matches = [index for index, row in enumerate(rows) if SIGNING_KEY_DATA.fullmatch(row)]
+    check(len(matches) == 1, 'exact native signing-key data entry required')
+    rows[matches[0]] = b';' + rows[matches[0]]
+    return b''.join(rows)
+
+
+def import_database(validated, db, before_write):
+    dump = backup_store.private(validated / 'database.dump')
+    with dump.open('rb') as stream:
+        toc = subprocess.run([*guard.ENGINE, 'exec', '-i', db, 'pg_restore', '--list'], stdin=stream,
+                             capture_output=True, timeout=30, check=True).stdout
+    filtered = retire_source_signers(toc)
+    local_toc = '/tmp/twenty-recovery-' + uuid4().hex + '.toc'
+    before_write()
+    try:
+        subprocess.run([*guard.ENGINE, 'exec', '-i', db, 'sh', '-ceu', 'umask 077; set -C; cat > "$1"',
+                        'recovery-catalog', local_toc], input=filtered, capture_output=True, timeout=20, check=True)
+        before_write()
+        pipe_file(dump, *guard.ENGINE, 'exec', '-i', db, 'pg_restore', '-h', '/var/run/postgresql', '-U', 'postgres',
+                  '-d', 'default', '--clean', '--if-exists', '--no-owner', '--no-acl', '--exit-on-error',
+                  '--use-list', local_toc)
+        before_write()
+        count = run(*guard.ENGINE, 'exec', db, 'psql', '-X', '-h', '/var/run/postgresql', '-U', 'postgres',
+                    '-d', 'default', '-At', '-v', 'ON_ERROR_STOP=1', '-c', 'SELECT count(*) FROM core."signingKey";')
+        check(count == '0', 'source signing keys remained on the restored destination')
+    finally:
+        before_write()
+        run(*guard.ENGINE, 'exec', db, 'rm', '-f', '--', local_toc)
+    return {'filtered_catalog_sha256': sha256(filtered).hexdigest(), 'restored_source_signing_rows': 0}
+
+
 def destination_mounts(fixture, state, excluded, *, engine=None):
     engine = engine or docker.Engine()
     volumes = {}
@@ -176,7 +212,7 @@ def destination_mounts(fixture, state, excluded, *, engine=None):
     return volumes
 
 
-def start_destination(directory, fixture, validated, excluded):
+def start_destination(directory, fixture, validated, excluded, attempt):
     from tools.qualify_twenty_segmented_origin import inspect_layout, layout, NETWORKS
 
     overlay = directory / 'segmented.json'
@@ -202,9 +238,10 @@ def start_destination(directory, fixture, validated, excluded):
     volumes = destination_mounts(fixture, initial, excluded)
     check(inspect_layout(fixture, before_worker=True, peer='provisioner') == initial,
           'destination changed before import')
-    check(destination_mounts(fixture, initial, excluded) == volumes, 'destination changed before database import')
-    pipe_file(validated / 'database.dump', *guard.ENGINE, 'exec', '-i', db, 'pg_restore', '-h', '/var/run/postgresql', '-U', 'postgres',
-              '-d', 'default', '--clean', '--if-exists', '--no-owner', '--no-acl', '--exit-on-error')
+    def before_write():
+        check(destination_mounts(fixture, initial, excluded) == volumes, 'destination changed before database import')
+
+    attempt.update(signing_key_import=import_database(validated, db, before_write))
     check(not run(*guard.ENGINE, 'exec', server, 'find', STORAGE, '-mindepth', '1', '-print', '-quit'),
           'recovery file volume is not empty')
     check(destination_mounts(fixture, initial, excluded) == volumes, 'destination changed before file import')
@@ -343,7 +380,7 @@ def qualify_recovery(directory, fixture, upstream, attempt, owner, inputs):
         Ed25519PublicKey.from_public_bytes(public)
         write(stage / 'readback.pub', public)
         excluded = {row['native_id'] for row in signed['components'] if row['kind'] == 'storage'}
-        initial = start_destination(destination, target, validated, excluded)
+        initial = start_destination(destination, target, validated, excluded, child)
         state = qualify(target, child, initial, 'provisioner')
         check(state is not None and not set(state['networks'].values()).intersection(origin['application']['networks'].values()),
               'restored deployment is not independently isolated')
