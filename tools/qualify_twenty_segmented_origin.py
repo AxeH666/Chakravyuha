@@ -273,6 +273,8 @@ def main():
                 enroll(directory, fixture, qualified_state, attempt, lambda: inspect_layout(fixture, peer=peer), owner=owner)
                 if args.response:
                     from tools.twenty_guarded_response import exercise
+                    attempt.update(bootstrap_checks=attempt.value['checks'], bootstrap_probes=attempt.value['probes'],
+                                   bootstrap_topology=qualified_state)
                     exercise(directory, fixture, qualified_state, attempt, up, owner)
             status = 'PASS'
     except Exception as error:

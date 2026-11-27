@@ -8,7 +8,7 @@ from tools.application_profiles import private_json, save_private
 from tools.qualify_docker_observation import IMAGE, write
 from tools.qualify_twenty_response import native_trial
 from tools.twenty_guarded_enrollment import GuardedPrincipals, infrastructure
-from tools.twenty_ingress_lab import ENVOY
+from tools.twenty_ingress_lab import ENVOY, call
 from tools.twenty_principal_lab import run
 from tools.twenty_response_lab import ResponseLab
 from tools.twenty_response_probe import provision_material
@@ -27,10 +27,28 @@ os.execv(sys.executable, [sys.executable, '-m', 'runtime.twenty_credential_write
 """
 
 
+def verify_successor(previous, current):
+    before = {row['id']: row['binding'] for row in previous}
+    after = {row['id']: row['binding'] for row in current}
+    if set(before) != set(after) | {'provisioner'} or 'provisioner' in after:
+        raise RuntimeError('runtime component set differs')
+    for role, binding in after.items():
+        expected = before[role].copy()
+        if role == 'server':
+            if expected['id'] == binding['id']:
+                raise RuntimeError('bootstrap server still active')
+            expected.update(id=binding['id'], started_at=binding['started_at'])
+        if expected != binding:
+            raise RuntimeError('registered workload, network or storage binding changed')
+
+
 class GuardedResponse(ResponseLab):
+    # The scoped readback role performs all direct verification for this profile.
+    direct_verifier = False
+
     def __init__(self, state, enrollment, application, attempt, up, owner, registration):
         super().__init__(state, enrollment, {'network': application['networks']['origin'],
-                                            'server_ip': application['addresses']['server']['origin']}, attempt)
+                                            'server_ip': application['addresses']['server']['origin']}, attempt, owner=owner)
         self.application = application
         self.fixture = enrollment['deployment']
         self.up = up
@@ -84,6 +102,31 @@ class GuardedResponse(ResponseLab):
                 'server_ip': app['addresses']['server']['origin'], 'application': app,
                 'roles': roles, 'guard_sha256': digest(self.guard), 'registration_sha256': digest(registration)}
 
+    def check_unenrolled_peer(self, probe):
+        # A disposable credential-free peer exercises drift before live authority exists.
+        cid = self.start_container('boundary-control', self.origin['network'], [
+            '--entrypoint', 'python', IMAGE, '-I', '-c', 'import time;time.sleep(120)'])
+        try:
+            self.check_owner('workload', cid)
+            health = [['crm', self.origin['server_ip'], 3000, 'health']]
+            observed = json.loads(call('exec', cid, 'python', '-I', '-c', probe, json.dumps(health)))['crm']
+            if observed['connected'] or self.grant is not None:
+                raise RuntimeError('unenrolled peer reached the guarded application or found live authority')
+            try:
+                self.current_origin()
+            except RuntimeError as error:
+                if str(error) != 'unexpected endpoint on private network':
+                    raise
+            else:
+                raise RuntimeError('changed native peer set accepted')
+            self.attempt.update(unenrolled_peer={'id': cid, 'transport': observed, 'origin_refused': True})
+        finally:
+            self.check_owner('workload', cid)
+            call('rm', '-f', cid)
+            del self.containers['boundary-control']
+        if self.current_origin() != self.origin:
+            raise RuntimeError('native state did not recover after removing the control peer')
+
     def issue_elapsed_grant(self, clock, transport):
         if self.current_origin() != self.origin:
             raise RuntimeError('native origin changed before grant')
@@ -120,11 +163,13 @@ class GuardedResponse(ResponseLab):
         components, dependencies = infrastructure(self.fixture, self.application, docker.Engine())
         scope = {k: self.fixture[k] for k in ('owner', 'deployment_id', 'project')}
         self.registration = docker.enroll(self.registry, engine=docker.Engine(), owner_key=self.registry_owner,
-            system_id=self.fixture['deployment_id'], adapter_id=self.bootstrap_adapter, revision=2,
+            system_id=self.fixture['deployment_id'], adapter_id=self.bootstrap['adapter_id'], revision=2,
             scope=scope, components=components, relationships=dependencies)
+        verify_successor(self.bootstrap['components'], self.registration['value']['components'])
         self.origin = self.current_origin()
         if self.origin['roles'] != roles:
             raise RuntimeError('response peer changed since guard qualification')
+        self.check_unenrolled_peer(PROBE)
         write(self.state / 'origin.json', self.origin)
         write(self.state / 'registration.json', self.registration)
         self.grant_template['origin_sha256'] = digest(self.origin)
@@ -147,7 +192,7 @@ def exercise(directory, fixture, bootstrap, attempt, up, owner):
     enrollment = private_json(directory / 'guarded-bootstrap.json')
     setup = provision_material({'workspace_id': enrollment['workspace_id'],
         'integration_role': enrollment['roles']['integration'], 'run_id': fixture['deployment_id'],
-        'fresh_sibling': True}, lab, private_json(directory / 'accounts.json'))
+        'fresh_sibling': True}, lab, private_json(directory / 'accounts.json'), trials=('normal',))
     if inspect() != bootstrap:
         raise RuntimeError('qualified bootstrap changed before retirement')
     for role in ('provisioner', 'server'):
@@ -167,10 +212,19 @@ def exercise(directory, fixture, bootstrap, attempt, up, owner):
     state.mkdir(mode=0o700)
     control = Registry(directory / 'registry.sqlite', owner.public_key())
     runtime = GuardedResponse(state, enrollment, operational, attempt, up, owner, control)
-    runtime.bootstrap_adapter = private_json(directory / 'infrastructure.json')['registration']['value']['adapter_id']
+    runtime.bootstrap = private_json(directory / 'infrastructure.json')['registration']['value']
     try:
         native_trial(runtime, setup, setup['keys']['normal'], lose_reply=False, elapsed=True)
-        if not verify(private_json(state / 'credential-trial.json'), private_json(state / 'owner-trust.json')):
+        trust = private_json(state / 'owner-trust.json')
+        trial = private_json(state / 'credential-trial.json')
+        from chakravyuh.adapters import registry
+        registered = registry.verified(private_json(state / 'registration.json'), owner.public_key())
+        origin = private_json(state / 'origin.json')
+        grant = trial['grant']['value']
+        if (trust['keys']['owner'] != owner.public_key().public_bytes_raw().hex()
+                or grant['deployment'] != registered['system_id'] or grant['workspace'] != enrollment['workspace_id']
+                or origin['registration_sha256'] != digest(runtime.registration)
+                or grant['origin_sha256'] != digest(origin) or not verify(trial, trust)):
             raise RuntimeError('standalone credential verifier refused combined trial')
         attempt.update(guarded_verified=True)
     finally:

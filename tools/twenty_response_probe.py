@@ -117,7 +117,7 @@ class PrivateCRM(TwentyPrincipalLab):
         }
 
 
-def provision_material(profile, crm, accounts):
+def provision_material(profile, crm, accounts, *, trials=('normal', 'lost')):
     keys = {}
     sessions = {}
     for role, account in accounts.items():
@@ -137,7 +137,7 @@ def provision_material(profile, crm, accounts):
     if [(row['flag'], row['roleId']) for row in flags] != [('API_KEYS_AND_WEBHOOKS', reader_role)]:
         raise NativeRefusal('readback key permission differs')
     keys['reader'] = crm.key(owner, reader_role, label)
-    names = ['normal', 'lost', 'excluded']
+    names = [*trials, 'excluded']
     if profile.get('fresh_sibling'):
         names.append('sibling')
     for name in names:

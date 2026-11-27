@@ -10,14 +10,17 @@ import subprocess
 import sys
 
 
-def main(namespace, server_address, readback_address):
+def main(namespace, server_address, *addresses):
     if os.readlink('/proc/self/ns/net') != namespace:
         raise RuntimeError('network namespace changed before bootstrap')
     status = dict(line.split(':', 1) for line in open('/proc/self/status') if ':' in line)
     if (int(status['CapEff'], 16) != 1 << 12 or int(status['CapBnd'], 16) != 1 << 12
             or int(status['NoNewPrivs']) != 1):
         raise RuntimeError('unexpected bootstrap privileges')
-    server, peer = map(ipaddress.IPv4Address, (server_address, readback_address))
+    server = ipaddress.IPv4Address(server_address)
+    peers = list(map(ipaddress.IPv4Address, addresses))
+    if len(peers) not in (1, 4) or len(set(peers)) != len(peers) or server in peers:
+        raise ValueError('unexpected origin peer list')
     matches = []
     with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
         for _, name in socket.if_nameindex():
@@ -30,10 +33,12 @@ def main(namespace, server_address, readback_address):
         raise RuntimeError('origin interface ambiguous')
     interface = matches[0]
     # Exclusive creation refuses a pre-existing table. One nft transaction installs all rules.
+    accepts = '\n'.join(f'add rule inet twenty_origin input iifname "{interface}" ip saddr {peer} '
+                        f'ip daddr {server} tcp dport 3000 accept' for peer in peers)
     policy = f'''create table inet twenty_origin
 add chain inet twenty_origin input {{ type filter hook input priority -150; policy accept; }}
 add rule inet twenty_origin input iifname "lo" tcp dport 3000 accept
-add rule inet twenty_origin input iifname "{interface}" ip saddr {peer} ip daddr {server} tcp dport 3000 accept
+{accepts}
 add rule inet twenty_origin input tcp dport 3000 reject with tcp reset
 '''
     subprocess.run(['nft', '-f', '-'], input=policy.encode(), check=True, timeout=5)

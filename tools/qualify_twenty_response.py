@@ -145,6 +145,8 @@ def native_trial(lab, setup, target, *, lose_reply, changed_origin=False, elapse
             ended_at = time.monotonic_ns()
             attempt.update(dispatch=dispatched, transport_attempts=transport.count,
                            dispatch_elapsed_ms=(ended_at - dispatched_at) / 1e6)
+            if elapsed:
+                attempt.update(broker_epoch_invalidated=clock.nonce is None)
             expected_state = 'executing' if lose_reply else 'executed'
             check(dispatched['state'] == expected_state and transport.count == 1,
                   'unexpected credential dispatch state')

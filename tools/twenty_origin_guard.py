@@ -15,7 +15,7 @@ START = ['sh', '-ec', f'umask 077; mkfifo {GATE}; read -r permit < {GATE}; '
          f'test "$permit" = start; rm {GATE}; exec /app/entrypoint.sh node dist/main']
 
 
-RESPONSE_ROLES = ('edge', 'writer', 'business', 'verifier', 'readback')
+RESPONSE_ROLES = ('edge', 'writer', 'business', 'readback')
 
 
 def expected(interface, server, sources):

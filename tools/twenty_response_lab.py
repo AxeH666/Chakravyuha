@@ -22,8 +22,8 @@ from tools.twenty_ingress_lab import DOCKER, IngressLab, bind_mount, call, certi
 
 
 class ResponseLab(IngressLab):
-    def __init__(self, state, enrollment, origin, attempt):
-        super().__init__(state, enrollment, origin, attempt)
+    def __init__(self, state, enrollment, origin, attempt, *, owner=None):
+        super().__init__(state, enrollment, origin, attempt, owner=owner)
         self.cluster_profile = {
             'origin': enrollment['deployment']['origin'],
             'origin_host': urlsplit(enrollment['deployment']['origin']).netloc,
