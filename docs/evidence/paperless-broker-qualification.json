@@ -1,0 +1,177 @@
+{
+  "schema": "chakravyuh-paperless-broker-redacted-v1",
+  "status": "PASS",
+  "app": "Paperless-ngx v3.5.1",
+  "source_commit": "c9d521b6ddc4d8fea8f8f7b981450ed1f728326a",
+  "source_dirty": false,
+  "attempt": "52eb9c76444740d191e37b29160b7bc9",
+  "archive_sha256": "8129a7a3c5c583de49d7d057618827f5b05725cfe4bcd5ae2ca88f099178bb54",
+  "fixture": "existing owned D6 with synthetic data, Docker Desktop on Windows/WSL2",
+  "elapsed_prepared_fixture_seconds": 24.343,
+  "focused_tests_passed": 35,
+  "authorization": {
+    "separate_signed_owner_grant_and_lab_operator_approval_per_action": true,
+    "distinct_broker_writer_and_verifier_keys": true,
+    "unauthorized_proposal_and_expired_approval_refused": true,
+    "prior_verified_restriction_required_for_recovery": true
+  },
+  "restriction": {
+    "broker_state": "verified",
+    "reads": {
+      "control_sibling": {
+        "metadata_status": 200,
+        "original_status": 200,
+        "metadata_exact": true,
+        "target_bytes": 837
+      },
+      "control_target": {
+        "metadata_status": 200,
+        "original_status": 200,
+        "metadata_exact": true,
+        "target_bytes": 837
+      },
+      "subject_sibling": {
+        "metadata_status": 200,
+        "original_status": 200,
+        "metadata_exact": true,
+        "target_bytes": 837
+      },
+      "subject_target": {
+        "metadata_status": 404,
+        "original_status": 403,
+        "metadata_exact": false,
+        "target_bytes": 0
+      }
+    },
+    "lost_completed_reply_reconciled_through_original_durable_receipt": true
+  },
+  "recovery": {
+    "broker_state": "verified",
+    "reads": {
+      "control_sibling": {
+        "metadata_status": 200,
+        "original_status": 200,
+        "metadata_exact": true,
+        "target_bytes": 837
+      },
+      "control_target": {
+        "metadata_status": 200,
+        "original_status": 200,
+        "metadata_exact": true,
+        "target_bytes": 837
+      },
+      "subject_sibling": {
+        "metadata_status": 200,
+        "original_status": 200,
+        "metadata_exact": true,
+        "target_bytes": 837
+      },
+      "subject_target": {
+        "metadata_status": 200,
+        "original_status": 200,
+        "metadata_exact": true,
+        "target_bytes": 837
+      }
+    },
+    "original_acl_restored": true
+  },
+  "scope_controls": {
+    "admin": 403,
+    "control_patch": 403,
+    "seed": 404,
+    "sibling": 404,
+    "sibling_patch": 404
+  },
+  "native_writer_claims": 2,
+  "signed_broker_journal_entries": 13,
+  "cleanup": {
+    "retired": {
+      "control": [
+        204,
+        404
+      ],
+      "group": [
+        204,
+        404
+      ],
+      "sibling": [
+        204,
+        404,
+        200
+      ],
+      "subject": [
+        204,
+        404
+      ],
+      "target": [
+        204,
+        404,
+        200
+      ],
+      "writer": [
+        204,
+        404
+      ]
+    },
+    "remaining_roles": [],
+    "outstanding_creations": {},
+    "seed_and_native_bindings_verified": true
+  },
+  "retained_attempts": [
+    {
+      "attempt": "02f5d7ae381c47ccb74ceb43cf54a51a",
+      "source": "6bc606f3b83d62128eb8cf190a6a27cbd25c41fc",
+      "ledger_status": "started",
+      "cleanup_status": "pending",
+      "disposition": "FAIL",
+      "reason": "Private attempt directory rejected future ledger updates; process exited and the initial ledger retains started/pending."
+    },
+    {
+      "attempt": "eee6dc3f8b154ef5a348a2ffa2666139",
+      "source": "6efb823401acc46c4e9838996e434655129f4926",
+      "ledger_status": "FAIL",
+      "cleanup_status": "complete",
+      "disposition": "FAIL",
+      "reason": "Native role login throttled before broker dispatch."
+    },
+    {
+      "attempt": "9e3a8e0077ec4ecf8b58ae124e7e4857",
+      "source": "ff86238369ee6b9e17902a5a4121820ff2728c26",
+      "ledger_status": "FAIL",
+      "cleanup_status": "complete",
+      "disposition": "FAIL",
+      "reason": "Native write completed; the independent verifier refused the denial-body format."
+    },
+    {
+      "attempt": "9d5af90685314ef59aaa012d6b33ac7c",
+      "source": "8b6e2d7941095864a3e0af3520110d8b7ffbefb6",
+      "ledger_status": "FAIL",
+      "cleanup_status": "complete",
+      "disposition": "FAIL",
+      "reason": "Signed sample retained 404/403 and a 24-byte generic download error; verification stayed pending."
+    },
+    {
+      "attempt": "a3990b87726e4a94898dc119188f2833",
+      "source": "20a8977e507834be995cdffe07fed5958fb2d116",
+      "ledger_status": "FAIL",
+      "cleanup_status": "complete",
+      "disposition": "FAIL",
+      "reason": "Verifier recognized the download error; metadata error still prevented acceptance."
+    },
+    {
+      "attempt": "f6c8641748d94601b2ef0f6ae544998c",
+      "source": "5d98788a06570004c1e587c77a4c5dd39e30535e",
+      "ledger_status": "PASS",
+      "cleanup_status": "complete",
+      "disposition": "BLOCKED_IN_REVIEW",
+      "reason": "Both native outcomes passed. Independent review blocked the source on origin pinning, strict error bytes and pending creation accounting."
+    }
+  ],
+  "limits": [
+    "exclusive synthetic target and one direct document view grant",
+    "native credential revocation, inherited group enforcement, alternate read paths and search untested",
+    "concurrent external ACL writers untested; native API replaces supplied permissions",
+    "separate standard Linux and evidence custody untested",
+    "performance optimization deferred"
+  ]
+}

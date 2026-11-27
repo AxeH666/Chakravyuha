@@ -2947,9 +2947,19 @@ DEFERRED entry is superseded only for a live enrolled workload/key mismatch on
 one owned Twenty read and independently verified native revocation of two
 specific keys. Active sessions, jobs, file/export paths, additional Revocation
 and Vault handles, lateral and egress protection, deception and recovery
-remain open under the approved sequence. Paperless document-scoped permission
-enforcement is qualified separately; native token revocation, trusted ingress
-and independent response reuse remain NOT TESTED. [Current seven-layer scope](docs/adapters/TWENTY_CREDENTIAL_RESPONSE.md)
+remain open under the approved sequence. At this checkpoint, Paperless
+document-scoped permission enforcement had a separate owner-direct proof.
+The broker successor has its own scope below. [Current seven-layer scope](docs/adapters/TWENTY_CREDENTIAL_RESPONSE.md)
+
+**Paperless broader application authorization — NOT TESTED.** The Stage 4
+successor verifies broker-mediated restriction, sibling continuity and recovery
+of one direct grant through exact metadata and original file reads. Native
+credential revocation, inherited group permissions, alternate reads and search,
+concurrent external ACL writers and separate standard Linux validation remain
+open. Affected: Paperless PR159, ADP-06/07/15/16 and PR25. Prerequisites: native
+authority interfaces, exclusive or atomic permission updates for the intended
+deployment and positive/negative controls for each additional route.
+[Scoped successor](docs/adapters/PAPERLESS_POLICY.md#broker-authorized-document-restriction-and-recovery)
 
 **Twenty record-level policy — BLOCKED.** The stock owner path returns a native
 feature-disabled refusal even for an empty rule list on an unassigned role.
