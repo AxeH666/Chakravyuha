@@ -39,7 +39,9 @@ def expected(interface, server, readback):
     ]
 
 
-def verify_and_install(fixture, state):
+def verify_and_install(fixture, state, *, peer='readback'):
+    if peer not in ('readback', 'provisioner'):
+        raise ValueError('unsupported CRM origin peer')
     cid = state['services']['server']['id']
     engine = docker.Engine()
     info = engine.inspect('workload', cid)
@@ -56,7 +58,7 @@ def verify_and_install(fixture, state):
     if not re.fullmatch(r'net:\[\d+\]', ns):
         raise RuntimeError('invalid network namespace identity')
     addresses = state['addresses']
-    server, peer = addresses['server']['origin'], addresses['readback']['origin']
+    server, peer = addresses['server']['origin'], addresses[peer]['origin']
     program = (ROOT / 'runtime/twenty_origin_guard.py').read_text()
     observed = json.loads(run(
         *ENGINE, 'run', '--rm', '--pull=never', '--network', 'container:' + cid,
