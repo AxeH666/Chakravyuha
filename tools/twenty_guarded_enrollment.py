@@ -140,12 +140,14 @@ def enroll(directory, fixture, state, attempt, inspect):
                 qualify(lab)
                 attempt.update(principal_enrollment_seconds=time.monotonic() - begin_principals)
         write(directory / 'infrastructure.json', {'registration': registration, 'observations': observations})
-        attempt.update(signed_observations=len(observations), enrollment_and_observation_seconds=time.monotonic()-started)
+        attempt.update(signed_observations=len(observations), enrollment_and_observation_seconds=time.monotonic() - started)
     finally:
         control.retire(system, 1)
         try:
             control.current(system)
-        except registry.RegistrationDenied:
+        except registry.RegistrationDenied as error:
+            if str(error) != 'system inactive':
+                raise
             attempt.update(registration_retired=True)
         else:
             raise RuntimeError('system registration still active')

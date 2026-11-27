@@ -50,3 +50,14 @@ class SegmentedOriginTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, 'outside the authorized fixture'):
                 guard.verify_and_install({}, state)
         run.assert_not_called()
+
+    def test_replaced_provisioning_peer_never_receives_credentials(self):
+        from unittest.mock import Mock, patch
+        from tools.twenty_guarded_enrollment import GuardedPrincipals
+
+        original = {'services': {'provisioner': {'id': 'old'}}, 'addresses': {'server': {'origin': '192.0.2.1'}}}
+        lab = GuardedPrincipals(None, {'origin': 'http://server:3000'}, original, None, Mock(return_value={}))
+        with patch('tools.twenty_guarded_enrollment.subprocess.run') as transport:
+            with self.assertRaisesRegex(RuntimeError, 'native endpoint changed'):
+                lab.request('POST', '/metadata', token='synthetic')
+        transport.assert_not_called()
