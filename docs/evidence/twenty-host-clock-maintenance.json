@@ -1,0 +1,235 @@
+{
+  "source_revision": "49b92ffad63b703721c68c3d58df8ae6e49218f3",
+  "status": "BLOCKED",
+  "date_utc": "2026-11-27",
+  "wsl_version": "2.6.1.0",
+  "linux_kernel": "6.6.87.2-microsoft-standard-WSL2",
+  "docker_desktop": "4.46.0.204649",
+  "engine": "28.4.0",
+  "engine_api": "1.51",
+  "windows_time": {
+    "source": "Local CMOS Clock",
+    "stratum": 0,
+    "last_successful_sync": "unspecified",
+    "windows_peer_offset_seconds": [
+      2.9890986,
+      2.9898216,
+      2.9752073
+    ],
+    "independent_peer_offset_seconds": [
+      2.9717674,
+      2.9710703,
+      2.9683295
+    ],
+    "resync": "Access denied (0x80070005); Windows reported UAC cancellation"
+  },
+  "hyperv_implicit_time_sync": true,
+  "baseline_ubuntu_timesyncd": "active, enabled",
+  "baseline_tick_us": 9167,
+  "nominal_tick_us": 10000,
+  "guest_ntp_stopped_transient": {
+    "seconds_raw_boot_wall": [
+      105.01632733,
+      100.542032467,
+      103.474348084
+    ],
+    "events": [
+      {
+        "since_s": 14.25,
+        "delta_ms": [
+          21.944,
+          20.115,
+          -277.025
+        ],
+        "cancel": true
+      },
+      {
+        "since_s": 46.99,
+        "delta_ms": [
+          21.964,
+          20.133,
+          2747.887
+        ],
+        "cancel": true
+      },
+      {
+        "since_s": 77.49,
+        "delta_ms": [
+          20.515,
+          20.126,
+          521.829
+        ],
+        "cancel": true
+      }
+    ],
+    "samples": 4956,
+    "discipline": "state=0 tick=9920 nominal=10000 freq_ppm=-14.451 status=8192"
+  },
+  "guest_ntp_stopped_settled": {
+    "seconds_raw_boot_wall": [
+      155.005952012,
+      155.002574164,
+      155.00881434
+    ],
+    "events": [
+      {
+        "since_s": 27.62,
+        "delta_ms": [
+          20.21,
+          20.195,
+          29.371
+        ],
+        "cancel": true
+      },
+      {
+        "since_s": 57.62,
+        "delta_ms": [
+          20.253,
+          20.252,
+          20.715
+        ],
+        "cancel": true
+      },
+      {
+        "since_s": 87.62,
+        "delta_ms": [
+          20.123,
+          20.124,
+          19.697
+        ],
+        "cancel": true
+      },
+      {
+        "since_s": 117.62,
+        "delta_ms": [
+          20.179,
+          20.18,
+          18.938
+        ],
+        "cancel": true
+      },
+      {
+        "since_s": 147.62,
+        "delta_ms": [
+          20.201,
+          20.203,
+          18.474
+        ],
+        "cancel": true
+      }
+    ],
+    "samples": 7649,
+    "discipline": "state=0 tick=10000 nominal=10000 freq_ppm=-19.693 status=8192"
+  },
+  "process_specific_syscall_counts": {
+    "syscall": "settimeofday",
+    "window_s": 72,
+    "namespace": "docker-desktop",
+    "pids_and_counts": {
+      "1": 0,
+      "5": 0,
+      "41": 0,
+      "59": 3
+    },
+    "pid_59_executable": "/init",
+    "pid_59_parent_pid": 41
+  },
+  "workload": {
+    "wsl": {
+      "verified_signatures": 179904,
+      "duration_raw_s": 180.004605878,
+      "epoch_refusal": "clock continuity lost; fresh owner grant required",
+      "cancellations": [
+        {
+          "wall_ms": 29.474602,
+          "boot_ms": 29.89955
+        },
+        {
+          "wall_ms": 32.008904,
+          "boot_ms": 33.254368
+        },
+        {
+          "wall_ms": 31.786715,
+          "boot_ms": 33.515727
+        },
+        {
+          "wall_ms": 30.335797,
+          "boot_ms": 32.586137
+        },
+        {
+          "wall_ms": 28.474537,
+          "boot_ms": 30.12235
+        },
+        {
+          "wall_ms": 33.226627,
+          "boot_ms": 34.926617
+        }
+      ]
+    },
+    "pinned_container": {
+      "verified_signatures": 179232,
+      "duration_raw_s": 180.001093998,
+      "epoch_refusal": "clock continuity lost; fresh owner grant required",
+      "cancellations": [
+        {
+          "wall_ms": 32.620883,
+          "boot_ms": 34.85828
+        },
+        {
+          "wall_ms": 31.850706,
+          "boot_ms": 34.063208
+        },
+        {
+          "wall_ms": 28.149074,
+          "boot_ms": 29.883281
+        },
+        {
+          "wall_ms": 27.853414,
+          "boot_ms": 29.913992
+        },
+        {
+          "wall_ms": 33.195101,
+          "boot_ms": 35.397853
+        },
+        {
+          "wall_ms": 30.357354,
+          "boot_ms": 32.753259
+        }
+      ]
+    },
+    "crm_health_checks": 12,
+    "http_200": 12,
+    "earlier_container_probe_startup_failures": [
+      "authority module unavailable",
+      "runtime package unavailable",
+      "source file unreadable by probe UID"
+    ]
+  },
+  "cleanup": {
+    "matched": {
+      "container_ids": true,
+      "running_ids": true,
+      "networks": true,
+      "volumes": true
+    },
+    "containers": 58,
+    "running": 15,
+    "volumes": 54,
+    "networks": 22,
+    "health_checks_matched": 10,
+    "health_checks": 10,
+    "ok": true
+  },
+  "final_ubuntu_timesyncd": "active, enabled",
+  "application_grant_issued": false,
+  "private_file_sha256": {
+    "baseline-syscalls.log": "17a609d88792d447f7b8e1f204ab864093835f2bda634edfdccc5df15d057540",
+    "settled-syscalls.log": "b82a44f03d59af36578420c9f3732a21a200dec7dc1a42daca5fc0e4d5e7847e",
+    "docker-setters.log": "95388e1542848481b6b72dd2032de731a317603b6eb6286dee498130712fd533",
+    "wsl-workload.json": "b9e08523697f87a58c65d832f98650151579bee8630b0b4bcff1aa69b2a8bdc5",
+    "docker-workload-04.json": "6d8d22403dff4f6fbb92a980c6eadcc8cb0335e7d0badecfd1cbdbd4dd476d9a",
+    "crm-health.json": "5e3cd0ce83a10c2543babb47e5b7c9e27e9c3f4b6d2bf14bcac55474323fd6e3",
+    "before.json": "9b294da85a0c7bd9116a84f7001d106b3e24334699c9f06a53acdd0e7a2b9429",
+    "restore.json": "9a0f506446e523336da3033c89b1bacfcfa795a1f81a7a4911abbfb1910bd22d"
+  }
+}
