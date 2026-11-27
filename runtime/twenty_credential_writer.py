@@ -86,11 +86,12 @@ class TwentyOrigin:
 
 class Writer:
     def __init__(self, *, path, audience, active_grant, keys, receipt_key, origin,
-                 origin_sha256, now_ns=time.time_ns):
+                 origin_sha256, now_ns=time.time_ns, deadline_clock=None):
         self.path, self.audience = Path(path), audience
         self.active_grant, self.keys = active_grant, keys
         self.receipt_key, self.origin, self.now_ns = receipt_key, origin, now_ns
         self.origin_sha256 = origin_sha256
+        self.deadline_clock = deadline_clock
         if not response.matches(ingress.HEX, origin_sha256):
             raise BrokerDenied('pinned private origin required')
         if set(keys) != {'owner', 'witness', 'operator', 'broker', 'verifier'}:
@@ -130,6 +131,7 @@ class Writer:
     def dispatch(self, envelope):
         ticket, grant, preflight = response.verify_ticket(
             envelope, self.keys, self.active_grant(), self.audience, self.now_ns())
+        response.live_deadline(grant, self.deadline_clock, 'writer', ticket['expires_ns'])
         self.verify_origin(grant)
         target = grant['credential']
         native = self.origin.lookup(target)
@@ -153,6 +155,7 @@ class Writer:
         dispatch_time = self.now_ns()
         if dispatch_time >= ticket['expires_ns']:
             raise BrokerDenied('credential dispatch expired after durable claim')
+        response.live_deadline(grant, self.deadline_clock, 'writer', min(ticket['expires_ns'], ingress.expiry_ns(native['expiresAt'])))
         native = self.origin.revoke(target)
         completed_time = self.now_ns()
         receipt = sign({
@@ -204,7 +207,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
                     or self.headers.get_all('Transfer-Encoding')):
                 raise BrokerDenied('bounded writer request required')
             body = decode(self.rfile.read(int(lengths[0])))
-            if self.path == '/dispatch':
+            if self.path == '/epoch' and body == {} and self.server.writer.deadline_clock is not None:
+                result = {'writer_epoch': self.server.writer.deadline_clock.challenge()}
+            elif self.path == '/dispatch':
                 result = self.server.writer.dispatch(body)
             elif self.path == '/status' and set(body) == {'request_id'}:
                 result = self.server.writer.status(body['request_id'])
@@ -242,11 +247,16 @@ def main():
     def active_grant():
         return decode((keys / 'active-grant.json').read_bytes())
 
+    from chakravyuh.authority_clock import DeadlineEpoch
+    mode = config.get('deadline_profile', 'wall-v1')
+    if mode not in ('wall-v1', response.ELAPSED_SCHEMA):
+        raise ValueError('unsupported writer deadline profile')
+    clock = DeadlineEpoch() if mode == response.ELAPSED_SCHEMA else None
     with Server(('0.0.0.0', 8443), Handler) as server:
         server.context = tls_context(keys, 'writer', server=True)
         server.writer = Writer(path='/run/journal/credential.sqlite', audience=config['audience'],
                                active_grant=active_grant, keys=public,
-                               receipt_key=receipt_key, origin=origin, origin_sha256=digest(config['origin']))
+                               receipt_key=receipt_key, origin=origin, origin_sha256=digest(config['origin']), deadline_clock=clock)
         server.serve_forever()
 
 

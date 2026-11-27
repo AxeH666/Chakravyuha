@@ -137,7 +137,10 @@ def provision(profile, crm):
     if [(row['flag'], row['roleId']) for row in flags] != [('API_KEYS_AND_WEBHOOKS', reader_role)]:
         raise NativeRefusal('readback key permission differs')
     keys['reader'] = crm.key(owner, reader_role, label)
-    for name in ('normal', 'lost', 'excluded'):
+    names = ['normal', 'lost', 'excluded']
+    if profile.get('fresh_sibling'):
+        names.append('sibling')
+    for name in names:
         keys[name] = crm.key(owner, profile['integration_role'], name + ' ' + label)
     # Prove the native readback role has no key mutation privilege against a
     # disposable key excluded from all broker grants.
@@ -253,7 +256,7 @@ def call_writer(operation):
 
 def main():
     role = sys.argv[1]
-    if role in {'dispatch', 'status'}:
+    if role in {'dispatch', 'status', 'epoch'}:
         print(json.dumps(call_writer(role)))
         return
     profile = read(KEYS / 'profile.json')

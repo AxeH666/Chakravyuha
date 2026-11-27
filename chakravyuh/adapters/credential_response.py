@@ -55,9 +55,31 @@ def matches(pattern, value):
     return isinstance(value, str) and pattern.fullmatch(value) is not None
 
 
+ELAPSED_SCHEMA = 'application-credential-grant-elapsed-v1'
+
+
+def authenticated_grant(envelope, owner):
+    value = envelope.get('value') if isinstance(envelope, dict) else None
+    strict = isinstance(value, dict) and value.get('schema') == ELAPSED_SCHEMA
+    fields = GRANT_FIELDS | {'broker_epoch', 'writer_epoch'} if strict else GRANT_FIELDS
+    grant = check(envelope, owner, GRANT_DOMAIN, fields)
+    if strict and (not all(matches(ingress.REF, grant[k]) for k in ('broker_epoch', 'writer_epoch'))
+                   or grant['broker_epoch'] == grant['writer_epoch']):
+        raise BrokerDenied('independent process challenges required')
+    return grant
+
+
+def live_deadline(grant, clock, role, expires):
+    strict = grant['schema'] == ELAPSED_SCHEMA
+    if strict != (clock is not None):
+        raise BrokerDenied('live deadline profile differs')
+    if strict:
+        clock.check(grant[role + '_epoch'], min(grant['expires_ns'], expires))
+
+
 def read_grant(envelope, owner, now):
-    grant = check(envelope, owner, GRANT_DOMAIN, GRANT_FIELDS)
-    if (grant['schema'] != 'application-credential-grant-v1' or grant['policy'] != POLICY_ID
+    grant = authenticated_grant(envelope, owner)
+    if (grant['schema'] not in ('application-credential-grant-v1', ELAPSED_SCHEMA) or grant['policy'] != POLICY_ID
             or not all(matches(ingress.REF, grant[k]) for k in ('deployment', 'incident', 'writer'))
             or not all(matches(ingress.UUID, grant[k]) for k in
                        ('credential', 'sibling', 'resource', 'workspace'))
@@ -187,12 +209,13 @@ class CredentialBroker(Broker):
     journal_domain, approval_domain = DOMAIN, APPROVAL_DOMAIN
     checkpoint_domain, source_domain = CHECKPOINT_DOMAIN, ingress.DECISION_DOMAIN
 
-    def __init__(self, path, *, active_grant, key, keys, transport, now_ns=time.time_ns):
+    def __init__(self, path, *, active_grant, key, keys, transport, now_ns=time.time_ns, deadline_clock=None):
         if set(keys) != {'owner', 'witness', 'operator', 'receipt', 'verifier'}:
             raise BrokerDenied('finite credential authority required')
         distinct_keys([key.public_key(), *keys.values()])
         self.active_grant = active_grant
         self.keys = keys
+        self.deadline_clock = deadline_clock
         self.transport = transport
         super().__init__(path, key=key, evidence_key=keys['witness'], operator_key=keys['operator'],
                          registry=None, targets={}, verify_revocation=None, now_ns=now_ns)
@@ -265,7 +288,7 @@ class CredentialBroker(Broker):
             envelope = json.loads(claim['grant']) if claim else self.active_grant()
             if digest(envelope) != intent['grant_id']:
                 raise BrokerDenied('credential issuer authority differs')
-            grant = check(envelope, self.keys['owner'], GRANT_DOMAIN, GRANT_FIELDS)
+            grant = authenticated_grant(envelope, self.keys['owner'])
             return self.get(request_id) | {'intent': intent | {
                 name: grant[name] for name in ('deployment', 'workspace', 'credential',
                                                'incident', 'revision', 'origin_sha256')
@@ -300,6 +323,7 @@ class CredentialBroker(Broker):
                 grant_envelope, event, preflight_envelope = self.material(intent)
                 grant, preflight = context(intent, grant_envelope, event, preflight_envelope,
                                            self.keys, self.now_ns())
+                live_deadline(grant, self.deadline_clock, 'broker', approval_value['expires_ns'])
             except (BrokerDenied, OSError, KeyError, TypeError, ValueError):
                 return self.record_result(request_id, ('approved',), 'stale', {'dispatched': False})
             self.db.execute('BEGIN IMMEDIATE')
@@ -333,6 +357,12 @@ class CredentialBroker(Broker):
                 'approval': approval,
             }, self.key, TICKET_DOMAIN)
             try:
+                if self.deadline_clock is not None and self.active_grant() != grant_envelope:
+                    raise BrokerDenied('owner retired the claimed grant')
+                live_deadline(grant, self.deadline_clock, 'broker', ticket['value']['expires_ns'])
+            except (BrokerDenied, OSError, ValueError):
+                return self.record_result(request_id, ('executing',), 'stale', {'dispatched': False})
+            try:
                 receipt = self.transport.dispatch(ticket)
                 verify_receipt(receipt, self.keys['receipt'], intent, grant, request_id,
                                preflight['expires_at'])
@@ -354,7 +384,7 @@ class CredentialBroker(Broker):
                 grant_envelope = json.loads(claim['grant'])
                 if digest(grant_envelope) != intent['grant_id']:
                     raise BrokerDenied('stored credential claim differs')
-                grant = check(grant_envelope, self.keys['owner'], GRANT_DOMAIN, GRANT_FIELDS)
+                grant = authenticated_grant(grant_envelope, self.keys['owner'])
                 preflight = check(self.envelope(intent['preflight_id']), self.keys['verifier'],
                                   PREFLIGHT_DOMAIN, PREFLIGHT_FIELDS)
                 receipt = self.transport.status(request_id)
