@@ -93,12 +93,22 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--trial', type=Path, required=True)
     parser.add_argument('--trust', type=Path, required=True)
+    parser.add_argument('--treasury', type=Path, help='also verify the scoped Treasury evidence on this origin')
+    parser.add_argument('--vault-state', type=Path, help='private Treasury Vault state with native audit and public certificates')
+    parser.add_argument('--treasury-ciphertext', type=Path, help='private ciphertext file referenced by Twenty')
     args = parser.parse_args()
+    if bool(args.treasury) != bool(args.vault_state) or bool(args.treasury) != bool(args.treasury_ciphertext):
+        parser.error('--treasury, --vault-state and --treasury-ciphertext must be supplied together')
     try:
-        verified = verify(load(args.trial), load(args.trust))
+        trial, trust = load(args.trial), load(args.trust)
+        verified = verify(trial, trust)
+        if verified and args.treasury:
+            from tools.twenty_guarded_treasury import verify_treasury
+            verified = verify_treasury(load(args.treasury), trial, trust, args.vault_state, args.treasury_ciphertext)
     except (InvalidSignature, NativeRefusal, ValueError, TypeError, OSError, KeyError, IndexError):
         verified = False
-    print('VERIFIED — historical exact-key revocation' if verified else 'REFUSED')
+    label = ' and scoped Treasury continuity' if args.treasury else ''
+    print(f'VERIFIED — historical exact-key revocation{label}' if verified else 'REFUSED')
     return 0 if verified else 1
 
 

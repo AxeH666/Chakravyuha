@@ -69,7 +69,7 @@ These results come from separate native qualifications. Only the two credential-
 | 4 Trap Chamber | A non-root, read-only decoy with dropped capabilities could read its synthetic data. | Decoy-to-CRM and Vault reachability lack positive-control qualification. |
 | 3 Pressure Shield | Six worker runs completed under a measured 0.25-CPU quota. A normal run completed after quota restoration. | Multi-worker fairness and combined-deployment continuity. |
 | 2 Escape Barrier | The isolated worker retained its DB/Redis paths. The tested worker-to-server and external paths were denied. | Server egress remains open. The guarded bootstrap denied all six forbidden paths and allowed all seven positive controls. Binding the operational response roles remains outstanding. |
-| 1 Poisoned Treasury | An opaque synthetic reference used scoped Vault Transit. Authorized decryption succeeded and cross-service decryption received 403. | Coherent DB/file restoration, retired authority and independent custody. |
+| 1 Poisoned Treasury | The guarded response workspace retained its exact synthetic Vault reference after broker revocation. Vault verified scoped decryption, cross-service denial, retirement of the exact tested identity, and unrelated-service continuity. | Integrated traceable decoys, coherent DB/file restoration and independent custody. |
 
 [Ingress](TWENTY_INGRESS.md) · [Credential response and failed p95 cohorts](TWENTY_CREDENTIAL_RESPONSE.md) · [Data transfers](TWENTY_DATA_TRANSFER.md) · [Network and pressure](TWENTY_NETWORK_PRESSURE.md) · [Vault and deception](TWENTY_VAULT_DECOY.md)
 
@@ -144,3 +144,27 @@ Native attempt `2a54eb16f33040bca25f1d8bad594a9b` passed on clean source `6ddb2e
 The fresh owner grant and fixture operator signature authorized one exact credential revocation. The broker dispatched once and the native writer recorded one claim. Separate native readback returned HTTP 403 with zero record bytes for the target on all three attempts. All three sibling reads returned the expected record with HTTP 200. Eight normal business operations completed concurrently, including two creates, two updates and four reads. The standalone verifier accepted the archived signed chain. The registry was retired and the owned application and response inventories were empty after cleanup. Prepared-host startup took 77.963 s and enrollment with observation took 45.490 s. These figures exclude installation and precede initial verified protection. [Native response evidence](../evidence/twenty-guarded-response-after-desktop-499.json)
 
 This qualifies the guarded response path on one Twenty deployment. The separate deception, Vault, recovery and whole-system proof remain open within stage 2. The failed clock, confidentiality and performance cohorts remain part of the acceptance record.
+
+### Guarded Twenty and scoped Vault continuity
+
+Add `--treasury` to `--response` to qualify a synthetic Vault reference on the same guarded workspace. The CRM stores the digest of ciphertext as a Company reference. The Vault fixture holds the encryption key under its scoped mTLS policies. The guarded response's independent readback role verifies the exact record with the unaffected sibling credential after the broker revokes the target key.
+
+Vault allows service-a to decrypt its exact ciphertext and denies service-b access to that ciphertext. Service-b decrypts its own control before and after the Vault operator removes the exact service-a certificate role and identity. The retired service-a token receives HTTP 403 and a fresh login receives HTTP 400. The operator token is then revoked and its lookup is denied. The native audit records and signed readback bind these outcomes to the credential trial. The demo uses a separate Vault runtime with owner-only custody on the same host. The first attempt failed on a probe import after verifying CRM revocation. The second captured all 11 expected audit pairs and failed when the operator's existing policy refused `revoke-self`. Both attempts retired their owned resources.
+
+Use the protected paths saved for the fixture. The verifier checks the signed response and Treasury envelopes, the exact ciphertext file and the original Vault request/response audit pairs against the fixture's public certificates. Keep the raw archive and owner trust in private storage.
+
+```sh
+PYTHONPATH=. .venv/bin/python tools/qualify_twenty_segmented_origin.py \
+  --response --treasury --upstream /path/to/pinned-twenty/compose.yml
+
+PYTHONPATH=. .venv/bin/python tools/verify_twenty_response.py \
+  --trial "$TWENTY_RUN/response/credential-trial.json" \
+  --trust "$TWENTY_RUN/response/owner-trust.json" \
+  --treasury "$TWENTY_RUN/response/treasury.json" \
+  --treasury-ciphertext "$TWENTY_RUN/treasury.ciphertext" \
+  --vault-state "$VAULT_RUN"
+```
+
+The scope is one synthetic reference on one guarded workspace. Decoy routing and isolation, worker pressure on the combined fixture, coherent DB/file recovery and independent custody remain outstanding. The native application confidentiality failures and deferred ingress performance gate remain in the acceptance record.
+
+The successor at clean source `4bcdeac` passed the 52 focused tests and native attempt `7857dd9d25a542ac82ebb6c76518ca9b`. The standalone verifier accepted the retained archive after cleanup. The attempt recorded one native writer claim, 11 matched Treasury audit pairs and empty ownership-scoped inventories. Prepared-host startup took 88.302 s and bootstrap enrollment with observations took 53.030 s. These phases do not measure fresh onboarding. [Redacted evidence](../evidence/twenty-guarded-treasury.json) · [PR #153](https://github.com/AxeH666/Chakravyuha/pull/153)

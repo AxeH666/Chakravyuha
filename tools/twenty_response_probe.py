@@ -25,6 +25,7 @@ from tools.qualify_docker_observation import write
 KEYS = Path('/run/keys')
 STATE = Path('/run/owned')
 BUSINESS_DOMAIN = b'CHAKRAVYUH-TWENTY-BUSINESS-CONTROL-v1\0'
+TREASURY_READBACK_DOMAIN = b'CHAKRAVYUH-TWENTY-TREASURY-READBACK-v1\0'
 BUSINESS_FIELDS = {'schema', 'grant_id', 'started_ns', 'finished_ns', 'workflows'}
 WORKFLOW_FIELDS = {'created_ns', 'read_ns', 'updated_ns', 'readback_ns'}
 NATIVE_DENIALS = {
@@ -259,6 +260,28 @@ def call_writer(operation):
     return {'status': status, 'payload': payload}
 
 
+def treasury_reference_name(ciphertext_sha256):
+    if (len(ciphertext_sha256) != 64 or bytes.fromhex(ciphertext_sha256).hex() != ciphertext_sha256):
+        raise ValueError('canonical Treasury reference required')
+    return 'Treasury reference ' + ciphertext_sha256
+
+
+def treasury_readback(profile, crm):
+    reference = read(STATE / 'treasury-reference.json')
+    company = {'id': reference['company'], 'name': treasury_reference_name(reference['ciphertext_sha256'])}
+    origin = profile['origin_binding']
+    workspace = TwentyOrigin(profile['origin_host'], profile['reader']['token'], crm.address).workspace()
+    result = crm.company({'company': company}, profile['sibling']['token'])
+    if workspace != profile['workspace_id'] or result['status'] != 200 or not result['exact']:
+        raise NativeRefusal('native Treasury reference or workspace differs')
+    return sign({
+        'schema': 'twenty-treasury-readback-v1', 'workspace': workspace,
+        'origin_sha256': digest(origin), 'registration_sha256': origin['registration_sha256'],
+        'company': company['id'], 'ciphertext_sha256': reference['ciphertext_sha256'],
+        'credential': profile['sibling']['id'], 'status': result['status'], 'recorded_ns': time.time_ns(),
+    }, signing_key('verifier'), TREASURY_READBACK_DOMAIN)
+
+
 def main():
     role = sys.argv[1]
     if role in {'dispatch', 'status', 'epoch'}:
@@ -267,7 +290,7 @@ def main():
     profile = read(KEYS / 'profile.json')
     crm = PrivateCRM(profile)
     operations = {'provision': provision, 'preflight': preflight,
-                  'business': business, 'verify': verify_effect}
+                  'business': business, 'verify': verify_effect, 'treasury-readback': treasury_readback}
     print(json.dumps(operations[role](profile, crm)))
 
 

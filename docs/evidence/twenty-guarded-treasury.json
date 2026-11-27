@@ -1,0 +1,128 @@
+{
+  "schema": "twenty-guarded-treasury-summary-v1",
+  "scope": "one synthetic Vault reference on the exact guarded Twenty response workspace",
+  "tested_source": "4bcdeac18762a2eae9947533bbb0154b629c8317",
+  "clean_worktree_at_start": true,
+  "attempt": "7857dd9d25a542ac82ebb6c76518ca9b",
+  "result": "SCOPED_PASS",
+  "focused_tests_passed": 52,
+  "prepared_host_startup_seconds": 88.302,
+  "prepared_host_enrollment_and_observation_seconds": 53.03,
+  "native_writer_claims": 1,
+  "guarded_origin_sha256": "ae8c9bbf179ce2a979aa6a8aeff6e2ab271e0c6ef13410c58546559f4f5b7677",
+  "treasury_envelope_sha256": "2b13fcb65b60c95e18348f8d6317dd0afed11700c13b43905e24a4b5e0de1c3f",
+  "independent_signer_exact_native_crm_readback": true,
+  "standalone_verifier_accepted_original_audit_ciphertext_and_signed_response": true,
+  "vault_observations": [
+    {
+      "sequence": 1,
+      "actor": "service-a",
+      "action": "encrypt",
+      "resource": "config_a",
+      "status": 200
+    },
+    {
+      "sequence": 2,
+      "actor": "service-a",
+      "action": "decrypt",
+      "resource": "config_a",
+      "status": 200
+    },
+    {
+      "sequence": 3,
+      "actor": "service-b",
+      "action": "decrypt",
+      "resource": "config_a",
+      "status": 403
+    },
+    {
+      "sequence": 4,
+      "actor": "service-b",
+      "action": "encrypt",
+      "resource": "config_b",
+      "status": 200
+    },
+    {
+      "sequence": 5,
+      "actor": "service-b",
+      "action": "decrypt",
+      "resource": "config_b",
+      "status": 200
+    },
+    {
+      "sequence": 6,
+      "actor": "vault-operator",
+      "action": "delete_certificate_role",
+      "resource": "vault",
+      "status": 204
+    },
+    {
+      "sequence": 7,
+      "actor": "vault-operator",
+      "action": "delete_identity_entity",
+      "resource": "vault",
+      "status": 204
+    },
+    {
+      "sequence": 8,
+      "actor": "service-a",
+      "action": "decrypt",
+      "resource": "config_a",
+      "status": 403
+    },
+    {
+      "sequence": 9,
+      "actor": "service-a",
+      "action": "login",
+      "resource": "vault",
+      "status": 400
+    },
+    {
+      "sequence": 10,
+      "actor": "service-b",
+      "action": "decrypt",
+      "resource": "config_b",
+      "status": 200
+    },
+    {
+      "sequence": 11,
+      "actor": "vault-operator",
+      "action": "audit_ciphertext_hash",
+      "resource": "vault",
+      "status": 200
+    }
+  ],
+  "operator_token_post_revocation_lookup_status": 403,
+  "owned_resource_inventories_empty": {
+    "crm": true,
+    "response": true,
+    "vault": true
+  },
+  "retained_failed_attempts": [
+    {
+      "attempt": "0971d727334040e586318208d3d5190e",
+      "source": "3fcc8240e61a2149e8cefcac241505fa31dcc5b5",
+      "status": "FAIL",
+      "guarded_response_verified": true,
+      "audit_pairs_observed": 1,
+      "owned_resources_retired": true,
+      "failure": "pinned readback image lacks host-only probe import"
+    },
+    {
+      "attempt": "12336bae02194966b47efda5540def45",
+      "source": "eac373ab782c9b1a3952871503f986f416d11542",
+      "status": "FAIL",
+      "guarded_response_verified": true,
+      "audit_pairs_observed": 11,
+      "owned_resources_retired": true,
+      "failure": "existing Vault operator policy denied self-token revocation"
+    }
+  ],
+  "remaining": [
+    "traceable synthetic decoys and coherent routing on the guarded deployment",
+    "worker pressure on the combined deployment",
+    "consistent DB and file restore",
+    "independently administered custody",
+    "full acceptance"
+  ]
+}
