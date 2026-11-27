@@ -40,14 +40,20 @@ def exact_record(response, operation, identity, name):
 
 
 class TwentyPrincipalLab:
+    enrollment_filename = 'enrollment.json'
+    enrollment_schema = 'twenty-lab-enrollment-v1'
+
     def __init__(self, directory, attempt):
         self.directory = directory
         self.fixture = private_json(directory / 'deployment.json')
-        self.bindings = inventory(self.fixture)
+        self.bindings = self.native_bindings()
         self.origin = self.fixture['origin']
         self.attempt = attempt
         self.checks = []
         self.attempt.update(fixture=self.fixture, native_bindings=self.bindings, checks=[])
+
+    def native_bindings(self):
+        return inventory(self.fixture)
 
     def step(self, **observation):
         self.checks.append(observation)
@@ -288,15 +294,16 @@ def qualify(lab):
                  {'input': {'name': 'Refusal control only', 'expiresAt': expiry,
                             'roleId': roles['integration']}},
                  writer, expect_denied=True)
-    if inventory(lab.fixture) != lab.bindings:
+    if lab.native_bindings() != lab.bindings:
         raise NativeRefusal('native identity changed during qualification')
-    save_private(lab.directory / 'enrollment.json', {
-        'schema': 'twenty-lab-enrollment-v1', 'deployment': lab.fixture, 'workspace_id': wid,
+    enrollment_path = lab.directory / lab.enrollment_filename
+    save_private(enrollment_path, {
+        'schema': lab.enrollment_schema, 'deployment': lab.fixture, 'workspace_id': wid,
         'native_bindings': lab.bindings, 'roles': roles, 'keys': keys, 'company': enrolled,
         'principals': principals, 'owner_session': owner,
     })
     lab.attempt.update(workflows=workflows, checks=lab.checks, verified_keys=len(keys),
-                       enrollment_sha256=sha256((lab.directory / 'enrollment.json').read_bytes()).hexdigest())
+                       enrollment_sha256=sha256(enrollment_path.read_bytes()).hexdigest())
 
 
 def main():

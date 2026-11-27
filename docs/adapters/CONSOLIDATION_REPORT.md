@@ -39,6 +39,12 @@ The owner authorized a fixed one-shot network guard on 27 November. Add `--guard
 
 Attempt `829810a698844a7688145654fdc9bb9a` at clean revision `f27198d` passed 13 of 13 native path checks. The approved readback returned HTTP 200. All six forbidden TCP connections failed, including both previously reachable data-tier paths. Four server/worker dependency connections and two data-service controls succeeded. Startup took 120.825 seconds. A separate inventory confirmed zero remaining owned workloads, networks or volumes. This component qualifies the network boundary with one readback peer. Named response roles, signed origin enrollment, business continuity and the combined seven-layer outcome still require integrated verification.
 
+### Guarded workspace enrollment
+
+Add `--guarded --enroll-workspace` to the segmented qualification command to create an isolated, synthetic workspace. A dedicated owner provisioner is the only remote peer allowed to reach the CRM port during setup. The independent readback profile above remains available separately. Each native setup request checks the enrolled Docker identities before passing credentials through a private pipe. The registry signs the exact infrastructure inventory. Separate observer signatures bind native reads before and after enrollment. The owner and observer share the local host. The protected application, private account files and historical evidence have separate lifetimes.
+
+This qualification checks the two scoped company-reader keys, the dedicated management user's limited access and five ordinary business create/update/readback workflows. Both private-network and application controls must pass. The fixture registry is retired and the entire deployment is removed after the run. The private `guarded-bootstrap.json` file holds historical setup material and grants no broker authority. This procedure exercises owner bootstrap. The subsequent response deployment needs its own verified roles and signed origin.
+
 ## Verified coverage and gaps
 
 These results come from separate native qualifications. Only the two credential-response trials above were reverified against the running origin. A single integrated seven-layer Twenty run remains outstanding.

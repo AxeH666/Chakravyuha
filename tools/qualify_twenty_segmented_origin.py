@@ -12,6 +12,7 @@ from chakravyuh.adapters import docker
 from chakravyuh.attempts import AttemptLedger
 from chakravyuh.evidence import digest
 from tools import twenty_origin_guard as guard
+from tools.twenty_guarded_enrollment import enroll
 from tools.qualify_workload_stop import IMAGE
 from tools.qualify_docker_observation import ROOT, write
 from tools.twenty_principal_lab import BASELINE, compose, compose_environment, prepare_fixture, run
@@ -54,7 +55,7 @@ print(json.dumps(checks))
 """
 
 
-def layout(fixture, *, guarded=False):
+def layout(fixture, *, guarded=False, peer='readback'):
     labels = {'io.chakravyuh.owner': fixture['owner'], 'io.chakravyuh.instance': fixture['deployment_id']}
     services = {role: {'networks': nets} for role, nets in NETWORKS.items()}
     if guarded:
@@ -64,6 +65,8 @@ def layout(fixture, *, guarded=False):
     services['readback'].update(image=IMAGE, entrypoint=['python', '-c', 'import time;time.sleep(1800)'],
                                 labels=labels, read_only=True, cap_drop=['ALL'], user='65534:65534',
                                 security_opt=['no-new-privileges:true'], restart='no')
+    if peer == 'provisioner':
+        services[peer] = services.pop('readback')
     return {'services': services, 'volumes': {'redis-data': {'labels': labels}},
             'networks': {k: {'internal': True, 'labels': labels} for k in ('origin', 'server-data', 'worker-data')}}
 
@@ -99,8 +102,10 @@ def retire(fixture):
     return remaining
 
 
-def inspect_layout(fixture, *, before_worker=False):
+def inspect_layout(fixture, *, before_worker=False, peer='readback'):
     roles = {r: nets for r, nets in NETWORKS.items() if not (before_worker and r == 'worker')}
+    if peer == 'provisioner':
+        roles[peer] = roles.pop('readback')
     engine = docker.Engine()
     owned = owned_objects(fixture)
     networks, members, services, addresses = {}, {}, {}, {}
@@ -117,7 +122,7 @@ def inspect_layout(fixture, *, before_worker=False):
         raise RuntimeError('network layout differs')
     baseline = json.loads(BASELINE.read_bytes())['deployment']['compose_override']['services']
     images = {role: details['image'] for role, details in baseline.items()}
-    images['readback'] = IMAGE
+    images[peer] = IMAGE
     for role, net_names in roles.items():
         ids = engine.instances(fixture, role)
         if len(ids) != 1:
@@ -130,7 +135,7 @@ def inspect_layout(fixture, *, before_worker=False):
                 or any(info['NetworkSettings']['Ports'].values())
                 or set(binding['networks']) != {networks[n] for n in net_names}):
             raise RuntimeError('runtime identity, attachment or publication differs')
-        if role == 'readback' and (binding['user'] != '65534:65534' or not binding['read_only']
+        if role == peer and (binding['user'] != '65534:65534' or not binding['read_only']
                                    or binding['cap_drop'] != ['ALL'] or binding['mounts']
                                    or binding['security_opt'] != ['no-new-privileges:true']):
             raise RuntimeError('readback confinement differs')
@@ -160,8 +165,8 @@ def probe(fixture, state, role, checks):
                           '--entrypoint', 'python', IMAGE, '-c', PROBE, json.dumps(checks), timeout=25))
 
 
-def qualify(fixture, attempt, initial=None):
-    state = inspect_layout(fixture)
+def qualify(fixture, attempt, initial=None, peer='readback'):
+    state = inspect_layout(fixture, peer=peer)
     if initial and (initial['networks'] != state['networks'] or any(
         state[field][role] != value for field in ('services', 'addresses')
         for role, value in initial[field].items()
@@ -170,7 +175,7 @@ def qualify(fixture, attempt, initial=None):
     attempt.update(topology=state)
     ips = state['addresses']
     tests = {
-        'readback': [('crm', ips['server']['origin'], 3000, 'health')],
+        peer: [('crm', ips['server']['origin'], 3000, 'health')],
         'server': [('db', ips['db']['server-data'], 5432, 'tcp'), ('redis', ips['redis']['server-data'], 6379, 'tcp')],
         'worker': [('db', ips['db']['worker-data'], 5432, 'tcp'), ('redis', ips['redis']['worker-data'], 6379, 'tcp'),
                    ('forbidden_origin', ips['server']['origin'], 3000, 'health'),
@@ -188,18 +193,24 @@ def qualify(fixture, attempt, initial=None):
         if set(results[role]) != {check[0] for check in checks}:
             raise RuntimeError('probe results incomplete')
         attempt.update(probes=results)
-    if state != inspect_layout(fixture):
+    if state != inspect_layout(fixture, peer=peer):
         raise RuntimeError('native bindings changed during qualification')
-    return (results['readback']['crm'].get('status') == 200
+    passed = (results[peer]['crm'].get('status') == 200
             and all(row['connected'] == (not key.startswith('forbidden'))
                     for group in results.values() for key, row in group.items()))
+    return state if passed else None
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--upstream', required=True, type=Path)
     parser.add_argument('--guarded', action='store_true', help='install the authorized one-shot private ingress guard')
+    parser.add_argument('--enroll-workspace', action='store_true',
+                        help='bootstrap and verify synthetic principals through an isolated owner provisioner')
     args = parser.parse_args()
+    if args.enroll_workspace and not args.guarded:
+        parser.error('--enroll-workspace requires --guarded')
+    peer = 'provisioner' if args.enroll_workspace else 'readback'
     base = ROOT / '.local/twenty-segmented'
     base.mkdir(mode=0o700, parents=True, exist_ok=True)
     directory = base / uuid.uuid4().hex
@@ -212,12 +223,12 @@ def main():
     try:
         fixture = prepare_fixture(directory, args.upstream, 23031, attempt, publish_origin=False)
         overlay = directory / 'segmented.json'
-        write(overlay, layout(fixture, guarded=args.guarded))
+        write(overlay, layout(fixture, guarded=args.guarded, peer=peer))
         command = [*compose(directory, fixture), '-f', str(overlay)]
         env = compose_environment((directory / 'compose.yml').read_bytes())
         config = json.loads(subprocess.check_output([*command, 'config', '--format', 'json'],
                                                     env=env, stderr=subprocess.DEVNULL, timeout=20))
-        if (set(config['services']) != set(NETWORKS) or config['name'] != fixture['project']
+        if (set(config['services']) != (set(NETWORKS) - {'readback'} | {peer}) or config['name'] != fixture['project']
                 or any(s.get('ports') for s in config['services'].values())
                 or any(not n.get('internal') for n in config['networks'].values())):
             raise RuntimeError('unpublished scoped project required')
@@ -229,12 +240,12 @@ def main():
                 subprocess.run([*command, 'up', '-d', *options], env=env, stdout=stream,
                                stderr=subprocess.STDOUT, timeout=330, check=True)
             if args.guarded:
-                up('--wait', 'db', 'redis', 'readback')
+                up('--wait', 'db', 'redis', peer)
                 up('--no-deps', 'server')
-                initial = inspect_layout(fixture, before_worker=True)
-                observed = guard.verify_and_install(fixture, initial)
+                initial = inspect_layout(fixture, before_worker=True, peer=peer)
+                observed = guard.verify_and_install(fixture, initial, peer=peer)
                 attempt.update(guard=observed, bootstrap_peers=initial)
-                if inspect_layout(fixture, before_worker=True) != initial:
+                if inspect_layout(fixture, before_worker=True, peer=peer) != initial:
                     raise RuntimeError('native bindings changed before releasing startup')
                 cid = initial['services']['server']['id']
                 if run(*ENGINE, 'exec', cid, 'readlink', '/proc/self/ns/net') != observed['namespace']:
@@ -243,7 +254,11 @@ def main():
             up('--wait', '--wait-timeout', '300')
         attempt.update(startup_seconds=time.monotonic() - started,
                        profile_sha256=sha256(overlay.read_bytes()).hexdigest())
-        status = 'PASS' if qualify(fixture, attempt, initial) else 'FAIL'
+        qualified_state = qualify(fixture, attempt, initial, peer)
+        if qualified_state is not None:
+            if args.enroll_workspace:
+                enroll(directory, fixture, qualified_state, attempt, lambda: inspect_layout(fixture, peer=peer))
+            status = 'PASS'
     except Exception as error:
         error_type = type(error).__name__
         raise
