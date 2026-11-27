@@ -13,28 +13,42 @@ from chakravyuh.attempts import AttemptLedger
 from chakravyuh.evidence import digest
 from tools.qualify_workload_stop import IMAGE
 from tools.qualify_docker_observation import ROOT, write
-from tools.twenty_principal_lab import compose, compose_environment, prepare_fixture, run
+from tools.twenty_principal_lab import BASELINE, compose, compose_environment, prepare_fixture, run
 
 ENGINE = ('docker', '--host', 'unix:///var/run/docker.sock')
 NETWORKS = {'server': ['origin', 'server-data'], 'worker': ['worker-data'],
             'db': ['server-data', 'worker-data'], 'redis': ['server-data', 'worker-data'],
             'readback': ['origin']}
 PROBE = """
-import http.client,json,socket,sys
-checks={}
-for name,ip,port,mode in json.loads(sys.argv[1]):
+import errno
+import http.client
+import json
+import socket
+import sys
+
+checks = {}
+for name, ip, port, mode in json.loads(sys.argv[1]):
     try:
-        if mode=='health':
-            client=http.client.HTTPConnection(ip,port,timeout=3)
-            client.request('GET','/healthz')
-            response=client.getresponse()
-            checks[name]={'connected':True,'status':response.status}
-            client.close()
-        else:
-            socket.create_connection((ip,port),3).close()
-            checks[name]={'connected':True}
+        conn = socket.create_connection((ip, port), timeout=3)
     except OSError as error:
-        checks[name]={'connected':False,'error':type(error).__name__}
+        if not isinstance(error, TimeoutError) and error.errno not in {
+            errno.ECONNREFUSED, errno.ETIMEDOUT, errno.ENETUNREACH, errno.EHOSTUNREACH,
+        }:
+            raise
+        checks[name] = {'connected': False, 'error': type(error).__name__, 'errno': error.errno}
+        continue
+    with conn:
+        checks[name] = {'connected': True}
+        if mode == 'health':
+            client = http.client.HTTPConnection(ip, port, timeout=3)
+            client.sock = conn
+            try:
+                client.request('GET', '/healthz')
+                checks[name]['status'] = client.getresponse().status
+            except (http.client.HTTPException, OSError) as error:
+                checks[name]['http_error'] = type(error).__name__
+            finally:
+                client.close()
 print(json.dumps(checks))
 """
 
@@ -71,7 +85,7 @@ def retire(fixture):
                 consumers = run(*ENGINE, 'ps', '-aq', '--no-trunc', '--filter', 'volume=' + identity).splitlines()
                 if not set(consumers) <= set(owned['workload']):
                     raise RuntimeError('foreign consumer of owned storage')
-    for kind, cmd in [('workload', ('rm', '-f')), ('network', ('network', 'rm')), ('storage', ('volume', 'rm'))]:
+    for kind, cmd in [('workload', ('rm', '-fv')), ('network', ('network', 'rm')), ('storage', ('volume', 'rm'))]:
         for identity in owned[kind]:
             docker.binding(kind, engine.inspect(kind, identity), fixture)
             run(*ENGINE, *cmd, identity, timeout=60)
@@ -95,18 +109,29 @@ def inspect_layout(fixture):
         members[alias] = set(info['Containers'])
     if set(networks) != {'origin', 'server-data', 'worker-data'}:
         raise RuntimeError('network layout differs')
+    baseline = json.loads(BASELINE.read_bytes())['deployment']['compose_override']['services']
+    images = {role: details['image'] for role, details in baseline.items()}
+    images['readback'] = IMAGE
     for role, net_names in NETWORKS.items():
         ids = engine.instances(fixture, role)
         if len(ids) != 1:
             raise RuntimeError('expected one instance for each service')
         info = engine.inspect('workload', ids[0])
         binding = docker.binding('workload', info, fixture)
-        if (not info['State']['Running'] or any(info['NetworkSettings']['Ports'].values())
+        if (not info['State']['Running'] or binding['privileged'] or binding['cap_add']
+                or binding['restart']['Name'] != 'no' or binding['image_reference'] != images[role]
+                or any(info['NetworkSettings']['Ports'].values())
                 or set(binding['networks']) != {networks[n] for n in net_names}):
             raise RuntimeError('runtime identity, attachment or publication differs')
+        if role == 'readback' and (binding['user'] != '65534:65534' or not binding['read_only']
+                                   or binding['cap_drop'] != ['ALL'] or binding['mounts']
+                                   or binding['security_opt'] != ['no-new-privileges:true']):
+            raise RuntimeError('readback confinement differs')
         services[role] = {'id': ids[0], 'binding_sha256': digest(binding)}
         addresses[role] = {n: next(v['IPAddress'] for v in info['NetworkSettings']['Networks'].values()
                                    if v['NetworkID'] == networks[n]) for n in net_names}
+    if set(owned['workload']) != {service['id'] for service in services.values()}:
+        raise RuntimeError('unexpected owned workload')
     for alias, peers in members.items():
         if peers != {services[r]['id'] for r, nets in NETWORKS.items() if alias in nets}:
             raise RuntimeError('unexpected endpoint on private network')
@@ -139,13 +164,17 @@ def qualify(fixture, attempt):
                    ('forbidden_origin', ips['server']['origin'], 3000, 'health'),
                    ('forbidden_data', ips['server']['server-data'], 3000, 'health')],
         'db': [('positive', '127.0.0.1', 5432, 'tcp'),
+               ('forbidden_origin', ips['server']['origin'], 3000, 'health'),
                ('forbidden_data', ips['server']['server-data'], 3000, 'health')],
         'redis': [('positive', '127.0.0.1', 6379, 'tcp'),
+               ('forbidden_origin', ips['server']['origin'], 3000, 'health'),
                   ('forbidden_data', ips['server']['server-data'], 3000, 'health')],
     }
     results = {}
     for role, checks in tests.items():
         results[role] = probe(fixture, state, role, checks)
+        if set(results[role]) != {check[0] for check in checks}:
+            raise RuntimeError('probe results incomplete')
         attempt.update(probes=results)
     if state != inspect_layout(fixture):
         raise RuntimeError('native bindings changed during qualification')
@@ -164,35 +193,42 @@ def main():
     attempt = AttemptLedger('twenty-segmented-origin', source_revision=run('git', 'rev-parse', 'HEAD'),
                             source_dirty=bool(run('git', 'status', '--porcelain')), command='qualify_twenty_segmented_origin',
                             directory=base / 'attempts')
-    fixture = prepare_fixture(directory, args.upstream, 23031, attempt)
-    overlay = directory / 'segmented.json'
-    write(overlay, layout(fixture))
-    # This owner-only override supersedes the stock publication before Compose runs.
-    private = directory / 'unpublished.yml'
-    write(private, b'services:\n  server:\n    ports: !override []\n')
-    command = [*compose(directory, fixture), '-f', str(overlay), '-f', str(private)]
-    env = compose_environment(args.upstream.read_bytes())
+    fixture = None
+    error_type = None
     status = 'FAIL'
     try:
-        config = json.loads(subprocess.check_output([*command, 'config', '--format', 'json'], env=env))
+        fixture = prepare_fixture(directory, args.upstream, 23031, attempt)
+        overlay = directory / 'segmented.json'
+        write(overlay, layout(fixture))
+        private = directory / 'unpublished.yml'
+        write(private, b'services:\n  server:\n    ports: !override []\n')
+        command = [*compose(directory, fixture), '-f', str(overlay), '-f', str(private)]
+        env = compose_environment((directory / 'compose.yml').read_bytes())
+        config = json.loads(subprocess.check_output([*command, 'config', '--format', 'json'],
+                                                    env=env, stderr=subprocess.DEVNULL, timeout=20))
         if (set(config['services']) != set(NETWORKS) or config['name'] != fixture['project']
                 or any(s.get('ports') for s in config['services'].values())
                 or any(not n.get('internal') for n in config['networks'].values())):
             raise RuntimeError('unpublished scoped project required')
         started = time.monotonic()
-        with (directory / 'startup.log').open('xb') as stream:
+        write(directory / 'startup.log', b'')
+        with (directory / 'startup.log').open('ab') as stream:
             subprocess.run([*command, 'up', '-d', '--wait', '--wait-timeout', '300'], env=env,
                            stdout=stream, stderr=subprocess.STDOUT, timeout=330, check=True)
         attempt.update(startup_seconds=time.monotonic() - started,
                        profile_sha256=sha256(overlay.read_bytes()).hexdigest())
         status = 'PASS' if qualify(fixture, attempt) else 'FAIL'
+    except Exception as error:
+        error_type = type(error).__name__
+        raise
     finally:
         try:
-            remaining = retire(fixture)
+            remaining = retire(fixture) if fixture is not None else None
         except Exception as error:
-            attempt.finish('INCOMPLETE', cleanup_errors=[type(error).__name__])
+            attempt.finish('INCOMPLETE', error_type=error_type, cleanup_errors=[type(error).__name__])
             raise
-        attempt.finish(status, cleanup_remaining={'project': remaining})
+        attempt.finish(status, error_type=error_type,
+                       cleanup_remaining={'project': remaining} if remaining is not None else None)
         print(json.dumps({'status': status, 'attempt': attempt.attempt_id}))
     return int(status != 'PASS')
 
