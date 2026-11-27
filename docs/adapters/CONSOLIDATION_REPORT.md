@@ -77,7 +77,7 @@ The final guarded Twenty run exercised all seven layers and a native database-an
 
 - **Onboarding.** A fresh Twenty checkout and empty Python cache reached the first independently verified exact-key response in 304.472 seconds on the prepared Docker host. A separate Linux host and initial Docker and helper-image provisioning remain unmeasured. [Reproduction and boundaries](#fresh-guarded-twenty-onboarding)
 - **Paperless.** The native writer applied separately authorized restriction and recovery to one synthetic user's exact document grant. A separate read-only verifier measured target metadata and download at 404 and 403 with zero protected bytes during restriction. Both reads returned 200 with the exact original after recovery. The sibling and unaffected reader stayed available. [Reproduction and boundaries](PAPERLESS_POLICY.md#broker-authorized-document-restriction-and-recovery)
-- **Android.** The owner approved the scenario in principle. Physical work-profile compatibility, exact-app suspension authority, independent device-side verification and explicit owner permission for enrollment, containment and recovery remain prerequisites. No device action was taken.
+- **Android.** The platform authority and prerequisites are documented. Windows and WSL discovery found no usable connection to an identified test handset. Work-profile compatibility and device-side proof remain blocked on physical access and the scoped permission gate. [Qualification and evidence criteria](ANDROID_QUALIFICATION.md)
 - **Performance.** The three matched Twenty ingress p95 overhead results remain failures at 53.35%, 55.78% and 56.99% against the 20% limit. Optimization remains deferred.
 
 ## Opt-in credential expiry safeguard

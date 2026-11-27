@@ -2961,6 +2961,16 @@ authority interfaces, exclusive or atomic permission updates for the intended
 deployment and positive/negative controls for each additional route.
 [Scoped successor](docs/adapters/PAPERLESS_POLICY.md#broker-authorized-document-restriction-and-recovery)
 
+**Physical Android work-profile qualification — BLOCKED.** The development host
+found no usable Android test-device connection. The platform's package-control
+authority is documented, while this handset's capabilities, DPC/EMM ownership,
+package eligibility, independently verified restriction and recovery remain
+unverified. Affected: consolidation Stage 5, connected-device demo and owner
+authority prerequisites. Prerequisites: an identified connected spare handset,
+verified managed-profile support and authority, exact package enrollment, and
+explicit owner permissions for the device-scoped operations.
+[Qualification record](docs/adapters/ANDROID_QUALIFICATION.md)
+
 **Twenty record-level policy — BLOCKED.** The stock owner path returns a native
 feature-disabled refusal even for an empty rule list on an unassigned role.
 Affected: Twenty Package 4, Layer 6 record filtering and scoped reads/writes.
