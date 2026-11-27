@@ -233,6 +233,9 @@ def exercise_response(lab, enrollment, accounts, up, owner, enrolled, reference,
             'seed': seed, 'account': accounts['business'],
             'old': {'revoked_key': setup['keys']['normal']['token'], 'surviving_key': setup['keys']['sibling']['token'],
                     'member_session': setup['sessions']['business']['token']},
+            'old_expiry': {'revoked_key': setup['keys']['normal']['expiresAt'],
+                           'surviving_key': setup['keys']['sibling']['expiresAt'],
+                           'member_session': setup['sessions']['business']['expiresAt']},
         }
     route_tokens = None
     if world_routing:
@@ -273,6 +276,9 @@ def exercise_response(lab, enrollment, accounts, up, owner, enrolled, reference,
                 or grant['origin_sha256'] != digest(origin) or not verify(trial, trust)):
             raise RuntimeError('standalone credential verifier refused combined trial')
         attempt.update(guarded_verified=True)
+        if recovery_inputs is not None:
+            recovery_inputs['verified_archive'] = {'trust': digest(trust), 'trial': digest(trial),
+                                                   'registration': digest(runtime.registration), 'origin': digest(origin)}
         if reference is not None:
             reference.qualify(runtime, trial, trust)
         if world_isolation:

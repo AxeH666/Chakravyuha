@@ -113,6 +113,7 @@ def transfer_read(lab, operation, path, content, *, session=None, denied=()):
         row['exact_bytes'] = len(raw)
     lab.step(**row)
     checked(good, f'{operation} native transfer result differs')
+    return row
 
 
 def core_operation(lab, operation, query, variables, session):

@@ -1,0 +1,38 @@
+from pathlib import Path
+import unittest
+from unittest.mock import Mock, patch
+
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+from chakravyuh.evidence import digest
+from tools.twenty_guarded_recovery import POSTGRES, destination_mounts, source_archive_binding
+
+
+class RecoveryBoundaryTests(unittest.TestCase):
+    def test_source_archive_refuses_checkpoint_substitution(self):
+        owner = Ed25519PrivateKey.generate().public_key()
+        values = {'registration': {'value': 'registration'}, 'origin': {'value': 'origin'},
+                  'trial': {'checkpoint': {'value': {'recorded_ns': 10}}},
+                  'trust': {'keys': {'owner': owner.public_bytes_raw().hex()}}}
+        expected = {name: digest(value) for name, value in values.items()}
+        names = dict(zip(('registration.json', 'origin.json', 'credential-trial.json', 'owner-trust.json'), values))
+        with patch('tools.twenty_guarded_recovery.private_json', side_effect=lambda path: values[names[path.name]]), \
+                patch('tools.twenty_guarded_recovery.verify_response', return_value=True) as verify:
+            self.assertEqual(source_archive_binding(Path('archive'), expected, owner)[2], values['trial'])
+            verify.reset_mock()
+            values['trial'] = {'checkpoint': {'value': {'recorded_ns': 11}}}
+            with self.assertRaisesRegex(RuntimeError, 'source archive differs'):
+                source_archive_binding(Path('archive'), expected, owner)
+            verify.assert_not_called()
+
+    def test_import_target_refuses_source_mount_before_writes(self):
+        volume_name = 'source-data'
+        binding = {'id': 'destination-db', 'mounts': [('volume', volume_name, POSTGRES, True)]}
+        state = {'services': {'db': {'id': binding['id'], 'binding_sha256': digest(binding)}}}
+        engine = Mock()
+        engine.inspect.return_value = {'State': {'Running': True}}
+        with patch('tools.twenty_guarded_recovery.docker.binding', return_value=binding), \
+                patch('tools.twenty_guarded_recovery.bound_storage') as native:
+            with self.assertRaisesRegex(RuntimeError, 'source or shared volume'):
+                destination_mounts({}, state, {volume_name}, engine=engine)
+            native.assert_not_called()
