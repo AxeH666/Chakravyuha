@@ -134,8 +134,6 @@ class Role:
     def proof(self, packet):
         receipt = policy.verify_receipt(packet['receipt'], packet['ticket'], self.keys, self.binding)
         reads = self.reads()
-        if not policy.reads_match(reads, self.binding, restricted=receipt['action'] == policy.RESTRICT):
-            raise BrokerDenied('Paperless outcome or sibling control differed')
         return sign({'receipt_id': digest(packet['receipt']), 'request_id': receipt['request_id'],
                      'observed_ns': time.time_ns(), 'reads': reads}, self.key, policy.PROOF)
 

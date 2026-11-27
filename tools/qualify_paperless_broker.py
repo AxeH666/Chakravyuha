@@ -175,7 +175,7 @@ def live_acl(app, owner, target, writer_id):
     return p.acl(value.get('permissions'))
 
 
-def phase(broker, verifier, transport, clock, owner, operator, action, restriction):
+def phase(broker, verifier, transport, clock, owner, operator, action, restriction, attempt, directory):
     signers_ready = (clock.challenge(), transport.client.call('challenge'))
     now = time.time_ns()
     grant = sign({'policy': p.POLICY_ID, 'action': action, 'binding_sha256': digest(broker.binding),
@@ -211,9 +211,12 @@ def phase(broker, verifier, transport, clock, owner, operator, action, restricti
     packet = {'ticket': transport.ticket, 'receipt': receipt}
     proof = verifier.call('verify', packet)
     result = broker.reconcile(identity, proof)
+    row = packet | {'proof': proof, 'result': result}
+    write(directory / (action + '.json'), row)
+    attempt.update(**{action: {'state': result['state'], 'reads': proof['value']['reads']}})
     checked(result['state'] == 'verified' and result['result']['action'] == action,
             'Paperless effect was not independently verified')
-    return packet | {'proof': proof, 'result': result}
+    return row
 
 
 def verify_archive(archive, owner_public):
@@ -357,10 +360,11 @@ def qualify(app, directory, attempt):
                                       keys={name: Ed25519PublicKey.from_public_bytes(bytes.fromhex(key))
                                             for name, key in public.items()}, transport=transport)
             cleanup.callback(broker.db.close)
-            first = phase(broker, children['verifier'], transport, clock, keys['owner'], keys['operator'], p.RESTRICT, None)
+            first = phase(broker, children['verifier'], transport, clock, keys['owner'], keys['operator'], p.RESTRICT,
+                          None, attempt, directory)
             attempt.update(restriction=first['result'], restricted_reads=first['proof']['value']['reads'])
             second = phase(broker, children['verifier'], transport, clock, keys['owner'], keys['operator'], p.RESTORE,
-                           first['result']['request_id'])
+                           first['result']['request_id'], attempt, directory)
             attempt.update(recovery=second['result'], restored_reads=second['proof']['value']['reads'])
             assert_origin()
             checked(live_acl(app, admin, target, writer_id) == original, 'Paperless original ACL was not restored exactly')
