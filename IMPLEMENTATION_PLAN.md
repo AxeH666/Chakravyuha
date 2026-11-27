@@ -4223,3 +4223,7 @@ PR #149 merged at `d9a1f10`. The independent reviewer approved `779f945` after t
 ### Elapsed-time safeguards for live Twenty grants
 
 The owner authorized the expiry recovery change and delegated further in-scope decisions. The opt-in grant signs independent random challenges from the live broker and writer. Both verify a Linux clock-change monitor and a boot-time duration bound immediately before dispatch or mutation. A restart or broken challenge requires a newly signed grant. Durable claims and historical receipt reconciliation remain available. The native qualification includes a changed-origin refusal and the lost-reply path. See the consolidated report and component PR for exact-head results.
+
+### 27 November — Guarded Twenty response
+
+PR #151 merged at `b635a44` after an independent reviewer approved `923e951`. An earlier review blocked expiry during socket connection. On the final commit all 44 Twenty tests and 10 expiry and credential tests passed. Both clean native revocation trials on the retained origin verified independently. The changed-origin trial refused before a claim. All four cases cleaned up. The new operational qualification connects the existing gateway, response writer and independent read roles to the guarded, newly registered workspace. Its evidence is recorded separately from the retained original origin.

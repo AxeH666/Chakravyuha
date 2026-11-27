@@ -89,3 +89,12 @@ PYTHONPATH=. .venv/bin/python tools/qualify_twenty_response.py "$owned_private_r
 ```
 
 Both enforcement points read native UTC for signed evidence. They also check the elapsed interval against the signed expiry and refuse a clock discontinuity detected by the kernel or by bracketed UTC and boot-time sampling. The Linux monitor uses an unprivileged absolute timer with cancellation on clock changes. [Linux timerfd semantics](https://man7.org/linux/man-pages/man2/timerfd_create.2.html)
+
+PR #151 merged at `b635a44`. On reviewed source `923e951`, the original private response fixture passed four native attempts including changed-origin refusal and two independently verified revocations. Both archived proofs verified against separate owner trust files. Cleanup completed for all four attempts.
+
+The opt-in segmented response command uses the same pinned release Compose file as guarded enrollment. It provisions keys on a fresh workspace, retires the bootstrap provisioner and server, and retains the workspace, worker, database and storage. The replacement server starts behind a new one-shot ingress guard. The owner checks all five response peers and data-tier separation before issuing a fresh grant.
+
+```sh
+PYTHONPATH=. .venv/bin/python tools/qualify_twenty_segmented_origin.py --response \
+  --upstream /home/axehe/chakravyuh-labs/twenty-system-controls-02/compose.yml
+```

@@ -138,7 +138,7 @@ def native_trial(lab, setup, target, *, lose_reply, changed_origin=False, elapse
         with ThreadPoolExecutor(max_workers=1) as tasks:
             work = tasks.submit(lab.native_call, 'business', 'business')
             wait_for(lambda: (lab.business_progress / 'start.json').exists(), 8)
-            check(verify_origin(lab.enrollment, lab.origin['network']) == lab.origin,
+            check(lab.current_origin() == lab.origin,
                   'owner origin binding changed before dispatch')
             dispatched_at = time.monotonic_ns()
             dispatched = broker.execute(request_id)
@@ -171,7 +171,7 @@ def native_trial(lab, setup, target, *, lose_reply, changed_origin=False, elapse
                                                'business': business_result['receipt']})
         verified = lab.native_call('readback', 'verify')
         attempt.update(verifier_observations=verified['observations'], business=business_result)
-        check(verify_origin(lab.enrollment, lab.origin['network']) == lab.origin,
+        check(lab.current_origin() == lab.origin,
               'owner origin binding changed during response')
         result = broker.reconcile(request_id, verified['proof'])
         check(result['state'] == 'verified'

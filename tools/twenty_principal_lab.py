@@ -39,7 +39,8 @@ def fixture_settings(port, file_token_lifetime_seconds=None):
     return settings
 
 
-def prepare_fixture(directory, upstream, port, attempt, *, file_token_lifetime_seconds=None, publish_origin=True):
+def prepare_fixture(directory, upstream, port, attempt, *, file_token_lifetime_seconds=None, publish_origin=True,
+                    private_loopback_issuer=False):
     """Write a fresh owner recipe. No resources are started by preparation."""
     deployment = json.loads(BASELINE.read_bytes())['deployment']
     recipe = upstream.read_bytes()
@@ -47,7 +48,7 @@ def prepare_fixture(directory, upstream, port, attempt, *, file_token_lifetime_s
         raise ValueError('upstream recipe differs from the D1 release')
     settings = fixture_settings(port, file_token_lifetime_seconds)
 
-    origin = settings['SERVER_URL'] if publish_origin else 'http://server:3000'
+    origin = settings['SERVER_URL'] if publish_origin or private_loopback_issuer else 'http://server:3000'
     settings['SERVER_URL'] = origin
     instance = uuid.uuid4().hex
     project = f'twenty-principals-{instance[:12]}'

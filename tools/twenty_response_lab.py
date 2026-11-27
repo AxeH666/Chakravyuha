@@ -18,7 +18,7 @@ from chakravyuh.adapters.workload import sign
 from chakravyuh.evidence import digest
 from tools.application_profiles import private_json, save_private
 from tools.qualify_docker_observation import IMAGE, ROOT, write
-from tools.twenty_ingress_lab import DOCKER, IngressLab, bind_mount, call, certificate
+from tools.twenty_ingress_lab import DOCKER, IngressLab, bind_mount, call, certificate, verify_origin
 
 
 class ResponseLab(IngressLab):
@@ -35,6 +35,9 @@ class ResponseLab(IngressLab):
                            *bind_mount(ROOT / 'runtime', '/opt/chakra/runtime'),
                            '--env', 'PYTHONPATH=/opt/chakra', '--entrypoint', 'python']
         self.role_files = {}
+
+    def current_origin(self):
+        return verify_origin(self.enrollment, self.origin['network'])
 
     def role_directory(self, role):
         directory = self.secrets / role
