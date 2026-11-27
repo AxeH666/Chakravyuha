@@ -35,3 +35,18 @@ class SegmentedOriginTests(unittest.TestCase):
             observed = json.loads(subprocess.check_output(
                 [sys.executable, '-c', PROBE, json.dumps(checks)], timeout=5))
         self.assertFalse(observed['forbidden']['connected'])
+
+    def test_namespace_substitution_refuses_before_privileged_operation(self):
+        from unittest.mock import Mock, patch
+        from tools import twenty_origin_guard as guard
+
+        native = {'State': {'Running': True}}
+        state = {'services': {'server': {'id': 'pinned-id', 'binding_sha256': 'old-binding'}}}
+        engine = Mock()
+        engine.inspect.return_value = native
+        with patch.object(guard.docker, 'Engine', return_value=engine), \
+             patch.object(guard.docker, 'binding', return_value={'id': 'replacement'}), \
+             patch.object(guard, 'run') as run:
+            with self.assertRaisesRegex(RuntimeError, 'outside the authorized fixture'):
+                guard.verify_and_install({}, state)
+        run.assert_not_called()

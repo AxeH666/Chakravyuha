@@ -4,6 +4,7 @@ import re
 
 from chakravyuh.adapters import docker
 from chakravyuh.escape_policy import normalized
+from chakravyuh.evidence import digest
 from tools.qualify_docker_observation import ROOT
 from tools.twenty_principal_lab import run
 
@@ -43,7 +44,8 @@ def verify_and_install(fixture, state):
     engine = docker.Engine()
     info = engine.inspect('workload', cid)
     binding = docker.binding('workload', info, fixture)
-    if (binding['id'] != cid or binding['service'] != 'server'
+    if (not info['State']['Running'] or digest(binding) != state['services']['server']['binding_sha256']
+            or binding['id'] != cid or binding['service'] != 'server'
             or binding['network_mode'] not in {fixture['project'] + '_origin', fixture['project'] + '_server-data'}
             or set(binding['networks']) != {state['networks']['origin'], state['networks']['server-data']}
             or info['Config']['Entrypoint'] != START or info['Config']['User'] != '1000'
