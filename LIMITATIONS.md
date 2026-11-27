@@ -3234,3 +3234,7 @@ until before production deployment; the retained Package 3 Twenty p95 failure
 (53.35%, 55.78%, 56.99% against the binding 20% budget) and all thresholds
 remain unchanged and are not claimed as passed.
 [Native policy and reuse evidence](docs/adapters/PAPERLESS_POLICY.md)
+
+### Combined Twenty origin topology — 27 November 2026
+
+Read-only reconciliation matched both retained exact-key proofs to the four currently running origin services and their signed origin digest. The credential writer's verified origin requires a single unpublished bridge shared by the server and worker. The network qualification separates those peers, and replacing the origin invalidates its native identity grant. The combined protection claim is pending native qualification of the separately authorized origin profile. Attachment and CSV findings, row-level entitlement, egress, recovery and synchronous p95 retain their prior dispositions. [Evidence and proposed decision](docs/adapters/CONSOLIDATION_REPORT.md)

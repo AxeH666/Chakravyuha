@@ -3050,3 +3050,5 @@ server external-egress residual remains **BLOCKED on owner approval** for a
 proxy/daemon-level change. Standard Linux validation retains its existing
 BLOCKED/NOT TESTED entry.
 [Vault and decoy reproduction and evidence](docs/adapters/TWENTY_VAULT_DECOY.md)
+
+**Combined Twenty origin and integrated demonstration — NOT TESTED.** The credential-response and worker-isolation qualifications require incompatible origin networks. The owner approved the fresh opt-in topology. New signed exact bindings, native positive controls and independent proof remain outstanding. The combined seven-layer walkthrough, its fresh onboarding measurement and the subsequent stages remain outstanding. The scoped component results and failed benchmarks stand. [Implementation report](docs/adapters/CONSOLIDATION_REPORT.md)
