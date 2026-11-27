@@ -1,14 +1,34 @@
 from hashlib import sha256
 import json
 from pathlib import Path
+import stat
+import subprocess
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from tools.onboard_twenty import response_archive, upstream_recipe
+from tools.onboard_twenty import main, response_archive, upstream_recipe
 
 
 class OnboardingEvidenceTests(unittest.TestCase):
+    def test_failed_preflight_records_private_log_and_measurement(self):
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            with (patch('tools.onboard_twenty.ROOT', root), patch('sys.argv', ['onboard_twenty.py']),
+                  patch('subprocess.check_output', side_effect=['1' * 40, '']),
+                  patch('subprocess.run', return_value=subprocess.CompletedProcess([], 1, b'', b'Unavailable\n')),
+                  patch('builtins.print')):
+                self.assertEqual(main(), 1)
+            directory, = (root/'.local/onboarding').iterdir()
+            log = directory/'commands.log'
+            report = directory/'measurement.json'
+            self.assertEqual(log.read_text(), 'Unavailable\n')
+            self.assertEqual(stat.S_IMODE(log.stat().st_mode), 0o600)
+            self.assertEqual(stat.S_IMODE(report.stat().st_mode), 0o600)
+            measurement = json.loads(report.read_bytes())
+            self.assertEqual(measurement['status'], 'FAIL')
+            self.assertEqual(measurement['last_phase'], 'Docker preflight')
+
     def test_local_recipe_requires_the_exact_release_digest(self):
         expected = b'qualified release manifest\n'
         release = {'upstream_commit': '1' * 40, 'configuration_sha256': {'upstream/compose.yml': sha256(expected).hexdigest()}}

@@ -140,7 +140,7 @@ def main():
               'full_demo': args.full_demo, 'status': 'FAIL', 'phases': {}}
 
     def run(command, label, *, timeout=120):
-        with (directory/'commands.log').open('ab', opener=lambda path, flags: os.open(path, flags, 0o600)) as log:
+        with open(directory/'commands.log', 'ab', opener=lambda path, flags: os.open(path, flags, 0o600)) as log:
             receipt = subprocess.run(command, cwd=ROOT, env=env, capture_output=True, timeout=timeout, check=False)
             log.write(receipt.stdout)
             log.write(receipt.stderr)
@@ -190,7 +190,7 @@ def main():
     finally:
         result['elapsed_seconds'] = round(time.monotonic() - start, 3)
         path = directory/'measurement.json'
-        with path.open('x', opener=lambda filename, flags: os.open(filename, flags, 0o600)) as report:
+        with open(path, 'x', opener=lambda filename, flags: os.open(filename, flags, 0o600)) as report:
             json.dump(result, report, indent=2)
             report.write('\n')
         print(json.dumps({'status': result['status'], 'measurement': str(path.relative_to(ROOT)),
