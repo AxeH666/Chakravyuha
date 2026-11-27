@@ -153,3 +153,7 @@ workload-stop record refer to the underlying signed evidence.
 Implementation references: [Python HTTP response API](https://docs.python.org/3.12/library/http.client.html#http.client.HTTPResponse.read),
 [Socket resolution](https://docs.python.org/3.12/library/socket.html#socket.getaddrinfo),
 [Ed25519 verification](https://cryptography.io/en/latest/hazmat/primitives/asymmetric/ed25519/).
+
+### Registered systems in ChakraView
+
+An authenticated GET to `/api/systems` returns a `systems` object keyed by owner-registered system ID. Each value lists only the incident IDs granted to the caller. Reports with no system binding are available through `/api/incidents`. For adapter incidents the existing view includes `adapter.registration` with system ID, latest pinned revision, signed registration digest and configured relationships. Read current component state from the timestamped native observations. A historical registration can appear after a deployment has been retired.

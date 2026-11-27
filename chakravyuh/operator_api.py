@@ -53,12 +53,21 @@ class Incident:
 
 def validate_incidents(incidents):
     registered, scopes = {}, set()
+    owners, revisions = {}, {}
     for incident in incidents:
         if (not identifier(incident.id) or incident.id in registered
                 or not isinstance(incident.requests, frozenset)
                 or any(not identifier(r, 64) for r in incident.requests)):
             raise ValueError("incident registration")
-        owned = set(getattr(incident.report, 'scope_ids', ()))
+        report = incident.report
+        system_id = getattr(report, 'system_id', None)
+        if system_id is not None:
+            if not identifier(system_id) or owners.setdefault(system_id, report.system_owner) != report.system_owner:
+                raise ValueError("conflicting registered system identity")
+            for revision, identity in report.registration_revisions.items():
+                if revisions.setdefault((system_id, revision), identity) != identity:
+                    raise ValueError("conflicting signed registration revision")
+        owned = set(getattr(report, 'scope_ids', ()))
         if incident.broker is not None:
             owned.add('broker-key:' + incident.broker.key.public_key().public_bytes_raw().hex())
         if incident.runner is not None:
@@ -196,6 +205,15 @@ class OperatorAPI:
         return report
 
     def dispatch(self,account,method,path,body):
+        if method == 'GET' and path == '/api/systems':
+            systems = {}
+            for incident_id in sorted(account.incidents):
+                system_id = getattr(self.incidents[incident_id].report, 'system_id', None)
+                if system_id is not None:
+                    if not identifier(system_id):
+                        raise APIError(503, 'invalid registered system identity')
+                    systems.setdefault(system_id, []).append(incident_id)
+            return 200, {'systems': systems}, 'application/json'
         if method=='GET' and path=='/api/incidents':
             return 200,{'incidents':sorted(account.incidents),'role':account.role,'product_acceptance':'INCOMPLETE'},'application/json'
         exported=re.fullmatch(r'/api/incidents/([a-f0-9]{32})/scenario-reports/([a-f0-9]{32})',path)

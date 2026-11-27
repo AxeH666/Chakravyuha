@@ -4183,3 +4183,9 @@ p95 failure (53.35%, 55.78%, 56.99% against the binding 20% budget) and all
 locked thresholds remain unchanged and are not claimed as passed.
 [Native policy and reuse evidence](docs/adapters/PAPERLESS_POLICY.md) ·
 [Redacted qualification index](docs/evidence/paperless-policy-qualification.json)
+
+## Product consolidation — registered systems in the operator API
+
+Stage 1 begins with an account-scoped read path. The operator API groups granted adapter incidents by owner-verified system identity. The incident view exposes the pinned registration revision, digest and configured component relationships alongside the separately measured native observations. Existing incident-only sources remain accessible through the incident selector. This is the backend prerequisite for the proposed system selector. Focused adapter-report, operator and dashboard suites passed 36 tests. Visual selection, live multi-system qualification and the integrated demonstration are pending.
+
+The first independent review blocked commit `f9454fc` after reproducing a collision between independent owner namespaces. The correction refuses conflicting owners at operator registration and conflicting signed envelopes for the same system revision within or across incident reports. All 37 focused tests passed after the correction, including a regression with separately signed registrations. Final independent verdict and merged revision are recorded on [PR #143](https://github.com/AxeH666/Chakravyuha/pull/143).
