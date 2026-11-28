@@ -248,25 +248,30 @@ class CameraAdmission:
             return self._new_nonce(db, token_hash, epoch, min(expiry, self.now_ns() + 30 * SECONDS))
 
     def upload(self, token, nonce, collection, image, signature):
+        with self._write() as db:
+            return self._store_image(db, token, nonce, collection, image, signature)
+
+    def _store_image(self, db, token, nonce, collection, image, signature, *, request=None):
         if (not identifier(collection) or not isinstance(image, bytes)
                 or not 4 <= len(image) <= MAX_IMAGE or not image.startswith(b'\xff\xd8')
                 or not image.endswith(b'\xff\xd9')):
             raise BrokerDenied('Android upload outside the test collection or image bounds')
         token_hash = self._token_hash(token)
         image_sha256 = sha256(image).hexdigest()
-        with self._write() as db:
-            encoded_key, epoch, _, assigned = self._upload_authority(db, token_hash)
-            if collection != assigned:
-                raise BrokerDenied('Android upload outside the test collection')
-            _, expires = self._nonce(db, nonce, token_hash)
-            body = {'nonce': nonce, 'binding_sha256': self.binding_sha256, 'collection': collection,
-                    'image_sha256': image_sha256}
-            require_signature(serialization.load_der_public_key(encoded_key), UPLOAD, body, signature)
-            self.clock.check(epoch, expires)
-            if db.execute('SELECT COUNT(*) FROM images').fetchone()[0] >= 32:
-                raise BrokerDenied('Android test collection capacity reached')
-            db.execute('DELETE FROM nonces WHERE nonce=?', (nonce,))
-            db.execute('INSERT INTO images VALUES (?,?,?,?)', (nonce, collection, image_sha256, image))
+        encoded_key, epoch, _, assigned = self._upload_authority(db, token_hash)
+        if collection != assigned:
+            raise BrokerDenied('Android upload outside the test collection')
+        _, expires = self._nonce(db, nonce, token_hash)
+        body = {'nonce': nonce, 'binding_sha256': self.binding_sha256, 'collection': collection,
+                'image_sha256': image_sha256}
+        if request is not None:
+            body['request'] = request
+        require_signature(serialization.load_der_public_key(encoded_key), UPLOAD, body, signature)
+        self.clock.check(epoch, expires)
+        if db.execute('SELECT COUNT(*) FROM images').fetchone()[0] >= 32:
+            raise BrokerDenied('Android test collection capacity reached')
+        db.execute('DELETE FROM nonces WHERE nonce=?', (nonce,))
+        db.execute('INSERT INTO images VALUES (?,?,?,?)', (nonce, collection, image_sha256, image))
         return {'image_id': nonce, 'image_sha256': image_sha256}
 
     def retire(self):
