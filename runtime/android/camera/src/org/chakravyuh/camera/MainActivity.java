@@ -192,11 +192,23 @@ public final class MainActivity extends Activity {
                 long allowedThrough = Math.min(deadline, ends);
                 if (!sessionUsable() || SystemClock.elapsedRealtime() >= allowedThrough) break;
                 byte[] image;
+                long readyBy = Math.min(allowedThrough, SystemClock.elapsedRealtime() + 300);
                 try (LabClient.LivePhotoWatch online = active.watchPhoto(session, command, allowedThrough)) {
-                    while (sessionUsable() && online.pending() && !online.active()) Thread.sleep(20);
-                    if (!sessionUsable() || !online.active()) continue;
+                    PhotoTiming.WatchState state = PhotoTiming.WatchState.WAITING;
+                    while (sessionUsable() && state == PhotoTiming.WatchState.WAITING) {
+                        state = PhotoTiming.watchState(state, SystemClock.elapsedRealtime(), readyBy,
+                                online.pending(), online.active());
+                        if (state == PhotoTiming.WatchState.WAITING) Thread.sleep(20);
+                    }
+                    if (!sessionUsable() || state != PhotoTiming.WatchState.LIVE) {
+                        armed.set(false);
+                        break;
+                    }
                     image = OneShotCamera.take(this, () -> sessionUsable() && online.active());
-                    if (!online.active()) continue;
+                    if (!online.active()) {
+                        armed.set(false);
+                        break;
+                    }
                 }
                 if (!sessionUsable() || SystemClock.elapsedRealtime() >= allowedThrough) break;
                 String hash = active.uploadPhoto(command, image);

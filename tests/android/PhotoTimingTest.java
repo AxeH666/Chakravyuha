@@ -15,5 +15,13 @@ public final class PhotoTimingTest {
         require(!PhotoTiming.pulseFresh(900, 930, 590));
         require(!PhotoTiming.pulseFresh(930, 930, 920));
         require(!PhotoTiming.pulseFresh(900, 930, 920));
+        PhotoTiming.WatchState waiting = PhotoTiming.WatchState.WAITING;
+        PhotoTiming.WatchState lost = PhotoTiming.watchState(waiting, 500, 600, false, false);
+        require(lost == PhotoTiming.WatchState.LOST);
+        require(PhotoTiming.watchState(lost, 520, 600, true, true) == lost);
+        require(PhotoTiming.watchState(waiting, 600, 600, true, true) == lost);
+        PhotoTiming.WatchState live = PhotoTiming.watchState(waiting, 550, 600, true, true);
+        require(live == PhotoTiming.WatchState.LIVE);
+        require(PhotoTiming.watchState(live, 590, 600, true, false) == lost);
     }
 }

@@ -23,7 +23,9 @@ the local session. No live stream or lock-screen camera path is provided.
   the result. A dedicated TLS heartbeat stays active during camera access.
   It rechecks current authority on each pulse. The app requires a fresh pulse
   before opening and firing the shutter. It closes the device once loss is
-  detected. Silent failure has a 300 ms pulse freshness window and an in-flight
+  detected. A missing first pulse or a lost watch disarms the session. Recovery
+  requires a new explicit opt-in and session. Silent failure has a 300 ms
+  pulse freshness window and an in-flight
   Camera2 operation can finish before Android processes closure. Physical
   cutoff timing remains unmeasured.
 - Each intentional request uses a caller-generated ID scoped to the operator

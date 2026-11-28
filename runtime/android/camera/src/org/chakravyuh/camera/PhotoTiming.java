@@ -15,4 +15,13 @@ final class PhotoTiming {
         return pulseSentLowerBound != Long.MIN_VALUE && now >= pulseSentLowerBound
                 && now - pulseSentLowerBound <= 300 && now < deadline;
     }
+
+    enum WatchState { WAITING, LIVE, LOST }
+
+    static WatchState watchState(WatchState previous, long now, long readyBy, boolean pending, boolean active) {
+        if (previous == WatchState.LOST || !pending) return WatchState.LOST;
+        if (active && (previous == WatchState.LIVE || now < readyBy)) return WatchState.LIVE;
+        if (previous == WatchState.LIVE || now >= readyBy) return WatchState.LOST;
+        return WatchState.WAITING;
+    }
 }
