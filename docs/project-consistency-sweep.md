@@ -1,6 +1,6 @@
 # Repository consistency sweep
 
-Current reconciliation is [25 November 2026](#reconciliation-on-25-november-2026).
+Current reconciliation is [28 November 2026](#reconciliation-on-28-november-2026).
 The earlier inventory and findings are retained below.
 
 ## Sweep on 10 November 2026
@@ -193,3 +193,40 @@ Final scan totals, known-secret scan and exact-head independent review are
 recorded on [PR #132](https://github.com/AxeH666/Chakravyuha/pull/132) and in the implementation ledger.
 
 [Two-app scope/evidence](adapters/PAPERLESS_REUSE.md) · [Current architecture](adapters/ARCHITECTURE.md)
+
+## Reconciliation on 28 November 2026
+
+This documentation sweep starts from `3966178`, the merged Android platform
+qualification record. It reconciles the primary README and documentation map,
+plain-language overview, consolidation report, implementation ledgers,
+performance navigation, limitations, deferred work and owner decisions against
+the tracked tree, merge history and retained evidence.
+
+| Finding | Disposition |
+|---|---|
+| Android instructions required a USB data cable | Added supported Wi-Fi pairing as an option for diagnostic access and retained USB as a fallback. Preserved the historical USB discovery and local ADB preparation. Wireless access, device compatibility and exact-app enforcement remain untested. The handset and management permissions still gate the demonstration. |
+| Current navigation stopped at the earlier Docker reuse checkpoint | Linked the four merged consolidation stages and the open Android gate. Retained the boundary of the 304.472-second prepared-host measurement. |
+| Failed Twenty clock checkpoints used present-tense blockers | Recorded PR152 as merged after the repaired-clock qualification and linked the verified backup, loaded checks and scoped native response. Earlier failures and their measurements remain in their original sequence. |
+| PR38 and LP-07 navigation said review or qualification was pending | Linked PR38 final review and closure and LP-07's measured result. G16 remains **FAIL**. |
+| Follow-on scope was implicit | Recorded the owner's order of work. Documentation comes first, the wireless Android and WhatsApp adapter plan comes next, and implementation requires approval. Fleet monitoring and cross-system ontology remain deferred. |
+
+The checks inventoried all 1,636 tracked files, including 314 Markdown files.
+All 588 JSON, 19 JSONL, 74 compressed JSON and four compressed JSONL files
+parsed. All 459 Python sources compiled. Syntax checks passed for 14 YAML, two
+TOML, five shell and one JavaScript file. The YAML check recognized Compose's
+`!reset` and `!override` tags.
+
+The standard checker found zero missing targets among 1,156 local inline
+Markdown links. A supplementary pass found zero unresolved references across
+98 Markdown headings and 40 source-line anchors. The 16 historical references
+to owner-local evidence are separately accounted for. Both signed ChakraView
+captures and both layouts verified in headless Chromium. The retained Paperless
+broker archive verified offline after cleanup. Forty-five focused tests for
+the viewer, Twenty, Paperless and clock guards passed.
+
+This sweep covers tracked-file structure and reconciles the active status
+documents. Claims in historical experiments retain their dated evidence. The
+static checks cover local links and known Compose tags. External URLs were
+spot-checked for the new Android reference. Native fixtures, external services
+and physical handset tests were outside this validation. Full locked acceptance
+remains incomplete and performance optimization remains deferred.

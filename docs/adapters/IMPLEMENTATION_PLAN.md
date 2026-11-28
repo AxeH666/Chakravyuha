@@ -4,13 +4,17 @@
 
 This plan targets the [v0.2 brief](../../CHAKRAVYUH_ADAPTER_REQUIREMENTS_v0.2.md) on CHAKRAVYUH `f2e03769bcc890628aaff5d8297b9b15aa662ce4`. The [architecture](ARCHITECTURE.md) defines authority, interfaces, layer applicability and residual risks. The [root implementation ledger](../../IMPLEMENTATION_PLAN.md), [limitations](../../LIMITATIONS.md) and [locked scorecard](../../contracts/acceptance-v1.json) remain the records for the existing product. The proposed pilot does not earn G01–G20 credit.
 
+The [consolidation report](CONSOLIDATION_REPORT.md) tracks the later work after
+D1–D6, including the guarded Twenty demonstration, measured onboarding,
+Paperless broker integration and the remaining Android qualification.
+
 ## Approved execution boundary
 
-Begin D1 and report the independent Twenty deployment, normal business
-workflows and reproducible baseline before adapter implementation. The initial
-workload stop demonstrates reusable authorized containment. After Docker reuse,
-the next functional objective is a genuine, evidence-backed security event and
-verified response on an independent application. Preserve the existing core
+The initial approval called for an independent Twenty deployment, normal
+business workflows and a reproducible baseline before D1 implementation. The
+initial workload stop demonstrates reusable authorized containment. The goal
+after Docker reuse was an evidence-backed security event and verified response
+on an independent application. Preserve the existing core
 authority, outcome contracts and compatibility with all five families.
 
 Use focused automated tests wherever sufficient. The proposed A–F repetition
@@ -235,8 +239,9 @@ instrumentation follow-up is DEFERRED in the root Future Work record.
 v3.5.1 deployment and three unattached baseline blocks. It then reuses the
 exact D5 sixteen production/toolchain and five shared harness hashes for the
 same proportionate native application cohort and complete paired read series.
-Only Paperless owner deployment/workflow/driver recipes are added. Results
-and final pushed-head review remain pending.
+Only Paperless owner deployment, workflow and driver recipes were added. At
+this checkpoint, the results and final pushed-head review were pending. The
+subsequent sections record the result and merge.
 
 
 ## D6 corrected application reuse result

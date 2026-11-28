@@ -37,6 +37,7 @@ native regressions, three matched latency pairs, concurrency diagnostics and
 retained failures. It distinguishes component gains from full qualification.
 
 [LP-05 review record](lp05-review.md) owns independent findings/provenance.
-[Credential reuse amendment v1.2](../../CHAKRAVYUH_Credential_Reuse_Amendment_v1.2.md) records the owner’s revised
-LP-04 direction and narrow risk exception; integration merged as PR52 (`dd5062d`);
-LP-07 qualification remains pending.
+[Credential reuse amendment v1.2](../../CHAKRAVYUH_Credential_Reuse_Amendment_v1.2.md)
+records the owner's revised LP-04 direction and narrow risk exception. The
+integration merged as PR52 (`dd5062d`). LP-07 ran and G16 remains **FAIL**.
+[LP-07 measurement and limits](../../LIMITATIONS.md#lp-07-final-qualification--retained-limits-28-october-2026)

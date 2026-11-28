@@ -1,12 +1,37 @@
 # Android connected-device qualification
 
-**Physical outcome: BLOCKED on access to an identified, owner-authorized test handset.** On 27 November 2026, Windows reported zero present Android/ADB Plug-and-Play matches. `usbipd list` succeeded and returned zero Android-named devices and zero Android-named WSL attachments. WSL exposed no Android/ADB USB product and neither Windows nor WSL had an ADB listener. ADB was absent from the command paths and standard SDK locations checked. These observations establish that the current session has no usable device connection. Handset support, existing management, package scope, attestation, restriction and recovery remain untested. No handset was enrolled or modified.
+**Physical qualification: BLOCKED on access to an identified, owner-authorized test handset.** Wi-Fi and USB are candidate connections for the handset compatibility check. Handset support, existing management, package scope, attestation, restriction and recovery remain untested.
+
+## Qualification access over Wi-Fi or USB
+
+On a compatible Android phone running Android 11 or later, Wireless Debugging
+can provide initial diagnostic access if the workstation and phone can reach
+each other on the same trusted Wi-Fi network. Pairing requires the owner's
+one-time approval on the handset. USB data is the fallback for qualification.
+Record the selected method and its observed result on the actual phone.
+[Android Wireless Debugging requirements](https://developer.android.com/tools/adb#connect-to-a-device-over-wi-fi)
+
+The diagnostic connection lets us inspect the phone and check compatibility.
+Work-profile enrollment establishes management authority separately. An approved
+profile owner or delegate carries out the exact-app action after a separately
+signed broker grant and operator approval. The wireless workflow will be planned
+and reviewed before device changes begin.
+
+### Retained USB discovery and host preparation
+
+On 27 November 2026, Windows reported zero Android/ADB Plug-and-Play matches.
+`usbipd list` returned zero Android-named devices and WSL attachments. WSL
+exposed no Android/ADB USB product, and both environments had zero ADB listeners.
+ADB was absent from the command paths and standard SDK locations checked.
+Later, an isolated WSL copy of ADB passed its version check offline. Subsequent
+USB discovery found no handset. This history applies to USB discovery and
+host preparation. Wireless pairing awaits qualification on the selected device.
 
 ## Compatibility and authority
 
 | Check | Evidence required on the selected device |
 | --- | --- |
-| Physical access | Owner identifies the spare handset and connects it using a data-capable USB connection. Record model and Android release, and keep device serials out of the shared report. |
+| Physical handset access | Owner identifies the spare handset and approves access over supported Wi-Fi pairing or a USB data connection. Record the model, Android release and confirmed connection method. Keep serials and pairing codes out of the shared report. |
 | Work profile | Record Android API level and security patch. Verify `FEATURE_MANAGED_USERS` and that managed-profile provisioning is supported and allowed, or verify the identity and authority of an existing approved profile owner. Preserve all existing accounts and management. |
 | Device-side authority | Profile owners can suspend packages from API 24. The `DELEGATION_PACKAGE_ACCESS` scope for a writer in the same profile is available from API 26. Verify the exact management app and signer, profile enrollment and tested app package and signer. The package must be installed and eligible for suspension. Require the setter's unsuccessful-package list to be empty. |
 | Independent verifier | The separate same-profile reader can use `PackageManager.isPackageSuspended(String)` from API 29. It needs visibility of the exact installed package on versions that filter package queries. Make a fresh foreground launch attempt and check whether the target activity itself resumes. Older API levels require a separately qualified independent readback path. An unavailable package, questionable profile or ambiguous state leaves the result unknown. |
@@ -37,7 +62,7 @@ uses. [Google's permissible usage](https://developers.google.com/android/managem
 4. Verify the Android OS reports suspension and a fresh launch attempt fails to resume the test app's own activity. Android can present a system suspension dialog in that attempt. Verify that the sibling in the same profile and the allowed backend workflow remain available. Record server-side enforcement and device-side outcomes independently in ChakraView.
 5. Use a separate signed recovery action scoped to the same package. Check unsuspension, successful resumption of the test app's own foreground activity and an authorized upload, with continued forbidden-collection denial. Retire only the test artifacts and recheck the authorized boundary.
 
-The next required input is an identified owner-controlled Android test handset
-with a physical data connection and its existing work-profile status. After
-read-only compatibility and authority checks, the exact package and requested
-device permissions can be recorded for the demonstration.
+The next required input is an identified owner-controlled Android test handset,
+its Android release and existing work-profile status, and a way to authorize
+the diagnostic connection. After read-only compatibility and authority checks,
+record the exact package and requested device permissions for the demonstration.

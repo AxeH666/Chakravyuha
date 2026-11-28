@@ -1,8 +1,8 @@
 # Documentation map
 
-Current navigation reconciled on 25 November 2026 against main `f2e0376`.
-Start with the [project overview](project-overview.md), [presentation instructions](../README.md#start-here)
-and [consistency report](project-consistency-sweep.md#reconciliation-on-25-november-2026).
+Current navigation reconciled on 28 November 2026. Start with the [project overview](project-overview.md),
+[presentation instructions](../README.md#start-here), [consolidation report](adapters/CONSOLIDATION_REPORT.md)
+and [consistency report](project-consistency-sweep.md#reconciliation-on-28-november-2026).
 Dated evidence and reviews retain their original revisions and verdicts.
 
 > Dated reports and plans preserve their original scope and conclusions. Later
@@ -145,7 +145,7 @@ the same repository account.
 - [Live DRONA self-review](reviews/juice-shop-live-drona-self-review.md): explicit bounded live mode, receipt-backed labels and retained limits.
 - [Live DRONA initial independent review](reviews/juice-shop-live-drona-initial-independent-review.md): retained BLOCKED privacy finding and required correction.
 
-- [PR38 first review and remediation](reviews/pr38-first-independent-review.md): original verification block, unchanged reviewer program and two retained scan-scope failures; final-head review remains pending.
+- [PR38 first review and remediation](reviews/pr38-first-independent-review.md): original verification block, unchanged reviewer program and two retained scan-scope failures. The final review and merge are recorded below.
 
 - [PR38 final review and closure](reviews/pr38-final-independent-review.md): exact-head approval, retained failed verifier predicates and reviewer adjudication, merge and cleanup.
 - [PR38 review evidence](evidence/full-resource-review/index.json) and [final rounds](evidence/full-resource-review/final/index.json): unchanged programs/results and scoped scan attestation published after the reviewed head.
@@ -193,9 +193,10 @@ the same repository account.
 - `router-cleanup-scope.md`: exact run ownership for native cleanup, actual leftover and separate-fixture controls, retained failed harness and PR42 closure.
 
 [LP-05 review record](performance/lp05-review.md) owns independent findings/provenance.
-[Credential reuse amendment v1.2](../CHAKRAVYUH_Credential_Reuse_Amendment_v1.2.md) records the owner’s revised
-LP-04 direction and narrow risk exception; integration merged as PR52 (`dd5062d`);
-LP-07 qualification remains pending.
+[Credential reuse amendment v1.2](../CHAKRAVYUH_Credential_Reuse_Amendment_v1.2.md)
+records the owner's revised LP-04 direction and narrow risk exception. The
+integration merged as PR52 (`dd5062d`). LP-07 ran and G16 remains **FAIL**.
+[LP-07 measurement and limits](../LIMITATIONS.md#lp-07-final-qualification--retained-limits-28-october-2026)
 
 - [Exhibition walkthrough](exhibition-walkthrough.md): supported native/offline
   modes, replay, expected outcomes, exact cleanup and claim-to-evidence map.
@@ -238,7 +239,7 @@ LP-07 qualification remains pending.
 | [Adapter architecture](adapters/ARCHITECTURE.md) | Owner-approved working contracts, reuse, core changes, permission boundaries and per-family applicability. |
 | [Adapter implementation plan](adapters/IMPLEMENTATION_PLAN.md) | Approved six-package Docker direction; scoped two-app native and performance results, review/merge links and explicit remaining qualification. |
 | [Consolidation report](adapters/CONSOLIDATION_REPORT.md) | ChakraView walkthrough, Twenty origin reconciliation, measured coverage, onboarding scope and outstanding stages. |
-| [Android connected-device qualification](adapters/ANDROID_QUALIFICATION.md) | Physical access, work-profile compatibility, exact-package authority, and independently verified suspension and recovery criteria. |
+| [Android connected-device qualification](adapters/ANDROID_QUALIFICATION.md) | Candidate Wi-Fi or USB access, work-profile compatibility, exact-package authority, and independent suspension and recovery criteria. Physical qualification remains blocked. |
 | [Twenty system protection assessment](adapters/TWENTY_SYSTEM_PROTECTION_ASSESSMENT.md) | Approved post-D6 system inventory, threat model, seven-layer coverage matrix and sequential implementation plan. |
 | [UI/UX requirements](../CHAKRAVYUH_UI_UX_REQUIREMENTS.md) | Approved reference direction. Visual concept selection precedes implementation. |
 | [Demonstration requirements v1.0](../CHAKRAVYUH_Demonstration_Release_Requirements_v1.0.md) | Retained historical proposal preceding v1.1. |
