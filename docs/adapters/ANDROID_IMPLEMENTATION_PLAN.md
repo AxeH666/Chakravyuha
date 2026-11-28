@@ -74,18 +74,20 @@ authority, signed evidence and independent readback.
 
 | Component | Deliverable and exit check |
 | --- | --- |
-| **A. Admission and upload** | Create the test camera app and the two-collection lab endpoint. On a private lab link expose only the bounded HTTPS admission and upload service to the phone. The pre-enrollment route issues a fresh, single-use challenge and accepts bounded proof. An off-phone verifier checks the trusted attestation chain and revocation status, verified boot, hardware-backed key, exact app package and signer, fresh challenge and proof of key possession. Bind the attested key to the independently checked owner-approved profile enrollment and revision. Admit only when all required identity checks pass. An unverified app gets no credential or active enrollment and cannot upload. An admitted app gets a short-lived, revocable credential bound to its enrolled key and assigned collection. Enforce that association at the service for each upload. Independently confirm the allowed test-card image digest and zero writes to the other collection. |
+| **A. Admission and upload** | Create the test camera app and the two-collection lab endpoint. On a private lab link expose only the bounded HTTPS admission and upload service to the phone. The pre-enrollment route issues a fresh, single-use challenge and accepts bounded proof. An off-phone verifier checks the trusted attestation chain and revocation status, verified boot, hardware-backed key, exact app package and signer, fresh challenge and proof of key possession. Bind the attested key to the independently checked owner-approved profile enrollment and revision. Admit only when all required identity checks pass. An unverified app gets no credential or active enrollment and cannot upload. An admitted app gets a short-lived, revocable credential bound to its enrolled key and assigned collection. Enforce that association at the service for each upload. Independently verify the allowed test-card image digest, the other collection's positive control and zero writes from the forbidden camera request. |
 | **B. Exact-app suspension and recovery** | Add a narrow broker profile and an explicitly approved work-profile connector for suspend and restore. Bind each signed, expiring approval and dispatch to the exact handset enrollment and revision, work profile, package and signer, intended action and evidence. Check authority, expiry and clock continuity before dispatch and again at the writer. Durably claim each action once. The sibling app may serve as a separate read-only verifier if it can inspect the exact package and has a separate identity with no management authority. Otherwise qualify a separate read-only role. Verify Android's suspension state and the target's actual fresh launch result. Verify the sibling's normal workflow at baseline, during the restriction and after recovery. Use a fresh approval for restore. For an unclear or lost reply, hold the claim and reconcile it against fresh independent state. |
 | **C. ChakraView and reproduction** | Add a device-specific signed report projection to the existing account-scoped System overview and Incident investigation. The current Docker registration schema covers workloads, networks and storage. Add a minimal, version-validated Android enrollment and report mapping for the exact phone and app. Retain existing viewer contracts and exports. Show failed admission in the investigation record and add the phone to System overview only after verified enrollment. Show upload, suspension and recovery states only when the matching evidence exists. Finish with a private runbook, a redacted evidence export, recorded failures, and verified cleanup of the test app credentials and disposable artifacts. |
 
-The camera signing key stays in Android Keystore. The owner-controlled
-workstation keeps the service secrets and approval keys on the server side
-under their existing independent boundaries. No secrets belong in receipts,
-screenshots or client bundles. The phone receives the narrowly scoped upload
-credential. The check endpoint has no route to live applications, shared
-management services or Vault administration. The broker and its independent
-verifier retain distinct signing identities. DRONA and the UI consume evidence
-without device-management authority. [Android Keystore](https://developer.android.com/privacy-and-security/keystore) · [Vault boundary](../vault.md)
+The private key the camera app uses to prove its enrolled identity stays in
+Android Keystore. The app release-signing key is separate and stays off the
+phone. The owner-controlled workstation keeps the service secrets and approval
+keys on the server side under their existing independent boundaries. No
+secrets belong in receipts, screenshots or client bundles. The phone receives
+the narrowly scoped upload credential. The check endpoint has no route to live
+applications, shared management services or Vault administration. The broker
+and its independent verifier retain distinct signing identities. DRONA and the
+UI consume evidence without device-management authority.
+[Android Keystore](https://developer.android.com/privacy-and-security/keystore) · [Vault boundary](../vault.md)
 
 ## Required proof on one phone
 
@@ -93,7 +95,7 @@ without device-management authority. [Android Keystore](https://developer.androi
 | --- | --- |
 | Refuse admission | Submit a deliberately incomplete check from the owned handset. The backend records the refusal, independently shows zero issued credentials and zero active enrollments for the attempt, and denies protected upload. A stale or reused challenge and a wrong key, package, signer or profile also refuse. |
 | Admit and show one allowed operation | Verify the fresh native attestation, precise approved enrollment and assigned credential. The test-card upload reaches the assigned collection. A distinct readback matches the expected image digest. |
-| Deny the other collection | The same valid app credential is refused for the other test collection. An independent readback checks that no new document appeared there. |
+| Deny the other collection | A separately authorized lab control uploads a distinct synthetic marker through the same endpoint for the other collection, and independent readback verifies that write. The same valid camera credential is refused on that endpoint. Independent readback confirms zero writes from the forbidden camera request. |
 | Refuse an unauthorized action | Wrong-target, wrong-action, expired or replayed dispatch and an action without valid approval leave Android state unchanged. Leave conflicting or unavailable verifier evidence pending. |
 | Suspend one app and preserve continuity | Approval and exactly one native write are recorded. The setter reports no failed package. The read-only verifier observes suspension and the camera app's own activity fails to resume on a fresh launch. The sibling app and its expected work-profile workflow still work. |
 | Restore the same app | A separate signed approval restores the target, the verifier sees unsuspension and the target activity resumes. A permitted upload succeeds and the forbidden collection still refuses access. A lost reply reconciles from the original claim using a fresh independent observation. |
