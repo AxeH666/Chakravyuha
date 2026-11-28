@@ -14,7 +14,9 @@ fi
 sdk_root="$(realpath "$1")"
 signing_keystore="$(realpath "$2")"
 destination="$3"
-source_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../runtime/android/camera" && pwd)"
+component="${CHAKRA_ANDROID_COMPONENT:-camera}"
+case "$component" in camera|delegate|observer) ;; *) exit 2 ;; esac
+source_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../runtime/android/$component" && pwd)"
 platform="$sdk_root/platforms/android-35/android.jar"
 build_tools="$sdk_root/build-tools/35.0.0"
 password_args=()
@@ -24,8 +26,8 @@ fi
 mkdir -m 700 "$destination"
 mkdir -m 700 "$destination/classes" "$destination/dex"
 
-"$JAVA_HOME/bin/javac" --release 11 -classpath "$platform" -d "$destination/classes" \
-    "$source_root"/src/org/chakravyuh/camera/*.java
+mapfile -t packages < <(rg --files "$source_root/src" -g '*.java' | sort)
+"$JAVA_HOME/bin/javac" --release 11 -classpath "$platform" -d "$destination/classes" "${packages[@]}"
 "$JAVA_HOME/bin/jar" --create --file "$destination/classes.jar" -C "$destination/classes" .
 "$build_tools/d8" --lib "$platform" --min-api 30 --output "$destination/dex" "$destination/classes.jar"
 "$build_tools/aapt2" link -I "$platform" --manifest "$source_root/AndroidManifest.xml" \
@@ -33,6 +35,6 @@ mkdir -m 700 "$destination/classes" "$destination/dex"
 "$JAVA_HOME/bin/jar" --update --file "$destination/camera-unsigned.apk" -C "$destination/dex" classes.dex
 LD_LIBRARY_PATH="$build_tools/lib64" \
     "$build_tools/zipalign" 4 "$destination/camera-unsigned.apk" "$destination/camera-aligned.apk"
-"$build_tools/apksigner" sign --ks "$signing_keystore" "${password_args[@]}" --out "$destination/camera-lab.apk" \
+"$build_tools/apksigner" sign --ks "$signing_keystore" "${password_args[@]}" --out "$destination/$component-lab.apk" \
     "$destination/camera-aligned.apk"
-"$build_tools/apksigner" verify --verbose --print-certs "$destination/camera-lab.apk"
+"$build_tools/apksigner" verify --verbose --print-certs "$destination/$component-lab.apk"
