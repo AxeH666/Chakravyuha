@@ -1,6 +1,6 @@
 > **Status navigation, 28 November 2026.** See the [current overview](docs/project-overview.md)
 > and [consolidation status](docs/adapters/CONSOLIDATION_REPORT.md) for the merged
-> demonstrations, measured onboarding and open Android gate. Dated entries
+> demonstrations, measured onboarding and open inbound phone test. Dated entries
 > below retain their original revisions, results and limitations.
 
 > **Reading this historical record:** Dated status, prerequisites and results below
@@ -2962,24 +2962,31 @@ authority interfaces, exclusive or atomic permission updates for the intended
 deployment and positive/negative controls for each additional route.
 [Scoped successor](docs/adapters/PAPERLESS_POLICY.md#broker-authorized-document-restriction-and-recovery)
 
-**Physical Android work-profile qualification — BLOCKED.** Earlier USB discovery
-found no usable Android test-device connection. Supported Wi-Fi pairing is an
-untested option for the diagnostic check. The handset's capabilities, DPC/EMM
-ownership, package eligibility, independent restriction and recovery remain
-unverified. Affected: consolidation Stage 5 and PR160. Prerequisites: an
-owner-identified handset, an owner-authorized diagnostic connection, verified
-managed-profile support and authority, exact package enrollment, and explicit
-permissions for the device-scoped operations.
-[Qualification record](docs/adapters/ANDROID_QUALIFICATION.md) ·
-[Stage 5 plan for approval](docs/adapters/ANDROID_IMPLEMENTATION_PLAN.md)
+**Inbound phone network protection — NOT TESTED.** The owner identified the
+OPPO and selected a separate source initiating an incoming connection on
+private test Wi-Fi. Affected: consolidation Stage 5 and adapter NET-01–04.
+The available second laptop is a candidate gateway. The iPhone and second Android
+are candidate request sources. Their roles and routing need verification.
+Prerequisites: an approved dedicated gateway and protected segment, one safe
+reachable test service, independent observations, exact rule authority, and
+separate signed block and recovery approvals. The physical block, approved
+access, restoration and wireless onboarding time require native evidence.
+[Stage 5 scope](docs/adapters/ANDROID_INBOUND_PROTECTION.md)
 
-**Whole-phone malware and spyware assessment — DEFERRED.** Stage 5 proposes
-verifying the identity of one approved test app and the device properties
-attested for its key. Report whole-phone malware posture as unassessed.
-Affected: optional Android device-posture coverage beyond Stage 5.
+**Physical Android work-profile qualification — DEFERRED.** The earlier
+PR160 and PRs163–166 path verified wireless debugging and a temporary
+profile owner. Android refused the app installation. Hardware-backed
+admission, native app suspension and app recovery remain untested.
+Prerequisites for reviving this path: a separately approved scope, authorized
+work-profile distribution and exact device and action permissions.
+[Retained qualification record](docs/adapters/archive/android-work-profile/ANDROID_QUALIFICATION.md)
+
+**Whole-phone malware and spyware assessment — DEFERRED.** Report phone
+malware posture as unassessed. Affected: optional Android device-posture
+coverage beyond the one inbound network test.
 Prerequisites: owner-approved collection boundaries, vetted posture sources and
 independently verified outcomes for the intended handset and threat coverage.
-[Stage 5 plan](docs/adapters/ANDROID_IMPLEMENTATION_PLAN.md)
+[Stage 5 coverage boundary](docs/adapters/ANDROID_INBOUND_PROTECTION.md#current-state-and-limits)
 
 **WhatsApp adapter — DEFERRED outside consolidation.** The owner removed this
 proposal from the current scope. Affected: a potential future messaging
@@ -2993,7 +3000,7 @@ cross-system telemetry and evidence-backed incident correlation would require a
 later approved scope and measured integrations. Affected: post-consolidation
 fleet work and ADP-04 relationship coverage. Prerequisites: a separately
 approved pilot, enrolled sources with verified authority and native evidence for
-supported relationships. [Current owner decision](pending_answers.md#28-november-2026--one-phone-final-stage-scope)
+supported relationships. [Current owner decision](pending_answers.md#28-november-2026--inbound-phone-protection)
 
 **Twenty record-level policy — BLOCKED.** The stock owner path returns a native
 feature-disabled refusal even for an empty rule list on an unassigned role.

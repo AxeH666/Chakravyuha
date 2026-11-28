@@ -1073,7 +1073,7 @@ Windows and WSL USB discovery found no usable Android test-device connection.
 At this checkpoint the owner needed to identify the spare handset and provide
 its Android release and work-profile status. Device-specific permission still
 gated enrollment, exact-package containment, recovery and cleanup. The recorded
-platform checks exercised host readiness only. [Qualification record](docs/adapters/ANDROID_QUALIFICATION.md)
+platform checks exercised host readiness only. [Qualification record](docs/adapters/archive/android-work-profile/ANDROID_QUALIFICATION.md)
 
 27 November 2026 — The owner authorized shared-host clock diagnosis and repair during a coordinated maintenance window with application and evidence preservation. The guest time-service trial and attribution of clock-setting syscall entries in the docker-desktop namespace were complete. Windows denied the first resynchronization from the available token and reported that UAC elevation was cancelled. Loaded verification and native response were pending at this checkpoint. The later maintenance verified the cold backup, upgraded Docker Desktop and passed loaded continuity and fresh native response checks. [Clock recovery and qualification](docs/adapters/CONSOLIDATION_REPORT.md#docker-desktop-4990-recovery-and-loaded-clock-qualification)
 
@@ -1085,11 +1085,13 @@ repository consistency sweep first, then a plan for one-phone wireless Android
 qualification and the proposed WhatsApp adapter. Implementation of that plan
 requires a separate owner approval. Android pairing, work-profile enrollment,
 exact-app containment, recovery and retirement each remain scoped to the
-identified handset and approved operations. [Android qualification record](docs/adapters/ANDROID_QUALIFICATION.md) · [Deferred work](Future%20Work.md)
+identified handset and approved operations. [Android qualification record](docs/adapters/archive/android-work-profile/ANDROID_QUALIFICATION.md) · [Deferred work](Future%20Work.md)
 
 The one-phone scope decision below supersedes the WhatsApp planning proposal.
 
 ### 28 November 2026 — One-phone final-stage scope
+
+**Historical decision.** The inbound scope below supersedes this design.
 
 The owner removed WhatsApp and requested a narrow, privacy-preserving demo on
 their one Android phone as a stand-in for a connected camera. The planned work
@@ -1102,9 +1104,11 @@ and cross-system ontology remain deferred.
 The owner requested a consistency sweep and a final-stage implementation plan
 for review. The plan awaits approval. The owner still needs to identify the
 handset and its current profile status and explicitly grant the appropriate
-device-specific permissions. [Plan for approval](docs/adapters/ANDROID_IMPLEMENTATION_PLAN.md)
+device-specific permissions. [Plan for approval](docs/adapters/archive/android-work-profile/ANDROID_IMPLEMENTATION_PLAN.md)
 
 ### 28 November 2026 — Remote photo demonstration approved
+
+**Historical decision.** The inbound scope below supersedes this design.
 
 The owner approved the revised Stage 5 plan with a one-photo remote request,
 denial for a signed-in account without permission, verified revocation and
@@ -1112,4 +1116,39 @@ continued owner access. The owner asked to finish off-device engineering and
 local checks before connecting the handset. Physical compatibility, work
 profile authority and explicit permission for the actual device and
 management actions still gate live qualification.
-[Approved implementation plan](docs/adapters/ANDROID_IMPLEMENTATION_PLAN.md)
+[Approved implementation plan](docs/adapters/archive/android-work-profile/ANDROID_IMPLEMENTATION_PLAN.md)
+
+### 28 November 2026 — Inbound phone protection
+
+The owner confirmed that the demonstrated threat starts outside the phone.
+The final demo uses their one OPPO on private test Wi-Fi. A separate owned
+source initiates an incoming connection to a harmless test service on the
+phone. The broker authorizes a narrowly scoped gateway block. Independent
+verification must show the actual denial, approved access to the same service
+and separately approved recovery in ChakraView. The phone owner takes no
+action during the connection test.
+
+The owner approved this scope for the documentation sweep. The earlier
+Work-profile app, remote photo and phone-initiated browsing scenarios do
+not form the current demo. Earlier experiments and failures are retained.
+Pending before physical implementation: identify an owned, dedicated test
+gateway and test service, qualify their authority and observation path, and
+obtain the owner's permissions for the exact setup, rule and recovery.
+The locked PoC scope and performance deferral remain in force.
+[Current scope](docs/adapters/ANDROID_INBOUND_PROTECTION.md)
+
+### 28 November 2026 — Software and physical system protection
+
+The owner confirmed the product goal. Chakravyuh should detect and stop
+unauthorized access to both software systems and connected physical devices,
+show what happened and keep approved access working. The OPPO is the first
+physical test. The owner has a second laptop, an iPhone and another Android
+phone available, and no spare router. They requested a documentation sweep
+and PR. This answers the equipment question for Stage 5.
+
+The proposed roles are to use the second laptop as the test gateway and the
+two additional phones as request sources. Their suitability is unverified.
+The remaining decision is permission for the specific test setup, rule and
+recovery once the route and harmless service are identified. Planning and
+document checks can proceed using the confirmed inventory.
+[Stage 5 plan](docs/adapters/ANDROID_INBOUND_PROTECTION.md)

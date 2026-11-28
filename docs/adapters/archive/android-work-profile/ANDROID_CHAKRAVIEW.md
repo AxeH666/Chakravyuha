@@ -1,5 +1,9 @@
 # The one-phone live ChakraView demonstration
 
+> **Historical work-profile approach.** Retained for reproduction and evidence.
+> The current Stage 5 demo is [inbound network protection](../../ANDROID_INBOUND_PROTECTION.md).
+> This document records the earlier app-based scope and does not direct the current phone setup.
+
 The Android lab uses the existing loopback OperatorAPI, account-scoped
 system inventory, signed incident export and System overview and Incident
 investigation layouts. Its evidence mode and exact enrollment binding are

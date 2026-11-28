@@ -6,7 +6,10 @@ This plan targets the [v0.2 brief](../../CHAKRAVYUH_ADAPTER_REQUIREMENTS_v0.2.md
 
 The [consolidation report](CONSOLIDATION_REPORT.md) tracks the later work after
 D1–D6, including the guarded Twenty demonstration, measured onboarding,
-Paperless broker integration and the remaining Android qualification.
+Paperless broker integration and the separate inbound network test for one
+Android phone. Both use Chakravyuh to enforce the owner’s access decisions.
+Software results are recorded. The physical test still needs a working path
+through a gateway and a check on the phone. [Stage 5 scope](ANDROID_INBOUND_PROTECTION.md)
 
 ## Approved execution boundary
 

@@ -6,18 +6,24 @@ Status reconciled on 28 November 2026. This describes the Exhibition MVP, the
 subsequent consolidation demonstrations and their measured limits. Full locked
 V1 acceptance remains incomplete.
 
-The [current documentation sweep](project-consistency-sweep.md#reconciliation-on-28-november-2026)
+The [current documentation sweep](project-consistency-sweep.md#software-and-physical-system-protection)
 links the [consolidation results](adapters/CONSOLIDATION_REPORT.md), retained
 failures and historical audits.
 
 ## The idea in one minute
 
-CHAKRAVYUH is an experimental cybersecurity system designed for a difficult
-situation: an attacker has already obtained a password, a login session, or
-some access to an application, whether the intruder is a person or an automated
-program, including an AI agent. The aim is to make that first foothold less useful
-by limiting what the attacker can reach, revealing suspicious activity and helping
-an operator respond.
+The goal is for Chakravyuh to protect both software systems and connected
+physical devices. You tell it who should have access. When someone tries to
+use a protected service without permission, Chakravyuh should detect the
+attempt, stop it and show you what happened. Someone you allowed should still
+be able to use the service.
+
+In software, this can mean cutting off a stolen login or key. In lab tests,
+Chakravyuh revoked specific keys in Twenty CRM and restricted access to one
+Paperless document. For a physical device, the first test is a connection from
+another device to the owner’s OPPO. Nobody has verified a block on the phone
+yet. Each new device needs a way for Chakravyuh to see the attempt and enforce
+the owner’s decision.
 
 The current project is a **working local demonstration using fictional company
 data**. It combines seven defensive functions, a protected secrets service, an
@@ -245,11 +251,12 @@ independently verified key revocation in 304.472 seconds on the prepared Docker
 host. Paperless independently verified one broker-authorized document grant
 restriction and recovery while sibling access continued.
 
-The final stage proposes one owned Android phone as a camera stand-in. A
-work-profile test app would prove its identity before sending a photo of a test
-card. The console would show verified restrictions on where it can upload and
-whether it can open, followed by verified recovery. The phone's compatibility
-and management authority remain unverified. Whole-phone malware assessment,
-fleet monitoring, cross-system ontology and performance optimization remain
-deferred. [Demonstration instructions and coverage](adapters/CONSOLIDATION_REPORT.md) ·
-[Stage 5 plan for approval](adapters/ANDROID_IMPLEMENTATION_PLAN.md)
+The last stage uses the owner's Android phone. It joins a private test Wi-Fi
+network, and a different machine tries to connect to it. Chakravyuh should detect that attempt and use the test gateway to
+block it while approved access keeps working. ChakraView will show
+the block and recovery only after a separate check verifies them. The phone
+owner takes no action during the attempt. The gateway and test path still
+need qualification, so physical protection remains unverified. Whole-phone
+malware assessment, fleet monitoring, cross-system ontology and performance
+optimization remain deferred. [Demonstration instructions and coverage](adapters/CONSOLIDATION_REPORT.md) ·
+[Stage 5 scope](adapters/ANDROID_INBOUND_PROTECTION.md)

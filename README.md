@@ -1,19 +1,22 @@
 # CHAKRAVYUH
 
-CHAKRAVYUH is a local cybersecurity Exhibition MVP for a synthetic company's
-web/API workloads. It demonstrates how scoped authorization, isolated deception,
-an independent Vault and verified containment can limit what happens after
-initial access. Its seven defensive layers produce observable effects and denials.
-DRONA analyzes bounded evidence; a separate broker validates actions and requires
-separate approval before disruption.
+CHAKRAVYUH’s goal is to protect **software systems and connected physical
+devices**. The owner decides who may access a system. Chakravyuh watches the
+access it can see, enforces that decision and shows what happened in ChakraView.
+Approved users should be able to keep working.
 
-**Full locked V1 acceptance remains INCOMPLETE.** This is a controlled PoC, not a production security platform,
-certification, or claim that breaches are impossible.
+- **Software tested in the lab.** Chakravyuh revoked specific keys in Twenty CRM and restricted and restored access to a document in Paperless while other approved access continued.
+- **First physical device planned.** A separate device will try to reach one harmless service on the owner’s OPPO. The test must show Chakravyuh detecting the attempt and blocking an unapproved source while an approved source can still reach the same service. **Physical result: NOT TESTED.**
+
+The original local Linux/web/API proof of concept uses seven defensive layers,
+isolated deception and an independent Vault. DRONA analyzes evidence. A separate
+broker checks approval before disruptive actions. Full locked V1 acceptance
+remains **INCOMPLETE**.
 
 For an accessible introduction to the project, its evidence and commercial
 unknowns, read the [plain-language project overview](docs/project-overview.md).
 The [consolidation report](docs/adapters/CONSOLIDATION_REPORT.md) tracks the four
-merged stages, their demonstration commands and the remaining Android gate.
+merged stages, their demonstration commands and the remaining inbound phone test.
 
 ## ChakraView system walkthrough
 
@@ -58,18 +61,15 @@ python3 tools/onboard_twenty.py --fresh-dependencies
 
 This installs the locked Python dependencies, verifies the pinned upstream Compose recipe, checks the qualified runtime images, and verifies a native credential response after the owned fixture retires. It prints the local measurement path. Add `--full-demo` for the additional Treasury, decoy, worker and recovery checks. Provision the exact local guard and evidence images using the [onboarding instructions](docs/adapters/CONSOLIDATION_REPORT.md#fresh-guarded-twenty-onboarding). The wrapper checks their IDs and pulls other missing images by pinned release digest.
 
-### Paperless and Android
+### Paperless and the first physical test
 
 The [Paperless demonstration](docs/adapters/PAPERLESS_POLICY.md#broker-authorized-document-restriction-and-recovery) runs on an owned D6 fixture and verifies broker-authorized document restriction, sibling access and restoration.
 
-Stage 5 proposes one owned Android phone as a connected camera stand-in. A
-work-profile test app would prove its identity, send a test-card photo to its
-assigned collection, and be suspended and restored with separate approvals
-and independent verification. Personal content stays outside the test, and
-whole-phone malware posture remains unassessed. The plan awaits approval and
-the actual phone still needs compatibility and management checks.
-[Stage 5 plan](docs/adapters/ANDROID_IMPLEMENTATION_PLAN.md) ·
-[Qualification record](docs/adapters/ANDROID_QUALIFICATION.md)
+For Stage 5 the owner has two laptops, the OPPO, an iPhone and another Android
+phone. A proposed setup uses the second laptop to control the private test
+network. Its ability to do that still needs checking. The first test needs
+one protected phone and two distinguishable sources of requests.
+[Physical test plan and hardware roles](docs/adapters/ANDROID_INBOUND_PROTECTION.md)
 
 ### Exhibition from a checkout
 

@@ -3,6 +3,16 @@
 > demonstration scope. Dated entries below retain their original revisions,
 > results and limitations.
 
+**Android inbound network protection — NOT TESTED.** Stage 5 requires a
+qualified path from a separate test source to one harmless service on the
+owner's phone through a dedicated lab gateway. The intended evidence covers
+the broker-authorized inbound block, approved access and recovery on that
+path. A second laptop is available as a possible gateway. Its ability to put
+Chakravyuh in that path is untested. The earlier work-profile app installation was refused. Its off-device
+results and native setup failures remain separate from the current milestone.
+[Current scope](docs/adapters/ANDROID_INBOUND_PROTECTION.md) ·
+[Retained qualification](docs/adapters/archive/android-work-profile/ANDROID_QUALIFICATION.md)
+
 Adversarial validation P3 (focused revision) — **CONSOLIDATED PACKAGE; DEMONSTRATION VERDICT ONLY**.
 P3 adds no security control and repeats no experiment: it verifies the signed
 V1–P2 artifacts and consolidates their claims. Its verdict is "PASS for the

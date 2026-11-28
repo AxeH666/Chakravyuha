@@ -1,5 +1,29 @@
 # Android connected-device qualification
 
+> **Historical work-profile approach.** Retained for reproduction and evidence.
+> The current Stage 5 demo is [inbound network protection](../../ANDROID_INBOUND_PROTECTION.md).
+> This document records the earlier app-based scope and does not direct the current phone setup.
+
+## Final handset checkpoint for this approach
+
+On 28 November 2026, the owner identified an OPPO F21 Pro (CPH2363, Android
+14/API 34). Wi-Fi debugging worked. Android reported the approved temporary
+work profile active and Test DPC v9.0.12 as its profile owner. No device
+owner was reported. Android denied the scoped debugging installer access to
+the work profile, the owner's Test DPC installer was disabled, and native
+readback confirmed the restriction on unknown-source installs. The signed
+camera APK was staged in Downloads and matched its build digest. Package
+readback found no installed camera app.
+
+Windows reached the WSL lab listener. A temporary phone-to-Windows probe
+observed no connection. The active Windows Public firewall default was
+inbound block. Firewall configuration was left intact. The private records
+retain the attempted installer and reachability diagnostics. Hardware-backed
+admission, native capture, package suspension and recovery remain untested.
+These checks occurred before the shift to inbound network protection.
+
+## Earlier qualification plan and status
+
 **Physical qualification: BLOCKED on access to an identified, owner-authorized test handset.** Wi-Fi and USB are candidate connections for the handset compatibility check. Handset support, existing management, package scope, attestation, restriction and recovery remain untested.
 
 The owner approved the [Stage 5 implementation plan](ANDROID_IMPLEMENTATION_PLAN.md)

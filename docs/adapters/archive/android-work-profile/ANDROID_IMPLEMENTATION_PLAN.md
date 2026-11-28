@@ -1,7 +1,11 @@
 # Stage 5 implementation plan for the one-phone Android demonstration
 
+> **Historical work-profile approach.** Retained for reproduction and evidence.
+> The current Stage 5 demo is [inbound network protection](../../ANDROID_INBOUND_PROTECTION.md).
+> This document records the earlier app-based scope and does not direct the current phone setup.
+
 **28 November 2026 · Approved for implementation.** This is the final stage of the
-[five-stage consolidation](../../IMPLEMENTATION_PLAN.md#product-consolidation--registered-systems-in-the-operator-api).
+[five-stage consolidation](../../../../IMPLEMENTATION_PLAN.md#product-consolidation--registered-systems-in-the-operator-api).
 The owner directed us to finish development and off-device checks before
 connecting the phone. Physical compatibility and management authority remain
 unverified. Pairing, profile provisioning and device actions require
@@ -53,7 +57,7 @@ Show **malware posture unassessed**. The admission decision establishes the
 identity and scope of one app and the attested device properties checked for
 it. The phone stands in for a connected camera in this test. Device vendor and
 fleet integration require their own qualification later.
-[Owner scope decision](../../pending_answers.md#28-november-2026--one-phone-final-stage-scope)
+[Owner scope decision](../../../../pending_answers.md#28-november-2026--one-phone-final-stage-scope)
 
 ## Gate 0 — Qualify the actual phone first
 
@@ -108,7 +112,7 @@ fleet integration require their own qualification later.
 
 Close each component with focused checks, independent review of the final
 pushed commit and a verified merge before the next component. Reuse the
-[adapter contract](ARCHITECTURE.md#common-internal-contract) for explicit
+[adapter contract](../../ARCHITECTURE.md#common-internal-contract) for explicit
 authority, signed evidence and independent readback.
 [Component A build and qualification](ANDROID_ADMISSION.md) ·
 [Component B remote photo qualification](ANDROID_REMOTE_PHOTO.md) ·
@@ -151,7 +155,7 @@ the narrowly scoped upload credential. The check endpoint has no route to live
 applications, shared management services or Vault administration. The broker
 and its independent verifier retain distinct signing identities. DRONA and the
 UI consume evidence without device-management authority.
-[Android Keystore](https://developer.android.com/privacy-and-security/keystore) · [Vault boundary](../vault.md)
+[Android Keystore](https://developer.android.com/privacy-and-security/keystore) · [Vault boundary](../../../vault.md)
 
 Use the existing Vault for server-side Android lab secrets that the service
 needs at runtime. Qualify one credential retrieval through the service's
@@ -181,4 +185,4 @@ app suspension as separate results. Android suspension qualifies a fresh launch
 restriction for the exact package. Attacks on Android itself, use by other apps
 and other device control paths remain outside this demonstration. The broader
 status reports retain the locked V1 acceptance gaps and failed performance
-measurements. Performance optimization stays deferred. [Consolidation evidence and gaps](CONSOLIDATION_REPORT.md)
+measurements. Performance optimization stays deferred. [Consolidation evidence and gaps](../../CONSOLIDATION_REPORT.md)
