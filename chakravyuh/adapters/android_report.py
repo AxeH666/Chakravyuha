@@ -1,8 +1,11 @@
 """Signed Android lab evidence through the existing ChakraView OperatorAPI."""
 
 from contextlib import closing
+from fcntl import LOCK_EX, flock
+import os
 from pathlib import Path
 import sqlite3
+import stat
 from threading import RLock
 import time
 
@@ -107,18 +110,28 @@ class AndroidLog(DecisionLog):
         super().__init__(Path(directory) / (role + '.sqlite'), key)
 
     def record(self, kind, outcome, correlation, source_sha256, *, observed_ns=None):
-        now = time.time_ns()
-        event = {'binding_sha256': self.registration['binding_sha256'], 'incident_id': self.registration['incident_id'],
-                 'kind': kind, 'outcome': outcome, 'correlation': correlation, 'source_sha256': source_sha256,
-                 'signed_ns': now, 'recorded_ns': now if observed_ns is None else observed_ns}
-        if not event_matches(event, self.registration, self.role):
-            raise ReportDenied('invalid Android evidence')
-        entries = self.entries()
-        if len(entries) >= MAX_RECORDS:
-            raise ReportDenied('Android evidence capacity reached')
-        if entries and entries[-1]['value']['decision']['signed_ns'] > event['signed_ns']:
-            raise ReportDenied('Android source time went backwards')
-        return self.append(event)
+        _private(self.path.parent, directory=True)
+        lock_path = self.path.with_suffix('.append.lock')
+        descriptor = os.open(lock_path, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
+        try:
+            attributes = os.fstat(descriptor)
+            if not stat.S_ISREG(attributes.st_mode) or attributes.st_uid != os.getuid() or attributes.st_mode & 0o077:
+                raise ReportDenied('private Android source lock required')
+            flock(descriptor, LOCK_EX)
+            now = time.time_ns()
+            event = {'binding_sha256': self.registration['binding_sha256'], 'incident_id': self.registration['incident_id'],
+                     'kind': kind, 'outcome': outcome, 'correlation': correlation, 'source_sha256': source_sha256,
+                     'signed_ns': now, 'recorded_ns': now if observed_ns is None else observed_ns}
+            if not event_matches(event, self.registration, self.role):
+                raise ReportDenied('invalid Android evidence')
+            entries = self.entries()
+            if len(entries) >= MAX_RECORDS:
+                raise ReportDenied('Android evidence capacity reached')
+            if entries and entries[-1]['value']['decision']['signed_ns'] > event['signed_ns']:
+                raise ReportDenied('Android source time went backwards')
+            return self.append(event)
+        finally:
+            os.close(descriptor)
 
 
 class AndroidReport:

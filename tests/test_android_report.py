@@ -2,6 +2,7 @@
 
 from copy import deepcopy
 from contextlib import redirect_stdout
+from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha256
 from io import StringIO
 from ipaddress import IPv4Address
@@ -10,7 +11,9 @@ import os
 import tempfile
 import time
 import unittest
+from threading import Barrier
 from types import SimpleNamespace
+from unittest.mock import patch
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
@@ -120,6 +123,27 @@ class AndroidReportTests(unittest.TestCase):
         android_camera_view.load_log(evidence, 'android_backend', value['binding_sha256'], authority)
         with self.assertRaisesRegex(ValueError, 'authority differs'):
             android_camera_view.load_log(evidence, 'android_backend', value['binding_sha256'], '9' * 64)
+
+    def test_overlapping_writers_respect_signature_order_and_capacity(self):
+        self.prepare()
+        role = 'android_backend'
+        self.record(role, 'admission', 'admitted', '4' * 64)
+        writers = [AndroidLog(self.directory, role, self.keys[role], self.reg) for _ in range(2)]
+        barrier = Barrier(2)
+
+        def append(index):
+            barrier.wait(timeout=3)
+            try:
+                writers[index].record('photo', 'denied', f'{index:032x}', 'a' * 64, observed_ns=self.now)
+            except ReportDenied as error:
+                return str(error)
+            return 'signed'
+
+        with patch('chakravyuh.adapters.android_report.MAX_RECORDS', 2), ThreadPoolExecutor(2) as workers:
+            futures = [workers.submit(append, index) for index in range(2)]
+            self.assertCountEqual([future.result(timeout=5) for future in futures],
+                                  ['signed', 'Android evidence capacity reached'])
+            self.assertEqual(self.report().view()['evidence_counts'][role], 2)
 
     def test_browser_fixture_uses_existing_account_and_both_layouts(self):
         from playwright.sync_api import expect, sync_playwright
