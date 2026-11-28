@@ -111,7 +111,8 @@ pushed commit and a verified merge before the next component. Reuse the
 [adapter contract](ARCHITECTURE.md#common-internal-contract) for explicit
 authority, signed evidence and independent readback.
 [Component A build and qualification](ANDROID_ADMISSION.md) ·
-[Component B remote photo qualification](ANDROID_REMOTE_PHOTO.md)
+[Component B remote photo qualification](ANDROID_REMOTE_PHOTO.md) ·
+[Component C package containment](ANDROID_PACKAGE_CONTAINMENT.md)
 
 | Component | Deliverable and exit check |
 | --- | --- |
