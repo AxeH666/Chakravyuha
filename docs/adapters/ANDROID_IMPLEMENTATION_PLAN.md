@@ -112,7 +112,8 @@ pushed commit and a verified merge before the next component. Reuse the
 authority, signed evidence and independent readback.
 [Component A build and qualification](ANDROID_ADMISSION.md) ·
 [Component B remote photo qualification](ANDROID_REMOTE_PHOTO.md) ·
-[Component C package containment](ANDROID_PACKAGE_CONTAINMENT.md)
+[Component C package containment](ANDROID_PACKAGE_CONTAINMENT.md) ·
+[Component D ChakraView and evidence](ANDROID_CHAKRAVIEW.md)
 
 | Component | Deliverable and exit check |
 | --- | --- |

@@ -138,6 +138,7 @@ class PhotoTests(unittest.TestCase):
         reference = token_hex(16)
         self.photo.set_guest(True)
         requested = self.photo.request(self.guest, self.session, reference)
+        self.epoch.wall += 1_000_000_000
         self.assertEqual(self.photo.request(self.guest, self.session, reference), requested)
         with self.assertRaises(BrokerDenied):
             self.photo.request(self.owner, self.session, reference)

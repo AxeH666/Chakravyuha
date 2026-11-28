@@ -116,6 +116,7 @@ class CameraAdmission:
         else:
             self.control = None
         identity = admission_identity(self.binding_sha256, owner_key, control)
+        self.admission_identity = identity
         try:
             fd = os.open(self.path, os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_WRONLY, 0o600)
         except FileExistsError:

@@ -2,10 +2,12 @@
 
 **Physical qualification: BLOCKED on access to an identified, owner-authorized test handset.** Wi-Fi and USB are candidate connections for the handset compatibility check. Handset support, existing management, package scope, attestation, restriction and recovery remain untested.
 
-The [Stage 5 implementation plan](ANDROID_IMPLEMENTATION_PLAN.md) is ready for
-owner review. Its scope is the owner's one phone, a work-profile camera app,
-a sibling control and synthetic test data. Whole-phone malware posture remains
-unassessed for this demonstration.
+The owner approved the [Stage 5 implementation plan](ANDROID_IMPLEMENTATION_PLAN.md)
+and requested off-device completion before connecting the handset. Its scope
+is one phone, a work-profile camera app, a sibling control and synthetic test
+data. The [live runbook](ANDROID_CHAKRAVIEW.md) covers remote photo permission,
+revocation and the final ChakraView evidence. The delegate build requires
+Android 13 or later. Whole-phone malware posture remains unassessed.
 
 ## Qualification access over Wi-Fi or USB
 
