@@ -223,9 +223,9 @@ final class LabClient {
         return cap;
     }
 
-    LivePhotoWatch watchPhoto(String session, JSONObject command, long deadline) throws Exception {
+    LivePhotoWatch watchPhoto(String session, JSONObject command, long deadline, long readyBy) throws Exception {
         JSONObject request = phonePayload("watch", id(session), id(command.getString("request")));
-        return new LivePhotoWatch(connection("photo/watch", request), deadline);
+        return new LivePhotoWatch(connection("photo/watch", request), deadline, readyBy);
     }
 
     void closePhoto(String session) throws Exception {
@@ -401,13 +401,11 @@ final class LabClient {
     static final class LivePhotoWatch implements AutoCloseable {
         private final HttpsURLConnection connection;
         private final Thread pump;
-        private final long deadline;
-        private volatile boolean open = true;
-        private volatile long latest = Long.MIN_VALUE;
+        private final PhotoTiming.PulseWindow pulses;
 
-        LivePhotoWatch(HttpsURLConnection connection, long deadline) {
+        LivePhotoWatch(HttpsURLConnection connection, long deadline, long readyBy) {
             this.connection = connection;
-            this.deadline = deadline;
+            pulses = new PhotoTiming.PulseWindow(deadline, readyBy);
             pump = new Thread(this::read, "lab-photo-authority");
             pump.start();
         }
@@ -416,34 +414,30 @@ final class LabClient {
             try {
                 if (connection.getResponseCode() != 200) return;
                 try (DataInputStream input = new DataInputStream(connection.getInputStream())) {
-                    int previous = 4000;
-                    while (open && android.os.SystemClock.elapsedRealtime() < deadline) {
+                    while (pending()) {
                         int remaining = input.readInt();
-                        if (remaining <= 0 || remaining > previous) return;
-                        latest = deadline - remaining;
-                        previous = remaining;
+                        if (!pulses.observe(android.os.SystemClock.elapsedRealtime(), remaining)) return;
                     }
                 }
             } catch (IOException lost) {
                 // EOF and transport failure invalidate the camera guard.
             } finally {
-                open = false;
+                pulses.close();
                 connection.disconnect();
             }
         }
 
         boolean active() {
-            long now = android.os.SystemClock.elapsedRealtime();
-            return open && PhotoTiming.pulseFresh(now, deadline, latest);
+            return pulses.live(android.os.SystemClock.elapsedRealtime());
         }
 
         boolean pending() {
-            return open && android.os.SystemClock.elapsedRealtime() < deadline;
+            return pulses.pending(android.os.SystemClock.elapsedRealtime());
         }
 
         @Override
         public void close() {
-            open = false;
+            pulses.close();
             connection.disconnect();
             pump.interrupt();
         }

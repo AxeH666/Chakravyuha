@@ -16,12 +16,42 @@ final class PhotoTiming {
                 && now - pulseSentLowerBound <= 300 && now < deadline;
     }
 
-    enum WatchState { WAITING, LIVE, LOST }
+    static final class PulseWindow {
+        private final long deadline;
+        private final long readyBy;
+        private boolean lost;
+        private long latest = Long.MIN_VALUE;
+        private int previousRemaining = 4000;
 
-    static WatchState watchState(WatchState previous, long now, long readyBy, boolean pending, boolean active) {
-        if (previous == WatchState.LOST || !pending) return WatchState.LOST;
-        if (active && (previous == WatchState.LIVE || now < readyBy)) return WatchState.LIVE;
-        if (previous == WatchState.LIVE || now >= readyBy) return WatchState.LOST;
-        return WatchState.WAITING;
+        PulseWindow(long deadline, long readyBy) {
+            this.deadline = deadline;
+            this.readyBy = readyBy;
+        }
+
+        synchronized boolean observe(long now, int remaining) {
+            if (!pending(now) || remaining <= 0 || remaining > previousRemaining
+                    || !pulseFresh(now, deadline, deadline - remaining)) {
+                lost = true;
+                return false;
+            }
+            latest = deadline - remaining;
+            previousRemaining = remaining;
+            return true;
+        }
+
+        synchronized boolean pending(long now) {
+            if (now >= deadline || (latest == Long.MIN_VALUE ? now >= readyBy : !pulseFresh(now, deadline, latest))) {
+                lost = true;
+            }
+            return !lost;
+        }
+
+        synchronized boolean live(long now) {
+            return pending(now) && latest != Long.MIN_VALUE;
+        }
+
+        synchronized void close() {
+            lost = true;
+        }
     }
 }

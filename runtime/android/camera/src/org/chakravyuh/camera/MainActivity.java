@@ -193,14 +193,9 @@ public final class MainActivity extends Activity {
                 if (!sessionUsable() || SystemClock.elapsedRealtime() >= allowedThrough) break;
                 byte[] image;
                 long readyBy = Math.min(allowedThrough, SystemClock.elapsedRealtime() + 300);
-                try (LabClient.LivePhotoWatch online = active.watchPhoto(session, command, allowedThrough)) {
-                    PhotoTiming.WatchState state = PhotoTiming.WatchState.WAITING;
-                    while (sessionUsable() && state == PhotoTiming.WatchState.WAITING) {
-                        state = PhotoTiming.watchState(state, SystemClock.elapsedRealtime(), readyBy,
-                                online.pending(), online.active());
-                        if (state == PhotoTiming.WatchState.WAITING) Thread.sleep(20);
-                    }
-                    if (!sessionUsable() || state != PhotoTiming.WatchState.LIVE) {
+                try (LabClient.LivePhotoWatch online = active.watchPhoto(session, command, allowedThrough, readyBy)) {
+                    while (sessionUsable() && online.pending() && !online.active()) Thread.sleep(20);
+                    if (!sessionUsable() || !online.active()) {
                         armed.set(false);
                         break;
                     }
