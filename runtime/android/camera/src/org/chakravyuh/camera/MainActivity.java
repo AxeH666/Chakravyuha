@@ -1,11 +1,16 @@
 package org.chakravyuh.camera;
 
 import android.app.Activity;
+import android.app.KeyguardManager;
+import android.Manifest;
+import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.os.UserManager;
 import android.view.View;
+import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
@@ -17,6 +22,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicBoolean;
+import org.json.JSONObject;
 
 public final class MainActivity extends Activity {
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
@@ -24,6 +31,9 @@ public final class MainActivity extends Activity {
     private TextView status;
     private LabClient client;
     private boolean supported;
+    private volatile boolean foreground;
+    private final AtomicBoolean armed = new AtomicBoolean();
+    private Button stop;
 
     @Override
     public void onCreate(Bundle savedState) {
@@ -40,6 +50,7 @@ public final class MainActivity extends Activity {
 
         EditText host = input(content, "Lab HTTPS address");
         EditText pin = input(content, "Lab certificate SHA-256");
+        EditText commandPin = input(content, "Photo signing key SHA-256");
         status = new TextView(this);
         status.setTextIsSelectable(true);
         status.setText(supported ? "Awaiting lab connection" : "Open the app in the approved work profile");
@@ -71,6 +82,27 @@ public final class MainActivity extends Activity {
             client = null;
             return "Lab key cleared";
         }));
+        button(content, "Enable 2-minute photo test", view -> {
+            if (checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+                requestPermissions(new String[]{Manifest.permission.CAMERA}, 1);
+                status.setText("Grant camera permission, then enable the test");
+                return;
+            }
+            String fingerprint = commandPin.getText().toString().trim();
+            armed.set(true);
+            stop.setEnabled(true);
+            getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            submit(() -> runPhotoSession(fingerprint));
+        });
+        stop = new Button(this);
+        stop.setText("Stop photo test");
+        stop.setEnabled(false);
+        stop.setOnClickListener(view -> {
+            armed.set(false);
+            stop.setEnabled(false);
+            status.setText("Stopping photo test");
+        });
+        content.addView(stop);
     }
 
     private EditText input(LinearLayout root, String hint) {
@@ -109,6 +141,8 @@ public final class MainActivity extends Activity {
             runOnUiThread(() -> {
                 if (isDestroyed()) return;
                 status.setText(message);
+                stop.setEnabled(false);
+                getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
                 buttons.forEach(button -> button.setEnabled(supported));
             });
         });
@@ -126,6 +160,79 @@ public final class MainActivity extends Activity {
         } finally {
             bitmap.recycle();
         }
+    }
+
+    private boolean sessionUsable() {
+        KeyguardManager lock = getSystemService(KeyguardManager.class);
+        return armed.get() && foreground && lock != null && !lock.isDeviceLocked()
+                && checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private String runPhotoSession(String fingerprint) throws Exception {
+        LabClient active = requireClient();
+        String session = null;
+        long ends = SystemClock.elapsedRealtime() + 120_000;
+        try {
+            if (!sessionUsable()) throw new IllegalStateException("Opted-in foreground session required");
+            session = active.armPhoto(fingerprint);
+            showPhotoStatus("Photo test session\n" + session);
+            while (sessionUsable() && SystemClock.elapsedRealtime() < ends) {
+                JSONObject command = active.pollPhoto(session);
+                if (command == null) {
+                    Thread.sleep(350);
+                    continue;
+                }
+                if (!sessionUsable()) break;
+                long deadline;
+                try {
+                    deadline = active.claimPhoto(session, command);
+                } catch (LabClient.PhotoClaimRefused refused) {
+                    continue;
+                }
+                long allowedThrough = Math.min(deadline, ends);
+                if (!sessionUsable() || SystemClock.elapsedRealtime() >= allowedThrough) break;
+                byte[] image;
+                long readyBy = Math.min(allowedThrough, SystemClock.elapsedRealtime() + 300);
+                try (LabClient.LivePhotoWatch online = active.watchPhoto(session, command, allowedThrough, readyBy)) {
+                    while (sessionUsable() && online.pending() && !online.active()) Thread.sleep(20);
+                    if (!sessionUsable() || !online.active()) {
+                        armed.set(false);
+                        break;
+                    }
+                    image = OneShotCamera.take(this, () -> sessionUsable() && online.active());
+                    if (!online.active()) {
+                        armed.set(false);
+                        break;
+                    }
+                }
+                if (!sessionUsable() || SystemClock.elapsedRealtime() >= allowedThrough) break;
+                String hash = active.uploadPhoto(command, image);
+                showPhotoStatus("Photo test session\n" + session + "\nStored test photo\n" + hash);
+            }
+            return "Photo test ended. Camera closed.";
+        } finally {
+            armed.set(false);
+            if (session != null) active.closePhoto(session);
+        }
+    }
+
+    private void showPhotoStatus(String message) {
+        runOnUiThread(() -> {
+            if (foreground && armed.get()) status.setText(message);
+        });
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        foreground = true;
+    }
+
+    @Override
+    protected void onPause() {
+        foreground = false;
+        armed.set(false);
+        super.onPause();
     }
 
     @Override

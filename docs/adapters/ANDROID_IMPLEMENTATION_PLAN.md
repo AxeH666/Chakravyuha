@@ -110,7 +110,8 @@ Close each component with focused checks, independent review of the final
 pushed commit and a verified merge before the next component. Reuse the
 [adapter contract](ARCHITECTURE.md#common-internal-contract) for explicit
 authority, signed evidence and independent readback.
-[Component A build and qualification](ANDROID_ADMISSION.md)
+[Component A build and qualification](ANDROID_ADMISSION.md) ·
+[Component B remote photo qualification](ANDROID_REMOTE_PHOTO.md)
 
 | Component | Deliverable and exit check |
 | --- | --- |

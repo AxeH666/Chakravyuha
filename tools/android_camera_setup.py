@@ -1,6 +1,7 @@
 """Create a disposable Android camera fixture and sign an exact enrollment approval."""
 
 import argparse
+import base64
 from datetime import UTC, datetime, timedelta
 from hashlib import sha256
 import http.client
@@ -21,9 +22,11 @@ from chakravyuh.adapters.android_admission import (
     APPROVAL, CameraAdmission, check_binding, key_bytes, MAX_IMAGE, SECONDS, UPLOAD,
 )
 from chakravyuh.adapters.workload import sign
+from chakravyuh.adapters.android_photo import set_guest
 from chakravyuh.decision_log import _decode, _private
 from chakravyuh.evidence import canonical, digest
 from chakravyuh.response_broker import identifier
+from chakravyuh.vault import Client
 
 
 def write_private(path, content):
@@ -98,19 +101,61 @@ def approve(args):
     print('Exact work-profile enrollment approval saved.')
 
 
-def retire(args):
-    fixture = _private(args.fixture, directory=True)
+def open_registry(fixture):
     binding = _decode(_private(fixture / 'binding.json').read_bytes())
     control = _decode(_private(fixture / 'control.json').read_bytes())
     owner = ed25519.Ed25519PublicKey.from_public_bytes(bytes.fromhex(
         _private(fixture / 'owner.pub').read_text(encoding='ascii').strip(),
     ))
-    admission = CameraAdmission(_private(fixture / 'admission.db'), binding, owner, None, control=control)
+    return CameraAdmission(_private(fixture / 'admission.db'), binding, owner, None, control=control)
+
+
+def retire(args):
+    fixture = _private(args.fixture, directory=True)
+    admission = open_registry(fixture)
     try:
         admission.retire()
     finally:
         admission.clock.close()
     print('Fixture permanently retired. Pending admissions and upload grants are disabled.')
+
+
+def prepare_photo(args):
+    fixture = _private(args.fixture, directory=True)
+    manifest = _decode(_private(args.vault_manifest).read_bytes())
+    client = Client(manifest, identity='android-photo-provisioner')
+    client.login('android-photo-provisioner')
+    try:
+        key = ec.generate_private_key(ec.SECP256R1())
+        plain = key.private_bytes(
+            serialization.Encoding.DER, serialization.PrivateFormat.PKCS8, serialization.NoEncryption(),
+        )
+        wrapped = client.require('POST', 'transit/encrypt/android-photo-signing', {
+            'plaintext': base64.b64encode(plain).decode('ascii'),
+        })
+    finally:
+        client.require('POST', 'auth/token/revoke-self')
+    tokens = {'owner': secrets.token_hex(32), 'guest': secrets.token_hex(32)}
+    hashes_by_role = {}
+    for role, token in tokens.items():
+        role_directory = fixture / f'photo-{role}'
+        role_directory.mkdir(mode=0o700)
+        write_private(role_directory / 'token', token.encode('ascii'))
+        hashes_by_role[role] = sha256(token.encode('ascii')).hexdigest()
+    write_private(fixture / 'photo.json', canonical({
+        'ciphertext': wrapped['data']['ciphertext'], 'operators': hashes_by_role,
+    }))
+    print('Photo signing key SHA-256:', sha256(key_bytes(key.public_key())).hexdigest())
+
+
+def grant_photo(args):
+    fixture = _private(args.fixture, directory=True)
+    registry = open_registry(fixture)
+    try:
+        revision = set_guest(registry, args.permission == 'grant')
+    finally:
+        registry.clock.close()
+    print(canonical({'guest': args.permission, 'grant_revision': revision}).decode('ascii'))
 
 
 def write_control_marker(args):
@@ -123,19 +168,8 @@ def write_control_marker(args):
         marker = file.read(MAX_IMAGE + 1)
     if not 4 <= len(marker) <= MAX_IMAGE or not marker.startswith(b'\xff\xd8') or not marker.endswith(b'\xff\xd9'):
         raise ValueError('bounded synthetic JPEG marker required')
-    tls = ssl.create_default_context(cafile=str(_private(fixture / 'tls.pem')))
-
     def post(route, body):
-        connection = http.client.HTTPSConnection(str(args.address), args.port, timeout=5, context=tls)
-        try:
-            connection.request('POST', '/android/v1/' + route, canonical(body), {'Content-Type': 'application/json'})
-            response = connection.getresponse()
-            raw = response.read(4097)
-            if response.status != 200 or len(raw) > 4096:
-                raise ValueError('positive control request refused')
-            return _decode(raw)
-        finally:
-            connection.close()
+        return request_lab(fixture, args.address, args.port, route, body, statuses=(200,))
 
     challenge = post('upload-challenge', {'token': token})
     scoped_request = {'nonce': challenge['nonce'], 'binding_sha256': challenge['binding_sha256'],
@@ -149,6 +183,34 @@ def write_control_marker(args):
     print(canonical(receipt).decode('ascii'))
 
 
+def request_lab(fixture, address, port, route, body, *, statuses):
+    tls = ssl.create_default_context(cafile=str(_private(fixture / 'tls.pem')))
+    connection = http.client.HTTPSConnection(str(address), port, timeout=5, context=tls)
+    try:
+        connection.request('POST', '/android/v1/' + route, canonical(body), {'Content-Type': 'application/json'})
+        response = connection.getresponse()
+        raw = response.read(4097)
+        if response.status not in statuses or len(raw) > 4096:
+            raise ValueError('Android lab request refused')
+        return _decode(raw)
+    finally:
+        connection.close()
+
+
+def operator_request(args):
+    fixture = _private(args.fixture, directory=True)
+    role_path = _private(fixture / f'photo-{args.operator}', directory=True)
+    body = {'token': _private(role_path / 'token').read_text(encoding='ascii').strip()}
+    route = 'photo/status'
+    if args.session is not None:
+        if not identifier(args.request_id):
+            raise ValueError('photo command requires a caller-generated request ID')
+        route = 'photo/request'
+        body.update(session=args.session, request=args.request_id)
+    result = request_lab(fixture, args.address, args.port, route, body, statuses=(200, 403))
+    print(canonical(result).decode('ascii'))
+
+
 def readback(args):
     fixture = _private(args.fixture, directory=True)
     if args.request is not None and not identifier(args.request, 64):
@@ -156,6 +218,24 @@ def readback(args):
     address = _private(fixture / 'admission.db').absolute().as_uri() + '?mode=ro'
     connection = sqlite3.connect(address, uri=True)
     try:
+        photo_request = getattr(args, 'photo_request', None)
+        if photo_request is not None:
+            if not identifier(photo_request):
+                raise ValueError('invalid photo request ID')
+            row = connection.execute(
+                'SELECT p.state,p.operator,i.id,i.digest,i.body FROM photo_request p '
+                'LEFT JOIN photo_images x ON x.request=p.id LEFT JOIN images i ON i.id=x.image '
+                'WHERE p.id=?', (photo_request,),
+            ).fetchone()
+            if row is None:
+                raise ValueError('photo request record unavailable')
+            state, operator, image_id, recorded, body = row
+            observed = sha256(body).hexdigest() if body is not None else None
+            if recorded != observed or (state == 'uploaded') != (observed is not None):
+                raise ValueError('stored photo evidence differs')
+            print(canonical({'request': photo_request, 'backend_state': state, 'operator': operator,
+                             'image_id': image_id, 'image_sha256': observed}).decode('ascii'))
+            return
         db_read = connection.execute('SELECT id,collection,digest,body FROM images ORDER BY id')
         images = []
         for image_id, collection, stored, body in db_read:
@@ -198,7 +278,24 @@ def main():
     verify = sub.add_parser('readback')
     verify.add_argument('--fixture', required=True, type=Path)
     verify.add_argument('--request')
+    verify.add_argument('--photo-request')
     verify.set_defaults(run=readback)
+    setup_photo = sub.add_parser('prepare-photo')
+    setup_photo.add_argument('--fixture', required=True, type=Path)
+    setup_photo.add_argument('--vault-manifest', required=True, type=Path)
+    setup_photo.set_defaults(run=prepare_photo)
+    permission = sub.add_parser('guest-photo')
+    permission.add_argument('--fixture', required=True, type=Path)
+    permission.add_argument('permission', choices=['grant', 'revoke'])
+    permission.set_defaults(run=grant_photo)
+    operator = sub.add_parser('request-photo')
+    operator.add_argument('--fixture', required=True, type=Path)
+    operator.add_argument('--address', required=True, type=IPv4Address)
+    operator.add_argument('--port', default=9443, type=int)
+    operator.add_argument('--operator', required=True, choices=['owner', 'guest'])
+    operator.add_argument('--session')
+    operator.add_argument('--request-id')
+    operator.set_defaults(run=operator_request)
     args = parser.parse_args()
     args.run(args)
 

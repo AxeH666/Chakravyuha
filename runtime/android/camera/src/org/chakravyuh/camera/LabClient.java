@@ -4,19 +4,24 @@ import android.security.keystore.KeyGenParameterSpec;
 import android.security.keystore.KeyProperties;
 
 import java.io.ByteArrayOutputStream;
+import java.io.DataInputStream;
 import java.io.IOException;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.security.KeyPairGenerator;
+import java.security.KeyFactory;
 import java.security.KeyStore;
 import java.security.MessageDigest;
 import java.security.PrivateKey;
+import java.security.PublicKey;
 import java.security.SecureRandom;
 import java.security.Signature;
 import java.security.cert.CertificateException;
 import java.security.cert.X509Certificate;
 import java.security.spec.ECGenParameterSpec;
+import java.security.spec.X509EncodedKeySpec;
 import java.util.Collections;
+import java.util.TreeSet;
 import java.util.regex.Pattern;
 import javax.net.ssl.HttpsURLConnection;
 import javax.net.ssl.SSLContext;
@@ -28,6 +33,9 @@ import org.json.JSONObject;
 final class LabClient {
     private static final String ADMISSION = "CHAKRAVYUH-ANDROID-ENROLLMENT-PROOF-v1\0";
     private static final String UPLOAD = "CHAKRAVYUH-ANDROID-UPLOAD-PROOF-v1\0";
+    private static final String PHOTO_PROOF = "CHAKRAVYUH-ANDROID-PHOTO-PROOF-v1\0";
+    private static final String COMMAND = "CHAKRAVYUH-ANDROID-PHOTO-COMMAND-v1\0";
+    private static final String CLAIM = "CHAKRAVYUH-ANDROID-PHOTO-CLAIM-v1\0";
     private static final Pattern PRIVATE_HOST = Pattern.compile(
             "(10|192\\.168|172\\.(1[6-9]|2[0-9]|3[01]))(\\.[0-9]{1,3}){2,3}");
     private static final String HEX = "0123456789abcdef";
@@ -42,6 +50,7 @@ final class LabClient {
     private String token;
     private String collection;
     private String controlCollection;
+    private PublicKey commandKey;
 
     LabClient(String origin, String fingerprint) throws Exception {
         address = new URL(origin);
@@ -129,19 +138,23 @@ final class LabClient {
     }
 
     String upload(byte[] image) throws Exception {
-        return submitImage(collection, image);
+        return submitImage(collection, image, null);
+    }
+
+    String uploadPhoto(JSONObject command, byte[] image) throws Exception {
+        return submitImage(collection, image, id(command.getString("request")));
     }
 
     String verifyOtherCollectionDenied(byte[] marker) throws Exception {
         try {
-            submitImage(controlCollection, marker);
+            submitImage(controlCollection, marker, null);
         } catch (UploadRefused refused) {
             return refused.attempt;
         }
         throw new IOException("Unexpected write to the other collection");
     }
 
-    private String submitImage(String destination, byte[] image) throws Exception {
+    private String submitImage(String destination, byte[] image, String request) throws Exception {
         if (token == null || destination == null) {
             throw new IOException("Enrollment is required");
         }
@@ -151,11 +164,14 @@ final class LabClient {
         if (!binding.equals(challenge.getString("binding_sha256"))) {
             throw new IOException("Enrollment binding changed");
         }
-        String body = "{\"binding_sha256\":\"" + binding + "\",\"collection\":\"" + destination
-                + "\",\"image_sha256\":\"" + hex(sha256(image)) + "\",\"nonce\":\"" + attempt + "\"}";
+        JSONObject proof = new JSONObject().put("binding_sha256", binding).put("collection", destination)
+                .put("image_sha256", hex(sha256(image))).put("nonce", attempt);
+        if (request != null) proof.put("request", request);
+        JSONObject body = new JSONObject().put("token", token).put("nonce", attempt)
+                .put("collection", destination).put("image", hex(image)).put("signature", sign(UPLOAD, canonical(proof)));
+        if (request != null) body.put("request", request);
         try {
-            return post("upload", new JSONObject().put("token", token).put("nonce", attempt)
-                    .put("collection", destination).put("image", hex(image)).put("signature", sign(UPLOAD, body)))
+            return post(request == null ? "upload" : "photo/upload", body)
                     .getString("image_sha256");
         } catch (UploadRefused refused) {
             throw new UploadRefused(attempt);
@@ -168,6 +184,122 @@ final class LabClient {
         alias = null;
     }
 
+    String armPhoto(String fingerprint) throws Exception {
+        byte[] expected = decode64(fingerprint);
+        JSONObject armed = phoneOperation("arm", "", "");
+        byte[] encoded = decodeHex(armed.getString("command_key"), 182, 182);
+        if (!MessageDigest.isEqual(expected, sha256(encoded))) throw new IOException("Photo signing key differs");
+        commandKey = KeyFactory.getInstance("EC").generatePublic(new X509EncodedKeySpec(encoded));
+        return id(armed.getString("session"));
+    }
+
+    JSONObject pollPhoto(String session) throws Exception {
+        JSONObject result = phoneOperation("poll", id(session), "");
+        if (result.isNull("command")) return null;
+        JSONObject command = verified(result.getJSONObject("command"), COMMAND,
+                "action", "binding_sha256", "expires_ns", "grant_revision", "operator", "request", "session");
+        if (!"take_test_photo".equals(command.getString("action")) || !session.equals(command.getString("session"))
+                || !binding.equals(command.getString("binding_sha256"))) {
+            throw new IOException("Photo command target or action differs");
+        }
+        id(command.getString("request"));
+        deadline(command, 13);
+        return command;
+    }
+
+    long claimPhoto(String session, JSONObject command) throws Exception {
+        deadline(command, 13);
+        long started = android.os.SystemClock.elapsedRealtime();
+        JSONObject claim = verified(phoneOperation("claim", session, command.getString("request")), CLAIM,
+                "command_sha256", "expires_ns", "remaining_ms");
+        String commandHash = hex(sha256(canonical(command).getBytes(StandardCharsets.US_ASCII)));
+        if (!commandHash.equals(claim.getString("command_sha256"))) throw new IOException("Photo claim differs");
+        long remaining = deadline(claim, 4);
+        int issued = claim.getInt("remaining_ms");
+        long cap = PhotoTiming.claimDeadline(started, android.os.SystemClock.elapsedRealtime(), issued, remaining);
+        if (claim.getLong("expires_ns") > command.getLong("expires_ns") || cap < 0) {
+            throw new IOException("Photo claim exceeded its authority");
+        }
+        return cap;
+    }
+
+    LivePhotoWatch watchPhoto(String session, JSONObject command, long deadline, long readyBy) throws Exception {
+        JSONObject request = phonePayload("watch", id(session), id(command.getString("request")));
+        return new LivePhotoWatch(connection("photo/watch", request), deadline, readyBy);
+    }
+
+    void closePhoto(String session) throws Exception {
+        try {
+            phoneOperation("close", id(session), "");
+        } finally {
+            commandKey = null;
+        }
+    }
+
+    private JSONObject phoneOperation(String operation, String session, String request) throws Exception {
+        return post("photo/" + operation, phonePayload(operation, session, request));
+    }
+
+    private JSONObject phonePayload(String operation, String session, String request) throws Exception {
+        if (token == null) throw new IOException("Enrollment required");
+        JSONObject challenge = post("upload-challenge", new JSONObject().put("token", token));
+        String attempt = challenge.getString("nonce");
+        decode64(attempt);
+        if (!binding.equals(challenge.getString("binding_sha256"))) throw new IOException("Enrollment binding changed");
+        JSONObject proof = new JSONObject().put("binding_sha256", binding).put("nonce", attempt)
+                .put("operation", operation).put("session", session).put("request", request);
+        JSONObject body = new JSONObject().put("token", token).put("nonce", attempt)
+                .put("signature", sign(PHOTO_PROOF, canonical(proof)));
+        if (!session.isEmpty()) body.put("session", session);
+        if (!request.isEmpty()) body.put("request", request);
+        return body;
+    }
+
+    private static long deadline(JSONObject value, long maximumSeconds) throws Exception {
+        if (!(value.get("expires_ns") instanceof Long)) throw new IOException("Invalid photo deadline");
+        long remaining = value.getLong("expires_ns") / 1_000_000 - System.currentTimeMillis();
+        if (remaining <= 0 || remaining > maximumSeconds * 1000) throw new IOException("Photo authority expired");
+        return remaining;
+    }
+
+    private JSONObject verified(JSONObject envelope, String domain, String... fields) throws Exception {
+        if (envelope.length() != 2 || commandKey == null) throw new IOException("Invalid signed photo envelope");
+        JSONObject value = envelope.getJSONObject("value");
+        if (value.length() != fields.length) throw new IOException("Invalid photo fields");
+        for (String field : fields) if (!value.has(field)) throw new IOException("Missing photo field");
+        Signature signature = Signature.getInstance("SHA256withECDSA");
+        signature.initVerify(commandKey);
+        signature.update((domain + canonical(value)).getBytes(StandardCharsets.US_ASCII));
+        if (!signature.verify(decodeHex(envelope.getString("signature"), 16, 144))) {
+            throw new IOException("Invalid photo signature");
+        }
+        return value;
+    }
+
+    private static String canonical(JSONObject value) throws Exception {
+        TreeSet<String> names = new TreeSet<>();
+        value.keys().forEachRemaining(names::add);
+        StringBuilder text = new StringBuilder("{");
+        for (String name : names) {
+            if (text.length() > 1) text.append(',');
+            text.append(JSONObject.quote(name)).append(':');
+            Object item = value.get(name);
+            if (item instanceof String && ((String) item).matches("[A-Za-z0-9_-]*")) {
+                text.append(JSONObject.quote((String) item));
+            } else if (item instanceof Integer || item instanceof Long) {
+                text.append(item);
+            } else {
+                throw new IOException("Noncanonical photo field");
+            }
+        }
+        return text.append('}').toString();
+    }
+
+    private static String id(String value) throws IOException {
+        if (!value.matches("[0-9a-f]{32}")) throw new IOException("Invalid photo identifier");
+        return value;
+    }
+
     static void clearLabKeys() throws Exception {
         KeyStore store = KeyStore.getInstance("AndroidKeyStore");
         store.load(null);
@@ -178,7 +310,7 @@ final class LabClient {
         }
     }
 
-    private JSONObject post(String endpoint, JSONObject data) throws Exception {
+    private HttpsURLConnection connection(String endpoint, JSONObject data) throws Exception {
         URL url = new URL(address, "/android/v1/" + endpoint);
         HttpsURLConnection connection = (HttpsURLConnection) url.openConnection();
         try {
@@ -194,8 +326,19 @@ final class LabClient {
             try (var out = connection.getOutputStream()) {
                 out.write(body);
             }
+            return connection;
+        } catch (Exception error) {
+            connection.disconnect();
+            throw error;
+        }
+    }
+
+    private JSONObject post(String endpoint, JSONObject data) throws Exception {
+        HttpsURLConnection connection = connection(endpoint, data);
+        try {
             int response = connection.getResponseCode();
             if (response == 403 && endpoint.equals("upload")) throw new UploadRefused(null);
+            if (response == 403 && endpoint.equals("photo/claim")) throw new PhotoClaimRefused();
             if (response != 200) throw new IOException("Request refused");
             try (var input = connection.getInputStream()) {
                 ByteArrayOutputStream result = new ByteArrayOutputStream();
@@ -231,8 +374,13 @@ final class LabClient {
     }
 
     private static byte[] decode64(String text) throws IOException {
-        if (!text.matches("[0-9a-f]{64}")) throw new IOException("Expected a 32-byte hexadecimal value");
-        byte[] bytes = new byte[32];
+        return decodeHex(text, 64, 64);
+    }
+
+    private static byte[] decodeHex(String text, int minimum, int maximum) throws IOException {
+        if (text.length() < minimum || text.length() > maximum || text.length() % 2 != 0
+                || !text.matches("[0-9a-f]+")) throw new IOException("Invalid hexadecimal value");
+        byte[] bytes = new byte[text.length() / 2];
         for (int index = 0; index < bytes.length; index++) {
             bytes[index] = (byte) ((HEX.indexOf(text.charAt(2 * index)) << 4)
                     | HEX.indexOf(text.charAt(2 * index + 1)));
@@ -245,6 +393,53 @@ final class LabClient {
 
         UploadRefused(String attempt) {
             this.attempt = attempt;
+        }
+    }
+
+    static final class PhotoClaimRefused extends IOException {}
+
+    static final class LivePhotoWatch implements AutoCloseable {
+        private final HttpsURLConnection connection;
+        private final Thread pump;
+        private final PhotoTiming.PulseWindow pulses;
+
+        LivePhotoWatch(HttpsURLConnection connection, long deadline, long readyBy) {
+            this.connection = connection;
+            pulses = new PhotoTiming.PulseWindow(deadline, readyBy);
+            pump = new Thread(this::read, "lab-photo-authority");
+            pump.start();
+        }
+
+        private void read() {
+            try {
+                if (connection.getResponseCode() != 200) return;
+                try (DataInputStream input = new DataInputStream(connection.getInputStream())) {
+                    while (pending()) {
+                        int remaining = input.readInt();
+                        if (!pulses.observe(android.os.SystemClock.elapsedRealtime(), remaining)) return;
+                    }
+                }
+            } catch (IOException lost) {
+                // EOF and transport failure invalidate the camera guard.
+            } finally {
+                pulses.close();
+                connection.disconnect();
+            }
+        }
+
+        boolean active() {
+            return pulses.live(android.os.SystemClock.elapsedRealtime());
+        }
+
+        boolean pending() {
+            return pulses.pending(android.os.SystemClock.elapsedRealtime());
+        }
+
+        @Override
+        public void close() {
+            pulses.close();
+            connection.disconnect();
+            pump.interrupt();
         }
     }
 }

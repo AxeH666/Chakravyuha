@@ -1,20 +1,25 @@
 """Owner-operated HTTPS entry point for the Stage 5 admission and upload lab."""
 
 import argparse
+import base64
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from ipaddress import ip_address
 import json
 from pathlib import Path
 import ssl
+import time
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+from cryptography.hazmat.primitives import serialization
 
 from chakravyuh.adapters.android_admission import CameraAdmission, GoogleAttestation, MAX_IMAGE
+from chakravyuh.adapters.android_photo import PhotoAuthority
 from chakravyuh.decision_log import _decode, _private
 from chakravyuh.evidence import canonical
 from chakravyuh.response_broker import BrokerDenied, identifier
 from chakravyuh.router import RouterFailure
+from chakravyuh.vault import Client
 
 
 ROUTES = {
@@ -23,6 +28,36 @@ ROUTES = {
     '/android/v1/upload-challenge': {'token'},
     '/android/v1/upload': {'token', 'nonce', 'collection', 'image', 'signature'},
 }
+PHOTO_ROUTES = {
+    '/android/v1/photo/status': {'token'},
+    '/android/v1/photo/request': {'token', 'session', 'request'},
+    '/android/v1/photo/arm': {'token', 'nonce', 'signature'},
+    '/android/v1/photo/poll': {'token', 'nonce', 'session', 'signature'},
+    '/android/v1/photo/claim': {'token', 'nonce', 'session', 'request', 'signature'},
+    '/android/v1/photo/watch': {'token', 'nonce', 'session', 'request', 'signature'},
+    '/android/v1/photo/close': {'token', 'nonce', 'session', 'signature'},
+    '/android/v1/photo/upload': {'token', 'nonce', 'request', 'collection', 'image', 'signature'},
+}
+
+
+def photo_from_vault(admission, fixture, manifest):
+    from chakravyuh.runtime import RuntimeFailure
+
+    config = _decode(_private(fixture / 'photo.json').read_bytes())
+    if not isinstance(config, dict) or set(config) != {'ciphertext', 'operators'}:
+        raise RuntimeFailure('invalid Android photo Vault configuration')
+    client = Client(manifest, identity='android-photo-service')
+    client.login('android-photo-service')
+    try:
+        decrypted = client.require('POST', 'transit/decrypt/android-photo-signing', {
+            'ciphertext': config['ciphertext'],
+        })
+        key = serialization.load_der_private_key(
+            base64.b64decode(decrypted['data']['plaintext'], validate=True), password=None,
+        )
+        return PhotoAuthority(admission, key, config['operators'])
+    finally:
+        client.require('POST', 'auth/token/revoke-self')
 
 
 def read_actual_hex(value, limit):
@@ -55,7 +90,10 @@ class AdmissionHandler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_POST(self):
-        if self.path not in ROUTES:
+        allowed = ROUTES.get(self.path)
+        if allowed is None and self.server.photo is not None:
+            allowed = PHOTO_ROUTES.get(self.path)
+        if allowed is None:
             self._send(HTTPStatus.NOT_FOUND, {'status': 'unavailable'})
             return
         try:
@@ -72,16 +110,44 @@ class AdmissionHandler(BaseHTTPRequestHandler):
             if len(data) != size:
                 raise ValueError('incomplete request')
             fields = _decode(data)
-            if not isinstance(fields, dict) or set(fields) != ROUTES[self.path]:
+            if not isinstance(fields, dict) or set(fields) != allowed:
                 raise ValueError('unexpected request fields')
+            if self.path == '/android/v1/photo/watch':
+                fields['signature'] = read_actual_hex(fields['signature'], 72)
+                owner = self.server.photo.watch(**fields)
+                self.stream_photo(owner, fields['session'], fields['request'])
+                return
             result = self.dispatch(fields)
         except (ValueError, OSError, RecursionError, RouterFailure):
             self._send(HTTPStatus.FORBIDDEN, {'status': 'refused'})
             return
-        self._send(HTTPStatus.OK, result)
+        code = HTTPStatus.FORBIDDEN if result.get('status') == 'denied' else HTTPStatus.OK
+        self._send(code, result)
+
+    def stream_photo(self, owner, session, request):
+        self.send_response(HTTPStatus.OK)
+        self.send_header('Content-Type', 'application/octet-stream')
+        self.send_header('Cache-Control', 'no-store')
+        self.end_headers()
+        try:
+            while True:
+                remaining_ms = self.server.photo.watch_current(owner, session, request)
+                self.wfile.write(remaining_ms.to_bytes(4, 'big'))
+                self.wfile.flush()
+                time.sleep(0.08)
+        except (BrokerDenied, OSError):
+            pass
 
     def dispatch(self, fields):
         admission = self.server.admission
+        if self.path in PHOTO_ROUTES:
+            if 'signature' in fields:
+                fields['signature'] = read_actual_hex(fields['signature'], 72)
+            if 'image' in fields:
+                fields['image'] = read_actual_hex(fields['image'], MAX_IMAGE)
+            handler = self.path.rsplit('/', 1)[1]
+            result = getattr(self.server.photo, handler)(**fields)
+            return result if result is not None else {'status': 'closed'}
         if self.path.endswith('/challenge'):
             return admission.challenge()
         if self.path.endswith('/admit'):
@@ -101,8 +167,9 @@ class AdmissionHandler(BaseHTTPRequestHandler):
 
 
 class LabServer(HTTPServer):
-    def __init__(self, address, admission, approvals, tls):
+    def __init__(self, address, admission, approvals, tls, *, photo=None):
         self.admission, self.approvals, self.tls = admission, approvals, tls
+        self.photo = photo
         super().__init__(address, AdmissionHandler)
 
     def get_request(self):
@@ -121,6 +188,7 @@ def main():
     parser.add_argument('--bind', required=True)
     parser.add_argument('--port', type=int, required=True)
     parser.add_argument('--attestation-verifier', type=Path, required=True)
+    parser.add_argument('--photo-vault-manifest', type=Path)
     args = parser.parse_args()
     address = ip_address(args.bind)
     networks = ('10.', '192.168.', *(f'172.{i}.' for i in range(16, 32)))
@@ -140,9 +208,13 @@ def main():
     tls.minimum_version = ssl.TLSVersion.TLSv1_2
     tls.load_cert_chain(fixture / 'tls.pem', _private(fixture / 'tls.key'))
     admission = CameraAdmission(fixture / 'admission.db', binding, owner_key, attestation, control=control)
+    photo = None
     try:
         admission.activate_control()
-        with LabServer((args.bind, args.port), admission, approvals, tls) as server:
+        if args.photo_vault_manifest is not None:
+            source = _private(args.photo_vault_manifest)
+            photo = photo_from_vault(admission, fixture, _decode(source.read_bytes()))
+        with LabServer((args.bind, args.port), admission, approvals, tls, photo=photo) as server:
             server.serve_forever()
     finally:
         admission.clock.close()
