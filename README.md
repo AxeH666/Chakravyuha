@@ -62,11 +62,14 @@ This installs the locked Python dependencies, verifies the pinned upstream Compo
 
 The [Paperless demonstration](docs/adapters/PAPERLESS_POLICY.md#broker-authorized-document-restriction-and-recovery) runs on an owned D6 fixture and verifies broker-authorized document restriction, sibling access and restoration.
 
-The [Android qualification record](docs/adapters/ANDROID_QUALIFICATION.md) covers
-one owned handset. Supported Wi-Fi pairing or USB can provide diagnostic access.
-Work-profile authority and explicit device permissions are required for the
-physical demonstration. Both the wireless path and handset outcome await
-qualification.
+Stage 5 proposes one owned Android phone as a connected camera stand-in. A
+work-profile test app would prove its identity, send a test-card photo to its
+assigned collection, and be suspended and restored with separate approvals
+and independent verification. Personal content stays outside the test, and
+whole-phone malware posture remains unassessed. The plan awaits approval and
+the actual phone still needs compatibility and management checks.
+[Stage 5 plan](docs/adapters/ANDROID_IMPLEMENTATION_PLAN.md) ·
+[Qualification record](docs/adapters/ANDROID_QUALIFICATION.md)
 
 ### Exhibition from a checkout
 

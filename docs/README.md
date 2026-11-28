@@ -2,7 +2,7 @@
 
 Current navigation reconciled on 28 November 2026. Start with the [project overview](project-overview.md),
 [presentation instructions](../README.md#start-here), [consolidation report](adapters/CONSOLIDATION_REPORT.md)
-and [consistency report](project-consistency-sweep.md#reconciliation-on-28-november-2026).
+and [current consistency report](project-consistency-sweep.md#one-phone-scope-reconciliation-on-28-november-2026).
 Dated evidence and reviews retain their original revisions and verdicts.
 
 > Dated reports and plans preserve their original scope and conclusions. Later
@@ -239,6 +239,7 @@ integration merged as PR52 (`dd5062d`). LP-07 ran and G16 remains **FAIL**.
 | [Adapter architecture](adapters/ARCHITECTURE.md) | Owner-approved working contracts, reuse, core changes, permission boundaries and per-family applicability. |
 | [Adapter implementation plan](adapters/IMPLEMENTATION_PLAN.md) | Approved six-package Docker direction; scoped two-app native and performance results, review/merge links and explicit remaining qualification. |
 | [Consolidation report](adapters/CONSOLIDATION_REPORT.md) | ChakraView walkthrough, Twenty origin reconciliation, measured coverage, onboarding scope and outstanding stages. |
+| [One-phone Android implementation plan](adapters/ANDROID_IMPLEMENTATION_PLAN.md) | Stage 5 proposal for verified app admission, scoped synthetic upload, exact-app suspension and recovery. Awaits owner approval. |
 | [Android connected-device qualification](adapters/ANDROID_QUALIFICATION.md) | Candidate Wi-Fi or USB access, work-profile compatibility, exact-package authority, and independent suspension and recovery criteria. Physical qualification remains blocked. |
 | [Twenty system protection assessment](adapters/TWENTY_SYSTEM_PROTECTION_ASSESSMENT.md) | Approved post-D6 system inventory, threat model, seven-layer coverage matrix and sequential implementation plan. |
 | [UI/UX requirements](../CHAKRAVYUH_UI_UX_REQUIREMENTS.md) | Approved reference direction. Visual concept selection precedes implementation. |

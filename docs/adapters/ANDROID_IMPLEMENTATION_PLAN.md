@@ -1,0 +1,107 @@
+# Stage 5 implementation plan for the one-phone Android demonstration
+
+**28 November 2026 · For owner approval.** This is the final stage of the
+[five-stage consolidation](../../IMPLEMENTATION_PLAN.md#product-consolidation--registered-systems-in-the-operator-api).
+Physical compatibility and management authority remain unverified. The owner
+approves this plan before implementation. Pairing, profile provisioning and
+device actions also require permission for the identified handset and scope.
+
+## The demonstration in plain language
+
+Use the owner's Android phone as a stand-in for one connected camera. A test
+camera app takes one picture of a printed test card. The existing workstation
+runs ChakraView and a local service with two synthetic collections. The
+camera app can send the picture to its assigned collection after it proves its
+identity. The service refuses the same app's request to the other collection.
+With approval, suspend the camera app and show that it cannot open while a
+sibling work-profile app stays usable. Approve recovery separately and show the
+camera app opening and uploading again.
+
+Use a disposable test work profile if the phone supports it and the owner
+approves creating it. The approved work profile contains the test apps, keys
+and pictures. Limit camera use to the test card. Evidence contains the result,
+relevant hashes and pseudonymous IDs. Keep personal app inventory, accounts,
+contacts, messages, gallery photos and identifiers outside the collection scope.
+Preserve existing profiles and management. [Android work-profile separation](https://developer.android.com/work/guide#work-profiles)
+
+The owner removed WhatsApp from this plan and deferred fleet monitoring and
+cross-system ontology. Whole-phone malware and spyware scanning is deferred.
+Show **malware posture unassessed**. The admission decision establishes the
+identity and scope of one app and the attested device properties checked for
+it. The phone stands in for a connected camera in this test. Device vendor and
+fleet integration require their own qualification later.
+[Owner scope decision](../../pending_answers.md#28-november-2026--one-phone-final-stage-scope)
+
+## Gate 0 — Qualify the actual phone first
+
+1. Identify the owned handset and record model, Android release, patch level
+   and whether a work profile or enterprise manager already exists. Keep serials
+   and other private identifiers in owner-local material only when necessary.
+2. With permission, check Wi-Fi pairing on the same trusted lab network. A
+   supported Android 11 or later phone can pair wirelessly. Use an approved USB
+   data connection as the fallback, and record which method actually passed.
+   Limit debugging to qualification and setup. Retire the test pairing when
+   setup is complete and qualify the demo with debugging off.
+3. Check support for a work profile and determine who owns its management
+   authority. Use the owner's approved disposable profile where possible. The
+   native setter must be available to a profile owner or authorized delegate
+   for this profile, and the separate reader must be able to observe the exact
+   package. Test DPC can qualify the native capability if approved for this
+   handset. The broker-mediated outcome requires its own reviewed connector
+   and evidence. A managed profile controlled by another organization requires
+   its management owner's authorization.
+4. Record the device-specific result and exact permitted operations. Confirm
+   that the phone can supply a fresh hardware-backed key attestation that meets
+   the policy. If a test app installation is required to check this, include it
+   in the explicitly permitted qualification steps and keep the result pending
+   until the native check passes. Keep physical qualification blocked and
+   record the unmet prerequisite if hardware attestation, safe profile
+   ownership or independent readback is unavailable. Use the
+   [qualification record](ANDROID_QUALIFICATION.md) for the API floors,
+   expected receipts and retained USB discovery history.
+
+[Android wireless access](https://developer.android.com/tools/adb#connect-to-a-device-over-wi-fi) ·
+[Work-profile provisioning](https://developer.android.com/work/dpc/build-dpc#create_a_work_profile) ·
+[Android package suspension](https://developer.android.com/work/dpc/security#disable-access-to-apps) ·
+[Hardware attestation verification](https://developer.android.com/privacy-and-security/security-key-attestation)
+
+## Implementation sequence after approval
+
+Close each component with focused checks, independent review of the final
+pushed commit and a verified merge before the next component. Reuse the
+[adapter contract](ARCHITECTURE.md#common-internal-contract) for explicit
+authority, signed evidence and independent readback.
+
+| Component | Deliverable and exit check |
+| --- | --- |
+| **A. Admission and upload** | Create the test camera app and the two-collection lab endpoint. On a private lab link expose only the bounded HTTPS admission and upload service to the phone. The pre-enrollment route issues a fresh, single-use challenge and accepts bounded proof. An off-phone verifier checks the trusted attestation chain and revocation status, verified boot, hardware-backed key, exact app package and signer, fresh challenge and proof of key possession. Bind the attested key to the independently checked owner-approved profile enrollment and revision. Admit only when all required identity checks pass. An unverified app gets no credential or active enrollment and cannot upload. An admitted app gets a short-lived, revocable credential bound to its enrolled key and assigned collection. Enforce that association at the service for each upload. Independently verify the allowed test-card image digest, the other collection's positive control and zero writes from the forbidden camera request. |
+| **B. Exact-app suspension and recovery** | Add a narrow broker profile and an explicitly approved work-profile connector for suspend and restore. Bind each signed, expiring approval and dispatch to the exact handset enrollment and revision, work profile, package and signer, intended action and evidence. Check authority, expiry and clock continuity before dispatch and again at the writer. Durably claim each action once. The sibling app may serve as a separate read-only verifier if it can inspect the exact package and has a separate identity with no management authority. Otherwise qualify a separate read-only role. Verify Android's suspension state and the target's actual fresh launch result. Verify the sibling's normal workflow at baseline, during the restriction and after recovery. Use a fresh approval for restore. For an unclear or lost reply, hold the claim and reconcile it against fresh independent state. |
+| **C. ChakraView and reproduction** | Add a device-specific signed report projection to the existing account-scoped System overview and Incident investigation. The current Docker registration schema covers workloads, networks and storage. Add a minimal, version-validated Android enrollment and report mapping for the exact phone and app. Retain existing viewer contracts and exports. Show failed admission in the investigation record and add the phone to System overview only after verified enrollment. Show upload, suspension and recovery states only when the matching evidence exists. Finish with a private runbook, a redacted evidence export, recorded failures, and verified cleanup of the test app credentials and disposable artifacts. |
+
+The private key the camera app uses to prove its enrolled identity stays in
+Android Keystore. The app release-signing key is separate and stays off the
+phone. The owner-controlled workstation keeps the service secrets and approval
+keys on the server side under their existing independent boundaries. No
+secrets belong in receipts, screenshots or client bundles. The phone receives
+the narrowly scoped upload credential. The check endpoint has no route to live
+applications, shared management services or Vault administration. The broker
+and its independent verifier retain distinct signing identities. DRONA and the
+UI consume evidence without device-management authority.
+[Android Keystore](https://developer.android.com/privacy-and-security/keystore) · [Vault boundary](../vault.md)
+
+## Required proof on one phone
+
+| Live check | Evidence required to pass |
+| --- | --- |
+| Refuse admission | Submit a deliberately incomplete check from the owned handset. The backend records the refusal, independently shows zero issued credentials and zero active enrollments for the attempt, and denies protected upload. A stale or reused challenge and a wrong key, package, signer or profile also refuse. |
+| Admit and show one allowed operation | Verify the fresh native attestation, precise approved enrollment and assigned credential. The test-card upload reaches the assigned collection. A distinct readback matches the expected image digest. |
+| Deny the other collection | A separately authorized lab control uploads a distinct synthetic marker through the same endpoint for the other collection, and independent readback verifies that write. The same valid camera credential is refused on that endpoint. Independent readback confirms zero writes from the forbidden camera request. |
+| Refuse an unauthorized action | Wrong-target, wrong-action, expired or replayed dispatch and an action without valid approval leave Android state unchanged. Leave conflicting or unavailable verifier evidence pending. |
+| Suspend one app and preserve continuity | Approval and exactly one native write are recorded. The setter reports no failed package. The read-only verifier observes suspension and the camera app's own activity fails to resume on a fresh launch. The sibling app and its expected work-profile workflow still work. |
+| Restore the same app | A separate signed approval restores the target, the verifier sees unsuspension and the target activity resumes. A permitted upload succeeds and the forbidden collection still refuses access. A lost reply reconciles from the original claim using a fresh independent observation. |
+| Show evidence and clean up | Verify the redacted export after cleanup against separately retained trust and checkpoints. Retire the demo credential and confirm it no longer authorizes uploads. Remove only the test authorizations and artifacts created for the run with the owner's approval. Record the exact source, role keys, checked identities, pass and fail counts, and the prepared host and handset versions. |
+
+Android suspension qualifies a fresh launch restriction for the exact package.
+Report backend access rules and the physical app effect separately. The broader
+status reports retain the locked V1 acceptance gaps and failed performance
+measurements. Performance optimization stays deferred. [Consolidation evidence and gaps](CONSOLIDATION_REPORT.md)

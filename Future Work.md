@@ -2967,17 +2967,25 @@ found no usable Android test-device connection. Supported Wi-Fi pairing is an
 untested option for the diagnostic check. The handset's capabilities, DPC/EMM
 ownership, package eligibility, independent restriction and recovery remain
 unverified. Affected: consolidation Stage 5 and PR160. Prerequisites: an
-identified spare handset, an owner-authorized diagnostic connection, verified
+owner-identified handset, an owner-authorized diagnostic connection, verified
 managed-profile support and authority, exact package enrollment, and explicit
 permissions for the device-scoped operations.
-[Qualification record](docs/adapters/ANDROID_QUALIFICATION.md)
+[Qualification record](docs/adapters/ANDROID_QUALIFICATION.md) ·
+[Stage 5 plan for approval](docs/adapters/ANDROID_IMPLEMENTATION_PLAN.md)
 
-**WhatsApp adapter — DEFERRED to the next planning pass.** The proposed adapter
-awaits a scoped plan and owner approval before engineering. The plan must define
-the supported interface, test environment, protection claim and verification.
-Affected: future adapter work and its evidence requirements. Prerequisites:
-finish this consistency sweep, propose the scope, and obtain approval before
-implementation. [Owner decision](pending_answers.md#28-november-2026--documentation-first-and-next-planning-approval)
+**Whole-phone malware and spyware assessment — DEFERRED.** Stage 5 proposes
+verifying the identity of one approved test app and the device properties
+attested for its key. Report whole-phone malware posture as unassessed.
+Affected: optional Android device-posture coverage beyond Stage 5.
+Prerequisites: owner-approved collection boundaries, vetted posture sources and
+independently verified outcomes for the intended handset and threat coverage.
+[Stage 5 plan](docs/adapters/ANDROID_IMPLEMENTATION_PLAN.md)
+
+**WhatsApp adapter — DEFERRED outside consolidation.** The owner removed this
+proposal from the current scope. Affected: a potential future messaging
+integration. Prerequisites: a new owner decision defining the scenario and
+approving its data and authority boundaries.
+[Current owner decision](pending_answers.md#28-november-2026--one-phone-final-stage-scope)
 
 **Fleet monitoring and cross-system ontology — DEFERRED.** The owner prioritized
 the original one-phone consolidation scope. Fleet enrollment, continuous
@@ -2985,7 +2993,7 @@ cross-system telemetry and evidence-backed incident correlation would require a
 later approved scope and measured integrations. Affected: post-consolidation
 fleet work and ADP-04 relationship coverage. Prerequisites: a separately
 approved pilot, enrolled sources with verified authority and native evidence for
-supported relationships. [Owner decision](pending_answers.md#28-november-2026--documentation-first-and-next-planning-approval)
+supported relationships. [Current owner decision](pending_answers.md#28-november-2026--one-phone-final-stage-scope)
 
 **Twenty record-level policy — BLOCKED.** The stock owner path returns a native
 feature-disabled refusal even for an empty rule list on an unassigned role.
