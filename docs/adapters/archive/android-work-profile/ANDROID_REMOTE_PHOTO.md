@@ -1,5 +1,9 @@
 # Android lab remote photo authorization
 
+> **Historical work-profile approach.** Retained for reproduction and evidence.
+> The current Stage 5 demo is [inbound network protection](../../ANDROID_INBOUND_PROTECTION.md).
+> This document records the earlier app-based scope and does not direct the current phone setup.
+
 Stage 5 component B adds one remote still-photo request for the enrolled work
 profile app. The owner opens the app, grants Android camera permission, points
 the rear camera at the synthetic card and enables a two-minute session. The

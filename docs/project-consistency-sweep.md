@@ -1,6 +1,6 @@
 # Repository consistency sweep
 
-Current reconciliation is the [one-phone scope sweep](#one-phone-scope-reconciliation-on-28-november-2026).
+Current reconciliation is the [software and physical system protection sweep](#software-and-physical-system-protection).
 The earlier inventory and findings are retained below.
 
 ## Sweep on 10 November 2026
@@ -231,16 +231,16 @@ spot-checked for the new Android reference. Native fixtures, external services
 and physical handset tests were outside this validation. Full locked acceptance
 remains incomplete and performance optimization remains deferred.
 
-## One-phone scope reconciliation on 28 November 2026
+## Earlier work-profile scope reconciliation on 28 November 2026
 
 This follow-up starts from `76576d9`. It checks tracked documentation for
 references to Android enrollment, wireless access, device-management authority,
 malware posture, WhatsApp and fleet integrations. The active README,
 documentation index, plain-language overview, consolidation and qualification
-records, implementation ledger, deferrals and owner decisions now point to the
-same [Stage 5 plan for approval](adapters/ANDROID_IMPLEMENTATION_PLAN.md).
+records, implementation ledger, deferrals and owner decisions then pointed to the
+same [archived work-profile plan](adapters/archive/android-work-profile/ANDROID_IMPLEMENTATION_PLAN.md).
 
-| Finding | Current disposition |
+| Finding | Disposition recorded at that checkpoint |
 | --- | --- |
 | The previous next-step record still mentioned WhatsApp and assumed a spare device. | Stage 5 uses the owner's one Android handset as a camera stand-in. The prior WhatsApp proposal remains in the decision history with its superseding decision. |
 | Wireless access, enrollment and control could be read as one capability. | Wi-Fi or USB is a candidate setup path. App admission, scoped service access and work-profile app management each have separate checks and evidence. |
@@ -258,3 +258,32 @@ archive verified offline after cleanup.
 This is a documentation sweep and a plan for owner approval. The earlier
 native evidence and failed attempts are retained. No handset or deployment
 checks ran. The locked specification and performance deferral are unchanged.
+
+## Software and physical system protection
+
+28 November 2026, starting from merged commit `168fab0`. The owner confirmed
+that Chakravyuh should protect both software and connected physical systems.
+The first physical test uses an OPPO. The owner has two laptops, an iPhone and
+another Android available. A second laptop acting as a private gateway is a
+proposal. The actual route and permission for a live test are still open.
+
+| Where readers look | What the sweep reconciled |
+| --- | --- |
+| README, project overview and documentation index | Both kinds of system are product goals. Twenty and Paperless have scoped software results. A block on the OPPO has yet to be demonstrated. |
+| Adapter architecture, plans and consolidation report | The same core authorizes a scoped action, checks its effect and records the outcome. The physical pilot needs an actual incoming request, a verified block, continued approved access to the same service and separate recovery. |
+| Decision log, deferred work and limitations | Available hardware, proposed roles, physical setup failures and the open test are recorded separately. Six former work-profile guides are archived together. Their camera, remote-photo and package-management procedures are retired from the active pilot. |
+| Locked specification and original adapter brief | The original Linux/web/API acceptance gates still apply. The brief’s proposed CCTV pilot is a later device example. Stage 5 uses the OPPO first. |
+
+[Current physical test](adapters/ANDROID_INBOUND_PROTECTION.md) ·
+[Software results](adapters/CONSOLIDATION_REPORT.md) ·
+[Owner decision](../pending_answers.md#28-november-2026--software-and-physical-system-protection)
+
+The sweep inventoried 1,671 tracked files. It checked 320 Markdown files,
+1,211 local links and 588 JSON files. The link check found zero missing
+shared targets. Sixteen references point to private evidence on the owner’s
+machine. A separate check resolved 109 heading links and 40 source-line links.
+Structured-data parsing and source syntax checks passed. The project Python
+environment lacked the YAML parser, so the YAML check used the host’s existing
+parser with the two Compose tags. Thirteen focused tests passed and Chromium
+verified both signed captures and both ChakraView layouts. These checks
+exercised the documentation and existing software. The physical test remains open.

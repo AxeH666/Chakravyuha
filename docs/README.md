@@ -2,8 +2,10 @@
 
 Current navigation reconciled on 28 November 2026. Start with the [project overview](project-overview.md),
 [presentation instructions](../README.md#start-here), [consolidation report](adapters/CONSOLIDATION_REPORT.md)
-and [current consistency report](project-consistency-sweep.md#one-phone-scope-reconciliation-on-28-november-2026).
-Dated evidence and reviews retain their original revisions and verdicts.
+and [current consistency report](project-consistency-sweep.md#software-and-physical-system-protection).
+Chakravyuh aims to protect software and physical devices. The software results cover
+scoped lab tests in Twenty and Paperless. The first physical test, on the OPPO,
+is still open. Dated evidence and reviews retain their original revisions and verdicts.
 
 > Dated reports and plans preserve their original scope and conclusions. Later
 > component results may supersede a historical status without completing the
@@ -235,12 +237,11 @@ integration merged as PR52 (`dd5062d`). LP-07 ran and G16 remains **FAIL**.
 
 | Document | Responsibility and status |
 |---|---|
-| [Adapter requirements v0.2](../CHAKRAVYUH_ADAPTER_REQUIREMENTS_v0.2.md) | Owner-supplied post-MVP scope draft. The v0.1 predecessor named in the brief is absent from this checkout/history and has not been reconstructed. |
+| [Adapter requirements v0.2](../CHAKRAVYUH_ADAPTER_REQUIREMENTS_v0.2.md) | Original post-MVP scope draft and design baseline. The current phone pilot is described in the Stage 5 scope below. The v0.1 predecessor named in the brief is absent from this checkout/history. |
 | [Adapter architecture](adapters/ARCHITECTURE.md) | Owner-approved working contracts, reuse, core changes, permission boundaries and per-family applicability. |
 | [Adapter implementation plan](adapters/IMPLEMENTATION_PLAN.md) | Approved six-package Docker direction; scoped two-app native and performance results, review/merge links and explicit remaining qualification. |
 | [Consolidation report](adapters/CONSOLIDATION_REPORT.md) | ChakraView walkthrough, Twenty origin reconciliation, measured coverage, onboarding scope and outstanding stages. |
-| [One-phone Android implementation plan](adapters/ANDROID_IMPLEMENTATION_PLAN.md) | Stage 5 proposal for verified app admission, scoped synthetic upload, exact-app suspension and recovery. Awaits owner approval. |
-| [Android connected-device qualification](adapters/ANDROID_QUALIFICATION.md) | Candidate Wi-Fi or USB access, work-profile compatibility, exact-package authority, and independent suspension and recovery criteria. Physical qualification remains blocked. |
+| [Android inbound network protection](adapters/ANDROID_INBOUND_PROTECTION.md) | Current Stage 5 scope, private Wi-Fi, exact firewall authority, positive controls and independent evidence. The live test is unqualified. |
 | [Twenty system protection assessment](adapters/TWENTY_SYSTEM_PROTECTION_ASSESSMENT.md) | Approved post-D6 system inventory, threat model, seven-layer coverage matrix and sequential implementation plan. |
 | [UI/UX requirements](../CHAKRAVYUH_UI_UX_REQUIREMENTS.md) | Approved reference direction. Visual concept selection precedes implementation. |
 | [Demonstration requirements v1.0](../CHAKRAVYUH_Demonstration_Release_Requirements_v1.0.md) | Retained historical proposal preceding v1.1. |
@@ -248,6 +249,7 @@ integration merged as PR52 (`dd5062d`). LP-07 ran and G16 remains **FAIL**.
 | [Demonstration implementation plan v1.1](../CHAKRAVYUH_Demonstration_Release_Implementation_Plan_v1.1.md) | Historical package plan and startup prompt. Consult the ledger for merged work. |
 | [Issue register v1.4](../CHAKRAVYUH_Demonstration_Issue_Register_v1.4.md) | Original intake and chronological dispositions through the current reconciliation. |
 | [Post-Package-6 guide](../CHAKRAVYUH_Post_Package_6_Remediation_Guide.md) | Historical execution instructions with current navigation. |
+| [Archived Android work-profile plan](adapters/archive/android-work-profile/ANDROID_IMPLEMENTATION_PLAN.md) | Earlier app-based scope, component runbooks and retained qualification failures. |
 
 - [Twenty D1 deployment and baseline](adapters/TWENTY_D1.md) and
   [native measurement summary](evidence/adapter-d1-twenty-baseline.json) record

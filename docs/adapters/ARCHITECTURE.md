@@ -4,10 +4,19 @@
 
 The design baseline is repository commit `f2e03769bcc890628aaff5d8297b9b15aa662ce4` and the supplied v0.2 brief, SHA-256 `14a671698fb447a8dcb228270f60634b37f57ff1db01fc973cb48a93c3f3230d`. The brief proposes post-MVP capabilities. The locked PoC, seven layers, independent Vault, two containment outcomes and original acceptance denominators retain their own contract. [Adapter requirements](../../CHAKRAVYUH_ADAPTER_REQUIREMENTS_v0.2.md) · [Locked specification §§4, 9, 22–25](../../CHAKRAVYUH_Final_Product_Spec_v1.0.md) · [Decision register](../../CHAKRAVYUH_Spec_Lock_and_Decision_Log_v1.0.md) · [Docker implementation plan](IMPLEMENTATION_PLAN.md)
 
+The same Chakravyuh core serves software and connected physical systems. The
+owner sets the access rule. An adapter observes access or carries out an
+approved action where it can take effect. A separate check verifies the
+result before ChakraView shows a verified block. For software that point can
+be an application permission. For the physical pilot it is the network path
+to one service on the OPPO. Each additional device needs its own evidence.
+
 The [consolidation report](CONSOLIDATION_REPORT.md) tracks the later guarded
-Twenty and Paperless broker integrations and the open Android device gate.
-The [Android qualification record](ANDROID_QUALIFICATION.md) separates
-diagnostic connectivity over Wi-Fi or USB from work-profile management authority.
+Twenty and Paperless broker integrations. The current Stage 5 phone
+demonstration uses the network adapter boundary below. The phone is the
+destination for an inbound connection from a separate test source. Gateway
+enforcement and independent observation remain unqualified.
+[Stage 5 scope](ANDROID_INBOUND_PROTECTION.md)
 
 ## Owner decision on 25 November 2026
 
@@ -118,7 +127,7 @@ These retain **capability classifications at the design baseline**, not a curren
 |---|---|
 | Kubernetes · K8S-01–04 | Register one local cluster, namespace UID, controller owner chain and current workload UIDs. Separate namespace read/watch RBAC from a broker-only, narrowly scoped effect. Verify one approved restriction survives controller replacement with denied and allowed traffic on a qualified CNI. Capture replacement UID, denied permissions, recovery and overhead. [Object IDs](https://kubernetes.io/docs/concepts/overview/working-with-objects/names/) · [Controllers](https://kubernetes.io/docs/concepts/architecture/controller/) · [RBAC](https://kubernetes.io/docs/reference/access-authn-authz/rbac/) · [NetworkPolicy](https://kubernetes.io/docs/concepts/services-networking/network-policies/) |
 | AI-agent · AI-01–07 | Evaluate one framework such as LangGraph with one controlled tool server. Register distinct agent identities, delegated task/session, parent grant and actual tool. Intersect grants at delegation and enforce at tool execution. Keep instruction, attempt, refusal and verified effect distinct. Test a harmless out-of-scope request, stale task, bypass paths and a concurrent allowed agent. Broker-mediated agent restriction needs an issuer and readback. Report refusal, downstream state and attribution with no raw conversations. [LangGraph workflows](https://docs.langchain.com/oss/python/langgraph/workflows-agents) · [MCP authorization](https://modelcontextprotocol.io/specification/2025-11-25/basic/authorization) · [OWASP agent security](https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html) |
-| Network · NET-01–04 | One owned lab segment, enrolled devices and a bounded passive feed, e.g. selected Zeek connection fields. A separately permissioned controller owns one narrow ACL on a dedicated lab gateway. Check policy readback, fresh allowed/refused traffic, stale address mappings, cleanup and blind spots including encrypted traffic. No general host firewall grant. [Zeek connection records](https://docs.zeek.org/en/current/reference/logs/conn.html) · [nftables reference](https://netfilter.org/projects/nftables/manpage.html) |
+| Network · NET-01–04 | One isolated lab network with routed test and protected segments, enrolled devices and a bounded flow feed. A separately permissioned controller owns one narrow ACL on a dedicated lab gateway. Check policy readback, fresh allowed/refused traffic, stale address mappings, cleanup and blind spots including encrypted traffic. No general host firewall grant. The Stage 5 phone test covers one connection initiated by a separate test source. [Stage 5 scope](ANDROID_INBOUND_PROTECTION.md) · [Zeek connection records](https://docs.zeek.org/en/current/reference/logs/conn.html) · [nftables reference](https://netfilter.org/projects/nftables/manpage.html) |
 | CCTV · CCTV-01–05 | Register two owned cameras by verified device/firmware identity, recorder and management application. Correlate supported ONVIF/audit events with synthetic-account access checks and recorder health. Choose a capability from the actual conformance listing. The network adapter owns any approved network restriction, the software adapter owns workload telemetry. Independently check allowed recording on the other camera. Signal loss, a tamper event and access refusal are separate observations. Physical actuation and safety-critical equipment are outside this interface. [ONVIF profiles](https://www.onvif.org/profiles/) · [Conformant products](https://www.onvif.org/conformant-products/) · [NIST SP 800-82 Rev. 3](https://csrc.nist.gov/pubs/sp/800/82/r3/final) |
 
 Owner review centers on the host helper trust boundary, the external broker profile and exactly which target may be interrupted. The trade-off is deliberate: one local privileged helper and a point-in-time workload effect make two-app qualification achievable. Broader identity, deception and network protection each require a separately verified integration.

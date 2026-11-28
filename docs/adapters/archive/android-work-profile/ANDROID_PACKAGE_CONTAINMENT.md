@@ -1,5 +1,9 @@
 # Work-profile camera containment and recovery
 
+> **Historical work-profile approach.** Retained for reproduction and evidence.
+> The current Stage 5 demo is [inbound network protection](../../ANDROID_INBOUND_PROTECTION.md).
+> This document records the earlier app-based scope and does not direct the current phone setup.
+
 Stage 5 component C adapts the existing response broker to one exact
 work-profile camera package. The signed operation names are
 `suspend_test_package` and `restore_test_package`. The broker requires
@@ -96,7 +100,7 @@ The signing helper takes the finite JSON value on standard input and
 outputs the signed envelope. Available role/event pairs are owner/grant,
 operator/approval, and verifier/preflight or verifier/readback.
 Exact fields and domains live in
-[the broker policy](../../chakravyuh/adapters/android_package.py).
+[the broker policy](../../../../chakravyuh/adapters/android_package.py).
 
 The broker issues at most one ticket per action in this fixture. Once a
 ticket is allocated, timeout or uncertain delivery holds the original claim.
