@@ -124,6 +124,9 @@ class CameraAdmission:
             db.execute('INSERT OR IGNORE INTO binding VALUES (1, ?)', (identity,))
             if db.execute('SELECT identity FROM binding WHERE slot=1').fetchone()[0] != identity:
                 raise BrokerDenied('stored Android authority differs')
+            db.execute('CREATE TABLE IF NOT EXISTS lifecycle (slot INTEGER PRIMARY KEY CHECK(slot=1), '
+                       'retired INTEGER NOT NULL CHECK(retired IN (0,1)))')
+            db.execute('INSERT OR IGNORE INTO lifecycle VALUES (1,0)')
             db.execute('CREATE TABLE IF NOT EXISTS nonces (nonce TEXT PRIMARY KEY, epoch TEXT NOT NULL, '
                        'expires INTEGER NOT NULL, token_hash TEXT)')
             db.execute('CREATE TABLE IF NOT EXISTS enrollment (slot INTEGER PRIMARY KEY CHECK(slot=1), '
@@ -147,6 +150,11 @@ class CameraAdmission:
         finally:
             db.close()
 
+    @staticmethod
+    def _check_live(db):
+        if db.execute('SELECT retired FROM lifecycle WHERE slot=1').fetchone() != (0,):
+            raise BrokerDenied('Android fixture permanently retired')
+
     def _new_nonce(self, db, token_hash, epoch, expiry):
         db.execute('DELETE FROM nonces WHERE expires <= ? OR epoch != ?', (self.now_ns(), epoch))
         if db.execute('SELECT COUNT(*) FROM nonces').fetchone()[0] >= 16:
@@ -158,6 +166,7 @@ class CameraAdmission:
     def challenge(self):
         epoch = self.clock.challenge()
         with self._write() as db:
+            self._check_live(db)
             if db.execute('SELECT 1 FROM enrollment').fetchone():
                 raise BrokerDenied('Android lab profile has already been admitted')
             return self._new_nonce(db, None, epoch, self.now_ns() + 120 * SECONDS)
@@ -177,6 +186,7 @@ class CameraAdmission:
                 or not identifier(grant['key_sha256'], 64) or type(grant['expires_ns']) is not int):
             raise BrokerDenied('Android profile approval differs')
         with self._write() as db:
+            self._check_live(db)
             epoch, expiry = self._nonce(db, nonce, None)
             if grant['expires_ns'] > expiry:
                 raise BrokerDenied('Android profile approval exceeds its challenge')
@@ -190,12 +200,14 @@ class CameraAdmission:
         token = secrets.token_hex(32)
         expiry = self.now_ns() + 600 * SECONDS
         with self._write() as db:
+            self._check_live(db)
             self.clock.check(epoch, grant['expires_ns'])
             if db.execute('SELECT 1 FROM enrollment').fetchone():
                 raise BrokerDenied('Android lab profile has already been admitted')
             db.execute('INSERT INTO enrollment VALUES (1, ?, ?, ?, ?)',
                        (self._token_hash(token), encoded_key, epoch, expiry))
-        return {'token': token, 'collection': self.binding['collection'], 'expires_ns': expiry}
+        return {'token': token, 'collection': self.binding['collection'], 'expires_ns': expiry,
+                'control_collection': self.control[2] if self.control is not None else None}
 
     @staticmethod
     def _token_hash(token):
@@ -210,10 +222,12 @@ class CameraAdmission:
         epoch = self.clock.challenge()
         expires = self.now_ns() + 600 * SECONDS
         with self._write() as db:
-            db.execute('INSERT INTO test_control VALUES (1,?,?) ON CONFLICT(slot) '
-                       'DO UPDATE SET epoch=excluded.epoch, expires=excluded.expires', (epoch, expires))
+            self._check_live(db)
+            # A restart invalidates the original epoch and never extends this grant.
+            db.execute('INSERT OR IGNORE INTO test_control VALUES (1,?,?)', (epoch, expires))
 
     def _upload_authority(self, db, token_hash):
+        self._check_live(db)
         if self.control is not None and secrets.compare_digest(token_hash, self.control[1]):
             row = db.execute('SELECT epoch, expires FROM test_control WHERE slot=1').fetchone()
             key, _, collection = self.control
@@ -257,6 +271,6 @@ class CameraAdmission:
 
     def retire(self):
         with self._write() as db:
+            db.execute('UPDATE lifecycle SET retired=1 WHERE slot=1')
             db.execute('DELETE FROM enrollment')
             db.execute('DELETE FROM nonces')
-            db.execute('DELETE FROM test_control')

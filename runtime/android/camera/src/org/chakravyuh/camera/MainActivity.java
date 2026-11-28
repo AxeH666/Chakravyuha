@@ -59,8 +59,15 @@ public final class MainActivity extends Activity {
         }));
         button(content, "Upload synthetic marker", view -> submit(() ->
             "Upload SHA-256\n" + requireClient().upload(syntheticImage())));
+        button(content, "Try the other lab collection", view -> submit(() ->
+            "Upload refused. Check the lab readback for request\n"
+                    + requireClient().verifyOtherCollectionDenied(syntheticImage())));
         button(content, "Clear this app's lab key", view -> submit(() -> {
-            requireClient().clear();
+            if (client == null) {
+                LabClient.clearLabKeys();
+            } else {
+                client.clear();
+            }
             client = null;
             return "Lab key cleared";
         }));

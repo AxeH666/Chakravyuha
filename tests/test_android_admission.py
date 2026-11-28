@@ -25,7 +25,7 @@ from chakravyuh.adapters.workload import sign
 from chakravyuh.evidence import canonical
 from chakravyuh.response_broker import BrokerDenied
 from tools.android_camera_lab import LabServer
-from tools.android_camera_setup import initialize
+from tools.android_camera_setup import initialize, readback, retire, write_control_marker
 
 
 class SyntheticClock:
@@ -65,16 +65,16 @@ class AdmissionTests(unittest.TestCase):
         self.collection = '4' * 32
         self.control_collection = 'a' * 32
         self.control_token = 'b' * 64
+        self.control = {'collection': self.control_collection,
+                        'token_sha256': sha256(self.control_token.encode('ascii')).hexdigest(),
+                        'public_key': key_bytes(self.control_key.public_key()).hex()}
         self.path = Path(self.tmp.name) / 'admission.db'
         self.admission = CameraAdmission(
             self.path, {'system_id': '1' * 32, 'profile_id': '2' * 32,
                         'signer_sha256': '3' * 64, 'collection': self.collection,
                         'revision': 1, 'package': 'org.chakravyuh.camera', 'minimum_app_version': 1},
             self.owner.public_key(), SyntheticAttestation(self.key.public_key()),
-            control={'collection': self.control_collection,
-                     'token_sha256': sha256(self.control_token.encode('ascii')).hexdigest(),
-                     'public_key': key_bytes(self.control_key.public_key()).hex()},
-            clock=self.clock, now_ns=self.clock.now,
+            control=self.control, clock=self.clock, now_ns=self.clock.now,
         )
 
     def _approval(self, challenge, **changes):
@@ -155,8 +155,30 @@ class AdmissionTests(unittest.TestCase):
         with self.assertRaisesRegex(BrokerDenied, 'expired'):
             self.admission.upload_challenge(token)
         self.admission.retire()
-        with self.assertRaisesRegex(BrokerDenied, 'authority unavailable'):
+        with self.assertRaisesRegex(BrokerDenied, 'permanently retired'):
             self.admission.upload_challenge(token)
+        self.assertEqual(self._read_counts(), (0, 0))
+
+    def test_retirement_fences_in_flight_attestation_and_survives_restart(self):
+        challenge = self.admission.challenge()
+
+        def retired_while_waiting(*_args):
+            registry = CameraAdmission(self.path, self.admission.binding, self.owner.public_key(), None,
+                                       control=self.control)
+            registry.retire()
+            registry.clock.close()
+            return self.key.public_key()
+
+        self.admission.activate_control()
+        with patch.object(self.admission.attestation, 'verify', side_effect=retired_while_waiting):
+            with self.assertRaisesRegex(BrokerDenied, 'permanently retired'):
+                self._admit(challenge)
+        restarted = CameraAdmission(self.path, self.admission.binding, self.owner.public_key(), None,
+                                    control=self.control, clock=SyntheticClock())
+        with self.assertRaisesRegex(BrokerDenied, 'permanently retired'):
+            restarted.activate_control()
+        with self.assertRaisesRegex(BrokerDenied, 'permanently retired'):
+            restarted.challenge()
         self.assertEqual(self._read_counts(), (0, 0))
 
     def test_approval_rechecked_after_attestation(self):
@@ -180,10 +202,13 @@ class AdmissionTests(unittest.TestCase):
                 minimum_app_version=1,
             ))
         binding = json.loads((directory / 'binding.json').read_text())
+        control_scope = json.loads((directory / 'control.json').read_text())
         owner = ed25519.Ed25519PrivateKey.from_private_bytes((directory / 'owner/approval.key').read_bytes())
         db_path = directory / 'admission.db'
-        admission = CameraAdmission(db_path, binding, owner.public_key(), SyntheticAttestation(self.key.public_key()))
+        admission = CameraAdmission(db_path, binding, owner.public_key(), SyntheticAttestation(self.key.public_key()),
+                                    control=control_scope)
         self.addCleanup(admission.clock.close)
+        admission.activate_control()
         tls = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
         tls.load_cert_chain(directory / 'tls.pem', directory / 'tls.key')
         client_tls = ssl.create_default_context(cafile=str(directory / 'tls.pem'))
@@ -230,6 +255,31 @@ class AdmissionTests(unittest.TestCase):
         with sqlite3.connect(db_path.as_uri() + '?mode=ro', uri=True) as db:
             self.assertEqual(db.execute('SELECT collection, digest FROM images').fetchall(),
                              [(binding['collection'], scope['image_sha256'])])
+
+        marker_path = directory / 'control' / 'marker.jpg'
+        marker_path.touch(mode=0o600)
+        marker_path.write_bytes(b'\xff\xd8standalone control marker\xff\xd9')
+        control_args = SimpleNamespace(fixture=directory, address='127.0.0.1', port=server.server_port,
+                                       synthetic_marker=marker_path)
+        with redirect_stdout(StringIO()) as output:
+            write_control_marker(control_args)
+        receipt = json.loads(output.getvalue())
+        status, upload = call('upload-challenge', {'token': token})
+        self.assertEqual(status, 200)
+        scope.update(nonce=upload['nonce'], collection=control_scope['collection'])
+        request.update(nonce=scope['nonce'], collection=scope['collection'],
+                       signature=self._pop(UPLOAD, scope).hex())
+        self.assertEqual(call('upload', request)[0], 403)
+        with redirect_stdout(StringIO()) as output:
+            readback(SimpleNamespace(fixture=directory, request=receipt['image_id']))
+        self.assertEqual(json.loads(output.getvalue())['images'][0]['image_sha256'], receipt['image_sha256'])
+        with redirect_stdout(StringIO()) as output:
+            readback(SimpleNamespace(fixture=directory, request=scope['nonce']))
+        self.assertEqual(json.loads(output.getvalue()), {'count': 0, 'images': []})
+        with redirect_stdout(StringIO()):
+            retire(SimpleNamespace(fixture=directory))
+        self.assertEqual(call('upload-challenge', {'token': token})[0], 403)
+        self.assertEqual(call('challenge', {})[0], 403)
 
 
 if __name__ == '__main__':

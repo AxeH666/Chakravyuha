@@ -79,6 +79,34 @@ restricts writes to the credential's exact collection. A separate
 owner-configured test identity uses the same upload endpoint for the other
 collection.
 
+Run the phone app's normal marker upload first. For the other collection,
+have the control operator upload a distinct, synthetic JPEG using the
+fixture's separate identity. The phone's **Try the other lab collection**
+button sends a correctly signed upload with the enrolled phone key. It
+displays the refused request ID. Read back the control receipt and the camera
+request through the read-only database connection without returning image
+contents. Confirm that the control marker is present and the denied request
+is absent.
+
+```sh
+PYTHONPATH=. .venv/bin/python tools/android_camera_setup.py control \
+  --fixture .local/android-build/fixture --address "$LAB_ADDRESS" \
+  --synthetic-marker "$LAB_CONTROL_JPEG"
+PYTHONPATH=. .venv/bin/python tools/android_camera_setup.py readback \
+  --fixture .local/android-build/fixture --request "$LAB_REQUEST_ID"
+```
+
+Retire the fixture before tearing down the service. Retirement permanently
+fences pending attestation and both upload roles across restart. The retired
+database remains available for read-only evidence. If the app or service
+restarts during an active run, retire the old fixture, clear the app's lab
+keys with its cleanup button, and create a fresh fixture with new grants.
+
+```sh
+PYTHONPATH=. .venv/bin/python tools/android_camera_setup.py retire \
+  --fixture .local/android-build/fixture
+```
+
 ## Off-device verification
 
 ```sh

@@ -3,10 +3,13 @@
 import argparse
 from datetime import UTC, datetime, timedelta
 from hashlib import sha256
+import http.client
 from ipaddress import IPv4Address
 import os
 from pathlib import Path
 import secrets
+import sqlite3
+import ssl
 import time
 
 from cryptography import x509
@@ -14,7 +17,9 @@ from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ec, ed25519
 from cryptography.x509.oid import NameOID
 
-from chakravyuh.adapters.android_admission import APPROVAL, check_binding, key_bytes, SECONDS
+from chakravyuh.adapters.android_admission import (
+    APPROVAL, CameraAdmission, check_binding, key_bytes, MAX_IMAGE, SECONDS, UPLOAD,
+)
 from chakravyuh.adapters.workload import sign
 from chakravyuh.decision_log import _decode, _private
 from chakravyuh.evidence import canonical, digest
@@ -93,6 +98,77 @@ def approve(args):
     print('Exact work-profile enrollment approval saved.')
 
 
+def retire(args):
+    fixture = _private(args.fixture, directory=True)
+    binding = _decode(_private(fixture / 'binding.json').read_bytes())
+    control = _decode(_private(fixture / 'control.json').read_bytes())
+    owner = ed25519.Ed25519PublicKey.from_public_bytes(bytes.fromhex(
+        _private(fixture / 'owner.pub').read_text(encoding='ascii').strip(),
+    ))
+    admission = CameraAdmission(_private(fixture / 'admission.db'), binding, owner, None, control=control)
+    try:
+        admission.retire()
+    finally:
+        admission.clock.close()
+    print('Fixture permanently retired. Pending admissions and upload grants are disabled.')
+
+
+def write_control_marker(args):
+    fixture = _private(args.fixture, directory=True)
+    control_dir = _private(fixture / 'control', directory=True)
+    scope = _decode(_private(fixture / 'control.json').read_bytes())
+    token = _private(control_dir / 'token').read_text(encoding='ascii').strip()
+    key = serialization.load_pem_private_key(_private(control_dir / 'upload.key').read_bytes(), password=None)
+    with _private(args.synthetic_marker).open('rb') as file:
+        marker = file.read(MAX_IMAGE + 1)
+    if not 4 <= len(marker) <= MAX_IMAGE or not marker.startswith(b'\xff\xd8') or not marker.endswith(b'\xff\xd9'):
+        raise ValueError('bounded synthetic JPEG marker required')
+    tls = ssl.create_default_context(cafile=str(_private(fixture / 'tls.pem')))
+
+    def post(route, body):
+        connection = http.client.HTTPSConnection(str(args.address), args.port, timeout=5, context=tls)
+        try:
+            connection.request('POST', '/android/v1/' + route, canonical(body), {'Content-Type': 'application/json'})
+            response = connection.getresponse()
+            raw = response.read(4097)
+            if response.status != 200 or len(raw) > 4096:
+                raise ValueError('positive control request refused')
+            return _decode(raw)
+        finally:
+            connection.close()
+
+    challenge = post('upload-challenge', {'token': token})
+    scoped_request = {'nonce': challenge['nonce'], 'binding_sha256': challenge['binding_sha256'],
+                      'collection': scope['collection'], 'image_sha256': sha256(marker).hexdigest()}
+    signature = key.sign(UPLOAD + canonical(scoped_request), ec.ECDSA(hashes.SHA256()))
+    receipt = post('upload', {'token': token, 'nonce': scoped_request['nonce'],
+                             'collection': scope['collection'], 'image': marker.hex(),
+                             'signature': signature.hex()})
+    if receipt != {'image_id': scoped_request['nonce'], 'image_sha256': scoped_request['image_sha256']}:
+        raise ValueError('positive control receipt differs')
+    print(canonical(receipt).decode('ascii'))
+
+
+def readback(args):
+    fixture = _private(args.fixture, directory=True)
+    if args.request is not None and not identifier(args.request, 64):
+        raise ValueError('invalid test request ID')
+    address = _private(fixture / 'admission.db').absolute().as_uri() + '?mode=ro'
+    connection = sqlite3.connect(address, uri=True)
+    try:
+        db_read = connection.execute('SELECT id,collection,digest,body FROM images ORDER BY id')
+        images = []
+        for image_id, collection, stored, body in db_read:
+            observed = sha256(body).hexdigest()
+            if stored != observed:
+                raise ValueError('stored image digest differs')
+            if args.request is None or image_id == args.request:
+                images.append({'image_id': image_id, 'collection': collection, 'image_sha256': observed})
+        print(canonical({'count': len(images), 'images': images}).decode('ascii'))
+    finally:
+        connection.close()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest='action', required=True)
@@ -110,6 +186,19 @@ def main():
     approval.add_argument('--key-sha256', required=True)
     approval.add_argument('--expires-ns', required=True, type=int)
     approval.set_defaults(run=approve)
+    retire_parser = sub.add_parser('retire')
+    retire_parser.add_argument('--fixture', required=True, type=Path)
+    retire_parser.set_defaults(run=retire)
+    control = sub.add_parser('control')
+    control.add_argument('--fixture', required=True, type=Path)
+    control.add_argument('--address', required=True, type=IPv4Address)
+    control.add_argument('--port', default=9443, type=int)
+    control.add_argument('--synthetic-marker', required=True, type=Path)
+    control.set_defaults(run=write_control_marker)
+    verify = sub.add_parser('readback')
+    verify.add_argument('--fixture', required=True, type=Path)
+    verify.add_argument('--request')
+    verify.set_defaults(run=readback)
     args = parser.parse_args()
     args.run(args)
 
