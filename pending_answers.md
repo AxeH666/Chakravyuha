@@ -1086,3 +1086,20 @@ qualification and the proposed WhatsApp adapter. Implementation of that plan
 requires a separate owner approval. Android pairing, work-profile enrollment,
 exact-app containment, recovery and retirement each remain scoped to the
 identified handset and approved operations. [Android qualification record](docs/adapters/ANDROID_QUALIFICATION.md) · [Deferred work](Future%20Work.md)
+
+The one-phone scope decision below supersedes the WhatsApp planning proposal.
+
+### 28 November 2026 — One-phone final-stage scope
+
+The owner removed WhatsApp and requested a narrow, privacy-preserving demo on
+their one Android phone as a stand-in for a connected camera. The planned work
+profile uses a test camera app, a sibling control and a printed synthetic test
+card. Backend admission checks and scoped upload, exact-app suspension and
+verified recovery form the live sequence. Whole-phone malware and spyware
+scanning is deferred and malware posture remains unassessed. Fleet monitoring
+and cross-system ontology remain deferred.
+
+The owner requested a consistency sweep and a final-stage implementation plan
+for review. The plan awaits approval. The owner still needs to identify the
+handset and its current profile status and explicitly grant the appropriate
+device-specific permissions. [Plan for approval](docs/adapters/ANDROID_IMPLEMENTATION_PLAN.md)

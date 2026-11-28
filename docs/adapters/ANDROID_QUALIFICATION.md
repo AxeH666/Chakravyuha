@@ -2,6 +2,11 @@
 
 **Physical qualification: BLOCKED on access to an identified, owner-authorized test handset.** Wi-Fi and USB are candidate connections for the handset compatibility check. Handset support, existing management, package scope, attestation, restriction and recovery remain untested.
 
+The [Stage 5 implementation plan](ANDROID_IMPLEMENTATION_PLAN.md) is ready for
+owner review. Its scope is the owner's one phone, a work-profile camera app,
+a sibling control and synthetic test data. Whole-phone malware posture remains
+unassessed for this demonstration.
+
 ## Qualification access over Wi-Fi or USB
 
 On a compatible Android phone running Android 11 or later, Wireless Debugging
@@ -14,8 +19,8 @@ Record the selected method and its observed result on the actual phone.
 The diagnostic connection lets us inspect the phone and check compatibility.
 Work-profile enrollment establishes management authority separately. An approved
 profile owner or delegate carries out the exact-app action after a separately
-signed broker grant and operator approval. The wireless workflow will be planned
-and reviewed before device changes begin.
+signed broker grant and operator approval. The implementation plan and
+device-specific permissions are required before device changes begin.
 
 ### Retained USB discovery and host preparation
 
@@ -31,7 +36,7 @@ host preparation. Wireless pairing awaits qualification on the selected device.
 
 | Check | Evidence required on the selected device |
 | --- | --- |
-| Physical handset access | Owner identifies the spare handset and approves access over supported Wi-Fi pairing or a USB data connection. Record the model, Android release and confirmed connection method. Keep serials and pairing codes out of the shared report. |
+| Physical handset access | Owner identifies their test handset and approves access over supported Wi-Fi pairing or a USB data connection. Record the model, Android release and confirmed connection method. Keep serials and pairing codes out of the shared report. |
 | Work profile | Record Android API level and security patch. Verify `FEATURE_MANAGED_USERS` and that managed-profile provisioning is supported and allowed, or verify the identity and authority of an existing approved profile owner. Preserve all existing accounts and management. |
 | Device-side authority | Profile owners can suspend packages from API 24. The `DELEGATION_PACKAGE_ACCESS` scope for a writer in the same profile is available from API 26. Verify the exact management app and signer, profile enrollment and tested app package and signer. The package must be installed and eligible for suspension. Require the setter's unsuccessful-package list to be empty. |
 | Independent verifier | The separate same-profile reader can use `PackageManager.isPackageSuspended(String)` from API 29. It needs visibility of the exact installed package on versions that filter package queries. Make a fresh foreground launch attempt and check whether the target activity itself resumes. Older API levels require a separately qualified independent readback path. An unavailable package, questionable profile or ambiguous state leaves the result unknown. |
@@ -40,9 +45,9 @@ host preparation. Wireless pairing awaits qualification on the selected device.
 An Android profile owner or delegate can manage multiple eligible packages in
 its profile. The proposed connector must enforce the **one signed test package**
 allowlist and reject other packages, profile identities and actions. Use a new
-disposable work profile on an owned spare device where supported. An existing
-enterprise-managed profile requires authorization from its management owner
-before it can supply any authority. The supported platform and applicable
+disposable work profile on the owner's handset where supported and approved.
+An existing enterprise-managed profile requires authorization from its
+management owner before it can supply any authority. The supported platform and applicable
 management paths are described by Android. [Work-profile provisioning](https://developer.android.com/work/dpc/build-dpc#create_a_work_profile) · [Package suspension authority](https://developer.android.com/reference/android/app/admin/DevicePolicyManager#setPackagesSuspended(android.content.ComponentName,%20java.lang.String[],%20boolean)) · [Delegated package access](https://developer.android.com/reference/android/app/admin/DevicePolicyManager#DELEGATION_PACKAGE_ACCESS) · [Independent package state API](https://developer.android.com/reference/android/content/pm/PackageManager#isPackageSuspended(java.lang.String)) · [Off-device key attestation](https://developer.android.com/privacy-and-security/security-key-attestation)
 
 The local Android Enterprise Device Policy Controller path is the candidate
@@ -57,9 +62,9 @@ uses. [Google's permissible usage](https://developers.google.com/android/managem
 ## Ordered demonstration after qualification
 
 1. Obtain explicit owner permission for the identified device and exact test package, including disposable work-profile enrollment, exact-package suspension, separately approved recovery and cleanup of the created test enrollment. Record the approved authority and scope before device changes.
-2. Establish the baseline. The enrolled test camera app submits a synthetic image to its assigned local collection. Its request to the forbidden synthetic collection is denied, and independent backend readback confirms zero added documents. Pin the sibling app and workflow as positive controls.
+2. Establish the baseline. An incomplete identity check is refused before access is issued. After verified admission, the test camera app submits a photo of a printed test card to its assigned local collection. Its request to the forbidden synthetic collection is denied, and independent backend readback confirms zero added documents. Pin the sibling app and workflow as positive controls.
 3. Require a fresh signed broker grant and separate operator approval for the work-profile package. Bind the action to device enrollment, profile, package and signer. Reject wrong targets, replay and stale or expired evidence. A lost or uncertain response remains pending until independent device-side readback reconciles it.
-4. Verify the Android OS reports suspension and a fresh launch attempt fails to resume the test app's own activity. Android can present a system suspension dialog in that attempt. Verify that the sibling in the same profile and the allowed backend workflow remain available. Record server-side enforcement and device-side outcomes independently in ChakraView.
+4. Verify the Android OS reports suspension and a fresh launch attempt fails to resume the test app's own activity. Android can present a system suspension dialog in that attempt. Verify that the sibling app in the same profile can still complete its own expected workflow. Record server-side enforcement and device-side outcomes independently in ChakraView.
 5. Use a separate signed recovery action scoped to the same package. Check unsuspension, successful resumption of the test app's own foreground activity and an authorized upload, with continued forbidden-collection denial. Retire only the test artifacts and recheck the authorized boundary.
 
 The next required input is an identified owner-controlled Android test handset,

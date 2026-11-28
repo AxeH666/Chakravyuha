@@ -1,6 +1,6 @@
 # Repository consistency sweep
 
-Current reconciliation is [28 November 2026](#reconciliation-on-28-november-2026).
+Current reconciliation is the [one-phone scope sweep](#one-phone-scope-reconciliation-on-28-november-2026).
 The earlier inventory and findings are retained below.
 
 ## Sweep on 10 November 2026
@@ -208,7 +208,7 @@ the tracked tree, merge history and retained evidence.
 | Current navigation stopped at the earlier Docker reuse checkpoint | Linked the four merged consolidation stages and the open Android gate. Retained the boundary of the 304.472-second prepared-host measurement. |
 | Failed Twenty clock checkpoints used present-tense blockers | Recorded PR152 as merged after the repaired-clock qualification and linked the verified backup, loaded checks and scoped native response. Earlier failures and their measurements remain in their original sequence. |
 | PR38 and LP-07 navigation said review or qualification was pending | Linked PR38 final review and closure and LP-07's measured result. G16 remains **FAIL**. |
-| Follow-on scope was implicit | Recorded the owner's order of work. Documentation comes first, the wireless Android and WhatsApp adapter plan comes next, and implementation requires approval. Fleet monitoring and cross-system ontology remain deferred. |
+| Follow-on scope was implicit | At this checkpoint the owner requested documentation first, followed by a plan that mentioned wireless Android and a possible WhatsApp adapter. The later [one-phone scope decision](../pending_answers.md#28-november-2026--one-phone-final-stage-scope) supersedes that proposal. |
 
 The checks inventoried all 1,636 tracked files, including 314 Markdown files.
 All 588 JSON, 19 JSONL, 74 compressed JSON and four compressed JSONL files
@@ -230,3 +230,31 @@ static checks cover local links and known Compose tags. External URLs were
 spot-checked for the new Android reference. Native fixtures, external services
 and physical handset tests were outside this validation. Full locked acceptance
 remains incomplete and performance optimization remains deferred.
+
+## One-phone scope reconciliation on 28 November 2026
+
+This follow-up starts from `76576d9`. It checks tracked documentation for
+references to Android enrollment, wireless access, device-management authority,
+malware posture, WhatsApp and fleet integrations. The active README,
+documentation index, plain-language overview, consolidation and qualification
+records, implementation ledger, deferrals and owner decisions now point to the
+same [Stage 5 plan for approval](adapters/ANDROID_IMPLEMENTATION_PLAN.md).
+
+| Finding | Current disposition |
+| --- | --- |
+| The previous next-step record still mentioned WhatsApp and assumed a spare device. | Stage 5 uses the owner's one Android handset as a camera stand-in. The prior WhatsApp proposal remains in the decision history with its superseding decision. |
+| Wireless access, enrollment and control could be read as one capability. | Wi-Fi or USB is a candidate setup path. App admission, scoped service access and work-profile app management each have separate checks and evidence. |
+| An admission decision could be mistaken for a phone-wide security scan. | Verify one app and its attested device properties before granting narrow access. Whole-phone malware status remains unassessed. The test uses a synthetic photo, and personal content stays outside the collection scope. |
+| The final-stage outcome lacked one shared acceptance record. | Require independently verified admission refusal, an allowed and a denied upload, exact-app suspension, sibling continuity, recovery and cleanup. Preserve the blocked physical status until the prerequisites pass. |
+
+The sweep inventoried 1,637 tracked files and checked all 315 Markdown files.
+All tracked JSON parsed. There were zero missing targets among 1,172 checked
+local inline Markdown links and zero unresolved references across 101 heading
+anchors and 40 source-line anchors. The 16 historical owner-local evidence
+targets are unchanged. Forty-five focused tests passed. Both signed ChakraView
+captures and both layouts verified in Chromium. The retained Paperless broker
+archive verified offline after cleanup.
+
+This is a documentation sweep and a plan for owner approval. The earlier
+native evidence and failed attempts are retained. No handset or deployment
+checks ran. The locked specification and performance deferral are unchanged.

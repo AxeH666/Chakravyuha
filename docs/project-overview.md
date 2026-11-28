@@ -245,9 +245,11 @@ independently verified key revocation in 304.472 seconds on the prepared Docker
 host. Paperless independently verified one broker-authorized document grant
 restriction and recovery while sibling access continued.
 
-One physical Android handset remains to be qualified. Supported Wi-Fi pairing
-or USB can provide diagnostic access. Device management authority and explicit
-owner permissions gate the planned exact-app demonstration. Fleet monitoring
-and cross-system ontology are deferred. Performance optimization also remains
+The final stage proposes one owned Android phone as a camera stand-in. A
+work-profile test app would prove its identity before sending a photo of a test
+card. The console would show verified restrictions on where it can upload and
+whether it can open, followed by verified recovery. The phone's compatibility
+and management authority remain unverified. Whole-phone malware assessment,
+fleet monitoring, cross-system ontology and performance optimization remain
 deferred. [Demonstration instructions and coverage](adapters/CONSOLIDATION_REPORT.md) ·
-[Android qualification](adapters/ANDROID_QUALIFICATION.md)
+[Stage 5 plan for approval](adapters/ANDROID_IMPLEMENTATION_PLAN.md)
