@@ -63,10 +63,12 @@ PYTHONPATH=. .venv/bin/python tools/android_camera_view.py \
    approval and after verified native restoration or owner cleanup.
 
 The independent observer provides a private JSON document with the exact
-`request` ID, `camera` value of `activated` or `idle`, `observed_ns`
+`request` ID, `camera` value of `activated` or `idle`, `started_ns`, `observed_ns`
 and `evidence_sha256` of a private native observation artifact. Use the
-approved camera-use indicator, an observed positive control, and the exact
-request window. The output exposes only hashes and scoped events. The
+approved camera-use indicator and an observed positive control. The window
+must begin before the original request and end after its original terminal
+record. Reading or retrying a historical request preserves its time and
+cannot refresh its proof. The output exposes only hashes and scoped events. The
 observer's signing operation reads command and image state from the camera
 database in read-only mode. It does not hold the backend signing key.
 

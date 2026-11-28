@@ -76,11 +76,13 @@ def trust(directory):
     return envelope, owner, registration(envelope, owner)
 
 
-def load_log(directory, role, binding_id=None):
+def load_log(directory, role, binding_id=None, authority_id=None):
     directory = _private(directory.absolute(), directory=True)
     _, _, value = trust(directory)
     if binding_id is not None and value['binding_sha256'] != binding_id:
         raise ValueError('Android evidence registration differs from camera fixture')
+    if binding_id is not None and _private(directory / 'camera-authority').read_text() != authority_id:
+        raise ValueError('Android evidence authority differs from camera fixture')
     return AndroidLog(directory, role, key_at(directory, role), value)
 
 
@@ -93,22 +95,33 @@ def request_state(directory, request):
         if db.execute('SELECT identity FROM binding WHERE slot=1').fetchone() != (pinned,):
             raise ValueError('Android source database authority differs')
         row = db.execute(
-            'SELECT r.state,r.operator,i.digest,i.body FROM photo_request r LEFT JOIN photo_images p ON '
+            'SELECT r.state,r.operator,i.digest,i.body,t.requested,t.terminal FROM photo_request r '
+            'JOIN photo_request_time t ON t.id=r.id LEFT JOIN photo_images p ON '
             'p.request=r.id LEFT JOIN images i ON i.id=p.image WHERE r.id=?', (request,),
         ).fetchone()
     if row is None:
         raise ValueError('unknown Android photo request')
-    state, actor, recorded, image = row
+    state, actor, recorded, image, requested, terminal = row
     actual = sha256(image).hexdigest() if image is not None else None
     if recorded != actual or (state == 'uploaded') != (image is not None):
         raise ValueError('invalid Android photo readback')
-    return {'request': request, 'state': state, 'actor': actor, 'image_sha256': actual}
+    if type(requested) is not int or type(terminal) is not int or not 0 < requested <= terminal:
+        raise ValueError('original Android request window unavailable')
+    return {'request': request, 'state': state, 'actor': actor, 'image_sha256': actual,
+            'requested_ns': requested, 'terminal_ns': terminal}
+
+
+def observation_window(raw, stored, now):
+    return (type(raw['started_ns']) is int and type(raw['observed_ns']) is int
+            and 0 <= now - raw['observed_ns'] <= 30 * 10**9
+            and 0 <= raw['observed_ns'] - raw['started_ns'] <= 30 * 10**9
+            and raw['started_ns'] <= stored['requested_ns'] <= stored['terminal_ns'] <= raw['observed_ns'])
 
 
 def observe(args):
     directory = _private(args.directory.absolute(), directory=True)
     raw = _decode(_private(args.native_observation).read_bytes())
-    if (not isinstance(raw, dict) or set(raw) != {'request', 'camera', 'observed_ns', 'evidence_sha256'}
+    if (not isinstance(raw, dict) or set(raw) != {'request', 'camera', 'started_ns', 'observed_ns', 'evidence_sha256'}
             or not identifier(raw['request']) or raw['camera'] not in {'activated', 'idle'}
             or not identifier(raw['evidence_sha256'], 64)
             or type(raw['observed_ns']) is not int or not 0 <= time.time_ns() - raw['observed_ns'] <= 30 * 10**9):
@@ -117,7 +130,8 @@ def observe(args):
     if not 0 < native.stat().st_size <= 8 * 1024 * 1024 or sha256(native.read_bytes()).hexdigest() != raw['evidence_sha256']:
         raise ValueError('independent native artifact differs')
     stored = request_state(directory, raw['request'])
-    if ((raw['camera'] == 'activated' and stored['state'] != 'uploaded')
+    if (not observation_window(raw, stored, time.time_ns())
+            or (raw['camera'] == 'activated' and stored['state'] != 'uploaded')
             or (raw['camera'] == 'idle' and stored['state'] not in {'denied', 'revoked'})):
         raise ValueError('independent camera readback and backend state disagree')
     entry = load_log(directory, 'android_observer').record(
@@ -134,7 +148,9 @@ def record_photo(args):
     status = {'uploaded': 'captured', 'denied': 'denied', 'revoked': 'revoked'}.get(stored['state'])
     if status is None:
         raise ValueError('Android photo request outcome is still pending')
-    entry = load_log(directory, 'android_backend').record('photo', status, args.request, digest(stored))
+    entry = load_log(directory, 'android_backend').record(
+        'photo', status, args.request, digest(stored), observed_ns=stored['terminal_ns'],
+    )
     print(digest(entry))
 
 
@@ -212,7 +228,7 @@ def show(args):
     api.start()
     try:
         with sync_playwright() as playwright:
-            browser = playwright.chromium.launch(args=['--ignore-certificate-errors-spki-list=' + pin])
+            browser = playwright.chromium.launch(headless=False, args=['--ignore-certificate-errors-spki-list=' + pin])
             try:
                 page = browser.new_page()
                 page.route('**/*', lambda route: route.continue_()

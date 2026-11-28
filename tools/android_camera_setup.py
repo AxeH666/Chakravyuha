@@ -151,14 +151,17 @@ def prepare_photo(args):
 def grant_photo(args):
     fixture = _private(args.fixture, directory=True)
     registry = open_registry(fixture)
+    log = None
     try:
+        if args.android_evidence:
+            from tools.android_camera_view import load_log
+            log = load_log(args.android_evidence, 'android_backend', registry.binding_sha256,
+                           registry.admission_identity)
         revision = set_guest(registry, args.permission == 'grant')
     finally:
         registry.clock.close()
     result = {'guest': args.permission, 'grant_revision': revision}
-    if args.android_evidence:
-        from tools.android_camera_view import load_log
-        log = load_log(args.android_evidence, 'android_backend', registry.binding_sha256)
+    if log is not None:
         log.record('guest_permission', 'granted' if args.permission == 'grant' else 'revoked',
                    digest({'binding': registry.binding_sha256, 'revision': revision}), digest(result))
     print(canonical(result).decode('ascii'))

@@ -19,7 +19,8 @@ from chakravyuh.response_broker import identifier
 REGISTRATION = b'CHAKRAVYUH-ANDROID-REPORT-REGISTRATION-v1\0'
 REG_FIELDS = {'schema', 'system_id', 'incident_id', 'revision', 'binding_sha256', 'mode', 'sources',
               'report_public'}
-EVENT_FIELDS = {'binding_sha256', 'incident_id', 'kind', 'outcome', 'correlation', 'recorded_ns', 'source_sha256'}
+EVENT_FIELDS = {'binding_sha256', 'incident_id', 'kind', 'outcome', 'correlation', 'recorded_ns', 'signed_ns',
+                'source_sha256'}
 SOURCE_ROLES = {
     'android_backend': {'admission': {'admitted', 'refused', 'retired'},
                         'upload': {'allowed', 'refused'},
@@ -46,6 +47,8 @@ def registration(envelope, owner):
             or set(value['sources']) != set(SOURCE_ROLES)
             or not all(identifier(key, 64) for key in (*value['sources'].values(), value['report_public']))):
         raise ReportDenied('invalid Android report registration')
+    public = [*value['sources'].values(), value['report_public']]
+    distinct_keys([owner, *(Ed25519PublicKey.from_public_bytes(bytes.fromhex(key)) for key in public)])
     return value
 
 
@@ -58,7 +61,16 @@ def event_matches(event, value, role):
             and isinstance(kind, str) and kind in kinds and isinstance(outcome, str) and outcome in kinds[kind]
             and (identifier(event['correlation']) or identifier(event['correlation'], 64))
             and identifier(event['source_sha256'], 64)
-            and type(event['recorded_ns']) is int and 0 < event['recorded_ns'] < 2**63)
+            and type(event['recorded_ns']) is int and type(event['signed_ns']) is int
+            and 0 < event['recorded_ns'] <= event['signed_ns'] < 2**63)
+
+
+def check_chronology(entries):
+    if len(entries) > MAX_RECORDS:
+        raise ReportDenied('Android evidence capacity reached')
+    times = [row['value']['decision']['signed_ns'] for row in entries]
+    if times != sorted(times):
+        raise ReportDenied('Android source signature times went backwards')
 
 
 def report_sources(registration_value):
@@ -77,7 +89,13 @@ def verify_android_download(document, owner, envelope, pins):
     if document['value']['incident_id'] != value['incident_id']:
         raise ReportDenied('wrong Android incident')
     key = Ed25519PublicKey.from_public_bytes(bytes.fromhex(value['report_public']))
-    return dict(verify(document, key, report_sources(value), pins), mode=value['mode'])
+    sources = report_sources(value)
+    if set(pins) != set(sources):
+        raise ReportDenied('missing Android report role')
+    result = verify(document, key, sources, pins)
+    for source in document['value']['artifacts'].values():
+        check_chronology(source['entries'])
+    return dict(result, mode=value['mode'])
 
 
 class AndroidLog(DecisionLog):
@@ -89,15 +107,16 @@ class AndroidLog(DecisionLog):
         super().__init__(Path(directory) / (role + '.sqlite'), key)
 
     def record(self, kind, outcome, correlation, source_sha256, *, observed_ns=None):
+        now = time.time_ns()
         event = {'binding_sha256': self.registration['binding_sha256'], 'incident_id': self.registration['incident_id'],
                  'kind': kind, 'outcome': outcome, 'correlation': correlation, 'source_sha256': source_sha256,
-                 'recorded_ns': time.time_ns() if observed_ns is None else observed_ns}
+                 'signed_ns': now, 'recorded_ns': now if observed_ns is None else observed_ns}
         if not event_matches(event, self.registration, self.role):
             raise ReportDenied('invalid Android evidence')
         entries = self.entries()
         if len(entries) >= MAX_RECORDS:
             raise ReportDenied('Android evidence capacity reached')
-        if entries and entries[-1]['value']['decision']['recorded_ns'] > event['recorded_ns']:
+        if entries and entries[-1]['value']['decision']['signed_ns'] > event['signed_ns']:
             raise ReportDenied('Android source time went backwards')
         return self.append(event)
 
@@ -115,7 +134,6 @@ class AndroidReport:
         self.system_label = 'Android test camera'
         self.scope_ids = {'android-source:' + key for key in self.value['sources'].values()}
         self.sources = report_sources(self.value)
-        distinct_keys([owner, key.public_key(), *(source.key for source in self.sources.values())])
         self.lock, self.latest_tails = RLock(), {}
         initial = self()['value']['artifacts']
         self.system_id = (self.value['system_id'] if any(
@@ -142,9 +160,7 @@ class AndroidReport:
                     entries = [_decode(row[0]) for row in rows]
                 if len(entries) != meta['sequence'] or sum(len(canonical(row)) for row in entries) != meta['bytes']:
                     raise ReportDenied('Android source truncated or over capacity')
-                times = [row['value']['decision']['recorded_ns'] for row in entries]
-                if times != sorted(times):
-                    raise ReportDenied('Android recorded source times went backwards')
+                check_chronology(entries)
                 old = self.latest_tails.get(role, {'count': 0})
                 if old['count'] and (len(entries) < old['count'] or digest(entries[old['count'] - 1]) != old['head']):
                     raise ReportDenied('Android observed source history rolled back')
@@ -178,9 +194,14 @@ class AndroidReport:
             return view
         scope = {'system_id': self.system_id, 'registration_sha256': digest(self.envelope),
                  'project': self.system_label, 'revision': self.value['revision'], 'relationships': []}
-        proofs = [] if fixture else self._outcomes(view['timeline'])
+        history = [
+            dict(entry['value']['decision'], source=role, evidence_id=digest(entry))
+            for role, stream in document['value']['artifacts'].items()
+            for entry in stream['entries']
+        ]
+        proofs = [] if fixture else self._outcomes(history)
         view['adapter'] = {
-            'technology': 'android', 'registration': scope, 'components': [], 'verified_outcomes': proofs,
+            'technology': 'android', 'registration': scope, 'components': [], 'verified_outcomes': proofs[-35:],
             'scope': 'One owned handset and its test work-profile camera',
             'observation': 'Whole-phone malware posture unassessed. Signed records cover the exact test operation.',
             'current_state': 'unknown', 'stale_after_seconds': FRESH_NS // 10**9,
@@ -191,6 +212,7 @@ class AndroidReport:
     def _outcomes(rows):
         backend = {}
         observed = {}
+        package_results = {}
         effects = {}
         for row in rows:
             if row['source'] == 'android_backend' and row['kind'] == 'photo':
@@ -198,9 +220,13 @@ class AndroidReport:
             if row['source'] == 'android_broker' and row['kind'] == 'package':
                 label = {'suspended': 'APP_SUSPENSION_VERIFIED', 'restored': 'APP_RECOVERY_VERIFIED'}.get(row['outcome'])
                 if label:
-                    effects[row['correlation']] = dict(row, outcome=label, request_id=row['correlation'])
+                    package_results.setdefault(row['correlation'], {})[label] = row
             if row['source'] == 'android_observer' and row['kind'] == 'camera':
                 observed.setdefault(row['correlation'], []).append(row)
+        for request, results in package_results.items():
+            if len(results) == 1:
+                label, row = next(iter(results.items()))
+                effects[request] = dict(row, outcome=label, request_id=request)
         for request, readings in observed.items():
             if len({row['outcome'] for row in readings}) != 1:
                 continue

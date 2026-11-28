@@ -48,6 +48,8 @@ class PhotoAuthority:
                        'state TEXT NOT NULL)')
             db.execute('CREATE TABLE IF NOT EXISTS photo_images (request TEXT PRIMARY KEY, image TEXT UNIQUE)')
             db.execute('CREATE TABLE IF NOT EXISTS photo_capture (request TEXT PRIMARY KEY, expires INTEGER)')
+            db.execute('CREATE TABLE IF NOT EXISTS photo_request_time (id TEXT PRIMARY KEY, requested INTEGER NOT NULL, '
+                       'terminal INTEGER)')
 
     def _operator(self, token):
         if not identifier(token, 64):
@@ -118,20 +120,24 @@ class PhotoAuthority:
         role = self._operator(token)
         with self.admission._write() as db:
             self.admission._check_live(db)
-            prior = db.execute('SELECT session,operator,state FROM photo_request WHERE id=?', (request,)).fetchone()
+            prior = db.execute('SELECT r.session,r.operator,r.state,t.requested,t.terminal FROM photo_request r '
+                               'LEFT JOIN photo_request_time t ON t.id=r.id WHERE r.id=?', (request,)).fetchone()
             if prior is not None:
                 if prior[:2] != (session, role):
                     raise BrokerDenied('Android photo request ID already bound')
-                return {'request': request, 'status': 'queued' if prior[2] == 'pending' else prior[2]}
+                return {'request': request, 'status': 'queued' if prior[2] == 'pending' else prior[2],
+                        'recorded_ns': prior[3] if prior[2] == 'pending' else prior[4]}
             _, session_expires = self._session(db, session)
             allowed, revision = self._grant(db, role)
             if db.execute('SELECT COUNT(*) FROM photo_request').fetchone()[0] >= 128:
                 raise BrokerDenied('Android photo request capacity reached')
             state = 'pending' if allowed else 'denied'
-            expiry = min(session_expires, self.admission.now_ns() + 12 * SECONDS)
+            now = self.admission.now_ns()
+            expiry = min(session_expires, now + 12 * SECONDS)
             db.execute('INSERT INTO photo_request VALUES (?,?,?,?,?,?)',
                        (request, session, role, revision, expiry, state))
-        return {'request': request, 'status': 'queued' if allowed else 'denied'}
+            db.execute('INSERT INTO photo_request_time VALUES (?,?,?)', (request, now, None if allowed else now))
+        return {'request': request, 'status': 'queued' if allowed else 'denied', 'recorded_ns': now}
 
     def poll(self, token, nonce, session, signature):
         with self.admission._write() as db:
@@ -211,7 +217,9 @@ class PhotoAuthority:
             receipt = self.admission._store_image(db, token, nonce, collection, image, signature, request=request)
             db.execute('INSERT INTO photo_images VALUES (?,?)', (request, receipt['image_id']))
             db.execute("UPDATE photo_request SET state='uploaded' WHERE id=?", (request,))
-            return receipt
+            now = self.admission.now_ns()
+            timed = db.execute('UPDATE photo_request_time SET terminal=? WHERE id=?', (now, request)).rowcount
+            return dict(receipt, recorded_ns=now if timed else None)
 
 
 def set_guest(admission, allowed):
@@ -221,5 +229,8 @@ def set_guest(admission, allowed):
         admission._check_live(db)
         db.execute('UPDATE photo_policy SET guest_allowed=?, guest_revision=guest_revision+1 WHERE slot=1',
                    (int(allowed),))
+        db.execute("UPDATE photo_request_time SET terminal=? WHERE id IN "
+                   "(SELECT id FROM photo_request WHERE operator='guest' AND state='pending')",
+                   (admission.now_ns(),))
         db.execute("UPDATE photo_request SET state='revoked' WHERE operator='guest' AND state='pending'")
         return db.execute('SELECT guest_revision FROM photo_policy WHERE slot=1').fetchone()[0]

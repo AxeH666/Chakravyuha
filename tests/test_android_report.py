@@ -1,12 +1,16 @@
 """Exercise Android source trust, scope and ChakraView without a handset."""
 
 from copy import deepcopy
+from contextlib import redirect_stdout
 from hashlib import sha256
+from io import StringIO
+from ipaddress import IPv4Address
 from pathlib import Path
 import os
 import tempfile
 import time
 import unittest
+from types import SimpleNamespace
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
@@ -16,6 +20,8 @@ from chakravyuh.dashboard_lab import browser_pki
 from chakravyuh.evidence import digest
 from chakravyuh.incident_report import ReportDenied
 from chakravyuh.operator_api import Account, APIError, Incident, OperatorAPI
+from tools import android_camera_view
+from tools.android_camera_setup import initialize
 
 
 class AndroidReportTests(unittest.TestCase):
@@ -67,6 +73,14 @@ class AndroidReportTests(unittest.TestCase):
                          'UNAUTHORIZED_REMOTE_PHOTO_BLOCKED')
         self.record('android_observer', 'camera', 'activated', request)
         self.assertEqual(report.view()['adapter']['verified_outcomes'], [])
+        for index in range(21):
+            self.record('android_observer', 'camera', 'idle', f'{index:032x}')
+        self.record('android_observer', 'camera', 'idle', request)
+        self.assertEqual(report.view()['adapter']['verified_outcomes'], [])
+        package_request = '8' * 64
+        self.record('android_broker', 'package', 'suspended', package_request)
+        self.record('android_broker', 'package', 'restored', package_request)
+        self.assertEqual(report.view()['adapter']['verified_outcomes'], [])
         self.now += 16_000_000_000
         self.assertEqual(report.view()['freshness']['status'], 'stale')
 
@@ -87,6 +101,25 @@ class AndroidReportTests(unittest.TestCase):
         backend.write_bytes(prefix)
         with self.assertRaises(ReportDenied):
             report()
+
+    def test_original_request_window_and_live_registry_pin(self):
+        origin = self.now - 100_000_000_000
+        observation = {'started_ns': self.now - 1_000_000_000, 'observed_ns': self.now}
+        for state in ('uploaded', 'denied'):
+            request = {'state': state, 'requested_ns': origin, 'terminal_ns': origin + 100_000_000}
+            self.assertFalse(android_camera_view.observation_window(observation, request, self.now))
+            request.update(requested_ns=self.now - 500_000_000, terminal_ns=self.now - 100_000_000)
+            self.assertTrue(android_camera_view.observation_window(observation, request, self.now))
+        camera, evidence = (self.directory / name for name in ('camera', 'evidence'))
+        with redirect_stdout(StringIO()):
+            initialize(SimpleNamespace(fixture=camera, address=IPv4Address('127.0.0.1'), profile='1' * 32,
+                                       package='org.chakravyuh.camera', signer='2' * 64, minimum_app_version=1))
+            android_camera_view.init(SimpleNamespace(camera_fixture=camera, directory=evidence))
+        _, _, value = android_camera_view.trust(evidence)
+        authority = (evidence / 'camera-authority').read_text()
+        android_camera_view.load_log(evidence, 'android_backend', value['binding_sha256'], authority)
+        with self.assertRaisesRegex(ValueError, 'authority differs'):
+            android_camera_view.load_log(evidence, 'android_backend', value['binding_sha256'], '9' * 64)
 
     def test_browser_fixture_uses_existing_account_and_both_layouts(self):
         from playwright.sync_api import expect, sync_playwright

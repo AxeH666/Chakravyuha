@@ -148,7 +148,10 @@ class AdmissionHandler(BaseHTTPRequestHandler):
             data = {'event': kind, 'outcome': outcome, 'request': correlation}
             if result and identifier(result.get('image_sha256'), 64):
                 data['image_sha256'] = result['image_sha256']
-            log.record(kind, outcome, correlation, digest(data))
+            observed = result.get('recorded_ns') if kind == 'photo' else None
+            if kind == 'photo' and type(observed) is not int:
+                return
+            log.record(kind, outcome, correlation, digest(data), observed_ns=observed)
         except (ValueError, OSError, RouterFailure):
             # Recorded effects remain unverified if the reporting role is unavailable.
             pass
@@ -247,7 +250,8 @@ def main():
             photo = photo_from_vault(admission, fixture, _decode(source.read_bytes()))
         if args.android_evidence:
             from tools.android_camera_view import load_log
-            evidence = load_log(args.android_evidence, 'android_backend', admission.binding_sha256)
+            evidence = load_log(args.android_evidence, 'android_backend', admission.binding_sha256,
+                                admission.admission_identity)
         with LabServer((args.bind, args.port), admission, approvals, tls, photo=photo, evidence=evidence) as server:
             server.serve_forever()
     finally:
