@@ -4,6 +4,7 @@ import android.security.keystore.KeyGenParameterSpec;
 import android.security.keystore.KeyProperties;
 
 import java.io.ByteArrayOutputStream;
+import java.io.DataInputStream;
 import java.io.IOException;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
@@ -210,15 +211,21 @@ final class LabClient {
         deadline(command, 13);
         long started = android.os.SystemClock.elapsedRealtime();
         JSONObject claim = verified(phoneOperation("claim", session, command.getString("request")), CLAIM,
-                "command_sha256", "expires_ns");
+                "command_sha256", "expires_ns", "remaining_ms");
         String commandHash = hex(sha256(canonical(command).getBytes(StandardCharsets.US_ASCII)));
         if (!commandHash.equals(claim.getString("command_sha256"))) throw new IOException("Photo claim differs");
         long remaining = deadline(claim, 4);
-        if (claim.getLong("expires_ns") > command.getLong("expires_ns")
-                || android.os.SystemClock.elapsedRealtime() - started >= 4000) {
+        int issued = claim.getInt("remaining_ms");
+        long cap = PhotoTiming.claimDeadline(started, android.os.SystemClock.elapsedRealtime(), issued, remaining);
+        if (claim.getLong("expires_ns") > command.getLong("expires_ns") || cap < 0) {
             throw new IOException("Photo claim exceeded its authority");
         }
-        return Math.min(started + 4000, android.os.SystemClock.elapsedRealtime() + remaining);
+        return cap;
+    }
+
+    LivePhotoWatch watchPhoto(String session, JSONObject command, long deadline) throws Exception {
+        JSONObject request = phonePayload("watch", id(session), id(command.getString("request")));
+        return new LivePhotoWatch(connection("photo/watch", request), deadline);
     }
 
     void closePhoto(String session) throws Exception {
@@ -230,6 +237,10 @@ final class LabClient {
     }
 
     private JSONObject phoneOperation(String operation, String session, String request) throws Exception {
+        return post("photo/" + operation, phonePayload(operation, session, request));
+    }
+
+    private JSONObject phonePayload(String operation, String session, String request) throws Exception {
         if (token == null) throw new IOException("Enrollment required");
         JSONObject challenge = post("upload-challenge", new JSONObject().put("token", token));
         String attempt = challenge.getString("nonce");
@@ -241,7 +252,7 @@ final class LabClient {
                 .put("signature", sign(PHOTO_PROOF, canonical(proof)));
         if (!session.isEmpty()) body.put("session", session);
         if (!request.isEmpty()) body.put("request", request);
-        return post("photo/" + operation, body);
+        return body;
     }
 
     private static long deadline(JSONObject value, long maximumSeconds) throws Exception {
@@ -299,7 +310,7 @@ final class LabClient {
         }
     }
 
-    private JSONObject post(String endpoint, JSONObject data) throws Exception {
+    private HttpsURLConnection connection(String endpoint, JSONObject data) throws Exception {
         URL url = new URL(address, "/android/v1/" + endpoint);
         HttpsURLConnection connection = (HttpsURLConnection) url.openConnection();
         try {
@@ -315,6 +326,16 @@ final class LabClient {
             try (var out = connection.getOutputStream()) {
                 out.write(body);
             }
+            return connection;
+        } catch (Exception error) {
+            connection.disconnect();
+            throw error;
+        }
+    }
+
+    private JSONObject post(String endpoint, JSONObject data) throws Exception {
+        HttpsURLConnection connection = connection(endpoint, data);
+        try {
             int response = connection.getResponseCode();
             if (response == 403 && endpoint.equals("upload")) throw new UploadRefused(null);
             if (response == 403 && endpoint.equals("photo/claim")) throw new PhotoClaimRefused();
@@ -376,4 +397,55 @@ final class LabClient {
     }
 
     static final class PhotoClaimRefused extends IOException {}
+
+    static final class LivePhotoWatch implements AutoCloseable {
+        private final HttpsURLConnection connection;
+        private final Thread pump;
+        private final long deadline;
+        private volatile boolean open = true;
+        private volatile long latest = Long.MIN_VALUE;
+
+        LivePhotoWatch(HttpsURLConnection connection, long deadline) {
+            this.connection = connection;
+            this.deadline = deadline;
+            pump = new Thread(this::read, "lab-photo-authority");
+            pump.start();
+        }
+
+        private void read() {
+            try {
+                if (connection.getResponseCode() != 200) return;
+                try (DataInputStream input = new DataInputStream(connection.getInputStream())) {
+                    int previous = 4000;
+                    while (open && android.os.SystemClock.elapsedRealtime() < deadline) {
+                        int remaining = input.readInt();
+                        if (remaining <= 0 || remaining > previous) return;
+                        latest = deadline - remaining;
+                        previous = remaining;
+                    }
+                }
+            } catch (IOException lost) {
+                // EOF and transport failure invalidate the camera guard.
+            } finally {
+                open = false;
+                connection.disconnect();
+            }
+        }
+
+        boolean active() {
+            long now = android.os.SystemClock.elapsedRealtime();
+            return open && PhotoTiming.pulseFresh(now, deadline, latest);
+        }
+
+        boolean pending() {
+            return open && android.os.SystemClock.elapsedRealtime() < deadline;
+        }
+
+        @Override
+        public void close() {
+            open = false;
+            connection.disconnect();
+            pump.interrupt();
+        }
+    }
 }

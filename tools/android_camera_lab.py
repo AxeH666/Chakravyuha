@@ -8,6 +8,7 @@ from ipaddress import ip_address
 import json
 from pathlib import Path
 import ssl
+import time
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 from cryptography.hazmat.primitives import serialization
@@ -29,10 +30,11 @@ ROUTES = {
 }
 PHOTO_ROUTES = {
     '/android/v1/photo/status': {'token'},
-    '/android/v1/photo/request': {'token', 'session'},
+    '/android/v1/photo/request': {'token', 'session', 'request'},
     '/android/v1/photo/arm': {'token', 'nonce', 'signature'},
     '/android/v1/photo/poll': {'token', 'nonce', 'session', 'signature'},
     '/android/v1/photo/claim': {'token', 'nonce', 'session', 'request', 'signature'},
+    '/android/v1/photo/watch': {'token', 'nonce', 'session', 'request', 'signature'},
     '/android/v1/photo/close': {'token', 'nonce', 'session', 'signature'},
     '/android/v1/photo/upload': {'token', 'nonce', 'request', 'collection', 'image', 'signature'},
 }
@@ -110,12 +112,31 @@ class AdmissionHandler(BaseHTTPRequestHandler):
             fields = _decode(data)
             if not isinstance(fields, dict) or set(fields) != allowed:
                 raise ValueError('unexpected request fields')
+            if self.path == '/android/v1/photo/watch':
+                fields['signature'] = read_actual_hex(fields['signature'], 72)
+                owner = self.server.photo.watch(**fields)
+                self.stream_photo(owner, fields['session'], fields['request'])
+                return
             result = self.dispatch(fields)
         except (ValueError, OSError, RecursionError, RouterFailure):
             self._send(HTTPStatus.FORBIDDEN, {'status': 'refused'})
             return
         code = HTTPStatus.FORBIDDEN if result.get('status') == 'denied' else HTTPStatus.OK
         self._send(code, result)
+
+    def stream_photo(self, owner, session, request):
+        self.send_response(HTTPStatus.OK)
+        self.send_header('Content-Type', 'application/octet-stream')
+        self.send_header('Cache-Control', 'no-store')
+        self.end_headers()
+        try:
+            while True:
+                remaining_ms = self.server.photo.watch_current(owner, session, request)
+                self.wfile.write(remaining_ms.to_bytes(4, 'big'))
+                self.wfile.flush()
+                time.sleep(0.08)
+        except (BrokerDenied, OSError):
+            pass
 
     def dispatch(self, fields):
         admission = self.server.admission

@@ -203,8 +203,10 @@ def operator_request(args):
     body = {'token': _private(role_path / 'token').read_text(encoding='ascii').strip()}
     route = 'photo/status'
     if args.session is not None:
+        if not identifier(args.request_id):
+            raise ValueError('photo command requires a caller-generated request ID')
         route = 'photo/request'
-        body.update(session=args.session)
+        body.update(session=args.session, request=args.request_id)
     result = request_lab(fixture, args.address, args.port, route, body, statuses=(200, 403))
     print(canonical(result).decode('ascii'))
 
@@ -292,6 +294,7 @@ def main():
     operator.add_argument('--port', default=9443, type=int)
     operator.add_argument('--operator', required=True, choices=['owner', 'guest'])
     operator.add_argument('--session')
+    operator.add_argument('--request-id')
     operator.set_defaults(run=operator_request)
     args = parser.parse_args()
     args.run(args)

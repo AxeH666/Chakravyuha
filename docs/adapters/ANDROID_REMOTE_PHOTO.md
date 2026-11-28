@@ -18,8 +18,17 @@ the local session. No live stream or lock-screen camera path is provided.
 - A separate online claim checks the current permission generation in the
   same SQLite transaction as revocation. A command unclaimed at revocation
   stays ineligible after a later grant. A valid claim starts a bounded
-  one-shot operation. Revocation orders subsequent claims and can leave an
-  earlier claimed operation in flight.
+  one-shot operation. The handset anchors the signed remaining time to its
+  monotonic clock before the claim request. Its wall clock can only shorten
+  the result. A dedicated TLS heartbeat stays active during camera access.
+  It rechecks current authority on each pulse. The app requires a fresh pulse
+  before opening and firing the shutter. It closes the device once loss is
+  detected. Silent failure has a 300 ms pulse freshness window and an in-flight
+  Camera2 operation can finish before Android processes closure. Physical
+  cutoff timing remains unmeasured.
+- Each intentional request uses a caller-generated ID scoped to the operator
+  and session. Retry or inspect with the same ID after a lost reply. This
+  returns the original state, including revocation, without queuing another photo.
 - The captured image is re-encoded in memory and uploaded once under that
   exact request. The app requests camera access and has no location,
   microphone or personal-media permission. The read-only database command
@@ -50,9 +59,10 @@ request. The local owner can change the guest's permission with
 `guest-photo {grant,revoke}`.
 
 ```sh
+LAB_PHOTO_REQUEST="$(.venv/bin/python -c 'import secrets; print(secrets.token_hex(16))')"
 PYTHONPATH=. .venv/bin/python tools/android_camera_setup.py request-photo \
   --fixture "$LAB_FIXTURE" --address "$LAB_ADDRESS" --operator owner \
-  --session "$LAB_CAMERA_SESSION"
+  --session "$LAB_CAMERA_SESSION" --request-id "$LAB_PHOTO_REQUEST"
 PYTHONPATH=. .venv/bin/python tools/android_camera_setup.py readback \
   --fixture "$LAB_FIXTURE" --photo-request "$LAB_PHOTO_REQUEST"
 ```
@@ -72,8 +82,9 @@ HTTP 403 for the exact ciphertext and path. The photo service could still
 retrieve the matching key after that refusal. Owned Docker resources were
 removed. Local application tests cover grant, previously fetched command
 revocation, replay, expiry, session closure and one request-bound upload.
-Camera activity, wireless reachability and effects on the physical handset
-remain unverified.
+Local JVM checks also cover clock skew, delayed claims and stale heartbeats.
+Camera activity, wireless reachability and effects on the physical handset remain
+unverified.
 
 ```sh
 .venv/bin/python -m unittest tests.test_android_photo tests.test_android_admission tests.test_authority_clock

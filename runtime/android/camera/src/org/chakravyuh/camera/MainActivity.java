@@ -190,8 +190,14 @@ public final class MainActivity extends Activity {
                     continue;
                 }
                 long allowedThrough = Math.min(deadline, ends);
-                byte[] image = OneShotCamera.take(this,
-                        () -> sessionUsable() && SystemClock.elapsedRealtime() < allowedThrough);
+                if (!sessionUsable() || SystemClock.elapsedRealtime() >= allowedThrough) break;
+                byte[] image;
+                try (LabClient.LivePhotoWatch online = active.watchPhoto(session, command, allowedThrough)) {
+                    while (sessionUsable() && online.pending() && !online.active()) Thread.sleep(20);
+                    if (!sessionUsable() || !online.active()) continue;
+                    image = OneShotCamera.take(this, () -> sessionUsable() && online.active());
+                    if (!online.active()) continue;
+                }
                 if (!sessionUsable() || SystemClock.elapsedRealtime() >= allowedThrough) break;
                 String hash = active.uploadPhoto(command, image);
                 showPhotoStatus("Photo test session\n" + session + "\nStored test photo\n" + hash);

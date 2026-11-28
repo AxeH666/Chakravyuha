@@ -47,6 +47,7 @@ class PhotoAuthority:
                        'operator TEXT NOT NULL, grant_revision INTEGER NOT NULL, expires INTEGER NOT NULL, '
                        'state TEXT NOT NULL)')
             db.execute('CREATE TABLE IF NOT EXISTS photo_images (request TEXT PRIMARY KEY, image TEXT UNIQUE)')
+            db.execute('CREATE TABLE IF NOT EXISTS photo_capture (request TEXT PRIMARY KEY, expires INTEGER)')
 
     def _operator(self, token):
         if not identifier(token, 64):
@@ -111,11 +112,18 @@ class PhotoAuthority:
         return {'action': PHOTO_ACTION, 'binding_sha256': self.admission.binding_sha256, 'session': session,
                 'request': request, 'operator': operator, 'grant_revision': revision, 'expires_ns': expiry}
 
-    def request(self, token, session):
+    def request(self, token, session, request):
+        if not identifier(request):
+            raise BrokerDenied('original Android photo request ID required')
         role = self._operator(token)
         with self.admission._write() as db:
+            self.admission._check_live(db)
+            prior = db.execute('SELECT session,operator,state FROM photo_request WHERE id=?', (request,)).fetchone()
+            if prior is not None:
+                if prior[:2] != (session, role):
+                    raise BrokerDenied('Android photo request ID already bound')
+                return {'request': request, 'status': 'queued' if prior[2] == 'pending' else prior[2]}
             _, session_expires = self._session(db, session)
-            request = secrets.token_hex(16)
             allowed, revision = self._grant(db, role)
             if db.execute('SELECT COUNT(*) FROM photo_request').fetchone()[0] >= 128:
                 raise BrokerDenied('Android photo request capacity reached')
@@ -148,11 +156,41 @@ class PhotoAuthority:
             if row is None or row[3] != 'pending' or self._grant(db, row[0]) != (True, row[1]):
                 raise BrokerDenied('Android photo command is unapproved or already claimed')
             self.admission.clock.check(epoch, row[2])
-            expiry = min(row[2], self.admission.now_ns() + 4 * SECONDS)
+            now = self.admission.now_ns()
+            expiry = min(row[2], now + 4 * SECONDS)
+            remaining_ms = (expiry - now) // 1_000_000
+            if remaining_ms <= 0:
+                raise BrokerDenied('Android photo grant elapsed')
             self.admission.clock.check(epoch, expiry)
             db.execute("UPDATE photo_request SET state='claimed' WHERE id=?", (request,))
+            db.execute('INSERT INTO photo_capture VALUES (?,?)', (request, expiry))
             command = self._command(session, request, row[0], row[1], row[2])
-            return signed(self.key, CLAIM, {'command_sha256': digest(command), 'expires_ns': expiry})
+            return signed(self.key, CLAIM, {'command_sha256': digest(command), 'expires_ns': expiry,
+                                            'remaining_ms': remaining_ms})
+
+    def watch(self, token, nonce, session, request, signature):
+        with self.admission._write() as db:
+            token_hash, _, _ = self._camera(db, token, nonce, 'watch', session, request, signature)
+            self._watch_authority(db, token_hash, session, request)
+        return token_hash
+
+    def _watch_authority(self, db, token_hash, session, request):
+        epoch, _ = self._session(db, session, token_hash)
+        row = db.execute(
+            'SELECT p.operator,p.grant_revision,c.expires,p.state FROM photo_request p '
+            'JOIN photo_capture c ON c.request=p.id WHERE p.id=? AND p.session=?', (request, session),
+        ).fetchone()
+        if row is None or row[3] != 'claimed' or self._grant(db, row[0]) != (True, row[1]):
+            raise BrokerDenied('Android camera live authority ended')
+        self.admission.clock.check(epoch, row[2])
+        remaining_ms = (row[2] - self.admission.now_ns()) // 1_000_000
+        if not 0 < remaining_ms <= 4000:
+            raise BrokerDenied('Android camera live authority elapsed')
+        return remaining_ms
+
+    def watch_current(self, token_hash, session, request):
+        with self.admission._write() as db:
+            return self._watch_authority(db, token_hash, session, request)
 
     def close(self, token, nonce, session, signature):
         with self.admission._write() as db:

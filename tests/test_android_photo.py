@@ -1,10 +1,18 @@
 """Off-device authorization tests with a synthetic enrolled camera key."""
 
+from contextlib import redirect_stdout
 from hashlib import sha256
+import http.client
+from io import StringIO
+from ipaddress import IPv4Address
+from secrets import token_hex
 import sqlite3
+import ssl
 import tempfile
+from threading import Thread
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import ec, ed25519
@@ -15,6 +23,8 @@ from chakravyuh.adapters.workload import sign
 from chakravyuh.evidence import canonical, digest
 from chakravyuh.response_broker import BrokerDenied
 from tests.test_android_admission import SyntheticAttestation, SyntheticClock
+from tools.android_camera_lab import LabServer
+from tools.android_camera_setup import initialize
 
 
 class PhotoTests(unittest.TestCase):
@@ -48,6 +58,9 @@ class PhotoTests(unittest.TestCase):
         return self.camera_key.sign(domain + canonical(proof), ec.ECDSA(hashes.SHA256()))
 
     def _device(self, operation, session='', request=''):
+        return getattr(self.photo, operation)(**self._device_payload(operation, session, request))
+
+    def _device_payload(self, operation, session='', request=''):
         challenge = self.admission.upload_challenge(self.token)
         proof = {'binding_sha256': challenge['binding_sha256'], 'nonce': challenge['nonce'],
                  'operation': operation, 'session': session, 'request': request}
@@ -56,7 +69,7 @@ class PhotoTests(unittest.TestCase):
             user_input['session'] = session
         if request:
             user_input['request'] = request
-        return getattr(self.photo, operation)(**user_input)
+        return user_input
 
     def _image(self, request):
         challenge = self.admission.upload_challenge(self.token)
@@ -67,23 +80,26 @@ class PhotoTests(unittest.TestCase):
         return self.photo.upload(self.token, proof['nonce'], request, proof['collection'], image,
                                  self._signature(UPLOAD, proof))
 
+    def _request(self, operator):
+        return self.photo.request(operator, self.session, token_hex(16))
+
     def test_revoke_fences_a_fetched_command_and_keeps_owner_available(self):
         self.assertFalse(self.photo.status(self.guest)['allowed'])
-        refused = self.photo.request(self.guest, self.session)
+        refused = self._request(self.guest)
         self.assertEqual(refused['status'], 'denied')
         self.assertIsNone(self._device('poll', self.session)['command'])
         self.photo.set_guest(True)
-        allowed_guest = self.photo.request(self.guest, self.session)['request']
+        allowed_guest = self._request(self.guest)['request']
         self._device('claim', self.session, allowed_guest)
         guest_image = self._image(allowed_guest)
-        old = self.photo.request(self.guest, self.session)['request']
+        old = self._request(self.guest)['request']
         command = self._device('poll', self.session)['command']
         self.assertEqual(command['value']['request'], old)
         self.signer.public_key().verify(bytes.fromhex(command['signature']),
                                         COMMAND + canonical(command['value']), ec.ECDSA(hashes.SHA256()))
         self.photo.set_guest(False)
         self.assertEqual(self.photo.status(self.guest)['operator'], 'guest')
-        self.assertEqual(self.photo.request(self.guest, self.session)['status'], 'denied')
+        self.assertEqual(self._request(self.guest)['status'], 'denied')
         with self.assertRaises(BrokerDenied):
             self._device('claim', self.session, old)
         with self.assertRaises(BrokerDenied):
@@ -91,7 +107,7 @@ class PhotoTests(unittest.TestCase):
         self.photo.set_guest(True)
         with self.assertRaises(BrokerDenied):
             self._device('claim', self.session, old)
-        owner = self.photo.request(self.owner, self.session)['request']
+        owner = self._request(self.owner)['request']
         observed = self._device('poll', self.session)['command']['value']
         proof = self._device('claim', self.session, owner)
         self.assertEqual(proof['value']['command_sha256'], digest(observed))
@@ -107,16 +123,81 @@ class PhotoTests(unittest.TestCase):
                                   [(owner, output['image_id']), (allowed_guest, guest_image['image_id'])])
 
     def test_closed_wrong_and_expired_sessions(self):
-        pending = self.photo.request(self.owner, self.session)['request']
+        pending = self._request(self.owner)['request']
         with self.assertRaises(BrokerDenied):
             self._device('claim', 'a' * 32, pending)
         self.epoch.wall += 13_000_000_000
         with self.assertRaises(BrokerDenied):
             self._device('claim', self.session, pending)
-        pending = self.photo.request(self.owner, self.session)['request']
+        pending = self._request(self.owner)['request']
         self._device('close', self.session)
         with self.assertRaises(BrokerDenied):
             self._device('claim', self.session, pending)
+
+    def test_lost_reply_reconciles_the_original_without_reissuing(self):
+        reference = token_hex(16)
+        self.photo.set_guest(True)
+        requested = self.photo.request(self.guest, self.session, reference)
+        self.assertEqual(self.photo.request(self.guest, self.session, reference), requested)
+        with self.assertRaises(BrokerDenied):
+            self.photo.request(self.owner, self.session, reference)
+        self.photo.set_guest(False)
+        self.assertEqual(self.photo.request(self.guest, self.session, reference)['status'], 'revoked')
+        self.photo.set_guest(True)
+        self.assertEqual(self.photo.request(self.guest, self.session, reference)['status'], 'revoked')
+        self.assertIsNone(self._device('poll', self.session)['command'])
+
+    def test_near_expiry_claim_has_short_budget_and_watch_ends(self):
+        pending = self._request(self.owner)['request']
+        self.epoch.wall += 11_900_000_000
+        claim = self._device('claim', self.session, pending)['value']
+        self.assertEqual(claim['remaining_ms'], 100)
+        watched = self._device('watch', self.session, pending)
+        self.assertEqual(self.photo.watch_current(watched, self.session, pending), 100)
+        self.epoch.wall += 90_000_000
+        self.assertEqual(self.photo.watch_current(watched, self.session, pending), 10)
+        self.epoch.wall += 10_000_000
+        with self.assertRaises(BrokerDenied):
+            self.photo.watch_current(watched, self.session, pending)
+
+    def test_live_watch_refuses_after_permission_is_revoked(self):
+        self.photo.set_guest(True)
+        command = self._request(self.guest)['request']
+        self._device('claim', self.session, command)
+        watched = self._device('watch', self.session, command)
+        self.assertGreater(self.photo.watch_current(watched, self.session, command), 0)
+        self.photo.set_guest(False)
+        with self.assertRaises(BrokerDenied):
+            self.photo.watch_current(watched, self.session, command)
+
+    def test_tls_heartbeat_ends_when_current_grant_is_revoked(self):
+        fixture = self.path.parent / 'tls'
+        with redirect_stdout(StringIO()):
+            initialize(SimpleNamespace(fixture=fixture, address=IPv4Address('127.0.0.1'),
+                                       profile='1' * 32, package='org.chakravyuh.camera',
+                                       signer='2' * 64, minimum_app_version=1))
+        server_tls = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        server_tls.load_cert_chain(fixture / 'tls.pem', fixture / 'tls.key')
+        server = LabServer(('127.0.0.1', 0), self.admission, fixture / 'approvals', server_tls, photo=self.photo)
+        self.addCleanup(server.server_close)
+        thread = Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        self.addCleanup(server.shutdown)
+        self.photo.set_guest(True)
+        command = self._request(self.guest)['request']
+        self._device('claim', self.session, command)
+        watch = self._device_payload('watch', self.session, command)
+        watch['signature'] = watch['signature'].hex()
+        context = ssl.create_default_context(cafile=str(fixture / 'tls.pem'))
+        conn = http.client.HTTPSConnection('127.0.0.1', server.server_port, context=context, timeout=1)
+        self.addCleanup(conn.close)
+        conn.request('POST', '/android/v1/photo/watch', canonical(watch), {'Content-Type': 'application/json'})
+        reply = conn.getresponse()
+        self.assertEqual(reply.status, 200)
+        self.assertEqual(int.from_bytes(reply.read(4), 'big'), 4000)
+        self.photo.set_guest(False)
+        reply.read()
+        self.assertTrue(reply.isclosed())
 
 
 if __name__ == '__main__':
