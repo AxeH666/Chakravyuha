@@ -256,9 +256,14 @@ function actionList() {
 }
 function adapterPanel(compact=false){
   const adapter=view?.adapter;if(!adapter)return el('div');
-  const p=panel(adapter.registration.project,'Registered Docker system');
+  const android=adapter.technology==='android';
+  const p=panel(adapter.registration.project,android?'Registered Android test device':'Registered Docker system');
   const registration=adapter.registration;
   p.append(dataList({'System ID':registration.system_id,'Registration revision':registration.revision,'Signed registration digest':registration.registration_sha256}));
+  if(android){
+    p.append(note(adapter.scope),note(adapter.observation));
+    return p;
+  }
   const links=el('ul');
   for(const edge of registration.relationships) links.append(el('li','',edge.subject+' '+edge.relation.replaceAll('_',' ')+' '+edge.object));
   p.append(el('h3','','Configured relationships'),links.childNodes.length?links:empty('No relationships registered.'));
@@ -298,6 +303,10 @@ function findEvidence(id){
 function modeBanner(){
   const f=view?.freshness,mode=view?.mode||view?.radar?.mode||'UNKNOWN';
   let status=f?.status||'unknown';
+  if(mode==='OFF_DEVICE_FIXTURE'){
+    const banner=note('Off-device fixture · physical handset outcomes unverified');
+    banner.id='mode-banner';banner.dataset.mode=mode;banner.dataset.freshness='unknown';return banner;
+  }
   if(f&&!['replay','failed','unknown'].includes(status)&&f.event_ns){
     if(Date.now()*1e6-Number(f.event_ns)>Number(f.stale_after_ns))status='stale';
   }
@@ -444,7 +453,7 @@ function render(){
   const head=el('div','page-head'),heading=el('div');heading.append(el('span','eyebrow','EVIDENCE / '+active.replaceAll('-',' ').toUpperCase()),el('h1','',screens[active][0]),el('p','',screens[active][1]));head.append(heading,pill('Acceptance incomplete','unknown'));main.append(head);
   if(active==='overview'){
     if(!view){main.append(empty(token?'System evidence unavailable.':'Connect to see your granted systems and incidents.'));return;}
-    main.append(view.adapter && view.mode!=='HISTORICAL_REPLAY'?note('Historical signed evidence. Component rows show the age of the last native sample.'):modeBanner());
+    main.append(view.adapter && view.adapter.technology!=='android' && view.mode!=='HISTORICAL_REPLAY'?note('Historical signed evidence. Component rows show the age of the last native sample.'):modeBanner());
     if(view.adapter) main.append(adapterPanel(true));
     else main.append(note('This incident has no signed system registration. Infrastructure coverage is unknown.'));
     const grid=el('div','grid'), coverage=panel('Protection coverage','SELECTED INCIDENT'), visual=panel('Chakra View');
@@ -457,16 +466,20 @@ function render(){
         const row=el('p','recorded-outcome',record.outcome+' · request '+short(record.request_id)+' · '+timestamp(record.recorded_ns)+' ');
         row.append(evidenceLink(record.evidence_id));outcomes.append(row);
       }
-      if(!verified.length) outcomes.append(empty('No independently verified workload stop in this snapshot.'));
+      if(!verified.length) outcomes.append(empty(view.adapter.technology==='android'?'No independently verified handset effect in this snapshot.':'No independently verified workload stop in this snapshot.'));
     }else outcomes.append(outcomesPanel());
     const investigate=el('a','evidence-link','Investigate incident');investigate.href='#investigation';
-    outcomes.append(investigate);main.append(outcomes);return;
+    outcomes.append(investigate);main.append(outcomes);
+    if(view.adapter?.technology==='android'){
+      const events=panel('Signed device observations');events.append(timeline());main.append(events);
+    }
+    return;
   }
   if(!view){main.append(note('No current evidence source is available. Every protection indicator remains UNKNOWN.'));
     if(active==='seven-layer'||active==='investigation'){const grid=el('div','grid'),a=panel('Chakra View'),b=panel('Layer observations');a.append(chakra());b.append(layerList());grid.append(a,b);main.append(grid);}else main.append(empty('Connect to an authorized incident to inspect its real backend observations.'));return;}
   if(view.adapter && active!=='investigation')main.append(adapterPanel());
   if(active==='investigation'){
-    main.append(view.adapter && view.mode!=='HISTORICAL_REPLAY'?note('Historical signed incident evidence.'):modeBanner());
+    main.append(view.adapter && view.adapter.technology!=='android' && view.mode!=='HISTORICAL_REPLAY'?note('Historical signed incident evidence.'):modeBanner());
     const cards=el('div','cards');cards.append(metric('Signed source records',Object.values(view.evidence_counts).reduce((a,b)=>a+b,0),'Historical records in the selected snapshot','observed'),metric('Recorded verifications',view.adapter?view.adapter.verified_outcomes.length:actions.filter(a=>a.state==='verified').length,'Reconcile before relying on current state','observed'),metric('Out-of-scope record bytes',view.exposure.status==='OBSERVED'?view.exposure.out_of_scope_bytes:'Unknown','Parsed record fields only; not whole-response disclosure proof'),metric('Live provider',view.analysis_mode==='LIVE_PROVIDER'?'Recorded live call':view.analysis_mode==='LIVE_UNVERIFIED'?'Live attempt unverified':view.analysis_mode==='OFFLINE_FIXTURE'?'Offline fixture':'Not tested','Full live-model acceptance remains NOT TESTED',view.analysis_mode==='LIVE_PROVIDER'?'observed':'unknown'));main.append(cards);
     const grid=el('div','grid'),a=panel('Chakra View','SEVEN LAYERS / ONE INCIDENT'),b=panel('Defense observations');a.append(chakra());b.append(layerList());grid.append(a,b);main.append(grid);const events=panel('Recent signed observations','LATEST 35 SHOWN');events.append(timeline());main.append(events);if(view.adapter)main.append(adapterPanel(true));
   }else if(active==='seven-layer'){

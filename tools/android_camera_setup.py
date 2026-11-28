@@ -155,7 +155,13 @@ def grant_photo(args):
         revision = set_guest(registry, args.permission == 'grant')
     finally:
         registry.clock.close()
-    print(canonical({'guest': args.permission, 'grant_revision': revision}).decode('ascii'))
+    result = {'guest': args.permission, 'grant_revision': revision}
+    if args.android_evidence:
+        from tools.android_camera_view import load_log
+        log = load_log(args.android_evidence, 'android_backend', registry.binding_sha256)
+        log.record('guest_permission', 'granted' if args.permission == 'grant' else 'revoked',
+                   digest({'binding': registry.binding_sha256, 'revision': revision}), digest(result))
+    print(canonical(result).decode('ascii'))
 
 
 def write_control_marker(args):
@@ -286,6 +292,7 @@ def main():
     setup_photo.set_defaults(run=prepare_photo)
     permission = sub.add_parser('guest-photo')
     permission.add_argument('--fixture', required=True, type=Path)
+    permission.add_argument('--android-evidence', type=Path)
     permission.add_argument('permission', choices=['grant', 'revoke'])
     permission.set_defaults(run=grant_photo)
     operator = sub.add_parser('request-photo')

@@ -16,7 +16,7 @@ from cryptography.hazmat.primitives import serialization
 from chakravyuh.adapters.android_admission import CameraAdmission, GoogleAttestation, MAX_IMAGE
 from chakravyuh.adapters.android_photo import PhotoAuthority
 from chakravyuh.decision_log import _decode, _private
-from chakravyuh.evidence import canonical
+from chakravyuh.evidence import canonical, digest
 from chakravyuh.response_broker import BrokerDenied, identifier
 from chakravyuh.router import RouterFailure
 from chakravyuh.vault import Client
@@ -96,6 +96,7 @@ class AdmissionHandler(BaseHTTPRequestHandler):
         if allowed is None:
             self._send(HTTPStatus.NOT_FOUND, {'status': 'unavailable'})
             return
+        fields = None
         try:
             lengths = self.headers.get_all('Content-Length', [])
             if (len(lengths) != 1 or len(lengths[0]) > 7 or not lengths[0].isascii()
@@ -119,10 +120,38 @@ class AdmissionHandler(BaseHTTPRequestHandler):
                 return
             result = self.dispatch(fields)
         except (ValueError, OSError, RecursionError, RouterFailure):
+            self.record_backend(fields, None)
             self._send(HTTPStatus.FORBIDDEN, {'status': 'refused'})
             return
+        self.record_backend(fields, result)
         code = HTTPStatus.FORBIDDEN if result.get('status') == 'denied' else HTTPStatus.OK
         self._send(code, result)
+
+    def record_backend(self, fields, result):
+        log = self.server.evidence
+        if log is None or not isinstance(fields, dict):
+            return
+        nonce = fields.get('nonce')
+        if self.path == '/android/v1/admit' and identifier(nonce, 64):
+            kind, outcome, correlation = 'admission', 'admitted' if result else 'refused', nonce
+        elif self.path == '/android/v1/upload' and identifier(nonce, 64):
+            kind, outcome, correlation = 'upload', 'allowed' if result else 'refused', nonce
+        elif self.path == '/android/v1/photo/request' and result:
+            kind, outcome, correlation = 'photo', result['status'], result['request']
+            if outcome not in {'queued', 'denied', 'revoked'}:
+                return
+        elif self.path == '/android/v1/photo/upload' and result and identifier(fields.get('request')):
+            kind, outcome, correlation = 'photo', 'captured', fields['request']
+        else:
+            return
+        try:
+            data = {'event': kind, 'outcome': outcome, 'request': correlation}
+            if result and identifier(result.get('image_sha256'), 64):
+                data['image_sha256'] = result['image_sha256']
+            log.record(kind, outcome, correlation, digest(data))
+        except (ValueError, OSError, RouterFailure):
+            # Recorded effects remain unverified if the reporting role is unavailable.
+            pass
 
     def stream_photo(self, owner, session, request):
         self.send_response(HTTPStatus.OK)
@@ -167,9 +196,9 @@ class AdmissionHandler(BaseHTTPRequestHandler):
 
 
 class LabServer(HTTPServer):
-    def __init__(self, address, admission, approvals, tls, *, photo=None):
+    def __init__(self, address, admission, approvals, tls, *, photo=None, evidence=None):
         self.admission, self.approvals, self.tls = admission, approvals, tls
-        self.photo = photo
+        self.photo, self.evidence = photo, evidence
         super().__init__(address, AdmissionHandler)
 
     def get_request(self):
@@ -189,6 +218,7 @@ def main():
     parser.add_argument('--port', type=int, required=True)
     parser.add_argument('--attestation-verifier', type=Path, required=True)
     parser.add_argument('--photo-vault-manifest', type=Path)
+    parser.add_argument('--android-evidence', type=Path)
     args = parser.parse_args()
     address = ip_address(args.bind)
     networks = ('10.', '192.168.', *(f'172.{i}.' for i in range(16, 32)))
@@ -209,12 +239,16 @@ def main():
     tls.load_cert_chain(fixture / 'tls.pem', _private(fixture / 'tls.key'))
     admission = CameraAdmission(fixture / 'admission.db', binding, owner_key, attestation, control=control)
     photo = None
+    evidence = None
     try:
         admission.activate_control()
         if args.photo_vault_manifest is not None:
             source = _private(args.photo_vault_manifest)
             photo = photo_from_vault(admission, fixture, _decode(source.read_bytes()))
-        with LabServer((args.bind, args.port), admission, approvals, tls, photo=photo) as server:
+        if args.android_evidence:
+            from tools.android_camera_view import load_log
+            evidence = load_log(args.android_evidence, 'android_backend', admission.binding_sha256)
+        with LabServer((args.bind, args.port), admission, approvals, tls, photo=photo, evidence=evidence) as server:
             server.serve_forever()
     finally:
         admission.clock.close()
