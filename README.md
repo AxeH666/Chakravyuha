@@ -12,6 +12,8 @@ certification, or claim that breaches are impossible.
 
 For an accessible introduction to the project, its evidence and commercial
 unknowns, read the [plain-language project overview](docs/project-overview.md).
+The [consolidation report](docs/adapters/CONSOLIDATION_REPORT.md) tracks the four
+merged stages, their demonstration commands and the remaining Android gate.
 
 ## ChakraView system walkthrough
 
@@ -56,7 +58,17 @@ python3 tools/onboard_twenty.py --fresh-dependencies
 
 This installs the locked Python dependencies, verifies the pinned upstream Compose recipe, checks the qualified runtime images, and verifies a native credential response after the owned fixture retires. It prints the local measurement path. Add `--full-demo` for the additional Treasury, decoy, worker and recovery checks. Provision the exact local guard and evidence images using the [onboarding instructions](docs/adapters/CONSOLIDATION_REPORT.md#fresh-guarded-twenty-onboarding). The wrapper checks their IDs and pulls other missing images by pinned release digest.
 
+### Paperless and Android
+
 The [Paperless demonstration](docs/adapters/PAPERLESS_POLICY.md#broker-authorized-document-restriction-and-recovery) runs on an owned D6 fixture and verifies broker-authorized document restriction, sibling access and restoration.
+
+The [Android qualification record](docs/adapters/ANDROID_QUALIFICATION.md) covers
+one owned handset. Supported Wi-Fi pairing or USB can provide diagnostic access.
+Work-profile authority and explicit device permissions are required for the
+physical demonstration. Both the wireless path and handset outcome await
+qualification.
+
+### Exhibition from a checkout
 
 Python 3.12+ and [uv](https://docs.astral.sh/uv/) are required. From a checkout:
 
@@ -218,8 +230,8 @@ qualification cohorts and full product acceptance remain open. Kubernetes,
 multi-agent AI, network and CCTV retain their interface/roadmap scope.
 Final D6 review/merge is recorded on [PR #132](https://github.com/AxeH666/Chakravyuha/pull/132).
 
-The next approved program uses Twenty to qualify protection at application,
-identity, data, network and control-plane boundaries. Its separate reference
+The subsequent Twenty program qualified scoped protection at application,
+identity, data, network and control-plane boundaries. Its reference
 fixture has two scoped native machine credentials and a non-admin business
 principal. [Protection assessment and sequential plan](docs/adapters/TWENTY_SYSTEM_PROTECTION_ASSESSMENT.md)
 · [Native principal results](docs/adapters/TWENTY_PRINCIPAL_CONTROLS.md)
@@ -227,14 +239,15 @@ principal. [Protection assessment and sequential plan](docs/adapters/TWENTY_SYST
 · [Twenty exact-key response and measured limits](docs/adapters/TWENTY_CREDENTIAL_RESPONSE.md)
 · [Twenty browser and native data permissions](docs/adapters/TWENTY_BUSINESS_PERMISSIONS.md)
 
-The native Twenty qualification verified two key revocations with continued
+An earlier native Twenty qualification verified two key revocations with continued
 business work. The three matched ingress pairs exceeded the 20% p95 budget
 on the qualified host. The evidence retains both outcomes and the open
-coverage across all seven layers. Scoped native application checks cover an
+coverage. The later [guarded seven-layer demonstration](docs/adapters/CONSOLIDATION_REPORT.md#verified-coverage-and-gaps)
+qualified additional effects and a native database-and-file restore. Scoped native application checks cover an
 owner browser write and Member permissions across the browser, REST and
 GraphQL. Record-level policy requires the supported Twenty entitlement.
-The [UI/UX brief](CHAKRAVYUH_UI_UX_REQUIREMENTS.md) records approved reference
-direction and requires visual concept selection before implementation.
+The owner selected the system-first ChakraView layout, with a dedicated
+incident view. [Original UI/UX brief](CHAKRAVYUH_UI_UX_REQUIREMENTS.md)
 
 ## Limits reviewers should know
 

@@ -1,5 +1,6 @@
-> **Status navigation, 25 November 2026.** The [current overview](docs/project-overview.md)
-> reconciles PA-29, historical acceptance and proposed adapters. Dated entries
+> **Status navigation, 28 November 2026.** See the [current overview](docs/project-overview.md)
+> and [consolidation status](docs/adapters/CONSOLIDATION_REPORT.md) for the merged
+> demonstrations, measured onboarding and open Android gate. Dated entries
 > below retain their original revisions, results and limitations.
 
 > **Reading this historical record:** Dated status, prerequisites and results below
@@ -2961,15 +2962,30 @@ authority interfaces, exclusive or atomic permission updates for the intended
 deployment and positive/negative controls for each additional route.
 [Scoped successor](docs/adapters/PAPERLESS_POLICY.md#broker-authorized-document-restriction-and-recovery)
 
-**Physical Android work-profile qualification — BLOCKED.** The development host
-found no usable Android test-device connection. The platform's package-control
-authority is documented, while this handset's capabilities, DPC/EMM ownership,
-package eligibility, independently verified restriction and recovery remain
-unverified. Affected: consolidation Stage 5, connected-device demo and owner
-authority prerequisites. Prerequisites: an identified connected spare handset,
-verified managed-profile support and authority, exact package enrollment, and
-explicit owner permissions for the device-scoped operations.
+**Physical Android work-profile qualification — BLOCKED.** Earlier USB discovery
+found no usable Android test-device connection. Supported Wi-Fi pairing is an
+untested option for the diagnostic check. The handset's capabilities, DPC/EMM
+ownership, package eligibility, independent restriction and recovery remain
+unverified. Affected: consolidation Stage 5 and PR160. Prerequisites: an
+identified spare handset, an owner-authorized diagnostic connection, verified
+managed-profile support and authority, exact package enrollment, and explicit
+permissions for the device-scoped operations.
 [Qualification record](docs/adapters/ANDROID_QUALIFICATION.md)
+
+**WhatsApp adapter — DEFERRED to the next planning pass.** The proposed adapter
+awaits a scoped plan and owner approval before engineering. The plan must define
+the supported interface, test environment, protection claim and verification.
+Affected: future adapter work and its evidence requirements. Prerequisites:
+finish this consistency sweep, propose the scope, and obtain approval before
+implementation. [Owner decision](pending_answers.md#28-november-2026--documentation-first-and-next-planning-approval)
+
+**Fleet monitoring and cross-system ontology — DEFERRED.** The owner prioritized
+the original one-phone consolidation scope. Fleet enrollment, continuous
+cross-system telemetry and evidence-backed incident correlation would require a
+later approved scope and measured integrations. Affected: post-consolidation
+fleet work and ADP-04 relationship coverage. Prerequisites: a separately
+approved pilot, enrolled sources with verified authority and native evidence for
+supported relationships. [Owner decision](pending_answers.md#28-november-2026--documentation-first-and-next-planning-approval)
 
 **Twenty record-level policy — BLOCKED.** The stock owner path returns a native
 feature-disabled refusal even for an empty rule list on an unassigned role.

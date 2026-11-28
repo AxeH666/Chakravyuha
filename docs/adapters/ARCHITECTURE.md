@@ -4,6 +4,11 @@
 
 The design baseline is repository commit `f2e03769bcc890628aaff5d8297b9b15aa662ce4` and the supplied v0.2 brief, SHA-256 `14a671698fb447a8dcb228270f60634b37f57ff1db01fc973cb48a93c3f3230d`. The brief proposes post-MVP capabilities. The locked PoC, seven layers, independent Vault, two containment outcomes and original acceptance denominators retain their own contract. [Adapter requirements](../../CHAKRAVYUH_ADAPTER_REQUIREMENTS_v0.2.md) · [Locked specification §§4, 9, 22–25](../../CHAKRAVYUH_Final_Product_Spec_v1.0.md) · [Decision register](../../CHAKRAVYUH_Spec_Lock_and_Decision_Log_v1.0.md) · [Docker implementation plan](IMPLEMENTATION_PLAN.md)
 
+The [consolidation report](CONSOLIDATION_REPORT.md) tracks the later guarded
+Twenty and Paperless broker integrations and the open Android device gate.
+The [Android qualification record](ANDROID_QUALIFICATION.md) separates
+diagnostic connectivity over Wi-Fi or USB from work-profile management authority.
+
 ## Owner decision on 25 November 2026
 
 The owner approved this working architecture, the six-package Docker plan,
@@ -184,7 +189,9 @@ effort, native controls and capability scope.
 The separate outcome, opt-in policy and privileged helper retain their approved
 boundaries. Synthetic operator/verifier keys share the trusted owner process;
 OS domain independence, larger app cohorts, person-signed approval, standard
-Linux and independent custody remain unqualified. Genuine attributed security
-event/response is next. Kubernetes, multi-agent AI, network and CCTV retain the
+Linux and independent custody remain unqualified. A genuine attributed security
+event and response was the next objective at the D6 checkpoint. The subsequent
+[consolidation report](CONSOLIDATION_REPORT.md) records the scoped outcomes.
+Kubernetes, multi-agent AI, network and CCTV retain the
 interfaces above; no ontology engine or additional family implementation was
 introduced. The locked v1.0 authority/outcome/acceptance contracts remain intact.

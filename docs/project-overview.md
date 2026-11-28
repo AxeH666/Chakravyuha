@@ -2,12 +2,13 @@
 
 **A plain-language brief for investors and other nontechnical readers**
 
-Exhibition status reconciled on 25 November 2026 against `f2e0376`, with Docker
-adapter results through measured source `1b4d3aa`. This describes the repository's Exhibition MVP
-and its longer-term direction. It is not an investment prospectus or a claim that
-the software is ready for a customer environment.
+Status reconciled on 28 November 2026. This describes the Exhibition MVP, the
+subsequent consolidation demonstrations and their measured limits. Full locked
+V1 acceptance remains incomplete.
 
-The [current documentation sweep](project-consistency-sweep.md#reconciliation-on-25-november-2026) links the presentation decision, retained failures, adapter qualification/roadmap and historical audits.
+The [current documentation sweep](project-consistency-sweep.md#reconciliation-on-28-november-2026)
+links the [consolidation results](adapters/CONSOLIDATION_REPORT.md), retained
+failures and historical audits.
 
 ## The idea in one minute
 
@@ -229,11 +230,24 @@ Both applications passed 360/360 matched reads per arm within the frozen p95
 budget; Paperless overhead was 6.71–10.08%. App source and the production core
 needed no change for the second integration.
 
-This demonstrates reusable authorized containment, not detection of a genuine
-intrusion or integration of all seven defenses. Native app credentials are not
-revoked by stopping a workload. The next functional objective is a real,
-attributed security event and verified response. Larger application cohorts,
-person-signed approval, standard Linux, independent custody and full acceptance
-remain open. Kubernetes, multi-agent AI, network and CCTV remain interface and
-roadmap work. [Two-app result, effort and retained failures](adapters/PAPERLESS_REUSE.md) ·
-[Architecture](adapters/ARCHITECTURE.md) · [Implementation plan](adapters/IMPLEMENTATION_PLAN.md).
+This cohort qualified authorized workload stop and recovery. Its evidence ends
+at the workload boundary. Larger application cohorts, person-signed approval,
+standard Linux, independent custody and full acceptance remain open.
+[Two-app result, effort and retained failures](adapters/PAPERLESS_REUSE.md) ·
+[Architecture](adapters/ARCHITECTURE.md) · [Docker implementation plan](adapters/IMPLEMENTATION_PLAN.md)
+
+## Consolidation demonstrations
+
+ChakraView opens to System overview and keeps a separate Incident investigation
+view. The guarded Twenty CRM demonstration exercised the seven layers and
+verified a database-and-file restore. Fresh Twenty onboarding reached the first
+independently verified key revocation in 304.472 seconds on the prepared Docker
+host. Paperless independently verified one broker-authorized document grant
+restriction and recovery while sibling access continued.
+
+One physical Android handset remains to be qualified. Supported Wi-Fi pairing
+or USB can provide diagnostic access. Device management authority and explicit
+owner permissions gate the planned exact-app demonstration. Fleet monitoring
+and cross-system ontology are deferred. Performance optimization also remains
+deferred. [Demonstration instructions and coverage](adapters/CONSOLIDATION_REPORT.md) ·
+[Android qualification](adapters/ANDROID_QUALIFICATION.md)

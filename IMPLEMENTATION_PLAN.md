@@ -1,6 +1,7 @@
-> **Status navigation, 25 November 2026.** The [current overview](docs/project-overview.md)
-> reconciles PA-29, historical acceptance and proposed adapters. Dated entries
-> below retain their original revisions, results and limitations.
+> **Status navigation, 28 November 2026.** See the [current overview](docs/project-overview.md)
+> and [consolidation status](docs/adapters/CONSOLIDATION_REPORT.md) for the merged
+> demonstrations, onboarding evidence and remaining Android qualification.
+> Dated entries below retain their original revisions, results and limitations.
 
 > **Reading this historical record:** Dated status, prerequisites and results below
 > describe their original scope and point in time. Later evidence includes a
@@ -4192,7 +4193,7 @@ The owner-approved sequence is recorded here. Each component closes after indepe
 2. **Twenty CRM.** Run the seven-layer demonstration against one guarded deployment, with independent effect checks and a separate native recovery destination. The scoped demonstration closed in PR #157.
 3. **Onboarding.** Reproduce setup from a fresh checkout and measure through the first independently verified protection result. Track prerequisites and the measurement boundaries.
 4. **Paperless.** Route one exact document restriction through the broker and independently verify containment, unaffected access and reversible recovery.
-5. **Android.** Qualify the physical device and its work-profile management authority. A device demonstration requires explicit owner permissions and independent verification of exact-app containment and recovery.
+5. **Android.** Qualify one owned physical handset over supported Wi-Fi or USB and verify its work-profile management authority. A device demonstration requires explicit owner permissions and independent verification of exact-app containment and recovery. [Qualification record](docs/adapters/ANDROID_QUALIFICATION.md)
 
 The [consolidated report](docs/adapters/CONSOLIDATION_REPORT.md) contains demo commands, layer coverage and remaining gaps. Performance optimization stays deferred.
 
@@ -4240,11 +4241,11 @@ PR #151 merged at `b635a44` after an independent reviewer approved `923e951`. An
 
 Independent review blocked PR #152 at `146c96a` because the successor read predecessor fields from disk without checking their signature and the archived registration check could accept revision 1 in place of revision 2. Qualification attempt `21cd29be686a4dbfbfdebc0e5b577eb0` was interrupted before authority dispatch and completed cleanup. The successor now receives the original signed enrollment in memory, verifies its expected digest and checks the independently read operational archive against the signed origin and required revision.
 
-27 November — PR #152 is open. Independent code approval covers `9199bcd998f5ee324caa6e126a6725a4608c0517`. Exact-head native qualification `23c50505a3f94112a027c6c11d9f22e1` failed its core effect check when the broker lost clock continuity before transport. Four authorized peer paths, six forbidden paths and the extra-peer refusal were observed. Both claim counts were zero and cleanup was complete. The core effect remains a merge blocker. The separately timed passive kernel capture and prepared-host timing boundaries are in the consolidation report.
+27 November — At this checkpoint, PR #152 was open. Independent code approval covered `9199bcd998f5ee324caa6e126a6725a4608c0517`. Exact-head native qualification `23c50505a3f94112a027c6c11d9f22e1` failed its core effect check when the broker lost clock continuity before transport. Four authorized peer paths, six forbidden paths and the extra-peer refusal were observed. Both claim counts were zero and cleanup was complete. This result blocked the merge at that point. The separately timed passive kernel capture and prepared-host timing boundaries are in the consolidation report.
 
-27 November — Shared-host maintenance isolated the guest rate error and traced recurring clock-setting syscall entries to a monitored task group in the docker-desktop namespace. Both loaded 180-second authority checks failed with six cancellations each. Twelve CRM health reads passed and the original resource inventory was verified after restoring the Ubuntu time service. PR #152 remains open. [Maintenance evidence](docs/evidence/twenty-host-clock-maintenance.json)
+27 November — Shared-host maintenance isolated the guest rate error and traced recurring clock-setting syscall entries to a monitored task group in the docker-desktop namespace. Both loaded 180-second authority checks failed with six cancellations each. Twelve CRM health reads passed and the original resource inventory was verified after restoring the Ubuntu time service. PR #152 was still open at this checkpoint. [Maintenance evidence](docs/evidence/twenty-host-clock-maintenance.json)
 
-27 November — Docker Desktop 4.99.0 recovered with a targeted runtime-file permission repair and restored Ubuntu integration. The paired loaded clock check passed. On clean source `6ddb2ed`, guarded native attempt `2a54eb16f33040bca25f1d8bad594a9b` achieved one independently verified, exact-key revocation and verified cleanup. The combined deception, Vault and recovery demonstration remains open. [Recovery and qualification](docs/adapters/CONSOLIDATION_REPORT.md#guarded-twenty-exact-credential-response-verified)
+27 November — Docker Desktop 4.99.0 recovered with a targeted runtime-file permission repair and restored Ubuntu integration. The paired loaded clock check passed. On clean source `6ddb2ed`, guarded native attempt `2a54eb16f33040bca25f1d8bad594a9b` achieved one independently verified, exact-key revocation and verified cleanup. PR #152 merged as `5266ea0`. The combined deception, Vault and recovery work followed in the subsequent entries. [Recovery and qualification](docs/adapters/CONSOLIDATION_REPORT.md#guarded-twenty-exact-credential-response-verified)
 
 27 November — PR #153 adds scoped Treasury continuity on the guarded response workspace. The two earlier native failures (probe import, then operator cleanup) are retained. Independent review required the archive verifier to check actual audit records, certificate actors and the exact ciphertext, including the denied requests. The clean successor at `4bcdeac` passed 52 focused tests and native attempt `7857dd9d25a542ac82ebb6c76518ca9b`. The standalone verifier accepted the 11 native Vault audit pairs and the post-response signed CRM readback after cleanup. [PR #153](https://github.com/AxeH666/Chakravyuha/pull/153) · [Evidence and instructions](docs/adapters/CONSOLIDATION_REPORT.md#guarded-twenty-and-scoped-vault-continuity)
 
@@ -4267,3 +4268,5 @@ Independent review blocked PR #152 at `146c96a` because the successor read prede
 ### Android physical compatibility and management authority
 
 27 November — Stage 4 merged as `c8ee755`. Stage 5 platform qualification identified exact work-profile package suspension by a profile owner or scoped delegate as the native control. Windows Plug-and-Play, `usbipd list` and WSL checks found no usable device connection. Physical work-profile support, management owner, exact app signer, independent OS readback and recovery remain untested. The owner must identify and connect an owned test handset before device-specific qualification. Enrollment, restriction and recovery remain subject to explicit permission. [Qualification record](docs/adapters/ANDROID_QUALIFICATION.md)
+
+28 November — Stage 5 still requires a compatible real handset. Wi-Fi pairing is a candidate for the initial compatibility check and USB data is the fallback. The owner requested this documentation sweep first. The wireless Android and WhatsApp adapter plan follows as a separate deliverable for owner approval before implementation. Fleet-wide monitoring and cross-system ontology are deferred. [Owner decision](pending_answers.md#28-november-2026--documentation-first-and-next-planning-approval) · [Consistency report](docs/project-consistency-sweep.md#reconciliation-on-28-november-2026)
