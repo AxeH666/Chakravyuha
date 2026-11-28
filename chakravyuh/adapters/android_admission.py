@@ -53,6 +53,10 @@ def key_bytes(key):
     return key.public_bytes(serialization.Encoding.DER, serialization.PublicFormat.SubjectPublicKeyInfo)
 
 
+def admission_identity(binding_id, owner, control):
+    return digest({'binding': binding_id, 'owner': owner.public_bytes_raw().hex(), 'control': control})
+
+
 def require_signature(key, domain, body, signature):
     try:
         if not isinstance(signature, bytes) or not 8 <= len(signature) <= 72:
@@ -111,8 +115,7 @@ class CameraAdmission:
             self.control = key_bytes(control_key), control['token_sha256'], control['collection']
         else:
             self.control = None
-        identity = digest({'binding': self.binding_sha256, 'owner': owner_key.public_bytes_raw().hex(),
-                           'control': control})
+        identity = admission_identity(self.binding_sha256, owner_key, control)
         try:
             fd = os.open(self.path, os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_WRONLY, 0o600)
         except FileExistsError:

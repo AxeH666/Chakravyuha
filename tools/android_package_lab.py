@@ -2,6 +2,7 @@
 
 import argparse
 from contextlib import contextmanager
+from hashlib import sha256
 from pathlib import Path
 import sqlite3
 import sys
@@ -9,7 +10,7 @@ import sys
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey, Ed25519PublicKey
 
-from chakravyuh.adapters.android_admission import check_binding, key_bytes
+from chakravyuh.adapters.android_admission import admission_identity, check_binding, key_bytes
 from chakravyuh.adapters.android_package import (
     APPROVAL, GRANT, GRANT_FIELDS, PackageBroker, PREFLIGHT, PRE_FIELDS, PROOF_FIELDS, READBACK, RESTORE,
 )
@@ -28,14 +29,53 @@ ROLE_DOMAINS = {
 ROLES = ('owner', 'operator', 'broker', 'verifier')
 
 
+def camera_authority(camera):
+    path = _private(camera / 'admission.db').as_uri() + '?mode=ro'
+    connection = sqlite3.connect(path, uri=True)
+    try:
+        row = connection.execute(
+            'SELECT binding.identity,enrollment.key,enrollment.expires,lifecycle.retired '
+            'FROM binding JOIN enrollment USING(slot) JOIN lifecycle USING(slot) WHERE slot=1',
+        ).fetchone()
+        if row is None:
+            raise ValueError('Android camera enrollment missing')
+        stored, encoded_key, expires, retired = row
+        return {'authority': stored, 'key_sha256': sha256(encoded_key).hexdigest(),
+                'expires_ns': expires, 'retired': bool(retired)}
+    finally:
+        connection.close()
+
+
+def camera_pin_matches(camera, pin, binding_id, now, action):
+    try:
+        if digest(_decode(_private(camera / 'binding.json').read_bytes())) != binding_id:
+            return False
+        observed = camera_authority(camera)
+        return (not observed['retired'] and observed['authority'] == pin['authority']
+                and observed['key_sha256'] == pin['key_sha256']
+                and (action == RESTORE or now < observed['expires_ns']))
+    except (OSError, ValueError, KeyError, sqlite3.Error):
+        return False
+
+
 def initialize(args):
     camera = _private(args.camera_fixture.absolute(), directory=True)
     source = _private(camera / 'binding.json')
     binding = _decode(source.read_bytes())
     check_binding(binding)
+    camera_owner = Ed25519PublicKey.from_public_bytes(bytes.fromhex(
+        _private(camera / 'owner.pub').read_text(encoding='ascii').strip(),
+    ))
+    control = _decode(_private(camera / 'control.json').read_bytes())
+    expected = admission_identity(digest(binding), camera_owner, control)
+    pin = camera_authority(camera)
+    if pin['authority'] != expected or pin['retired']:
+        raise ValueError('active exact camera enrollment required')
     args.fixture.mkdir(mode=0o700)
     write_private(args.fixture / 'binding.json', canonical(binding))
     write_private(args.fixture / 'camera-fixture', str(camera).encode())
+    write_private(args.fixture / 'camera-authority.json',
+                  canonical({'authority': pin['authority'], 'key_sha256': pin['key_sha256']}))
     public = {}
     for role in ROLES:
         directory = args.fixture / role
@@ -73,8 +113,9 @@ def serve(args):
     private = Ed25519PrivateKey.from_private_bytes(_private(directory / 'signing.key').read_bytes())
     binding = _decode(_private(fixture / 'binding.json').read_bytes())
     camera = _private(Path(_private(fixture / 'camera-fixture').read_text()), directory=True)
+    pin = _decode(_private(fixture / 'camera-authority.json').read_bytes())
     clock = DeadlineEpoch()
-    with open_broker(directory, binding, private, keys, clock, camera) as broker:
+    with open_broker(directory, binding, private, keys, clock, camera, pin) as broker:
         print(canonical({'broker_epoch': clock.challenge(), 'policy': broker.policy_id,
                          'binding_sha256': broker.binding_id}).decode(), flush=True)
         methods = {
@@ -102,19 +143,9 @@ def serve(args):
 
 
 @contextmanager
-def open_broker(directory, binding, private, keys, clock, camera):
+def open_broker(directory, binding, private, keys, clock, camera, pin):
     def admitted(binding_id, now, action):
-        if digest(_decode(_private(camera / 'binding.json').read_bytes())) != binding_id:
-            return False
-        path = _private(camera / 'admission.db').as_uri() + '?mode=ro'
-        connection = sqlite3.connect(path, uri=True)
-        try:
-            row = connection.execute(
-                'SELECT expires FROM enrollment JOIN lifecycle USING(slot) WHERE slot=1 AND retired=0',
-            ).fetchone()
-            return row is not None and (action == RESTORE or now < row[0])
-        finally:
-            connection.close()
+        return camera_pin_matches(camera, pin, binding_id, now, action)
 
     broker = PackageBroker(directory / 'broker.db', binding=binding, key=private, keys=keys, clock=clock,
                            admitted=admitted)

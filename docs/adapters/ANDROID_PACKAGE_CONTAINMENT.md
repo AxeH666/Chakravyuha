@@ -47,7 +47,10 @@ Use a private directory beneath the repository's `.local` directory.
 Keep the owner, operator, broker and independent verifier keys separate.
 The writer's private key lives in Android Keystore. The broker configuration
 pins the public writer key observed on the handset and reads the existing
-camera enrollment through a read-only connection. The operator provides the
+camera enrollment through a read-only connection. Initialization pins the
+admission database's binding to its owner and control configuration, and the
+exact enrolled camera key. Later checks require both pins in a single
+database observation. The operator provides the
 signed grant and observation artifacts through the owner-local console.
 The only input to the delegate's native action path is a signed broker ticket
 transferred through the trusted lab operator. The APK itself has no network
@@ -71,8 +74,9 @@ PYTHONPATH=. .venv/bin/python tools/android_package_lab.py serve \
    `action`, `binding_sha256`, `grant_id` and `preflight_id`. The separate
    operator signs the returned request ID, policy ID and approval expiration.
    Approve, execute and obtain that ticket. Transfer it to the delegate
-   while its mandate is live. Expired tickets require a fresh challenge
-   and approval. Prefer a prepared artifact exchange to manual retyping.
+   while its mandate is live. Prefer a prepared artifact exchange to manual
+   retyping. A proposal that expires before the broker allocates a ticket
+   can be replaced with fresh evidence and authority.
 4. Read the delegate's durable signed receipt. Separately read the native
    suspension state in the observer app and try a fresh camera launch.
    Confirm the target's actual activity result and continued sibling
@@ -94,11 +98,19 @@ operator/approval, and verifier/preflight or verifier/readback.
 Exact fields and domains live in
 [the broker policy](../../chakravyuh/adapters/android_package.py).
 
-If an action reply is lost, read the original durable writer receipt and
-get fresh independent observation before closing the claim. Absent either,
-leave the request pending. If a disposable test package needs emergency
-restoration, the separately authorized profile owner may restore it
-natively and record that as owner cleanup.
+The broker issues at most one ticket per action in this fixture. Once a
+ticket is allocated, timeout or uncertain delivery holds the original claim.
+Read the durable writer receipt and get fresh independent observation to
+reconcile. Absent either, keep the claim pending. After the original ticket
+expires the owner and verifier check and record the actual native state of
+the exact test package. If it needs emergency restoration, the separately
+authorized profile owner restores it natively and records owner cleanup.
+Retain the old broker journal. Repeat a failed run only in a fresh explicitly
+enrolled fixture after that reconciliation and cleanup.
+Drain or expire an outstanding ticket before retiring the camera fixture.
+The offline ticket remains a capability for its bounded writer window once
+delivered. In an emergency the approved profile owner can remove the
+delegate's package-access scope, which Android checks at the native writer.
 
 ## Qualification boundary
 

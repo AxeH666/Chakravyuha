@@ -1,6 +1,7 @@
 """Off-device checks for the exact work-profile broker policy."""
 
 from pathlib import Path
+import sqlite3
 import tempfile
 import unittest
 
@@ -11,9 +12,10 @@ from chakravyuh.adapters.android_package import (
     APPROVAL, GRANT, POLICY_ID, PREFLIGHT, READBACK, RESTORE, SUSPEND, WRITER, PackageBroker,
 )
 from chakravyuh.adapters.workload import sign
-from chakravyuh.evidence import canonical
+from chakravyuh.evidence import canonical, digest
 from chakravyuh.response_broker import BrokerDenied
 from tests.test_android_admission import SyntheticClock
+from tools.android_package_lab import camera_authority, camera_pin_matches
 
 
 class PackageTests(unittest.TestCase):
@@ -21,6 +23,7 @@ class PackageTests(unittest.TestCase):
         Path('.local').mkdir(mode=0o700, exist_ok=True)
         directory = tempfile.TemporaryDirectory(dir=Path('.local').resolve())
         self.addCleanup(directory.cleanup)
+        self.directory = Path(directory.name)
         self.clock = SyntheticClock()
         self.clock.epoch = 'd' * 32
         self.admitted = True
@@ -104,6 +107,33 @@ class PackageTests(unittest.TestCase):
         self._approve(request)
         self.admitted = False
         self.assertEqual(self.broker.execute(request)['state'], 'stale')
+
+    def test_wrong_admission_database_and_replacement_enrolled_key_refuse(self):
+        camera = self.directory / 'camera'
+        camera.mkdir(mode=0o700)
+        conf = camera / 'binding.json'
+        conf.touch(mode=0o600)
+        conf.write_bytes(canonical(self.broker.binding))
+        database = camera / 'admission.db'
+        database.touch(mode=0o600)
+        with sqlite3.connect(database) as db:
+            db.executescript('CREATE TABLE binding (slot INTEGER, identity TEXT);'
+                             'CREATE TABLE enrollment (slot INTEGER, key BLOB, expires INTEGER);'
+                             'CREATE TABLE lifecycle (slot INTEGER, retired INTEGER);'
+                             "INSERT INTO binding VALUES (1,'original');INSERT INTO lifecycle VALUES (1,0);")
+            db.execute('INSERT INTO enrollment VALUES (1,?,?)', (b'original-key', self.clock.now() + 1))
+        pin = camera_authority(camera)
+        binding = digest(self.broker.binding)
+        self.assertTrue(camera_pin_matches(camera, pin, binding, self.clock.now(), SUSPEND))
+        self.assertFalse(camera_pin_matches(camera, pin, binding, self.clock.now() + 1, SUSPEND))
+        self.assertTrue(camera_pin_matches(camera, pin, binding, self.clock.now() + 1, RESTORE))
+        with sqlite3.connect(database) as db:
+            db.execute('UPDATE binding SET identity=?', ('other-owner-bind',))
+        self.assertFalse(camera_pin_matches(camera, pin, binding, self.clock.now(), RESTORE))
+        with sqlite3.connect(database) as db:
+            db.execute('UPDATE binding SET identity=?', ('original',))
+            db.execute('UPDATE enrollment SET key=?', (b'other-key',))
+        self.assertFalse(camera_pin_matches(camera, pin, binding, self.clock.now(), RESTORE))
 
 
 if __name__ == '__main__':
