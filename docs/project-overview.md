@@ -2,13 +2,19 @@
 
 **A plain-language brief for investors and other nontechnical readers**
 
-Status reconciled on 28 November 2026. This describes the Exhibition MVP, the
-subsequent consolidation demonstrations and their measured limits. Full locked
-V1 acceptance remains incomplete.
+## What Chakravyuh has proved so far
 
-The [current documentation sweep](project-consistency-sweep.md#software-and-physical-system-protection)
-links the [consolidation results](adapters/CONSOLIDATION_REPORT.md), retained
-failures and historical audits.
+**29 November 2026.** Chakravyuh stopped specific requests in two real applications running locally with test data. On a real phone, we have confirmed that a request arrives. We have yet to show Chakravyuh stopping it.
+
+| System | What worked | What failed or is still open |
+| --- | --- | --- |
+| Twenty CRM | Chakravyuh detected a valid key used from the wrong service and denied the request. In two trials it revoked the exact key after approval. A separate check confirmed that key lost access while another user kept working. The integrated demo also exercised all seven layers and restored one test company and its attachment. | A restricted user could still get a file link. A CSV export still included a restricted field. In three revised speed tests, slow requests took 53–57% longer with protection enabled. The limit was 20% at the 95th percentile. [Access tests](adapters/TWENTY_DATA_TRANSFER.md) · [Speed tests](adapters/TWENTY_CREDENTIAL_RESPONSE.md#matched-ingress-performance--fail) · [Seven-layer results](adapters/CONSOLIDATION_REPORT.md#verified-coverage-and-gaps) |
+| Paperless-ngx | Chakravyuh removed one user's access to one test document. A separate check confirmed the user could neither read its details nor download it, another reader kept access, and the first user could read the original file again after restoration. | Access through groups, search and other ways to read a document, and revoking a user's login token, remain unverified. [Document tests](adapters/PAPERLESS_POLICY.md#broker-authorized-document-restriction-and-recovery) |
+| Physical Android phone | The owner sent a harmless LocalSend message from the iPhone and saw it on the Android. Windows counted traffic for that connection on the private Wi-Fi. | Router login and earlier laptop connection checks failed. No phone rule was applied. Detection by Chakravyuh, blocking the request, keeping an allowed connection working and restoring access are all unverified on the phones. [Phone test and failed attempts](adapters/ANDROID_INBOUND_PROTECTION.md#what-happened-on-29-november) |
+
+Full V1 acceptance is incomplete. These are local lab results. Production use, an independent Linux host and keeping a separate copy of the evidence outside this host still need verification. The phone test is paused. The missing piece is a place on the Wi-Fi where Chakravyuh can reliably stop a request before it reaches the phone. [Release limits](../LIMITATIONS.md)
+
+The [documentation sweep](project-consistency-sweep.md#software-and-physical-system-protection) links earlier audits and decisions.
 
 ## The idea in one minute
 

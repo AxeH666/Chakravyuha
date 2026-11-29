@@ -65,11 +65,7 @@ This installs the locked Python dependencies, verifies the pinned upstream Compo
 
 The [Paperless demonstration](docs/adapters/PAPERLESS_POLICY.md#broker-authorized-document-restriction-and-recovery) runs on an owned D6 fixture and verifies broker-authorized document restriction, sibling access and restoration.
 
-For Stage 5 the owner has two laptops, the OPPO, an iPhone and another Android
-phone. A proposed setup uses the second laptop to control the private test
-network. Its ability to do that still needs checking. The first test needs
-one protected phone and two distinguishable sources of requests.
-[Physical test plan and hardware roles](docs/adapters/ANDROID_INBOUND_PROTECTION.md)
+The iPhone reached LocalSend on the Android over private Wi-Fi. No phone blocking rule was applied. The wireless test is paused. [Software and physical protection status](docs/project-overview.md#what-chakravyuh-has-proved-so-far) · [Phone test and failed attempts](docs/adapters/ANDROID_INBOUND_PROTECTION.md#what-happened-on-29-november)
 
 ### Exhibition from a checkout
 

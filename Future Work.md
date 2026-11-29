@@ -2965,8 +2965,8 @@ deployment and positive/negative controls for each additional route.
 **Inbound phone network protection — NOT TESTED.** The owner identified the
 OPPO and selected a separate source initiating an incoming connection on
 private test Wi-Fi. Affected: consolidation Stage 5 and adapter NET-01–04.
-The available second laptop is a candidate gateway. The iPhone and second Android
-are candidate request sources. Their roles and routing need verification.
+As of 29 November the available equipment is the main laptop, iPhone and Android. A real LocalSend message reached the phone on private Wi-Fi. The test is paused while a place to enforce the rule on that connection remains unverified.
+
 Prerequisites: an approved dedicated gateway and protected segment, one safe
 reachable test service, independent observations, exact rule authority, and
 separate signed block and recovery approvals. The physical block, approved

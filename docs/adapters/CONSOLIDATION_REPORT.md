@@ -1,6 +1,6 @@
 # CHAKRAVYUH consolidation and integration status
 
-28 November 2026. ChakraView, the scoped seven-layer Twenty demonstration, measured onboarding and broker-mediated Paperless restriction and recovery are merged. The OPPO is the first physical target. The second laptop is a candidate test gateway, and the iPhone and other Android phone are candidate test sources. Inbound network protection still needs an authorized lab gateway, a harmless test service and independent verification. Full locked V1 acceptance remains incomplete. [Approved sequence](../../IMPLEMENTATION_PLAN.md#product-consolidation--registered-systems-in-the-operator-api)
+29 November 2026. ChakraView, the scoped seven-layer Twenty demonstration, measured onboarding and broker-mediated Paperless restriction and recovery are merged. The iPhone reached the Android over private Wi-Fi. The test is paused before applying a physical blocking rule. Full locked V1 acceptance remains incomplete. [Software and physical results](../project-overview.md#what-chakravyuh-has-proved-so-far) · [Approved sequence](../../IMPLEMENTATION_PLAN.md#product-consolidation--registered-systems-in-the-operator-api)
 
 ## Demonstrate ChakraView
 
@@ -77,7 +77,8 @@ The final guarded Twenty run exercised all seven layers and a native database-an
 
 - **Onboarding.** A fresh Twenty checkout and empty Python cache reached the first independently verified exact-key response in 304.472 seconds on the prepared Docker host. A separate Linux host and initial Docker and helper-image provisioning remain unmeasured. [Reproduction and boundaries](#fresh-guarded-twenty-onboarding)
 - **Paperless.** The native writer applied separately authorized restriction and recovery to one synthetic user's exact document grant. A separate read-only verifier measured target metadata and download at 404 and 403 with zero protected bytes during restriction. Both reads returned 200 with the exact original after recovery. The sibling and unaffected reader stayed available. [Reproduction and boundaries](PAPERLESS_POLICY.md#broker-authorized-document-restriction-and-recovery)
-- **Android inbound protection.** The OPPO joins private test Wi-Fi. A separate machine initiates a connection to a harmless service on the phone. Chakravyuh must detect the unapproved request and enforce the approved rule. A separate check must verify the block, continued approved access and recovery. The gateway, test service and observation path are unqualified. The physical result and onboarding time remain unmeasured. Earlier app-based results and setup failures are archived. [Current scope](ANDROID_INBOUND_PROTECTION.md) · [Archived phone qualification](archive/android-work-profile/ANDROID_QUALIFICATION.md)
+- **Android inbound protection.** LocalSend on the Android received the iPhone's test message. Windows observed the connection. Whether Chakravyuh can block it while keeping allowed access working remains unverified. [Results and failed attempts](ANDROID_INBOUND_PROTECTION.md#what-happened-on-29-november)
+
 - **Performance.** The three matched Twenty ingress p95 overhead results remain failures at 53.35%, 55.78% and 56.99% against the 20% limit. Optimization remains deferred.
 
 ## Opt-in credential expiry safeguard
