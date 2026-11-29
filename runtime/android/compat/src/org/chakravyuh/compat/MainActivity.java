@@ -27,6 +27,7 @@ import java.net.InetSocketAddress;
 import java.security.KeyPairGenerator;
 import java.security.KeyStore;
 import java.security.MessageDigest;
+import java.security.spec.ECGenParameterSpec;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import javax.net.ssl.KeyManagerFactory;
@@ -35,7 +36,7 @@ import javax.net.ssl.SSLServerSocket;
 import javax.net.ssl.SSLSocket;
 
 public final class MainActivity extends Activity {
-    private static final String KEY = "compat-tls-v1";
+    private static final String KEY = "compat-tls-p256-v1";
     private static final long WINDOW_MS = 300_000;
     private final Handler ui = new Handler(Looper.getMainLooper());
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
@@ -124,10 +125,11 @@ public final class MainActivity extends Activity {
             KeyStore keys = KeyStore.getInstance("AndroidKeyStore");
             keys.load(null);
             if (!keys.containsAlias(KEY)) {
-                KeyPairGenerator generator = KeyPairGenerator.getInstance("RSA", "AndroidKeyStore");
+                KeyPairGenerator generator = KeyPairGenerator.getInstance("EC", "AndroidKeyStore");
                 generator.initialize(new KeyGenParameterSpec.Builder(KEY, KeyProperties.PURPOSE_SIGN | KeyProperties.PURPOSE_VERIFY)
-                        .setKeySize(2048).setDigests(KeyProperties.DIGEST_SHA256, KeyProperties.DIGEST_SHA384, KeyProperties.DIGEST_SHA512)
-                        .setSignaturePaddings(KeyProperties.SIGNATURE_PADDING_RSA_PKCS1, KeyProperties.SIGNATURE_PADDING_RSA_PSS).build());
+                        .setAlgorithmParameterSpec(new ECGenParameterSpec("secp256r1"))
+                        // Conscrypt supplies the TLS transcript digest to the keystore signer.
+                        .setDigests(KeyProperties.DIGEST_NONE, KeyProperties.DIGEST_SHA256).build());
                 generator.generateKeyPair();
             }
             String pin = Probe.hex(MessageDigest.getInstance("SHA-256").digest(keys.getCertificate(KEY).getEncoded()));

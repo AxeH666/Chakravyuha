@@ -24,7 +24,7 @@ class WirelessCompatibilityTest(unittest.TestCase):
         jbin = Path(JDK) / "bin"
         key = Path(work) / "test.p12"
         subprocess.run([jbin / "keytool", "-genkeypair", "-storetype", "PKCS12", "-alias", "test",
-                        "-keystore", key, "-storepass", "fixture-only", "-keyalg", "RSA",
+                        "-keystore", key, "-storepass", "fixture-only", "-keyalg", "EC", "-groupname", "secp256r1",
                         "-dname", "CN=Loopback test", "-validity", "1"], check=True, capture_output=True)
         subprocess.run([jbin / "javac", "-d", work, ROOT / "tests/android/WifiProbeFixture.java",
                         ROOT / "runtime/android/compat/src/org/chakravyuh/compat/Probe.java"], check=True)
