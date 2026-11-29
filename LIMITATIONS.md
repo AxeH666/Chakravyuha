@@ -3,15 +3,7 @@
 > demonstration scope. Dated entries below retain their original revisions,
 > results and limitations.
 
-**Android inbound network protection — NOT TESTED.** Stage 5 requires a
-qualified path from a separate test source to one harmless service on the
-owner's phone through a dedicated lab gateway. The intended evidence covers
-the broker-authorized inbound block, approved access and recovery on that
-path. A second laptop is available as a possible gateway. Its ability to put
-Chakravyuh in that path is untested. The earlier work-profile app installation was refused. Its off-device
-results and native setup failures remain separate from the current milestone.
-[Current scope](docs/adapters/ANDROID_INBOUND_PROTECTION.md) ·
-[Retained qualification](docs/adapters/archive/android-work-profile/ANDROID_QUALIFICATION.md)
+**Android inbound network protection — NOT TESTED, 29 November 2026.** A real iPhone message reached the Android and Windows counted the test traffic. No physical rule was applied. Router login, an earlier Windows HTTPS check and the main laptop's routed connection check failed. A Docker baseline timed out before a rule was applied. A separate Linux test passed with simulated devices. A follow-up hotspot closed before either phone joined. The real-phone test is paused until a point that can stop this traffic is established. The earlier Android work-profile app installation was refused. [Physical observations and failures](docs/adapters/ANDROID_INBOUND_PROTECTION.md#what-happened-on-29-november) · [Software results and failures](docs/project-overview.md#what-chakravyuh-has-proved-so-far)
 
 Adversarial validation P3 (focused revision) — **CONSOLIDATED PACKAGE; DEMONSTRATION VERDICT ONLY**.
 P3 adds no security control and repeats no experiment: it verifies the signed

@@ -4287,3 +4287,5 @@ laptop may be able to act as the gateway, with the iPhone and second Android as
 test sources. **NOT TESTED.** The next check is whether both sources can reach
 the phone service through that laptop and be observed independently. Software
 results remain recorded under Twenty and Paperless above.
+
+29 November — The owner confirmed the iPhone reached LocalSend on the Android over private laptop Wi-Fi. Windows counted traffic for that connection. The test stopped before applying a rule. The second laptop and other phone are no longer available. Router login, earlier laptop connectivity checks, a Docker baseline and a later hotspot startup/join attempt did not establish a place to enforce the rule. A separate Linux rule test passed all six checks using simulated devices. Physical blocking, approved access during a block, and recovery remain **NOT TESTED**. [Phone observations](docs/adapters/ANDROID_INBOUND_PROTECTION.md#what-happened-on-29-november) · [Software results and failures](docs/project-overview.md#what-chakravyuh-has-proved-so-far)

@@ -1,7 +1,7 @@
 # Stage 5 — Block an incoming connection to one Android phone
 
-**Scope accepted on 28 November 2026. Documentation only. Gateway and handset
-path unqualified. No inbound block has been verified.**
+**Scope accepted on 28 November 2026. A real message reached the Android on the private Wi-Fi by 29 November. The physical block remains NOT TESTED.**
+
 [Owner decision](../../pending_answers.md#28-november-2026--inbound-phone-protection)
 
 ## What we want to see
@@ -12,19 +12,24 @@ and show the attempt and its outcome in ChakraView. The owner should have to
 do nothing on the phone during the attempt. An approved device must still
 reach the same service. A successful run would cover this one path.
 
-## Equipment we already have
+## What happened on 29 November
 
-| Available equipment | Proposed job in this test |
+The current setup has one main Windows laptop, one iPhone 15 and one Android. The spare laptop and additional phone from the earlier plan are unavailable. The iPhone sent the request. LocalSend on the Android gave us a harmless way to see whether it arrived.
+
+| Attempt | Observed result |
 | --- | --- |
-| OPPO F21 Pro | The protected phone. Join the private test Wi-Fi and run a harmless test service that can report an incoming request. |
-| Main Windows laptop | Run Chakravyuh and ChakraView. |
-| Second laptop | Candidate to run the private test Wi-Fi and enforce Chakravyuh’s rule. First check its operating system, network connections and ability to keep both test sources on a separate side from the OPPO. |
-| iPhone and another Android phone | Candidate approved and unapproved test sources. Both must be able to make a fresh request to the same service. |
+| Home router | Login attempts failed and access was temporarily locked. We could not check its firewall controls. No router settings were changed. |
+| Earlier two-laptop setup | The spare laptop could ping the phone. The Windows HTTPS check failed during connection setup and returned no HTTP response. The main laptop's temporary route test also failed to connect to the LocalSend port. The cause is unresolved. No Chakravyuh rule was active. |
+| Isolated Docker network | The first request timed out before any rule was applied. The test service saw no request. That setup could not establish a working starting point. Its four test containers and two test networks were removed. |
+| Separate Linux test with simulated devices | All six checks passed. Both sources reached the service initially, only the allowed source got through with the rule active, and both got through after removal. The service saw no request from the restricted source during the block. |
+| Real iPhone and Android on the laptop's private Wi-Fi | The owner saw the iPhone's LocalSend message arrive. With a filter for the two phones and TCP port 53317, Windows counted 127 packets received and 102 sent on the private adapter. The message was delivered during observation. Monitoring stopped and its filter was removed. |
+| Follow-up wireless test | The temporary hotspot stopped before either phone joined. No blocking rule was applied. The test is paused. |
 
-The owner has no spare router. The second laptop is a candidate for the gateway
-role. Its suitability and the routes from both source devices still need to be
-verified. Simply joining all devices to one hotspot can let them reach each
-other directly. Both sources must pass through the point Chakravyuh controls.
+The real-phone observation was recorded against source `b66f928`. The private run folder `.local/physical-path-checks/run-ECBwrk3Q/` holds the physical observation, Windows counters and separate Docker and Linux results. The earlier route and HTTPS failures and the follow-up hotspot closure come from the session. The [archived Android work-profile test](archive/android-work-profile/ANDROID_QUALIFICATION.md#final-handset-checkpoint-for-this-approach) also ended before protection could be tested because Android refused the test app installation.
+
+## What remains for the wireless test
+
+The laptop can see traffic on its private Wi-Fi. We still need to establish where it can enforce a rule on traffic between the two phones. Joining the same Wi-Fi allows the phones to communicate directly. A successful test needs the iPhone's request to cross a point Chakravyuh controls before it reaches the Android.
 
 Use an existing firewall on the gateway if it can apply the exact rule and
 report which request it blocked. Chakravyuh makes the access decision and
@@ -78,13 +83,7 @@ necessary test connection metadata and result hashes in the shared report.
 
 ## Current state and limits
 
-The handset and candidate test devices are available. A qualified gateway, harmless test service,
-independent observation path and scoped owner permission for their use are
-pending. The current Android result is **NOT TESTED**. Successful proof
-would establish prevention of one incoming connection on the enrolled lab
-network. Attacks outside that network, attacks inside permitted connections,
-whole-phone protection, malware posture and exact-app control have separate
-qualification requirements.
+A harmless test service and a working phone-to-phone connection have been observed. Physical blocking remains **NOT TESTED**. No broker-authorized rule, independently verified denial, continued approved access during a block, or restoration has been observed on this path. A successful demonstration would cover one service on the enrolled Wi-Fi. Whole-phone protection, mobile data and other physical devices remain untested.
 
 The earlier app-based path is archived with its off-device results and
 handset setup failures. Its Wi-Fi debugging, temporary Work profile and
